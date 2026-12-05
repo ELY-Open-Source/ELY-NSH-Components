@@ -35,6 +35,7 @@ export const domains: Record<string, string> = {
 };
 
 export const themeNames: Record<string, string> = {
+  omarchy: "Omarchy current",
   graphite: "Graphite",
   paper: "Paper",
   slate: "Slate",

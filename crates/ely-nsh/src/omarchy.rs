@@ -63,6 +63,55 @@ pub fn name_file() -> Result<PathBuf, String> {
     name_path(&source, &home).ok_or_else(|| format!("no THEME_NAME_PATH in {}", script.display()))
 }
 
+/// Omarchy's finished theme switches: its name file closed after a write or moved into place, seen by inotify.
+#[cfg(target_os = "linux")]
+pub struct Watch {
+    inotify: inotify::Inotify,
+    name: std::ffi::OsString,
+}
+
+#[cfg(target_os = "linux")]
+impl Watch {
+    /// Watches the name file's directory, which outlives switches (the theme folder beside it is replaced).
+    pub fn new() -> Result<Self, String> {
+        Self::on(&name_file()?)
+    }
+
+    fn on(file: &std::path::Path) -> Result<Self, String> {
+        use inotify::{Inotify, WatchMask};
+        let (Some(dir), Some(name)) = (file.parent(), file.file_name()) else {
+            return Err(format!("{}: no directory", file.display()));
+        };
+        let inotify = Inotify::init().map_err(|e| format!("inotify: {e}"))?;
+        inotify
+            .watches()
+            .add(dir, WatchMask::CLOSE_WRITE | WatchMask::MOVED_TO)
+            .map_err(|e| format!("inotify {}: {e}", dir.display()))?;
+        log::info!("ely-nsh: watching {}", file.display());
+        Ok(Self {
+            inotify,
+            name: name.to_owned(),
+        })
+    }
+
+    /// Blocks until the next finished switch.
+    pub fn wait(&mut self) -> Result<(), String> {
+        let mut buffer = [0u8; 4096];
+        loop {
+            let events = self
+                .inotify
+                .read_events_blocking(&mut buffer)
+                .map_err(|e| format!("inotify read: {e}"))?;
+            if events
+                .into_iter()
+                .any(|e| e.name == Some(self.name.as_os_str()))
+            {
+                return Ok(());
+            }
+        }
+    }
+}
+
 /// `THEME_NAME_PATH="…"` of the script's source, `$HOME` expanded.
 pub fn name_path(source: &str, home: &str) -> Option<PathBuf> {
     let value = source
@@ -137,6 +186,47 @@ fn run(program: &str, args: &[&str]) -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_written_or_moved_name_file_is_a_switch_and_other_files_are_not() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.tmp/omarchy-watch");
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("theme.name");
+        let mut watch = Watch::on(&file).unwrap();
+        let (sent, seen) = std::sync::mpsc::channel();
+        let waiter = std::thread::spawn(move || {
+            for _ in 0..2 {
+                watch.wait().unwrap();
+                sent.send(()).unwrap();
+            }
+        });
+        let quiet = std::time::Duration::from_millis(200);
+        std::fs::write(dir.join("theme.other"), "x").unwrap();
+        assert!(
+            seen.recv_timeout(quiet).is_err(),
+            "another file is not a switch"
+        );
+        std::fs::write(
+            &file,
+            "tokyo-night
+",
+        )
+        .unwrap();
+        seen.recv_timeout(std::time::Duration::from_secs(2))
+            .unwrap();
+        std::fs::write(
+            dir.join("next.name"),
+            "nord
+",
+        )
+        .unwrap();
+        std::fs::rename(dir.join("next.name"), &file).unwrap();
+        seen.recv_timeout(std::time::Duration::from_secs(2))
+            .unwrap();
+        waiter.join().unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn hex_takes_six_ascii_hex_digits_only() {

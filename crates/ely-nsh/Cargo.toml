@@ -11,6 +11,10 @@ nsh-core.workspace = true
 nsh-base.workspace = true
 log.workspace = true
 
+# Omarchy theme switches (A50); the version NSH's own workspace uses.
+[target.'cfg(target_os = "linux")'.dependencies]
+inotify = "0.11"
+
 [dev-dependencies]
 # Prop specs carry their TypeScript types only with declarations (acceptance #9).
 nsh-core = { workspace = true, features = ["declarations"] }

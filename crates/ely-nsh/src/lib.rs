@@ -22,6 +22,7 @@ use nsh_core::prelude::*;
 fn native(registry: &mut Registry) {
     registry
         .assets(assets!())
+        .setup(style::themes::setup)
         .module::<Themes>()
         .register::<Knob>()
         .register::<Fader>()

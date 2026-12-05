@@ -1,4 +1,4 @@
-import { colorScheme, computed, effect, type JSX, List, mount, platform, Scroll, setColorScheme, signal, Text, View, windowSize } from "nsh";
+import { colorScheme, computed, effect, type JSX, List, mount, platform, Scroll, setColorScheme, signal, Storage, Text, token, View, windowSize } from "nsh";
 import { Themes } from "ely-nsh";
 import { createNavStack, NavPage, NavStack } from "nsh/base";
 import { isAvailable as hasWindow, Window } from "nsh/desktop";
@@ -21,15 +21,39 @@ const desktop = computed(() => windowSize().width >= (platform.desktop ? 700 : 9
 const selected = signal<Entry | null>(catalog[0] ?? null);
 const scheme = signal<Scheme>("system");
 const themeIds = Themes.ids();
-const theme = signal(themeIds[0]);
-const accents = computed(() => Themes.accents(colorScheme() === "dark"));
+const theme = signal<string | null>(null);
+const accents = signal<string[]>([]);
 const nav = createNavStack<Route>([{ name: "index" }]);
 
-effect(() => setColorScheme(scheme()));
+// Omarchy's theme brings its own light or dark, so the appearance choice waits while it is the theme.
+const omarchy = () => theme() === "omarchy";
+// The saved choice, else the first theme: Omarchy's in its session. Choosing a built-in theme turns following off.
+Storage.getItem("theme").then((saved) => {
+  if (saved && !themeIds.includes(saved)) console.error(`gallery: saved theme ${saved} is gone; using ${themeIds[0]}`);
+  theme.set(saved && themeIds.includes(saved) ? saved : themeIds[0]);
+});
+// The appearance applies once the theme has landed: leaving Omarchy hands light and dark back to the system first.
 effect(() => {
   const id = theme();
-  Themes.set(id).catch((error) => console.error(`gallery: theme ${id} failed`, error));
+  const chosen = scheme();
+  if (id === null) return;
+  Themes.set(id)
+    .then(() => {
+      if (theme() === id && id !== "omarchy") setColorScheme(chosen);
+    })
+    .catch((error) => console.error(`gallery: theme ${id} failed`, error));
 });
+effect(() => {
+  const dark = colorScheme() === "dark";
+  Themes.accents(dark)
+    .then((list) => accents.set(list))
+    .catch((error) => console.error("gallery: theme accents failed", error));
+});
+
+function chooseTheme(id: string) {
+  theme.set(id);
+  Storage.setItem("theme", id).catch((error) => console.error(`gallery: saving theme ${id} failed`, error));
+}
 
 function themeName(id: string) {
   const name = themeNames[id];
@@ -111,11 +135,13 @@ function Appearance() {
         {SCHEMES.map((option) => (
           <View
             role="radio"
-            accessibilityState={{ checked: scheme() === option }}
-            class={`${touch ? "h-11 min-w-11 px-3" : "h-8 px-3"} items-center justify-center ${scheme() === option ? "bg-foreground" : "hover:bg-muted"}`}
-            onPress={() => scheme.set(option)}
+            accessibilityState={{ checked: scheme() === option && !omarchy(), disabled: omarchy() }}
+            class={`${touch ? "h-11 min-w-11 px-3" : "h-8 px-3"} items-center justify-center ${omarchy() ? "opacity-40" : scheme() === option ? "bg-foreground" : "hover:bg-muted"}`}
+            onPress={() => {
+              if (!omarchy()) scheme.set(option);
+            }}
           >
-            <Text class={scheme() === option ? "text-[10px] uppercase tracking-widest font-medium text-background" : "text-[10px] uppercase tracking-widest font-medium text-muted-foreground"}>
+            <Text class={scheme() === option && !omarchy() ? "text-[10px] uppercase tracking-widest font-medium text-background" : "text-[10px] uppercase tracking-widest font-medium text-muted-foreground"}>
               {copy.schemes[option]}
             </Text>
           </View>
@@ -125,7 +151,7 @@ function Appearance() {
   );
 }
 
-/** The ten themes as a 5 × 2 grid of pads in their accents; switching keeps every component's state. */
+/** The themes as rows of five pads in their accents, Omarchy's first in its session; switching keeps every component's state. */
 function ThemePads() {
   const pad = touch ? "size-11" : "size-6";
   return (
@@ -138,9 +164,9 @@ function ThemePads() {
             accessibilityLabel={themeName(id)}
             accessibilityState={{ checked: theme() === id }}
             class={`${pad} rounded-sm p-0.5 border ${theme() === id ? "border-foreground" : "border-transparent hover:border-border"}`}
-            onPress={() => theme.set(id)}
+            onPress={() => chooseTheme(id)}
           >
-            <View class="flex-1 rounded-[2px]" style={{ backgroundColor: accents()[i] }} />
+            <View class="flex-1 rounded-[2px]" style={{ backgroundColor: theme() === id ? token("primary") : accents()[i] }} />
           </View>
         ))}
       </View>

@@ -5,6 +5,7 @@ pub mod data_table;
 pub mod dialog;
 pub mod fader;
 pub mod knob;
+pub mod omarchy;
 pub mod oscilloscope;
 pub mod segment;
 pub mod themes;

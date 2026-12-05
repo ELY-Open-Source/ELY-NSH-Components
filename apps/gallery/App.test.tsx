@@ -49,6 +49,9 @@ describe("themes", () => {
 
   test("the system's light and dark reach the theme without a rebuild", async () => {
     const app = await open("./tests/theme.tsx", { colorScheme: "light" });
+    // In an Omarchy session the app starts on Omarchy's own mode; a built-in theme follows the system.
+    await app.press("role:button[GRAPHITE]");
+    await app.waitFor("text:s=light");
     await app.drag("label:F", { x: 0, y: -40 });
     await app.waitFor("text:v=65");
     const light = read(app, "a=");

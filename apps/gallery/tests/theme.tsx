@@ -14,6 +14,7 @@ function Fixture() {
       <Text testID="accent">{`a=${token("primary")}`}</Text>
       <Text testID="scheme">{`s=${colorScheme()}`}</Text>
       <View role="button" accessibilityLabel="MOSS" class="size-11" onPress={() => Themes.set("moss")} />
+      <View role="button" accessibilityLabel="GRAPHITE" class="size-11" onPress={() => Themes.set("graphite")} />
     </View>
   );
 }

@@ -1,9 +1,14 @@
 //! The ten built-in themes (`themes/*.json`, written by `tools/themes/themes.py`) and their contrast floors.
 
-use std::sync::LazyLock;
+use std::sync::{
+    LazyLock, Mutex,
+    atomic::{AtomicU64, Ordering},
+};
 
 use nsh_base::Theme;
 use nsh_core::prelude::*;
+
+use crate::omarchy;
 
 /// Theme id and theme file, in the gallery's order; the first is the default.
 pub const THEMES: [(&str, &str); 10] = [
@@ -64,29 +69,41 @@ static PARSED: LazyLock<Vec<(&'static str, Theme)>> = LazyLock::new(|| {
         .collect()
 });
 
+/// The dynamic theme Omarchy's palette makes on Linux (A49).
+pub const OMARCHY: &str = "omarchy";
+
+/// The `omarchy` theme last read, for its accent; `Themes.set("omarchy")` reads it again.
+#[cfg(target_os = "linux")]
+static OMARCHY_THEME: Mutex<Option<Theme>> = Mutex::new(None);
+
+/// The theme last set; Omarchy's switches redraw the app only while it is `omarchy`.
+static CURRENT: Mutex<String> = Mutex::new(String::new());
+
+/// Counts `set` calls; an Omarchy read started before a later `set` is not drawn.
+static GENERATION: AtomicU64 = AtomicU64::new(0);
+
 /// The built-in themes, for TSX: `import { Themes } from "ely-nsh"`.
 #[module]
 pub struct Themes;
 
 #[module]
 impl Themes {
-    /// The theme ids, the default first.
+    /// The theme ids, the default first: `omarchy` leads in an Omarchy session.
     pub fn ids() -> Vec<String> {
-        THEMES.iter().map(|(id, _)| (*id).to_owned()).collect()
+        let built = THEMES.iter().map(|(id, _)| (*id).to_owned());
+        let dynamic = omarchy::detected().then(|| OMARCHY.to_owned());
+        dynamic.into_iter().chain(built).collect()
     }
 
-    /// Each theme's accent as `#rrggbb`, light or dark, in `ids()` order.
-    pub fn accents(dark: bool) -> Vec<String> {
-        PARSED
-            .iter()
-            .map(|(_, t)| {
-                hex(if dark {
-                    t.primary.dark
-                } else {
-                    t.primary.light
-                })
-            })
-            .collect()
+    /// Each theme's accent as `#rrggbb`, light or dark, in `ids()` order; Omarchy's is read off the engine thread.
+    pub async fn accents(dark: bool) -> Result<Vec<String>, String> {
+        let mut out = Vec::new();
+        #[cfg(target_os = "linux")]
+        if omarchy::detected() {
+            out.push(accent(&omarchy_theme().await?, dark));
+        }
+        out.extend(built_accents(dark));
+        Ok(out)
     }
 
     /// Every contrast floor as `"<front> <back> <ratio>"`: text pairs at 4.5, graphics at 3.
@@ -99,13 +116,146 @@ impl Themes {
     }
 
     /// Draws the app with theme `id`: bindings that read tokens update in place, no component is rebuilt.
+    /// While `omarchy` is the theme, Omarchy decides light or dark: apps leave `setColorScheme` alone; leaving it returns to the system's.
     // A task: NSH runs it inside the reactive runtime that `set_tokens` needs; a plain call has none.
+    // Choosing a built-in theme turns Omarchy following off; choosing `omarchy` turns it back on.
     pub async fn set(id: String) -> Result<(), String> {
+        #[cfg(target_os = "linux")]
+        if id == OMARCHY && omarchy::detected() {
+            let generation = select(&id);
+            return set_omarchy(generation).await.map(|_| ());
+        }
         let theme = theme(&id)?;
+        let left_omarchy = *CURRENT.lock().expect("current theme lock") == OMARCHY;
+        select(&id);
         log::info!("ely-nsh: theme {id}");
         set_tokens(theme.into_tokens());
+        if left_omarchy {
+            set_color_scheme(nsh_core::platform::Appearance::System);
+        }
         Ok(())
     }
+}
+
+/// Makes `id` the current theme; returns the generation an Omarchy read must still match to be drawn.
+fn select(id: &str) -> u64 {
+    CURRENT
+        .lock()
+        .expect("current theme lock")
+        .replace_range(.., id);
+    GENERATION.fetch_add(1, Ordering::SeqCst) + 1
+}
+
+/// Each engine's setup (`Registry::setup`): in an Omarchy session every app starts on `omarchy` and follows its switches.
+pub fn setup() {
+    #[cfg(target_os = "linux")]
+    if omarchy::detected() {
+        let generation = select(OMARCHY);
+        spawn(async move {
+            if let Err(e) = set_omarchy(generation).await {
+                log::error!("ely-nsh: omarchy theme not drawn: {e}");
+            }
+            let e = follow_omarchy().await;
+            log::error!("ely-nsh: following omarchy stopped: {e}");
+        });
+    }
+}
+
+/// Waits on inotify off the engine thread; each finished switch reads and draws the new theme. Returns only its error.
+#[cfg(target_os = "linux")]
+async fn follow_omarchy() -> String {
+    match watch_omarchy().await {
+        Ok(never) => match never {},
+        Err(e) => e,
+    }
+}
+
+#[cfg(target_os = "linux")]
+async fn watch_omarchy() -> Result<std::convert::Infallible, String> {
+    let mut watch = omarchy::Watch::new()?;
+    loop {
+        let (back, seen) = blocking(move || {
+            let seen = watch.wait();
+            (watch, seen)
+        })
+        .await
+        .map_err(|e| format!("omarchy watch: {e}"))?;
+        watch = back;
+        seen?;
+        let start = std::time::Instant::now();
+        if *CURRENT.lock().expect("current theme lock") != OMARCHY {
+            log::info!("ely-nsh: omarchy switched; not followed");
+            continue;
+        }
+        if set_omarchy(GENERATION.load(Ordering::SeqCst)).await? {
+            log::info!(
+                "ely-nsh: omarchy switch drawn in {} ms",
+                start.elapsed().as_millis()
+            );
+        }
+    }
+}
+
+/// Reads Omarchy's theme off the engine thread and draws it in its mode, unless a `set` came after `generation`.
+#[cfg(target_os = "linux")]
+async fn set_omarchy(generation: u64) -> Result<bool, String> {
+    use nsh_core::platform::Appearance;
+
+    let (theme, dark) = blocking(read_omarchy)
+        .await
+        .map_err(|e| format!("omarchy read: {e}"))?;
+    *OMARCHY_THEME.lock().expect("omarchy theme lock") = Some(theme.clone());
+    if GENERATION.load(Ordering::SeqCst) != generation {
+        log::info!("ely-nsh: omarchy read superseded by a later theme");
+        return Ok(false);
+    }
+    set_tokens(theme.into_tokens());
+    set_color_scheme(match dark {
+        Some(true) => Appearance::Dark,
+        Some(false) => Appearance::Light,
+        None => Appearance::System,
+    });
+    Ok(true)
+}
+
+/// Omarchy's theme mapped, or, when it cannot be read or mapped, the nearest built-in theme (logged as an error).
+#[cfg(target_os = "linux")]
+fn read_omarchy() -> (Theme, Option<bool>) {
+    let mapped = omarchy::current().and_then(|o| super::omarchy::theme(&o).map(|t| (t, o.dark)));
+    match mapped {
+        Ok((theme, dark)) => (theme, Some(dark)),
+        Err(e) => {
+            let (accent, dark) = omarchy::hint();
+            let id = super::omarchy::nearest(accent, dark);
+            log::error!("ely-nsh: omarchy theme unreadable ({e}); nearest built-in theme {id}");
+            (theme(id).expect("a built-in theme"), dark)
+        }
+    }
+}
+
+/// The `omarchy` theme last drawn or read; the first read runs on a blocking thread.
+#[cfg(target_os = "linux")]
+async fn omarchy_theme() -> Result<Theme, String> {
+    if let Some(theme) = OMARCHY_THEME.lock().expect("omarchy theme lock").clone() {
+        return Ok(theme);
+    }
+    let (theme, _) = blocking(read_omarchy)
+        .await
+        .map_err(|e| format!("omarchy read: {e}"))?;
+    *OMARCHY_THEME.lock().expect("omarchy theme lock") = Some(theme.clone());
+    Ok(theme)
+}
+
+fn built_accents(dark: bool) -> impl Iterator<Item = String> {
+    PARSED.iter().map(move |(_, t)| accent(t, dark))
+}
+
+fn accent(theme: &Theme, dark: bool) -> String {
+    hex(if dark {
+        theme.primary.dark
+    } else {
+        theme.primary.light
+    })
 }
 
 /// Theme `id`, or an error naming the ids there are.
@@ -190,18 +340,28 @@ mod tests {
 
     #[test]
     fn the_module_lists_every_theme_and_refuses_an_unknown_one() {
-        assert_eq!(Themes::ids().len(), 10);
-        assert_eq!(Themes::ids()[0], "graphite");
-        assert!(
-            Themes::accents(false)
-                .iter()
-                .all(|a| a.len() == 7 && a.starts_with('#'))
-        );
-        assert_ne!(Themes::accents(false), Themes::accents(true));
+        let dynamic = usize::from(omarchy::detected());
+        assert_eq!(Themes::ids().len(), 10 + dynamic);
+        assert_eq!(Themes::ids()[dynamic], "graphite");
+        let light: Vec<_> = built_accents(false).collect();
+        assert_eq!(light.len(), 10);
+        assert!(light.iter().all(|a| a.len() == 7 && a.starts_with('#')));
+        assert_ne!(light, built_accents(true).collect::<Vec<_>>());
         assert!(Themes::floors().contains(&"foreground background 4.5".to_owned()));
         assert_eq!(Themes::floors().len(), TEXT.len() + GRAPHICS.len());
         assert!(theme("neon").unwrap_err().contains("no theme neon"));
         assert!(theme("moss").is_ok());
+    }
+
+    #[test]
+    fn an_unknown_id_keeps_the_current_theme_and_each_set_supersedes_earlier_reads() {
+        let first = select(OMARCHY);
+        let set = std::pin::pin!(Themes::set("neon".to_owned()));
+        let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+        assert!(matches!(set.poll(&mut cx), std::task::Poll::Ready(Err(_))));
+        assert_eq!(*CURRENT.lock().unwrap(), OMARCHY);
+        assert_eq!(GENERATION.load(Ordering::SeqCst), first);
+        assert!(select("paper") > first);
     }
 
     #[test]
@@ -216,6 +376,17 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn an_unreadable_omarchy_falls_back_to_a_built_in_theme() {
+        if omarchy::detected() {
+            return;
+        }
+        let (fallback, dark) = read_omarchy();
+        assert_eq!(fallback.primary, theme("graphite").unwrap().primary);
+        assert_eq!(dark, None);
     }
 
     #[test]
