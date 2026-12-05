@@ -63,6 +63,14 @@ xcodebuild build-for-testing -allowProvisioningUpdates -project target/bench/ios
   -destination "id=<udid>" -derivedDataPath target/bench/ios/dd DEVELOPMENT_TEAM=<team>
 python tools/bench/bench.py report gate
 ```
+
+Manifest (`tools/manifest`): `build` writes `manifest.json` from the list and the crate; `check` runs acceptance #1; `checks.py` runs #2, #3 and #9.
+
+```sh
+python tools/manifest/manifest.py build && python tools/manifest/manifest.py check
+python tools/manifest/checks.py                                   # acceptance #2, #3, #9
+python -m unittest discover -s tools/manifest
+```
 ## Rules
 
 - PRD.md is the requirement. TASKS.md is the ordered plan; execute top to bottom, no skipping.
