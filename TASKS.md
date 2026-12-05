@@ -76,7 +76,7 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 ## 2 规范基础与验收设施（PRD：前端界面设计规范、风格、帧率、动效、props 规则；验收设施前移到组件之前）
 
 - [x] T2.1 风格 token 与设计规范：`style/tokens.rs` 补全（4px 网格、1px 细线、内外边距 1.5 倍、字号/字重/明度阶梯、圆角 ≤ 8px、单色底 + 一个强调色）；开源 grotesk + mono 字体入库；`docs/design-spec.md`：布局与信息（禁大框套小框、嵌套卡片、多余分割线、标语、副标题、次级标签、解释性文字；层级靠对齐与间距）、物理控件隐喻、风格禁令（渐变、高饱和、霓虹、重阴影与复杂阴影卡片、装饰插画、TE 商标/产品名/专有字体/界面复刻）、真实渲染验收流程。
-- [~] T2.2 动效与帧率：`headless/motion.rs` 收拢时长（80–240ms）、缓动、档位吸附、reduce-motion；`docs/motion-and-performance.md` 首版（120Hz 下 120FPS、60Hz 锁 60FPS、跟随实际刷新率含 ProMotion 与 Android 可变刷新率、输入响应在合成层或渲染线程、动画期间无重排/无主线程分配/无同步 IO、长列表虚拟化）。
+- [x] T2.2 动效与帧率：`headless/motion.rs` 收拢时长（80–240ms）、缓动、档位吸附、reduce-motion；`docs/motion-and-performance.md` 首版（120Hz 下 120FPS、60Hz 锁 60FPS、跟随实际刷新率含 ProMotion 与 Android 可变刷新率、输入响应在合成层或渲染线程、动画期间无重排/无主线程分配/无同步 IO、长列表虚拟化）。
 - [x] T2.3 按意图显示控件：`headless/intent.rs`（平时隐藏次要操作；悬停、聚焦、滚动靠近、开始操作时显示）+ 测试。
 - [x] T2.4 桌面多级菜单：`headless/menu.rs`（开启延时、关闭延时、安全三角区、role、键盘、焦点）+ 测试。
 - [x] T2.5 桌面/手机自动适配：尺寸与触控目标度量（移动端 ≥ 44pt）+ 测试。
