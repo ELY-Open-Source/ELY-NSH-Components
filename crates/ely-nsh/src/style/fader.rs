@@ -203,6 +203,7 @@ pub fn Fader(props: FaderProps, cx: Scope<FaderEvent>) -> impl IntoElement {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::style::adapt::TOUCH_TARGET;
 
     #[test]
     fn sizes_sit_on_the_grid() {
@@ -218,7 +219,7 @@ mod tests {
     fn every_size_gives_a_44pt_touch_target() {
         for size in [Size::Small, Size::Default, Size::Large] {
             let d = Dims::of(size);
-            assert!(d.width >= 44.0 && d.height() >= 44.0);
+            assert!(d.width >= TOUCH_TARGET.0 && d.height() >= TOUCH_TARGET.0);
         }
     }
 }

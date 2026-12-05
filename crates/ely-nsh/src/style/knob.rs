@@ -196,6 +196,7 @@ pub fn Knob(props: KnobProps, cx: Scope<KnobEvent>) -> impl IntoElement {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::style::adapt::{TOUCH_TARGET, meets_touch_target, touch_slop};
 
     #[test]
     fn sizes_sit_on_the_grid() {
@@ -203,6 +204,19 @@ mod tests {
             let d = Dims::of(size);
             assert_eq!(d.side() % 4.0, 0.0);
             assert_eq!(d.digit % 4.0, 0.0);
+        }
+    }
+
+    #[test]
+    fn every_size_meets_the_phone_touch_target() {
+        for size in [Size::Small, Size::Default, Size::Large] {
+            let side = px(Dims::of(size).side());
+            assert!(meets_touch_target(
+                side,
+                side,
+                touch_slop(side, side, false)
+            ));
+            assert!(side.0 >= TOUCH_TARGET.0);
         }
     }
 }
