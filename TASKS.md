@@ -33,15 +33,20 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 - A18 尺寸是独立的 `size` 属性（共享 `Size` 枚举：Default、Small、Large）；除尺寸外的外观只由组件自身的 Variant 枚举控制。
 - A19 档位吸附：数值类控件 `step` 默认 1（值单位），拖拽时磁性档位、松手吸附到最近档位；`step = 0` 为连续。
 - A20 键盘焦点：NSH v0.4.0 的 Tab 与 `focus()` 只在 macOS 与 web 把焦点交给 `focusable` 视图；Windows 上 Tab 只在文本框之间移动（文档 L3704、L20934）。键盘测试放在 `describe("keyboard")`，在 headless、macos、web 运行；windows、linux、ios、android 运行 `--filter pointer`。
-- A21 Windows 目标的 `app.screenshot()` 不含对话框层；对话框的真实渲染在 web 目标（headless Chrome）检查。本机是用户的工作机：不做系统截屏，不抢前台窗口。
+- A21 Windows 目标的 `app.screenshot()` 不含对话框层；对话框的真实渲染在 web 目标（headless Chrome）检查。本机是用户的工作机：不做系统截屏；会抢前台的 Windows 窗口测试只在本机 20 分钟以上无输入时跑。
 - A22 props 计数口径：`#[derive(Props)]` 结构体的字段数（含 `children`），事件不计（NSH 把 Props 与 Event 分开派生）。#9 检查器按此实现。
 - A23 文案范围：demo、gallery 的标签与无障碍 label 是用户可见文案，走 writer；生成的演示数据（数字、代号）不是文案；规范文档的说明性段落由 writer 写，数值表格与代码由主 agent 写。
-- A24 逐帧数据：macOS、Linux、Windows、iOS 的 `--fps` 每秒给出帧时间 mean/p50/p95/max、帧间隔与超一帧比例；整段 p95 取各秒 p95 的最大值为上界，p99 取各秒 max 的最大值为上界，掉帧率取超一帧比例的加权平均。Android 用 `dumpsys gfxinfo framestats`，web 用 Chrome trace。
+- A24 帧率口径（advisor (b) 判断后重写）：帧时间 = 每帧主线程（UI 线程）耗时。判定量只有一个：超过 8.33ms 的帧占比 < 1%；它成立，则 p95 ≤ 8.33ms、超 11ms 的帧 ≤ 1%、60Hz 下超一个刷新周期的帧 < 1% 都成立。p95、p99、掉帧率只作描述。`--fps` 源（macOS、Linux、Windows、iOS）：每行的 frame、gap 来自最近 120 个有变化的帧的滑动窗口（nsh-engine perf.rs `CAPACITY`，分位数按 `Stat::of` 的 nearest-rank）；fps 是最近 1 秒的帧数减一除以“这一秒第一帧到此刻”的时长，是速率不是帧数。Windows、Linux、iOS 在帧回调里每满 1 秒记一行，macOS 由 500ms 定时器每两次记一行：两行相隔不少于 1 秒，其间刷新不超过刷新率 + 3 次。测量范围 = start 后第一行的前 1 秒到 end 后第一行，含预滚最后不到 1 秒的帧。帧数下界：更早已有帧时窗口里有这一秒之前的帧，这一秒的第一帧最晚在窗口最长间隔处，每行帧数 ≥ 1 + (fps − 0.5) × (1 − 窗口最长间隔)，封顶 120；各行的秒互不重叠，求和。帧数上界：第一行 fps + 1.5，其后每行刷新率 + 3。超限：打印到 0.01ms，≤ 8.32 未超，8.33 可能超，≥ 8.34 确定超。每行窗口超限帧数上界：max 未超 0，p95 未超 6，p50 未超 60，否则 120，各行求和（窗口重叠只会重复计）。下界只取 120 帧全在测量范围内的窗口（范围内累计帧数下界 ≥ 120 之后的行）：p50 确定超 61，p95 确定超 7，只有 max 确定超 1，取最大。覆盖（收到 end 后第一行，且刷新率 + 3 ≤ 120）且上界 ÷ 帧数下界 < 1% 判通过；下界 ÷ 帧数上界 ≥ 1% 判不通过；其余判“无法判定”，不记通过。120Hz 下覆盖不成立。fps 高于刷新率 + 1 说明刷新率读错，报错，用 `--hz` 给出。冷启动帧不计：start 标记前先把同样的步骤跑一遍（预滚），让窗口只含场景帧。分辨率：60Hz 连续出帧时一个尖峰进两行，按 12 帧计，空闲多时进更多行；场景要超过 1200 帧才能在一个尖峰下判过；尖峰反复出现时判“无法判定”，只有这种格子才上逐帧源。表头：帧数列是下界–上界，p95 列是滑动窗口里最差的 p95，p99 列是“≤ max”。Android：HWUI framestats 逐帧，主线程 = SyncQueued − HandleInputStart，超 8.33ms 占比为精确值；另以 gfxinfo 的 Janky frames（系统按截止时间判的掉帧）< 1% 为必要条件，它能看到帧开始前的主线程阻塞。web：Chrome trace（benchmark、cc）的 PipelineReporter，同一 frame_sequence 的报告合为一帧；STATE_NO_UPDATE_DESIRED 不计（静止页面对照：2 秒只有 2 条，都是这一状态）。掉帧：带 affects_smoothness 的 STATE_DROPPED 或 STATE_PRESENTED_PARTIAL，或主线程有动画或输入（has_main_animation、has_smooth_input_main）却没有 STATE_PRESENTED_ALL；最后一个带 STATE_PRESENTED_ALL 的序号之后的帧仍在途中，不计。掉帧占比 < 1% 判通过，不报帧时间分位数。web 站点是整个 gate 应用，示波器一直在动，每次刷新都有主线程更新（120Hz 无输入 2 秒：241 帧，零掉帧），读数含示波器的负载。`label:` 选择器取带 role 的元素：控件与其标题文字共用同一个 label。每个动作前后读一次可观察状态（数值、可见行、对话框是否在），没变就报错。
 - A25 验收 #7、#8、#10 需要实体设备，托管 CI 不能跑；由自托管 runner 触发（Mac mini + iPhone、本机 + Android、Omarchy 主机），见 T8.11。
 - A26 无 120Hz 中端 Android 机（只有旗舰 Pixel 8 Pro），随闸门报告上报。
 - A27 advisor (a) 判断（已采纳）：闸门做完 T1.5–T1.7，在所有可用设备上测完后在 T1.8 停下报告；未在 120Hz 上实测的 target 记“未验证”，不记“通过”；60Hz 上的主线程帧耗时只作余量证据。Omarchy 可用 Hyprland 120Hz headless 输出测量（NSH 上游先例），报告带渲染器名称。iOS 用 `nsh package` 真机 release 包测。拆分调整：验收设施前移到 §5 之前；§2 每条有产物；四个重子类拆分；props 计数口径见 A22。
 - A28 NSH 依赖来源：crates.io 上的 `nsh-platform-ios` 0.4.0 在 lib.rs 用 `#[path]` 引用包外的 `nsh-platform-macos/src/speech.rs`，发布包里没有这个文件，带 Rust crate 的 iOS 真机构建失败。改从 Git tag `v0.4.0` 取 NSH 全部 crate（`nsh` CLI 支持 Git 依赖）。nsh-core、nsh-base、nsh-engine、nsh-platform-windows 的源码与 crates.io 版逐字一致。随闸门报告上报。
 - A29 iOS 部署目标：`nsh package --target ios` 给 app 写 `MinimumOSVersion` 15.0，但不把部署目标传给 Cargo；NSH 自己的仓库靠 `.cargo/config.toml` 的 `IPHONEOS_DEPLOYMENT_TARGET = 15.0` 提供，app 的构建继承不到。缺它时 QuickJS 的 C 代码按 iOS 27.2 编译、按 10.0 链接，`___chkstk_darwin` 未定义。本仓库根目录 `.cargo/config.toml` 按 NSH 的写法设 15.0。随闸门报告上报。
+- A30 基准条件（`tools/bench`）：开发宿主以 Cargo profile 环境变量按 opt-level 3 构建（`nsh test` 的宿主默认不优化 app 与 NSH 的 crate）；Pixel 的 `animator_duration_scale` 为 0 时 NSH 报告 reduce-motion，组件按规范不做动效，运行期间设为 1，结束还原；Chrome 首次运行页挡住页面，运行期间设为 debug app 读 flags 文件跳过，结束清除；Hyprland 把测试窗口平铺到角落，画布移出可视区后 NSH 停绘，示波器场景用居中 fixture；Omarchy 在自身显示器上测（A31）：120Hz headless 输出下 `--fps` 的窗口不覆盖（A24），只能判“无法判定”，第二次建 headless 输出时 Hyprland 卡死（XWayland 套接字写满），不再使用；NSH 读错刷新率时用 `--hz` 给出实际值，原值存为 `reported_hz`；iPhone 走 XCUITest（`tools/bench/ios`）驱动 release 包，需要解锁；NSH 的 Windows 宿主会抢前台，Windows 测量按 A21 只在本机空闲时跑。
+- A31 用户决定（2026-12-05）：手上没有 120Hz 设备，闸门用 60Hz 测试，代码层面保证 120Hz 无问题即可，即按 120Hz 的 8.33ms 预算判定主线程帧时间（A24）。已有的 120Hz 实测（Pixel、Pixel 上的 Chrome、Omarchy 120Hz headless 输出）照同一标准判定。iOS 用模拟器测（60Hz）；iPhone 解锁后补真机。
+- A32 Dialog 在 Android 上的开合掉帧（NSH 限制，随闸门报告上报）：`nsh_base` 的 `dialog()` 在 Android 上每次开合都新建 `android.app.Dialog` 窗口（`ModalHost.java`），主线程在帧开始前卡约 14ms；后台有动画时 120Hz 与 60Hz 下 Janky 分别为 1.64%、1.62%，纯文字对话框同样，与内容无关。试过的 Overlay 方案（NSH 的 Sheet 用法）同条件 0.61%，但 NSH 没有焦点域和读屏模态 API，会丢掉 T1.5 的焦点陷阱与读屏模态，不采用。
+- A33 Worker 模型（2026-12-05）：reviewer 与 writer 原定 Antigravity（agy-cli）上的 Gemini 4 Carbon、Gemini 4 Neon；该账号因违反服务条款被停用，两次审查只回了停用提示。改走 Cindy AI 通道的 Gemini 4 Hydrogen 时额度用尽（429）。现改用 Magpie 通道：reviewer 为 GPT-6.2-Sol（与主 agent、advisor 的 Claude 不同家），writer 为 Claude Sonnet 5.5；均为 pi、effort high，worker、label 与线程不变。
+- A34 NSH web 的嵌套滚动缺口（手势，随闸门报告上报，不绕过）：nsh-platform-web 的 `nsh.js` 给所有滚动视图设 `.nsh-scroll { overscroll-behavior: contain }`。DataTable 的行在横向滚动视图（`overflow-y: hidden`）里，外面才是纵向滚动视图；表体比框宽时（手机宽度），从行上开始的纵向滑动不会传给纵向滚动视图，表格不动。Pixel 8 Pro 上的 Chrome 实测：CDP 合成触摸手势、CDP 原始触摸事件、滚轮手势、`adb shell input swipe` 都不动（scrollTop 0，首行 S000）；只在页面里把内层的 `overscroll-behavior-y` 改成 `auto`，同一手势滚到 S00G。448 与 560 CSS 像素宽都复现。NSH 文档写嵌套滚动视图“各自接管自己方向的拖动”（L13246），web 上不成立。web 的 DataTable 场景因此无法测量，web 读数只含其余四个场景。
 
 ## 0 启动
 
@@ -57,8 +62,10 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 - [x] T1.4 Oscilloscope（0344）：自绘波形，原生逐帧动画。
 - [x] T1.5 Dialog（0181）：开合动画、焦点陷阱、桌面/手机适配。
 - [x] T1.6 DataTable（0141）：虚拟化，10 万行，表头吸顶。
-- [ ] T1.7 帧率基准脚本：对任意组件 demo 驱动拖拽、滚动、动画；按 A24 汇总 FPS、帧时间 p95/p99、掉帧率；结果写入 `docs/perf/gate.md`。
-- [ ] T1.8 闸门测量：windows、web、android、ios、macos、linux、omarchy，每个 target 记 120Hz 实测通过/不通过、仅 60Hz 余量证据、无法测量三态之一。任一 target 在自绘、动画、手势上有缺口、不达 120FPS 或无法在 120Hz 上验证，停止并报告，不绕过（A27）。
+- [!] T1.7 帧率基准脚本：对任意组件 demo 驱动拖拽、滚动、动画；按 A24 汇总 FPS、帧时间 p95/p99、掉帧率；结果写入 `docs/perf/gate.md`。
+  - 第 3 轮 reviewer 仍打回，未解决：(1) `gate.md` 没有 FPS 列，原生 JSON 的 `moving_fps` 未读，Android、web 不给 FPS；原生来源的掉帧列固定为“—”。(2) Android 轮询线程里 adb 或解析出错只结束线程，主线程不知道，可拿不全的逐帧样本判通过。(3) Android 用 gfxinfo 取整后的百分比判 < 1%，没用原始计数，0.995% 会判不通过。(4) web 的 tap 不检查状态变化；swipe 的前值在 `scrollIntoView` 之前读取。
+  - 对 T1.8 读数无影响：各次运行日志没有线程异常；Android janky 占比离 1% 最近的是 0.73% 与 1.63%，取整不改判定；web 的 tap 后面紧跟等对话框出现的 dismiss，旋钮、推子的值不随滚动改变。四点留到 T2.10（基准设施）修。
+- [ ] T1.8 闸门测量：windows、web、android、ios、macos、linux、omarchy 全部实测，按 A31 判定，结果写入 `docs/perf/gate.md`。达不到的先查根因：在本库组件里就修；在 NSH 的自绘、动画、手势里就停止并报告，不绕过。
 
 ## 2 规范基础与验收设施（PRD：前端界面设计规范、风格、帧率、动效、props 规则；验收设施前移到组件之前）
 

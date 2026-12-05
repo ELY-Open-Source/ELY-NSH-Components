@@ -33,23 +33,36 @@ Rust checks before each commit: `cargo fmt --all --check`, `cargo clippy -p ely-
 $nsh = ".tools\nsh\bin\nsh.exe"
 & $nsh test <app> --target windows --fps -v                 # tests in a Win32 window, frame readings once a second
 $env:Path = "C:\Program Files\LLVM\bin;$env:Path"            # clang and llvm-ar for wasm32
-& $nsh package <app> --target web                            # static site in <app>\.nsh\out\<name>
+& $nsh package <app> --target web                            # static site in .nsh\out\<name> under the current directory
 $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
 $env:ANDROID_NDK_HOME = "$env:ANDROID_HOME\ndk\28.1.13356709"
-& $nsh package <app> --target android                        # <app>\.nsh\out\<name>.apk (arm64-v8a, armeabi-v7a)
+& $nsh package <app> --target android                        # .nsh\out\<name>.apk (arm64-v8a, armeabi-v7a)
 adb -s <serial> install -r <apk>
 ```
 
-Remote hosts: clones at `~/Documents/Github/ELY-NSH-Components`, same `.tools/nsh` layout. SSH sessions end their child processes, so long builds run in `tmux`.
+Remote hosts: clones at `~/Documents/Github/ELY-NSH-Components`, same `.tools/nsh` layout. SSH sessions end their child processes, so a long build keeps its session open until it ends.
 
 ```sh
 .tools/nsh/bin/nsh test <app> --target macos --fps -v                                   # Mac: AppKit window
-.tools/nsh/bin/nsh package <app> --target ios --sign "<identity>" --profile <profile>   # Mac: signed .ipa
+.tools/nsh/bin/nsh package <app> --target ios --sign "<identity>" --profile <profile>   # Mac: .nsh/out/<name>.ipa
 xcrun devicectl device install app --device <udid> <ipa>                               # Mac: iPhone 17 Pro Max
 WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000 \
   .tools/nsh/bin/nsh test <app> --target linux --fps -v                                 # Omarchy: GTK window on Hyprland
 ```
 
+Frame-time benchmark (`tools/bench`, TASKS.md A24 and A30): `measure` writes `docs/perf/<suite>-<target>.json`, `report` renders `docs/perf/<suite>.md`.
+
+```sh
+python tools/bench/bench.py measure tools/bench/gate.json --target android --device "Pixel 8 Pro"        # adb on PATH, ANDROID_SERIAL
+python tools/bench/bench.py measure tools/bench/gate.json --target web --device "Pixel 8 Pro, Chrome"    # packages the suite's app (LLVM on PATH)
+python3 tools/bench/bench.py measure tools/bench/gate.json --target macos --device "<Mac>"               # Mac
+adb shell settings put system peak_refresh_rate 60.0   # a 120 Hz phone at 60 Hz: measure with --tag 60hz, then settings delete system peak_refresh_rate
+python3 tools/bench/bench.py measure tools/bench/gate.json --target linux --device "<host>"             # Omarchy, on its own display; --hz <rate> where NSH reads another rate
+.tools/xcodegen/bin/xcodegen generate --spec tools/bench/ios/project.yml --project target/bench/ios      # Mac: the iPhone's XCUITest runner
+xcodebuild build-for-testing -allowProvisioningUpdates -project target/bench/ios/GateBench.xcodeproj -scheme GateBench \
+  -destination "id=<udid>" -derivedDataPath target/bench/ios/dd DEVELOPMENT_TEAM=<team>
+python tools/bench/bench.py report gate
+```
 ## Rules
 
 - PRD.md is the requirement. TASKS.md is the ordered plan; execute top to bottom, no skipping.

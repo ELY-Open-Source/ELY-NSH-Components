@@ -1,0 +1,22 @@
+name: GateBench
+options:
+  bundleIdPrefix: com.elygpui.nsh
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  GateBench:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [GateBench]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_VERSION: "5.0"
+schemes:
+  GateBench:
+    build:
+      targets:
+        GateBench: [test]
+    test:
+      targets: [GateBench]

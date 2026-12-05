@@ -5,3 +5,4 @@ node_modules/
 .nsh/
 dist/
 .wrangler/
+__pycache__/

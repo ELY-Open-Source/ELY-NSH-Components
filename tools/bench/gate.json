@@ -1,0 +1,44 @@
+{
+  "suite": "gate",
+  "app": "apps/gate",
+  "scenarios": [
+    {
+      "name": "Knob drag",
+      "component": "Knob",
+      "entry": "tests/knob.tsx",
+      "steps": "await app.drag('label:K', { x: 0, y: 120 }); await app.wait(300); const low = app.texts().join('|'); await app.drag('label:K', { x: 0, y: -120 }); await app.waitUntil(() => app.texts().join('|') !== low); for (let i = 0; i < 16; i++) { await app.drag('label:K', { x: 0, y: 120 }); await app.drag('label:K', { x: 0, y: -120 }); }",
+      "web": [{ "repeat": 16, "do": [{ "swipe": "label:GAIN", "dy": 120 }, { "swipe": "label:GAIN", "dy": -120 }] }]
+    },
+    {
+      "name": "Fader drag",
+      "component": "Fader",
+      "entry": "tests/fader.tsx",
+      "steps": "await app.drag('label:F', { x: 0, y: 80 }); await app.wait(300); const low = app.texts().join('|'); await app.drag('label:F', { x: 0, y: -80 }); await app.waitUntil(() => app.texts().join('|') !== low); for (let i = 0; i < 16; i++) { await app.drag('label:F', { x: 0, y: 80 }); await app.drag('label:F', { x: 0, y: -80 }); }",
+      "web": [{ "repeat": 16, "do": [{ "swipe": "label:SEND", "dy": 80 }, { "swipe": "label:SEND", "dy": -80 }] }]
+    },
+    {
+      "name": "Oscilloscope sweep",
+      "component": "Oscilloscope",
+      "entry": "tests/scope.tsx",
+      "steps": "await app.wait(8000);",
+      "web": [{ "find": "label:SINE" }, { "wait": 8000 }]
+    },
+    {
+      "name": "Dialog open and close",
+      "component": "Dialog",
+      "entry": "App.tsx",
+      "steps": "for (let i = 0; i < 10; i++) { await app.press('role:button[ENVELOPE]'); await app.waitFor('text:Envelope'); await app.wait(400); await app.back(); await app.waitFor('text:Envelope', { state: 'gone' }); await app.wait(400); }",
+      "web": [{ "repeat": 10, "do": [{ "tap": "text:ENVELOPE" }, { "wait": 400 }, { "dismiss": "text:Envelope" }, { "wait": 400 }] }]
+    },
+    {
+      "name": "DataTable scroll, 100,000 rows",
+      "component": "DataTable",
+      "entry": "tests/market.tsx",
+      "steps": "await app.scroll('label:MARKET DATA', 4000); await app.waitFor('text:S000', { state: 'gone' }); await app.scroll('label:MARKET DATA', -4000); for (let i = 0; i < 2; i++) { await app.scroll('label:MARKET DATA', 4000); await app.scroll('label:MARKET DATA', -4000); }",
+      "web": [
+        { "repeat": 6, "do": [{ "swipe": "label:MARKET DATA", "dy": -1500, "speed": 3000, "fling": true }, { "wait": 600 }] },
+        { "repeat": 6, "do": [{ "swipe": "label:MARKET DATA", "dy": 1500, "speed": 3000, "fling": true }, { "wait": 600 }] }
+      ]
+    }
+  ]
+}
