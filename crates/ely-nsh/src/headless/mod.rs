@@ -2,6 +2,7 @@
 
 pub mod dialog;
 pub mod drag;
+pub mod intent;
 mod keys;
 pub mod motion;
 pub mod oscilloscope;
