@@ -1,6 +1,7 @@
 //! Fader: a vertical slide control whose cap follows the finger 1:1, with a native segment readout.
 
 use nsh_base::theme;
+use nsh_core::geometry::Axis;
 use nsh_core::prelude::*;
 
 use super::typography::label;
@@ -150,16 +151,11 @@ pub fn Fader(props: FaderProps, cx: Scope<FaderEvent>) -> impl IntoElement {
     let dims = move || Dims::of(props.size.get());
     let travel = move || dims().travel;
     let model = DragModel::new(
+        Axis::Vertical,
         untracked(range),
         untracked(travel),
         props.value.get_untracked(),
     );
-    effect(move || {
-        let (range, travel) = (range(), travel());
-        let value = range.snap(props.value.get());
-        let changed = value != model.current.get_untracked();
-        model.go(range, travel, value, changed);
-    });
     let face = view()
         .w(move || px(dims().width))
         .h(move || px(dims().height()))
@@ -184,6 +180,8 @@ pub fn Fader(props: FaderProps, cx: Scope<FaderEvent>) -> impl IntoElement {
             range,
             travel,
             props.label,
+            move || props.value.get(),
+            || false,
             move |value| cx.emit(FaderEvent::Change(value)),
         ))
         .child(

@@ -502,6 +502,106 @@
     "test": "apps/gallery/tests/PowerToggle.test.tsx"
   },
   {
+    "id": "0049",
+    "name": "NumberField",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/number_field.rs",
+    "demo": "apps/gallery/demos/NumberField.tsx",
+    "test": "apps/gallery/tests/NumberField.test.tsx"
+  },
+  {
+    "id": "0050",
+    "name": "Stepper",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "NumberField",
+    "source": "crates/ely-nsh/src/style/number_field.rs",
+    "demo": "apps/gallery/demos/Stepper.tsx",
+    "test": "apps/gallery/tests/Stepper.test.tsx"
+  },
+  {
+    "id": "0051",
+    "name": "Slider",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/slider.rs",
+    "demo": "apps/gallery/demos/Slider.tsx",
+    "test": "apps/gallery/tests/Slider.test.tsx"
+  },
+  {
+    "id": "0052",
+    "name": "RangeSlider",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "Slider",
+    "source": "crates/ely-nsh/src/style/slider.rs",
+    "demo": "apps/gallery/demos/RangeSlider.tsx",
+    "test": "apps/gallery/tests/RangeSlider.test.tsx"
+  },
+  {
+    "id": "0053",
+    "name": "VerticalSlider",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "Slider",
+    "source": "crates/ely-nsh/src/style/slider.rs",
+    "demo": "apps/gallery/demos/VerticalSlider.tsx",
+    "test": "apps/gallery/tests/VerticalSlider.test.tsx"
+  },
+  {
+    "id": "0054",
+    "name": "Rating",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/rating.rs",
+    "demo": "apps/gallery/demos/Rating.tsx",
+    "test": "apps/gallery/tests/Rating.test.tsx"
+  },
+  {
+    "id": "0055",
+    "name": "CurrencyInput",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "NumberField",
+    "source": "crates/ely-nsh/src/style/number_field.rs",
+    "demo": "apps/gallery/demos/CurrencyInput.tsx",
+    "test": "apps/gallery/tests/CurrencyInput.test.tsx"
+  },
+  {
+    "id": "0056",
+    "name": "PercentInput",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "NumberField",
+    "source": "crates/ely-nsh/src/style/number_field.rs",
+    "demo": "apps/gallery/demos/PercentInput.tsx",
+    "test": "apps/gallery/tests/PercentInput.test.tsx"
+  },
+  {
+    "id": "0057",
+    "name": "UnitInput",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "NumberField",
+    "source": "crates/ely-nsh/src/style/number_field.rs",
+    "demo": "apps/gallery/demos/UnitInput.tsx",
+    "test": "apps/gallery/tests/UnitInput.test.tsx"
+  },
+  {
+    "id": "0058",
+    "name": "ScrubbableNumber",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/scrubbable_number.rs",
+    "demo": "apps/gallery/demos/ScrubbableNumber.tsx",
+    "test": "apps/gallery/tests/ScrubbableNumber.test.tsx"
+  },
+  {
     "id": "0141",
     "name": "DataTable",
     "domain": "通用",

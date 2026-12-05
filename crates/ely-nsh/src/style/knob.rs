@@ -3,6 +3,7 @@
 use std::f32::consts::{PI, TAU};
 
 use nsh_base::theme;
+use nsh_core::geometry::Axis;
 use nsh_core::{canvas::LineCap, prelude::*};
 
 use super::typography::label;
@@ -146,13 +147,12 @@ fn dial(model: DragModel, range: ValueRange, dims: Dims) -> Painter {
 #[component]
 pub fn Knob(props: KnobProps, cx: Scope<KnobEvent>) -> impl IntoElement {
     let range = move || ValueRange::new(props.min.get(), props.max.get(), props.step.get());
-    let model = DragModel::new(untracked(range), TRAVEL, props.value.get_untracked());
-    effect(move || {
-        let range = range();
-        let value = range.snap(props.value.get());
-        let changed = value != model.current.get_untracked();
-        model.go(range, TRAVEL, value, changed);
-    });
+    let model = DragModel::new(
+        Axis::Vertical,
+        untracked(range),
+        TRAVEL,
+        props.value.get_untracked(),
+    );
     let dims = move || Dims::of(props.size.get());
     let face = view()
         .size(move || px(dims().side()))
@@ -173,6 +173,8 @@ pub fn Knob(props: KnobProps, cx: Scope<KnobEvent>) -> impl IntoElement {
             range,
             || TRAVEL,
             props.label,
+            move || props.value.get(),
+            || false,
             move |value| cx.emit(KnobEvent::Change(value)),
         ))
         .child(

@@ -7,6 +7,7 @@ mod keys;
 pub mod mask;
 pub mod menu;
 pub mod motion;
+pub mod number;
 pub mod oscilloscope;
 pub mod press;
 pub mod range;

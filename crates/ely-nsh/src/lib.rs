@@ -33,13 +33,20 @@ pub use style::{
     knob::{Knob, KnobEvent, KnobProps, KnobVariant},
     list_box::{ListBox, ListBoxEvent, ListBoxProps, ListBoxVariant},
     masked_input::{MaskedInput, MaskedInputEvent, MaskedInputProps, MaskedInputVariant},
+    number_field::{
+        CurrencyInput, NumberField, NumberFieldEvent, NumberFieldProps, NumberFieldVariant,
+        PercentInput, Stepper, UnitInput,
+    },
     oscilloscope::{Oscilloscope, OscilloscopeProps, OscilloscopeVariant},
     otp_input::{OtpInput, OtpInputEvent, OtpInputProps, OtpInputVariant, PinInput},
     radio_group::{RadioCard, RadioGroup, RadioGroupEvent, RadioGroupProps, RadioGroupVariant},
+    rating::{Rating, RatingEvent, RatingProps, RatingVariant},
+    scrubbable_number::{ScrubbableNumber, ScrubbableNumberEvent, ScrubbableNumberProps},
     segmented_control::{
         SegmentedControl, SegmentedControlEvent, SegmentedControlProps, SegmentedControlVariant,
     },
     select::{NativeSelect, Select, SelectEvent, SelectProps, SelectVariant},
+    slider::{RangeSlider, Slider, SliderEvent, SliderProps, SliderVariant, VerticalSlider},
     split_button::{SplitButton, SplitButtonEvent, SplitButtonProps, SplitButtonVariant},
     swatch_picker::{
         ColorSwatchPicker, ColorSwatchPickerEvent, ColorSwatchPickerProps,
@@ -114,6 +121,16 @@ fn native(registry: &mut Registry) {
         .register::<Switch>()
         .register::<RockerSwitch>()
         .register::<PowerToggle>()
+        .register::<NumberField>()
+        .register::<Stepper>()
+        .register::<CurrencyInput>()
+        .register::<PercentInput>()
+        .register::<UnitInput>()
+        .register::<Slider>()
+        .register::<RangeSlider>()
+        .register::<VerticalSlider>()
+        .register::<Rating>()
+        .register::<ScrubbableNumber>()
         .register::<Knob>()
         .register::<Fader>()
         .register::<Oscilloscope>()

@@ -31,3 +31,6 @@ pub const BACK: &str = "Back";
 pub const NONE: &str = "None";
 pub const SWITCH_ON: &str = "On";
 pub const SWITCH_OFF: &str = "Off";
+pub const SLIDER_START: &str = "Start";
+pub const SLIDER_END: &str = "End";
+pub const RATING_CELL: &str = "{n} of {count}";
