@@ -7,6 +7,7 @@ pub mod fader;
 pub mod knob;
 pub mod oscilloscope;
 pub mod segment;
+pub mod themes;
 pub mod tokens;
 pub mod typography;
 

@@ -111,7 +111,7 @@ fn classes() -> DataTableClasses {
         "bg-transparent group-hover:bg-border group-active:bg-primary",
     );
     set(&mut c.move_indicator, "bg-primary");
-    set(&mut c.row, "border-b border-border/60");
+    set(&mut c.row, "border-b border-border");
     set(&mut c.row_hover, "bg-muted");
     set(&mut c.row_selected, "bg-primary/12");
     set(&mut c.row_active, "bg-muted");

@@ -12,6 +12,7 @@ pub use style::{
     fader::{Fader, FaderEvent, FaderProps, FaderVariant},
     knob::{Knob, KnobEvent, KnobProps, KnobVariant},
     oscilloscope::{Oscilloscope, OscilloscopeProps, OscilloscopeVariant},
+    themes::Themes,
 };
 
 use nsh_core::prelude::*;
@@ -20,6 +21,7 @@ use nsh_core::prelude::*;
 fn native(registry: &mut Registry) {
     registry
         .assets(assets!())
+        .module::<Themes>()
         .register::<Knob>()
         .register::<Fader>()
         .register::<Oscilloscope>()
