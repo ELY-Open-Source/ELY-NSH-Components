@@ -4,9 +4,9 @@ use nsh_core::{element::PropKind, prelude::*};
 
 const MAX_PROPS: usize = 8;
 /// State the user or the app changes, never a look: the only boolean props, by JS name. A naming rule, not a detector.
-const STATE_FLAGS: [&str; 14] = [
+const STATE_FLAGS: [&str; 15] = [
     "open", "checked", "disabled", "selected", "expanded", "pressed", "required", "readOnly",
-    "multiple", "playing", "muted", "active", "invalid", "busy",
+    "multiple", "playing", "muted", "active", "invalid", "busy", "current",
 ];
 
 /// Every registered component over 8 props, and every boolean prop that is no state.

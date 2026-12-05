@@ -15,7 +15,11 @@ pub use style::{
     avatar_group::{AvatarGroup, AvatarGroupProps},
     badge::{Badge, BadgeProps, BadgeVariant},
     barcode::{Barcode, BarcodeProps, BarcodeVariant, QrCode},
-    button::{Button, ButtonEvent, ButtonProps, ButtonVariant, KeyCap, LinkButton, LoadingButton},
+    breadcrumb::{Breadcrumb, BreadcrumbEvent, BreadcrumbProps},
+    button::{
+        BackButton, Button, ButtonEvent, ButtonProps, ButtonVariant, KeyCap, LinkButton,
+        LoadingButton,
+    },
     button_group::{ButtonGroup, ButtonGroupProps, ButtonGroupVariant, GroupAxis},
     card::{Card, CardProps, CardVariant, Frame, Panel},
     cascader::{Cascader, CascaderEvent, CascaderProps, CascaderVariant},
@@ -48,10 +52,12 @@ pub use style::{
     indicator::{Indicator, IndicatorEvent, IndicatorProps, IndicatorVariant},
     inline_edit::{InlineEdit, InlineEditEvent, InlineEditProps, InlineEditVariant},
     knob::{Knob, KnobEvent, KnobProps, KnobVariant},
-    link::{Link, LinkEvent, LinkProps, LinkVariant},
+    link::{Anchor, Link, LinkEvent, LinkProps, LinkVariant, SkipLink},
     list_box::{ListBox, ListBoxEvent, ListBoxProps, ListBoxVariant},
     logo::{Logo, LogoProps},
     masked_input::{MaskedInput, MaskedInputEvent, MaskedInputProps, MaskedInputVariant},
+    menu_item::{MenuItem, MenuItemEvent, MenuItemProps},
+    nav_item::{NavItem, NavItemEvent, NavItemProps},
     number_display::{MonoReadout, NumberDisplay, NumberDisplayProps, NumberDisplayVariant},
     number_field::{
         CurrencyInput, NumberField, NumberFieldEvent, NumberFieldProps, NumberFieldVariant,
@@ -59,6 +65,7 @@ pub use style::{
     },
     oscilloscope::{Oscilloscope, OscilloscopeProps, OscilloscopeVariant},
     otp_input::{OtpInput, OtpInputEvent, OtpInputProps, OtpInputVariant, PinInput},
+    pagination::{Pagination, PaginationEvent, PaginationProps},
     progress::{
         ProgressBar, ProgressBarProps, ProgressBarVariant, ProgressRing, ProgressRingProps,
     },
@@ -79,11 +86,15 @@ pub use style::{
     split_button::{SplitButton, SplitButtonEvent, SplitButtonProps, SplitButtonVariant},
     stack::{Box, Center, HStack, Stack, StackProps, StackVariant, VStack},
     status_dot::{LedIndicator, Status, StatusDot, StatusDotProps, StatusDotVariant},
+    step_indicator::{
+        PageDots, StepIndicator, StepIndicatorEvent, StepIndicatorProps, StepIndicatorVariant,
+    },
     swatch_picker::{
         ColorSwatchPicker, ColorSwatchPickerEvent, ColorSwatchPickerProps,
         ColorSwatchPickerVariant, IconPicker,
     },
     switch::{PowerToggle, RockerSwitch, Switch, SwitchEvent, SwitchProps, SwitchVariant},
+    tab::{Tab, TabEvent, TabProps},
     tag::{Tag, TagEvent, TagProps, TagVariant},
     tag_input::{TagInput, TagInputEvent, TagInputProps, TagInputVariant},
     text::{Blockquote, Caption, Heading, Label, Text, TextProps, TextVariant, Truncate},
@@ -219,6 +230,16 @@ fn native(registry: &mut Registry) {
         .register::<Card>()
         .register::<Frame>()
         .register::<Link>()
+        .register::<Anchor>()
+        .register::<SkipLink>()
+        .register::<BackButton>()
+        .register::<Breadcrumb>()
+        .register::<Pagination>()
+        .register::<Tab>()
+        .register::<NavItem>()
+        .register::<MenuItem>()
+        .register::<StepIndicator>()
+        .register::<PageDots>()
         .register::<Knob>()
         .register::<Fader>()
         .register::<Oscilloscope>()

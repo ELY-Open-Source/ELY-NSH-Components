@@ -10,18 +10,35 @@ pub fn region<E: Styled>(area: E) -> E {
     area.group()
 }
 
-/// Hides `actions` until their region shows intent; hidden, they take no touches, and focus still reaches them.
-pub fn secondary<E: Styled>(actions: E, near: impl IntoReactive<bool>) -> E {
-    let shown = |s: StyleRefinement| s.opacity(1.0).pointer_events(PointerEvents::Auto);
-    actions
+/// The intent styles that show a hidden control.
+pub fn shown(s: StyleRefinement) -> StyleRefinement {
+    s.opacity(1.0).pointer_events(PointerEvents::Auto)
+}
+
+/// A wrapper that hides what it holds: transparent and passing touches through, while the controls inside keep their own pointer events and stay key stops wherever NSH gives views focus (A20).
+pub fn concealed() -> View {
+    hidden(view())
+}
+
+fn hidden<E: Styled>(wrapper: E) -> E {
+    wrapper
         .opacity(0.0)
         .pointer_events(PointerEvents::None)
+        .transition_opacity()
+        .duration(QUICK_MS)
+}
+
+fn revealed<E: Styled>(wrapper: E, near: impl IntoReactive<bool>) -> E {
+    wrapper
         .group_hover(shown)
         .group_focus_within(shown)
         .group_active(shown)
         .style_when(near, shown)
-        .transition_opacity()
-        .duration(QUICK_MS)
+}
+
+/// Hides `actions` until their region shows intent; hidden, they take no touches, and focus still reaches them.
+pub fn secondary(actions: impl IntoElement, near: impl IntoReactive<bool>) -> View {
+    revealed(concealed(), near).child(actions)
 }
 
 /// Whether a region from `top` to `bottom`, in viewport coordinates, crosses the middle third of a viewport `height` tall.
@@ -47,7 +64,7 @@ mod tests {
 
     #[test]
     fn secondary_actions_start_hidden_and_untouchable() {
-        let style = secondary(StyleRefinement::default(), false);
+        let style = revealed(hidden(StyleRefinement::default()), false);
         assert!(declares(&style, 0, "Value(Opacity, Number(0.0))").is_some());
         assert!(declares(&style, 0, "Value(PointerEvents, PointerEvents(Some(None)))").is_some());
         assert!(declares(&style, 0, VISIBLE).is_none());
@@ -55,7 +72,7 @@ mod tests {
 
     #[test]
     fn hover_focus_inside_and_a_press_each_reveal_them() {
-        let style = secondary(StyleRefinement::default(), false);
+        let style = revealed(hidden(StyleRefinement::default()), false);
         for state in [HOVERED, FOCUS_WITHIN, PRESSED] {
             assert!(declares(&style, state, VISIBLE).is_some(), "state {state}");
             assert!(
@@ -67,11 +84,11 @@ mod tests {
 
     #[test]
     fn being_near_reveals_them_over_the_hidden_default() {
-        let style = secondary(StyleRefinement::default(), true);
-        let hidden = declares(&style, 0, "Value(Opacity, Number(0.0))").unwrap();
-        let shown = declares(&style, 0, VISIBLE).expect("near shows them");
-        assert!(shown > hidden, "the later declaration wins");
-        let bound = secondary(StyleRefinement::default(), || false);
+        let style = revealed(hidden(StyleRefinement::default()), true);
+        let off = declares(&style, 0, "Value(Opacity, Number(0.0))").unwrap();
+        let on = declares(&style, 0, VISIBLE).expect("near shows them");
+        assert!(on > off, "the later declaration wins");
+        let bound = revealed(hidden(StyleRefinement::default()), || false);
         assert!(
             format!("{bound:?}").contains("bound: 1"),
             "a reactive near follows its signal"

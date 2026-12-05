@@ -15,6 +15,8 @@ pub enum Glyph {
     Check,
     Copy,
     ChevronDown,
+    ChevronLeft,
+    ChevronRight,
     Play,
     Pause,
     Stop,
@@ -27,13 +29,15 @@ pub enum Glyph {
 
 impl Glyph {
     /// Every glyph, in the enum's order.
-    pub const ALL: [Glyph; 14] = [
+    pub const ALL: [Glyph; 16] = [
         Glyph::Plus,
         Glyph::Minus,
         Glyph::Close,
         Glyph::Check,
         Glyph::Copy,
         Glyph::ChevronDown,
+        Glyph::ChevronLeft,
+        Glyph::ChevronRight,
         Glyph::Play,
         Glyph::Pause,
         Glyph::Stop,
@@ -53,6 +57,8 @@ impl Glyph {
             Glyph::Check => copy::CONFIRM,
             Glyph::Copy => copy::COPY,
             Glyph::ChevronDown => copy::OPEN,
+            Glyph::ChevronLeft => copy::CHEVRON_LEFT,
+            Glyph::ChevronRight => copy::CHEVRON_RIGHT,
             Glyph::Play => copy::PLAY,
             Glyph::Pause => copy::PAUSE,
             Glyph::Stop => copy::STOP,
@@ -101,6 +107,16 @@ pub fn paint(glyph: Glyph, side: f32, ink: Hsla) -> Painter {
             .move_to(4.5 * u, 6.5 * u)
             .line_to(8.0 * u, 10.0 * u)
             .line_to(11.5 * u, 6.5 * u)
+            .stroke(),
+        Glyph::ChevronLeft => p
+            .move_to(9.5 * u, 4.5 * u)
+            .line_to(6.0 * u, 8.0 * u)
+            .line_to(9.5 * u, 11.5 * u)
+            .stroke(),
+        Glyph::ChevronRight => p
+            .move_to(6.5 * u, 4.5 * u)
+            .line_to(10.0 * u, 8.0 * u)
+            .line_to(6.5 * u, 11.5 * u)
             .stroke(),
         Glyph::Play => p
             .move_to(5.0 * u, 3.5 * u)

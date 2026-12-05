@@ -5,6 +5,8 @@ use nsh_core::prelude::*;
 
 use super::{
     adapt::touch_target,
+    glyph::{Glyph, paint},
+    resolve,
     tokens::{FONT_MONO, FONT_SANS, LABEL_TRACKING, LINE, RADIUS, Size, WEIGHT_LABEL, focus_ring},
 };
 use crate::headless::{
@@ -27,6 +29,8 @@ pub enum ButtonVariant {
     Link,
     /// A keycap: square, monospace, pressed deeper (KeyCap).
     Key,
+    /// No frame, a leading left chevron; the label defaults to Back (BackButton).
+    Back,
 }
 
 /// The props of [`Button`].
@@ -70,7 +74,7 @@ fn colors(t: &Theme, variant: ButtonVariant) -> (AdaptiveColor, AdaptiveColor, A
     match variant {
         ButtonVariant::Default | ButtonVariant::Key => (t.background, t.foreground, t.border),
         ButtonVariant::Primary => (t.primary, t.primary_foreground, t.primary),
-        ButtonVariant::Ghost => (
+        ButtonVariant::Ghost | ButtonVariant::Back => (
             AdaptiveColor::TRANSPARENT,
             t.foreground,
             AdaptiveColor::TRANSPARENT,
@@ -96,7 +100,23 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
             1.0
         }
     };
-    let caption = text(props.label)
+    let words = move || {
+        let label = props.label.get();
+        if label.is_empty() && variant() == ButtonVariant::Back {
+            SharedString::from(copy::NAV_BACK)
+        } else {
+            label
+        }
+    };
+    let chevron = when(
+        move || variant() == ButtonVariant::Back,
+        move || {
+            canvas(move || paint(Glyph::ChevronLeft, 16.0, resolve(theme().foreground)))
+                .size(px(16.0))
+                .accessibility_elements_hidden(true)
+        },
+    );
+    let caption = text(words)
         .font_family(move || {
             if variant() == ButtonVariant::Key {
                 FONT_MONO.family
@@ -137,9 +157,9 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
         .disabled(props.disabled)
         .accessibility_label(move || {
             Some(if props.busy.get() {
-                format!("{}, {}", props.label.get(), copy::BUSY).into()
+                format!("{}, {}", words(), copy::BUSY).into()
             } else {
-                props.label.get()
+                words()
             })
         })
         .on_press(move || {
@@ -150,6 +170,7 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
         .flex_row()
         .items_center()
         .justify_center()
+        .gap(px(4.0))
         .h(move || px(metric().0))
         .min_w(move || {
             if variant() == ButtonVariant::Key {
@@ -173,12 +194,13 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
         .transition_all()
         .duration(QUICK_MS)
         .hover(move |s| match variant() {
-            ButtonVariant::Ghost => s.bg(move || theme().muted),
+            ButtonVariant::Ghost | ButtonVariant::Back => s.bg(move || theme().muted),
             ButtonVariant::Link => s.opacity(0.7),
             _ => s.border_color(move || theme().foreground),
         })
         .focus(focus_ring)
         .active(move |s| s.translate_y(px(depth())))
+        .child(chevron)
         .child(caption)
         .child(pulse);
     touch_target(face)
@@ -189,6 +211,12 @@ alias!(
     ButtonVariant::Link,
     #[doc = "A button that reads as a link: accent text, no frame."]
     LinkButton
+);
+alias!(
+    Button,
+    ButtonVariant::Back,
+    #[doc = "A back button: a left chevron and Back, no frame."]
+    BackButton
 );
 alias!(
     Button,
