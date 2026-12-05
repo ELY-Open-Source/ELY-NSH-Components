@@ -1,0 +1,12 @@
+{
+  "name": "ELY GALLERY",
+  "id": "com.elygpui.nsh.gallery",
+  "version": "0.1.0",
+  "build": 1,
+  "appearance": "system",
+  "rust": "../../crates/ely-nsh",
+  "theme": "../../crates/ely-nsh/themes/graphite.json",
+  "web": {
+    "host": "host.js"
+  }
+}

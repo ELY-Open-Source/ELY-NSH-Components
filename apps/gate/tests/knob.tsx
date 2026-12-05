@@ -1,4 +1,4 @@
-import { mount, signal, Text, View } from "nsh";
+import { mount, reduceMotion, signal, Text, View } from "nsh";
 import { Knob } from "ely-nsh";
 
 function Fixture() {
@@ -10,5 +10,8 @@ function Fixture() {
     </View>
   );
 }
+
+// The bench reads whether reduced motion would land its animations at once.
+console.log(`@@bench motion ${reduceMotion() ? "reduced" : "full"}`);
 
 mount(Fixture);

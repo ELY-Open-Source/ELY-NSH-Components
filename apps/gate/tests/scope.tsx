@@ -1,4 +1,4 @@
-import { mount, View } from "nsh";
+import { mount, reduceMotion, View } from "nsh";
 import { Oscilloscope } from "ely-nsh";
 
 const TAU = Math.PI * 2;
@@ -14,5 +14,8 @@ function Fixture() {
     </View>
   );
 }
+
+// The bench reads whether reduced motion would land its animations at once.
+console.log(`@@bench motion ${reduceMotion() ? "reduced" : "full"}`);
 
 mount(Fixture);

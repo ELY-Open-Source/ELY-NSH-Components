@@ -26,7 +26,7 @@ function page(start: number) {
   return { start, rows: Array.from({ length: end - start }, (_, k) => row(start + k)) };
 }
 
-export function Market() {
+export default function Market() {
   const held = signal(page(0));
   return (
     <View class="h-96 w-[506px] max-w-full">
