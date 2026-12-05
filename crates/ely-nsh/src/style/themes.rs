@@ -1,12 +1,11 @@
 //! The ten built-in themes (`themes/*.json`, written by `tools/themes/themes.py`) and their contrast floors.
 
-use std::sync::{
-    LazyLock, Mutex,
-    atomic::{AtomicU64, Ordering},
-};
+use std::sync::LazyLock;
+#[cfg(target_os = "linux")]
+use std::sync::Mutex;
 
 use nsh_base::Theme;
-use nsh_core::prelude::*;
+use nsh_core::{prelude::*, storage::Storage};
 
 use crate::omarchy;
 
@@ -76,11 +75,30 @@ pub const OMARCHY: &str = "omarchy";
 #[cfg(target_os = "linux")]
 static OMARCHY_THEME: Mutex<Option<Theme>> = Mutex::new(None);
 
-/// The theme last set; Omarchy's switches redraw the app only while it is `omarchy`.
-static CURRENT: Mutex<String> = Mutex::new(String::new());
+/// Where the chosen theme is kept, so every app restores it and choosing a built-in theme keeps following off.
+const SAVED: &str = "ely-nsh.theme";
 
-/// Counts `set` calls; an Omarchy read started before a later `set` is not drawn.
-static GENERATION: AtomicU64 = AtomicU64::new(0);
+/// How long one wait on Omarchy's switches lasts; the watch ends within it once its engine ends.
+#[cfg(target_os = "linux")]
+const POLL: std::time::Duration = std::time::Duration::from_millis(250);
+
+/// This engine's theme (NSH `global`, one per engine); Omarchy's session and theme are the process's.
+#[derive(Default, Clone)]
+struct Current {
+    /// The theme last set; Omarchy's switches redraw the app only while it is `omarchy`.
+    id: String,
+    /// Counts selections; an Omarchy read started before a later one is not drawn.
+    generation: u64,
+}
+
+fn current_id() -> String {
+    global::<Current>().with_untracked(|c| c.id.clone())
+}
+
+#[cfg(target_os = "linux")]
+fn generation() -> u64 {
+    global::<Current>().with_untracked(|c| c.generation)
+}
 
 /// The built-in themes, for TSX: `import { Themes } from "ely-nsh"`.
 #[module]
@@ -93,6 +111,11 @@ impl Themes {
         let built = THEMES.iter().map(|(id, _)| (*id).to_owned());
         let dynamic = omarchy::detected().then(|| OMARCHY.to_owned());
         dynamic.into_iter().chain(built).collect()
+    }
+
+    /// The current theme's id; empty until one is set or restored.
+    pub async fn current() -> String {
+        current_id()
     }
 
     /// Each theme's accent as `#rrggbb`, light or dark, in `ids()` order; Omarchy's is read off the engine thread.
@@ -115,79 +138,109 @@ impl Themes {
             .collect()
     }
 
-    /// Draws the app with theme `id`: bindings that read tokens update in place, no component is rebuilt.
+    /// Draws the app with theme `id` and keeps it for the next start: bindings that read tokens update in place, no component is rebuilt.
     /// While `omarchy` is the theme, Omarchy decides light or dark: apps leave `setColorScheme` alone; leaving it returns to the system's.
     // A task: NSH runs it inside the reactive runtime that `set_tokens` needs; a plain call has none.
     // Choosing a built-in theme turns Omarchy following off; choosing `omarchy` turns it back on.
     pub async fn set(id: String) -> Result<(), String> {
-        #[cfg(target_os = "linux")]
-        if id == OMARCHY && omarchy::detected() {
-            let generation = select(&id);
-            return set_omarchy(generation).await.map(|_| ());
+        if !apply(&id).await? {
+            log::info!("ely-nsh: theme {id} superseded; not saved");
+            return Ok(());
         }
-        let theme = theme(&id)?;
-        let left_omarchy = *CURRENT.lock().expect("current theme lock") == OMARCHY;
-        select(&id);
-        log::info!("ely-nsh: theme {id}");
-        set_tokens(theme.into_tokens());
-        if left_omarchy {
-            set_color_scheme(nsh_core::platform::Appearance::System);
-        }
-        Ok(())
+        Storage::set_item(SAVED, id.as_str()).map_err(|e| format!("saving theme {id}: {e:?}"))
     }
 }
 
-/// Makes `id` the current theme; returns the generation an Omarchy read must still match to be drawn.
-fn select(id: &str) -> u64 {
-    CURRENT
-        .lock()
-        .expect("current theme lock")
-        .replace_range(.., id);
-    GENERATION.fetch_add(1, Ordering::SeqCst) + 1
-}
-
-/// Each engine's setup (`Registry::setup`): in an Omarchy session every app starts on `omarchy` and follows its switches.
-pub fn setup() {
+/// Draws `id`; `false` when a later selection superseded it before it was drawn.
+async fn apply(id: &str) -> Result<bool, String> {
     #[cfg(target_os = "linux")]
-    if omarchy::detected() {
-        let generation = select(OMARCHY);
-        spawn(async move {
-            if let Err(e) = set_omarchy(generation).await {
-                log::error!("ely-nsh: omarchy theme not drawn: {e}");
-            }
-            let e = follow_omarchy().await;
-            log::error!("ely-nsh: following omarchy stopped: {e}");
-        });
+    if id == OMARCHY && omarchy::detected() {
+        let generation = select(id);
+        return set_omarchy(generation).await;
     }
+    let theme = theme(id)?;
+    let left_omarchy = current_id() == OMARCHY;
+    select(id);
+    log::info!("ely-nsh: theme {id}");
+    set_tokens(theme.into_tokens());
+    if left_omarchy {
+        set_color_scheme(nsh_core::platform::Appearance::System);
+    }
+    Ok(true)
 }
 
-/// Waits on inotify off the engine thread; each finished switch reads and draws the new theme. Returns only its error.
+/// Makes `id` this engine's theme; returns the generation an Omarchy read must still match to be drawn.
+fn select(id: &str) -> u64 {
+    let state = global::<Current>();
+    state.update(|c| {
+        c.id = id.to_owned();
+        c.generation += 1;
+    });
+    state.with_untracked(|c| c.generation)
+}
+
+/// Each engine's setup (`Registry::setup`): a task restores the saved theme; in an Omarchy session, with none saved or `omarchy` saved, it follows Omarchy.
+// NSH runs setups before the app's storage is installed, so the storage is read in the task, which runs once the engine does.
+pub fn setup() {
+    spawn(async move {
+        let saved = Storage::get_item(SAVED);
+        let follow = omarchy::detected() && saved.as_deref().is_none_or(|id| id == OMARCHY);
+        if let Some(id) = saved.as_deref().filter(|_| !follow) {
+            match theme(id) {
+                Ok(theme) => {
+                    select(id);
+                    set_tokens(theme.into_tokens());
+                    log::info!("ely-nsh: theme {id} (saved)");
+                }
+                Err(e) => log::error!("ely-nsh: saved theme not restored: {e}"),
+            }
+        }
+        #[cfg(target_os = "linux")]
+        if omarchy::detected() {
+            let first = follow.then(|| select(OMARCHY));
+            let e = follow_omarchy(first).await;
+            log::error!("ely-nsh: following omarchy stopped: {e}");
+        }
+    });
+}
+
+/// Waits on inotify off the engine thread; each finished switch reads and draws the new theme while `omarchy` is this engine's theme. Returns only its error.
 #[cfg(target_os = "linux")]
-async fn follow_omarchy() -> String {
-    match watch_omarchy().await {
+async fn follow_omarchy(first: Option<u64>) -> String {
+    match watch_omarchy(first).await {
         Ok(never) => match never {},
         Err(e) => e,
     }
 }
 
 #[cfg(target_os = "linux")]
-async fn watch_omarchy() -> Result<std::convert::Infallible, String> {
-    let mut watch = omarchy::Watch::new()?;
+async fn watch_omarchy(first: Option<u64>) -> Result<std::convert::Infallible, String> {
+    // Watching starts before the first read, so a switch during that read is seen; finding the name file reads the script, off the engine thread.
+    let mut watch = blocking(omarchy::Watch::new)
+        .await
+        .map_err(|e| format!("omarchy watch: {e}"))??;
+    if let Some(generation) = first
+        && let Err(e) = set_omarchy(generation).await
+    {
+        log::error!("ely-nsh: omarchy theme not drawn: {e}");
+    }
     loop {
         let (back, seen) = blocking(move || {
-            let seen = watch.wait();
+            let seen = watch.wait_for(POLL);
             (watch, seen)
         })
         .await
         .map_err(|e| format!("omarchy watch: {e}"))?;
         watch = back;
-        seen?;
+        if !seen? {
+            continue;
+        }
         let start = std::time::Instant::now();
-        if *CURRENT.lock().expect("current theme lock") != OMARCHY {
+        if current_id() != OMARCHY {
             log::info!("ely-nsh: omarchy switched; not followed");
             continue;
         }
-        if set_omarchy(GENERATION.load(Ordering::SeqCst)).await? {
+        if set_omarchy(generation()).await? {
             log::info!(
                 "ely-nsh: omarchy switch drawn in {} ms",
                 start.elapsed().as_millis()
@@ -196,7 +249,7 @@ async fn watch_omarchy() -> Result<std::convert::Infallible, String> {
     }
 }
 
-/// Reads Omarchy's theme off the engine thread and draws it in its mode, unless a `set` came after `generation`.
+/// Reads Omarchy's theme off the engine thread and draws it in its mode, unless a selection came after `generation`.
 #[cfg(target_os = "linux")]
 async fn set_omarchy(generation: u64) -> Result<bool, String> {
     use nsh_core::platform::Appearance;
@@ -205,7 +258,7 @@ async fn set_omarchy(generation: u64) -> Result<bool, String> {
         .await
         .map_err(|e| format!("omarchy read: {e}"))?;
     *OMARCHY_THEME.lock().expect("omarchy theme lock") = Some(theme.clone());
-    if GENERATION.load(Ordering::SeqCst) != generation {
+    if self::generation() != generation {
         log::info!("ely-nsh: omarchy read superseded by a later theme");
         return Ok(false);
     }
@@ -351,17 +404,6 @@ mod tests {
         assert_eq!(Themes::floors().len(), TEXT.len() + GRAPHICS.len());
         assert!(theme("neon").unwrap_err().contains("no theme neon"));
         assert!(theme("moss").is_ok());
-    }
-
-    #[test]
-    fn an_unknown_id_keeps_the_current_theme_and_each_set_supersedes_earlier_reads() {
-        let first = select(OMARCHY);
-        let set = std::pin::pin!(Themes::set("neon".to_owned()));
-        let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
-        assert!(matches!(set.poll(&mut cx), std::task::Poll::Ready(Err(_))));
-        assert_eq!(*CURRENT.lock().unwrap(), OMARCHY);
-        assert_eq!(GENERATION.load(Ordering::SeqCst), first);
-        assert!(select("paper") > first);
     }
 
     #[test]

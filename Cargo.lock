@@ -280,6 +280,7 @@ name = "ely-nsh"
 version = "0.1.0"
 dependencies = [
  "inotify",
+ "libc",
  "log",
  "nsh-base",
  "nsh-core",

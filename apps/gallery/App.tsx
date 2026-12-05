@@ -1,4 +1,4 @@
-import { colorScheme, computed, effect, type JSX, List, mount, platform, Scroll, setColorScheme, signal, Storage, Text, token, View, windowSize } from "nsh";
+import { colorScheme, computed, effect, type JSX, List, mount, platform, Scroll, setColorScheme, signal, Text, token, untracked, View, windowSize } from "nsh";
 import { Themes } from "ely-nsh";
 import { createNavStack, NavPage, NavStack } from "nsh/base";
 import { isAvailable as hasWindow, Window } from "nsh/desktop";
@@ -27,21 +27,12 @@ const nav = createNavStack<Route>([{ name: "index" }]);
 
 // Omarchy's theme brings its own light or dark, so the appearance choice waits while it is the theme.
 const omarchy = () => theme() === "omarchy";
-// The saved choice, else the first theme: Omarchy's in its session. Choosing a built-in theme turns following off.
-Storage.getItem("theme").then((saved) => {
-  if (saved && !themeIds.includes(saved)) console.error(`gallery: saved theme ${saved} is gone; using ${themeIds[0]}`);
-  theme.set(saved && themeIds.includes(saved) ? saved : themeIds[0]);
-});
-// The appearance applies once the theme has landed: leaving Omarchy hands light and dark back to the system first.
+// The library restores the saved choice (Omarchy's in its session when none is saved); the gallery only shows it. Choosing a built-in theme turns following off.
+Themes.current().then((id) => theme.set(id || themeIds[0]));
+// A changed appearance applies at once unless Omarchy decides it.
 effect(() => {
-  const id = theme();
   const chosen = scheme();
-  if (id === null) return;
-  Themes.set(id)
-    .then(() => {
-      if (theme() === id && id !== "omarchy") setColorScheme(chosen);
-    })
-    .catch((error) => console.error(`gallery: theme ${id} failed`, error));
+  if (untracked(theme) !== null && !untracked(omarchy)) setColorScheme(chosen);
 });
 effect(() => {
   const dark = colorScheme() === "dark";
@@ -50,9 +41,14 @@ effect(() => {
     .catch((error) => console.error("gallery: theme accents failed", error));
 });
 
+// The appearance applies once the theme has landed: leaving Omarchy hands light and dark back to the system first.
 function chooseTheme(id: string) {
   theme.set(id);
-  Storage.setItem("theme", id).catch((error) => console.error(`gallery: saving theme ${id} failed`, error));
+  Themes.set(id)
+    .then(() => {
+      if (theme() === id && id !== "omarchy") setColorScheme(scheme());
+    })
+    .catch((error) => console.error(`gallery: theme ${id} failed`, error));
 }
 
 function themeName(id: string) {

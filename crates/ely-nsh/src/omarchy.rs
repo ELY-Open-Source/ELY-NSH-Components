@@ -94,20 +94,34 @@ impl Watch {
         })
     }
 
-    /// Blocks until the next finished switch.
-    pub fn wait(&mut self) -> Result<(), String> {
-        let mut buffer = [0u8; 4096];
-        loop {
-            let events = self
-                .inotify
-                .read_events_blocking(&mut buffer)
-                .map_err(|e| format!("inotify read: {e}"))?;
-            if events
-                .into_iter()
-                .any(|e| e.name == Some(self.name.as_os_str()))
-            {
-                return Ok(());
+    /// Waits up to `timeout` for a finished switch: `true` when one landed. Bounded, so a watch ends with the task that polls it.
+    pub fn wait_for(&mut self, timeout: std::time::Duration) -> Result<bool, String> {
+        use std::os::fd::AsRawFd;
+        let mut ready = libc::pollfd {
+            fd: self.inotify.as_raw_fd(),
+            events: libc::POLLIN,
+            revents: 0,
+        };
+        let ms = i32::try_from(timeout.as_millis()).map_err(|e| format!("timeout: {e}"))?;
+        // SAFETY: one valid pollfd, owned here for the call.
+        let n = unsafe { libc::poll(&mut ready, 1, ms) };
+        if n < 0 {
+            let e = std::io::Error::last_os_error();
+            if e.kind() == std::io::ErrorKind::Interrupted {
+                return Ok(false);
             }
+            return Err(format!("inotify poll: {e}"));
+        }
+        if n == 0 {
+            return Ok(false);
+        }
+        let mut buffer = [0u8; 4096];
+        match self.inotify.read_events(&mut buffer) {
+            Ok(events) => Ok(events
+                .into_iter()
+                .any(|e| e.name == Some(self.name.as_os_str()))),
+            Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => Ok(false),
+            Err(e) => Err(format!("inotify read: {e}")),
         }
     }
 }
@@ -197,7 +211,10 @@ mod tests {
         let (sent, seen) = std::sync::mpsc::channel();
         let waiter = std::thread::spawn(move || {
             for _ in 0..2 {
-                watch.wait().unwrap();
+                while !watch
+                    .wait_for(std::time::Duration::from_millis(50))
+                    .unwrap()
+                {}
                 sent.send(()).unwrap();
             }
         });
@@ -207,20 +224,10 @@ mod tests {
             seen.recv_timeout(quiet).is_err(),
             "another file is not a switch"
         );
-        std::fs::write(
-            &file,
-            "tokyo-night
-",
-        )
-        .unwrap();
+        std::fs::write(&file, "tokyo-night\n").unwrap();
         seen.recv_timeout(std::time::Duration::from_secs(2))
             .unwrap();
-        std::fs::write(
-            dir.join("next.name"),
-            "nord
-",
-        )
-        .unwrap();
+        std::fs::write(dir.join("next.name"), "nord\n").unwrap();
         std::fs::rename(dir.join("next.name"), &file).unwrap();
         seen.recv_timeout(std::time::Duration::from_secs(2))
             .unwrap();

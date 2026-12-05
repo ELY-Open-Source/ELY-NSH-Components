@@ -14,6 +14,7 @@ log.workspace = true
 # Omarchy theme switches (A50); the version NSH's own workspace uses.
 [target.'cfg(target_os = "linux")'.dependencies]
 inotify = "0.11"
+libc = "0.2"
 
 [dev-dependencies]
 # Prop specs carry their TypeScript types only with declarations (acceptance #9).

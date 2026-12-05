@@ -33,9 +33,32 @@ describe("gallery", () => {
     await app.back();
     await app.waitFor("role:button[IconButton]");
   });
+
+  test("a chosen theme is saved, so turning Omarchy following off lasts", async () => {
+    const app = await open("./App.tsx", { platform: "macos", width: 1200, height: 800, storage: { "ely-nsh.theme": "slate" } });
+    await app.waitFor("role:radio[Paper]");
+    await app.press("role:radio[Paper]");
+    await app.waitUntil(() => app.storage()["ely-nsh.theme"] === "paper");
+  });
 });
 
 describe("themes", () => {
+  test("an unknown theme is refused and the current one stays", async () => {
+    const app = await open("./tests/theme.tsx");
+    await app.press("role:button[MOSS]");
+    await app.waitFor("text:c=moss");
+    await app.press("role:button[NEON]");
+    await app.waitFor("text:r=1");
+    expect(read(app, "c=")).toBe("c=moss");
+    expect(app.storage()["ely-nsh.theme"]).toBe("moss");
+  });
+
+  test("the saved theme is restored before the app draws", async () => {
+    const app = await open("./tests/theme.tsx", { storage: { "ely-nsh.theme": "rust" } });
+    await app.waitFor("text:c=rust");
+    expect(read(app, "b=")).toBe("b=1");
+  });
+
   test("a theme switch repaints in place and keeps component state", async () => {
     const app = await open("./tests/theme.tsx");
     await app.drag("label:F", { x: 0, y: -40 });
