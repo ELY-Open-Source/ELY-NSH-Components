@@ -4,10 +4,11 @@ use std::rc::Rc;
 
 use nsh_core::{AccessibilityActionDef, AccessibilityValue, prelude::*};
 
-use super::{keys::bind_while, range::ValueRange};
-
-pub const SETTLE_MS: f32 = 160.0;
-const HOLD_MS: f32 = 120.0;
+use super::{
+    keys::bind_while,
+    motion::{QUICK_MS, SETTLE_MS, animate, ease_out},
+    range::ValueRange,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Key {
@@ -60,12 +61,11 @@ impl DragModel {
         self.drag.interpolate(&xs, &ys)
     }
 
-    pub fn go(&self, range: ValueRange, travel: f32, value: f64, animate: bool) {
+    pub fn go(&self, range: ValueRange, travel: f32, value: f64, eased: bool) {
         let value = range.snap(value);
         let to = offset(range, travel, value);
-        if animate && !reduce_motion() {
-            self.drag
-                .timing(to, SETTLE_MS, Easing::Curve(Curve::Cubic, EaseMode::Out));
+        if eased {
+            animate(self.drag, to, SETTLE_MS, ease_out());
         } else {
             self.drag.set(to);
         }
@@ -74,11 +74,7 @@ impl DragModel {
 
     fn hold(&self, on: bool) {
         let to = if on { 1.0 } else { 0.0 };
-        if reduce_motion() {
-            self.held.set(to);
-        } else {
-            self.held.timing(to, HOLD_MS, Easing::EaseOut);
-        }
+        animate(self.held, to, QUICK_MS, ease_out());
     }
 
     fn release(&self, range: ValueRange, travel: f32, e: &PanEvent) -> Option<f64> {

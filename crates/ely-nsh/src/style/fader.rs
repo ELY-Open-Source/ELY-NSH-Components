@@ -9,6 +9,7 @@ use super::{
     segment::Readout,
     tokens::{LINE, RADIUS_LARGE, SPACE_SMALL, Size},
 };
+use crate::headless::motion::QUICK_MS;
 use crate::headless::{drag::DragModel, range::ValueRange};
 
 /// The look of a [`Fader`].
@@ -166,7 +167,7 @@ pub fn Fader(props: FaderProps, cx: Scope<FaderEvent>) -> impl IntoElement {
         .border_color(AdaptiveColor::TRANSPARENT)
         .focus(|s| s.border_color(move || theme().ring))
         .transition_colors()
-        .duration(120.0)
+        .duration(QUICK_MS)
         .child(
             canvas(move || slide(model, range(), dims()))
                 .w(move || px(dims().width))
