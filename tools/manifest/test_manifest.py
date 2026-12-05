@@ -20,10 +20,15 @@ class ManifestTest(unittest.TestCase):
 
     def test_deps_come_from_base_constructors_and_types(self):
         base = ["Knob", "Fader", "Button"]
-        self.assertEqual(manifest.deps_of(["knob", "FaderProps", "Button", "ButtonVariant"], base, "Panel"),
+        self.assertEqual(manifest.deps_of(["knob", "FaderProps", "Button", "ButtonVariant"], [], base, "Panel"),
                          ["Button", "Fader", "Knob"])
         with self.assertRaises(SystemExit):
-            manifest.deps_of(["painter"], base, "Panel")
+            manifest.deps_of(["painter"], [], base, "Panel")
+
+    def test_style_imports_count_only_from_the_components_own_module(self):
+        base = ["IconButton", "Label"]
+        style = ["icon_button::icon_button", "typography::label", "adapt::touch_target"]
+        self.assertEqual(manifest.deps_of([], style, base, "TextField"), ["IconButton"])
 
     def test_scan_finds_the_crate_components(self):
         found = manifest.components([entry.name for entry in manifest.read_list()[:360]])

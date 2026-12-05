@@ -68,13 +68,14 @@ def scan() -> list[dict]:
     return json.loads(done.stdout)
 
 
-def deps_of(names: list[str], base: list[str], own: str) -> list[str]:
-    """The base components behind a file's `base::` names: a constructor (`knob`) or a type (`Knob`, `KnobProps`)."""
+def deps_of(names: list[str], style: list[str], base: list[str], own: str) -> list[str]:
+    """The base components behind a file's `base::` names and its style-layer imports (`module::name`): a constructor (`knob`) or a type (`Knob`, `KnobProps`), imported from that component's own module; other style imports are helpers."""
     known = {snake(n): n for n in base} | {f"{n}{s}": n for n in base for s in ("", "Props", "Variant", "Event")}
     strange = sorted(set(names) - set(known))
     if strange:
         raise SystemExit(f"manifest: {own} names base::{strange[0]}, which is no base component")
-    return sorted({known[name] for name in names} - {own})
+    imported = [name for module, _, name in (s.partition("::") for s in style) if name in known and module == snake(known[name])]
+    return sorted({known[name] for name in [*names, *imported]} - {own})
 
 
 def components(base: list[str]) -> dict[str, Found]:
@@ -84,7 +85,7 @@ def components(base: list[str]) -> dict[str, Found]:
         name = item["name"]
         if name in found:
             raise SystemExit(f"manifest: {name} is defined in {found[name].path} and {item['source']}")
-        found[name] = Found(ROOT / item["source"], deps_of(item["base"], base, name), item["alias_of"])
+        found[name] = Found(ROOT / item["source"], deps_of(item["base"], item["style"], base, name), item["alias_of"])
     for name, item in found.items():
         if item.alias_of and (item.alias_of not in found or found[item.alias_of].alias_of):
             raise SystemExit(f"manifest: alias {name} names {item.alias_of}, which is no component")

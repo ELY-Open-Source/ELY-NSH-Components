@@ -26,6 +26,24 @@ pub enum Glyph {
 }
 
 impl Glyph {
+    /// Every glyph, in the enum's order.
+    pub const ALL: [Glyph; 14] = [
+        Glyph::Plus,
+        Glyph::Minus,
+        Glyph::Close,
+        Glyph::Check,
+        Glyph::Copy,
+        Glyph::ChevronDown,
+        Glyph::Play,
+        Glyph::Pause,
+        Glyph::Stop,
+        Glyph::Record,
+        Glyph::More,
+        Glyph::Search,
+        Glyph::Eye,
+        Glyph::EyeOff,
+    ];
+
     /// What screen readers say for a button showing only this glyph.
     pub fn name(self) -> &'static str {
         match self {
@@ -132,22 +150,7 @@ mod tests {
 
     #[test]
     fn every_glyph_draws() {
-        for glyph in [
-            Glyph::Plus,
-            Glyph::Minus,
-            Glyph::Close,
-            Glyph::Check,
-            Glyph::Copy,
-            Glyph::ChevronDown,
-            Glyph::Play,
-            Glyph::Search,
-            Glyph::Eye,
-            Glyph::EyeOff,
-            Glyph::Pause,
-            Glyph::Stop,
-            Glyph::Record,
-            Glyph::More,
-        ] {
+        for glyph in Glyph::ALL {
             assert_ne!(
                 format!("{:?}", paint(glyph, 16.0, Hsla::default())),
                 format!("{:?}", Painter::new()),

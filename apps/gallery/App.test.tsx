@@ -13,7 +13,7 @@ describe("gallery", () => {
   test("a desktop index opens each demo on the stage, the latest pick winning", async () => {
     const app = await open("./App.tsx", { platform: "macos", width: 1200, height: 800 });
     await app.waitFor("role:button[Save]");
-    for (const name of ["Button", "IconButton", "ToggleButton", "HoldButton", "CopyButton"]) {
+    for (const name of ["Button", "IconButton", "ToggleButton", "HoldButton", "TextField"]) {
       expect(app.shows(`role:button[${name}]`)).toBe(true);
     }
     await app.press("role:button[ToggleButton]");

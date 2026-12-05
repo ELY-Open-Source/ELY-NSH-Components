@@ -21,9 +21,18 @@ pub use style::{
         CloseButton, FloatingActionButton, IconButton, IconButtonEvent, IconButtonProps,
         IconButtonVariant,
     },
+    inline_edit::{InlineEdit, InlineEditEvent, InlineEditProps, InlineEditVariant},
     knob::{Knob, KnobEvent, KnobProps, KnobVariant},
+    masked_input::{MaskedInput, MaskedInputEvent, MaskedInputProps, MaskedInputVariant},
     oscilloscope::{Oscilloscope, OscilloscopeProps, OscilloscopeVariant},
+    otp_input::{OtpInput, OtpInputEvent, OtpInputProps, OtpInputVariant, PinInput},
     split_button::{SplitButton, SplitButtonEvent, SplitButtonProps, SplitButtonVariant},
+    tag_input::{TagInput, TagInputEvent, TagInputProps, TagInputVariant},
+    text_area::{AutoGrowInput, TextArea, TextAreaEvent, TextAreaProps, TextAreaVariant},
+    text_field::{
+        EmailField, InputAffix, PasswordField, PhoneField, SearchField, TextField, TextFieldEvent,
+        TextFieldProps, TextFieldVariant, UrlField,
+    },
     themes::Themes,
     toggle_button::{ToggleButton, ToggleButtonEvent, ToggleButtonProps, ToggleButtonVariant},
 };
@@ -48,6 +57,20 @@ fn native(registry: &mut Registry) {
         .register::<LoadingButton>()
         .register::<KeyCap>()
         .register::<CloseButton>()
+        .register::<TextField>()
+        .register::<PasswordField>()
+        .register::<SearchField>()
+        .register::<EmailField>()
+        .register::<PhoneField>()
+        .register::<UrlField>()
+        .register::<InputAffix>()
+        .register::<TextArea>()
+        .register::<AutoGrowInput>()
+        .register::<OtpInput>()
+        .register::<PinInput>()
+        .register::<MaskedInput>()
+        .register::<InlineEdit>()
+        .register::<TagInput>()
         .register::<Knob>()
         .register::<Fader>()
         .register::<Oscilloscope>()

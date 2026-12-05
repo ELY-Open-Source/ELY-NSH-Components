@@ -29,9 +29,9 @@ fn relative(path: &Path, root: &Path) -> String {
         .replace('\\', "/")
 }
 
-/// The `base::` names a file uses: `crate::base::x` and `base::x` after `use crate::base`.
+/// The `base::` names a file uses (`crate::base::x`, `base::x` after `use crate::base`), and the `module::name` pairs it imports from the style layer (`super::m::x`, `crate::style::m::x`).
 #[derive(Default)]
-struct BaseNames(BTreeSet<String>);
+struct BaseNames(BTreeSet<String>, BTreeSet<String>);
 
 impl<'a> Visit<'a> for BaseNames {
     fn visit_path(&mut self, path: &'a syn::Path) {
@@ -60,6 +60,11 @@ impl<'a> Visit<'a> for BaseNames {
             if let Some(rest) = full.strip_prefix("crate::base::") {
                 self.0
                     .insert(rest.split("::").next().unwrap_or(rest).to_owned());
+            } else if full.starts_with("super::") || full.starts_with("crate::style::") {
+                let tail: Vec<&str> = full.rsplitn(3, "::").take(2).collect();
+                if let [name, module] = tail[..] {
+                    self.1.insert(format!("{module}::{name}"));
+                }
             }
         }
     }
@@ -88,6 +93,7 @@ fn scan(root: &Path) -> Result<Value, String> {
                 "source": relative(&sources[c.file].path, root),
                 "alias_of": c.alias_of,
                 "base": names.0,
+                "style": names.1,
             })
         })
         .collect();
