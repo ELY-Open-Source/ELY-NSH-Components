@@ -4,7 +4,7 @@ pub mod codes;
 pub mod dialog;
 pub mod drag;
 pub mod intent;
-mod keys;
+pub(crate) mod keys;
 pub mod mask;
 pub mod menu;
 pub mod motion;

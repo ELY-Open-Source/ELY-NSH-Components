@@ -17,6 +17,7 @@ pub use style::{
     barcode::{Barcode, BarcodeProps, BarcodeVariant, QrCode},
     button::{Button, ButtonEvent, ButtonProps, ButtonVariant, KeyCap, LinkButton, LoadingButton},
     button_group::{ButtonGroup, ButtonGroupProps, ButtonGroupVariant, GroupAxis},
+    card::{Card, CardProps, CardVariant, Frame, Panel},
     cascader::{Cascader, CascaderEvent, CascaderProps, CascaderVariant},
     checkbox::{Checkbox, CheckboxEvent, CheckboxProps, CheckboxVariant, ToggleChip},
     checkbox_group::{
@@ -27,6 +28,7 @@ pub use style::{
     code::{Code, CodeProps, CodeVariant, Kbd},
     code_block::{CodeBlock, CodeBlockEvent, CodeBlockProps, CodeBlockVariant},
     combobox::{Combobox, ComboboxEvent, ComboboxProps, ComboboxVariant, MultiSelect},
+    container::{Container, ContainerProps},
     copy_button::{CopyButton, CopyButtonEvent, CopyButtonProps, CopyButtonVariant},
     counter::{Counter, CounterProps},
     data_table::{DataTable, DataTableEvent, DataTableProps, DataTableVariant},
@@ -34,6 +36,7 @@ pub use style::{
     empty_state::{EmptyState, EmptyStateEvent, EmptyStateProps},
     fader::{Fader, FaderEvent, FaderProps, FaderVariant},
     glyph::Glyph,
+    grid::{Grid, GridProps},
     highlight::{Highlight, HighlightProps},
     hold_button::{HoldButton, HoldButtonEvent, HoldButtonProps, HoldButtonVariant},
     icon::{Icon, IconProps},
@@ -62,6 +65,8 @@ pub use style::{
     radio_group::{RadioCard, RadioGroup, RadioGroupEvent, RadioGroupProps, RadioGroupVariant},
     rating::{Rating, RatingEvent, RatingProps, RatingVariant},
     relative_time::{RelativeTime, RelativeTimeProps},
+    safe_area::{SafeArea, SafeAreaProps},
+    scroll_area::{ScrollArea, ScrollAreaProps, ScrollAreaVariant},
     scrubbable_number::{ScrubbableNumber, ScrubbableNumberEvent, ScrubbableNumberProps},
     segmented_control::{
         SegmentedControl, SegmentedControlEvent, SegmentedControlProps, SegmentedControlVariant,
@@ -69,8 +74,10 @@ pub use style::{
     select::{NativeSelect, Select, SelectEvent, SelectProps, SelectVariant},
     skeleton::{Skeleton, SkeletonProps, SkeletonVariant},
     slider::{RangeSlider, Slider, SliderEvent, SliderProps, SliderVariant, VerticalSlider},
+    spacer::{Divider, Spacer, SpacerProps, SpacerVariant},
     spinner::{Spinner, SpinnerProps},
     split_button::{SplitButton, SplitButtonEvent, SplitButtonProps, SplitButtonVariant},
+    stack::{Box, Center, HStack, Stack, StackProps, StackVariant, VStack},
     status_dot::{LedIndicator, Status, StatusDot, StatusDotProps, StatusDotVariant},
     swatch_picker::{
         ColorSwatchPicker, ColorSwatchPickerEvent, ColorSwatchPickerProps,
@@ -197,6 +204,20 @@ fn native(registry: &mut Registry) {
         .register::<Icon>()
         .register::<Logo>()
         .register::<VideoFrame>()
+        .register::<Box>()
+        .register::<Stack>()
+        .register::<HStack>()
+        .register::<VStack>()
+        .register::<Grid>()
+        .register::<Spacer>()
+        .register::<Divider>()
+        .register::<Container>()
+        .register::<Center>()
+        .register::<ScrollArea>()
+        .register::<SafeArea>()
+        .register::<Panel>()
+        .register::<Card>()
+        .register::<Frame>()
         .register::<Link>()
         .register::<Knob>()
         .register::<Fader>()

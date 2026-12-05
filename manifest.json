@@ -998,6 +998,146 @@
     "test": "apps/gallery/tests/VideoFrame.test.tsx"
   },
   {
+    "id": "0097",
+    "name": "Box",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "Stack",
+    "source": "crates/ely-nsh/src/style/stack.rs",
+    "demo": "apps/gallery/demos/Box.tsx",
+    "test": "apps/gallery/tests/Box.test.tsx"
+  },
+  {
+    "id": "0098",
+    "name": "Stack",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/stack.rs",
+    "demo": "apps/gallery/demos/Stack.tsx",
+    "test": "apps/gallery/tests/Stack.test.tsx"
+  },
+  {
+    "id": "0099",
+    "name": "HStack",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "Stack",
+    "source": "crates/ely-nsh/src/style/stack.rs",
+    "demo": "apps/gallery/demos/HStack.tsx",
+    "test": "apps/gallery/tests/HStack.test.tsx"
+  },
+  {
+    "id": "0100",
+    "name": "VStack",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "Stack",
+    "source": "crates/ely-nsh/src/style/stack.rs",
+    "demo": "apps/gallery/demos/VStack.tsx",
+    "test": "apps/gallery/tests/VStack.test.tsx"
+  },
+  {
+    "id": "0101",
+    "name": "Grid",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/grid.rs",
+    "demo": "apps/gallery/demos/Grid.tsx",
+    "test": "apps/gallery/tests/Grid.test.tsx"
+  },
+  {
+    "id": "0102",
+    "name": "Spacer",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/spacer.rs",
+    "demo": "apps/gallery/demos/Spacer.tsx",
+    "test": "apps/gallery/tests/Spacer.test.tsx"
+  },
+  {
+    "id": "0103",
+    "name": "Divider",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "Spacer",
+    "source": "crates/ely-nsh/src/style/spacer.rs",
+    "demo": "apps/gallery/demos/Divider.tsx",
+    "test": "apps/gallery/tests/Divider.test.tsx"
+  },
+  {
+    "id": "0104",
+    "name": "Container",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/container.rs",
+    "demo": "apps/gallery/demos/Container.tsx",
+    "test": "apps/gallery/tests/Container.test.tsx"
+  },
+  {
+    "id": "0105",
+    "name": "Center",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "Stack",
+    "source": "crates/ely-nsh/src/style/stack.rs",
+    "demo": "apps/gallery/demos/Center.tsx",
+    "test": "apps/gallery/tests/Center.test.tsx"
+  },
+  {
+    "id": "0106",
+    "name": "ScrollArea",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/scroll_area.rs",
+    "demo": "apps/gallery/demos/ScrollArea.tsx",
+    "test": "apps/gallery/tests/ScrollArea.test.tsx"
+  },
+  {
+    "id": "0107",
+    "name": "SafeArea",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/safe_area.rs",
+    "demo": "apps/gallery/demos/SafeArea.tsx",
+    "test": "apps/gallery/tests/SafeArea.test.tsx"
+  },
+  {
+    "id": "0108",
+    "name": "Panel",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "Card",
+    "source": "crates/ely-nsh/src/style/card.rs",
+    "demo": "apps/gallery/demos/Panel.tsx",
+    "test": "apps/gallery/tests/Panel.test.tsx"
+  },
+  {
+    "id": "0109",
+    "name": "Card",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/card.rs",
+    "demo": "apps/gallery/demos/Card.tsx",
+    "test": "apps/gallery/tests/Card.test.tsx"
+  },
+  {
+    "id": "0110",
+    "name": "Frame",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "Card",
+    "source": "crates/ely-nsh/src/style/card.rs",
+    "demo": "apps/gallery/demos/Frame.tsx",
+    "test": "apps/gallery/tests/Frame.test.tsx"
+  },
+  {
     "id": "0141",
     "name": "DataTable",
     "domain": "通用",
