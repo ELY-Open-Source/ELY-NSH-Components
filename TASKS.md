@@ -50,6 +50,7 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 
 - A35 用户决定（2026-12-05）：A32、A34 先跳过，用 NSH 现有能力绕过；先全部做完，最后统一测试。A32：Android 上 Dialog 改用 `overlay()` 呈现（`nsh_core::element::os()`），其余平台仍用原生模态，保留焦点陷阱与读屏模态；Android 上读屏可到达背景，焦点不受限（Android 的 Tab 本就不移动焦点，A20）。A34：nsh.json `web.host` 模块在页面加一张样式表，`.nsh-scroll.nsh-ox { overscroll-behavior-y: auto }`、`.nsh-scroll.nsh-oy { overscroll-behavior-x: auto }`：单轴滚动视图把另一轴的滑动交给父级，与原生一致；页面外层 `.nsh-page { overscroll-behavior: none }` 不变，滑动不会传到浏览器；headless 运行没有页面，模块跳过。每个打包到 web 的应用都带这个模块。开发期间只跑编译、clippy、单元测试；设备测量、截图、基准、`nsh test` 界面测试并入 §8 统一测试。
 - A36 字体与文档语言：Geist 与 Geist Mono（SIL OFL 1.1，`crates/ely-nsh/assets/fonts`，许可证随字体发布）以 WOFF2 入库，四个字重 Light/Regular/Medium/Bold 与 Mono Regular/Medium；`style::typography` 的 label、title、body、value 四个文字角色统一字体、字号、字重与明度。Tailwind 类 `font-sans`、`font-mono` 取主题的字体 token，T3 的主题设为 Geist、Geist Mono。`docs/` 下的规范用英文；README 中英双语（T9.1）。
+- A37 多级菜单（T2.4）：nsh-base 的 `Submenu` 在指针进入时立即开、`MenuItem` 进入时立即关，没有延时与安全三角区的接口（`MenuContext` 不公开），所以本库的菜单在 T5 用 NSH 的 `overlay()` 与锚点自建，状态由 `headless::menu::MenuAim` 驱动。开启延时 150ms，关闭延时 300ms（PRD 未给数值，取常见值）。安全三角区以上一次指针位置为顶点、子菜单朝向父菜单一侧的上下角为底；指针落在三角形内时，保持子菜单 B 打开，途经的菜单项等指针停下 300ms 后才接管。键盘：上下移动并循环，Home/End，右开左关，Enter/Space 选择，Escape 关闭。
 ## 0 启动
 
 - [x] T0.1 创建 public 仓库 `ELY-Open-Source/ELY-NSH-Components`；`git init`；`.gitignore`。
@@ -75,7 +76,7 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 - [~] T2.1 风格 token 与设计规范：`style/tokens.rs` 补全（4px 网格、1px 细线、内外边距 1.5 倍、字号/字重/明度阶梯、圆角 ≤ 8px、单色底 + 一个强调色）；开源 grotesk + mono 字体入库；`docs/design-spec.md`：布局与信息（禁大框套小框、嵌套卡片、多余分割线、标语、副标题、次级标签、解释性文字；层级靠对齐与间距）、物理控件隐喻、风格禁令（渐变、高饱和、霓虹、重阴影与复杂阴影卡片、装饰插画、TE 商标/产品名/专有字体/界面复刻）、真实渲染验收流程。
 - [~] T2.2 动效与帧率：`headless/motion.rs` 收拢时长（80–240ms）、缓动、档位吸附、reduce-motion；`docs/motion-and-performance.md` 首版（120Hz 下 120FPS、60Hz 锁 60FPS、跟随实际刷新率含 ProMotion 与 Android 可变刷新率、输入响应在合成层或渲染线程、动画期间无重排/无主线程分配/无同步 IO、长列表虚拟化）。
 - [~] T2.3 按意图显示控件：`headless/intent.rs`（平时隐藏次要操作；悬停、聚焦、滚动靠近、开始操作时显示）+ 测试。
-- [ ] T2.4 桌面多级菜单：`headless/menu.rs`（开启延时、关闭延时、安全三角区、role、键盘、焦点）+ 测试。
+- [~] T2.4 桌面多级菜单：`headless/menu.rs`（开启延时、关闭延时、安全三角区、role、键盘、焦点）+ 测试。
 - [ ] T2.5 桌面/手机自动适配：尺寸与触控目标度量（移动端 ≥ 44pt）+ 测试。
 - [ ] T2.6 manifest 生成器（编号、名称、领域、依赖的基础组件、demo 路径、测试路径）与 #1 检查（条目 = 2640，名称差集为空）。
 - [ ] T2.7 静态检查器：#2（0361–2640 只依赖基础组件）、#9（props ≤ 8，口径 A22；无外观布尔参数）、#3 结构相似度（定义写入 A6）。

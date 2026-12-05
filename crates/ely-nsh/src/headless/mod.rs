@@ -4,6 +4,7 @@ pub mod dialog;
 pub mod drag;
 pub mod intent;
 mod keys;
+pub mod menu;
 pub mod motion;
 pub mod oscilloscope;
 pub mod range;
