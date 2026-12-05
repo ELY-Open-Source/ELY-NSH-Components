@@ -24,7 +24,7 @@ pub const THEMES: [(&str, &str); 10] = [
 ];
 
 /// Text on its ground: 4.5:1.
-pub const TEXT: [(&str, &str); 13] = [
+pub const TEXT: [(&str, &str); 18] = [
     ("foreground", "background"),
     ("card-foreground", "card"),
     ("popover-foreground", "popover"),
@@ -38,10 +38,15 @@ pub const TEXT: [(&str, &str); 13] = [
     ("sidebar-primary-foreground", "sidebar-primary"),
     ("sidebar-accent-foreground", "sidebar-accent"),
     ("primary", "background"),
+    ("foreground", "muted"),
+    ("foreground", "accent"),
+    ("foreground", "secondary"),
+    ("foreground", "popover"),
+    ("muted-foreground", "popover"),
 ];
 
 /// Lines, control edges, marks and chart series on the ground: 3:1.
-pub const GRAPHICS: [(&str, &str); 11] = [
+pub const GRAPHICS: [(&str, &str); 16] = [
     ("border", "background"),
     ("input", "background"),
     ("ring", "background"),
@@ -53,6 +58,11 @@ pub const GRAPHICS: [(&str, &str); 11] = [
     ("sidebar-border", "sidebar"),
     ("sidebar-ring", "sidebar"),
     ("border", "muted"),
+    ("primary", "muted"),
+    ("ring", "muted"),
+    ("primary", "accent"),
+    ("border", "popover"),
+    ("primary", "popover"),
 ];
 
 /// The parsed themes, in [`THEMES`] order; a theme file NSH cannot read stops the app at its first use.

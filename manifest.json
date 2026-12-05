@@ -276,6 +276,152 @@
     "test": "apps/gallery/tests/AutoGrowInput.test.tsx"
   },
   {
+    "id": "0027",
+    "name": "Select",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/select.rs",
+    "demo": "apps/gallery/demos/Select.tsx",
+    "test": "apps/gallery/tests/Select.test.tsx"
+  },
+  {
+    "id": "0028",
+    "name": "NativeSelect",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "Select",
+    "source": "crates/ely-nsh/src/style/select.rs",
+    "demo": "apps/gallery/demos/NativeSelect.tsx",
+    "test": "apps/gallery/tests/NativeSelect.test.tsx"
+  },
+  {
+    "id": "0029",
+    "name": "Combobox",
+    "domain": "通用",
+    "deps": [
+      "IconButton"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/combobox.rs",
+    "demo": "apps/gallery/demos/Combobox.tsx",
+    "test": "apps/gallery/tests/Combobox.test.tsx"
+  },
+  {
+    "id": "0030",
+    "name": "MultiSelect",
+    "domain": "通用",
+    "deps": [
+      "IconButton"
+    ],
+    "alias_of": "Combobox",
+    "source": "crates/ely-nsh/src/style/combobox.rs",
+    "demo": "apps/gallery/demos/MultiSelect.tsx",
+    "test": "apps/gallery/tests/MultiSelect.test.tsx"
+  },
+  {
+    "id": "0031",
+    "name": "RadioGroup",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/radio_group.rs",
+    "demo": "apps/gallery/demos/RadioGroup.tsx",
+    "test": "apps/gallery/tests/RadioGroup.test.tsx"
+  },
+  {
+    "id": "0032",
+    "name": "RadioCard",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "RadioGroup",
+    "source": "crates/ely-nsh/src/style/radio_group.rs",
+    "demo": "apps/gallery/demos/RadioCard.tsx",
+    "test": "apps/gallery/tests/RadioCard.test.tsx"
+  },
+  {
+    "id": "0033",
+    "name": "SegmentedControl",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/segmented_control.rs",
+    "demo": "apps/gallery/demos/SegmentedControl.tsx",
+    "test": "apps/gallery/tests/SegmentedControl.test.tsx"
+  },
+  {
+    "id": "0034",
+    "name": "ChipSelect",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/chip_select.rs",
+    "demo": "apps/gallery/demos/ChipSelect.tsx",
+    "test": "apps/gallery/tests/ChipSelect.test.tsx"
+  },
+  {
+    "id": "0035",
+    "name": "ListBox",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/list_box.rs",
+    "demo": "apps/gallery/demos/ListBox.tsx",
+    "test": "apps/gallery/tests/ListBox.test.tsx"
+  },
+  {
+    "id": "0036",
+    "name": "Cascader",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/cascader.rs",
+    "demo": "apps/gallery/demos/Cascader.tsx",
+    "test": "apps/gallery/tests/Cascader.test.tsx"
+  },
+  {
+    "id": "0037",
+    "name": "TreeSelect",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/tree_select.rs",
+    "demo": "apps/gallery/demos/TreeSelect.tsx",
+    "test": "apps/gallery/tests/TreeSelect.test.tsx"
+  },
+  {
+    "id": "0038",
+    "name": "TransferList",
+    "domain": "通用",
+    "deps": [
+      "IconButton"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/transfer_list.rs",
+    "demo": "apps/gallery/demos/TransferList.tsx",
+    "test": "apps/gallery/tests/TransferList.test.tsx"
+  },
+  {
+    "id": "0039",
+    "name": "ColorSwatchPicker",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/swatch_picker.rs",
+    "demo": "apps/gallery/demos/ColorSwatchPicker.tsx",
+    "test": "apps/gallery/tests/ColorSwatchPicker.test.tsx"
+  },
+  {
+    "id": "0040",
+    "name": "IconPicker",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "ColorSwatchPicker",
+    "source": "crates/ely-nsh/src/style/swatch_picker.rs",
+    "demo": "apps/gallery/demos/IconPicker.tsx",
+    "test": "apps/gallery/tests/IconPicker.test.tsx"
+  },
+  {
     "id": "0141",
     "name": "DataTable",
     "domain": "通用",

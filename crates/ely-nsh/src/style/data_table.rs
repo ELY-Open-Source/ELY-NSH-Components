@@ -113,11 +113,11 @@ fn classes() -> DataTableClasses {
     set(&mut c.move_indicator, "bg-primary");
     set(&mut c.row, "border-b border-border");
     set(&mut c.row_hover, "bg-muted");
-    set(&mut c.row_selected, "bg-primary/12");
+    set(&mut c.row_selected, "bg-accent");
     set(&mut c.row_active, "bg-muted");
     set(&mut c.cell, "px-3 font-mono tabular-nums");
     set(&mut c.cell_selected, "border border-primary");
-    set(&mut c.cell_column_selected, "bg-primary/8");
+    set(&mut c.cell_column_selected, "bg-secondary");
     set(&mut c.fixed_edge, "bg-border");
     c
 }

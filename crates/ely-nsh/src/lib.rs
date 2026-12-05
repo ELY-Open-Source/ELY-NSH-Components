@@ -11,6 +11,9 @@ pub mod style;
 pub use style::{
     button::{Button, ButtonEvent, ButtonProps, ButtonVariant, KeyCap, LinkButton, LoadingButton},
     button_group::{ButtonGroup, ButtonGroupProps, ButtonGroupVariant, GroupAxis},
+    cascader::{Cascader, CascaderEvent, CascaderProps, CascaderVariant},
+    chip_select::{ChipSelect, ChipSelectEvent, ChipSelectProps, ChipSelectVariant},
+    combobox::{Combobox, ComboboxEvent, ComboboxProps, ComboboxVariant, MultiSelect},
     copy_button::{CopyButton, CopyButtonEvent, CopyButtonProps, CopyButtonVariant},
     data_table::{DataTable, DataTableEvent, DataTableProps, DataTableVariant},
     dialog::{Dialog, DialogEvent, DialogProps, DialogVariant},
@@ -23,10 +26,20 @@ pub use style::{
     },
     inline_edit::{InlineEdit, InlineEditEvent, InlineEditProps, InlineEditVariant},
     knob::{Knob, KnobEvent, KnobProps, KnobVariant},
+    list_box::{ListBox, ListBoxEvent, ListBoxProps, ListBoxVariant},
     masked_input::{MaskedInput, MaskedInputEvent, MaskedInputProps, MaskedInputVariant},
     oscilloscope::{Oscilloscope, OscilloscopeProps, OscilloscopeVariant},
     otp_input::{OtpInput, OtpInputEvent, OtpInputProps, OtpInputVariant, PinInput},
+    radio_group::{RadioCard, RadioGroup, RadioGroupEvent, RadioGroupProps, RadioGroupVariant},
+    segmented_control::{
+        SegmentedControl, SegmentedControlEvent, SegmentedControlProps, SegmentedControlVariant,
+    },
+    select::{NativeSelect, Select, SelectEvent, SelectProps, SelectVariant},
     split_button::{SplitButton, SplitButtonEvent, SplitButtonProps, SplitButtonVariant},
+    swatch_picker::{
+        ColorSwatchPicker, ColorSwatchPickerEvent, ColorSwatchPickerProps,
+        ColorSwatchPickerVariant, IconPicker,
+    },
     tag_input::{TagInput, TagInputEvent, TagInputProps, TagInputVariant},
     text_area::{AutoGrowInput, TextArea, TextAreaEvent, TextAreaProps, TextAreaVariant},
     text_field::{
@@ -35,6 +48,8 @@ pub use style::{
     },
     themes::Themes,
     toggle_button::{ToggleButton, ToggleButtonEvent, ToggleButtonProps, ToggleButtonVariant},
+    transfer_list::{TransferList, TransferListEvent, TransferListProps, TransferListVariant},
+    tree_select::{TreeSelect, TreeSelectEvent, TreeSelectProps, TreeSelectVariant},
 };
 
 use nsh_core::prelude::*;
@@ -71,6 +86,20 @@ fn native(registry: &mut Registry) {
         .register::<MaskedInput>()
         .register::<InlineEdit>()
         .register::<TagInput>()
+        .register::<Select>()
+        .register::<NativeSelect>()
+        .register::<Combobox>()
+        .register::<MultiSelect>()
+        .register::<RadioGroup>()
+        .register::<RadioCard>()
+        .register::<SegmentedControl>()
+        .register::<ChipSelect>()
+        .register::<ListBox>()
+        .register::<TreeSelect>()
+        .register::<Cascader>()
+        .register::<TransferList>()
+        .register::<ColorSwatchPicker>()
+        .register::<IconPicker>()
         .register::<Knob>()
         .register::<Fader>()
         .register::<Oscilloscope>()
