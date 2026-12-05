@@ -5,6 +5,7 @@ Single source of truth for stack, rules and commands. Update it when the stack o
 ## Stack
 
 - NSH (Native Shell, Longbridge) v0.4.0. Docs: https://nsh.dev/versions/v0.4.0/docs. Source: `longbridge/nsh` tag `v0.4.0`.
+- NSH crates come from that tag through Git (`Cargo.toml`): the crates.io `nsh-platform-ios` 0.4.0 lacks `nsh-platform-macos/src/speech.rs` and cannot build for iOS devices.
 - Rust core. Components register through `#[native_module("ely-nsh")]`; TSX imports them from `ely-nsh`.
 - Two layers per component: `headless` (state, behavior, accessibility) and `style` (appearance, tokens, Variant).
 - Themes: NSH `cssVars` format (shadcn), ten themes, light and dark each, plus the dynamic `omarchy` theme on Linux.
