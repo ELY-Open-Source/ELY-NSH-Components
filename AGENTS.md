@@ -1,0 +1,56 @@
+# AGENTS
+
+Single source of truth for stack, rules and commands. Update it when the stack or product direction changes.
+
+## Stack
+
+- NSH (Native Shell, Longbridge) v0.4.0. Docs: https://nsh.dev/versions/v0.4.0/docs. Source: `longbridge/nsh` tag `v0.4.0`.
+- Rust core. Components register through `#[native_module("ely-nsh")]`; TSX imports them from `ely-nsh`.
+- Two layers per component: `headless` (state, behavior, accessibility) and `style` (appearance, tokens, Variant).
+- Themes: NSH `cssVars` format (shadcn), ten themes, light and dark each, plus the dynamic `omarchy` theme on Linux.
+- Targets: ios, android, macos, windows, linux, web.
+- Website: Vite + pnpm, the NSH web build (WebAssembly), Cloudflare via wrangler.
+
+## Hosts
+
+| Target | Host |
+| --- | --- |
+| windows, android, web | this Windows PC |
+| ios, macos | remote Mac mini (Apple M4, Xcode 27.2), clone of this repo |
+| linux | remote Omarchy host (GTK 4.24, glibc 2.44), clone of this repo |
+
+Host addresses and credentials never enter the repository. The local SSH setup lives in `.tools/ssh/` (ignored).
+
+## Commands
+
+Toolchain: Rust pinned by `rust-toolchain.toml`; nsh v0.4.0 in `.tools/nsh` (checksum-verified release archive).
+
+```powershell
+$nsh = ".tools\nsh\bin\nsh.exe"
+& $nsh test <app> --target windows --fps -v                 # tests in a Win32 window, frame readings once a second
+$env:Path = "C:\Program Files\LLVM\bin;$env:Path"            # clang and llvm-ar for wasm32
+& $nsh package <app> --target web                            # static site in <app>\.nsh\out\<name>
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+$env:ANDROID_NDK_HOME = "$env:ANDROID_HOME\ndk\28.1.13356709"
+& $nsh package <app> --target android                        # <app>\.nsh\out\<name>.apk (arm64-v8a, armeabi-v7a)
+adb -s <serial> install -r <apk>
+```
+
+## Rules
+
+- PRD.md is the requirement. TASKS.md is the ordered plan; execute top to bottom, no skipping.
+- Facts come from the NSH v0.4.0 docs and source. Unknown facts go to TASKS.md assumptions.
+- Work only inside the project directory. Temporary files live in `.tmp/` and are deleted after use.
+- Errors surface. No fallback that hides an error. Fix root causes. Key paths log.
+- Files stay under 1000 lines. No dead code. No v1/v2 interfaces. Comments: one line at most, only when needed.
+- Public props per component: 8 at most. Appearance only through the component's own `Variant` enum; the zero value is the default look. No boolean appearance props. Sizes: `Default`, `Small`, `Large`.
+- Components whose render code overlaps more than 80% merge into one component's Variants; the other names export as aliases.
+- Components 0361–2640 compose base components 0001–0360 only.
+- Layout: no box inside a box, no nested cards, no extra dividers. No slogans, subtitles, secondary labels or explanatory text. Hierarchy comes from alignment and spacing.
+- Look: 4px grid, 1px lines, padding and margins 1.5× a regular page, one monochrome ground and one accent. Headings bold and dark, body light and lighter. Labels uppercase and small. Numbers in monospace or segment digits. Radius 8px at most. No gradients, high saturation, neon, heavy shadows, shadowed cards or decorative illustration.
+- Fonts: open-source grotesk and mono only.
+- No Teenage Engineering trademarks, product names or proprietary fonts. No copy of any Teenage Engineering product interface.
+- Motion: NSH animation primitives, 80–240 ms, detents on knobs and faders, reduce-motion honored. Pointer-driven motion runs on the UI thread; no layout, main-thread allocation or synchronous IO during animation.
+- Acceptance of visuals is the real rendering (browser and target screenshots), not computed values.
+- User-visible copy comes from the writer worker, written verbatim.
+- One task item per commit on `main`; push after each item.

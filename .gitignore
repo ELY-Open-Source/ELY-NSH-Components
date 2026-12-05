@@ -1,0 +1,7 @@
+.tmp/
+.tools/
+/target/
+node_modules/
+.nsh/out/
+dist/
+.wrangler/

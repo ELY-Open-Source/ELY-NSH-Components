@@ -1,0 +1,3030 @@
+TE 风格全平台动态 UI 组件库 · 组件清单
+共 2640 个组件 · 22 个领域 · 147 个子类 · 一次性开发，无分层
+格式：编号  组件名  中文名  （组件名全库唯一，可直接作为 Rust 类型名 / TSX 组件名）
+
+领域汇总：
+  通用  300
+  硬件控件  60
+  金融交易  114
+  银行支付  114
+  电商零售  114
+  物流仓储  114
+  医疗健康  114
+  教育  114
+  SaaS 后台  114
+  开发者工具  114
+  音频/音乐制作  114
+  视频/影像  114
+  智能家居  114
+  汽车/车机  114
+  出行/地图  114
+  社交/IM  114
+  内容/媒体  114
+  游戏  114
+  工业控制  114
+  能源  114
+  政务/城市  114
+  AI/Agent 工作台  114
+
+================================================
+【通用】 300 个
+================================================
+
+## 通用 · 按钮类（12）
+0001  Button                     按钮
+0002  IconButton                 图标按钮
+0003  ToggleButton               切换按钮
+0004  ButtonGroup                按钮组
+0005  SplitButton                分体按钮
+0006  LinkButton                 链接按钮
+0007  FloatingActionButton       悬浮操作按钮
+0008  CopyButton                 复制按钮
+0009  HoldButton                 长按确认按钮
+0010  LoadingButton              加载按钮
+0011  KeyCap                     键帽按钮
+0012  CloseButton                关闭按钮
+
+## 通用 · 文本输入（14）
+0013  TextField                  单行输入框
+0014  TextArea                   多行输入框
+0015  PasswordField              密码输入框
+0016  SearchField                搜索框
+0017  EmailField                 邮箱输入框
+0018  PhoneField                 电话输入框
+0019  UrlField                   网址输入框
+0020  OtpInput                   验证码输入
+0021  PinInput                   PIN 输入
+0022  MaskedInput                掩码输入
+0023  InputAffix                 输入前后缀
+0024  InlineEdit                 行内编辑
+0025  TagInput                   标签输入
+0026  AutoGrowInput              自适应高度输入
+
+## 通用 · 选择类（14）
+0027  Select                     下拉选择
+0028  NativeSelect               原生选择器
+0029  Combobox                   组合框
+0030  MultiSelect                多选下拉
+0031  RadioGroup                 单选组
+0032  RadioCard                  单选卡片
+0033  SegmentedControl           分段控件
+0034  ChipSelect                 标签选择
+0035  ListBox                    列表框
+0036  Cascader                   级联选择
+0037  TreeSelect                 树选择
+0038  TransferList               穿梭框
+0039  ColorSwatchPicker          色块选择
+0040  IconPicker                 图标选择
+
+## 通用 · 开关与勾选（8）
+0041  Checkbox                   复选框
+0042  CheckboxGroup              复选框组
+0043  Switch                     开关
+0044  TriStateCheckbox           三态复选框
+0045  CheckCard                  勾选卡片
+0046  ToggleChip                 切换标签
+0047  RockerSwitch               翘板开关
+0048  PowerToggle                电源开关
+
+## 通用 · 数值输入（10）
+0049  NumberField                数字输入
+0050  Stepper                    步进器
+0051  Slider                     滑块
+0052  RangeSlider                范围滑块
+0053  VerticalSlider             垂直滑块
+0054  Rating                     评分
+0055  CurrencyInput              金额输入
+0056  PercentInput               百分比输入
+0057  UnitInput                  带单位输入
+0058  ScrubbableNumber           拖拽调值数字
+
+## 通用 · 显示与排版（14）
+0059  Text                       文本
+0060  Heading                    标题
+0061  Label                      标签文字
+0062  Caption                    说明文字
+0063  Code                       行内代码
+0064  CodeBlock                  代码块
+0065  Kbd                        按键提示
+0066  Link                       链接
+0067  Blockquote                 引用块
+0068  Truncate                   截断文本
+0069  Highlight                  高亮文本
+0070  NumberDisplay              数字显示
+0071  RelativeTime               相对时间
+0072  MonoReadout                等宽读数
+
+## 通用 · 反馈与状态（14）
+0073  Badge                      徽标
+0074  Tag                        标签
+0075  StatusDot                  状态点
+0076  Spinner                    加载指示
+0077  ProgressBar                进度条
+0078  ProgressRing               环形进度
+0079  Skeleton                   骨架屏
+0080  Tooltip                    文字提示
+0081  Alert                      警告条
+0082  Toast                      轻提示
+0083  EmptyState                 空状态
+0084  Indicator                  角标指示
+0085  LedIndicator               LED 指示灯
+0086  Counter                    计数器
+
+## 通用 · 媒体与图像（10）
+0087  Image                      图片
+0088  Avatar                     头像
+0089  AvatarGroup                头像组
+0090  Icon                       图标
+0091  Logo                       标志位
+0092  AspectRatio                比例容器
+0093  Thumbnail                  缩略图
+0094  QrCode                     二维码
+0095  Barcode                    条形码
+0096  VideoFrame                 视频画面
+
+## 通用 · 布局原语（14）
+0097  Box                        盒子
+0098  Stack                      堆叠
+0099  HStack                     水平排列
+0100  VStack                     垂直排列
+0101  Grid                       网格
+0102  Spacer                     间距
+0103  Divider                    分隔线
+0104  Container                  容器
+0105  Center                     居中
+0106  ScrollArea                 滚动区
+0107  SafeArea                   安全区
+0108  Panel                      面板
+0109  Card                       卡片
+0110  Frame                      边框框体
+
+## 通用 · 导航原子（10）
+0111  Breadcrumb                 面包屑
+0112  Pagination                 分页
+0113  Tab                        标签页项
+0114  NavItem                    导航项
+0115  MenuItem                   菜单项
+0116  Anchor                     锚点
+0117  BackButton                 返回按钮
+0118  StepIndicator              步骤点
+0119  PageDots                   页码点
+0120  SkipLink                   跳转链接
+
+## 通用 · 表单（20）
+0121  Form                       表单
+0122  FormField                  表单字段
+0123  FieldSet                   字段组
+0124  FormSection                表单分区
+0125  FormWizard                 分步表单
+0126  ValidationSummary          校验汇总
+0127  AddressForm                地址表单
+0128  LoginForm                  登录表单
+0129  SignupForm                 注册表单
+0130  PaymentCardForm            银行卡表单
+0131  SearchBar                  搜索栏
+0132  FilterBar                  筛选栏
+0133  FilterPanel                筛选面板
+0134  SortMenu                   排序菜单
+0135  QueryBuilder               条件构建器
+0136  KeyValueEditor             键值编辑器
+0137  DynamicFieldList           动态字段列表
+0138  SignaturePad               签名板
+0139  SurveyQuestion             问卷题目
+0140  ConsentForm                授权同意表单
+
+## 通用 · 数据展示（22）
+0141  DataTable                  数据表格
+0142  VirtualTable               虚拟滚动表格
+0143  EditableTable              可编辑表格
+0144  TreeTable                  树形表格
+0145  PivotTable                 透视表
+0146  List                       列表
+0147  VirtualList                虚拟列表
+0148  DescriptionList            描述列表
+0149  PropertyGrid               属性网格
+0150  Tree                       树
+0151  Timeline                   时间线
+0152  Feed                       信息流
+0153  Kanban                     看板
+0154  CardGrid                   卡片网格
+0155  Masonry                    瀑布流
+0156  StatCard                   指标卡
+0157  KpiStrip                   指标条
+0158  Comparison                 对比表
+0159  DiffViewer                 差异对比
+0160  JsonViewer                 JSON 查看器
+0161  LogViewer                  日志查看器
+0162  GanttChart                 甘特图
+
+## 通用 · 导航（18）
+0163  NavBar                     顶部导航栏
+0164  SideBar                    侧边栏
+0165  TabBar                     底部标签栏
+0166  Tabs                       标签页
+0167  Menu                       菜单
+0168  MenuBar                    菜单栏
+0169  ContextMenu                右键菜单
+0170  DropdownMenu               下拉菜单
+0171  CommandPalette             命令面板
+0172  StepsNav                   步骤条
+0173  NavigationRail             导航轨
+0174  MegaMenu                   大型菜单
+0175  Toolbar                    工具栏
+0176  SegmentedNav               分段导航
+0177  TableOfContents            目录
+0178  Spotlight                  聚光搜索
+0179  AppSwitcher                应用切换器
+0180  HamburgerMenu              折叠菜单
+
+## 通用 · 浮层与对话（18）
+0181  Dialog                     对话框
+0182  AlertDialog                确认对话框
+0183  Drawer                     抽屉
+0184  Sheet                      底部面板
+0185  ActionSheet                操作表
+0186  Popover                    弹出框
+0187  HoverCard                  悬停卡片
+0188  Lightbox                   灯箱
+0189  FullscreenModal            全屏模态
+0190  Notification               通知
+0191  NotificationCenter         通知中心
+0192  Banner                     横幅
+0193  Snackbar                   底部提示条
+0194  Coachmark                  新手引导
+0195  Tour                       产品导览
+0196  Callout                    标注气泡
+0197  InlineConfirm              行内确认
+0198  Overlay                    遮罩层
+
+## 通用 · 日期时间（12）
+0199  Calendar                   日历
+0200  DatePicker                 日期选择
+0201  DateRangePicker            日期范围选择
+0202  TimePicker                 时间选择
+0203  DateTimePicker             日期时间选择
+0204  MonthPicker                月份选择
+0205  YearPicker                 年份选择
+0206  WeekView                   周视图
+0207  DayView                    日视图
+0208  AgendaView                 日程列表
+0209  TimezonePicker             时区选择
+0210  Countdown                  倒计时
+
+## 通用 · 图表基元（20）
+0211  LineChart                  折线图
+0212  AreaChart                  面积图
+0213  BarChart                   柱状图
+0214  StackedBarChart            堆叠柱状图
+0215  PieChart                   饼图
+0216  DonutChart                 环形图
+0217  ScatterChart               散点图
+0218  BubbleChart                气泡图
+0219  Heatmap                    热力图
+0220  RadarChart                 雷达图
+0221  Sparkline                  迷你趋势线
+0222  Histogram                  直方图
+0223  BoxPlot                    箱线图
+0224  CandlestickChart           K 线图
+0225  Treemap                    矩形树图
+0226  SankeyChart                桑基图
+0227  FunnelChart                漏斗图
+0228  GaugeChart                 仪表盘图
+0229  ChartLegend                图例
+0230  ChartTooltip               图表提示
+
+## 通用 · 媒体播放与编辑（14）
+0231  AudioPlayer                音频播放器
+0232  VideoPlayer                视频播放器
+0233  MiniPlayer                 迷你播放器
+0234  Playlist                   播放列表
+0235  Carousel                   轮播
+0236  ImageGallery               图片画廊
+0237  ImageCropper               图片裁剪
+0238  ImageCompare               图片对比滑块
+0239  VolumeControl              音量控制
+0240  PlaybackSpeed              倍速选择
+0241  SubtitleTrack              字幕轨
+0242  Scrubber                   进度拖动条
+0243  MediaControls              媒体控制条
+0244  CameraCapture              拍摄取景
+
+## 通用 · 文件与上传（10）
+0245  FileUpload                 文件上传
+0246  Dropzone                   拖放区
+0247  FileList                   文件列表
+0248  FileCard                   文件卡片
+0249  UploadProgress             上传进度
+0250  FileBrowser                文件浏览器
+0251  FilePreview                文件预览
+0252  PdfViewer                  PDF 查看器
+0253  ImageUploader              图片上传
+0254  AttachmentBar              附件栏
+
+## 通用 · 编辑器（14）
+0255  RichTextEditor             富文本编辑器
+0256  MarkdownEditor             Markdown 编辑器
+0257  CodeEditor                 代码编辑器
+0258  MentionInput               提及输入
+0259  EmojiPicker                表情选择
+0260  ColorPicker                颜色选择器
+0261  CurveEditor                曲线编辑器
+0262  FormulaInput               公式输入
+0263  SlashMenu                  斜杠命令菜单
+0264  FindReplace                查找替换
+0265  WhiteboardCanvas           白板画布
+0266  NodeEditor                 节点编辑器
+0267  SpreadsheetGrid            电子表格网格
+0268  TerminalView               终端视图
+
+## 通用 · 通信与协作（14）
+0269  ChatThread                 会话消息流
+0270  MessageBubble              消息气泡
+0271  Composer                   消息输入框
+0272  ConversationList           会话列表
+0273  TypingIndicator            输入中指示
+0274  CommentThread              评论串
+0275  ReactionBar                表情回应
+0276  PresenceAvatars            在线头像
+0277  ShareSheet                 分享面板
+0278  InviteDialog               邀请对话框
+0279  ActivityLog                动态记录
+0280  CallControls               通话控制条
+0281  VideoGrid                  视频宫格
+0282  UserCard                   用户卡片
+
+## 通用 · 桌面系统与窗口（10）
+0283  WindowTitleBar             窗口标题栏
+0284  WindowControls             窗口控制按钮
+0285  StatusBar                  状态栏
+0286  SplitPane                  分栏
+0287  DockLayout                 停靠布局
+0288  TabbedDocument             多文档标签
+0289  Inspector                  检查器面板
+0290  TrayMenu                   托盘菜单
+0291  KeyboardShortcutHelp       快捷键面板
+0292  PreferencesWindow          偏好设置窗口
+
+## 通用 · 移动端专属（8）
+0293  PullToRefresh              下拉刷新
+0294  SwipeActions               滑动操作
+0295  LargeTitleHeader           大标题头部
+0296  InfiniteScroll             无限滚动
+0297  PickerWheel                滚轮选择器
+0298  KeyboardToolbar            键盘工具栏
+0299  StickyHeader               吸顶头部
+0300  OnboardingPager            引导页
+================================================
+【硬件控件】 60 个
+================================================
+
+## 硬件控件 · 物理控件（16）
+0301  Knob                       旋钮
+0302  EndlessEncoder             无限编码器
+0303  SteppedKnob                档位旋钮
+0304  DualKnob                   双层旋钮
+0305  Fader                      推子
+0306  Crossfader                 交叉推子
+0307  FaderBank                  推子组
+0308  JogWheel                   飞梭轮
+0309  TouchStrip                 触控条
+0310  XYPad                      XY 控制板
+0311  ToggleLever                拨杆开关
+0312  PushEncoder                按压编码器
+0313  DrumPad                    打击垫
+0314  PadGrid                    网格打击垫
+0315  TransportKey               走带按键
+0316  ShiftKey                   功能修饰键
+
+## 硬件控件 · 显示器与仪表（14）
+0317  SegmentDisplay             七段数码显示
+0318  DotMatrixDisplay           点阵屏
+0319  LcdReadout                 LCD 读数屏
+0320  VuMeter                    VU 电平表
+0321  PeakMeter                  峰值电平表
+0322  LedBar                     LED 灯条
+0323  LedRing                    LED 环
+0324  AnalogGauge                指针表
+0325  TapeCounter                磁带计数器
+0326  BpmDisplay                 BPM 显示
+0327  BatteryGauge               电量格
+0328  SignalBars                 信号格
+0329  ClockDisplay               时钟显示
+0330  ParameterReadout           参数读数
+
+## 硬件控件 · 音序与节奏（12）
+0331  StepSequencer              步进音序器
+0332  PianoRoll                  钢琴卷帘
+0333  Keyboard                   琴键键盘
+0334  PatternGrid                乐句网格
+0335  ArpeggiatorPanel           琶音器面板
+0336  TempoTap                   敲击测速
+0337  Metronome                  节拍器
+0338  SwingControl               律动摇摆控制
+0339  ChordPad                   和弦板
+0340  ClipLauncher               片段启动器
+0341  LoopBrace                  循环区间
+0342  SongArranger               编曲轨道
+
+## 硬件控件 · 波形与信号（10）
+0343  Waveform                   波形
+0344  Oscilloscope               示波器
+0345  SpectrumAnalyzer           频谱分析
+0346  EnvelopeEditor             包络编辑器
+0347  LfoShape                   LFO 波形
+0348  FilterCurve                滤波曲线
+0349  EqCurve                    均衡曲线
+0350  Goniometer                 相位仪
+0351  SampleSlicer               采样切片
+0352  TapeReel                   磁带卷轴
+
+## 硬件控件 · 硬件面板结构（8）
+0353  DevicePanel                设备面板
+0354  ModuleRack                 模块机架
+0355  PatchCable                 跳线
+0356  PatchBay                   跳线盘
+0357  GridLabelStrip             网格标签条
+0358  SilkscreenLabel            丝印标签
+0359  PageIndicatorLeds          页码指示灯
+0360  ModeSelector               模式选择器
+================================================
+【金融交易】 114 个
+================================================
+
+## 金融交易 · 行情（19）
+0361  QuoteHeader                个股行情头
+0362  WatchlistTable             自选股列表
+0363  TickerTape                 滚动行情条
+0364  MarketIndexStrip           大盘指数条
+0365  OrderBookLadder            盘口深度梯
+0366  DepthChart                 深度图
+0367  TimeAndSales               逐笔成交
+0368  IntradayChart              分时图
+0369  KlinePanel                 K 线面板
+0370  IndicatorPanel             技术指标面板
+0371  SectorHeatmap              板块热力图
+0372  TopMoversList              涨跌幅榜
+0373  MarketBreadth              市场宽度
+0374  FuturesCurve               期货曲线
+0375  OptionChain                期权链
+0376  FxRateBoard                外汇牌价
+0377  CryptoTicker               加密货币行情
+0378  MarketStatusBadge          开闭市状态
+0379  PreMarketPanel             盘前盘后行情
+
+## 金融交易 · 交易下单（19）
+0380  OrderTicket                下单面板
+0381  QuickTradeBar              闪电交易条
+0382  OrderTypeSelector          订单类型选择
+0383  BracketOrderForm           括号单表单
+0384  OptionStrategyBuilder      期权策略构建器
+0385  OrderConfirmSheet          下单确认面板
+0386  OpenOrdersTable            当前委托表
+0387  OrderHistoryTable          历史委托表
+0388  FillNotification           成交通知
+0389  TradeBlotter               交易流水
+0390  AlgoOrderPanel             算法单面板
+0391  ConditionalOrderForm       条件单表单
+0392  PositionCloseDialog        平仓对话框
+0393  MarginEstimator            保证金估算
+0394  FeeEstimator               费用估算
+0395  TradingHotkeyBar           交易快捷键栏
+0396  PaperTradingToggle         模拟交易切换
+0397  OrderRejectAlert           拒单提示
+0398  DcaPlanForm                定投计划表单
+
+## 金融交易 · 持仓与资产（19）
+0399  PortfolioSummary           组合概览
+0400  PositionsTable             持仓表
+0401  AllocationDonut            资产配置环图
+0402  PnlCalendar                盈亏日历
+0403  EquityCurve                净值曲线
+0404  HoldingDetailCard          持仓详情卡
+0405  CostBasisPanel             成本价面板
+0406  DividendSchedule           分红日程
+0407  CashBalanceCard            现金余额卡
+0408  AssetClassBreakdown        资产类别拆分
+0409  BenchmarkCompare           基准对比
+0410  RebalancePanel             再平衡面板
+0411  TaxLotTable                税批次表
+0412  RealizedGainsReport        已实现收益报表
+0413  MultiAccountSwitcher       多账户切换
+0414  CurrencyExposure           货币敞口
+0415  PerformanceAttribution     业绩归因
+0416  DrawdownChart              回撤图
+0417  GoalProgressCard           投资目标进度
+
+## 金融交易 · 研究分析（19）
+0418  CompanyProfileCard         公司概况卡
+0419  FinancialStatements        财务报表
+0420  EarningsCalendar           财报日历
+0421  EarningsSurpriseChart      财报超预期图
+0422  AnalystRatingBar           分析师评级条
+0423  PriceTargetRange           目标价区间
+0424  ValuationMetrics           估值指标
+0425  PeerComparisonTable        同业对比表
+0426  NewsFeedPanel              资讯流面板
+0427  FilingsList                公告列表
+0428  InsiderTradesTable         内部人交易表
+0429  InstitutionalHoldings      机构持仓
+0430  StockScreener              选股器
+0431  BacktestReport             回测报告
+0432  CorrelationMatrix          相关性矩阵
+0433  EconomicCalendar           经济日历
+0434  YieldCurveChart            收益率曲线
+0435  SentimentGauge             情绪指标
+0436  ResearchNoteCard           研报卡片
+
+## 金融交易 · 风控合规（19）
+0437  RiskDashboardHeader        风险总览头
+0438  VarPanel                   VaR 面板
+0439  ExposureLimitBar           敞口限额条
+0440  MarginCallAlert            追保警告
+0441  StressTestTable            压力测试表
+0442  GreeksPanel                希腊值面板
+0443  ConcentrationWarning       集中度预警
+0444  KycStatusCard              KYC 状态卡
+0445  SuitabilityQuiz            适当性测评
+0446  TradeSurveillanceList      交易监控列表
+0447  AuditTrailTable            审计轨迹表
+0448  RestrictedListBadge        限制名单标记
+0449  ComplianceAttestation      合规声明
+0450  RiskDisclosureSheet        风险揭示书
+0451  LimitBreachLog             限额突破日志
+0452  CounterpartyRiskCard       对手方风险卡
+0453  LiquidityRiskPanel         流动性风险面板
+0454  ScenarioSimulator          情景模拟器
+0455  KillSwitchPanel            紧急停止交易面板
+
+## 金融交易 · 账户与通知（19）
+0456  AccountOverviewHeader      账户总览头
+0457  FundTransferForm           出入金表单
+0458  DepositMethodPicker        入金方式选择
+0459  WithdrawalStatus           出金状态
+0460  PriceAlertForm             价格提醒表单
+0461  AlertList                  提醒列表
+0462  StatementDownloadList      对账单下载列表
+0463  TaxDocumentsList           税表列表
+0464  BeneficiaryForm            受益人表单
+0465  TradingPermissionsCard     交易权限卡
+0466  SubscriptionTierCard       行情订阅卡
+0467  TwoFactorPrompt            二次验证提示
+0468  DeviceSessionsList         登录设备列表
+0469  MarketDataAgreement        行情协议签署
+0470  InviteRewardCard           邀请奖励卡
+0471  SupportTicketForm          客服工单表单
+0472  NotificationPreferences    通知偏好
+0473  LanguageRegionSettings     语言地区设置
+0474  AccountClosureFlow         销户流程
+================================================
+【银行支付】 114 个
+================================================
+
+## 银行支付 · 账户总览（19）
+0475  BalanceHeader              余额头部
+0476  AccountCardStack           账户卡堆叠
+0477  TransactionList            交易明细列表
+0478  TransactionDetail          交易详情
+0479  SpendingSummary            支出汇总
+0480  CategoryBreakdown          分类支出
+0481  MonthlyCashflow            月度现金流
+0482  UpcomingBills              即将到期账单
+0483  SavingsGoalCard            储蓄目标卡
+0484  NetWorthCard               净资产卡
+0485  AccountSwitcher            账户切换
+0486  StatementViewer            电子对账单
+0487  InterestEarnedCard         利息收益卡
+0488  LowBalanceBanner           余额不足横幅
+0489  QuickActionsGrid           快捷操作宫格
+0490  RecentPayeesRow            最近收款人
+0491  ExchangeRateCard           汇率卡
+0492  SubAccountList             子账户列表
+0493  ExportTransactions         导出流水
+
+## 银行支付 · 转账收款（19）
+0494  TransferForm               转账表单
+0495  PayeePicker                收款人选择
+0496  AmountKeypad               金额键盘
+0497  TransferReview             转账确认
+0498  TransferReceipt            转账回单
+0499  ScheduledTransfers         预约转账
+0500  RecurringTransferForm      周期转账表单
+0501  InternationalWireForm      跨境汇款表单
+0502  IbanValidator              IBAN 校验
+0503  RequestMoneyCard           收款请求卡
+0504  SplitBillPanel             AA 分账面板
+0505  QrReceiveCode              收款码
+0506  QrScanPay                  扫码付
+0507  NearbyTransfer             碰一碰转账
+0508  TransferLimitsCard         转账限额卡
+0509  TransferStatusTracker      转账状态追踪
+0510  FxConversionPanel          换汇面板
+0511  AddPayeeForm               添加收款人
+0512  TransferTemplateList       转账模板列表
+
+## 银行支付 · 银行卡（19）
+0513  CardDisplay                银行卡展示
+0514  CardFlipDetails            卡片翻转详情
+0515  CardFreezeToggle           卡片冻结开关
+0516  CardLimitsPanel            卡片限额面板
+0517  VirtualCardGenerator       虚拟卡生成
+0518  PinChangeForm              修改密码表单
+0519  CardControlsList           卡片控制列表
+0520  CardActivationFlow         开卡激活流程
+0521  ReplaceCardForm            补换卡表单
+0522  CardRewardsPanel           卡片积分面板
+0523  CashbackTracker            返现追踪
+0524  CreditCardStatement        信用卡账单
+0525  MinimumPaymentCard         最低还款卡
+0526  InstallmentPlanPicker      分期方案选择
+0527  CreditUtilizationBar       额度使用条
+0528  WalletProvisioning         添加到钱包
+0529  TravelNoticeForm           出行通知表单
+0530  DisputeChargeForm          争议交易表单
+0531  MerchantLogoRow            商户标识行
+
+## 银行支付 · 支付结算（19）
+0532  CheckoutPaymentSheet       收银台支付面板
+0533  PaymentMethodList          支付方式列表
+0534  SavedCardSelector          已存卡选择
+0535  PayLaterOffer              先买后付提示
+0536  InvoicePaymentForm         发票付款表单
+0537  BillPayList                缴费列表
+0538  UtilityBillCard            生活缴费卡
+0539  MerchantSettlementTable    商户结算表
+0540  PayoutSchedule             打款计划
+0541  RefundRequestForm          退款申请表单
+0542  RefundStatusCard           退款状态卡
+0543  ChargebackCase             拒付案件
+0544  ReconciliationTable        对账表
+0545  PaymentLinkGenerator       支付链接生成
+0546  PosTerminalScreen          POS 终端屏
+0547  TipSelector                小费选择
+0548  ReceiptPrintPreview        小票预览
+0549  PaymentSuccessAnimation    支付成功动画
+0550  PaymentFailureRetry        支付失败重试
+
+## 银行支付 · 贷款信贷（19）
+0551  LoanCalculator             贷款计算器
+0552  LoanOfferCard              贷款方案卡
+0553  LoanApplicationWizard      贷款申请向导
+0554  IncomeVerificationUpload   收入证明上传
+0555  CreditScoreGauge           信用分仪表
+0556  CreditReportSummary        征信报告摘要
+0557  RepaymentSchedule          还款计划表
+0558  EarlyRepaymentForm         提前还款表单
+0559  AmortizationChart          摊还图
+0560  MortgageRateTable          房贷利率表
+0561  LoanStatusTimeline         贷款审批进度
+0562  CollateralForm             抵押物表单
+0563  DebtSummaryCard            负债汇总卡
+0564  OverdueNotice              逾期提醒
+0565  AutoPaySetup               自动还款设置
+0566  RateComparisonTable        利率对比表
+0567  PreApprovalBadge           预审批标记
+0568  CoBorrowerForm             共同借款人表单
+0569  LoanDocumentChecklist      贷款材料清单
+
+## 银行支付 · 安全与开户（19）
+0570  OnboardingWelcome          开户欢迎页
+0571  IdDocumentCapture          证件拍摄
+0572  SelfieLiveness             人脸活体检测
+0573  AddressVerification        地址验证
+0574  TaxResidencyForm           税务居民声明
+0575  AccountTypeChooser         账户类型选择
+0576  TermsAcceptance            条款确认
+0577  BiometricLoginPrompt       生物识别登录
+0578  TransactionPinPad          交易密码键盘
+0579  SecurityCenter             安全中心
+0580  LoginHistory               登录记录
+0581  FraudAlertCard             欺诈警告卡
+0582  SuspiciousTxnConfirm       可疑交易确认
+0583  TrustedDevicesList         信任设备列表
+0584  SecureMessageInbox         安全消息箱
+0585  BranchLocator              网点查询
+0586  AtmFinder                  ATM 查找
+0587  BranchAppointment          网点预约
+0588  AccountClosureRequest      销户申请
+================================================
+【电商零售】 114 个
+================================================
+
+## 电商零售 · 商品展示（19）
+0589  ProductCard                商品卡片
+0590  ProductGrid                商品网格
+0591  ProductGallery             商品图集
+0592  ProductTitlePrice          标题价格区
+0593  VariantSelector            规格选择
+0594  SizeGuide                  尺码表
+0595  StockIndicator             库存提示
+0596  DeliveryEstimate           配送预估
+0597  ProductSpecsTable          参数表
+0598  ProductDescription         商品详情
+0599  ReviewSummary              评价概览
+0600  ReviewList                 评价列表
+0601  QaSection                  问答区
+0602  BundleOffer                组合套餐
+0603  RecentlyViewed             最近浏览
+0604  SimilarProducts            相似商品
+0605  Product360Viewer           360 度展示
+0606  ArTryOnButton              AR 试穿入口
+0607  WishlistButton             收藏按钮
+
+## 电商零售 · 搜索与发现（19）
+0608  StoreSearchBar             商城搜索栏
+0609  SearchSuggestions          搜索联想
+0610  SearchResultsHeader        搜索结果头
+0611  FacetFilterPanel           分面筛选
+0612  PriceRangeFilter           价格区间筛选
+0613  SortDropdown               排序下拉
+0614  CategoryNav                类目导航
+0615  CategoryTiles              类目宫格
+0616  BrandWall                  品牌墙
+0617  HeroBanner                 首页大图
+0618  CollectionRow              专题横排
+0619  TrendingTags               热门标签
+0620  VisualSearchEntry          拍照搜
+0621  NoResultsSuggest           无结果推荐
+0622  StoreLocatorMap            门店地图
+0623  LiveShoppingCard           直播购物卡
+0624  PersonalizedFeed           个性推荐流
+0625  BarcodeScanSearch          扫码查商品
+0626  CompareTray                对比托盘
+
+## 电商零售 · 购物车结算（19）
+0627  CartDrawer                 购物车抽屉
+0628  CartLineItem               购物车商品行
+0629  QuantityStepper            数量步进
+0630  CartSummary                购物车汇总
+0631  FreeShippingProgress       包邮进度
+0632  CouponInput                优惠码输入
+0633  CheckoutStepper            结算步骤
+0634  ShippingAddressForm        收货地址表单
+0635  AddressBookPicker          地址簿选择
+0636  ShippingMethodPicker       配送方式选择
+0637  GiftOptions                礼品选项
+0638  OrderReview                订单确认
+0639  ExpressCheckoutButtons     快捷支付按钮
+0640  GuestCheckoutForm          游客结算
+0641  SaveForLaterList           稍后购买
+0642  OutOfStockNotice           缺货提示
+0643  CrossSellRow               加购推荐
+0644  OrderPlacedConfirmation    下单成功
+0645  TaxDutyEstimate            税费预估
+
+## 电商零售 · 订单售后（19）
+0646  OrderList                  订单列表
+0647  OrderCard                  订单卡片
+0648  OrderDetail                订单详情
+0649  ShipmentTracker            物流追踪
+0650  DeliveryTimeline           配送时间线
+0651  ReturnRequestWizard        退货申请向导
+0652  ReturnLabel                退货面单
+0653  ExchangeSelector           换货选择
+0654  RefundSummary              退款汇总
+0655  InvoiceDownload            发票下载
+0656  ReorderButton              再次购买
+0657  WriteReviewForm            写评价表单
+0658  PhotoReviewUpload          晒图上传
+0659  ServiceChatEntry           客服入口
+0660  WarrantyCard               保修卡
+0661  OrderCancelDialog          取消订单
+0662  PickupCodeCard             自提码
+0663  SubscriptionOrderCard      订阅订单卡
+0664  DeliveryRatingPrompt       配送评分
+
+## 电商零售 · 营销促销（19）
+0665  FlashSaleCountdown         秒杀倒计时
+0666  CouponCard                 优惠券卡
+0667  CouponCenter               领券中心
+0668  PromoBanner                促销横幅
+0669  LoyaltyPointsCard          会员积分卡
+0670  MembershipTierCard         会员等级卡
+0671  ReferralInvite             邀请有礼
+0672  SpinWheel                  幸运转盘
+0673  GroupBuyCard               拼团卡
+0674  PriceDropAlert             降价提醒
+0675  BundleBuilder              自选套装
+0676  GiftCardPurchase           礼品卡购买
+0677  NewsletterSignup           订阅邮件
+0678  CampaignLanding            活动落地区块
+0679  BadgeRibbon                角标飘带
+0680  TieredDiscountBar          满减进度条
+0681  DailyCheckIn               每日签到
+0682  FlashDealStrip             限时特惠条
+0683  ExitIntentOffer            离开挽留弹窗
+
+## 电商零售 · 商家后台（19）
+0684  StoreDashboard             店铺看板
+0685  SalesOverviewChart         销售概览图
+0686  ProductListAdmin           商品管理列表
+0687  ProductEditor              商品编辑器
+0688  VariantMatrixEditor        规格矩阵编辑
+0689  InventoryTable             库存表
+0690  PriceRuleEditor            价格规则编辑
+0691  OrderFulfillmentQueue      待发货队列
+0692  PackingSlip                装箱单
+0693  ShippingLabelPrint         面单打印
+0694  CustomerList               客户列表
+0695  CustomerProfile            客户档案
+0696  DiscountManager            折扣管理
+0697  ReviewModeration           评价审核
+0698  StorefrontThemeEditor      店铺装修
+0699  ChannelSyncStatus          渠道同步状态
+0700  PayoutsPanel               结算面板
+0701  ReturnsQueue               退货处理队列
+0702  StoreSettingsPanel         店铺设置
+================================================
+【物流仓储】 114 个
+================================================
+
+## 物流仓储 · 运单与追踪（19）
+0703  ShipmentCreateForm         创建运单
+0704  WaybillCard                运单卡
+0705  TrackingSearch             单号查询
+0706  TrackingTimeline           轨迹时间线
+0707  LiveShipmentMap            实时运输地图
+0708  EtaCard                    预计到达卡
+0709  ExceptionAlert             异常提醒
+0710  ProofOfDelivery            签收凭证
+0711  CustomsStatusCard          清关状态卡
+0712  ContainerTracker           集装箱追踪
+0713  MultiPieceShipment         多件包裹
+0714  ShipmentDocuments          运输单据
+0715  FreightQuoteForm           运费询价
+0716  RateCompareTable           运价对比
+0717  PickupScheduler            上门取件预约
+0718  PackageDimensionsInput     包裹尺寸输入
+0719  HazmatDeclaration          危险品申报
+0720  ShipmentNotes              运单备注
+0721  BulkShipmentUpload         批量下单上传
+
+## 物流仓储 · 仓储作业（19）
+0722  WarehouseFloorMap          仓库平面图
+0723  BinLocationGrid            库位网格
+0724  ReceivingDock              收货月台
+0725  AsnCheckIn                 到货预报核对
+0726  PutawayTask                上架任务
+0727  PickList                   拣货单列表
+0728  PickPathMap                拣货路径图
+0729  WavePlanningBoard          波次计划板
+0730  PackStation                打包台
+0731  ScanToVerify               扫描核验
+0732  CycleCountTask             循环盘点任务
+0733  TaskQueue                  作业任务队列
+0734  WorkerAssignment           人员分派
+0735  DockScheduler              月台排期
+0736  CrossDockBoard             越库看板
+0737  ReturnsInspection          退货质检
+0738  LabelPrintQueue            标签打印队列
+0739  RfScannerScreen            手持终端屏
+0740  ZoneUtilization            库区利用率
+
+## 物流仓储 · 库存管理（19）
+0741  StockLevelTable            库存水位表
+0742  SkuDetail                  SKU 详情
+0743  LotBatchTable              批次表
+0744  SerialNumberList           序列号列表
+0745  ExpiryTracker              效期追踪
+0746  ReorderPointCard           补货点卡
+0747  ReplenishmentSuggest       补货建议
+0748  StockTransferForm          调拨单
+0749  InventoryAdjustment        库存调整
+0750  AbcAnalysisChart           ABC 分析图
+0751  StockAgingChart            库龄图
+0752  SafetyStockConfig          安全库存设置
+0753  DemandForecastChart        需求预测图
+0754  MultiWarehouseStock        多仓库存
+0755  StockMovementLog           出入库流水
+0756  KitAssembly                组套装配
+0757  UomConverter               单位换算
+0758  InventoryValuation         库存估值
+0759  StocktakeReport            盘点报告
+
+## 物流仓储 · 运输调度（19）
+0760  DispatchBoard              调度看板
+0761  LoadPlanner                装载规划
+0762  TruckLoad3D                车厢装载 3D
+0763  RouteOptimizer             路线优化
+0764  FleetMap                   车队地图
+0765  VehicleCard                车辆卡
+0766  DriverRoster               司机排班
+0767  TripTimeline               行程时间线
+0768  CarrierSelector            承运商选择
+0769  TenderBoard                运力招标板
+0770  YardMap                    堆场地图
+0771  TemperatureLog             温控记录
+0772  FuelCostPanel              油耗成本面板
+0773  HosCompliance              工时合规
+0774  DetentionTimer             压车计时
+0775  LaneRateTable              线路运价表
+0776  AppointmentWindow          预约时段
+0777  GeofenceEditor             电子围栏编辑
+0778  ColdChainMonitor           冷链监控
+
+## 物流仓储 · 配送末端（19）
+0779  CourierTaskList            快递员任务列表
+0780  StopSequenceList           派送顺序
+0781  DeliveryNavigation         派送导航
+0782  ParcelScanConfirm          包裹扫码确认
+0783  SignatureCapture           签收签名
+0784  PhotoProofCapture          拍照留证
+0785  DeliveryAttemptForm        派送失败登记
+0786  CashOnDeliveryPanel        货到付款面板
+0787  LockerPickupCode           快递柜取件码
+0788  LockerMap                  快递柜地图
+0789  CustomerContactBar         联系收件人
+0790  DeliveryWindowPicker       配送时段选择
+0791  RedirectDeliveryForm       改派表单
+0792  DriverEarnings             司机收入
+0793  ShiftStartCheck            出车检查
+0794  VehicleInspection          车辆检查
+0795  NeighborDelivery           邻居代收
+0796  RouteProgressBar           路线进度条
+0797  EndOfDaySummary            日结汇总
+
+## 物流仓储 · 报表与结算（19）
+0798  OnTimeRateChart            准时率图
+0799  CostPerShipment            单票成本
+0800  CarrierScorecard           承运商评分卡
+0801  ExceptionReport            异常报表
+0802  FreightInvoiceTable        运费账单表
+0803  InvoiceAudit               账单审核
+0804  ClaimForm                  理赔表单
+0805  ClaimTracker               理赔追踪
+0806  SlaComplianceCard          SLA 达成卡
+0807  ThroughputChart            吞吐量图
+0808  LaborProductivity          人效分析
+0809  SpaceUtilization           空间利用
+0810  CarbonFootprintCard        碳排放卡
+0811  VolumeForecast             货量预测
+0812  BillingRulesEditor         计费规则编辑
+0813  CustomerBillingStatement   客户结算单
+0814  KpiWallboard               KPI 大屏
+0815  DwellTimeHistogram         滞留时间分布
+0816  LaneProfitability          线路利润
+================================================
+【医疗健康】 114 个
+================================================
+
+## 医疗健康 · 患者端（19）
+0817  PatientHomeHeader          患者首页头
+0818  HealthSummaryCard          健康摘要卡
+0819  FamilyMemberSwitcher       家庭成员切换
+0820  MedicalRecordList          病历列表
+0821  VisitSummary               就诊小结
+0822  LabResultCard              检验结果卡
+0823  ImmunizationRecord         疫苗记录
+0824  AllergyList                过敏史列表
+0825  InsuranceCard              医保卡
+0826  BillingStatement           医疗账单
+0827  CopayEstimator             自付估算
+0828  HealthGoalCard             健康目标卡
+0829  CarePlanChecklist          护理计划清单
+0830  EducationArticleCard       健康科普卡
+0831  SymptomChecker             症状自查
+0832  EmergencyContactCard       紧急联系人卡
+0833  ConsentFormSign            知情同意签署
+0834  PatientMessaging           医患消息
+0835  SurveyPrompt               满意度调查
+
+## 医疗健康 · 问诊预约（19）
+0836  DoctorCard                 医生卡
+0837  DoctorSearch               找医生
+0838  DepartmentGrid             科室宫格
+0839  SlotPicker                 号源选择
+0840  AppointmentConfirm         预约确认
+0841  AppointmentCard            预约卡
+0842  QueueNumber                排队叫号
+0843  CheckInKiosk               自助签到
+0844  WaitTimeIndicator          候诊时长
+0845  TelehealthRoom             视频问诊室
+0846  PreVisitQuestionnaire      诊前问卷
+0847  WaitingRoomScreen          候诊屏
+0848  RescheduleDialog           改约对话框
+0849  ReferralCard               转诊卡
+0850  VisitReminder              就诊提醒
+0851  ClinicLocator              诊所地图
+0852  DoctorRating               医生评价
+0853  InterpreterRequest         翻译需求
+0854  FollowUpScheduler          复诊预约
+
+## 医疗健康 · 临床工作站（19）
+0855  PatientBanner              患者信息条
+0856  EncounterTimeline          就诊时间轴
+0857  ProblemList                问题列表
+0858  VitalsFlowsheet            生命体征单
+0859  SoapNoteEditor             SOAP 病历编辑
+0860  OrderEntryPanel            医嘱录入
+0861  DiagnosisCodePicker        诊断编码选择
+0862  ClinicalAlertBanner        临床警示条
+0863  BedBoard                   床位看板
+0864  WardRoundList              查房列表
+0865  NursingTaskList            护理任务列表
+0866  ShiftHandoff               交班单
+0867  FluidBalanceChart          出入量图
+0868  PainScaleInput             疼痛评分
+0869  GrowthChart                生长曲线
+0870  TriageForm                 分诊表单
+0871  DischargeSummary           出院小结
+0872  SurgeryScheduleBoard       手术排程板
+0873  CareTeamPanel              医护团队面板
+
+## 医疗健康 · 检验影像（19）
+0874  LabOrderForm               检验申请单
+0875  SpecimenLabel              标本标签
+0876  LabResultTable             检验结果表
+0877  ReferenceRangeBar          参考范围条
+0878  TrendLabChart              检验趋势图
+0879  CriticalValueAlert         危急值提醒
+0880  DicomViewer                DICOM 阅片器
+0881  ImageSeriesStrip           影像序列条
+0882  WindowLevelControl         窗宽窗位
+0883  MeasurementTool            测量工具
+0884  ImagingReportEditor        影像报告编辑
+0885  StudyWorklist              检查工作列表
+0886  PathologySlideViewer       病理切片查看
+0887  EcgStrip                   心电图条
+0888  AudiogramChart             听力图
+0889  VisualAcuityChart          视力表
+0890  GenomicVariantTable        基因变异表
+0891  SampleTracking             样本追踪
+0892  QcLeveyJennings            质控图
+
+## 医疗健康 · 用药药房（19）
+0893  MedicationList             用药列表
+0894  MedicationCard             药品卡
+0895  DoseSchedule               服药时间表
+0896  PillReminder               服药提醒
+0897  RefillRequest              续方申请
+0898  PrescriptionView           处方查看
+0899  EPrescribeForm             电子处方
+0900  DrugInteractionAlert       药物相互作用提醒
+0901  DosageCalculator           剂量计算器
+0902  MarAdministration          给药记录
+0903  PharmacyQueue              药房配药队列
+0904  DispenseVerify             发药核对
+0905  FormularySearch            药品目录检索
+0906  StockExpiryList            药品效期列表
+0907  ControlledSubstanceLog     管制药品登记
+0908  PharmacyLocator            药店查询
+0909  MedAdherenceChart          依从性图
+0910  SideEffectReport           不良反应上报
+0911  InsuranceCoverageCheck     医保报销查询
+
+## 医疗健康 · 健康监测（19）
+0912  HeartRateCard              心率卡
+0913  StepRing                   步数环
+0914  SleepStagesChart           睡眠分期图
+0915  BloodPressureLog           血压记录
+0916  GlucoseTrend               血糖趋势
+0917  WeightTrend                体重趋势
+0918  SpO2Gauge                  血氧仪表
+0919  TemperatureTrend           体温趋势
+0920  HydrationTracker           饮水追踪
+0921  WorkoutSummary             运动小结
+0922  CycleTracker               周期追踪
+0923  MoodCheckIn                情绪打卡
+0924  BreathingExercise          呼吸练习
+0925  DeviceSyncStatus           设备同步状态
+0926  RemoteMonitoringPanel      远程监护面板
+0927  AlertThresholdEditor       告警阈值设置
+0928  HealthTrendsDashboard      健康趋势看板
+0929  CaregiverShare             照护者共享
+0930  FallDetectionAlert         跌倒告警
+================================================
+【教育】 114 个
+================================================
+
+## 教育 · 课程学习（19）
+0931  CourseCard                 课程卡
+0932  CourseCatalog              课程目录
+0933  CourseSyllabus             课程大纲
+0934  LessonPlayer               课时播放器
+0935  LessonOutline              课时目录
+0936  ProgressTracker            学习进度
+0937  ContinueLearning           继续学习
+0938  ReadingView                阅读视图
+0939  NoteTaking                 学习笔记
+0940  HighlightAnnotator         划线批注
+0941  FlashcardDeck              记忆卡组
+0942  SpacedRepetition           间隔复习
+0943  VocabularyCard             单词卡
+0944  PronunciationPractice      发音练习
+0945  CodeExercise               编程练习
+0946  InteractiveSimulation      交互仿真
+0947  Glossary                   术语表
+0948  CertificateCard            证书卡
+0949  LearningPath               学习路径
+
+## 教育 · 课堂互动（19）
+0950  LiveClassroom              直播课堂
+0951  TeachingWhiteboard         教学白板
+0952  RaiseHand                  举手
+0953  LivePoll                   课堂投票
+0954  QuizBuzzer                 抢答器
+0955  BreakoutRooms              分组讨论
+0956  AttendanceRoll             点名签到
+0957  SeatingChart               座位表
+0958  ClassChat                  课堂聊天
+0959  ScreenShareStage           共享屏幕区
+0960  ReactionsBar               课堂表情
+0961  ClassTimer                 课堂计时
+0962  RandomPicker               随机点名
+0963  WordCloud                  词云
+0964  DiscussionBoard            讨论区
+0965  PeerReview                 同伴互评
+0966  GroupProjectBoard          小组项目板
+0967  StudentSpotlight           学生展示
+0968  ExitTicket                 课后小测卡
+
+## 教育 · 作业考试（19）
+0969  AssignmentCard             作业卡
+0970  AssignmentSubmit           作业提交
+0971  QuestionMultipleChoice     单选题
+0972  QuestionMultiSelect        多选题
+0973  QuestionFillBlank          填空题
+0974  QuestionMatching           连线题
+0975  QuestionOrdering           排序题
+0976  QuestionEssay              问答题
+0977  QuestionMath               公式题
+0978  ExamTimer                  考试计时
+0979  ExamNavigator              题号导航
+0980  ProctoringStatus           监考状态
+0981  AnswerReview               答案解析
+0982  ScoreReport                成绩单
+0983  RubricGrader               评分量规
+0984  AutoGradeResult            自动评分结果
+0985  PlagiarismReport           查重报告
+0986  MistakeBook                错题本
+0987  PracticeGenerator          练习生成
+
+## 教育 · 教师工具（19）
+0988  TeacherDashboard           教师看板
+0989  ClassRoster                班级名册
+0990  Gradebook                  成绩册
+0991  LessonPlanner              备课计划
+0992  QuestionBank               题库
+0993  ExamBuilder                组卷器
+0994  AssignmentCreator          布置作业
+0995  GradingQueue               批改队列
+0996  InlineFeedback             批注反馈
+0997  StudentProfile             学生档案
+0998  ParentMessage              家校消息
+0999  AnnouncementComposer       通知发布
+1000  ResourceLibrary            教学资源库
+1001  StandardsAlignment         课标对齐
+1002  DifferentiationGroups      分层分组
+1003  BehaviorTracker            行为记录
+1004  OfficeHours                答疑时段
+1005  CourseBuilder              课程搭建
+1006  ContentImport              内容导入
+
+## 教育 · 校务管理（19）
+1007  TimetableGrid              课表
+1008  EnrollmentForm             报名表单
+1009  AdmissionsPipeline         招生流程
+1010  TuitionInvoice             学费账单
+1011  ScholarshipCard            奖学金卡
+1012  CourseRegistration         选课
+1013  WaitlistStatus             候补状态
+1014  TranscriptView             成绩档案
+1015  DegreeAudit                学位审核
+1016  CampusMap                  校园地图
+1017  ClassroomBooking           教室预约
+1018  StaffDirectory             教职工通讯录
+1019  EventCalendar              校园日历
+1020  LibraryLoan                图书借阅
+1021  DormAssignment             宿舍分配
+1022  StudentIdCard              学生证
+1023  ClubDirectory              社团目录
+1024  TransportRoute             校车路线
+1025  IncidentReport             事件上报
+
+## 教育 · 学习数据（19）
+1026  MasteryHeatmap             掌握度热力图
+1027  SkillTree                  技能树
+1028  StreakCounter              连续学习天数
+1029  XpProgress                 经验值进度
+1030  Leaderboard                排行榜
+1031  BadgeShelf                 徽章墙
+1032  TimeOnTask                 学习时长
+1033  CompletionFunnel           完课漏斗
+1034  AtRiskStudents             预警学生
+1035  ClassAverageChart          班级均分图
+1036  ScoreDistribution          分数分布
+1037  LearningGoals              学习目标
+1038  WeeklyReport               学习周报
+1039  ParentReport               家长报告
+1040  CohortCompare              班级对比
+1041  EngagementTimeline         参与度时间线
+1042  ItemAnalysis               试题分析
+1043  StudyPlanCalendar          学习计划日历
+1044  AiTutorPanel               AI 辅导面板
+================================================
+【SaaS 后台】 114 个
+================================================
+
+## SaaS 后台 · 认证与入驻（19）
+1045  SignInCard                 登录卡
+1046  SsoButtons                 SSO 登录按钮
+1047  MagicLinkForm              魔法链接登录
+1048  SignUpCard                 注册卡
+1049  ForgotPassword             忘记密码
+1050  ResetPassword              重置密码
+1051  MfaSetup                   多因素设置
+1052  MfaChallenge               多因素验证
+1053  EmailVerify                邮箱验证
+1054  WorkspaceCreate            创建工作区
+1055  WorkspacePicker            工作区选择
+1056  InviteAccept               接受邀请
+1057  OnboardingChecklist        入驻清单
+1058  ProductTourStep            产品导览步骤
+1059  WelcomeModal               欢迎弹窗
+1060  SetupWizard                配置向导
+1061  SampleDataPrompt           示例数据提示
+1062  PlanPickerOnboarding       入驻选套餐
+1063  SessionExpired             会话过期
+
+## SaaS 后台 · 仪表盘（19）
+1064  DashboardHeader            看板头部
+1065  DateRangeBar               日期范围栏
+1066  MetricTile                 指标块
+1067  MetricTileRow              指标块行
+1068  TrendPanel                 趋势面板
+1069  UsageQuotaBar              用量配额条
+1070  RecentActivity             最近动态
+1071  TopEntitiesTable           排行表
+1072  GettingStartedCard         快速开始卡
+1073  SystemStatusCard           系统状态卡
+1074  WidgetGrid                 小部件网格
+1075  WidgetLibrary              小部件库
+1076  SavedViews                 已保存视图
+1077  ReportBuilder              报表构建器
+1078  ScheduledReports           定时报表
+1079  CohortTable                留存表
+1080  FunnelPanel                漏斗面板
+1081  GeoDistribution            地域分布
+1082  AnnotationMarker           图表注释
+
+## SaaS 后台 · 用户与权限（19）
+1083  MembersTable               成员表
+1084  InviteMembersDialog        邀请成员
+1085  RoleEditor                 角色编辑
+1086  PermissionMatrix           权限矩阵
+1087  TeamList                   团队列表
+1088  TeamDetail                 团队详情
+1089  UserProfileDrawer          用户资料抽屉
+1090  SeatUsage                  席位用量
+1091  AccessRequestQueue         权限申请队列
+1092  ScimProvisioning           SCIM 同步
+1093  SsoConfiguration           SSO 配置
+1094  DomainVerification         域名验证
+1095  AuditLogTable              审计日志表
+1096  SessionManager             会话管理
+1097  ApiKeyManager              API 密钥管理
+1098  ImpersonateBanner          代登录横幅
+1099  DeactivateUserDialog       停用用户
+1100  GroupMapping               组映射
+1101  OwnershipTransfer          所有权转移
+
+## SaaS 后台 · 计费订阅（19）
+1102  PricingTable               价格表
+1103  PlanComparison             套餐对比
+1104  CurrentPlanCard            当前套餐卡
+1105  UpgradeDialog              升级对话框
+1106  DowngradeFlow              降级流程
+1107  CancelSubscriptionFlow     退订流程
+1108  PaymentMethodCard          支付方式卡
+1109  BillingAddressForm         账单地址
+1110  InvoiceTable               发票表
+1111  UsageMeter                 计量用量
+1112  UsageBreakdown             用量拆分
+1113  CreditBalance              额度余额
+1114  TrialCountdown             试用倒计时
+1115  PromoCodeRedeem            兑换码
+1116  TaxIdForm                  税号表单
+1117  SpendLimitConfig           消费上限
+1118  BillingAlerts              账单提醒
+1119  AddOnsList                 附加组件列表
+1120  SeatAdjust                 席位调整
+
+## SaaS 后台 · 设置与集成（19）
+1121  SettingsLayout             设置页布局
+1122  GeneralSettings            通用设置
+1123  BrandingSettings           品牌设置
+1124  NotificationSettings       通知设置
+1125  IntegrationsGallery        集成市场
+1126  IntegrationCard            集成卡
+1127  OAuthConnectFlow           OAuth 连接流程
+1128  WebhookManager             Webhook 管理
+1129  WebhookDeliveryLog         Webhook 投递日志
+1130  ApiUsageChart              API 用量图
+1131  DataImportWizard           数据导入向导
+1132  DataExportPanel            数据导出
+1133  CustomFieldsEditor         自定义字段
+1134  WorkflowAutomation         自动化规则
+1135  EmailTemplateEditor        邮件模板编辑
+1136  LocalizationSettings       本地化设置
+1137  DataRetention              数据保留
+1138  DangerZone                 危险操作区
+1139  FeatureFlags               功能开关
+
+## SaaS 后台 · 支持与运营（19）
+1140  HelpCenterWidget           帮助中心小窗
+1141  ChangelogFeed              更新日志
+1142  WhatsNewPopover            新功能提示
+1143  FeedbackWidget             反馈小窗
+1144  NpsSurvey                  NPS 调查
+1145  SupportInbox               客服收件箱
+1146  TicketDetail               工单详情
+1147  TicketStatusBadge          工单状态
+1148  CannedResponses            快捷回复
+1149  KnowledgeBaseEditor        知识库编辑
+1150  StatusPage                 状态页
+1151  IncidentBanner             故障横幅
+1152  MaintenanceNotice          维护公告
+1153  CustomerHealthScore        客户健康分
+1154  AccountTimeline            客户时间线
+1155  ChurnRiskList              流失风险列表
+1156  AdminConsole               管理控制台
+1157  TenantSwitcher             租户切换
+1158  FeatureRequestBoard        需求投票板
+================================================
+【开发者工具】 114 个
+================================================
+
+## 开发者工具 · 代码与仓库（19）
+1159  RepoHeader                 仓库头部
+1160  FileTree                   文件树
+1161  CodeViewer                 代码查看
+1162  BlameView                  逐行追溯
+1163  CommitList                 提交列表
+1164  CommitGraph                提交图
+1165  BranchSelector             分支选择
+1166  PullRequestCard            PR 卡
+1167  PullRequestDiff            PR 差异
+1168  ReviewComment              评审评论
+1169  ReviewChecklist            评审清单
+1170  MergeBox                   合并框
+1171  ConflictResolver           冲突解决
+1172  IssueList                  Issue 列表
+1173  IssueDetail                Issue 详情
+1174  LabelManager               标签管理
+1175  ContributorGraph           贡献者图
+1176  ReleaseNotes               发布说明
+1177  ReadmeRenderer             README 渲染
+
+## 开发者工具 · CI/CD（19）
+1178  PipelineGraph              流水线图
+1179  PipelineRunList            运行列表
+1180  JobLogViewer               任务日志
+1181  StepDurationBar            步骤耗时条
+1182  BuildStatusBadge           构建状态徽章
+1183  ArtifactList               构建产物
+1184  TestResultsTable           测试结果表
+1185  FlakyTestList              不稳定测试列表
+1186  CoverageReport             覆盖率报告
+1187  DeploymentTimeline         部署时间线
+1188  EnvironmentCards           环境卡
+1189  ApprovalGate               审批关卡
+1190  RollbackDialog             回滚对话框
+1191  CanaryProgress             金丝雀进度
+1192  SecretsManager             密钥管理
+1193  RunnerStatus               Runner 状态
+1194  CronScheduleEditor         定时配置编辑
+1195  WorkflowYamlEditor         工作流 YAML 编辑
+1196  DeployFrequencyChart       部署频率图
+
+## 开发者工具 · 可观测性（19）
+1197  MetricsExplorer            指标浏览器
+1198  TimeSeriesPanel            时序面板
+1199  LogSearch                  日志检索
+1200  LogStream                  实时日志流
+1201  TraceWaterfall             链路瀑布图
+1202  SpanDetail                 Span 详情
+1203  ServiceMap                 服务拓扑
+1204  ErrorGroupList             错误分组列表
+1205  StackTraceView             堆栈视图
+1206  AlertRuleEditor            告警规则编辑
+1207  AlertTimeline              告警时间线
+1208  OnCallSchedule             值班表
+1209  IncidentCommand            故障指挥台
+1210  PostmortemTemplate         复盘模板
+1211  SloBurnChart               SLO 消耗图
+1212  UptimeBars                 可用性条
+1213  FlameGraph                 火焰图
+1214  ProfilerTimeline           性能剖析时间线
+1215  RumVitals                  前端性能指标
+
+## 开发者工具 · API 与数据库（19）
+1216  ApiRequestBuilder          API 请求构建
+1217  ResponseViewer             响应查看
+1218  EndpointList               接口列表
+1219  SchemaExplorer             Schema 浏览
+1220  OpenApiDocs                OpenAPI 文档
+1221  GraphqlPlayground          GraphQL 调试台
+1222  SdkSnippetTabs             SDK 代码片段
+1223  RateLimitPanel             限流面板
+1224  SqlEditor                  SQL 编辑器
+1225  QueryResultGrid            查询结果网格
+1226  TableBrowser               表浏览
+1227  ErDiagram                  ER 图
+1228  MigrationList              迁移列表
+1229  QueryPlanView              执行计划
+1230  SlowQueryList              慢查询列表
+1231  ConnectionManager          连接管理
+1232  IndexAdvisor               索引建议
+1233  BackupRestore              备份恢复
+1234  DataSeeder                 测试数据生成
+
+## 开发者工具 · 云资源（19）
+1235  ResourceList               资源列表
+1236  ResourceDetail             资源详情
+1237  InstanceCard               实例卡
+1238  ClusterOverview            集群概览
+1239  PodTable                   Pod 表
+1240  NodePoolPanel              节点池面板
+1241  ContainerLogs              容器日志
+1242  ScaleControl               扩缩容控制
+1243  DnsRecordTable             DNS 记录表
+1244  CertificateList            证书列表
+1245  LoadBalancerConfig         负载均衡配置
+1246  StorageBucketBrowser       存储桶浏览
+1247  CostExplorer               成本分析
+1248  RegionSelector             区域选择
+1249  IamPolicyEditor            IAM 策略编辑
+1250  NetworkTopology            网络拓扑
+1251  FirewallRules              防火墙规则
+1252  TerraformPlanDiff          Terraform 变更
+1253  QuotaUsage                 配额用量
+
+## 开发者工具 · IDE 与终端（19）
+1254  EditorTabs                 编辑器标签
+1255  EditorGutter               编辑器行号栏
+1256  CodeMinimap                代码缩略图
+1257  ProblemsPanel              问题面板
+1258  OutlinePanel               大纲面板
+1259  SearchPanel                全局搜索
+1260  ReplacePreview             替换预览
+1261  GitPanel                   Git 面板
+1262  DebugToolbar               调试工具栏
+1263  BreakpointList             断点列表
+1264  VariablesInspector         变量查看
+1265  CallStackPanel             调用栈
+1266  TerminalTabs               终端标签
+1267  TerminalSplit              终端分屏
+1268  CommandHistory             命令历史
+1269  AiCompletionGhost          AI 补全提示
+1270  AiChatSidebar              AI 对话侧栏
+1271  ExtensionCard              扩展卡
+1272  KeybindingEditor           快捷键编辑
+================================================
+【音频/音乐制作】 114 个
+================================================
+
+## 音频/音乐制作 · 编曲与轨道（19）
+1273  ArrangementView            编曲视图
+1274  TrackHeader                轨道头
+1275  TrackLane                  轨道道
+1276  ClipBlock                  片段块
+1277  AutomationLane             自动化曲线道
+1278  MarkerRuler                标记标尺
+1279  TimeRuler                  时间标尺
+1280  TempoTrack                 速度轨
+1281  SignatureTrack             拍号轨
+1282  LoopRegion                 循环区
+1283  GridSnapControl            网格吸附
+1284  ZoomControl                缩放控制
+1285  TransportBar               走带栏
+1286  RecordArmButton            录音预备
+1287  SceneLauncher              场景启动
+1288  SessionGrid                Session 网格
+1289  GroupTrack                 编组轨
+1290  TakeLanes                  多次录音道
+1291  ProjectBrowser             工程浏览
+
+## 音频/音乐制作 · 混音台（19）
+1292  MixerConsole               调音台
+1293  ChannelStrip               通道条
+1294  PanKnob                    声像旋钮
+1295  SendKnobs                  发送旋钮组
+1296  InsertSlots                插入效果槽
+1297  MuteSoloBar                静音独奏栏
+1298  MasterBus                  总线
+1299  AuxReturn                  辅助返回
+1300  BusRouting                 总线路由
+1301  LoudnessMeter              响度表
+1302  CorrelationMeter           相关表
+1303  StereoWidthControl         立体声宽度
+1304  GainStaging                增益结构
+1305  SidechainRouting           侧链路由
+1306  VcaGroup                   VCA 编组
+1307  MixSnapshot                混音快照
+1308  ReferenceTrack             参考音轨
+1309  HeadroomIndicator          余量指示
+1310  ChannelEq                  通道均衡
+
+## 音频/音乐制作 · 乐器与合成（19）
+1311  SynthPanel                 合成器面板
+1312  OscillatorSection          振荡器区
+1313  FilterSection              滤波器区
+1314  AmpEnvelope                音量包络
+1315  ModMatrix                  调制矩阵
+1316  LfoSection                 LFO 区
+1317  WavetableView              波表视图
+1318  PresetBrowser              音色浏览
+1319  MacroKnobs                 宏旋钮组
+1320  DrumMachine                鼓机
+1321  DrumKitPads                鼓组打击垫
+1322  SamplerZones               采样分区
+1323  KeyZoneMap                 键区映射
+1324  VelocityCurve              力度曲线
+1325  ArpPattern                 琶音型
+1326  ChordGenerator             和弦生成
+1327  ScaleSelector              调式选择
+1328  MpeExpression              MPE 表情
+1329  VoiceCounter               复音数显示
+
+## 音频/音乐制作 · 采样与录音（19）
+1330  RecorderPanel              录音面板
+1331  InputSelector              输入选择
+1332  InputMonitor               输入监听
+1333  LatencyIndicator           延迟显示
+1334  CountInToggle              预备拍开关
+1335  PunchInOut                 穿插录音
+1336  SampleEditor               采样编辑
+1337  WaveformZoom               波形缩放
+1338  ChopGrid                   切片网格
+1339  FadeHandles                淡入淡出手柄
+1340  TimeStretch                时间伸缩
+1341  PitchShift                 变调
+1342  NormalizeDialog            标准化
+1343  SampleBrowser              采样浏览
+1344  TagFilter                  标签筛选
+1345  ResampleButton             重采样
+1346  TapeMachineView            磁带机视图
+1347  FieldRecorderScreen        外录机屏
+1348  TunerDisplay               调音器
+
+## 音频/音乐制作 · 效果器（19）
+1349  EffectRack                 效果器架
+1350  ReverbPanel                混响面板
+1351  DelayPanel                 延迟面板
+1352  CompressorPanel            压缩器面板
+1353  LimiterPanel               限幅器面板
+1354  GatePanel                  门限器面板
+1355  DeesserPanel               齿音消除
+1356  SaturationPanel            饱和面板
+1357  ChorusPanel                合唱面板
+1358  PhaserPanel                移相面板
+1359  FlangerPanel               镶边面板
+1360  BitcrusherPanel            降采样失真
+1361  ParametricEq               参数均衡
+1362  GraphicEq                  图示均衡
+1363  MultibandCompressor        多段压缩
+1364  TransientShaper            瞬态塑形
+1365  DryWetKnob                 干湿比
+1366  BypassToggle               旁通开关
+1367  GainReductionMeter         增益衰减表
+
+## 音频/音乐制作 · 播放与发布（19）
+1368  NowPlayingBar              正在播放栏
+1369  FullscreenPlayer           全屏播放器
+1370  LyricsView                 歌词视图
+1371  QueueList                  播放队列
+1372  AlbumCard                  专辑卡
+1373  ArtistHeader               艺人头
+1374  TrackRow                   曲目行
+1375  PlaylistHeader             歌单头
+1376  CrossfadeSetting           无缝过渡
+1377  EqualizerPresets           均衡预设
+1378  OutputDevicePicker         输出设备
+1379  SleepTimer                 睡眠定时
+1380  ExportDialog               导出对话框
+1381  StemExport                 分轨导出
+1382  MasteringChain             母带链
+1383  MetadataEditor             元数据编辑
+1384  CoverArtUpload             封面上传
+1385  ReleaseScheduler           发行排期
+1386  StreamingStats             播放数据
+================================================
+【视频/影像】 114 个
+================================================
+
+## 视频/影像 · 剪辑时间线（19）
+1387  VideoTimeline              视频时间线
+1388  VideoTrack                 视频轨
+1389  AudioTrackLane             音频轨
+1390  ClipThumbnailStrip         片段缩略条
+1391  Playhead                   播放头
+1392  InOutPoints                出入点
+1393  RippleTrimHandle           波纹修剪手柄
+1394  RazorTool                  剃刀工具
+1395  TransitionPicker           转场选择
+1396  SpeedRampEditor            变速曲线
+1397  KeyframeLane               关键帧道
+1398  MarkerList                 标记列表
+1399  SourceMonitor              源监视器
+1400  ProgramMonitor             节目监视器
+1401  SafeAreaOverlay            安全框
+1402  TimecodeDisplay            时间码显示
+1403  JklControls                JKL 控制
+1404  MulticamAngles             多机位视角
+1405  NestedSequence             嵌套序列
+
+## 视频/影像 · 调色与特效（19）
+1406  ColorWheels                色轮
+1407  CurvesPanel                曲线面板
+1408  HslQualifier               HSL 限定
+1409  LutBrowser                 LUT 浏览
+1410  Vectorscope                矢量示波器
+1411  WaveformScope              波形示波器
+1412  HistogramScope             直方图示波器
+1413  NodeGraph                  节点图
+1414  MaskTool                   遮罩工具
+1415  TrackingPanel              跟踪面板
+1416  ChromaKey                  抠像
+1417  TextTitleEditor            字幕标题编辑
+1418  LowerThird                 下三分之一字幕
+1419  MotionPresets              动画预设
+1420  EffectsBrowser             特效浏览
+1421  StabilizePanel             防抖面板
+1422  NoiseReduction             降噪面板
+1423  BlurPanel                  模糊面板
+1424  CropTransform              裁剪变换
+
+## 视频/影像 · 素材管理（19）
+1425  MediaBin                   素材箱
+1426  MediaGrid                  素材网格
+1427  ClipMetadata               片段元数据
+1428  ProxyStatus                代理状态
+1429  ImportQueue                导入队列
+1430  IngestCard                 卡片导入
+1431  FaceTagging                人脸标记
+1432  SmartCollections           智能收藏
+1433  RatingFlags                评级旗标
+1434  ColorLabels                颜色标签
+1435  FilmstripView              胶片视图
+1436  SearchByTranscript         按转录搜索
+1437  DuplicateFinder            重复检测
+1438  StorageUsage               存储用量
+1439  RelinkMedia                重新链接
+1440  ArchiveBrowser             归档浏览
+1441  StockFootageSearch         素材库搜索
+1442  MusicLibraryPicker         配乐库选择
+1443  RightsStatus               版权状态
+
+## 视频/影像 · 拍摄与相机（19）
+1444  Viewfinder                 取景器
+1445  ShutterButton              快门按钮
+1446  ExposureControls           曝光控制
+1447  IsoDial                    ISO 拨盘
+1448  ShutterSpeedDial           快门速度拨盘
+1449  ApertureDial               光圈拨盘
+1450  WhiteBalanceSelector       白平衡选择
+1451  FocusPeaking               峰值对焦
+1452  ZebraOverlay               斑马纹
+1453  GridOverlay                构图网格
+1454  LevelIndicator             水平仪
+1455  RecordTimer                录制计时
+1456  BatteryMediaStatus         电量卡容量
+1457  FormatResolution           格式分辨率
+1458  LensSelector               镜头选择
+1459  CameraModeSwitch           拍摄模式切换
+1460  HistogramOverlay           实时直方图
+1461  SlateClapper               场记板
+1462  ShotList                   分镜清单
+
+## 视频/影像 · 审片协作（19）
+1463  ReviewPlayer               审片播放器
+1464  FrameComment               逐帧评论
+1465  DrawOnFrame                帧上画笔
+1466  CommentThreadTimeline      评论时间轴
+1467  VersionStack               版本堆叠
+1468  VersionCompare             版本对比
+1469  ApprovalStatus             审批状态
+1470  ShareLinkDialog            分享链接
+1471  WatermarkSettings          水印设置
+1472  ReviewerList               审阅人列表
+1473  TaskFromComment            评论转任务
+1474  DeliverySpec               交付规格
+1475  ExportPresetList           导出预设
+1476  RenderQueue                渲染队列
+1477  RenderProgress             渲染进度
+1478  CaptionEditor              字幕编辑器
+1479  TranscriptPanel            转录面板
+1480  ProjectStatusBoard         项目状态板
+1481  ClientPortal               客户门户
+
+## 视频/影像 · 直播与推流（19）
+1482  GoLiveButton               开播按钮
+1483  StreamHealth               推流健康度
+1484  BitrateGraph               码率图
+1485  SceneSwitcher              场景切换
+1486  SourceList                 信号源列表
+1487  AudioMixerLive             直播混音
+1488  LiveChatOverlay            直播弹幕
+1489  ViewerCount                观看人数
+1490  StreamKeyField             推流密钥
+1491  OutputSettings             输出设置
+1492  MultistreamTargets         多平台推流
+1493  ReplayBuffer               回放缓存
+1494  ClipCreator                切片生成
+1495  DonationAlert              打赏提醒
+1496  GuestInvite                连麦邀请
+1497  LiveCountdown              开播倒计时
+1498  ProducerNotes              导播备注
+1499  TallyLight                 Tally 灯
+1500  PictureInPicture           画中画
+================================================
+【智能家居】 114 个
+================================================
+
+## 智能家居 · 设备控制（19）
+1501  LightControl               灯光控制
+1502  DimmerSlider               调光滑块
+1503  ColorTempSlider            色温滑块
+1504  RgbLightPicker             彩光选择
+1505  ThermostatDial             温控旋钮
+1506  AcControl                  空调控制
+1507  FanSpeed                   风扇档位
+1508  CurtainControl             窗帘控制
+1509  SmartPlug                  智能插座
+1510  LockControl                门锁控制
+1511  GarageDoor                 车库门
+1512  SpeakerControl             音箱控制
+1513  TvRemote                   电视遥控
+1514  RobotVacuum                扫地机器人
+1515  WasherStatus               洗衣机状态
+1516  OvenControl                烤箱控制
+1517  FridgePanel                冰箱面板
+1518  WaterHeater                热水器
+1519  SprinklerControl           喷灌控制
+
+## 智能家居 · 房间与场景（19）
+1520  HomeOverview               家庭总览
+1521  RoomCard                   房间卡
+1522  RoomTabs                   房间标签
+1523  FloorPlan                  户型图
+1524  DeviceTile                 设备块
+1525  DeviceGrid                 设备网格
+1526  SceneButton                场景按钮
+1527  SceneEditor                场景编辑
+1528  QuickScenesBar             快捷场景栏
+1529  FavoritesRow               常用设备
+1530  AwayModeToggle             离家模式
+1531  NightModeToggle            夜间模式
+1532  GuestAccess                访客权限
+1533  FamilyMembers              家庭成员
+1534  PresenceIndicator          在家状态
+1535  WidgetComplication         桌面小组件
+1536  VoiceAssistantBar          语音助手栏
+1537  WallPanelView              墙面板视图
+1538  HomeSwitcher               家庭切换
+
+## 智能家居 · 安防监控（19）
+1539  CameraFeed                 摄像头画面
+1540  CameraGrid                 摄像头宫格
+1541  MotionEvents               移动侦测事件
+1542  EventTimeline              事件时间线
+1543  DoorbellRing               门铃来电
+1544  TwoWayTalk                 双向对讲
+1545  AlarmPanel                 报警面板
+1546  ArmDisarm                  布防撤防
+1547  SensorList                 传感器列表
+1548  DoorWindowSensor           门窗传感器
+1549  SmokeCoAlert               烟雾一氧化碳报警
+1550  LeakAlert                  漏水报警
+1551  PackageDetection           包裹识别
+1552  ActivityZones              侦测区域
+1553  PrivacyMask                隐私遮挡
+1554  ClipPlayback               录像回放
+1555  SirenButton                警笛按钮
+1556  EmergencyCall              紧急呼叫
+1557  DoorAccessLog              开门记录
+
+## 智能家居 · 能耗环境（19）
+1558  EnergyFlow                 能量流向
+1559  PowerUsageChart            用电曲线
+1560  DeviceEnergyRank           设备耗电排行
+1561  SolarProduction            光伏发电
+1562  BatteryStorage             储能电池
+1563  EvCharger                  充电桩
+1564  TariffSchedule             分时电价
+1565  AirQualityCard             空气质量卡
+1566  Co2Gauge                   二氧化碳指示
+1567  HumidityGauge              湿度指示
+1568  TemperatureMap             温度分布
+1569  WaterUsage                 用水量
+1570  GasUsage                   燃气用量
+1571  WeatherOutdoor             室外天气
+1572  FilterLife                 滤网寿命
+1573  EcoScore                   节能评分
+1574  CostEstimate               费用估算
+1575  PeakDemandAlert            峰值用电提醒
+1576  MonthlyEnergyReport        月度能耗报告
+
+## 智能家居 · 自动化（19）
+1577  AutomationList             自动化列表
+1578  TriggerPicker              触发条件选择
+1579  ConditionBuilder           条件构建
+1580  ActionPicker               动作选择
+1581  ScheduleEditor             定时编辑
+1582  SunriseSunset              日出日落触发
+1583  GeofenceTrigger            地理围栏触发
+1584  DeviceStateTrigger         设备状态触发
+1585  DelayAction                延时动作
+1586  NotifyAction               通知动作
+1587  AutomationFlow             自动化流程图
+1588  AutomationLog              执行日志
+1589  TestRunButton              测试运行
+1590  TemplateGallery            模板库
+1591  VacationMode               度假模式
+1592  RoutineCard                日常例程卡
+1593  ConflictWarning            冲突提醒
+1594  EnableToggleList           启用开关列表
+1595  BlueprintImport            蓝图导入
+
+## 智能家居 · 设备管理（19）
+1596  AddDeviceWizard            添加设备向导
+1597  PairingScan                配对扫描
+1598  QrPairing                  扫码配网
+1599  WifiProvision              Wi-Fi 配网
+1600  DeviceDetail               设备详情
+1601  FirmwareUpdate             固件升级
+1602  SignalStrength             信号强度
+1603  BatteryList                电池列表
+1604  HubStatus                  网关状态
+1605  MeshTopology               Mesh 拓扑
+1606  ProtocolBadge              协议标识
+1607  DeviceRename               重命名
+1608  RoomAssign                 分配房间
+1609  OfflineDevices             离线设备
+1610  DeviceSharing              设备共享
+1611  ResetDevice                恢复出厂
+1612  DiagnosticsPanel           诊断面板
+1613  IntegrationBridge          第三方桥接
+1614  LocalApiToggle             本地 API 开关
+================================================
+【汽车/车机】 114 个
+================================================
+
+## 汽车/车机 · 仪表盘（19）
+1615  Speedometer                速度表
+1616  Tachometer                 转速表
+1617  GearIndicator              挡位指示
+1618  RangeDisplay               续航显示
+1619  FuelGauge                  油量表
+1620  TirePressure               胎压显示
+1621  TelltaleBar                故障指示灯栏
+1622  AdasStatus                 辅助驾驶状态
+1623  LaneKeepVisual             车道保持示意
+1624  CruiseControl              巡航显示
+1625  TripComputer               行车电脑
+1626  OdometerTrip               里程表
+1627  OutsideTemp                车外温度
+1628  DriveModeIndicator         驾驶模式
+1629  HudProjection              抬头显示
+1630  TurnByTurnCluster          仪表导航提示
+1631  WarningPopup               警告弹窗
+1632  DoorOpenDiagram            车门状态图
+1633  EnergyConsumption          能耗显示
+
+## 汽车/车机 · 导航（19）
+1634  MapView                    地图视图
+1635  SearchDestination          目的地搜索
+1636  RouteOverview              路线总览
+1637  RouteOptions               路线选项
+1638  TurnInstruction            转向提示
+1639  LaneGuidance               车道指引
+1640  SpeedLimitSign             限速标志
+1641  TrafficIncidents           路况事件
+1642  EtaPanel                   到达时间面板
+1643  WaypointList               途经点列表
+1644  PoiCategories              周边类别
+1645  ParkingFinder              找停车位
+1646  ChargerOnRoute             沿途充电
+1647  RecentDestinations         最近目的地
+1648  HomeWorkShortcuts          回家上班快捷
+1649  RerouteBanner              重新规划提示
+1650  MapLayerToggle             图层切换
+1651  ArrivalCard                到达卡
+1652  OfflineMaps                离线地图
+
+## 汽车/车机 · 媒体娱乐（19）
+1653  MediaSourceSwitch          音源切换
+1654  RadioTuner                 收音机
+1655  PresetStations             预设电台
+1656  PhoneProjection            手机投屏入口
+1657  PodcastPlayer              播客播放
+1658  AudioSettings              音效设置
+1659  SeatAudioZone              分区音频
+1660  PassengerScreen            副驾屏
+1661  RearEntertainment          后排娱乐
+1662  GameLauncher               游戏启动
+1663  VideoAppGrid               视频应用宫格
+1664  KaraokeMode                K 歌模式
+1665  CallScreen                 通话界面
+1666  ContactsList               联系人
+1667  MessageReadout             消息播报
+1668  VoiceCommandOverlay        语音指令浮层
+1669  AmbientLighting            氛围灯
+1670  WallpaperPicker            壁纸选择
+1671  AppDrawer                  应用抽屉
+
+## 汽车/车机 · 车辆控制（19）
+1672  ClimateControl             空调控制
+1673  SeatHeatVent               座椅加热通风
+1674  SeatPosition               座椅调节
+1675  SteeringHeat               方向盘加热
+1676  DefrostButtons             除雾按钮
+1677  CarWindowControls          车窗控制
+1678  SunroofControl             天窗控制
+1679  MirrorAdjust               后视镜调节
+1680  TrunkFrunk                 前后备箱
+1681  LightingSettings           灯光设置
+1682  WiperSettings              雨刮设置
+1683  DriveModeSelector          驾驶模式选择
+1684  SuspensionHeight           悬架高度
+1685  RegenLevel                 动能回收档位
+1686  ChildLock                  儿童锁
+1687  ValetMode                  代客模式
+1688  SentryMode                 哨兵模式
+1689  SurroundView               全景影像
+1690  ParkingAssist              泊车辅助
+
+## 汽车/车机 · 充电能源（19）
+1691  ChargeStatus               充电状态
+1692  ChargeLimitSlider          充电上限
+1693  ChargeSchedule             预约充电
+1694  ChargingCurve              充电曲线
+1695  ChargerMap                 充电站地图
+1696  ChargerDetail              充电站详情
+1697  ChargePortControl          充电口控制
+1698  CableLockStatus            充电枪锁
+1699  ChargeSessionHistory       充电记录
+1700  ChargeCostSummary          充电费用
+1701  BatteryHealth              电池健康
+1702  BatteryPrecondition        电池预热
+1703  RangeEstimator             续航估算
+1704  V2lOutput                  对外放电
+1705  TripPlannerEnergy          行程能耗规划
+1706  PlugAndCharge              即插即充
+1707  Supercharge                超充状态
+1708  EnergyGraph                能耗图
+1709  EfficiencyTips             节能提示
+
+## 汽车/车机 · 车主服务（19）
+1710  VehicleOverview            车辆概览
+1711  RemoteUnlock               远程解锁
+1712  RemoteClimate              远程空调
+1713  FindMyCar                  寻车
+1714  DigitalKey                 数字钥匙
+1715  KeyShare                   钥匙分享
+1716  ServiceBooking             保养预约
+1717  MaintenanceSchedule        保养计划
+1718  RecallNotice               召回通知
+1719  OtaUpdate                  OTA 升级
+1720  DriverProfiles             驾驶员档案
+1721  TripLog                    行程记录
+1722  DrivingScore               驾驶评分
+1723  InsuranceInfo              保险信息
+1724  RoadsideAssist             道路救援
+1725  ManualViewer               用户手册
+1726  SubscriptionFeatures       订阅功能
+1727  ConnectivityStatus         联网状态
+1728  VehicleAlerts              车辆提醒
+================================================
+【出行/地图】 114 个
+================================================
+
+## 出行/地图 · 打车网约车（19）
+1729  PickupPin                  上车点
+1730  DestinationSheet           目的地面板
+1731  RideTypeSelector           车型选择
+1732  FareEstimate               价格预估
+1733  RideRequestButton          呼叫按钮
+1734  MatchingAnimation          匹配中动画
+1735  DriverArrivingCard         司机接驾卡
+1736  DriverInfo                 司机信息
+1737  VehiclePlate               车牌显示
+1738  InRideMap                  行程中地图
+1739  TripShare                  行程分享
+1740  SafetyToolkit              安全工具
+1741  RideRating                 行程评价
+1742  TipDriver                  给司机小费
+1743  RideReceipt                行程收据
+1744  ScheduledRide              预约用车
+1745  SplitFare                  分摊车费
+1746  PromoApply                 优惠应用
+1747  SurgeIndicator             动态加价提示
+
+## 出行/地图 · 公共交通（19）
+1748  TransitRouteCard           公交路线卡
+1749  DeparturesBoard            发车时刻板
+1750  LineStatus                 线路状态
+1751  StopDetail                 站点详情
+1752  TransitMap                 线路图
+1753  VehicleRealtime            实时车辆
+1754  TransferSteps              换乘步骤
+1755  FareCalculator             票价计算
+1756  TransitPass                乘车码
+1757  TicketPurchase             购票
+1758  TapCardBalance             交通卡余额
+1759  Crowdedness                拥挤度
+1760  AccessibilityInfo          无障碍信息
+1761  ServiceAlert               运营通知
+1762  NearbyStops                附近站点
+1763  WalkingSegment             步行段
+1764  PlatformInfo               站台信息
+1765  LastTrainWarning           末班车提醒
+1766  TripPlannerForm            出行规划表单
+
+## 出行/地图 · 共享出行（19）
+1767  BikeMap                    单车地图
+1768  ScooterCard                滑板车卡
+1769  UnlockScanner              扫码解锁
+1770  RentalTimer                骑行计时
+1771  RideCostMeter              骑行计费
+1772  EndRidePhoto               还车拍照
+1773  ParkingZones               停车区域
+1774  NoRideZones                禁行区域
+1775  BatteryRangeCard           电量续航
+1776  ReservationHold            预留车辆
+1777  CarShareBooking            共享汽车预约
+1778  VehicleCheckPhotos         车况拍照
+1779  FuelPolicy                 加油政策
+1780  RentalAgreement            租车协议
+1781  DepositHold                押金冻结
+1782  DamageReport               损坏上报
+1783  PassPlans                  骑行卡套餐
+1784  GroupRide                  多人骑行
+1785  HelmetReminder             头盔提醒
+
+## 出行/地图 · 旅行预订（19）
+1786  FlightSearch               航班搜索
+1787  FlightResultCard           航班结果卡
+1788  FareCalendar               低价日历
+1789  SeatMap                    选座图
+1790  BaggageOptions             行李选项
+1791  BoardingPass               登机牌
+1792  FlightStatus               航班状态
+1793  HotelSearch                酒店搜索
+1794  HotelCard                  酒店卡
+1795  RoomSelector               房型选择
+1796  AmenityIcons               设施图标
+1797  GuestCountPicker           人数选择
+1798  TrainSearch                火车票搜索
+1799  TrainSeatClass             座席选择
+1800  CarRentalSearch            租车搜索
+1801  BookingSummary             预订汇总
+1802  CancellationPolicy         取消政策
+1803  TravelerDetails            旅客信息
+1804  PriceAlertTravel           机票降价提醒
+
+## 出行/地图 · 地图与地点（19）
+1805  MapCanvas                  地图画布
+1806  MapControls                地图控件
+1807  LocateMe                   定位按钮
+1808  CompassControl             指北针
+1809  ScaleBar                   比例尺
+1810  PlaceCard                  地点卡
+1811  PlaceDetailSheet           地点详情面板
+1812  OpeningHours               营业时间
+1813  PhotoCarousel              照片轮播
+1814  DirectionsButton           导航按钮
+1815  SavedPlaces                收藏地点
+1816  ListsCollection            地点清单
+1817  NearbyCategories           附近分类
+1818  StreetViewEntry            街景入口
+1819  MeasureDistance            测距
+1820  ElevationProfile           海拔剖面
+1821  OfflineRegion              离线区域
+1822  LayerPicker                图层选择
+1823  ShareLocation              分享位置
+
+## 出行/地图 · 行程管理（19）
+1824  ItineraryTimeline          行程时间线
+1825  TripCard                   旅程卡
+1826  DayPlan                    每日计划
+1827  ReservationCard            预订卡
+1828  TravelDocuments            旅行证件
+1829  ExpenseSplit               旅行分账
+1830  CurrencyConverter          汇率换算
+1831  PackingList                行李清单
+1832  WeatherForecastTrip        目的地天气
+1833  TimeZoneClock              时区时钟
+1834  CheckInReminder            值机提醒
+1835  VisaRequirement            签证要求
+1836  EmergencyInfo              紧急信息
+1837  TravelInsurance            旅行保险
+1838  LoyaltyPrograms            会员计划
+1839  TripCollaborators          同行人
+1840  PhotoJournal               旅行相册
+1841  TripStats                  旅行统计
+1842  CarbonOffset               碳补偿
+================================================
+【社交/IM】 114 个
+================================================
+
+## 社交/IM · 消息会话（19）
+1843  ChatList                   会话列表
+1844  ChatHeader                 会话头
+1845  MessageGroup               消息组
+1846  TextMessage                文本消息
+1847  ImageMessage               图片消息
+1848  VoiceMessage               语音消息
+1849  VideoMessage               视频消息
+1850  FileMessage                文件消息
+1851  LocationMessage            位置消息
+1852  ReplyQuote                 引用回复
+1853  ForwardedMessage           转发消息
+1854  ReadReceipts               已读回执
+1855  MessageReactions           消息回应
+1856  MessageActionsMenu         消息操作菜单
+1857  ChatInputBar               聊天输入栏
+1858  StickerPicker              贴纸选择
+1859  GifPicker                  GIF 选择
+1860  PinnedMessage              置顶消息
+1861  UnreadDivider              未读分隔
+
+## 社交/IM · 动态内容流（19）
+1862  PostCard                   帖子卡
+1863  PostComposer               发帖框
+1864  MediaPost                  图文帖
+1865  PollPost                   投票帖
+1866  LinkPreviewCard            链接预览卡
+1867  RepostCard                 转发卡
+1868  CommentList                评论列表
+1869  CommentItem                评论项
+1870  LikeButton                 点赞按钮
+1871  ShareButton                分享按钮
+1872  StoriesBar                 快拍栏
+1873  StoryViewer                快拍查看
+1874  ReelsPlayer                短视频播放
+1875  HashtagHeader              话题头
+1876  TrendingTopics             热门话题
+1877  FeedTabs                   信息流标签
+1878  NewPostsPill               新帖提示
+1879  ContentWarning             内容警告
+1880  BookmarkButton             收藏按钮
+
+## 社交/IM · 个人资料（19）
+1881  ProfileHeader              资料头
+1882  ProfileStats               资料统计
+1883  FollowButton               关注按钮
+1884  BioSection                 简介区
+1885  ProfileTabs                资料标签
+1886  PhotoGrid                  照片网格
+1887  HighlightsRow              精选快拍
+1888  MutualFriends              共同好友
+1889  EditProfileForm            编辑资料
+1890  AvatarEditor               头像编辑
+1891  VerifiedBadge              认证标记
+1892  StatusSetter               状态设置
+1893  ProfileQrCard              资料二维码
+1894  LinkInBio                  主页链接
+1895  ProfileVisitors            访客记录
+1896  FollowersList              粉丝列表
+1897  FriendRequests             好友请求
+1898  SuggestedUsers             推荐用户
+1899  BlockedUsers               黑名单
+
+## 社交/IM · 群组社区（19）
+1900  GroupHeader                群组头
+1901  GroupMembers               群成员
+1902  GroupSettings              群设置
+1903  ChannelList                频道列表
+1904  ChannelHeader              频道头
+1905  ThreadView                 话题串视图
+1906  RoleBadges                 角色徽章
+1907  ModeratorTools             管理工具
+1908  ReportQueue                举报队列
+1909  EventCard                  活动卡
+1910  EventRsvp                  活动报名
+1911  CommunityRules             社区规则
+1912  JoinRequest                入群申请
+1913  InviteLink                 邀请链接
+1914  AnnouncementPin            公告置顶
+1915  ServerSidebar              服务器侧栏
+1916  VoiceChannelList           语音频道列表
+1917  MemberSearch               成员搜索
+1918  SlowModeIndicator          慢速模式
+
+## 社交/IM · 通话语音（19）
+1919  IncomingCall               来电
+1920  OutgoingCall               去电
+1921  ActiveCallBar              通话中栏
+1922  CallTimer                  通话计时
+1923  MuteButton                 静音按钮
+1924  SpeakerToggle              扬声器切换
+1925  VideoToggle                视频开关
+1926  CameraFlip                 摄像头翻转
+1927  GroupCallGrid              群通话宫格
+1928  ActiveSpeakerHighlight     发言人高亮
+1929  ScreenShareTile            共享屏幕块
+1930  CallParticipants           通话成员
+1931  CallQuality                通话质量
+1932  VoiceRoom                  语音房
+1933  HandRaiseQueue             举手队列
+1934  CallHistory                通话记录
+1935  Voicemail                  语音信箱
+1936  NoiseSuppression           降噪开关
+1937  CallMinimized              通话悬浮窗
+
+## 社交/IM · 隐私与安全（19）
+1938  PrivacySettings            隐私设置
+1939  WhoCanSee                  可见范围
+1940  DisappearingMessages       阅后即焚
+1941  EncryptionBadge            加密标识
+1942  SafetyNumber               安全码
+1943  ReportUserFlow             举报用户流程
+1944  BlockConfirm               拉黑确认
+1945  MuteOptions                免打扰选项
+1946  ContentFilter              内容过滤
+1947  SensitiveMediaBlur         敏感图片模糊
+1948  ScreenTimeLimit            使用时长
+1949  DataDownload               数据下载
+1950  LinkedAccounts             关联账号
+1951  ContactSync                通讯录同步
+1952  LocationSharingSettings    位置共享设置
+1953  ReadReceiptToggle          已读回执开关
+1954  OnlineStatusToggle         在线状态开关
+1955  TwoStepVerify              两步验证
+1956  ActiveSessions             活跃会话
+================================================
+【内容/媒体】 114 个
+================================================
+
+## 内容/媒体 · 新闻阅读（19）
+1957  ArticleHeader              文章头
+1958  ArticleBody                正文
+1959  Byline                     署名
+1960  PullQuote                  引语
+1961  ImageCaption               图片说明
+1962  InlineGallery              内嵌图集
+1963  RelatedArticles            相关文章
+1964  TopStories                 头条
+1965  BreakingNewsBar            突发新闻条
+1966  LiveBlog                   直播报道
+1967  SectionFront               频道首页
+1968  ReadingProgress            阅读进度
+1969  FontSizeControl            字号调节
+1970  AudioArticle               听文章
+1971  Paywall                    付费墙
+1972  FactCheckBox               事实核查框
+1973  CorrectionNotice           更正说明
+1974  TopicFollow                关注话题
+1975  NewsletterCard             简报卡
+
+## 内容/媒体 · 视频平台（19）
+1976  VideoCard                  视频卡
+1977  VideoWatchPage             播放页
+1978  ChannelBanner              频道横幅
+1979  SubscribeButton            订阅按钮
+1980  UpNextList                 接下来播放
+1981  ChapterMarkers             章节标记
+1982  QualitySelector            清晰度选择
+1983  CaptionsToggle             字幕开关
+1984  DanmakuLayer               弹幕层
+1985  LikeDislike                顶踩
+1986  ShortsFeed                 短视频流
+1987  ContinueWatching           继续观看
+1988  WatchLaterQueue            稍后观看
+1989  EpisodeList                剧集列表
+1990  SeasonPicker               季选择
+1991  SkipIntro                  跳过片头
+1992  AutoplayToggle             自动播放
+1993  ParentalRating             分级标识
+1994  CastButton                 投屏按钮
+
+## 内容/媒体 · 播客音频（19）
+1995  PodcastCard                播客卡
+1996  EpisodeRow                 单集行
+1997  ShowNotes                  节目笔记
+1998  PlaybackChapters           播放章节
+1999  SkipButtons                快进快退
+2000  SpeedControl               播放速度
+2001  SleepTimerAudio            定时关闭
+2002  DownloadEpisode            下载单集
+2003  TranscriptSync             同步文稿
+2004  ClipShare                  片段分享
+2005  AudiobookPlayer            有声书播放
+2006  ChapterList                章节列表
+2007  BookmarksAudio             音频书签
+2008  LiveAudioRoom              音频直播间
+2009  RadioStationCard           电台卡
+2010  WaveformScrubber           波形进度
+2011  QueueUpNext                待播队列
+2012  SubscriptionFeedList       订阅更新列表
+2013  PlayCountBadge             播放数
+
+## 内容/媒体 · 创作者工具（19）
+2014  UploadWizard               上传向导
+2015  ThumbnailPicker            封面选择
+2016  TitleDescriptionForm       标题描述表单
+2017  TagsInput                  标签输入
+2018  ScheduledPublish           定时发布
+2019  VisibilitySelector         可见性选择
+2020  DraftList                  草稿列表
+2021  ContentCalendar            内容日历
+2022  CreatorAnalytics           创作数据
+2023  AudienceRetention          观众留存
+2024  TrafficSources             流量来源
+2025  RevenueChart               收入图
+2026  CommentModeration          评论管理
+2027  CollabInvite               合作邀请
+2028  TemplatePicker             模板选择
+2029  AiCaptionGenerator         AI 文案生成
+2030  CopyrightCheck             版权检测
+2031  CrossPostTargets           多平台分发
+2032  MediaKit                   媒体资料包
+
+## 内容/媒体 · 订阅变现（19）
+2033  SubscriptionPlans          订阅方案
+2034  MemberBenefits             会员权益
+2035  TipJar                     打赏
+2036  SuperChat                  付费留言
+2037  PaidPostLock               付费内容锁
+2038  PayPerView                 单次付费
+2039  GiftSubscription           赠送会员
+2040  SponsorBadge               赞助标识
+2041  AdSlot                     广告位
+2042  SponsoredLabel             推广标签
+2043  AffiliateLink              带货链接
+2044  MerchShelf                 周边货架
+2045  PayoutDashboard            收益提现
+2046  FanLeaderboard             粉丝榜
+2047  ExclusiveContentBadge      专属内容标记
+2048  TrialOffer                 试用优惠
+2049  ChurnSurvey                退订调查
+2050  PricingToggle              月付年付切换
+2051  WalletBalance              钱包余额
+
+## 内容/媒体 · 内容运营（19）
+2052  CmsArticleList             稿件列表
+2053  ArticleEditor              稿件编辑器
+2054  EditorialWorkflow          编审流程
+2055  AssignmentDesk             选题派单
+2056  MediaLibrary               媒资库
+2057  SeoPanel                   SEO 面板
+2058  HeadlineAbTest             标题 AB 测试
+2059  HomepageCurator            首页编排
+2060  PushNotificationComposer   推送编辑
+2061  SocialScheduler            社媒排期
+2062  RealtimeTraffic            实时流量
+2063  TopContentTable            热门内容
+2064  EmbedBuilder               嵌入代码生成
+2065  TaxonomyManager            分类管理
+2066  ContributorManager         作者管理
+2067  RightsLicensing            版权授权
+2068  ArchiveSearch              档案检索
+2069  VersionHistory             版本历史
+2070  PublishChecklist           发布检查
+================================================
+【游戏】 114 个
+================================================
+
+## 游戏 · HUD 战斗界面（19）
+2071  HealthBar                  血条
+2072  ManaBar                    蓝条
+2073  StaminaBar                 体力条
+2074  AmmoCounter                弹药计数
+2075  Crosshair                  准星
+2076  GameMinimap                小地图
+2077  CompassBar                 罗盘条
+2078  ObjectiveTracker           任务追踪
+2079  DamageNumbers              伤害数字
+2080  HitIndicator               受击方向
+2081  SkillBar                   技能栏
+2082  CooldownRing               冷却环
+2083  BuffIcons                  状态图标
+2084  BossHealthBar              Boss 血条
+2085  KillFeed                   击杀信息
+2086  Scoreboard                 记分板
+2087  RoundTimer                 回合计时
+2088  InteractPrompt             交互提示
+2089  DialogueBox                剧情对话框
+
+## 游戏 · 菜单与设置（19）
+2090  TitleScreen                标题画面
+2091  MainMenu                   主菜单
+2092  PauseMenu                  暂停菜单
+2093  SaveSlots                  存档槽
+2094  LoadingScreen              加载画面
+2095  LoadingTips                加载提示
+2096  GraphicsSettings           画质设置
+2097  GameAudioSettings          游戏音量设置
+2098  ControlsRebind             按键重映射
+2099  ControllerLayout           手柄布局
+2100  SubtitleSettings           字幕设置
+2101  AccessibilityGame          游戏辅助功能
+2102  DifficultySelect           难度选择
+2103  ChapterSelect              章节选择
+2104  CreditsRoll                制作人员名单
+2105  GameOverScreen             游戏结束
+2106  VictoryScreen              胜利画面
+2107  ConfirmQuit                退出确认
+2108  PhotoMode                  拍照模式
+
+## 游戏 · 背包与角色（19）
+2109  InventoryGrid              背包网格
+2110  ItemSlot                   物品槽
+2111  ItemTooltip                物品详情
+2112  EquipmentPaperdoll         装备人形
+2113  RarityFrame                稀有度边框
+2114  StackCount                 堆叠数量
+2115  CraftingPanel              合成面板
+2116  LootWindow                 拾取窗口
+2117  CharacterSheet             角色属性
+2118  StatAllocation             属性加点
+2119  TalentTree                 天赋树
+2120  CharacterCreator           捏脸
+2121  SkinSelector               皮肤选择
+2122  QuestLog                   任务日志
+2123  Codex                      图鉴
+2124  AchievementList            成就列表
+2125  MapScreen                  大地图
+2126  ShopKeeper                 商人界面
+2127  CompanionPanel             伙伴面板
+
+## 游戏 · 社交与匹配（19）
+2128  LobbyScreen                大厅
+2129  PartyPanel                 队伍面板
+2130  FriendsListGame            游戏好友
+2131  MatchmakingStatus          匹配状态
+2132  ReadyCheck                 准备确认
+2133  TeamSelect                 选边
+2134  HeroSelect                 英雄选择
+2135  LoadoutSelect              配装选择
+2136  ServerBrowser              服务器列表
+2137  PingIndicator              延迟指示
+2138  VoiceChatIndicator         语音状态
+2139  TextChatGame               游戏聊天
+2140  PostMatchSummary           赛后结算
+2141  MvpCard                    MVP 卡
+2142  RankBadge                  段位徽章
+2143  RankProgress               段位进度
+2144  SeasonPass                 赛季通行证
+2145  ClanPanel                  公会面板
+2146  SpectatorControls          观战控制
+
+## 游戏 · 商城与经济（19）
+2147  StoreFront                 商城首页
+2148  FeaturedBundle             精选礼包
+2149  CurrencyBalance            货币余额
+2150  CurrencyPacks              充值档位
+2151  PurchaseConfirm            购买确认
+2152  LootboxOpen                开箱动画
+2153  GachaBanner                卡池横幅
+2154  GachaResults               抽卡结果
+2155  PityCounter                保底计数
+2156  DailyRewards               每日奖励
+2157  BattlePassTrack            通行证奖励轨
+2158  LimitedOffer               限时礼包
+2159  ItemPreview3D              物品 3D 预览
+2160  WishlistGame               愿望单
+2161  TradeWindow                交易窗口
+2162  AuctionHouse               拍卖行
+2163  RefundEligibility          退款资格
+2164  ParentalSpendLimit         消费限制
+2165  PriceTag                   价签
+
+## 游戏 · 编辑器与工具（19）
+2166  LevelEditorCanvas          关卡编辑画布
+2167  TilePalette                图块调色板
+2168  SpritePreview              精灵预览
+2169  AnimationTimeline          动画时间线
+2170  SceneHierarchy             场景层级
+2171  EntityInspector            实体检查器
+2172  PrefabBrowser              预制体浏览
+2173  DialogueTreeEditor         对话树编辑
+2174  QuestFlowEditor            任务流程编辑
+2175  LootTableEditor            掉落表编辑
+2176  BalanceSpreadsheet         数值平衡表
+2177  PlaytestRecorder           试玩录制
+2178  DebugConsole               调试控制台
+2179  FpsCounter                 帧率计数
+2180  ProfilerOverlay            性能浮层
+2181  BuildTargetPicker          构建平台选择
+2182  LocalizationTable          本地化表
+2183  ModBrowser                 模组浏览
+2184  WorkshopUpload             创意工坊上传
+================================================
+【工业控制】 114 个
+================================================
+
+## 工业控制 · HMI 监控画面（19）
+2185  ProcessMimic               工艺流程图
+2186  TankLevel                  储罐液位
+2187  PipeFlow                   管道流向
+2188  ValveControl               阀门控制
+2189  PumpControl                泵控制
+2190  MotorStatus                电机状态
+2191  ConveyorView               输送线视图
+2192  SetpointInput              设定值输入
+2193  PidFaceplate               PID 面板
+2194  TrendRecorder              趋势记录
+2195  DigitalTwinView            数字孪生视图
+2196  LineOverview               产线总览
+2197  StationCard                工位卡
+2198  PlcTagTable                PLC 点位表
+2199  ManualAutoSwitch           手自动切换
+2200  EmergencyStopButton        急停按钮
+2201  InterlockStatus            联锁状态
+2202  BatchProgress              批次进度
+2203  RecipeSelector             配方选择
+
+## 工业控制 · 设备运维（19）
+2204  AssetRegistry              资产台账
+2205  AssetDetail                资产详情
+2206  OeeGauge                   OEE 仪表
+2207  DowntimePareto             停机柏拉图
+2208  MaintenanceWorkOrder       维修工单
+2209  PreventiveSchedule         预防性维护计划
+2210  SparePartsInventory        备件库存
+2211  VibrationSpectrum          振动频谱
+2212  ConditionMonitoring        状态监测
+2213  RemainingUsefulLife        剩余寿命
+2214  TechnicianDispatch         技师派工
+2215  ChecklistInspection        点检表
+2216  LockoutTagout              挂牌上锁
+2217  CalibrationRecord          校准记录
+2218  AssetHierarchy             资产层级
+2219  MtbfMttrCard               MTBF/MTTR 卡
+2220  RepairHistory              维修历史
+2221  MeterReading               仪表读数
+2222  ArRemoteAssist             AR 远程协助
+
+## 工业控制 · 生产执行（19）
+2223  ProductionSchedule         生产排程
+2224  WorkOrderBoard             工单看板
+2225  ShiftReport                班次报告
+2226  OutputCounter              产量计数
+2227  CycleTimeChart             节拍图
+2228  TaktBoard                  节拍看板
+2229  OperatorLogin              操作员登录
+2230  WorkInstruction            作业指导
+2231  BomViewer                  BOM 查看
+2232  MaterialConsumption        物料消耗
+2233  WipTracker                 在制品追踪
+2234  Traceability               追溯
+2235  LabelPrinting              标签打印
+2236  ScrapReporting             报废登记
+2237  ChangeoverTimer            换型计时
+2238  AndonBoard                 安灯看板
+2239  CapacityPlanner            产能规划
+2240  KanbanCards                看板卡
+2241  LineBalancing              产线平衡
+
+## 工业控制 · 质量管理（19）
+2242  SpcChart                   SPC 控制图
+2243  CpkCard                    CPK 卡
+2244  DefectPareto               缺陷柏拉图
+2245  InspectionForm             检验表单
+2246  SamplingPlan               抽样方案
+2247  NonconformanceReport       不合格报告
+2248  CapaTracker                纠正预防追踪
+2249  GaugeRnR                   量具 R&R
+2250  FirstArticle               首件检验
+2251  VisionInspection           视觉检测
+2252  DefectImageGallery         缺陷图库
+2253  SupplierQuality            供应商质量
+2254  QualityHold                质量冻结
+2255  CertificateOfAnalysis      分析证书
+2256  AuditChecklist             审核清单
+2257  FmeaTable                  FMEA 表
+2258  ControlPlan                控制计划
+2259  YieldChart                 良率图
+2260  CustomerComplaint          客诉
+
+## 工业控制 · 安全与报警（19）
+2261  AlarmList                  报警列表
+2262  AlarmBanner                报警横幅
+2263  AlarmAcknowledge           报警确认
+2264  AlarmPriorityBadge         报警优先级
+2265  AlarmShelving              报警搁置
+2266  AlarmFloodView             报警泛滥视图
+2267  EventJournal               事件日志
+2268  SafetyPermit               作业许可
+2269  GasDetection               气体检测
+2270  PpeCheck                   劳保检查
+2271  IncidentInvestigation      事故调查
+2272  NearMissReport             未遂事件上报
+2273  EvacuationMap              疏散图
+2274  MusterStatus               集合点名
+2275  SafetyKpiBoard             安全指标板
+2276  SisStatus                  安全仪表系统状态
+2277  FireSystemPanel            消防系统面板
+2278  AccessZoneControl          区域门禁
+2279  SafetyTraining             安全培训
+
+## 工业控制 · 能源与工艺（19）
+2280  SteamBalance               蒸汽平衡
+2281  CompressedAir              压缩空气
+2282  ChillerPlant               冷站
+2283  BoilerPanel                锅炉面板
+2284  WaterTreatment             水处理
+2285  EmissionsMonitor           排放监测
+2286  UtilityMeters              能源计量
+2287  EnergyPerUnit              单位能耗
+2288  PeakShaving                削峰
+2289  LoadProfile                负荷曲线
+2290  ProcessOptimizer           工艺优化
+2291  AdvancedControl            先进控制
+2292  ModelPrediction            模型预测
+2293  SoftSensor                 软测量
+2294  GoldenBatch                黄金批次
+2295  ParameterDrift             参数漂移
+2296  LabSampleEntry             化验录入
+2297  ShiftLogbook               交接班日志
+2298  OperatingEnvelope          操作窗口
+================================================
+【能源】 114 个
+================================================
+
+## 能源 · 电网调度（19）
+2299  GridSingleLine             电网单线图
+2300  SubstationView             变电站视图
+2301  BreakerStatus              开关状态
+2302  LoadForecast               负荷预测
+2303  FrequencyGauge             频率表
+2304  VoltageProfile             电压分布
+2305  LineFlowMap                潮流图
+2306  OutageMap                  停电地图
+2307  OutageTicket               停电工单
+2308  SwitchingOrder             倒闸操作票
+2309  DispatchInstruction        调度指令
+2310  ReserveMargin              备用容量
+2311  ContingencyList            N-1 故障列表
+2312  RelayEvents                保护动作事件
+2313  PmuWaveform                PMU 波形
+2314  DemandResponseEvent        需求响应事件
+2315  CrewLocations              抢修队位置
+2316  SystemLambda               边际电价
+2317  GridAlarmPanel             电网告警面板
+
+## 能源 · 新能源场站（19）
+2318  SolarFarmLayout            光伏阵列布局
+2319  InverterStatus             逆变器状态
+2320  StringCurrent              组串电流
+2321  IrradianceChart            辐照度图
+2322  PerformanceRatio           PR 值
+2323  SoilingLoss                积灰损失
+2324  WindFarmMap                风电场地图
+2325  TurbineCard                风机卡
+2326  WindRose                   风玫瑰图
+2327  PowerCurve                 功率曲线
+2328  CurtailmentLog             弃电记录
+2329  GenerationForecast         发电预测
+2330  AvailabilityChart          可用率图
+2331  DegradationTrend           衰减趋势
+2332  IcingAlert                 结冰告警
+2333  YawPitchStatus             偏航变桨
+2334  HydroReservoir             水库水位
+2335  SiteWeather                场站气象
+2336  ScadaSummary               SCADA 汇总
+
+## 能源 · 储能管理（19）
+2337  BmsOverview                BMS 总览
+2338  CellVoltageMap             电芯电压图
+2339  CellTemperatureMap         电芯温度图
+2340  SocSohGauge                SOC/SOH 仪表
+2341  RackStatus                 电池簇状态
+2342  PcsControl                 PCS 控制
+2343  ChargeDischargePlan        充放电计划
+2344  CycleCounter               循环次数
+2345  ThermalRunawayAlert        热失控告警
+2346  HvacContainer              集装箱温控
+2347  ArbitrageSchedule          套利策略
+2348  AncillaryServices          辅助服务
+2349  DispatchSignal             调度信号
+2350  EnergyThroughput           能量吞吐
+2351  RoundTripEfficiency        往返效率
+2352  WarrantyTracker            质保追踪
+2353  FireSuppression            消防抑制
+2354  IsolationStatus            绝缘状态
+2355  BalancingStatus            均衡状态
+
+## 能源 · 交易与市场（19）
+2356  PowerPriceChart            电价曲线
+2357  DayAheadBids               日前报价
+2358  IntradayTrading            日内交易
+2359  BidCurveEditor             报价曲线编辑
+2360  PositionLedger             头寸台账
+2361  SettlementStatement        结算单
+2362  NodalPriceMap              节点电价图
+2363  PpaContracts               购电协议
+2364  RecCertificates            绿证
+2365  CarbonCredits              碳配额
+2366  HedgeBook                  套保簿
+2367  ImbalanceCost              偏差考核
+2368  ForecastErrorChart         预测误差图
+2369  MarketCalendar             市场日历
+2370  TradeTicketEnergy          能源交易单
+2371  CounterpartyList           交易对手列表
+2372  RiskLimitsEnergy           能源风险限额
+2373  PnlByPortfolio             分组合损益
+2374  CapacityAuction            容量拍卖
+
+## 能源 · 用户侧能源（19）
+2375  SmartMeterCard             智能电表卡
+2376  UsageByHour                分时用电
+2377  BillPrediction             账单预测
+2378  RatePlanCompare            电价套餐对比
+2379  SolarSavings               光伏收益
+2380  NetMetering                净计量
+2381  HomeBatteryMode            家储模式
+2382  EvChargingSchedule         电车充电计划
+2383  HeatPumpControl            热泵控制
+2384  DemandChargeAlert          需量电费提醒
+2385  EnergyAudit                能耗诊断
+2386  RebatesFinder              补贴查询
+2387  OutageReport               停电报修
+2388  ServiceRequest             业务办理
+2389  PaymentHistoryEnergy       缴费记录
+2390  CommunitySolar             社区光伏
+2391  VppEnrollment              虚拟电厂加入
+2392  GreenEnergyMix             绿电比例
+2393  NeighborCompare            邻里对比
+
+## 能源 · 油气与管网（19）
+2394  WellheadStatus             井口状态
+2395  ProductionCurve            产量曲线
+2396  ReservoirMap               油藏图
+2397  DrillingProgress           钻井进度
+2398  MudLog                     录井图
+2399  PipelineMap                管网地图
+2400  PressureProfile            压力剖面
+2401  FlowMeterPanel             流量计面板
+2402  LeakDetection              泄漏检测
+2403  CompressorStation          压气站
+2404  PigTracking                清管器追踪
+2405  TankFarm                   罐区
+2406  TerminalLoading            装车站
+2407  GasComposition             气质组分
+2408  OdorantLevel               加臭剂液位
+2409  CathodicProtection         阴极保护
+2410  RightOfWayPatrol           管道巡线
+2411  LngTerminal                LNG 接收站
+2412  HseDashboard               HSE 看板
+================================================
+【政务/城市】 114 个
+================================================
+
+## 政务/城市 · 政务服务（19）
+2413  ServiceDirectory           办事指南
+2414  ServiceSearch              事项搜索
+2415  ApplicationForm            申请表单
+2416  DocumentUploadGov          材料上传
+2417  EligibilityChecker         资格自测
+2418  ApplicationTracker         办件进度
+2419  AppointmentGov             预约办事
+2420  QueueTicketGov             取号
+2421  DigitalIdCard              电子证照
+2422  CertificateWallet          证照夹
+2423  FeePayment                 缴费
+2424  PermitStatus               许可状态
+2425  ComplaintForm              投诉建议
+2426  PolicyArticle              政策文件
+2427  PolicyQa                   政策问答
+2428  FeedbackRating             办事评价
+2429  OfficeLocator              办事大厅地图
+2430  AccessibilityToolbar       无障碍工具栏
+2431  LanguageSwitcher           语言切换
+
+## 政务/城市 · 城市运行（19）
+2432  CityOperationsWall         城市运行大屏
+2433  DistrictMap                区划地图
+2434  KpiTicker                  指标滚动条
+2435  PopulationHeatmap          人口热力图
+2436  EventStream                事件流
+2437  CaseDispatch               案件派遣
+2438  CaseLifecycle              案件闭环
+2439  GridManagerList            网格员列表
+2440  IotSensorMap               物联感知地图
+2441  CctvWall                   视频墙
+2442  WeatherRadar               气象雷达
+2443  AirQualityMap              空气质量地图
+2444  NoiseMap                   噪声地图
+2445  BuildingInfo               楼宇信息
+2446  LandUseLayer               用地图层
+2447  CityModel3D                城市三维模型
+2448  UtilityNetwork             地下管网
+2449  ConstructionSites          在建工地
+2450  PublicSentiment            舆情监测
+
+## 政务/城市 · 应急管理（19）
+2451  EmergencyCommand           应急指挥
+2452  IncidentMapGov             突发事件地图
+2453  ResourceDeployment         资源调度
+2454  ShelterLocations           避难场所
+2455  EvacuationRoutes           疏散路线
+2456  AlertBroadcast             预警发布
+2457  RiskZoneLayer              风险区图层
+2458  FloodGauge                 水位监测
+2459  EarthquakeFeed             地震速报
+2460  FireSpreadModel            火势蔓延
+2461  CasualtyCount              伤亡统计
+2462  SupplyInventory            物资库存
+2463  VolunteerRoster            志愿者名册
+2464  SituationReport            态势报告
+2465  CommunicationLog           通信记录
+2466  ContingencyPlan            应急预案
+2467  DrillSchedule              演练计划
+2468  HospitalCapacity           医院容量
+2469  DamageAssessment           灾损评估
+
+## 政务/城市 · 交通管理（19）
+2470  TrafficFlowMap             交通流量图
+2471  SignalTiming               信号配时
+2472  IntersectionView           路口视图
+2473  CongestionIndex            拥堵指数
+2474  IncidentDetection          事件检测
+2475  VmsBoard                   可变情报板
+2476  ParkingOccupancy           停车占用
+2477  TransitFleet               公交车队
+2478  BikeLaneUsage              自行车道使用
+2479  PedestrianCount            行人计数
+2480  ViolationReview            违章审核
+2481  SpeedCamera                测速
+2482  TollPlaza                  收费站
+2483  RoadWorks                  道路施工
+2484  SnowPlowTracker            除雪车追踪
+2485  TrafficForecast            交通预测
+2486  OdMatrix                   OD 矩阵
+2487  CorridorTravelTime         走廊通行时间
+2488  SchoolZone                 学校区域
+
+## 政务/城市 · 公共安全（19）
+2489  PatrolMap                  巡逻地图
+2490  DispatchQueue              接警队列
+2491  CallTaking                 接警录入
+2492  UnitStatus                 警力状态
+2493  CaseFile                   案件卷宗
+2494  EvidenceLog                证据登记
+2495  LicensePlateHits           车牌比对
+2496  CrowdDensity               人群密度
+2497  EventSecurityPlan          活动安保方案
+2498  CheckpointList             卡口列表
+2499  LostAndFound               失物招领
+2500  MissingPersonAlert         走失人员预警
+2501  ShiftRoster                勤务排班
+2502  BodycamFootage             执法记录仪
+2503  RadioChannels              电台频道
+2504  HotspotMap                 警情热点
+2505  CommunityReports           群众举报
+2506  SafetyAnnouncement         安全公告
+2507  PublicCameraRequest        视频调阅申请
+
+## 政务/城市 · 公共事业与民生（19）
+2508  WaterSupplyStatus          供水状态
+2509  WasteCollection            垃圾清运
+2510  RecyclingGuide             垃圾分类
+2511  StreetlightStatus          路灯状态
+2512  PotholeReport              坑洼上报
+2513  ParkFacilities             公园设施
+2514  LibraryCatalog             图书馆目录
+2515  CommunityCenter            社区中心
+2516  ElderlyCare                养老服务
+2517  ChildcareFinder            托育查询
+2518  HousingApplication         住房申请
+2519  JobBoardGov                就业岗位
+2520  SocialBenefits             社会福利
+2521  PublicNotice               公示公告
+2522  BudgetTransparency         预算公开
+2523  OpenDataPortal             开放数据
+2524  CitizenSurvey              市民调查
+2525  TownHallEvents             议事活动
+2526  CivicCalendar              市政日历
+================================================
+【AI/Agent 工作台】 114 个
+================================================
+
+## AI/Agent 工作台 · 对话界面（19）
+2527  ChatTranscript             对话记录
+2528  PromptComposer             提示输入框
+2529  StreamingMessage           流式消息
+2530  ThinkingIndicator          思考中指示
+2531  ReasoningCollapse          推理折叠
+2532  CitationChips              引用标记
+2533  SourcePanel                来源面板
+2534  AttachmentChips            附件标签
+2535  ModelSwitcher              模型切换
+2536  ConversationSidebar        对话侧栏
+2537  RegenerateControls         重新生成
+2538  FeedbackThumbs             点赞点踩
+2539  CodeOutputBlock            代码输出块
+2540  ArtifactPreview            产物预览
+2541  SuggestedPrompts           推荐提示
+2542  VoiceModeOrb               语音模式球
+2543  SystemPromptEditor         系统提示编辑
+2544  ContextWindowMeter         上下文用量
+2545  BranchConversation         对话分支
+
+## AI/Agent 工作台 · Agent 执行（19）
+2546  AgentRunTimeline           运行时间线
+2547  ToolCallCard               工具调用卡
+2548  ToolResultView             工具结果视图
+2549  PlanChecklist              计划清单
+2550  TaskProgressList           任务进度列表
+2551  SubagentTree               子代理树
+2552  ApprovalRequest            审批请求
+2553  PermissionPrompt           权限请求
+2554  StepRetry                  步骤重试
+2555  InterruptButton            中断按钮
+2556  LiveBrowserView            实时浏览器视图
+2557  TerminalTrace              终端轨迹
+2558  FileDiffApproval           文件改动审批
+2559  ScratchpadView             草稿区
+2560  AgentStatusPill            代理状态
+2561  RunSummaryCard             运行总结卡
+2562  ErrorRecovery              错误恢复
+2563  BackgroundJobs             后台任务
+2564  HandoffToHuman             转人工
+
+## AI/Agent 工作台 · 工具与知识（19）
+2565  ToolRegistry               工具注册表
+2566  ToolSchemaEditor           工具 Schema 编辑
+2567  McpServerList              MCP 服务列表
+2568  ConnectorCard              连接器卡
+2569  KnowledgeBaseList          知识库列表
+2570  DocumentChunkView          文档分块视图
+2571  EmbeddingStatus            向量化状态
+2572  RetrievalDebugger          检索调试
+2573  VectorSearchTest           向量检索测试
+2574  MemoryViewer               记忆查看
+2575  MemoryEditor               记忆编辑
+2576  SkillLibrary               技能库
+2577  PromptLibrary              提示词库
+2578  PromptVariables            提示变量
+2579  OntologyBrowser            本体浏览
+2580  EntityGraph                实体图谱
+2581  DataSourceSync             数据源同步
+2582  WebSearchResults           网页搜索结果
+2583  FileIngestQueue            文件入库队列
+
+## AI/Agent 工作台 · 模型与评测（19）
+2584  ModelCatalog               模型目录
+2585  ModelCard                  模型卡
+2586  ParameterSliders           采样参数
+2587  PlaygroundCompare          模型对比台
+2588  EvalSuiteList              评测集列表
+2589  EvalRunTable               评测运行表
+2590  ScoreMatrix                分数矩阵
+2591  GraderConfig               评分器配置
+2592  SampleInspector            样本检查
+2593  RegressionAlert            回归告警
+2594  LatencyHistogram           延迟分布
+2595  TokenUsageChart            Token 用量图
+2596  FineTuneJob                微调任务
+2597  DatasetEditor              数据集编辑
+2598  LabelingQueue              标注队列
+2599  PreferencePair             偏好对比
+2600  HallucinationFlag          幻觉标记
+2601  ArenaVote                  竞技场投票
+2602  BenchmarkLeaderboard       基准排行榜
+
+## AI/Agent 工作台 · 工作流编排（19）
+2603  WorkflowCanvas             工作流画布
+2604  NodePalette                节点面板
+2605  LlmNode                    LLM 节点
+2606  ToolNode                   工具节点
+2607  ConditionNode              条件节点
+2608  LoopNode                   循环节点
+2609  HumanInLoopNode            人工节点
+2610  TriggerNode                触发节点
+2611  VariableInspector          变量检查
+2612  RunInspector               运行检查
+2613  NodeLogDrawer              节点日志抽屉
+2614  VersionDeploy              版本发布
+2615  ScheduleTrigger            定时触发
+2616  WebhookTrigger             Webhook 触发
+2617  TemplateMarketplace        模板市场
+2618  EnvironmentVars            环境变量
+2619  TestInputPanel             测试输入
+2620  OutputSchemaView           输出结构
+2621  WorkflowAnalytics          工作流分析
+
+## AI/Agent 工作台 · 治理与成本（19）
+2622  CostDashboard              成本看板
+2623  BudgetCaps                 预算上限
+2624  UsageByTeam                团队用量
+2625  RateLimitConfig            限流配置
+2626  GuardrailRules             护栏规则
+2627  PiiRedaction               PII 脱敏
+2628  ContentPolicyLog           内容策略日志
+2629  AuditTrailAi               AI 审计轨迹
+2630  AccessPolicies             访问策略
+2631  ApiKeyScopes               密钥权限范围
+2632  ModelAllowlist             模型白名单
+2633  DataResidency              数据驻留
+2634  PromptInjectionAlert       提示注入告警
+2635  TraceExplorer              Trace 浏览
+2636  SessionReplay              会话回放
+2637  QualityMonitor             质量监控
+2638  DriftDetection             漂移检测
+2639  IncidentReview             事件复盘
+2640  ComplianceReport           合规报告
+
+-- END · 2640 --
