@@ -51,6 +51,7 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 - A35 用户决定（2026-12-05）：A32、A34 先跳过，用 NSH 现有能力绕过；先全部做完，最后统一测试。A32：Android 上 Dialog 改用 `overlay()` 呈现（`nsh_core::element::os()`），其余平台仍用原生模态，保留焦点陷阱与读屏模态；Android 上读屏可到达背景，焦点不受限（Android 的 Tab 本就不移动焦点，A20）。A34：nsh.json `web.host` 模块在页面加一张样式表，`.nsh-scroll.nsh-ox { overscroll-behavior-y: auto }`、`.nsh-scroll.nsh-oy { overscroll-behavior-x: auto }`：单轴滚动视图把另一轴的滑动交给父级，与原生一致；页面外层 `.nsh-page { overscroll-behavior: none }` 不变，滑动不会传到浏览器；headless 运行没有页面，模块跳过。每个打包到 web 的应用都带这个模块。开发期间只跑编译、clippy、单元测试；设备测量、截图、基准、`nsh test` 界面测试并入 §8 统一测试。
 - A36 字体与文档语言：Geist 与 Geist Mono（SIL OFL 1.1，`crates/ely-nsh/assets/fonts`，许可证随字体发布）以 WOFF2 入库，四个字重 Light/Regular/Medium/Bold 与 Mono Regular/Medium；`style::typography` 的 label、title、body、value 四个文字角色统一字体、字号、字重与明度。Tailwind 类 `font-sans`、`font-mono` 取主题的字体 token，T3 的主题设为 Geist、Geist Mono。`docs/` 下的规范用英文；README 中英双语（T9.1）。
 - A37 多级菜单（T2.4）：nsh-base 的 `Submenu` 在指针进入时立即开、`MenuItem` 进入时立即关，没有延时与安全三角区的接口（`MenuContext` 不公开），所以本库的菜单在 T5 用 NSH 的 `overlay()` 与锚点自建，状态由 `headless::menu::MenuAim` 驱动。开启延时 150ms，关闭延时 300ms（PRD 未给数值，取常见值）。安全三角区以上一次指针位置为顶点、子菜单朝向父菜单一侧的上下角为底；指针落在三角形内时，保持子菜单 B 打开，途经的菜单项等指针停下 300ms 后才接管。键盘：上下移动并循环，Home/End，右开左关，Enter/Space 选择，Escape 关闭。
+- A40 触控目标（T2.5 复审后）：NSH v0.4.0 的 `hit_slop` 在 web 渲染器里不生效（`nsh.js` 从 DOM 事件目标开始命中，不读 `hitSlop`），所以不用 hit slop：`style::adapt::touch_target` 在非桌面（NSH `is_desktop()` 为假：手机、平板、手机宽度的浏览器）把控件的可按盒子设为至少 44pt、绘制居中，桌面保持绘制尺寸。每个可交互组件的可按盒子都经过它。
 ## 0 启动
 
 - [x] T0.1 创建 public 仓库 `ELY-Open-Source/ELY-NSH-Components`；`git init`；`.gitignore`。

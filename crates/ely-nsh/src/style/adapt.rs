@@ -1,53 +1,51 @@
 //! Desktop and phone: one component, sized for a pointer on desktops and for a finger on phones.
 
-use nsh_core::{EdgeInsets, prelude::*};
+use nsh_core::{element::is_desktop, prelude::*};
 
 /// The smallest area a finger hits reliably on phones.
 pub const TOUCH_TARGET: Points = px(44.0);
 
-/// Whether a `width` × `height` control, grown by `slop`, meets the phone touch target.
-pub fn meets_touch_target(width: Points, height: Points, slop: EdgeInsets) -> bool {
-    width.0 + slop.left.0 + slop.right.0 >= TOUCH_TARGET.0
-        && height.0 + slop.top.0 + slop.bottom.0 >= TOUCH_TARGET.0
+/// The pressable box of a control: at least the touch target on phones and tablets, its drawing centered; desktops keep the drawn size.
+pub fn touch_target<E: Styled>(control: E) -> E {
+    touch_target_on(control, is_desktop())
 }
 
-/// The hit slop that grows a `width` × `height` control to the touch target on phones, without changing its layout; none on desktops.
-pub fn touch_slop(width: Points, height: Points, desktop: bool) -> EdgeInsets {
-    let grow = |side: Points| {
-        if desktop {
-            px(0.0)
-        } else {
-            px(((TOUCH_TARGET.0 - side.0).max(0.0) / 2.0).ceil())
-        }
-    };
-    EdgeInsets {
-        top: grow(height),
-        right: grow(width),
-        bottom: grow(height),
-        left: grow(width),
+/// [`touch_target`] for a given idiom; NSH's `hitSlop` is not read by its web renderer, so the box itself grows.
+pub fn touch_target_on<E: Styled>(control: E, desktop: bool) -> E {
+    if desktop {
+        return control;
     }
+    control
+        .min_w(TOUCH_TARGET)
+        .min_h(TOUCH_TARGET)
+        .items_center()
+        .justify_center()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use nsh_core::element::StyleRefinement;
 
     #[test]
-    fn small_controls_grow_to_the_target_on_phones() {
-        for (w, h) in [(20.0, 20.0), (31.0, 44.0), (12.0, 90.0), (44.0, 44.0)] {
-            let slop = touch_slop(px(w), px(h), false);
-            assert!(meets_touch_target(px(w), px(h), slop), "{w}x{h}");
-        }
-        let slop = touch_slop(px(20.0), px(20.0), false);
-        assert_eq!(slop.left.0, 12.0);
+    fn phones_grow_the_box_to_the_target() {
+        let centered = |side: f32| {
+            StyleRefinement::default()
+                .min_w(px(side))
+                .min_h(px(side))
+                .items_center()
+                .justify_center()
+        };
+        let phone = touch_target_on(StyleRefinement::default(), false);
+        assert_eq!(phone, centered(44.0));
+        assert_ne!(phone, centered(40.0));
     }
 
     #[test]
     fn desktops_keep_the_drawn_size() {
-        let slop = touch_slop(px(20.0), px(20.0), true);
         assert_eq!(
-            [slop.top.0, slop.right.0, slop.bottom.0, slop.left.0],
-            [0.0; 4]
+            touch_target_on(StyleRefinement::default(), true),
+            StyleRefinement::default()
         );
     }
 }

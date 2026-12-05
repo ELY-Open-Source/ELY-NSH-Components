@@ -7,6 +7,7 @@ use nsh_core::{canvas::LineCap, prelude::*};
 
 use super::typography::label;
 use super::{
+    adapt::touch_target,
     resolve,
     segment::Readout,
     tokens::{LINE, RADIUS_LARGE, SPACE_SMALL, Size},
@@ -168,7 +169,7 @@ pub fn Knob(props: KnobProps, cx: Scope<KnobEvent>) -> impl IntoElement {
         .p(SPACE_SMALL)
         .child(label(props.label))
         .child(model.bind(
-            face,
+            touch_target(face),
             range,
             || TRAVEL,
             props.label,
@@ -196,7 +197,7 @@ pub fn Knob(props: KnobProps, cx: Scope<KnobEvent>) -> impl IntoElement {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::style::adapt::{TOUCH_TARGET, meets_touch_target, touch_slop};
+    use crate::style::adapt::TOUCH_TARGET;
 
     #[test]
     fn sizes_sit_on_the_grid() {
@@ -210,13 +211,7 @@ mod tests {
     #[test]
     fn every_size_meets_the_phone_touch_target() {
         for size in [Size::Small, Size::Default, Size::Large] {
-            let side = px(Dims::of(size).side());
-            assert!(meets_touch_target(
-                side,
-                side,
-                touch_slop(side, side, false)
-            ));
-            assert!(side.0 >= TOUCH_TARGET.0);
+            assert!(Dims::of(size).side() >= TOUCH_TARGET.0);
         }
     }
 }

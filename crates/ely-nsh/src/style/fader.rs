@@ -5,6 +5,7 @@ use nsh_core::prelude::*;
 
 use super::typography::label;
 use super::{
+    adapt::touch_target,
     resolve,
     segment::Readout,
     tokens::{LINE, RADIUS_LARGE, SPACE_SMALL, Size},
@@ -178,9 +179,13 @@ pub fn Fader(props: FaderProps, cx: Scope<FaderEvent>) -> impl IntoElement {
         .gap(SPACE_SMALL)
         .p(SPACE_SMALL)
         .child(label(props.label))
-        .child(model.bind(face, range, travel, props.label, move |value| {
-            cx.emit(FaderEvent::Change(value))
-        }))
+        .child(model.bind(
+            touch_target(face),
+            range,
+            travel,
+            props.label,
+            move |value| cx.emit(FaderEvent::Change(value)),
+        ))
         .child(
             canvas(move || {
                 let (range, d) = (range(), dims());
