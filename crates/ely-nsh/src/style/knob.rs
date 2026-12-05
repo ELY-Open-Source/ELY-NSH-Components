@@ -10,11 +10,11 @@ use super::{
     segment::Readout,
     tokens::{LEADING_LABEL, LINE, RADIUS_LARGE, SPACE_SMALL, Size, TEXT_LABEL},
 };
-use crate::headless::{knob::KnobModel, range::ValueRange};
+use crate::headless::{drag::DragModel, range::ValueRange};
 
 const START: f32 = 0.75 * PI;
 const SWEEP: f32 = 1.5 * PI;
-const MAX_TICKS: usize = 33;
+const TRAVEL: f32 = 240.0;
 
 /// The look of a [`Knob`].
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PropEnum)]
@@ -78,34 +78,16 @@ impl Dims {
     }
 }
 
-fn readout(range: ValueRange, digit: f32) -> Readout {
-    let decimals = range.display_decimals();
-    let shown = (range.min().abs().max(range.max().abs()) * 10f64.powi(decimals as i32)).round();
-    Readout {
-        digits: (shown.max(1.0).log10().floor() as u32 + 1).max(decimals + 1),
-        decimals,
-        signed: range.min() < 0.0,
-        height: digit,
-    }
-}
-
-fn ticks(range: ValueRange) -> Vec<f32> {
-    let detents = range.detents();
-    if (2..=MAX_TICKS).contains(&detents.len()) {
-        detents
-    } else {
-        (0..=10).map(|i| i as f32 / 10.0).collect()
-    }
-}
-
-fn dial(model: KnobModel, range: ValueRange, dims: Dims) -> Painter {
+fn dial(model: DragModel, range: ValueRange, dims: Dims) -> Painter {
     let t = theme();
     let side = dims.side();
     let (c, r) = (side / 2.0, dims.body / 2.0);
     let track = r + 4.0;
-    let angle = model.fraction(range).interpolate(&[0.0, 1.0], &[START, START + SWEEP]);
+    let angle = model
+        .fraction(range, TRAVEL)
+        .interpolate(&[0.0, 1.0], &[START, START + SWEEP]);
     let mut p = Painter::new().line_cap(LineCap::Butt).line_width(LINE);
-    for at in ticks(range) {
+    for at in range.ticks() {
         let a = START + at * SWEEP;
         let end = at == 0.0 || at == 1.0;
         let inner = track + if end { 3.0 } else { 5.0 };
@@ -149,12 +131,12 @@ fn dial(model: KnobModel, range: ValueRange, dims: Dims) -> Painter {
 #[component]
 pub fn Knob(props: KnobProps, cx: Scope<KnobEvent>) -> impl IntoElement {
     let range = move || ValueRange::new(props.min.get(), props.max.get(), props.step.get());
-    let model = KnobModel::new(untracked(range), props.value.get_untracked());
+    let model = DragModel::new(untracked(range), TRAVEL, props.value.get_untracked());
     effect(move || {
         let range = range();
         let value = range.snap(props.value.get());
         let changed = value != model.current.get_untracked();
-        model.go(range, value, changed);
+        model.go(range, TRAVEL, value, changed);
     });
     let dims = move || Dims::of(props.size.get());
     let face = view()
@@ -179,19 +161,18 @@ pub fn Knob(props: KnobProps, cx: Scope<KnobEvent>) -> impl IntoElement {
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(move || theme().muted_foreground),
         )
-        .child(model.bind(face, range, props.label, move |value| {
+        .child(model.bind(face, range, || TRAVEL, props.label, move |value| {
             cx.emit(KnobEvent::Change(value))
         }))
         .child(
             canvas(move || {
                 let range = range();
-                let readout = readout(range, dims().digit);
                 let value = model
-                    .fraction(range)
+                    .fraction(range, TRAVEL)
                     .interpolate(&[0.0, 1.0], &[range.min() as f32, range.max() as f32]);
-                readout.draw(Painter::new(), &value, 0.0, 0.0, theme().foreground)
+                Readout::of(range, dims().digit).draw(Painter::new(), &value, 0.0, 0.0, theme().foreground)
             })
-            .w(move || px(readout(range(), dims().digit).width()))
+            .w(move || px(Readout::of(range(), dims().digit).width()))
             .h(move || px(dims().digit)),
         )
 }
@@ -207,29 +188,5 @@ mod tests {
             assert_eq!(d.side() % 4.0, 0.0);
             assert_eq!(d.digit % 4.0, 0.0);
         }
-    }
-
-    fn shape(min: f64, max: f64, step: f64) -> (u32, u32, bool) {
-        let r = readout(ValueRange::new(min, max, step), 16.0);
-        (r.digits, r.decimals, r.signed)
-    }
-
-    #[test]
-    fn the_readout_fits_the_range() {
-        assert_eq!(shape(0.0, 127.0, 1.0), (3, 0, false));
-        assert_eq!(shape(-1.0, 1.0, 0.01), (3, 2, true));
-    }
-
-    #[test]
-    fn the_readout_keeps_room_for_a_carry() {
-        assert_eq!(shape(0.0, 9.9, 1.0), (2, 1, false));
-        assert_eq!(shape(0.0, 99.95, 0.1), (4, 2, false));
-        assert_eq!(shape(0.0, 9.6, 0.5), (2, 1, false));
-    }
-
-    #[test]
-    fn ticks_follow_detents_or_tenths() {
-        assert_eq!(ticks(ValueRange::new(0.0, 100.0, 10.0)).len(), 11);
-        assert_eq!(ticks(ValueRange::new(0.0, 100.0, 1.0)).len(), 11);
     }
 }

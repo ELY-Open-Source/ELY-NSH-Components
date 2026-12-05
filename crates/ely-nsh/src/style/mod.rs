@@ -1,5 +1,6 @@
 //! The style layer: appearance on top of the headless layer.
 
+pub mod fader;
 pub mod knob;
 pub mod segment;
 pub mod tokens;

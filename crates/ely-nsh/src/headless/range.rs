@@ -1,6 +1,7 @@
 //! A value range with a step: validation, snapping, detents and the magnetic drag curve.
 
 const MAX_DETENTS: usize = 128;
+const MAX_TICKS: usize = 33;
 const FLAT: f32 = 0.25;
 const PAGE: f64 = 0.1;
 const FREE_STEP: f64 = 0.01;
@@ -106,6 +107,16 @@ impl ValueRange {
         out
     }
 
+    /// Where scale marks go: each detent when there are few, else every tenth.
+    pub fn ticks(&self) -> Vec<f32> {
+        let detents = self.detents();
+        if (2..=MAX_TICKS).contains(&detents.len()) {
+            detents
+        } else {
+            (0..=10).map(|i| i as f32 / 10.0).collect()
+        }
+    }
+
     /// Breakpoints from drag travel (`-travel..=0`, up is negative) to the fraction, flat around each detent.
     pub fn curve(&self, travel: f32) -> (Vec<f32>, Vec<f32>) {
         let detents = self.detents();
@@ -199,6 +210,13 @@ mod tests {
         assert_eq!((xs[0], ys[0]), (-240.0, 1.0));
         assert_eq!((*xs.last().unwrap(), *ys.last().unwrap()), (0.0, 0.0));
         assert!(ys.chunks(2).all(|pair| pair.len() < 2 || pair[0] == pair[1]));
+    }
+
+    #[test]
+    fn ticks_follow_detents_or_tenths() {
+        assert_eq!(percent().ticks().len(), 11);
+        assert_eq!(ValueRange::new(0.0, 100.0, 1.0).ticks().len(), 11);
+        assert_eq!(ValueRange::new(0.0, 100.0, 25.0).ticks(), vec![0.0, 0.25, 0.5, 0.75, 1.0]);
     }
 
     #[test]

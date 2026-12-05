@@ -3,11 +3,14 @@
 pub mod headless;
 pub mod style;
 
-pub use style::knob::{Knob, KnobEvent, KnobProps, KnobVariant};
+pub use style::{
+    fader::{Fader, FaderEvent, FaderProps, FaderVariant},
+    knob::{Knob, KnobEvent, KnobProps, KnobVariant},
+};
 
 use nsh_core::prelude::*;
 
 #[native_module("ely-nsh")]
 fn native(registry: &mut Registry) {
-    registry.register::<Knob>();
+    registry.register::<Knob>().register::<Fader>();
 }

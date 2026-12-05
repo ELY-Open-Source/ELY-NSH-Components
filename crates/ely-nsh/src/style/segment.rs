@@ -2,6 +2,8 @@
 
 use nsh_core::prelude::*;
 
+use crate::headless::range::ValueRange;
+
 const SEGMENTS: [[f32; 10]; 7] = [
     [1., 0., 1., 1., 0., 1., 1., 1., 1., 1.],
     [1., 1., 1., 1., 1., 0., 0., 1., 1., 1.],
@@ -23,6 +25,18 @@ pub struct Readout {
 }
 
 impl Readout {
+    /// Room for every value of `range` once rounded to its display decimals, with a sign cell when it goes negative.
+    pub fn of(range: ValueRange, height: f32) -> Self {
+        let decimals = range.display_decimals();
+        let shown = (range.min().abs().max(range.max().abs()) * 10f64.powi(decimals as i32)).round();
+        Readout {
+            digits: (shown.max(1.0).log10().floor() as u32 + 1).max(decimals + 1),
+            decimals,
+            signed: range.min() < 0.0,
+            height,
+        }
+    }
+
     pub fn cell(&self) -> f32 {
         (self.height / 2.0).round()
     }
@@ -118,6 +132,25 @@ mod tests {
     fn each_digit_lights_its_segments() {
         let lit: Vec<usize> = (0..10).map(|d| SEGMENTS.iter().filter(|s| s[d] == 1.0).count()).collect();
         assert_eq!(lit, vec![6, 2, 5, 5, 4, 5, 6, 3, 7, 6]);
+    }
+
+    fn shape(min: f64, max: f64, step: f64) -> (u32, u32, bool) {
+        let r = Readout::of(ValueRange::new(min, max, step), 16.0);
+        (r.digits, r.decimals, r.signed)
+    }
+
+    #[test]
+    fn readouts_fit_their_range() {
+        assert_eq!(shape(0.0, 127.0, 1.0), (3, 0, false));
+        assert_eq!(shape(-1.0, 1.0, 0.01), (3, 2, true));
+        assert_eq!(shape(-60.0, 12.0, 1.0), (2, 0, true));
+    }
+
+    #[test]
+    fn readouts_keep_room_for_a_carry() {
+        assert_eq!(shape(0.0, 9.9, 1.0), (2, 1, false));
+        assert_eq!(shape(0.0, 99.95, 0.1), (4, 2, false));
+        assert_eq!(shape(0.0, 9.6, 0.5), (2, 1, false));
     }
 
     #[test]

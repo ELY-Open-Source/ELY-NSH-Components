@@ -1,11 +1,26 @@
 import { expect, open, test } from "nsh/test";
 
-test("opens the gate with its knobs", async () => {
+test("opens the gate with its knobs and faders", async () => {
   const app = await open("./App.tsx");
   expect(app.shows("id:gate")).toBe(true);
-  for (const label of ["GAIN", "STEP", "CUTOFF"]) {
+  for (const label of ["GAIN", "STEP", "CUTOFF", "SEND", "LEVEL", "MASTER"]) {
     expect(app.shows(`label:${label}`)).toBe(true);
   }
+});
+
+test("a fader's cap follows the finger one to one", async () => {
+  const app = await open("./tests/fader.tsx");
+  await app.drag("label:F", { x: 0, y: -40 });
+  await app.waitFor("text:65");
+});
+
+test("a fader stops at its top and steps with keys", async () => {
+  const app = await open("./tests/fader.tsx", { platform: "macos" });
+  await app.drag("label:F", { x: 0, y: -400 });
+  await app.waitFor("text:100");
+  await app.keyboard.press("tab");
+  await app.keyboard.press("pagedown");
+  await app.waitFor("text:90");
 });
 
 test("a knob dragged up settles on the detent it reached", async () => {

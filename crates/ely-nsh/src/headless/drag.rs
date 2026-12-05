@@ -1,4 +1,4 @@
-//! Knob behavior: vertical drags on the UI thread, magnetic detents, keys and accessibility.
+//! A value dragged vertically on the UI thread, with magnetic detents, keys and accessibility.
 
 use std::rc::Rc;
 
@@ -6,7 +6,6 @@ use nsh_core::{AccessibilityActionDef, AccessibilityValue, prelude::*};
 
 use super::{keys::bind_while, range::ValueRange};
 
-pub const TRAVEL: f32 = 240.0;
 pub const SETTLE_MS: f32 = 160.0;
 const HOLD_MS: f32 = 120.0;
 
@@ -31,24 +30,24 @@ const KEYS: &[(&str, Key)] = &[
     ("end", Key::End),
 ];
 
-/// The drag offset in points: `-TRAVEL` at `max`, 0 at `min`.
+/// The drag offset in points: `-travel` at `max`, 0 at `min`.
 #[derive(Clone, Copy)]
-pub struct KnobModel {
+pub struct DragModel {
     pub drag: AnimatedValue,
     pub held: AnimatedValue,
     pub current: Signal<f64>,
     pub focused: Signal<bool>,
 }
 
-fn offset(range: ValueRange, value: f64) -> f32 {
-    -range.fraction(value) * TRAVEL
+fn offset(range: ValueRange, travel: f32, value: f64) -> f32 {
+    -range.fraction(value) * travel
 }
 
-impl KnobModel {
-    pub fn new(range: ValueRange, value: f64) -> Self {
+impl DragModel {
+    pub fn new(range: ValueRange, travel: f32, value: f64) -> Self {
         let value = range.snap(value);
         Self {
-            drag: animated_value(offset(range, value)),
+            drag: animated_value(offset(range, travel, value)),
             held: animated_value(0.0),
             current: signal(value),
             focused: signal(false),
@@ -56,14 +55,14 @@ impl KnobModel {
     }
 
     /// The fraction of the range, held flat at each detent, evaluated on the UI thread.
-    pub fn fraction(&self, range: ValueRange) -> AnimatedNode {
-        let (xs, ys) = range.curve(TRAVEL);
+    pub fn fraction(&self, range: ValueRange, travel: f32) -> AnimatedNode {
+        let (xs, ys) = range.curve(travel);
         self.drag.interpolate(&xs, &ys)
     }
 
-    pub fn go(&self, range: ValueRange, value: f64, animate: bool) {
+    pub fn go(&self, range: ValueRange, travel: f32, value: f64, animate: bool) {
         let value = range.snap(value);
-        let to = offset(range, value);
+        let to = offset(range, travel, value);
         if animate && !reduce_motion() {
             self.drag
                 .timing(to, SETTLE_MS, Easing::Curve(Curve::Cubic, EaseMode::Out));
@@ -82,13 +81,13 @@ impl KnobModel {
         }
     }
 
-    fn release(&self, range: ValueRange, e: &PanEvent) -> Option<f64> {
+    fn release(&self, range: ValueRange, travel: f32, e: &PanEvent) -> Option<f64> {
         let Some(raw) = e.value_y else {
-            log::error!(target: "ely_nsh::knob", "a pan ended without its bound value; the knob stays at {}", self.current.get_untracked());
+            log::error!(target: "ely_nsh::drag", "a pan ended without its bound value; the control stays at {}", self.current.get_untracked());
             return None;
         };
-        self.drag.set(raw.clamp(-TRAVEL, 0.0));
-        (!e.cancelled).then(|| range.value_at(-raw / TRAVEL))
+        self.drag.set(raw.clamp(-travel, 0.0));
+        (!e.cancelled).then(|| range.value_at(-raw / travel))
     }
 
     /// Attaches drags, keys and accessibility to `view`; `change` hears each settled value.
@@ -96,13 +95,14 @@ impl KnobModel {
         self,
         view: View,
         range: impl Fn() -> ValueRange + Copy + 'static,
+        travel: impl Fn() -> f32 + Copy + 'static,
         label: impl IntoReactive<SharedString>,
         change: impl Fn(f64) + 'static,
     ) -> View {
         let change = Rc::new(change);
         let settle = move |value: f64| {
             let before = self.current.get_untracked();
-            self.go(range(), value, true);
+            self.go(range(), travel(), value, true);
             let after = self.current.get_untracked();
             if after != before {
                 change(after);
@@ -129,10 +129,10 @@ impl KnobModel {
             .on_pan_start(move |_: &PanEvent| self.hold(true))
             .on_pan_end(move |e: &PanEvent| {
                 self.hold(false);
-                let range = range();
-                match self.release(range, e) {
+                let (range, travel) = (range(), travel());
+                match self.release(range, travel, e) {
                     Some(value) => settle(value),
-                    None => self.go(range, self.current.get_untracked(), true),
+                    None => self.go(range, travel, self.current.get_untracked(), true),
                 }
             })
             .focusable(true)
