@@ -44,7 +44,7 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 - [x] T1.1 工作区骨架：Cargo workspace；`crates/ely-nsh`（`#[native_module("ely-nsh")]`）；`style::tokens`（4px 网格、1px 线、圆角 ≤ 8px、1.5 倍留白、字号与行高阶梯、`Size` 三档）；闸门应用 `apps/gate`（TSX 入口，`rust` 指向 `crates/ely-nsh`）headless 与 windows 窗口测试通过。`headless/` 层随 T1.2 首个组件建立；TSX import 自 T1.2 起验证。
 - [x] T1.2 Knob（0301）：headless（值、范围、档位、键盘、role/label）+ style（Canvas，动画值驱动旋转）；拖拽在 UI 线程；档位吸附。
 - [x] T1.3 Fader（0305）：同 T1.2，线性行程。
-- [ ] T1.4 Oscilloscope（0344）：自绘波形，原生逐帧动画。
+- [x] T1.4 Oscilloscope（0344）：自绘波形，原生逐帧动画。
 - [ ] T1.5 Dialog（0181）：开合动画、焦点陷阱、桌面/手机适配。
 - [ ] T1.6 DataTable（0141）：虚拟化，10 万行，表头吸顶。
 - [ ] T1.7 帧率基准脚本：驱动拖拽、滚动、动画；输出 FPS、帧时间 p95/p99、掉帧率；结果写入 `docs/perf/gate.md`。

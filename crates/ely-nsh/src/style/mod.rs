@@ -2,6 +2,7 @@
 
 pub mod fader;
 pub mod knob;
+pub mod oscilloscope;
 pub mod segment;
 pub mod tokens;
 

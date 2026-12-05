@@ -1,5 +1,12 @@
-import { mount, signal, View } from "nsh";
-import { Fader, Knob } from "ely-nsh";
+import { mount, Scroll, signal, View } from "nsh";
+import { Fader, Knob, Oscilloscope } from "ely-nsh";
+
+const TAU = Math.PI * 2;
+const sine = Array.from({ length: 64 }, (_, i) => Math.sin((i / 64) * TAU));
+const harmonic = Array.from({ length: 128 }, (_, i) => {
+  const t = (i / 128) * TAU;
+  return Math.sin(t) + Math.sin(3 * t) / 3 + Math.sin(5 * t) / 5;
+});
 
 function Knobs() {
   const gain = signal(42);
@@ -27,12 +34,22 @@ function Faders() {
   );
 }
 
+function Scopes() {
+  return (
+    <View class="flex-row flex-wrap items-start justify-center gap-6">
+      <Oscilloscope label="SINE" samples={sine} />
+      <Oscilloscope label="HARMONIC" samples={harmonic} rate={0.5} cycles={3} />
+    </View>
+  );
+}
+
 function App() {
   return (
-    <View testID="gate" class="flex-1 bg-background items-center justify-center gap-9 p-9">
+    <Scroll testID="gate" class="flex-1 bg-background" contentStyle={{ alignItems: "center", gap: 36, padding: 36 }}>
       <Knobs />
+      <Scopes />
       <Faders />
-    </View>
+    </Scroll>
   );
 }
 

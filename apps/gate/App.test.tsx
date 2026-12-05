@@ -1,11 +1,12 @@
 import { expect, open, test } from "nsh/test";
 
-test("opens the gate with its knobs and faders", async () => {
+test("opens the gate with its knobs, scopes and faders", async () => {
   const app = await open("./App.tsx");
   expect(app.shows("id:gate")).toBe(true);
-  for (const label of ["GAIN", "STEP", "CUTOFF", "SEND", "LEVEL", "MASTER"]) {
+  for (const label of ["GAIN", "STEP", "CUTOFF", "SINE", "HARMONIC", "SEND", "LEVEL", "MASTER"]) {
     expect(app.shows(`label:${label}`)).toBe(true);
   }
+  expect(app.count("role:image")).toBe(2);
 });
 
 test("a fader's cap follows the finger one to one", async () => {

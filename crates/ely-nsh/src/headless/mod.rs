@@ -2,4 +2,5 @@
 
 mod keys;
 pub mod drag;
+pub mod oscilloscope;
 pub mod range;
