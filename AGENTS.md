@@ -31,6 +31,7 @@ Rust checks before each commit: `cargo fmt --all --check`, `cargo clippy -p ely-
 
 ```powershell
 $nsh = ".tools\nsh\bin\nsh.exe"
+& $nsh test App.test.tsx                                     # in apps/<app>: headless, before each commit (A45)
 & $nsh test <app> --target windows --fps -v                 # tests in a Win32 window, frame readings once a second
 $env:Path = "C:\Program Files\LLVM\bin;$env:Path"            # clang and llvm-ar for wasm32
 & $nsh package <app> --target web                            # static site in .nsh\out\<name> under the current directory
@@ -62,6 +63,7 @@ python3 tools/bench/bench.py measure tools/bench/gate.json --target linux --devi
 xcodebuild build-for-testing -allowProvisioningUpdates -project target/bench/ios/GateBench.xcodeproj -scheme GateBench \
   -destination "id=<udid>" -derivedDataPath target/bench/ios/dd DEVELOPMENT_TEAM=<team>
 python tools/bench/bench.py report gate
+python -m unittest discover -s tools/bench
 ```
 
 A suite scenario names `demo` (a gallery demo, `apps/gallery/demos/<Name>.tsx`, mounted alone; on the web packaged alone) or `entry` (a file of the suite's app; on the web the whole app), plus `steps` (nsh/test code) and `web` (CDP actions; a `tap` names what it opens with `expect`).
@@ -73,6 +75,12 @@ python tools/manifest/manifest.py build && python tools/manifest/manifest.py che
 cargo run -q -p ely-checks -- check                               # acceptance #2, #3
 python -m unittest discover -s tools/manifest
 cargo test -p ely-checks
+```
+Snapshots (`tools/snapshots`, A47): every gallery demo, every theme, light and dark, on one target; pixels checked against the logged palette and floors.
+
+```sh
+python tools/snapshots/snap.py run --target windows --device "<device>"     # .nsh/snapshots/windows, docs/snapshots/windows.json (§8)
+python -m unittest discover -s tools/snapshots
 ```
 ## Rules
 
@@ -93,5 +101,5 @@ cargo test -p ely-checks
 - Canvas drawings resolve theme colors with `style::resolve` inside the drawing closure, so each light/dark or theme change records the drawing once with the right colors; animated color nodes inside take resolved colors only.
 - User-visible copy comes from the writer worker, written verbatim.
 - Apps packaged for the web set `nsh.json` `web.host` to a `host.js` that adds the nested-scroll stylesheet (TASKS.md A35).
-- During development only builds, clippy and unit tests run; device runs, screenshots, benchmarks and `nsh test` UI runs wait for the unified test pass in §8 (A35).
+- During development only builds, clippy and unit tests run; device runs, screenshots, benchmarks and `nsh test --target` runs wait for the unified test pass in §8 (A35); headless `nsh test` (no `--target`) is a unit test and runs before each commit (A45).
 - One task item per commit on `main`; push after each item.

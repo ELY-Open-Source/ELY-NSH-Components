@@ -9,6 +9,7 @@ import json
 import math
 import os
 import re
+import shutil
 import statistics
 import subprocess
 import sys
@@ -16,17 +17,25 @@ import threading
 import time
 from pathlib import Path
 
+from verdict import LIMIT_PCT, judge
+
 ROOT = Path(__file__).resolve().parents[2]
 NSH = ROOT / ".tools" / "nsh" / "bin" / ("nsh.exe" if os.name == "nt" else "nsh")
 PERF_TARGETS = ("linux", "macos", "windows", "ios")
 TOUCH_TARGETS = ("ios", "android")
 DESKTOP_SIZE = {"width": 1200, "height": 800}
 BUDGET_MS = 1000 / 120
-LIMIT_PCT = 1.0
 WINDOW = 120
 POLL_S = 0.5
+MIN_FRAMES = 60
 MARK = re.compile(r"@@bench (start|end)\b")
+# Each fixture logs whether the system asks for reduced motion, which would land animations at once.
+MOTION = re.compile(r"@@bench motion (reduced|full)\b")
+MOTION_LOG = 'console.log(`@@bench motion ${reduceMotion() ? "reduced" : "full"}`);'
 PERF = re.compile(r"fps (\d+)/(\d+) frame ([\d./]+) gap ([\d./]+) over \d+%")
+JANKY = re.compile(r"Janky frames: (\d+) \(")
+TOTAL = re.compile(r"Total frames rendered: (\d+)")
+GALLERY = ROOT / "apps" / "gallery"
 TOP = re.compile(r"topResumedActivity=\S+ \S+ (\S+)/")
 VSYNC = re.compile(r"mActiveSfDisplayMode=.*?vsyncRate=([\d.]+)")
 # The dev hosts build the app's crates unoptimized; measure them as a release build runs.
@@ -78,6 +87,12 @@ def test_source(entry: str, steps: str, target: str) -> str:
         "const mark = (name: string) => console.log(`@@bench ${name}`);\n\n"
         'test("bench", async () => {\n'
         f"  const app = await open({json.dumps(entry)}{options});\n"
+        "  // An action that leaves the texts on screen as they were did not happen.\n"
+        "  const moved = async (act: () => Promise<void>) => {\n"
+        "    const before = app.texts().join('|');\n"
+        "    await act();\n"
+        "    await app.waitUntil(() => app.texts().join('|') !== before);\n"
+        "  };\n"
         "  await app.wait(1500);\n"
         f"  {{ {steps} }}\n"
         '  mark("start");\n'
@@ -88,6 +103,70 @@ def test_source(entry: str, steps: str, target: str) -> str:
         "  await app.wait(2000);\n"
         "}, 600_000);\n"
     )
+
+
+def posix(path: Path, start: Path) -> str:
+    return os.path.relpath(path, start).replace(os.sep, "/")
+
+
+def demo_source(demo: str, at: Path) -> str:
+    """A fixture mounting the gallery demo of `demo`, written to directory `at`."""
+    module = GALLERY / "demos" / f"{demo}.tsx"
+    if not module.is_file():
+        raise SystemExit(f"no gallery demo for {demo}: {module}")
+    return (
+        'import { mount, reduceMotion, View } from "nsh";\n'
+        f'import Demo from {json.dumps(posix(module.with_suffix(""), at))};\n\n'
+        f"{MOTION_LOG}\n\n"
+        "function Fixture() {\n"
+        '  return (\n    <View class="flex-1 p-6">\n      <Demo />\n    </View>\n  );\n}\n\n'
+        "mount(Fixture);\n"
+    )
+
+
+def demo_app(demo: str, slug: str) -> Path:
+    """A one-demo app for the web package of a `demo` scenario."""
+    app = ROOT / ".nsh" / "bench" / "web" / slug
+    app.mkdir(parents=True, exist_ok=True)
+    manifest = {
+        "name": f"BENCH {slug.upper()}",
+        "id": "com.elygpui.nsh.bench." + slug.replace("-", ""),
+        "version": "0.1.0",
+        "build": 1,
+        "rust": posix(ROOT / "crates" / "ely-nsh", app),
+        "theme": posix(ROOT / "crates" / "ely-nsh" / "themes" / "graphite.json", app),
+        "web": {"host": "host.js"},
+    }
+    (app / "nsh.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    (app / "App.tsx").write_text(demo_source(demo, app), encoding="utf-8")
+    # NSH requires the web host module inside the app's directory.
+    shutil.copyfile(GALLERY / "host.js", app / "host.js")
+    return app
+
+
+def slug_of(scenario: dict) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", scenario["name"].lower()).strip("-")
+
+
+def validate(scenario: dict) -> None:
+    if ("demo" in scenario) == ("entry" in scenario):
+        raise SystemExit(f"{scenario['name']}: give exactly one of demo and entry")
+
+
+def entry_of(scenario: dict, app: Path, work: Path) -> str:
+    """The test's path to the scenario's entry: a gallery demo (`demo`) or a file of the suite's app (`entry`)."""
+    validate(scenario)
+    if "entry" in scenario:
+        return posix(app / scenario["entry"], work)
+    fixture = work / f"{slug_of(scenario)}.tsx"
+    fixture.write_text(demo_source(scenario["demo"], work), encoding="utf-8")
+    return "./" + fixture.name
+
+
+def moving_fps(intervals: list[float]) -> float:
+    """The frame rate while frames come: the median interval between consecutive frames, in ms."""
+    moving = [i for i in intervals if i > 0]
+    return round(1000 / statistics.median(moving), 1) if moving else 0.0
 
 
 def over_at_most(line: dict) -> int:
@@ -142,7 +221,7 @@ class PerfReadings:
                 self.state = "done"
         self.shown |= int(fps) > 0
 
-    def result(self) -> dict:
+    def result(self, facts: dict[str, bool]) -> dict:
         if self.state != "done":
             raise RuntimeError("no perf line after the end mark: the last frames are unaccounted for")
         reported = max(l["hz"] for l in self.lines)
@@ -160,21 +239,19 @@ class PerfReadings:
         upper_pct = 100 * upper / sum(low)
         lower_pct = 100 * lower / high
         covered = hz + 3 <= WINDOW
-        verdict = ("pass" if covered and upper_pct < LIMIT_PCT else "fail" if lower_pct >= LIMIT_PCT
-                   else "undecided")
-        moving = [l["gap"][1] for l in self.lines if l["fps"] > 0 and l["gap"][1] > 0]
+        facts = {**facts, "perf windows cover a second": covered}
         return {
             "source": "nsh --fps",
             "lines": len(self.lines),
             "frames": [math.floor(sum(low)), math.ceil(high)],
             "hz": hz,
             "reported_hz": reported,
-            "moving_fps": round(1000 / statistics.median(moving), 1) if moving else 0.0,
+            "moving_fps": moving_fps([l["gap"][1] for l in self.lines if l["fps"] > 0]),
             "worst_window_p95_ms": max(l["frame"][2] for l in self.lines),
             "max_ms": max(l["frame"][3] for l in self.lines),
             "over_budget_pct": [round(lower_pct, 2), round(upper_pct, 2)],
             "windows_cover": covered,
-            "verdict": verdict,
+            **judge([(lower_pct, upper_pct)], facts),
         }
 
 
@@ -189,6 +266,7 @@ class AndroidReadings:
         self.seconds = 0.0
         self.polling = threading.Event()
         self.poller: threading.Thread | None = None
+        self.failure: Exception | None = None
 
     def mark(self, name: str) -> None:
         if name == "start":
@@ -206,63 +284,90 @@ class AndroidReadings:
             self.polling.clear()
             if self.poller:
                 self.poller.join()
-            self.collect()
-            self.summary = adb("shell", "dumpsys", "gfxinfo", self.package)
+            if self.failure:
+                raise RuntimeError(f"framestats polling failed: {self.failure}") from self.failure
+            # The summary and the last rows come from one snapshot, so they count the same frames.
+            self.summary = self.collect()
 
     def line(self, raw: str) -> None:
         return
 
     def poll(self) -> None:
-        while self.polling.is_set():
-            self.collect()
-            time.sleep(POLL_S)
+        try:
+            while self.polling.is_set():
+                self.collect()
+                time.sleep(POLL_S)
+        except Exception as error:  # surfaced on the main thread at the end mark
+            self.failure = error
 
-    def collect(self) -> None:
-        blocks = adb("shell", "dumpsys", "gfxinfo", self.package, "framestats").split("---PROFILEDATA---")[1::2]
+    def collect(self) -> str:
+        dump = adb("shell", "dumpsys", "gfxinfo", self.package, "framestats")
+        blocks = dump.split("---PROFILEDATA---")[1::2]
+        if not blocks:
+            raise RuntimeError(f"no framestats in dumpsys gfxinfo {self.package}: {dump[:400]}")
         for block in blocks:
             lines = [l.strip().rstrip(",") for l in block.strip().splitlines() if l.strip()]
             names = lines[0].split(",")
             for row in lines[1:]:
                 values = dict(zip(names, (int(v) for v in row.split(","))))
                 self.rows[(values["IntendedVsync"], values["SyncQueued"])] = values
+        return dump
 
-    def result(self) -> dict:
-        rows = [r for r in self.rows.values() if r["Flags"] == 0 and r["HandleInputStart"] > 0]
-        if not rows:
-            raise RuntimeError(f"no frames of {self.package} between the marks")
-        ui = [(r["SyncQueued"] - r["HandleInputStart"]) / 1e6 for r in rows]
-        janky = re.search(r"Janky frames: (\d+) \(([\d.]+)%\)", self.summary)
-        total = re.search(r"Total frames rendered: (\d+)", self.summary)
+    def result(self, facts: dict[str, bool]) -> dict:
+        janky = JANKY.search(self.summary)
+        total = TOTAL.search(self.summary)
         if not (janky and total):
             raise RuntimeError(f"unreadable gfxinfo for {self.package}: {self.summary[:400]}")
-        over_pct = 100 * sum(1 for t in ui if t > BUDGET_MS) / len(ui)
-        janky_pct = float(janky.group(2))
-        return {
-            "source": "gfxinfo framestats",
-            "package": self.package,
-            "seconds": round(self.seconds, 1),
-            "frames": int(total.group(1)),
-            "hz": round(1e9 / statistics.median(r["FrameInterval"] for r in rows)),
-            "p95_ms": round(percentile(ui, 95), 2),
-            "p99_ms": round(percentile(ui, 99), 2),
-            "over_budget_pct": round(over_pct, 2),
-            "drop_pct": janky_pct,
-            "verdict": "pass" if over_pct < LIMIT_PCT and janky_pct < LIMIT_PCT else "fail",
-        }
+        return android_reading(list(self.rows.values()), int(total.group(1)), int(janky.group(1)),
+                               {**facts, "package": self.package, "seconds": round(self.seconds, 1)})
+
+
+def android_reading(rows: list[dict], rendered: int, janky: int, run: dict) -> dict:
+    """HWUI's rows and summary judged: a rendered frame without a timing (flagged, never sampled) is unobserved."""
+    facts = {k: v for k, v in run.items() if isinstance(v, bool)}
+    timed = [r for r in rows if r["Flags"] == 0 and r["HandleInputStart"] > 0]
+    ui = [(r["SyncQueued"] - r["HandleInputStart"]) / 1e6 for r in timed]
+    over = sum(1 for t in ui if t > BUDGET_MS)
+    unobserved = rendered - len(timed)
+    facts |= {
+        "framestats rows within the summary's frames": len(rows) <= rendered,
+        f"at least {MIN_FRAMES} frames": rendered >= MIN_FRAMES,
+    }
+    share = (lambda n: 100 * n / rendered) if rendered else (lambda n: 100.0)
+    starts = sorted(r["IntendedVsync"] for r in timed)
+    return {
+        "source": "gfxinfo framestats",
+        **{k: v for k, v in run.items() if not isinstance(v, bool)},
+        "frames": rendered,
+        "janky": janky,
+        "unobserved": max(0, unobserved),
+        "hz": round(1e9 / statistics.median(r["FrameInterval"] for r in timed)) if timed else 0,
+        "moving_fps": moving_fps([(b - a) / 1e6 for a, b in zip(starts, starts[1:])]),
+        "p95_ms": round(percentile(ui, 95), 2) if ui else None,
+        "p99_ms": round(percentile(ui, 99), 2) if ui else None,
+        "over_budget_pct": [round(share(over), 2), round(share(over + max(0, unobserved)), 2)],
+        "drop_pct": round(share(janky), 2),
+        **judge([(share(over), share(over + max(0, unobserved))), (share(janky), share(janky))], facts),
+    }
+
+
+def component_of(scenario: dict) -> str:
+    return scenario.get("demo") or scenario["component"]
 
 
 def run_scenario(app: Path, scenario: dict, target: str, env: dict, hz: int | None) -> dict:
     work = app / ".nsh" / "bench"
     work.mkdir(parents=True, exist_ok=True)
-    slug = re.sub(r"[^a-z0-9]+", "-", scenario["name"].lower()).strip("-")
+    slug = slug_of(scenario)
     test = work / f"{slug}.test.ts"
-    test.write_text(test_source(f"../../{scenario['entry']}", scenario["steps"], target), encoding="utf-8")
+    test.write_text(test_source(entry_of(scenario, app, work), scenario["steps"], target), encoding="utf-8")
     readings = AndroidReadings() if target == "android" else PerfReadings(hz)
     command = [str(NSH), "-v", "test", str(test), "--target", target]
     if target in PERF_TARGETS:
         command.append("--fps")
     log(f"{scenario['name']} on {target}: {' '.join(command)}")
     transcript = []
+    motion = None
     proc = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                             text=True, encoding="utf-8", errors="replace", env=env, cwd=ROOT)
     assert proc.stdout
@@ -270,6 +375,8 @@ def run_scenario(app: Path, scenario: dict, target: str, env: dict, hz: int | No
         transcript.append(raw)
         if found := MARK.search(raw):
             readings.mark(found.group(1))
+        elif found := MOTION.search(raw):
+            motion = found.group(1)
         else:
             readings.line(raw)
     code = proc.wait()
@@ -278,14 +385,24 @@ def run_scenario(app: Path, scenario: dict, target: str, env: dict, hz: int | No
         (work / f"{slug}-{target}-frames.json").write_text(json.dumps(list(readings.rows.values())), encoding="utf-8")
     if code != 0:
         raise RuntimeError(f"nsh test exited with {code}; log: {work / f'{slug}-{target}.log'}")
-    return {"name": scenario["name"], "component": scenario["component"], **readings.result()}
+    facts = {"the fixture reports full motion": motion == "full"}
+    return {"name": scenario["name"], "component": component_of(scenario), **readings.result(facts)}
+
+
+def package_web(app: Path, env: dict) -> Path:
+    """The static site of `app`: `entry` scenarios run on the whole app on the web, `demo` scenarios on their own."""
+    log(f"packaging {posix(app, ROOT)} for the web")
+    subprocess.run([str(NSH), "package", str(app), "--target", "web"], cwd=ROOT, env=env, check=True)
+    return ROOT / ".nsh" / "out" / json.loads((app / "nsh.json").read_text(encoding="utf-8"))["name"]
 
 
 def measure(args: argparse.Namespace) -> int:
     suite = json.loads(Path(args.suite).read_text(encoding="utf-8"))
     app = ROOT / suite["app"]
     env = {**os.environ, **OPTIMIZED}
-    chosen = [s for s in suite["scenarios"] if not args.only or s["component"] in args.only.split(",")]
+    chosen = [s for s in suite["scenarios"] if not args.only or component_of(s) in args.only.split(",")]
+    for scenario in chosen:
+        validate(scenario)
     on_device = args.target in ("android", "web")
     if on_device and args.hz:
         raise SystemExit("--hz corrects nsh --fps readings; android and web read the display's rate themselves")
@@ -293,14 +410,19 @@ def measure(args: argparse.Namespace) -> int:
     if on_device and scale != "1.0":
         log(f"animator_duration_scale is {scale}, which reports reduced motion: 1 for the run")
         adb("shell", "settings", "put", "global", "animator_duration_scale", "1")
+        if (now := adb("shell", "settings", "get", "global", "animator_duration_scale").strip()) not in ("1", "1.0"):
+            raise RuntimeError(f"animator_duration_scale stays {now}")
     try:
         if args.target == "web":
             import web
 
-            log(f"packaging {suite['app']} for the web")
-            subprocess.run([str(NSH), "package", str(app), "--target", "web"], cwd=ROOT, env=env, check=True)
-            name = json.loads((app / "nsh.json").read_text(encoding="utf-8"))["name"]
-            results = web.measure(ROOT / ".nsh" / "out" / name, chosen, adb, display_hz, log)
+            results = []
+            whole = [s for s in chosen if "demo" not in s]
+            if whole:
+                results += web.measure(package_web(app, env), whole, adb, display_hz, log)
+            for scenario in (s for s in chosen if "demo" in s):
+                site = package_web(demo_app(scenario["demo"], slug_of(scenario)), env)
+                results += web.measure(site, [scenario], adb, display_hz, log)
         else:
             results = []
             for scenario in chosen:
@@ -322,17 +444,26 @@ def measure(args: argparse.Namespace) -> int:
     return 0
 
 
+def fps_cell(s: dict) -> str:
+    return f"{s['moving_fps']:.1f}" if "moving_fps" in s else "—"
+
+
 def cells(s: dict) -> list[str]:
-    """Hz, frames, p95, p99, frames over 8.33 ms and drops as A24 states them for the reading's source."""
+    """Hz, FPS, frames, p95, p99, frames over 8.33 ms and drops as A24 states them for the reading's source."""
     if s["source"] == "nsh --fps":
         low, high = s["over_budget_pct"]
         over = f"{low:.2f}–{high:.2f}%" + ("" if s["windows_cover"] else ", windows do not cover")
-        return [str(s["hz"]), "{}–{}".format(*s["frames"]), f"{s['worst_window_p95_ms']:.2f} (worst window)",
-                f"≤ {s['max_ms']:.2f}", over, "—"]
+        # NSH's perf lines time the frames drawn, not the display's refreshes: drops are not observed (A24, A43).
+        return [str(s["hz"]), fps_cell(s), "{}–{}".format(*s["frames"]),
+                f"{s['worst_window_p95_ms']:.2f} (worst window)", f"≤ {s['max_ms']:.2f}", over, "not observed"]
     if s["source"] == "gfxinfo framestats":
-        return [str(s["hz"]), str(s["frames"]), f"{s['p95_ms']:.2f}", f"{s['p99_ms']:.2f}",
-                f"{s['over_budget_pct']:.2f}%", f"{s['drop_pct']:.2f}% janky"]
-    return [str(s["hz"]), str(s["frames"]), "—", "—", "—", f"{s['drop_pct']:.2f}% dropped"]
+        over = s["over_budget_pct"]
+        over = f"{over[0]:.2f}–{over[1]:.2f}%" if isinstance(over, list) else f"{over:.2f}%"
+        timing = [f"{s[k]:.2f}" if s.get(k) is not None else "—" for k in ("p95_ms", "p99_ms")]
+        return [str(s["hz"]), fps_cell(s), str(s["frames"]), *timing, over, f"{s['drop_pct']:.2f}% janky"]
+    drop = s["drop_pct"]
+    drop = f"{drop[0]:.2f}–{drop[1]:.2f}%" if isinstance(drop, list) else f"{drop:.2f}%"
+    return [str(s["hz"]), fps_cell(s), str(s["frames"]), "—", "—", "—", f"{drop} dropped"]
 
 
 def report(args: argparse.Namespace) -> int:
@@ -342,8 +473,8 @@ def report(args: argparse.Namespace) -> int:
         raise SystemExit(f"no readings in {perf} for {args.name}")
     rows = [f"- {rec['target']}: {rec['device']}, {rec['date']}. {rec['note']}" for rec in records] + [
         "",
-        "| Target | Scenario | Hz | Frames | Frame p95 (ms) | Frame p99 (ms) | Over 8.33 ms | Drops | Verdict |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---|",
+        "| Target | Scenario | Hz | FPS | Frames | Frame p95 (ms) | Frame p99 (ms) | Over 8.33 ms | Drops | Verdict |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---|",
     ]
     for rec in records:
         for s in rec["scenarios"]:

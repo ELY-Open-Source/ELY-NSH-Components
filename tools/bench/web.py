@@ -6,6 +6,7 @@ import base64
 import functools
 import http.server
 import json
+import statistics
 import threading
 import time
 import urllib.request
@@ -13,6 +14,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from cdp import Cdp
+from verdict import judge
 
 PORT = 8791
 DEVTOOLS = 9222
@@ -22,10 +24,17 @@ CATEGORIES = "benchmark,cc"
 DROPPED = ("STATE_DROPPED", "STATE_PRESENTED_PARTIAL")
 PRESENTED = "STATE_PRESENTED_ALL"
 IDLE = "STATE_NO_UPDATE_DESIRED"
+KNOWN = (*DROPPED, PRESENTED, IDLE)
+MIN_FRAMES = 60
+REDUCED = "matchMedia('(prefers-reduced-motion: reduce)').matches"
 CENTER = ("(() => {{ const e = {find}; if (!e) return null; e.scrollIntoView({{ block: 'center', behavior: 'instant' }});"
           " const r = e.getBoundingClientRect(); return {{ x: r.x + r.width / 2, y: r.y + r.height / 2 }}; }})()")
-STATE = ("(() => {{ const e = {find}; return e && (e.getAttribute('aria-valuenow') ?? e.getAttribute('aria-valuetext')"
-         " ?? e.innerText); }})()")
+# An element's value, text, control states and the scroll offsets of it and the scroll views inside it.
+STATE = ("(() => {{ const e = {find}; if (!e) return null; const a = n => e.getAttribute(n) ?? '';"
+         " return [a('aria-valuenow'), a('aria-valuetext'), a('aria-checked'), a('aria-pressed'), a('aria-expanded'),"
+         " a('aria-selected'), e.innerText, ...[e, ...e.querySelectorAll('.nsh-scroll')]"
+         ".map(s => s.scrollTop + ',' + s.scrollLeft)].join('|'); }})()")
+
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -70,22 +79,40 @@ def swipe(cdp: Cdp, at: dict, dy: float, speed: int, fling: bool) -> None:
              preventFling=not fling, gestureSourceType="touch")
 
 
+def changed(cdp: Cdp, expression: str, before: object, timeout: float) -> bool:
+    until = time.monotonic() + timeout
+    while time.monotonic() < until:
+        if cdp.evaluate(expression) != before:
+            return True
+        time.sleep(0.05)
+    return False
+
+
 def run(cdp: Cdp, actions: list[dict]) -> None:
-    """Performs a scenario's `web` actions; a swipe that changes nothing on its element is an error."""
+    """Performs a scenario's `web` actions; a swipe or tap whose element does not change, or whose `expect` does not
+    appear, is an error."""
     for action in actions:
         if "repeat" in action:
             for _ in range(action["repeat"]):
                 run(cdp, action["do"])
         elif "swipe" in action:
             target = action["swipe"]
-            before = cdp.evaluate(STATE.format(find=find(target)))
-            swipe(cdp, center(cdp, target), action["dy"], action.get("speed", 1200), action.get("fling", False))
-            time.sleep(0.1)
-            if cdp.evaluate(STATE.format(find=find(target))) == before:
+            at = center(cdp, target)
+            state = STATE.format(find=find(target))
+            before = cdp.evaluate(state)
+            swipe(cdp, at, action["dy"], action.get("speed", 1200), action.get("fling", False))
+            if not changed(cdp, state, before, 1):
                 raise RuntimeError(f"a swipe on {target} changed nothing: {before!r}")
         elif "tap" in action:
             at = center(cdp, action["tap"])
+            target = action.get("expect", action["tap"])
+            state = f"!!{find(target)}" if "expect" in action else STATE.format(find=find(target))
+            before = cdp.evaluate(state)
+            if "expect" in action and before:
+                raise RuntimeError(f"{target} is on the page before the tap on {action['tap']}")
             cdp.call("Input.synthesizeTapGesture", x=at["x"], y=at["y"], gestureSourceType="touch")
+            if not changed(cdp, state, before, 2):
+                raise RuntimeError(f"a tap on {action['tap']} changed nothing on {target}")
         elif "dismiss" in action:
             swipe(cdp, center(cdp, action["dismiss"], timeout=5), 400, 2000, True)
             gone(cdp, action["dismiss"])
@@ -139,33 +166,42 @@ def traced(cdp: Cdp, actions: list[dict]) -> list[dict]:
     return events["traceEvents"] if isinstance(events, dict) else events
 
 
-def dropped(reports: list[dict]) -> bool:
-    """Chrome dropped a frame that affects smoothness, or a main-thread update never reached the screen."""
+def state(reports: list[dict]) -> str:
+    """A frame sequence's fate: `dropped` (a smoothness frame dropped, or a main-thread update never shown),
+    `shown`, or `unknown` (a state the reporter does not document)."""
+    if any(r.get("state") not in KNOWN for r in reports):
+        return "unknown"
     if any(r.get("affects_smoothness") and r.get("state") in DROPPED for r in reports):
-        return True
+        return "dropped"
     main = any(r.get("has_main_animation") or r.get("has_smooth_input_main") for r in reports)
-    return main and not any(r.get("state") == PRESENTED for r in reports)
+    return "dropped" if main and not any(r.get("state") == PRESENTED for r in reports) else "shown"
 
 
-def readings(events: list[dict], hz: int) -> dict:
-    """A frame per frame sequence that wanted an update, through the last one whose main-thread part was shown."""
+def readings(events: list[dict], hz: int, facts: dict[str, bool]) -> dict:
+    """A frame per frame sequence that wanted an update; a sequence still in flight at the trace's end is unobserved."""
     frames: dict[int, list[dict]] = {}
+    presented: dict[int, float] = {}
     for event in events:
         report = event.get("args", {}).get("chrome_frame_reporter") if event.get("name") == "PipelineReporter" else None
         if report and report.get("state") != IDLE:
             frames.setdefault(report["frame_sequence"], []).append(report)
-    shown = [sequence for sequence, reports in frames.items() if any(r.get("state") == PRESENTED for r in reports)]
-    # Later sequences were still in flight when the trace ended.
-    judged = [reports for sequence, reports in frames.items() if shown and sequence <= max(shown)]
-    if len(judged) < 60:
-        raise RuntimeError(f"only {len(judged)} frames in Chrome's trace")
-    share = 100 * sum(dropped(reports) for reports in judged) / len(judged)
+            if report.get("state") == PRESENTED:
+                presented.setdefault(report["frame_sequence"], event["ts"] / 1000)
+    last = max(presented, default=-1)
+    fates = ["unknown" if sequence > last else state(reports) for sequence, reports in frames.items()]
+    total = len(fates)
+    share = (lambda n: 100 * n / total) if total else (lambda n: 100.0)
+    drops, unknown = fates.count("dropped"), fates.count("unknown")
+    times = [presented[sequence] for sequence in sorted(presented)]
+    intervals = [b - a for a, b in zip(times, times[1:]) if b > a]
     return {
         "source": "Chrome PipelineReporter",
-        "frames": len(judged),
+        "frames": total,
+        "unobserved": unknown,
         "hz": hz,
-        "drop_pct": round(share, 2),
-        "verdict": "pass" if share < 1.0 else "fail",
+        "moving_fps": round(1000 / statistics.median(intervals), 1) if intervals else 0.0,
+        "drop_pct": [round(share(drops), 2), round(share(drops + unknown), 2)],
+        **judge([(share(drops), share(drops + unknown))], {**facts, f"at least {MIN_FRAMES} frames": total >= MIN_FRAMES}),
     }
 
 
@@ -196,9 +232,10 @@ def measure(site: Path, scenarios: list[dict], adb: Callable[..., str], hz: Call
             cdp.call("Page.reload", ignoreCache=True)
             center(cdp, first_selector(scenario["web"]), timeout=30)
             time.sleep(1.5)
+            facts = {"the page reports full motion": cdp.evaluate(REDUCED) is False}
             events = traced(cdp, scenario["web"])
-            results.append({"name": scenario["name"], "component": scenario["component"], "site": str(site),
-                            **readings(events, hz())})
+            results.append({"name": scenario["name"], "component": scenario.get("demo") or scenario["component"],
+                            "site": str(site), **readings(events, hz(), facts)})
         return results
     finally:
         server.shutdown()

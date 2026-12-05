@@ -60,6 +60,7 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 - A44 主题（T3.1）：十套 graphite、paper、slate、moss、ochre、rust、iris、signal、carbon、rose，graphite 为默认；`tools/themes/themes.py` 按同一模板生成 `crates/ely-nsh/themes/<id>.json`（shadcn `cssVars`，OKLCH）。底色是中性单色（底、muted、边线、文字的色度 ≤ 0.008，只带色相），强调色一个（primary、ring、chart-1、sidebar-primary，light L 0.53、dark L 0.76，色度 ≤ 0.14，不做高饱和），card、popover、sidebar 与底同色（不套框），destructive 也取强调色（只有一个强调色，错误与破坏性操作同样用它标记）；组件的线条一律用不透明 token（不加透明度，DataTable 行线改为 `border-border`），所以 token 对比度即实画对比度；chart-2–5 为同色相的灰阶。radius 4px，字体 Geist、Geist Mono。对比度由 `style::themes` 用 NSH 自己的解析（`Theme::from_json`）与 `Hsla::contrast_ratio` 检查：文字对 4.5:1（含 muted-foreground 在底与 muted 上、primary 当文字、destructive 当文字），图形对 3:1（border、input、ring、chart-1–5、sidebar-border、sidebar-ring；border 在 muted 上）。gallery、gate 与基准 demo 应用的 `nsh.json` `theme` 指向 graphite。
 - A45 无窗口的 `nsh test`（不带 `--target`）算单元测试：NSH 的 headless 运行用真实引擎（同一响应式图、渲染器、布局与列表虚拟化，QuickJS），无窗口、无设备、不抢前台，A35 的理由（设备缺陷 A32/A34、抢前台的窗口）不适用；带 `--target` 的运行仍等 §8。advisor (b) 建议向用户确认；按规则不提问，取此解释继续（2026-12-05）。各应用的 `App.test.tsx` 在开发期每条提交前跑。
 - A46 运行时换主题（T3.2）：NSH v0.4.0 的 `set_tokens` 要在组件的响应式运行时里调用，`ModuleCx` 没有对应方法，模块的同步函数在 TSX 调用里运行时没有该运行时（headless 实测 panic `no reactive runtime`）。`Themes.set` 因此是 `async` 模块函数：NSH 把它作为任务在运行时里跑，TSX 得到 Promise，未知 id 拒绝。非 Omarchy 环境跟随系统 light/dark：NSH 的外观默认 `System`，主题每个 token 都有 light/dark 两值，gallery 的外观默认 system。
+- A47 快照与对比度（T2.9，`tools/snapshots/snap.py`）：每个 target 一次运行，manifest 里每个组件一个测试，单独挂载其 gallery demo（`apps/gallery/.nsh/snap/<Name>.tsx`），用 NSH `host.on` 收到测试的 `app.host.send("theme", id)` 后调 `Themes.set`，每个主题 × light/dark 截一张图；所以每个 target 的截图同时覆盖验收 #4（六个 target）与 #5（全部主题）。Omarchy 动态主题在 T4 加入。截图是产物，存 `.nsh/snapshots/<target>/<Name>/<theme>-<scheme>.png`（已忽略：2640 × 20 张/target 不入 git，CI 上传为 artifact，见 T8.4）；仓库保存 `docs/snapshots/<target>.json`：每张图的 sha256 与对比度结果。对比度按真实像素判定：fixture 在每次 token 变化时打印 NSH 解析后的调色板（`token()`），以及 `Themes.floors()`（`themes.rs` 的 TEXT 4.5 与 GRAPHICS 3 对，唯一来源）；像素与某 token 的不透明颜色每通道相差 ≤ 3 即归为该 token，抗锯齿像素不计；floors 里列在前的是前景、列在后的是底；前景像素中距某底色 ≤ 2px 的至少 4 个即算“画在该底上”，比值低于该前景的最高 floor 即失败——没列出的前景/底组合也按前景的 floor 判。图里找不到 background 或任何前景色（色彩管理改了颜色、调色板不对）即失败，不静默通过。比值按 WCAG 相对亮度计算（与 NSH `Hsla::contrast_ratio` 同式）。截图要真实 target（headless 不绘制），按 A35 在 §8 运行；headless 已验证到截图前的全部链路（floors、主题 id、每个主题的调色板、`host.send` 换主题）。
 ## 0 启动
 
 - [x] T0.1 创建 public 仓库 `ELY-Open-Source/ELY-NSH-Components`；`git init`；`.gitignore`。
@@ -92,12 +93,14 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
   - 第 3 轮 reviewer 仍打回，未解决：(1) #2 只检查属性名，`#[prop(default = { nsh_core::prelude::view(); 0.0 })]` 这类属性里的表达式不检查；独立文件里的组合别名不进 #2。(2) `components()` 收录单独带 `#[cfg(test)]` 的 `#[component]` 函数；`cfg(any(test, unix))` 被当成仅测试。(3) #3 把与顶层函数同名的任何标识符（如方法名 `label`）当成调用并接上该函数；与局部绑定同名的外部方法名（`.size(size)`）被归一为 `$`。(4) `acceptance_9` 断言恰好 5 个组件，`test_manifest.py` 断言 5 个固定名字，新增组件会让检查失败。(5) 别名在另一个文件时，manifest 的 deps 只取别名文件里的 `base::` 名字，丢了目标组件的依赖。
   - 影响：当前没有组合组件（0 个），#2、#3 对现有 5 个组件的结论不受影响；(4) 在 T5 加第 6 个组件时必须先修，(1)–(3)、(5) 在 T6 第一个组合组件之前修。
 - [x] T2.8 gallery 应用骨架：按 manifest 加载每个组件的 demo，切换主题与 light/dark。
-- [ ] T2.10 基准设施：T1.7 脚本覆盖任意组件 demo 的动画、滚动、拖拽，按 A24 汇总。
+- [!] T2.10 基准设施：T1.7 脚本覆盖任意组件 demo 的动画、滚动、拖拽，按 A24 汇总。
+  - 第 3 轮 reviewer 仍打回，未解决：(1) Android 汇总 0 帧、web trace 为空时 `share` 给出 100%，判 fail，应为 undecided（缺 60 帧事实，没有观测到坏帧）；(2) web 最后一帧呈现之后的序列一律记为 unknown，连明确的 `STATE_DROPPED`（affects_smoothness）也不计入下界；(3) 原生 end 标记后没有 perf 行时直接抛错，没有记为覆盖不足的 undecided；(4) Android `animator_duration_scale` 读回失败的抛错发生在 `try/finally` 之前，原值不会恢复；(5) `test_bench.py` 假定 `.tmp/` 存在，缺目录时一项测试报 `FileNotFoundError`。
+  - 影响：`docs/perf` 现有读数不受影响（旧规则下的记录）；(1)–(5) 在 §8 的 T8.7 重测之前修。
 
 ## 3 主题（PRD：主题）
 
 - [x] T3.1 十套主题 × light/dark，NSH cssVars 格式；对比度检查（正文 ≥ 4.5:1，图形 ≥ 3:1）。
-- [ ] T3.2 运行时切换主题不重建组件树；非 Omarchy 环境跟随系统 light/dark。
+- [x] T3.2 运行时切换主题不重建组件树；非 Omarchy 环境跟随系统 light/dark。
 - [ ] T2.9 （A42：在 T3.2 之后）快照与对比度设施：每个组件六个 target 截图快照、全部主题快照、对比度检查（正文 ≥ 4.5:1，图形 ≥ 3:1）。
 
 ## 4 Omarchy（PRD：Omarchy）
