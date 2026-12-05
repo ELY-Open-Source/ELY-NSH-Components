@@ -1,5 +1,5 @@
-import { mount, Scroll, signal, View } from "nsh";
-import { Fader, Knob, Oscilloscope } from "ely-nsh";
+import { mount, Scroll, signal, Text, View } from "nsh";
+import { Dialog, Fader, Knob, Oscilloscope } from "ely-nsh";
 
 const TAU = Math.PI * 2;
 const sine = Array.from({ length: 64 }, (_, i) => Math.sin((i / 64) * TAU));
@@ -43,10 +43,34 @@ function Scopes() {
   );
 }
 
+function Envelope() {
+  const open = signal(false);
+  const attack = signal(12);
+  const release = signal(48);
+  return (
+    <View class="items-center">
+      <View
+        role="button"
+        class="h-11 px-6 items-center justify-center rounded-sm border border-border active:bg-muted"
+        onPress={() => open.set(true)}
+      >
+        <Text class="text-[10px] uppercase tracking-widest font-medium text-foreground">ENVELOPE</Text>
+      </View>
+      <Dialog open={open()} title="Envelope" onClose={() => open.set(false)}>
+        <View class="flex-row justify-center gap-6">
+          <Knob label="ATTACK" value={attack()} onChange={({ value }) => attack.set(value)} />
+          <Knob label="RELEASE" value={release()} onChange={({ value }) => release.set(value)} />
+        </View>
+      </Dialog>
+    </View>
+  );
+}
+
 function App() {
   return (
     <Scroll testID="gate" class="flex-1 bg-background" contentStyle={{ alignItems: "center", gap: 36, padding: 36 }}>
       <Knobs />
+      <Envelope />
       <Scopes />
       <Faders />
     </Scroll>

@@ -32,6 +32,8 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 - A17 advisor：(a) 审查请求已发出，worker 停在初始化回合未响应；先按 reviewer 意见推进，advisor 回复后按其判断调整并在 commit 中记录。
 - A18 尺寸是独立的 `size` 属性（共享 `Size` 枚举：Default、Small、Large）；除尺寸外的外观只由组件自身的 Variant 枚举控制。
 - A19 档位吸附：数值类控件 `step` 默认 1（值单位），拖拽时磁性档位、松手吸附到最近档位；`step = 0` 为连续。
+- A20 键盘焦点：NSH v0.4.0 的 Tab 与 `focus()` 只在 macOS 与 web 把焦点交给 `focusable` 视图；Windows 上 Tab 只在文本框之间移动（文档 L3704、L20934）。键盘测试放在 `describe("keyboard")`，在 headless、macos、web 运行；windows、linux、ios、android 运行 `--filter pointer`。
+- A21 Windows 目标的 `app.screenshot()` 不含对话框层；对话框的真实渲染在 web 目标（headless Chrome）检查。本机是用户的工作机：不做系统截屏，不抢前台窗口。
 
 ## 0 启动
 
@@ -45,7 +47,7 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 - [x] T1.2 Knob（0301）：headless（值、范围、档位、键盘、role/label）+ style（Canvas，动画值驱动旋转）；拖拽在 UI 线程；档位吸附。
 - [x] T1.3 Fader（0305）：同 T1.2，线性行程。
 - [x] T1.4 Oscilloscope（0344）：自绘波形，原生逐帧动画。
-- [ ] T1.5 Dialog（0181）：开合动画、焦点陷阱、桌面/手机适配。
+- [x] T1.5 Dialog（0181）：开合动画、焦点陷阱、桌面/手机适配。
 - [ ] T1.6 DataTable（0141）：虚拟化，10 万行，表头吸顶。
 - [ ] T1.7 帧率基准脚本：驱动拖拽、滚动、动画；输出 FPS、帧时间 p95/p99、掉帧率；结果写入 `docs/perf/gate.md`。
 - [ ] T1.8 闸门测量：windows、web、android、ios、macos、linux、omarchy。任一 target 在自绘、动画、手势上有缺口或不达 120FPS，立即停止并报告，不绕过。

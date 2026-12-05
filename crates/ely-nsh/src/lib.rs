@@ -4,6 +4,7 @@ pub mod headless;
 pub mod style;
 
 pub use style::{
+    dialog::{Dialog, DialogEvent, DialogProps, DialogVariant},
     fader::{Fader, FaderEvent, FaderProps, FaderVariant},
     knob::{Knob, KnobEvent, KnobProps, KnobVariant},
     oscilloscope::{Oscilloscope, OscilloscopeProps, OscilloscopeVariant},
@@ -16,5 +17,6 @@ fn native(registry: &mut Registry) {
     registry
         .register::<Knob>()
         .register::<Fader>()
-        .register::<Oscilloscope>();
+        .register::<Oscilloscope>()
+        .register::<Dialog>();
 }
