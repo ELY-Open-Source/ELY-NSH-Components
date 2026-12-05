@@ -4,6 +4,7 @@ pub mod headless;
 pub mod style;
 
 pub use style::{
+    data_table::{DataTable, DataTableEvent, DataTableProps, DataTableVariant},
     dialog::{Dialog, DialogEvent, DialogProps, DialogVariant},
     fader::{Fader, FaderEvent, FaderProps, FaderVariant},
     knob::{Knob, KnobEvent, KnobProps, KnobVariant},
@@ -18,5 +19,6 @@ fn native(registry: &mut Registry) {
         .register::<Knob>()
         .register::<Fader>()
         .register::<Oscilloscope>()
-        .register::<Dialog>();
+        .register::<Dialog>()
+        .register::<DataTable>();
 }

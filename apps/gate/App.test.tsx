@@ -1,11 +1,14 @@
 import { describe, expect, open, test } from "nsh/test";
 import { openOn } from "./tests/open";
 
+/** The row a market symbol names (base-36 digits), or -1 for any other text. */
+const rowOf = (text: string) => (/^S[0-9A-Z]{3}$/.test(text) ? parseInt(text.slice(1), 36) : -1);
+
 describe("pointer", () => {
   test("opens the gate with its knobs, scopes and faders", async () => {
     const app = await open("./App.tsx");
     expect(app.shows("id:gate")).toBe(true);
-    for (const label of ["GAIN", "STEP", "CUTOFF", "SINE", "HARMONIC", "SEND", "LEVEL", "MASTER"]) {
+    for (const label of ["GAIN", "STEP", "CUTOFF", "SINE", "HARMONIC", "SEND", "LEVEL", "MASTER", "MARKET DATA"]) {
       expect(app.shows(`label:${label}`)).toBe(true);
     }
     expect(app.count("role:image")).toBe(2);
@@ -48,10 +51,18 @@ describe("pointer", () => {
     await app.waitFor("text:60");
   });
 
+
   test("a knob dragged down past its end stops at the minimum", async () => {
     const app = await open("./tests/knob.tsx");
     await app.drag("label:K", { x: 0, y: 400 });
     await app.waitFor("text:0");
+  });
+
+  test("the market table scrolls past its first rows", async () => {
+    const app = await open("./tests/market.tsx", { width: 1200, height: 800 });
+    await app.scroll("label:MARKET DATA", 2400);
+    await app.waitFor("text:S000", { state: "gone" });
+    await app.waitUntil(() => app.texts().some((t) => rowOf(t) >= 40));
   });
 });
 
@@ -84,6 +95,16 @@ describe("keyboard", () => {
     await app.keyboard.press("tab");
     await app.keyboard.press("end");
     await app.waitFor("text:s=6");
+  });
+
+  test("End pages the table to its 100,000th row and Home back to the first", async () => {
+    const app = await openOn("desktop", "./tests/market.tsx", { width: 1200, height: 800 });
+    if (!app) return;
+    await app.press("text:S003");
+    await app.keyboard.press("end");
+    await app.waitFor("text:99999");
+    await app.keyboard.press("home");
+    await app.waitFor("text:S000");
   });
 
   test("arrow keys step a focused knob", async () => {

@@ -1,5 +1,6 @@
 import { mount, Scroll, signal, Text, View } from "nsh";
 import { Dialog, Fader, Knob, Oscilloscope } from "ely-nsh";
+import { Market } from "./market";
 
 const TAU = Math.PI * 2;
 const sine = Array.from({ length: 64 }, (_, i) => Math.sin((i / 64) * TAU));
@@ -73,6 +74,7 @@ function App() {
       <Envelope />
       <Scopes />
       <Faders />
+      <Market />
     </Scroll>
   );
 }

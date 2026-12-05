@@ -54,7 +54,7 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 - [x] T1.3 Fader（0305）：同 T1.2，线性行程。
 - [x] T1.4 Oscilloscope（0344）：自绘波形，原生逐帧动画。
 - [x] T1.5 Dialog（0181）：开合动画、焦点陷阱、桌面/手机适配。
-- [ ] T1.6 DataTable（0141）：虚拟化，10 万行，表头吸顶。
+- [x] T1.6 DataTable（0141）：虚拟化，10 万行，表头吸顶。
 - [ ] T1.7 帧率基准脚本：对任意组件 demo 驱动拖拽、滚动、动画；按 A24 汇总 FPS、帧时间 p95/p99、掉帧率；结果写入 `docs/perf/gate.md`。
 - [ ] T1.8 闸门测量：windows、web、android、ios、macos、linux、omarchy，每个 target 记 120Hz 实测通过/不通过、仅 60Hz 余量证据、无法测量三态之一。任一 target 在自绘、动画、手势上有缺口、不达 120FPS 或无法在 120Hz 上验证，停止并报告，不绕过（A27）。
 
