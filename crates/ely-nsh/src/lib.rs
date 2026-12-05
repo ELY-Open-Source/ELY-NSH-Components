@@ -36,7 +36,12 @@ pub use style::{
     container::{Container, ContainerProps},
     copy_button::{CopyButton, CopyButtonEvent, CopyButtonProps, CopyButtonVariant},
     counter::{Counter, CounterProps},
-    data_table::{DataTable, DataTableEvent, DataTableProps, DataTableVariant},
+    data_table::{
+        DataTable, DataTableEvent, DataTableProps, DataTableVariant, EditableTable, VirtualTable,
+    },
+    description_list::{
+        DescriptionItem, DescriptionList, DescriptionListProps, DescriptionListVariant,
+    },
     dialog::{Dialog, DialogEvent, DialogProps, DialogVariant},
     dynamic_field_list::{
         DynamicFieldList, DynamicFieldListEvent, DynamicFieldListProps, DynamicFieldListVariant,
@@ -67,6 +72,7 @@ pub use style::{
     inline_edit::{InlineEdit, InlineEditEvent, InlineEditProps, InlineEditVariant},
     knob::{Knob, KnobEvent, KnobProps, KnobVariant},
     link::{Anchor, Link, LinkEvent, LinkProps, LinkVariant, SkipLink},
+    list::{List, ListEvent, ListItem, ListProps, ListVariant, VirtualList},
     list_box::{ListBox, ListBoxEvent, ListBoxProps, ListBoxVariant},
     logo::{Logo, LogoProps},
     masked_input::{MaskedInput, MaskedInputEvent, MaskedInputProps, MaskedInputVariant},
@@ -80,6 +86,7 @@ pub use style::{
     oscilloscope::{Oscilloscope, OscilloscopeProps, OscilloscopeVariant},
     otp_input::{OtpInput, OtpInputEvent, OtpInputProps, OtpInputVariant, PinInput},
     pagination::{Pagination, PaginationEvent, PaginationProps},
+    pivot_table::{PivotRecord, PivotTable, PivotTableProps, PivotTableVariant},
     progress::{
         ProgressBar, ProgressBarProps, ProgressBarVariant, ProgressRing, ProgressRingProps,
     },
@@ -130,6 +137,7 @@ pub use style::{
     tooltip::{Tooltip, TooltipProps},
     transfer_list::{TransferList, TransferListEvent, TransferListProps, TransferListVariant},
     tree_select::{TreeSelect, TreeSelectEvent, TreeSelectProps, TreeSelectVariant},
+    tree_table::{TreeTable, TreeTableEvent, TreeTableNode, TreeTableProps, TreeTableVariant},
     validation_summary::{ValidationSummary, ValidationSummaryEvent, ValidationSummaryProps},
     video_frame::{VideoFrame, VideoFrameEvent, VideoFrameProps},
 };
@@ -282,6 +290,13 @@ fn native(registry: &mut Registry) {
         .register::<SurveyQuestion>()
         .register::<ConsentForm>()
         .register::<SignaturePad>()
+        .register::<VirtualTable>()
+        .register::<EditableTable>()
+        .register::<VirtualList>()
+        .register::<List>()
+        .register::<DescriptionList>()
+        .register::<PivotTable>()
+        .register::<TreeTable>()
         .register::<Knob>()
         .register::<Fader>()
         .register::<Oscilloscope>()

@@ -7,7 +7,6 @@ pub mod form;
 pub mod intent;
 pub(crate) mod keys;
 pub mod mask;
-pub mod menu;
 pub mod motion;
 pub mod number;
 pub mod oscilloscope;

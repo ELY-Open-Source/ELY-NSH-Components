@@ -119,3 +119,5 @@ pub const CONSENT_ACCEPT: &str = "Accept";
 pub const CONSENT_DECLINE: &str = "Decline";
 pub const FORM_SUBMIT: &str = "Submit";
 pub const ADDRESS_SUBMIT: &str = "Save address";
+pub const TABLE_TOTAL: &str = "Total";
+pub const TABLE_EDIT_CELL: &str = "Edit {column}, row {row}";
