@@ -45,7 +45,7 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 - A30 基准条件（`tools/bench`）：开发宿主以 Cargo profile 环境变量按 opt-level 3 构建（`nsh test` 的宿主默认不优化 app 与 NSH 的 crate）；Pixel 的 `animator_duration_scale` 为 0 时 NSH 报告 reduce-motion，组件按规范不做动效，运行期间设为 1，结束还原；Chrome 首次运行页挡住页面，运行期间设为 debug app 读 flags 文件跳过，结束清除；Hyprland 把测试窗口平铺到角落，画布移出可视区后 NSH 停绘，示波器场景用居中 fixture；Omarchy 在自身显示器上测（A31）：120Hz headless 输出下 `--fps` 的窗口不覆盖（A24），只能判“无法判定”，第二次建 headless 输出时 Hyprland 卡死（XWayland 套接字写满），不再使用；NSH 读错刷新率时用 `--hz` 给出实际值，原值存为 `reported_hz`；iPhone 走 XCUITest（`tools/bench/ios`）驱动 release 包，需要解锁；NSH 的 Windows 宿主会抢前台，Windows 测量按 A21 只在本机空闲时跑。
 - A31 用户决定（2026-12-05）：手上没有 120Hz 设备，闸门用 60Hz 测试，代码层面保证 120Hz 无问题即可，即按 120Hz 的 8.33ms 预算判定主线程帧时间（A24）。已有的 120Hz 实测（Pixel、Pixel 上的 Chrome、Omarchy 120Hz headless 输出）照同一标准判定。iOS 用模拟器测（60Hz）；iPhone 解锁后补真机。
 - A32 Dialog 在 Android 上的开合掉帧（NSH 限制，随闸门报告上报）：`nsh_base` 的 `dialog()` 在 Android 上每次开合都新建 `android.app.Dialog` 窗口（`ModalHost.java`），主线程在帧开始前卡约 14ms；后台有动画时 120Hz 与 60Hz 下 Janky 分别为 1.64%、1.62%，纯文字对话框同样，与内容无关。试过的 Overlay 方案（NSH 的 Sheet 用法）同条件 0.61%，但 NSH 没有焦点域和读屏模态 API，会丢掉 T1.5 的焦点陷阱与读屏模态。绕过方式见 A35。
-- A33 Worker 模型（2026-12-05）：reviewer 与 writer 原定 Antigravity（agy-cli）上的 Gemini 4 Carbon、Gemini 4 Neon；该账号因违反服务条款被停用，两次审查只回了停用提示。改走 Cindy AI 通道的 Gemini 4 Hydrogen 时额度用尽（429）。现改用 Magpie 通道：reviewer 为 GPT-6.2-Sol（与主 agent、advisor 的 Claude 不同家），writer 为 Claude Sonnet 5.5；均为 pi、effort high，worker、label 与线程不变。
+- A33 Worker 模型（2026-12-05）：reviewer 与 writer 原定 Antigravity（agy-cli）上的 Gemini 4 Carbon、Gemini 4 Neon；该账号因违反服务条款被停用，两次审查只回了停用提示。改走 Cindy AI 通道的 Gemini 4 Hydrogen 时额度用尽（429）。现改用 Magpie 通道：reviewer 为 GPT-6.2-Sol（与主 agent、advisor 的 Claude 不同家），writer 为 Claude Sonnet 5.5；均为 pi、effort high，worker、label 与线程不变。2026-12-05 续跑：新会话无 active team，Magpie 通道不可用，重建三者：advisor 为 claude-code 上的 Claude Fable 5.2（high，fast 关），reviewer 为 pi 上的 GPT-6.2-Sol（OpenAI，high），writer 为 claude-code 上的 Claude Sonnet 5.5（high）。
 - A34 NSH web 的嵌套滚动缺口（手势，随闸门报告上报，不绕过）：nsh-platform-web 的 `nsh.js` 给所有滚动视图设 `.nsh-scroll { overscroll-behavior: contain }`。DataTable 的行在横向滚动视图（`overflow-y: hidden`）里，外面才是纵向滚动视图；表体比框宽时（手机宽度），从行上开始的纵向滑动不会传给纵向滚动视图，表格不动。Pixel 8 Pro 上的 Chrome 实测：CDP 合成触摸手势、CDP 原始触摸事件、滚轮手势、`adb shell input swipe` 都不动（scrollTop 0，首行 S000）；只在页面里把内层的 `overscroll-behavior-y` 改成 `auto`，同一手势滚到 S00G。448 与 560 CSS 像素宽都复现。NSH 文档写嵌套滚动视图“各自接管自己方向的拖动”（L13246），web 上不成立。web 的 DataTable 场景因此无法测量，web 读数只含其余四个场景。绕过方式见 A35。
 
 - A35 用户决定（2026-12-05）：A32、A34 先跳过，用 NSH 现有能力绕过；先全部做完，最后统一测试。A32：Android 上 Dialog 改用 `overlay()` 呈现（`nsh_core::element::os()`），其余平台仍用原生模态，保留焦点陷阱与读屏模态；Android 上读屏可到达背景，焦点不受限（Android 的 Tab 本就不移动焦点，A20）。A34：nsh.json `web.host` 模块在页面加一张样式表，`.nsh-scroll.nsh-ox { overscroll-behavior-y: auto }`、`.nsh-scroll.nsh-oy { overscroll-behavior-x: auto }`：单轴滚动视图把另一轴的滑动交给父级，与原生一致；页面外层 `.nsh-page { overscroll-behavior: none }` 不变，滑动不会传到浏览器；headless 运行没有页面，模块跳过。每个打包到 web 的应用都带这个模块。开发期间只跑编译、clippy、单元测试；设备测量、截图、基准、`nsh test` 界面测试并入 §8 统一测试。
@@ -75,12 +75,12 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 
 - [~] T2.1 风格 token 与设计规范：`style/tokens.rs` 补全（4px 网格、1px 细线、内外边距 1.5 倍、字号/字重/明度阶梯、圆角 ≤ 8px、单色底 + 一个强调色）；开源 grotesk + mono 字体入库；`docs/design-spec.md`：布局与信息（禁大框套小框、嵌套卡片、多余分割线、标语、副标题、次级标签、解释性文字；层级靠对齐与间距）、物理控件隐喻、风格禁令（渐变、高饱和、霓虹、重阴影与复杂阴影卡片、装饰插画、TE 商标/产品名/专有字体/界面复刻）、真实渲染验收流程。
 - [~] T2.2 动效与帧率：`headless/motion.rs` 收拢时长（80–240ms）、缓动、档位吸附、reduce-motion；`docs/motion-and-performance.md` 首版（120Hz 下 120FPS、60Hz 锁 60FPS、跟随实际刷新率含 ProMotion 与 Android 可变刷新率、输入响应在合成层或渲染线程、动画期间无重排/无主线程分配/无同步 IO、长列表虚拟化）。
-- [~] T2.3 按意图显示控件：`headless/intent.rs`（平时隐藏次要操作；悬停、聚焦、滚动靠近、开始操作时显示）+ 测试。
-- [~] T2.4 桌面多级菜单：`headless/menu.rs`（开启延时、关闭延时、安全三角区、role、键盘、焦点）+ 测试。
-- [~] T2.5 桌面/手机自动适配：尺寸与触控目标度量（移动端 ≥ 44pt）+ 测试。
-- [ ] T2.6 manifest 生成器（编号、名称、领域、依赖的基础组件、demo 路径、测试路径）与 #1 检查（条目 = 2640，名称差集为空）。
-- [ ] T2.7 静态检查器：#2（0361–2640 只依赖基础组件）、#9（props ≤ 8，口径 A22；无外观布尔参数）、#3 结构相似度（定义写入 A6）。
-- [ ] T2.8 gallery 应用骨架：按 manifest 加载每个组件的 demo，切换主题与 light/dark。
+- [x] T2.3 按意图显示控件：`headless/intent.rs`（平时隐藏次要操作；悬停、聚焦、滚动靠近、开始操作时显示）+ 测试。
+- [x] T2.4 桌面多级菜单：`headless/menu.rs`（开启延时、关闭延时、安全三角区、role、键盘、焦点）+ 测试。
+- [x] T2.5 桌面/手机自动适配：尺寸与触控目标度量（移动端 ≥ 44pt）+ 测试。
+- [x] T2.6 manifest 生成器（编号、名称、领域、依赖的基础组件、demo 路径、测试路径）与 #1 检查（条目 = 2640，名称差集为空）。
+- [~] T2.7 静态检查器：#2（0361–2640 只依赖基础组件）、#9（props ≤ 8，口径 A22；无外观布尔参数）、#3 结构相似度（定义写入 A6）。
+- [~] T2.8 gallery 应用骨架：按 manifest 加载每个组件的 demo，切换主题与 light/dark。
 - [ ] T2.9 快照与对比度设施：每个组件六个 target 截图快照、全部主题快照、对比度检查（正文 ≥ 4.5:1，图形 ≥ 3:1）。
 - [ ] T2.10 基准设施：T1.7 脚本覆盖任意组件 demo 的动画、滚动、拖拽，按 A24 汇总。
 

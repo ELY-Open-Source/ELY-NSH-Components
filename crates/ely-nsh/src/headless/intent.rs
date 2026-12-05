@@ -31,7 +31,52 @@ pub fn near(top: Points, bottom: Points, height: Points) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use nsh_core::tailwind::state::{FOCUS_WITHIN, HOVERED, PRESSED};
+
     use super::*;
+
+    /// The declaration of `value` under a group state, as NSH v0.4.0 prints a refinement.
+    fn declares(style: &StyleRefinement, group_states: u16, value: &str) -> Option<usize> {
+        let variant =
+            format!("Variant {{ states: 0, group_states: {group_states}, group: 0, dark: false }}");
+        format!("{style:?}").find(&format!("{variant}, {value})"))
+    }
+
+    const VISIBLE: &str = "Value(Opacity, Number(1.0))";
+    const TOUCHABLE: &str = "Value(PointerEvents, PointerEvents(Some(Auto)))";
+
+    #[test]
+    fn secondary_actions_start_hidden_and_untouchable() {
+        let style = secondary(StyleRefinement::default(), false);
+        assert!(declares(&style, 0, "Value(Opacity, Number(0.0))").is_some());
+        assert!(declares(&style, 0, "Value(PointerEvents, PointerEvents(Some(None)))").is_some());
+        assert!(declares(&style, 0, VISIBLE).is_none());
+    }
+
+    #[test]
+    fn hover_focus_inside_and_a_press_each_reveal_them() {
+        let style = secondary(StyleRefinement::default(), false);
+        for state in [HOVERED, FOCUS_WITHIN, PRESSED] {
+            assert!(declares(&style, state, VISIBLE).is_some(), "state {state}");
+            assert!(
+                declares(&style, state, TOUCHABLE).is_some(),
+                "state {state}"
+            );
+        }
+    }
+
+    #[test]
+    fn being_near_reveals_them_over_the_hidden_default() {
+        let style = secondary(StyleRefinement::default(), true);
+        let hidden = declares(&style, 0, "Value(Opacity, Number(0.0))").unwrap();
+        let shown = declares(&style, 0, VISIBLE).expect("near shows them");
+        assert!(shown > hidden, "the later declaration wins");
+        let bound = secondary(StyleRefinement::default(), || false);
+        assert!(
+            format!("{bound:?}").contains("bound: 1"),
+            "a reactive near follows its signal"
+        );
+    }
 
     #[test]
     fn a_region_across_the_middle_third_is_near() {
