@@ -81,4 +81,6 @@ python tools/bench/bench.py report gate
 - Acceptance of visuals is the real rendering (browser and target screenshots), not computed values.
 - Canvas drawings resolve theme colors with `style::resolve` inside the drawing closure, so each light/dark or theme change records the drawing once with the right colors; animated color nodes inside take resolved colors only.
 - User-visible copy comes from the writer worker, written verbatim.
+- Apps packaged for the web set `nsh.json` `web.host` to a `host.js` that adds the nested-scroll stylesheet (TASKS.md A35).
+- During development only builds, clippy and unit tests run; device runs, screenshots, benchmarks and `nsh test` UI runs wait for the unified test pass in §8 (A35).
 - One task item per commit on `main`; push after each item.

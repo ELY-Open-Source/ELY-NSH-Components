@@ -1,6 +1,7 @@
 //! Dialog: a modal panel over a dimmed backdrop; a centered card on desktops, a sheet on phones.
 
 use nsh_base::theme;
+use nsh_core::element::{Os, os};
 use nsh_core::prelude::*;
 
 use super::tokens::{LEADING_TITLE, RADIUS_LARGE, SPACE, SPACE_SMALL, Size, TEXT_TITLE};
@@ -104,19 +105,35 @@ pub fn Dialog(props: DialogProps, cx: Scope<DialogEvent>) -> impl IntoElement {
             .bind_opacity(&model.presence)
             .focusable(false)
             .on_press(close);
-        let stage = view().flex_1().items_center();
-        let stage = if desktop {
-            stage.justify_center().p(SPACE)
-        } else {
-            stage.justify_end()
+        let place = move |stage: View| {
+            let stage = stage.items_center();
+            if desktop {
+                stage.justify_center().p(SPACE)
+            } else {
+                stage.justify_end()
+            }
         };
+        if os() == Os::Android {
+            // Android's modal window stalls the main thread ~14 ms per open and close (A32, A35).
+            log::info!(target: "ely_nsh::dialog", "presenting on an overlay (Android)");
+            return overlay()
+                .inset_0()
+                .on_cancel(close)
+                .child(
+                    place(view().absolute().inset_0())
+                        .child(backdrop)
+                        .child(panel),
+                )
+                .into_element();
+        }
         nsh_base::dialog()
             .animation(ModalAnimation::None)
             .close_on_escape(false)
             .close_on_swipe(false)
             .on_cancel(close)
             .flex_1()
-            .child(stage.child(backdrop).child(panel))
+            .child(place(view().flex_1()).child(backdrop).child(panel))
+            .into_element()
     })
 }
 

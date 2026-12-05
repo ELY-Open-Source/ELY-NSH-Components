@@ -1,0 +1,79 @@
+{
+  "suite": "gate",
+  "target": "android-60hz",
+  "device": "Pixel 8 Pro, forced 60 Hz",
+  "note": "Android 16; dev host built with opt-level 3; peak_refresh_rate 60",
+  "date": "2026-12-05",
+  "scenarios": [
+    {
+      "name": "Knob drag",
+      "component": "Knob",
+      "source": "gfxinfo framestats",
+      "package": "com.longbridge.nsh.host",
+      "seconds": 25.4,
+      "frames": 672,
+      "hz": 60,
+      "p95_ms": 3.18,
+      "p99_ms": 4.39,
+      "over_budget_pct": 0.0,
+      "drop_pct": 0.3,
+      "verdict": "pass"
+    },
+    {
+      "name": "Fader drag",
+      "component": "Fader",
+      "source": "gfxinfo framestats",
+      "package": "com.longbridge.nsh.host",
+      "seconds": 23.6,
+      "frames": 543,
+      "hz": 60,
+      "p95_ms": 2.72,
+      "p99_ms": 3.69,
+      "over_budget_pct": 0.0,
+      "drop_pct": 0.18,
+      "verdict": "pass"
+    },
+    {
+      "name": "Oscilloscope sweep",
+      "component": "Oscilloscope",
+      "source": "gfxinfo framestats",
+      "package": "com.longbridge.nsh.host",
+      "seconds": 8.5,
+      "frames": 537,
+      "hz": 60,
+      "p95_ms": 4.97,
+      "p99_ms": 5.63,
+      "over_budget_pct": 0.0,
+      "drop_pct": 0.37,
+      "verdict": "pass"
+    },
+    {
+      "name": "Dialog open and close",
+      "component": "Dialog",
+      "source": "gfxinfo framestats",
+      "package": "com.longbridge.nsh.host",
+      "seconds": 19.3,
+      "frames": 1414,
+      "hz": 60,
+      "p95_ms": 5.96,
+      "p99_ms": 7.39,
+      "over_budget_pct": 0.53,
+      "drop_pct": 1.63,
+      "verdict": "fail"
+    },
+    {
+      "name": "DataTable scroll, 100,000 rows",
+      "component": "DataTable",
+      "source": "gfxinfo framestats",
+      "package": "com.longbridge.nsh.host",
+      "seconds": 24.3,
+      "frames": 1274,
+      "hz": 60,
+      "p95_ms": 2.46,
+      "p99_ms": 2.91,
+      "over_budget_pct": 0.0,
+      "drop_pct": 0.24,
+      "verdict": "pass"
+    }
+  ]
+}

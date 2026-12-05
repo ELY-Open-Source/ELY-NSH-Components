@@ -44,10 +44,11 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 - A29 iOS 部署目标：`nsh package --target ios` 给 app 写 `MinimumOSVersion` 15.0，但不把部署目标传给 Cargo；NSH 自己的仓库靠 `.cargo/config.toml` 的 `IPHONEOS_DEPLOYMENT_TARGET = 15.0` 提供，app 的构建继承不到。缺它时 QuickJS 的 C 代码按 iOS 27.2 编译、按 10.0 链接，`___chkstk_darwin` 未定义。本仓库根目录 `.cargo/config.toml` 按 NSH 的写法设 15.0。随闸门报告上报。
 - A30 基准条件（`tools/bench`）：开发宿主以 Cargo profile 环境变量按 opt-level 3 构建（`nsh test` 的宿主默认不优化 app 与 NSH 的 crate）；Pixel 的 `animator_duration_scale` 为 0 时 NSH 报告 reduce-motion，组件按规范不做动效，运行期间设为 1，结束还原；Chrome 首次运行页挡住页面，运行期间设为 debug app 读 flags 文件跳过，结束清除；Hyprland 把测试窗口平铺到角落，画布移出可视区后 NSH 停绘，示波器场景用居中 fixture；Omarchy 在自身显示器上测（A31）：120Hz headless 输出下 `--fps` 的窗口不覆盖（A24），只能判“无法判定”，第二次建 headless 输出时 Hyprland 卡死（XWayland 套接字写满），不再使用；NSH 读错刷新率时用 `--hz` 给出实际值，原值存为 `reported_hz`；iPhone 走 XCUITest（`tools/bench/ios`）驱动 release 包，需要解锁；NSH 的 Windows 宿主会抢前台，Windows 测量按 A21 只在本机空闲时跑。
 - A31 用户决定（2026-12-05）：手上没有 120Hz 设备，闸门用 60Hz 测试，代码层面保证 120Hz 无问题即可，即按 120Hz 的 8.33ms 预算判定主线程帧时间（A24）。已有的 120Hz 实测（Pixel、Pixel 上的 Chrome、Omarchy 120Hz headless 输出）照同一标准判定。iOS 用模拟器测（60Hz）；iPhone 解锁后补真机。
-- A32 Dialog 在 Android 上的开合掉帧（NSH 限制，随闸门报告上报）：`nsh_base` 的 `dialog()` 在 Android 上每次开合都新建 `android.app.Dialog` 窗口（`ModalHost.java`），主线程在帧开始前卡约 14ms；后台有动画时 120Hz 与 60Hz 下 Janky 分别为 1.64%、1.62%，纯文字对话框同样，与内容无关。试过的 Overlay 方案（NSH 的 Sheet 用法）同条件 0.61%，但 NSH 没有焦点域和读屏模态 API，会丢掉 T1.5 的焦点陷阱与读屏模态，不采用。
+- A32 Dialog 在 Android 上的开合掉帧（NSH 限制，随闸门报告上报）：`nsh_base` 的 `dialog()` 在 Android 上每次开合都新建 `android.app.Dialog` 窗口（`ModalHost.java`），主线程在帧开始前卡约 14ms；后台有动画时 120Hz 与 60Hz 下 Janky 分别为 1.64%、1.62%，纯文字对话框同样，与内容无关。试过的 Overlay 方案（NSH 的 Sheet 用法）同条件 0.61%，但 NSH 没有焦点域和读屏模态 API，会丢掉 T1.5 的焦点陷阱与读屏模态。绕过方式见 A35。
 - A33 Worker 模型（2026-12-05）：reviewer 与 writer 原定 Antigravity（agy-cli）上的 Gemini 4 Carbon、Gemini 4 Neon；该账号因违反服务条款被停用，两次审查只回了停用提示。改走 Cindy AI 通道的 Gemini 4 Hydrogen 时额度用尽（429）。现改用 Magpie 通道：reviewer 为 GPT-6.2-Sol（与主 agent、advisor 的 Claude 不同家），writer 为 Claude Sonnet 5.5；均为 pi、effort high，worker、label 与线程不变。
-- A34 NSH web 的嵌套滚动缺口（手势，随闸门报告上报，不绕过）：nsh-platform-web 的 `nsh.js` 给所有滚动视图设 `.nsh-scroll { overscroll-behavior: contain }`。DataTable 的行在横向滚动视图（`overflow-y: hidden`）里，外面才是纵向滚动视图；表体比框宽时（手机宽度），从行上开始的纵向滑动不会传给纵向滚动视图，表格不动。Pixel 8 Pro 上的 Chrome 实测：CDP 合成触摸手势、CDP 原始触摸事件、滚轮手势、`adb shell input swipe` 都不动（scrollTop 0，首行 S000）；只在页面里把内层的 `overscroll-behavior-y` 改成 `auto`，同一手势滚到 S00G。448 与 560 CSS 像素宽都复现。NSH 文档写嵌套滚动视图“各自接管自己方向的拖动”（L13246），web 上不成立。web 的 DataTable 场景因此无法测量，web 读数只含其余四个场景。
+- A34 NSH web 的嵌套滚动缺口（手势，随闸门报告上报，不绕过）：nsh-platform-web 的 `nsh.js` 给所有滚动视图设 `.nsh-scroll { overscroll-behavior: contain }`。DataTable 的行在横向滚动视图（`overflow-y: hidden`）里，外面才是纵向滚动视图；表体比框宽时（手机宽度），从行上开始的纵向滑动不会传给纵向滚动视图，表格不动。Pixel 8 Pro 上的 Chrome 实测：CDP 合成触摸手势、CDP 原始触摸事件、滚轮手势、`adb shell input swipe` 都不动（scrollTop 0，首行 S000）；只在页面里把内层的 `overscroll-behavior-y` 改成 `auto`，同一手势滚到 S00G。448 与 560 CSS 像素宽都复现。NSH 文档写嵌套滚动视图“各自接管自己方向的拖动”（L13246），web 上不成立。web 的 DataTable 场景因此无法测量，web 读数只含其余四个场景。绕过方式见 A35。
 
+- A35 用户决定（2026-12-05）：A32、A34 先跳过，用 NSH 现有能力绕过；先全部做完，最后统一测试。A32：Android 上 Dialog 改用 `overlay()` 呈现（`nsh_core::element::os()`），其余平台仍用原生模态，保留焦点陷阱与读屏模态；Android 上读屏可到达背景，焦点不受限（Android 的 Tab 本就不移动焦点，A20）。A34：nsh.json `web.host` 模块在页面加一张样式表，`.nsh-scroll.nsh-ox { overscroll-behavior-y: auto }`、`.nsh-scroll.nsh-oy { overscroll-behavior-x: auto }`：单轴滚动视图把另一轴的滑动交给父级，与原生一致；页面外层 `.nsh-page { overscroll-behavior: none }` 不变，滑动不会传到浏览器；headless 运行没有页面，模块跳过。每个打包到 web 的应用都带这个模块。开发期间只跑编译、clippy、单元测试；设备测量、截图、基准、`nsh test` 界面测试并入 §8 统一测试。
 ## 0 启动
 
 - [x] T0.1 创建 public 仓库 `ELY-Open-Source/ELY-NSH-Components`；`git init`；`.gitignore`。
@@ -65,7 +66,8 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 - [!] T1.7 帧率基准脚本：对任意组件 demo 驱动拖拽、滚动、动画；按 A24 汇总 FPS、帧时间 p95/p99、掉帧率；结果写入 `docs/perf/gate.md`。
   - 第 3 轮 reviewer 仍打回，未解决：(1) `gate.md` 没有 FPS 列，原生 JSON 的 `moving_fps` 未读，Android、web 不给 FPS；原生来源的掉帧列固定为“—”。(2) Android 轮询线程里 adb 或解析出错只结束线程，主线程不知道，可拿不全的逐帧样本判通过。(3) Android 用 gfxinfo 取整后的百分比判 < 1%，没用原始计数，0.995% 会判不通过。(4) web 的 tap 不检查状态变化；swipe 的前值在 `scrollIntoView` 之前读取。
   - 对 T1.8 读数无影响：各次运行日志没有线程异常；Android janky 占比离 1% 最近的是 0.73% 与 1.63%，取整不改判定；web 的 tap 后面紧跟等对话框出现的 dismiss，旋钮、推子的值不随滚动改变。四点留到 T2.10（基准设施）修。
-- [ ] T1.8 闸门测量：windows、web、android、ios、macos、linux、omarchy 全部实测，按 A31 判定，结果写入 `docs/perf/gate.md`。达不到的先查根因：在本库组件里就修；在 NSH 的自绘、动画、手势里就停止并报告，不绕过。
+- [~] T1.8 闸门测量：windows、web、android、ios、macos、linux、omarchy 全部实测，按 A31 判定，结果写入 `docs/perf/gate.md`。达不到的先查根因：在本库组件里就修；在 NSH 的自绘、动画、手势里就停止并报告，不绕过。
+  - 已测（2026-12-05）：windows、macos、ios 模拟器（60Hz），android 与 web（Pixel 8 Pro 及其 Chrome，120Hz 与强制 60Hz）；读数在 `docs/perf/`，汇总在 `docs/perf/gate.md`。不通过：Android Dialog janky 1.64%（120Hz）、1.63%（60Hz）（A32）；web DataTable 无法触摸滚动（A34）；其余场景全部通过。按用户决定 A35 绕过两处缺口；未测项并入 T8.7：linux、omarchy、iPhone 真机，以及绕过后的 Android Dialog 与 web DataTable 复测。
 
 ## 2 规范基础与验收设施（PRD：前端界面设计规范、风格、帧率、动效、props 规则；验收设施前移到组件之前）
 
@@ -269,7 +271,7 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 - [ ] T8.4 #4 每个组件有 demo、单测、六个 target 截图快照。
 - [ ] T8.5 #5 每个组件全部主题快照，对比度失败数 = 0。
 - [ ] T8.6 #6 交互组件有 role、label、键盘操作；移动端触控目标 ≥ 44pt。
-- [ ] T8.7 #7 120Hz 设备基准：帧时间 p95 ≤ 8.33ms，p99 ≤ 11ms，掉帧率 < 1%（iPhone ProMotion、120Hz 中端 Android、120Hz+ macOS、120Hz+ Windows、Omarchy Linux）。
+- [ ] T8.7 #7 120Hz 设备基准：帧时间 p95 ≤ 8.33ms，p99 ≤ 11ms，掉帧率 < 1%（iPhone ProMotion、120Hz 中端 Android、120Hz+ macOS、120Hz+ Windows、Omarchy Linux）。含闸门遗留（A35）：linux、omarchy、iPhone 真机，绕过后的 Android Dialog 与 web DataTable。
 - [ ] T8.8 #8 10 万行 DataTable、VirtualList 快速滚动满足 #7。
 - [ ] T8.9 #9 props > 8 的组件数 = 0，控制外观的布尔参数数 = 0。
 - [ ] T8.10 #10 Omarchy 上 `omarchy theme set` 切换 ≥ 5 套官方主题（含 light 与 dark），每次 ≤ 500ms，p95 ≤ 8.33ms，不重启，状态不丢，对比度失败数 = 0。

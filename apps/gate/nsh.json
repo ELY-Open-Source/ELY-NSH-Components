@@ -3,5 +3,6 @@
   "id": "com.elygpui.nsh.gate",
   "version": "0.1.0",
   "build": 1,
-  "rust": "../../crates/ely-nsh"
+  "rust": "../../crates/ely-nsh",
+  "web": { "host": "./host.js" }
 }

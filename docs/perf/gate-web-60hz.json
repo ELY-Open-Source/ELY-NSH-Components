@@ -1,0 +1,49 @@
+{
+  "suite": "gate",
+  "target": "web-60hz",
+  "device": "Pixel 8 Pro, Chrome, forced 60 Hz",
+  "note": "Android 16; nsh package --target web (release); the whole gate app, scopes animating; DataTable not measurable (A34); peak_refresh_rate 60",
+  "date": "2026-12-05",
+  "scenarios": [
+    {
+      "name": "Knob drag",
+      "component": "Knob",
+      "site": "C:\\Users\\zhang\\Documents\\Github\\ELY-NSH-Components\\.nsh\\out\\ELY GATE",
+      "source": "Chrome PipelineReporter",
+      "frames": 1461,
+      "hz": 60,
+      "drop_pct": 0.0,
+      "verdict": "pass"
+    },
+    {
+      "name": "Fader drag",
+      "component": "Fader",
+      "site": "C:\\Users\\zhang\\Documents\\Github\\ELY-NSH-Components\\.nsh\\out\\ELY GATE",
+      "source": "Chrome PipelineReporter",
+      "frames": 1383,
+      "hz": 60,
+      "drop_pct": 0.0,
+      "verdict": "pass"
+    },
+    {
+      "name": "Oscilloscope sweep",
+      "component": "Oscilloscope",
+      "site": "C:\\Users\\zhang\\Documents\\Github\\ELY-NSH-Components\\.nsh\\out\\ELY GATE",
+      "source": "Chrome PipelineReporter",
+      "frames": 499,
+      "hz": 60,
+      "drop_pct": 0.0,
+      "verdict": "pass"
+    },
+    {
+      "name": "Dialog open and close",
+      "component": "Dialog",
+      "site": "C:\\Users\\zhang\\Documents\\Github\\ELY-NSH-Components\\.nsh\\out\\ELY GATE",
+      "source": "Chrome PipelineReporter",
+      "frames": 1242,
+      "hz": 60,
+      "drop_pct": 0.08,
+      "verdict": "pass"
+    }
+  ]
+}

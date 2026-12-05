@@ -1,0 +1,114 @@
+{
+  "suite": "gate",
+  "target": "ios",
+  "device": "iOS Simulator, 60 Hz",
+  "note": "Xcode 27.2 simulator on Mac mini (M4); dev host built with opt-level 3",
+  "date": "2026-12-05",
+  "scenarios": [
+    {
+      "name": "Knob drag",
+      "component": "Knob",
+      "source": "nsh --fps",
+      "lines": 28,
+      "frames": [
+        352,
+        1722
+      ],
+      "hz": 60,
+      "reported_hz": 60,
+      "moving_fps": 60.0,
+      "worst_window_p95_ms": 0.09,
+      "max_ms": 0.13,
+      "over_budget_pct": [
+        0.0,
+        0.0
+      ],
+      "windows_cover": true,
+      "verdict": "pass"
+    },
+    {
+      "name": "Fader drag",
+      "component": "Fader",
+      "source": "nsh --fps",
+      "lines": 25,
+      "frames": [
+        350,
+        1531
+      ],
+      "hz": 60,
+      "reported_hz": 60,
+      "moving_fps": 60.0,
+      "worst_window_p95_ms": 0.1,
+      "max_ms": 0.16,
+      "over_budget_pct": [
+        0.0,
+        0.0
+      ],
+      "windows_cover": true,
+      "verdict": "pass"
+    },
+    {
+      "name": "Oscilloscope sweep",
+      "component": "Oscilloscope",
+      "source": "nsh --fps",
+      "lines": 10,
+      "frames": [
+        594,
+        629
+      ],
+      "hz": 60,
+      "reported_hz": 60,
+      "moving_fps": 60.0,
+      "worst_window_p95_ms": 0.24,
+      "max_ms": 0.34,
+      "over_budget_pct": [
+        0.0,
+        0.0
+      ],
+      "windows_cover": true,
+      "verdict": "pass"
+    },
+    {
+      "name": "Dialog open and close",
+      "component": "Dialog",
+      "source": "nsh --fps",
+      "lines": 23,
+      "frames": [
+        1366,
+        1448
+      ],
+      "hz": 60,
+      "reported_hz": 60,
+      "moving_fps": 60.0,
+      "worst_window_p95_ms": 0.61,
+      "max_ms": 3.09,
+      "over_budget_pct": [
+        0.0,
+        0.0
+      ],
+      "windows_cover": true,
+      "verdict": "pass"
+    },
+    {
+      "name": "DataTable scroll, 100,000 rows",
+      "component": "DataTable",
+      "source": "nsh --fps",
+      "lines": 19,
+      "frames": [
+        508,
+        1151
+      ],
+      "hz": 60,
+      "reported_hz": 60,
+      "moving_fps": 60.0,
+      "worst_window_p95_ms": 0.39,
+      "max_ms": 0.54,
+      "over_budget_pct": [
+        0.0,
+        0.0
+      ],
+      "windows_cover": true,
+      "verdict": "pass"
+    }
+  ]
+}
