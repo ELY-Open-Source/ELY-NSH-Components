@@ -9,3 +9,4 @@ publish = false
 [dependencies]
 nsh-core.workspace = true
 nsh-base.workspace = true
+log.workspace = true

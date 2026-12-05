@@ -62,5 +62,6 @@ WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000 \
 - No Teenage Engineering trademarks, product names or proprietary fonts. No copy of any Teenage Engineering product interface.
 - Motion: NSH animation primitives, 80–240 ms, detents on knobs and faders, reduce-motion honored. Pointer-driven motion runs on the UI thread; no layout, main-thread allocation or synchronous IO during animation.
 - Acceptance of visuals is the real rendering (browser and target screenshots), not computed values.
+- Canvas drawings resolve theme colors with `style::resolve` inside the drawing closure, so each light/dark or theme change records the drawing once with the right colors; animated color nodes inside take resolved colors only.
 - User-visible copy comes from the writer worker, written verbatim.
 - One task item per commit on `main`; push after each item.

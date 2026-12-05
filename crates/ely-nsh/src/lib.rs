@@ -1,8 +1,13 @@
 //! ELY NSH Components: an industrial, minimal component library for Native Shell.
 
+pub mod headless;
 pub mod style;
+
+pub use style::knob::{Knob, KnobEvent, KnobProps, KnobVariant};
 
 use nsh_core::prelude::*;
 
 #[native_module("ely-nsh")]
-fn native(_registry: &mut Registry) {}
+fn native(registry: &mut Registry) {
+    registry.register::<Knob>();
+}

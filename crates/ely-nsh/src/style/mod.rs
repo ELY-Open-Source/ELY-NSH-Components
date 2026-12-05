@@ -1,3 +1,12 @@
 //! The style layer: appearance on top of the headless layer.
 
+pub mod knob;
+pub mod segment;
 pub mod tokens;
+
+use nsh_core::prelude::*;
+
+/// The appearance's half of `color`, for drawings; reading it follows light and dark.
+pub fn resolve(color: AdaptiveColor) -> Hsla {
+    if dark() { color.dark } else { color.light }
+}

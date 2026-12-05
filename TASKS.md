@@ -30,6 +30,8 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 - A15 已验证管线（probe 应用，2026-12-05）：windows（Win32 窗口测试通过）、web（wasm 10.0 MB / brotli 2.5 MB）、android（APK 含 arm64-v8a、armeabi-v7a）、macos（Mac mini 上 AppKit 窗口测试通过）、linux（Omarchy 主机 Hyprland 上 GTK 窗口测试通过，需 webkitgtk-6.0；Mesa 报告 `failed to create dri2 screen`）。
 - A16 远程主机经网关只接受密码认证，公钥被拒；凭据只在会话进程内存中使用，不落盘、不入库。
 - A17 advisor：(a) 审查请求已发出，worker 停在初始化回合未响应；先按 reviewer 意见推进，advisor 回复后按其判断调整并在 commit 中记录。
+- A18 尺寸是独立的 `size` 属性（共享 `Size` 枚举：Default、Small、Large）；除尺寸外的外观只由组件自身的 Variant 枚举控制。
+- A19 档位吸附：数值类控件 `step` 默认 1（值单位），拖拽时磁性档位、松手吸附到最近档位；`step = 0` 为连续。
 
 ## 0 启动
 
@@ -40,7 +42,7 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 ## 1 120FPS 闸门（PRD：正式开发前）
 
 - [x] T1.1 工作区骨架：Cargo workspace；`crates/ely-nsh`（`#[native_module("ely-nsh")]`）；`style::tokens`（4px 网格、1px 线、圆角 ≤ 8px、1.5 倍留白、字号与行高阶梯、`Size` 三档）；闸门应用 `apps/gate`（TSX 入口，`rust` 指向 `crates/ely-nsh`）headless 与 windows 窗口测试通过。`headless/` 层随 T1.2 首个组件建立；TSX import 自 T1.2 起验证。
-- [ ] T1.2 Knob（0301）：headless（值、范围、档位、键盘、role/label）+ style（Canvas，动画值驱动旋转）；拖拽在 UI 线程；档位吸附。
+- [x] T1.2 Knob（0301）：headless（值、范围、档位、键盘、role/label）+ style（Canvas，动画值驱动旋转）；拖拽在 UI 线程；档位吸附。
 - [ ] T1.3 Fader（0305）：同 T1.2，线性行程。
 - [ ] T1.4 Oscilloscope（0344）：自绘波形，原生逐帧动画。
 - [ ] T1.5 Dialog（0181）：开合动画、焦点陷阱、桌面/手机适配。
