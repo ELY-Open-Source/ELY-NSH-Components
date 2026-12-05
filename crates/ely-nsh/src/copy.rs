@@ -29,3 +29,5 @@ pub const TRANSFER_ADD: &str = "Add to chosen";
 pub const TRANSFER_REMOVE: &str = "Remove from chosen";
 pub const BACK: &str = "Back";
 pub const NONE: &str = "None";
+pub const SWITCH_ON: &str = "On";
+pub const SWITCH_OFF: &str = "Off";

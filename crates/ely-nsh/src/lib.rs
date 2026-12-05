@@ -12,6 +12,11 @@ pub use style::{
     button::{Button, ButtonEvent, ButtonProps, ButtonVariant, KeyCap, LinkButton, LoadingButton},
     button_group::{ButtonGroup, ButtonGroupProps, ButtonGroupVariant, GroupAxis},
     cascader::{Cascader, CascaderEvent, CascaderProps, CascaderVariant},
+    checkbox::{Checkbox, CheckboxEvent, CheckboxProps, CheckboxVariant, ToggleChip},
+    checkbox_group::{
+        CheckCard, CheckboxGroup, CheckboxGroupEvent, CheckboxGroupProps, CheckboxGroupVariant,
+        TriStateCheckbox,
+    },
     chip_select::{ChipSelect, ChipSelectEvent, ChipSelectProps, ChipSelectVariant},
     combobox::{Combobox, ComboboxEvent, ComboboxProps, ComboboxVariant, MultiSelect},
     copy_button::{CopyButton, CopyButtonEvent, CopyButtonProps, CopyButtonVariant},
@@ -40,6 +45,7 @@ pub use style::{
         ColorSwatchPicker, ColorSwatchPickerEvent, ColorSwatchPickerProps,
         ColorSwatchPickerVariant, IconPicker,
     },
+    switch::{PowerToggle, RockerSwitch, Switch, SwitchEvent, SwitchProps, SwitchVariant},
     tag_input::{TagInput, TagInputEvent, TagInputProps, TagInputVariant},
     text_area::{AutoGrowInput, TextArea, TextAreaEvent, TextAreaProps, TextAreaVariant},
     text_field::{
@@ -100,6 +106,14 @@ fn native(registry: &mut Registry) {
         .register::<TransferList>()
         .register::<ColorSwatchPicker>()
         .register::<IconPicker>()
+        .register::<Checkbox>()
+        .register::<ToggleChip>()
+        .register::<CheckboxGroup>()
+        .register::<CheckCard>()
+        .register::<TriStateCheckbox>()
+        .register::<Switch>()
+        .register::<RockerSwitch>()
+        .register::<PowerToggle>()
         .register::<Knob>()
         .register::<Fader>()
         .register::<Oscilloscope>()

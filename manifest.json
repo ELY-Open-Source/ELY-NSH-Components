@@ -422,6 +422,86 @@
     "test": "apps/gallery/tests/IconPicker.test.tsx"
   },
   {
+    "id": "0041",
+    "name": "Checkbox",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/checkbox.rs",
+    "demo": "apps/gallery/demos/Checkbox.tsx",
+    "test": "apps/gallery/tests/Checkbox.test.tsx"
+  },
+  {
+    "id": "0042",
+    "name": "CheckboxGroup",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/checkbox_group.rs",
+    "demo": "apps/gallery/demos/CheckboxGroup.tsx",
+    "test": "apps/gallery/tests/CheckboxGroup.test.tsx"
+  },
+  {
+    "id": "0043",
+    "name": "Switch",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/switch.rs",
+    "demo": "apps/gallery/demos/Switch.tsx",
+    "test": "apps/gallery/tests/Switch.test.tsx"
+  },
+  {
+    "id": "0044",
+    "name": "TriStateCheckbox",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "CheckboxGroup",
+    "source": "crates/ely-nsh/src/style/checkbox_group.rs",
+    "demo": "apps/gallery/demos/TriStateCheckbox.tsx",
+    "test": "apps/gallery/tests/TriStateCheckbox.test.tsx"
+  },
+  {
+    "id": "0045",
+    "name": "CheckCard",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "CheckboxGroup",
+    "source": "crates/ely-nsh/src/style/checkbox_group.rs",
+    "demo": "apps/gallery/demos/CheckCard.tsx",
+    "test": "apps/gallery/tests/CheckCard.test.tsx"
+  },
+  {
+    "id": "0046",
+    "name": "ToggleChip",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "Checkbox",
+    "source": "crates/ely-nsh/src/style/checkbox.rs",
+    "demo": "apps/gallery/demos/ToggleChip.tsx",
+    "test": "apps/gallery/tests/ToggleChip.test.tsx"
+  },
+  {
+    "id": "0047",
+    "name": "RockerSwitch",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "Switch",
+    "source": "crates/ely-nsh/src/style/switch.rs",
+    "demo": "apps/gallery/demos/RockerSwitch.tsx",
+    "test": "apps/gallery/tests/RockerSwitch.test.tsx"
+  },
+  {
+    "id": "0048",
+    "name": "PowerToggle",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "Switch",
+    "source": "crates/ely-nsh/src/style/switch.rs",
+    "demo": "apps/gallery/demos/PowerToggle.tsx",
+    "test": "apps/gallery/tests/PowerToggle.test.tsx"
+  },
+  {
     "id": "0141",
     "name": "DataTable",
     "domain": "通用",
