@@ -9,6 +9,18 @@ export interface Entry {
 }
 
 export const catalog: Entry[] = [
+  { id: "0001", name: "Button", domain: "通用", demo: () => import("./demos/Button") },
+  { id: "0002", name: "IconButton", domain: "通用", demo: () => import("./demos/IconButton") },
+  { id: "0003", name: "ToggleButton", domain: "通用", demo: () => import("./demos/ToggleButton") },
+  { id: "0004", name: "ButtonGroup", domain: "通用", demo: () => import("./demos/ButtonGroup") },
+  { id: "0005", name: "SplitButton", domain: "通用", demo: () => import("./demos/SplitButton") },
+  { id: "0006", name: "LinkButton", domain: "通用", demo: () => import("./demos/LinkButton") },
+  { id: "0007", name: "FloatingActionButton", domain: "通用", demo: () => import("./demos/FloatingActionButton") },
+  { id: "0008", name: "CopyButton", domain: "通用", demo: () => import("./demos/CopyButton") },
+  { id: "0009", name: "HoldButton", domain: "通用", demo: () => import("./demos/HoldButton") },
+  { id: "0010", name: "LoadingButton", domain: "通用", demo: () => import("./demos/LoadingButton") },
+  { id: "0011", name: "KeyCap", domain: "通用", demo: () => import("./demos/KeyCap") },
+  { id: "0012", name: "CloseButton", domain: "通用", demo: () => import("./demos/CloseButton") },
   { id: "0141", name: "DataTable", domain: "通用", demo: () => import("./demos/DataTable") },
   { id: "0181", name: "Dialog", domain: "通用", demo: () => import("./demos/Dialog") },
   { id: "0301", name: "Knob", domain: "硬件控件", demo: () => import("./demos/Knob") },

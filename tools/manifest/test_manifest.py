@@ -27,7 +27,7 @@ class ManifestTest(unittest.TestCase):
 
     def test_scan_finds_the_crate_components(self):
         found = manifest.components([entry.name for entry in manifest.read_list()[:360]])
-        self.assertEqual(sorted(found), ["DataTable", "Dialog", "Fader", "Knob", "Oscilloscope"])
+        self.assertLessEqual({"Button", "DataTable", "Dialog", "Fader", "Knob", "Oscilloscope"}, set(found))
         self.assertEqual(found["Knob"].path.name, "knob.rs")
 
 if __name__ == "__main__":

@@ -1,6 +1,10 @@
 //! Design tokens: the 4pt grid, hairlines, radii, 1.5x spacing, the faces and the type scale.
 
-use nsh_core::{element::FontAsset, prelude::*};
+use nsh_base::theme;
+use nsh_core::{
+    element::{FontAsset, StyleRefinement},
+    prelude::*,
+};
 
 /// Geist, the grotesk; SIL Open Font License 1.1 (`assets/fonts/OFL.txt`).
 pub const FONT_SANS: FontAsset = asset!("fonts/Geist-Regular.woff2");
@@ -36,6 +40,20 @@ pub const LEADING_HEADING: Points = px(32.0);
 pub const LEADING_DISPLAY: Points = px(48.0);
 
 pub const LABEL_TRACKING: f32 = 0.08;
+
+/// Keyboard focus: a hairline in the ring color, 2pt outside the face, so it shows on accent faces too.
+pub fn focus_ring(s: StyleRefinement) -> StyleRefinement {
+    s.outline(LINE)
+        .outline_color(move || theme().ring)
+        .outline_offset(px(2.0))
+}
+
+/// Keyboard focus inside a face that clips or sits against another face: a hairline in `color`, 3pt inside the edge.
+pub fn focus_inset(s: StyleRefinement, color: AdaptiveColor) -> StyleRefinement {
+    s.outline(LINE)
+        .outline_color(color)
+        .outline_offset(px(-3.0))
+}
 
 /// The size of a control, in three steps.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PropEnum)]

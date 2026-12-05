@@ -12,26 +12,26 @@ function read(app: App, prefix: string) {
 describe("gallery", () => {
   test("a desktop index opens each demo on the stage, the latest pick winning", async () => {
     const app = await open("./App.tsx", { platform: "macos", width: 1200, height: 800 });
-    await app.waitFor("label:MARKET DATA");
-    for (const name of ["DataTable", "Dialog", "Knob", "Fader", "Oscilloscope"]) {
+    await app.waitFor("role:button[Save]");
+    for (const name of ["Button", "IconButton", "ToggleButton", "HoldButton", "CopyButton"]) {
       expect(app.shows(`role:button[${name}]`)).toBe(true);
     }
-    await app.press("role:button[Knob]");
-    await app.press("role:button[Fader]");
-    await app.waitFor("label:SEND");
+    await app.press("role:button[ToggleButton]");
+    await app.press("role:button[HoldButton]");
+    await app.waitFor("role:button[/^Erase, /]");
     await app.wait(200);
-    expect(app.shows("label:GAIN")).toBe(false);
+    expect(app.shows("label:Loop")).toBe(false);
   });
 
   test("a phone lists every component, opens one and keeps theme and appearance on its page", async () => {
     const app = await open("./App.tsx");
-    await app.waitFor("role:button[Knob]");
+    await app.waitFor("role:button[IconButton]");
     expect(app.count("role:radiogroup")).toBe(2);
-    await app.press("role:button[Knob]");
-    await app.waitFor("label:GAIN");
+    await app.press("role:button[Button]");
+    await app.waitFor("role:button[Save]");
     expect(app.count("role:radiogroup")).toBe(2);
     await app.back();
-    await app.waitFor("role:button[Fader]");
+    await app.waitFor("role:button[IconButton]");
   });
 });
 
