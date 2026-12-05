@@ -10,6 +10,9 @@ publish = false
 nsh-core.workspace = true
 nsh-base.workspace = true
 log.workspace = true
+# QrCode and Barcode encoders (T5.08), pure Rust, no image output.
+qrcode = { version = "0.15", default-features = false, features = ["std"] }
+barcoders = { version = "2", default-features = false, features = ["std"] }
 
 # Omarchy theme switches (A50); the version NSH's own workspace uses.
 [target.'cfg(target_os = "linux")'.dependencies]

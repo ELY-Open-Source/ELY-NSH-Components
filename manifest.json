@@ -894,6 +894,110 @@
     "test": "apps/gallery/tests/Counter.test.tsx"
   },
   {
+    "id": "0087",
+    "name": "Image",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/image.rs",
+    "demo": "apps/gallery/demos/Image.tsx",
+    "test": "apps/gallery/tests/Image.test.tsx"
+  },
+  {
+    "id": "0088",
+    "name": "Avatar",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/avatar.rs",
+    "demo": "apps/gallery/demos/Avatar.tsx",
+    "test": "apps/gallery/tests/Avatar.test.tsx"
+  },
+  {
+    "id": "0089",
+    "name": "AvatarGroup",
+    "domain": "通用",
+    "deps": [
+      "Avatar"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/avatar_group.rs",
+    "demo": "apps/gallery/demos/AvatarGroup.tsx",
+    "test": "apps/gallery/tests/AvatarGroup.test.tsx"
+  },
+  {
+    "id": "0090",
+    "name": "Icon",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/icon.rs",
+    "demo": "apps/gallery/demos/Icon.tsx",
+    "test": "apps/gallery/tests/Icon.test.tsx"
+  },
+  {
+    "id": "0091",
+    "name": "Logo",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/logo.rs",
+    "demo": "apps/gallery/demos/Logo.tsx",
+    "test": "apps/gallery/tests/Logo.test.tsx"
+  },
+  {
+    "id": "0092",
+    "name": "AspectRatio",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/aspect_ratio.rs",
+    "demo": "apps/gallery/demos/AspectRatio.tsx",
+    "test": "apps/gallery/tests/AspectRatio.test.tsx"
+  },
+  {
+    "id": "0093",
+    "name": "Thumbnail",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "Image",
+    "source": "crates/ely-nsh/src/style/image.rs",
+    "demo": "apps/gallery/demos/Thumbnail.tsx",
+    "test": "apps/gallery/tests/Thumbnail.test.tsx"
+  },
+  {
+    "id": "0094",
+    "name": "QrCode",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "Barcode",
+    "source": "crates/ely-nsh/src/style/barcode.rs",
+    "demo": "apps/gallery/demos/QrCode.tsx",
+    "test": "apps/gallery/tests/QrCode.test.tsx"
+  },
+  {
+    "id": "0095",
+    "name": "Barcode",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/barcode.rs",
+    "demo": "apps/gallery/demos/Barcode.tsx",
+    "test": "apps/gallery/tests/Barcode.test.tsx"
+  },
+  {
+    "id": "0096",
+    "name": "VideoFrame",
+    "domain": "通用",
+    "deps": [
+      "IconButton"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/video_frame.rs",
+    "demo": "apps/gallery/demos/VideoFrame.tsx",
+    "test": "apps/gallery/tests/VideoFrame.test.tsx"
+  },
+  {
     "id": "0141",
     "name": "DataTable",
     "domain": "通用",

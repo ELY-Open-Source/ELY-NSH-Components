@@ -10,7 +10,11 @@ pub mod style;
 
 pub use style::{
     alert::{Alert, AlertEvent, AlertProps, AlertVariant},
+    aspect_ratio::{AspectRatio, AspectRatioProps},
+    avatar::{Avatar, AvatarProps},
+    avatar_group::{AvatarGroup, AvatarGroupProps},
     badge::{Badge, BadgeProps, BadgeVariant},
+    barcode::{Barcode, BarcodeProps, BarcodeVariant, QrCode},
     button::{Button, ButtonEvent, ButtonProps, ButtonVariant, KeyCap, LinkButton, LoadingButton},
     button_group::{ButtonGroup, ButtonGroupProps, ButtonGroupVariant, GroupAxis},
     cascader::{Cascader, CascaderEvent, CascaderProps, CascaderVariant},
@@ -32,15 +36,18 @@ pub use style::{
     glyph::Glyph,
     highlight::{Highlight, HighlightProps},
     hold_button::{HoldButton, HoldButtonEvent, HoldButtonProps, HoldButtonVariant},
+    icon::{Icon, IconProps},
     icon_button::{
         CloseButton, FloatingActionButton, IconButton, IconButtonEvent, IconButtonProps,
         IconButtonVariant,
     },
+    image::{Image, ImageProps, ImageVariant, Thumbnail},
     indicator::{Indicator, IndicatorEvent, IndicatorProps, IndicatorVariant},
     inline_edit::{InlineEdit, InlineEditEvent, InlineEditProps, InlineEditVariant},
     knob::{Knob, KnobEvent, KnobProps, KnobVariant},
     link::{Link, LinkEvent, LinkProps, LinkVariant},
     list_box::{ListBox, ListBoxEvent, ListBoxProps, ListBoxVariant},
+    logo::{Logo, LogoProps},
     masked_input::{MaskedInput, MaskedInputEvent, MaskedInputProps, MaskedInputVariant},
     number_display::{MonoReadout, NumberDisplay, NumberDisplayProps, NumberDisplayVariant},
     number_field::{
@@ -84,6 +91,7 @@ pub use style::{
     tooltip::{Tooltip, TooltipProps},
     transfer_list::{TransferList, TransferListEvent, TransferListProps, TransferListVariant},
     tree_select::{TreeSelect, TreeSelectEvent, TreeSelectProps, TreeSelectVariant},
+    video_frame::{VideoFrame, VideoFrameEvent, VideoFrameProps},
 };
 
 use nsh_core::prelude::*;
@@ -179,6 +187,16 @@ fn native(registry: &mut Registry) {
         .register::<Alert>()
         .register::<Toast>()
         .register::<EmptyState>()
+        .register::<Barcode>()
+        .register::<QrCode>()
+        .register::<Image>()
+        .register::<Thumbnail>()
+        .register::<AspectRatio>()
+        .register::<Avatar>()
+        .register::<AvatarGroup>()
+        .register::<Icon>()
+        .register::<Logo>()
+        .register::<VideoFrame>()
         .register::<Link>()
         .register::<Knob>()
         .register::<Fader>()

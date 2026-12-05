@@ -2,7 +2,11 @@
 
 pub mod adapt;
 pub mod alert;
+pub mod aspect_ratio;
+pub mod avatar;
+pub mod avatar_group;
 pub mod badge;
+pub mod barcode;
 pub mod button;
 pub mod button_group;
 pub mod cascader;
@@ -21,12 +25,15 @@ pub mod fader;
 pub mod glyph;
 pub mod highlight;
 pub mod hold_button;
+pub mod icon;
 pub mod icon_button;
+pub mod image;
 pub mod indicator;
 pub mod inline_edit;
 pub mod knob;
 pub mod link;
 pub mod list_box;
+pub mod logo;
 pub mod masked_input;
 pub mod number_display;
 pub mod number_field;
@@ -61,6 +68,7 @@ pub mod tooltip;
 pub mod transfer_list;
 pub mod tree_select;
 pub mod typography;
+pub mod video_frame;
 
 use nsh_core::prelude::*;
 
