@@ -13,17 +13,27 @@ pub const BUSY_MS: f32 = 720.0;
 /// How long a copied mark stays before the button returns to rest.
 pub const COPIED_MS: u64 = 1600;
 
-/// The busy pulse: `phase` steps 0, 1, 2 for the lit cell; it follows reduced motion as it changes, resting on the first cell while it is on.
+/// The busy pulse: three cells lit in turn; see [`cycle`].
 pub fn busy_phase() -> AnimatedValue {
+    cycle(3, BUSY_MS)
+}
+
+/// The brightness of cell `i` of the busy pulse.
+pub fn busy_cell(phase: &AnimatedValue, i: usize) -> AnimatedNode {
+    cycle_cell(phase, i, 3, 0.3)
+}
+
+/// A loop that lights `cells` in turn, one sweep per `ms`; it follows reduced motion as it changes, resting on the first cell while it is on.
+pub fn cycle(cells: usize, ms: f32) -> AnimatedValue {
     let phase = animated_value(0.0);
     effect(move || {
         if reduce_motion() {
             phase.set(0.0);
         } else {
             phase.keyframes(
-                [Keyframe::new(0.0), Keyframe::new(3.0)],
-                KeyframeTiming::new(BUSY_MS)
-                    .easing(Easing::Steps(3, StepPosition::JumpEnd))
+                [Keyframe::new(0.0), Keyframe::new(cells as f32)],
+                KeyframeTiming::new(ms)
+                    .easing(Easing::Steps(cells as u32, StepPosition::JumpEnd))
                     .iterations(None),
             );
         }
@@ -31,10 +41,13 @@ pub fn busy_phase() -> AnimatedValue {
     phase
 }
 
-/// The brightness of cell `i` of the busy pulse.
-pub fn busy_cell(phase: &AnimatedValue, i: usize) -> AnimatedNode {
-    let lit = |c: usize| if c == i { 1.0 } else { 0.3 };
-    phase.interpolate(&[0.0, 1.0, 2.0, 3.0], &[lit(0), lit(1), lit(2), lit(0)])
+/// The brightness of cell `i` of a [`cycle`] over `cells`: 1 while lit, `dim` otherwise.
+pub fn cycle_cell(phase: &AnimatedValue, i: usize, cells: usize, dim: f32) -> AnimatedNode {
+    let input: Vec<f32> = (0..=cells).map(|c| c as f32).collect();
+    let output: Vec<f32> = (0..=cells)
+        .map(|c| if c % cells == i { 1.0 } else { dim })
+        .collect();
+    phase.interpolate(&input, &output)
 }
 
 /// Hold-to-confirm: `fill` runs to 1 over [`HOLD_MS`] while held (under reduced motion it lands at once and a timer keeps time); letting go early drains it and nothing happens.

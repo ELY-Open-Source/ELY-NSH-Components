@@ -5,13 +5,11 @@ use nsh_core::{element::input, prelude::*};
 
 use super::{
     adapt::touch_height,
-    glyph::Glyph,
-    icon_button::icon_button,
     resolve,
-    tokens::{FONT_MONO, FONT_SANS, LINE, RADIUS, SPACE_SMALL, Size, WEIGHT_VALUE},
+    tag::TagVariant,
+    tokens::{FONT_SANS, LINE, RADIUS, SPACE_SMALL, Size, WEIGHT_VALUE},
     typography::label,
 };
-use crate::copy;
 use crate::headless::{motion::QUICK_MS, tags};
 
 /// The look of a [`TagInput`].
@@ -62,10 +60,6 @@ fn metrics(size: Size) -> (f32, f32, f32) {
 }
 
 /// `a11y.remove_tag` with the tag in it.
-fn remove_label(tag: &str) -> SharedString {
-    copy::REMOVE_TAG.replace("{tag}", tag).into()
-}
-
 /// Tags that wrap inside one hairline frame, the field after the last.
 #[component]
 pub fn TagInput(props: TagInputProps, cx: Scope<TagInputEvent>) -> impl IntoElement {
@@ -78,33 +72,17 @@ pub fn TagInput(props: TagInputProps, cx: Scope<TagInputEvent>) -> impl IntoElem
         draft.set(String::new());
     };
     let chip = move |tag: ReadSignal<SharedString>, index: ReadSignal<usize>| {
-        view()
-            .flex_row()
-            .items_center()
-            .gap(px(4.0))
-            .pl(px(8.0))
-            .rounded(RADIUS)
-            .border(LINE)
-            .border_color(move || theme().border)
-            .child(
-                text(move || tag.get())
-                    .font_family(FONT_MONO.family)
-                    .text_size(move || px(metric().2 - 2.0))
-                    .text_color(move || theme().foreground),
-            )
-            .child(
-                icon_button()
-                    .glyph(Glyph::Close)
-                    .label(move || remove_label(&tag.get()))
-                    .size(Size::Small)
-                    .disabled(props.disabled)
-                    .on_press(move || {
-                        cx.emit(TagInputEvent::Change(tags::remove(
-                            &props.value.get_untracked(),
-                            index.get_untracked(),
-                        )))
-                    }),
-            )
+        super::tag::tag()
+            .text(move || tag.get())
+            .variant(TagVariant::Removable)
+            .size(props.size)
+            .disabled(props.disabled)
+            .on_remove(move || {
+                cx.emit(TagInputEvent::Change(tags::remove(
+                    &props.value.get_untracked(),
+                    index.get_untracked(),
+                )))
+            })
     };
     let field = input()
         .flex_1()
@@ -172,11 +150,10 @@ mod tests {
     use crate::style::tokens::GRID;
 
     #[test]
-    fn rows_sit_on_the_grid_and_the_label_names_the_tag() {
+    fn rows_sit_on_the_grid() {
         for size in [Size::Small, Size::Default, Size::Large] {
             let (row, pad, _) = metrics(size);
             assert_eq!([row % GRID.0, pad % GRID.0], [0.0, 0.0]);
         }
-        assert!(remove_label("drums").contains("drums"));
     }
 }

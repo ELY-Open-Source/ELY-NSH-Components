@@ -258,7 +258,7 @@
     "name": "TagInput",
     "domain": "通用",
     "deps": [
-      "IconButton"
+      "Tag"
     ],
     "alias_of": null,
     "source": "crates/ely-nsh/src/style/tag_input.rs",
@@ -742,6 +742,156 @@
     "source": "crates/ely-nsh/src/style/number_display.rs",
     "demo": "apps/gallery/demos/MonoReadout.tsx",
     "test": "apps/gallery/tests/MonoReadout.test.tsx"
+  },
+  {
+    "id": "0073",
+    "name": "Badge",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/badge.rs",
+    "demo": "apps/gallery/demos/Badge.tsx",
+    "test": "apps/gallery/tests/Badge.test.tsx"
+  },
+  {
+    "id": "0074",
+    "name": "Tag",
+    "domain": "通用",
+    "deps": [
+      "IconButton"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/tag.rs",
+    "demo": "apps/gallery/demos/Tag.tsx",
+    "test": "apps/gallery/tests/Tag.test.tsx"
+  },
+  {
+    "id": "0075",
+    "name": "StatusDot",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/status_dot.rs",
+    "demo": "apps/gallery/demos/StatusDot.tsx",
+    "test": "apps/gallery/tests/StatusDot.test.tsx"
+  },
+  {
+    "id": "0076",
+    "name": "Spinner",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/spinner.rs",
+    "demo": "apps/gallery/demos/Spinner.tsx",
+    "test": "apps/gallery/tests/Spinner.test.tsx"
+  },
+  {
+    "id": "0077",
+    "name": "ProgressBar",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/progress.rs",
+    "demo": "apps/gallery/demos/ProgressBar.tsx",
+    "test": "apps/gallery/tests/ProgressBar.test.tsx"
+  },
+  {
+    "id": "0078",
+    "name": "ProgressRing",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/progress.rs",
+    "demo": "apps/gallery/demos/ProgressRing.tsx",
+    "test": "apps/gallery/tests/ProgressRing.test.tsx"
+  },
+  {
+    "id": "0079",
+    "name": "Skeleton",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/skeleton.rs",
+    "demo": "apps/gallery/demos/Skeleton.tsx",
+    "test": "apps/gallery/tests/Skeleton.test.tsx"
+  },
+  {
+    "id": "0080",
+    "name": "Tooltip",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/tooltip.rs",
+    "demo": "apps/gallery/demos/Tooltip.tsx",
+    "test": "apps/gallery/tests/Tooltip.test.tsx"
+  },
+  {
+    "id": "0081",
+    "name": "Alert",
+    "domain": "通用",
+    "deps": [
+      "IconButton"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/alert.rs",
+    "demo": "apps/gallery/demos/Alert.tsx",
+    "test": "apps/gallery/tests/Alert.test.tsx"
+  },
+  {
+    "id": "0082",
+    "name": "Toast",
+    "domain": "通用",
+    "deps": [
+      "IconButton"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/toast.rs",
+    "demo": "apps/gallery/demos/Toast.tsx",
+    "test": "apps/gallery/tests/Toast.test.tsx"
+  },
+  {
+    "id": "0083",
+    "name": "EmptyState",
+    "domain": "通用",
+    "deps": [
+      "Button"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/empty_state.rs",
+    "demo": "apps/gallery/demos/EmptyState.tsx",
+    "test": "apps/gallery/tests/EmptyState.test.tsx"
+  },
+  {
+    "id": "0084",
+    "name": "Indicator",
+    "domain": "通用",
+    "deps": [
+      "IconButton"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/indicator.rs",
+    "demo": "apps/gallery/demos/Indicator.tsx",
+    "test": "apps/gallery/tests/Indicator.test.tsx"
+  },
+  {
+    "id": "0085",
+    "name": "LedIndicator",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "StatusDot",
+    "source": "crates/ely-nsh/src/style/status_dot.rs",
+    "demo": "apps/gallery/demos/LedIndicator.tsx",
+    "test": "apps/gallery/tests/LedIndicator.test.tsx"
+  },
+  {
+    "id": "0086",
+    "name": "Counter",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/counter.rs",
+    "demo": "apps/gallery/demos/Counter.tsx",
+    "test": "apps/gallery/tests/Counter.test.tsx"
   },
   {
     "id": "0141",

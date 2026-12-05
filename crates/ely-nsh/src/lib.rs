@@ -9,6 +9,8 @@ pub mod omarchy;
 pub mod style;
 
 pub use style::{
+    alert::{Alert, AlertEvent, AlertProps, AlertVariant},
+    badge::{Badge, BadgeProps, BadgeVariant},
     button::{Button, ButtonEvent, ButtonProps, ButtonVariant, KeyCap, LinkButton, LoadingButton},
     button_group::{ButtonGroup, ButtonGroupProps, ButtonGroupVariant, GroupAxis},
     cascader::{Cascader, CascaderEvent, CascaderProps, CascaderVariant},
@@ -22,8 +24,10 @@ pub use style::{
     code_block::{CodeBlock, CodeBlockEvent, CodeBlockProps, CodeBlockVariant},
     combobox::{Combobox, ComboboxEvent, ComboboxProps, ComboboxVariant, MultiSelect},
     copy_button::{CopyButton, CopyButtonEvent, CopyButtonProps, CopyButtonVariant},
+    counter::{Counter, CounterProps},
     data_table::{DataTable, DataTableEvent, DataTableProps, DataTableVariant},
     dialog::{Dialog, DialogEvent, DialogProps, DialogVariant},
+    empty_state::{EmptyState, EmptyStateEvent, EmptyStateProps},
     fader::{Fader, FaderEvent, FaderProps, FaderVariant},
     glyph::Glyph,
     highlight::{Highlight, HighlightProps},
@@ -32,6 +36,7 @@ pub use style::{
         CloseButton, FloatingActionButton, IconButton, IconButtonEvent, IconButtonProps,
         IconButtonVariant,
     },
+    indicator::{Indicator, IndicatorEvent, IndicatorProps, IndicatorVariant},
     inline_edit::{InlineEdit, InlineEditEvent, InlineEditProps, InlineEditVariant},
     knob::{Knob, KnobEvent, KnobProps, KnobVariant},
     link::{Link, LinkEvent, LinkProps, LinkVariant},
@@ -44,6 +49,9 @@ pub use style::{
     },
     oscilloscope::{Oscilloscope, OscilloscopeProps, OscilloscopeVariant},
     otp_input::{OtpInput, OtpInputEvent, OtpInputProps, OtpInputVariant, PinInput},
+    progress::{
+        ProgressBar, ProgressBarProps, ProgressBarVariant, ProgressRing, ProgressRingProps,
+    },
     radio_group::{RadioCard, RadioGroup, RadioGroupEvent, RadioGroupProps, RadioGroupVariant},
     rating::{Rating, RatingEvent, RatingProps, RatingVariant},
     relative_time::{RelativeTime, RelativeTimeProps},
@@ -52,13 +60,17 @@ pub use style::{
         SegmentedControl, SegmentedControlEvent, SegmentedControlProps, SegmentedControlVariant,
     },
     select::{NativeSelect, Select, SelectEvent, SelectProps, SelectVariant},
+    skeleton::{Skeleton, SkeletonProps, SkeletonVariant},
     slider::{RangeSlider, Slider, SliderEvent, SliderProps, SliderVariant, VerticalSlider},
+    spinner::{Spinner, SpinnerProps},
     split_button::{SplitButton, SplitButtonEvent, SplitButtonProps, SplitButtonVariant},
+    status_dot::{LedIndicator, Status, StatusDot, StatusDotProps, StatusDotVariant},
     swatch_picker::{
         ColorSwatchPicker, ColorSwatchPickerEvent, ColorSwatchPickerProps,
         ColorSwatchPickerVariant, IconPicker,
     },
     switch::{PowerToggle, RockerSwitch, Switch, SwitchEvent, SwitchProps, SwitchVariant},
+    tag::{Tag, TagEvent, TagProps, TagVariant},
     tag_input::{TagInput, TagInputEvent, TagInputProps, TagInputVariant},
     text::{Blockquote, Caption, Heading, Label, Text, TextProps, TextVariant, Truncate},
     text_area::{AutoGrowInput, TextArea, TextAreaEvent, TextAreaProps, TextAreaVariant},
@@ -67,7 +79,9 @@ pub use style::{
         TextFieldProps, TextFieldVariant, UrlField,
     },
     themes::Themes,
+    toast::{Toast, ToastEvent, ToastProps, ToastVariant},
     toggle_button::{ToggleButton, ToggleButtonEvent, ToggleButtonProps, ToggleButtonVariant},
+    tooltip::{Tooltip, TooltipProps},
     transfer_list::{TransferList, TransferListEvent, TransferListProps, TransferListVariant},
     tree_select::{TreeSelect, TreeSelectEvent, TreeSelectProps, TreeSelectVariant},
 };
@@ -151,6 +165,20 @@ fn native(registry: &mut Registry) {
         .register::<NumberDisplay>()
         .register::<MonoReadout>()
         .register::<RelativeTime>()
+        .register::<StatusDot>()
+        .register::<LedIndicator>()
+        .register::<Spinner>()
+        .register::<ProgressBar>()
+        .register::<ProgressRing>()
+        .register::<Badge>()
+        .register::<Tag>()
+        .register::<Counter>()
+        .register::<Indicator>()
+        .register::<Skeleton>()
+        .register::<Tooltip>()
+        .register::<Alert>()
+        .register::<Toast>()
+        .register::<EmptyState>()
         .register::<Link>()
         .register::<Knob>()
         .register::<Fader>()
