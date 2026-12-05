@@ -89,18 +89,32 @@ impl Themes {
             .collect()
     }
 
+    /// Every contrast floor as `"<front> <back> <ratio>"`: text pairs at 4.5, graphics at 3.
+    pub fn floors() -> Vec<String> {
+        let text = TEXT.iter().map(|p| (p, TEXT_FLOOR));
+        let graphics = GRAPHICS.iter().map(|p| (p, GRAPHICS_FLOOR));
+        text.chain(graphics)
+            .map(|((front, back), floor)| format!("{front} {back} {floor}"))
+            .collect()
+    }
+
     /// Draws the app with theme `id`: bindings that read tokens update in place, no component is rebuilt.
-    pub fn set(id: String) -> Result<(), String> {
-        let theme = PARSED
-            .iter()
-            .find(|(t, _)| *t == id)
-            .map(|(_, t)| t.clone());
-        let theme =
-            theme.ok_or_else(|| format!("no theme {id}: one of {}", Self::ids().join(", ")))?;
+    // A task: NSH runs it inside the reactive runtime that `set_tokens` needs; a plain call has none.
+    pub async fn set(id: String) -> Result<(), String> {
+        let theme = theme(&id)?;
         log::info!("ely-nsh: theme {id}");
         set_tokens(theme.into_tokens());
         Ok(())
     }
+}
+
+/// Theme `id`, or an error naming the ids there are.
+fn theme(id: &str) -> Result<Theme, String> {
+    PARSED
+        .iter()
+        .find(|(t, _)| *t == id)
+        .map(|(_, t)| t.clone())
+        .ok_or_else(|| format!("no theme {id}: one of {}", Themes::ids().join(", ")))
 }
 
 fn hex(color: Hsla) -> String {
@@ -184,11 +198,10 @@ mod tests {
                 .all(|a| a.len() == 7 && a.starts_with('#'))
         );
         assert_ne!(Themes::accents(false), Themes::accents(true));
-        assert!(
-            Themes::set("neon".into())
-                .unwrap_err()
-                .contains("no theme neon")
-        );
+        assert!(Themes::floors().contains(&"foreground background 4.5".to_owned()));
+        assert_eq!(Themes::floors().len(), TEXT.len() + GRAPHICS.len());
+        assert!(theme("neon").unwrap_err().contains("no theme neon"));
+        assert!(theme("moss").is_ok());
     }
 
     #[test]
