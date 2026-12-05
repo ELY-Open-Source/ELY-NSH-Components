@@ -7,6 +7,7 @@ use nsh_core::prelude::*;
 use super::typography::label;
 use super::{
     adapt::touch_target,
+    form_field::named,
     resolve,
     segment::Readout,
     tokens::{LINE, RADIUS_LARGE, SPACE_SMALL, Size},
@@ -147,6 +148,7 @@ fn slide(model: DragModel, range: ValueRange, d: Dims) -> Painter {
 /// A vertical fader: drag the cap, or use the arrow keys; it rests on detents.
 #[component]
 pub fn Fader(props: FaderProps, cx: Scope<FaderEvent>) -> impl IntoElement {
+    let spoken = named(props.label);
     let range = move || ValueRange::new(props.min.get(), props.max.get(), props.step.get());
     let dims = move || Dims::of(props.size.get());
     let travel = move || dims().travel;
@@ -179,7 +181,7 @@ pub fn Fader(props: FaderProps, cx: Scope<FaderEvent>) -> impl IntoElement {
             touch_target(face),
             range,
             travel,
-            props.label,
+            spoken,
             move || props.value.get(),
             || false,
             move |value| cx.emit(FaderEvent::Change(value)),

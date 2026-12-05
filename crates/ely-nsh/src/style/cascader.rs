@@ -7,6 +7,7 @@ use nsh_core::{element::is_desktop, prelude::*};
 
 use super::{
     adapt::touch_target,
+    form_field::named,
     glyph::{Glyph, paint},
     resolve,
     select::trigger,
@@ -75,6 +76,7 @@ pub(crate) fn columns(items: &[TreeItem], trail: &[SharedString]) -> Vec<Vec<Tre
 /// Folders open their column to the right; on phones only the deepest column shows, with Back above it.
 #[component]
 pub fn Cascader(props: CascaderProps, cx: Scope<CascaderEvent>) -> impl IntoElement {
+    let spoken = named(props.label);
     let open = signal(false);
     let trail = signal(Vec::<SharedString>::new());
     let desktop = is_desktop();
@@ -93,7 +95,7 @@ pub fn Cascader(props: CascaderProps, cx: Scope<CascaderEvent>) -> impl IntoElem
         props.size,
         props.disabled,
     )
-    .accessibility_label(move || Some(props.label.get()));
+    .accessibility_label(move || Some(spoken()));
     let pick = move |depth: usize, item: TreeItem| {
         if item.children.is_empty() {
             cx.emit(CascaderEvent::Change(item.id.clone()));

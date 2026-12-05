@@ -4,10 +4,11 @@ use nsh_base::{PopoverEvent, SelectValue, TreeApi, TreeEntry, TreeItem, theme};
 use nsh_core::{element::is_desktop, prelude::*};
 
 use super::{
+    form_field::named,
     glyph::{Glyph, paint},
     resolve,
     select::trigger,
-    tokens::{FONT_SANS, SPACE_SMALL, Size, WEIGHT_BODY},
+    tokens::{FONT_MONO, FONT_SANS, SPACE_SMALL, Size, WEIGHT_BODY},
     typography::label,
 };
 use crate::copy;
@@ -74,7 +75,11 @@ pub(crate) fn is_folder(items: &[TreeItem], id: &str) -> bool {
 }
 
 /// A row of the outline filling its item: indented by depth, a chevron before folders, an accent mark on the current value.
-fn row(entry: TreeEntry, current: impl Fn() -> bool + Copy + 'static) -> View {
+pub(crate) fn row(
+    entry: TreeEntry,
+    current: impl Fn() -> bool + Copy + 'static,
+    mono: bool,
+) -> View {
     view()
         .flex_row()
         .flex_1()
@@ -97,7 +102,11 @@ fn row(entry: TreeEntry, current: impl Fn() -> bool + Copy + 'static) -> View {
         .child(
             text(entry.label)
                 .flex_1()
-                .font_family(FONT_SANS.family)
+                .font_family(if mono {
+                    FONT_MONO.family
+                } else {
+                    FONT_SANS.family
+                })
                 .font_weight(WEIGHT_BODY),
         )
         .child(when(current, || {
@@ -108,6 +117,7 @@ fn row(entry: TreeEntry, current: impl Fn() -> bool + Copy + 'static) -> View {
 /// Opens an outline that takes the focus. Desktop: the arrows move a highlight, Return or a press on a leaf chooses. Touch: nothing stays selected, so any tap on a leaf reports and chooses.
 #[component]
 pub fn TreeSelect(props: TreeSelectProps, cx: Scope<TreeSelectEvent>) -> impl IntoElement {
+    let spoken = named(props.label);
     let open = signal(false);
     let focus_pending = signal(false);
     let path_look = move || props.variant.get() == TreeSelectVariant::Path;
@@ -126,7 +136,7 @@ pub fn TreeSelect(props: TreeSelectProps, cx: Scope<TreeSelectEvent>) -> impl In
         props.size,
         props.disabled,
     )
-    .accessibility_label(move || Some(props.label.get()));
+    .accessibility_label(move || Some(spoken()));
     let highlight = signal(SharedString::default());
     let choose = move |id: &SharedString| {
         if !is_folder(&props.items.get_untracked(), id) {
@@ -142,7 +152,7 @@ pub fn TreeSelect(props: TreeSelectProps, cx: Scope<TreeSelectEvent>) -> impl In
             let at = highlight.get();
             SelectValue::Controlled((is_desktop() && !at.is_empty()).then_some(at))
         })
-        .accessibility_label(move || Some(props.label.get()))
+        .accessibility_label(move || Some(spoken()))
         .item_class(Some(SharedString::from(if is_desktop() {
             "h-9 rounded-sm text-muted-foreground transition-colors duration-120 focus:bg-muted selected:text-foreground"
         } else {
@@ -152,7 +162,7 @@ pub fn TreeSelect(props: TreeSelectProps, cx: Scope<TreeSelectEvent>) -> impl In
             let id = entry.id.clone();
             let mine = entry.id.clone();
             let current = computed(move || props.value.get() == mine);
-            let face = row(entry.clone(), move || current.get());
+            let face = row(entry.clone(), move || current.get(), false);
             if entry.folder { face } else { face.on_press(move || choose(&id)) }
         })
         .h(px(240.0))

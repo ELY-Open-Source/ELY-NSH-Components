@@ -32,13 +32,27 @@ pub use style::{
     code::{Code, CodeProps, CodeVariant, Kbd},
     code_block::{CodeBlock, CodeBlockEvent, CodeBlockProps, CodeBlockVariant},
     combobox::{Combobox, ComboboxEvent, ComboboxProps, ComboboxVariant, MultiSelect},
+    consent_form::{ConsentForm, ConsentFormEvent, ConsentFormProps},
     container::{Container, ContainerProps},
     copy_button::{CopyButton, CopyButtonEvent, CopyButtonProps, CopyButtonVariant},
     counter::{Counter, CounterProps},
     data_table::{DataTable, DataTableEvent, DataTableProps, DataTableVariant},
     dialog::{Dialog, DialogEvent, DialogProps, DialogVariant},
+    dynamic_field_list::{
+        DynamicFieldList, DynamicFieldListEvent, DynamicFieldListProps, DynamicFieldListVariant,
+        KeyValueEditor,
+    },
     empty_state::{EmptyState, EmptyStateEvent, EmptyStateProps},
     fader::{Fader, FaderEvent, FaderProps, FaderVariant},
+    field_set::{FieldSet, FieldSetProps, FieldSetVariant, FormSection},
+    filter_bar::{FilterBar, FilterBarEvent, FilterBarProps},
+    filter_panel::{FilterPanel, FilterPanelEvent, FilterPanelProps},
+    form::{
+        AddressForm, Form, FormEvent, FormProps, FormVariant, LoginForm, PaymentCardForm,
+        SignupForm,
+    },
+    form_field::{FormField, FormFieldProps},
+    form_wizard::{FormWizard, FormWizardEvent, FormWizardProps},
     glyph::Glyph,
     grid::{Grid, GridProps},
     highlight::{Highlight, HighlightProps},
@@ -69,18 +83,22 @@ pub use style::{
     progress::{
         ProgressBar, ProgressBarProps, ProgressBarVariant, ProgressRing, ProgressRingProps,
     },
+    query_builder::{QueryBuilder, QueryBuilderEvent, QueryBuilderProps, QueryMatch},
     radio_group::{RadioCard, RadioGroup, RadioGroupEvent, RadioGroupProps, RadioGroupVariant},
     rating::{Rating, RatingEvent, RatingProps, RatingVariant},
     relative_time::{RelativeTime, RelativeTimeProps},
     safe_area::{SafeArea, SafeAreaProps},
     scroll_area::{ScrollArea, ScrollAreaProps, ScrollAreaVariant},
     scrubbable_number::{ScrubbableNumber, ScrubbableNumberEvent, ScrubbableNumberProps},
+    search_bar::{SearchBar, SearchBarEvent, SearchBarProps},
     segmented_control::{
         SegmentedControl, SegmentedControlEvent, SegmentedControlProps, SegmentedControlVariant,
     },
     select::{NativeSelect, Select, SelectEvent, SelectProps, SelectVariant},
+    signature_pad::{SignaturePad, SignaturePadEvent, SignaturePadProps},
     skeleton::{Skeleton, SkeletonProps, SkeletonVariant},
     slider::{RangeSlider, Slider, SliderEvent, SliderProps, SliderVariant, VerticalSlider},
+    sort_menu::{SortMenu, SortMenuEvent, SortMenuProps},
     spacer::{Divider, Spacer, SpacerProps, SpacerVariant},
     spinner::{Spinner, SpinnerProps},
     split_button::{SplitButton, SplitButtonEvent, SplitButtonProps, SplitButtonVariant},
@@ -88,6 +106,9 @@ pub use style::{
     status_dot::{LedIndicator, Status, StatusDot, StatusDotProps, StatusDotVariant},
     step_indicator::{
         PageDots, StepIndicator, StepIndicatorEvent, StepIndicatorProps, StepIndicatorVariant,
+    },
+    survey_question::{
+        SurveyQuestion, SurveyQuestionEvent, SurveyQuestionProps, SurveyQuestionVariant,
     },
     swatch_picker::{
         ColorSwatchPicker, ColorSwatchPickerEvent, ColorSwatchPickerProps,
@@ -109,6 +130,7 @@ pub use style::{
     tooltip::{Tooltip, TooltipProps},
     transfer_list::{TransferList, TransferListEvent, TransferListProps, TransferListVariant},
     tree_select::{TreeSelect, TreeSelectEvent, TreeSelectProps, TreeSelectVariant},
+    validation_summary::{ValidationSummary, ValidationSummaryEvent, ValidationSummaryProps},
     video_frame::{VideoFrame, VideoFrameEvent, VideoFrameProps},
 };
 
@@ -240,6 +262,26 @@ fn native(registry: &mut Registry) {
         .register::<MenuItem>()
         .register::<StepIndicator>()
         .register::<PageDots>()
+        .register::<Form>()
+        .register::<AddressForm>()
+        .register::<LoginForm>()
+        .register::<SignupForm>()
+        .register::<PaymentCardForm>()
+        .register::<FormField>()
+        .register::<FieldSet>()
+        .register::<FormSection>()
+        .register::<FormWizard>()
+        .register::<ValidationSummary>()
+        .register::<SearchBar>()
+        .register::<FilterBar>()
+        .register::<SortMenu>()
+        .register::<FilterPanel>()
+        .register::<DynamicFieldList>()
+        .register::<KeyValueEditor>()
+        .register::<QueryBuilder>()
+        .register::<SurveyQuestion>()
+        .register::<ConsentForm>()
+        .register::<SignaturePad>()
         .register::<Knob>()
         .register::<Fader>()
         .register::<Oscilloscope>()

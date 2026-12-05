@@ -5,6 +5,7 @@ use nsh_core::prelude::*;
 
 use super::{
     adapt::touch_target,
+    form_field::named,
     tokens::{FONT_SANS, LINE, RADIUS, SPACE_SMALL, Size, WEIGHT_BODY, focus_ring},
     typography::label,
 };
@@ -76,6 +77,7 @@ fn metrics(size: Size) -> (f32, f32, f32) {
 /// One Tab stop; the arrows move between chips and Space or Return latches one (NSH's toggle group).
 #[component]
 pub fn ChipSelect(props: ChipSelectProps, cx: Scope<ChipSelectEvent>) -> impl IntoElement {
+    let spoken = named(props.label);
     let framed = move || props.variant.get() == ChipSelectVariant::Default;
     let metric = move || metrics(props.size.get());
     let chip = move |item: ReadSignal<SharedString>, _: ReadSignal<usize>| {
@@ -151,7 +153,7 @@ pub fn ChipSelect(props: ChipSelectProps, cx: Scope<ChipSelectEvent>) -> impl In
         .flex_col()
         .gap(SPACE_SMALL)
         .role(AccessibilityRole::Group)
-        .label(props.label)
+        .label(spoken)
         .child(label(props.label))
         .child(chips)
 }

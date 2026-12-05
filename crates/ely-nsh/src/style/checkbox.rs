@@ -5,6 +5,7 @@ use nsh_core::prelude::*;
 
 use super::{
     adapt::touch_target,
+    form_field::named,
     glyph::{Glyph, paint},
     resolve,
     tokens::{FONT_SANS, LINE, RADIUS, Size, WEIGHT_BODY, focus_ring},
@@ -131,10 +132,11 @@ pub(crate) fn check_row(
 /// One box and its label, or a latching chip.
 #[component]
 pub fn Checkbox(props: CheckboxProps, cx: Scope<CheckboxEvent>) -> impl IntoElement {
+    let spoken = named(props.label);
     let change = move |next: bool| cx.emit(CheckboxEvent::Change(next));
     if props.variant.get_untracked() == CheckboxVariant::Default {
         return check_row(
-            move || props.label.get(),
+            spoken,
             move || props.checked.get(),
             || false,
             props.size,
@@ -148,7 +150,7 @@ pub fn Checkbox(props: CheckboxProps, cx: Scope<CheckboxEvent>) -> impl IntoElem
     let chip = nsh_base::checkbox()
         .checked(on)
         .disabled(props.disabled)
-        .accessibility_label(move || Some(props.label.get()))
+        .accessibility_label(move || Some(spoken()))
         .on_change(move |next: &bool| change(*next))
         .h(move || px(metrics(props.size.get()).1 * 2.0 + 4.0))
         .px(px(12.0))

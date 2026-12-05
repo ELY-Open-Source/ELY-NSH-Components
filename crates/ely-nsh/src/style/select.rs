@@ -5,6 +5,7 @@ use nsh_core::{element::is_desktop, prelude::*};
 
 use super::{
     adapt::touch_height,
+    form_field::named,
     glyph::{Glyph, paint},
     resolve,
     text_field::metrics,
@@ -127,6 +128,7 @@ pub(crate) fn trigger(
 /// A trigger showing the choice (or "None"), a chevron at its end; the list opens as a popup on desktops and a sheet on phones.
 #[component]
 pub fn Select(props: SelectProps, cx: Scope<SelectEvent>) -> impl IntoElement {
+    let spoken = named(props.label);
     let variant = move || props.variant.get();
     let native = move || variant() == SelectVariant::Native;
     let metric = move || metrics(props.size.get());
@@ -162,7 +164,7 @@ pub fn Select(props: SelectProps, cx: Scope<SelectEvent>) -> impl IntoElement {
         .searchable(move || !native() && props.options.get().len() > SEARCH_FROM)
         .search_accessibility_label(Some(SharedString::from(copy::SEARCH_OPTIONS)))
         .disabled(props.disabled)
-        .accessibility_label(move || Some(props.label.get()))
+        .accessibility_label(move || Some(spoken()))
         .placement(Placement::Bottom)
         .align(Align::Start)
         .offset(px(4.0))
@@ -182,7 +184,10 @@ pub fn Select(props: SelectProps, cx: Scope<SelectEvent>) -> impl IntoElement {
     view()
         .flex_col()
         .gap(SPACE_SMALL)
-        .child(label(props.label))
+        .child(when(
+            move || !props.label.get().is_empty(),
+            move || label(props.label),
+        ))
         .child(select)
 }
 

@@ -5,6 +5,7 @@ use nsh_core::{element::input, keymap::When, prelude::*};
 
 use super::{
     adapt::touch_height,
+    form_field::named,
     resolve,
     tokens::{FONT_SANS, LINE, Size, WEIGHT_BODY, WEIGHT_TITLE},
 };
@@ -71,6 +72,7 @@ pub(crate) fn committed(draft: &str, value: &str) -> Option<SharedString> {
 /// Text that edits in place: the hairline under it appears on hover and stays while editing.
 #[component]
 pub fn InlineEdit(props: InlineEditProps, cx: Scope<InlineEditEvent>) -> impl IntoElement {
+    let spoken = named(props.label);
     let editing = signal(false);
     let draft = signal(String::new());
     let metric = move || metrics(props.size.get(), props.variant.get());
@@ -105,7 +107,7 @@ pub fn InlineEdit(props: InlineEditProps, cx: Scope<InlineEditEvent>) -> impl In
         nsh_base::button()
             .disabled(props.disabled)
             .accessibility_label(move || {
-                Some(format!("{}, {}", props.label.get(), props.value.get()).into())
+                Some(format!("{}, {}", spoken(), props.value.get()).into())
             })
             .on_press(move || {
                 draft.set(props.value.get_untracked().to_string());
@@ -151,7 +153,7 @@ pub fn InlineEdit(props: InlineEditProps, cx: Scope<InlineEditEvent>) -> impl In
             .placeholder(move || props.placeholder.get().to_string())
             .placeholder_color(move || resolve(theme().muted_foreground))
             .caret_color(move || resolve(theme().primary))
-            .optional_label(move || Some(props.label.get()))
+            .optional_label(move || Some(spoken()))
             .font_family(FONT_SANS.family)
             .font_weight(weight)
             .text_size(move || px(metric().1))

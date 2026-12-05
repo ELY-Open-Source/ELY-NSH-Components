@@ -5,6 +5,7 @@ use nsh_core::{Cursor, canvas::LineCap, geometry::Axis, prelude::*};
 
 use super::{
     adapt::touch_target,
+    form_field::named,
     resolve,
     segment::Readout,
     tokens::{FONT_MONO, LINE, SPACE_SMALL, Size, focus_ring},
@@ -91,6 +92,7 @@ pub fn ScrubbableNumber(
     props: ScrubbableNumberProps,
     cx: Scope<ScrubbableNumberEvent>,
 ) -> impl IntoElement {
+    let spoken = named(props.label);
     let range = move || ValueRange::new(props.min.get(), props.max.get(), props.step.get());
     let travel = move || dims(props.size.get()).1;
     let model = DragModel::new(
@@ -143,7 +145,7 @@ pub fn ScrubbableNumber(
             touch_target(face),
             range,
             travel,
-            props.label,
+            spoken,
             move || props.value.get(),
             || false,
             move |value| cx.emit(ScrubbableNumberEvent::Change(value)),

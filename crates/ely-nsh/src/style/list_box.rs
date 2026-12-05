@@ -5,6 +5,7 @@ use nsh_core::prelude::*;
 
 use super::{
     adapt::touch_target,
+    form_field::named,
     tokens::{FONT_MONO, FONT_SANS, LINE, SPACE_SMALL, Size, WEIGHT_BODY, focus_ring},
     typography::label,
 };
@@ -70,6 +71,7 @@ pub(crate) fn ordinal(index: usize) -> String {
 /// One keyboard stop; the arrows move and choose, as NSH's radio group does.
 #[component]
 pub fn ListBox(props: ListBoxProps, cx: Scope<ListBoxEvent>) -> impl IntoElement {
+    let spoken = named(props.label);
     let numbered = move || props.variant.get() == ListBoxVariant::Numbered;
     let metric = move || metrics(props.size.get());
     let row = move |item: ReadSignal<SharedString>, index: ReadSignal<usize>| {
@@ -149,7 +151,7 @@ pub fn ListBox(props: ListBoxProps, cx: Scope<ListBoxEvent>) -> impl IntoElement
         .flex_col()
         .gap(SPACE_SMALL)
         .role(AccessibilityRole::Group)
-        .label(props.label)
+        .label(spoken)
         .opacity(move || if props.disabled.get() { 0.4_f32 } else { 1.0 })
         .child(label(props.label))
         .child(list)

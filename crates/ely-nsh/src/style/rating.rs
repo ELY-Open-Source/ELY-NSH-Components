@@ -5,6 +5,7 @@ use nsh_core::prelude::*;
 
 use super::{
     adapt::touch_target,
+    form_field::named,
     tokens::{LINE, SPACE_SMALL, Size, focus_ring},
     typography::label,
 };
@@ -70,6 +71,7 @@ fn cell_name(n: u32, count: u32) -> SharedString {
 /// NSH's radio group makes the cells one keyboard stop: arrows move and choose. Cells up to the score are lit.
 #[component]
 pub fn Rating(props: RatingProps, cx: Scope<RatingEvent>) -> impl IntoElement {
+    let spoken = named(props.label);
     let bar = move || props.variant.get() == RatingVariant::Bar;
     let cell = move |n: ReadSignal<u32>, _: ReadSignal<usize>| {
         let lit = move || n.get() <= props.value.get();
@@ -119,7 +121,7 @@ pub fn Rating(props: RatingProps, cx: Scope<RatingEvent>) -> impl IntoElement {
         .flex_col()
         .gap(SPACE_SMALL)
         .role(AccessibilityRole::Group)
-        .label(props.label)
+        .label(spoken)
         .child(label(props.label))
         .child(set)
 }

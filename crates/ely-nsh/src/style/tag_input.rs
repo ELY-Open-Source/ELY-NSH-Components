@@ -5,6 +5,7 @@ use nsh_core::{element::input, prelude::*};
 
 use super::{
     adapt::touch_height,
+    form_field::named,
     resolve,
     tag::TagVariant,
     tokens::{FONT_SANS, LINE, RADIUS, SPACE_SMALL, Size, WEIGHT_VALUE},
@@ -63,6 +64,7 @@ fn metrics(size: Size) -> (f32, f32, f32) {
 /// Tags that wrap inside one hairline frame, the field after the last.
 #[component]
 pub fn TagInput(props: TagInputProps, cx: Scope<TagInputEvent>) -> impl IntoElement {
+    let spoken = named(props.label);
     let draft = signal(String::new());
     let metric = move || metrics(props.size.get());
     let add = move |text: &str| {
@@ -92,7 +94,7 @@ pub fn TagInput(props: TagInputProps, cx: Scope<TagInputEvent>) -> impl IntoElem
         .placeholder(move || props.placeholder.get().to_string())
         .placeholder_color(move || resolve(theme().muted_foreground))
         .caret_color(move || resolve(theme().primary))
-        .optional_label(move || Some(props.label.get()))
+        .optional_label(move || Some(spoken()))
         .readonly(props.disabled)
         .disabled(props.disabled)
         .font_family(FONT_SANS.family)

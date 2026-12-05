@@ -5,6 +5,7 @@ use nsh_core::{element::input, prelude::*};
 
 use super::{
     adapt::touch_height,
+    form_field::named,
     resolve,
     tokens::{FONT_MONO, FONT_SANS, LINE, RADIUS, SPACE_SMALL, Size, TEXT_LABEL, WEIGHT_BODY},
     typography::label,
@@ -72,6 +73,7 @@ pub(crate) fn count(text: &str, limit: u32) -> String {
 /// Several lines in a hairline frame; the count under it lights in the accent at the limit.
 #[component]
 pub fn TextArea(props: TextAreaProps, cx: Scope<TextAreaEvent>) -> impl IntoElement {
+    let spoken = named(props.label);
     let metric = move || metrics(props.size.get());
     let grows = move || props.variant.get() == TextAreaVariant::AutoGrow;
     let limit = move || props.max_length.get();
@@ -82,7 +84,7 @@ pub fn TextArea(props: TextAreaProps, cx: Scope<TextAreaEvent>) -> impl IntoElem
         .placeholder(move || props.placeholder.get().to_string())
         .placeholder_color(move || resolve(theme().muted_foreground))
         .caret_color(move || resolve(theme().primary))
-        .optional_label(move || Some(props.label.get()))
+        .optional_label(move || Some(spoken()))
         .max_length(move || if limit() == 0 { u32::MAX } else { limit() })
         .readonly(props.disabled)
         .disabled(props.disabled)

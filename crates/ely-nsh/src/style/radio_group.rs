@@ -5,6 +5,7 @@ use nsh_core::prelude::*;
 
 use super::{
     adapt::touch_target,
+    form_field::named,
     tokens::{
         FONT_MONO, FONT_SANS, LABEL_TRACKING, LINE, RADIUS, SPACE_SMALL, Size, WEIGHT_BODY,
         WEIGHT_LABEL, focus_ring,
@@ -68,6 +69,7 @@ fn metrics(size: Size) -> (f32, f32) {
 /// NSH's radio group takes no name, so the column around it carries it. The set is one keyboard stop: arrows move and choose, as NSH's radio group does.
 #[component]
 pub fn RadioGroup(props: RadioGroupProps, cx: Scope<RadioGroupEvent>) -> impl IntoElement {
+    let spoken = named(props.label);
     let card = props.variant.get_untracked() == RadioGroupVariant::Card;
     let metric = move || metrics(props.size.get());
     let option = move |item: ReadSignal<SharedString>, index: ReadSignal<usize>| {
@@ -168,7 +170,7 @@ pub fn RadioGroup(props: RadioGroupProps, cx: Scope<RadioGroupEvent>) -> impl In
         .flex_col()
         .gap(SPACE_SMALL)
         .role(AccessibilityRole::Group)
-        .label(props.label)
+        .label(spoken)
         .child(label(props.label))
         .child(set)
 }

@@ -7,6 +7,7 @@ use nsh_core::prelude::*;
 
 use super::{
     adapt::touch_target,
+    form_field::named,
     resolve,
     tokens::{FONT_MONO, FONT_SANS, LINE, RADIUS, Size, WEIGHT_BODY, WEIGHT_LABEL, focus_ring},
 };
@@ -78,6 +79,7 @@ fn power(side: f32, ink: Hsla) -> Painter {
 /// One Tab stop on NSH's switch (Space or Return toggles, screen readers hear on or off).
 #[component]
 pub fn Switch(props: SwitchProps, cx: Scope<SwitchEvent>) -> impl IntoElement {
+    let spoken = named(props.label);
     let variant = props.variant.get_untracked();
     let on = move || props.checked.get();
     let metric = move || metrics(props.size.get());
@@ -223,7 +225,7 @@ pub fn Switch(props: SwitchProps, cx: Scope<SwitchEvent>) -> impl IntoElement {
     let control = nsh_base::switch()
         .checked(on)
         .disabled(props.disabled)
-        .accessibility_label(move || Some(props.label.get()))
+        .accessibility_label(move || Some(spoken()))
         .on_change(move |next: &bool| cx.emit(SwitchEvent::Change(*next)))
         .track_class(Some(SharedString::from("hidden")))
         .flex_row()

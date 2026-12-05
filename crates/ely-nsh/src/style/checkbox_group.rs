@@ -6,6 +6,7 @@ use nsh_core::prelude::*;
 use super::{
     checkbox::{check_row, mark, metrics},
     chip_select::flip,
+    form_field::named,
     tokens::{
         FONT_MONO, FONT_SANS, LABEL_TRACKING, LINE, RADIUS, SPACE_SMALL, Size, WEIGHT_LABEL,
         focus_ring,
@@ -69,6 +70,7 @@ pub(crate) fn coverage(options: &[SharedString], value: &[SharedString]) -> (boo
 /// Each item is its own Tab stop (NSH's checkbox: Space toggles).
 #[component]
 pub fn CheckboxGroup(props: CheckboxGroupProps, cx: Scope<CheckboxGroupEvent>) -> impl IntoElement {
+    let spoken = named(props.label);
     let variant = props.variant.get_untracked();
     let press = move |item: SharedString| {
         cx.emit(CheckboxGroupEvent::Change(flip(
@@ -166,7 +168,7 @@ pub fn CheckboxGroup(props: CheckboxGroupProps, cx: Scope<CheckboxGroupEvent>) -
     let head = if variant == CheckboxGroupVariant::Nested {
         let covered = move || coverage(&props.options.get(), &props.value.get());
         check_row(
-            move || props.label.get(),
+            spoken,
             move || covered().0,
             move || covered().1,
             props.size,
@@ -187,7 +189,7 @@ pub fn CheckboxGroup(props: CheckboxGroupProps, cx: Scope<CheckboxGroupEvent>) -
         .flex_col()
         .gap(SPACE_SMALL)
         .role(AccessibilityRole::Group)
-        .label(props.label)
+        .label(spoken)
         .child(head)
         .child(items)
 }

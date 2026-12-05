@@ -3,6 +3,7 @@
 pub mod codes;
 pub mod dialog;
 pub mod drag;
+pub mod form;
 pub mod intent;
 pub(crate) mod keys;
 pub mod mask;

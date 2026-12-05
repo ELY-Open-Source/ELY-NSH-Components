@@ -5,6 +5,7 @@ use nsh_core::{element::is_desktop, prelude::*};
 
 use super::{
     adapt::{touch_height, touch_target},
+    form_field::named,
     glyph::{Glyph, paint},
     icon_button::icon_button,
     resolve,
@@ -69,6 +70,7 @@ pub(crate) fn without(values: &[SharedString], item: &SharedString) -> Vec<Share
 /// A field in a hairline frame; the list opens under it on desktops and as a sheet on phones.
 #[component]
 pub fn Combobox(props: ComboboxProps, cx: Scope<ComboboxEvent>) -> impl IntoElement {
+    let spoken = named(props.label);
     let multi = move || props.variant.get() == ComboboxVariant::Multi;
     let metric = move || metrics(props.size.get());
     let (popup, row) = list_classes(is_desktop());
@@ -144,7 +146,7 @@ pub fn Combobox(props: ComboboxProps, cx: Scope<ComboboxEvent>) -> impl IntoElem
         .value(move || Some(props.value.get()))
         .placeholder(move || Some(props.placeholder.get()))
         .disabled(props.disabled)
-        .accessibility_label(move || Some(props.label.get()))
+        .accessibility_label(move || Some(spoken()))
         .offset(px(4.0))
         .popup_class(Some(SharedString::from(popup)))
         .item_class(Some(SharedString::from(row)))

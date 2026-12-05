@@ -7,6 +7,7 @@ use nsh_core::element::is_desktop;
 
 use super::{
     adapt::{TOUCH_TARGET, field_height},
+    form_field::named,
     glyph::{Glyph, paint},
     resolve,
     tokens::{FONT_MONO, LINE, RADIUS, SPACE_SMALL, Size},
@@ -88,6 +89,7 @@ fn signs(variant: NumberFieldVariant, unit: SharedString) -> (SharedString, Shar
 /// NSH's NumberInput owns typing, keys, its step buttons and the screen reader's steps; a Stepper shows those buttons, 44 pt wide off desktop, with a glyph over each that ignores pointers.
 #[component]
 pub fn NumberField(props: NumberFieldProps, cx: Scope<NumberFieldEvent>) -> impl IntoElement {
+    let spoken = named(props.label);
     let metric = move || metrics(props.size.get());
     let stepper = move || props.variant.get() == NumberFieldVariant::Stepper;
     let sign = move |before: bool| {
@@ -153,7 +155,7 @@ pub fn NumberField(props: NumberFieldProps, cx: Scope<NumberFieldEvent>) -> impl
         .min(props.min)
         .max(props.max)
         .step(props.step)
-        .accessibility_label(move || Some(props.label.get()))
+        .accessibility_label(move || Some(spoken()))
         .flex_row()
         .flex_1()
         .min_w_0()

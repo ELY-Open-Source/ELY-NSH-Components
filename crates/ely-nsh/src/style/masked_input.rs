@@ -5,6 +5,7 @@ use nsh_core::{element::input, prelude::*};
 
 use super::{
     adapt::touch_height,
+    form_field::named,
     resolve,
     tokens::{FONT_MONO, LINE, RADIUS, SPACE_SMALL, Size, WEIGHT_VALUE, focus_ring},
     typography::label,
@@ -49,6 +50,8 @@ pub enum MaskedInputEvent {
     Change(SharedString),
     /// Every slot is filled: the formatted text.
     Complete(SharedString),
+    /// Return was pressed in it: the formatted text.
+    Submit(SharedString),
 }
 
 /// Height, padding and text size of each step.
@@ -63,6 +66,7 @@ fn metrics(size: Size) -> (f32, f32, f32) {
 /// A field that formats as it is typed: each change is read against the formatted value, literals appear as the digits reach them.
 #[component]
 pub fn MaskedInput(props: MaskedInputProps, cx: Scope<MaskedInputEvent>) -> impl IntoElement {
+    let spoken = named(props.label);
     let metric = move || metrics(props.size.get());
     let filled = move || {
         let pattern = props.pattern.get();
@@ -74,7 +78,7 @@ pub fn MaskedInput(props: MaskedInputProps, cx: Scope<MaskedInputEvent>) -> impl
         .placeholder(move || mask::hint(&props.pattern.get()))
         .placeholder_color(move || resolve(theme().muted_foreground))
         .caret_color(move || resolve(theme().primary))
-        .optional_label(move || Some(props.label.get()))
+        .optional_label(move || Some(spoken()))
         .keyboard_type(KeyboardType::Number)
         .auto_correct(false)
         .max_length(move || props.pattern.get().chars().count() as u32)
@@ -101,6 +105,7 @@ pub fn MaskedInput(props: MaskedInputProps, cx: Scope<MaskedInputEvent>) -> impl
         .transition_colors()
         .duration(QUICK_MS)
         .focus(focus_ring)
+        .on_submit(move |_: &str| cx.emit(MaskedInputEvent::Submit(props.value.get_untracked())))
         .on_change(move |typed: &str| {
             let pattern = props.pattern.get_untracked();
             let digits = match mask::edit(&pattern, &props.value.get_untracked(), typed) {

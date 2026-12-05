@@ -9,6 +9,7 @@ use nsh_core::{canvas::LineCap, prelude::*};
 use super::typography::label;
 use super::{
     adapt::touch_target,
+    form_field::named,
     resolve,
     segment::Readout,
     tokens::{LINE, RADIUS_LARGE, SPACE_SMALL, Size},
@@ -146,6 +147,7 @@ fn dial(model: DragModel, range: ValueRange, dims: Dims) -> Painter {
 /// A rotary control: drag up or down, or use the arrow keys; it rests on detents.
 #[component]
 pub fn Knob(props: KnobProps, cx: Scope<KnobEvent>) -> impl IntoElement {
+    let spoken = named(props.label);
     let range = move || ValueRange::new(props.min.get(), props.max.get(), props.step.get());
     let model = DragModel::new(
         Axis::Vertical,
@@ -172,7 +174,7 @@ pub fn Knob(props: KnobProps, cx: Scope<KnobEvent>) -> impl IntoElement {
             touch_target(face),
             range,
             || TRAVEL,
-            props.label,
+            spoken,
             move || props.value.get(),
             || false,
             move |value| cx.emit(KnobEvent::Change(value)),

@@ -3,6 +3,7 @@
 use nsh_core::{element::is_desktop, prelude::*};
 
 use super::{
+    form_field::named,
     tokens::{SPACE_SMALL, Size},
     typography::label,
 };
@@ -71,6 +72,7 @@ pub(crate) fn cell_class(size: Size, desktop: bool) -> &'static str {
 /// A code in cells: typing, paste and the platforms' one-time-code autofill fill them left to right.
 #[component]
 pub fn OtpInput(props: OtpInputProps, cx: Scope<OtpInputEvent>) -> impl IntoElement {
+    let spoken = named(props.label);
     let pin = move || props.variant.get() == OtpInputVariant::Pin;
     let code = nsh_base::otp_input()
         .length(props.length)
@@ -78,7 +80,7 @@ pub fn OtpInput(props: OtpInputProps, cx: Scope<OtpInputEvent>) -> impl IntoElem
         .masked(pin)
         .disabled(props.disabled)
         .groups(move || if pin() { 1_u32 } else { 2 })
-        .accessibility_label(move || Some(props.label.get()))
+        .accessibility_label(move || Some(spoken()))
         .cell_class(move || {
             Some(SharedString::from(cell_class(
                 props.size.get(),

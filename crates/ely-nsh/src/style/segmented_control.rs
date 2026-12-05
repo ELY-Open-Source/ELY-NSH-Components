@@ -6,6 +6,7 @@ use nsh_core::prelude::*;
 use super::{
     adapt::touch_target,
     button::metrics,
+    form_field::named,
     tokens::{FONT_MONO, LINE, RADIUS, SPACE_SMALL, Size, WEIGHT_VALUE, focus_inset},
     typography::label,
 };
@@ -57,6 +58,7 @@ pub fn SegmentedControl(
     props: SegmentedControlProps,
     cx: Scope<SegmentedControlEvent>,
 ) -> impl IntoElement {
+    let spoken = named(props.label);
     let filled = move || props.variant.get() == SegmentedControlVariant::Default;
     let metric = move || metrics(props.size.get());
     let segment = move |item: ReadSignal<SharedString>, index: ReadSignal<usize>| {
@@ -133,7 +135,7 @@ pub fn SegmentedControl(
         .flex_col()
         .gap(SPACE_SMALL)
         .role(AccessibilityRole::Group)
-        .label(props.label)
+        .label(spoken)
         .child(label(props.label))
         .child(row)
 }

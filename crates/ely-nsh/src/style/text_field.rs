@@ -5,6 +5,7 @@ use nsh_core::{AutoFill, element::input, prelude::*};
 
 use super::{
     adapt::field_height,
+    form_field::named,
     glyph::{Glyph, paint},
     icon_button::icon_button,
     resolve,
@@ -111,6 +112,7 @@ pub fn TextField(props: TextFieldProps, cx: Scope<TextFieldEvent>) -> impl IntoE
         canvas(move || paint(Glyph::Search, metric().2, resolve(theme().muted_foreground)))
             .size(move || px(metric().2))
     };
+    let spoken = named(props.label);
     let field = input()
         .flex_1()
         .min_w_0()
@@ -119,7 +121,7 @@ pub fn TextField(props: TextFieldProps, cx: Scope<TextFieldEvent>) -> impl IntoE
         .placeholder(move || props.placeholder.get().to_string())
         .placeholder_color(move || resolve(theme().muted_foreground))
         .caret_color(move || resolve(theme().primary))
-        .optional_label(move || Some(props.label.get()))
+        .optional_label(move || Some(spoken()))
         .masked(move || is(TextFieldVariant::Password) && !revealed.get())
         .keyboard_type(move || keyboard(variant()).0)
         .auto_fill(move || keyboard(variant()).1)
@@ -145,6 +147,11 @@ pub fn TextField(props: TextFieldProps, cx: Scope<TextFieldEvent>) -> impl IntoE
         .text_color(move || theme().foreground)
         .on_change(move |t: &str| cx.emit(TextFieldEvent::Change(t.to_owned().into())))
         .on_submit(move |t: &str| cx.emit(TextFieldEvent::Submit(t.to_owned().into())));
+    let field = if props.variant.get_untracked() == TextFieldVariant::Search {
+        field.role(AccessibilityRole::Search)
+    } else {
+        field
+    };
     let reveal = move || {
         icon_button()
             .glyph(move || {

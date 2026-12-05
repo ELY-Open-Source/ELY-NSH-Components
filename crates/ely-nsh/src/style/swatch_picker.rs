@@ -5,6 +5,7 @@ use nsh_core::prelude::*;
 
 use super::{
     adapt::touch_target,
+    form_field::named,
     glyph::{Glyph, paint},
     resolve,
     tokens::{LINE, SPACE_SMALL, Size, focus_ring},
@@ -75,6 +76,7 @@ pub fn ColorSwatchPicker(
     props: ColorSwatchPickerProps,
     cx: Scope<ColorSwatchPickerEvent>,
 ) -> impl IntoElement {
+    let spoken = named(props.label);
     let icons = props.variant.get_untracked() == ColorSwatchPickerVariant::Icon;
     let cell = move |item: ReadSignal<SharedString>, index: ReadSignal<usize>| {
         let chosen = move || props.value.get() == item.get();
@@ -165,7 +167,7 @@ pub fn ColorSwatchPicker(
         .flex_col()
         .gap(SPACE_SMALL)
         .role(AccessibilityRole::Group)
-        .label(props.label)
+        .label(spoken)
         .child(label(props.label))
         .child(grid)
 }

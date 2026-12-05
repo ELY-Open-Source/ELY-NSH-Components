@@ -5,6 +5,7 @@ use nsh_core::{element::CanvasArg, geometry::Axis, prelude::*};
 
 use super::{
     adapt::touch_height,
+    form_field::named,
     resolve,
     segment::Readout,
     tokens::{FONT_MONO, LINE, RADIUS, SPACE_SMALL, Size, focus_ring},
@@ -185,6 +186,7 @@ fn readout(
 /// Each cap is its own drag target, moved by a transform bound to its drag on the UI thread; nothing lays out while it moves. A range's caps never cross, and their 44 pt targets meet at the caps' centers: Start's ends at its cap, End's begins at its.
 #[component]
 pub fn Slider(props: SliderProps, cx: Scope<SliderEvent>) -> impl IntoElement {
+    let spoken = named(props.label);
     let variant = props.variant.get_untracked();
     let (vertical, ranged) = (
         variant == SliderVariant::Vertical,
@@ -222,9 +224,8 @@ pub fn Slider(props: SliderProps, cx: Scope<SliderEvent>) -> impl IntoElement {
             (false, _) => SliderValue::Single(moved),
         }))
     };
-    let named = move |part: &'static str| {
-        move || SharedString::from(format!("{}, {part}", props.label.get()))
-    };
+    let named =
+        move |part: &'static str| move || SharedString::from(format!("{}, {part}", spoken()));
     let side = move || hit(props.size.get());
     let cap = move |model: DragModel, name: Box<dyn Fn() -> SharedString>, end: bool| {
         let clamped = if vertical {
@@ -285,7 +286,7 @@ pub fn Slider(props: SliderProps, cx: Scope<SliderEvent>) -> impl IntoElement {
                 cap(hi, Box::new(named(copy::SLIDER_END)), true),
             ]
         } else {
-            vec![cap(lo, Box::new(move || props.label.get()), false)]
+            vec![cap(lo, Box::new(spoken), false)]
         });
     let size = move || props.size.get();
     let value = view()
