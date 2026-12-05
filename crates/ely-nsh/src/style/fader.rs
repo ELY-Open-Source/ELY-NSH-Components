@@ -63,9 +63,27 @@ struct Dims {
 impl Dims {
     fn of(size: Size) -> Self {
         match size {
-            Size::Small => Dims { width: 44.0, travel: 120.0, cap_w: 28.0, cap_h: 16.0, digit: 12.0 },
-            Size::Default => Dims { width: 48.0, travel: 160.0, cap_w: 36.0, cap_h: 20.0, digit: 16.0 },
-            Size::Large => Dims { width: 56.0, travel: 240.0, cap_w: 44.0, cap_h: 24.0, digit: 24.0 },
+            Size::Small => Dims {
+                width: 44.0,
+                travel: 120.0,
+                cap_w: 28.0,
+                cap_h: 16.0,
+                digit: 12.0,
+            },
+            Size::Default => Dims {
+                width: 48.0,
+                travel: 160.0,
+                cap_w: 36.0,
+                cap_h: 20.0,
+                digit: 16.0,
+            },
+            Size::Large => Dims {
+                width: 56.0,
+                travel: 240.0,
+                cap_w: 44.0,
+                cap_h: 24.0,
+                digit: 24.0,
+            },
         }
     }
 
@@ -85,7 +103,9 @@ fn slide(model: DragModel, range: ValueRange, d: Dims) -> Painter {
     let ink = model
         .held
         .interpolate_colors(&[0.0, 1.0], &[resolve(t.foreground), resolve(t.primary)]);
-    let mut p = Painter::new().line_width(LINE).stroke_color(resolve(t.muted_foreground));
+    let mut p = Painter::new()
+        .line_width(LINE)
+        .stroke_color(resolve(t.muted_foreground));
     for at in range.ticks() {
         let ty = bottom - at * d.travel;
         let long = at == 0.0 || at == 0.5 || at == 1.0;
@@ -126,7 +146,11 @@ pub fn Fader(props: FaderProps, cx: Scope<FaderEvent>) -> impl IntoElement {
     let range = move || ValueRange::new(props.min.get(), props.max.get(), props.step.get());
     let dims = move || Dims::of(props.size.get());
     let travel = move || dims().travel;
-    let model = DragModel::new(untracked(range), untracked(travel), props.value.get_untracked());
+    let model = DragModel::new(
+        untracked(range),
+        untracked(travel),
+        props.value.get_untracked(),
+    );
     effect(move || {
         let (range, travel) = (range(), travel());
         let value = range.snap(props.value.get());
@@ -169,7 +193,13 @@ pub fn Fader(props: FaderProps, cx: Scope<FaderEvent>) -> impl IntoElement {
                 let value = model
                     .fraction(range, d.travel)
                     .interpolate(&[0.0, 1.0], &[range.min() as f32, range.max() as f32]);
-                Readout::of(range, d.digit).draw(Painter::new(), &value, 0.0, 0.0, theme().foreground)
+                Readout::of(range, d.digit).draw(
+                    Painter::new(),
+                    &value,
+                    0.0,
+                    0.0,
+                    theme().foreground,
+                )
             })
             .w(move || px(Readout::of(range(), dims().digit).width()))
             .h(move || px(dims().digit)),

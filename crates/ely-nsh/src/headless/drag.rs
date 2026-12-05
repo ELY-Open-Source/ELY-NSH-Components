@@ -150,8 +150,14 @@ impl DragModel {
                 })
             })
             .accessibility_actions(vec![
-                AccessibilityActionDef { name: "increment".into(), label: None },
-                AccessibilityActionDef { name: "decrement".into(), label: None },
+                AccessibilityActionDef {
+                    name: "increment".into(),
+                    label: None,
+                },
+                AccessibilityActionDef {
+                    name: "decrement".into(),
+                    label: None,
+                },
             ])
             .on_accessibility_action(move |name: &str| match name {
                 "increment" => step(Key::Up),

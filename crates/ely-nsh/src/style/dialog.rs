@@ -105,7 +105,11 @@ pub fn Dialog(props: DialogProps, cx: Scope<DialogEvent>) -> impl IntoElement {
             .focusable(false)
             .on_press(close);
         let stage = view().flex_1().items_center();
-        let stage = if desktop { stage.justify_center().p(SPACE) } else { stage.justify_end() };
+        let stage = if desktop {
+            stage.justify_center().p(SPACE)
+        } else {
+            stage.justify_end()
+        };
         nsh_base::dialog()
             .animation(ModalAnimation::None)
             .close_on_escape(false)

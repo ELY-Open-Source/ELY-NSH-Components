@@ -67,9 +67,21 @@ struct Dims {
 impl Dims {
     fn of(size: Size) -> Self {
         match size {
-            Size::Small => Dims { body: 40.0, ring: 12.0, digit: 12.0 },
-            Size::Default => Dims { body: 56.0, ring: 16.0, digit: 16.0 },
-            Size::Large => Dims { body: 88.0, ring: 20.0, digit: 24.0 },
+            Size::Small => Dims {
+                body: 40.0,
+                ring: 12.0,
+                digit: 12.0,
+            },
+            Size::Default => Dims {
+                body: 56.0,
+                ring: 16.0,
+                digit: 16.0,
+            },
+            Size::Large => Dims {
+                body: 88.0,
+                ring: 20.0,
+                digit: 24.0,
+            },
         }
     }
 
@@ -161,16 +173,26 @@ pub fn Knob(props: KnobProps, cx: Scope<KnobEvent>) -> impl IntoElement {
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(move || theme().muted_foreground),
         )
-        .child(model.bind(face, range, || TRAVEL, props.label, move |value| {
-            cx.emit(KnobEvent::Change(value))
-        }))
+        .child(model.bind(
+            face,
+            range,
+            || TRAVEL,
+            props.label,
+            move |value| cx.emit(KnobEvent::Change(value)),
+        ))
         .child(
             canvas(move || {
                 let range = range();
                 let value = model
                     .fraction(range, TRAVEL)
                     .interpolate(&[0.0, 1.0], &[range.min() as f32, range.max() as f32]);
-                Readout::of(range, dims().digit).draw(Painter::new(), &value, 0.0, 0.0, theme().foreground)
+                Readout::of(range, dims().digit).draw(
+                    Painter::new(),
+                    &value,
+                    0.0,
+                    0.0,
+                    theme().foreground,
+                )
             })
             .w(move || px(Readout::of(range(), dims().digit).width()))
             .h(move || px(dims().digit)),

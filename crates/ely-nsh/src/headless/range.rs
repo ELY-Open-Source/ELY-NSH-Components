@@ -17,15 +17,24 @@ pub struct ValueRange {
 
 fn decimals(x: f64) -> u32 {
     let text = x.abs().to_string();
-    text.split_once('.').map_or(0, |(_, d)| d.len().min(MAX_DECIMALS)) as u32
+    text.split_once('.')
+        .map_or(0, |(_, d)| d.len().min(MAX_DECIMALS)) as u32
 }
 
 impl ValueRange {
     /// A valid range: a non-finite `min` is 0, a `max` below `min` is `min`, a step that is not positive is none.
     pub fn new(min: f64, max: f64, step: f64) -> Self {
         let min = if min.is_finite() { min } else { 0.0 };
-        let max = if max.is_finite() && max >= min { max } else { min };
-        let step = if step.is_finite() && step > 0.0 { step } else { 0.0 };
+        let max = if max.is_finite() && max >= min {
+            max
+        } else {
+            min
+        };
+        let step = if step.is_finite() && step > 0.0 {
+            step
+        } else {
+            0.0
+        };
         Self { min, max, step }
     }
 
@@ -38,7 +47,11 @@ impl ValueRange {
     }
 
     pub fn clamp(&self, v: f64) -> f64 {
-        if v.is_nan() { self.min } else { v.clamp(self.min, self.max) }
+        if v.is_nan() {
+            self.min
+        } else {
+            v.clamp(self.min, self.max)
+        }
     }
 
     /// The nearest value the range takes: `min` plus whole steps, or `max`, rounded to the step's decimals.
@@ -78,12 +91,20 @@ impl ValueRange {
     }
 
     pub fn value_at(&self, fraction: f32) -> f64 {
-        let f = if fraction.is_nan() { 0.0 } else { fraction.clamp(0.0, 1.0) };
+        let f = if fraction.is_nan() {
+            0.0
+        } else {
+            fraction.clamp(0.0, 1.0)
+        };
         self.min + f64::from(f) * (self.max - self.min)
     }
 
     pub fn key_step(&self) -> f64 {
-        if self.step > 0.0 { self.step } else { (self.max - self.min) * FREE_STEP }
+        if self.step > 0.0 {
+            self.step
+        } else {
+            (self.max - self.min) * FREE_STEP
+        }
     }
 
     pub fn page_step(&self) -> f64 {
@@ -100,7 +121,9 @@ impl ValueRange {
         if whole == 0 || whole >= MAX_DETENTS {
             return Vec::new();
         }
-        let mut out: Vec<f32> = (0..=whole).map(|k| (k as f64 * self.step / span) as f32).collect();
+        let mut out: Vec<f32> = (0..=whole)
+            .map(|k| (k as f64 * self.step / span) as f32)
+            .collect();
         if span - whole as f64 * self.step > self.step * 1e-6 {
             out.push(1.0);
         }
@@ -123,7 +146,10 @@ impl ValueRange {
         if detents.len() < 2 {
             return (vec![-travel, 0.0], vec![1.0, 0.0]);
         }
-        let gap = detents.windows(2).map(|w| w[1] - w[0]).fold(f32::MAX, f32::min);
+        let gap = detents
+            .windows(2)
+            .map(|w| w[1] - w[0])
+            .fold(f32::MAX, f32::min);
         let half = FLAT * gap / 2.0;
         let (mut xs, mut ys) = (Vec::new(), Vec::new());
         for &detent in detents.iter().rev() {
@@ -209,14 +235,20 @@ mod tests {
         assert_eq!(xs.len(), ys.len());
         assert_eq!((xs[0], ys[0]), (-240.0, 1.0));
         assert_eq!((*xs.last().unwrap(), *ys.last().unwrap()), (0.0, 0.0));
-        assert!(ys.chunks(2).all(|pair| pair.len() < 2 || pair[0] == pair[1]));
+        assert!(
+            ys.chunks(2)
+                .all(|pair| pair.len() < 2 || pair[0] == pair[1])
+        );
     }
 
     #[test]
     fn ticks_follow_detents_or_tenths() {
         assert_eq!(percent().ticks().len(), 11);
         assert_eq!(ValueRange::new(0.0, 100.0, 1.0).ticks().len(), 11);
-        assert_eq!(ValueRange::new(0.0, 100.0, 25.0).ticks(), vec![0.0, 0.25, 0.5, 0.75, 1.0]);
+        assert_eq!(
+            ValueRange::new(0.0, 100.0, 25.0).ticks(),
+            vec![0.0, 0.25, 0.5, 0.75, 1.0]
+        );
     }
 
     #[test]

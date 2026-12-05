@@ -28,7 +28,12 @@ impl Sweep {
                 if still || !rate.is_finite() || rate <= 0.0 {
                     return;
                 }
-                let sweep = Animation::timing(&phase, 1.0, Timing::new((1000.0 / rate) as f32, Easing::Linear)).looped(None);
+                let sweep = Animation::timing(
+                    &phase,
+                    1.0,
+                    Timing::new((1000.0 / rate) as f32, Easing::Linear),
+                )
+                .looped(None);
                 let _ = sweep.start();
                 *running.borrow_mut() = Some(sweep);
             }
@@ -49,7 +54,13 @@ pub fn samples(raw: &[f64]) -> Vec<f32> {
     }
     raw.iter()
         .take(MAX_SAMPLES)
-        .map(|&s| if s.is_finite() { s.clamp(-1.0, 1.0) as f32 } else { 0.0 })
+        .map(|&s| {
+            if s.is_finite() {
+                s.clamp(-1.0, 1.0) as f32
+            } else {
+                0.0
+            }
+        })
         .collect()
 }
 
@@ -73,7 +84,10 @@ mod tests {
 
     #[test]
     fn samples_are_finite_clamped_and_capped() {
-        assert_eq!(samples(&[0.5, f64::NAN, 3.0, -9.0, f64::INFINITY]), vec![0.5, 0.0, 1.0, -1.0, 0.0]);
+        assert_eq!(
+            samples(&[0.5, f64::NAN, 3.0, -9.0, f64::INFINITY]),
+            vec![0.5, 0.0, 1.0, -1.0, 0.0]
+        );
         assert_eq!(samples(&vec![0.1; 900]).len(), MAX_SAMPLES);
     }
 

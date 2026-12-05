@@ -65,12 +65,15 @@ mod tests {
 
     #[test]
     fn radii_stay_at_or_under_eight() {
-        assert!(RADIUS.0 <= 8.0 && RADIUS_LARGE.0 <= 8.0);
+        const { assert!(RADIUS.0 <= 8.0 && RADIUS_LARGE.0 <= 8.0) };
     }
 
     #[test]
     fn spacing_is_one_and_a_half_regular() {
-        assert_eq!([SPACE_SMALL.0, SPACE.0, SPACE_LARGE.0], [8.0 * 1.5, 16.0 * 1.5, 24.0 * 1.5]);
+        assert_eq!(
+            [SPACE_SMALL.0, SPACE.0, SPACE_LARGE.0],
+            [8.0 * 1.5, 16.0 * 1.5, 24.0 * 1.5]
+        );
     }
 
     #[test]

@@ -28,7 +28,8 @@ impl Readout {
     /// Room for every value of `range` once rounded to its display decimals, with a sign cell when it goes negative.
     pub fn of(range: ValueRange, height: f32) -> Self {
         let decimals = range.display_decimals();
-        let shown = (range.min().abs().max(range.max().abs()) * 10f64.powi(decimals as i32)).round();
+        let shown =
+            (range.min().abs().max(range.max().abs()) * 10f64.powi(decimals as i32)).round();
         Readout {
             digits: (shown.max(1.0).log10().floor() as u32 + 1).max(decimals + 1),
             decimals,
@@ -59,11 +60,20 @@ impl Readout {
     }
 
     /// Draws the readout of `value` at (`x`, `y`); unlit segments keep a faint trace.
-    pub fn draw(&self, mut p: Painter, value: &AnimatedNode, x: f32, y: f32, lit: AdaptiveColor) -> Painter {
+    pub fn draw(
+        &self,
+        mut p: Painter,
+        value: &AnimatedNode,
+        x: f32,
+        y: f32,
+        lit: AdaptiveColor,
+    ) -> Painter {
         let lit = super::resolve(lit);
         let unlit = lit.opacity(0.08);
         let scaled = value.mul(10f32.powi(self.decimals as i32));
-        let magnitude = scaled.interpolate(&[-BIG, 0.0, BIG], &[BIG, 0.0, BIG]).add(0.5);
+        let magnitude = scaled
+            .interpolate(&[-BIG, 0.0, BIG], &[BIG, 0.0, BIG])
+            .add(0.5);
         let whole = magnitude.sub(&magnitude.modulo(1.0));
         let pitch = self.cell() + self.gap();
         if self.signed {
@@ -76,7 +86,8 @@ impl Readout {
             let power = 10f32.powi(place as i32);
             let shifted = whole.div(power);
             let digit = shifted.sub(&shifted.modulo(1.0)).modulo(10.0);
-            let shown = (place > self.decimals).then(|| whole.interpolate(&[power - 1.0, power], &[0.0, 1.0]));
+            let shown = (place > self.decimals)
+                .then(|| whole.interpolate(&[power - 1.0, power], &[0.0, 1.0]));
             let cx = first + i as f32 * pitch;
             for (s, table) in SEGMENTS.iter().enumerate() {
                 let base = digit.interpolate(&DIGITS, table);
@@ -88,9 +99,12 @@ impl Readout {
             }
             if self.decimals > 0 && place == self.decimals {
                 let t = self.thick();
-                p = p
-                    .fill_color(lit)
-                    .fill_rect(cx + self.cell() + (self.gap() - t) / 2.0, y + self.height - t, t, t);
+                p = p.fill_color(lit).fill_rect(
+                    cx + self.cell() + (self.gap() - t) / 2.0,
+                    y + self.height - t,
+                    t,
+                    t,
+                );
             }
         }
         p
@@ -130,7 +144,9 @@ mod tests {
 
     #[test]
     fn each_digit_lights_its_segments() {
-        let lit: Vec<usize> = (0..10).map(|d| SEGMENTS.iter().filter(|s| s[d] == 1.0).count()).collect();
+        let lit: Vec<usize> = (0..10)
+            .map(|d| SEGMENTS.iter().filter(|s| s[d] == 1.0).count())
+            .collect();
         assert_eq!(lit, vec![6, 2, 5, 5, 4, 5, 6, 3, 7, 6]);
     }
 
@@ -155,7 +171,12 @@ mod tests {
 
     #[test]
     fn widths_follow_cells_and_gaps() {
-        let r = Readout { digits: 3, decimals: 0, signed: false, height: 16.0 };
+        let r = Readout {
+            digits: 3,
+            decimals: 0,
+            signed: false,
+            height: 16.0,
+        };
         assert_eq!(r.width(), 3.0 * 8.0 + 2.0 * 4.0);
         let s = Readout { signed: true, ..r };
         assert_eq!(s.width(), 4.0 * 8.0 + 3.0 * 4.0);

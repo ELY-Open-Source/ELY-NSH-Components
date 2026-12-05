@@ -25,6 +25,8 @@ Host addresses and credentials never enter the repository. The local SSH setup l
 
 Toolchain: Rust pinned by `rust-toolchain.toml`; nsh v0.4.0 in `.tools/nsh` (checksum-verified release archive).
 
+Rust checks before each commit: `cargo fmt --all --check`, `cargo clippy -p ely-nsh --all-targets -- -D warnings`, `cargo test -p ely-nsh`.
+
 ```powershell
 $nsh = ".tools\nsh\bin\nsh.exe"
 & $nsh test <app> --target windows --fps -v                 # tests in a Win32 window, frame readings once a second

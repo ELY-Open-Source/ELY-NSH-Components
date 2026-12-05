@@ -52,9 +52,18 @@ struct Dims {
 impl Dims {
     fn of(size: Size) -> Self {
         match size {
-            Size::Small => Dims { width: 192.0, height: 96.0 },
-            Size::Default => Dims { width: 256.0, height: 128.0 },
-            Size::Large => Dims { width: 384.0, height: 192.0 },
+            Size::Small => Dims {
+                width: 192.0,
+                height: 96.0,
+            },
+            Size::Default => Dims {
+                width: 256.0,
+                height: 128.0,
+            },
+            Size::Large => Dims {
+                width: 384.0,
+                height: 192.0,
+            },
         }
     }
 }
@@ -66,7 +75,9 @@ fn period(samples: &[f32], center: f32, amplitude: f32) -> (Vec<f32>, Vec<f32>) 
     }
     let n = samples.len();
     let xs = (0..=n).map(|k| k as f32 / n as f32).collect();
-    let ys = (0..=n).map(|k| center - samples[k % n] * amplitude).collect();
+    let ys = (0..=n)
+        .map(|k| center - samples[k % n] * amplitude)
+        .collect();
     (xs, ys)
 }
 
@@ -81,15 +92,26 @@ fn graticule(mut p: Painter, d: Dims, faint: Hsla, axis: Hsla) -> Painter {
         let y = (j as f32 * cell_h).round() + 0.5;
         p = p.begin_path().move_to(0.0, y).line_to(d.width, y).stroke();
     }
-    let (mx, my) = ((d.width / 2.0).round() + 0.5, (d.height / 2.0).round() + 0.5);
+    let (mx, my) = (
+        (d.width / 2.0).round() + 0.5,
+        (d.height / 2.0).round() + 0.5,
+    );
     p = p.stroke_color(axis);
     for k in 0..=(COLUMNS * 5) {
         let x = (k as f32 * cell_w / 5.0).round() + 0.5;
-        p = p.begin_path().move_to(x, my - 2.0).line_to(x, my + 2.0).stroke();
+        p = p
+            .begin_path()
+            .move_to(x, my - 2.0)
+            .line_to(x, my + 2.0)
+            .stroke();
     }
     for k in 0..=(ROWS * 5) {
         let y = (k as f32 * cell_h / 5.0).round() + 0.5;
-        p = p.begin_path().move_to(mx - 2.0, y).line_to(mx + 2.0, y).stroke();
+        p = p
+            .begin_path()
+            .move_to(mx - 2.0, y)
+            .line_to(mx + 2.0, y)
+            .stroke();
     }
     p
 }
@@ -108,7 +130,11 @@ fn screen(phase: AnimatedValue, samples: &[f32], cycles: f32, d: Dims) -> Painte
     for i in 0..points {
         let at = i as f32 / (points - 1) as f32;
         let y = phase.add(at * cycles).modulo(1.0).interpolate(&xs, &ys);
-        p = if i == 0 { p.move_to(0.0, &y) } else { p.line_to(at * d.width, &y) };
+        p = if i == 0 {
+            p.move_to(0.0, &y)
+        } else {
+            p.line_to(at * d.width, &y)
+        };
     }
     p.stroke()
 }
@@ -140,7 +166,12 @@ pub fn Oscilloscope(props: OscilloscopeProps) -> impl IntoElement {
                 .child(
                     canvas(move || {
                         let samples = oscilloscope::samples(&props.samples.get());
-                        screen(sweep.phase, &samples, oscilloscope::cycles(props.cycles.get()), dims())
+                        screen(
+                            sweep.phase,
+                            &samples,
+                            oscilloscope::cycles(props.cycles.get()),
+                            dims(),
+                        )
                     })
                     .w(move || px(dims().width))
                     .h(move || px(dims().height)),
