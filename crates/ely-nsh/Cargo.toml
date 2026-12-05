@@ -1,0 +1,11 @@
+[package]
+name = "ely-nsh"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+nsh-core.workspace = true
+nsh-base.workspace = true
