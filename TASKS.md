@@ -61,6 +61,7 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 - A45 无窗口的 `nsh test`（不带 `--target`）算单元测试：NSH 的 headless 运行用真实引擎（同一响应式图、渲染器、布局与列表虚拟化，QuickJS），无窗口、无设备、不抢前台，A35 的理由（设备缺陷 A32/A34、抢前台的窗口）不适用；带 `--target` 的运行仍等 §8。advisor (b) 建议向用户确认；按规则不提问，取此解释继续（2026-12-05）。各应用的 `App.test.tsx` 在开发期每条提交前跑。
 - A46 运行时换主题（T3.2）：NSH v0.4.0 的 `set_tokens` 要在组件的响应式运行时里调用，`ModuleCx` 没有对应方法，模块的同步函数在 TSX 调用里运行时没有该运行时（headless 实测 panic `no reactive runtime`）。`Themes.set` 因此是 `async` 模块函数：NSH 把它作为任务在运行时里跑，TSX 得到 Promise，未知 id 拒绝。非 Omarchy 环境跟随系统 light/dark：NSH 的外观默认 `System`，主题每个 token 都有 light/dark 两值，gallery 的外观默认 system。
 - A47 快照与对比度（T2.9，`tools/snapshots/snap.py`）：每个 target 一次运行，manifest 里每个组件一个测试，单独挂载其 gallery demo（`apps/gallery/.nsh/snap/<Name>.tsx`），用 NSH `host.on` 收到测试的 `app.host.send("theme", id)` 后调 `Themes.set`，每个主题 × light/dark 截一张图；所以每个 target 的截图同时覆盖验收 #4（六个 target）与 #5（全部主题）。Omarchy 动态主题在 T4 加入。截图是产物，存 `.nsh/snapshots/<target>/<Name>/<theme>-<scheme>.png`（已忽略：2640 × 20 张/target 不入 git，CI 上传为 artifact，见 T8.4）；仓库保存 `docs/snapshots/<target>.json`：每张图的 sha256 与对比度结果。对比度按真实像素判定：fixture 在每次 token 变化时打印 NSH 解析后的调色板（`token()`），以及 `Themes.floors()`（`themes.rs` 的 TEXT 4.5 与 GRAPHICS 3 对，唯一来源）；像素与某 token 的不透明颜色每通道相差 ≤ 3 即归为该 token，抗锯齿像素不计；floors 里列在前的是前景、列在后的是底；前景像素中距某底色 ≤ 2px 的至少 4 个即算“画在该底上”，比值低于该前景的最高 floor 即失败——没列出的前景/底组合也按前景的 floor 判。图里找不到 background 或任何前景色（色彩管理改了颜色、调色板不对）即失败，不静默通过。比值按 WCAG 相对亮度计算（与 NSH `Hsla::contrast_ratio` 同式）。截图要真实 target（headless 不绘制），按 A35 在 §8 运行；headless 已验证到截图前的全部链路（floors、主题 id、每个主题的调色板、`host.send` 换主题）。
+- A48 Omarchy 读取（T4.1，`crates/ely-nsh/src/omarchy.rs`）：识别 = Linux 且 PATH 上有 `omarchy`（主机上 `/usr/share/omarchy/bin`）。主题名用 `omarchy theme current`（读 `theme.name` 并转成显示名，如 Tokyo Night），配色用 `omarchy-theme-color --all`（`key<TAB>value`，已按 Omarchy 自己的别名与回退规则解析，含 `mode`）；取 7 个键：background、foreground、accent、muted、selection、lighter_background、dark_foreground，都要是 `#rrggbb`，缺键、非十六进制、`mode` 不是 light/dark、名称为空或 Unknown 都报错（回退在 T4.2 决定）。切换完成信号文件取自已安装的 `omarchy-theme-current` 源码里的 `THEME_NAME_PATH`（展开 `$HOME`），不写死路径。读取成功记日志 `ely-nsh: omarchy theme <name> (<mode>)`。命令是同步进程调用：启动时调用；T4.3 的切换处理放到后台，不进动画路径。主机实测：`cargo test -p ely-nsh omarchy` 4/4，含真实会话读取 Tokyo Night。
 ## 0 启动
 
 - [x] T0.1 创建 public 仓库 `ELY-Open-Source/ELY-NSH-Components`；`git init`；`.gitignore`。
@@ -105,7 +106,7 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 
 ## 4 Omarchy（PRD：Omarchy）
 
-- [ ] T4.1 Linux 上识别 Omarchy；启动时 `omarchy theme current` 读取主题与配色；路径与格式以主机 `omarchy-theme-set`、`omarchy-theme-color` 源码为准，不硬编码。
+- [x] T4.1 Linux 上识别 Omarchy；启动时 `omarchy theme current` 读取主题与配色；路径与格式以主机 `omarchy-theme-set`、`omarchy-theme-color` 源码为准，不硬编码。
 - [ ] T4.2 映射为第 11 号动态主题 `omarchy`，light/dark 跟随；对比度不达标时保持色相调明度；读取失败回退最近的内置主题。
 - [ ] T4.3 inotify 监听，500ms 内所有运行中应用更新，不重启、不丢状态、不掉帧；`~/.config/omarchy/hooks/theme-set` 仅在用户开启后追加接入，不覆盖原内容；关闭跟随的设置项。
 
