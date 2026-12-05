@@ -602,6 +602,148 @@
     "test": "apps/gallery/tests/ScrubbableNumber.test.tsx"
   },
   {
+    "id": "0059",
+    "name": "Text",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/text.rs",
+    "demo": "apps/gallery/demos/Text.tsx",
+    "test": "apps/gallery/tests/Text.test.tsx"
+  },
+  {
+    "id": "0060",
+    "name": "Heading",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "Text",
+    "source": "crates/ely-nsh/src/style/text.rs",
+    "demo": "apps/gallery/demos/Heading.tsx",
+    "test": "apps/gallery/tests/Heading.test.tsx"
+  },
+  {
+    "id": "0061",
+    "name": "Label",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "Text",
+    "source": "crates/ely-nsh/src/style/text.rs",
+    "demo": "apps/gallery/demos/Label.tsx",
+    "test": "apps/gallery/tests/Label.test.tsx"
+  },
+  {
+    "id": "0062",
+    "name": "Caption",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "Text",
+    "source": "crates/ely-nsh/src/style/text.rs",
+    "demo": "apps/gallery/demos/Caption.tsx",
+    "test": "apps/gallery/tests/Caption.test.tsx"
+  },
+  {
+    "id": "0063",
+    "name": "Code",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/code.rs",
+    "demo": "apps/gallery/demos/Code.tsx",
+    "test": "apps/gallery/tests/Code.test.tsx"
+  },
+  {
+    "id": "0064",
+    "name": "CodeBlock",
+    "domain": "通用",
+    "deps": [
+      "CopyButton"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/code_block.rs",
+    "demo": "apps/gallery/demos/CodeBlock.tsx",
+    "test": "apps/gallery/tests/CodeBlock.test.tsx"
+  },
+  {
+    "id": "0065",
+    "name": "Kbd",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "Code",
+    "source": "crates/ely-nsh/src/style/code.rs",
+    "demo": "apps/gallery/demos/Kbd.tsx",
+    "test": "apps/gallery/tests/Kbd.test.tsx"
+  },
+  {
+    "id": "0066",
+    "name": "Link",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/link.rs",
+    "demo": "apps/gallery/demos/Link.tsx",
+    "test": "apps/gallery/tests/Link.test.tsx"
+  },
+  {
+    "id": "0067",
+    "name": "Blockquote",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "Text",
+    "source": "crates/ely-nsh/src/style/text.rs",
+    "demo": "apps/gallery/demos/Blockquote.tsx",
+    "test": "apps/gallery/tests/Blockquote.test.tsx"
+  },
+  {
+    "id": "0068",
+    "name": "Truncate",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "Text",
+    "source": "crates/ely-nsh/src/style/text.rs",
+    "demo": "apps/gallery/demos/Truncate.tsx",
+    "test": "apps/gallery/tests/Truncate.test.tsx"
+  },
+  {
+    "id": "0069",
+    "name": "Highlight",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/highlight.rs",
+    "demo": "apps/gallery/demos/Highlight.tsx",
+    "test": "apps/gallery/tests/Highlight.test.tsx"
+  },
+  {
+    "id": "0070",
+    "name": "NumberDisplay",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/number_display.rs",
+    "demo": "apps/gallery/demos/NumberDisplay.tsx",
+    "test": "apps/gallery/tests/NumberDisplay.test.tsx"
+  },
+  {
+    "id": "0071",
+    "name": "RelativeTime",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/relative_time.rs",
+    "demo": "apps/gallery/demos/RelativeTime.tsx",
+    "test": "apps/gallery/tests/RelativeTime.test.tsx"
+  },
+  {
+    "id": "0072",
+    "name": "MonoReadout",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "NumberDisplay",
+    "source": "crates/ely-nsh/src/style/number_display.rs",
+    "demo": "apps/gallery/demos/MonoReadout.tsx",
+    "test": "apps/gallery/tests/MonoReadout.test.tsx"
+  },
+  {
     "id": "0141",
     "name": "DataTable",
     "domain": "通用",

@@ -15,7 +15,7 @@ pub struct ValueRange {
     step: f64,
 }
 
-fn decimals(x: f64) -> u32 {
+pub(crate) fn decimals(x: f64) -> u32 {
     let text = x.abs().to_string();
     text.split_once('.')
         .map_or(0, |(_, d)| d.len().min(MAX_DECIMALS)) as u32

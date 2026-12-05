@@ -18,12 +18,15 @@ pub use style::{
         TriStateCheckbox,
     },
     chip_select::{ChipSelect, ChipSelectEvent, ChipSelectProps, ChipSelectVariant},
+    code::{Code, CodeProps, CodeVariant, Kbd},
+    code_block::{CodeBlock, CodeBlockEvent, CodeBlockProps, CodeBlockVariant},
     combobox::{Combobox, ComboboxEvent, ComboboxProps, ComboboxVariant, MultiSelect},
     copy_button::{CopyButton, CopyButtonEvent, CopyButtonProps, CopyButtonVariant},
     data_table::{DataTable, DataTableEvent, DataTableProps, DataTableVariant},
     dialog::{Dialog, DialogEvent, DialogProps, DialogVariant},
     fader::{Fader, FaderEvent, FaderProps, FaderVariant},
     glyph::Glyph,
+    highlight::{Highlight, HighlightProps},
     hold_button::{HoldButton, HoldButtonEvent, HoldButtonProps, HoldButtonVariant},
     icon_button::{
         CloseButton, FloatingActionButton, IconButton, IconButtonEvent, IconButtonProps,
@@ -31,8 +34,10 @@ pub use style::{
     },
     inline_edit::{InlineEdit, InlineEditEvent, InlineEditProps, InlineEditVariant},
     knob::{Knob, KnobEvent, KnobProps, KnobVariant},
+    link::{Link, LinkEvent, LinkProps, LinkVariant},
     list_box::{ListBox, ListBoxEvent, ListBoxProps, ListBoxVariant},
     masked_input::{MaskedInput, MaskedInputEvent, MaskedInputProps, MaskedInputVariant},
+    number_display::{MonoReadout, NumberDisplay, NumberDisplayProps, NumberDisplayVariant},
     number_field::{
         CurrencyInput, NumberField, NumberFieldEvent, NumberFieldProps, NumberFieldVariant,
         PercentInput, Stepper, UnitInput,
@@ -41,6 +46,7 @@ pub use style::{
     otp_input::{OtpInput, OtpInputEvent, OtpInputProps, OtpInputVariant, PinInput},
     radio_group::{RadioCard, RadioGroup, RadioGroupEvent, RadioGroupProps, RadioGroupVariant},
     rating::{Rating, RatingEvent, RatingProps, RatingVariant},
+    relative_time::{RelativeTime, RelativeTimeProps},
     scrubbable_number::{ScrubbableNumber, ScrubbableNumberEvent, ScrubbableNumberProps},
     segmented_control::{
         SegmentedControl, SegmentedControlEvent, SegmentedControlProps, SegmentedControlVariant,
@@ -54,6 +60,7 @@ pub use style::{
     },
     switch::{PowerToggle, RockerSwitch, Switch, SwitchEvent, SwitchProps, SwitchVariant},
     tag_input::{TagInput, TagInputEvent, TagInputProps, TagInputVariant},
+    text::{Blockquote, Caption, Heading, Label, Text, TextProps, TextVariant, Truncate},
     text_area::{AutoGrowInput, TextArea, TextAreaEvent, TextAreaProps, TextAreaVariant},
     text_field::{
         EmailField, InputAffix, PasswordField, PhoneField, SearchField, TextField, TextFieldEvent,
@@ -131,6 +138,20 @@ fn native(registry: &mut Registry) {
         .register::<VerticalSlider>()
         .register::<Rating>()
         .register::<ScrubbableNumber>()
+        .register::<Text>()
+        .register::<Heading>()
+        .register::<Label>()
+        .register::<Caption>()
+        .register::<Truncate>()
+        .register::<Blockquote>()
+        .register::<Code>()
+        .register::<Kbd>()
+        .register::<CodeBlock>()
+        .register::<Highlight>()
+        .register::<NumberDisplay>()
+        .register::<MonoReadout>()
+        .register::<RelativeTime>()
+        .register::<Link>()
         .register::<Knob>()
         .register::<Fader>()
         .register::<Oscilloscope>()
