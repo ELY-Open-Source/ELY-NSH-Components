@@ -16,6 +16,7 @@ use nsh_core::prelude::*;
 #[native_module("ely-nsh")]
 fn native(registry: &mut Registry) {
     registry
+        .assets(assets!())
         .register::<Knob>()
         .register::<Fader>()
         .register::<Oscilloscope>()

@@ -1,6 +1,16 @@
-//! Design tokens: the 4pt grid, hairlines, radii, 1.5x spacing and the type scale.
+//! Design tokens: the 4pt grid, hairlines, radii, 1.5x spacing, the faces and the type scale.
 
-use nsh_core::prelude::*;
+use nsh_core::{element::FontAsset, prelude::*};
+
+/// Geist, the grotesk; SIL Open Font License 1.1 (`assets/fonts/OFL.txt`).
+pub const FONT_SANS: FontAsset = asset!("fonts/Geist-Regular.woff2");
+/// Geist Mono, for values; same license.
+pub const FONT_MONO: FontAsset = asset!("fonts/GeistMono-Regular.woff2");
+
+pub const WEIGHT_TITLE: FontWeight = FontWeight::BOLD;
+pub const WEIGHT_LABEL: FontWeight = FontWeight::MEDIUM;
+pub const WEIGHT_VALUE: FontWeight = FontWeight::NORMAL;
+pub const WEIGHT_BODY: FontWeight = FontWeight::LIGHT;
 
 pub const GRID: Points = px(4.0);
 pub const LINE: Points = px(1.0);

@@ -3,10 +3,11 @@
 use nsh_base::theme;
 use nsh_core::prelude::*;
 
+use super::typography::label;
 use super::{
     resolve,
     segment::Readout,
-    tokens::{LEADING_LABEL, LINE, RADIUS_LARGE, SPACE_SMALL, Size, TEXT_LABEL},
+    tokens::{LINE, RADIUS_LARGE, SPACE_SMALL, Size},
 };
 use crate::headless::{drag::DragModel, range::ValueRange};
 
@@ -175,15 +176,7 @@ pub fn Fader(props: FaderProps, cx: Scope<FaderEvent>) -> impl IntoElement {
         .items_center()
         .gap(SPACE_SMALL)
         .p(SPACE_SMALL)
-        .child(
-            text(props.label)
-                .uppercase()
-                .text_size(TEXT_LABEL)
-                .line_height(LEADING_LABEL)
-                .letter_spacing(px(0.8))
-                .font_weight(FontWeight::MEDIUM)
-                .text_color(move || theme().muted_foreground),
-        )
+        .child(label(props.label))
         .child(model.bind(face, range, travel, props.label, move |value| {
             cx.emit(FaderEvent::Change(value))
         }))

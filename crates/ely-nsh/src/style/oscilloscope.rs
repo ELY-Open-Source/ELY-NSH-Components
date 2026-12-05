@@ -3,9 +3,10 @@
 use nsh_base::theme;
 use nsh_core::{canvas::LineJoin, prelude::*};
 
+use super::typography::label;
 use super::{
     resolve,
-    tokens::{LEADING_LABEL, LINE, RADIUS, SPACE_SMALL, Size, TEXT_LABEL},
+    tokens::{LINE, RADIUS, SPACE_SMALL, Size},
 };
 use crate::headless::oscilloscope::{self, Sweep};
 
@@ -147,15 +148,7 @@ pub fn Oscilloscope(props: OscilloscopeProps) -> impl IntoElement {
     view()
         .gap(SPACE_SMALL)
         .p(SPACE_SMALL)
-        .child(
-            text(props.label)
-                .uppercase()
-                .text_size(TEXT_LABEL)
-                .line_height(LEADING_LABEL)
-                .letter_spacing(px(0.8))
-                .font_weight(FontWeight::MEDIUM)
-                .text_color(move || theme().muted_foreground),
-        )
+        .child(label(props.label))
         .child(
             oscilloscope::bind(view(), props.label)
                 .rounded(RADIUS)

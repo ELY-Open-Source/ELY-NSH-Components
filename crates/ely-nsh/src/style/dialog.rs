@@ -4,7 +4,8 @@ use nsh_base::theme;
 use nsh_core::element::{Os, os};
 use nsh_core::prelude::*;
 
-use super::tokens::{LEADING_TITLE, RADIUS_LARGE, SPACE, SPACE_SMALL, Size, TEXT_TITLE};
+use super::tokens::{RADIUS_LARGE, SPACE, SPACE_SMALL, Size};
+use super::typography::title;
 use crate::headless::dialog::DialogModel;
 
 const RISE_PT: f32 = 48.0;
@@ -66,12 +67,7 @@ pub fn Dialog(props: DialogProps, cx: Scope<DialogEvent>) -> impl IntoElement {
         let rise = model
             .presence
             .interpolate(&[0.0, 1.0], &[if desktop { LIFT_PT } else { RISE_PT }, 0.0]);
-        let header = text(props.title)
-            .role(AccessibilityRole::Header)
-            .text_size(TEXT_TITLE)
-            .line_height(LEADING_TITLE)
-            .font_weight(FontWeight::BOLD)
-            .text_color(move || theme().foreground);
+        let header = title(props.title).role(AccessibilityRole::Header);
         let panel = view()
             .gap(SPACE_SMALL)
             .p(SPACE)

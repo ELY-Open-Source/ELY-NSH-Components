@@ -7,6 +7,7 @@ pub mod knob;
 pub mod oscilloscope;
 pub mod segment;
 pub mod tokens;
+pub mod typography;
 
 use nsh_core::prelude::*;
 
