@@ -36,6 +36,16 @@ $env:ANDROID_NDK_HOME = "$env:ANDROID_HOME\ndk\28.1.13356709"
 adb -s <serial> install -r <apk>
 ```
 
+Remote hosts: clones at `~/Documents/Github/ELY-NSH-Components`, same `.tools/nsh` layout. SSH sessions end their child processes, so long builds run in `tmux`.
+
+```sh
+.tools/nsh/bin/nsh test <app> --target macos --fps -v                                   # Mac: AppKit window
+.tools/nsh/bin/nsh package <app> --target ios --sign "<identity>" --profile <profile>   # Mac: signed .ipa
+xcrun devicectl device install app --device <udid> <ipa>                               # Mac: iPhone 17 Pro Max
+WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000 \
+  .tools/nsh/bin/nsh test <app> --target linux --fps -v                                 # Omarchy: GTK window on Hyprland
+```
+
 ## Rules
 
 - PRD.md is the requirement. TASKS.md is the ordered plan; execute top to bottom, no skipping.

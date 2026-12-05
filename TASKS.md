@@ -25,9 +25,9 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 - A10 iOS 真机：Mac mini 有 Apple Development 证书与包含该 iPhone 的通配开发描述文件；用 `nsh package --target ios --sign --profile` 安装。`nsh test --target ios` 只跑模拟器（60Hz）。
 - A11 工具安装：PRD 允许安装所需工具。nsh CLI 装到各主机仓库的 `.tools/nsh`（`NSH_VERSION=v0.4.0`）。系统级依赖视为工具链。
 - A12 测量：NSH `--fps` 只支持 linux/macos/windows/ios，每秒一行 mean/p50/p95/max，无 p99。p99 与掉帧率取平台工具的逐帧数据：Android `dumpsys gfxinfo framestats`，web Chrome trace（CDP），Windows PresentMon，iOS `xctrace`。
-- A13 Omarchy：`omarchy-theme-set`、`omarchy-theme-color` 在主机 `/usr/share/omarchy/bin/`；路径与配色格式以其源码为准。
+- A13 Omarchy（主机源码 `/usr/share/omarchy/bin/` 实测）：当前主题目录 `~/.local/state/omarchy/current/theme`（含 `colors.toml`），名称 `~/.local/state/omarchy/current/theme.name`（`omarchy-theme-current` 读取），代际 `~/.local/state/omarchy/current/theme.generation`；`omarchy-theme-color --all` 输出解析后的 `key<TAB>value`；模式优先级：`mode` 键 → `theme_type` → `light.mode` 文件 → 背景亮度 → dark；官方主题在 `$OMARCHY_PATH/themes`（24 套，含 light：catppuccin-latte、flexoki-light、white）；hooks 目录含 `theme-set.d/`。
 - A14 Rust：nsh-core 0.4.0 需要比 1.95 新的 Rust（`isolate_lowest_one`）；项目固定 1.99.0（实测通过）。
-- A15 已验证管线（probe 应用，2026-12-05）：windows（真实窗口测试通过）、web（wasm 10.0 MB / brotli 2.5 MB）、android（APK 含 arm64-v8a、armeabi-v7a）。
+- A15 已验证管线（probe 应用，2026-12-05）：windows（Win32 窗口测试通过）、web（wasm 10.0 MB / brotli 2.5 MB）、android（APK 含 arm64-v8a、armeabi-v7a）、macos（Mac mini 上 AppKit 窗口测试通过）、linux（Omarchy 主机 Hyprland 上 GTK 窗口测试通过，需 webkitgtk-6.0；Mesa 报告 `failed to create dri2 screen`）。
 - A16 远程主机经网关只接受密码认证，公钥被拒；凭据只在会话进程内存中使用，不落盘、不入库。
 - A17 advisor：(a) 审查请求已发出，worker 停在初始化回合未响应；先按 reviewer 意见推进，advisor 回复后按其判断调整并在 commit 中记录。
 
@@ -35,7 +35,7 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 
 - [x] T0.1 创建 public 仓库 `ELY-Open-Source/ELY-NSH-Components`；`git init`；`.gitignore`。
 - [x] T0.2 `PRD.md`、`AGENTS.md`、`TASKS.md`、组件清单入库；首个 commit + push。
-- [ ] T0.3 工具链：Rust 1.99.0；nsh CLI v0.4.0 装到本机、Mac mini 克隆、Omarchy 主机克隆的 `.tools/nsh`；各主机依赖检查与安装；target 构建主机与命令写入 `AGENTS.md`。
+- [x] T0.3 工具链：Rust 1.99.0；nsh CLI v0.4.0 装到本机、Mac mini 克隆、Omarchy 主机克隆的 `.tools/nsh`；各主机依赖检查与安装；target 构建主机与命令写入 `AGENTS.md`。
 
 ## 1 120FPS 闸门（PRD：正式开发前）
 
