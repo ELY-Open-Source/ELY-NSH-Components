@@ -1,5 +1,8 @@
 //! ELY NSH Components: an industrial, minimal component library for Native Shell.
 
+#[cfg(test)]
+mod acceptance;
+mod alias;
 pub mod headless;
 pub mod style;
 

@@ -27,7 +27,7 @@ Host addresses and credentials never enter the repository. The local SSH setup l
 
 Toolchain: Rust pinned by `rust-toolchain.toml`; nsh v0.4.0 in `.tools/nsh` (checksum-verified release archive).
 
-Rust checks before each commit: `cargo fmt --all --check`, `cargo clippy -p ely-nsh --all-targets -- -D warnings`, `cargo test -p ely-nsh`.
+Rust checks before each commit: `cargo fmt --all --check`, `cargo clippy -p ely-nsh -p ely-checks --all-targets -- -D warnings`, `cargo test -p ely-nsh -p ely-checks`.
 
 ```powershell
 $nsh = ".tools\nsh\bin\nsh.exe"
@@ -64,12 +64,15 @@ xcodebuild build-for-testing -allowProvisioningUpdates -project target/bench/ios
 python tools/bench/bench.py report gate
 ```
 
-Manifest (`tools/manifest`): `build` writes `manifest.json` from the list and the crate; `check` runs acceptance #1; `checks.py` runs #2, #3 and #9.
+A suite scenario names `demo` (a gallery demo, `apps/gallery/demos/<Name>.tsx`, mounted alone; on the web packaged alone) or `entry` (a file of the suite's app; on the web the whole app), plus `steps` (nsh/test code) and `web` (CDP actions; a `tap` names what it opens with `expect`).
+
+Manifest (`tools/manifest`) and checks (`tools/checks`, syn): `build` writes `manifest.json` from the list and `ely-checks scan`; `check` runs acceptance #1; `ely-checks check` runs #2 and #3; `cargo test -p ely-nsh` runs #9 (`acceptance_9_props_and_appearance_booleans`).
 
 ```sh
 python tools/manifest/manifest.py build && python tools/manifest/manifest.py check
-python tools/manifest/checks.py                                   # acceptance #2, #3, #9
+cargo run -q -p ely-checks -- check                               # acceptance #2, #3
 python -m unittest discover -s tools/manifest
+cargo test -p ely-checks
 ```
 ## Rules
 

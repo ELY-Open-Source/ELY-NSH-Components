@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Builds manifest.json from the component list and the crate's sources, and runs acceptance check #1."""
+"""Builds manifest.json from the component list and the crate (through `ely-checks scan`), and runs acceptance #1."""
 
 from __future__ import annotations
 
 import argparse
 import json
 import re
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 LIST = ROOT / "ELY-NSH组件清单-2640.txt"
-SOURCES = ROOT / "crates" / "ely-nsh" / "src"
 MANIFEST = ROOT / "manifest.json"
 DEMOS = ROOT / "apps" / "gallery" / "demos"
 TESTS = ROOT / "apps" / "gallery" / "tests"
@@ -21,13 +21,6 @@ TOTAL = 2640
 LAST_BASE = 360
 ENTRY = re.compile(r"^(\d{4})  (\w+)\s+(.+)$")
 SECTION = re.compile(r"^## (.+?) · ")
-BASE_CALL = re.compile(r"\bbase::(\w+)\s*\(")
-TEST_MODULE = re.compile(r"#\[cfg\(test\)\]\s*mod \w+\s*(?=\{)")
-TEST_FILE = re.compile(r"#\[cfg\(test\)\]\s*mod (\w+)\s*;")
-ALIAS = re.compile(r"\balias!\(\s*(\w+)\s*,[^;]*?(\w+)\s*\)\s*;")
-COMPONENT = re.compile(r"#\[component[^\]]*\]\s*(?:#\[[^\]]*\]\s*)*pub fn (\w+)\s*\(")
-RAW_STRING = re.compile(r'(?<![\w])[bc]?r(#*)"')
-CHAR = re.compile(r"(?<![\w])b?'(?:\\(?:u\{[0-9a-fA-F]+\}|x[0-9a-fA-F]{2}|.)|[^'\\\n])'")
 
 
 @dataclass(frozen=True)
@@ -59,80 +52,6 @@ def snake(name: str) -> str:
     return re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", "_", name).lower()
 
 
-def strip_code(source: str) -> str:
-    """Blanks comments, strings and char literals in one left-to-right pass, as Rust's lexer reads them."""
-    out, at, end = [], 0, len(source)
-    while at < end:
-        if source.startswith("//", at):
-            line_end = source.find("\n", at)
-            at = end if line_end < 0 else line_end
-        elif source.startswith("/*", at):
-            depth, at = 1, at + 2
-            while depth:
-                if at >= end:
-                    raise SystemExit("manifest: unterminated block comment")
-                step = 2 if source.startswith(("/*", "*/"), at) else 1
-                depth += {"/*": 1, "*/": -1}.get(source[at : at + 2], 0)
-                at += step
-            out.append(" ")
-        elif raw := RAW_STRING.match(source, at):
-            close = source.find('"' + raw.group(1), raw.end())
-            if close < 0:
-                raise SystemExit("manifest: unterminated raw string")
-            at = close + 1 + len(raw.group(1))
-            out.append('""')
-        elif source[at] == '"':
-            at += 1
-            while at < end and source[at] != '"':
-                at += 2 if source[at] == "\\" else 1
-            if at >= end:
-                raise SystemExit("manifest: unterminated string")
-            at += 1
-            out.append('""')
-        elif char := CHAR.match(source, at):
-            at = char.end()
-            out.append("' '")
-        else:
-            out.append(source[at])
-            at += 1
-    return "".join(out)
-
-
-def body_at(source: str, start: int) -> str:
-    """The brace-matched body of the function whose signature starts at `start`."""
-    open_at = source.index("{", start)
-    depth = 0
-    for at in range(open_at, len(source)):
-        depth += {"{": 1, "}": -1}.get(source[at], 0)
-        if depth == 0:
-            return source[open_at : at + 1]
-    raise SystemExit(f"manifest: unbalanced braces after offset {start}")
-
-
-def without_tests(source: str) -> str:
-    """Drops `#[cfg(test)] mod … { … }` blocks: test code is no component's."""
-    while match := TEST_MODULE.search(source):
-        body = body_at(source, match.end())
-        source = source[: match.start()] + source[source.index(body, match.end()) + len(body) :]
-    return source
-
-
-def read_source(path: Path) -> str:
-    return without_tests(strip_code(path.read_text(encoding="utf-8")))
-
-
-def source_files() -> list[Path]:
-    """The crate's files, without those of out-of-line `#[cfg(test)] mod x;` modules."""
-    paths = sorted(SOURCES.rglob("*.rs"))
-    tests: set[Path] = set()
-    for path in paths:
-        home = path.parent if path.name in ("lib.rs", "mod.rs", "main.rs") else path.with_suffix("")
-        for name in TEST_FILE.findall(strip_code(path.read_text(encoding="utf-8"))):
-            tests.add(home / f"{name}.rs")
-            tests.add(home / name)
-    return [p for p in paths if not any(p == t or t in p.parents for t in tests)]
-
-
 @dataclass(frozen=True)
 class Found:
     path: Path
@@ -140,31 +59,35 @@ class Found:
     alias_of: str | None
 
 
+def scan() -> list[dict]:
+    """The crate's components as `ely-checks scan` reads them from the compiled module tree (A39)."""
+    done = subprocess.run(["cargo", "run", "-q", "-p", "ely-checks", "--", "scan"], cwd=ROOT, capture_output=True,
+                          text=True, encoding="utf-8")
+    if done.returncode != 0:
+        raise SystemExit(f"manifest: ely-checks scan failed: {done.stderr.strip()}")
+    return json.loads(done.stdout)
+
+
+def deps_of(names: list[str], base: list[str], own: str) -> list[str]:
+    """The base components behind a file's `base::` names: a constructor (`knob`) or a type (`Knob`, `KnobProps`)."""
+    known = {snake(n): n for n in base} | {f"{n}{s}": n for n in base for s in ("", "Props", "Variant", "Event")}
+    strange = sorted(set(names) - set(known))
+    if strange:
+        raise SystemExit(f"manifest: {own} names base::{strange[0]}, which is no base component")
+    return sorted({known[name] for name in names} - {own})
+
+
 def components(base: list[str]) -> dict[str, Found]:
-    """Every `#[component]` and `alias!` in the crate: its file, the base components it builds through `base::`, its target."""
-    builders = {snake(name): name for name in base}
+    """Every `#[component]` and `alias!` in the crate: its file, the base components its file names, its target."""
     found: dict[str, Found] = {}
-
-    def add(name: str, item: Found) -> None:
+    for item in scan():
+        name = item["name"]
         if name in found:
-            raise SystemExit(f"manifest: {name} is defined in {found[name].path} and {item.path}")
-        found[name] = item
-
-    aliases = []
-    for path in source_files():
-        source = read_source(path)
-        for match in COMPONENT.finditer(source):
-            name = match.group(1)
-            calls = BASE_CALL.findall(body_at(source, match.end()))
-            strange = sorted(set(calls) - set(builders))
-            if strange:
-                raise SystemExit(f"manifest: {name} calls base::{strange[0]}, which is no base component")
-            add(name, Found(path, sorted({builders[call] for call in calls} - {name}), None))
-        aliases += [(path, m.group(1), m.group(2)) for m in ALIAS.finditer(source)]
-    for path, target, name in aliases:
-        if target not in found or found[target].alias_of:
-            raise SystemExit(f"manifest: alias {name} names {target}, which is no component")
-        add(name, Found(path, found[target].deps, target))
+            raise SystemExit(f"manifest: {name} is defined in {found[name].path} and {item['source']}")
+        found[name] = Found(ROOT / item["source"], deps_of(item["base"], base, name), item["alias_of"])
+    for name, item in found.items():
+        if item.alias_of and (item.alias_of not in found or found[item.alias_of].alias_of):
+            raise SystemExit(f"manifest: alias {name} names {item.alias_of}, which is no component")
     return found
 
 

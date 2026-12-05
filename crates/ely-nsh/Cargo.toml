@@ -10,3 +10,7 @@ publish = false
 nsh-core.workspace = true
 nsh-base.workspace = true
 log.workspace = true
+
+[dev-dependencies]
+# Prop specs carry their TypeScript types only with declarations (acceptance #9).
+nsh-core = { workspace = true, features = ["declarations"] }
