@@ -1,0 +1,3 @@
+[env]
+# One iOS deployment target for Rust and QuickJS's C code, the MinimumOSVersion nsh package writes.
+IPHONEOS_DEPLOYMENT_TARGET = "15.0"

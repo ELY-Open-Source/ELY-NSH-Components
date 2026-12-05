@@ -41,6 +41,7 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 - A26 无 120Hz 中端 Android 机（只有旗舰 Pixel 8 Pro），随闸门报告上报。
 - A27 advisor (a) 判断（已采纳）：闸门做完 T1.5–T1.7，在所有可用设备上测完后在 T1.8 停下报告；未在 120Hz 上实测的 target 记“未验证”，不记“通过”；60Hz 上的主线程帧耗时只作余量证据。Omarchy 可用 Hyprland 120Hz headless 输出测量（NSH 上游先例），报告带渲染器名称。iOS 用 `nsh package` 真机 release 包测。拆分调整：验收设施前移到 §5 之前；§2 每条有产物；四个重子类拆分；props 计数口径见 A22。
 - A28 NSH 依赖来源：crates.io 上的 `nsh-platform-ios` 0.4.0 在 lib.rs 用 `#[path]` 引用包外的 `nsh-platform-macos/src/speech.rs`，发布包里没有这个文件，带 Rust crate 的 iOS 真机构建失败。改从 Git tag `v0.4.0` 取 NSH 全部 crate（`nsh` CLI 支持 Git 依赖）。nsh-core、nsh-base、nsh-engine、nsh-platform-windows 的源码与 crates.io 版逐字一致。随闸门报告上报。
+- A29 iOS 部署目标：`nsh package --target ios` 给 app 写 `MinimumOSVersion` 15.0，但不把部署目标传给 Cargo；NSH 自己的仓库靠 `.cargo/config.toml` 的 `IPHONEOS_DEPLOYMENT_TARGET = 15.0` 提供，app 的构建继承不到。缺它时 QuickJS 的 C 代码按 iOS 27.2 编译、按 10.0 链接，`___chkstk_darwin` 未定义。本仓库根目录 `.cargo/config.toml` 按 NSH 的写法设 15.0。随闸门报告上报。
 
 ## 0 启动
 
