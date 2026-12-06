@@ -1,6 +1,6 @@
 import { describe, open, test } from "nsh/test";
 
-const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 1400, storage: { only } });
+const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 1400, storage: { only }, clock: {} });
 const tabs = async (app: any, n: number) => { for (let i = 0; i < n; i++) await app.keyboard.press("tab"); };
 
 describe("Calendar", () => {
@@ -20,13 +20,14 @@ describe("Calendar", () => {
 
   test("days before the first allowed one take no pick", async () => {
     const app = await open("./dates.tsx", opts("Calendar"));
+    await app.waitFor("role:group[Session]");
     await tabs(app, 5);
     for (let i = 0; i < 3; i++) await app.keyboard.press("left");
     await app.keyboard.press("enter");
     await app.waitFor('text:day="2026-12-02"');
     await app.keyboard.press("left");
     await app.keyboard.press("enter");
-    await new Promise((r) => setTimeout(r, 300));
+    await app.wait(300);
     await app.waitFor('text:day="2026-12-02"');
   });
 });

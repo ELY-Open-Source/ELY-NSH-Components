@@ -1,6 +1,6 @@
 import { describe, open, test } from "nsh/test";
 
-const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 900, storage: { only } });
+const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 900, storage: { only }, clock: {} });
 
 describe("Menu", () => {
   test("its demo mounts", async () => {
