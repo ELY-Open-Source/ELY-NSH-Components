@@ -19,7 +19,7 @@ PRD：`PRD.md`（同目录）。续跑以本文件为准。只有 lead 改本文
 | 9 | props > 8 的组件数；外观布尔数 | 0；0（233 个内） | 0；0 |
 | 10 | Omarchy 切 ≥ 5 套官方主题，≤ 500ms，p95 ≤ 8.33ms | 未测 | 全部通过 |
 
-verify：未建（V0.1）。
+verify：`cargo verify`，在分支 `failed/V0.1`（`05bd812`），三轮未过审，未进 main（R0.1）。
 
 ## 决定（lead 取推荐选项，2026-12-06；计划审查后修订）
 
@@ -34,6 +34,8 @@ verify：未建（V0.1）。
 - D9 官网链 T9.2 → T9.3 → T9.4 依次合入，这条链与组件开发并行（只改 `site/**`）。README 上的官网 URL 由 T9.1 写入。
 - D10 流程：用户 2026-12-06 的指示取代 PRD.md 的流程段（执行、Worker、文案、Review、顾问、技能、交付各段）与 AGENTS.md 里“从上到下执行”“每条一个 commit 在 main”两句：lead 不写功能代码，最多 5 个 dev 各用自己的 worktree，另有 reviewer 与 writer（共 7 个 Worker，用户指定）；没有 advisor，终审由 reviewer 的整体审查承担。PRD.md 的需求段不变。
 - D11 T6 每条 19 个名称保持不拆：组合组件只经 `crate::base` 组合，没有底层代码，合并 Variant 后实际组件数更少；与旧流程已过审的 T5.11（20 个）同量级。reviewer 认为某条一次审不完时回报，lead 再拆。
+
+- D12 V0.1 三轮未过审，记 `[!]`，末次提交存为分支 `failed/V0.1`（`05bd812`）。按 D2 的做法配修复任务 R0.1（从该分支继续）；凡依赖 V0.1 的条目改为依赖 R0.1，不标 `[~]`；R0.1 过审合并后 V0.1 改 `[x]`。R0.1 再未过则依赖条目全部 `[~]` 并停下报告。复盘：两轮打回同属一类（机械规则只拦被点名的反例），第 3 轮的 4 项里有 3 项出在 dev 自查时新扩的面（YAML 词法、srcset、`.test.` 豁免放宽）；R0.1 只修所列 4 项，不再扩规则面。
 
 需要用户提供：无（GitHub、wrangler 已登录，SSH 凭据已给）。
 
@@ -122,7 +124,9 @@ verify：未建（V0.1）。
 
 每条格式：编号 条目 ｜ 标准 ｜ 依赖 ｜ 文件。verify = `cargo verify`（V0.1 建）。
 
-- [>] V0.1 verify（dev-1）：一条跨平台命令 `cargo verify`（Rust xtask，无 shell 脚本），依次跑：格式与 lint（`cargo fmt --check`、clippy `-D warnings`）；类型检查（`cargo check --all-targets`，各应用 TSX 的类型检查）；构建；测试（`cargo test`、`tools/*` 的 unittest）；一次真实运行（gallery 的 headless `nsh test`）；机械规则（手写源码单文件 ≤ 1000 行；注释 ≤ 1 行，文档注释除外；无未使用代码；Markdown 里的仓库内链接与图片路径存在）；manifest 与源码一致；`ely-checks check`。干净检出可跑：verify 自己建 `.tmp/`，缺 `.tools/nsh` 时按 `rust-toolchain.toml` 同级的版本文件下载并校验（T0.3 已有的安装逻辑搬进 xtask）；先修 `tools/bench/test_bench.py` 对 `.tmp/` 的假定（T2.10 第 5 项）。可在多个 worktree 同时跑，不扫 `.cindy-worktrees/`。CI 在 windows、macos、linux 各跑一遍。命令写进 AGENTS.md「门禁」。｜ 标准：该提交上 `cargo verify` 退出码 0；`cargo test -p xtask` 证明 1001 行文件、2 行注释、坏链接各使其非 0；`gh run list --commit <sha> --workflow verify.yml --json conclusion` 三个系统的 job 都是 success。｜ 依赖：无 ｜ 文件：`xtask/**`、`Cargo.toml`、`Cargo.lock`、`.cargo/config.toml`、`.github/workflows/verify.yml`、`tools/bench/test_bench.py`、`AGENTS.md`（门禁命令一行与 Commands）。
+- [!] V0.1 verify：一条跨平台命令 `cargo verify`（Rust xtask，无 shell 脚本），依次跑：格式与 lint（`cargo fmt --check`、clippy `-D warnings`）；类型检查（`cargo check --all-targets`，各应用 TSX 的类型检查）；构建；测试（`cargo test`、`tools/*` 的 unittest）；一次真实运行（gallery 的 headless `nsh test`）；机械规则（手写源码单文件 ≤ 1000 行；注释 ≤ 1 行，文档注释除外；无未使用代码；Markdown 里的仓库内链接与图片路径存在）；manifest 与源码一致；`ely-checks check`。干净检出可跑：verify 自己建 `.tmp/`，缺 `.tools/nsh` 时按 `rust-toolchain.toml` 同级的版本文件下载并校验（T0.3 已有的安装逻辑搬进 xtask）；先修 `tools/bench/test_bench.py` 对 `.tmp/` 的假定（T2.10 第 5 项）。可在多个 worktree 同时跑，不扫 `.cindy-worktrees/`。CI 在 windows、macos、linux 各跑一遍。命令写进 AGENTS.md「门禁」。｜ 标准：该提交上 `cargo verify` 退出码 0；`cargo test -p xtask` 证明 1001 行文件、2 行注释、坏链接各使其非 0；`gh run list --commit <sha> --workflow verify.yml --json conclusion` 三个系统的 job 都是 success。｜ 依赖：无 ｜ 文件：`xtask/**`、`Cargo.toml`、`Cargo.lock`、`.cargo/config.toml`、`.github/workflows/verify.yml`、`tools/bench/test_bench.py`、`AGENTS.md`（门禁命令一行与 Commands）。
+  - 未过（第 3 轮，所审 `05bd812`，本机 verify 与三系统 CI 均通过）：`xtask/src/nsh.rs:155` tsconfig `noCheck` 可关掉类型检查而门禁仍过；`xtask/src/rules.rs:98` 按路径含 `.test.` 豁免，会放过 `*.test.fixture.tsx` 这类夹具；`xtask/src/lexers.rs:230` YAML 块标量结束判定错，漏掉其后的多行注释；`xtask/src/links.rs:71` srcset 按逗号拆分，误报含逗号的 URL。已接受的原有问题：`xtask/src/lexers.rs:67` Swift 裸斜杠正则里的 `/*` 会误报，仓库无此写法。
+- [>] R0.1 verify 修复（dev-1，从 `failed/V0.1` 继续）：修 V0.1 条目下 4 项，不扩规则面。｜ 标准：4 项各有先失败后通过的测试；该提交上 `cargo verify` 退出码 0；三个系统的 CI job 都是 success。｜ 依赖：无 ｜ 文件：`xtask/**`。
 - [ ] V0.2 并行脚手架（D5）：新增一组组件不再改任何既有共享文件。模块声明、`#[native_module]` 注册、别名、文案按任务分片（汇总处由构建生成，或一次性预置 T5.20–T5.32、T6.001–T6.120 的全部入口）；`manifest.json`、`apps/gallery/catalog.ts` 改为生成物、不入库，在任何消费它们的步骤（类型检查、gallery 构建与测试、`nsh package`）之前由同一入口生成；T7.1 入库后 verify 改为检查“重新生成后无差异”。`manifest.py coverage <from> <to>` 检查编号段内每个名称都在 manifest 且 demo、test 文件存在。行为不变。｜ 标准：`cargo verify` 退出码 0；`git ls-files manifest.json apps/gallery/catalog.ts` 输出为空；`cargo test -p xtask` 的夹具测试：在干净检出的副本里往一个空分片加一个真实注册的组件、一个别名、它们的文案、demo、单测，之后 `git status --short` 只列新增文件，生成的 manifest 与 catalog 含这两个名称，TSX `import { 名称 } from "ely-nsh"` 通过类型检查，gallery headless 能挂载该 demo。｜ 依赖：V0.1 ｜ 文件：`crates/ely-nsh/src/lib.rs`、`copy.rs`、`alias.rs`、`style/mod.rs`、`headless/mod.rs`、`crates/ely-nsh/build.rs`、`tools/manifest/**`、`tools/checks/**`、`apps/gallery/catalog.ts`、`apps/gallery/copy.ts`、`apps/gallery/App.tsx`、`manifest.json`、`.gitignore`、`xtask/**`、`AGENTS.md`（Commands）。
 - [ ] E1 环境复核（D6 例外）：Mac 与 Omarchy 主机的克隆同步到 main，工具链（Rust 1.99.0、nsh v0.4.0、平台依赖）齐全；本机建好并启动一台 Android 模拟器（AVD 的 ABI 必须在 `nsh package --target android` 的产物里；产物只有 arm64-v8a、armeabi-v7a 而本机只能跑 x86_64 镜像时，先查 NSH 文档与源码能否出 x86_64，不能就回报 BLOCKED）；Mac 上启动一台 iPhone 模拟器。｜ 标准：`python tools/env/check.py` 退出码 0，任一项失败即非 0；逐项打印：windows 工具链版本；Android 模拟器的 serial 与 ABI，gallery APK 安装成功且进程在前台；Mac 工具链版本；iOS 模拟器的 UDID，gallery 安装成功且进程在运行；Omarchy 工具链版本与 `omarchy theme current` 的输出。｜ 依赖：V0.1 ｜ 文件：`tools/env/**`、`AGENTS.md`（Hosts）。
 - [ ] R1 基准设施修复：T2.10 条目下 5 项（第 5 项已在 V0.1 修，这里复核）；复审 T1.7 条目下 4 项在 A43 里记为已修的实现；新增 `bench.py check <suite> --require <target[:tag]>...`：所列每组记录缺失、场景不全、有 fail 或 undecided 时退出码非 0。｜ 标准：每项一个先失败后通过的测试；`python -m unittest discover -s tools/bench` 与 `cargo verify` 通过。｜ 依赖：V0.1 ｜ 文件：`tools/bench/**`。
@@ -420,4 +424,4 @@ T6 共同标准：`cargo verify` 通过（含 #2：只经 `crate::base` 组合�
 
 ## 提案（由人决定）
 
-（空）
+- P1 NSH v0.4.0 CLI 的测试入口限制（向上游提 issue，由人决定）：(a) `nsh test` 把整个 TestRequest JSON 当一个命令行参数传给 runner（`nsh-cli` `test.rs` `in_runner`，路径在 `main.rs:555` 规范化），worktree 里 253 个文件即超过 Windows 的 32,767 字符，约 2640 个测试时超过 Linux 单参数 128 KB；(b) 一次只收一个文件或整个应用；(c) `work_dir` 固定为 `<app>/.nsh/test`（`test.rs:71`），`build/{n}.nshc` 每进程从 1 计数，同一应用目录并发会互相覆盖；(d) `open` 不等引擎外的异步工作，夹具在 mount 前 await Storage 会竞争。现状：verify 的真实运行逐文件顺序跑，约 10–13 分钟；实测 16 并发 212 s。V0.2 给每个并发单元独立的应用目录后再并发。
