@@ -1,10 +1,39 @@
 # TASKS
 
-PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文件为准。
-状态：`[ ]` 未开始 · `[~]` 进行中 · `[x]` 完成 · `[!]` 3 轮未过审（条目下写明未解决问题）· `[B]` 被闸门阻塞。
-每条流程：取文案（writer，如有）→ 实现 → reviewer 过审（≤ 3 轮）→ 勾选 → commit + push（main 分支，无 worktree）。
+PRD：`PRD.md`（同目录）。续跑以本文件为准。只有 lead 改本文件。
+状态：`[ ]` 待做 · `[>]` 进行中 · `[x]` 完成 · `[!]` 未过（条目下写明问题）· `[~]` 因依赖未过而跳过。
+流程（2026-12-06 起，lead 模式）：writer 出文案 → dev 在自己的 worktree 实现，verify 通过后 commit → reviewer 按 REVIEW.md 审（≤ 3 轮）→ lead 合入 main，跑 verify，标 `[x]`，push。完成的唯一证据是 verify 通过。
 
-顺序说明：按 PRD 章节排列。依赖调整两处：设计规范、风格、帧率、动效、props 规则与验收设施（manifest、静态检查、gallery、快照、基准）放在组件之前（组件依赖它们）；README、官网放在组件之后（需要真实截图和 gallery）。
+## 度量：基线与目标（验收十项）
+
+| # | 项 | 基线（2026-12-06，main `2bafabd`） | 目标 |
+| --- | --- | --- | --- |
+| 1 | manifest 条目；名称差集 | 233；差 2407 | 2640；0 |
+| 2 | 0361–2640 依赖非基础底层控件数 | 0（组合组件 0 个） | 0 |
+| 3 | 相似度 > 80% 未合并的组件对 | 0（233 个内） | 0 |
+| 4 | 有 demo、单测、六 target 快照的组件 | demo+单测 233；快照 0 | 2640 |
+| 5 | 全主题快照；对比度失败数 | 未跑 | 2640 × 全主题；0 |
+| 6 | 交互组件 role、label、键盘、触控 ≥ 44pt | 未跑整体检查 | 失败 0 |
+| 7 | 帧时间（A24、A31：60Hz 设备按 8.33ms 预算） | 闸门五组件：windows、macos、ios 模拟器、android、web 已测；linux、omarchy 未测 | 全部 target 通过 |
+| 8 | 十万行 DataTable、VirtualList 快速滚动 | DataTable 已测（web 除外，A34） | 满足 #7 |
+| 9 | props > 8 的组件数；外观布尔数 | 0；0（233 个内） | 0；0 |
+| 10 | Omarchy 切 ≥ 5 套官方主题，≤ 500ms，p95 ≤ 8.33ms | 未测 | 全部通过 |
+
+verify：未建（V0.1）。
+
+## 决定（lead 取推荐选项，2026-12-06）
+
+- D1 接手时工作区有未提交的 T5.20–T5.24 半成品（A70–A73 记到第 3 轮，T5.24 无记录）。已原样存为分支 `wip/T5.20-T5.24`（`372bd96`），main 不含。T5.20–T5.24 由同一个 dev 从该分支按条取用，逐条过审。
+- D2 旧流程留下的 `[!]`（T1.7、T2.7、T2.10、T4.3、T5.02–T5.19 中 15 条）代码已在 main。每条配一条修复任务 R*：修完条目下的未解决项，复审“终审后已修、未复审”的改动。R* 过审合并后，原条目改 `[x]`。R* 未过：原条目与 R* 都保持 `[!]`。
+- D3 T6 依赖全部 T5.20–T5.32、V0.2、R2；不依赖 R5.*（R5.* 修内部行为，不改组件名）。R5.* 改了公开 props 时，lead 在合并后通知在途的 T6 dev。
+- D4 闸门：windows、macos、ios 模拟器、android、web 已按 A31 测过；A32、A34 按用户决定 A35 绕过。linux、omarchy 未测，现在补测（G1），不阻塞其余条目。G1 发现 NSH 在自绘、动画、手势上的缺口或达不到预算时，停下报告。
+- D5 并行：现在每个组件任务都改 `lib.rs`、`copy.rs`、`style/mod.rs`、`manifest.json`、`catalog.ts`，五个 dev 并行必然冲突。V0.2 先把注册、文案、manifest、catalog 改成按任务分片或生成，之后每条任务只改自己的文件。
+- D6 A35 仍有效：开发期 verify 只含编译、lint、单元测试、headless 运行与机械规则；设备测量、截图、基准在 §8。
+- D7 手机测试：Android 用本机模拟器，iOS 用 Mac 上的模拟器；真机不测（用户 2026-12-06）。
+- D8 远程主机凭据只随任务说明发给需要的 dev，不入库、不写日志。
+- D9 T9.2 官网与 T9.3 部署提前到 V0.2 之后并行做（文件互不相交），T9.4 在组件全部完成后刷新内容并重新部署。
+
+需要用户提供：无（GitHub、wrangler 已登录，SSH 凭据已给）。
 
 ## 假设与事实（查不到的取 recommended option）
 
@@ -83,7 +112,41 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 - A67 日期时间（T5.17）：合并为 Variant：DateRangePicker、DateTimePicker 是 DatePicker 的外观（区间桌面并排两个月，第二次选择关闭；日期时间在日历下加时间字段，弹层保持打开）；YearPicker 是 MonthPicker 的外观（12 年一页，箭头翻页）；DayView 是 WeekView 的外观（一天）。Calendar 用 NSH `calendar`，由库的 `renderItem` 画月名、星期（writer 文案）和等宽数字，触屏日格 44pt，读屏名为 NSH 日格按钮的 ISO 日期（NSH v0.4.0 在 `calendar.rs` 固定，无属性可改，库不再加读不到的子节点名）。DatePicker 不用 NSH `DatePicker`：其触屏 sheet 入场固定 280 ms（`nsh-base/src/popup.rs` `SHEET_IN_MS`，不可配置），超出 240 ms；改为库的 trigger + NSH `popover`（进出 160 ms opacity）+ Calendar，桌面与手机同为弹层。同一 sheet 也在触屏上承载 NSH 的 Select、Combobox、Listbox 与 Menu（T5.03 Select/Combobox、T5.15 Menu 用到），这是已提交项的未决问题，记于此处。NSH v0.4.0 的 Calendar 不公开聚焦日格的方法（`focus_days` 为 crate 内），弹层打开时焦点留在 trigger，Tab 依次经过上月、月份、年份、下月到日格（两个月时为上月、下月）。TimePicker 用 NSH `time_field`，分段等宽，键盘焦点段用强调色。MonthPicker 用 NSH `radio_group`（一个 Tab 停靠点，方向键一维移动并选中，按 WAI-ARIA 单选组），三列四行。本地时间与 NSH 日历一致：原生用 chrono `Local`，web 用 NSH 宿主的 `localOffset`（`headless/clock.rs`）。WeekView 每小时 48pt，刻度 `firstHour`–`lastHour`（默认 8–20），重叠事件分道并排；事件是按时间排序的 Tab 停靠点；时间无效（结束不晚于开始、跨天、无法解析）的事件不画，日志报错并在上方显示 `schedule.invalid`；完全在刻度外的事件不画，记 info 日志；当前时间为强调色 1pt 线，每 60 s 更新。手机上周视图每天至少 96pt 宽，横向滚动。AgendaView 按日分组，今天的标题为 `agenda.today`，空时显示 `agenda.empty`，行在触屏 44pt。TimezonePicker 组合 Select（长列表带搜索），数据为 chrono-tz 的 IANA 库中九个区域目录下的名称与 `UTC`（含 backward 链接名，如 Europe/Kiev，均为有效 IANA 名），按当前偏移再按名称排序。Countdown 组合四个 Counter（天位数随值，时分秒两位），每秒更新，读屏读组标签（`countdown.left` / `countdown.done`），到点对同一 `until` 只报一次 `onEnd`。 第 1 轮修复：触屏日格之间无间距、面板内边距 4pt，七格 308pt，320pt 手机放得下；DatePicker 系列的 trigger 读作“字段名, 当前值”（NSH 按钮无 value 槽，与 InlineEdit 一致）；TimePicker 触屏每段 44×44pt；WeekView 手机上外层纵向、内层横向 ScrollArea，触屏事件至少 44pt 高，时间精确到秒（不足一分钟的同日区间也画）；TimezonePicker 改为库的 trigger + 160 ms popover + NSH Command（顶部搜索，Return 选，Escape 关），不再经过 280 ms sheet；MonthPicker 选中格悬停改为内侧前景色 1pt 线（A55 已核对的对）；AgendaView 改用 `virtual_list`，10 万条只挂可见行；Countdown 对每个 `until` 各报一次（A→B→A 共两次）。 第 2 轮修复（advisor：按画出的框而不是时间分道）：横向 ScrollArea 从保持自然尺寸的内层量高度（原先量到被拉伸到 0 的外层，320pt 手机日程不可见；Comparison、GanttChart 同受益）；事件框先按刻度和最小高度（触屏 46pt 含 2pt 间距，桌面半小时）算出，再按框是否重叠分道，日宽按当天最多道数 × 道宽（触屏 46pt、桌面 32pt）；时间带秒时显示和读屏都到秒；起始日期或刻度无效时显示 writer 错误文案，不再静默替换；DateTimePicker 先设时间再选日期时，时间并入所选日期。
 - A68 图表（T5.18）：全部建在 NSH `plot` 上（Rust 侧 `Rows::from_columns`、`TickFormat::from_fn`、`RowText::from_fn`）。合并为 Variant：AreaChart 是 LineChart 的外观（线下 muted 面积到 0）；StackedBarChart 是 BarChart 的外观（同一 `stack`）；DonutChart 是 PieChart 的外观（内半径 44%，中间等宽总数）；BubbleChart 是 ScatterChart 的外观（1pt 强调色圆环，半径 4–20pt 按 `size`）。Heatmap、RadarChart 独立。系列墨色依次为强调色、前景、muted 前景，循环；饼图末片若与首片同为强调色则改用前景，相邻片不同色，片间 0.02 rad 间隙，片名在边外。Heatmap 不用连续色阶（插值色不在主题调色板内，快照对比度检查按调色板判定），值域四等分为 muted、muted 前景、前景、强调色四档（`OrdinalScale`，颜色在闭包内 `resolve`）。轴文字为小号等宽 muted 前景，网格 1pt border。键盘与指针由 NSH plot 逐行/逐点/逐格移动，读屏与右上角读数给出该行（`chart.row`/`pie.slice`/`scatter.point`/`bubble.point`/`heatmap.cell`）；读数通过响应式 `accessibility_value` 传入，不触发图表重建。数据不合法（系列长度不符、非有限数、饼图负值、热力图格数不符）时不画图，日志报错并显示原因文案；全空显示 `chart.empty`。NSH plot 无虚线描边，系列靠墨色与线宽（雷达首系列 2pt，其余 1pt）区分。动效 `plot_motion`：出现 200 ms、更新 160 ms、悬停 120 ms，减少动态时 NSH 立即落位。RadarChart 的方形绘图区左右各留 40pt、上下各留 16pt 放轴名（单元测试确认 Small 尺寸下轴名不越界）；非桌面上 Large 按 Default 绘制（240pt + 80pt = 320pt），在 320pt 宽手机上不越界（单元测试）。 第 1 轮修复：BarChart、StackedBarChart 合并为 LineChart 的外观（Bars、Stacked），共用同一绘制代码后 #3 量得 81.2%，按规则合并；六种图只在结构（错误、空、序列数、尺寸）变化时重建 plot，数值、类目、刻度随 NSH plot 的 `data`、scale、axis `format` 原地更新（160 ms update），键盘位置保留；触屏上图由 NSH 响应者系统接住手指（`claim_touches` on start，仅非桌面），按下时测量自身页面位置，按 plot 的布局（点、带、网格、扇区、辐条、散点域）取手指下的行，读数在抬手后保留（plot 自身的空 hover 在触屏上不清读数）；NSH plot 的悬停标记只跟指针和键盘，触屏只更新读数行；左侧按最宽刻度留出 y 标签空间（10pt 等宽每字 6pt 加 8pt），下方留 20pt；散点两轴域为数据范围，触屏与绘制同域；Heatmap 行列按位置作 band 键，同名行列各自成格，轴用名称；格子四档为 border、muted-foreground、foreground、primary（对背景均有已核对的 3:1），悬停为 2pt 内侧背景色环；面积图先画全部面积再画线；饼图零值不占配色序，可见相邻片不同色；数字格式按字符串分组，任意大小精确；Web 上焦点或手指在图中时用 `announce_for_accessibility` 播报读数（NSH Web 把读数放在 role=img 的 aria-valuetext，不播报）。 第 2 轮后：NSH v0.4.0 的 plot 悬停只认鼠标（`on_mouse_move`），无触摸悬停、受控悬停或命中测试 API，触屏选取是绕开这一缺口的库内几何（`Picker`）；库自己给出纵轴的 nice 域与刻度（`tick_values`），左侧留白按实际刻度文字算，名称截到 16 字（宽字符记双宽），不再依 NSH 默认；`Picker` 只在行或尺寸变化时布局一次，手指移动只查表、不分配；饼与环的选取按画出的内外半径，洞与圈外不选；柱与堆叠柱的纵域含 0 与最高堆；手指只在横向移动 10pt 后认领，纵向留给外层滚动，轻点另走 press；行数缩到当前行之外时放下并报 `Hover(None)`；抬手或中止时停止 Web 播报；饼片名随数据原地更新。 第 3 轮后：堆叠柱按符号分两个 NSH stack；空图与零值片清读数；轻点只播报一次；饼图总量先按最大值缩放再求和，有限大值不溢出。
 - A69 图表 2（T5.19）：Sparkline、Treemap、SankeyChart、FunnelChart、GaugeChart、ChartLegend、ChartTooltip 各自独立；Histogram 与 CandlestickChart 是 BoxPlot 的外观（#3 量得三者区间绘制重合 82.8%，按规则合并，原名以别名导出）。全部建在 NSH `plot` 的 rule、bar、dot、treemap、sankey 标记与库自身 ProgressRing/ProgressBar 的 UI 线程缩放上。Sparkline 2pt 线，末值点强调色，读屏为 `sparkline.summary`。Treemap 用 NSH 的 squarify 布局，触屏取格移植同一算法（NSH 不公开格子位置），格子墨色按 PieChart 规则相邻不同。SankeyChart 的节点位置 NSH 不公开，且 NSH plot 键盘沿 x 轴移动而 sankey 无 x 轴：焦点在图内时 Left/Right 逐节点移动，触屏单击到下一节点；有环时显示 `sankey.cycle` 不画图。GaugeChart 为 270° 弧，值超出 min–max 时显示 `gauge.out_of_range` 不画。FunnelChart 每级为全宽条按比例 ScaleX（左原点，UI 线程），读屏 `funnel.step`。CandlestickChart 的高低值不包含开收时显示 `candle.invalid`。ChartLegend 每系列一个切换按钮（`legend.show`/`legend.hide`，触屏 44pt）。ChartTooltip：NSH v0.4.0 无 live region 设置，读数每次变化用 `announce_for_accessibility` 播报。 第 1 轮修复：Candlestick 涨跌实体放进同一 NSH stack，与影线共用 band 的唯一槽位；BoxPlot/Histogram 的统计先按最大绝对值缩放，有限大值不溢出；Treemap 墨色按排序后的相邻关系分配，名称随数据原地更新；Sparkline 读屏摘要取首末与极值，末值点强调色；Funnel 条左对齐、不超过轨道，首级为 0 时显示 `funnel.first_zero` 不画。 第 2 轮（顾问根因：逐个表达式补溢出治标不治本）：所有图表的数值检查走 `headless::chart::invalid` 一条规则——非有限数报 `chart.not_number`，有限但绝对值超过 `MAGNITUDE`=1e150 报 `chart.out_of_range`，因此任何和、差、份额、NSH 的 `hi - lo` 都保持有限；两端在 f64 中分不开（`meet`，相对差 ≤1e-9）时按 `reach`（1 或值的百万分之一）向两侧展开，近 1e150 的相等或差一个 ulp 的值也得到有限且分开的域，直方图分箱同用此域。Treemap 不再声称邻块异色（三种墨水在五邻环上不可能保证），改为所有块用强调色、2pt 底色缝隙分隔，块名用 `primary-foreground`（已测对）；块名通过 NSH treemap 的响应式 `label` 更新，改名不重建。BoxPlot 每组最多画 8 个离群点时取离中位数最远的 8 个并记日志，读数仍列出全部离群点。 第 2 轮补充：Treemap 每项读数在数据变化时算一次，手指移动只取共享字符串。
-## 0 启动
+- A70 媒体播放与编辑（T5.20）：合并为 Variant：VideoPlayer、MiniPlayer 是 AudioPlayer 的外观（同一 NSH `video` 元素，音频只出声；视频 16:9 画面在上；Mini 为一行：播放、标题、时间、下一首），Playlist 是 List 的外观（新增 `current` prop，当前曲目强调色并在读屏名后加 `playlist.playing`）。播放器的进度条不用 NSH `slider`（它每次取值都用布局移动滑块，播放时违反动画期间不重排），改用库的拖动模型：滑块和填充在 UI 线程按测得的轨道宽度移动，播放进度事件之间按 QUICK 缓动；文件未载入或失败时进度条禁用、不是 Tab 停靠点，失败显示 `player.error`。四个新字形（上一首、下一首、扬声器、静音），读屏名取 `player.*`。Carousel 用库的平移（UI 线程跟手，过宽度 20% 翻页，ENTER 回弹），受控 `index`，聚焦时左右键翻页，两侧箭头和圆点。ImageGallery 用 Grid 缩略图（每个读作 `gallery.open`），按下在 Lightbox 打开，关闭由平台把焦点还给最后的焦点。ImageCropper 的裁剪框四边由平移手势经 `interpolate` 在 UI 线程跟随，结束时才落定并报 `CropBox`（0–1 的比例）；方向键移动 1%，Shift+方向键改大小；比例选择 Free、1:1、4:3、16:9，Reset 复原。NSH v0.4.0 的 `video` 的 `src` 只能是 URL（只有图片和字体可作为资源导入，A58），播放器演示从公开仓库取 `apps/gallery/assets/drive.m4a`（ffmpeg 生成的 20 s 双正弦音）与 `trace.mp4`；ImageGallery 的六张图为同风格的网点印刷（新增 cables、desk、monitor）。headless 不播放媒体，播放顺序和真实拖动留到 §8。 第 2 轮：虚拟列表（List 各外观及其别名）是一个 Tab 停点，上下键、PageUp/PageDown、Home/End 移动当前行并滚入视图，Return/Space 按下它（`style/roving.rs`），当前行在列表持焦点时显示焦点环；裁剪框的最小边不超过画面，锁比例时 Shift+上下键沿比例改大小，挂载与布局变化不发 Change；Carousel 页点放不下时换行；ImageGallery 的图按格宽等比缩放。 第 3 轮：列表取得焦点或滚动使当前行离开视图时，当前行移到视图内第一个已送达的行；Return/Space 只按已送达的行；行本身显式不作停点（web 上可按的视图默认是停点）。锁比例取格内能放下的最大该比例框，布局变化后重新套用比例。缩放把手的触区不超过裁剪框的外半边，角标画在裁剪框的画布里，移动时随框走。Carousel 按手势本身的位移（PanEvent.translation）判断翻页，取消的手势回到原位。播放进度帽在拖动中也限制在轨道内。
+- A71 媒体播放与编辑 2/2（T5.21）：Scrubber 是独立的进度条（库的拖动模型，UI 线程跟手，落定才报 `Change`，读屏值为 `player.time`），VolumeControl 是它的外观（前加静音键，静音记住上次音量再按恢复，读数为百分比，新键无需文案）。PlaybackSpeed 组合 SegmentedControl，每档读作 `speed.option`；SubtitleTrack 组合 RadioGroup，第一项为 `subtitle.off`，值为空表示关闭，与 Off 同名的轨记日志并略去。MediaControls 组合 IconButton、Scrubber 与 VolumeControl，所有状态由应用持有（`playing`、`expanded` 为状态布尔，A22），手机不显示音量（交给硬件键）；三个新字形：全屏、退出全屏、切换摄像头，读屏名取 `controls.*`、`camera.switch`。ImageCompare 的分隔线由拖动模型在 UI 线程移动，after 一侧用外层与内层两个反向平移裁出，不改布局；宽度变化时重建这两层。NSH v0.4.0 没有摄像头取景 API，只有系统图片选择器（`Picker.pickImages`，iOS 为 PHPicker 照片库），Rust 也不能从字节构造 `ImageSrc`：CameraCapture 的取景框显示应用给的 `photo`（演示经选择器取图并用 `blob:` URL 显示），没有照片时显示 `camera.unavailable`；实时取景是 NSH 缺口，列入最终报告。演示新增两张同风格网点印刷（wave-original、wave-edited）。 第 1 轮修复：SegmentedControl 在非桌面时每段水平内边距 4pt、文字单行截断，五档速率在 320pt 行内不裁切；Scrubber 的轨道不再带边框（Small 的 2pt 填充可见），读数按当前最大值的最宽文字定宽（读数变长不再挤窄轨道），滑块跟随已夹紧的比例（拖过两端停在端点）；VolumeControl 读数与读屏值为“70%”，取消静音按当前最大值夹紧，最大值非有限或不大于 0 时控件禁用；进度读数显示夹紧后的值；ImageCompare 两侧标签各限半宽、截断，某侧被完全遮住时其标签淡出，未给名称时用 writer 的 `compare.before`/`compare.after`，触屏高度至少 44pt；SubtitleTrack 跳过名为 Off 或空白的轨道并记错误日志；CameraCapture 在 NSH 报图片加载失败时回到“无画面”状态、读屏名带该状态（headless NSH 不解码图片，加载失败路径在 §8 目标上验证）；演示的切换镜头按钮接上处理；测试补键盘（PlaybackSpeed 方向键与空格、MediaControls 音量）与指针（ImageCompare 拖动）路径。 第 3 轮：ImageCompare 的角标未给名字时画写手的 After/Before；分隔线与把手在拖过边缘时也限制在框内。Scrubber 的读数与读屏按规整后的范围（无效最大值读作 Loading）。SegmentedControl 一行放不下时换行，PlaybackSpeed 的多档速率都可触达。CameraCapture 的照片载入成功前 Use 不可用，载入失败仍显示 Retake；demo 在替换照片与卸载时释放 object URL。
+- A72 文件与上传（T5.22）：10 个名字由 5 个组件承担。FileUpload 走 NSH 的系统打开对话框并收拖放文件（`on_file_drop`），Dropzone、ImageUploader 是它的外观；只收 `accept` 允许的类型，被拒的个数报 `file.rejected`。NSH 0.4.0 在 iOS、Android、Web 上没有通用打开对话框（只有图片选择），这三处按下 Choose 显示 `file.pick_failed` 错误，不伪装成功；NSH 的图片选择（`pick_images`）只给字节不给路径，与本组件报路径的 `Pick` 事件不符，故 ImageUploader 在这三处同样报错，手机上只收拖放（iPad）或不可用。FileList 是虚拟化的 FileCard 列，UploadProgress（顶部合计 `upload.total` 与 ProgressBar）和 AttachmentBar（横向 ScrollArea 里的 Compact 卡片）是它的外观；AttachmentBar 溢出时其具名滚动区按 A20 是 macOS/Web 的一个 Tab 停点。FileCard 的 Retry/Remove 按意图显示（A55、触屏常显）。FileBrowser 是 Breadcrumb 加虚拟化列，文件夹打开、文件选中。FilePreview 按文件名判类型显示图片、视频、音频、文本或在平台 web view 里显示 PDF，PdfViewer 是其 PDF 外观；Android 的 web view 不渲染 PDF，那里显示文件名和 Open（交给系统应用）。 第 2 轮：FileList 各外观与 FileBrowser 是一个 Tab 停点（`style/roving.rs`，同 A70），上下键（AttachmentBar 为左右键）、PageUp/PageDown、Home/End 移动当前行，Return/Space 按下，Delete/Backspace 移除当前文件，r 重试失败的文件；AttachmentBar 改为横向虚拟列表。FileCard 是按钮角色，`disabled` 时不可聚焦也不可按，列表里由列表持键（`active`），其次要操作在悬停、焦点、按下、当前行或滚到列表中段（`near`）时显示，Compact 的 Remove 同样按意图显示；失败说明用 foreground。FileBrowser 选中行报 `selected`，以左侧 2px 强调色竖条区分（悬停只换底色）。UploadProgress 的合计随文件变化，总进度按全部文件平均（未开始的算 0）。原生路径不做 `%XX` 解码，只解码 `file:` URL；单文件控件多出的文件报 `file.extra`，与类型被拒分开。NSH Web 不接系统文件拖放，Web 上 Dropzone 显示 Choose files 而不是 Drop files。NSH 的 `open_url` 拒绝 `file:`、`asset:`、`blob:`、`data:`：无预览的本地文件在桌面上用 `reveal_path` 显示 `file.reveal`（在文件管理器中选中），手机上不给按钮；只有其他应用能开的 URL 显示 Open。图片与网页载入失败时显示 `file.preview_failed`。
+- A73 编辑器 1/2（T5.23）：MarkdownEditor 是 CodeEditor 的 Markdown 外观（源码在左、预览在右，手机上预览在下；预览用 NSH `text_view`，代码块用本库 CodeBlock）；其余 6 个各自独立。CodeEditor 用 NSH `editor`（键盘为 NSH 键表：方向、Home/End、Page、Tab 缩进；行号与语法高亮为 NSH 自带）。RichTextEditor 用 NSH `rich_editor`（starter + history + markdown 插件），文本两向都是 Markdown，工具栏为大写格式切换（Bold、Italic、Heading、Bullet list、Numbered list），NSH starter 键位 Mod-B/Mod-I/Mod-Shift-7/8 同样可用；无法解析的 Markdown 显示 `rich.invalid`。MentionInput 是文本框加建议列表：输入 `@` 后按前缀过滤 options，上下与 Return 选，Escape 关，选中后插入 `@名字 ` 并报 Mention；不用 NSH rich_editor 的 suggestion 插件（其弹层由应用自建，且 MentionInput 的值是纯文本）。EmojiPicker：NSH v0.4.0 无表情选择器，数据用 `emojis` crate（Unicode CLDR 名称与分组），分组为 NSH toolbar 中的 9 个标签，网格是 NSH radio_group（一个 Tab 停靠点，方向键移动），读屏名为 CLDR 英文名。ColorPicker 组合 NSH color_area（明度与彩度）、color_slider（色相）与 color_field（十六进制），值为不透明 `#rrggbb`。CurveEditor：NSH 无曲线编辑器，用 canvas 画折线，断点拖动用绑定的 pan 值在 UI 线程平移、松手才重录折线；键盘 PageUp/PageDown 选点，方向键移 0.01、Shift 加方向键移 0.1；点须 x 递增、首末点 x 为 0 与 1、y 在 0–1，否则显示 `curve.invalid`。
+## 当前计划：前置（lead 模式）
+
+每条格式：编号 条目 ｜ 完成标准 ｜ 依赖 ｜ 文件。verify = `cargo verify`（V0.1 建）。
+
+- [ ] V0.1 verify：一条跨平台命令 `cargo verify`（Rust xtask，无 shell 脚本），依次跑格式与 lint（`cargo fmt --check`、clippy `-D warnings`）、构建、测试（`cargo test`、`tools/*` 的 unittest）、一次真实运行（gallery 的 headless `nsh test`）、机械规则（手写源码单文件 ≤ 1000 行；注释 ≤ 1 行，文档注释除外；无未使用代码）、manifest 与源码一致、`ely-checks check`。可在多个 worktree 同时跑，不扫 `.cindy-worktrees/`。CI 在 windows、macos、linux 各跑一遍。把命令写进 AGENTS.md「门禁」。｜ 标准：main 上 `cargo verify` 退出码 0；xtask 自测证明 1001 行文件、2 行注释各使其非 0（`cargo test -p xtask`）；`.github/workflows/verify.yml` 三个系统各调用 `cargo verify`。｜ 依赖：无 ｜ 文件：`xtask/**`、`Cargo.toml`、`Cargo.lock`、`.cargo/config.toml`、`.github/workflows/verify.yml`、`AGENTS.md`（只改门禁命令一行与 Commands）。
+- [ ] V0.2 并行脚手架（D5）：新增一个组件或一组组件不再改任何既有共享文件。模块声明、`#[native_module]` 注册、别名、文案按任务分片（每条任务一个目录或文件，汇总处由构建生成或一次性预置 T5.20–T5.32、T6.001–T6.120 的全部入口）；`manifest.json`、`apps/gallery/catalog.ts` 改为 verify 时生成并校验，不入库（T7.1 再入库）；`manifest.py coverage <from> <to>` 检查编号段内每个名称都在 manifest 且 demo、test 存在。行为不变。｜ 标准：`cargo verify` 退出码 0；`git ls-files manifest.json apps/gallery/catalog.ts` 输出为空；xtask 自测：在某分片目录加一个 stub 组件文件后 `git status --short` 只列新增文件，且 `cargo verify` 仍通过。｜ 依赖：V0.1 ｜ 文件：`crates/ely-nsh/src/lib.rs`、`copy.rs`、`alias.rs`、`style/mod.rs`、`headless/mod.rs`、`crates/ely-nsh/build.rs`、`tools/manifest/**`、`tools/checks/**`、`apps/gallery/catalog.ts`、`apps/gallery/copy.ts`、`manifest.json`、`.gitignore`、`xtask/**`、`AGENTS.md`（Commands）。
+- [ ] E1 环境复核：Mac 与 Omarchy 主机的克隆同步到 main，工具链（Rust 1.99.0、nsh v0.4.0、平台依赖）齐全；本机建好并启动一台 Android 模拟器（AVD，arm64 或 x86_64 镜像，gallery APK 能装能启）；Mac 上有可用的 iPhone 模拟器。｜ 标准：`python tools/env/check.py` 在本机退出码 0，逐项打印 windows、android 模拟器、mac、ios 模拟器、omarchy 的检查结果（凭据由环境变量给，缺则该项报错）。｜ 依赖：V0.1 ｜ 文件：`tools/env/**`、`AGENTS.md`（Hosts）。
+- [ ] R1 基准设施修复（T2.10 条目下 5 项）。｜ 标准：每项一个先失败后通过的测试，`python -m unittest discover -s tools/bench` 与 `cargo verify` 通过。｜ 依赖：V0.1 ｜ 文件：`tools/bench/**`。
+- [ ] R2 静态检查器修复（T2.7 条目下 5 项）。｜ 标准：每项一个先失败后通过的测试，`cargo test -p ely-checks`、`python -m unittest discover -s tools/manifest`、`cargo verify` 通过。｜ 依赖：V0.2 ｜ 文件：`tools/checks/**`、`tools/manifest/**`、`crates/ely-nsh/src/acceptance.rs`。
+- [ ] R3 Omarchy 跟随（T4.3 条目下 2 项，已修未复审）。｜ 标准：两项各有会失败的测试，`cargo verify` 通过。｜ 依赖：V0.1 ｜ 文件：`crates/ely-nsh/src/omarchy.rs`、`crates/ely-nsh/src/style/omarchy.rs`、`crates/ely-nsh/src/style/themes.rs`、`apps/gallery/App.tsx`、`apps/gallery/App.test.tsx`。
+- [ ] G1 闸门补测（D4）：Knob、Fader、Oscilloscope、Dialog、DataTable 在 linux/omarchy 主机上测量，结果并入 `docs/perf/gate.md`。｜ 标准：`python tools/bench/bench.py report gate` 的 linux、omarchy 行五个场景判定为 pass；任何 fail 或 undecided 写明根因（本库或 NSH）并回报。｜ 依赖：R1、E1 ｜ 文件：`docs/perf/**`、`tools/bench/gate.json`。
+
+R5.*：修原条目下列出的未解决项，并让“已修、未复审”的改动过审。共同标准：每个未解决项有一个先失败后通过的测试，`cargo verify` 通过；确属 NSH v0.4.0 缺口而无法修的项，回报源码依据，由 lead 记入「提案」。共同依赖：V0.2。文件：该条目组件自己的 `headless/*.rs`、`style/*.rs`、demo 与测试（派发时列出），互不相交的可并行。
+
+- [ ] R5.02 文本输入（MaskedInput 选区）
+- [ ] R5.03 选择类（TreeSelect 平板键盘与读屏激活、Cascader 颜色对）
+- [ ] R5.05 数值输入（RangeSlider 拖动夹紧、Stepper 受控与字形）
+- [ ] R5.07 反馈与状态（Toast、Tooltip、ProgressBar 三项复审）
+- [ ] R5.08 媒体与图像（Barcode 两项复审；自然宽项按 NSH 缺口处理）
+- [ ] R5.09 布局原语（ScrollArea 溢出判断；按 NSH 缺口处理或修）
+- [ ] R5.10 导航原子（MenuItem、StepIndicator、concealed 说明复审）
+- [ ] R5.12 数据展示 1/3（EditableTable 四项复审；DataTable 选中行标记）
+- [ ] R5.13 数据展示 2/3（Kanban、Floating IconButton 两项复审）
+- [ ] R5.14 数据展示 3/3（DiffViewer、JsonViewer、GanttChart 五项复审）
+- [ ] R5.15 导航（安全三角、祖先链、NavBar、TabBar、StepsNav）
+- [ ] R5.16 浮层与对话（Tour、HoverCard、Overlay、InlineConfirm）
+- [ ] R5.17 日期时间（WeekView 窄泳道、AgendaView 键盘）
+- [ ] R5.18 图表 1/2（四项复审）
+- [ ] R5.19 图表 2/2（Sankey、Gauge、Funnel、Candlestick、ChartTooltip、Treemap、Histogram 的数值边界）
+
+## 0 启动（旧流程，已完成）
 
 - [x] T0.1 创建 public 仓库 `ELY-Open-Source/ELY-NSH-Components`；`git init`；`.gitignore`。
 - [x] T0.2 `PRD.md`、`AGENTS.md`、`TASKS.md`、组件清单入库；首个 commit + push。
@@ -100,7 +163,7 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 - [!] T1.7 帧率基准脚本：对任意组件 demo 驱动拖拽、滚动、动画；按 A24 汇总 FPS、帧时间 p95/p99、掉帧率；结果写入 `docs/perf/gate.md`。
   - 第 3 轮 reviewer 仍打回，未解决：(1) `gate.md` 没有 FPS 列，原生 JSON 的 `moving_fps` 未读，Android、web 不给 FPS；原生来源的掉帧列固定为“—”。(2) Android 轮询线程里 adb 或解析出错只结束线程，主线程不知道，可拿不全的逐帧样本判通过。(3) Android 用 gfxinfo 取整后的百分比判 < 1%，没用原始计数，0.995% 会判不通过。(4) web 的 tap 不检查状态变化；swipe 的前值在 `scrollIntoView` 之前读取。
   - 对 T1.8 读数无影响：各次运行日志没有线程异常；Android janky 占比离 1% 最近的是 0.73% 与 1.63%，取整不改判定；web 的 tap 后面紧跟等对话框出现的 dismiss，旋钮、推子的值不随滚动改变。四点留到 T2.10（基准设施）修。
-- [~] T1.8 闸门测量：windows、web、android、ios、macos、linux、omarchy 全部实测，按 A31 判定，结果写入 `docs/perf/gate.md`。达不到的先查根因：在本库组件里就修；在 NSH 的自绘、动画、手势里就停止并报告，不绕过。
+- [!] T1.8 闸门测量：windows、web、android、ios、macos、linux、omarchy 全部实测，按 A31 判定，结果写入 `docs/perf/gate.md`。达不到的先查根因：在本库组件里就修；在 NSH 的自绘、动画、手势里就停止并报告，不绕过。
   - 已测（2026-12-05）：windows、macos、ios 模拟器（60Hz），android 与 web（Pixel 8 Pro 及其 Chrome，120Hz 与强制 60Hz）；读数在 `docs/perf/`，汇总在 `docs/perf/gate.md`。不通过：Android Dialog janky 1.64%（120Hz）、1.63%（60Hz）（A32）；web DataTable 无法触摸滚动（A34）；其余场景全部通过。按用户决定 A35 绕过两处缺口；未测项并入 T8.7：linux、omarchy、iPhone 真机，以及绕过后的 Android Dialog 与 web DataTable 复测。
 
 ## 2 规范基础与验收设施（PRD：前端界面设计规范、风格、帧率、动效、props 规则；验收设施前移到组件之前）
@@ -171,6 +234,8 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
   - 第 3 轮（终审）未过：堆叠柱正负值进同一 stack，负值画在正值上；数据清空或零值扇区消失后旧读数残留；Web 单击开启的播报不随抬手关闭；两片 1e308 的饼/环总量溢出成 inf 不画。终审后已修（未复审）：正负值分两个 stack 各从 0 堆叠；行或可见片消失时清读数并报 Hover(None)；轻点只播报一次、不开启持续播报；饼图按最大值缩放后求和。
 - [!] T5.19 0221–0230 通用 · 图表基元（2/2）（10）
   - 第 3 轮（终审）未过，未修：±1e150 内的合法值在 NSH Sankey 布局（窄化为 f32）中成 inf/NaN，Gauge 的无障碍 min/now/max 窄化为 ±inf；Funnel 比值 1e150/1e-250 读作 inf%；四价均为 1e151 的蜡烛报“高低须包含开收”而非范围错误；ChartTooltip 不做数值校验（NaN 原样显示与播报）；Treemap 的拾取用未加 2pt 间隔、未吸附的格，NSH 丢掉的 <1pt 格仍保留读数，间隔里也能命中；Histogram 对 [0, 5e-324] 两箱宽度舍入为 0，最小值落入 [0,0)。
+T5.20–T5.32 共同标准：`cargo verify` 通过；`python tools/manifest/manifest.py coverage <from> <to>` 通过（该编号段每个名称都有组件或别名、demo、单测）；每个组件 props ≤ 8、外观只由 Variant 控制（verify 内的 #9）；相似度 > 80% 的合并为 Variant、原名别名导出（verify 内的 #3）。共同依赖：V0.2。文件：该条目在 V0.2 分片里的目录、`apps/gallery/demos/<Name>.tsx`、`apps/gallery/tests/<Name>.test.tsx`、该条目的文案分片；要改既有基础组件文件时在回报里列出。文案由 writer 先按 key 写好。T5.20–T5.24 另依赖前一条（同取自 `wip/T5.20-T5.24`，同一个 dev 顺序做）。
+
 - [ ] T5.20 0231–0237 通用 · 媒体播放与编辑（1/2）（7）
 - [ ] T5.21 0238–0244 通用 · 媒体播放与编辑（2/2）（7）
 - [ ] T5.22 0245–0254 通用 · 文件与上传（10）
@@ -188,6 +253,8 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 ## 6 组合组件 0361–2640
 
 每条完成定义：只用基础组件组合，不新写底层控件；交互部分有 role、label、键盘操作与状态过渡动效；按 T2.7 合并 Variant，原名以别名导出；props ≤ 8、Variant 零值默认、尺寸三档、无布尔外观；桌面/手机适配；demo + 单测；manifest 条目；T2.9 快照与 T2.10 基准通过；真实渲染检查。
+
+T6 共同标准：`cargo verify` 通过（含 #2：只经 `crate::base` 组合基础组件；#3；#9）；`python tools/manifest/manifest.py coverage <from> <to>` 通过。共同依赖：V0.2、R2、T5.20–T5.32 全部 `[x]`。文件：该条目在 V0.2 分片里的目录、该 19 个名称的 demo 与单测、该条目的文案分片；不改基础组件，缺基础能力就回报 BLOCKED。T6 各条文件互不相交，可并行。文案由 writer 先按 key 写好。
 
 - [ ] T6.001 0361–0379 金融交易 · 行情（19）
 - [ ] T6.002 0380–0398 金融交易 · 交易下单（19）
@@ -312,32 +379,41 @@ PRD：`PRD.md`（同目录）。从上到下执行，不跳项。续跑以本文
 
 ## 7 交付物（PRD：交付物）
 
-- [ ] T7.1 `manifest.json` 全量：2640 条，T2.6 检查通过。
-- [ ] T7.2 gallery 完整：全部组件 × 全部主题。
-- [ ] T7.3 主题 token 文件 + `docs/omarchy-mapping.md`。
-- [ ] T7.4 `docs/motion-and-performance.md` 终版：补入实测数据。
-- [ ] T7.5 TSX 直接 import 全部 2640 个名称（含别名导出），六个 target 构建通过。
+- [ ] T7.1 `manifest.json` 全量入库。｜ 标准：`python tools/manifest/manifest.py check` 退出码 0（2640 条，差集为空），`git ls-files manifest.json` 非空。｜ 依赖：T6.001–T6.120 ｜ 文件：`manifest.json`、`apps/gallery/catalog.ts`、`.gitignore`。
+- [ ] T7.2 gallery 完整：全部组件 × 全部主题可达。｜ 标准：`cargo verify` 通过；gallery headless 测试逐个挂载 2640 个 demo 无错误日志。｜ 依赖：T7.1 ｜ 文件：`apps/gallery/App.tsx`、`apps/gallery/App.test.tsx`。
+- [ ] T7.3 主题 token 文件与 `docs/omarchy-mapping.md`。｜ 标准：`python tools/themes/themes.py` 重新生成后 `git diff --exit-code crates/ely-nsh/themes` 为 0；文档存在并由 verify 的链接检查通过。｜ 依赖：R3 ｜ 文件：`docs/omarchy-mapping.md`、`crates/ely-nsh/themes/**`。
+- [ ] T7.4 `docs/motion-and-performance.md` 终版，补实测数据。｜ 标准：文档里的每个读数能在 `docs/perf/*.json` 找到（`python tools/bench/bench.py report --check-doc`）。｜ 依赖：T8.7、T8.8、T8.10 ｜ 文件：`docs/motion-and-performance.md`、`tools/bench/**`。
+- [ ] T7.5 TSX 直接 import 全部 2640 个名称，六个 target 构建通过。｜ 标准：`cargo acceptance build-all` 退出码 0（六个 target 的 `nsh package`/构建日志入 `docs/acceptance/`）。｜ 依赖：T7.1、T8.0 ｜ 文件：`apps/gallery/**`、`docs/acceptance/**`。
 
 ## 8 CI 验收（PRD：验收十项）
 
-- [ ] T8.1 #1 manifest 条目 = 2640，名称集合与清单差集为空。
-- [ ] T8.2 #2 0361–2640 依赖非基础组件底层控件数 = 0。
-- [ ] T8.3 #3 结构相似度 > 80% 且未合并为 Variant 的组件对数 = 0。
-- [ ] T8.4 #4 每个组件有 demo、单测、六个 target 截图快照。
-- [ ] T8.5 #5 每个组件全部主题快照，对比度失败数 = 0。
-- [ ] T8.6 #6 交互组件有 role、label、键盘操作；移动端触控目标 ≥ 44pt。
-- [ ] T8.7 #7 120Hz 设备基准：帧时间 p95 ≤ 8.33ms，p99 ≤ 11ms，掉帧率 < 1%（iPhone ProMotion、120Hz 中端 Android、120Hz+ macOS、120Hz+ Windows、Omarchy Linux）。含闸门遗留（A35）：linux、omarchy、iPhone 真机，绕过后的 Android Dialog 与 web DataTable。
-- [ ] T8.8 #8 10 万行 DataTable、VirtualList 快速滚动满足 #7。
-- [ ] T8.9 #9 props > 8 的组件数 = 0，控制外观的布尔参数数 = 0。
-- [ ] T8.10 #10 Omarchy 上 `omarchy theme set` 切换 ≥ 5 套官方主题（含 light 与 dark），每次 ≤ 500ms，p95 ≤ 8.33ms，不重启，状态不丢，对比度失败数 = 0。
-- [ ] T8.11 设备 runner：#7、#8、#10 由自托管 runner 在实体设备上触发（Mac mini + iPhone、本机 + Android、Omarchy 主机），工作流与触发方式入库。
+- [ ] T8.0 验收运行器：`cargo acceptance <n>` 跑第 n 项并写 `docs/acceptance/<n>.json`；`.github/workflows/acceptance.yml` 调用它；#7、#8、#10 与截图走自托管 runner（本机 + Android 模拟器、Mac + iOS 模拟器、Omarchy 主机，原 T8.11）。｜ 标准：`cargo acceptance 1`、`2`、`3`、`9` 在当前 main 上给出与手工命令相同的结果；`cargo test -p xtask` 通过。｜ 依赖：V0.2、E1 ｜ 文件：`xtask/**`、`.github/workflows/acceptance.yml`、`docs/acceptance/**`、`AGENTS.md`（Commands）。
+- [ ] T8.1 #1 ｜ 标准：`cargo acceptance 1` 退出码 0。｜ 依赖：T7.1、T8.0
+- [ ] T8.2 #2 ｜ 标准：`cargo acceptance 2` 退出码 0。｜ 依赖：T7.1、T8.0
+- [ ] T8.3 #3 ｜ 标准：`cargo acceptance 3` 退出码 0。｜ 依赖：T7.1、T8.0
+- [ ] T8.4 #4 每个组件有 demo、单测、六个 target 截图快照。｜ 标准：`cargo acceptance 4` 退出码 0（`docs/snapshots/<target>.json` 六份各 2640 个组件）。｜ 依赖：T7.2、T8.0
+- [ ] T8.5 #5 全主题快照，对比度失败 0。｜ 标准：`cargo acceptance 5` 退出码 0。｜ 依赖：T8.4
+- [ ] T8.6 #6 role、label、键盘、触控 ≥ 44pt。｜ 标准：`cargo acceptance 6` 退出码 0（范围见 A20）。｜ 依赖：T7.2、T8.0
+- [ ] T8.7 #7 帧时间（A24、A31、D7）。含闸门遗留：绕过后的 Android Dialog 与 web DataTable 复测。｜ 标准：`cargo acceptance 7` 退出码 0。｜ 依赖：T7.2、T8.0、R1、G1
+- [ ] T8.8 #8 十万行 DataTable、VirtualList。｜ 标准：`cargo acceptance 8` 退出码 0。｜ 依赖：T8.7
+- [ ] T8.9 #9 ｜ 标准：`cargo acceptance 9` 退出码 0。｜ 依赖：T7.1、T8.0
+- [ ] T8.10 #10 Omarchy 切 ≥ 5 套官方主题（含 light 与 dark）。｜ 标准：`cargo acceptance 10` 退出码 0。｜ 依赖：T7.2、T8.0、R3
+
+T8.1–T8.10 的文件：`docs/acceptance/**`、`docs/snapshots/**`、`docs/perf/**`，以及为通过该项所需的修复（回报里列出）。
 
 ## 9 README 与官网（PRD：开头段落）
 
-- [ ] T9.1 README（en + zh-CN），对齐 ELY Office：light/dark hero、徽章、导航、表格；文案由 writer 写。
-- [ ] T9.2 官网：vite + pnpm，wasm，smooth scrolling，同风格；Cindy 浏览器渲染验收（对齐、换行、留白、遮挡）。
-- [ ] T9.3 Cloudflare 部署（wrangler）。
+- [ ] T9.1 README（en + zh-CN），对齐 ELY Office：light/dark hero、徽章、导航、表格；文案由 writer 写。｜ 标准：`cargo verify` 通过（含 README 链接与图片路径检查）；Cindy 浏览器截图 GitHub 页面 light、dark 各一张入 `docs/acceptance/readme/`。｜ 依赖：T7.2 ｜ 文件：`README.md`、`README.zh-CN.md`、`docs/readme/**`。
+- [ ] T9.2 官网：`site/`，vite + pnpm，嵌入 gallery 的 NSH web（wasm）构建，smooth scrolling，同风格，遵守 PRD 前端界面设计规范；文案由 writer 写。｜ 标准：`pnpm -C site build` 退出码 0；`pnpm -C site test`（Playwright：桌面与 390px 两个视口无横向溢出、无元素重叠、wasm 组件挂载）通过；Cindy 浏览器截图入 `docs/acceptance/site/`。｜ 依赖：V0.2 ｜ 文件：`site/**`、`.github/workflows/site.yml`。
+- [ ] T9.3 Cloudflare 部署（wrangler，Pages 项目 `ely-nsh-components`）。｜ 标准：`pnpm -C site run deploy` 退出码 0；`curl -sI <部署 URL>` 返回 200，URL 写入 README 与本文件。｜ 依赖：T9.2 ｜ 文件：`site/wrangler.toml`、`site/package.json`。
+- [ ] T9.4 官网刷新：组件全部完成后重建并重新部署。｜ 标准：同 T9.2、T9.3，站内组件数显示 2640。｜ 依赖：T7.2、T9.3 ｜ 文件：`site/**`。
 
-## 10 交付
+## 10 收尾
 
-- [ ] T10.1 advisor 终审；对照验收十项逐条输出核对表；单列 `[!]` 条目。
+- [ ] T10.1 整体审查：reviewer 审 `2bafabd..HEAD`，问题各追加一条任务，只追加一轮。｜ 依赖：其余全部
+- [ ] T10.2 复盘：被打回两次及以上的同类问题各追加一条任务，按 AGENTS.md「自进化」处理。｜ 依赖：T10.1
+- [ ] T10.3 交付：main 上 `cargo verify` 与 `cargo acceptance all`，对照验收十项输出核对表，每项附证据，单列 `[!]`、`[~]` 与提案。｜ 依赖：T10.2
+
+## 提案（由人决定）
+
+（空）
