@@ -1,7 +1,7 @@
 //! SegmentedControl: one of a few short options, joined in a single hairline row.
 
 use nsh_base::theme;
-use nsh_core::prelude::*;
+use nsh_core::{element::is_desktop, prelude::*};
 
 use super::{
     adapt::touch_target,
@@ -75,7 +75,9 @@ pub fn SegmentedControl(
             .items_center()
             .justify_center()
             .h(move || px(metric().0))
-            .px(move || px(metric().1))
+            // Off desktop the rates and short options keep their text on one line in a 320pt row.
+            .px(move || px(if is_desktop() { metric().1 } else { 4.0 }))
+            .min_w(px(0.0))
             .border_l(move || if index.get() == 0 { px(0.0) } else { LINE })
             .border_b(move || px(if !filled() && chosen() { 2.0 } else { 0.0 }))
             .border_color(move || {
@@ -111,6 +113,8 @@ pub fn SegmentedControl(
             })
             .child(
                 text(move || item.get())
+                    .truncate()
+                    .min_w(px(0.0))
                     .font_family(FONT_MONO.family)
                     .font_weight(WEIGHT_VALUE)
                     .text_size(move || px(metric().2))
@@ -125,6 +129,7 @@ pub fn SegmentedControl(
     let row = nsh_base::toggle_group()
         .disabled(props.disabled)
         .flex_row()
+        .flex_wrap()
         .border(LINE)
         .border_color(move || theme().border)
         .rounded(RADIUS)

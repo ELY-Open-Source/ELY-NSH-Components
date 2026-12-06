@@ -1,20 +1,31 @@
-//! SignaturePad: a hairline field the finger or pointer signs in; Clear shows by intent, and Delete clears from the keyboard.
+//! SignaturePad: a hairline field the finger or pointer signs in; Clear shows by intent, and Delete clears from the keyboard. The Whiteboard look (WhiteboardCanvas) is taller, has no baseline and adds Undo.
 
 use nsh_base::theme;
 use nsh_core::{canvas::LineCap, prelude::*};
 
 use super::{
+    button::{ButtonVariant, button},
     icon_button::{IconButtonVariant, icon_button},
     resolve,
     tokens::{LINE, RADIUS, Size, focus_ring},
 };
-use crate::copy;
 use crate::headless::{
     intent::{region, secondary},
     keys::bind_while,
 };
+use crate::{alias, copy};
 
 const CLEAR_KEYS: [(&str, ()); 2] = [("backspace", ()), ("delete", ())];
+
+/// The look of a [`SignaturePad`].
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PropEnum)]
+pub enum SignaturePadVariant {
+    /// A signing field with a baseline.
+    #[default]
+    Signature,
+    /// A taller drawing area with Undo (WhiteboardCanvas).
+    Whiteboard,
+}
 
 /// The props of [`SignaturePad`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -22,9 +33,12 @@ pub struct SignaturePadProps {
     /// What screen readers say for the field; none says `signature.label`.
     #[prop(default)]
     pub label: Prop<SharedString>,
-    /// The field's height: 120, 160 or 200 pt.
+    /// The field's height: 120, 160 or 200 pt; a whiteboard 320, 400 or 480 pt.
     #[prop(default)]
     pub size: Prop<Size>,
+    /// A signature or a whiteboard.
+    #[prop(default)]
+    pub variant: Prop<SignaturePadVariant>,
     /// It takes no strokes.
     #[prop(default)]
     pub disabled: Prop<bool>,
@@ -37,11 +51,15 @@ pub enum SignaturePadEvent {
     Change(Vec<Vec<f32>>),
 }
 
-fn height(size: Size) -> f32 {
-    match size {
+fn height(size: Size, variant: SignaturePadVariant) -> f32 {
+    let base = match size {
         Size::Small => 120.0,
         Size::Default => 160.0,
         Size::Large => 200.0,
+    };
+    match variant {
+        SignaturePadVariant::Signature => base,
+        SignaturePadVariant::Whiteboard => base + 200.0 + (base - 120.0),
     }
 }
 
@@ -64,7 +82,10 @@ pub fn SignaturePad(props: SignaturePadProps, cx: Scope<SignaturePadEvent>) -> i
     let name = move || {
         let own = props.label.get();
         if own.is_empty() {
-            SharedString::from(copy::SIGNATURE_LABEL)
+            SharedString::from(match props.variant.get() {
+                SignaturePadVariant::Signature => copy::SIGNATURE_LABEL,
+                SignaturePadVariant::Whiteboard => copy::BOARD_LABEL,
+            })
         } else {
             own
         }
@@ -77,6 +98,18 @@ pub fn SignaturePad(props: SignaturePadProps, cx: Scope<SignaturePadEvent>) -> i
         live.set(Vec::new());
         log::info!("signature cleared");
         cx.emit(SignaturePadEvent::Change(Vec::new()));
+    };
+    let undo = move || {
+        if props.disabled.get_untracked() || strokes.with_untracked(Vec::is_empty) {
+            return;
+        }
+        strokes.update(|s| {
+            s.pop();
+        });
+        log::info!("board stroke undone");
+        cx.emit(SignaturePadEvent::Change(
+            strokes.with_untracked(|s| flat(s)),
+        ));
     };
     let end = move || {
         if drawing.get_untracked() {
@@ -102,7 +135,7 @@ pub fn SignaturePad(props: SignaturePadProps, cx: Scope<SignaturePadEvent>) -> i
     let field = view()
         .relative()
         .w_full()
-        .h(move || px(height(props.size.get())))
+        .h(move || px(height(props.size.get(), props.variant.get())))
         .rounded(RADIUS)
         .border(LINE)
         .border_color(move || theme().border)
@@ -140,21 +173,42 @@ pub fn SignaturePad(props: SignaturePadProps, cx: Scope<SignaturePadEvent>) -> i
         .on_responder_terminate(move |_: &ResponderEvent| end())
         .child(done)
         .child(current)
-        .child(
-            view()
-                .absolute()
-                .left(px(16.0))
-                .right(px(16.0))
-                .bottom(px(32.0))
-                .h(LINE)
-                .bg(move || theme().border),
-        );
+        .child(when(
+            move || props.variant.get() == SignaturePadVariant::Signature,
+            || {
+                view()
+                    .absolute()
+                    .left(px(16.0))
+                    .right(px(16.0))
+                    .bottom(px(32.0))
+                    .h(LINE)
+                    .bg(move || theme().border)
+            },
+        ));
     region(
         view().relative().w_full().child(field).child(
             view()
                 .absolute()
                 .top(px(4.0))
                 .right(px(4.0))
+                .flex_row()
+                .gap(px(4.0))
+                .child(when(
+                    move || props.variant.get() == SignaturePadVariant::Whiteboard,
+                    move || {
+                        secondary(
+                            button()
+                                .variant(ButtonVariant::Ghost)
+                                .label(SharedString::from(copy::BOARD_UNDO))
+                                .size(Size::Small)
+                                .disabled(move || {
+                                    props.disabled.get() || strokes.with(Vec::is_empty)
+                                })
+                                .on_press(undo),
+                            false,
+                        )
+                    },
+                ))
                 .child(secondary(
                     icon_button()
                         .variant(IconButtonVariant::Close)
@@ -188,6 +242,13 @@ fn trace(p: Painter, stroke: &[(f32, f32)]) -> Painter {
         .fold(p.move_to(x, y).line_to(x, y), |p, &(x, y)| p.line_to(x, y))
 }
 
+alias!(
+    SignaturePad,
+    SignaturePadVariant::Whiteboard,
+    #[doc = "A drawing area for strokes by finger or pointer, with Undo and Clear."]
+    WhiteboardCanvas
+);
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -198,6 +259,15 @@ mod tests {
             flat(&[vec![(1.0, 2.0), (3.0, 4.0)], vec![]]),
             vec![vec![1.0, 2.0, 3.0, 4.0], vec![]]
         );
-        assert_eq!([height(Size::Small), height(Size::Large)], [120.0, 200.0]);
+        let sign = SignaturePadVariant::Signature;
+        let board = SignaturePadVariant::Whiteboard;
+        assert_eq!(
+            [height(Size::Small, sign), height(Size::Large, sign)],
+            [120.0, 200.0]
+        );
+        assert_eq!(
+            [Size::Small, Size::Default, Size::Large].map(|s| height(s, board)),
+            [320.0, 400.0, 480.0]
+        );
     }
 }

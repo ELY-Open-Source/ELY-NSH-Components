@@ -31,6 +31,8 @@ pub enum TextFieldVariant {
     Phone,
     /// A web address: its keyboard (UrlField).
     Url,
+    /// Code or a formula in monospace: no corrections or capitals.
+    Code,
 }
 
 /// The props of [`TextField`].
@@ -90,6 +92,7 @@ fn keyboard(variant: TextFieldVariant) -> (KeyboardType, AutoFill, bool) {
         TextFieldVariant::Email => (KeyboardType::Email, AutoFill::Email, false),
         TextFieldVariant::Phone => (KeyboardType::Phone, AutoFill::Tel, false),
         TextFieldVariant::Url => (KeyboardType::Url, AutoFill::Default, false),
+        TextFieldVariant::Code => (KeyboardType::Default, AutoFill::Default, false),
     }
 }
 
@@ -136,7 +139,7 @@ pub fn TextField(props: TextFieldProps, cx: Scope<TextFieldEvent>) -> impl IntoE
         .readonly(props.disabled)
         .disabled(props.disabled)
         .font_family(move || {
-            if is(TextFieldVariant::Phone) {
+            if is(TextFieldVariant::Phone) || is(TextFieldVariant::Code) {
                 FONT_MONO.family
             } else {
                 FONT_SANS.family

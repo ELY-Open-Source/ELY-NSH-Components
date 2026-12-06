@@ -1462,6 +1462,7 @@
     "name": "SignaturePad",
     "domain": "通用",
     "deps": [
+      "Button",
       "IconButton"
     ],
     "alias_of": null,
@@ -1501,6 +1502,7 @@
     "name": "DataTable",
     "domain": "通用",
     "deps": [
+      "FormulaInput",
       "TextField"
     ],
     "alias_of": null,
@@ -1513,6 +1515,7 @@
     "name": "VirtualTable",
     "domain": "通用",
     "deps": [
+      "FormulaInput",
       "TextField"
     ],
     "alias_of": "DataTable",
@@ -1525,6 +1528,7 @@
     "name": "EditableTable",
     "domain": "通用",
     "deps": [
+      "FormulaInput",
       "TextField"
     ],
     "alias_of": "DataTable",
@@ -2528,6 +2532,475 @@
     "source": "crates/ely-nsh/src/style/chart_tooltip.rs",
     "demo": "apps/gallery/demos/ChartTooltip.tsx",
     "test": "apps/gallery/tests/ChartTooltip.test.tsx"
+  },
+  {
+    "id": "0231",
+    "name": "AudioPlayer",
+    "domain": "通用",
+    "deps": [
+      "IconButton"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/audio_player.rs",
+    "demo": "apps/gallery/demos/AudioPlayer.tsx",
+    "test": "apps/gallery/tests/AudioPlayer.test.tsx"
+  },
+  {
+    "id": "0232",
+    "name": "VideoPlayer",
+    "domain": "通用",
+    "deps": [
+      "IconButton"
+    ],
+    "alias_of": "AudioPlayer",
+    "source": "crates/ely-nsh/src/style/audio_player.rs",
+    "demo": "apps/gallery/demos/VideoPlayer.tsx",
+    "test": "apps/gallery/tests/VideoPlayer.test.tsx"
+  },
+  {
+    "id": "0233",
+    "name": "MiniPlayer",
+    "domain": "通用",
+    "deps": [
+      "IconButton"
+    ],
+    "alias_of": "AudioPlayer",
+    "source": "crates/ely-nsh/src/style/audio_player.rs",
+    "demo": "apps/gallery/demos/MiniPlayer.tsx",
+    "test": "apps/gallery/tests/MiniPlayer.test.tsx"
+  },
+  {
+    "id": "0234",
+    "name": "Playlist",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "List",
+    "source": "crates/ely-nsh/src/style/list.rs",
+    "demo": "apps/gallery/demos/Playlist.tsx",
+    "test": "apps/gallery/tests/Playlist.test.tsx"
+  },
+  {
+    "id": "0235",
+    "name": "Carousel",
+    "domain": "通用",
+    "deps": [
+      "IconButton",
+      "Image",
+      "StepIndicator"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/carousel.rs",
+    "demo": "apps/gallery/demos/Carousel.tsx",
+    "test": "apps/gallery/tests/Carousel.test.tsx"
+  },
+  {
+    "id": "0236",
+    "name": "ImageGallery",
+    "domain": "通用",
+    "deps": [
+      "Grid",
+      "Image",
+      "Lightbox"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/image_gallery.rs",
+    "demo": "apps/gallery/demos/ImageGallery.tsx",
+    "test": "apps/gallery/tests/ImageGallery.test.tsx"
+  },
+  {
+    "id": "0237",
+    "name": "ImageCropper",
+    "domain": "通用",
+    "deps": [
+      "Button",
+      "Image",
+      "SegmentedControl"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/image_cropper.rs",
+    "demo": "apps/gallery/demos/ImageCropper.tsx",
+    "test": "apps/gallery/tests/ImageCropper.test.tsx"
+  },
+  {
+    "id": "0238",
+    "name": "ImageCompare",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/image_compare.rs",
+    "demo": "apps/gallery/demos/ImageCompare.tsx",
+    "test": "apps/gallery/tests/ImageCompare.test.tsx"
+  },
+  {
+    "id": "0239",
+    "name": "VolumeControl",
+    "domain": "通用",
+    "deps": [
+      "IconButton"
+    ],
+    "alias_of": "Scrubber",
+    "source": "crates/ely-nsh/src/style/scrubber.rs",
+    "demo": "apps/gallery/demos/VolumeControl.tsx",
+    "test": "apps/gallery/tests/VolumeControl.test.tsx"
+  },
+  {
+    "id": "0240",
+    "name": "PlaybackSpeed",
+    "domain": "通用",
+    "deps": [
+      "SegmentedControl"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/playback_speed.rs",
+    "demo": "apps/gallery/demos/PlaybackSpeed.tsx",
+    "test": "apps/gallery/tests/PlaybackSpeed.test.tsx"
+  },
+  {
+    "id": "0241",
+    "name": "SubtitleTrack",
+    "domain": "通用",
+    "deps": [
+      "RadioGroup"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/subtitle_track.rs",
+    "demo": "apps/gallery/demos/SubtitleTrack.tsx",
+    "test": "apps/gallery/tests/SubtitleTrack.test.tsx"
+  },
+  {
+    "id": "0242",
+    "name": "Scrubber",
+    "domain": "通用",
+    "deps": [
+      "IconButton"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/scrubber.rs",
+    "demo": "apps/gallery/demos/Scrubber.tsx",
+    "test": "apps/gallery/tests/Scrubber.test.tsx"
+  },
+  {
+    "id": "0243",
+    "name": "MediaControls",
+    "domain": "通用",
+    "deps": [
+      "IconButton",
+      "Scrubber"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/media_controls.rs",
+    "demo": "apps/gallery/demos/MediaControls.tsx",
+    "test": "apps/gallery/tests/MediaControls.test.tsx"
+  },
+  {
+    "id": "0244",
+    "name": "CameraCapture",
+    "domain": "通用",
+    "deps": [
+      "Button",
+      "IconButton"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/camera_capture.rs",
+    "demo": "apps/gallery/demos/CameraCapture.tsx",
+    "test": "apps/gallery/tests/CameraCapture.test.tsx"
+  },
+  {
+    "id": "0245",
+    "name": "FileUpload",
+    "domain": "通用",
+    "deps": [
+      "Button"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/file_upload.rs",
+    "demo": "apps/gallery/demos/FileUpload.tsx",
+    "test": "apps/gallery/tests/FileUpload.test.tsx"
+  },
+  {
+    "id": "0246",
+    "name": "Dropzone",
+    "domain": "通用",
+    "deps": [
+      "Button"
+    ],
+    "alias_of": "FileUpload",
+    "source": "crates/ely-nsh/src/style/file_upload.rs",
+    "demo": "apps/gallery/demos/Dropzone.tsx",
+    "test": "apps/gallery/tests/Dropzone.test.tsx"
+  },
+  {
+    "id": "0247",
+    "name": "FileList",
+    "domain": "通用",
+    "deps": [
+      "FileCard",
+      "ProgressBar"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/file_list.rs",
+    "demo": "apps/gallery/demos/FileList.tsx",
+    "test": "apps/gallery/tests/FileList.test.tsx"
+  },
+  {
+    "id": "0248",
+    "name": "FileCard",
+    "domain": "通用",
+    "deps": [
+      "Button",
+      "IconButton",
+      "ProgressBar"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/file_card.rs",
+    "demo": "apps/gallery/demos/FileCard.tsx",
+    "test": "apps/gallery/tests/FileCard.test.tsx"
+  },
+  {
+    "id": "0249",
+    "name": "UploadProgress",
+    "domain": "通用",
+    "deps": [
+      "FileCard",
+      "ProgressBar"
+    ],
+    "alias_of": "FileList",
+    "source": "crates/ely-nsh/src/style/file_list.rs",
+    "demo": "apps/gallery/demos/UploadProgress.tsx",
+    "test": "apps/gallery/tests/UploadProgress.test.tsx"
+  },
+  {
+    "id": "0250",
+    "name": "FileBrowser",
+    "domain": "通用",
+    "deps": [
+      "Breadcrumb"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/file_browser.rs",
+    "demo": "apps/gallery/demos/FileBrowser.tsx",
+    "test": "apps/gallery/tests/FileBrowser.test.tsx"
+  },
+  {
+    "id": "0251",
+    "name": "FilePreview",
+    "domain": "通用",
+    "deps": [
+      "AudioPlayer",
+      "Button",
+      "ScrollArea",
+      "VideoFrame"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/file_preview.rs",
+    "demo": "apps/gallery/demos/FilePreview.tsx",
+    "test": "apps/gallery/tests/FilePreview.test.tsx"
+  },
+  {
+    "id": "0252",
+    "name": "PdfViewer",
+    "domain": "通用",
+    "deps": [
+      "AudioPlayer",
+      "Button",
+      "ScrollArea",
+      "VideoFrame"
+    ],
+    "alias_of": "FilePreview",
+    "source": "crates/ely-nsh/src/style/file_preview.rs",
+    "demo": "apps/gallery/demos/PdfViewer.tsx",
+    "test": "apps/gallery/tests/PdfViewer.test.tsx"
+  },
+  {
+    "id": "0253",
+    "name": "ImageUploader",
+    "domain": "通用",
+    "deps": [
+      "Button"
+    ],
+    "alias_of": "FileUpload",
+    "source": "crates/ely-nsh/src/style/file_upload.rs",
+    "demo": "apps/gallery/demos/ImageUploader.tsx",
+    "test": "apps/gallery/tests/ImageUploader.test.tsx"
+  },
+  {
+    "id": "0254",
+    "name": "AttachmentBar",
+    "domain": "通用",
+    "deps": [
+      "FileCard",
+      "ProgressBar"
+    ],
+    "alias_of": "FileList",
+    "source": "crates/ely-nsh/src/style/file_list.rs",
+    "demo": "apps/gallery/demos/AttachmentBar.tsx",
+    "test": "apps/gallery/tests/AttachmentBar.test.tsx"
+  },
+  {
+    "id": "0255",
+    "name": "RichTextEditor",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/rich_text_editor.rs",
+    "demo": "apps/gallery/demos/RichTextEditor.tsx",
+    "test": "apps/gallery/tests/RichTextEditor.test.tsx"
+  },
+  {
+    "id": "0256",
+    "name": "MarkdownEditor",
+    "domain": "通用",
+    "deps": [
+      "CodeBlock"
+    ],
+    "alias_of": "CodeEditor",
+    "source": "crates/ely-nsh/src/style/code_editor.rs",
+    "demo": "apps/gallery/demos/MarkdownEditor.tsx",
+    "test": "apps/gallery/tests/MarkdownEditor.test.tsx"
+  },
+  {
+    "id": "0257",
+    "name": "CodeEditor",
+    "domain": "通用",
+    "deps": [
+      "CodeBlock"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/code_editor.rs",
+    "demo": "apps/gallery/demos/CodeEditor.tsx",
+    "test": "apps/gallery/tests/CodeEditor.test.tsx"
+  },
+  {
+    "id": "0258",
+    "name": "MentionInput",
+    "domain": "通用",
+    "deps": [
+      "TextField"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/mention_input.rs",
+    "demo": "apps/gallery/demos/MentionInput.tsx",
+    "test": "apps/gallery/tests/MentionInput.test.tsx"
+  },
+  {
+    "id": "0259",
+    "name": "EmojiPicker",
+    "domain": "通用",
+    "deps": [
+      "ScrollArea",
+      "TextField"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/emoji_picker.rs",
+    "demo": "apps/gallery/demos/EmojiPicker.tsx",
+    "test": "apps/gallery/tests/EmojiPicker.test.tsx"
+  },
+  {
+    "id": "0260",
+    "name": "ColorPicker",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/color_picker.rs",
+    "demo": "apps/gallery/demos/ColorPicker.tsx",
+    "test": "apps/gallery/tests/ColorPicker.test.tsx"
+  },
+  {
+    "id": "0261",
+    "name": "CurveEditor",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/curve_editor.rs",
+    "demo": "apps/gallery/demos/CurveEditor.tsx",
+    "test": "apps/gallery/tests/CurveEditor.test.tsx"
+  },
+  {
+    "id": "0262",
+    "name": "FormulaInput",
+    "domain": "通用",
+    "deps": [
+      "TextField"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/formula_input.rs",
+    "demo": "apps/gallery/demos/FormulaInput.tsx",
+    "test": "apps/gallery/tests/FormulaInput.test.tsx"
+  },
+  {
+    "id": "0263",
+    "name": "SlashMenu",
+    "domain": "通用",
+    "deps": [
+      "TextField"
+    ],
+    "alias_of": "MentionInput",
+    "source": "crates/ely-nsh/src/style/mention_input.rs",
+    "demo": "apps/gallery/demos/SlashMenu.tsx",
+    "test": "apps/gallery/tests/SlashMenu.test.tsx"
+  },
+  {
+    "id": "0264",
+    "name": "FindReplace",
+    "domain": "通用",
+    "deps": [
+      "Button",
+      "IconButton",
+      "TextField",
+      "ToggleButton"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/find_replace.rs",
+    "demo": "apps/gallery/demos/FindReplace.tsx",
+    "test": "apps/gallery/tests/FindReplace.test.tsx"
+  },
+  {
+    "id": "0265",
+    "name": "WhiteboardCanvas",
+    "domain": "通用",
+    "deps": [
+      "Button",
+      "IconButton"
+    ],
+    "alias_of": "SignaturePad",
+    "source": "crates/ely-nsh/src/style/signature_pad.rs",
+    "demo": "apps/gallery/demos/WhiteboardCanvas.tsx",
+    "test": "apps/gallery/tests/WhiteboardCanvas.test.tsx"
+  },
+  {
+    "id": "0266",
+    "name": "NodeEditor",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/node_editor.rs",
+    "demo": "apps/gallery/demos/NodeEditor.tsx",
+    "test": "apps/gallery/tests/NodeEditor.test.tsx"
+  },
+  {
+    "id": "0267",
+    "name": "SpreadsheetGrid",
+    "domain": "通用",
+    "deps": [
+      "FormulaInput",
+      "TextField"
+    ],
+    "alias_of": "DataTable",
+    "source": "crates/ely-nsh/src/style/data_table.rs",
+    "demo": "apps/gallery/demos/SpreadsheetGrid.tsx",
+    "test": "apps/gallery/tests/SpreadsheetGrid.test.tsx"
+  },
+  {
+    "id": "0268",
+    "name": "TerminalView",
+    "domain": "通用",
+    "deps": [
+      "Button"
+    ],
+    "alias_of": "LogViewer",
+    "source": "crates/ely-nsh/src/style/log_viewer.rs",
+    "demo": "apps/gallery/demos/TerminalView.tsx",
+    "test": "apps/gallery/tests/TerminalView.test.tsx"
   },
   {
     "id": "0301",

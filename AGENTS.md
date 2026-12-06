@@ -103,3 +103,29 @@ python -m unittest discover -s tools/snapshots
 - Apps packaged for the web set `nsh.json` `web.host` to a `host.js` that adds the nested-scroll stylesheet (TASKS.md A35).
 - During development only builds, clippy and unit tests run; device runs, screenshots, benchmarks and `nsh test --target` runs wait for the unified test pass in §8 (A35); headless `nsh test` (no `--target`) is a unit test and runs before each commit (A45).
 - One task item per commit on `main`; push after each item.
+
+## 门禁
+
+完成的唯一证据是 verify 通过。命令：`<第一条任务确定后写在这里>`
+
+verify 在 Windows、macOS、Linux 上是同一条命令：用项目自己的语言或任务运行器写，不用 shell 脚本，不写死路径分隔符和系统命令。CI 在这三个系统上各跑一遍 verify。
+
+verify 依次跑：格式和 lint、类型检查、构建、测试、一次真实运行（启动应用或示例，走通主流程）、本仓库的机械规则。退出码非 0 就是没完成。它要能在多个 worktree 里同时跑：端口和数据目录不写死，不扫描 `.cindy-worktrees/`。
+
+机械规则由 verify 检查，不靠记忆：手写的源码单文件不超过 1000 行；没有未使用的代码；注释不超过 1 行，文档注释除外。
+
+## 规则
+
+只写机器查不了的，最多 12 条。
+
+1. 不猜。API、接口、需求先查代码和文档；能复用就不新建。
+2. 只做要求的。不加抽象层，不留扩展点，不改无关代码。
+3. 错误必须暴露。不吞错，不兜底，修根因；定位不到就补日志并报告“信息不足”。关键路径留日志。
+4. 修 bug 先写一个会失败的测试，优先写成属性测试，再改代码。
+5. 不放宽检查。不跳过测试，不加 sleep 或重试，不删断言。
+6. 不在项目目录外写任何东西，工具链自己的缓存除外。
+7. 用户可见文案用任务说明里的原文；缺了就回报 BLOCKED，不自己写。
+
+## 自进化
+
+同一类问题出现两次，就把它写成 verify 里的一项检查，同时删掉它取代的文字。机器查不了的，才在「规则」里加一行；满 12 条先删再加。放宽或删除检查、修改 REVIEW.md，只能提案，由人决定。

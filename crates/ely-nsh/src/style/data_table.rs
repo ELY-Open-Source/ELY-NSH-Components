@@ -1,4 +1,4 @@
-//! DataTable: NSH's virtualized table in the house look: mono cells, hairline rules, uppercase titles; VirtualTable is its alias and EditableTable its editable look.
+//! DataTable: NSH's virtualized table in the house look: mono cells, hairline rules, uppercase titles; VirtualTable is its alias, EditableTable its editable look and SpreadsheetGrid its sheet look.
 
 use nsh_base::{
     DataTableApi, DataTableClasses, DataTableColumn, DataTablePress, DataTableRange, DataTableRows,
@@ -8,10 +8,11 @@ use nsh_base::{
 use nsh_core::{element::is_desktop, keymap::When, prelude::*};
 
 use super::{
+    formula_input::formula_input,
     text_field::text_field,
     tokens::{SPACE_SMALL, Size},
 };
-use crate::{alias, copy};
+use crate::{alias, copy, headless::formula};
 
 /// The look of a [`DataTable`].
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PropEnum)]
@@ -21,6 +22,8 @@ pub enum DataTableVariant {
     Default,
     /// The selected cell edits in a field under the table; Return reports the new text (EditableTable).
     Editable,
+    /// Columns lettered A, B, C, rows numbered, and a formula bar over the grid that reports only text that parses (SpreadsheetGrid).
+    Sheet,
 }
 
 /// The props of [`DataTable`].
@@ -134,6 +137,11 @@ fn classes() -> DataTableClasses {
     set(&mut c.cell_selected, "border border-primary");
     set(&mut c.cell_column_selected, "bg-secondary");
     set(&mut c.fixed_edge, "bg-border");
+    set(
+        &mut c.row_header,
+        "px-2 font-mono tabular-nums text-muted-foreground",
+    );
+    set(&mut c.row_header_corner, "border-b border-border");
     c
 }
 
@@ -153,6 +161,25 @@ fn cell_name(column: &str, row: u32) -> SharedString {
     copy::TABLE_EDIT_CELL
         .replace("{column}", column)
         .replace("{row}", &(row + 1).to_string())
+        .into()
+}
+
+/// A sheet column's letters: A to Z, then AA, AB and on.
+fn letters(column: usize) -> String {
+    let mut n = column + 1;
+    let mut out = Vec::new();
+    while n > 0 {
+        let rest = (n - 1) % 26;
+        out.push(char::from(b'A' + rest as u8));
+        n = (n - 1) / 26;
+    }
+    out.iter().rev().collect()
+}
+
+/// `sheet.edit` with the cell's reference, such as B3.
+fn sheet_name(column: usize, row: u32) -> SharedString {
+    copy::SHEET_EDIT
+        .replace("{ref}", &format!("{}{}", letters(column), row + 1))
         .into()
 }
 
@@ -177,7 +204,9 @@ fn shown(api: &DataTableApi, fixed: &[bool], row: u32, column: u32) -> Option<Sh
 /// A table over any number of rows: only the rows in view are made, and the app serves pages of rows. EditableTable edits the selected cell in a field under the table, outside the table body that takes no pointer.
 #[component]
 pub fn DataTable(props: DataTableProps, cx: Scope<DataTableEvent>) -> impl IntoElement {
-    let editable = props.variant.get_untracked() == DataTableVariant::Editable;
+    let look = props.variant.get_untracked();
+    let editable = look != DataTableVariant::Default;
+    let sheet = look == DataTableVariant::Sheet;
     let at = signal(None::<(u32, u32)>);
     let draft = signal(SharedString::default());
     let sent = signal(None::<((u32, u32), SharedString)>);
@@ -188,7 +217,9 @@ pub fn DataTable(props: DataTableProps, cx: Scope<DataTableEvent>) -> impl IntoE
         props.data_start.get();
         props.columns.with(|_| ());
         let (row, column) = at.get()?;
-        let fixed: Vec<bool> = props.columns.with(|c| c.iter().map(|c| c.fixed).collect());
+        let fixed: Vec<bool> = props
+            .columns
+            .with(|c| c.iter().map(|c| c.fixed && !sheet).collect());
         match table_ref.api::<DataTableApi>() {
             Some(api) => shown(&api, &fixed, row, column),
             None => None,
@@ -202,6 +233,10 @@ pub fn DataTable(props: DataTableProps, cx: Scope<DataTableEvent>) -> impl IntoE
         if now == before || sent.get_untracked() == Some(((row, column), now.clone())) {
             return;
         }
+        if sheet && let Some(at) = formula::error(&now) {
+            log::info!("sheet cell kept: formula fails at character {at}");
+            return;
+        }
         sent.set(Some(((row, column), now.clone())));
         let key = props
             .columns
@@ -213,6 +248,12 @@ pub fn DataTable(props: DataTableProps, cx: Scope<DataTableEvent>) -> impl IntoE
         let mut columns = props.columns.get();
         if editable {
             columns.iter_mut().for_each(|c| c.movable = Some(false));
+        }
+        if sheet {
+            for (i, c) in columns.iter_mut().enumerate() {
+                c.fixed = false;
+                c.title = Some(letters(i).into());
+            }
         }
         columns
     };
@@ -249,6 +290,7 @@ pub fn DataTable(props: DataTableProps, cx: Scope<DataTableEvent>) -> impl IntoE
         });
     });
     let name = move || match at.get() {
+        Some((row, column)) if sheet => sheet_name(column as usize, row),
         Some((row, column)) => props.columns.with(|c| {
             c.get(column as usize)
                 .map(|c| cell_name(c.title.as_deref().unwrap_or(&c.key), row))
@@ -276,30 +318,43 @@ pub fn DataTable(props: DataTableProps, cx: Scope<DataTableEvent>) -> impl IntoE
                 draft.set(source.get_untracked().unwrap_or_default())
             });
         });
-        view().element_ref(&editor).child(
+        let change = move |v: &SharedString| {
+            sent.set(None);
+            draft.set(v.clone())
+        };
+        let submit = move |_: &SharedString| {
+            sent.set(None);
+            commit(at.get_untracked(), source.get_untracked())
+        };
+        let disabled = move || source.get().is_none();
+        let control: AnyElement = if sheet {
+            formula_input()
+                .label(name)
+                .value(move || draft.get())
+                .size(props.size)
+                .disabled(disabled)
+                .on_change(change)
+                .on_submit(submit)
+                .into_element()
+        } else {
             text_field()
                 .label(name)
                 .value(move || draft.get())
                 .size(props.size)
-                .disabled(move || source.get().is_none())
-                .on_change(move |v: &SharedString| {
-                    sent.set(None);
-                    draft.set(v.clone())
-                })
-                .on_submit(move |_: &SharedString| {
-                    sent.set(None);
-                    commit(at.get_untracked(), source.get_untracked())
-                }),
-        )
+                .disabled(disabled)
+                .on_change(change)
+                .on_submit(submit)
+                .into_element()
+        };
+        view().element_ref(&editor).child(control)
     };
-    view()
-        .flex_col()
-        .flex_1()
-        .min_h(px(0.0))
-        .gap(SPACE_SMALL)
-        .child(table)
-        .child(when(move || at.get().is_some(), field))
-        .into_element()
+    let editor_view = when(move || at.get().is_some(), field);
+    let column = view().flex_col().flex_1().min_h(px(0.0)).gap(SPACE_SMALL);
+    if sheet {
+        column.child(editor_view).child(table).into_element()
+    } else {
+        column.child(table).child(editor_view).into_element()
+    }
 }
 
 alias!(
@@ -307,6 +362,12 @@ alias!(
     DataTableVariant::Default,
     #[doc = "A table over any number of rows, only the rows in view made."]
     VirtualTable
+);
+alias!(
+    DataTable,
+    DataTableVariant::Sheet,
+    #[doc = "A spreadsheet grid: lettered columns, numbered rows, and a formula bar over it."]
+    SpreadsheetGrid
 );
 alias!(
     DataTable,
@@ -332,6 +393,13 @@ mod tests {
     #[test]
     fn an_editable_cell_names_its_column_and_row() {
         assert_eq!(cell_name("Gain", 0), "Edit Gain, row 1");
+        assert_eq!(sheet_name(1, 2), "Edit B3");
+    }
+
+    #[test]
+    fn sheet_columns_letter_like_a_spreadsheet() {
+        let got: Vec<String> = [0, 1, 25, 26, 27, 51, 52, 701, 702].map(letters).to_vec();
+        assert_eq!(got, ["A", "B", "Z", "AA", "AB", "AZ", "BA", "ZZ", "AAA"]);
     }
 
     #[test]

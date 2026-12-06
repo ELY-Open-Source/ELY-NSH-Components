@@ -40,6 +40,7 @@ pub struct DragModel {
     pub focused: Signal<bool>,
     dragging: Signal<bool>,
     axis: Axis,
+    ease_ms: f32,
 }
 
 fn sign(axis: Axis) -> f32 {
@@ -63,6 +64,15 @@ impl DragModel {
             focused: signal(false),
             dragging: signal(false),
             axis,
+            ease_ms: SETTLE_MS,
+        }
+    }
+
+    /// The model easing to each new value over `ms` instead of the settle time.
+    pub fn eased_over(self, ms: f32) -> Self {
+        Self {
+            ease_ms: ms,
+            ..self
         }
     }
 
@@ -80,7 +90,7 @@ impl DragModel {
         let value = range.snap(value);
         let to = offset(self.axis, range, travel, value);
         if eased {
-            animate(self.drag, to, SETTLE_MS, ease_out());
+            animate(self.drag, to, self.ease_ms, ease_out());
         } else {
             self.drag.set(to);
         }

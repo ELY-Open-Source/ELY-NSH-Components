@@ -177,6 +177,7 @@ pub fn StepIndicator(props: StepIndicatorProps, cx: Scope<StepIndicatorEvent>) -
         .flex_row()
         .items_center()
         .min_w_0()
+        .style_when(dots, |s| s.flex_wrap().justify_center())
         .gap(move || px(if dots() { 4.0 } else { 8.0 }))
         .child(each(
             move || (1..=props.count.get()).collect::<Vec<u32>>(),

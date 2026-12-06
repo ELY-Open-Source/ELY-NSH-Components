@@ -1,16 +1,18 @@
-//! LogViewer: log lines in monospace columns, time, level and message; only lines in view exist, and it follows the newest line.
+//! LogViewer: log lines in monospace columns, time, level and message; only lines in view exist, and it follows the newest line. The Terminal look (TerminalView) shows messages only, under a command line.
 
 use nsh_base::theme;
-use nsh_core::prelude::*;
+use nsh_core::{element::input, prelude::*};
 
 use super::{
+    adapt::touch_height,
     button::{ButtonVariant, button},
+    resolve,
     tokens::{
         FONT_MONO, LINE, RADIUS, SPACE, SPACE_SMALL, Size, WEIGHT_LABEL, WEIGHT_VALUE, focus_inset,
     },
     typography::label,
 };
-use crate::copy;
+use crate::{alias, copy};
 
 /// How serious a [`LogLine`] is.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PropEnum)]
@@ -45,6 +47,15 @@ pub enum LogViewerVariant {
     Default,
     /// Level and message, for narrow places.
     Compact,
+    /// Messages only, with a command line under them (TerminalView).
+    Terminal,
+}
+
+/// The events of a [`LogViewer`].
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum LogViewerEvent {
+    /// Return on the Terminal look's command line: the command typed; the line then empties.
+    Command(SharedString),
 }
 
 /// The props of [`LogViewer`].
@@ -97,7 +108,7 @@ fn mono(content: impl IntoReactive<SharedString>, size: impl Fn() -> f32 + Copy 
 
 /// Recycled rows of NSH's virtual list that stay at the newest line; scrolled away from it, a button brings it back. The list is a named region and, with lines, a Tab stop the keyboard scrolls.
 #[component]
-pub fn LogViewer(props: LogViewerProps) -> impl IntoElement {
+pub fn LogViewer(props: LogViewerProps, cx: Scope<LogViewerEvent>) -> impl IntoElement {
     let metric = move || metrics(props.size.get());
     let count = move || props.lines.with(|l| l.len());
     let last_seen = signal(None::<usize>);
@@ -106,7 +117,9 @@ pub fn LogViewer(props: LogViewerProps) -> impl IntoElement {
         n > 0 && last_seen.get().is_some_and(|last| last + 1 < n)
     };
     let list = element_ref();
-    let compact = props.variant.get_untracked() == LogViewerVariant::Compact;
+    let look = props.variant.get_untracked();
+    let compact = look != LogViewerVariant::Default;
+    let terminal = look == LogViewerVariant::Terminal;
     let row = move |at: Position| {
         let line = move || {
             props
@@ -129,10 +142,14 @@ pub fn LogViewer(props: LogViewerProps) -> impl IntoElement {
             .role(AccessibilityRole::Text)
             .label(move || {
                 let l = line();
-                SharedString::from(format!("{} {} {}", l.time, code(l.level), l.message))
+                if terminal {
+                    l.message
+                } else {
+                    SharedString::from(format!("{} {} {}", l.time, code(l.level), l.message))
+                }
             })
             .children(time)
-            .child(
+            .children((!terminal).then(|| {
                 mono(move || code(level()), move || metric().0)
                     .uppercase()
                     .w(px(32.0))
@@ -142,8 +159,8 @@ pub fn LogViewer(props: LogViewerProps) -> impl IntoElement {
                         LogLevel::Error => theme().primary,
                         LogLevel::Warn => theme().foreground,
                         _ => theme().muted_foreground,
-                    }),
-            )
+                    })
+            }))
             .child(
                 mono(move || line().message, move || metric().0)
                     .flex_1()
@@ -208,9 +225,55 @@ pub fn LogViewer(props: LogViewerProps) -> impl IntoElement {
                 .border(LINE)
                 .border_color(move || theme().border)
                 .child(rows)
-                .child(latest),
+                .child(latest)
+                .children(terminal.then(|| prompt(props.size, cx))),
         )
 }
+
+/// The command line: a `$` then a monospace input; Return sends the command and empties it.
+fn prompt(size: Prop<Size>, cx: Scope<LogViewerEvent>) -> View {
+    let draft = signal(String::new());
+    let metric = move || metrics(size.get());
+    view()
+        .flex_row()
+        .items_center()
+        .gap(SPACE_SMALL)
+        .px(SPACE)
+        .h(move || px(touch_height(metric().1 + 8.0)))
+        .child(
+            mono("$", move || metric().0)
+                .font_weight(WEIGHT_LABEL)
+                .text_color(move || theme().muted_foreground),
+        )
+        .child(
+            input()
+                .flex_1()
+                .min_w_0()
+                .self_stretch()
+                .value(move || draft.get())
+                .optional_label(move || Some(SharedString::from(copy::TERMINAL_INPUT)))
+                .caret_color(move || resolve(theme().primary))
+                .auto_correct(false)
+                .auto_capitalize(AutoCapitalize::None)
+                .font_family(FONT_MONO.family)
+                .font_weight(WEIGHT_VALUE)
+                .text_size(move || px(metric().0))
+                .text_color(move || theme().foreground)
+                .on_change(move |t: &str| draft.set(t.to_owned()))
+                .on_submit(move |t: &str| {
+                    log::info!("terminal command: {t}");
+                    cx.emit(LogViewerEvent::Command(t.to_owned().into()));
+                    draft.set(String::new());
+                }),
+        )
+}
+
+alias!(
+    LogViewer,
+    LogViewerVariant::Terminal,
+    #[doc = "A terminal: monospace output over a command line."]
+    TerminalView
+);
 
 #[cfg(test)]
 mod tests {

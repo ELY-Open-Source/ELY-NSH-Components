@@ -68,13 +68,15 @@ def scan() -> list[dict]:
     return json.loads(done.stdout)
 
 
-def deps_of(names: list[str], style: list[str], base: list[str], own: str) -> list[str]:
-    """The base components behind a file's `base::` names and its style-layer imports (`module::name`): a constructor (`knob`) or a type (`Knob`, `KnobProps`), imported from that component's own module; other style imports are helpers."""
+def deps_of(names: list[str], style: list[str], base: list[str], own: str, homes: dict[str, str] | None = None) -> list[str]:
+    """The base components behind a file's `base::` names and its style-layer imports (`module::name`): a constructor (`knob`) or a type (`Knob`, `KnobProps`), imported from that component's own module (its snake name or, in `homes`, its file); other style imports are helpers."""
+    homes = homes or {}
     known = {snake(n): n for n in base} | {f"{n}{s}": n for n in base for s in ("", "Props", "Variant", "Event")}
     strange = sorted(set(names) - set(known))
     if strange:
         raise SystemExit(f"manifest: {own} names base::{strange[0]}, which is no base component")
-    imported = [name for module, _, name in (s.partition("::") for s in style) if name in known and module == snake(known[name])]
+    imported = [name for module, _, name in (s.partition("::") for s in style)
+                if name in known and module in (snake(known[name]), homes.get(known[name]))]
     return sorted({known[name] for name in [*names, *imported]} - {own})
 
 
@@ -82,11 +84,12 @@ def components(base: list[str]) -> dict[str, Found]:
     """Every `#[component]` and `alias!` in the crate: its file, the base components its file names, its target."""
     found: dict[str, Found] = {}
     scan_items = scan()
+    homes = {item["name"]: Path(item["source"]).stem for item in scan_items}
     for item in scan_items:
         name = item["name"]
         if name in found:
             raise SystemExit(f"manifest: {name} is defined in {found[name].path} and {item['source']}")
-        found[name] = Found(ROOT / item["source"], deps_of(item["base"], item["style"], base, name), item["alias_of"])
+        found[name] = Found(ROOT / item["source"], deps_of(item["base"], item["style"], base, name, homes), item["alias_of"])
     neighbours = {(item["source"], snake(item["name"])): item["name"] for item in scan_items if not item["alias_of"]}
     for item in scan_items:
         built = {neighbours[(item["source"], c)] for c in item["calls"] if (item["source"], c) in neighbours} - {item["name"]}

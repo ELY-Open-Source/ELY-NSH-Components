@@ -14,6 +14,10 @@ pub use style::{
     alert::{Alert, AlertEvent, AlertProps, AlertVariant, Banner, Notification},
     app_switcher::{AppItem, AppSwitcher, AppSwitcherEvent, AppSwitcherProps},
     aspect_ratio::{AspectRatio, AspectRatioProps},
+    audio_player::{
+        AudioPlayer, AudioPlayerEvent, AudioPlayerProps, AudioPlayerVariant, MiniPlayer,
+        VideoPlayer,
+    },
     avatar::{Avatar, AvatarProps},
     avatar_group::{AvatarGroup, AvatarGroupProps},
     badge::{Badge, BadgeProps, BadgeVariant},
@@ -25,8 +29,10 @@ pub use style::{
     },
     button_group::{ButtonGroup, ButtonGroupProps, ButtonGroupVariant, GroupAxis, Toolbar},
     calendar::{Calendar, CalendarEvent, CalendarProps, CalendarVariant},
+    camera_capture::{CameraCapture, CameraCaptureEvent, CameraCaptureProps},
     card::{Card, CardProps, CardVariant, Frame, Panel},
     card_grid::{CardGrid, CardGridEvent, CardGridItem, CardGridProps, CardGridVariant, Masonry},
+    carousel::{Carousel, CarouselEvent, CarouselProps},
     cascader::{Cascader, CascaderEvent, CascaderProps, CascaderVariant},
     chart::ChartSeries,
     chart_legend::{ChartLegend, ChartLegendEvent, ChartLegendProps},
@@ -39,6 +45,10 @@ pub use style::{
     chip_select::{ChipSelect, ChipSelectEvent, ChipSelectProps, ChipSelectVariant},
     code::{Code, CodeProps, CodeVariant, Kbd},
     code_block::{CodeBlock, CodeBlockEvent, CodeBlockProps, CodeBlockVariant},
+    code_editor::{
+        CodeEditor, CodeEditorEvent, CodeEditorProps, CodeEditorVariant, MarkdownEditor,
+    },
+    color_picker::{ColorPicker, ColorPickerEvent, ColorPickerProps},
     combobox::{Combobox, ComboboxEvent, ComboboxProps, ComboboxVariant, MultiSelect},
     command_palette::{
         CommandPalette, CommandPaletteEvent, CommandPaletteProps, CommandPaletteVariant,
@@ -50,8 +60,10 @@ pub use style::{
     copy_button::{CopyButton, CopyButtonEvent, CopyButtonProps, CopyButtonVariant},
     countdown::{Countdown, CountdownEvent, CountdownProps},
     counter::{Counter, CounterProps},
+    curve_editor::{CurveEditor, CurveEditorEvent, CurveEditorProps, CurvePoint},
     data_table::{
-        DataTable, DataTableEvent, DataTableProps, DataTableVariant, EditableTable, VirtualTable,
+        DataTable, DataTableEvent, DataTableProps, DataTableVariant, EditableTable,
+        SpreadsheetGrid, VirtualTable,
     },
     date_picker::{
         DatePicker, DatePickerEvent, DatePickerProps, DatePickerVariant, DateRangePicker,
@@ -69,18 +81,30 @@ pub use style::{
         DynamicFieldList, DynamicFieldListEvent, DynamicFieldListProps, DynamicFieldListVariant,
         KeyValueEditor,
     },
+    emoji_picker::{EmojiPicker, EmojiPickerEvent, EmojiPickerProps},
     empty_state::{EmptyState, EmptyStateEvent, EmptyStateProps},
     fader::{Fader, FaderEvent, FaderProps, FaderVariant},
     feed::{Feed, FeedEvent, FeedPost, FeedProps, FeedVariant},
     field_set::{FieldSet, FieldSetProps, FieldSetVariant, FormSection},
+    file_browser::{FileBrowser, FileBrowserEvent, FileBrowserProps, FileEntry},
+    file_card::{FileCard, FileCardEvent, FileCardProps, FileCardVariant, FileItem, FileRow},
+    file_list::{
+        AttachmentBar, FileList, FileListEvent, FileListProps, FileListVariant, UploadProgress,
+    },
+    file_preview::{FilePreview, FilePreviewProps, FilePreviewVariant, PdfViewer},
+    file_upload::{
+        Dropzone, FileUpload, FileUploadEvent, FileUploadProps, FileUploadVariant, ImageUploader,
+    },
     filter_bar::{FilterBar, FilterBarEvent, FilterBarProps},
     filter_panel::{FilterPanel, FilterPanelEvent, FilterPanelProps},
+    find_replace::{FindReplace, FindReplaceEvent, FindReplaceProps},
     form::{
         AddressForm, Form, FormEvent, FormProps, FormVariant, LoginForm, PaymentCardForm,
         SignupForm,
     },
     form_field::{FormField, FormFieldProps},
     form_wizard::{FormWizard, FormWizardEvent, FormWizardProps},
+    formula_input::{FormulaInput, FormulaInputEvent, FormulaInputProps},
     funnel_chart::{FunnelChart, FunnelChartProps},
     gantt_chart::{GanttChart, GanttChartProps, GanttTask},
     gauge_chart::{GaugeChart, GaugeChartProps},
@@ -95,6 +119,9 @@ pub use style::{
         IconButtonVariant,
     },
     image::{Image, ImageProps, ImageVariant, Thumbnail},
+    image_compare::{ImageCompare, ImageCompareEvent, ImageCompareProps},
+    image_cropper::{CropBox, ImageCropper, ImageCropperEvent, ImageCropperProps},
+    image_gallery::{ImageGallery, ImageGalleryProps},
     indicator::{Indicator, IndicatorEvent, IndicatorProps, IndicatorVariant},
     inline_confirm::{InlineConfirm, InlineConfirmEvent, InlineConfirmProps},
     inline_edit::{InlineEdit, InlineEditEvent, InlineEditProps, InlineEditVariant},
@@ -109,11 +136,18 @@ pub use style::{
         StackedBarChart,
     },
     link::{Anchor, Link, LinkEvent, LinkProps, LinkVariant, SkipLink},
-    list::{List, ListEvent, ListItem, ListProps, ListVariant, VirtualList},
+    list::{List, ListEvent, ListItem, ListProps, ListVariant, Playlist, VirtualList},
     list_box::{ListBox, ListBoxEvent, ListBoxProps, ListBoxVariant},
-    log_viewer::{LogLevel, LogLine, LogViewer, LogViewerProps, LogViewerVariant},
+    log_viewer::{
+        LogLevel, LogLine, LogViewer, LogViewerEvent, LogViewerProps, LogViewerVariant,
+        TerminalView,
+    },
     logo::{Logo, LogoProps},
     masked_input::{MaskedInput, MaskedInputEvent, MaskedInputProps, MaskedInputVariant},
+    media_controls::{MediaControls, MediaControlsEvent, MediaControlsProps},
+    mention_input::{
+        MentionInput, MentionInputEvent, MentionInputProps, MentionInputVariant, SlashMenu,
+    },
     menu::{
         ContextMenu, DropdownMenu, HamburgerMenu, Menu, MenuEntry, MenuEvent, MenuProps,
         MenuVariant,
@@ -125,6 +159,7 @@ pub use style::{
     },
     nav_bar::{NavBar, NavBarAction, NavBarEvent, NavBarProps},
     nav_item::{NavItem, NavItemEvent, NavItemProps, NavItemVariant},
+    node_editor::{GraphLink, GraphNode, NodeEditor, NodeEditorEvent, NodeEditorProps},
     notification_center::{
         NotificationCenter, NotificationCenterEvent, NotificationCenterProps, NotificationItem,
     },
@@ -138,6 +173,7 @@ pub use style::{
     pagination::{Pagination, PaginationEvent, PaginationProps},
     pie_chart::{ChartSlice, DonutChart, PieChart, PieChartEvent, PieChartProps, PieChartVariant},
     pivot_table::{PivotRecord, PivotTable, PivotTableProps, PivotTableVariant},
+    playback_speed::{PlaybackSpeed, PlaybackSpeedEvent, PlaybackSpeedProps},
     popover::{Callout, Coachmark, HoverCard, Popover, PopoverEvent, PopoverProps, PopoverVariant},
     progress::{
         ProgressBar, ProgressBarProps, ProgressBarVariant, ProgressRing, ProgressRingProps,
@@ -155,6 +191,7 @@ pub use style::{
     },
     rating::{Rating, RatingEvent, RatingProps, RatingVariant},
     relative_time::{RelativeTime, RelativeTimeProps},
+    rich_text_editor::{RichTextEditor, RichTextEditorEvent, RichTextEditorProps},
     safe_area::{SafeArea, SafeAreaProps},
     sankey_chart::{SankeyChart, SankeyChartEvent, SankeyChartProps, SankeyFlow},
     scatter_chart::{
@@ -163,6 +200,7 @@ pub use style::{
     },
     scroll_area::{ScrollArea, ScrollAreaProps, ScrollAreaVariant},
     scrubbable_number::{ScrubbableNumber, ScrubbableNumberEvent, ScrubbableNumberProps},
+    scrubber::{Scrubber, ScrubberEvent, ScrubberProps, ScrubberVariant, VolumeControl},
     search_bar::{SearchBar, SearchBarEvent, SearchBarProps},
     segmented_control::{
         SegmentedControl, SegmentedControlEvent, SegmentedControlProps, SegmentedControlVariant,
@@ -171,7 +209,9 @@ pub use style::{
     side_bar::{
         NavigationRail, SideBar, SideBarEvent, SideBarItem, SideBarProps, SideBarVariant, TabBar,
     },
-    signature_pad::{SignaturePad, SignaturePadEvent, SignaturePadProps},
+    signature_pad::{
+        SignaturePad, SignaturePadEvent, SignaturePadProps, SignaturePadVariant, WhiteboardCanvas,
+    },
     skeleton::{Skeleton, SkeletonProps, SkeletonVariant},
     slider::{RangeSlider, Slider, SliderEvent, SliderProps, SliderVariant, VerticalSlider},
     sort_menu::{SortMenu, SortMenuEvent, SortMenuProps},
@@ -186,6 +226,7 @@ pub use style::{
         PageDots, StepIndicator, StepIndicatorEvent, StepIndicatorProps, StepIndicatorVariant,
     },
     steps_nav::{StepsNav, StepsNavEvent, StepsNavProps},
+    subtitle_track::{SubtitleTrack, SubtitleTrackEvent, SubtitleTrackProps},
     survey_question::{
         SurveyQuestion, SurveyQuestionEvent, SurveyQuestionProps, SurveyQuestionVariant,
     },
@@ -266,6 +307,30 @@ fn native(registry: &mut Registry) {
         .register::<CandlestickChart>()
         .register::<Histogram>()
         .register::<Sparkline>()
+        .register::<AudioPlayer>()
+        .register::<VideoPlayer>()
+        .register::<MiniPlayer>()
+        .register::<Playlist>()
+        .register::<Carousel>()
+        .register::<ImageGallery>()
+        .register::<ImageCropper>()
+        .register::<ImageCompare>()
+        .register::<Scrubber>()
+        .register::<VolumeControl>()
+        .register::<PlaybackSpeed>()
+        .register::<SubtitleTrack>()
+        .register::<MediaControls>()
+        .register::<CameraCapture>()
+        .register::<FileUpload>()
+        .register::<Dropzone>()
+        .register::<FileList>()
+        .register::<FileCard>()
+        .register::<UploadProgress>()
+        .register::<FileBrowser>()
+        .register::<FilePreview>()
+        .register::<PdfViewer>()
+        .register::<ImageUploader>()
+        .register::<AttachmentBar>()
         .register::<Treemap>()
         .register::<SankeyChart>()
         .register::<GaugeChart>()
@@ -302,6 +367,17 @@ fn native(registry: &mut Registry) {
         .register::<Cascader>()
         .register::<TransferList>()
         .register::<ColorSwatchPicker>()
+        .register::<ColorPicker>()
+        .register::<CodeEditor>()
+        .register::<MarkdownEditor>()
+        .register::<RichTextEditor>()
+        .register::<MentionInput>()
+        .register::<FormulaInput>()
+        .register::<FindReplace>()
+        .register::<NodeEditor>()
+        .register::<SlashMenu>()
+        .register::<EmojiPicker>()
+        .register::<CurveEditor>()
         .register::<IconPicker>()
         .register::<Checkbox>()
         .register::<ToggleChip>()
@@ -403,8 +479,10 @@ fn native(registry: &mut Registry) {
         .register::<SurveyQuestion>()
         .register::<ConsentForm>()
         .register::<SignaturePad>()
+        .register::<WhiteboardCanvas>()
         .register::<VirtualTable>()
         .register::<EditableTable>()
+        .register::<SpreadsheetGrid>()
         .register::<VirtualList>()
         .register::<List>()
         .register::<DescriptionList>()
@@ -423,6 +501,7 @@ fn native(registry: &mut Registry) {
         .register::<DiffViewer>()
         .register::<JsonViewer>()
         .register::<LogViewer>()
+        .register::<TerminalView>()
         .register::<GanttChart>()
         .register::<Menu>()
         .register::<DropdownMenu>()
