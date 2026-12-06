@@ -138,8 +138,18 @@ fn type_check(root: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// The workspace without xtask, which is running and was built by `cargo verify`; Windows cannot replace a running executable.
 fn build(root: &Path) -> Result<(), String> {
-    cargo(root, &["build", "--workspace", "--all-targets"])?;
+    cargo(
+        root,
+        &[
+            "build",
+            "--workspace",
+            "--all-targets",
+            "--exclude",
+            "xtask",
+        ],
+    )?;
     for app in apps(root)? {
         nsh::run(root, &app, &["build"])?;
     }
