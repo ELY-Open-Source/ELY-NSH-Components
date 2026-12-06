@@ -286,12 +286,15 @@ name = "ely-nsh"
 version = "0.1.0"
 dependencies = [
  "barcoders",
+ "imara-diff",
  "inotify",
  "libc",
  "log",
  "nsh-base",
  "nsh-core",
  "qrcode",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

@@ -81,11 +81,17 @@ def deps_of(names: list[str], style: list[str], base: list[str], own: str) -> li
 def components(base: list[str]) -> dict[str, Found]:
     """Every `#[component]` and `alias!` in the crate: its file, the base components its file names, its target."""
     found: dict[str, Found] = {}
-    for item in scan():
+    scan_items = scan()
+    for item in scan_items:
         name = item["name"]
         if name in found:
             raise SystemExit(f"manifest: {name} is defined in {found[name].path} and {item['source']}")
         found[name] = Found(ROOT / item["source"], deps_of(item["base"], item["style"], base, name), item["alias_of"])
+    neighbours = {(item["source"], snake(item["name"])): item["name"] for item in scan_items if not item["alias_of"]}
+    for item in scan_items:
+        built = {neighbours[(item["source"], c)] for c in item["calls"] if (item["source"], c) in neighbours} - {item["name"]}
+        own = found[item["name"]]
+        found[item["name"]] = Found(own.path, sorted(set(own.deps) | (built & set(base))), own.alias_of)
     for name, item in found.items():
         if item.alias_of and (item.alias_of not in found or found[item.alias_of].alias_of):
             raise SystemExit(f"manifest: alias {name} names {item.alias_of}, which is no component")

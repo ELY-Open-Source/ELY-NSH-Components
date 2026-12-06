@@ -80,6 +80,32 @@ fn uses(tree: &syn::UseTree, prefix: String, out: &mut Vec<String>) {
     }
 }
 
+/// The single-name functions a component's own body calls (`stat_card()`), for components built in the same file.
+struct Calls<'n> {
+    name: &'n str,
+    inside: bool,
+    found: BTreeSet<String>,
+}
+
+impl<'a> Visit<'a> for Calls<'_> {
+    fn visit_item_fn(&mut self, f: &'a syn::ItemFn) {
+        let outer = self.inside;
+        self.inside = outer || f.sig.ident == self.name;
+        syn::visit::visit_item_fn(self, f);
+        self.inside = outer;
+    }
+
+    fn visit_expr_call(&mut self, call: &'a syn::ExprCall) {
+        if let syn::Expr::Path(p) = &*call.func
+            && self.inside
+            && p.path.segments.len() == 1
+        {
+            self.found.insert(p.path.segments[0].ident.to_string());
+        }
+        syn::visit::visit_expr_call(self, call);
+    }
+}
+
 fn scan(root: &Path) -> Result<Value, String> {
     let sources = modules::sources(&root.join("crates/ely-nsh/src/lib.rs"))?;
     let components = modules::components(&sources)?;
@@ -88,12 +114,19 @@ fn scan(root: &Path) -> Result<Value, String> {
         .map(|c| {
             let mut names = BaseNames::default();
             names.visit_file(&sources[c.file].file);
+            let mut calls = Calls {
+                name: &c.name,
+                inside: false,
+                found: BTreeSet::new(),
+            };
+            calls.visit_file(&sources[c.file].file);
             json!({
                 "name": c.name,
                 "source": relative(&sources[c.file].path, root),
                 "alias_of": c.alias_of,
                 "base": names.0,
                 "style": names.1,
+                "calls": calls.found,
             })
         })
         .collect();

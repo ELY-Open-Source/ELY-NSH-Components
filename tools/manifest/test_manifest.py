@@ -35,5 +35,11 @@ class ManifestTest(unittest.TestCase):
         self.assertLessEqual({"Button", "DataTable", "Dialog", "Fader", "Knob", "Oscilloscope"}, set(found))
         self.assertEqual(found["Knob"].path.name, "knob.rs")
 
+    def test_a_component_built_by_its_neighbour_in_one_file_is_a_dependency(self):
+        found = manifest.components([entry.name for entry in manifest.read_list()[:360]])
+        self.assertEqual(found["KpiStrip"].deps, ["StatCard"])
+        self.assertEqual(found["StatCard"].deps, [])
+        self.assertNotIn("Stepper", found["NumberField"].deps)
+
 if __name__ == "__main__":
     unittest.main()

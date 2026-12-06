@@ -3,9 +3,11 @@
 pub mod board;
 pub mod codes;
 pub mod dialog;
+pub mod diff;
 pub mod drag;
 pub mod form;
 pub mod intent;
+pub mod json;
 pub(crate) mod keys;
 pub mod mask;
 pub mod motion;

@@ -1666,6 +1666,86 @@
     "test": "apps/gallery/tests/Masonry.test.tsx"
   },
   {
+    "id": "0156",
+    "name": "StatCard",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/stat_card.rs",
+    "demo": "apps/gallery/demos/StatCard.tsx",
+    "test": "apps/gallery/tests/StatCard.test.tsx"
+  },
+  {
+    "id": "0157",
+    "name": "KpiStrip",
+    "domain": "通用",
+    "deps": [
+      "StatCard"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/stat_card.rs",
+    "demo": "apps/gallery/demos/KpiStrip.tsx",
+    "test": "apps/gallery/tests/KpiStrip.test.tsx"
+  },
+  {
+    "id": "0158",
+    "name": "Comparison",
+    "domain": "通用",
+    "deps": [
+      "ScrollArea"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/comparison.rs",
+    "demo": "apps/gallery/demos/Comparison.tsx",
+    "test": "apps/gallery/tests/Comparison.test.tsx"
+  },
+  {
+    "id": "0159",
+    "name": "DiffViewer",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/diff_viewer.rs",
+    "demo": "apps/gallery/demos/DiffViewer.tsx",
+    "test": "apps/gallery/tests/DiffViewer.test.tsx"
+  },
+  {
+    "id": "0160",
+    "name": "JsonViewer",
+    "domain": "通用",
+    "deps": [
+      "Tree"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/json_viewer.rs",
+    "demo": "apps/gallery/demos/JsonViewer.tsx",
+    "test": "apps/gallery/tests/JsonViewer.test.tsx"
+  },
+  {
+    "id": "0161",
+    "name": "LogViewer",
+    "domain": "通用",
+    "deps": [
+      "Button"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/log_viewer.rs",
+    "demo": "apps/gallery/demos/LogViewer.tsx",
+    "test": "apps/gallery/tests/LogViewer.test.tsx"
+  },
+  {
+    "id": "0162",
+    "name": "GanttChart",
+    "domain": "通用",
+    "deps": [
+      "ScrollArea"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/gantt_chart.rs",
+    "demo": "apps/gallery/demos/GanttChart.tsx",
+    "test": "apps/gallery/tests/GanttChart.test.tsx"
+  },
+  {
     "id": "0181",
     "name": "Dialog",
     "domain": "通用",

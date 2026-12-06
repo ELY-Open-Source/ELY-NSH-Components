@@ -113,3 +113,9 @@ use nsh_core::prelude::*;
 pub fn resolve(color: AdaptiveColor) -> Hsla {
     if dark() { color.dark } else { color.light }
 }
+pub mod comparison;
+pub mod diff_viewer;
+pub mod gantt_chart;
+pub mod json_viewer;
+pub mod log_viewer;
+pub mod stat_card;

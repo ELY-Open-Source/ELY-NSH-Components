@@ -33,6 +33,7 @@ pub use style::{
     code::{Code, CodeProps, CodeVariant, Kbd},
     code_block::{CodeBlock, CodeBlockEvent, CodeBlockProps, CodeBlockVariant},
     combobox::{Combobox, ComboboxEvent, ComboboxProps, ComboboxVariant, MultiSelect},
+    comparison::{Comparison, ComparisonCell, ComparisonProps, ComparisonRow, ComparisonVariant},
     consent_form::{ConsentForm, ConsentFormEvent, ConsentFormProps},
     container::{Container, ContainerProps},
     copy_button::{CopyButton, CopyButtonEvent, CopyButtonProps, CopyButtonVariant},
@@ -44,6 +45,7 @@ pub use style::{
         DescriptionItem, DescriptionList, DescriptionListProps, DescriptionListVariant,
     },
     dialog::{Dialog, DialogEvent, DialogProps, DialogVariant},
+    diff_viewer::{DiffViewer, DiffViewerProps, DiffViewerVariant},
     dynamic_field_list::{
         DynamicFieldList, DynamicFieldListEvent, DynamicFieldListProps, DynamicFieldListVariant,
         KeyValueEditor,
@@ -60,6 +62,7 @@ pub use style::{
     },
     form_field::{FormField, FormFieldProps},
     form_wizard::{FormWizard, FormWizardEvent, FormWizardProps},
+    gantt_chart::{GanttChart, GanttChartProps, GanttTask},
     glyph::Glyph,
     grid::{Grid, GridProps},
     highlight::{Highlight, HighlightProps},
@@ -72,6 +75,7 @@ pub use style::{
     image::{Image, ImageProps, ImageVariant, Thumbnail},
     indicator::{Indicator, IndicatorEvent, IndicatorProps, IndicatorVariant},
     inline_edit::{InlineEdit, InlineEditEvent, InlineEditProps, InlineEditVariant},
+    json_viewer::{JsonViewer, JsonViewerEvent, JsonViewerProps},
     kanban::{
         Kanban, KanbanCard, KanbanColumn, KanbanEvent, KanbanMove, KanbanProps, KanbanVariant,
     },
@@ -79,6 +83,7 @@ pub use style::{
     link::{Anchor, Link, LinkEvent, LinkProps, LinkVariant, SkipLink},
     list::{List, ListEvent, ListItem, ListProps, ListVariant, VirtualList},
     list_box::{ListBox, ListBoxEvent, ListBoxProps, ListBoxVariant},
+    log_viewer::{LogLevel, LogLine, LogViewer, LogViewerProps, LogViewerVariant},
     logo::{Logo, LogoProps},
     masked_input::{MaskedInput, MaskedInputEvent, MaskedInputProps, MaskedInputVariant},
     menu_item::{MenuItem, MenuItemEvent, MenuItemProps},
@@ -119,6 +124,7 @@ pub use style::{
     spinner::{Spinner, SpinnerProps},
     split_button::{SplitButton, SplitButtonEvent, SplitButtonProps, SplitButtonVariant},
     stack::{Box, Center, HStack, Stack, StackProps, StackVariant, VStack},
+    stat_card::{KpiItem, KpiStrip, KpiStripProps, StatCard, StatCardProps, StatCardVariant},
     status_dot::{LedIndicator, Status, StatusDot, StatusDotProps, StatusDotVariant},
     step_indicator::{
         PageDots, StepIndicator, StepIndicatorEvent, StepIndicatorProps, StepIndicatorVariant,
@@ -319,5 +325,12 @@ fn native(registry: &mut Registry) {
         .register::<Fader>()
         .register::<Oscilloscope>()
         .register::<Dialog>()
-        .register::<DataTable>();
+        .register::<DataTable>()
+        .register::<StatCard>()
+        .register::<KpiStrip>()
+        .register::<Comparison>()
+        .register::<DiffViewer>()
+        .register::<JsonViewer>()
+        .register::<LogViewer>()
+        .register::<GanttChart>();
 }
