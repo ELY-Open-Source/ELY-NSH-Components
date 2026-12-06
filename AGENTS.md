@@ -84,7 +84,7 @@ python -m unittest discover -s tools/snapshots
 ```
 ## Rules
 
-- PRD.md is the requirement. TASKS.md is the ordered plan; execute top to bottom, no skipping.
+- PRD.md is the requirement. TASKS.md is the plan; an item starts when its dependencies are done.
 - Facts come from the NSH v0.4.0 docs and source. Unknown facts go to TASKS.md assumptions.
 - Work only inside the project directory. Temporary files live in `.tmp/` and are deleted after use.
 - Errors surface. No fallback that hides an error. Fix root causes. Key paths log.
@@ -102,7 +102,7 @@ python -m unittest discover -s tools/snapshots
 - User-visible copy comes from the writer worker, written verbatim.
 - Apps packaged for the web set `nsh.json` `web.host` to a `host.js` that adds the nested-scroll stylesheet (TASKS.md A35).
 - During development only builds, clippy and unit tests run; device runs, screenshots, benchmarks and `nsh test --target` runs wait for the unified test pass in §8 (A35); headless `nsh test` (no `--target`) is a unit test and runs before each commit (A45).
-- One task item per commit on `main`; push after each item.
+- One task item per merge into `main`; push after each item.
 
 ## 门禁
 

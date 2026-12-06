@@ -21,17 +21,19 @@ PRD：`PRD.md`（同目录）。续跑以本文件为准。只有 lead 改本文
 
 verify：未建（V0.1）。
 
-## 决定（lead 取推荐选项，2026-12-06）
+## 决定（lead 取推荐选项，2026-12-06；计划审查后修订）
 
-- D1 接手时工作区有未提交的 T5.20–T5.24 半成品（A70–A73 记到第 3 轮，T5.24 无记录）。已原样存为分支 `wip/T5.20-T5.24`（`372bd96`），main 不含。T5.20–T5.24 由同一个 dev 从该分支按条取用，逐条过审。
-- D2 旧流程留下的 `[!]`（T1.7、T2.7、T2.10、T4.3、T5.02–T5.19 中 15 条）代码已在 main。每条配一条修复任务 R*：修完条目下的未解决项，复审“终审后已修、未复审”的改动。R* 过审合并后，原条目改 `[x]`。R* 未过：原条目与 R* 都保持 `[!]`。
-- D3 T6 依赖全部 T5.20–T5.32、V0.2、R2；不依赖 R5.*（R5.* 修内部行为，不改组件名）。R5.* 改了公开 props 时，lead 在合并后通知在途的 T6 dev。
-- D4 闸门：windows、macos、ios 模拟器、android、web 已按 A31 测过；A32、A34 按用户决定 A35 绕过。linux、omarchy 未测，现在补测（G1），不阻塞其余条目。G1 发现 NSH 在自绘、动画、手势上的缺口或达不到预算时，停下报告。
-- D5 并行：现在每个组件任务都改 `lib.rs`、`copy.rs`、`style/mod.rs`、`manifest.json`、`catalog.ts`，五个 dev 并行必然冲突。V0.2 先把注册、文案、manifest、catalog 改成按任务分片或生成，之后每条任务只改自己的文件。
-- D6 A35 仍有效：开发期 verify 只含编译、lint、单元测试、headless 运行与机械规则；设备测量、截图、基准在 §8。
-- D7 手机测试：Android 用本机模拟器，iOS 用 Mac 上的模拟器；真机不测（用户 2026-12-06）。
-- D8 远程主机凭据只随任务说明发给需要的 dev，不入库、不写日志。
-- D9 T9.2 官网与 T9.3 部署提前到 V0.2 之后并行做（文件互不相交），T9.4 在组件全部完成后刷新内容并重新部署。
+- D1 接手时工作区有未提交的 T5.20–T5.24 半成品（A70–A73 记到第 3 轮，T5.24 无记录）。已原样存为分支 `wip/T5.20-T5.24`（`372bd96`），main 不含。T5.20–T5.24 由同一个 dev 从该分支按条取用，逐条过审。该分支对既有文件的改动（`style/step_indicator.rs`、`style/data_table.rs`、`style/list.rs`、`style/log_viewer.rs`、`style/segmented_control.rs`、`style/signature_pad.rs`、`style/text_field.rs`、`headless/drag.rs`、`tools/manifest/manifest.py`）归 T5.20–T5.24 这条链；改同一文件的 R2、R5.02、R5.10、R5.12、R5.14 排在 T5.24 之后，合并后复跑各自的回归测试（verify）。
+- D2 旧流程留下的 `[!]` 代码已在 main。每条配一条修复任务：T1.7、T2.10 → R1；T2.7 → R2；T4.3 → R3；T5.* → R5.*；T1.8 → G1 与 T8.7（关闭条件：G1 通过，且 T8.7 里绕过后的 Android Dialog 与 web DataTable 场景通过）。修复任务过审合并后，原条目改 `[x]`；未过则两者都保持 `[!]`。
+- D3 T6 依赖全部 R5.*、R2、T5.20–T5.32、V0.2、G1 为 `[x]`：基础组件的公开接口在 T6 开工前冻结。任何一条为 `[!]` 时按规则把依赖它的条目标 `[~]` 并停下报告。
+- D4 闸门：windows、macos、ios 模拟器、android、web 已按 A31 测过；A32、A34 按用户决定 A35 绕过，复测在 T8.7。linux、omarchy 未测：G1 补测，G1 通过是新组件工作（T5.20–T5.32、T6）的前置。V0.*、E1、R*、T9.2–T9.3 不是新组件，可在 G1 之前做。G1 发现 NSH 在自绘、动画、手势上的缺口或达不到预算时，停下报告。
+- D5 并行与文件归属：V0.2 把注册、文案、manifest、catalog 改成按任务分片或生成。之后 T5、T6 每条只改自己的分片和自己名称的 demo、单测。要改别的文件（既有基础组件、别的条目的分片）时回报 BLOCKED，lead 另开一条任务并排顺序。跨条目的 Variant 合并（verify 的全库相似度报出与已合并条目的组件超过 80%）：lead 另开合并任务 M*，归被并入组件所在条目的文件，等没有在途条目占用该文件时派发。每次合并后 verify 重跑全库相似度。
+- D6 A35 仍有效：开发期逐条的完成标准只含 verify（编译、lint、类型检查、单元测试、headless 运行、机械规则）；设备测量、截图、基准只在 §8。§5、§6 的“每条完成定义”已按此删去快照、基准与真实渲染。两个例外：E1 是环境准备（装启应用只为证明环境可用，不作验收证据）；T9 的官网是浏览器页面，PRD「渲染验收」要求写完即看真实画面。
+- D7 性能验收口径（用户 2026-12-05 A31、2026-12-06）：没有 120Hz 设备，在 60Hz 桌面设备与模拟器上测，按 120Hz 的 8.33ms 预算判定主线程帧时间；手机真机现在不测。PRD 点名的 iPhone ProMotion、120Hz Android、120Hz+ 桌面的真机读数在交付表里列为“未验证”，不记通过。
+- D8 凭据：任务说明只写主机别名（`ely-mac`、`ely-omarchy`，配置在主仓库 `.tools/ssh/config`）。密码在主仓库被忽略的 `.tools/ssh/pw.txt`，dev 读入环境变量 `ELY_SSH_PW` 供 `askpass.cmd` 使用；不写进任务说明、日志、仓库。
+- D9 官网链 T9.2 → T9.3 → T9.4 依次合入，这条链与组件开发并行（只改 `site/**`）。README 上的官网 URL 由 T9.1 写入。
+- D10 流程：用户 2026-12-06 的指示取代 PRD.md 的流程段（执行、Worker、文案、Review、顾问、技能、交付各段）与 AGENTS.md 里“从上到下执行”“每条一个 commit 在 main”两句：lead 不写功能代码，最多 5 个 dev 各用自己的 worktree，另有 reviewer 与 writer（共 7 个 Worker，用户指定）；没有 advisor，终审由 reviewer 的整体审查承担。PRD.md 的需求段不变。
+- D11 T6 每条 19 个名称保持不拆：组合组件只经 `crate::base` 组合，没有底层代码，合并 Variant 后实际组件数更少；与旧流程已过审的 T5.11（20 个）同量级。reviewer 认为某条一次审不完时回报，lead 再拆。
 
 需要用户提供：无（GitHub、wrangler 已登录，SSH 凭据已给）。
 
@@ -118,28 +120,28 @@ verify：未建（V0.1）。
 - A73 编辑器 1/2（T5.23）：MarkdownEditor 是 CodeEditor 的 Markdown 外观（源码在左、预览在右，手机上预览在下；预览用 NSH `text_view`，代码块用本库 CodeBlock）；其余 6 个各自独立。CodeEditor 用 NSH `editor`（键盘为 NSH 键表：方向、Home/End、Page、Tab 缩进；行号与语法高亮为 NSH 自带）。RichTextEditor 用 NSH `rich_editor`（starter + history + markdown 插件），文本两向都是 Markdown，工具栏为大写格式切换（Bold、Italic、Heading、Bullet list、Numbered list），NSH starter 键位 Mod-B/Mod-I/Mod-Shift-7/8 同样可用；无法解析的 Markdown 显示 `rich.invalid`。MentionInput 是文本框加建议列表：输入 `@` 后按前缀过滤 options，上下与 Return 选，Escape 关，选中后插入 `@名字 ` 并报 Mention；不用 NSH rich_editor 的 suggestion 插件（其弹层由应用自建，且 MentionInput 的值是纯文本）。EmojiPicker：NSH v0.4.0 无表情选择器，数据用 `emojis` crate（Unicode CLDR 名称与分组），分组为 NSH toolbar 中的 9 个标签，网格是 NSH radio_group（一个 Tab 停靠点，方向键移动），读屏名为 CLDR 英文名。ColorPicker 组合 NSH color_area（明度与彩度）、color_slider（色相）与 color_field（十六进制），值为不透明 `#rrggbb`。CurveEditor：NSH 无曲线编辑器，用 canvas 画折线，断点拖动用绑定的 pan 值在 UI 线程平移、松手才重录折线；键盘 PageUp/PageDown 选点，方向键移 0.01、Shift 加方向键移 0.1；点须 x 递增、首末点 x 为 0 与 1、y 在 0–1，否则显示 `curve.invalid`。
 ## 当前计划：前置（lead 模式）
 
-每条格式：编号 条目 ｜ 完成标准 ｜ 依赖 ｜ 文件。verify = `cargo verify`（V0.1 建）。
+每条格式：编号 条目 ｜ 标准 ｜ 依赖 ｜ 文件。verify = `cargo verify`（V0.1 建）。
 
-- [ ] V0.1 verify：一条跨平台命令 `cargo verify`（Rust xtask，无 shell 脚本），依次跑格式与 lint（`cargo fmt --check`、clippy `-D warnings`）、构建、测试（`cargo test`、`tools/*` 的 unittest）、一次真实运行（gallery 的 headless `nsh test`）、机械规则（手写源码单文件 ≤ 1000 行；注释 ≤ 1 行，文档注释除外；无未使用代码）、manifest 与源码一致、`ely-checks check`。可在多个 worktree 同时跑，不扫 `.cindy-worktrees/`。CI 在 windows、macos、linux 各跑一遍。把命令写进 AGENTS.md「门禁」。｜ 标准：main 上 `cargo verify` 退出码 0；xtask 自测证明 1001 行文件、2 行注释各使其非 0（`cargo test -p xtask`）；`.github/workflows/verify.yml` 三个系统各调用 `cargo verify`。｜ 依赖：无 ｜ 文件：`xtask/**`、`Cargo.toml`、`Cargo.lock`、`.cargo/config.toml`、`.github/workflows/verify.yml`、`AGENTS.md`（只改门禁命令一行与 Commands）。
-- [ ] V0.2 并行脚手架（D5）：新增一个组件或一组组件不再改任何既有共享文件。模块声明、`#[native_module]` 注册、别名、文案按任务分片（每条任务一个目录或文件，汇总处由构建生成或一次性预置 T5.20–T5.32、T6.001–T6.120 的全部入口）；`manifest.json`、`apps/gallery/catalog.ts` 改为 verify 时生成并校验，不入库（T7.1 再入库）；`manifest.py coverage <from> <to>` 检查编号段内每个名称都在 manifest 且 demo、test 存在。行为不变。｜ 标准：`cargo verify` 退出码 0；`git ls-files manifest.json apps/gallery/catalog.ts` 输出为空；xtask 自测：在某分片目录加一个 stub 组件文件后 `git status --short` 只列新增文件，且 `cargo verify` 仍通过。｜ 依赖：V0.1 ｜ 文件：`crates/ely-nsh/src/lib.rs`、`copy.rs`、`alias.rs`、`style/mod.rs`、`headless/mod.rs`、`crates/ely-nsh/build.rs`、`tools/manifest/**`、`tools/checks/**`、`apps/gallery/catalog.ts`、`apps/gallery/copy.ts`、`manifest.json`、`.gitignore`、`xtask/**`、`AGENTS.md`（Commands）。
-- [ ] E1 环境复核：Mac 与 Omarchy 主机的克隆同步到 main，工具链（Rust 1.99.0、nsh v0.4.0、平台依赖）齐全；本机建好并启动一台 Android 模拟器（AVD，arm64 或 x86_64 镜像，gallery APK 能装能启）；Mac 上有可用的 iPhone 模拟器。｜ 标准：`python tools/env/check.py` 在本机退出码 0，逐项打印 windows、android 模拟器、mac、ios 模拟器、omarchy 的检查结果（凭据由环境变量给，缺则该项报错）。｜ 依赖：V0.1 ｜ 文件：`tools/env/**`、`AGENTS.md`（Hosts）。
-- [ ] R1 基准设施修复（T2.10 条目下 5 项）。｜ 标准：每项一个先失败后通过的测试，`python -m unittest discover -s tools/bench` 与 `cargo verify` 通过。｜ 依赖：V0.1 ｜ 文件：`tools/bench/**`。
-- [ ] R2 静态检查器修复（T2.7 条目下 5 项）。｜ 标准：每项一个先失败后通过的测试，`cargo test -p ely-checks`、`python -m unittest discover -s tools/manifest`、`cargo verify` 通过。｜ 依赖：V0.2 ｜ 文件：`tools/checks/**`、`tools/manifest/**`、`crates/ely-nsh/src/acceptance.rs`。
+- [>] V0.1 verify（dev-1）：一条跨平台命令 `cargo verify`（Rust xtask，无 shell 脚本），依次跑：格式与 lint（`cargo fmt --check`、clippy `-D warnings`）；类型检查（`cargo check --all-targets`，各应用 TSX 的类型检查）；构建；测试（`cargo test`、`tools/*` 的 unittest）；一次真实运行（gallery 的 headless `nsh test`）；机械规则（手写源码单文件 ≤ 1000 行；注释 ≤ 1 行，文档注释除外；无未使用代码；Markdown 里的仓库内链接与图片路径存在）；manifest 与源码一致；`ely-checks check`。干净检出可跑：verify 自己建 `.tmp/`，缺 `.tools/nsh` 时按 `rust-toolchain.toml` 同级的版本文件下载并校验（T0.3 已有的安装逻辑搬进 xtask）；先修 `tools/bench/test_bench.py` 对 `.tmp/` 的假定（T2.10 第 5 项）。可在多个 worktree 同时跑，不扫 `.cindy-worktrees/`。CI 在 windows、macos、linux 各跑一遍。命令写进 AGENTS.md「门禁」。｜ 标准：该提交上 `cargo verify` 退出码 0；`cargo test -p xtask` 证明 1001 行文件、2 行注释、坏链接各使其非 0；`gh run list --commit <sha> --workflow verify.yml --json conclusion` 三个系统的 job 都是 success。｜ 依赖：无 ｜ 文件：`xtask/**`、`Cargo.toml`、`Cargo.lock`、`.cargo/config.toml`、`.github/workflows/verify.yml`、`tools/bench/test_bench.py`、`AGENTS.md`（门禁命令一行与 Commands）。
+- [ ] V0.2 并行脚手架（D5）：新增一组组件不再改任何既有共享文件。模块声明、`#[native_module]` 注册、别名、文案按任务分片（汇总处由构建生成，或一次性预置 T5.20–T5.32、T6.001–T6.120 的全部入口）；`manifest.json`、`apps/gallery/catalog.ts` 改为生成物、不入库，在任何消费它们的步骤（类型检查、gallery 构建与测试、`nsh package`）之前由同一入口生成；T7.1 入库后 verify 改为检查“重新生成后无差异”。`manifest.py coverage <from> <to>` 检查编号段内每个名称都在 manifest 且 demo、test 文件存在。行为不变。｜ 标准：`cargo verify` 退出码 0；`git ls-files manifest.json apps/gallery/catalog.ts` 输出为空；`cargo test -p xtask` 的夹具测试：在干净检出的副本里往一个空分片加一个真实注册的组件、一个别名、它们的文案、demo、单测，之后 `git status --short` 只列新增文件，生成的 manifest 与 catalog 含这两个名称，TSX `import { 名称 } from "ely-nsh"` 通过类型检查，gallery headless 能挂载该 demo。｜ 依赖：V0.1 ｜ 文件：`crates/ely-nsh/src/lib.rs`、`copy.rs`、`alias.rs`、`style/mod.rs`、`headless/mod.rs`、`crates/ely-nsh/build.rs`、`tools/manifest/**`、`tools/checks/**`、`apps/gallery/catalog.ts`、`apps/gallery/copy.ts`、`apps/gallery/App.tsx`、`manifest.json`、`.gitignore`、`xtask/**`、`AGENTS.md`（Commands）。
+- [ ] E1 环境复核（D6 例外）：Mac 与 Omarchy 主机的克隆同步到 main，工具链（Rust 1.99.0、nsh v0.4.0、平台依赖）齐全；本机建好并启动一台 Android 模拟器（AVD 的 ABI 必须在 `nsh package --target android` 的产物里；产物只有 arm64-v8a、armeabi-v7a 而本机只能跑 x86_64 镜像时，先查 NSH 文档与源码能否出 x86_64，不能就回报 BLOCKED）；Mac 上启动一台 iPhone 模拟器。｜ 标准：`python tools/env/check.py` 退出码 0，任一项失败即非 0；逐项打印：windows 工具链版本；Android 模拟器的 serial 与 ABI，gallery APK 安装成功且进程在前台；Mac 工具链版本；iOS 模拟器的 UDID，gallery 安装成功且进程在运行；Omarchy 工具链版本与 `omarchy theme current` 的输出。｜ 依赖：V0.1 ｜ 文件：`tools/env/**`、`AGENTS.md`（Hosts）。
+- [ ] R1 基准设施修复：T2.10 条目下 5 项（第 5 项已在 V0.1 修，这里复核）；复审 T1.7 条目下 4 项在 A43 里记为已修的实现；新增 `bench.py check <suite> --require <target[:tag]>...`：所列每组记录缺失、场景不全、有 fail 或 undecided 时退出码非 0。｜ 标准：每项一个先失败后通过的测试；`python -m unittest discover -s tools/bench` 与 `cargo verify` 通过。｜ 依赖：V0.1 ｜ 文件：`tools/bench/**`。
+- [ ] R2 静态检查器修复：T2.7 条目下 5 项；新增检查（接入 verify）：每个组件的 `variant` prop 类型是它自己的 `<Name>Variant` 枚举且零值是 `#[default]`，`size` prop 类型是共享的 `Size`，除此之外没有以枚举控制外观的第二个入口名（`look`、`style`、`appearance`、`kind`、`type`）。｜ 标准：每项一个先失败后通过的测试；`cargo test -p ely-checks`、`python -m unittest discover -s tools/manifest`、`cargo verify` 通过。｜ 依赖：V0.2、T5.24（D1）｜ 文件：`tools/checks/**`、`tools/manifest/**`、`crates/ely-nsh/src/acceptance.rs`。
 - [ ] R3 Omarchy 跟随（T4.3 条目下 2 项，已修未复审）。｜ 标准：两项各有会失败的测试，`cargo verify` 通过。｜ 依赖：V0.1 ｜ 文件：`crates/ely-nsh/src/omarchy.rs`、`crates/ely-nsh/src/style/omarchy.rs`、`crates/ely-nsh/src/style/themes.rs`、`apps/gallery/App.tsx`、`apps/gallery/App.test.tsx`。
-- [ ] G1 闸门补测（D4）：Knob、Fader、Oscilloscope、Dialog、DataTable 在 linux/omarchy 主机上测量，结果并入 `docs/perf/gate.md`。｜ 标准：`python tools/bench/bench.py report gate` 的 linux、omarchy 行五个场景判定为 pass；任何 fail 或 undecided 写明根因（本库或 NSH）并回报。｜ 依赖：R1、E1 ｜ 文件：`docs/perf/**`、`tools/bench/gate.json`。
+- [ ] G1 闸门补测（D4）：Knob、Fader、Oscilloscope、Dialog、DataTable 在 Omarchy 主机上测量（`--target linux`，omarchy 记录加 `--tag omarchy`），结果并入 `docs/perf/gate.md`。｜ 标准：`python tools/bench/bench.py check gate --require linux linux:omarchy` 退出码 0（两组各五个场景全部 pass）；非 0 时回报每个 fail 或 undecided 的根因在本库还是 NSH，附读数。｜ 依赖：R1、E1 ｜ 文件：`docs/perf/**`、`tools/bench/gate.json`。
 
-R5.*：修原条目下列出的未解决项，并让“已修、未复审”的改动过审。共同标准：每个未解决项有一个先失败后通过的测试，`cargo verify` 通过；确属 NSH v0.4.0 缺口而无法修的项，回报源码依据，由 lead 记入「提案」。共同依赖：V0.2。文件：该条目组件自己的 `headless/*.rs`、`style/*.rs`、demo 与测试（派发时列出），互不相交的可并行。
+R5.*：修原条目下列出的未解决项，并让“已修、未复审”的改动过审。共同标准：每个未解决项有一个先失败后通过的测试，`cargo verify` 通过；确属 NSH v0.4.0 缺口而无法修的项，回报源码依据，由 lead 记入「提案」。共同依赖：V0.2。文件：该条目组件自己的 `headless/*.rs`、`style/*.rs`、demo 与测试（派发时列出）；派发前 lead 核对与在途条目无同名文件。
 
-- [ ] R5.02 文本输入（MaskedInput 选区）
+- [ ] R5.02 文本输入（MaskedInput 选区）｜ 另依赖：T5.24
 - [ ] R5.03 选择类（TreeSelect 平板键盘与读屏激活、Cascader 颜色对）
-- [ ] R5.05 数值输入（RangeSlider 拖动夹紧、Stepper 受控与字形）
+- [ ] R5.05 数值输入（RangeSlider 拖动夹紧、Stepper 受控与字形）｜ 另依赖：T5.24（`headless/drag.rs`）
 - [ ] R5.07 反馈与状态（Toast、Tooltip、ProgressBar 三项复审）
 - [ ] R5.08 媒体与图像（Barcode 两项复审；自然宽项按 NSH 缺口处理）
 - [ ] R5.09 布局原语（ScrollArea 溢出判断；按 NSH 缺口处理或修）
-- [ ] R5.10 导航原子（MenuItem、StepIndicator、concealed 说明复审）
-- [ ] R5.12 数据展示 1/3（EditableTable 四项复审；DataTable 选中行标记）
+- [ ] R5.10 导航原子（MenuItem、StepIndicator、concealed 说明复审）｜ 另依赖：T5.24
+- [ ] R5.12 数据展示 1/3（EditableTable 四项复审；DataTable 选中行标记）｜ 另依赖：T5.24
 - [ ] R5.13 数据展示 2/3（Kanban、Floating IconButton 两项复审）
-- [ ] R5.14 数据展示 3/3（DiffViewer、JsonViewer、GanttChart 五项复审）
+- [ ] R5.14 数据展示 3/3（DiffViewer、JsonViewer、GanttChart 五项复审）｜ 另依赖：T5.24
 - [ ] R5.15 导航（安全三角、祖先链、NavBar、TabBar、StepsNav）
 - [ ] R5.16 浮层与对话（Tour、HoverCard、Overlay、InlineConfirm）
 - [ ] R5.17 日期时间（WeekView 窄泳道、AgendaView 键盘）
@@ -197,7 +199,7 @@ R5.*：修原条目下列出的未解决项，并让“已修、未复审”的�
 
 ## 5 基础组件 0001–0360
 
-每条完成定义：headless（状态、行为、role/label/键盘）+ style（token、Variant 零值默认、尺寸三档、props ≤ 8、无布尔外观）；按 T2.7 合并 Variant，原名以别名导出；状态过渡动效；桌面/手机适配；demo + 单测；manifest 条目；T2.9 快照（六 target、全主题、对比度）与 T2.10 基准通过；真实渲染检查。
+每条完成定义：headless（状态、行为、role/label/键盘）+ style（token、Variant 零值默认、尺寸三档、props ≤ 8、无布尔外观）；按 T2.7 合并 Variant，原名以别名导出；状态过渡动效；桌面/手机适配；demo + 单测；manifest 条目。快照、基准、真实渲染在 §8（D6）。
 
 - [x] T5.01 0001–0012 通用 · 按钮类（12）
 - [!] T5.02 0013–0026 通用 · 文本输入（14）
@@ -234,7 +236,7 @@ R5.*：修原条目下列出的未解决项，并让“已修、未复审”的�
   - 第 3 轮（终审）未过：堆叠柱正负值进同一 stack，负值画在正值上；数据清空或零值扇区消失后旧读数残留；Web 单击开启的播报不随抬手关闭；两片 1e308 的饼/环总量溢出成 inf 不画。终审后已修（未复审）：正负值分两个 stack 各从 0 堆叠；行或可见片消失时清读数并报 Hover(None)；轻点只播报一次、不开启持续播报；饼图按最大值缩放后求和。
 - [!] T5.19 0221–0230 通用 · 图表基元（2/2）（10）
   - 第 3 轮（终审）未过，未修：±1e150 内的合法值在 NSH Sankey 布局（窄化为 f32）中成 inf/NaN，Gauge 的无障碍 min/now/max 窄化为 ±inf；Funnel 比值 1e150/1e-250 读作 inf%；四价均为 1e151 的蜡烛报“高低须包含开收”而非范围错误；ChartTooltip 不做数值校验（NaN 原样显示与播报）；Treemap 的拾取用未加 2pt 间隔、未吸附的格，NSH 丢掉的 <1pt 格仍保留读数，间隔里也能命中；Histogram 对 [0, 5e-324] 两箱宽度舍入为 0，最小值落入 [0,0)。
-T5.20–T5.32 共同标准：`cargo verify` 通过；`python tools/manifest/manifest.py coverage <from> <to>` 通过（该编号段每个名称都有组件或别名、demo、单测）；每个组件 props ≤ 8、外观只由 Variant 控制（verify 内的 #9）；相似度 > 80% 的合并为 Variant、原名别名导出（verify 内的 #3）。共同依赖：V0.2。文件：该条目在 V0.2 分片里的目录、`apps/gallery/demos/<Name>.tsx`、`apps/gallery/tests/<Name>.test.tsx`、该条目的文案分片；要改既有基础组件文件时在回报里列出。文案由 writer 先按 key 写好。T5.20–T5.24 另依赖前一条（同取自 `wip/T5.20-T5.24`，同一个 dev 顺序做）。
+T5.20–T5.32 共同标准：`cargo verify` 通过（含 #3 全库相似度、#9、R2 的 Variant 与 Size 检查）；`python tools/manifest/manifest.py coverage <from> <to>` 通过；每个组件的单测断言其 role、label、键盘路径与各 Variant 可挂载。共同依赖：V0.2、G1。文件：该条目在 V0.2 分片里的目录、`apps/gallery/demos/<Name>.tsx`、`apps/gallery/tests/<Name>.test.tsx`、该条目的文案分片；其余文件按 D5。文案由 writer 先按 key 写好。T5.20–T5.24 另依赖前一条（同取自 `wip/T5.20-T5.24`，同一个 dev 顺序做，D1）。
 
 - [ ] T5.20 0231–0237 通用 · 媒体播放与编辑（1/2）（7）
 - [ ] T5.21 0238–0244 通用 · 媒体播放与编辑（2/2）（7）
@@ -252,9 +254,9 @@ T5.20–T5.32 共同标准：`cargo verify` 通过；`python tools/manifest/mani
 
 ## 6 组合组件 0361–2640
 
-每条完成定义：只用基础组件组合，不新写底层控件；交互部分有 role、label、键盘操作与状态过渡动效；按 T2.7 合并 Variant，原名以别名导出；props ≤ 8、Variant 零值默认、尺寸三档、无布尔外观；桌面/手机适配；demo + 单测；manifest 条目；T2.9 快照与 T2.10 基准通过；真实渲染检查。
+每条完成定义：只用基础组件组合，不新写底层控件；交互部分有 role、label、键盘操作与状态过渡动效；按 T2.7 合并 Variant，原名以别名导出；props ≤ 8、Variant 零值默认、尺寸三档、无布尔外观；桌面/手机适配；demo + 单测；manifest 条目。快照、基准、真实渲染在 §8（D6）。
 
-T6 共同标准：`cargo verify` 通过（含 #2：只经 `crate::base` 组合基础组件；#3；#9）；`python tools/manifest/manifest.py coverage <from> <to>` 通过。共同依赖：V0.2、R2、T5.20–T5.32 全部 `[x]`。文件：该条目在 V0.2 分片里的目录、该 19 个名称的 demo 与单测、该条目的文案分片；不改基础组件，缺基础能力就回报 BLOCKED。T6 各条文件互不相交，可并行。文案由 writer 先按 key 写好。
+T6 共同标准：`cargo verify` 通过（含 #2：只经 `crate::base` 组合基础组件；#3 全库相似度；#9；Variant 与 Size 检查）；`python tools/manifest/manifest.py coverage <from> <to>` 通过；每个组件的单测断言其 role、label、键盘路径与各 Variant 可挂载。共同依赖：D3。文件：该条目在 V0.2 分片里的目录、该 19 个名称的 demo 与单测、该条目的文案分片；其余按 D5（缺基础能力回报 BLOCKED；与别的条目的组件超过 80% 时回报，lead 开 M* 合并任务）。文案由 writer 先按 key 写好。
 
 - [ ] T6.001 0361–0379 金融交易 · 行情（19）
 - [ ] T6.002 0380–0398 金融交易 · 交易下单（19）
@@ -379,40 +381,42 @@ T6 共同标准：`cargo verify` 通过（含 #2：只经 `crate::base` 组合�
 
 ## 7 交付物（PRD：交付物）
 
-- [ ] T7.1 `manifest.json` 全量入库。｜ 标准：`python tools/manifest/manifest.py check` 退出码 0（2640 条，差集为空），`git ls-files manifest.json` 非空。｜ 依赖：T6.001–T6.120 ｜ 文件：`manifest.json`、`apps/gallery/catalog.ts`、`.gitignore`。
-- [ ] T7.2 gallery 完整：全部组件 × 全部主题可达。｜ 标准：`cargo verify` 通过；gallery headless 测试逐个挂载 2640 个 demo 无错误日志。｜ 依赖：T7.1 ｜ 文件：`apps/gallery/App.tsx`、`apps/gallery/App.test.tsx`。
-- [ ] T7.3 主题 token 文件与 `docs/omarchy-mapping.md`。｜ 标准：`python tools/themes/themes.py` 重新生成后 `git diff --exit-code crates/ely-nsh/themes` 为 0；文档存在并由 verify 的链接检查通过。｜ 依赖：R3 ｜ 文件：`docs/omarchy-mapping.md`、`crates/ely-nsh/themes/**`。
-- [ ] T7.4 `docs/motion-and-performance.md` 终版，补实测数据。｜ 标准：文档里的每个读数能在 `docs/perf/*.json` 找到（`python tools/bench/bench.py report --check-doc`）。｜ 依赖：T8.7、T8.8、T8.10 ｜ 文件：`docs/motion-and-performance.md`、`tools/bench/**`。
-- [ ] T7.5 TSX 直接 import 全部 2640 个名称，六个 target 构建通过。｜ 标准：`cargo acceptance build-all` 退出码 0（六个 target 的 `nsh package`/构建日志入 `docs/acceptance/`）。｜ 依赖：T7.1、T8.0 ｜ 文件：`apps/gallery/**`、`docs/acceptance/**`。
+- [ ] T7.1 `manifest.json` 与 `catalog.ts` 全量入库；verify 改为检查重新生成后无差异。｜ 标准：`python tools/manifest/manifest.py check` 退出码 0（2640 条，差集为空）；`git ls-files manifest.json` 非空；`cargo verify` 通过。｜ 依赖：T6.001–T6.120、全部 M* ｜ 文件：`manifest.json`、`apps/gallery/catalog.ts`、`.gitignore`、`xtask/**`。
+- [ ] T7.2 gallery 完整。｜ 标准：`cargo verify` 通过；gallery headless 测试遍历 manifest 的 2640 个 demo 逐个挂载无 error 日志，并断言十套内置主题 × light/dark 都能选中且 `Themes.current()` 随之变化（omarchy 动态主题由 T8.10 在宿主上证明）。｜ 依赖：T7.1 ｜ 文件：`apps/gallery/App.tsx`、`apps/gallery/App.test.tsx`。
+- [ ] T7.3 主题 token 文件与 `docs/omarchy-mapping.md`；实现文档检查并接入 verify：文档里的映射表（Omarchy 键 → token）与 `style/omarchy.rs` 的实际映射逐行一致。｜ 标准：`python tools/themes/themes.py` 重新生成后 `git diff --exit-code crates/ely-nsh/themes` 为 0；`cargo verify` 通过；改动映射表任一行使 `cargo test -p xtask` 的对应测试失败。｜ 依赖：R3 ｜ 文件：`docs/omarchy-mapping.md`、`crates/ely-nsh/themes/**`、`xtask/**`。
+- [ ] T7.4 `docs/motion-and-performance.md` 终版，补实测数据；实现 `bench.py report --check-doc <md>`：文档里每个读数都能在 `docs/perf/*.json` 找到，否则非 0。｜ 标准：`python tools/bench/bench.py report --check-doc docs/motion-and-performance.md` 退出码 0；`python -m unittest discover -s tools/bench` 通过。｜ 依赖：T8.7.*、T8.8、T8.10 ｜ 文件：`docs/motion-and-performance.md`、`tools/bench/**`。
+- [ ] T7.5 TSX 直接 import 全部 2640 个名称，六个 target 构建通过。｜ 标准：`cargo acceptance build-all` 退出码 0，六个 target 的构建日志入 `docs/acceptance/build/`。｜ 依赖：T7.1、T8.0b ｜ 文件：`apps/gallery/**`、`docs/acceptance/build/**`。
 
 ## 8 CI 验收（PRD：验收十项）
 
-- [ ] T8.0 验收运行器：`cargo acceptance <n>` 跑第 n 项并写 `docs/acceptance/<n>.json`；`.github/workflows/acceptance.yml` 调用它；#7、#8、#10 与截图走自托管 runner（本机 + Android 模拟器、Mac + iOS 模拟器、Omarchy 主机，原 T8.11）。｜ 标准：`cargo acceptance 1`、`2`、`3`、`9` 在当前 main 上给出与手工命令相同的结果；`cargo test -p xtask` 通过。｜ 依赖：V0.2、E1 ｜ 文件：`xtask/**`、`.github/workflows/acceptance.yml`、`docs/acceptance/**`、`AGENTS.md`（Commands）。
-- [ ] T8.1 #1 ｜ 标准：`cargo acceptance 1` 退出码 0。｜ 依赖：T7.1、T8.0
-- [ ] T8.2 #2 ｜ 标准：`cargo acceptance 2` 退出码 0。｜ 依赖：T7.1、T8.0
-- [ ] T8.3 #3 ｜ 标准：`cargo acceptance 3` 退出码 0。｜ 依赖：T7.1、T8.0
-- [ ] T8.4 #4 每个组件有 demo、单测、六个 target 截图快照。｜ 标准：`cargo acceptance 4` 退出码 0（`docs/snapshots/<target>.json` 六份各 2640 个组件）。｜ 依赖：T7.2、T8.0
-- [ ] T8.5 #5 全主题快照，对比度失败 0。｜ 标准：`cargo acceptance 5` 退出码 0。｜ 依赖：T8.4
-- [ ] T8.6 #6 role、label、键盘、触控 ≥ 44pt。｜ 标准：`cargo acceptance 6` 退出码 0（范围见 A20）。｜ 依赖：T7.2、T8.0
-- [ ] T8.7 #7 帧时间（A24、A31、D7）。含闸门遗留：绕过后的 Android Dialog 与 web DataTable 复测。｜ 标准：`cargo acceptance 7` 退出码 0。｜ 依赖：T7.2、T8.0、R1、G1
-- [ ] T8.8 #8 十万行 DataTable、VirtualList。｜ 标准：`cargo acceptance 8` 退出码 0。｜ 依赖：T8.7
-- [ ] T8.9 #9 ｜ 标准：`cargo acceptance 9` 退出码 0。｜ 依赖：T7.1、T8.0
-- [ ] T8.10 #10 Omarchy 切 ≥ 5 套官方主题（含 light 与 dark）。｜ 标准：`cargo acceptance 10` 退出码 0。｜ 依赖：T7.2、T8.0、R3
+发现的缺陷不在验收条目里修：lead 按文件归属另开修复任务 F*，修完重跑该验收条目。每条验收的证据由同一提交生成，日志与产物由 runner 上传为 artifact。
 
-T8.1–T8.10 的文件：`docs/acceptance/**`、`docs/snapshots/**`、`docs/perf/**`，以及为通过该项所需的修复（回报里列出）。
+- [ ] T8.0a 验收运行器（调度）：`cargo acceptance <1..10|build-all|all>`，每项写 `docs/acceptance/<n>.json`（提交哈希、判定、证据路径）；证据缺失、过期（哈希不是当前提交）一律非 0；`all` 对同一提交汇总十项。｜ 标准：`cargo test -p xtask` 覆盖每个入口的通过、失败、缺证据三种情况；当前 main 上 `cargo acceptance 1`、`2`、`3`、`9` 与手工命令结果一致。｜ 依赖：V0.2 ｜ 文件：`xtask/**`、`docs/acceptance/**`、`AGENTS.md`（Commands）。
+- [ ] T8.0b 设备接线：`.github/workflows/acceptance.yml`；托管 runner 跑 #1、#2、#3、#9；自托管 runner（本机 + Android 模拟器、Mac + iOS 模拟器、Omarchy 主机）跑截图、#6、#7、#8、#10，上传日志、PNG 与 JSON。｜ 标准：对一个只含 5 个闸门组件的 `--only` 子集，工作流在三台自托管 runner 上各成功一次（`gh run view <id> --json conclusion`），artifact 里有每个 target 的 PNG 与 JSON。｜ 依赖：T8.0a、E1 ｜ 文件：`.github/workflows/acceptance.yml`、`tools/env/**`、`tools/snapshots/**`。
+- [ ] T8.1 #1 ｜ 标准：`cargo acceptance 1` 退出码 0。｜ 依赖：T7.1、T8.0a
+- [ ] T8.2 #2 ｜ 标准：`cargo acceptance 2` 退出码 0。｜ 依赖：T7.1、T8.0a
+- [ ] T8.3 #3 ｜ 标准：`cargo acceptance 3` 退出码 0。｜ 依赖：T7.1、T8.0a
+- [ ] T8.4.windows / T8.4.web / T8.4.android / T8.4.macos / T8.4.ios / T8.4.linux（六条，各自独立产物，可并行）#4、#5 的截图：该 target 上 2640 个组件 × 十套内置主题 × light/dark；linux 另在 Omarchy 上跑动态主题 `omarchy` 的全组件截图。｜ 标准：`python tools/snapshots/snap.py verify --target <t>` 退出码 0：`docs/snapshots/<t>.json` 的名称集合等于 manifest，每张 PNG 存在且 sha256 相符，每个组件恰好 20 张（linux 为 21 张），对比度失败 0。｜ 依赖：T7.2、T8.0b ｜ 文件：`docs/snapshots/<t>.json`、`tools/snapshots/**`（只 T8.4.windows 可改，其余依赖它）。
+- [ ] T8.5 #4、#5 汇总。｜ 标准：`cargo acceptance 4` 与 `cargo acceptance 5` 退出码 0（六份记录同一提交，每个组件有 demo、单测、六 target 快照，对比度失败 0）。｜ 依赖：T8.4.* 六条
+- [ ] T8.6 #6：组件 × 平台矩阵。role、label 在六个 target 逐一断言；键盘在 NSH 给视图键盘焦点的平台（macOS、web，A20）逐一断言，其余平台按 A20 记为“NSH 缺口，未达标”并进「提案」，不记通过；Android 与 iOS 模拟器上触控目标的宽与高都 ≥ 44pt。｜ 标准：`cargo acceptance 6` 退出码 0，`docs/acceptance/6.json` 含矩阵与缺口清单。｜ 依赖：T7.2、T8.0b
+- [ ] T8.7.windows / T8.7.web / T8.7.android / T8.7.macos / T8.7.ios / T8.7.linux（六条）#7（D7）：全部交互组件的滚动、拖拽、手势、动画场景；android 与 web 含绕过后的 Dialog、DataTable 复测；linux 含 Omarchy。每个场景记录帧数、p95、p99、掉帧率；某来源测不到的指标（A43：原生来源看不到掉帧，web 不报分位数）在记录里写 `unobserved`，判定只用 A24 的规则，交付表照实列出。｜ 标准：`python tools/bench/bench.py check full --require <t>` 退出码 0。｜ 依赖：T7.2、T8.0b、R1、G1 ｜ 文件：`docs/perf/full-<t>.json`、`tools/bench/full.json`（只 T8.7.windows 可改，其余依赖它）。
+- [ ] T8.8 #8：十万行 DataTable 与 VirtualList 在六个 target 的快速滚动。｜ 标准：`cargo acceptance 8` 退出码 0：每个 target 的记录里两种列表的场景都在，fixture 读回行数 = 100000，滚动前后可见首行不同，判定 pass。｜ 依赖：T8.7.* 六条
+- [ ] T8.7 #7 汇总。｜ 标准：`cargo acceptance 7` 退出码 0。｜ 依赖：T8.7.* 六条
+- [ ] T8.9 #9 ｜ 标准：`cargo acceptance 9` 退出码 0。｜ 依赖：T7.1、T8.0a
+- [ ] T8.10 #10：Omarchy 主机上开两个跟随中的 gallery 实例，`omarchy theme set` 依次切 ≥ 5 套官方主题（含 light 与 dark）。｜ 标准：`cargo acceptance 10` 退出码 0，逐次断言：两个实例从 `theme.name` 写完到日志 `omarchy switch drawn` 的时间 ≤ 500ms；切换窗口内帧时间 p95 ≤ 8.33ms；两个进程的 PID 全程不变；切换前设置的组件状态（旋钮值、滚动位置、打开的对话框）切换后读回相同；切换后截图对比度失败 0。｜ 依赖：T7.2、T8.0b、R3
 
 ## 9 README 与官网（PRD：开头段落）
 
-- [ ] T9.1 README（en + zh-CN），对齐 ELY Office：light/dark hero、徽章、导航、表格；文案由 writer 写。｜ 标准：`cargo verify` 通过（含 README 链接与图片路径检查）；Cindy 浏览器截图 GitHub 页面 light、dark 各一张入 `docs/acceptance/readme/`。｜ 依赖：T7.2 ｜ 文件：`README.md`、`README.zh-CN.md`、`docs/readme/**`。
-- [ ] T9.2 官网：`site/`，vite + pnpm，嵌入 gallery 的 NSH web（wasm）构建，smooth scrolling，同风格，遵守 PRD 前端界面设计规范；文案由 writer 写。｜ 标准：`pnpm -C site build` 退出码 0；`pnpm -C site test`（Playwright：桌面与 390px 两个视口无横向溢出、无元素重叠、wasm 组件挂载）通过；Cindy 浏览器截图入 `docs/acceptance/site/`。｜ 依赖：V0.2 ｜ 文件：`site/**`、`.github/workflows/site.yml`。
-- [ ] T9.3 Cloudflare 部署（wrangler，Pages 项目 `ely-nsh-components`）。｜ 标准：`pnpm -C site run deploy` 退出码 0；`curl -sI <部署 URL>` 返回 200，URL 写入 README 与本文件。｜ 依赖：T9.2 ｜ 文件：`site/wrangler.toml`、`site/package.json`。
-- [ ] T9.4 官网刷新：组件全部完成后重建并重新部署。｜ 标准：同 T9.2、T9.3，站内组件数显示 2640。｜ 依赖：T7.2、T9.3 ｜ 文件：`site/**`。
+- [ ] T9.2 官网：`site/`，vite + pnpm，嵌入 gallery 的 NSH web（wasm）构建，smooth scrolling，同风格，遵守 PRD 前端界面设计规范；文案由 writer 写。｜ 标准：`pnpm -C site build` 退出码 0；`pnpm -C site test`（Playwright，桌面与 390px 两个视口）通过：无横向溢出、无元素重叠、滚轮滚动后 200ms 内滚动位置仍在变化（平滑滚动）、reduce-motion 下立即到位、wasm 画布里的旋钮拖动后读数变化；截图入 `docs/acceptance/site/`，reviewer 对照截图检查对齐、换行、留白、遮挡。｜ 依赖：V0.2 ｜ 文件：`site/**`、`.github/workflows/site.yml`、`docs/acceptance/site/**`。
+- [ ] T9.3 Cloudflare 部署（wrangler，Pages 项目 `ely-nsh-components`）。｜ 标准：`pnpm -C site run deploy` 退出码 0；`curl -sI <部署 URL>` 返回 200；URL 回报给 lead 记入本文件。｜ 依赖：T9.2 ｜ 文件：`site/wrangler.toml`、`site/package.json`。
+- [ ] T9.4 官网刷新：组件全部完成后重建并重新部署。｜ 标准：T9.2 的两条命令通过；对生产 URL 跑同一套 Playwright，另断言页面读到的 manifest 条目数 = 2640。｜ 依赖：T7.2、T9.3 ｜ 文件：`site/**`、`docs/acceptance/site/**`。
+- [ ] T9.1 README（en + zh-CN），对齐 ELY Office 的 README 结构：light/dark hero、徽章、导航、表格、官网 URL；文案由 writer 写。｜ 标准：`cargo verify` 通过（链接与图片路径检查）；Cindy 浏览器截 GitHub 页面 light、dark 各一张入 `docs/acceptance/readme/`，reviewer 对照 ELY Office 的 README 截图逐节比对结构。｜ 依赖：T7.2、T9.3 ｜ 文件：`README.md`、`README.zh-CN.md`、`docs/readme/**`、`docs/acceptance/readme/**`。
 
 ## 10 收尾
 
-- [ ] T10.1 整体审查：reviewer 审 `2bafabd..HEAD`，问题各追加一条任务，只追加一轮。｜ 依赖：其余全部
-- [ ] T10.2 复盘：被打回两次及以上的同类问题各追加一条任务，按 AGENTS.md「自进化」处理。｜ 依赖：T10.1
-- [ ] T10.3 交付：main 上 `cargo verify` 与 `cargo acceptance all`，对照验收十项输出核对表，每项附证据，单列 `[!]`、`[~]` 与提案。｜ 依赖：T10.2
+- [ ] T10.1 整体审查：reviewer 审整个仓库到 HEAD 的完整范围（含旧流程的 233 个组件）与验收十项，问题各追加一条任务 F*，只追加一轮；F* 逐条过审合并。｜ 标准：reviewer 结论入 `docs/acceptance/final-review.md`；追加的 F* 全部 `[x]` 或 `[!]`。｜ 依赖：§0–§9 与前置全部条目
+- [ ] T10.2 复盘：被打回两次及以上的同类问题各追加一条任务，按 AGENTS.md「自进化」处理。｜ 依赖：T10.1 及其 F*
+- [ ] T10.3 交付：main 上 `cargo verify` 与 `cargo acceptance all`，对照验收十项输出核对表，每项附证据，附 reviewer 整体审查结论，单列 `[!]`、`[~]`、未验证项（D7）与提案。｜ 依赖：T10.2 及其任务
 
 ## 提案（由人决定）
 

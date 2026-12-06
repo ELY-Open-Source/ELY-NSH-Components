@@ -1,3 +1,5 @@
+> 流程段（执行、Worker、文案、Review、顾问、技能、交付）已由 2026-12-06 的用户指示取代，见 TASKS.md D10。需求段不变。
+
 # PRD
 
 基于 longbridge Native Shell（NSH）0.4.x，一次性开发一套有自己风格的全平台动态 UI 组件库。Industrial Minimalism（工业极简主义），融合了 Teenage Engineering 的工业设计语言、Swiss Style（瑞士国际主义设计）、Functional Minimalism（功能极简主义）。在Github的ELY Open Source的Org下创建ELY-NSH-Components的public仓库，README要好看，好看程度对齐我们的ELY Office。并且需要有一个基于wasm的vite+pnpm的smooth scrolling的同样风格的官网。先放在cloudflare上。已经用npx wrangler给你login好了。
