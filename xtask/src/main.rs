@@ -2,6 +2,7 @@
 
 mod comments;
 mod fixtures;
+mod lexers;
 mod links;
 mod nsh;
 mod py;
@@ -119,12 +120,33 @@ fn sorted(
     Ok(paths)
 }
 
+/// Whether `path` is a file; nothing there is `false`, any other failed lookup an error.
+pub fn is_file(path: &Path) -> Result<bool, String> {
+    found(path, std::fs::metadata(path).map(|m| m.is_file()))
+}
+
+/// Whether `path` is a directory; nothing there is `false`, any other failed lookup an error.
+pub fn is_dir(path: &Path) -> Result<bool, String> {
+    found(path, std::fs::metadata(path).map(|m| m.is_dir()))
+}
+
+fn found(path: &Path, looked_up: std::io::Result<bool>) -> Result<bool, String> {
+    match looked_up {
+        Ok(kind) => Ok(kind),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(e) => Err(format!("look up {}: {e}", path.display())),
+    }
+}
+
 /// The nsh apps under `apps/`.
 fn apps(root: &Path) -> Result<Vec<PathBuf>, String> {
-    Ok(listing(&root.join("apps"))?
-        .into_iter()
-        .filter(|p| p.join("nsh.json").is_file())
-        .collect())
+    let mut apps = Vec::new();
+    for dir in listing(&root.join("apps"))? {
+        if is_dir(&dir)? && is_file(&dir.join("nsh.json"))? {
+            apps.push(dir);
+        }
+    }
+    Ok(apps)
 }
 
 fn toolchain(root: &Path) -> Result<(), String> {
@@ -133,15 +155,32 @@ fn toolchain(root: &Path) -> Result<(), String> {
     nsh::ensure(root)
 }
 
-/// Rust through cargo, each app's TSX through nsh's tsc, unused locals and parameters included.
+/// Rust through cargo, each app's scripts through nsh's tsc, unused locals and parameters included; every script git lists in an app must be among the files tsc reads.
 fn type_check(root: &Path) -> Result<(), String> {
     cargo(root, &["check", "--workspace", "--all-targets"])?;
+    let files = rules::files(root)?;
     for app in apps(root)? {
         nsh::run(
             root,
             &app,
             &["check", "--", "--noUnusedLocals", "--noUnusedParameters"],
         )?;
+        let name = app
+            .strip_prefix(root)
+            .map_err(|e| format!("{} outside {}: {e}", app.display(), root.display()))?
+            .to_string_lossy()
+            .replace(std::path::MAIN_SEPARATOR, "/");
+        let checked = nsh::checked_files(root, &app)?;
+        let missing = rules::unchecked(root, &name, &files, &checked, nsh::checks_js(root, &app)?)?;
+        for problem in &missing {
+            eprintln!("verify: {problem}");
+        }
+        if !missing.is_empty() {
+            return Err(format!(
+                "{} scripts of {name} outside its type check",
+                missing.len()
+            ));
+        }
     }
     Ok(())
 }
@@ -343,5 +382,40 @@ catalog.write_text("export const catalog = [];\n", newline="\n")
             sorted(dir, entries.into_iter()),
             Ok(vec![PathBuf::from("a"), PathBuf::from("b")])
         );
+    }
+
+    #[test]
+    fn review2_6_only_a_missing_path_counts_as_absent() {
+        let path = Path::new("a/nsh.json");
+        let error = |kind: std::io::ErrorKind| Err(std::io::Error::from(kind));
+        assert_eq!(found(path, Ok(true)), Ok(true));
+        assert_eq!(found(path, error(std::io::ErrorKind::NotFound)), Ok(false));
+        for kind in [
+            std::io::ErrorKind::PermissionDenied,
+            std::io::ErrorKind::NotADirectory,
+            std::io::ErrorKind::Other,
+        ] {
+            let looked_up = found(path, error(kind));
+            assert!(
+                looked_up
+                    .as_ref()
+                    .is_err_and(|e| e.starts_with("look up a/nsh.json: ")),
+                "{kind:?}: {looked_up:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn apps_are_directories_with_an_nsh_json_and_other_entries_are_not() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join(format!(".tmp/xtask-apps-{}", std::process::id()));
+        std::fs::create_dir_all(root.join("apps/one")).unwrap();
+        std::fs::create_dir_all(root.join("apps/plain")).unwrap();
+        std::fs::write(root.join("apps/one/nsh.json"), "{}").unwrap();
+        std::fs::write(root.join("apps/README.md"), "x").unwrap();
+        let found = apps(&root);
+        std::fs::remove_dir_all(&root).unwrap();
+        assert_eq!(found, Ok(vec![root.join("apps").join("one")]));
     }
 }

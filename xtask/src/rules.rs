@@ -1,7 +1,8 @@
-//! The repository's mechanical rules: file length, comment length, in-repository Markdown links, fixtures that mount at once, JavaScript under type checking.
+//! The repository's mechanical rules: file length, comment length, in-repository Markdown links, fixtures that mount at once, app scripts under type checking.
 
-use crate::{comments, fixtures, links, py};
-use std::path::Path;
+use crate::{comments, fixtures, lexers, links, py};
+use std::collections::HashSet;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 /// Lines a hand-written source file may have.
@@ -10,16 +11,17 @@ pub const MAX_LINES: usize = 1000;
 /// Files a tool writes, exempt from the rules for hand-written sources.
 const GENERATED: &[&str] = &["apps/gallery/catalog.ts"];
 
-/// Extensions of source files.
-const SOURCES: &[&str] = &[
-    "rs", "ts", "tsx", "js", "mjs", "swift", "py", "toml", "yml", "yaml",
-];
+/// Extensions of scripts, which nsh type checks in apps.
+pub const SCRIPTS: &[&str] = &["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs"];
+
+/// Extensions of the other source files.
+const SOURCES: &[&str] = &["rs", "swift", "py", "toml", "yml", "yaml"];
 
 /// Where the gallery's test fixtures live: modules a test `open`s.
 const FIXTURES: &str = "apps/gallery/tests/";
 
-/// The files of the checkout at `root` as git sees them, tracked or untracked and not ignored, outside `.cindy-worktrees`, as paths from `root` with `/`.
-pub fn files(root: &Path) -> Result<Vec<String>, String> {
+/// What git lists in the checkout at `root`, tracked or untracked and not ignored; git itself leaves `.cindy-worktrees` out.
+fn listed(root: &Path) -> Result<Vec<String>, String> {
     let out = Command::new("git")
         .args([
             "ls-files",
@@ -28,6 +30,9 @@ pub fn files(root: &Path) -> Result<Vec<String>, String> {
             "--others",
             "--exclude-standard",
             "--deduplicate",
+            "--",
+            ".",
+            ":(exclude).cindy-worktrees",
         ])
         .current_dir(root)
         .output()
@@ -41,12 +46,21 @@ pub fn files(root: &Path) -> Result<Vec<String>, String> {
         ));
     }
     let text = String::from_utf8(out.stdout).map_err(|e| format!("git ls-files: {e}"))?;
-    let mut found: Vec<String> = text
+    Ok(text
         .split('\0')
-        .filter(|p| !p.is_empty() && !p.ends_with('/') && !p.starts_with(".cindy-worktrees/"))
-        .filter(|p| root.join(p).is_file())
+        .filter(|p| !p.is_empty())
         .map(str::to_string)
-        .collect();
+        .collect())
+}
+
+/// The files git lists in the checkout at `root`, as paths from `root` with `/`; a tracked file deleted from the worktree is left out, any other failed lookup is an error.
+pub fn files(root: &Path) -> Result<Vec<String>, String> {
+    let mut found = Vec::new();
+    for path in listed(root)? {
+        if crate::is_file(&root.join(&path))? {
+            found.push(path);
+        }
+    }
     found.sort();
     Ok(found)
 }
@@ -61,10 +75,11 @@ pub fn check(root: &Path) -> Result<Vec<String>, String> {
         let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
         let at = |found: Vec<String>| found.into_iter().map(move |p| format!("{shown}:{p}"));
         if ext == "md" {
-            problems.extend(at(links::missing(root, &path, &read(&path)?)));
+            problems.extend(at(links::missing(root, &path, &read(&path)?)?));
             continue;
         }
-        if !SOURCES.contains(&ext) || GENERATED.contains(&shown.as_str()) {
+        let script = SCRIPTS.contains(&ext);
+        if !(script || SOURCES.contains(&ext)) || GENERATED.contains(&shown.as_str()) {
             continue;
         }
         let text = read(&path)?;
@@ -75,15 +90,13 @@ pub fn check(root: &Path) -> Result<Vec<String>, String> {
         match ext {
             "py" => python.push(shown.clone()),
             "rs" => problems.extend(at(comments::rust(&text))),
-            "ts" | "tsx" | "js" | "mjs" => problems.extend(at(comments::script(&path, &text)?)),
-            "swift" => problems.extend(at(comments::lines(&text, "//", true))),
-            _ => problems.extend(at(comments::lines(&text, "#", false))),
+            _ if script => problems.extend(at(comments::script(&path, &text)?)),
+            "swift" => problems.extend(at(comments::judged(&text, &lexers::swift(&text)))),
+            "toml" => problems.extend(at(comments::judged(&text, &lexers::toml(&text)))),
+            _ => problems.extend(at(comments::judged(&text, &lexers::yaml(&text)))),
         }
-        if shown.starts_with(FIXTURES) && ext == "tsx" && !shown.ends_with(".test.tsx") {
+        if script && shown.starts_with(FIXTURES) && !shown.contains(".test.") {
             problems.extend(at(fixtures::awaits_before_mount(&path, &text)?));
-        }
-        if matches!(ext, "js" | "mjs") && shown.starts_with("apps/") {
-            problems.extend(unchecked_script(root, shown)?);
         }
     }
     problems.extend(py::comments(root, &python)?);
@@ -94,26 +107,50 @@ fn read(path: &Path) -> Result<String, String> {
     std::fs::read_to_string(path).map_err(|e| format!("read {}: {e}", path.display()))
 }
 
-/// An app's JavaScript file that its `tsconfig.json` leaves out of type checking.
-fn unchecked_script(root: &Path, shown: &str) -> Result<Option<String>, String> {
-    let app = shown.split('/').take(2).collect::<Vec<_>>().join("/");
-    let config = format!("{app}/tsconfig.json");
-    let text = read(&root.join(&config))?;
-    let json: serde_json::Value =
-        serde_json::from_str(&text).map_err(|e| format!("{config}: {e}"))?;
-    let options = &json["compilerOptions"];
-    let includes_js = json["include"]
-        .as_array()
-        .is_some_and(|globs| globs.iter().any(|g| g == "**/*.js"));
-    let checked = options["allowJs"] == true && options["checkJs"] == true && includes_js;
-    Ok((!checked)
-        .then(|| format!("{shown}: not type checked; {config} needs allowJs, checkJs and **/*.js")))
+/// The scripts git lists under the app at `app` (a path from `root`) that are not among `checked`, the files its type check read as tsc's `--listFilesOnly` prints them.
+pub fn unchecked(
+    root: &Path,
+    app: &str,
+    files: &[String],
+    checked: &[String],
+    checks_js: bool,
+) -> Result<Vec<String>, String> {
+    let canonical =
+        |p: &Path| std::fs::canonicalize(p).map_err(|e| format!("resolve {}: {e}", p.display()));
+    let typed: HashSet<PathBuf> = checked
+        .iter()
+        .map(|line| line.trim())
+        .filter(|line| !line.is_empty())
+        .map(|line| canonical(Path::new(line)))
+        .collect::<Result<_, _>>()?;
+    let mut missing = Vec::new();
+    for file in files {
+        let ext = Path::new(file)
+            .extension()
+            .and_then(|e| e.to_str())
+            .unwrap_or_default();
+        if !SCRIPTS.contains(&ext) || !file.starts_with(&format!("{app}/")) {
+            continue;
+        }
+        let path = root.join(file);
+        if !typed.contains(&canonical(&path)?) {
+            missing.push(format!(
+                "{file}: not among the files nsh check reads for {app}"
+            ));
+        } else if matches!(ext, "js" | "jsx" | "mjs" | "cjs") && !checks_js {
+            missing.push(format!(
+                "{file}: read but not checked; {app} has checkJs off"
+            ));
+        } else if comments::mention(&path, &read(&path)?, "@ts-nocheck")? {
+            missing.push(format!("{file}: @ts-nocheck turns its type check off"));
+        }
+    }
+    Ok(missing)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::path::PathBuf;
 
     /// A fresh tree under the repository's `.tmp/`, removed when dropped.
     struct Tree(PathBuf);
@@ -124,7 +161,7 @@ mod tests {
                 .join("..")
                 .join(".tmp");
             let dir = root.join(format!("xtask-{name}-{}", std::process::id()));
-            if dir.exists() {
+            if dir.try_exists().unwrap() {
                 std::fs::remove_dir_all(&dir).unwrap();
             }
             std::fs::create_dir_all(dir.join("docs")).unwrap();
@@ -352,21 +389,133 @@ mod tests {
     }
 
     #[test]
-    fn review_10_an_app_javascript_file_outside_type_checking_fails() {
+    fn review2_2_every_app_script_git_lists_must_be_in_the_type_checked_files() {
         let tree = Tree::new("js");
-        std::fs::create_dir_all(tree.0.join("apps/demo")).unwrap();
-        tree.write("apps/demo/nsh.json", "{}\n");
-        tree.write("apps/demo/host.js", "export const a = 1;\n");
-        tree.write(
-            "apps/demo/tsconfig.json",
-            "{ \"include\": [\"**/*.ts\", \"**/*.tsx\"] }\n",
+        std::fs::create_dir_all(tree.0.join("apps/demo/lib")).unwrap();
+        for file in ["host.js", "lib/x.mjs", "lib/y.cjs", "lib/z.ts", "lib/w.jsx"] {
+            tree.write(&format!("apps/demo/{file}"), "export const a = 1;\n");
+        }
+        let absolute = |file: &str| {
+            std::fs::canonicalize(tree.0.join("apps/demo").join(file))
+                .unwrap()
+                .to_string_lossy()
+                .replace('\\', "/")
+        };
+        let checked = vec![absolute("host.js"), absolute("lib/z.ts"), String::new()];
+        let files = files(&tree.0).unwrap();
+        assert_eq!(
+            unchecked(&tree.0, "apps/demo", &files, &checked, true),
+            Ok(vec![
+                "apps/demo/lib/w.jsx: not among the files nsh check reads for apps/demo"
+                    .to_string(),
+                "apps/demo/lib/x.mjs: not among the files nsh check reads for apps/demo"
+                    .to_string(),
+                "apps/demo/lib/y.cjs: not among the files nsh check reads for apps/demo"
+                    .to_string(),
+            ])
+        );
+        let all: Vec<String> = ["host.js", "lib/x.mjs", "lib/y.cjs", "lib/z.ts", "lib/w.jsx"]
+            .iter()
+            .map(|f| absolute(f))
+            .collect();
+        assert_eq!(
+            unchecked(&tree.0, "apps/demo", &files, &all, true),
+            Ok(vec![])
         );
         assert_eq!(
-            tree.problems(),
-            [
-                "apps/demo/host.js: not type checked; apps/demo/tsconfig.json needs allowJs, checkJs and **/*.js"
-            ]
+            unchecked(&tree.0, "apps/demo", &files, &all, false),
+            Ok(vec![
+                "apps/demo/host.js: read but not checked; apps/demo has checkJs off".to_string(),
+                "apps/demo/lib/w.jsx: read but not checked; apps/demo has checkJs off".to_string(),
+                "apps/demo/lib/x.mjs: read but not checked; apps/demo has checkJs off".to_string(),
+                "apps/demo/lib/y.cjs: read but not checked; apps/demo has checkJs off".to_string(),
+            ])
         );
+        tree.write(
+            "apps/demo/lib/z.ts",
+            "// @ts-nocheck\nexport const a = 1;\n",
+        );
+        assert_eq!(
+            unchecked(&tree.0, "apps/demo", &files, &all, true),
+            Ok(vec![
+                "apps/demo/lib/z.ts: @ts-nocheck turns its type check off".to_string()
+            ])
+        );
+        tree.write("apps/demo/lib/z.ts", "export const a = \"@ts-nocheck\";\n");
+        assert_eq!(
+            unchecked(&tree.0, "apps/demo", &files, &all, true),
+            Ok(vec![])
+        );
+    }
+
+    #[test]
+    fn review2_5_git_itself_leaves_the_worktrees_directory_out() {
+        let tree = Tree::new("worktrees");
+        std::fs::remove_file(tree.0.join(".git/info/exclude")).unwrap();
+        std::fs::create_dir_all(tree.0.join(".cindy-worktrees/x")).unwrap();
+        tree.write(
+            ".cindy-worktrees/x/bad.rs",
+            &"fn a() {}\n".repeat(MAX_LINES + 1),
+        );
+        let raw = listed(&tree.0).unwrap();
+        assert!(
+            raw.iter().all(|p| !p.starts_with(".cindy-worktrees")),
+            "{raw:?}"
+        );
+        assert!(tree.problems().is_empty());
+    }
+
+    #[test]
+    fn review2_6_a_tracked_file_deleted_from_the_worktree_is_left_out() {
+        let tree = Tree::new("deleted");
+        tree.write("gone.rs", "fn a() {}\n");
+        git(&tree, &["add", "gone.rs"]);
+        std::fs::remove_file(tree.0.join("gone.rs")).unwrap();
+        assert!(listed(&tree.0).unwrap().contains(&"gone.rs".to_string()));
+        assert!(!files(&tree.0).unwrap().contains(&"gone.rs".to_string()));
+    }
+
+    #[test]
+    fn review2_7_a_swift_string_holding_a_comment_marker_is_text() {
+        let tree = Tree::new("swift");
+        tree.write("a.swift", "let marker = \"/*\"\nlet b = 1\n");
+        assert!(tree.problems().is_empty());
+        tree.write("a.swift", "let a = 1 /* one\n two */\n");
+        assert_eq!(tree.problems(), ["a.swift:1: a block comment of 2 lines"]);
+    }
+
+    #[test]
+    fn every_source_extension_is_held_to_the_length_rule() {
+        let tree = Tree::new("extensions");
+        for ext in SCRIPTS.iter().chain(SOURCES) {
+            let file = format!("long.{ext}");
+            tree.write(&file, &"x = 1\n".repeat(MAX_LINES + 1));
+            assert_eq!(
+                tree.problems(),
+                [format!("{file}: 1001 lines, more than 1000")]
+            );
+            std::fs::remove_file(tree.0.join(&file)).unwrap();
+        }
+    }
+
+    #[test]
+    fn a_fixture_in_any_script_language_is_checked_and_tests_are_not() {
+        let tree = Tree::new("fixture-kinds");
+        std::fs::create_dir_all(tree.0.join("apps/gallery/tests")).unwrap();
+        let text = "const only = await Storage.getItem(\"only\");\nmount(F);\n";
+        for file in ["probe.ts", "probe.jsx", "probe.mjs"] {
+            let path = format!("apps/gallery/tests/{file}");
+            tree.write(&path, text);
+            assert_eq!(
+                tree.problems(),
+                [format!(
+                    "{path}:1: a top-level await before mount; read launch values from host.params"
+                )]
+            );
+            std::fs::remove_file(tree.0.join(&path)).unwrap();
+        }
+        tree.write("apps/gallery/tests/Probe.test.ts", text);
+        assert!(tree.problems().is_empty());
     }
 
     #[test]

@@ -9,7 +9,7 @@ fn tree() -> PathBuf {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("..")
         .join(format!(".tmp/xtask-rules-{}", std::process::id()));
-    if root.exists() {
+    if root.try_exists().unwrap() {
         std::fs::remove_dir_all(&root).unwrap();
     }
     std::fs::create_dir_all(root.join("apps/gallery/tests")).unwrap();

@@ -38,7 +38,7 @@ STATE = ("(() => {{ const e = {find}; if (!e) return null; const a = n => e.getA
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *args) -> None:
+    def log_message(self, *_args) -> None:  # noqa: V105 http.server calls it
         return
 
 

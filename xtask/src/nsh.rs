@@ -33,7 +33,7 @@ pub fn ensure(root: &Path) -> Result<(), String> {
         .map_err(|e| format!("read {}: {e}", pin_file.display()))?;
     let pin: Pin = toml::from_str(&text).map_err(|e| format!("{}: {e}", pin_file.display()))?;
     let exe = exe(root);
-    if !exe.exists() {
+    if !crate::is_file(&exe)? {
         install(root, &pin)?;
     }
     let out = Command::new(&exe)
@@ -80,11 +80,10 @@ fn install(root: &Path, pin: &Pin) -> Result<(), String> {
         }
         unpack(&archive.file, &bytes, &work)?;
         let unpacked = work.join("nsh");
-        if !unpacked
+        let binary = unpacked
             .join("bin")
-            .join(format!("nsh{}", std::env::consts::EXE_SUFFIX))
-            .is_file()
-        {
+            .join(format!("nsh{}", std::env::consts::EXE_SUFFIX));
+        if !crate::is_file(&binary)? {
             return Err(format!("{} holds no nsh/bin/nsh", archive.file));
         }
         let tools = root.join(".tools");
@@ -142,4 +141,37 @@ pub fn component_tests(root: &Path, app: &Path) -> Result<(), String> {
 /// Runs nsh with `args` in `dir`, an app of the checkout.
 pub fn run(root: &Path, dir: &Path, args: &[&str]) -> Result<(), String> {
     crate::run(Command::new(exe(root)).args(args).current_dir(dir))
+}
+
+/// The files the type check of the app at `app` reads, one a line, as tsc's `--listFilesOnly` prints them.
+pub fn checked_files(root: &Path, app: &Path) -> Result<Vec<String>, String> {
+    Ok(stdout(root, app, &["check", "--", "--listFilesOnly"])?
+        .lines()
+        .map(str::to_string)
+        .collect())
+}
+
+/// Whether the type check of the app at `app` checks JavaScript: `checkJs` of the settings tsc's `--showConfig` resolves.
+pub fn checks_js(root: &Path, app: &Path) -> Result<bool, String> {
+    let text = stdout(root, app, &["check", "--", "--showConfig"])?;
+    let config: serde_json::Value =
+        serde_json::from_str(&text).map_err(|e| format!("{}: --showConfig: {e}", app.display()))?;
+    Ok(config["compilerOptions"]["checkJs"] == true)
+}
+
+/// What nsh with `args` in `dir` prints on stdout; its stderr is shown.
+fn stdout(root: &Path, dir: &Path, args: &[&str]) -> Result<String, String> {
+    let mut command = Command::new(exe(root));
+    command
+        .args(args)
+        .current_dir(dir)
+        .stderr(std::process::Stdio::inherit());
+    let shown = format!("{command:?}");
+    let out = command
+        .output()
+        .map_err(|e| format!("start {shown}: {e}"))?;
+    if !out.status.success() {
+        return Err(format!("{shown} exited with {}", out.status));
+    }
+    String::from_utf8(out.stdout).map_err(|e| format!("{shown}: {e}"))
 }

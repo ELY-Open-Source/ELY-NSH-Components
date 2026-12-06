@@ -1,4 +1,4 @@
-"""Prints, and exits with 1 on, each run of Python comments longer than one line, read by Python's own tokenizer, as `<file>:<line>: a comment of <n> lines`."""
+"""Prints, and exits with 3 on, each run of Python comments longer than one line, read by Python's own tokenizer, as `<file>:<line>: a comment of <n> lines`."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def main() -> int:
     found = [problem for name in sys.argv[1:] for problem in runs(Path(name))]
     for problem in found:
         print(problem)
-    return 1 if found else 0
+    return 3 if found else 0
 
 
 if __name__ == "__main__":
