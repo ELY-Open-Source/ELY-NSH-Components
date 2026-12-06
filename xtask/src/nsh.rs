@@ -126,14 +126,12 @@ fn unpack(file: &str, bytes: &[u8], into: &Path) -> Result<(), String> {
 
 /// Every `tests/*.test.tsx` of the app at `app`, one `nsh test` after another: nsh v0.4.0 takes one file or the whole app, whose request overflows a command line, and parallel runs share `.nsh/test/build`.
 pub fn component_tests(root: &Path, app: &Path) -> Result<(), String> {
-    let dir = app.join("tests");
-    let entries = std::fs::read_dir(&dir).map_err(|e| format!("read {}: {e}", dir.display()))?;
-    let mut files: Vec<String> = entries
-        .flatten()
-        .map(|e| e.file_name().to_string_lossy().into_owned())
+    let files: Vec<String> = crate::listing(&app.join("tests"))?
+        .iter()
+        .filter_map(|p| p.file_name())
+        .map(|name| name.to_string_lossy().into_owned())
         .filter(|name| name.ends_with(".test.tsx") || name.ends_with(".test.ts"))
         .collect();
-    files.sort();
     for (i, file) in files.iter().enumerate() {
         eprintln!("verify: component test {}/{}: {file}", i + 1, files.len());
         run(root, app, &["test", &format!("tests/{file}")])?;

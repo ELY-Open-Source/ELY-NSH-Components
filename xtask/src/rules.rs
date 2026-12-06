@@ -1,278 +1,119 @@
-//! The repository's mechanical rules: file length, comment length, in-repository Markdown links.
+//! The repository's mechanical rules: file length, comment length, in-repository Markdown links, fixtures that mount at once, JavaScript under type checking.
 
-use std::path::{Component, Path, PathBuf};
+use crate::{comments, fixtures, links, py};
+use std::path::Path;
+use std::process::Command;
 
 /// Lines a hand-written source file may have.
 pub const MAX_LINES: usize = 1000;
 
-/// Source files: their extension and the line comment marker of their language.
-const SOURCES: &[(&str, &str)] = &[
-    ("rs", "//"),
-    ("ts", "//"),
-    ("tsx", "//"),
-    ("js", "//"),
-    ("mjs", "//"),
-    ("swift", "//"),
-    ("py", "#"),
-    ("toml", "#"),
-    ("yml", "#"),
-    ("yaml", "#"),
+/// Files a tool writes, exempt from the rules for hand-written sources.
+const GENERATED: &[&str] = &["apps/gallery/catalog.ts"];
+
+/// Extensions of source files.
+const SOURCES: &[&str] = &[
+    "rs", "ts", "tsx", "js", "mjs", "swift", "py", "toml", "yml", "yaml",
 ];
-
-/// Every file of the tree under `root` that git would see, outside `.git` and `.cindy-worktrees`.
-pub fn files(root: &Path) -> Result<Vec<PathBuf>, String> {
-    let mut found = Vec::new();
-    let walk = ignore::WalkBuilder::new(root)
-        .hidden(false)
-        .parents(false)
-        .require_git(false)
-        .git_global(false)
-        .filter_entry(|e| e.file_name() != ".git" && e.file_name() != ".cindy-worktrees")
-        .build();
-    for entry in walk {
-        let entry = entry.map_err(|e| format!("walk {}: {e}", root.display()))?;
-        if entry.file_type().is_some_and(|t| t.is_file()) {
-            found.push(entry.into_path());
-        }
-    }
-    found.sort();
-    Ok(found)
-}
-
-/// The problems of the tree under `root`, one line each.
-pub fn check(root: &Path) -> Result<Vec<String>, String> {
-    let mut problems = Vec::new();
-    for path in files(root)? {
-        let shown = path
-            .strip_prefix(root)
-            .unwrap_or(&path)
-            .to_string_lossy()
-            .replace('\\', "/");
-        let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
-        if ext == "md" {
-            let text = read(&path)?;
-            problems.extend(
-                links(root, &path, &text)
-                    .into_iter()
-                    .map(|p| format!("{shown}:{p}")),
-            );
-        } else if let Some((_, marker)) = SOURCES.iter().find(|(e, _)| *e == ext) {
-            let text = read(&path)?;
-            if generated(&text) {
-                continue;
-            }
-            let lines = text.lines().count();
-            if lines > MAX_LINES {
-                problems.push(format!("{shown}: {lines} lines, more than {MAX_LINES}"));
-            }
-            problems.extend(
-                comments(&text, marker)
-                    .into_iter()
-                    .map(|p| format!("{shown}:{p}")),
-            );
-            if shown.starts_with(FIXTURES) && ext == "tsx" && !shown.ends_with(".test.tsx") {
-                problems.extend(
-                    fixture_awaits(&text)
-                        .into_iter()
-                        .map(|p| format!("{shown}:{p}")),
-                );
-            }
-        }
-    }
-    Ok(problems)
-}
 
 /// Where the gallery's test fixtures live: modules a test `open`s.
 const FIXTURES: &str = "apps/gallery/tests/";
 
-/// Top-level awaits before a fixture's `mount` other than a module load: `open` does not wait for work outside the engine, so the test's first step could run before the fixture is on screen.
-fn fixture_awaits(text: &str) -> Vec<String> {
+/// The files of the checkout at `root` as git sees them, tracked or untracked and not ignored, outside `.cindy-worktrees`, as paths from `root` with `/`.
+pub fn files(root: &Path) -> Result<Vec<String>, String> {
+    let out = Command::new("git")
+        .args([
+            "ls-files",
+            "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
+            "--deduplicate",
+        ])
+        .current_dir(root)
+        .output()
+        .map_err(|e| format!("run git ls-files in {}: {e}", root.display()))?;
+    if !out.status.success() {
+        return Err(format!(
+            "git ls-files in {} exited with {}: {}",
+            root.display(),
+            out.status,
+            String::from_utf8_lossy(&out.stderr).trim()
+        ));
+    }
+    let text = String::from_utf8(out.stdout).map_err(|e| format!("git ls-files: {e}"))?;
+    let mut found: Vec<String> = text
+        .split('\0')
+        .filter(|p| !p.is_empty() && !p.ends_with('/') && !p.starts_with(".cindy-worktrees/"))
+        .filter(|p| root.join(p).is_file())
+        .map(str::to_string)
+        .collect();
+    found.sort();
+    Ok(found)
+}
+
+/// The problems of the checkout at `root`, one line each.
+pub fn check(root: &Path) -> Result<Vec<String>, String> {
     let mut problems = Vec::new();
-    for (i, line) in text.lines().enumerate() {
-        if line.starts_with("mount(") {
-            break;
-        }
-        let top = !line.starts_with(char::is_whitespace);
-        let Some(at) = line.find("await ").filter(|_| top) else {
+    let mut python = Vec::new();
+    let files = files(root)?;
+    for shown in &files {
+        let path = root.join(shown);
+        let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
+        let at = |found: Vec<String>| found.into_iter().map(move |p| format!("{shown}:{p}"));
+        if ext == "md" {
+            problems.extend(at(links::missing(root, &path, &read(&path)?)));
             continue;
-        };
-        let awaited = line[at + 6..].trim_start_matches('(');
-        let module_load = awaited.starts_with("import(") || awaited.contains(".demo()");
-        if !module_load {
-            problems.push(format!(
-                "{}: a top-level await before mount; read launch values from host.params",
-                i + 1
-            ));
+        }
+        if !SOURCES.contains(&ext) || GENERATED.contains(&shown.as_str()) {
+            continue;
+        }
+        let text = read(&path)?;
+        let lines = text.lines().count();
+        if lines > MAX_LINES {
+            problems.push(format!("{shown}: {lines} lines, more than {MAX_LINES}"));
+        }
+        match ext {
+            "py" => python.push(shown.clone()),
+            "rs" => problems.extend(at(comments::rust(&text))),
+            "ts" | "tsx" | "js" | "mjs" => problems.extend(at(comments::script(&path, &text)?)),
+            "swift" => problems.extend(at(comments::lines(&text, "//", true))),
+            _ => problems.extend(at(comments::lines(&text, "#", false))),
+        }
+        if shown.starts_with(FIXTURES) && ext == "tsx" && !shown.ends_with(".test.tsx") {
+            problems.extend(at(fixtures::awaits_before_mount(&path, &text)?));
+        }
+        if matches!(ext, "js" | "mjs") && shown.starts_with("apps/") {
+            problems.extend(unchecked_script(root, shown)?);
         }
     }
-    problems
+    problems.extend(py::comments(root, &python)?);
+    Ok(problems)
 }
 
 fn read(path: &Path) -> Result<String, String> {
     std::fs::read_to_string(path).map_err(|e| format!("read {}: {e}", path.display()))
 }
 
-/// A file a tool writes says so on its first line.
-fn generated(text: &str) -> bool {
-    text.lines()
-        .next()
-        .is_some_and(|l| l.contains("Generated by"))
-}
-
-/// Comments longer than one line: runs of line comments, block comments over several lines; doc comments are exempt.
-fn comments(text: &str, marker: &str) -> Vec<String> {
-    let mut problems = Vec::new();
-    let mut run: Option<(usize, usize)> = None;
-    let mut block: Option<usize> = None;
-    for (i, line) in text.lines().enumerate() {
-        let n = i + 1;
-        let s = line.trim_start();
-        if let Some(start) = block {
-            if s.contains("*/") {
-                problems.push(format!(
-                    "{start}: a block comment of {} lines",
-                    n - start + 1
-                ));
-                block = None;
-            }
-            continue;
-        }
-        let doc = s.starts_with("///") || s.starts_with("//!") || (n == 1 && s.starts_with("#!"));
-        if s.starts_with(marker) && !doc {
-            run = Some(run.map_or((n, 1), |(start, len)| (start, len + 1)));
-            continue;
-        }
-        if let Some((start, len)) = run.take().filter(|&(_, len)| len > 1) {
-            problems.push(format!("{start}: a comment of {len} lines"));
-        }
-        if marker == "//"
-            && s.starts_with("/*")
-            && !s.starts_with("/**")
-            && !s.starts_with("/*!")
-            && !s.contains("*/")
-        {
-            block = Some(n);
-        }
-    }
-    if let Some((start, len)) = run.filter(|&(_, len)| len > 1) {
-        problems.push(format!("{start}: a comment of {len} lines"));
-    }
-    if let Some(start) = block {
-        problems.push(format!("{start}: a block comment that never ends"));
-    }
-    problems
-}
-
-/// Links and images of a Markdown file whose in-repository target is missing; code is skipped.
-fn links(root: &Path, file: &Path, text: &str) -> Vec<String> {
-    let mut problems = Vec::new();
-    let mut fence: Option<&str> = None;
-    for (i, line) in text.lines().enumerate() {
-        let s = line.trim_start();
-        for mark in ["```", "~~~"] {
-            if s.starts_with(mark) {
-                fence = match fence {
-                    Some(open) if open == mark => None,
-                    None => Some(mark),
-                    other => other,
-                };
-            }
-        }
-        if fence.is_some() || s.starts_with("```") || s.starts_with("~~~") {
-            continue;
-        }
-        for target in targets(line) {
-            if let Some(problem) = missing(root, file, &target) {
-                problems.push(format!("{}: {problem}", i + 1));
-            }
-        }
-    }
-    problems
-}
-
-/// The targets of `[text](target)`, `![alt](target)`, `[name]: target` and `src="target"` outside code spans.
-fn targets(line: &str) -> Vec<String> {
-    let prose: String = line.split('`').step_by(2).collect::<Vec<_>>().join(" ");
-    let mut found = Vec::new();
-    let mut rest = prose.as_str();
-    while let Some(at) = rest.find("](") {
-        let after = &rest[at + 2..];
-        let end = after.find(')').unwrap_or(after.len());
-        found.push(
-            after[..end]
-                .split_whitespace()
-                .next()
-                .unwrap_or("")
-                .to_string(),
-        );
-        rest = &after[end..];
-    }
-    let trimmed = prose.trim_start();
-    if trimmed.starts_with('[')
-        && let Some(close) = trimmed.find("]:")
-    {
-        found.push(
-            trimmed[close + 2..]
-                .split_whitespace()
-                .next()
-                .unwrap_or("")
-                .to_string(),
-        );
-    }
-    let mut rest = prose.as_str();
-    while let Some(at) = rest.find("src=\"") {
-        let after = &rest[at + 5..];
-        let end = after.find('"').unwrap_or(after.len());
-        found.push(after[..end].to_string());
-        rest = &after[end..];
-    }
-    found
-}
-
-/// Why `target`, linked from `file`, is not a file or directory of the repository; `None` when it is or is external.
-fn missing(root: &Path, file: &Path, target: &str) -> Option<String> {
-    let target = target.trim_matches(|c| c == '<' || c == '>');
-    if target.is_empty()
-        || target.starts_with('#')
-        || target.contains("://")
-        || target.starts_with("mailto:")
-    {
-        return None;
-    }
-    let path = target
-        .split(['#', '?'])
-        .next()
-        .unwrap_or("")
-        .replace("%20", " ");
-    let joined = match path.strip_prefix('/') {
-        Some(from_root) => root.join(from_root),
-        None => file.parent().unwrap_or(root).join(&path),
-    };
-    let resolved = normal(&joined);
-    if !resolved.starts_with(normal(root)) {
-        return Some(format!("{target} leaves the repository"));
-    }
-    (!resolved.exists()).then(|| format!("{target} does not exist"))
-}
-
-/// `path` with `.` and `..` resolved by name.
-fn normal(path: &Path) -> PathBuf {
-    let mut resolved = PathBuf::new();
-    for part in path.components() {
-        match part {
-            Component::ParentDir => {
-                resolved.pop();
-            }
-            Component::CurDir => {}
-            other => resolved.push(other),
-        }
-    }
-    resolved
+/// An app's JavaScript file that its `tsconfig.json` leaves out of type checking.
+fn unchecked_script(root: &Path, shown: &str) -> Result<Option<String>, String> {
+    let app = shown.split('/').take(2).collect::<Vec<_>>().join("/");
+    let config = format!("{app}/tsconfig.json");
+    let text = read(&root.join(&config))?;
+    let json: serde_json::Value =
+        serde_json::from_str(&text).map_err(|e| format!("{config}: {e}"))?;
+    let options = &json["compilerOptions"];
+    let includes_js = json["include"]
+        .as_array()
+        .is_some_and(|globs| globs.iter().any(|g| g == "**/*.js"));
+    let checked = options["allowJs"] == true && options["checkJs"] == true && includes_js;
+    Ok((!checked)
+        .then(|| format!("{shown}: not type checked; {config} needs allowJs, checkJs and **/*.js")))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::PathBuf;
 
     /// A fresh tree under the repository's `.tmp/`, removed when dropped.
     struct Tree(PathBuf);
@@ -287,6 +128,12 @@ mod tests {
                 std::fs::remove_dir_all(&dir).unwrap();
             }
             std::fs::create_dir_all(dir.join("docs")).unwrap();
+            let init = Command::new("git")
+                .args(["init", "-q"])
+                .current_dir(&dir)
+                .status()
+                .unwrap();
+            assert!(init.success());
             std::fs::write(
                 dir.join("README.md"),
                 "[docs](docs/a.md) ![logo](docs/logo.png)\n",
@@ -349,9 +196,10 @@ mod tests {
             "//",
             "x;\n".repeat(MAX_LINES + 1)
         );
+        let tree = Tree::new("generated");
+        std::fs::create_dir_all(tree.0.join("apps/gallery")).unwrap();
         assert!(
-            Tree::new("generated")
-                .write("catalog.ts", &text)
+            tree.write("apps/gallery/catalog.ts", &text)
                 .problems()
                 .is_empty()
         );
@@ -422,6 +270,102 @@ mod tests {
             tree.write("apps/gallery/tests/Probe.test.tsx", test)
                 .problems()
                 .is_empty()
+        );
+    }
+
+    fn git(tree: &Tree, args: &[&str]) {
+        let status = std::process::Command::new("git")
+            .args(["-c", "core.autocrlf=false"])
+            .args(args)
+            .current_dir(&tree.0)
+            .status()
+            .unwrap();
+        assert!(status.success(), "git {args:?}");
+    }
+
+    #[test]
+    fn review_3_a_tracked_file_an_ignore_rule_names_is_still_checked() {
+        let tree = Tree::new("tracked");
+        std::fs::create_dir_all(tree.0.join("gen")).unwrap();
+        tree.write(".gitignore", "gen/\n");
+        tree.write("gen/big.rs", &"fn a() {}\n".repeat(MAX_LINES + 1));
+        git(&tree, &["add", "-f", "gen/big.rs"]);
+        assert_eq!(tree.problems(), ["gen/big.rs: 1001 lines, more than 1000"]);
+    }
+
+    #[test]
+    fn review_4_a_first_line_saying_generated_by_exempts_nothing() {
+        let text = format!(
+            "{} Generated by hand from notes.\n{}",
+            "//",
+            "x;\n".repeat(MAX_LINES + 1)
+        );
+        let tree = Tree::new("notgenerated");
+        assert_eq!(
+            tree.write("notes.ts", &text).problems(),
+            ["notes.ts: 1002 lines, more than 1000"]
+        );
+    }
+
+    #[test]
+    fn review_5_an_await_on_the_next_line_or_beside_a_demo_call_fails() {
+        let tree = Tree::new("awaits");
+        std::fs::create_dir_all(tree.0.join("apps/gallery/tests")).unwrap();
+        let fixture = "apps/gallery/tests/probe.tsx";
+        tree.write(
+            fixture,
+            "const only =\n  await Storage.getItem(\"only\");\nmount(Fixture);\n",
+        );
+        assert_eq!(
+            tree.problems(),
+            [
+                "apps/gallery/tests/probe.tsx:2: a top-level await before mount; read launch values from host.params"
+            ]
+        );
+        tree.write(
+            fixture,
+            "const a = await Storage.getItem(\"a\"), b = entry.demo();\nmount(Fixture);\n",
+        );
+        assert_eq!(
+            tree.problems(),
+            [
+                "apps/gallery/tests/probe.tsx:1: a top-level await before mount; read launch values from host.params"
+            ]
+        );
+    }
+
+    #[test]
+    fn review_6_a_block_comment_opened_after_code_fails() {
+        let tree = Tree::new("trailing");
+        tree.write("a.tsx", &format!("let a = 1; {} one\n two */\n", "/*"));
+        assert_eq!(tree.problems(), ["a.tsx:1: a block comment of 2 lines"]);
+    }
+
+    #[test]
+    fn review_7_html_images_and_parentheses_in_paths_are_read_as_markdown_does() {
+        let tree = Tree::new("markdown");
+        tree.write("c.md", "<img src='./missing.png'>\n");
+        assert_eq!(tree.problems(), ["c.md:1: ./missing.png does not exist"]);
+        tree.write("docs/a(b).md", "x\n");
+        tree.write("c.md", "[ref](docs/a(b).md)\n");
+        assert!(tree.problems().is_empty());
+    }
+
+    #[test]
+    fn review_10_an_app_javascript_file_outside_type_checking_fails() {
+        let tree = Tree::new("js");
+        std::fs::create_dir_all(tree.0.join("apps/demo")).unwrap();
+        tree.write("apps/demo/nsh.json", "{}\n");
+        tree.write("apps/demo/host.js", "export const a = 1;\n");
+        tree.write(
+            "apps/demo/tsconfig.json",
+            "{ \"include\": [\"**/*.ts\", \"**/*.tsx\"] }\n",
+        );
+        assert_eq!(
+            tree.problems(),
+            [
+                "apps/demo/host.js: not type checked; apps/demo/tsconfig.json needs allowJs, checkJs and **/*.js"
+            ]
         );
     }
 

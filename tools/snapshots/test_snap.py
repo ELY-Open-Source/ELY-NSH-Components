@@ -22,7 +22,7 @@ def paint(pixels: np.ndarray, color: str, box: tuple[int, int, int, int]) -> Non
     pixels[y0:y1, x0:x1] = snap.rgb(color)[:3]
 
 
-class Contrast(unittest.TestCase):
+class ContrastTest(unittest.TestCase):
     def test_listed_pairs_above_their_floors_pass(self):
         pixels = canvas("#ffffff")
         paint(pixels, "#0a0a0a", (10, 10, 14, 30))
@@ -92,7 +92,7 @@ class Contrast(unittest.TestCase):
         self.assertAlmostEqual(snap.ratio((118, 118, 118), (255, 255, 255)), 4.54, places=2)
 
 
-class Plumbing(unittest.TestCase):
+class PlumbingTest(unittest.TestCase):
     def test_shots_take_the_palette_logged_last(self):
         transcript = [
             ' info js @@snap floors ["foreground background 4.5"]\n',

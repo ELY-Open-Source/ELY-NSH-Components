@@ -17,7 +17,7 @@ def row(start: int, flags: int = 0) -> dict:
             "Flags": flags, "FrameInterval": 8_333_333}
 
 
-class Demo(unittest.TestCase):
+class DemoTest(unittest.TestCase):
     def test_fixture_imports_the_gallery_demo_from_its_directory(self):
         at = bench.ROOT / "apps" / "gallery" / ".nsh" / "bench"
         source = bench.demo_source("Knob", at)
@@ -55,7 +55,7 @@ FULL = {"the fixture reports full motion": True}
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
-class Verdict(unittest.TestCase):
+class VerdictTest(unittest.TestCase):
     def test_pass_needs_every_fact_and_every_upper_bound(self):
         self.assertEqual(judge([(0.0, 0.5)], {"a": True})["verdict"], "pass")
         self.assertEqual(judge([(0.0, 1.5)], {"a": True})["verdict"], "undecided")
@@ -63,7 +63,7 @@ class Verdict(unittest.TestCase):
         self.assertEqual(judge([(1.0, 1.0), (0.0, 0.0)], {"a": False})["verdict"], "fail")
 
 
-class Android(unittest.TestCase):
+class AndroidTest(unittest.TestCase):
     def readings(self, summary: str, rows: list[dict]) -> bench.AndroidReadings:
         readings = bench.AndroidReadings()
         readings.package = "p"
@@ -145,7 +145,7 @@ class Android(unittest.TestCase):
             self.readings("nothing", [row(0)]).result(FULL)
 
 
-class Report(unittest.TestCase):
+class ReportTest(unittest.TestCase):
     def test_native_cells_give_fps_and_bound_drops(self):
         s = {"source": "nsh --fps", "hz": 60, "moving_fps": 59.9, "frames": [700, 760],
              "worst_window_p95_ms": 3.1, "max_ms": 7.0, "over_budget_pct": [0.0, 0.4], "windows_cover": True}
@@ -171,7 +171,7 @@ class FakeCdp:
         return {}
 
 
-class Web(unittest.TestCase):
+class WebTest(unittest.TestCase):
     def test_tap_that_changes_nothing_is_an_error(self):
         cdp = FakeCdp(["same"])
         with mock.patch.object(web.time, "sleep"), mock.patch.object(web, "center", return_value={"x": 1, "y": 1}):

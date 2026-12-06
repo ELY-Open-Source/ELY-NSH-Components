@@ -102,7 +102,7 @@ def relative(path: Path) -> str | None:
     return path.relative_to(ROOT).as_posix() if path.is_file() else None
 
 
-def build() -> list[dict]:
+def build(out: Path | None = None) -> list[dict]:
     listed = read_list()
     base = [entry.name for entry in listed if int(entry.id) <= LAST_BASE]
     found = components(base)
@@ -127,9 +127,10 @@ def build() -> list[dict]:
                 "test": relative(TESTS / f"{entry.name}.test.tsx"),
             }
         )
-    MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-    CATALOG.write_text(catalog(manifest), encoding="utf-8", newline="\n")
-    log(f"{len(manifest)} of {TOTAL} components written to {MANIFEST.name} and {CATALOG.name}")
+    written = (MANIFEST, CATALOG) if out is None else (out / MANIFEST.name, out / CATALOG.name)
+    written[0].write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    written[1].write_text(catalog(manifest), encoding="utf-8", newline="\n")
+    log(f"{len(manifest)} of {TOTAL} components written to {written[0]} and {written[1]}")
     return manifest
 
 
@@ -186,9 +187,10 @@ def check() -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("build", "check"))
+    parser.add_argument("--out", type=Path, help="build: the directory to write manifest.json and catalog.ts to")
     args = parser.parse_args()
     if args.command == "build":
-        build()
+        build(args.out)
         return 0
     return check()
 
