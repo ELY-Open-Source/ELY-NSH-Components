@@ -127,9 +127,18 @@ use nsh_core::prelude::*;
 pub fn resolve(color: AdaptiveColor) -> Hsla {
     if dark() { color.dark } else { color.light }
 }
+pub mod app_switcher;
 pub mod chart;
+pub mod command_palette;
 pub mod heatmap;
 pub mod line_chart;
+pub mod menu;
+pub mod menu_bar;
+pub mod nav_bar;
 pub mod pie_chart;
 pub mod radar_chart;
 pub mod scatter_chart;
+pub mod side_bar;
+pub mod steps_nav;
+pub mod table_of_contents;
+pub mod tabs;

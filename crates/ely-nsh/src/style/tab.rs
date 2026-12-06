@@ -51,6 +51,8 @@ pub fn Tab(props: TabProps, cx: Scope<TabEvent>) -> impl IntoElement {
         .font_family(FONT_SANS.family)
         .font_weight(WEIGHT_LABEL)
         .uppercase()
+        .truncate()
+        .min_w(px(0.0))
         .text_size(move || px(metric().2))
         .letter_spacing(move || px(metric().2 * LABEL_TRACKING))
         .text_color(move || {

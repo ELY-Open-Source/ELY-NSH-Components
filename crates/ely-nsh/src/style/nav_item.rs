@@ -1,13 +1,23 @@
-//! NavItem: a row of a navigation list; the current page lights an LED and reads in the foreground.
+//! NavItem: a row of a navigation list, or an LED over an uppercase label in a rail or tab bar; the current page lights the LED and reads in the foreground.
 
 use nsh_base::{LinkOpenWith, theme};
 use nsh_core::prelude::*;
 
 use super::{
     adapt::touch_height,
-    tokens::{FONT_SANS, RADIUS, Size, WEIGHT_BODY, focus_ring},
+    tokens::{FONT_SANS, LABEL_TRACKING, RADIUS, Size, WEIGHT_BODY, WEIGHT_LABEL, focus_ring},
 };
 use crate::headless::motion::QUICK_MS;
+
+/// The look of a [`NavItem`].
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PropEnum)]
+pub enum NavItemVariant {
+    /// The LED beside the words, in a row.
+    #[default]
+    Default,
+    /// The LED over the words in small uppercase, centered: a rail or a tab bar.
+    Stacked,
+}
 
 /// The props of [`NavItem`].
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -21,6 +31,9 @@ pub struct NavItemProps {
     /// The page the user is on.
     #[prop(default)]
     pub current: Prop<bool>,
+    /// The look; read when it is made.
+    #[prop(default)]
+    pub variant: Prop<NavItemVariant>,
     /// Small, default or large.
     #[prop(default)]
     pub size: Prop<Size>,
@@ -47,6 +60,7 @@ fn metrics(size: Size) -> (f32, f32, f32) {
 #[component]
 pub fn NavItem(props: NavItemProps, cx: Scope<NavItemEvent>) -> impl IntoElement {
     let metric = move || metrics(props.size.get());
+    let stacked = props.variant.get_untracked() == NavItemVariant::Stacked;
     let on = move || props.current.get();
     let led = view()
         .size(px(6.0))
@@ -56,10 +70,19 @@ pub fn NavItem(props: NavItemProps, cx: Scope<NavItemEvent>) -> impl IntoElement
         .transition_opacity()
         .duration(QUICK_MS)
         .accessibility_elements_hidden(true);
-    let words = text(props.text)
-        .font_family(FONT_SANS.family)
-        .font_weight(WEIGHT_BODY)
-        .text_size(move || px(metric().2))
+    let words = text(props.text).font_family(FONT_SANS.family);
+    let words = if stacked {
+        words
+            .font_weight(WEIGHT_LABEL)
+            .uppercase()
+            .text_size(move || px(metric().2 - 2.0))
+            .letter_spacing(move || px((metric().2 - 2.0) * LABEL_TRACKING))
+    } else {
+        words
+            .font_weight(WEIGHT_BODY)
+            .text_size(move || px(metric().2))
+    };
+    let words = words
         .text_color(move || {
             if on() {
                 theme().foreground
@@ -70,23 +93,35 @@ pub fn NavItem(props: NavItemProps, cx: Scope<NavItemEvent>) -> impl IntoElement
         .transition_colors()
         .duration(QUICK_MS)
         .group_hover(|s| s.text_color(move || theme().foreground));
-    nsh_base::link()
+    let link = nsh_base::link()
         .href(move || Some(props.href.get()))
         .open_with(LinkOpenWith::App)
         .current(props.current)
         .accessibility_label(move || Some(props.text.get()))
         .on_open(move |href: &SharedString| cx.emit(NavItemEvent::Open(href.clone())))
         .group()
-        .flex_row()
         .items_center()
-        .gap(px(12.0))
-        .h(move || px(touch_height(metric().0)))
-        .px(move || px(metric().1))
         .rounded(RADIUS)
         .transition_colors()
         .duration(QUICK_MS)
         .hover(|s| s.bg(move || theme().muted))
         .focus(focus_ring)
         .child(led)
-        .child(words)
+        .child(words);
+    if stacked {
+        link.flex_col()
+            .justify_center()
+            .gap(px(8.0))
+            .min_h(move || px(touch_height(metric().0 + 16.0)))
+            .min_w(move || px(touch_height(0.0)))
+            .px(move || px(metric().1 / 2.0))
+            .py(px(8.0))
+            .into_element()
+    } else {
+        link.flex_row()
+            .gap(px(12.0))
+            .h(move || px(touch_height(metric().0)))
+            .px(move || px(metric().1))
+            .into_element()
+    }
 }

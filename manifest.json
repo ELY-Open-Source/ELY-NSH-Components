@@ -1746,6 +1746,228 @@
     "test": "apps/gallery/tests/GanttChart.test.tsx"
   },
   {
+    "id": "0163",
+    "name": "NavBar",
+    "domain": "通用",
+    "deps": [
+      "Button",
+      "ButtonGroup",
+      "Menu"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/nav_bar.rs",
+    "demo": "apps/gallery/demos/NavBar.tsx",
+    "test": "apps/gallery/tests/NavBar.test.tsx"
+  },
+  {
+    "id": "0164",
+    "name": "SideBar",
+    "domain": "通用",
+    "deps": [
+      "NavItem"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/side_bar.rs",
+    "demo": "apps/gallery/demos/SideBar.tsx",
+    "test": "apps/gallery/tests/SideBar.test.tsx"
+  },
+  {
+    "id": "0165",
+    "name": "TabBar",
+    "domain": "通用",
+    "deps": [
+      "NavItem"
+    ],
+    "alias_of": "SideBar",
+    "source": "crates/ely-nsh/src/style/side_bar.rs",
+    "demo": "apps/gallery/demos/TabBar.tsx",
+    "test": "apps/gallery/tests/TabBar.test.tsx"
+  },
+  {
+    "id": "0166",
+    "name": "Tabs",
+    "domain": "通用",
+    "deps": [
+      "ScrollArea",
+      "Tab"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/tabs.rs",
+    "demo": "apps/gallery/demos/Tabs.tsx",
+    "test": "apps/gallery/tests/Tabs.test.tsx"
+  },
+  {
+    "id": "0167",
+    "name": "Menu",
+    "domain": "通用",
+    "deps": [
+      "Button",
+      "IconButton"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/menu.rs",
+    "demo": "apps/gallery/demos/Menu.tsx",
+    "test": "apps/gallery/tests/Menu.test.tsx"
+  },
+  {
+    "id": "0168",
+    "name": "MenuBar",
+    "domain": "通用",
+    "deps": [
+      "Button",
+      "Menu",
+      "ScrollArea"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/menu_bar.rs",
+    "demo": "apps/gallery/demos/MenuBar.tsx",
+    "test": "apps/gallery/tests/MenuBar.test.tsx"
+  },
+  {
+    "id": "0169",
+    "name": "ContextMenu",
+    "domain": "通用",
+    "deps": [
+      "Button",
+      "IconButton"
+    ],
+    "alias_of": "Menu",
+    "source": "crates/ely-nsh/src/style/menu.rs",
+    "demo": "apps/gallery/demos/ContextMenu.tsx",
+    "test": "apps/gallery/tests/ContextMenu.test.tsx"
+  },
+  {
+    "id": "0170",
+    "name": "DropdownMenu",
+    "domain": "通用",
+    "deps": [
+      "Button",
+      "IconButton"
+    ],
+    "alias_of": "Menu",
+    "source": "crates/ely-nsh/src/style/menu.rs",
+    "demo": "apps/gallery/demos/DropdownMenu.tsx",
+    "test": "apps/gallery/tests/DropdownMenu.test.tsx"
+  },
+  {
+    "id": "0171",
+    "name": "CommandPalette",
+    "domain": "通用",
+    "deps": [
+      "Dialog"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/command_palette.rs",
+    "demo": "apps/gallery/demos/CommandPalette.tsx",
+    "test": "apps/gallery/tests/CommandPalette.test.tsx"
+  },
+  {
+    "id": "0172",
+    "name": "StepsNav",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/steps_nav.rs",
+    "demo": "apps/gallery/demos/StepsNav.tsx",
+    "test": "apps/gallery/tests/StepsNav.test.tsx"
+  },
+  {
+    "id": "0173",
+    "name": "NavigationRail",
+    "domain": "通用",
+    "deps": [
+      "NavItem"
+    ],
+    "alias_of": "SideBar",
+    "source": "crates/ely-nsh/src/style/side_bar.rs",
+    "demo": "apps/gallery/demos/NavigationRail.tsx",
+    "test": "apps/gallery/tests/NavigationRail.test.tsx"
+  },
+  {
+    "id": "0174",
+    "name": "MegaMenu",
+    "domain": "通用",
+    "deps": [
+      "Button",
+      "Menu",
+      "ScrollArea"
+    ],
+    "alias_of": "MenuBar",
+    "source": "crates/ely-nsh/src/style/menu_bar.rs",
+    "demo": "apps/gallery/demos/MegaMenu.tsx",
+    "test": "apps/gallery/tests/MegaMenu.test.tsx"
+  },
+  {
+    "id": "0175",
+    "name": "Toolbar",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "ButtonGroup",
+    "source": "crates/ely-nsh/src/style/button_group.rs",
+    "demo": "apps/gallery/demos/Toolbar.tsx",
+    "test": "apps/gallery/tests/Toolbar.test.tsx"
+  },
+  {
+    "id": "0176",
+    "name": "SegmentedNav",
+    "domain": "通用",
+    "deps": [
+      "ScrollArea",
+      "Tab"
+    ],
+    "alias_of": "Tabs",
+    "source": "crates/ely-nsh/src/style/tabs.rs",
+    "demo": "apps/gallery/demos/SegmentedNav.tsx",
+    "test": "apps/gallery/tests/SegmentedNav.test.tsx"
+  },
+  {
+    "id": "0177",
+    "name": "TableOfContents",
+    "domain": "通用",
+    "deps": [
+      "NavItem"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/table_of_contents.rs",
+    "demo": "apps/gallery/demos/TableOfContents.tsx",
+    "test": "apps/gallery/tests/TableOfContents.test.tsx"
+  },
+  {
+    "id": "0178",
+    "name": "Spotlight",
+    "domain": "通用",
+    "deps": [
+      "Dialog"
+    ],
+    "alias_of": "CommandPalette",
+    "source": "crates/ely-nsh/src/style/command_palette.rs",
+    "demo": "apps/gallery/demos/Spotlight.tsx",
+    "test": "apps/gallery/tests/Spotlight.test.tsx"
+  },
+  {
+    "id": "0179",
+    "name": "AppSwitcher",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/app_switcher.rs",
+    "demo": "apps/gallery/demos/AppSwitcher.tsx",
+    "test": "apps/gallery/tests/AppSwitcher.test.tsx"
+  },
+  {
+    "id": "0180",
+    "name": "HamburgerMenu",
+    "domain": "通用",
+    "deps": [
+      "Button",
+      "IconButton"
+    ],
+    "alias_of": "Menu",
+    "source": "crates/ely-nsh/src/style/menu.rs",
+    "demo": "apps/gallery/demos/HamburgerMenu.tsx",
+    "test": "apps/gallery/tests/HamburgerMenu.test.tsx"
+  },
+  {
     "id": "0181",
     "name": "Dialog",
     "domain": "通用",

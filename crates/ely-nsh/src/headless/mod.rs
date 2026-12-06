@@ -12,6 +12,7 @@ pub mod intent;
 pub mod json;
 pub(crate) mod keys;
 pub mod mask;
+pub mod menu;
 pub mod motion;
 pub mod number;
 pub mod oscilloscope;

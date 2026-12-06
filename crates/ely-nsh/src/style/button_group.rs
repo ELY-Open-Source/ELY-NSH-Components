@@ -1,8 +1,10 @@
-//! ButtonGroup: related buttons in a row or column; arrow keys move between them, one Tab stop for the group.
+//! ButtonGroup: related buttons in a row or column; arrow keys move between them, one Tab stop for the group. Toolbar sets them in a full-width bar over a hairline.
 
+use nsh_base::theme;
 use nsh_core::{geometry::Axis, prelude::*};
 
-use super::tokens::{GRID, SPACE_SMALL};
+use super::tokens::{GRID, LINE, SPACE, SPACE_SMALL};
+use crate::alias;
 
 /// The look of a [`ButtonGroup`].
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PropEnum)]
@@ -12,6 +14,8 @@ pub enum ButtonGroupVariant {
     Default,
     /// Buttons one grid step apart, read as one control.
     Tight,
+    /// A full-width bar of buttons over a hairline (Toolbar).
+    Toolbar,
 }
 
 /// The direction a [`ButtonGroup`] runs.
@@ -45,6 +49,7 @@ fn gap(variant: ButtonGroupVariant) -> Points {
     match variant {
         ButtonGroupVariant::Default => SPACE_SMALL,
         ButtonGroupVariant::Tight => GRID,
+        ButtonGroupVariant::Toolbar => px(8.0),
     }
 }
 
@@ -62,8 +67,25 @@ pub fn ButtonGroup(props: ButtonGroupProps, _cx: Scope<NoEvent>) -> impl IntoEle
         .accessibility_label(move || Some(props.label.get()))
         .when(!vertical, |bar| bar.items_center())
         .gap(move || gap(props.variant.get()))
+        .when(
+            props.variant.get_untracked() == ButtonGroupVariant::Toolbar,
+            |bar| {
+                bar.w_full()
+                    .px(SPACE)
+                    .py(px(8.0))
+                    .border_b(LINE)
+                    .border_color(move || theme().border)
+            },
+        )
         .child(props.children)
 }
+
+alias!(
+    ButtonGroup,
+    ButtonGroupVariant::Toolbar,
+    #[doc = "A bar of actions over a hairline; the arrow keys move between them."]
+    Toolbar
+);
 
 #[cfg(test)]
 mod tests {
@@ -71,7 +93,11 @@ mod tests {
 
     #[test]
     fn gaps_sit_on_the_grid() {
-        for variant in [ButtonGroupVariant::Default, ButtonGroupVariant::Tight] {
+        for variant in [
+            ButtonGroupVariant::Default,
+            ButtonGroupVariant::Tight,
+            ButtonGroupVariant::Toolbar,
+        ] {
             assert_eq!(gap(variant).0 % GRID.0, 0.0);
         }
     }

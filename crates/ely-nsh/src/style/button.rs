@@ -125,6 +125,8 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
             }
         })
         .uppercase()
+        .truncate()
+        .min_w(px(0.0))
         .font_weight(WEIGHT_LABEL)
         .text_size(move || px(metric().2))
         .letter_spacing(move || px(metric().2 * LABEL_TRACKING))

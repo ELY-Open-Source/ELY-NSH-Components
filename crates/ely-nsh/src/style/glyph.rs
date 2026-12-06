@@ -25,11 +25,19 @@ pub enum Glyph {
     Search,
     Eye,
     EyeOff,
+    Menu,
+    SkipBack,
+    SkipForward,
+    Speaker,
+    SpeakerOff,
+    Expand,
+    Collapse,
+    SwitchCamera,
 }
 
 impl Glyph {
     /// Every glyph, in the enum's order.
-    pub const ALL: [Glyph; 16] = [
+    pub const ALL: [Glyph; 24] = [
         Glyph::Plus,
         Glyph::Minus,
         Glyph::Close,
@@ -46,6 +54,14 @@ impl Glyph {
         Glyph::Search,
         Glyph::Eye,
         Glyph::EyeOff,
+        Glyph::Menu,
+        Glyph::SkipBack,
+        Glyph::SkipForward,
+        Glyph::Speaker,
+        Glyph::SpeakerOff,
+        Glyph::Expand,
+        Glyph::Collapse,
+        Glyph::SwitchCamera,
     ];
 
     /// What screen readers say for a button showing only this glyph.
@@ -67,8 +83,28 @@ impl Glyph {
             Glyph::Search => copy::SEARCH,
             Glyph::Eye => copy::SHOW,
             Glyph::EyeOff => copy::HIDE,
+            Glyph::Menu => copy::NAV_MENU,
+            Glyph::SkipBack => copy::PLAYER_PREVIOUS,
+            Glyph::SkipForward => copy::PLAYER_NEXT,
+            Glyph::Speaker => copy::PLAYER_MUTE,
+            Glyph::SpeakerOff => copy::PLAYER_UNMUTE,
+            Glyph::Expand => copy::CONTROLS_FULLSCREEN,
+            Glyph::Collapse => copy::CONTROLS_EXIT_FULLSCREEN,
+            Glyph::SwitchCamera => copy::CAMERA_SWITCH,
         }
     }
+}
+
+/// A speaker's body: a square and its cone, filled.
+fn speaker(p: Painter, u: f32) -> Painter {
+    p.fill_rect(3.0 * u, 6.0 * u, 2.5 * u, 4.0 * u)
+        .move_to(5.5 * u, 6.0 * u)
+        .line_to(8.5 * u, 3.5 * u)
+        .line_to(8.5 * u, 12.5 * u)
+        .line_to(5.5 * u, 10.0 * u)
+        .close_path()
+        .fill()
+        .begin_path()
 }
 
 /// Draws `glyph` in a square `side` points wide, in `ink`.
@@ -134,6 +170,76 @@ pub fn paint(glyph: Glyph, side: f32, ink: Hsla) -> Painter {
         Glyph::Record => p
             .arc(8.0 * u, 8.0 * u, 4.5 * u, 0.0, std::f32::consts::TAU)
             .fill(),
+        Glyph::SkipBack => p
+            .fill_rect(3.5 * u, 4.0 * u, 1.5 * u, 8.0 * u)
+            .move_to(12.5 * u, 4.0 * u)
+            .line_to(6.0 * u, 8.0 * u)
+            .line_to(12.5 * u, 12.0 * u)
+            .close_path()
+            .fill(),
+        Glyph::SkipForward => p
+            .fill_rect(11.0 * u, 4.0 * u, 1.5 * u, 8.0 * u)
+            .move_to(3.5 * u, 4.0 * u)
+            .line_to(10.0 * u, 8.0 * u)
+            .line_to(3.5 * u, 12.0 * u)
+            .close_path()
+            .fill(),
+        Glyph::Speaker => speaker(p, u)
+            .move_to(10.0 * u, 6.0 * u)
+            .line_to(10.0 * u, 10.0 * u)
+            .move_to(12.5 * u, 4.5 * u)
+            .line_to(12.5 * u, 11.5 * u)
+            .stroke(),
+        Glyph::SpeakerOff => line(
+            line(speaker(p, u), (10.0, 6.0), (13.0, 10.0)),
+            (13.0, 6.0),
+            (10.0, 10.0),
+        )
+        .stroke(),
+        Glyph::Expand => [
+            (3.5, 6.5, 3.5, 3.5, 6.5, 3.5),
+            (9.5, 3.5, 12.5, 3.5, 12.5, 6.5),
+            (12.5, 9.5, 12.5, 12.5, 9.5, 12.5),
+            (6.5, 12.5, 3.5, 12.5, 3.5, 9.5),
+        ]
+        .iter()
+        .fold(p, |p, c| {
+            p.move_to(c.0 * u, c.1 * u)
+                .line_to(c.2 * u, c.3 * u)
+                .line_to(c.4 * u, c.5 * u)
+        })
+        .stroke(),
+        Glyph::Collapse => [
+            (3.5, 6.5, 6.5, 6.5, 6.5, 3.5),
+            (9.5, 3.5, 9.5, 6.5, 12.5, 6.5),
+            (12.5, 9.5, 9.5, 9.5, 9.5, 12.5),
+            (6.5, 12.5, 6.5, 9.5, 3.5, 9.5),
+        ]
+        .iter()
+        .fold(p, |p, c| {
+            p.move_to(c.0 * u, c.1 * u)
+                .line_to(c.2 * u, c.3 * u)
+                .line_to(c.4 * u, c.5 * u)
+        })
+        .stroke(),
+        Glyph::SwitchCamera => p
+            .move_to(3.5 * u, 7.0 * u)
+            .line_to(3.5 * u, 4.5 * u)
+            .line_to(12.5 * u, 4.5 * u)
+            .move_to(10.5 * u, 2.5 * u)
+            .line_to(12.5 * u, 4.5 * u)
+            .line_to(10.5 * u, 6.5 * u)
+            .move_to(12.5 * u, 9.0 * u)
+            .line_to(12.5 * u, 11.5 * u)
+            .line_to(3.5 * u, 11.5 * u)
+            .move_to(5.5 * u, 9.5 * u)
+            .line_to(3.5 * u, 11.5 * u)
+            .line_to(5.5 * u, 13.5 * u)
+            .stroke(),
+        Glyph::Menu => [4.5, 8.0, 11.5]
+            .iter()
+            .fold(p, |p, y| line(p, (3.0, *y), (13.0, *y)))
+            .stroke(),
         Glyph::More => [4.0, 8.0, 12.0].iter().fold(p, |p, x| {
             p.fill_rect((x - 1.0) * u, 7.0 * u, 2.0 * u, 2.0 * u)
         }),

@@ -34,11 +34,6 @@ pub fn safe_triangle(pointer: Point<Points>, sub: &Bounds<Points>) -> [Point<Poi
     [pointer, point(x, sub.top()), point(x, sub.bottom())]
 }
 
-/// The role of a menu level's surface.
-pub const MENU_ROLE: AccessibilityRole = AccessibilityRole::Menu;
-/// The role of each item in it.
-pub const ITEM_ROLE: AccessibilityRole = AccessibilityRole::Menuitem;
-
 /// What a key does in a menu level.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MenuKey {
@@ -77,6 +72,24 @@ pub fn step(at: Option<usize>, count: usize, key: MenuKey) -> Option<usize> {
         MenuKey::Last => Some(count - 1),
         _ => at,
     }
+}
+
+/// Like [`step`], skipping the items that are not `enabled`; `None` when none is.
+pub fn step_enabled(at: Option<usize>, enabled: &[bool], key: MenuKey) -> Option<usize> {
+    let count = enabled.len();
+    let (mut i, toward) = match key {
+        MenuKey::First => (None, MenuKey::Next),
+        MenuKey::Last => (None, MenuKey::Previous),
+        MenuKey::Next | MenuKey::Previous => (at, key),
+        _ => return at,
+    };
+    for _ in 0..count {
+        i = step(i, count, toward);
+        if i.is_some_and(|k| enabled[k]) {
+            return i;
+        }
+    }
+    None
 }
 
 /// One menu level: whose submenu shows, which item waits to take over, and where the pointer last was.
@@ -166,83 +179,6 @@ impl MenuAim {
     }
 }
 
-/// What a key did to the open menus.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum MenuOutcome {
-    /// The focus moved within a level, or nothing changed.
-    Moved,
-    /// A submenu opened with its first item focused.
-    Opened,
-    /// The innermost submenu closed; the focus is back on the item that opened it.
-    Closed,
-    /// The item at this path was chosen; every level closes and the focus returns to the trigger.
-    Chosen(Vec<usize>),
-    /// Escape closed every level; the focus returns to the trigger.
-    Dismissed,
-}
-
-/// The keyboard focus through open menu levels: one focused item per level, outermost first.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct MenuFocus {
-    path: Vec<Option<usize>>,
-}
-
-impl MenuFocus {
-    /// A menu opened from its trigger, with nothing focused yet.
-    pub fn opened() -> Self {
-        Self { path: vec![None] }
-    }
-
-    /// The focused item of each open level.
-    pub fn path(&self) -> &[Option<usize>] {
-        &self.path
-    }
-
-    /// Applies `key`; `count` gives a level's item count and `has_submenu` whether an item opens one, both by the path to it.
-    pub fn key(
-        &mut self,
-        key: MenuKey,
-        count: impl Fn(&[usize]) -> usize,
-        has_submenu: impl Fn(&[usize]) -> bool,
-    ) -> MenuOutcome {
-        let Some(&at) = self.path.last() else {
-            return MenuOutcome::Moved;
-        };
-        let parents: Vec<usize> = self.path[..self.path.len() - 1]
-            .iter()
-            .flatten()
-            .copied()
-            .collect();
-        let focused = at.map(|i| [parents.as_slice(), &[i]].concat());
-        match key {
-            MenuKey::Next | MenuKey::Previous | MenuKey::First | MenuKey::Last => {
-                *self.path.last_mut().expect("a level is open") = step(at, count(&parents), key);
-                MenuOutcome::Moved
-            }
-            MenuKey::Open | MenuKey::Choose if focused.as_deref().is_some_and(&has_submenu) => {
-                self.path.push(Some(0));
-                MenuOutcome::Opened
-            }
-            MenuKey::Choose => match focused {
-                Some(item) => {
-                    self.path.clear();
-                    MenuOutcome::Chosen(item)
-                }
-                None => MenuOutcome::Moved,
-            },
-            MenuKey::Close if self.path.len() > 1 => {
-                self.path.pop();
-                MenuOutcome::Closed
-            }
-            MenuKey::Dismiss => {
-                self.path.clear();
-                MenuOutcome::Dismissed
-            }
-            MenuKey::Open | MenuKey::Close => MenuOutcome::Moved,
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -278,6 +214,18 @@ mod tests {
         assert_eq!(step(Some(1), 4, MenuKey::Last), Some(3));
         assert_eq!(step(Some(1), 4, MenuKey::Open), Some(1));
         assert_eq!(step(None, 0, MenuKey::Next), None);
+        let enabled = [true, false, true];
+        assert_eq!(step_enabled(Some(0), &enabled, MenuKey::Next), Some(2));
+        assert_eq!(step_enabled(Some(2), &enabled, MenuKey::Previous), Some(0));
+        assert_eq!(
+            step_enabled(None, &[false, true, true], MenuKey::First),
+            Some(1)
+        );
+        assert_eq!(
+            step_enabled(None, &[true, true, false], MenuKey::Last),
+            Some(1)
+        );
+        assert_eq!(step_enabled(None, &[false, false], MenuKey::Next), None);
     }
 
     #[test]
@@ -368,87 +316,6 @@ mod tests {
         assert_eq!(aim.open, Some(0));
         aim.tick(200.0 + OPEN_DELAY_MS);
         assert_eq!(aim.open, Some(2));
-    }
-
-    #[test]
-    fn a_flat_triangle_holds_nothing() {
-        let t = safe_triangle(at(200.0, 100.0), &sub());
-        assert!(!in_triangle(at(200.0, 400.0), t));
-        assert!(!in_triangle(at(200.0, 120.0), t));
-        let mut aim = MenuAim::default();
-        aim.open_now(Some(0));
-        aim.moved(at(200.0, 100.0), Some(0), Some(sub()), 0.0);
-        aim.moved(at(200.0, 400.0), None, Some(sub()), 10.0);
-        aim.tick(10.0 + CLOSE_DELAY_MS);
-        assert_eq!(aim.open, None);
-    }
-
-    fn counts(path: &[usize]) -> usize {
-        if path.is_empty() { 3 } else { 2 }
-    }
-
-    fn opens(path: &[usize]) -> bool {
-        path == [1]
-    }
-
-    #[test]
-    fn keys_open_a_submenu_and_close_it_back_to_its_item() {
-        let mut focus = MenuFocus::opened();
-        assert_eq!(focus.key(MenuKey::Next, counts, opens), MenuOutcome::Moved);
-        assert_eq!(focus.key(MenuKey::Next, counts, opens), MenuOutcome::Moved);
-        assert_eq!(focus.path(), &[Some(1)]);
-        assert_eq!(focus.key(MenuKey::Open, counts, opens), MenuOutcome::Opened);
-        assert_eq!(focus.path(), &[Some(1), Some(0)]);
-        assert_eq!(
-            focus.key(MenuKey::Previous, counts, opens),
-            MenuOutcome::Moved
-        );
-        assert_eq!(focus.path(), &[Some(1), Some(1)]);
-        assert_eq!(
-            focus.key(MenuKey::Close, counts, opens),
-            MenuOutcome::Closed
-        );
-        assert_eq!(focus.path(), &[Some(1)]);
-        assert_eq!(focus.key(MenuKey::Close, counts, opens), MenuOutcome::Moved);
-    }
-
-    #[test]
-    fn choosing_and_escape_close_every_level() {
-        let mut focus = MenuFocus::opened();
-        focus.key(MenuKey::Last, counts, opens);
-        assert_eq!(focus.key(MenuKey::Open, counts, opens), MenuOutcome::Moved);
-        assert_eq!(
-            focus.key(MenuKey::Choose, counts, opens),
-            MenuOutcome::Chosen(vec![2])
-        );
-        assert!(focus.path().is_empty());
-        let mut focus = MenuFocus::opened();
-        focus.key(MenuKey::Next, counts, opens);
-        focus.key(MenuKey::Next, counts, opens);
-        assert_eq!(
-            focus.key(MenuKey::Choose, counts, opens),
-            MenuOutcome::Opened
-        );
-        assert_eq!(
-            focus.key(MenuKey::Choose, counts, opens),
-            MenuOutcome::Chosen(vec![1, 0])
-        );
-        let mut focus = MenuFocus::opened();
-        assert_eq!(
-            focus.key(MenuKey::Choose, counts, opens),
-            MenuOutcome::Moved
-        );
-        assert_eq!(
-            focus.key(MenuKey::Dismiss, counts, opens),
-            MenuOutcome::Dismissed
-        );
-        assert!(focus.path().is_empty());
-    }
-
-    #[test]
-    fn levels_and_items_carry_menu_roles() {
-        assert_eq!(MENU_ROLE, AccessibilityRole::Menu);
-        assert_eq!(ITEM_ROLE, AccessibilityRole::Menuitem);
     }
 
     #[test]

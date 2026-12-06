@@ -38,7 +38,7 @@ pub enum MenuItemEvent {
 }
 
 /// Height, horizontal padding and text size of each step.
-fn metrics(size: Size) -> (f32, f32, f32) {
+pub(super) fn metrics(size: Size) -> (f32, f32, f32) {
     match size {
         Size::Small => (28.0, 12.0, 12.0),
         Size::Default => (32.0, 12.0, 14.0),

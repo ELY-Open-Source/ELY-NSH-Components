@@ -11,6 +11,7 @@ pub mod style;
 pub use style::{
     agenda_view::{AgendaView, AgendaViewEvent, AgendaViewProps},
     alert::{Alert, AlertEvent, AlertProps, AlertVariant},
+    app_switcher::{AppItem, AppSwitcher, AppSwitcherEvent, AppSwitcherProps},
     aspect_ratio::{AspectRatio, AspectRatioProps},
     avatar::{Avatar, AvatarProps},
     avatar_group::{AvatarGroup, AvatarGroupProps},
@@ -21,7 +22,7 @@ pub use style::{
         BackButton, Button, ButtonEvent, ButtonProps, ButtonVariant, KeyCap, LinkButton,
         LoadingButton,
     },
-    button_group::{ButtonGroup, ButtonGroupProps, ButtonGroupVariant, GroupAxis},
+    button_group::{ButtonGroup, ButtonGroupProps, ButtonGroupVariant, GroupAxis, Toolbar},
     calendar::{Calendar, CalendarEvent, CalendarProps, CalendarVariant},
     card::{Card, CardProps, CardVariant, Frame, Panel},
     card_grid::{CardGrid, CardGridEvent, CardGridItem, CardGridProps, CardGridVariant, Masonry},
@@ -36,6 +37,10 @@ pub use style::{
     code::{Code, CodeProps, CodeVariant, Kbd},
     code_block::{CodeBlock, CodeBlockEvent, CodeBlockProps, CodeBlockVariant},
     combobox::{Combobox, ComboboxEvent, ComboboxProps, ComboboxVariant, MultiSelect},
+    command_palette::{
+        CommandPalette, CommandPaletteEvent, CommandPaletteProps, CommandPaletteVariant,
+        PaletteItem, Spotlight,
+    },
     comparison::{Comparison, ComparisonCell, ComparisonProps, ComparisonRow, ComparisonVariant},
     consent_form::{ConsentForm, ConsentFormEvent, ConsentFormProps},
     container::{Container, ContainerProps},
@@ -99,10 +104,16 @@ pub use style::{
     log_viewer::{LogLevel, LogLine, LogViewer, LogViewerProps, LogViewerVariant},
     logo::{Logo, LogoProps},
     masked_input::{MaskedInput, MaskedInputEvent, MaskedInputProps, MaskedInputVariant},
+    menu::{
+        ContextMenu, DropdownMenu, HamburgerMenu, Menu, MenuEntry, MenuEvent, MenuProps,
+        MenuVariant,
+    },
+    menu_bar::{MegaMenu, MenuBar, MenuBarEvent, MenuBarProps, MenuBarVariant},
     menu_item::{MenuItem, MenuItemEvent, MenuItemProps},
     month_picker::{
         MonthPicker, MonthPickerEvent, MonthPickerProps, MonthPickerVariant, YearPicker,
     },
+    nav_bar::{NavBar, NavBarAction, NavBarEvent, NavBarProps},
     nav_item::{NavItem, NavItemEvent, NavItemProps},
     number_display::{MonoReadout, NumberDisplay, NumberDisplayProps, NumberDisplayVariant},
     number_field::{
@@ -138,6 +149,9 @@ pub use style::{
         SegmentedControl, SegmentedControlEvent, SegmentedControlProps, SegmentedControlVariant,
     },
     select::{NativeSelect, Select, SelectEvent, SelectProps, SelectVariant},
+    side_bar::{
+        NavigationRail, SideBar, SideBarEvent, SideBarItem, SideBarProps, SideBarVariant, TabBar,
+    },
     signature_pad::{SignaturePad, SignaturePadEvent, SignaturePadProps},
     skeleton::{Skeleton, SkeletonProps, SkeletonVariant},
     slider::{RangeSlider, Slider, SliderEvent, SliderProps, SliderVariant, VerticalSlider},
@@ -151,6 +165,7 @@ pub use style::{
     step_indicator::{
         PageDots, StepIndicator, StepIndicatorEvent, StepIndicatorProps, StepIndicatorVariant,
     },
+    steps_nav::{StepsNav, StepsNavEvent, StepsNavProps},
     survey_question::{
         SurveyQuestion, SurveyQuestionEvent, SurveyQuestionProps, SurveyQuestionVariant,
     },
@@ -160,6 +175,8 @@ pub use style::{
     },
     switch::{PowerToggle, RockerSwitch, Switch, SwitchEvent, SwitchProps, SwitchVariant},
     tab::{Tab, TabEvent, TabProps},
+    table_of_contents::{TableOfContents, TableOfContentsEvent, TableOfContentsProps, TocItem},
+    tabs::{SegmentedNav, Tabs, TabsEvent, TabsItem, TabsProps, TabsVariant},
     tag::{Tag, TagEvent, TagProps, TagVariant},
     tag_input::{TagInput, TagInputEvent, TagInputProps, TagInputVariant},
     text::{Blockquote, Caption, Heading, Label, Text, TextProps, TextVariant, Truncate},
@@ -379,5 +396,23 @@ fn native(registry: &mut Registry) {
         .register::<ScatterChart>()
         .register::<BubbleChart>()
         .register::<Heatmap>()
-        .register::<RadarChart>();
+        .register::<RadarChart>()
+        .register::<NavBar>()
+        .register::<SideBar>()
+        .register::<TabBar>()
+        .register::<Tabs>()
+        .register::<Menu>()
+        .register::<MenuBar>()
+        .register::<ContextMenu>()
+        .register::<DropdownMenu>()
+        .register::<CommandPalette>()
+        .register::<StepsNav>()
+        .register::<NavigationRail>()
+        .register::<MegaMenu>()
+        .register::<Toolbar>()
+        .register::<SegmentedNav>()
+        .register::<TableOfContents>()
+        .register::<Spotlight>()
+        .register::<AppSwitcher>()
+        .register::<HamburgerMenu>();
 }
