@@ -127,3 +127,9 @@ use nsh_core::prelude::*;
 pub fn resolve(color: AdaptiveColor) -> Hsla {
     if dark() { color.dark } else { color.light }
 }
+pub mod chart;
+pub mod heatmap;
+pub mod line_chart;
+pub mod pie_chart;
+pub mod radar_chart;
+pub mod scatter_chart;

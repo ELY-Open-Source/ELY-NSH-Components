@@ -192,3 +192,14 @@ pub const COUNTDOWN_DONE: &str = "Time is up";
 
 pub const WEEK_VIEW_BAD_START: &str = "Start date {start} is not a valid date";
 pub const WEEK_VIEW_BAD_HOURS: &str = "Hours {first} to {last} are not valid";
+pub const CHART_EMPTY: &str = "No data";
+pub const CHART_POINT: &str = "{series}: {value}";
+pub const CHART_ROW: &str = "{category}: {points}";
+pub const CHART_MISMATCH: &str = "Series {series} length {n}, expected {m}";
+pub const CHART_NOT_NUMBER: &str = "Values that are not numbers: {n}";
+pub const PIE_SLICE: &str = "{name}: {value}, {percent}";
+pub const PIE_NEGATIVE: &str = "Negative value in {name}";
+pub const SCATTER_POINT: &str = "x {x}, y {y}";
+pub const BUBBLE_POINT: &str = "x {x}, y {y}, {size}";
+pub const HEATMAP_CELL: &str = "{row}, {column}: {value}";
+pub const HEATMAP_MISMATCH: &str = "Values do not fit {rows} by {columns}";

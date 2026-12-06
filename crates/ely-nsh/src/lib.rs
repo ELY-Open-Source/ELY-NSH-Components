@@ -26,6 +26,7 @@ pub use style::{
     card::{Card, CardProps, CardVariant, Frame, Panel},
     card_grid::{CardGrid, CardGridEvent, CardGridItem, CardGridProps, CardGridVariant, Masonry},
     cascader::{Cascader, CascaderEvent, CascaderProps, CascaderVariant},
+    chart::ChartSeries,
     checkbox::{Checkbox, CheckboxEvent, CheckboxProps, CheckboxVariant, ToggleChip},
     checkbox_group::{
         CheckCard, CheckboxGroup, CheckboxGroupEvent, CheckboxGroupProps, CheckboxGroupVariant,
@@ -72,6 +73,7 @@ pub use style::{
     gantt_chart::{GanttChart, GanttChartProps, GanttTask},
     glyph::Glyph,
     grid::{Grid, GridProps},
+    heatmap::{Heatmap, HeatmapEvent, HeatmapProps},
     highlight::{Highlight, HighlightProps},
     hold_button::{HoldButton, HoldButtonEvent, HoldButtonProps, HoldButtonVariant},
     icon::{Icon, IconProps},
@@ -87,6 +89,10 @@ pub use style::{
         Kanban, KanbanCard, KanbanColumn, KanbanEvent, KanbanMove, KanbanProps, KanbanVariant,
     },
     knob::{Knob, KnobEvent, KnobProps, KnobVariant},
+    line_chart::{
+        AreaChart, BarChart, LineChart, LineChartEvent, LineChartProps, LineChartVariant,
+        StackedBarChart,
+    },
     link::{Anchor, Link, LinkEvent, LinkProps, LinkVariant, SkipLink},
     list::{List, ListEvent, ListItem, ListProps, ListVariant, VirtualList},
     list_box::{ListBox, ListBoxEvent, ListBoxProps, ListBoxVariant},
@@ -106,6 +112,7 @@ pub use style::{
     oscilloscope::{Oscilloscope, OscilloscopeProps, OscilloscopeVariant},
     otp_input::{OtpInput, OtpInputEvent, OtpInputProps, OtpInputVariant, PinInput},
     pagination::{Pagination, PaginationEvent, PaginationProps},
+    pie_chart::{ChartSlice, DonutChart, PieChart, PieChartEvent, PieChartProps, PieChartVariant},
     pivot_table::{PivotRecord, PivotTable, PivotTableProps, PivotTableVariant},
     progress::{
         ProgressBar, ProgressBarProps, ProgressBarVariant, ProgressRing, ProgressRingProps,
@@ -115,10 +122,15 @@ pub use style::{
         PropertyItem, PropertyKind,
     },
     query_builder::{QueryBuilder, QueryBuilderEvent, QueryBuilderProps, QueryMatch},
+    radar_chart::{RadarChart, RadarChartEvent, RadarChartProps},
     radio_group::{RadioCard, RadioGroup, RadioGroupEvent, RadioGroupProps, RadioGroupVariant},
     rating::{Rating, RatingEvent, RatingProps, RatingVariant},
     relative_time::{RelativeTime, RelativeTimeProps},
     safe_area::{SafeArea, SafeAreaProps},
+    scatter_chart::{
+        BubbleChart, ChartPoint, ScatterChart, ScatterChartEvent, ScatterChartProps,
+        ScatterChartVariant,
+    },
     scroll_area::{ScrollArea, ScrollAreaProps, ScrollAreaVariant},
     scrubbable_number::{ScrubbableNumber, ScrubbableNumberEvent, ScrubbableNumberProps},
     search_bar::{SearchBar, SearchBarEvent, SearchBarProps},
@@ -357,5 +369,15 @@ fn native(registry: &mut Registry) {
         .register::<DatePicker>()
         .register::<DateRangePicker>()
         .register::<DateTimePicker>()
-        .register::<TimePicker>();
+        .register::<TimePicker>()
+        .register::<LineChart>()
+        .register::<AreaChart>()
+        .register::<BarChart>()
+        .register::<StackedBarChart>()
+        .register::<PieChart>()
+        .register::<DonutChart>()
+        .register::<ScatterChart>()
+        .register::<BubbleChart>()
+        .register::<Heatmap>()
+        .register::<RadarChart>();
 }

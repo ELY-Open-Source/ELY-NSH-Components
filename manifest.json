@@ -1886,6 +1886,106 @@
     "test": "apps/gallery/tests/Countdown.test.tsx"
   },
   {
+    "id": "0211",
+    "name": "LineChart",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/line_chart.rs",
+    "demo": "apps/gallery/demos/LineChart.tsx",
+    "test": "apps/gallery/tests/LineChart.test.tsx"
+  },
+  {
+    "id": "0212",
+    "name": "AreaChart",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "LineChart",
+    "source": "crates/ely-nsh/src/style/line_chart.rs",
+    "demo": "apps/gallery/demos/AreaChart.tsx",
+    "test": "apps/gallery/tests/AreaChart.test.tsx"
+  },
+  {
+    "id": "0213",
+    "name": "BarChart",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "LineChart",
+    "source": "crates/ely-nsh/src/style/line_chart.rs",
+    "demo": "apps/gallery/demos/BarChart.tsx",
+    "test": "apps/gallery/tests/BarChart.test.tsx"
+  },
+  {
+    "id": "0214",
+    "name": "StackedBarChart",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "LineChart",
+    "source": "crates/ely-nsh/src/style/line_chart.rs",
+    "demo": "apps/gallery/demos/StackedBarChart.tsx",
+    "test": "apps/gallery/tests/StackedBarChart.test.tsx"
+  },
+  {
+    "id": "0215",
+    "name": "PieChart",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/pie_chart.rs",
+    "demo": "apps/gallery/demos/PieChart.tsx",
+    "test": "apps/gallery/tests/PieChart.test.tsx"
+  },
+  {
+    "id": "0216",
+    "name": "DonutChart",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "PieChart",
+    "source": "crates/ely-nsh/src/style/pie_chart.rs",
+    "demo": "apps/gallery/demos/DonutChart.tsx",
+    "test": "apps/gallery/tests/DonutChart.test.tsx"
+  },
+  {
+    "id": "0217",
+    "name": "ScatterChart",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/scatter_chart.rs",
+    "demo": "apps/gallery/demos/ScatterChart.tsx",
+    "test": "apps/gallery/tests/ScatterChart.test.tsx"
+  },
+  {
+    "id": "0218",
+    "name": "BubbleChart",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "ScatterChart",
+    "source": "crates/ely-nsh/src/style/scatter_chart.rs",
+    "demo": "apps/gallery/demos/BubbleChart.tsx",
+    "test": "apps/gallery/tests/BubbleChart.test.tsx"
+  },
+  {
+    "id": "0219",
+    "name": "Heatmap",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/heatmap.rs",
+    "demo": "apps/gallery/demos/Heatmap.tsx",
+    "test": "apps/gallery/tests/Heatmap.test.tsx"
+  },
+  {
+    "id": "0220",
+    "name": "RadarChart",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/radar_chart.rs",
+    "demo": "apps/gallery/demos/RadarChart.tsx",
+    "test": "apps/gallery/tests/RadarChart.test.tsx"
+  },
+  {
     "id": "0301",
     "name": "Knob",
     "domain": "硬件控件",
