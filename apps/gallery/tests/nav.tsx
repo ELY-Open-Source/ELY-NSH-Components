@@ -1,9 +1,9 @@
-import { type JSX, mount, signal, Storage, Text, View, type ViewRef } from "nsh";
+import { host, type JSX, mount, signal, Text, View, type ViewRef } from "nsh";
 import { Tabs } from "nsh/base";
 import { Anchor, BackButton, Breadcrumb, MenuItem, NavItem, PageDots, Pagination, SkipLink, StepIndicator, Tab } from "ely-nsh";
 
-// Test-only probes: each control writes what it did as `<name>=<value>`; storage `only` mounts one, so Tab lands on it first.
-const only = await Storage.getItem("only");
+// Test-only probes: each control writes what it did as `<name>=<value>`; the launch parameter `only` mounts one, so Tab lands on it first.
+const only = host.params.only ?? null;
 
 function Fixture() {
   const got = signal("none"), page = signal(4), tab = signal("A"), step = signal(2), checked = signal(false);

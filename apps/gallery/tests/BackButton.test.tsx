@@ -1,10 +1,10 @@
 import { describe, open, test } from "nsh/test";
 
-const opts = (only: string, platform: "macos" | "ios" = "macos") => ({ platform, width: 900, height: 800, storage: { only } });
+const opts = (only: string, platform: "macos" | "ios" = "macos") => ({ platform, width: 900, height: 800, host: { params: { only } } });
 
 describe("BackButton", () => {
   test("its demo mounts, named Back without a label", async () => {
-    const app = await open("./stage.tsx", { storage: { demo: "BackButton" } });
+    const app = await open("./stage.tsx", { host: { params: { demo: "BackButton" } } });
     await app.waitFor("role:button[Back]");
     await app.waitFor("role:button[Sessions]");
   });

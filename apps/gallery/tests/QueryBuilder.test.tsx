@@ -1,10 +1,10 @@
 import { describe, expect, open, test } from "nsh/test";
 
-const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 1400, storage: { only } });
+const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 1400, host: { params: { only } } });
 
 describe("QueryBuilder", () => {
   test("its demo mounts", async () => {
-    const app = await open("./stage.tsx", { storage: { demo: "QueryBuilder" } });
+    const app = await open("./stage.tsx", { host: { params: { demo: "QueryBuilder" } } });
     await app.waitFor("role:button[Add condition]");
   });
 

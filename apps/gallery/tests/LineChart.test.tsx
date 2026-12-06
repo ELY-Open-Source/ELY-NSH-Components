@@ -1,10 +1,10 @@
 import { describe, open, test } from "nsh/test";
 
-const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 900, storage: { only } });
+const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 900, host: { params: { only } } });
 
 describe("LineChart", () => {
   test("its demo mounts", async () => {
-    const app = await open("./stage.tsx", { storage: { demo: "LineChart" } });
+    const app = await open("./stage.tsx", { host: { params: { demo: "LineChart" } } });
     await app.waitFor("label:Plays per day");
   });
 
@@ -35,7 +35,7 @@ describe("LineChart", () => {
   });
 
   test("on a touch screen a finger picks the row under it", async () => {
-    const app = await open("./charts.tsx", { platform: "ios" as const, width: 820, height: 1180, storage: { only: "LineChart" } });
+    const app = await open("./charts.tsx", { platform: "ios" as const, width: 820, height: 1180, host: { params: { only: "LineChart" } } });
     await app.waitFor("label:Probe line");
     await app.drag("label:Probe line", { x: 120, y: 0 });
     await app.waitFor("text:/Probe b: Probe s: 1,820/");

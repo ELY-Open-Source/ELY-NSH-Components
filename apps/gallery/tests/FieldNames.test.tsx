@@ -6,7 +6,7 @@ const CONTROLS = ["TextField", "TextArea", "MaskedInput", "OtpInput", "TagInput"
 describe("FormField names the control inside", () => {
   for (const name of CONTROLS) {
     test(name, async () => {
-      const app = await open("./named.tsx", { platform: "macos", width: 900, height: 900, storage: { only: name } });
+      const app = await open("./named.tsx", { platform: "macos", width: 900, height: 900, host: { params: { only: name } } });
       await app.waitFor(`label:/^Probe ${name}(, |$)/ >> nth=1`);
     });
   }

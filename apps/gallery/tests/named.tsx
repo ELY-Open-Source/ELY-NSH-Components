@@ -1,12 +1,12 @@
-import { type JSX, mount, Storage, View } from "nsh";
+import { host, type JSX, mount, View } from "nsh";
 import {
   Cascader, Checkbox, CheckboxGroup, ChipSelect, ColorSwatchPicker, Combobox, Fader, FormField, InlineEdit, Knob, ListBox,
   MaskedInput, NumberField, OtpInput, RadioGroup, Rating, ScrubbableNumber, SegmentedControl, Select, Slider, Switch,
   TagInput, TextArea, TextField, TreeSelect,
 } from "ely-nsh";
 
-// Test-only: each form control inside a FormField with no label of its own; storage `only` mounts one.
-const only = await Storage.getItem("only");
+// Test-only: each form control inside a FormField with no label of its own; the launch parameter `only` mounts one.
+const only = host.params.only ?? null;
 const opts = ["A", "B"];
 const tree = [{ id: "a", label: "A", children: [{ id: "a/b", label: "B" }] }];
 

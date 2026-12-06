@@ -1,8 +1,8 @@
-import { type JSX, mount, signal, Storage, Text, View } from "nsh";
+import { host, type JSX, mount, signal, Text, View } from "nsh";
 import { Button, Comparison, DiffViewer, GanttChart, JsonViewer, KpiStrip, LogViewer, StatCard } from "ely-nsh";
 
-// Test-only probes: each control writes what it did as `<name>=<value>`; storage `only` mounts one, so Tab lands on it first.
-const only = await Storage.getItem("only");
+// Test-only probes: each control writes what it did as `<name>=<value>`; the launch parameter `only` mounts one, so Tab lands on it first.
+const only = host.params.only ?? null;
 const LONG = Array.from({ length: 1000 }, (_, i) => `line ${i + 1}`).join("\n");
 
 function Fixture() {

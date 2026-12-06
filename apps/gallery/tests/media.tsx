@@ -1,8 +1,8 @@
-import { mount, signal, Storage, Text, View } from "nsh";
+import { host, mount, signal, Text, View } from "nsh";
 import { Barcode, QrCode } from "ely-nsh";
 
-// Test-only probes: a Barcode's laid-out size inside a flex-start wrapper, as `code=<w>x<h>`; storage `only` picks the case.
-const only = await Storage.getItem("only");
+// Test-only probes: a Barcode's laid-out size inside a flex-start wrapper, as `code=<w>x<h>`; the launch parameter `only` picks the case.
+const only = host.params.only ?? null;
 const long = "A".repeat(64);
 
 function Fixture() {

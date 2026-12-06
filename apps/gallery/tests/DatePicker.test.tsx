@@ -1,6 +1,6 @@
 import { describe, open, test } from "nsh/test";
 
-const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 1400, storage: { only } });
+const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 1400, host: { params: { only } } });
 const day = (n: number) => {
   const d = new Date();
   d.setDate(d.getDate() + n);
@@ -10,7 +10,7 @@ const tabs = async (app: any, n: number) => { for (let i = 0; i < n; i++) await 
 
 describe("DatePicker", () => {
   test("its demo mounts", async () => {
-    const app = await open("./stage.tsx", { storage: { demo: "DatePicker" } });
+    const app = await open("./stage.tsx", { host: { params: { demo: "DatePicker" } } });
     await app.waitFor("label:/./");
   });
 

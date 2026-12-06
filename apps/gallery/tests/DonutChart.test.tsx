@@ -1,10 +1,10 @@
 import { describe, open, test } from "nsh/test";
 
-const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 900, storage: { only } });
+const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 900, host: { params: { only } }, clock: {} });
 
 describe("DonutChart", () => {
   test("its demo mounts", async () => {
-    const app = await open("./stage.tsx", { storage: { demo: "DonutChart" } });
+    const app = await open("./stage.tsx", { host: { params: { demo: "DonutChart" } }, clock: {} });
     await app.waitFor("label:Disk usage by kind");
   });
 
@@ -24,10 +24,10 @@ describe("DonutChart", () => {
   });
 
   test("a finger in the hole picks nothing", async () => {
-    const app = await open("./charts.tsx", { platform: "ios" as const, width: 820, height: 1180, storage: { only: "DonutChart" } });
+    const app = await open("./charts.tsx", { platform: "ios" as const, width: 820, height: 1180, host: { params: { only: "DonutChart" } }, clock: {} });
     await app.waitFor("label:Probe donut");
     await app.drag("label:Probe donut", { x: 0, y: 0 });
-    await new Promise((r) => setTimeout(r, 300));
+    await app.wait(300);
     if (app.shows("text:/Probe x: 1,000/")) throw new Error("the hole picked a slice");
   });
 

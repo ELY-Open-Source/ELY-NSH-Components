@@ -1,9 +1,9 @@
 import type { JSX } from "nsh";
-import { mount, signal, Storage, Text, View } from "nsh";
+import { host, mount, signal, Text, View } from "nsh";
 import { Box, Button, Card, Center, Container, Divider, Frame, Grid, HStack, Panel, SafeArea, ScrollArea, Spacer, Stack, VStack } from "ely-nsh";
 
-// Test-only probes: each writes a measured size as `<name>=<value>`; storage `only` mounts one.
-const only = await Storage.getItem("only");
+// Test-only probes: each writes a measured size as `<name>=<value>`; the launch parameter `only` mounts one.
+const only = host.params.only ?? null;
 
 function Fixture() {
   const before = signal(0), after = signal(0);

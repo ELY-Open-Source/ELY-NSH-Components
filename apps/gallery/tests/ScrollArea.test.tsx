@@ -1,10 +1,10 @@
 import { describe, open, test } from "nsh/test";
 
-const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 800, storage: { only } });
+const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 800, host: { params: { only } } });
 
 describe("ScrollArea", () => {
   test("its demo mounts", async () => {
-    const app = await open("./stage.tsx", { storage: { demo: "ScrollArea" } });
+    const app = await open("./stage.tsx", { host: { params: { demo: "ScrollArea" } } });
     await app.waitFor("text:Take 01");
     await app.waitFor("role:region[Takes]");
   });

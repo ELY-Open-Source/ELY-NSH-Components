@@ -1,11 +1,11 @@
-import { type JSX, mount, signal, Storage, Text, View } from "nsh";
+import { host, type JSX, mount, signal, Text, View } from "nsh";
 import {
   Cascader, ChipSelect, ColorSwatchPicker, Combobox, IconPicker, ListBox, MultiSelect, NativeSelect, RadioCard, RadioGroup,
   SegmentedControl, Select, TransferList, TreeSelect,
 } from "ely-nsh";
 
-// Test-only probes: each choice writes what it holds as `<name>=<value>`; storage `only` mounts one component, so Tab lands on it first.
-const only = await Storage.getItem("only");
+// Test-only probes: each choice writes what it holds as `<name>=<value>`; the launch parameter `only` mounts one component, so Tab lands on it first.
+const only = host.params.only ?? null;
 const TREE = [
   { id: "drums", label: "Drums", children: [{ id: "kick", label: "Kick" }, { id: "snare", label: "Snare" }] },
   { id: "synths", label: "Synths", children: [{ id: "lead", label: "Lead" }, { id: "pad", label: "Pad" }] },

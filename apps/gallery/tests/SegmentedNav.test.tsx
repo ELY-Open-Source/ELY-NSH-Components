@@ -1,10 +1,10 @@
 import { describe, open, test } from "nsh/test";
 
-const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 900, storage: { only } });
+const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 900, host: { params: { only } } });
 
 describe("SegmentedNav", () => {
   test("its demo mounts", async () => {
-    const app = await open("./stage.tsx", { storage: { demo: "SegmentedNav" } });
+    const app = await open("./stage.tsx", { host: { params: { demo: "SegmentedNav" } } });
     await app.waitFor("label:/./");
   });
 
@@ -15,7 +15,7 @@ describe("SegmentedNav", () => {
   });
 
   test("on a 320 pt phone eight segments keep 44 pt and the last one is reachable", async () => {
-    const app = await open("./navs.tsx", { platform: "ios", width: 320, height: 700, storage: { only: "SegmentedEight" } });
+    const app = await open("./navs.tsx", { platform: "ios", width: 320, height: 700, host: { params: { only: "SegmentedEight" } } });
     await app.press("role:tab[Ph]");
     await app.waitFor("text:got=tab h");
   });

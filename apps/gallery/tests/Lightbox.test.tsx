@@ -1,10 +1,10 @@
 import { describe, open, test } from "nsh/test";
 
-const opts = { platform: "macos" as const, width: 900, height: 900, storage: { only: "Lightbox" } };
+const opts = { platform: "macos" as const, width: 900, height: 900, host: { params: { only: "Lightbox" } } };
 
 describe("Lightbox", () => {
   test("its demo mounts", async () => {
-    const app = await open("./stage.tsx", { storage: { demo: "Lightbox" } });
+    const app = await open("./stage.tsx", { host: { params: { demo: "Lightbox" } } });
     await app.waitFor("role:button[Prints]");
   });
 
@@ -28,7 +28,7 @@ describe("Lightbox", () => {
     await app.press("role:button[Probe open]");
     await app.keyboard.press("right");
     await app.waitFor("text:got=change 1");
-    const empty = await open("./overlays.tsx", { ...opts, storage: { only: "LightboxEmpty" } });
+    const empty = await open("./overlays.tsx", { ...opts, host: { params: { only: "LightboxEmpty" } } });
     await empty.waitFor("role:button[Close]");
     if (empty.shows("label:, Image 1 of 0")) throw new Error("an empty lightbox still reports a count");
   });

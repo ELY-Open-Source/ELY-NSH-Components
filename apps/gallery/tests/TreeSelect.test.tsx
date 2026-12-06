@@ -1,10 +1,10 @@
 import { describe, open, test } from "nsh/test";
 
-const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 1400, storage: { only } });
+const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 1400, host: { params: { only } } });
 
 describe("TreeSelect", () => {
   test("its demo mounts", async () => {
-    const app = await open("./stage.tsx", { storage: { demo: "TreeSelect" } });
+    const app = await open("./stage.tsx", { host: { params: { demo: "TreeSelect" } } });
     await app.waitFor("label:File");
   });
 
@@ -25,7 +25,7 @@ describe("TreeSelect", () => {
   });
 
   test("on a phone a tap on the tree item chooses the leaf, the current one too", async () => {
-    const app = await open("./selects.tsx", { platform: "ios" as const, width: 375, height: 815, storage: { only: "TreeSelect" } });
+    const app = await open("./selects.tsx", { platform: "ios" as const, width: 375, height: 815, host: { params: { only: "TreeSelect" } } });
     await app.press("label:File");
     await app.press("role:treeitem[Synths]");
     await app.press("role:treeitem[Pad]");

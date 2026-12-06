@@ -1,10 +1,10 @@
 import { describe, expect, open, test } from "nsh/test";
 
-const opts = (only: string, platform: "macos" | "ios" = "macos") => ({ platform, width: platform === "ios" ? 375 : 900, height: platform === "ios" ? 815 : 800, storage: { only } });
+const opts = (only: string, platform: "macos" | "ios" = "macos") => ({ platform, width: platform === "ios" ? 375 : 900, height: platform === "ios" ? 815 : 800, host: { params: { only } }, clock: {} });
 
 describe("StepIndicator", () => {
   test("its demo mounts", async () => {
-    const app = await open("./stage.tsx", { storage: { demo: "StepIndicator" } });
+    const app = await open("./stage.tsx", { host: { params: { demo: "StepIndicator" } }, clock: {} });
     await app.waitFor("role:button[Step 2 of 4]");
   });
 
@@ -28,7 +28,7 @@ describe("StepIndicator", () => {
   });
 
   test("five steps fit a 320 pt phone column", async () => {
-    const app = await open("./nav.tsx", { platform: "ios", width: 375, height: 815, storage: { only: "StepFive" } });
+    const app = await open("./nav.tsx", { platform: "ios", width: 375, height: 815, host: { params: { only: "StepFive" } }, clock: {} });
     await app.waitUntil(() => app.texts().some((t) => /^got=steps (\d+)$/.test(t) && Number(t.slice(10)) <= 320));
   });
 });

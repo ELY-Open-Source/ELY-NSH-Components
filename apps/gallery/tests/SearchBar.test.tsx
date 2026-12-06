@@ -1,10 +1,10 @@
 import { describe, expect, open, test } from "nsh/test";
 
-const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 1400, storage: { only } });
+const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 1400, host: { params: { only } } });
 
 describe("SearchBar", () => {
   test("its demo mounts", async () => {
-    const app = await open("./stage.tsx", { storage: { demo: "SearchBar" } });
+    const app = await open("./stage.tsx", { host: { params: { demo: "SearchBar" } } });
     await app.waitFor("role:button[Search]");
   });
 

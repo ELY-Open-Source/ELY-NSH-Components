@@ -1,10 +1,10 @@
 import { describe, open, test } from "nsh/test";
 
-const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 1400, storage: { only } });
+const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 1400, host: { params: { only } } });
 
 describe("TimezonePicker", () => {
   test("its demo mounts", async () => {
-    const app = await open("./stage.tsx", { storage: { demo: "TimezonePicker" } });
+    const app = await open("./stage.tsx", { host: { params: { demo: "TimezonePicker" } } });
     await app.waitFor("label:/./");
   });
 
@@ -26,7 +26,7 @@ describe("TimezonePicker", () => {
   });
 
   test("on a phone the list fades in a popover, not NSH's 280 ms sheet, and fits 320 pt", async () => {
-    const app = await open("./dates.tsx", { platform: "ios" as const, width: 320, height: 700, storage: { only: "TimezonePicker" } });
+    const app = await open("./dates.tsx", { platform: "ios" as const, width: 320, height: 700, host: { params: { only: "TimezonePicker" } } });
     await app.press("label:/^Zone/");
     await app.waitFor("text:UTC-11:00 Pacific/Midway");
   });

@@ -1,10 +1,10 @@
 import { describe, open, test } from "nsh/test";
 
-const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 900, storage: { only } });
+const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 900, host: { params: { only } } });
 
 describe("DiffViewer", () => {
   test("its demo mounts", async () => {
-    const app = await open("./stage.tsx", { storage: { demo: "DiffViewer" } });
+    const app = await open("./stage.tsx", { host: { params: { demo: "DiffViewer" } } });
     await app.waitFor("label:/./");
   });
 
@@ -18,7 +18,7 @@ describe("DiffViewer", () => {
 
   test("no line takes a press, on a desktop or a phone", async () => {
     for (const platform of ["macos", "ios"] as const) {
-      const app = await open("./reports.tsx", { platform, width: 900, height: 900, storage: { only: "DiffViewer" } });
+      const app = await open("./reports.tsx", { platform, width: 900, height: 900, host: { params: { only: "DiffViewer" } } });
       await app.waitFor("label:Added B");
       const refused = await app.press("label:Added B").then(() => false, (e) => /no pressable/.test(String(e)));
       if (!refused) throw new Error(`a diff line took a press on ${platform}`);

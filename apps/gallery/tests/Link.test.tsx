@@ -1,10 +1,10 @@
 import { describe, open, test } from "nsh/test";
 
-const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 1400, storage: { only } });
+const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 1400, host: { params: { only } } });
 
 describe("Link", () => {
   test("its demo mounts", async () => {
-    const app = await open("./stage.tsx", { storage: { demo: "Link" } });
+    const app = await open("./stage.tsx", { host: { params: { demo: "Link" } } });
     await app.waitFor("role:link[Open session log]");
   });
 
@@ -17,7 +17,7 @@ describe("Link", () => {
   });
 
   test("a short link is a 44 pt target on phones", async () => {
-    const app = await open("./display.tsx", { platform: "ios", width: 375, height: 815, storage: { only: "LinkSize" } });
+    const app = await open("./display.tsx", { platform: "ios", width: 375, height: 815, host: { params: { only: "LinkSize" } } });
     await app.waitFor("text:link=44x44");
   });
 });

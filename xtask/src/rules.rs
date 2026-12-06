@@ -70,9 +70,42 @@ pub fn check(root: &Path) -> Result<Vec<String>, String> {
                     .into_iter()
                     .map(|p| format!("{shown}:{p}")),
             );
+            if shown.starts_with(FIXTURES) && ext == "tsx" && !shown.ends_with(".test.tsx") {
+                problems.extend(
+                    fixture_awaits(&text)
+                        .into_iter()
+                        .map(|p| format!("{shown}:{p}")),
+                );
+            }
         }
     }
     Ok(problems)
+}
+
+/// Where the gallery's test fixtures live: modules a test `open`s.
+const FIXTURES: &str = "apps/gallery/tests/";
+
+/// Top-level awaits before a fixture's `mount` other than a module load: `open` does not wait for work outside the engine, so the test's first step could run before the fixture is on screen.
+fn fixture_awaits(text: &str) -> Vec<String> {
+    let mut problems = Vec::new();
+    for (i, line) in text.lines().enumerate() {
+        if line.starts_with("mount(") {
+            break;
+        }
+        let top = !line.starts_with(char::is_whitespace);
+        let Some(at) = line.find("await ").filter(|_| top) else {
+            continue;
+        };
+        let awaited = line[at + 6..].trim_start_matches('(');
+        let module_load = awaited.starts_with("import(") || awaited.contains(".demo()");
+        if !module_load {
+            problems.push(format!(
+                "{}: a top-level await before mount; read launch values from host.params",
+                i + 1
+            ));
+        }
+    }
+    problems
 }
 
 fn read(path: &Path) -> Result<String, String> {
@@ -357,6 +390,38 @@ mod tests {
         assert_eq!(
             tree.problems(),
             ["docs/b.md:1: ../shots/x.png does not exist"]
+        );
+    }
+
+    #[test]
+    fn a_fixture_that_awaits_storage_before_mount_fails() {
+        let tree = Tree::new("fixture");
+        std::fs::create_dir_all(tree.0.join("apps/gallery/tests")).unwrap();
+        let fixture = "apps/gallery/tests/probe.tsx";
+        tree.write(
+            fixture,
+            "const only = await Storage.getItem(\"only\");\nmount(Fixture);\n",
+        );
+        assert_eq!(
+            tree.problems(),
+            [
+                "apps/gallery/tests/probe.tsx:1: a top-level await before mount; read launch values from host.params"
+            ]
+        );
+        tree.write(
+            fixture,
+            "const only = host.params.only ?? null;\nmount(Fixture);\n",
+        );
+        assert!(tree.problems().is_empty());
+        let stage = "const name = host.params.demo;\nconst Demo = (await entry.demo()).default;\nmount(() => <Demo />);\n";
+        assert!(tree.write(fixture, stage).problems().is_empty());
+        let after = "mount(Fixture);\nconst later = await Storage.getItem(\"x\");\n";
+        assert!(tree.write(fixture, after).problems().is_empty());
+        let test = "const app = await open(\"./probe.tsx\");\n";
+        assert!(
+            tree.write("apps/gallery/tests/Probe.test.tsx", test)
+                .problems()
+                .is_empty()
         );
     }
 

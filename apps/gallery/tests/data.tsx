@@ -1,8 +1,8 @@
-import { type JSX, keymap, mount, signal, Storage, Text, View } from "nsh";
+import { host, type JSX, keymap, mount, signal, Text, View } from "nsh";
 import { Button, DataTable, TextField, DescriptionList, EditableTable, List, PivotTable, TreeTable, VirtualList, VirtualTable } from "ely-nsh";
 
-// Test-only probes: each control writes what it did as `<name>=<value>`; storage `only` mounts one, so Tab lands on it first.
-const only = await Storage.getItem("only");
+// Test-only probes: each control writes what it did as `<name>=<value>`; the launch parameter `only` mounts one, so Tab lands on it first.
+const only = host.params.only ?? null;
 const ROWS = 100_000;
 let edits = 0;
 const cols = [{ key: "name", title: "Probe name" }, { key: "n", title: "Probe n", align: "end" as const }];

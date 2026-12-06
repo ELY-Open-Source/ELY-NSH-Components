@@ -1,10 +1,10 @@
-import { type JSX, mount, signal, Storage, Text, View } from "nsh";
+import { host, type JSX, mount, signal, Text, View } from "nsh";
 import {
   CurrencyInput, NumberField, PercentInput, RangeSlider, Rating, ScrubbableNumber, Slider, Stepper, UnitInput, VerticalSlider,
 } from "ely-nsh";
 
-// Test-only probes: each control writes what it holds as `<name>=<value>`; storage `only` mounts one component, so Tab lands on it first.
-const only = await Storage.getItem("only");
+// Test-only probes: each control writes what it holds as `<name>=<value>`; the launch parameter `only` mounts one component, so Tab lands on it first.
+const only = host.params.only ?? null;
 
 function Fixture() {
   const s = <T,>(name: string, start: T) => {

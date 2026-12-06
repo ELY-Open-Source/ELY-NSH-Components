@@ -1,11 +1,11 @@
-import { type JSX, keymap, mount, signal, Storage, Text, View } from "nsh";
+import { host, type JSX, keymap, mount, signal, Text, View } from "nsh";
 import {
   ActionSheet, AlertDialog, Banner, Button, Callout, Coachmark, Dialog, Drawer, FullscreenModal, HoverCard, InlineConfirm,
   Lightbox, Notification, NotificationCenter, Overlay, Popover, Sheet, Snackbar, Tour,
 } from "ely-nsh";
 
-// Test-only probes: each control writes what it did as `got=<event>`; storage `only` mounts one, so Tab lands on it first.
-const only = await Storage.getItem("only");
+// Test-only probes: each control writes what it did as `got=<event>`; the launch parameter `only` mounts one, so Tab lands on it first.
+const only = host.params.only ?? null;
 
 function Fixture() {
   const got = signal("none");

@@ -1,11 +1,11 @@
-import { type JSX, mount, signal, Storage, Text, View } from "nsh";
+import { host, type JSX, mount, signal, Text, View } from "nsh";
 import {
   AgendaView, Calendar, Countdown, DatePicker, DateRangePicker, DateTimePicker, DayView, MonthPicker, TimePicker, TimezonePicker, WeekView,
   YearPicker,
 } from "ely-nsh";
 
-// Test-only probes: each date control writes what it holds as `<name>=<json>`; storage `only` mounts one component, so Tab lands on it first.
-const only = await Storage.getItem("only");
+// Test-only probes: each date control writes what it holds as `<name>=<json>`; the launch parameter `only` mounts one component, so Tab lands on it first.
+const only = host.params.only ?? null;
 
 function Swap(props: { onEnd: () => void }) {
   const a = Date.now() - 1000;

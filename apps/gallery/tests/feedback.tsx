@@ -1,11 +1,11 @@
-import { type JSX, mount, signal, Storage, Text, View } from "nsh";
+import { host, type JSX, mount, signal, Text, View } from "nsh";
 import {
   Alert, Badge, Button, Counter, EmptyState, Indicator, LedIndicator, ProgressBar, ProgressRing, Skeleton, Spinner, StatusDot,
   Tag, Toast, Tooltip,
 } from "ely-nsh";
 
-// Test-only probes: each control writes what it did as `<name>=<value>`; storage `only` mounts one component, so Tab lands on it first.
-const only = await Storage.getItem("only");
+// Test-only probes: each control writes what it did as `<name>=<value>`; the launch parameter `only` mounts one component, so Tab lands on it first.
+const only = host.params.only ?? null;
 
 function Fixture() {
   const removed = signal(0), pressed = signal(0), dismissed = signal(0), action = signal(0), toast = signal(false), closed = signal(0);

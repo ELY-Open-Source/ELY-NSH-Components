@@ -2,11 +2,11 @@ import { describe, open, test } from "nsh/test";
 
 describe("Barcode", () => {
   test("its demo mounts, named for screen readers", async () => {
-    const app = await open("./stage.tsx", { storage: { demo: "Barcode" } });
+    const app = await open("./stage.tsx", { host: { params: { demo: "Barcode" } } });
     await app.waitFor("role:image[Reel catalog no.]");
   });
 
-  const phone = (only: string) => ({ platform: "ios" as const, width: 375, height: 815, storage: { only } });
+  const phone = (only: string) => ({ platform: "ios" as const, width: 375, height: 815, host: { params: { only } } });
 
   test("fits a 320 pt phone column in whole-point modules", async () => {
     const app = await open("./media.tsx", phone("BarcodeFit"));

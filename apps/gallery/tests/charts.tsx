@@ -1,11 +1,11 @@
-import { type JSX, mount, signal, Storage, View } from "nsh";
+import { host, type JSX, mount, signal, View } from "nsh";
 import {
   AreaChart, BarChart, BoxPlot, BubbleChart, CandlestickChart, ChartTooltip, DonutChart, FunnelChart, GaugeChart,
   Heatmap, Histogram, LineChart, PieChart, RadarChart, SankeyChart, ScatterChart, Sparkline, StackedBarChart, Treemap,
 } from "ely-nsh";
 
-// Test-only probes; storage `only` mounts one, so Tab lands on it first.
-const only = await Storage.getItem("only");
+// Test-only probes; the launch parameter `only` mounts one, so Tab lands on it first.
+const only = host.params.only ?? null;
 const categories = ["Probe a", "Probe b"];
 const series = [{ name: "Probe s", values: [3, 1820] }, { name: "Probe t", values: [-2, 4] }];
 
