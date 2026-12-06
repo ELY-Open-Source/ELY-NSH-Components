@@ -68,8 +68,12 @@ fn temporary_in(command: &mut Command, dir: &Path) {
     }
 }
 
-/// Installs the pinned checkers into `.tools/py` unless all are there; pip's temporary files stay in `.tmp/`, its cache is the toolchain's.
+/// Installs the pinned checkers into `.tools/py` unless all are there, one caller at a time (tests run in parallel); pip's temporary files stay in `.tmp/`, its cache is the toolchain's.
 pub fn ensure() -> Result<(), String> {
+    static INSTALL: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _one_at_a_time = INSTALL
+        .lock()
+        .map_err(|_| "an earlier install of the Python checkers panicked".to_string())?;
     let absent = missing()?;
     if absent.is_empty() {
         return Ok(());

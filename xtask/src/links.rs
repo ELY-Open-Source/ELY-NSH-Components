@@ -182,7 +182,7 @@ mod tests {
 
     #[test]
     fn every_kind_of_destination_is_checked_and_valid_ones_pass() {
-        let valid = "[a](Cargo.toml \"t\") [b](src/main.rs?x#y) [c](./src/../Cargo.toml) [d](%53rc/main.rs)\n";
+        let valid = "[a](Cargo.toml \"t\") [b](src/main.rs?x#y) [c](./src/../Cargo.toml) [d](%73rc/main.rs)\n";
         assert!(problems(valid).is_empty());
         let external = "[e](https://nsh.dev/x.md) [f](mailto:a@b.c) [g](#top) <https://nsh.dev>\n";
         assert!(problems(external).is_empty());
