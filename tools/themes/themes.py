@@ -28,7 +28,7 @@ THEMES = [
 GROUND = {
     "light": {"background": 0.975, "muted": 0.94, "foreground": 0.18, "muted-foreground": 0.46, "border": 0.60,
               "chart": (0.25, 0.36, 0.46, 0.56)},
-    "dark": {"background": 0.17, "muted": 0.22, "foreground": 0.95, "muted-foreground": 0.72, "border": 0.55,
+    "dark": {"background": 0.25, "muted": 0.30, "foreground": 0.95, "muted-foreground": 0.75, "border": 0.60,
              "chart": (0.90, 0.80, 0.70, 0.60)},
 }
 ACCENT = {"light": 0.53, "dark": 0.76}

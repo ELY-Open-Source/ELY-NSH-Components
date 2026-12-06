@@ -93,7 +93,7 @@ python -m unittest discover -s tools/snapshots
 - Components whose render code overlaps more than 80% merge into one component's Variants; the other names export as aliases.
 - Components 0361–2640 compose base components 0001–0360 only.
 - Layout: no box inside a box, no nested cards, no extra dividers. No slogans, subtitles, secondary labels or explanatory text. Hierarchy comes from alignment and spacing.
-- Look: 4px grid, 1px lines, padding and margins 1.5× a regular page, one monochrome ground and one accent. Headings bold and dark, body light and lighter. Labels uppercase and small. Numbers in monospace or segment digits. Radius 8px at most. No gradients, high saturation, neon, heavy shadows, shadowed cards or decorative illustration.
+- Look: 4px grid, 1px lines, padding and margins 1.5× a regular page, one monochrome ground and one accent. Built-in dark grounds are deep gray (OKLCH L 0.25), never black; the omarchy theme keeps its host ground. Headings bold and dark, body light and lighter. Labels uppercase and small. Numbers in monospace or segment digits. Radius 8px at most. No gradients, high saturation, neon, heavy shadows, shadowed cards or decorative illustration.
 - Fonts: open-source grotesk and mono only.
 - No Teenage Engineering trademarks, product names or proprietary fonts. No copy of any Teenage Engineering product interface.
 - Motion: NSH animation primitives, 80–240 ms, detents on knobs and faders, reduce-motion honored. Pointer-driven motion runs on the UI thread; no layout, main-thread allocation or synchronous IO during animation.
