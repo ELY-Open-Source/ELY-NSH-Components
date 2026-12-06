@@ -68,18 +68,48 @@ fn html_targets(html: &str) -> Vec<String> {
                 let value = String::from_utf8_lossy(value.as_slice());
                 match name.as_slice() {
                     b"src" | b"href" | b"poster" => found.push(value.into_owned()),
-                    b"srcset" => found.extend(
-                        value
-                            .split(',')
-                            .filter_map(|c| c.split_whitespace().next())
-                            .map(str::to_string),
-                    ),
+                    b"srcset" => found.extend(srcset_urls(&value)),
                     _ => {}
                 }
             }
         }
     }
     found
+}
+
+/// The candidate URLs of a `srcset`, by the WHATWG algorithm: a URL runs to the next whitespace less its trailing commas, and its descriptors run to a comma outside parentheses.
+fn srcset_urls(value: &str) -> Vec<String> {
+    let ascii_space = |c: char| matches!(c, ' ' | '\t' | '\n' | '\x0C' | '\r');
+    let mut urls = Vec::new();
+    let mut rest = value;
+    loop {
+        rest = rest.trim_start_matches(|c| ascii_space(c) || c == ',');
+        if rest.is_empty() {
+            return urls;
+        }
+        let end = rest.find(ascii_space).unwrap_or(rest.len());
+        let url = &rest[..end];
+        rest = &rest[end..];
+        let trimmed = url.trim_end_matches(',');
+        urls.push(trimmed.to_string());
+        if trimmed.len() < url.len() {
+            continue;
+        }
+        let mut depth = 0usize;
+        let mut cut = rest.len();
+        for (i, c) in rest.char_indices() {
+            match c {
+                '(' => depth += 1,
+                ')' => depth = depth.saturating_sub(1),
+                ',' if depth == 0 => {
+                    cut = i + 1;
+                    break;
+                }
+                _ => {}
+            }
+        }
+        rest = &rest[cut..];
+    }
 }
 
 /// `text` with `%XX` escapes decoded; `None` when an escape is malformed or the bytes are not UTF-8.
@@ -149,6 +179,29 @@ mod tests {
     fn problems(text: &str) -> Vec<String> {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
         missing(root, &root.join("README.md"), text).unwrap()
+    }
+
+    #[test]
+    fn r01_4_srcset_candidates_are_split_as_whatwg_parses_them() {
+        assert_eq!(
+            srcset_urls("Cargo.toml?v=1,2 1x, src/main.rs 2x"),
+            ["Cargo.toml?v=1,2", "src/main.rs"]
+        );
+        assert_eq!(
+            srcset_urls(" ,Cargo.toml, src/main.rs,,  gone.png "),
+            ["Cargo.toml", "src/main.rs", "gone.png"]
+        );
+        assert_eq!(
+            srcset_urls("a.png 1x (b, c), d.png\t2x,e.png"),
+            ["a.png", "d.png", "e.png"]
+        );
+        assert_eq!(srcset_urls("a.png,b.png 2x"), ["a.png,b.png"]);
+        assert!(srcset_urls(" , ").is_empty());
+        assert!(problems("<img srcset=\"Cargo.toml?v=1,2 1x, src/main.rs 2x\">\n").is_empty());
+        assert_eq!(
+            problems("<img srcset=\"Cargo.toml?v=1,2 1x, gone.png?v=3,4 2x\">\n"),
+            ["1: gone.png?v=3,4 does not exist"]
+        );
     }
 
     #[test]

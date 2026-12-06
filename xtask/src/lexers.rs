@@ -220,18 +220,24 @@ pub fn toml(text: &str) -> Vec<Span> {
 pub fn yaml(text: &str) -> Vec<Span> {
     let mut spans = Vec::new();
     let mut quote: Option<u8> = None;
-    let mut block: Option<usize> = None;
+    let mut block: Option<BlockScalar> = None;
     let mut offset = 0;
     for line in text.split_inclusive('\n') {
         let start = offset;
         offset += line.len();
         let b = line.trim_end_matches(['\n', '\r']).as_bytes();
         let indent = b.iter().take_while(|&&c| c == b' ').count();
-        if let Some(parent) = block {
-            if indent == b.len() || indent > parent {
-                continue;
+        if let Some(scalar) = &mut block {
+            let blank = b.iter().all(|&c| c == b' ' || c == b'\t');
+            match scalar.content {
+                _ if blank => continue,
+                Some(content) if indent >= content => continue,
+                None if indent > scalar.parent => {
+                    scalar.content = Some(indent);
+                    continue;
+                }
+                _ => block = None,
             }
-            block = None;
         }
         let mut content_end = b.len();
         let mut j = 0;
@@ -263,24 +269,66 @@ pub fn yaml(text: &str) -> Vec<Span> {
                 }
             }
         }
-        if quote.is_none() && block_indicator(&b[..content_end]) {
-            block = Some(indent);
+        if quote.is_none() {
+            block = block_header(&b[..content_end], indent);
         }
     }
     spans
 }
 
-/// Whether a line's content ends with a block scalar header: `|` or `>`, with optional chomping and indentation indicators.
-fn block_indicator(content: &[u8]) -> bool {
+/// A block scalar's lines: blank ones, and those indented `content` or more; without an indentation indicator `content` is the first non-blank line's indentation, which must exceed `parent`'s.
+struct BlockScalar {
+    parent: usize,
+    content: Option<usize>,
+}
+
+/// The block scalar a line's content opens when it ends with a header: `|` or `>` with optional chomping (`-`, `+`) and indentation (`1`–`9`) indicators.
+fn block_header(content: &[u8], indent: usize) -> Option<BlockScalar> {
     let text = String::from_utf8_lossy(content);
-    let token = text
-        .trim_end()
-        .rsplit([' ', '\t'])
-        .next()
-        .unwrap_or_default();
+    let text = text.trim_end();
+    let token = text.rsplit([' ', '\t']).next().unwrap_or_default();
     let mut chars = token.chars();
-    matches!(chars.next(), Some('|' | '>'))
-        && chars.all(|c| c == '-' || c == '+' || c.is_ascii_digit())
+    if !matches!(chars.next(), Some('|' | '>')) {
+        return None;
+    }
+    let rest: String = chars.collect();
+    let digits: Vec<char> = rest.chars().filter(char::is_ascii_digit).collect();
+    let valid = rest.chars().all(|c| matches!(c, '-' | '+' | '1'..='9'))
+        && digits.len() <= 1
+        && rest.chars().filter(|c| matches!(c, '-' | '+')).count() <= 1;
+    if !valid {
+        return None;
+    }
+    let parent = parent_column(text, indent, token.len())?;
+    Some(BlockScalar {
+        parent,
+        content: digits
+            .first()
+            .and_then(|d| d.to_digit(10))
+            .map(|d| parent + d as usize),
+    })
+}
+
+/// The indentation of the node a header line's block scalar belongs to: the column of its mapping key, else of its sequence entry's `-`, else the line's; `None` when the header does not start the node, as in a plain scalar `a: x |`.
+fn parent_column(text: &str, indent: usize, token: usize) -> Option<usize> {
+    let b = text.as_bytes();
+    let mut at = indent;
+    let mut dash = None;
+    while b[at..].starts_with(b"- ") {
+        dash = Some(at);
+        at += 2;
+        while b.get(at) == Some(&b' ') {
+            at += 1;
+        }
+    }
+    let before = text[at.min(text.len() - token)..text.len() - token].trim_end();
+    if before.ends_with(':') {
+        Some(at)
+    } else if before.is_empty() {
+        Some(dash.unwrap_or(indent))
+    } else {
+        None
+    }
 }
 
 #[cfg(test)]
@@ -292,6 +340,51 @@ mod tests {
             .iter()
             .map(|s| (text[s.start..s.end].to_string(), s.kind))
             .collect()
+    }
+
+    fn yaml_comments(text: &str) -> Vec<String> {
+        kinds(&yaml(text), text)
+            .into_iter()
+            .map(|(comment, _)| comment)
+            .collect()
+    }
+
+    #[test]
+    fn r01_3_a_block_scalar_ends_where_its_content_indentation_ends() {
+        let actions = concat!(
+            "steps:\n",
+            "  - run: |\n",
+            "      echo one\n",
+            "\n",
+            "      # in the script\n",
+            "    # first\n",
+            "    # second\n",
+            "    shell: bash\n",
+        );
+        assert_eq!(yaml_comments(actions), ["# first", "# second"]);
+        let explicit = "a: |2\n    # text past the indicator\n  # text\n# top\n";
+        assert_eq!(yaml_comments(explicit), ["# top"]);
+        let nested = "  - run: |2\n        # text\n      # text\n    # out\n";
+        assert_eq!(yaml_comments(nested), ["# out"]);
+        let gap = "a: |\n  one\n\n   \n  # text\n# top\n";
+        assert_eq!(yaml_comments(gap), ["# top"]);
+        let deeper_first = "a: >-\n    one\n  # out, less than the first line\n";
+        assert_eq!(
+            yaml_comments(deeper_first),
+            ["# out, less than the first line"]
+        );
+        let at_end = "a: >\n  # text\n  # text\n\n";
+        assert!(yaml_comments(at_end).is_empty());
+        let at_end_unterminated = "a: |+\n  # text";
+        assert!(yaml_comments(at_end_unterminated).is_empty());
+        let empty = "a: |\nb: 1 # yes\n";
+        assert_eq!(yaml_comments(empty), ["# yes"]);
+        let sequence = "- |\n  # text\n# top\n";
+        assert_eq!(yaml_comments(sequence), ["# top"]);
+        let commented = "a: |-2 # yes\n    # text\n  # text\n";
+        assert_eq!(yaml_comments(commented), ["# yes"]);
+        let not_a_header = "a: x |\n  # yes\n";
+        assert_eq!(yaml_comments(not_a_header), ["# yes"]);
     }
 
     #[test]

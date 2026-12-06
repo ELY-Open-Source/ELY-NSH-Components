@@ -171,7 +171,13 @@ fn type_check(root: &Path) -> Result<(), String> {
             .to_string_lossy()
             .replace(std::path::MAIN_SEPARATOR, "/");
         let checked = nsh::checked_files(root, &app)?;
-        let missing = rules::unchecked(root, &name, &files, &checked, nsh::checks_js(root, &app)?)?;
+        let missing = rules::unchecked(
+            root,
+            &name,
+            &files,
+            &checked,
+            &nsh::compiler_options(root, &app)?,
+        )?;
         for problem in &missing {
             eprintln!("verify: {problem}");
         }

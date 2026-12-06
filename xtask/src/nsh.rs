@@ -151,12 +151,18 @@ pub fn checked_files(root: &Path, app: &Path) -> Result<Vec<String>, String> {
         .collect())
 }
 
-/// Whether the type check of the app at `app` checks JavaScript: `checkJs` of the settings tsc's `--showConfig` resolves.
-pub fn checks_js(root: &Path, app: &Path) -> Result<bool, String> {
+/// The `compilerOptions` the type check of the app at `app` resolves, as tsc's `--showConfig` prints them.
+pub fn compiler_options(root: &Path, app: &Path) -> Result<serde_json::Value, String> {
     let text = stdout(root, app, &["check", "--", "--showConfig"])?;
     let config: serde_json::Value =
         serde_json::from_str(&text).map_err(|e| format!("{}: --showConfig: {e}", app.display()))?;
-    Ok(config["compilerOptions"]["checkJs"] == true)
+    match &config["compilerOptions"] {
+        serde_json::Value::Object(_) => Ok(config["compilerOptions"].clone()),
+        _ => Err(format!(
+            "{}: --showConfig has no compilerOptions",
+            app.display()
+        )),
+    }
 }
 
 /// What nsh with `args` in `dir` prints on stdout; its stderr is shown.

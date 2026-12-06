@@ -14,6 +14,9 @@ const GENERATED: &[&str] = &["apps/gallery/catalog.ts"];
 /// Extensions of scripts, which nsh type checks in apps.
 pub const SCRIPTS: &[&str] = &["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs"];
 
+/// Endings of TypeScript declaration files, which `skipLibCheck` leaves unchecked.
+const DECLARATIONS: &[&str] = &[".d.ts", ".d.mts", ".d.cts"];
+
 /// Extensions of the other source files.
 const SOURCES: &[&str] = &["rs", "swift", "py", "toml", "yml", "yaml"];
 
@@ -95,7 +98,11 @@ pub fn check(root: &Path) -> Result<Vec<String>, String> {
             "toml" => problems.extend(at(comments::judged(&text, &lexers::toml(&text)))),
             _ => problems.extend(at(comments::judged(&text, &lexers::yaml(&text)))),
         }
-        if script && shown.starts_with(FIXTURES) && !shown.contains(".test.") {
+        let test = shown
+            .rsplit('/')
+            .next()
+            .is_some_and(|name| name.ends_with(&format!(".test.{ext}")));
+        if script && shown.starts_with(FIXTURES) && !test {
             problems.extend(at(fixtures::awaits_before_mount(&path, &text)?));
         }
     }
@@ -107,13 +114,13 @@ fn read(path: &Path) -> Result<String, String> {
     std::fs::read_to_string(path).map_err(|e| format!("read {}: {e}", path.display()))
 }
 
-/// The scripts git lists under the app at `app` (a path from `root`) that are not among `checked`, the files its type check read as tsc's `--listFilesOnly` prints them.
+/// The scripts git lists under the app at `app` (a path from `root`) whose type check is off: not among `checked`, the files tsc reads as `--listFilesOnly` prints them, or switched off by `options`, its resolved `compilerOptions` (`noCheck`, `checkJs`, `skipLibCheck`), or by `@ts-nocheck`.
 pub fn unchecked(
     root: &Path,
     app: &str,
     files: &[String],
     checked: &[String],
-    checks_js: bool,
+    options: &serde_json::Value,
 ) -> Result<Vec<String>, String> {
     let canonical =
         |p: &Path| std::fs::canonicalize(p).map_err(|e| format!("resolve {}: {e}", p.display()));
@@ -124,6 +131,9 @@ pub fn unchecked(
         .map(|line| canonical(Path::new(line)))
         .collect::<Result<_, _>>()?;
     let mut missing = Vec::new();
+    if options["noCheck"] == true {
+        missing.push(format!("{app}: noCheck turns type checking off"));
+    }
     for file in files {
         let ext = Path::new(file)
             .extension()
@@ -137,9 +147,14 @@ pub fn unchecked(
             missing.push(format!(
                 "{file}: not among the files nsh check reads for {app}"
             ));
-        } else if matches!(ext, "js" | "jsx" | "mjs" | "cjs") && !checks_js {
+        } else if matches!(ext, "js" | "jsx" | "mjs" | "cjs") && options["checkJs"] != true {
             missing.push(format!(
                 "{file}: read but not checked; {app} has checkJs off"
+            ));
+        } else if DECLARATIONS.iter().any(|d| file.ends_with(d)) && options["skipLibCheck"] == true
+        {
+            missing.push(format!(
+                "{file}: a declaration file, which skipLibCheck leaves unchecked"
             ));
         } else if comments::mention(&path, &read(&path)?, "@ts-nocheck")? {
             missing.push(format!("{file}: @ts-nocheck turns its type check off"));
@@ -404,7 +419,7 @@ mod tests {
         let checked = vec![absolute("host.js"), absolute("lib/z.ts"), String::new()];
         let files = files(&tree.0).unwrap();
         assert_eq!(
-            unchecked(&tree.0, "apps/demo", &files, &checked, true),
+            unchecked(&tree.0, "apps/demo", &files, &checked, &checks_js()),
             Ok(vec![
                 "apps/demo/lib/w.jsx: not among the files nsh check reads for apps/demo"
                     .to_string(),
@@ -419,11 +434,11 @@ mod tests {
             .map(|f| absolute(f))
             .collect();
         assert_eq!(
-            unchecked(&tree.0, "apps/demo", &files, &all, true),
+            unchecked(&tree.0, "apps/demo", &files, &all, &checks_js()),
             Ok(vec![])
         );
         assert_eq!(
-            unchecked(&tree.0, "apps/demo", &files, &all, false),
+            unchecked(&tree.0, "apps/demo", &files, &all, &serde_json::json!({})),
             Ok(vec![
                 "apps/demo/host.js: read but not checked; apps/demo has checkJs off".to_string(),
                 "apps/demo/lib/w.jsx: read but not checked; apps/demo has checkJs off".to_string(),
@@ -436,14 +451,75 @@ mod tests {
             "// @ts-nocheck\nexport const a = 1;\n",
         );
         assert_eq!(
-            unchecked(&tree.0, "apps/demo", &files, &all, true),
+            unchecked(&tree.0, "apps/demo", &files, &all, &checks_js()),
             Ok(vec![
                 "apps/demo/lib/z.ts: @ts-nocheck turns its type check off".to_string()
             ])
         );
         tree.write("apps/demo/lib/z.ts", "export const a = \"@ts-nocheck\";\n");
         assert_eq!(
-            unchecked(&tree.0, "apps/demo", &files, &all, true),
+            unchecked(&tree.0, "apps/demo", &files, &all, &checks_js()),
+            Ok(vec![])
+        );
+    }
+
+    fn checks_js() -> serde_json::Value {
+        serde_json::json!({ "checkJs": true, "skipLibCheck": true })
+    }
+
+    #[test]
+    fn r01_1_settings_that_switch_type_checking_off_fail() {
+        let tree = Tree::new("nocheck");
+        std::fs::create_dir_all(tree.0.join("apps/demo/types")).unwrap();
+        tree.write("apps/demo/App.tsx", "export const a = 1;\n");
+        let files = files(&tree.0).unwrap();
+        let listed = |files: &[&str]| -> Vec<String> {
+            files
+                .iter()
+                .map(|f| {
+                    std::fs::canonicalize(tree.0.join("apps/demo").join(f))
+                        .unwrap()
+                        .to_string_lossy()
+                        .into_owned()
+                })
+                .collect()
+        };
+        let app = listed(&["App.tsx"]);
+        let options = serde_json::json!({ "checkJs": true, "noCheck": true });
+        assert_eq!(
+            unchecked(&tree.0, "apps/demo", &files, &app, &options),
+            Ok(vec![
+                "apps/demo: noCheck turns type checking off".to_string()
+            ])
+        );
+        let options =
+            serde_json::json!({ "checkJs": true, "noCheck": false, "skipDefaultLibCheck": true });
+        assert_eq!(
+            unchecked(&tree.0, "apps/demo", &files, &app, &options),
+            Ok(vec![])
+        );
+        tree.write(
+            "apps/demo/types/host.d.ts",
+            "export declare const a: number;\n",
+        );
+        tree.write(
+            "apps/demo/types/more.d.mts",
+            "export declare const b: number;\n",
+        );
+        let files = super::files(&tree.0).unwrap();
+        let all = listed(&["App.tsx", "types/host.d.ts", "types/more.d.mts"]);
+        assert_eq!(
+            unchecked(&tree.0, "apps/demo", &files, &all, &checks_js()),
+            Ok(vec![
+                "apps/demo/types/host.d.ts: a declaration file, which skipLibCheck leaves unchecked"
+                    .to_string(),
+                "apps/demo/types/more.d.mts: a declaration file, which skipLibCheck leaves unchecked"
+                    .to_string(),
+            ])
+        );
+        let options = serde_json::json!({ "checkJs": true });
+        assert_eq!(
+            unchecked(&tree.0, "apps/demo", &files, &all, &options),
             Ok(vec![])
         );
     }
@@ -516,6 +592,37 @@ mod tests {
         }
         tree.write("apps/gallery/tests/Probe.test.ts", text);
         assert!(tree.problems().is_empty());
+    }
+
+    #[test]
+    fn r01_2_only_a_name_ending_in_test_and_a_script_extension_is_a_test() {
+        let tree = Tree::new("fixture-names");
+        std::fs::create_dir_all(tree.0.join("apps/gallery/tests/fixtures")).unwrap();
+        std::fs::create_dir_all(tree.0.join("apps/gallery/tests/a.test.dir")).unwrap();
+        let text = "const only = await Storage.getItem(\"only\");\nmount(F);\n";
+        for path in [
+            "apps/gallery/tests/fixtures/Calendar.test.fixture.tsx",
+            "apps/gallery/tests/a.test.dir/probe.tsx",
+            "apps/gallery/tests/probe.test.md.tsx",
+        ] {
+            tree.write(path, text);
+            assert_eq!(
+                tree.problems(),
+                [format!(
+                    "{path}:1: a top-level await before mount; read launch values from host.params"
+                )]
+            );
+            std::fs::remove_file(tree.0.join(path)).unwrap();
+        }
+        for path in [
+            "apps/gallery/tests/fixtures/Calendar.test.tsx",
+            "apps/gallery/tests/Probe.test.mjs",
+            "apps/gallery/tests/Probe.test.cts",
+        ] {
+            tree.write(path, text);
+            assert!(tree.problems().is_empty(), "{path}");
+            std::fs::remove_file(tree.0.join(path)).unwrap();
+        }
     }
 
     #[test]
