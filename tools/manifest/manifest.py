@@ -127,8 +127,8 @@ def build() -> list[dict]:
                 "test": relative(TESTS / f"{entry.name}.test.tsx"),
             }
         )
-    MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    CATALOG.write_text(catalog(manifest), encoding="utf-8")
+    MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    CATALOG.write_text(catalog(manifest), encoding="utf-8", newline="\n")
     log(f"{len(manifest)} of {TOTAL} components written to {MANIFEST.name} and {CATALOG.name}")
     return manifest
 

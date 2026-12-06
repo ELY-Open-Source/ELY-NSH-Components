@@ -1,4 +1,4 @@
-import { signal, View } from "nsh";
+import { View } from "nsh";
 import { Countdown } from "ely-nsh";
 
 export default function CountdownDemo() {

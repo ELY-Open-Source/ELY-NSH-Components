@@ -17,7 +17,7 @@ import threading
 import time
 from pathlib import Path
 
-from verdict import LIMIT_PCT, judge
+from verdict import judge
 
 ROOT = Path(__file__).resolve().parents[2]
 NSH = ROOT / ".tools" / "nsh" / "bin" / ("nsh.exe" if os.name == "nt" else "nsh")

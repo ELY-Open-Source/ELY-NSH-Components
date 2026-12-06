@@ -1,4 +1,4 @@
-import { describe, expect, open, test } from "nsh/test";
+import { describe, open, test } from "nsh/test";
 
 const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 1400, storage: { only } });
 const tabs = async (app: any, n: number) => { for (let i = 0; i < n; i++) await app.keyboard.press("tab"); };

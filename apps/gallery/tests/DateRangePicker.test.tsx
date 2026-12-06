@@ -1,4 +1,4 @@
-import { describe, expect, open, test } from "nsh/test";
+import { describe, open, test } from "nsh/test";
 
 const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 1400, storage: { only } });
 const day = (n: number) => {

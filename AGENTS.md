@@ -25,9 +25,9 @@ Host addresses and credentials never enter the repository. The local SSH setup l
 
 ## Commands
 
-Toolchain: Rust pinned by `rust-toolchain.toml`; nsh v0.4.0 in `.tools/nsh` (checksum-verified release archive).
+Toolchain: Rust pinned by `rust-toolchain.toml`; nsh pinned by `nsh-toolchain.toml` (version and release sha256), installed into `.tools/nsh` by `cargo verify` when missing.
 
-Rust checks before each commit: `cargo fmt --all --check`, `cargo clippy -p ely-nsh -p ely-checks --all-targets -- -D warnings`, `cargo test -p ely-nsh -p ely-checks`.
+Gate before each commit: `cargo verify` (`xtask/`; Python 3 as `$PYTHON`, else `python3` or `python`). In order: toolchain (`.tmp/`, `.tools/nsh`); `cargo fmt --check`; clippy `-D warnings`; `cargo check --all-targets` and each app's `nsh check` with unused locals and parameters as errors; `cargo build`, `nsh build`; `cargo test --workspace` and the `tools/*` unittests; each app's `App.test.tsx` and the gallery's `tests/*.test.tsx` headless, one `nsh test` per file; mechanical rules (source files ≤ 1000 lines, comments one line except doc comments, Markdown links and images in the repository exist, unused Python through `xtask/unused.py`); `manifest.json` and `catalog.ts` equal to what `manifest.py build` writes, no id or name twice; `ely-checks check`. CI runs it on windows, macos and linux (`.github/workflows/verify.yml`).
 
 ```powershell
 $nsh = ".tools\nsh\bin\nsh.exe"
@@ -106,7 +106,7 @@ python -m unittest discover -s tools/snapshots
 
 ## 门禁
 
-完成的唯一证据是 verify 通过。命令：`<第一条任务确定后写在这里>`
+完成的唯一证据是 verify 通过。命令：`cargo verify`
 
 verify 在 Windows、macOS、Linux 上是同一条命令：用项目自己的语言或任务运行器写，不用 shell 脚本，不写死路径分隔符和系统命令。CI 在这三个系统上各跑一遍 verify。
 

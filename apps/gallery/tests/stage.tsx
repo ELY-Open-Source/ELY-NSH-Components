@@ -1,4 +1,4 @@
-import { mount, Storage, Text } from "nsh";
+import { mount, Storage } from "nsh";
 import { catalog } from "../catalog";
 
 // Mounts the demo named in storage `demo`, as the gallery's stage does, for that component's test.

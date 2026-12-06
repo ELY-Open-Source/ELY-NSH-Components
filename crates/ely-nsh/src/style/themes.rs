@@ -150,8 +150,8 @@ impl Themes {
 
     /// Draws the app with theme `id` and keeps it for the next start: bindings that read tokens update in place, no component is rebuilt.
     /// While `omarchy` is the theme, Omarchy decides light or dark: apps leave `setColorScheme` alone; leaving it returns to the system's.
+    /// Choosing a built-in theme turns Omarchy following off; choosing `omarchy` turns it back on.
     // A task: NSH runs it inside the reactive runtime that `set_tokens` needs; a plain call has none.
-    // Choosing a built-in theme turns Omarchy following off; choosing `omarchy` turns it back on.
     pub async fn set(id: String) -> Result<(), String> {
         if !apply(&id).await? {
             log::info!("ely-nsh: theme {id} superseded; not saved");

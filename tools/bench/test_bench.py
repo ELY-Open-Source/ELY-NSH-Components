@@ -29,6 +29,7 @@ class Demo(unittest.TestCase):
             bench.demo_source("NoSuchComponent", bench.ROOT)
 
     def test_scenario_takes_exactly_one_of_demo_and_entry(self):
+        (bench.ROOT / ".tmp").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=bench.ROOT / ".tmp") as work:
             for scenario in ({"name": "x"}, {"name": "x", "demo": "Knob", "entry": "App.tsx"}):
                 with self.assertRaises(SystemExit):

@@ -1,6 +1,6 @@
 import { type JSX, mount, signal, Storage, View } from "nsh";
 import {
-  AreaChart, BarChart, BoxPlot, BubbleChart, CandlestickChart, ChartLegend, ChartTooltip, DonutChart, FunnelChart, GaugeChart,
+  AreaChart, BarChart, BoxPlot, BubbleChart, CandlestickChart, ChartTooltip, DonutChart, FunnelChart, GaugeChart,
   Heatmap, Histogram, LineChart, PieChart, RadarChart, SankeyChart, ScatterChart, Sparkline, StackedBarChart, Treemap,
 } from "ely-nsh";
 

@@ -1,0 +1,15 @@
+# The nsh CLI release `cargo verify` installs into .tools/nsh; digests as the release lists them.
+version = "0.4.0"
+url = "https://github.com/longbridge/nsh/releases/download"
+
+[archive.windows-x86_64]
+file = "nsh-windows-x86_64.zip"
+sha256 = "e4cc3893700a1fcceb974c73ef8e08bc94a47a7a85c96d797d49c16dde95dff3"
+
+[archive.macos-aarch64]
+file = "nsh-macos-arm64.tar.gz"
+sha256 = "f63c3d57c31b28c9b34227aac81f099d1e0e61f1db552a6ec5127d114eaf59cb"
+
+[archive.linux-x86_64]
+file = "nsh-linux-x86_64.tar.gz"
+sha256 = "8806121aebf40bb51f8fb6aa703722fbb01253f9a435759c18d53beece1ec976"
