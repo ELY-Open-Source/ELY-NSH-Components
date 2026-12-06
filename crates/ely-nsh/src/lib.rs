@@ -9,8 +9,9 @@ pub mod omarchy;
 pub mod style;
 
 pub use style::{
+    action_sheet::{ActionSheet, ActionSheetEvent, ActionSheetProps},
     agenda_view::{AgendaView, AgendaViewEvent, AgendaViewProps},
-    alert::{Alert, AlertEvent, AlertProps, AlertVariant},
+    alert::{Alert, AlertEvent, AlertProps, AlertVariant, Banner, Notification},
     app_switcher::{AppItem, AppSwitcher, AppSwitcherEvent, AppSwitcherProps},
     aspect_ratio::{AspectRatio, AspectRatioProps},
     avatar::{Avatar, AvatarProps},
@@ -57,7 +58,10 @@ pub use style::{
     description_list::{
         DescriptionItem, DescriptionList, DescriptionListProps, DescriptionListVariant,
     },
-    dialog::{Dialog, DialogEvent, DialogProps, DialogVariant},
+    dialog::{
+        AlertDialog, Dialog, DialogEvent, DialogProps, DialogVariant, Drawer, FullscreenModal,
+        Overlay, Sheet,
+    },
     diff_viewer::{DiffViewer, DiffViewerProps, DiffViewerVariant},
     dynamic_field_list::{
         DynamicFieldList, DynamicFieldListEvent, DynamicFieldListProps, DynamicFieldListVariant,
@@ -88,12 +92,14 @@ pub use style::{
     },
     image::{Image, ImageProps, ImageVariant, Thumbnail},
     indicator::{Indicator, IndicatorEvent, IndicatorProps, IndicatorVariant},
+    inline_confirm::{InlineConfirm, InlineConfirmEvent, InlineConfirmProps},
     inline_edit::{InlineEdit, InlineEditEvent, InlineEditProps, InlineEditVariant},
     json_viewer::{JsonViewer, JsonViewerEvent, JsonViewerProps},
     kanban::{
         Kanban, KanbanCard, KanbanColumn, KanbanEvent, KanbanMove, KanbanProps, KanbanVariant,
     },
     knob::{Knob, KnobEvent, KnobProps, KnobVariant},
+    lightbox::{Lightbox, LightboxEvent, LightboxImage, LightboxProps},
     line_chart::{
         AreaChart, BarChart, LineChart, LineChartEvent, LineChartProps, LineChartVariant,
         StackedBarChart,
@@ -114,7 +120,10 @@ pub use style::{
         MonthPicker, MonthPickerEvent, MonthPickerProps, MonthPickerVariant, YearPicker,
     },
     nav_bar::{NavBar, NavBarAction, NavBarEvent, NavBarProps},
-    nav_item::{NavItem, NavItemEvent, NavItemProps},
+    nav_item::{NavItem, NavItemEvent, NavItemProps, NavItemVariant},
+    notification_center::{
+        NotificationCenter, NotificationCenterEvent, NotificationCenterProps, NotificationItem,
+    },
     number_display::{MonoReadout, NumberDisplay, NumberDisplayProps, NumberDisplayVariant},
     number_field::{
         CurrencyInput, NumberField, NumberFieldEvent, NumberFieldProps, NumberFieldVariant,
@@ -125,6 +134,7 @@ pub use style::{
     pagination::{Pagination, PaginationEvent, PaginationProps},
     pie_chart::{ChartSlice, DonutChart, PieChart, PieChartEvent, PieChartProps, PieChartVariant},
     pivot_table::{PivotRecord, PivotTable, PivotTableProps, PivotTableVariant},
+    popover::{Callout, Coachmark, HoverCard, Popover, PopoverEvent, PopoverProps, PopoverVariant},
     progress::{
         ProgressBar, ProgressBarProps, ProgressBarVariant, ProgressRing, ProgressRingProps,
     },
@@ -189,9 +199,10 @@ pub use style::{
     time_picker::{TimePicker, TimePickerEvent, TimePickerProps},
     timeline::{Timeline, TimelineEntry, TimelineProps, TimelineVariant},
     timezone_picker::{TimezonePicker, TimezonePickerEvent, TimezonePickerProps},
-    toast::{Toast, ToastEvent, ToastProps, ToastVariant},
+    toast::{Snackbar, Toast, ToastEvent, ToastProps, ToastVariant},
     toggle_button::{ToggleButton, ToggleButtonEvent, ToggleButtonProps, ToggleButtonVariant},
     tooltip::{Tooltip, TooltipProps},
+    tour::{Tour, TourEvent, TourProps, TourStep},
     transfer_list::{TransferList, TransferListEvent, TransferListProps, TransferListVariant},
     tree::{Tree, TreeEvent, TreeProps, TreeVariant},
     tree_select::{TreeSelect, TreeSelectEvent, TreeSelectProps, TreeSelectVariant},
@@ -230,6 +241,28 @@ fn native(registry: &mut Registry) {
         .register::<InputAffix>()
         .register::<TextArea>()
         .register::<AutoGrowInput>()
+        .register::<LineChart>()
+        .register::<AreaChart>()
+        .register::<BarChart>()
+        .register::<StackedBarChart>()
+        .register::<PieChart>()
+        .register::<DonutChart>()
+        .register::<ScatterChart>()
+        .register::<BubbleChart>()
+        .register::<Heatmap>()
+        .register::<RadarChart>()
+        .register::<Calendar>()
+        .register::<Countdown>()
+        .register::<TimezonePicker>()
+        .register::<AgendaView>()
+        .register::<WeekView>()
+        .register::<DayView>()
+        .register::<MonthPicker>()
+        .register::<YearPicker>()
+        .register::<DatePicker>()
+        .register::<DateRangePicker>()
+        .register::<DateTimePicker>()
+        .register::<TimePicker>()
         .register::<OtpInput>()
         .register::<PinInput>()
         .register::<MaskedInput>()
@@ -363,11 +396,6 @@ fn native(registry: &mut Registry) {
         .register::<Kanban>()
         .register::<CardGrid>()
         .register::<Masonry>()
-        .register::<Knob>()
-        .register::<Fader>()
-        .register::<Oscilloscope>()
-        .register::<Dialog>()
-        .register::<DataTable>()
         .register::<StatCard>()
         .register::<KpiStrip>()
         .register::<Comparison>()
@@ -375,44 +403,44 @@ fn native(registry: &mut Registry) {
         .register::<JsonViewer>()
         .register::<LogViewer>()
         .register::<GanttChart>()
-        .register::<Calendar>()
-        .register::<Countdown>()
-        .register::<TimezonePicker>()
-        .register::<AgendaView>()
-        .register::<WeekView>()
-        .register::<DayView>()
-        .register::<MonthPicker>()
-        .register::<YearPicker>()
-        .register::<DatePicker>()
-        .register::<DateRangePicker>()
-        .register::<DateTimePicker>()
-        .register::<TimePicker>()
-        .register::<LineChart>()
-        .register::<AreaChart>()
-        .register::<BarChart>()
-        .register::<StackedBarChart>()
-        .register::<PieChart>()
-        .register::<DonutChart>()
-        .register::<ScatterChart>()
-        .register::<BubbleChart>()
-        .register::<Heatmap>()
-        .register::<RadarChart>()
-        .register::<NavBar>()
-        .register::<SideBar>()
-        .register::<TabBar>()
-        .register::<Tabs>()
         .register::<Menu>()
-        .register::<MenuBar>()
-        .register::<ContextMenu>()
         .register::<DropdownMenu>()
+        .register::<ContextMenu>()
+        .register::<HamburgerMenu>()
         .register::<CommandPalette>()
-        .register::<StepsNav>()
-        .register::<NavigationRail>()
-        .register::<MegaMenu>()
-        .register::<Toolbar>()
-        .register::<SegmentedNav>()
-        .register::<TableOfContents>()
         .register::<Spotlight>()
+        .register::<Tabs>()
+        .register::<SegmentedNav>()
+        .register::<SideBar>()
+        .register::<NavigationRail>()
+        .register::<TabBar>()
+        .register::<Toolbar>()
+        .register::<NavBar>()
+        .register::<MenuBar>()
+        .register::<MegaMenu>()
+        .register::<StepsNav>()
+        .register::<TableOfContents>()
         .register::<AppSwitcher>()
-        .register::<HamburgerMenu>();
+        .register::<Knob>()
+        .register::<Fader>()
+        .register::<Oscilloscope>()
+        .register::<Dialog>()
+        .register::<AlertDialog>()
+        .register::<FullscreenModal>()
+        .register::<Drawer>()
+        .register::<Sheet>()
+        .register::<Overlay>()
+        .register::<Popover>()
+        .register::<HoverCard>()
+        .register::<Callout>()
+        .register::<Coachmark>()
+        .register::<Tour>()
+        .register::<Banner>()
+        .register::<Notification>()
+        .register::<Snackbar>()
+        .register::<ActionSheet>()
+        .register::<InlineConfirm>()
+        .register::<Lightbox>()
+        .register::<NotificationCenter>()
+        .register::<DataTable>();
 }

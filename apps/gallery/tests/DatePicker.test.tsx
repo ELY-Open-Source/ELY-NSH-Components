@@ -1,6 +1,11 @@
 import { describe, expect, open, test } from "nsh/test";
 
 const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 1400, storage: { only } });
+const day = (n: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
 const tabs = async (app: any, n: number) => { for (let i = 0; i < n; i++) await app.keyboard.press("tab"); };
 
 describe("DatePicker", () => {
@@ -17,8 +22,8 @@ describe("DatePicker", () => {
     await tabs(app, 5);
     await app.keyboard.press("right");
     await app.keyboard.press("enter");
-    await app.waitFor('text:date="2026-12-06"');
-    await app.waitFor("text:2026-12-06");
+    await app.waitFor(`text:date="${day(1)}"`);
+    await app.waitFor(`text:${day(1)}`);
     await app.waitFor("text:5", { state: "gone" });
   });
 });

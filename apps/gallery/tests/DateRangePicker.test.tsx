@@ -1,6 +1,11 @@
 import { describe, expect, open, test } from "nsh/test";
 
 const opts = (only: string) => ({ platform: "macos" as const, width: 900, height: 1400, storage: { only } });
+const day = (n: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
 const tabs = async (app: any, n: number) => { for (let i = 0; i < n; i++) await app.keyboard.press("tab"); };
 
 describe("DateRangePicker", () => {
@@ -19,7 +24,7 @@ describe("DateRangePicker", () => {
     await app.keyboard.press("right");
     await app.keyboard.press("right");
     await app.keyboard.press("enter");
-    await app.waitFor('text:span=["2026-12-05","2026-12-07"]');
-    await app.waitFor("text:2026-12-05 – 2026-12-07");
+    await app.waitFor(`text:span=["${day(0)}","${day(2)}"]`);
+    await app.waitFor(`text:${day(0)} – ${day(2)}`);
   });
 });

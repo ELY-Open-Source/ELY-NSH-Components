@@ -62,20 +62,20 @@
       "name": "Dialog open and close",
       "component": "Dialog",
       "entry": "App.tsx",
-      "steps": "for (let i = 0; i < 10; i++) { await app.press('role:button[ENVELOPE]'); await app.waitFor('text:Envelope'); await app.wait(400); await app.back(); await app.waitFor('text:Envelope', { state: 'gone' }); await app.wait(400); }",
+      "steps": "for (let i = 0; i < 10; i++) { await app.press('role:button[Bounce]'); await app.waitFor('text:Bounce session'); await app.wait(400); await app.back(); await app.waitFor('text:Bounce session', { state: 'gone' }); await app.wait(400); }",
       "web": [
         {
           "repeat": 10,
           "do": [
             {
-              "tap": "text:ENVELOPE",
-              "expect": "text:Envelope"
+              "tap": "text:BOUNCE",
+              "expect": "text:Bounce session"
             },
             {
               "wait": 400
             },
             {
-              "dismiss": "text:Envelope"
+              "dismiss": "text:Bounce session"
             },
             {
               "wait": 400

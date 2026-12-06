@@ -1,4 +1,4 @@
-//! Toast: a short notice at the screen's edge that leaves after its time; its dismiss or Escape sends it sooner.
+//! Toast: a short notice at the screen's edge that leaves after its time; its dismiss or Escape sends it sooner. Snackbar sits bottom center everywhere.
 
 use std::time::Duration;
 
@@ -13,12 +13,13 @@ use nsh_core::{
 };
 
 use super::{
+    button::{ButtonVariant, button},
     icon_button::{IconButtonVariant, icon_button},
     tokens::{LINE, RADIUS, SPACE, SPACE_SMALL, Size},
     typography::body,
 };
 use crate::{
-    copy,
+    alias, copy,
     headless::{
         intent::{region, secondary},
         motion::{ENTER_MS, SETTLE_MS},
@@ -33,6 +34,8 @@ pub enum ToastVariant {
     Default,
     /// An LED lit in the accent.
     Accent,
+    /// Bottom center on every screen (Snackbar).
+    Snackbar,
 }
 
 /// The props of [`Toast`].
@@ -50,6 +53,9 @@ pub struct ToastProps {
     /// The look.
     #[prop(default)]
     pub variant: Prop<ToastVariant>,
+    /// The words of its one action, pressed before it leaves (`Undo`); empty shows none.
+    #[prop(default)]
+    pub action: Prop<SharedString>,
 }
 
 /// The events of a [`Toast`].
@@ -57,6 +63,8 @@ pub struct ToastProps {
 pub enum ToastEvent {
     /// Its time ran out, or it was dismissed: set `open` false.
     Close,
+    /// Its action was pressed; it leaves as after a dismiss.
+    Action,
 }
 
 /// How often the lifecycle advances while a toast is mounted.
@@ -77,7 +85,7 @@ fn timeout(ms: u32) -> ToastOptions {
     ToastOptions::timeout(Some(Duration::from_millis(u64::from(ms.max(1000)))))
 }
 
-/// Bottom right on desktops, bottom center across the width on phones; the lifecycle ticks only while a toast is mounted.
+/// Bottom right on desktops (bottom center for a snackbar), bottom center across the width on phones; the lifecycle ticks only while a toast is mounted.
 #[component]
 pub fn Toast(props: ToastProps, cx: Scope<ToastEvent>) -> impl IntoElement {
     let manager = stored(ToastManager::<u64, SharedString>::new(motion()));
@@ -128,6 +136,7 @@ pub fn Toast(props: ToastProps, cx: Scope<ToastEvent>) -> impl IntoElement {
                     *c
                 });
                 let message = props.message.get();
+                announce_for_accessibility(message.to_string());
                 manager.with(|m| m.push(id, message, timeout(props.duration.get()), now()));
                 sync();
                 start();
@@ -139,19 +148,12 @@ pub fn Toast(props: ToastProps, cx: Scope<ToastEvent>) -> impl IntoElement {
     });
     let lit = move || props.variant.get() == ToastVariant::Accent;
     let desktop = is_desktop();
+    let corner = desktop && props.variant.get_untracked() != ToastVariant::Snackbar;
     let item = move |item: ReadSignal<(u64, SharedString, ToastTransitionStatus)>| {
         region(
             nsh_base::toast()
                 .transition_status(move || item.get().2)
                 .swipe_direction(None::<SwipeDirection>)
-                .accessibility_label(move || {
-                    let (id, words, _) = item.get();
-                    Some(if id == current.with(|c| *c) {
-                        props.message.get()
-                    } else {
-                        words
-                    })
-                })
                 .on_dismiss_request(move || dismiss(item.get_untracked().0))
                 .flex_row()
                 .items_center()
@@ -200,6 +202,22 @@ pub fn Toast(props: ToastProps, cx: Scope<ToastEvent>) -> impl IntoElement {
                     })
                     .flex_1(),
                 )
+                .child(when(
+                    move || !props.action.get().is_empty(),
+                    move || {
+                        button()
+                            .label(props.action)
+                            .variant(ButtonVariant::Ghost)
+                            .size(Size::Small)
+                            .on_press(move || {
+                                let (id, _, status) = item.get_untracked();
+                                if status != ToastTransitionStatus::Ending {
+                                    cx.emit(ToastEvent::Action);
+                                    dismiss(id)
+                                }
+                            })
+                    },
+                ))
                 .child(secondary(
                     icon_button()
                         .variant(IconButtonVariant::Close)
@@ -215,7 +233,7 @@ pub fn Toast(props: ToastProps, cx: Scope<ToastEvent>) -> impl IntoElement {
         move || {
             let stack = toast_stack()
                 .motion(motion())
-                .placement(if desktop {
+                .placement(if corner {
                     Anchor::BottomRight
                 } else {
                     Anchor::BottomCenter
@@ -234,12 +252,20 @@ pub fn Toast(props: ToastProps, cx: Scope<ToastEvent>) -> impl IntoElement {
                 .bottom_0()
                 .p(SPACE)
                 .pb(move || px(safe_area().bottom.0 + SPACE.0))
-                .when(desktop, |o| o.items_end())
+                .when(corner, |o| o.items_end())
+                .when(desktop && !corner, |o| o.items_center())
                 .pointer_events(PointerEvents::BoxNone)
                 .child(stack)
         },
     ))
 }
+
+alias!(
+    Toast,
+    ToastVariant::Snackbar,
+    #[doc = "A short notice bottom center with one action, such as Undo."]
+    Snackbar
+);
 
 #[cfg(test)]
 mod tests {

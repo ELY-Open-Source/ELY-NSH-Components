@@ -17,20 +17,20 @@ describe("pointer", () => {
   test("the dialog opens and Escape closes it on a desktop", async () => {
     const app = await openOn("desktop", "./App.tsx", { width: 1200, height: 800 });
     if (!app) return;
-    await app.press("role:button[ENVELOPE]");
-    await app.waitFor("text:Envelope");
-    expect(app.shows("label:ATTACK")).toBe(true);
+    await app.press("role:button[Bounce]");
+    await app.waitFor("text:Bounce session");
+    expect(app.shows("text:Bounce Night drive to a single stereo file.")).toBe(true);
     await app.keyboard.press("escape");
-    await app.waitFor("text:Envelope", { state: "gone" });
+    await app.waitFor("text:Bounce session", { state: "gone" });
   });
 
   test("a phone's dialog sheet closes when swiped down", async () => {
     const app = await openOn("phone", "./App.tsx");
     if (!app) return;
-    await app.press("role:button[ENVELOPE]");
-    await app.waitFor("text:Envelope");
-    await app.drag("text:Envelope", { x: 0, y: 200 });
-    await app.waitFor("text:Envelope", { state: "gone" });
+    await app.press("role:button[Bounce]");
+    await app.waitFor("text:Bounce session");
+    await app.drag("text:Bounce session", { x: 0, y: 200 });
+    await app.waitFor("text:Bounce session", { state: "gone" });
   });
 
   test("a fader's cap follows the finger one to one", async () => {

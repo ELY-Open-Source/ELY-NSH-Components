@@ -830,6 +830,7 @@
     "name": "Alert",
     "domain": "通用",
     "deps": [
+      "Button",
       "IconButton"
     ],
     "alias_of": null,
@@ -842,6 +843,7 @@
     "name": "Toast",
     "domain": "通用",
     "deps": [
+      "Button",
       "IconButton"
     ],
     "alias_of": null,
@@ -1971,11 +1973,231 @@
     "id": "0181",
     "name": "Dialog",
     "domain": "通用",
-    "deps": [],
+    "deps": [
+      "Button",
+      "IconButton"
+    ],
     "alias_of": null,
     "source": "crates/ely-nsh/src/style/dialog.rs",
     "demo": "apps/gallery/demos/Dialog.tsx",
-    "test": null
+    "test": "apps/gallery/tests/Dialog.test.tsx"
+  },
+  {
+    "id": "0182",
+    "name": "AlertDialog",
+    "domain": "通用",
+    "deps": [
+      "Button",
+      "IconButton"
+    ],
+    "alias_of": "Dialog",
+    "source": "crates/ely-nsh/src/style/dialog.rs",
+    "demo": "apps/gallery/demos/AlertDialog.tsx",
+    "test": "apps/gallery/tests/AlertDialog.test.tsx"
+  },
+  {
+    "id": "0183",
+    "name": "Drawer",
+    "domain": "通用",
+    "deps": [
+      "Button",
+      "IconButton"
+    ],
+    "alias_of": "Dialog",
+    "source": "crates/ely-nsh/src/style/dialog.rs",
+    "demo": "apps/gallery/demos/Drawer.tsx",
+    "test": "apps/gallery/tests/Drawer.test.tsx"
+  },
+  {
+    "id": "0184",
+    "name": "Sheet",
+    "domain": "通用",
+    "deps": [
+      "Button",
+      "IconButton"
+    ],
+    "alias_of": "Dialog",
+    "source": "crates/ely-nsh/src/style/dialog.rs",
+    "demo": "apps/gallery/demos/Sheet.tsx",
+    "test": "apps/gallery/tests/Sheet.test.tsx"
+  },
+  {
+    "id": "0185",
+    "name": "ActionSheet",
+    "domain": "通用",
+    "deps": [
+      "Button",
+      "Dialog",
+      "ScrollArea"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/action_sheet.rs",
+    "demo": "apps/gallery/demos/ActionSheet.tsx",
+    "test": "apps/gallery/tests/ActionSheet.test.tsx"
+  },
+  {
+    "id": "0186",
+    "name": "Popover",
+    "domain": "通用",
+    "deps": [
+      "Button"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/popover.rs",
+    "demo": "apps/gallery/demos/Popover.tsx",
+    "test": "apps/gallery/tests/Popover.test.tsx"
+  },
+  {
+    "id": "0187",
+    "name": "HoverCard",
+    "domain": "通用",
+    "deps": [
+      "Button"
+    ],
+    "alias_of": "Popover",
+    "source": "crates/ely-nsh/src/style/popover.rs",
+    "demo": "apps/gallery/demos/HoverCard.tsx",
+    "test": "apps/gallery/tests/HoverCard.test.tsx"
+  },
+  {
+    "id": "0188",
+    "name": "Lightbox",
+    "domain": "通用",
+    "deps": [
+      "Dialog",
+      "IconButton",
+      "Image"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/lightbox.rs",
+    "demo": "apps/gallery/demos/Lightbox.tsx",
+    "test": "apps/gallery/tests/Lightbox.test.tsx"
+  },
+  {
+    "id": "0189",
+    "name": "FullscreenModal",
+    "domain": "通用",
+    "deps": [
+      "Button",
+      "IconButton"
+    ],
+    "alias_of": "Dialog",
+    "source": "crates/ely-nsh/src/style/dialog.rs",
+    "demo": "apps/gallery/demos/FullscreenModal.tsx",
+    "test": "apps/gallery/tests/FullscreenModal.test.tsx"
+  },
+  {
+    "id": "0190",
+    "name": "Notification",
+    "domain": "通用",
+    "deps": [
+      "Button",
+      "IconButton"
+    ],
+    "alias_of": "Alert",
+    "source": "crates/ely-nsh/src/style/alert.rs",
+    "demo": "apps/gallery/demos/Notification.tsx",
+    "test": "apps/gallery/tests/Notification.test.tsx"
+  },
+  {
+    "id": "0191",
+    "name": "NotificationCenter",
+    "domain": "通用",
+    "deps": [
+      "Alert",
+      "Button"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/notification_center.rs",
+    "demo": "apps/gallery/demos/NotificationCenter.tsx",
+    "test": "apps/gallery/tests/NotificationCenter.test.tsx"
+  },
+  {
+    "id": "0192",
+    "name": "Banner",
+    "domain": "通用",
+    "deps": [
+      "Button",
+      "IconButton"
+    ],
+    "alias_of": "Alert",
+    "source": "crates/ely-nsh/src/style/alert.rs",
+    "demo": "apps/gallery/demos/Banner.tsx",
+    "test": "apps/gallery/tests/Banner.test.tsx"
+  },
+  {
+    "id": "0193",
+    "name": "Snackbar",
+    "domain": "通用",
+    "deps": [
+      "Button",
+      "IconButton"
+    ],
+    "alias_of": "Toast",
+    "source": "crates/ely-nsh/src/style/toast.rs",
+    "demo": "apps/gallery/demos/Snackbar.tsx",
+    "test": "apps/gallery/tests/Snackbar.test.tsx"
+  },
+  {
+    "id": "0194",
+    "name": "Coachmark",
+    "domain": "通用",
+    "deps": [
+      "Button"
+    ],
+    "alias_of": "Popover",
+    "source": "crates/ely-nsh/src/style/popover.rs",
+    "demo": "apps/gallery/demos/Coachmark.tsx",
+    "test": "apps/gallery/tests/Coachmark.test.tsx"
+  },
+  {
+    "id": "0195",
+    "name": "Tour",
+    "domain": "通用",
+    "deps": [
+      "Button"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/tour.rs",
+    "demo": "apps/gallery/demos/Tour.tsx",
+    "test": "apps/gallery/tests/Tour.test.tsx"
+  },
+  {
+    "id": "0196",
+    "name": "Callout",
+    "domain": "通用",
+    "deps": [
+      "Button"
+    ],
+    "alias_of": "Popover",
+    "source": "crates/ely-nsh/src/style/popover.rs",
+    "demo": "apps/gallery/demos/Callout.tsx",
+    "test": "apps/gallery/tests/Callout.test.tsx"
+  },
+  {
+    "id": "0197",
+    "name": "InlineConfirm",
+    "domain": "通用",
+    "deps": [
+      "Button"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/inline_confirm.rs",
+    "demo": "apps/gallery/demos/InlineConfirm.tsx",
+    "test": "apps/gallery/tests/InlineConfirm.test.tsx"
+  },
+  {
+    "id": "0198",
+    "name": "Overlay",
+    "domain": "通用",
+    "deps": [
+      "Button",
+      "IconButton"
+    ],
+    "alias_of": "Dialog",
+    "source": "crates/ely-nsh/src/style/dialog.rs",
+    "demo": "apps/gallery/demos/Overlay.tsx",
+    "test": "apps/gallery/tests/Overlay.test.tsx"
   },
   {
     "id": "0199",
