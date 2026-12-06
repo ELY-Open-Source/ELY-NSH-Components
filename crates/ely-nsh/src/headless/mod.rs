@@ -1,6 +1,7 @@
 //! The headless layer: state, behavior and accessibility, with no look.
 
 pub mod board;
+pub mod clock;
 pub mod codes;
 pub mod dialog;
 pub mod diff;
@@ -15,4 +16,5 @@ pub mod number;
 pub mod oscilloscope;
 pub mod press;
 pub mod range;
+pub mod schedule;
 pub mod tags;

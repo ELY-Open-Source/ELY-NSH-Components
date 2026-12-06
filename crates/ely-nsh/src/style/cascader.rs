@@ -92,6 +92,7 @@ pub fn Cascader(props: CascaderProps, cx: Scope<CascaderEvent>) -> impl IntoElem
         shown,
         move || props.value.get().is_empty(),
         || false,
+        || false,
         props.size,
         props.disabled,
     )

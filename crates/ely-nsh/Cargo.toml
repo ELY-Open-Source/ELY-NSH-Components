@@ -17,6 +17,10 @@ barcoders = { version = "2", default-features = false, features = ["std"] }
 imara-diff = "0.2"
 serde = "1"
 serde_json = { version = "1", features = ["raw_value"] }
+# Dates of the T5.17 components: the chrono NSH's calendar uses.
+chrono = { version = "0.4.45", default-features = false, features = ["std", "clock"] }
+# TimezonePicker: the IANA zones and their offsets.
+chrono-tz = "0.10"
 
 # Omarchy theme switches (A50); the version NSH's own workspace uses.
 [target.'cfg(target_os = "linux")'.dependencies]

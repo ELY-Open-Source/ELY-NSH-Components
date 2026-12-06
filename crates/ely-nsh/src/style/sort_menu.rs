@@ -57,6 +57,7 @@ pub fn SortMenu(props: SortMenuProps, cx: Scope<SortMenuEvent>) -> impl IntoElem
         move || props.value.get(),
         move || props.value.with(|v| v.is_empty()),
         || false,
+        || false,
         props.size,
         props.disabled,
     )

@@ -9,6 +9,7 @@ pub mod omarchy;
 pub mod style;
 
 pub use style::{
+    agenda_view::{AgendaView, AgendaViewEvent, AgendaViewProps},
     alert::{Alert, AlertEvent, AlertProps, AlertVariant},
     aspect_ratio::{AspectRatio, AspectRatioProps},
     avatar::{Avatar, AvatarProps},
@@ -21,6 +22,7 @@ pub use style::{
         LoadingButton,
     },
     button_group::{ButtonGroup, ButtonGroupProps, ButtonGroupVariant, GroupAxis},
+    calendar::{Calendar, CalendarEvent, CalendarProps, CalendarVariant},
     card::{Card, CardProps, CardVariant, Frame, Panel},
     card_grid::{CardGrid, CardGridEvent, CardGridItem, CardGridProps, CardGridVariant, Masonry},
     cascader::{Cascader, CascaderEvent, CascaderProps, CascaderVariant},
@@ -37,9 +39,14 @@ pub use style::{
     consent_form::{ConsentForm, ConsentFormEvent, ConsentFormProps},
     container::{Container, ContainerProps},
     copy_button::{CopyButton, CopyButtonEvent, CopyButtonProps, CopyButtonVariant},
+    countdown::{Countdown, CountdownEvent, CountdownProps},
     counter::{Counter, CounterProps},
     data_table::{
         DataTable, DataTableEvent, DataTableProps, DataTableVariant, EditableTable, VirtualTable,
+    },
+    date_picker::{
+        DatePicker, DatePickerEvent, DatePickerProps, DatePickerVariant, DateRangePicker,
+        DateTimePicker,
     },
     description_list::{
         DescriptionItem, DescriptionList, DescriptionListProps, DescriptionListVariant,
@@ -87,6 +94,9 @@ pub use style::{
     logo::{Logo, LogoProps},
     masked_input::{MaskedInput, MaskedInputEvent, MaskedInputProps, MaskedInputVariant},
     menu_item::{MenuItem, MenuItemEvent, MenuItemProps},
+    month_picker::{
+        MonthPicker, MonthPickerEvent, MonthPickerProps, MonthPickerVariant, YearPicker,
+    },
     nav_item::{NavItem, NavItemEvent, NavItemProps},
     number_display::{MonoReadout, NumberDisplay, NumberDisplayProps, NumberDisplayVariant},
     number_field::{
@@ -147,7 +157,9 @@ pub use style::{
         TextFieldProps, TextFieldVariant, UrlField,
     },
     themes::Themes,
+    time_picker::{TimePicker, TimePickerEvent, TimePickerProps},
     timeline::{Timeline, TimelineEntry, TimelineProps, TimelineVariant},
+    timezone_picker::{TimezonePicker, TimezonePickerEvent, TimezonePickerProps},
     toast::{Toast, ToastEvent, ToastProps, ToastVariant},
     toggle_button::{ToggleButton, ToggleButtonEvent, ToggleButtonProps, ToggleButtonVariant},
     tooltip::{Tooltip, TooltipProps},
@@ -157,6 +169,7 @@ pub use style::{
     tree_table::{TreeTable, TreeTableEvent, TreeTableNode, TreeTableProps, TreeTableVariant},
     validation_summary::{ValidationSummary, ValidationSummaryEvent, ValidationSummaryProps},
     video_frame::{VideoFrame, VideoFrameEvent, VideoFrameProps},
+    week_view::{DayView, WeekView, WeekViewEvent, WeekViewProps, WeekViewVariant},
 };
 
 use nsh_core::prelude::*;
@@ -332,5 +345,17 @@ fn native(registry: &mut Registry) {
         .register::<DiffViewer>()
         .register::<JsonViewer>()
         .register::<LogViewer>()
-        .register::<GanttChart>();
+        .register::<GanttChart>()
+        .register::<Calendar>()
+        .register::<Countdown>()
+        .register::<TimezonePicker>()
+        .register::<AgendaView>()
+        .register::<WeekView>()
+        .register::<DayView>()
+        .register::<MonthPicker>()
+        .register::<YearPicker>()
+        .register::<DatePicker>()
+        .register::<DateRangePicker>()
+        .register::<DateTimePicker>()
+        .register::<TimePicker>();
 }

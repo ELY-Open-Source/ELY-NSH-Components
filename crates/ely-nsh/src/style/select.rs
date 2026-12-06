@@ -67,11 +67,12 @@ pub(crate) fn list_classes(desktop: bool) -> (&'static str, &'static str) {
     ("p-1 border border-border bg-popover rounded-lg", row)
 }
 
-/// The closed face of a choice: the shown text (muted while `empty`), a chevron at its end; `native` draws an underline.
+/// The closed face of a choice: the shown text (muted while `empty`, monospace while `mono`), a chevron at its end; `native` draws an underline.
 pub(crate) fn trigger(
     shown: impl Fn() -> SharedString + Copy + 'static,
     empty: impl Fn() -> bool + Copy + 'static,
     native: impl Fn() -> bool + Copy + 'static,
+    mono: impl Fn() -> bool + Copy + 'static,
     size: Prop<Size>,
     disabled: Prop<bool>,
 ) -> nsh_base::ButtonElement {
@@ -97,7 +98,7 @@ pub(crate) fn trigger(
             text(shown)
                 .flex_1()
                 .font_family(move || {
-                    if native() {
+                    if mono() {
                         FONT_MONO.family
                     } else {
                         FONT_SANS.family
@@ -144,6 +145,7 @@ pub fn Select(props: SelectProps, cx: Scope<SelectEvent>) -> impl IntoElement {
     let trigger = trigger(
         shown,
         move || props.value.get().is_empty(),
+        native,
         native,
         props.size,
         props.disabled,

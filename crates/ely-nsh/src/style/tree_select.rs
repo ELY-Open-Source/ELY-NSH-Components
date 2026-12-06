@@ -133,6 +133,7 @@ pub fn TreeSelect(props: TreeSelectProps, cx: Scope<TreeSelectEvent>) -> impl In
         shown,
         move || props.value.get().is_empty(),
         path_look,
+        path_look,
         props.size,
         props.disabled,
     )

@@ -126,7 +126,6 @@ pub const KANBAN_MOVE_RIGHT: &str = "Move right";
 pub const KANBAN_MOVED: &str = "Moved {card} to {column}";
 pub const FEED_LOAD_MORE: &str = "Load more";
 pub const FEED_LOADING: &str = "Loading";
-
 pub const STAT_UP: &str = "Up {n}";
 pub const STAT_DOWN: &str = "Down {n}";
 pub const STAT_FLAT: &str = "Flat {n}";
@@ -148,3 +147,48 @@ pub const GANTT_INVALID: &str = "Invalid days for {task}: {start} to {end} of {d
 pub const GANTT_TODAY_INVALID: &str = "Today {today} is past day {days}";
 pub const GANTT_TOO_LONG: &str = "Chart spans {days} days, limit {max}";
 pub const GANTT_DAY: &str = "D{n}";
+
+pub const CALENDAR_PREVIOUS: &str = "Previous month";
+pub const CALENDAR_NEXT: &str = "Next month";
+pub const MONTHS: [&str; 12] = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+];
+pub const MONTHS_SHORT: [&str; 12] = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+pub const WEEKDAYS: [&str; 7] = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+pub const DATE_PICKER_PLACEHOLDER: &str = "Select date";
+pub const DATE_RANGE_PLACEHOLDER: &str = "Select dates";
+pub const DATE_TIME_PLACEHOLDER: &str = "Select date and time";
+pub const DATE_TIME_TIME: &str = "Time";
+pub const MONTH_PICKER_PREVIOUS: &str = "Previous year";
+pub const MONTH_PICKER_NEXT: &str = "Next year";
+pub const YEAR_PICKER_PREVIOUS: &str = "Previous years";
+pub const YEAR_PICKER_NEXT: &str = "Next years";
+pub const WEEK_VIEW_EVENT: &str = "{title}, {day}, {start} to {end}";
+pub const WEEK_VIEW_NOW: &str = "Now";
+pub const SCHEDULE_INVALID: &str = "Events without a valid time span: {n}";
+pub const AGENDA_EMPTY: &str = "No events";
+pub const AGENDA_TODAY: &str = "Today";
+pub const AGENDA_EVENT: &str = "{start}, {title}";
+pub const TIMEZONE_LABEL: &str = "Timezone";
+pub const COUNTDOWN_DAYS: &str = "Days";
+pub const COUNTDOWN_HOURS: &str = "Hours";
+pub const COUNTDOWN_MINUTES: &str = "Min";
+pub const COUNTDOWN_SECONDS: &str = "Sec";
+pub const COUNTDOWN_LEFT: &str = "Days {d}, hours {h}, minutes {m}, seconds {s}";
+pub const COUNTDOWN_DONE: &str = "Time is up";
+
+pub const WEEK_VIEW_BAD_START: &str = "Start date {start} is not a valid date";
+pub const WEEK_VIEW_BAD_HOURS: &str = "Hours {first} to {last} are not valid";

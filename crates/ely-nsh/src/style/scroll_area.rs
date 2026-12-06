@@ -11,7 +11,7 @@ pub enum ScrollAreaVariant {
     /// It scrolls down.
     #[default]
     Vertical,
-    /// It scrolls across.
+    /// It scrolls across, as tall as its content.
     Horizontal,
 }
 
@@ -41,21 +41,38 @@ pub fn ScrollArea(props: ScrollAreaProps) -> impl IntoElement {
             b.size.height.0
         }
     };
+    let cross = signal(0.0_f32);
     let stop = move || !props.label.get().is_empty() && overflows(viewport.get(), content.get());
-    let area = scroll()
-        .flex_1()
-        .min_h(px(0.0))
-        .w_full()
+    let area = scroll().w_full();
+    // Across, it is as tall as its content; down, it fills its place.
+    let area = if across {
+        area.h(move || px(cross.get()))
+    } else {
+        area.flex_1().min_h(px(0.0))
+    };
+    let area = area
         .role(AccessibilityRole::Region)
         .label(props.label)
         .focusable(stop)
         .on_layout(move |b: &Bounds<Points>| viewport.set(extent(b)))
         .focus(|s| focus_inset(s, theme().ring));
     let area = if across { area.horizontal() } else { area };
-    let held = view()
-        .on_layout(move |b: &Bounds<Points>| content.set(extent(b)))
+    // Measured from a wrapper that keeps its natural size, so the area's own height never feeds back into it.
+    let inner = view()
+        .on_layout(move |b: &Bounds<Points>| {
+            content.set(extent(b));
+            cross.set(b.size.height.0);
+        })
         .child(props.children);
-    let held = if across { held.flex_row() } else { held };
+    let held = if across {
+        // At least as wide as the viewport, so content that fits fills it.
+        view()
+            .flex_row()
+            .items_start()
+            .child(inner.flex_row().min_w(move || px(viewport.get())))
+    } else {
+        view().child(inner)
+    };
     area.child(held)
 }
 

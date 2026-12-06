@@ -1756,6 +1756,136 @@
     "test": null
   },
   {
+    "id": "0199",
+    "name": "Calendar",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/calendar.rs",
+    "demo": "apps/gallery/demos/Calendar.tsx",
+    "test": "apps/gallery/tests/Calendar.test.tsx"
+  },
+  {
+    "id": "0200",
+    "name": "DatePicker",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/date_picker.rs",
+    "demo": "apps/gallery/demos/DatePicker.tsx",
+    "test": "apps/gallery/tests/DatePicker.test.tsx"
+  },
+  {
+    "id": "0201",
+    "name": "DateRangePicker",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "DatePicker",
+    "source": "crates/ely-nsh/src/style/date_picker.rs",
+    "demo": "apps/gallery/demos/DateRangePicker.tsx",
+    "test": "apps/gallery/tests/DateRangePicker.test.tsx"
+  },
+  {
+    "id": "0202",
+    "name": "TimePicker",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/time_picker.rs",
+    "demo": "apps/gallery/demos/TimePicker.tsx",
+    "test": "apps/gallery/tests/TimePicker.test.tsx"
+  },
+  {
+    "id": "0203",
+    "name": "DateTimePicker",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "DatePicker",
+    "source": "crates/ely-nsh/src/style/date_picker.rs",
+    "demo": "apps/gallery/demos/DateTimePicker.tsx",
+    "test": "apps/gallery/tests/DateTimePicker.test.tsx"
+  },
+  {
+    "id": "0204",
+    "name": "MonthPicker",
+    "domain": "通用",
+    "deps": [
+      "IconButton"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/month_picker.rs",
+    "demo": "apps/gallery/demos/MonthPicker.tsx",
+    "test": "apps/gallery/tests/MonthPicker.test.tsx"
+  },
+  {
+    "id": "0205",
+    "name": "YearPicker",
+    "domain": "通用",
+    "deps": [
+      "IconButton"
+    ],
+    "alias_of": "MonthPicker",
+    "source": "crates/ely-nsh/src/style/month_picker.rs",
+    "demo": "apps/gallery/demos/YearPicker.tsx",
+    "test": "apps/gallery/tests/YearPicker.test.tsx"
+  },
+  {
+    "id": "0206",
+    "name": "WeekView",
+    "domain": "通用",
+    "deps": [
+      "ScrollArea"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/week_view.rs",
+    "demo": "apps/gallery/demos/WeekView.tsx",
+    "test": "apps/gallery/tests/WeekView.test.tsx"
+  },
+  {
+    "id": "0207",
+    "name": "DayView",
+    "domain": "通用",
+    "deps": [
+      "ScrollArea"
+    ],
+    "alias_of": "WeekView",
+    "source": "crates/ely-nsh/src/style/week_view.rs",
+    "demo": "apps/gallery/demos/DayView.tsx",
+    "test": "apps/gallery/tests/DayView.test.tsx"
+  },
+  {
+    "id": "0208",
+    "name": "AgendaView",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/agenda_view.rs",
+    "demo": "apps/gallery/demos/AgendaView.tsx",
+    "test": "apps/gallery/tests/AgendaView.test.tsx"
+  },
+  {
+    "id": "0209",
+    "name": "TimezonePicker",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/timezone_picker.rs",
+    "demo": "apps/gallery/demos/TimezonePicker.tsx",
+    "test": "apps/gallery/tests/TimezonePicker.test.tsx"
+  },
+  {
+    "id": "0210",
+    "name": "Countdown",
+    "domain": "通用",
+    "deps": [
+      "Counter"
+    ],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/countdown.rs",
+    "demo": "apps/gallery/demos/Countdown.tsx",
+    "test": "apps/gallery/tests/Countdown.test.tsx"
+  },
+  {
     "id": "0301",
     "name": "Knob",
     "domain": "硬件控件",
