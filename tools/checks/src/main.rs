@@ -192,7 +192,19 @@ fn check(root: &Path) -> Result<bool, String> {
     Ok(passed && pairs.is_empty())
 }
 
+/// The stack syn's recursive parser gets: the crate's registry is one method chain of every component, deeper than a main thread's 1 MB.
+const STACK: usize = 256 * 1024 * 1024;
+
 fn main() -> ExitCode {
+    std::thread::Builder::new()
+        .stack_size(STACK)
+        .spawn(run)
+        .expect("checker thread")
+        .join()
+        .expect("checker thread panicked")
+}
+
+fn run() -> ExitCode {
     let root = root();
     let command = std::env::args().nth(1).unwrap_or_default();
     let result = match command.as_str() {

@@ -1,6 +1,7 @@
 import { type JSX, mount, signal, Storage, View } from "nsh";
 import {
-  AreaChart, BarChart, BubbleChart, DonutChart, Heatmap, LineChart, PieChart, RadarChart, ScatterChart, StackedBarChart,
+  AreaChart, BarChart, BoxPlot, BubbleChart, CandlestickChart, ChartLegend, ChartTooltip, DonutChart, FunnelChart, GaugeChart,
+  Heatmap, Histogram, LineChart, PieChart, RadarChart, SankeyChart, ScatterChart, Sparkline, StackedBarChart, Treemap,
 } from "ely-nsh";
 
 // Test-only probes; storage `only` mounts one, so Tab lands on it first.
@@ -61,10 +62,26 @@ function Fixture() {
     ["LineShrink", () => <LineShrink />],
     ["LineEmpty", () => <LineEmpty />],
     ["PieGone", () => <PieGone />],
-    ["DonutHuge", () => <DonutChart label="Probe donut" slices={[{ name: "Probe x", value: 1e308 }, { name: "Probe y", value: 1e308 }]} />],
+    ["DonutHuge", () => <DonutChart label="Probe donut" slices={[{ name: "Probe x", value: 1e150 }, { name: "Probe y", value: 1e150 }]} />],
+    ["DonutOver", () => <DonutChart label="Probe donut" slices={[{ name: "Probe x", value: 1e308 }, { name: "Probe y", value: 1e308 }]} />],
     ["HeatDup", () => <Heatmap label="Probe heat" rows={["Probe r", "Probe r"]} columns={["Probe c", "Probe c"]} values={[1, 2, 3, 4]} />],
     ["PieZero", () => <PieChart label="Probe pie" slices={[1, 0, 0, 1, 1].map((value, i) => ({ name: `Probe ${i}`, value }))} />],
     ["RadarChart", () => <RadarChart label="Probe radar" axes={["Probe sub", "Probe mid", "Probe air"]} series={[{ name: "Probe mix", values: [7, 5, 4] }]} />],
+    ["BoxPlot", () => <BoxPlot label="Probe box" groups={[{ name: "Probe g", values: [1, 2, 3, 4, 5, 6, 7, 8, 100] }]} />],
+    ["BoxBad", () => <BoxPlot label="Probe box" groups={[{ name: "Probe g", values: [] }]} />],
+    ["CandlestickChart", () => <CandlestickChart label="Probe candles" candles={[{ date: "Probe d", open: 2, high: 3, low: 1, close: 2.5 }]} />],
+    ["CandleBad", () => <CandlestickChart label="Probe candles" candles={[{ date: "Probe d", open: 2, high: 1.5, low: 1, close: 1.2 }]} />],
+    ["Histogram", () => <Histogram label="Probe bins" values={[0, 1, 2, 3, 4, 10]} bins={5} />],
+    ["HistBad", () => <Histogram label="Probe bins" values={[1, Number.NaN]} />],
+    ["Treemap", () => <Treemap label="Probe tiles" items={[{ name: "Probe big", value: 3 }, { name: "Probe small", value: 1 }]} />],
+    ["TreemapBad", () => <Treemap label="Probe tiles" items={[{ name: "Probe neg", value: -1 }]} />],
+    ["SankeyChart", () => <SankeyChart label="Probe flows" nodes={["Probe in", "Probe bus", "Probe out"]} flows={[{ from: 0, to: 1, value: 3 }, { from: 1, to: 2, value: 3 }]} />],
+    ["SankeyLoop", () => <SankeyChart label="Probe flows" nodes={["Probe a", "Probe b"]} flows={[{ from: 0, to: 1, value: 1 }, { from: 1, to: 0, value: 1 }]} />],
+    ["FunnelChart", () => <FunnelChart label="Probe funnel" steps={[{ name: "Probe top", value: 200 }, { name: "Probe end", value: 50 }]} />],
+    ["GaugeChart", () => <GaugeChart label="Probe gauge" value={25} />],
+    ["GaugeBad", () => <GaugeChart label="Probe gauge" value={120} />],
+    ["Sparkline", () => <Sparkline label="Probe spark" values={[3, 1, 5, 4]} />],
+    ["ChartTooltip", () => <ChartTooltip title="Probe tue" items={[{ name: "Probe drums", value: 4 }, { name: "Probe bass", value: 2.5 }]} />],
   ];
   return (
     <View style={{ width: 720 }}>

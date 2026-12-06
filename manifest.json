@@ -2430,6 +2430,106 @@
     "test": "apps/gallery/tests/RadarChart.test.tsx"
   },
   {
+    "id": "0221",
+    "name": "Sparkline",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/sparkline.rs",
+    "demo": "apps/gallery/demos/Sparkline.tsx",
+    "test": "apps/gallery/tests/Sparkline.test.tsx"
+  },
+  {
+    "id": "0222",
+    "name": "Histogram",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "BoxPlot",
+    "source": "crates/ely-nsh/src/style/range_chart.rs",
+    "demo": "apps/gallery/demos/Histogram.tsx",
+    "test": "apps/gallery/tests/Histogram.test.tsx"
+  },
+  {
+    "id": "0223",
+    "name": "BoxPlot",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/range_chart.rs",
+    "demo": "apps/gallery/demos/BoxPlot.tsx",
+    "test": "apps/gallery/tests/BoxPlot.test.tsx"
+  },
+  {
+    "id": "0224",
+    "name": "CandlestickChart",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": "BoxPlot",
+    "source": "crates/ely-nsh/src/style/range_chart.rs",
+    "demo": "apps/gallery/demos/CandlestickChart.tsx",
+    "test": "apps/gallery/tests/CandlestickChart.test.tsx"
+  },
+  {
+    "id": "0225",
+    "name": "Treemap",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/treemap.rs",
+    "demo": "apps/gallery/demos/Treemap.tsx",
+    "test": "apps/gallery/tests/Treemap.test.tsx"
+  },
+  {
+    "id": "0226",
+    "name": "SankeyChart",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/sankey_chart.rs",
+    "demo": "apps/gallery/demos/SankeyChart.tsx",
+    "test": "apps/gallery/tests/SankeyChart.test.tsx"
+  },
+  {
+    "id": "0227",
+    "name": "FunnelChart",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/funnel_chart.rs",
+    "demo": "apps/gallery/demos/FunnelChart.tsx",
+    "test": "apps/gallery/tests/FunnelChart.test.tsx"
+  },
+  {
+    "id": "0228",
+    "name": "GaugeChart",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/gauge_chart.rs",
+    "demo": "apps/gallery/demos/GaugeChart.tsx",
+    "test": "apps/gallery/tests/GaugeChart.test.tsx"
+  },
+  {
+    "id": "0229",
+    "name": "ChartLegend",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/chart_legend.rs",
+    "demo": "apps/gallery/demos/ChartLegend.tsx",
+    "test": "apps/gallery/tests/ChartLegend.test.tsx"
+  },
+  {
+    "id": "0230",
+    "name": "ChartTooltip",
+    "domain": "通用",
+    "deps": [],
+    "alias_of": null,
+    "source": "crates/ely-nsh/src/style/chart_tooltip.rs",
+    "demo": "apps/gallery/demos/ChartTooltip.tsx",
+    "test": "apps/gallery/tests/ChartTooltip.test.tsx"
+  },
+  {
     "id": "0301",
     "name": "Knob",
     "domain": "硬件控件",

@@ -29,6 +29,8 @@ pub use style::{
     card_grid::{CardGrid, CardGridEvent, CardGridItem, CardGridProps, CardGridVariant, Masonry},
     cascader::{Cascader, CascaderEvent, CascaderProps, CascaderVariant},
     chart::ChartSeries,
+    chart_legend::{ChartLegend, ChartLegendEvent, ChartLegendProps},
+    chart_tooltip::{ChartTooltip, ChartTooltipProps},
     checkbox::{Checkbox, CheckboxEvent, CheckboxProps, CheckboxVariant, ToggleChip},
     checkbox_group::{
         CheckCard, CheckboxGroup, CheckboxGroupEvent, CheckboxGroupProps, CheckboxGroupVariant,
@@ -79,7 +81,9 @@ pub use style::{
     },
     form_field::{FormField, FormFieldProps},
     form_wizard::{FormWizard, FormWizardEvent, FormWizardProps},
+    funnel_chart::{FunnelChart, FunnelChartProps},
     gantt_chart::{GanttChart, GanttChartProps, GanttTask},
+    gauge_chart::{GaugeChart, GaugeChartProps},
     glyph::Glyph,
     grid::{Grid, GridProps},
     heatmap::{Heatmap, HeatmapEvent, HeatmapProps},
@@ -145,9 +149,14 @@ pub use style::{
     query_builder::{QueryBuilder, QueryBuilderEvent, QueryBuilderProps, QueryMatch},
     radar_chart::{RadarChart, RadarChartEvent, RadarChartProps},
     radio_group::{RadioCard, RadioGroup, RadioGroupEvent, RadioGroupProps, RadioGroupVariant},
+    range_chart::{
+        BoxGroup, BoxPlot, BoxPlotEvent, BoxPlotProps, BoxPlotVariant, Candle, CandlestickChart,
+        Histogram,
+    },
     rating::{Rating, RatingEvent, RatingProps, RatingVariant},
     relative_time::{RelativeTime, RelativeTimeProps},
     safe_area::{SafeArea, SafeAreaProps},
+    sankey_chart::{SankeyChart, SankeyChartEvent, SankeyChartProps, SankeyFlow},
     scatter_chart::{
         BubbleChart, ChartPoint, ScatterChart, ScatterChartEvent, ScatterChartProps,
         ScatterChartVariant,
@@ -167,6 +176,7 @@ pub use style::{
     slider::{RangeSlider, Slider, SliderEvent, SliderProps, SliderVariant, VerticalSlider},
     sort_menu::{SortMenu, SortMenuEvent, SortMenuProps},
     spacer::{Divider, Spacer, SpacerProps, SpacerVariant},
+    sparkline::{Sparkline, SparklineProps},
     spinner::{Spinner, SpinnerProps},
     split_button::{SplitButton, SplitButtonEvent, SplitButtonProps, SplitButtonVariant},
     stack::{Box, Center, HStack, Stack, StackProps, StackVariant, VStack},
@@ -207,6 +217,7 @@ pub use style::{
     tree::{Tree, TreeEvent, TreeProps, TreeVariant},
     tree_select::{TreeSelect, TreeSelectEvent, TreeSelectProps, TreeSelectVariant},
     tree_table::{TreeTable, TreeTableEvent, TreeTableNode, TreeTableProps, TreeTableVariant},
+    treemap::{Treemap, TreemapEvent, TreemapProps},
     validation_summary::{ValidationSummary, ValidationSummaryEvent, ValidationSummaryProps},
     video_frame::{VideoFrame, VideoFrameEvent, VideoFrameProps},
     week_view::{DayView, WeekView, WeekViewEvent, WeekViewProps, WeekViewVariant},
@@ -251,6 +262,16 @@ fn native(registry: &mut Registry) {
         .register::<BubbleChart>()
         .register::<Heatmap>()
         .register::<RadarChart>()
+        .register::<BoxPlot>()
+        .register::<CandlestickChart>()
+        .register::<Histogram>()
+        .register::<Sparkline>()
+        .register::<Treemap>()
+        .register::<SankeyChart>()
+        .register::<GaugeChart>()
+        .register::<FunnelChart>()
+        .register::<ChartLegend>()
+        .register::<ChartTooltip>()
         .register::<Calendar>()
         .register::<Countdown>()
         .register::<TimezonePicker>()

@@ -52,16 +52,16 @@ pub enum HeatmapEvent {
     Hover(Option<u32>),
 }
 
-/// Why `values` cannot fill `rows` by `columns`: another count, or values that are not finite.
+/// Why `values` cannot fill `rows` by `columns`: another count, or values a chart cannot draw.
 pub fn check_grid(rows: usize, columns: usize, values: &[f64]) -> Result<(), String> {
     if values.len() != rows * columns {
         return Err(copy::HEATMAP_MISMATCH
             .replace("{rows}", &rows.to_string())
             .replace("{columns}", &columns.to_string()));
     }
-    match values.iter().filter(|v| !v.is_finite()).count() {
-        0 => Ok(()),
-        n => Err(copy::CHART_NOT_NUMBER.replace("{n}", &n.to_string())),
+    match crate::headless::chart::invalid(values) {
+        Some(why) => Err(why),
+        None => Ok(()),
     }
 }
 

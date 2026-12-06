@@ -19,4 +19,5 @@ pub mod oscilloscope;
 pub mod press;
 pub mod range;
 pub mod schedule;
+pub mod stats;
 pub mod tags;

@@ -76,16 +76,15 @@ pub enum ScatterChartEvent {
     Hover(Option<u32>),
 }
 
-/// Why `points` cannot be drawn: numbers that are not finite (a scatter ignores sizes).
+/// Why `points` cannot be drawn: numbers a chart cannot draw (a scatter ignores sizes).
 pub fn check_points(points: &[ChartPoint], sized: bool) -> Result<(), String> {
-    let bad = points
+    let values: Vec<f64> = points
         .iter()
         .flat_map(|p| [p.x, p.y].into_iter().chain(sized.then_some(p.size)))
-        .filter(|v| !v.is_finite())
-        .count();
-    match bad {
-        0 => Ok(()),
-        n => Err(copy::CHART_NOT_NUMBER.replace("{n}", &n.to_string())),
+        .collect();
+    match crate::headless::chart::invalid(&values) {
+        Some(why) => Err(why),
+        None => Ok(()),
     }
 }
 

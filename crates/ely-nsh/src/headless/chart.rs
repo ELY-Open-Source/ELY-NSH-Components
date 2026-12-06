@@ -366,18 +366,31 @@ pub fn label_room<S: AsRef<str>>(labels: impl IntoIterator<Item = S>) -> f32 {
     ((widest as f32 * 6.0 + 8.0) / 4.0).ceil() * 4.0
 }
 
-/// The smallest and largest of `values`, widened by one either way when they meet.
+/// Whether `lo` and `hi` are too close for f64 to keep apart in a domain or its labels.
+pub fn meet(lo: f64, hi: f64) -> bool {
+    hi - lo <= lo.abs().max(hi.abs()) * 1e-9
+}
+
+/// How far a domain reaches either way of `v` when its ends meet: one, or a millionth of `v` where one would be absorbed.
+pub fn reach(v: f64) -> f64 {
+    (v.abs() * 1e-6).max(1.0)
+}
+
+/// The smallest and largest of `values`, widened by [`reach`] either way when they [`meet`].
 pub fn extent<'a>(values: impl IntoIterator<Item = &'a f64>) -> [f64; 2] {
     let [lo, hi] = values
         .into_iter()
         .fold([f64::INFINITY, f64::NEG_INFINITY], |[lo, hi], v| {
             [lo.min(*v), hi.max(*v)]
         });
-    match (lo.is_finite(), hi > lo) {
-        (false, _) => [0.0, 1.0],
-        (true, true) => [lo, hi],
-        (true, false) => [lo - 1.0, hi + 1.0],
+    if !lo.is_finite() {
+        return [0.0, 1.0];
     }
+    if meet(lo, hi) {
+        let mid = lo / 2.0 + hi / 2.0;
+        return [mid - reach(mid), mid + reach(mid)];
+    }
+    [lo, hi]
 }
 
 /// A share of a whole as a percent with one decimal at most.
@@ -414,7 +427,33 @@ pub fn percent(part: f64, whole: f64) -> String {
     }
 }
 
-/// Why `series` (name, values) cannot be drawn over `categories` of them: a series of another length, or values that are not finite.
+/// The largest magnitude a chart draws, so sums and spans of its values stay finite (A69).
+pub const MAGNITUDE: f64 = 1e150;
+
+/// Why `values` cannot be drawn: some not finite, or beyond ±[`MAGNITUDE`]; none when every one can.
+pub fn invalid<'a>(values: impl IntoIterator<Item = &'a f64>) -> Option<String> {
+    let (mut wild, mut huge) = (0usize, 0usize);
+    for v in values {
+        if !v.is_finite() {
+            wild += 1;
+        } else if v.abs() > MAGNITUDE {
+            huge += 1;
+        }
+    }
+    if wild > 0 {
+        Some(copy::CHART_NOT_NUMBER.replace("{n}", &wild.to_string()))
+    } else if huge > 0 {
+        Some(
+            copy::CHART_OUT_OF_RANGE
+                .replace("{n}", &huge.to_string())
+                .replace("{max}", &format!("{MAGNITUDE:e}")),
+        )
+    } else {
+        None
+    }
+}
+
+/// Why `series` (name, values) cannot be drawn over `categories` of them: a series of another length, or values a chart cannot draw ([`invalid`]).
 pub fn check(categories: usize, series: &[(&str, &[f64])]) -> Result<(), String> {
     if let Some((name, values)) = series.iter().find(|(_, v)| v.len() != categories) {
         return Err(copy::CHART_MISMATCH
@@ -422,15 +461,10 @@ pub fn check(categories: usize, series: &[(&str, &[f64])]) -> Result<(), String>
             .replace("{n}", &values.len().to_string())
             .replace("{m}", &categories.to_string()));
     }
-    let bad = series
-        .iter()
-        .flat_map(|(_, v)| v.iter())
-        .filter(|v| !v.is_finite())
-        .count();
-    if bad > 0 {
-        return Err(copy::CHART_NOT_NUMBER.replace("{n}", &bad.to_string()));
+    match invalid(series.iter().flat_map(|(_, v)| v.iter())) {
+        Some(why) => Err(why),
+        None => Ok(()),
     }
-    Ok(())
 }
 
 /// What screen readers hear for row `index`: its category and each series' value.
@@ -460,6 +494,41 @@ pub fn extent_with_zero<'a>(values: impl IntoIterator<Item = &'a f64>) -> [f64; 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn values_at_the_bound_draw_and_past_it_are_refused() {
+        assert_eq!(invalid(&[MAGNITUDE, -MAGNITUDE, 0.0]), None);
+        let past = invalid(&[MAGNITUDE * 2.0, 1.0]).unwrap();
+        assert!(past.contains('1'));
+        assert!(
+            invalid(&[f64::NAN, MAGNITUDE * 2.0])
+                .unwrap()
+                .starts_with("Values that are not numbers")
+        );
+        let sum: f64 = std::iter::repeat_n(MAGNITUDE, 1_000_000).sum();
+        assert!(sum.is_finite());
+    }
+
+    #[test]
+    fn every_domain_has_finite_ends_that_stay_apart() {
+        let up = f64::from_bits(MAGNITUDE.to_bits() + 1);
+        for values in [
+            vec![MAGNITUDE, MAGNITUDE],
+            vec![MAGNITUDE, up],
+            vec![-MAGNITUDE, MAGNITUDE],
+            vec![5.0, 5.0],
+            vec![0.0, 0.0],
+        ] {
+            let [lo, hi] = extent(&values);
+            assert!(
+                lo.is_finite() && hi.is_finite() && (hi - lo).is_finite(),
+                "{values:?}"
+            );
+            assert!(!meet(lo, hi), "{values:?} gave {lo}..{hi}");
+            assert!(values.iter().all(|v| (lo..=hi).contains(v)));
+        }
+        assert_eq!(extent(&[5.0, 5.0]), [4.0, 6.0]);
+    }
 
     #[test]
     fn numbers_group_thousands_and_trim_decimals() {

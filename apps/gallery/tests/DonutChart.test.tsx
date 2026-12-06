@@ -31,12 +31,18 @@ describe("DonutChart", () => {
     if (app.shows("text:/Probe x: 1,000/")) throw new Error("the hole picked a slice");
   });
 
-  test("slices near the top of f64 still draw half and half", async () => {
+  test("slices at the magnitude bound draw half and half", async () => {
     const app = await open("./charts.tsx", opts("DonutHuge"));
     await app.waitFor("text:/PROBE X/i");
     await app.keyboard.press("Tab");
     await app.keyboard.press("ArrowRight");
     await app.waitFor("text:/50%/");
     if (app.shows("text:inf")) throw new Error("an overflowed total");
+  });
+
+  test("slices past the magnitude bound show the error, not slices", async () => {
+    const app = await open("./charts.tsx", opts("DonutOver"));
+    await app.waitFor("text:/PROBE DONUT/i");
+    if (app.shows("text:/PROBE X/i")) throw new Error("drew slices past the bound");
   });
 });

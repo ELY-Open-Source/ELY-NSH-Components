@@ -63,11 +63,10 @@ pub enum PieChartEvent {
     Hover(Option<u32>),
 }
 
-/// Why `slices` cannot be drawn: a value that is not a number, or one below zero.
+/// Why `slices` cannot be drawn: a value a chart cannot draw, or one below zero.
 pub fn check_slices(slices: &[ChartSlice]) -> Result<(), String> {
-    let bad = slices.iter().filter(|s| !s.value.is_finite()).count();
-    if bad > 0 {
-        return Err(copy::CHART_NOT_NUMBER.replace("{n}", &bad.to_string()));
+    if let Some(why) = crate::headless::chart::invalid(slices.iter().map(|s| &s.value)) {
+        return Err(why);
     }
     match slices.iter().find(|s| s.value < 0.0) {
         Some(s) => Err(copy::PIE_NEGATIVE.replace("{name}", &s.name)),
