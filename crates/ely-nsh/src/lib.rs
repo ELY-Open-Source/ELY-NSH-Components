@@ -22,6 +22,7 @@ pub use style::{
     },
     button_group::{ButtonGroup, ButtonGroupProps, ButtonGroupVariant, GroupAxis},
     card::{Card, CardProps, CardVariant, Frame, Panel},
+    card_grid::{CardGrid, CardGridEvent, CardGridItem, CardGridProps, CardGridVariant, Masonry},
     cascader::{Cascader, CascaderEvent, CascaderProps, CascaderVariant},
     checkbox::{Checkbox, CheckboxEvent, CheckboxProps, CheckboxVariant, ToggleChip},
     checkbox_group::{
@@ -49,6 +50,7 @@ pub use style::{
     },
     empty_state::{EmptyState, EmptyStateEvent, EmptyStateProps},
     fader::{Fader, FaderEvent, FaderProps, FaderVariant},
+    feed::{Feed, FeedEvent, FeedPost, FeedProps, FeedVariant},
     field_set::{FieldSet, FieldSetProps, FieldSetVariant, FormSection},
     filter_bar::{FilterBar, FilterBarEvent, FilterBarProps},
     filter_panel::{FilterPanel, FilterPanelEvent, FilterPanelProps},
@@ -70,6 +72,9 @@ pub use style::{
     image::{Image, ImageProps, ImageVariant, Thumbnail},
     indicator::{Indicator, IndicatorEvent, IndicatorProps, IndicatorVariant},
     inline_edit::{InlineEdit, InlineEditEvent, InlineEditProps, InlineEditVariant},
+    kanban::{
+        Kanban, KanbanCard, KanbanColumn, KanbanEvent, KanbanMove, KanbanProps, KanbanVariant,
+    },
     knob::{Knob, KnobEvent, KnobProps, KnobVariant},
     link::{Anchor, Link, LinkEvent, LinkProps, LinkVariant, SkipLink},
     list::{List, ListEvent, ListItem, ListProps, ListVariant, VirtualList},
@@ -89,6 +94,10 @@ pub use style::{
     pivot_table::{PivotRecord, PivotTable, PivotTableProps, PivotTableVariant},
     progress::{
         ProgressBar, ProgressBarProps, ProgressBarVariant, ProgressRing, ProgressRingProps,
+    },
+    property_grid::{
+        PropertyChange, PropertyGrid, PropertyGridEvent, PropertyGridProps, PropertyGridVariant,
+        PropertyItem, PropertyKind,
     },
     query_builder::{QueryBuilder, QueryBuilderEvent, QueryBuilderProps, QueryMatch},
     radio_group::{RadioCard, RadioGroup, RadioGroupEvent, RadioGroupProps, RadioGroupVariant},
@@ -132,10 +141,12 @@ pub use style::{
         TextFieldProps, TextFieldVariant, UrlField,
     },
     themes::Themes,
+    timeline::{Timeline, TimelineEntry, TimelineProps, TimelineVariant},
     toast::{Toast, ToastEvent, ToastProps, ToastVariant},
     toggle_button::{ToggleButton, ToggleButtonEvent, ToggleButtonProps, ToggleButtonVariant},
     tooltip::{Tooltip, TooltipProps},
     transfer_list::{TransferList, TransferListEvent, TransferListProps, TransferListVariant},
+    tree::{Tree, TreeEvent, TreeProps, TreeVariant},
     tree_select::{TreeSelect, TreeSelectEvent, TreeSelectProps, TreeSelectVariant},
     tree_table::{TreeTable, TreeTableEvent, TreeTableNode, TreeTableProps, TreeTableVariant},
     validation_summary::{ValidationSummary, ValidationSummaryEvent, ValidationSummaryProps},
@@ -297,6 +308,13 @@ fn native(registry: &mut Registry) {
         .register::<DescriptionList>()
         .register::<PivotTable>()
         .register::<TreeTable>()
+        .register::<PropertyGrid>()
+        .register::<Tree>()
+        .register::<Timeline>()
+        .register::<Feed>()
+        .register::<Kanban>()
+        .register::<CardGrid>()
+        .register::<Masonry>()
         .register::<Knob>()
         .register::<Fader>()
         .register::<Oscilloscope>()

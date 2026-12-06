@@ -1,5 +1,6 @@
 //! The headless layer: state, behavior and accessibility, with no look.
 
+pub mod board;
 pub mod codes;
 pub mod dialog;
 pub mod drag;

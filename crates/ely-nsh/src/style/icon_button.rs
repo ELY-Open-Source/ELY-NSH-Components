@@ -7,7 +7,7 @@ use super::{
     adapt::touch_target,
     glyph::{Glyph, paint},
     resolve,
-    tokens::{LINE, RADIUS, RADIUS_LARGE, Size, focus_ring},
+    tokens::{LINE, RADIUS, RADIUS_LARGE, Size, focus_inset, focus_ring},
 };
 use crate::alias;
 use crate::headless::motion::QUICK_MS;
@@ -117,7 +117,7 @@ pub fn IconButton(props: IconButtonProps, cx: Scope<IconButtonEvent>) -> impl In
         .transition_all()
         .duration(QUICK_MS)
         .hover(move |s| match variant() {
-            IconButtonVariant::Floating => s.opacity(0.88),
+            IconButtonVariant::Floating => focus_inset(s, theme().primary_foreground),
             IconButtonVariant::Outline => s.border_color(move || theme().foreground),
             _ => s.bg(move || theme().muted),
         })

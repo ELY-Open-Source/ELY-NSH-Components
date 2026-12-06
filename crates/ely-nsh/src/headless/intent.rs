@@ -1,7 +1,10 @@
 //! Controls shown by intent: a region's secondary actions stay hidden until the pointer hovers it,
 //! focus enters it, a press starts in it, or a scroll brings it near. The states switch natively.
 
-use nsh_core::{element::StyleRefinement, prelude::*};
+use nsh_core::{
+    element::{StyleRefinement, is_desktop},
+    prelude::*,
+};
 
 use super::motion::QUICK_MS;
 
@@ -36,9 +39,18 @@ fn revealed<E: Styled>(wrapper: E, near: impl IntoReactive<bool>) -> E {
         .style_when(near, shown)
 }
 
-/// Hides `actions` until their region shows intent; hidden, they take no touches, and focus still reaches them.
+/// Off desktop there is no hover and a press ends on lift, so the actions always show.
+fn on_touch<E: Styled>(wrapper: E, touch: bool) -> E {
+    if touch {
+        wrapper.opacity(1.0).pointer_events(PointerEvents::Auto)
+    } else {
+        wrapper
+    }
+}
+
+/// Hides `actions` until their region shows intent; hidden, they take no touches, and focus still reaches them. Off desktop they always show.
 pub fn secondary(actions: impl IntoElement, near: impl IntoReactive<bool>) -> View {
-    revealed(concealed(), near).child(actions)
+    on_touch(revealed(concealed(), near), !is_desktop()).child(actions)
 }
 
 /// Whether a region from `top` to `bottom`, in viewport coordinates, crosses the middle third of a viewport `height` tall.
@@ -93,6 +105,16 @@ mod tests {
             format!("{bound:?}").contains("bound: 1"),
             "a reactive near follows its signal"
         );
+    }
+
+    #[test]
+    fn off_desktop_they_always_show() {
+        let touch = on_touch(revealed(hidden(StyleRefinement::default()), false), true);
+        let off = declares(&touch, 0, "Value(Opacity, Number(0.0))").unwrap();
+        let on = declares(&touch, 0, VISIBLE).expect("touch shows them");
+        assert!(on > off && declares(&touch, 0, TOUCHABLE).is_some());
+        let desk = on_touch(revealed(hidden(StyleRefinement::default()), false), false);
+        assert!(declares(&desk, 0, VISIBLE).is_none());
     }
 
     #[test]

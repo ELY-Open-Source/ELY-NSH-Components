@@ -195,7 +195,7 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
         .duration(QUICK_MS)
         .hover(move |s| match variant() {
             ButtonVariant::Ghost | ButtonVariant::Back => s.bg(move || theme().muted),
-            ButtonVariant::Link => s.opacity(0.7),
+            ButtonVariant::Link => s.underline(),
             _ => s.border_color(move || theme().foreground),
         })
         .focus(focus_ring)

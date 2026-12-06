@@ -1,7 +1,7 @@
 //! CodeBlock: lines of code in one ink, a gutter of line numbers, and a copy action shown by intent.
 
 use nsh_base::theme;
-use nsh_core::{element::is_desktop, prelude::*};
+use nsh_core::prelude::*;
 
 use super::{
     copy_button::copy_button,
@@ -125,7 +125,7 @@ pub fn CodeBlock(props: CodeBlockProps, cx: Scope<CodeBlockEvent>) -> impl IntoE
                 .size(Size::Small)
                 .on_copy(move |_: &SharedString| cx.emit(CodeBlockEvent::Copy)),
         ),
-        !is_desktop(),
+        false,
     );
     region(
         view()

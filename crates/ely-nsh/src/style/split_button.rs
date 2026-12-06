@@ -71,7 +71,7 @@ pub fn SplitButton(props: SplitButtonProps, cx: Scope<SplitButtonEvent>) -> impl
             .bg(move || colors(variant()).0)
             .transition_all()
             .duration(QUICK_MS)
-            .hover(|s| s.opacity(0.88))
+            .hover(move |s| focus_inset(s, colors(variant()).1))
             .focus(move |s| focus_inset(s, colors(variant()).1))
             .active(|s| s.translate_y(px(1.0)))
     };
