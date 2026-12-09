@@ -2908,10 +2908,10 @@
   "name": "Calendar",
   "zh": "日历",
   "domain": "通用",
-  "source": null,
+  "source": "crates/ely-base/src/styled/calendar.rs",
   "dependencies": [],
-  "demo": null,
-  "test": null,
+  "demo": "gallery/demos/Calendar.tsx",
+  "test": "crates/ely-ui/tests/ui/calendar.rs",
   "aliasOf": null
  },
  {
@@ -2919,10 +2919,14 @@
   "name": "DatePicker",
   "zh": "日期选择",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/date_picker.rs",
+  "dependencies": [
+   "0059",
+   "0062",
+   "0090"
+  ],
+  "demo": "gallery/demos/DatePicker.tsx",
+  "test": "crates/ely-ui/tests/ui/date_picker.rs",
   "aliasOf": null
  },
  {
@@ -2930,21 +2934,32 @@
   "name": "DateRangePicker",
   "zh": "日期范围选择",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-base/src/styled/date_picker.rs",
+  "dependencies": [
+   "0059",
+   "0062",
+   "0090"
+  ],
+  "demo": "gallery/demos/DatePicker.tsx",
+  "test": "crates/ely-ui/tests/ui/date_picker.rs",
+  "aliasOf": {
+   "number": "0200",
+   "name": "DatePicker",
+   "variant": "range"
+  }
  },
  {
   "number": "0202",
   "name": "TimePicker",
   "zh": "时间选择",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/time_picker.rs",
+  "dependencies": [
+   "0059",
+   "0062"
+  ],
+  "demo": "gallery/demos/TimePicker.tsx",
+  "test": "crates/ely-ui/tests/ui/time_picker.rs",
   "aliasOf": null
  },
  {
@@ -2952,21 +2967,32 @@
   "name": "DateTimePicker",
   "zh": "日期时间选择",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-base/src/styled/date_picker.rs",
+  "dependencies": [
+   "0059",
+   "0062",
+   "0090"
+  ],
+  "demo": "gallery/demos/DatePicker.tsx",
+  "test": "crates/ely-ui/tests/ui/date_picker.rs",
+  "aliasOf": {
+   "number": "0200",
+   "name": "DatePicker",
+   "variant": "time"
+  }
  },
  {
   "number": "0204",
   "name": "MonthPicker",
   "zh": "月份选择",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/month_picker.rs",
+  "dependencies": [
+   "0002",
+   "0059"
+  ],
+  "demo": "gallery/demos/MonthPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/month_picker.rs",
   "aliasOf": null
  },
  {
@@ -2974,21 +3000,30 @@
   "name": "YearPicker",
   "zh": "年份选择",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-base/src/styled/month_picker.rs",
+  "dependencies": [
+   "0002",
+   "0059"
+  ],
+  "demo": "gallery/demos/MonthPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/month_picker.rs",
+  "aliasOf": {
+   "number": "0204",
+   "name": "MonthPicker",
+   "variant": "year"
+  }
  },
  {
   "number": "0206",
   "name": "WeekView",
   "zh": "周视图",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/week_view.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/WeekView.tsx",
+  "test": "crates/ely-ui/tests/ui/week_view.rs",
   "aliasOf": null
  },
  {
@@ -2996,21 +3031,29 @@
   "name": "DayView",
   "zh": "日视图",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-base/src/styled/week_view.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/WeekView.tsx",
+  "test": "crates/ely-ui/tests/ui/week_view.rs",
+  "aliasOf": {
+   "number": "0206",
+   "name": "WeekView",
+   "variant": "day"
+  }
  },
  {
   "number": "0208",
   "name": "AgendaView",
   "zh": "日程列表",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/agenda_view.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/AgendaView.tsx",
+  "test": "crates/ely-ui/tests/ui/agenda_view.rs",
   "aliasOf": null
  },
  {
@@ -3018,10 +3061,14 @@
   "name": "TimezonePicker",
   "zh": "时区选择",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/timezone_picker.rs",
+  "dependencies": [
+   "0059",
+   "0062",
+   "0090"
+  ],
+  "demo": "gallery/demos/TimezonePicker.tsx",
+  "test": "crates/ely-ui/tests/ui/timezone_picker.rs",
   "aliasOf": null
  },
  {
@@ -3029,10 +3076,12 @@
   "name": "Countdown",
   "zh": "倒计时",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/countdown.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/Countdown.tsx",
+  "test": "crates/ely-ui/tests/ui/countdown.rs",
   "aliasOf": null
  },
  {

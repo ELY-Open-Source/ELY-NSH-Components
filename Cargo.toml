@@ -19,6 +19,7 @@ barcoders = { version = "2", default-features = false, features = ["std"] }
 proc-macro2 = { version = "1", features = ["span-locations"] }
 quote = "1"
 serde_json = "1"
+chrono = { version = "0.4.45", default-features = false, features = ["std"] }
 syn = { version = "2", features = ["full", "visit"] }
 ely-base = { path = "crates/ely-base" }
 ely-finance = { path = "crates/ely-finance" }

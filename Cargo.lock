@@ -914,6 +914,7 @@ name = "ely-base"
 version = "0.1.0"
 dependencies = [
  "barcoders",
+ "chrono",
  "inotify",
  "log",
  "nsh-base",
