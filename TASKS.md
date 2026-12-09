@@ -1,0 +1,124 @@
+# TASKS
+
+续跑以本文件为准，自上而下，不跳项。每条：取文案（如有）→ 实现 → reviewer 过审 → 勾选 → commit + push。
+状态：`[ ]` 未做，`[x]` 完成，`[!]` 三轮未过审（下方写明未解决问题）。
+
+## 假设（查不到时取 recommended option）
+
+- A1 NSH 0.4.x 只有 v0.4.0 一个发布（gh release list，2026-12-08），钉死 v0.4.0。nsh.dev 现为 0.8.1，API 以 tag v0.4.0 的 `website/docs`、`docs/dev` 和源码为准（本地 `.ref/nsh`，不入库）。
+- A2 nsh-core 0.4.0 需 rustc ≥ 1.96（`isolate_lowest_one`）；`rust-toolchain.toml` 用 stable（1.100.1）。
+- A3 本机即 Windows 测试机，Windows target 和 Android 模拟器在本机跑；Mac、Omarchy 走密码网关（`scripts/remote.py`，密码取自环境变量 `ELY_REMOTE_PASS`，不入库）。
+- A4 架构：Cargo workspace。`crates/ely-base`（0001–0360，无样式层 = `nsh_base` + `behavior/`，样式层 = `styled/`，只读 token）；每个领域一个 crate `crates/ely-<domain>`，只依赖 `ely-base`，不依赖 `nsh_base`；导出入口 `ely/ui`。多 crate 汇总为单入口（`Registry::merged`，component.rs:920）在 T06 实测，不成立则 nsh.json `rust` 用数组、每 crate 一个 specifier。gallery 与网站 = 同一 NSH mixed app，`nsh package --target web` 产出 wasm 站点，部署 Cloudflare Pages。
+- A5 别名：`Registry::register` 只按类型名导出，无别名 API。合并后的原名以 TSX 别名导出：生成器产出 `ely/aliases.tsx`，`export const 原名 = (p) => <主组件 variant="…" {...p} />`；manifest 记录 `aliasOf`。
+- A6 0361–2640 只调用 `ely-base` 的构造函数，布局也走基础组件里的布局原语，不直接用 `nsh_core` 的 `view()`。CI 用 crate 依赖图 + 源码扫描双重检查。
+- A7 结构相似度 = 组件渲染树的层级子树 shingle（父子路径 n-gram）多重集相似度；叶子保留基础组件名与 variant，不归一为元素类型。> 0.8 必须合并。口径在 T10 用样本校准，写入 `docs/similarity.md`。
+- A8 快照存储：PNG 放 Cloudflare R2（bucket `ely-nsh-snapshots`），仓库只提交 `snapshots/index.json`（编号×target×主题 → sha256）。
+- A9 对比度：组件声明其前景/背景 token 对（文本或图形），CI 对 11 套主题 × light/dark 静态计算；快照像素抽检做旁证。主题快照只在 web target 跑（PRD §14.6 未要求乘 target），六 target 截图用默认主题。
+- A10 帧耗时：`--fps` 每秒输出聚合值（mean/p50/p95/max），无逐帧数据与 p99；T09 先确认，逐帧采集另行实现（参考 `.ref/nsh/examples/gallery/tools/perf.py`）。Android 用 `dumpsys gfxinfo framestats`；web 用 Chrome CDP Tracing。各 target 口径分别写入报告。
+- A11 Omarchy 是 QEMU 虚机（默认 75Hz）；测试前用 `hyprctl keyword monitor` 设 60Hz。若软件渲染超预算，记入 `docs/limits.md`，不为此改架构。
+- A12 网站「大类别」= 清单 22 个领域；每完成一个领域部署一次；T10 首次部署。
+- A13 技能 /hai-razor、/senior-architect、/karpathy-guidelines、/clean-code、/e2e-testing-patterns、/systematic-debugging、/devops-engineer、/auth-implementation-patterns 本环境未安装，按其通用原则执行。
+- A14 清单表头写「一次性开发，无分层」，与 PRD §6 分层冲突，以 PRD 为准。
+- A15 帧测去重：合并为 Variant 的别名共用主组件的测量；无动画/滚动/拖拽的静态组件只测 mount 与主题切换。口径写入性能报告。
+- A16 组合组件由声明式描述 + 生成器产出；reviewer 审生成器、描述与抽样渲染，不逐个审 2280 个组件。
+
+## §0 准备
+
+- [ ] T00 仓库：git、GitHub 私有仓库 Raiden-MeixElysia/ELY-NSH-Components、`.gitignore`、`rust-toolchain.toml`、`agents.md`、`PRD.md`、本文件、`scripts/remote.py`；首个 commit + push。
+- [ ] T01 环境：三台机 NSH v0.4.0；Windows 本机 Android SDK/模拟器 + rust android targets；Mac iOS 模拟器 + ios targets；Omarchy GTK4/glibc 校验、60Hz、GPU/软件渲染确认；wasm32 + clang/llvm-ar；huacnlee cargo 校验。产出 `docs/environment.md`。
+- [ ] T02 `docs/limits.md`：NSH v0.4.0 API 备忘（本项目用到的 API 与源码位置）、六 target 差异表；此后各任务持续追加 NSH / 模拟器 / Omarchy 限制与 workaround（§3、§16）。
+
+## §2 组件清单
+
+- [ ] T03 清单解析：`tools/catalog.py` 解析附件为 `catalog/catalog.json`（编号、名称、中文名、领域、子类），单测保证 2640 条、名称唯一、与附件逐行一致。
+- [ ] T04 基础组件充分性预检：20 个领域 × 子类粗映射到 0001–0360，列出缺口，缺口落到对应基础组件的 Variant 需求，写入 `catalog/base-coverage.md`。
+
+## §4 风格规范
+
+- [ ] T05 逐张分析 10 张参考图，产出 `style/tokens.json`（颜色、字体、字号、字距、间距、网格、圆角、线宽、图标网格、点阵、动效时长与曲线，每条含 `source` 图片与位置）与 `docs/style-spec.md`（表格 + writer 写的说明段）；字体选型、授权、六 target 打包方式；参考图未覆盖项写明外推规则。
+- [ ] T06 token 管线：`tools/tokens` 由 `style/tokens.json` 生成 `crates/ely-base/src/tokens.rs` 与基础 cssVars；字体随 assets 打包。token 语义名在 T12 后冻结。
+
+## §7 主题
+
+- [ ] T07 十套主题 light/dark（cssVars，`themes/*.json`）由 tokens 外推；`tools/contrast.py` 校验正文 ≥ 4.5、图形 ≥ 3；运行时 `setTheme`/`set_tokens` 切换不重建组件树（headless 断言无 Create/Remove）；非 Omarchy 跟随系统 appearance。
+
+## §3 核心骨架
+
+- [ ] T08 workspace 骨架：`ely-base` 与一个领域 crate 样例、导出入口（验证 A4）；Variant/Size 约定（`PropEnum`，零值默认，size ∈ default/small/large）；motion 封装（token 时长/曲线 → NSH transition / animated value，`reduce_motion()`）；a11y 约定（role、label、键盘）；自适应（`is_desktop()`/`idiom()`，触控目标 ≥ 44pt）；gallery 外壳（`nsh.json`、`App.tsx`、主题切换器、组件页路由）。
+- [ ] T09 CI 真检查（`tools/ci.py`，GitHub Actions 跑 headless 部分）：①manifest 与清单差集 ②组合依赖扫描（依赖图 + 源码）⑤token 来源与硬编码 lint ⑦role/label/键盘/44pt ⑨props ≤ 8、外观布尔；§9 lint：禁对布局属性做动画（只允许 animated value 绑定 opacity/transform/颜色/canvas 参数）、禁每帧写 signal、禁写死帧率。③④⑥⑧⑩先报告未通过。
+- [ ] T10 生成器与门禁：manifest 生成器 `tools/manifest.py`（0001–2640 全量，含 demo/测试路径与依赖）；相似度工具 `tools/similarity`（A7）；别名生成器（A5）；每批增量门禁脚本（相似度对全库增量比对、快照、帧测、manifest）。
+
+## §5 验证（纵向切片）
+
+- [ ] T11 性能采集 `tools/perf`：用 mixed 模板确认 `--fps` 输出与 p99 可得性；实现逐帧工作耗时采集（macOS/Windows/Linux/iOS/Android/web），输出 p95/p99/掉帧率 JSON。
+- [ ] T12 五组件 Knob(0301)、Fader(0305)、Oscilloscope(0344)、Dialog(0181)、DataTable(0141，十万行) + 2–3 个组合组件（验证 A5/A6/A7）；快照管线跑通五组件 × 6 target 截图 + web × 22 主题快照（验证 A8/A9）；在六 target + Omarchy 测风格还原与帧预算；首次 Cloudflare 部署；结论写入 `docs/perf-report.md` 验证章节。不达标先修架构。
+
+## §8 Omarchy 跟随
+
+- [ ] T13 读本机 `omarchy-theme-set`、`omarchy-theme-current`、`omarchy-theme-color` 源码，路径与配色格式写入 `docs/omarchy.md`。
+- [ ] T14 实现：识别 Omarchy；`omarchy theme current` + 配色 → 第 11 号主题 `omarchy`（light/dark 跟随）；inotify 监听；对比度不足保色相调明度；读取失败回退最接近内置主题；设置项「关闭跟随」与「接入 theme-set hook（追加式，用户开启）」；500ms 热更新且状态不丢。测试：24 套官方主题映射静态对比度全过；实机切 ≥ 5 套（含 light 与 dark）。
+
+## §6 基础组件 0001–0360
+
+每条均含：demo、单测、a11y、动效、≤ 8 props、Variant 合并与别名、manifest 条目、本批六 target 截图 + web 22 主题快照、本批帧测、相似度增量门禁。
+
+- [ ] T15 按钮类 0001–0012
+- [ ] T16 文本输入 0013–0026
+- [ ] T17 选择类
+- [ ] T18 开关与勾选
+- [ ] T19 数值输入
+- [ ] T20 显示与排版
+- [ ] T21 反馈与状态
+- [ ] T22 媒体与图像
+- [ ] T23 布局原语
+- [ ] T24 导航原子
+- [ ] T25 表单
+- [ ] T26 数据展示（含 VirtualList 十万行）
+- [ ] T27 导航
+- [ ] T28 浮层与对话
+- [ ] T29 日期时间
+- [ ] T30 图表基元
+- [ ] T31 媒体播放与编辑
+- [ ] T32 文件与上传
+- [ ] T33 编辑器
+- [ ] T34 通信与协作
+- [ ] T35 桌面系统与窗口
+- [ ] T36 移动端专属
+- [ ] T37 网站部署：通用
+- [ ] T38 硬件 · 物理控件
+- [ ] T39 硬件 · 显示器与仪表
+- [ ] T40 硬件 · 音序与节奏
+- [ ] T41 硬件 · 波形与信号
+- [ ] T42 硬件 · 硬件面板结构
+- [ ] T43 网站部署：硬件控件
+
+## §6 领域组件 0361–2640（声明式描述 + 生成器；每个领域完成即过门禁并部署网站）
+
+- [ ] T44 金融交易
+- [ ] T45 银行支付
+- [ ] T46 电商零售
+- [ ] T47 物流仓储
+- [ ] T48 医疗健康
+- [ ] T49 教育
+- [ ] T50 SaaS 后台
+- [ ] T51 开发者工具
+- [ ] T52 音频/音乐制作
+- [ ] T53 视频/影像
+- [ ] T54 智能家居
+- [ ] T55 汽车/车机
+- [ ] T56 出行/地图
+- [ ] T57 社交/IM
+- [ ] T58 内容/媒体
+- [ ] T59 游戏
+- [ ] T60 工业控制
+- [ ] T61 能源
+- [ ] T62 政务/城市
+- [ ] T63 AI/Agent 工作台
+
+## §13 交付与 §14 验收
+
+- [ ] T64 全库终检：相似度、快照、帧测补缺（各批已增量完成）。
+- [ ] T65 Omarchy 验收：`omarchy theme set` 切 ≥ 5 套官方主题（含 light/dark），500ms、帧耗时、状态、对比度。
+- [ ] T66 文档：`docs/themes.md`（主题 token 与 Omarchy 映射）、`docs/perf-report.md` 定稿、`docs/limits.md` 定稿；gallery 覆盖全部组件与主题；manifest.json 定稿。
+- [ ] T67 CI 十项全过（报告入库），网站终版部署。
+- [ ] T68 advisor 终审，输出验收核对表与 [!] 清单。

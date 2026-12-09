@@ -1,0 +1,25 @@
+# agents.md
+
+## 技术栈
+
+- NSH v0.4.0（钉死），文档与源码以 tag v0.4.0 为准（`.ref/nsh`，不入库）。
+- Rust stable ≥ 1.100（`rust-toolchain.toml`），cargo 用 https://huacnlee.github.io/cargo/。
+- Cargo workspace：`crates/ely-base`（0001–0360；`behavior/` 无样式层，基于 `nsh_base`；`styled/` 样式层，只读 `tokens.rs`）；`crates/ely-<domain>`（0361–2640，只依赖 `ely-base`）；导出入口 `ely/ui`。
+- 根目录是 NSH mixed app：gallery 与网站同一份代码，`nsh package --target web` 部署 Cloudflare Pages。
+- 风格源：`style/tokens.json`（每条带来源图片）→ `tools/tokens` 生成 `tokens.rs` 与 `themes/*.json`（cssVars）。
+
+## 规则
+
+- 组件 props ≤ 8；外观只由自身 `Variant` 枚举控制，零值默认；尺寸 default/small/large。
+- 0361–2640 只组合 ely-base 的构造函数，布局也用基础布局原语。
+- 组件代码不写颜色、尺寸、时长字面量，一律取 token。
+- 动画用 NSH animated value / transition，时长曲线取 token，处理 `reduce_motion()`。
+- 用户可见文案由 writer 提供，原样写入。
+- 单文件 ≤ 1000 行；注释 ≤ 1 行；无 dead code。
+
+## 机器
+
+- 本机 Windows：windows target、Android 模拟器。
+- Mac（`python scripts/remote.py mac exec ...`）：macos、ios 模拟器。
+- Omarchy（`python scripts/remote.py omarchy exec ...`）：linux、Omarchy 跟随。
+- 密码取自环境变量 `ELY_REMOTE_PASS`。
