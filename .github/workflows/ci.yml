@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - uses: Swatinem/rust-cache@v2
+      - name: Tool tests
+        run: python -m unittest discover -s tools -p "test_*.py"
+      - name: Tokens and themes are fresh
+        run: python tools/tokens.py --check
+      - name: Theme contrast
+        run: python tools/contrast.py
+      - name: Headless component tests
+        run: cargo test --workspace
+      - name: Acceptance checks
+        run: python tools/ci.py

@@ -47,7 +47,7 @@
 ## §3 核心骨架
 
 - [x] T08 workspace 骨架：`ely-base` 与一个领域 crate 样例、导出入口（验证 A4）；Variant/Size 约定（`PropEnum`，零值默认，size ∈ default/small/large）；motion 封装（token 时长/曲线 → NSH transition / animated value，`reduce_motion()`）；a11y 约定（role、label、键盘）；自适应（`is_desktop()`/`idiom()`，触控目标 ≥ 44pt）；gallery 外壳（`nsh.json`、`App.tsx`、主题切换器、组件页路由）；运行时 Rust `set_tokens`（经本项目 `#[module]` 暴露给 TSX，见 `docs/limits.md` L8）切换 T07 主题不重建组件树（headless 断言无 Create/Remove）；非 Omarchy 跟随系统 appearance。
-- [ ] T09 CI 真检查（`tools/ci.py`，GitHub Actions 跑 headless 部分）：①manifest 与清单差集 ②组合依赖扫描（依赖图 + 源码）⑤token 来源与硬编码 lint ⑦role/label/键盘/44pt ⑨props ≤ 8、外观布尔；§9 lint：禁对布局属性做动画（只允许 animated value 绑定 opacity/transform/颜色/canvas 参数）、禁每帧写 signal、禁写死帧率。③④⑥⑧⑩先报告未通过。
+- [x] T09 CI 真检查（`tools/ci.py`，GitHub Actions 跑 headless 部分）：①manifest 与清单差集 ②组合依赖扫描（依赖图 + 源码）⑤token 来源与硬编码 lint ⑦role/label/键盘/44pt ⑨props ≤ 8、外观布尔；§9 lint：禁对布局属性做动画（只允许 animated value 绑定 opacity/transform/颜色/canvas 参数）、禁每帧写 signal、禁写死帧率。③④⑥⑧⑩先报告未通过。
 - [ ] T10 生成器与门禁：manifest 生成器 `tools/manifest.py`（0001–2640 全量，含 demo/测试路径与依赖）；相似度工具 `tools/similarity`（A7）；别名生成器（A5）；每批增量门禁脚本（相似度对全库增量比对、快照、帧测、manifest）。
 
 ## §5 验证（纵向切片）

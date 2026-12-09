@@ -17,7 +17,7 @@
 ## Props
 
 - 每个组件不超过 8 个 props。
-- 外观只用本组件的 Variant 枚举（`#[derive(PropEnum, Default)]`，`#[default]` 标在零值上，字段加 `#[prop(default)]`）；不加外观布尔字段。`disabled` 等行为状态不算外观。
+- 外观只用本组件的 Variant 枚举（`#[derive(PropEnum, Default)]`，`#[default]` 标在零值上，字段加 `#[prop(default)]`）；不加外观布尔字段。布尔 props 只允许行为状态：disabled、checked、selected、open、expanded、pressed、loading、required、read_only、invalid、indeterminate（`tools/ci.py` `STATE_FLAGS`）。
 - 尺寸用 `ely_base::Size`：`default`（零值，参考图尺寸）、`small`、`large`。Button 高 40/32/48 pt。
 - 可变 props 用 `Prop<T>`，在闭包里读，主题与 props 变化只重算绑定。
 
