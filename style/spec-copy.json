@@ -1,5 +1,5 @@
 {
- "spec.intro": "本规范定义 Orthographic Industrial（正交工业）风格，供组件开发与设计对照使用。取值以 ReferencePic 10 张图为唯一依据，每条 token 注明来源图；未覆盖情形按 16 条外推规则推出。token 源文件为 style/tokens.json，代码与主题由它生成。",
+ "spec.intro": "本规范定义 Orthographic Industrial（正交工业）风格，供组件开发与设计对照使用。取值以 ReferencePic 10 张图为唯一依据，每条 token 注明来源图；未覆盖情形按 17 条外推规则推出。token 源文件为 style/tokens.json，代码与主题由它生成。",
  "spec.color": "色板含 5 个基色：ink #111111、concrete #EAE9E4（画布）、bone #F7F6F2（组件填充）、gray #9A9890（弱边框/禁用）、vermilion #FF4400（唯一强调色）。另有 mist、steel、graphite、signal 4 个图中实测辅助色。强调色克制使用，只标示状态与当前项。",
  "spec.roles": "组件只按角色取色，不直接引用基色。各主题文件 themes/*.json 为角色赋值，切换主题无需修改组件代码。",
  "spec.type": "字体分三种：点阵 Doto 用于大标题与数码显示；无衬线 Inter 用于 H1/H2 与大数值；等宽 ELY Mono 基于 JetBrains Mono，斜线 0，用于正文、标签与面板标题。正文 12/16，标签与面板标题全大写。",
@@ -7,6 +7,7 @@
  "spec.shape": "圆角取 0、2、4、12pt 与全圆；描边分 1pt 细线与 2pt 边框。界面扁平，无阴影、无渐变，层级由描边与反色深色面板建立。",
  "spec.icon": "图标基于 24×24 网格绘制，1.5pt 描边，圆端点；右下角可带 4pt vermilion 指示点。",
  "spec.motion": "拖动、旋钮与推子等跟手交互采用线性、同帧跟随；分段指示采用阶跃。状态切换时长为 80、160、240、480ms，均为 80ms 的整数倍，长按 1200ms 为其 15 倍。系统开启减少动态效果时，只保留必要的进度反馈。",
- "spec.extrapolation": "参考图未画出的情形（悬停、深色主题、中文、对比度不足）按规则 R1–R16 推出。每条规则注明来源图。",
- "spec.fonts": "三种字体采用 SIL OFL 1.1 协议，无保留字体名，可随应用分发。ELY Mono 派生自 JetBrains Mono，修改默认 0 字形。中文字体不打包，回退至系统字体。"
+ "spec.extrapolation": "参考图未画出的情形（悬停、深色主题、多套主题、中文、对比度不足）按规则 R1–R17 推出。每条规则注明来源图。",
+ "spec.fonts": "三种字体采用 SIL OFL 1.1 协议，无保留字体名，可随应用分发。ELY Mono 派生自 JetBrains Mono，修改默认 0 字形。中文字体不打包，回退至系统字体。",
+ "spec.themes": "组件库提供 10 套主题，各含浅色与深色，按规则 R17 从基础主题外推。强调色相按 16° + 36°×k 分布，中性色随之偏色；ink、危险色与涨跌绿保持原色相，并按对比度规则调整明度。"
 }

@@ -1,5 +1,5 @@
-"""Generate code, base cssVars, docs and fonts from style/tokens.json.
-usage: python tools/tokens.py            # tokens.rs, base.cssvars.json, docs/style-spec.md
+"""Generate code, themes, docs and fonts from style/tokens.json.
+usage: python tools/tokens.py            # tokens.rs, themes/*.json, docs/style-spec.md
        python tools/tokens.py --fonts    # also the woff2 fonts in crates/ely-base/assets/fonts
        python tools/tokens.py --check    # fail when a generated file is stale
 """
@@ -11,11 +11,13 @@ import sys
 import urllib.request
 from pathlib import Path
 
+from contrast import MINIMUM, adjust, contrast, failures, rotate
+
 ROOT = Path(__file__).resolve().parent.parent
 TOKENS = ROOT / "style" / "tokens.json"
 COPY = ROOT / "style" / "spec-copy.json"
 RUST = ROOT / "crates" / "ely-base" / "src" / "tokens.rs"
-CSSVARS = ROOT / "style" / "base.cssvars.json"
+THEMES = ROOT / "themes"
 SPEC = ROOT / "docs" / "style-spec.md"
 FONTS = ROOT / "crates" / "ely-base" / "assets" / "fonts"
 
@@ -59,23 +61,67 @@ def validate(tokens):
         for mode in ("value", "dark"):
             if role[mode] not in tokens["color"]:
                 raise ValueError(f"roles.{name}.{mode}: unknown color {role[mode]}")
-    for kind, minimum in (("text", 4.5), ("graphic", 3.0)):
-        for fg, bg in tokens["contrast"][kind]:
-            for mode in ("value", "dark"):
-                pair = [tokens["color"][tokens["roles"][r][mode]]["value"] for r in (fg, bg)]
-                if contrast(*pair) < minimum:
-                    raise ValueError(f"{kind} {fg} on {bg} ({mode}): {contrast(*pair):.2f} < {minimum}")
+    base = palette(tokens, 0)
+    for name, tok in tokens["color"].items():
+        if base[name] != tok["value"]:
+            raise ValueError(f"color.{name}: stored {tok['value']}, derived {base[name]}")
+    for theme in tokens["themes"]:
+        found = failures(theme_vars(tokens, theme), tokens["contrast"])
+        if found:
+            raise ValueError(f"theme {theme}: " + "; ".join(found))
 
 
-def luminance(hex_color):
-    channels = [int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
-    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+def palette(tokens, degrees):
+    """Every color of the theme turned `degrees` from the base hue (R17), derived colors per R14/R15."""
+    colors = {}
+    for name, tok in tokens["color"].items():
+        if "from" not in tok:
+            colors[name] = rotate(tok["value"], degrees) if tok.get("hue") == "theme" and degrees else tok["value"]
+    for name, tok in tokens["color"].items():
+        if "from" in tok:
+            start = tokens["color"][tok["from"]]["value"]
+            if tok["hue"] == "theme" and degrees:
+                start = rotate(start, degrees)
+            minimum = MINIMUM["text" if tok["rule"] == "R14" else "graphic"]
+            colors[name] = adjust(start, colors[tok["background"]], minimum)
+    return colors
 
 
-def contrast(a, b):
-    low, high = sorted((luminance(a), luminance(b)))
-    return (high + 0.05) / (low + 0.05)
+def theme_vars(tokens, theme):
+    hues = [t["value"] for t in tokens["themes"].values()]
+    colors = palette(tokens, tokens["themes"][theme]["value"] - hues[0])
+    font = tokens["font"]
+    return {
+        "theme": {"radius": f"{tokens['radius']['standard']['value']}px",
+                  **{f"font-{role}": font[key]["value"]["family"] for role, key in (("sans", "grotesk"), ("mono", "mono"), ("dot", "dot"))}},
+        **{mode: on_fill(tokens, colors, {name: colors[role[key]] for name, role in tokens["roles"].items()}, key)
+           for mode, key in (("light", "value"), ("dark", "dark"))},
+    }
+
+
+def on_fill(tokens, colors, roles, key):
+    """R16: text on a colored fill takes its own color or the alternate, else the fill moves away from it."""
+    for name, role in tokens["roles"].items():
+        if "on" not in role:
+            continue
+        fill, own = roles[role["on"]], colors[role[key]]
+        choice = next((c for c in (own, colors[role["alternate"]]) if contrast(c, fill) >= MINIMUM["text"]), None)
+        if choice is None:
+            roles[role["on"]] = adjust(fill, own, MINIMUM["text"])
+            choice = own
+        roles[name] = choice
+    return roles
+
+
+def themes(tokens):
+    files = {THEMES / f"{theme}.json": dump({"cssVars": theme_vars(tokens, theme)}) for theme in tokens["themes"]}
+    files[THEMES / "index.json"] = dump([{"id": k, "name": t["name"], "zh": t["zh"], "hue": t["value"]}
+                                         for k, t in tokens["themes"].items()])
+    return files
+
+
+def dump(value):
+    return json.dumps(value, ensure_ascii=False, indent=1) + "\n"
 
 
 def check_source(path, source):
@@ -161,15 +207,6 @@ def rust(tokens):
     return "\n".join(out)
 
 
-def cssvars(tokens):
-    font = tokens["font"]
-    theme = {"radius": f"{tokens['radius']['standard']['value']}px",
-             **{f"font-{role}": font[key]["value"]["family"] for role, key in (("sans", "grotesk"), ("mono", "mono"), ("dot", "dot"))}}
-    modes = {mode: {name: tokens["color"][role[key]]["value"] for name, role in tokens["roles"].items()}
-             for mode, key in (("light", "value"), ("dark", "dark"))}
-    return json.dumps({"cssVars": {"theme": theme, **modes}}, ensure_ascii=False, indent=1) + "\n"
-
-
 def cite(tok):
     text = "；".join(f"图{s['image']} {s['at']}" for s in tok["source"])
     if "rule" in tok:
@@ -206,6 +243,7 @@ def spec(tokens, copy):
         "单位 pt。本文件由 `tools/tokens.py` 从 `style/tokens.json` 与 `style/spec-copy.json` 生成；改 token 只改 `style/tokens.json`。", "",
         "## 颜色", "", copy["spec.color"], "", table(tokens["color"], "color."), "",
         "### 颜色角色", "", copy["spec.roles"], "", "\n".join(roles), "",
+        "### 主题", "", copy["spec.themes"], "", "\n".join(theme_rows(tokens)), "",
         "## 字体与排版", "", copy["spec.type"], "", table(tokens["font"], "font."), "", table(tokens["type"], "type."), "",
         "## 间距与尺寸", "", copy["spec.space"], "", table(tokens["space"], "space."), "", table(tokens["size"], "size."), "",
         "## 圆角与描边", "", copy["spec.shape"], "", table(tokens["radius"], "radius."), "", table(tokens["stroke"], "stroke."), "",
@@ -219,6 +257,16 @@ def spec(tokens, copy):
         "`#[native_module]` 中 `registry.assets(assets!())` 随包分发，六个 target 同一方式（NSH `website/docs/fonts.md` "
         "\"Shipping a font\"，woff2 各平台可读）。同族多字重各一个文件，按字重选面。OFL 全文随字体分发。", ""]
     return "\n".join(parts)
+
+
+def theme_rows(tokens):
+    rows = ["| id | 名称 | 中文名 | 色相 | 画布 浅/深 | 强调 浅/深 | 弱文字 浅/深 | 文件 |", "|---|---|---|---|---|---|---|---|"]
+    for key, theme in tokens["themes"].items():
+        css = theme_vars(tokens, key)
+        pick = lambda role: f"{css['light'][role]} / {css['dark'][role]}"
+        rows.append(f"| `{key}` | {theme['name']} | {theme['zh']} | {theme['value']}° | {pick('background')} | {pick('accent')} | "
+                    f"{pick('muted-foreground')} | `themes/{key}.json` |")
+    return rows
 
 
 def fetch(name):
@@ -283,7 +331,7 @@ def build(value, wghts):
 
 def outputs(tokens):
     copy = json.loads(COPY.read_text(encoding="utf-8"))
-    return {RUST: rust(tokens), CSSVARS: cssvars(tokens), SPEC: spec(tokens, copy)}
+    return {RUST: rust(tokens), SPEC: spec(tokens, copy), **themes(tokens)}
 
 
 def main():

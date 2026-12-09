@@ -42,7 +42,7 @@
 
 ## §7 主题
 
-- [ ] T07 十套主题 light/dark（cssVars，`themes/*.json`）由 tokens 外推；`tools/contrast.py` 校验正文 ≥ 4.5、图形 ≥ 3。运行时切换在 T08 验证。
+- [x] T07 十套主题 light/dark（cssVars，`themes/*.json`）由 tokens 外推；`tools/contrast.py` 校验正文 ≥ 4.5、图形 ≥ 3。运行时切换在 T08 验证。
 
 ## §3 核心骨架
 

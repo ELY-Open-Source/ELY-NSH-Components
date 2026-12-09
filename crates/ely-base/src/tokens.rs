@@ -259,6 +259,11 @@ pub mod color {
         role("ely-inverse-foreground")
     }
 
+    /// 反色面板强调色：波形、光标、指针
+    pub fn inverse_accent() -> AdaptiveColor {
+        role("ely-inverse-accent")
+    }
+
     /// 反色面板网格线与未亮点
     pub fn inverse_line() -> AdaptiveColor {
         role("ely-inverse-line")

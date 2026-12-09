@@ -1,6 +1,6 @@
 # 风格规范：Orthographic Industrial
 
-本规范定义 Orthographic Industrial（正交工业）风格，供组件开发与设计对照使用。取值以 ReferencePic 10 张图为唯一依据，每条 token 注明来源图；未覆盖情形按 16 条外推规则推出。token 源文件为 style/tokens.json，代码与主题由它生成。
+本规范定义 Orthographic Industrial（正交工业）风格，供组件开发与设计对照使用。取值以 ReferencePic 10 张图为唯一依据，每条 token 注明来源图；未覆盖情形按 17 条外推规则推出。token 源文件为 style/tokens.json，代码与主题由它生成。
 
 单位 pt。本文件由 `tools/tokens.py` 从 `style/tokens.json` 与 `style/spec-copy.json` 生成；改 token 只改 `style/tokens.json`。
 
@@ -20,11 +20,12 @@
 | `color.graphite` | #2D2C2A | 图6 THINKINGINDICATOR 未亮点实测 #2D2C2A；图4 SEGMENTDISPLAY 未亮段 |
 | `color.signal` | #50A86C | 图7 ORDERBOOK 中间价 ▲ +2.14% 实测 #50A86C |
 | `color.vermilion-text` | #C43400 | 图1 SYS_VERM_05；图2 vermilion 文字（R14）；底色 concrete；深底（ink）上 vermilion 原色为 5.47，无需调整 |
-| `color.signal-text` | #37744B | 图7 +2.14% 绿色文字（R14）；底色 concrete；深底（ink）上 signal 原色为 6.44，无需调整 |
+| `color.signal-text` | #38754B | 图7 +2.14% 绿色文字（R14）；底色 concrete；深底（ink）上 signal 原色为 6.44，无需调整 |
 | `color.vermilion-graphic` | #F74200 | 图1 SYS_VERM_05 // ACCENT INDICATOR，实测 #FD4403（R15）；底色 concrete；concrete 上 3.01；ink 文字其上 5.16（R16） |
 | `color.vermilion-text-dark` | #FF5C20 | 图1 SYS_VERM_05 // ACCENT INDICATOR，实测 #FD4403（R14）；底色 graphite；graphite 上 4.52；vermilion 原色在 graphite 上 4.04 |
 | `color.gray-text` | #5C5A54 | 图1 SYS_GRAY_04 // MUTED BORDER；图2 禁用文字与虚线（R14）；底色 mist；mist 上 4.51、concrete 上 5.67、bone 上 6.38 |
 | `color.gray-graphic` | #88867D | 图1 SYS_GRAY_04 // MUTED BORDER；图2 禁用文字与虚线；图7 SECTORHEATMAP FIN 格实测 #B6B5B0（R15）；底色 concrete；concrete 上 3.00；steel 按 R15 调后同值 |
+| `color.vermilion-graphic-dark` | #FF4400 | 图1 SYS_VERM_05 // ACCENT INDICATOR，实测 #FD4403（R15）；底色 graphite；graphite 上 4.04，基础主题无需调整 |
 
 ### 颜色角色
 
@@ -44,13 +45,13 @@
 | `secondary-foreground` | ink | bone | 次操作文字 | 图2 LEARN MORE 文字 |
 | `muted` | mist | graphite | 弱化填充：空闲键、未亮段、轨道 | 图4 PADGRID 空闲键；图10 OEE 轨道 |
 | `muted-foreground` | gray-text | steel | 次要文字：提示、单位、刻度 | 图3 Password must contain… 提示（R14） |
-| `accent` | vermilion-graphic | vermilion | 强调填充：当前项、激活态、主创建操作 | 图2 CREATE NEW / MONTH 选中段（R15） |
+| `accent` | vermilion-graphic | vermilion-graphic-dark | 强调填充：当前项、激活态、主创建操作 | 图2 CREATE NEW / MONTH 选中段（R15） |
 | `accent-foreground` | ink | ink | 强调填充上的文字 | 图2 CREATE NEW 文字（R16） |
 | `destructive` | vermilion-text | vermilion-text-dark | 删除、告警、错误 | 图2 DELETE RECORD；图3 PASSWORD [ERROR]（R14） |
 | `border` | ink | gray | 面板与组件边框（2pt） | 图1 面板边框 |
 | `input` | ink | gray | 输入框边框 | 图3 TEXTFIELD 边框 |
-| `ring` | vermilion-graphic | vermilion | 焦点边框 | 图3 [FOCUS / ACTIVE] 边框（R15） |
-| `chart-1` | vermilion-graphic | vermilion | 图表系列 1 | 图7 KLINE 阴线、ORDERBOOK 卖盘（R12） |
+| `ring` | vermilion-graphic | vermilion-graphic-dark | 焦点边框 | 图3 [FOCUS / ACTIVE] 边框（R15） |
+| `chart-1` | vermilion-graphic | vermilion-graphic-dark | 图表系列 1 | 图7 KLINE 阴线、ORDERBOOK 卖盘（R12） |
 | `chart-2` | ink | bone | 图表系列 2 | 图9 FLAMEGRAPH 黑条（R12） |
 | `chart-3` | gray-text | steel | 图表系列 3 | 图9 FLAMEGRAPH 灰条（R12） |
 | `chart-4` | gray-graphic | gray | 图表系列 4 | 图7 ORDERBOOK 买盘灰条（R12） |
@@ -58,10 +59,28 @@
 | `ely-led-off` | mist | graphite | LED/点阵未亮态 | 图4 VUMETER 未亮段 |
 | `ely-inverse` | ink | ink | 反色面板底色 | 图4 XYPAD；图5 OSCILLOSCOPE；图8 SPEEDOMETER |
 | `ely-inverse-foreground` | bone | bone | 反色面板文字 | 图5 OSCILLOSCOPE 读数 |
+| `ely-inverse-accent` | vermilion-graphic-dark | vermilion-graphic-dark | 反色面板强调色：波形、光标、指针 | 图5 OSCILLOSCOPE 波形；图4 XYPAD 光标（R15） |
 | `ely-inverse-line` | graphite | graphite | 反色面板网格线与未亮点 | 图6 THINKINGINDICATOR 未亮点 |
 | `ely-signal` | signal-text | signal | 正向、买入、上涨 | 图7 +2.14% ▲（R14） |
 | `ely-disabled` | gray | gray | 禁用文字与虚线 | 图2 UNAVAILABLE（R7） |
 | `ely-hatch` | gray-graphic | gray | 斜线填充 | 图10 TANKLEVEL 斜线（R15） |
+
+### 主题
+
+组件库提供 10 套主题，各含浅色与深色，按规则 R17 从基础主题外推。强调色相按 16° + 36°×k 分布，中性色随之偏色；ink、危险色与涨跌绿保持原色相，并按对比度规则调整明度。
+
+| id | 名称 | 中文名 | 色相 | 画布 浅/深 | 强调 浅/深 | 弱文字 浅/深 | 文件 |
+|---|---|---|---|---|---|---|---|
+| `orthographic` | ORTHOGRAPHIC | 正交工业 | 16° | #EAE9E4 / #111111 | #F74200 / #FF4400 | #5C5A54 / #B6B5B0 | `themes/orthographic.json` |
+| `amber` | AMBER | 琥珀 | 52° | #E7EAE4 / #111111 | #9A8500 / #FFDD00 | #585B53 / #B3B6B0 | `themes/amber.json` |
+| `volt` | VOLT | 伏特绿 | 88° | #E4EAE4 / #111111 | #509600 / #88FF00 | #535C53 / #B0B6B0 | `themes/volt.json` |
+| `phosphor` | PHOSPHOR | 荧光绿 | 124° | #E4EAE8 / #111111 | #009B0A / #00FF11 | #535C58 / #B0B6B4 | `themes/phosphor.json` |
+| `verdigris` | VERDIGRIS | 铜绿 | 160° | #E4E9EA / #111111 | #009866 / #00FFAA | #545A5C / #B0B5B6 | `themes/verdigris.json` |
+| `cyanotype` | CYANOTYPE | 蓝晒 | 196° | #E4E5EA / #111111 | #008CBF / #00BBFF | #56575E / #B0B1B6 | `themes/cyanotype.json` |
+| `cobalt` | COBALT | 钴蓝 | 232° | #E7E4EA / #111111 | #0022FF / #566DFF | #5A565F / #B3B0B6 | `themes/cobalt.json` |
+| `ultraviolet` | ULTRAVIOLET | 紫外 | 268° | #EAE4EA / #111111 | #7700FF / #A14DFF | #5E555E / #B6B0B6 | `themes/ultraviolet.json` |
+| `magenta` | MAGENTA | 品红 | 304° | #EAE4E6 / #111111 | #EB00DB / #FF00EE | #5E5559 / #B6B0B2 | `themes/magenta.json` |
+| `carmine` | CARMINE | 胭脂红 | 340° | #EAE5E4 / #111111 | #FF0055 / #FF0055 | #5D5755 / #B6B1B0 | `themes/carmine.json` |
 
 ## 字体与排版
 
@@ -182,7 +201,7 @@
 
 ## 外推规则
 
-参考图未画出的情形（悬停、深色主题、中文、对比度不足）按规则 R1–R16 推出。每条规则注明来源图。
+参考图未画出的情形（悬停、深色主题、多套主题、中文、对比度不足）按规则 R1–R17 推出。每条规则注明来源图。
 
 | 规则 | 内容 | 来源 |
 |---|---|---|
@@ -202,6 +221,7 @@
 | R14 | 彩色用作正文且与底色对比度 < 4.5 时，保色相，向远离底色亮度的方向调 HSL 明度（浅底降、深底升）到 ≥ 4.5，得到 *-text 色。 | 图2 DELETE RECORD / OPTION A (ACTIVE) vermilion 文字；图7 +2.14% 绿色文字 |
 | R15 | 彩色用作图形（指示点、填充条、描边）且与所在底色对比度 < 3 时，按 R14 的方向调 HSL 明度到 ≥ 3。参考图 vermilion 在 concrete 上为 2.84，各主题由 tools/contrast.py 计算。 | 图1 ACCENT INDICATOR 点；图4 VUMETER/PADGRID vermilion 填充 |
 | R16 | 彩色填充上的文字取 ink 与 bone 中对比度 ≥ 4.5 的一个；都不满足时按 R14 调填充明度。参考图 bone 字在 vermilion 上为 3.19，默认主题改用 ink 字或调暗填充。 | 图2 CREATE NEW / RUN NOW vermilion 按钮；图1 ACTIVE / ALERT 状态胶囊 |
+| R17 | 主题外推：强调色相 = 16° + 36°×k（k = 0…9）；vermilion 与中性色（concrete、bone、gray、mist、steel、graphite）的 HSL 色相同转 36°×k，饱和度、明度不变；ink、signal 与危险色（vermilion-text、vermilion-text-dark）保持原色相；派生色按 R14/R15 对主题内底色重算明度。 | 图1 SYS_VERM_05 色相 16°；中性色板；图2 DELETE RECORD 危险色；图7 +2.14% 涨跌绿 |
 
 ## 字体授权与打包
 
