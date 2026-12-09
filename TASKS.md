@@ -37,7 +37,7 @@
 
 ## §4 风格规范
 
-- [ ] T05 逐张分析 10 张参考图，产出 `style/tokens.json`（颜色、字体、字号、字距、间距、网格、圆角、线宽、图标网格、点阵、动效时长与曲线，每条含 `source` 图片与位置）与 `docs/style-spec.md`（表格 + writer 写的说明段）；字体选型、授权、六 target 打包方式；参考图未覆盖项写明外推规则。
+- [x] T05 逐张分析 10 张参考图，产出 `style/tokens.json`（颜色、字体、字号、字距、间距、网格、圆角、线宽、图标网格、点阵、动效时长与曲线，每条含 `source` 图片与位置）与 `docs/style-spec.md`（表格 + writer 写的说明段）；字体选型、授权、六 target 打包方式；参考图未覆盖项写明外推规则。
 - [ ] T06 token 管线：`tools/tokens` 由 `style/tokens.json` 生成 `crates/ely-base/src/tokens.rs` 与基础 cssVars；字体随 assets 打包。token 语义名在 T12 后冻结。
 
 ## §7 主题
