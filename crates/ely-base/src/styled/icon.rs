@@ -157,6 +157,12 @@ pub enum IconGlyph {
     Reply,
     /// More options.
     More,
+    /// Maximize a window.
+    Maximize,
+    /// Restore a maximized window.
+    Restore,
+    /// Keyboard.
+    Keyboard,
 }
 
 /// The color of an [`Icon`]; `current` is the zero value.
@@ -273,6 +279,9 @@ fn shape(glyph: IconGlyph) -> (&'static str, &'static str) {
         IconGlyph::Print => ("M7 9V3H17V9M5 9H19V17H5ZM7 14H17V21H7Z", ""),
         IconGlyph::Reply => ("M10 6L4 12L10 18M4 12H14A6 6 0 0 1 20 18", ""),
         IconGlyph::More => ("M5 12V12.1M12 12V12.1M19 12V12.1", ""),
+        IconGlyph::Maximize => ("M6 6H18V18H6Z", ""),
+        IconGlyph::Restore => ("M6 9H15V18H6ZM9 9V6H18V15H15", ""),
+        IconGlyph::Keyboard => ("M3 7H21V17H3ZM7 11V11.1M11 11V11.1M15 11V11.1M8 14H16", ""),
     }
 }
 

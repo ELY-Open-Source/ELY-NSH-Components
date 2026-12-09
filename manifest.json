@@ -4166,10 +4166,13 @@
   "name": "WindowTitleBar",
   "zh": "窗口标题栏",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/window_title_bar.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/WindowTitleBar.tsx",
+  "test": "crates/ely-ui/tests/ui/window_title_bar.rs",
   "aliasOf": null
  },
  {
@@ -4177,10 +4180,12 @@
   "name": "WindowControls",
   "zh": "窗口控制按钮",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/window_controls.rs",
+  "dependencies": [
+   "0090"
+  ],
+  "demo": "gallery/demos/WindowControls.tsx",
+  "test": "crates/ely-ui/tests/ui/window_controls.rs",
   "aliasOf": null
  },
  {
@@ -4188,10 +4193,12 @@
   "name": "StatusBar",
   "zh": "状态栏",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/status_bar.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/StatusBar.tsx",
+  "test": "crates/ely-ui/tests/ui/status_bar.rs",
   "aliasOf": null
  },
  {
@@ -4199,10 +4206,13 @@
   "name": "SplitPane",
   "zh": "分栏",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/split_pane.rs",
+  "dependencies": [
+   "0059",
+   "0077"
+  ],
+  "demo": "gallery/demos/SplitPane.tsx",
+  "test": "crates/ely-ui/tests/ui/split_pane.rs",
   "aliasOf": null
  },
  {
@@ -4210,10 +4220,13 @@
   "name": "DockLayout",
   "zh": "停靠布局",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/dock_layout.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/DockLayout.tsx",
+  "test": "crates/ely-ui/tests/ui/dock_layout.rs",
   "aliasOf": null
  },
  {
@@ -4221,10 +4234,13 @@
   "name": "TabbedDocument",
   "zh": "多文档标签",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/tabbed_document.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/TabbedDocument.tsx",
+  "test": "crates/ely-ui/tests/ui/tabbed_document.rs",
   "aliasOf": null
  },
  {
@@ -4232,10 +4248,14 @@
   "name": "Inspector",
   "zh": "检查器面板",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/inspector.rs",
+  "dependencies": [
+   "0059",
+   "0060",
+   "0090"
+  ],
+  "demo": "gallery/demos/Inspector.tsx",
+  "test": "crates/ely-ui/tests/ui/inspector.rs",
   "aliasOf": null
  },
  {
@@ -4243,10 +4263,14 @@
   "name": "TrayMenu",
   "zh": "托盘菜单",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/tray_menu.rs",
+  "dependencies": [
+   "0059",
+   "0090",
+   "0115"
+  ],
+  "demo": "gallery/demos/TrayMenu.tsx",
+  "test": "crates/ely-ui/tests/ui/tray_menu.rs",
   "aliasOf": null
  },
  {
@@ -4254,10 +4278,16 @@
   "name": "KeyboardShortcutHelp",
   "zh": "快捷键面板",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/keyboard_shortcut_help.rs",
+  "dependencies": [
+   "0059",
+   "0065",
+   "0090",
+   "0109",
+   "0181"
+  ],
+  "demo": "gallery/demos/KeyboardShortcutHelp.tsx",
+  "test": "crates/ely-ui/tests/ui/keyboard_shortcut_help.rs",
   "aliasOf": null
  },
  {
@@ -4265,10 +4295,16 @@
   "name": "PreferencesWindow",
   "zh": "偏好设置窗口",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/preferences_window.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0043",
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/PreferencesWindow.tsx",
+  "test": "crates/ely-ui/tests/ui/preferences_window.rs",
   "aliasOf": null
  },
  {
