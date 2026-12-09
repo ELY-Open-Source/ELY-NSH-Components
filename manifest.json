@@ -765,6 +765,7 @@
   "dependencies": [
    "0059",
    "0062",
+   "0074",
    "0090"
   ],
   "demo": "gallery/demos/Slider.tsx",
@@ -780,6 +781,7 @@
   "dependencies": [
    "0059",
    "0062",
+   "0074",
    "0090"
   ],
   "demo": "gallery/demos/Slider.tsx",
@@ -799,6 +801,7 @@
   "dependencies": [
    "0059",
    "0062",
+   "0074",
    "0090"
   ],
   "demo": "gallery/demos/Slider.tsx",
@@ -1087,10 +1090,12 @@
   "name": "Badge",
   "zh": "徽标",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/badge.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/Badge.tsx",
+  "test": "crates/ely-ui/tests/ui/badge.rs",
   "aliasOf": null
  },
  {
@@ -1098,10 +1103,13 @@
   "name": "Tag",
   "zh": "标签",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/tag.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/Tag.tsx",
+  "test": "crates/ely-ui/tests/ui/tag.rs",
   "aliasOf": null
  },
  {
@@ -1109,10 +1117,12 @@
   "name": "StatusDot",
   "zh": "状态点",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/status_dot.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/StatusDot.tsx",
+  "test": "crates/ely-ui/tests/ui/status_dot.rs",
   "aliasOf": null
  },
  {
@@ -1120,10 +1130,10 @@
   "name": "Spinner",
   "zh": "加载指示",
   "domain": "通用",
-  "source": null,
+  "source": "crates/ely-base/src/styled/spinner.rs",
   "dependencies": [],
-  "demo": null,
-  "test": null,
+  "demo": "gallery/demos/Spinner.tsx",
+  "test": "crates/ely-ui/tests/ui/spinner.rs",
   "aliasOf": null
  },
  {
@@ -1131,10 +1141,13 @@
   "name": "ProgressBar",
   "zh": "进度条",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/progress_bar.rs",
+  "dependencies": [
+   "0059",
+   "0062"
+  ],
+  "demo": "gallery/demos/ProgressBar.tsx",
+  "test": "crates/ely-ui/tests/ui/progress_bar.rs",
   "aliasOf": null
  },
  {
@@ -1142,10 +1155,13 @@
   "name": "ProgressRing",
   "zh": "环形进度",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/progress_ring.rs",
+  "dependencies": [
+   "0059",
+   "0062"
+  ],
+  "demo": "gallery/demos/ProgressRing.tsx",
+  "test": "crates/ely-ui/tests/ui/progress_ring.rs",
   "aliasOf": null
  },
  {
@@ -1153,10 +1169,10 @@
   "name": "Skeleton",
   "zh": "骨架屏",
   "domain": "通用",
-  "source": null,
+  "source": "crates/ely-base/src/styled/skeleton.rs",
   "dependencies": [],
-  "demo": null,
-  "test": null,
+  "demo": "gallery/demos/Skeleton.tsx",
+  "test": "crates/ely-ui/tests/ui/skeleton.rs",
   "aliasOf": null
  },
  {
@@ -1164,10 +1180,12 @@
   "name": "Tooltip",
   "zh": "文字提示",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/tooltip.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/Tooltip.tsx",
+  "test": "crates/ely-ui/tests/ui/tooltip.rs",
   "aliasOf": null
  },
  {
@@ -1175,10 +1193,15 @@
   "name": "Alert",
   "zh": "警告条",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/alert.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/Alert.tsx",
+  "test": "crates/ely-ui/tests/ui/alert.rs",
   "aliasOf": null
  },
  {
@@ -1186,10 +1209,14 @@
   "name": "Toast",
   "zh": "轻提示",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/toast.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0059"
+  ],
+  "demo": "gallery/demos/Toast.tsx",
+  "test": "crates/ely-ui/tests/ui/toast.rs",
   "aliasOf": null
  },
  {
@@ -1197,10 +1224,13 @@
   "name": "EmptyState",
   "zh": "空状态",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/empty_state.rs",
+  "dependencies": [
+   "0001",
+   "0059"
+  ],
+  "demo": "gallery/demos/EmptyState.tsx",
+  "test": "crates/ely-ui/tests/ui/empty_state.rs",
   "aliasOf": null
  },
  {
@@ -1208,10 +1238,12 @@
   "name": "Indicator",
   "zh": "角标指示",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/indicator.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/Indicator.tsx",
+  "test": "crates/ely-ui/tests/ui/indicator.rs",
   "aliasOf": null
  },
  {
@@ -1219,10 +1251,12 @@
   "name": "LedIndicator",
   "zh": "LED 指示灯",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/led_indicator.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/LedIndicator.tsx",
+  "test": "crates/ely-ui/tests/ui/led_indicator.rs",
   "aliasOf": null
  },
  {
@@ -1230,10 +1264,13 @@
   "name": "Counter",
   "zh": "计数器",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/counter.rs",
+  "dependencies": [
+   "0059",
+   "0062"
+  ],
+  "demo": "gallery/demos/Counter.tsx",
+  "test": "crates/ely-ui/tests/ui/counter.rs",
   "aliasOf": null
  },
  {
