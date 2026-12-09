@@ -14,7 +14,7 @@ FACADE_CRATE = "ely-ui"
 GENERATED = {"tokens.rs", "themes.rs"}
 NSH = [os.path.join(os.environ.get("LOCALAPPDATA", ""), "nsh", "bin", "nsh"), "nsh"]
 PRIMITIVES = ("canvas", "image", "input_accessory_view", "overlay", "scroll", "shader", "svg", "text", "video",
-              "view", "virtual_list", "web_view", "web_view_html")
+              "view", "list", "web_view", "web_view_html")
 
 HEADER = re.compile(r"^//! (\d{4}) ([A-Z][A-Za-z0-9]*):", re.M)
 COMPONENT = re.compile(r"#\[component\]\s*pub fn (\w+)\(([^)]*)\)")

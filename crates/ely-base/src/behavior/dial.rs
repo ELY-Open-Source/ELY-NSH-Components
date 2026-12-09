@@ -187,6 +187,7 @@ impl Dial {
                     KeyOptions {
                         when: When::NotEditing,
                         repeat,
+                        ..KeyOptions::default()
                     },
                     move |_| self.nudge(nudge, changed),
                 );

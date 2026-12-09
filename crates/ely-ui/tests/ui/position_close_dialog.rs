@@ -4,6 +4,8 @@ use ely_base::button;
 use ely_finance::position_close_dialog;
 use nsh_core::prelude::*;
 
+use nsh_testing::DragOptions;
+
 use crate::start;
 
 #[component]
@@ -47,7 +49,7 @@ fn it_states_the_full_position_first() {
 #[test]
 fn the_fader_sets_the_share_confirmed() {
     let mut app = opened();
-    app.drag("label:CLOSE SIZE", point(px(0.0), px(68.0))).unwrap();
+    app.drag("label:CLOSE SIZE", point(px(0.0), px(68.0)), DragOptions::default()).unwrap();
     assert!(app.settle());
     assert!(app.shows("50%") && app.shows("Close 100 AAPL at market price."), "{:?}", app.screen().texts());
     app.press("CONFIRM CLOSE").unwrap();

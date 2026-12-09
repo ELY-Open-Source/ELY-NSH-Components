@@ -12,7 +12,7 @@
 | 0305 Fader | 同上，推子帽 `bind_translate_y` | 平台 UI 线程 | 无；结束时吸附 |
 | 0344 Oscilloscope | 相位 `AnimatedValue` `keyframes(...).infinite()`，画布 `translate(&phase)` | 平台 UI 线程 | 无；reduce-motion 时相位置 0 |
 | 0181 Dialog | 原生模态层 `ModalAnimation::Fade`，reduce-motion 时 `None` | 平台 | 无 |
-| 0141 DataTable | `virtual_list`，十万行只建视口附近的行 | 平台滚动 | 无布局重排；排序在引擎线程一次完成 |
+| 0141 DataTable | `list`（0.4 为 `virtual_list`），十万行只建视口附近的行 | 平台滚动 | 无布局重排；排序在引擎线程一次完成 |
 
 ### 无头测量（`cargo test -p ely-ui`，debug 构建）
 

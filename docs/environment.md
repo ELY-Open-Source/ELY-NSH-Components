@@ -1,6 +1,6 @@
 # 环境
 
-核对日期 2026-12-08。三台机器均用 NSH v0.4.0 (e626a8d)、rustc 1.100.1（项目 `rust-toolchain.toml` 取 stable）、huacnlee cargo 0.103.0-2（`cargo --version` 显示 `huacnlee/cargo`）。
+核对日期 2026-12-08；2026-12-09 三台机器升级到 NSH v0.9.0 (24aaed6)（Windows `install.ps1`，Mac `install.sh`，Omarchy 无 GitHub，在本机下载 `nsh-linux-x86_64.tar.gz` 校验 SHA-256 后经 `remote.py put` 按 `install.sh` 的方式装到 `~/.nsh`）。原为 NSH v0.4.0 (e626a8d)、rustc 1.100.1（项目 `rust-toolchain.toml` 取 stable）、huacnlee cargo 0.103.0-2（`cargo --version` 显示 `huacnlee/cargo`）。
 
 ## 机器
 
@@ -14,11 +14,11 @@ Mac、Omarchy 经密码网关访问：`python scripts/remote.py <mac|omarchy> ex
 
 ## NSH 依赖来源
 
-crates.io 上的 `nsh-platform-ios 0.4.0` 引用包外文件 `../../nsh-platform-macos/src/speech.rs`，iOS 构建失败。项目所有 crate 改为：
+crates.io 上的 `nsh-platform-ios 0.4.0` 引用包外文件 `../../nsh-platform-macos/src/speech.rs`，iOS 构建失败。项目所有 crate 改为 git 依赖（现为 tag v0.9.0）：
 
 ```toml
-nsh-core = { git = "https://github.com/longbridge/nsh", tag = "v0.4.0" }
-nsh-base = { git = "https://github.com/longbridge/nsh", tag = "v0.4.0" }
+nsh-core = { git = "https://github.com/longbridge/nsh", tag = "v0.9.0" }
+nsh-base = { git = "https://github.com/longbridge/nsh", tag = "v0.9.0" }
 ```
 
 `nsh` 按应用 crate 的依赖取 Cargo 解析出的 git checkout 构建全部 nsh crate（`rust_app.rs` `Nsh::Git`）。不能混用 crates.io 与 git。

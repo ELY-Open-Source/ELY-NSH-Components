@@ -2,7 +2,7 @@ import unittest
 
 import perf
 
-LINE = (" info nsh::perf fps {fps}/60 frame 0.50/0.40/{p95}/{max} gap 16.67/16.67/16.80/17.00 over {over}% "
+LINE = (" info nsh::fps fps {fps}/60 frame 0.50/0.40/{p95}/{max} gap 16.67/16.67/16.80/17.00 over {over}% "
         "tick 0.02/0.02/0.04/0.05 commits 3 js 0.1/0.1/0.1/0.1 core 0.1/0.1/0.1/0.1 items 4 engine 1% cpu 5% mem 90.0 MB")
 HEADER = ("Flags,FrameTimelineVsyncId,IntendedVsync,Vsync,InputEventId,HandleInputStart,AnimationStart,"
           "PerformTraversalsStart,DrawStart,FrameDeadline,FrameInterval,FrameStartTime,SyncQueued,SyncStart,"

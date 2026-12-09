@@ -3,6 +3,8 @@
 use ely_base::fader;
 use nsh_core::{platform::Os, prelude::*};
 
+use nsh_testing::DragOptions;
+
 use crate::start;
 
 #[component]
@@ -17,7 +19,7 @@ fn Probe() -> impl IntoElement {
 #[test]
 fn a_drag_to_the_top_reaches_the_max() {
     let (mut app, _) = start::<Probe>();
-    app.drag("label:level", point(px(0.0), px(-400.0))).unwrap();
+    app.drag("label:level", point(px(0.0), px(-400.0)), DragOptions::default()).unwrap();
     assert!(app.settle(), "the app never settled");
     assert!(app.shows("value:6"), "{:?}", app.screen().texts());
 }
@@ -25,7 +27,7 @@ fn a_drag_to_the_top_reaches_the_max() {
 #[test]
 fn a_short_drag_snaps_to_the_step() {
     let (mut app, _) = start::<Probe>();
-    app.drag("label:level", point(px(0.0), px(-20.0))).unwrap();
+    app.drag("label:level", point(px(0.0), px(-20.0)), DragOptions::default()).unwrap();
     assert!(app.settle());
     assert!(app.shows("value:-42"), "{:?}", app.screen().texts());
 }

@@ -3,6 +3,8 @@
 use ely_base::knob;
 use nsh_core::{platform::Os, prelude::*};
 
+use nsh_testing::DragOptions;
+
 use crate::start;
 
 #[component]
@@ -17,7 +19,7 @@ fn Probe() -> impl IntoElement {
 #[test]
 fn an_upward_drag_of_half_the_travel_turns_to_the_middle() {
     let (mut app, _) = start::<Probe>();
-    app.drag("label:gain", point(px(0.0), px(-96.0))).unwrap();
+    app.drag("label:gain", point(px(0.0), px(-96.0)), DragOptions::default()).unwrap();
     assert!(app.settle(), "the app never settled");
     assert!(app.shows("value:0.50"), "{:?}", app.screen().texts());
 }
@@ -25,10 +27,10 @@ fn an_upward_drag_of_half_the_travel_turns_to_the_middle() {
 #[test]
 fn a_drag_past_the_stop_stops_there() {
     let (mut app, _) = start::<Probe>();
-    app.drag("label:gain", point(px(0.0), px(-400.0))).unwrap();
+    app.drag("label:gain", point(px(0.0), px(-400.0)), DragOptions::default()).unwrap();
     assert!(app.settle());
     assert!(app.shows("value:1.00"));
-    app.drag("label:gain", point(px(0.0), px(48.0))).unwrap();
+    app.drag("label:gain", point(px(0.0), px(48.0)), DragOptions::default()).unwrap();
     assert!(app.settle());
     assert!(app.shows("value:0.75"), "{:?}", app.screen().texts());
 }

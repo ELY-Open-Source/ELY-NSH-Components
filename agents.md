@@ -2,7 +2,7 @@
 
 ## 技术栈
 
-- NSH v0.4.0（钉死），文档与源码以 tag v0.4.0 为准（`.ref/nsh`，不入库）。nsh crate 一律 `git = "https://github.com/longbridge/nsh", tag = "v0.4.0"`，不用 crates.io（其 nsh-platform-ios 0.4.0 缺文件，见 `docs/environment.md`）。
+- NSH v0.9.0（钉死；2026-12-09 按用户要求由 v0.4.0 升级，A25），文档与源码以 tag v0.9.0 为准（`.ref/nsh`，不入库）。nsh crate 一律 `git = "https://github.com/longbridge/nsh", tag = "v0.9.0"`，不用 crates.io（0.4.0 时其 nsh-platform-ios 缺文件，见 `docs/environment.md`）。
 - Rust stable ≥ 1.100（`rust-toolchain.toml`），cargo 用 https://huacnlee.github.io/cargo/。
 - Cargo workspace：`crates/ely-base`（0001–0360；`behavior/` 无样式层，基于 `nsh_base`；`styled/` 样式层，只读 `tokens.rs`）；`crates/ely-<domain>`（0361–2640，只依赖 `ely-base`）；门面 crate `crates/ely-ui` 注册全部组件，导出入口 `ely/ui`。
 - 环境与各机操作见 `docs/environment.md`；Android 测试用只连模拟器的 adb server（`ANDROID_ADB_SERVER_PORT=5039`）。

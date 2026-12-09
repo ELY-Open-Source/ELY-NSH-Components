@@ -4,7 +4,7 @@
 
 ## §1 目标
 
-基于 longbridge Native Shell（NSH）0.4.x，一次性开发一套全平台动态 UI 组件库。这个组件库是我们自己做的全新风格，纯扁平 2D 工业矢量，叫做正交工业风（Orthographic Industrial）： 最贴合核心特征——像工程三视图一样完全正交、无透视、无拟物厚度。同时，我们需要有一个一样风格的网站，也是使用正交工业风（Orthographic Industrial），并且所有的组件都需要是web assembly可以让用户操控，网站每做完一个大类别都需要有一个更新，这样我们可以看到实时进度，在cloudflare deploy。npx wrangler已经给你登录好了。
+基于 longbridge Native Shell（NSH）0.9.x（2026-12-09 由 0.4.x 升级，TASKS A25），一次性开发一套全平台动态 UI 组件库。这个组件库是我们自己做的全新风格，纯扁平 2D 工业矢量，叫做正交工业风（Orthographic Industrial）： 最贴合核心特征——像工程三视图一样完全正交、无透视、无拟物厚度。同时，我们需要有一个一样风格的网站，也是使用正交工业风（Orthographic Industrial），并且所有的组件都需要是web assembly可以让用户操控，网站每做完一个大类别都需要有一个更新，这样我们可以看到实时进度，在cloudflare deploy。npx wrangler已经给你登录好了。
 
 ## §2 组件清单
 

@@ -8,10 +8,10 @@ edition = "2024"
 publish = false
 
 [workspace.dependencies]
-nsh-core = { git = "https://github.com/longbridge/nsh", tag = "v0.4.0" }
-nsh-base = { git = "https://github.com/longbridge/nsh", tag = "v0.4.0" }
-nsh-engine = { git = "https://github.com/longbridge/nsh", tag = "v0.4.0" }
-nsh-testing = { git = "https://github.com/longbridge/nsh", tag = "v0.4.0" }
+nsh-core = { git = "https://github.com/longbridge/nsh", tag = "v0.9.0" }
+nsh-base = { git = "https://github.com/longbridge/nsh", tag = "v0.9.0" }
+nsh-engine = { git = "https://github.com/longbridge/nsh", tag = "v0.9.0" }
+nsh-testing = { git = "https://github.com/longbridge/nsh", tag = "v0.9.0" }
 log = "0.4"
 inotify = "0.11"
 proc-macro2 = { version = "1", features = ["span-locations"] }

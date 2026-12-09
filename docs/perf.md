@@ -25,11 +25,11 @@ python tools/perf.py --target windows|macos|linux|ios|android|web [--device D] [
 
 | target | 来源 | 每帧工作 | 精度 |
 |---|---|---|---|
-| windows、macos、linux、ios | `nsh test --fps` 每秒一行 `nsh::perf` | 主线程处理该帧的时间（NSH `PerfMonitor`：批次应用、动画、输入、绘制；不含等待垂直同步） | 上界 |
+| windows、macos、linux、ios | `nsh test --fps` 每秒一行 `nsh::fps`（0.4 为 `nsh::perf`） | 主线程处理该帧的时间（NSH `PerfMonitor`：批次应用、动画、输入、绘制；不含等待垂直同步） | 上界 |
 | android | `dumpsys gfxinfo <包名> framestats`，每秒轮询，按 `IntendedVsync` 去重 | UI 线程（`HandleInputStart → SyncQueued`）加渲染线程（`SyncStart → SwapBuffers`），减去等待缓冲（`DequeueBufferDuration`） | 逐帧 |
 | web | CDP `Tracing`，连接 `nsh test` 启动的浏览器 | 页面主线程 `AnimationFrame` 区间内任务时长之和 | 逐帧 |
 
-- 上界：NSH 0.4.0 的 `--fps` 只给每秒一行的 mean/p50/p95/max，统计窗口为最近 120 帧，无逐帧数据，无 p99。`perf.py` 取窗口内有帧的各行：p95 的最大值作 p95，max 的最大值作 p99，over 的最大值作掉帧率。三者都不低于真实值。窗口可能含同一实例启动后的帧。
+- 上界：NSH 0.4.0 至 0.9.0 的 `--fps` 只给每秒一行的 mean/p50/p95/max，统计窗口为最近 120 帧，无逐帧数据，无 p99。`perf.py` 取窗口内有帧的各行：p95 的最大值作 p95，max 的最大值作 p99，over 的最大值作掉帧率。三者都不低于真实值。窗口可能含同一实例启动后的帧。
 - android 刷新周期取 `FrameDeadline − IntendedVsync`。framestats 表头中 `FrameInterval` 与 `FrameStartTime` 的顺序与数据不符，不使用这两列。场景结束时仍未完成的帧报错。
 - web 刷新周期取相邻 `AnimationFrame` 起点间隔的中位数。
 - `nsh test --target android` 取 `adb devices` 的第一台设备。`perf.py` 在 5039 端口另起 adb server；该 server 只看到模拟器，`perf.py` 要求它只列出 `--serial`（默认 `emulator-5554`）。

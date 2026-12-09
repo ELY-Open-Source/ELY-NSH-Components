@@ -4,7 +4,7 @@
 
 ## 渲染树
 
-`tools/scan`（Rust，`syn` 语法树）从组件函数体读出，不运行组件。运行期取不到组件层级：NSH v0.4.0 的组件节点（`ElKind::Component`）为 `pub(crate)`。
+`tools/scan`（Rust，`syn` 语法树）从组件函数体读出，不运行组件。运行期取不到组件层级：NSH v0.4.0 与 v0.9.0 的组件节点（`ElKind::Component`）均为 `pub(crate)`。
 
 - 节点是构造函数调用：ely-base 组件（记组件名，如 `Button`）、NSH 原语（`view`、`text` 等）、`nsh_base::` 控件；`ely_base::`、`nsh_core::…::` 前缀同样识别。
 - 子节点是调用链中方法参数产出的元素（`.child(…)`、`.children(…)` 等）；非构造函数调用（`dynamic`、迭代器 `map`、闭包）把参数里的元素原样传出；`if` / `match` 各分支都计入。

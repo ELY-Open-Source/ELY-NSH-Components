@@ -1,6 +1,6 @@
-# NSH v0.4.0 备忘与限制
+# NSH 备忘与限制
 
-源码位置相对 NSH tag v0.4.0 checkout（本地 `.ref/nsh`）。文档页指 `website/docs/*.md`、`docs/dev/*.md`。
+项目现用 NSH v0.9.0（A25）。L1–L18 与 API 表的源码行号写于 v0.4.0 checkout，升级后未逐行重核；新条目以 v0.9.0 checkout（本地 `.ref/nsh`）为准。v0.9.0 的改名：`virtual_list` → `list`，`KeyOptions` 增字段（用 `..KeyOptions::default()`），测试 `Headless::drag` 增 `DragOptions` 参数，帧率日志 target `nsh::perf` → `nsh::fps`。文档页指 `website/docs/*.md`、`docs/dev/*.md`。
 
 ## 本项目用到的 API
 
@@ -62,7 +62,7 @@
 
 | API | 用途 | 位置 |
 |---|---|---|
-| `virtual_list(count, row)` | 虚拟化长列表 | `crates/nsh-core/src/element/virtual_list.rs:190`；`docs/dev/scrolling-and-lists.md` |
+| `list(count, row)`（0.4 为 `virtual_list`） | 虚拟化长列表 | `crates/nsh-core/src/element/virtual_list.rs:242`（v0.9.0）；`docs/dev/scrolling-and-lists.md` |
 | `nsh_base` DataTable | 双向虚拟化表格 | `crates/nsh-base/src/lib.rs:432`；`docs/dev/data-table.md` |
 | `nsh_base` 其余组件 | Button、Dialog、Slider、Select、Tabs、Tree、Command、Editor 等无样式组件 | `crates/nsh-base/src/`；根 `AGENTS.md` "Layout" |
 

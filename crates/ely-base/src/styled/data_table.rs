@@ -159,7 +159,7 @@ pub fn DataTable(props: DataTableProps, cx: Scope<DataTableEvent>) -> impl IntoE
             })
         }));
     let count = move || props.rows.with(Vec::len);
-    let list = virtual_list(count, move |at| {
+    let list = list(count, move |at| {
         let index = move || order.with(|o| o[at.index()]);
         let fill = move || match (selected.get() == Some(index()), props.variant.get()) {
             (true, _) => color::primary(),

@@ -14,7 +14,7 @@ use syn::{Block, Expr, Item, Pat, Stmt, UseTree, spanned::Spanned, visit::Visit}
 /// NSH's element constructors (`nsh_core::prelude`).
 const PRIMITIVES: &[&str] = &[
     "canvas", "image", "input_accessory_view", "overlay", "scroll", "shader", "svg", "text", "video", "view",
-    "virtual_list", "web_view", "web_view_html",
+    "list", "web_view", "web_view_html",
 ];
 /// `nsh_base`'s element constructors: its components (`#[component]`), `input`, the resizable rows and the dialogs and
 /// navigation `nsh-js` makes.
