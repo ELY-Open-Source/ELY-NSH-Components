@@ -5,6 +5,8 @@ import themes from "../themes/index.json";
 // tools/snapshots.py collects this directory after each run.
 const OUT = ".nsh/snapshots/run";
 const SCHEMES: ColorScheme[] = ["light", "dark"];
+// A page's first render on Omarchy's software renderer can take several seconds.
+const RENDER = 30_000;
 // The gallery's pages: every component with a demo, aliases included.
 const pages = manifest.filter((record) => record.demo !== null);
 // Pages whose component shows only once opened: the button that opens it and the one that closes it.
@@ -19,7 +21,7 @@ async function shootPages(theme: string, scheme: ColorScheme, folder: string): P
   for (const page of pages) {
     const app = await open("../App.tsx", { storage: { page: page.number, theme } });
     await app.setColorScheme(scheme);
-    await app.waitFor(`${page.number} ${page.name}`.toUpperCase() + " >> nth=1");
+    await app.waitFor(`${page.number} ${page.name}`.toUpperCase() + " >> nth=1", { timeout: RENDER });
     const opened = OPENED[page.number];
     if (opened) {
       await app.press(opened[0]);
