@@ -3,6 +3,7 @@ export const copy = {
   title: "ELY NSH UI GALLERY",
   components: "COMPONENTS",
   theme: "THEME",
+  omarchy: { theme: "OMARCHY", hookOn: "THEME HOOK: ON", hookOff: "THEME HOOK: OFF" },
   count: "{n} COMPONENTS",
   sections: { variants: "VARIANTS", sizes: "SIZES", states: "STATES" },
   button: {

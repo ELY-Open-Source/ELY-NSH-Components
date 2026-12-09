@@ -6,36 +6,60 @@ import { pages } from "./gallery/pages";
 const themes = Themes.list();
 // Below this width the component list sits above the page.
 const WIDE = 768;
-// Storage keys of the page and theme shown last, restored at launch.
+// Storage keys of the page, the theme and the Omarchy hook setting, restored at launch.
 const PAGE = "page";
 const THEME = "theme";
+const HOOK = "hook";
+// Theme 11: follows the Omarchy theme, offered only on Omarchy.
+const OMARCHY = "omarchy";
 
-/** The theme switcher: one button per theme, the current one filled. */
+/** The theme switcher: one button per theme, the current one filled; on Omarchy also theme 11 and the hook toggle. */
 function ThemeSwitcher() {
   const current = signal(themes[0].id);
+  const omarchy = signal(Themes.follow(false));
+  const hooked = signal(false);
   const choose = async (id: string) => {
-    await Themes.set(id);
+    if (id === OMARCHY) Themes.follow(true);
+    else {
+      Themes.follow(false);
+      await Themes.set(id);
+    }
     current.set(id);
     await Storage.setItem(THEME, id);
   };
+  const hook = async (on: boolean) => {
+    Themes.hook(on);
+    hooked.set(on);
+    await Storage.setItem(HOOK, on ? "on" : "off");
+  };
+  Storage.getItem(HOOK).then((on) => hooked.set(on === "on"));
   Storage.getItem(THEME).then((id) => {
-    if (id !== null && themes.some((theme) => theme.id === id)) return choose(id);
+    if (id !== null && (themes.some((theme) => theme.id === id) || (omarchy() && id === OMARCHY))) return choose(id);
+    if (omarchy()) return choose(OMARCHY);
   });
+  const ids = computed(() => [...themes.map((theme) => ({ id: theme.id, name: theme.name })), ...(omarchy() ? [{ id: OMARCHY, name: copy.omarchy.theme }] : [])]);
   return (
-    <View class="flex-row items-center gap-2">
-      <Text class="font-mono text-xs font-medium uppercase text-muted-foreground">{copy.theme}</Text>
-      <Scroll horizontal class="flex-1">
-        <View class="flex-row gap-2">
-          {themes.map((theme) => (
-            <Button
-              label={theme.name}
-              size="small"
-              variant={current() === theme.id ? "primary" : "outline"}
-              onPress={() => choose(theme.id)}
-            />
-          ))}
+    <View class="gap-2">
+      <View class="flex-row items-center gap-2">
+        <Text class="font-mono text-xs font-medium uppercase text-muted-foreground">{copy.theme}</Text>
+        <Scroll horizontal class="flex-1">
+          <View class="flex-row gap-2">
+            {ids().map((theme) => (
+              <Button
+                label={theme.name}
+                size="small"
+                variant={current() === theme.id ? "primary" : "outline"}
+                onPress={() => choose(theme.id)}
+              />
+            ))}
+          </View>
+        </Scroll>
+      </View>
+      {omarchy() ? (
+        <View class="flex-row">
+          <Button label={hooked() ? copy.omarchy.hookOn : copy.omarchy.hookOff} size="small" variant="outline" onPress={() => hook(!hooked())} />
         </View>
-      </Scroll>
+      ) : null}
     </View>
   );
 }
