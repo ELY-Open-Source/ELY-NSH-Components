@@ -36,7 +36,7 @@ nsh-base = { git = "https://github.com/longbridge/nsh", tag = "v0.9.0" }
 
 ## Android 设备选择
 
-本机 USB 连着 10 台真机。`nsh` 取 `adb devices` 的第一台（`android.rs` `device()`），没有选设备参数。测试只连模拟器：
+本机 USB 连着 10 台真机。NSH 0.4.0 取 `adb devices` 的第一台（`android.rs` `device()`），没有选设备参数；0.9.0 起 `nsh test --device emulator-5554` 指定设备，仍用下面的独立 adb server。测试只连模拟器：
 
 ```sh
 emulator -avd ely_api35_x86_64 -no-snapshot-save -gpu host -no-audio -no-boot-anim
@@ -67,3 +67,16 @@ GPU 为 virtio（无 3D 加速），EGL 渲染器 `llvmpipe (LLVM 23.1.3)`，即
 | ios | `nsh test --target ios`、`nsh package --target ios-simulator` | 1/1 通过，打包成功 |
 | macos | `nsh test --target macos`、`nsh package --target macos` | 1/1 通过，打包成功 |
 | linux | `nsh test --target linux`（Omarchy 实机 Wayland）、`nsh package --target linux` | 1/1 通过，打包成功 |
+
+## NSH 0.9.0 冒烟验证（2026-12-09）
+
+`nsh test App.test.tsx --target <t>`（gallery 四个用例），提交 b00c451：
+
+| target | 机器 | 结果 |
+|---|---|---|
+| windows | 本机 | 4/4 通过 |
+| web | 本机 | 4/4 通过 |
+| linux | Omarchy 实机 Wayland | 4/4 通过 |
+| macos | Mac | 4/4 通过 |
+| ios | Mac iOS 模拟器 | 4/4 通过 |
+| android | 本机模拟器 emulator-5554 | 4/4 通过 |
