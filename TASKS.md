@@ -41,6 +41,7 @@
 - A35 T23：0098 Stack 为主组件，0097 Box、0099 HStack、0100 VStack、0101 Grid、0104 Container、0105 Center、0107 SafeArea 为其 Variant 别名（渲染树同为 view>children，相似度 1.0；`Box` 生成的 builder 名 `box` 是 Rust 保留字，不能当主组件）；原 `h_stack` 调用改为 `stack().variant(StackVariant::Row)`，gallery 示例从 `ely/aliases` 导入 HStack；NSH 父容器不能让子元素重叠，Stack 默认 Fold 用 `repeat(auto-fit, minmax(256pt, 1fr))` 网格实现窄屏换行；AccessibilityRole 无 Separator，带标签的 Divider 用 Header，无标签的不进可访问树；Divider、Spacer 尺寸线、Frame 标尺、Panel 通风槽用 canvas 画；writer 的键 `frame` 与 Frame 演示冲突改为 `frame2`，Card 文案键为 `module`；无新 token。
 - A36 T24：Breadcrumb、NavItem、Anchor 复用 `nsh_base::link`（`current` 给出 aria-current=page），Tab 复用 `nsh_base::tab`，MenuItem 复用 `nsh_base::menu_item`（菜单外单独可用），BackButton、PageDots 复用 `nsh_base::button`，SkipLink 复用 `nsh_base::link` 并用 `element_ref().on_focus_in/out` 驱动下拉；Pagination 只复用 `nsh_base::pagination_items` 算页码，格子自绘：`nsh_base::pagination` 配 Rust `render_item` 时，翻页后新露出的页格不渲染（headless 测试 3→4 页，第 12 页格消失），`content()` 源码看不出原因，根因信息不足；LinkElement、MenuItemElement、ButtonElement 无 `on_focus`，MenuItem 键盘焦点用 `group_focus_visible` 点亮竖条；CI 检查 9 的 STATE_FLAGS 加 `current`（aria-current 状态，非外观）；StepIndicator 轨道改用 canvas 画刻度，避免与 Blockquote 树相同（0.92）；writer 文案中 `crumbs.current`、`menu.disabled` 由 NSH 无障碍状态代替，`pages.prev`、`pages.next` 由箭头图标代替，四条未写入；无新 token。
 - A22 CI 第 7 项：组件引用的 `behavior::<模块>` 源码计入该组件的 role、键盘、触控检查（行为属无样式层，PRD §6）；label 以 NSH 真实方法 `.label(` 判定；行相邻的列表行用 `touch_height` 把行高撑到 44pt，代替会重叠的 hit slop。
+- A37 T25：表单组件只组合已有基础组件：Form 用 `button`、`loading_button`；FormWizard 用 `step_indicator`；AddressForm 用 `text_field`、`select`；LoginForm 用 `password_field`、`checkbox`；PaymentCardForm 用 `masked_input`；SearchBar 用 `tab`、`search_field`；FilterBar 用 `tag`；FilterPanel 用 `chip_select`；SurveyQuestion 单选与量表用 `nsh_base::radio_group`（方向键换选项）；SortMenu、QueryBuilder 的下拉用 `nsh_base::popover`（MenuButton 在 web 不显示，不用）；PaymentCardForm 用 Luhn 校验卡号、`nsh_core::time::unix_ms` 判断有效期，不识别卡组织；SignaturePad 的 canvas 用 `claim_touches(on_start)` 接手势，标签与角色放在 canvas 上，headless `drag` 按标签命中它；FormField 必填标记改为 canvas 画的星号、错误行加 Alert 图标，使其与 0023 InputAffix（0.88）、0070 NumberDisplay（0.85）的树不同；writer 文案 `paycard.brand_a11y`（无卡组织识别）、`login.hide_a11y`（PasswordField 只有一个显示标签）、`filterpanel.apply`（应用键用带数量的 `count`）未写入；无新 token。
 
 ## §0 准备
 
@@ -110,7 +111,8 @@
   - 完成：7 个组件文件（Stack 含 7 个别名）+ Spacer、Divider、ScrollArea、Panel、Card、Frame；`python tools/gate.py 0097-0110` 门禁通过（215 TSX/帧测场景、Rust 118 UI 测试）；相似度 0 对 > 0.8；假设见 A35。
 - [x] T24 导航原子
   - 完成：10 个组件文件；`python tools/gate.py 0111-0120` 门禁通过（235 TSX/帧测场景、Rust 128 UI 测试）；相似度 0 对 > 0.8；假设见 A36。
-- [ ] T25 表单
+- [x] T25 表单
+  - 完成：20 个组件文件；`python tools/gate.py 0121-0140` 门禁通过（277 TSX/帧测场景、Rust 150 UI 测试）；相似度 0 对 > 0.8；假设见 A37。
 - [ ] T26 数据展示（含 VirtualList 十万行）
 - [ ] T27 导航
 - [ ] T28 浮层与对话
