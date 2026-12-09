@@ -43,6 +43,7 @@
 - A22 CI 第 7 项：组件引用的 `behavior::<模块>` 源码计入该组件的 role、键盘、触控检查（行为属无样式层，PRD §6）；label 以 NSH 真实方法 `.label(` 判定；行相邻的列表行用 `touch_height` 把行高撑到 44pt，代替会重叠的 hit slop。
 - A37 T25：表单组件只组合已有基础组件：Form 用 `button`、`loading_button`；FormWizard 用 `step_indicator`；AddressForm 用 `text_field`、`select`；LoginForm 用 `password_field`、`checkbox`；PaymentCardForm 用 `masked_input`；SearchBar 用 `tab`、`search_field`；FilterBar 用 `tag`；FilterPanel 用 `chip_select`；SurveyQuestion 单选与量表用 `nsh_base::radio_group`（方向键换选项）；SortMenu、QueryBuilder 的下拉用 `nsh_base::popover`（MenuButton 在 web 不显示，不用）；PaymentCardForm 用 Luhn 校验卡号、`nsh_core::time::unix_ms` 判断有效期，不识别卡组织；SignaturePad 的 canvas 用 `claim_touches(on_start)` 接手势，标签与角色放在 canvas 上，headless `drag` 按标签命中它；FormField 必填标记改为 canvas 画的星号、错误行加 Alert 图标，使其与 0023 InputAffix（0.88）、0070 NumberDisplay（0.85）的树不同；writer 文案 `paycard.brand_a11y`（无卡组织识别）、`login.hide_a11y`（PasswordField 只有一个显示标签）、`filterpanel.apply`（应用键用带数量的 `count`）未写入；无新 token。
 - A38 T26：结构相近的数据组件并为 Variant 并导出别名：0142 VirtualTable = DataTable `ledger`（行号槽）、0147 VirtualList = List `index`、0150 Tree = TreeTable `outline`、0155 Masonry = CardGrid `masonry`（按最短列装填）；十万行用 `nsh_core::element::list` 虚拟化（DataTable、List、LogViewer）；TreeTable 用 `nsh_base::tree`；EditableTable、PropertyGrid 用 `inline_edit`，数字格拒收文字时回退并记 `log::warn!`；LogViewer 用 `search_field`、`segmented_control`、`toggle_button`，跟随用 `ElementRef::scroll_to_end`；DiffViewer 用最长公共子序列按行比对，切换键用 `segmented_control`；JsonViewer 用工作区已有的 `serde_json`（开 `preserve_order` 保持键序），解析失败显示解析器原文并记 `log::error!`；Timeline 竖轨改为 canvas 绘制，使其与 0060 Heading（0.85）、0158 Comparison（0.88）的树不同；无事件的展示组件不取 `Scope`；writer 文案 `datatable.select_all_a11y`、`datatable.select_row_a11y`（单选表格）、`vtable.jump_a11y`、`vlist.top_a11y`（无跳转键）、`edittable.save`、`edittable.cancel`（InlineEdit 回车保存、Esc 取消）、`treetable`/`treeview` 的 `expand_a11y`、`collapse_a11y`（nsh tree 自报展开状态）、`pivot.value_field`、`pivot.sum_label` 未写入；无新 token。
+- A39 T27：0169 ContextMenu = Menu `context`（右键、长按、菜单键打开虚线区域）；Menu 用 `nsh_base::menu`/`context_menu`，MenuBar 共享打开序号，开着时指针移入或左右键切换菜单；CommandPalette 用 `nsh_base::command`（`modal` 放进 `nsh_base::dialog`，`mod+k` 打开），快捷键文字自绘，高亮行用 `focus:`/`group-focus:` class；Toolbar 用 `nsh_base::toolbar`/`toolbar_group` 方向键漫游，放不下的工具收进 more 菜单；HamburgerMenu `drawer` 用 `nsh_base::sheet`（左侧）；MegaMenu、AppSwitcher 用 `nsh_base::popover`；Spotlight 需在输入框聚焦时绑定方向键与 Esc（聚焦的原生输入框不上报按键），为此给 0016 SearchField 加 `Focus(bool)` 事件；StepsNav 横向放进 `scroll().horizontal()`，窄屏可滑动，使其与 0071 RelativeTime（0.81）的树不同；单序号事件统一 `#[args(index)]`；图标库无 Cut、Paste、Undo、Settings 字形，Toolbar demo 用 close、plus、arrowRight、option 代替；writer 补文案 `menu_list.trigger`、`mega.label`；无新 token。
 
 ## §0 准备
 
@@ -116,7 +117,8 @@
   - 完成：20 个组件文件；`python tools/gate.py 0121-0140` 门禁通过（277 TSX/帧测场景、Rust 150 UI 测试）；相似度 0 对 > 0.8；假设见 A37。
 - [x] T26 数据展示（含 VirtualList 十万行）
   - 完成：17 个组件文件、4 个别名（0142、0147、0150、0155）；`python tools/gate.py 0141-0162` 门禁通过（313 TSX/帧测场景、Rust 169 UI 测试）；相似度 0 对 > 0.8；假设见 A38。
-- [ ] T27 导航
+- [x] T27 导航
+  - 完成：17 个组件文件、1 个别名（0169）；`python tools/gate.py 0163-0180` 门禁通过（347 TSX/帧测场景、Rust 186 UI 测试）；相似度 0 对 > 0.8；假设见 A39。
 - [ ] T28 浮层与对话
 - [ ] T29 日期时间
 - [ ] T30 图表基元

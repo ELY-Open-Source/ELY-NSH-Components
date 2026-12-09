@@ -56,6 +56,8 @@ pub enum SearchFieldEvent {
     Submit(String),
     /// The clear key or Escape emptied it.
     Clear,
+    /// The box took (`true`) or lost (`false`) the keyboard focus.
+    Focus(bool),
 }
 
 /// A search box: the clear key pops in once there is a query; it and Escape empty the box and keep the focus in it.
@@ -88,8 +90,14 @@ pub fn SearchField(props: SearchFieldProps, cx: Scope<SearchFieldEvent>) -> impl
         .return_key_type(ReturnKeyType::Search)
         .auto_capitalize(AutoCapitalize::None)
         .auto_correct(false)
-        .on_focus(move || focused.set(true))
-        .on_blur(move || focused.set(false))
+        .on_focus(move || {
+            focused.set(true);
+            cx.emit(SearchFieldEvent::Focus(true));
+        })
+        .on_blur(move || {
+            focused.set(false);
+            cx.emit(SearchFieldEvent::Focus(false));
+        })
         .on_change(move |text: &str| {
             typed.set(text.to_string());
             cx.emit(SearchFieldEvent::Change(text.to_string()));

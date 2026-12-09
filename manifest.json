@@ -2376,10 +2376,14 @@
   "name": "NavBar",
   "zh": "顶部导航栏",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/nav_bar.rs",
+  "dependencies": [
+   "0002",
+   "0059",
+   "0115"
+  ],
+  "demo": "gallery/demos/NavBar.tsx",
+  "test": "crates/ely-ui/tests/ui/nav_bar.rs",
   "aliasOf": null
  },
  {
@@ -2387,10 +2391,14 @@
   "name": "SideBar",
   "zh": "侧边栏",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/side_bar.rs",
+  "dependencies": [
+   "0002",
+   "0059",
+   "0063"
+  ],
+  "demo": "gallery/demos/SideBar.tsx",
+  "test": "crates/ely-ui/tests/ui/side_bar.rs",
   "aliasOf": null
  },
  {
@@ -2398,10 +2406,12 @@
   "name": "TabBar",
   "zh": "底部标签栏",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/tab_bar.rs",
+  "dependencies": [
+   "0114"
+  ],
+  "demo": "gallery/demos/TabBar.tsx",
+  "test": "crates/ely-ui/tests/ui/tab_bar.rs",
   "aliasOf": null
  },
  {
@@ -2409,10 +2419,14 @@
   "name": "Tabs",
   "zh": "标签页",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/tabs.rs",
+  "dependencies": [
+   "0002",
+   "0059",
+   "0113"
+  ],
+  "demo": "gallery/demos/Tabs.tsx",
+  "test": "crates/ely-ui/tests/ui/tabs.rs",
   "aliasOf": null
  },
  {
@@ -2420,10 +2434,15 @@
   "name": "Menu",
   "zh": "菜单",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/menu.rs",
+  "dependencies": [
+   "0059",
+   "0060",
+   "0090",
+   "0115"
+  ],
+  "demo": "gallery/demos/Menu.tsx",
+  "test": "crates/ely-ui/tests/ui/menu.rs",
   "aliasOf": null
  },
  {
@@ -2431,10 +2450,13 @@
   "name": "MenuBar",
   "zh": "菜单栏",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/menu_bar.rs",
+  "dependencies": [
+   "0059",
+   "0115"
+  ],
+  "demo": "gallery/demos/MenuBar.tsx",
+  "test": "crates/ely-ui/tests/ui/menu_bar.rs",
   "aliasOf": null
  },
  {
@@ -2442,21 +2464,33 @@
   "name": "ContextMenu",
   "zh": "右键菜单",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-base/src/styled/menu.rs",
+  "dependencies": [
+   "0059",
+   "0060",
+   "0090",
+   "0115"
+  ],
+  "demo": "gallery/demos/Menu.tsx",
+  "test": "crates/ely-ui/tests/ui/menu.rs",
+  "aliasOf": {
+   "number": "0167",
+   "name": "Menu",
+   "variant": "context"
+  }
  },
  {
   "number": "0170",
   "name": "DropdownMenu",
   "zh": "下拉菜单",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/dropdown_menu.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/DropdownMenu.tsx",
+  "test": "crates/ely-ui/tests/ui/dropdown_menu.rs",
   "aliasOf": null
  },
  {
@@ -2464,10 +2498,13 @@
   "name": "CommandPalette",
   "zh": "命令面板",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/command_palette.rs",
+  "dependencies": [
+   "0001",
+   "0059"
+  ],
+  "demo": "gallery/demos/CommandPalette.tsx",
+  "test": "crates/ely-ui/tests/ui/command_palette.rs",
   "aliasOf": null
  },
  {
@@ -2475,10 +2512,13 @@
   "name": "StepsNav",
   "zh": "步骤条",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/steps_nav.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/StepsNav.tsx",
+  "test": "crates/ely-ui/tests/ui/steps_nav.rs",
   "aliasOf": null
  },
  {
@@ -2486,10 +2526,15 @@
   "name": "NavigationRail",
   "zh": "导航轨",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/navigation_rail.rs",
+  "dependencies": [
+   "0002",
+   "0059",
+   "0090",
+   "0114"
+  ],
+  "demo": "gallery/demos/NavigationRail.tsx",
+  "test": "crates/ely-ui/tests/ui/navigation_rail.rs",
   "aliasOf": null
  },
  {
@@ -2497,10 +2542,14 @@
   "name": "MegaMenu",
   "zh": "大型菜单",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/mega_menu.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/MegaMenu.tsx",
+  "test": "crates/ely-ui/tests/ui/mega_menu.rs",
   "aliasOf": null
  },
  {
@@ -2508,10 +2557,13 @@
   "name": "Toolbar",
   "zh": "工具栏",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/toolbar.rs",
+  "dependencies": [
+   "0002",
+   "0115"
+  ],
+  "demo": "gallery/demos/Toolbar.tsx",
+  "test": "crates/ely-ui/tests/ui/toolbar.rs",
   "aliasOf": null
  },
  {
@@ -2519,10 +2571,12 @@
   "name": "SegmentedNav",
   "zh": "分段导航",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/segmented_nav.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/SegmentedNav.tsx",
+  "test": "crates/ely-ui/tests/ui/segmented_nav.rs",
   "aliasOf": null
  },
  {
@@ -2530,10 +2584,12 @@
   "name": "TableOfContents",
   "zh": "目录",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/table_of_contents.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/TableOfContents.tsx",
+  "test": "crates/ely-ui/tests/ui/table_of_contents.rs",
   "aliasOf": null
  },
  {
@@ -2541,10 +2597,15 @@
   "name": "Spotlight",
   "zh": "聚光搜索",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/spotlight.rs",
+  "dependencies": [
+   "0003",
+   "0016",
+   "0059",
+   "0146"
+  ],
+  "demo": "gallery/demos/Spotlight.tsx",
+  "test": "crates/ely-ui/tests/ui/spotlight.rs",
   "aliasOf": null
  },
  {
@@ -2552,10 +2613,13 @@
   "name": "AppSwitcher",
   "zh": "应用切换器",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/app_switcher.rs",
+  "dependencies": [
+   "0059",
+   "0063"
+  ],
+  "demo": "gallery/demos/AppSwitcher.tsx",
+  "test": "crates/ely-ui/tests/ui/app_switcher.rs",
   "aliasOf": null
  },
  {
@@ -2563,10 +2627,12 @@
   "name": "HamburgerMenu",
   "zh": "折叠菜单",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/hamburger_menu.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/HamburgerMenu.tsx",
+  "test": "crates/ely-ui/tests/ui/hamburger_menu.rs",
   "aliasOf": null
  },
  {
