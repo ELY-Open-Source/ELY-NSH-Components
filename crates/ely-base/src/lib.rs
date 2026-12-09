@@ -14,6 +14,7 @@ pub mod tokens;
 
 use nsh_core::element::AssetFile;
 
+pub use nsh_base::{SelectItem, TreeItem};
 pub use size::Size;
 pub use styled::*;
 pub use theme::{ThemeInfo, Themes};

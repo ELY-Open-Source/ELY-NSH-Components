@@ -2,6 +2,10 @@
 
 mod button;
 mod button_group;
+mod cascader;
+mod chip_select;
+mod color_swatch_picker;
+mod combobox;
 mod conventions;
 mod copy_button;
 mod data_table;
@@ -11,18 +15,24 @@ mod h_stack;
 mod hold_button;
 mod icon;
 mod icon_button;
+mod icon_picker;
 mod inline_edit;
 mod input_affix;
 mod key_cap;
 mod knob;
+mod list_box;
 mod loading_button;
 mod masked_input;
+mod multi_select;
 mod open_orders_table;
 mod oscilloscope;
 mod otp_input;
 mod password_field;
 mod position_close_dialog;
+mod radio_group;
 mod search_field;
+mod segmented_control;
+mod select;
 mod split_button;
 mod tag_input;
 mod text;
@@ -31,6 +41,8 @@ mod text_field;
 mod theme;
 mod toggle_button;
 mod trading_hotkey_bar;
+mod transfer_list;
+mod tree_select;
 
 use std::sync::{Arc, Mutex};
 

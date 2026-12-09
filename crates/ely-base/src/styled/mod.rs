@@ -2,6 +2,10 @@
 
 pub(crate) mod button;
 mod button_group;
+mod cascader;
+mod chip_select;
+mod color_swatch_picker;
+mod combobox;
 mod copy_button;
 mod data_table;
 mod dialog;
@@ -10,17 +14,25 @@ mod hold_button;
 mod hstack;
 pub(crate) mod icon;
 pub(crate) mod icon_button;
+mod icon_picker;
 mod inline_edit;
 mod input_affix;
 mod key_cap;
 mod knob;
+mod list_box;
 mod loading_button;
 mod masked_input;
 mod toggle_button;
+mod transfer_list;
+pub(crate) mod tree_select;
+mod multi_select;
 mod oscilloscope;
 mod otp_input;
 mod password_field;
+mod radio_group;
 mod search_field;
+mod segmented_control;
+pub(crate) mod select;
 mod split_button;
 mod tag_input;
 mod text;
@@ -29,6 +41,10 @@ pub(crate) mod text_field;
 
 pub use button::{Button, ButtonElement, ButtonEvent, ButtonProps, ButtonVariant, button};
 pub use button_group::{ButtonGroup, ButtonGroupElement, ButtonGroupEvent, ButtonGroupProps, ButtonGroupVariant, button_group};
+pub use cascader::{Cascader, CascaderElement, CascaderEvent, CascaderProps, cascader};
+pub use chip_select::{ChipSelect, ChipSelectElement, ChipSelectEvent, ChipSelectProps, ChipSelectVariant, chip_select};
+pub use color_swatch_picker::{ColorSwatchPicker, ColorSwatchPickerElement, ColorSwatchPickerEvent, ColorSwatchPickerProps, ColorSwatchPickerVariant, SWATCHES, color_swatch_picker};
+pub use combobox::{Combobox, ComboboxElement, ComboboxEvent, ComboboxProps, combobox};
 pub use copy_button::{CopyButton, CopyButtonElement, CopyButtonEvent, CopyButtonProps, CopyButtonVariant, copy_button};
 pub use data_table::{
     DataTable, DataTableElement, DataTableEvent, DataTableProps, DataTableVariant, data_table,
@@ -39,21 +55,29 @@ pub use hold_button::{HoldButton, HoldButtonElement, HoldButtonEvent, HoldButton
 pub use hstack::{HStack, HStackElement, HStackProps, h_stack};
 pub use icon::{Icon, IconElement, IconGlyph, IconProps, IconVariant, icon};
 pub use icon_button::{IconButton, IconButtonElement, IconButtonEvent, IconButtonProps, IconButtonVariant, icon_button};
+pub use icon_picker::{GLYPHS, IconPicker, IconPickerElement, IconPickerEvent, IconPickerProps, icon_picker};
 pub use inline_edit::{InlineEdit, InlineEditElement, InlineEditEvent, InlineEditProps, InlineEditVariant, inline_edit};
 pub use input_affix::{InputAffix, InputAffixElement, InputAffixEvent, InputAffixProps, input_affix};
 pub use key_cap::{KeyCap, KeyCapElement, KeyCapEvent, KeyCapProps, KeyCapVariant, key_cap};
 pub use knob::{Knob, KnobElement, KnobEvent, KnobProps, KnobVariant, knob};
+pub use list_box::{ListBox, ListBoxElement, ListBoxEvent, ListBoxProps, ListBoxVariant, list_box};
 pub use loading_button::{LoadingButton, LoadingButtonElement, LoadingButtonEvent, LoadingButtonProps, LoadingButtonVariant, loading_button};
 pub use masked_input::{MaskedInput, MaskedInputElement, MaskedInputEvent, MaskedInputProps, masked_input};
+pub use multi_select::{MultiSelect, MultiSelectElement, MultiSelectEvent, MultiSelectProps, multi_select};
 pub use oscilloscope::{
     Oscilloscope, OscilloscopeElement, OscilloscopeProps, OscilloscopeVariant, oscilloscope,
 };
 pub use otp_input::{OtpInput, OtpInputElement, OtpInputEvent, OtpInputProps, OtpInputVariant, otp_input};
 pub use password_field::{PasswordField, PasswordFieldElement, PasswordFieldEvent, PasswordFieldProps, PasswordFieldVariant, password_field};
+pub use radio_group::{RadioGroup, RadioGroupElement, RadioGroupEvent, RadioGroupProps, RadioGroupVariant, radio_group};
 pub use search_field::{SearchField, SearchFieldElement, SearchFieldEvent, SearchFieldProps, SearchFieldVariant, search_field};
+pub use segmented_control::{SegmentedControl, SegmentedControlElement, SegmentedControlEvent, SegmentedControlProps, SegmentedControlVariant, segmented_control};
+pub use select::{Select, SelectElement, SelectEvent, SelectProps, SelectVariant, select};
 pub use split_button::{SplitButton, SplitButtonElement, SplitButtonEvent, SplitButtonProps, SplitButtonVariant, split_button};
 pub use tag_input::{TagInput, TagInputElement, TagInputEvent, TagInputProps, TagInputVariant, tag_input};
 pub use text::{Text, TextElement, TextProps, TextVariant, text};
 pub use text_area::{TextArea, TextAreaElement, TextAreaEvent, TextAreaProps, TextAreaVariant, text_area};
 pub use text_field::{TextField, TextFieldElement, TextFieldEvent, TextFieldProps, TextFieldVariant, text_field};
 pub use toggle_button::{ToggleButton, ToggleButtonElement, ToggleButtonEvent, ToggleButtonProps, ToggleButtonVariant, toggle_button};
+pub use transfer_list::{TransferList, TransferListElement, TransferListEvent, TransferListProps, TransferListWords, transfer_list};
+pub use tree_select::{TreeSelect, TreeSelectElement, TreeSelectEvent, TreeSelectProps, tree_select};

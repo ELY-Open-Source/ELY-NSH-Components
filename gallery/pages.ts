@@ -2,33 +2,45 @@
 import type { JSX } from "nsh";
 import { Demo as D0 } from "./demos/Button";
 import { Demo as D1 } from "./demos/ButtonGroup";
-import { Demo as D2 } from "./demos/CopyButton";
-import { Demo as D3 } from "./demos/DataTable";
-import { Demo as D4 } from "./demos/Dialog";
-import { Demo as D5 } from "./demos/Fader";
-import { Demo as D6 } from "./demos/HStack";
-import { Demo as D7 } from "./demos/HoldButton";
-import { Demo as D8 } from "./demos/Icon";
-import { Demo as D9 } from "./demos/IconButton";
-import { Demo as D10 } from "./demos/InlineEdit";
-import { Demo as D11 } from "./demos/InputAffix";
-import { Demo as D12 } from "./demos/KeyCap";
-import { Demo as D13 } from "./demos/Knob";
-import { Demo as D14 } from "./demos/LoadingButton";
-import { Demo as D15 } from "./demos/MaskedInput";
-import { Demo as D16 } from "./demos/OpenOrdersTable";
-import { Demo as D17 } from "./demos/Oscilloscope";
-import { Demo as D18 } from "./demos/OtpInput";
-import { Demo as D19 } from "./demos/PasswordField";
-import { Demo as D20 } from "./demos/PositionCloseDialog";
-import { Demo as D21 } from "./demos/SearchField";
-import { Demo as D22 } from "./demos/SplitButton";
-import { Demo as D23 } from "./demos/TagInput";
-import { Demo as D24 } from "./demos/Text";
-import { Demo as D25 } from "./demos/TextArea";
-import { Demo as D26 } from "./demos/TextField";
-import { Demo as D27 } from "./demos/ToggleButton";
-import { Demo as D28 } from "./demos/TradingHotkeyBar";
+import { Demo as D2 } from "./demos/Cascader";
+import { Demo as D3 } from "./demos/ChipSelect";
+import { Demo as D4 } from "./demos/ColorSwatchPicker";
+import { Demo as D5 } from "./demos/Combobox";
+import { Demo as D6 } from "./demos/CopyButton";
+import { Demo as D7 } from "./demos/DataTable";
+import { Demo as D8 } from "./demos/Dialog";
+import { Demo as D9 } from "./demos/Fader";
+import { Demo as D10 } from "./demos/HStack";
+import { Demo as D11 } from "./demos/HoldButton";
+import { Demo as D12 } from "./demos/Icon";
+import { Demo as D13 } from "./demos/IconButton";
+import { Demo as D14 } from "./demos/IconPicker";
+import { Demo as D15 } from "./demos/InlineEdit";
+import { Demo as D16 } from "./demos/InputAffix";
+import { Demo as D17 } from "./demos/KeyCap";
+import { Demo as D18 } from "./demos/Knob";
+import { Demo as D19 } from "./demos/ListBox";
+import { Demo as D20 } from "./demos/LoadingButton";
+import { Demo as D21 } from "./demos/MaskedInput";
+import { Demo as D22 } from "./demos/MultiSelect";
+import { Demo as D23 } from "./demos/OpenOrdersTable";
+import { Demo as D24 } from "./demos/Oscilloscope";
+import { Demo as D25 } from "./demos/OtpInput";
+import { Demo as D26 } from "./demos/PasswordField";
+import { Demo as D27 } from "./demos/PositionCloseDialog";
+import { Demo as D28 } from "./demos/RadioGroup";
+import { Demo as D29 } from "./demos/SearchField";
+import { Demo as D30 } from "./demos/SegmentedControl";
+import { Demo as D31 } from "./demos/Select";
+import { Demo as D32 } from "./demos/SplitButton";
+import { Demo as D33 } from "./demos/TagInput";
+import { Demo as D34 } from "./demos/Text";
+import { Demo as D35 } from "./demos/TextArea";
+import { Demo as D36 } from "./demos/TextField";
+import { Demo as D37 } from "./demos/ToggleButton";
+import { Demo as D38 } from "./demos/TradingHotkeyBar";
+import { Demo as D39 } from "./demos/TransferList";
+import { Demo as D40 } from "./demos/TreeSelect";
 
 /** A component page: its catalog number and name, and its demo. */
 export interface Page {
@@ -40,41 +52,55 @@ export interface Page {
 /** Every component with a demo, in catalog order. */
 export const pages: Page[] = [
   { number: "0001", name: "Button", Demo: D0 },
-  { number: "0002", name: "IconButton", Demo: D9 },
-  { number: "0003", name: "ToggleButton", Demo: D27 },
+  { number: "0002", name: "IconButton", Demo: D13 },
+  { number: "0003", name: "ToggleButton", Demo: D37 },
   { number: "0004", name: "ButtonGroup", Demo: D1 },
-  { number: "0005", name: "SplitButton", Demo: D22 },
+  { number: "0005", name: "SplitButton", Demo: D32 },
   { number: "0006", name: "LinkButton", Demo: D0 },
-  { number: "0007", name: "FloatingActionButton", Demo: D9 },
-  { number: "0008", name: "CopyButton", Demo: D2 },
-  { number: "0009", name: "HoldButton", Demo: D7 },
-  { number: "0010", name: "LoadingButton", Demo: D14 },
-  { number: "0011", name: "KeyCap", Demo: D12 },
-  { number: "0012", name: "CloseButton", Demo: D9 },
-  { number: "0013", name: "TextField", Demo: D26 },
-  { number: "0014", name: "TextArea", Demo: D25 },
-  { number: "0015", name: "PasswordField", Demo: D19 },
-  { number: "0016", name: "SearchField", Demo: D21 },
-  { number: "0017", name: "EmailField", Demo: D26 },
-  { number: "0018", name: "PhoneField", Demo: D26 },
-  { number: "0019", name: "UrlField", Demo: D26 },
-  { number: "0020", name: "OtpInput", Demo: D18 },
-  { number: "0021", name: "PinInput", Demo: D18 },
-  { number: "0022", name: "MaskedInput", Demo: D15 },
-  { number: "0023", name: "InputAffix", Demo: D11 },
-  { number: "0024", name: "InlineEdit", Demo: D10 },
-  { number: "0025", name: "TagInput", Demo: D23 },
-  { number: "0026", name: "AutoGrowInput", Demo: D25 },
-  { number: "0059", name: "Text", Demo: D24 },
-  { number: "0090", name: "Icon", Demo: D8 },
-  { number: "0099", name: "HStack", Demo: D6 },
-  { number: "0141", name: "DataTable", Demo: D3 },
-  { number: "0181", name: "Dialog", Demo: D4 },
-  { number: "0301", name: "Knob", Demo: D13 },
-  { number: "0305", name: "Fader", Demo: D5 },
-  { number: "0344", name: "Oscilloscope", Demo: D17 },
-  { number: "0386", name: "OpenOrdersTable", Demo: D16 },
-  { number: "0387", name: "OrderHistoryTable", Demo: D16 },
-  { number: "0392", name: "PositionCloseDialog", Demo: D20 },
-  { number: "0395", name: "TradingHotkeyBar", Demo: D28 },
+  { number: "0007", name: "FloatingActionButton", Demo: D13 },
+  { number: "0008", name: "CopyButton", Demo: D6 },
+  { number: "0009", name: "HoldButton", Demo: D11 },
+  { number: "0010", name: "LoadingButton", Demo: D20 },
+  { number: "0011", name: "KeyCap", Demo: D17 },
+  { number: "0012", name: "CloseButton", Demo: D13 },
+  { number: "0013", name: "TextField", Demo: D36 },
+  { number: "0014", name: "TextArea", Demo: D35 },
+  { number: "0015", name: "PasswordField", Demo: D26 },
+  { number: "0016", name: "SearchField", Demo: D29 },
+  { number: "0017", name: "EmailField", Demo: D36 },
+  { number: "0018", name: "PhoneField", Demo: D36 },
+  { number: "0019", name: "UrlField", Demo: D36 },
+  { number: "0020", name: "OtpInput", Demo: D25 },
+  { number: "0021", name: "PinInput", Demo: D25 },
+  { number: "0022", name: "MaskedInput", Demo: D21 },
+  { number: "0023", name: "InputAffix", Demo: D16 },
+  { number: "0024", name: "InlineEdit", Demo: D15 },
+  { number: "0025", name: "TagInput", Demo: D33 },
+  { number: "0026", name: "AutoGrowInput", Demo: D35 },
+  { number: "0027", name: "Select", Demo: D31 },
+  { number: "0028", name: "NativeSelect", Demo: D31 },
+  { number: "0029", name: "Combobox", Demo: D5 },
+  { number: "0030", name: "MultiSelect", Demo: D22 },
+  { number: "0031", name: "RadioGroup", Demo: D28 },
+  { number: "0032", name: "RadioCard", Demo: D28 },
+  { number: "0033", name: "SegmentedControl", Demo: D30 },
+  { number: "0034", name: "ChipSelect", Demo: D3 },
+  { number: "0035", name: "ListBox", Demo: D19 },
+  { number: "0036", name: "Cascader", Demo: D2 },
+  { number: "0037", name: "TreeSelect", Demo: D40 },
+  { number: "0038", name: "TransferList", Demo: D39 },
+  { number: "0039", name: "ColorSwatchPicker", Demo: D4 },
+  { number: "0040", name: "IconPicker", Demo: D14 },
+  { number: "0059", name: "Text", Demo: D34 },
+  { number: "0090", name: "Icon", Demo: D12 },
+  { number: "0099", name: "HStack", Demo: D10 },
+  { number: "0141", name: "DataTable", Demo: D7 },
+  { number: "0181", name: "Dialog", Demo: D8 },
+  { number: "0301", name: "Knob", Demo: D18 },
+  { number: "0305", name: "Fader", Demo: D9 },
+  { number: "0344", name: "Oscilloscope", Demo: D24 },
+  { number: "0386", name: "OpenOrdersTable", Demo: D23 },
+  { number: "0387", name: "OrderHistoryTable", Demo: D23 },
+  { number: "0392", name: "PositionCloseDialog", Demo: D27 },
+  { number: "0395", name: "TradingHotkeyBar", Demo: D38 },
 ];

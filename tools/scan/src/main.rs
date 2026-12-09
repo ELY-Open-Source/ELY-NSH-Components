@@ -161,7 +161,15 @@ impl Reader<'_> {
     fn expr(&mut self, e: &Expr) -> Vec<Node> {
         match e {
             Expr::Call(call) => {
-                let args = self.all(&call.args);
+                let mut args = self.all(&call.args);
+                if let Expr::Path(p) = &*call.func
+                    && let Some(name) = p.path.get_ident().map(|i| i.to_string())
+                    && self.scopes.iter().any(|s| s.get(&name).is_some_and(|b| !b.nodes.is_empty()))
+                {
+                    let mut nodes = self.take(&name);
+                    nodes.append(&mut args);
+                    return nodes;
+                }
                 if let Expr::Path(p) = &*call.func {
                     match self.callee(&p.path) {
                         Callee::Element(label) => {

@@ -32,6 +32,7 @@
 - A26 T15 相似度：纯 canvas 组件的渲染树只有一个 `canvas` 节点，Icon 对 Knob 得 1.00。取 recommended：`tools/scan` 把 canvas 绘制闭包里的 `Painter` 绘制调用记为 `paint.<方法>` 叶子（`docs/similarity.md`），按画什么比较。
 - A27 T16 输入类：聚焦文本框里平台先拿走 Escape（只离开文本框），`on_key_press` 收不到。取 NSH `command.rs` 的做法：聚焦或编辑期间用 `on_key_with("escape", When::Always)` 绑定（SearchField 清空、InlineEdit 取消、TagInput 关闭）。无头 `AccessibilityNode.value` 只读 `AccessibilityValue.text`，PasswordField 强度分由 crate 单测覆盖。`tools/scan` 不把 `color::` token 调用当节点。
 - A28 按用户「先做完全部组件，再统一做性能测试与 review」：T15–T63 每批门禁只跑 manifest、CI 静态项、相似度增量、Rust/TSX/工具测试与本批帧测场景（`tools/gate.py`）；六 target 截图、web 全主题快照与帧测数据统一在 T64 以 NSH 0.9.0 全库重拍（A25 已定 T64 重做），不逐批拍。网站仍按大类部署。
+- A29 T17：ListBox 用 `nsh_base::tree()` 实现，分组标题为禁用的展开文件夹（NSH 无独立 ListBox）；NativeSelect 0028 为 Select `native` 变体，RadioCard 0032 为 RadioGroup `card` 变体；TreeSelect 的方向键只移动光标，按叶子行内容或 Return/双击才选定，重开时展开所选叶子的上级（`default_expanded`）（tree 的 `onSelectedChange` 不区分按压与方向键，见 L21）；`SelectItem`、`TreeItem` 由 `ely_base` 重导出；扫描器把「调用持有元素的局部闭包」计入调用处的渲染树。
 - A22 CI 第 7 项：组件引用的 `behavior::<模块>` 源码计入该组件的 role、键盘、触控检查（行为属无样式层，PRD §6）；label 以 NSH 真实方法 `.label(` 判定；行相邻的列表行用 `touch_height` 把行高撑到 44pt，代替会重叠的 hit slop。
 
 ## §0 准备
@@ -86,7 +87,8 @@
   - 完成：11 个组件文件（0007 FAB、0012 Close 为 IconButton 别名，0006 LinkButton 为 Button 别名）+ Icon 0090；门禁通过；六 target 截图已拍（0.9.0），web 全主题快照移至 T64（A28）。
 - [x] T16 文本输入 0013–0026
   - 完成：9 个组件文件（0017/0018/0019 为 TextField 别名，0021 为 OtpInput 别名，0026 为 TextArea 别名）；Escape 走 `on_key_with`（A27）；`python tools/gate.py 0013-0026` 门禁通过（81 TSX/帧测场景、Rust 50 UI 测试）。
-- [ ] T17 选择类
+- [x] T17 选择类 0027–0040
+  - 完成：12 个组件文件（0028 NativeSelect 为 Select 别名，0032 RadioCard 为 RadioGroup 别名）；`python tools/gate.py 0027-0040` 门禁通过（105 TSX/帧测场景、Rust 62 UI 测试）；相似度 0 对 > 0.8；假设见 A29，限制见 L21。
 - [ ] T18 开关与勾选
 - [ ] T19 数值输入
 - [ ] T20 显示与排版

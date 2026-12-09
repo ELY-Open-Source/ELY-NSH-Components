@@ -385,10 +385,13 @@
   "name": "Select",
   "zh": "下拉选择",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/select.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/Select.tsx",
+  "test": "crates/ely-ui/tests/ui/select.rs",
   "aliasOf": null
  },
  {
@@ -396,21 +399,31 @@
   "name": "NativeSelect",
   "zh": "原生选择器",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-base/src/styled/select.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/Select.tsx",
+  "test": "crates/ely-ui/tests/ui/select.rs",
+  "aliasOf": {
+   "number": "0027",
+   "name": "Select",
+   "variant": "native"
+  }
  },
  {
   "number": "0029",
   "name": "Combobox",
   "zh": "组合框",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/combobox.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/Combobox.tsx",
+  "test": "crates/ely-ui/tests/ui/combobox.rs",
   "aliasOf": null
  },
  {
@@ -418,10 +431,13 @@
   "name": "MultiSelect",
   "zh": "多选下拉",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/multi_select.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/MultiSelect.tsx",
+  "test": "crates/ely-ui/tests/ui/multi_select.rs",
   "aliasOf": null
  },
  {
@@ -429,10 +445,12 @@
   "name": "RadioGroup",
   "zh": "单选组",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/radio_group.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/RadioGroup.tsx",
+  "test": "crates/ely-ui/tests/ui/radio_group.rs",
   "aliasOf": null
  },
  {
@@ -440,21 +458,29 @@
   "name": "RadioCard",
   "zh": "单选卡片",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-base/src/styled/radio_group.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/RadioGroup.tsx",
+  "test": "crates/ely-ui/tests/ui/radio_group.rs",
+  "aliasOf": {
+   "number": "0031",
+   "name": "RadioGroup",
+   "variant": "card"
+  }
  },
  {
   "number": "0033",
   "name": "SegmentedControl",
   "zh": "分段控件",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/segmented_control.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/SegmentedControl.tsx",
+  "test": "crates/ely-ui/tests/ui/segmented_control.rs",
   "aliasOf": null
  },
  {
@@ -462,10 +488,13 @@
   "name": "ChipSelect",
   "zh": "标签选择",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/chip_select.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/ChipSelect.tsx",
+  "test": "crates/ely-ui/tests/ui/chip_select.rs",
   "aliasOf": null
  },
  {
@@ -473,10 +502,13 @@
   "name": "ListBox",
   "zh": "列表框",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/list_box.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/ListBox.tsx",
+  "test": "crates/ely-ui/tests/ui/list_box.rs",
   "aliasOf": null
  },
  {
@@ -484,10 +516,13 @@
   "name": "Cascader",
   "zh": "级联选择",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/cascader.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/Cascader.tsx",
+  "test": "crates/ely-ui/tests/ui/cascader.rs",
   "aliasOf": null
  },
  {
@@ -495,10 +530,13 @@
   "name": "TreeSelect",
   "zh": "树选择",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/tree_select.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/TreeSelect.tsx",
+  "test": "crates/ely-ui/tests/ui/tree_select.rs",
   "aliasOf": null
  },
  {
@@ -506,10 +544,13 @@
   "name": "TransferList",
   "zh": "穿梭框",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/transfer_list.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/TransferList.tsx",
+  "test": "crates/ely-ui/tests/ui/transfer_list.rs",
   "aliasOf": null
  },
  {
@@ -517,10 +558,12 @@
   "name": "ColorSwatchPicker",
   "zh": "色块选择",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/color_swatch_picker.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/ColorSwatchPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/color_swatch_picker.rs",
   "aliasOf": null
  },
  {
@@ -528,10 +571,13 @@
   "name": "IconPicker",
   "zh": "图标选择",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/icon_picker.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/IconPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/icon_picker.rs",
   "aliasOf": null
  },
  {

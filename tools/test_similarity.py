@@ -82,6 +82,10 @@ class SimilarityTest(unittest.TestCase):
         body = 'let b = nsh_base::button().child(view().child(text("x"))); state_transition(b)'
         self.assertEqual(render(body), [("nsh_base::button", [("view", [("text", [])])])])
 
+    def test_called_closures_are_grafted_where_called(self):
+        body = "let mark = move || icon(); let row = move |wide: bool| h_stack().child(mark()); view().child(row(true)).child(row(false))"
+        self.assertEqual(render(body), [("view", [("HStack", [("Icon", [])]), ("HStack", [("Icon", [])])])])
+
     def test_canvases_have_their_drawing_calls_as_leaves(self):
         body = "canvas(move || Painter::new().line_width(1.0).begin_path().arc(0.0, 0.0, 1.0, 0.0, 1.0).stroke().fill_svg(d))"
         self.assertEqual(render(body), [("canvas", [("paint.arc", []), ("paint.stroke", []), ("paint.fill_svg", [])])])

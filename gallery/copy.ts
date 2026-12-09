@@ -157,7 +157,8 @@ export const copy = {
     remove: "REMOVE {tag}",
     initial: "ANALOG | 48KHZ | STEREO | LOCKED",
     count: "{n} TAGS",
-  },  select: {
+  },
+  select: {
     label: "OUTPUT DEVICE",
     placeholder: "Select output device...",
     items: "MAIN OUT 1-2 | MONITOR BUS A | PHONES OUT | SPDIF COAX | ADAT OPTICAL | AES/EBU LINE",
@@ -225,8 +226,6 @@ export const copy = {
     placeholder: "Choose signal bus...",
     roots: "INPUT BUS | MIX BUS | MONITOR BUS",
     leaves: "{root} L | {root} R | {root} AUX",
-    expand: "EXPAND {name}",
-    collapse: "COLLAPSE {name}",
   },
   transfer: {
     source: "AVAILABLE INPUTS",
