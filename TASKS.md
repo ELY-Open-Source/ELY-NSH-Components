@@ -5,7 +5,7 @@
 
 ## 假设（查不到时取 recommended option）
 
-- A1 NSH 0.4.x 只有 v0.4.0 一个发布（gh release list，2026-12-08），钉死 v0.4.0。nsh.dev 现为 0.8.1，API 以 tag v0.4.0 的 `website/docs`、`docs/dev` 和源码为准（本地 `.ref/nsh`，不入库）。
+- A1 NSH 0.4.x 只有 v0.4.0 一个发布（gh release list，2026-12-08），钉死 v0.4.0。nsh.dev 现为 0.8.1，API 以 tag v0.4.0 的 `website/docs`、`docs/dev` 和源码为准（本地 `.ref/nsh`，不入库）。crates.io 的 nsh-platform-ios 0.4.0 缺包外文件，iOS 编不过；nsh crate 改用 git tag v0.4.0（T01 实测六 target 通过）。
 - A2 nsh-core 0.4.0 需 rustc ≥ 1.96（`isolate_lowest_one`）；`rust-toolchain.toml` 用 stable（1.100.1）。
 - A3 本机即 Windows 测试机，Windows target 和 Android 模拟器在本机跑；Mac、Omarchy 走密码网关（`scripts/remote.py`，密码取自环境变量 `ELY_REMOTE_PASS`，不入库）。
 - A4 架构：Cargo workspace。`crates/ely-base`（0001–0360，无样式层 = `nsh_base` + `behavior/`，样式层 = `styled/`，只读 token）；每个领域一个 crate `crates/ely-<domain>`，只依赖 `ely-base`，不依赖 `nsh_base`；导出入口 `ely/ui`。多 crate 汇总为单入口（`Registry::merged`，component.rs:920）在 T08 实测，不成立则 nsh.json `rust` 用数组、每 crate 一个 specifier。gallery 与网站 = 同一 NSH mixed app，`nsh package --target web` 产出 wasm 站点，部署 Cloudflare Pages。
@@ -27,7 +27,7 @@
 ## §0 准备
 
 - [x] T00 仓库：git、GitHub 私有仓库 Raiden-MeixElysia/ELY-NSH-Components、`.gitignore`、`rust-toolchain.toml`、`agents.md`、`PRD.md`、本文件、`scripts/remote.py`；首个 commit + push。
-- [ ] T01 环境：三台机 NSH v0.4.0；Windows 本机 Android SDK/模拟器 + rust android targets；Mac iOS 模拟器 + ios targets；Omarchy GTK4/glibc 校验、60Hz、GPU/软件渲染确认；wasm32 + clang/llvm-ar；huacnlee cargo 校验。产出 `docs/environment.md`。
+- [x] T01 环境：三台机 NSH v0.4.0；Windows 本机 Android SDK/模拟器 + rust android targets；Mac iOS 模拟器 + ios targets；Omarchy GTK4/glibc 校验、60Hz、GPU/软件渲染确认；wasm32 + clang/llvm-ar；huacnlee cargo 校验。产出 `docs/environment.md`。
 - [ ] T02 `docs/limits.md`：NSH v0.4.0 API 备忘（本项目用到的 API 与源码位置）、六 target 差异表；此后各任务持续追加 NSH / 模拟器 / Omarchy 限制与 workaround（§3、§16）。
 
 ## §2 组件清单

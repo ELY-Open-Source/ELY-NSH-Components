@@ -1,0 +1,69 @@
+# 环境
+
+核对日期 2026-12-08。三台机器均用 NSH v0.4.0 (e626a8d)、rustc 1.100.1（项目 `rust-toolchain.toml` 取 stable）、huacnlee cargo 0.103.0-2（`cargo --version` 显示 `huacnlee/cargo`）。
+
+## 机器
+
+| 机器 | 系统 | 显示 | 负责 target | 仓库位置 |
+|---|---|---|---|---|
+| Windows（本机） | Windows 11，RTX 4090 | 5120×2160 @ 59Hz | windows、android（模拟器）、web | 本机工作目录 |
+| Mac | macOS 27.2.1，Apple M4，Xcode 27.2 | 3008×1269 @ 60Hz | macos、ios（模拟器） | `~/Documents/Github/ELY-NSH-Components`（`gh repo clone`） |
+| Omarchy | Omarchy（Arch），glibc 2.44，GTK 4.24.1，QEMU 虚机 | Virtual-1，测试时 1920×1080 @ 60Hz | linux | `~/Github/ELY-NSH-Components`（无 gh 登录，用 `git bundle` 经 `scripts/remote.py put` 同步） |
+
+Mac、Omarchy 经密码网关访问：`python scripts/remote.py <mac|omarchy> exec|put|get`，密码取自环境变量 `ELY_REMOTE_PASS`。`put`/`get` 的远端路径写相对 home 的路径（Git Bash 会改写以 `/` 开头的参数）。
+
+## NSH 依赖来源
+
+crates.io 上的 `nsh-platform-ios 0.4.0` 引用包外文件 `../../nsh-platform-macos/src/speech.rs`，iOS 构建失败。项目所有 crate 改为：
+
+```toml
+nsh-core = { git = "https://github.com/longbridge/nsh", tag = "v0.4.0" }
+nsh-base = { git = "https://github.com/longbridge/nsh", tag = "v0.4.0" }
+```
+
+`nsh` 按应用 crate 的依赖取 Cargo 解析出的 git checkout 构建全部 nsh crate（`rust_app.rs` `Nsh::Git`）。不能混用 crates.io 与 git。
+
+## 各 target 前置
+
+| target | 前置 | 状态 |
+|---|---|---|
+| windows | MSVC Build Tools、Windows SDK；LLVM `C:\Program Files\LLVM\bin`（clang、llvm-ar） | LLVM 已加入用户 PATH |
+| web | rust `wasm32-unknown-unknown`；clang（`zstd-sys` 编 wasm 用）；`wasm-bindgen`、`wasm-opt` | 已装 |
+| android | Android SDK `%LOCALAPPDATA%\Android\Sdk`、NDK 28.1.13356709、JDK 17；rust `aarch64-linux-android`、`armv7-linux-androideabi`、`x86_64-linux-android`；AVD `ely_api35_x86_64`（Android 15，60Hz） | 已装 |
+| ios | Xcode 27.2；rust `aarch64-apple-ios-sim`、`aarch64-apple-ios`（stable 工具链）；模拟器 iPhone 18 Pro Max | 已装 |
+| macos | Xcode 命令行工具 | 已装 |
+| linux | GTK ≥ 4.14、clang | 已装 |
+
+## Android 设备选择
+
+本机 USB 连着 10 台真机。`nsh` 取 `adb devices` 的第一台（`android.rs` `device()`），没有选设备参数。测试只连模拟器：
+
+```sh
+emulator -avd ely_api35_x86_64 -no-snapshot-save -gpu host -no-audio -no-boot-anim
+export ANDROID_ADB_SERVER_PORT=5039
+adb --one-device none-usb start-server   # 只连本地模拟器的独立 adb server
+```
+
+## Omarchy 显示
+
+默认 1280×800 @ 74.99Hz。测试前设 60Hz（运行时设置，不改配置文件；Hyprland 新解析器不接受 `keyword`）：
+
+```sh
+export HYPRLAND_INSTANCE_SIGNATURE=$(ls /run/user/$(id -u)/hypr | head -1)
+hyprctl eval 'hl.monitor({output="Virtual-1", mode="1920x1080@60", position="0x0", scale=1})'
+```
+
+GPU 为 virtio（无 3D 加速），EGL 渲染器 `llvmpipe (LLVM 23.1.3)`，即软件渲染。帧预算结论按此记入 `docs/limits.md`。远程执行 GUI 命令需设 `HYPRLAND_INSTANCE_SIGNATURE`、`WAYLAND_DISPLAY=wayland-1`、`XDG_RUNTIME_DIR=/run/user/$(id -u)`。
+
+## 冒烟验证
+
+`nsh init probe --template mixed` 的样例（项目内 `tmp/`，用完删除），git 依赖：
+
+| target | 命令 | 结果 |
+|---|---|---|
+| windows | `nsh test --target windows`、`nsh package --target windows` | 1/1 通过，打包成功 |
+| web | `nsh test --target web`、`nsh package --target web` | 1/1 通过，打包成功 |
+| android | `nsh test --target android`（emulator-5554）、`nsh package --target android` | 1/1 通过，打包成功 |
+| ios | `nsh test --target ios`、`nsh package --target ios-simulator` | 1/1 通过，打包成功 |
+| macos | `nsh test --target macos`、`nsh package --target macos` | 1/1 通过，打包成功 |
+| linux | `nsh test --target linux`（Omarchy 实机 Wayland）、`nsh package --target linux` | 1/1 通过，打包成功 |
