@@ -8,29 +8,31 @@
 - A1 NSH 0.4.x 只有 v0.4.0 一个发布（gh release list，2026-12-08），钉死 v0.4.0。nsh.dev 现为 0.8.1，API 以 tag v0.4.0 的 `website/docs`、`docs/dev` 和源码为准（本地 `.ref/nsh`，不入库）。
 - A2 nsh-core 0.4.0 需 rustc ≥ 1.96（`isolate_lowest_one`）；`rust-toolchain.toml` 用 stable（1.100.1）。
 - A3 本机即 Windows 测试机，Windows target 和 Android 模拟器在本机跑；Mac、Omarchy 走密码网关（`scripts/remote.py`，密码取自环境变量 `ELY_REMOTE_PASS`，不入库）。
-- A4 架构：Cargo workspace。`crates/ely-base`（0001–0360，无样式层 = `nsh_base` + `behavior/`，样式层 = `styled/`，只读 token）；每个领域一个 crate `crates/ely-<domain>`，只依赖 `ely-base`，不依赖 `nsh_base`；导出入口 `ely/ui`。多 crate 汇总为单入口（`Registry::merged`，component.rs:920）在 T06 实测，不成立则 nsh.json `rust` 用数组、每 crate 一个 specifier。gallery 与网站 = 同一 NSH mixed app，`nsh package --target web` 产出 wasm 站点，部署 Cloudflare Pages。
+- A4 架构：Cargo workspace。`crates/ely-base`（0001–0360，无样式层 = `nsh_base` + `behavior/`，样式层 = `styled/`，只读 token）；每个领域一个 crate `crates/ely-<domain>`，只依赖 `ely-base`，不依赖 `nsh_base`；导出入口 `ely/ui`。多 crate 汇总为单入口（`Registry::merged`，component.rs:920）在 T08 实测，不成立则 nsh.json `rust` 用数组、每 crate 一个 specifier。gallery 与网站 = 同一 NSH mixed app，`nsh package --target web` 产出 wasm 站点，部署 Cloudflare Pages。
 - A5 别名：`Registry::register` 只按类型名导出，无别名 API。合并后的原名以 TSX 别名导出：生成器产出 `ely/aliases.tsx`，`export const 原名 = (p) => <主组件 variant="…" {...p} />`；manifest 记录 `aliasOf`。
 - A6 0361–2640 只调用 `ely-base` 的构造函数，布局也走基础组件里的布局原语，不直接用 `nsh_core` 的 `view()`。CI 用 crate 依赖图 + 源码扫描双重检查。
 - A7 结构相似度 = 组件渲染树的层级子树 shingle（父子路径 n-gram）多重集相似度；叶子保留基础组件名与 variant，不归一为元素类型。> 0.8 必须合并。口径在 T10 用样本校准，写入 `docs/similarity.md`。
 - A8 快照存储：PNG 放 Cloudflare R2（bucket `ely-nsh-snapshots`），仓库只提交 `snapshots/index.json`（编号×target×主题 → sha256）。
 - A9 对比度：组件声明其前景/背景 token 对（文本或图形），CI 对 11 套主题 × light/dark 静态计算；快照像素抽检做旁证。主题快照只在 web target 跑（PRD §14.6 未要求乘 target），六 target 截图用默认主题。
-- A10 帧耗时：`--fps` 每秒输出聚合值（mean/p50/p95/max），无逐帧数据与 p99；T09 先确认，逐帧采集另行实现（参考 `.ref/nsh/examples/gallery/tools/perf.py`）。Android 用 `dumpsys gfxinfo framestats`；web 用 Chrome CDP Tracing。各 target 口径分别写入报告。
+- A10 帧耗时：`--fps` 每秒输出聚合值（mean/p50/p95/max），无逐帧数据与 p99；T11 先确认，逐帧采集另行实现（参考 `.ref/nsh/examples/gallery/tools/perf.py`）。Android 用 `dumpsys gfxinfo framestats`；web 用 Chrome CDP Tracing。各 target 口径分别写入报告。
 - A11 Omarchy 是 QEMU 虚机（默认 75Hz）；测试前用 `hyprctl keyword monitor` 设 60Hz。若软件渲染超预算，记入 `docs/limits.md`，不为此改架构。
-- A12 网站「大类别」= 清单 22 个领域；每完成一个领域部署一次；T10 首次部署。
+- A12 网站「大类别」= 清单 22 个领域；每完成一个领域部署一次；T12 首次部署。
 - A13 技能 /hai-razor、/senior-architect、/karpathy-guidelines、/clean-code、/e2e-testing-patterns、/systematic-debugging、/devops-engineer、/auth-implementation-patterns 本环境未安装，按其通用原则执行。
 - A14 清单表头写「一次性开发，无分层」，与 PRD §6 分层冲突，以 PRD 为准。
 - A15 帧测去重：合并为 Variant 的别名共用主组件的测量；无动画/滚动/拖拽的静态组件只测 mount 与主题切换。口径写入性能报告。
 - A16 组合组件由声明式描述 + 生成器产出；reviewer 审生成器、描述与抽样渲染，不逐个审 2280 个组件。
+- A17 reviewer 指定 GPT-6.2 Sol：codex 与 Pi 两条 remote-magpie 路由均报「ChatGPT 账号不支持」，改用同供应商 Pi `chatgpt/gpt-6-sol`（high）。
+- A18 PRD §2 附件名写作 `ELY-NSH组件清单-2640.txt`，仓库实际文件为 `ELY-NSH-UI-组件清单-2640.txt`（唯一清单文件），以后者为准。
 
 ## §0 准备
 
-- [ ] T00 仓库：git、GitHub 私有仓库 Raiden-MeixElysia/ELY-NSH-Components、`.gitignore`、`rust-toolchain.toml`、`agents.md`、`PRD.md`、本文件、`scripts/remote.py`；首个 commit + push。
+- [x] T00 仓库：git、GitHub 私有仓库 Raiden-MeixElysia/ELY-NSH-Components、`.gitignore`、`rust-toolchain.toml`、`agents.md`、`PRD.md`、本文件、`scripts/remote.py`；首个 commit + push。
 - [ ] T01 环境：三台机 NSH v0.4.0；Windows 本机 Android SDK/模拟器 + rust android targets；Mac iOS 模拟器 + ios targets；Omarchy GTK4/glibc 校验、60Hz、GPU/软件渲染确认；wasm32 + clang/llvm-ar；huacnlee cargo 校验。产出 `docs/environment.md`。
 - [ ] T02 `docs/limits.md`：NSH v0.4.0 API 备忘（本项目用到的 API 与源码位置）、六 target 差异表；此后各任务持续追加 NSH / 模拟器 / Omarchy 限制与 workaround（§3、§16）。
 
 ## §2 组件清单
 
-- [ ] T03 清单解析：`tools/catalog.py` 解析附件为 `catalog/catalog.json`（编号、名称、中文名、领域、子类），单测保证 2640 条、名称唯一、与附件逐行一致。
+- [ ] T03 清单解析：`tools/catalog.py` 解析 `ELY-NSH-UI-组件清单-2640.txt`（A18）为 `catalog/catalog.json`（编号、名称、中文名、领域、子类），单测保证 2640 条、名称唯一、与附件逐行一致。
 - [ ] T04 基础组件充分性预检：20 个领域 × 子类粗映射到 0001–0360，列出缺口，缺口落到对应基础组件的 Variant 需求，写入 `catalog/base-coverage.md`。
 
 ## §4 风格规范
@@ -40,11 +42,11 @@
 
 ## §7 主题
 
-- [ ] T07 十套主题 light/dark（cssVars，`themes/*.json`）由 tokens 外推；`tools/contrast.py` 校验正文 ≥ 4.5、图形 ≥ 3；运行时 `setTheme`/`set_tokens` 切换不重建组件树（headless 断言无 Create/Remove）；非 Omarchy 跟随系统 appearance。
+- [ ] T07 十套主题 light/dark（cssVars，`themes/*.json`）由 tokens 外推；`tools/contrast.py` 校验正文 ≥ 4.5、图形 ≥ 3。运行时切换在 T08 验证。
 
 ## §3 核心骨架
 
-- [ ] T08 workspace 骨架：`ely-base` 与一个领域 crate 样例、导出入口（验证 A4）；Variant/Size 约定（`PropEnum`，零值默认，size ∈ default/small/large）；motion 封装（token 时长/曲线 → NSH transition / animated value，`reduce_motion()`）；a11y 约定（role、label、键盘）；自适应（`is_desktop()`/`idiom()`，触控目标 ≥ 44pt）；gallery 外壳（`nsh.json`、`App.tsx`、主题切换器、组件页路由）。
+- [ ] T08 workspace 骨架：`ely-base` 与一个领域 crate 样例、导出入口（验证 A4）；Variant/Size 约定（`PropEnum`，零值默认，size ∈ default/small/large）；motion 封装（token 时长/曲线 → NSH transition / animated value，`reduce_motion()`）；a11y 约定（role、label、键盘）；自适应（`is_desktop()`/`idiom()`，触控目标 ≥ 44pt）；gallery 外壳（`nsh.json`、`App.tsx`、主题切换器、组件页路由）；运行时 `setTheme`/`set_tokens` 切换 T07 主题不重建组件树（headless 断言无 Create/Remove）；非 Omarchy 跟随系统 appearance。
 - [ ] T09 CI 真检查（`tools/ci.py`，GitHub Actions 跑 headless 部分）：①manifest 与清单差集 ②组合依赖扫描（依赖图 + 源码）⑤token 来源与硬编码 lint ⑦role/label/键盘/44pt ⑨props ≤ 8、外观布尔；§9 lint：禁对布局属性做动画（只允许 animated value 绑定 opacity/transform/颜色/canvas 参数）、禁每帧写 signal、禁写死帧率。③④⑥⑧⑩先报告未通过。
 - [ ] T10 生成器与门禁：manifest 生成器 `tools/manifest.py`（0001–2640 全量，含 demo/测试路径与依赖）；相似度工具 `tools/similarity`（A7）；别名生成器（A5）；每批增量门禁脚本（相似度对全库增量比对、快照、帧测、manifest）。
 
