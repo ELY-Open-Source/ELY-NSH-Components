@@ -2,7 +2,7 @@
 
 本规范定义 Orthographic Industrial（正交工业）风格，供组件开发与设计对照使用。取值以 ReferencePic 10 张图为唯一依据，每条 token 注明来源图；未覆盖情形按 16 条外推规则推出。token 源文件为 style/tokens.json，代码与主题由它生成。
 
-单位 pt。表格由 `style/tokens.json` 整理；改 token 只改该文件。
+单位 pt。本文件由 `tools/tokens.py` 从 `style/tokens.json` 与 `style/spec-copy.json` 生成；改 token 只改 `style/tokens.json`。
 
 ## 颜色
 
@@ -21,6 +21,47 @@
 | `color.signal` | #50A86C | 图7 ORDERBOOK 中间价 ▲ +2.14% 实测 #50A86C |
 | `color.vermilion-text` | #C43400 | 图1 SYS_VERM_05；图2 vermilion 文字（R14）；底色 concrete；深底（ink）上 vermilion 原色为 5.47，无需调整 |
 | `color.signal-text` | #37744B | 图7 +2.14% 绿色文字（R14）；底色 concrete；深底（ink）上 signal 原色为 6.44，无需调整 |
+| `color.vermilion-graphic` | #F74200 | 图1 SYS_VERM_05 // ACCENT INDICATOR，实测 #FD4403（R15）；底色 concrete；concrete 上 3.01；ink 文字其上 5.16（R16） |
+| `color.vermilion-text-dark` | #FF5C20 | 图1 SYS_VERM_05 // ACCENT INDICATOR，实测 #FD4403（R14）；底色 graphite；graphite 上 4.52；vermilion 原色在 graphite 上 4.04 |
+| `color.gray-text` | #5C5A54 | 图1 SYS_GRAY_04 // MUTED BORDER；图2 禁用文字与虚线（R14）；底色 mist；mist 上 4.51、concrete 上 5.67、bone 上 6.38 |
+| `color.gray-graphic` | #88867D | 图1 SYS_GRAY_04 // MUTED BORDER；图2 禁用文字与虚线；图7 SECTORHEATMAP FIN 格实测 #B6B5B0（R15）；底色 concrete；concrete 上 3.00；steel 按 R15 调后同值 |
+
+### 颜色角色
+
+组件只按角色取色，不直接引用基色。各主题文件 themes/*.json 为角色赋值，切换主题无需修改组件代码。
+
+| 角色 | 浅色 | 深色 | 用途 | 来源 |
+|---|---|---|---|---|
+| `background` | concrete | ink | 画布 | 图1 BASE CANVAS |
+| `foreground` | ink | bone | 画布上的文字 | 图1 CORE DARK |
+| `card` | bone | graphite | 组件填充：面板、卡片、输入框 | 图1 COMPONENT FILL；图3 输入框填充 |
+| `card-foreground` | ink | bone | 组件填充上的文字 | 图3 输入文字 |
+| `popover` | bone | graphite | 浮层填充 | 图3 COMMANDPALETTE 填充 |
+| `popover-foreground` | ink | bone | 浮层文字 | 图3 COMMANDPALETTE 文字 |
+| `primary` | ink | bone | 主操作填充 | 图2 CONFIRM ACTION |
+| `primary-foreground` | bone | ink | 主操作文字 | 图2 CONFIRM ACTION 文字 |
+| `secondary` | bone | graphite | 次操作填充（描边按钮） | 图2 LEARN MORE |
+| `secondary-foreground` | ink | bone | 次操作文字 | 图2 LEARN MORE 文字 |
+| `muted` | mist | graphite | 弱化填充：空闲键、未亮段、轨道 | 图4 PADGRID 空闲键；图10 OEE 轨道 |
+| `muted-foreground` | gray-text | steel | 次要文字：提示、单位、刻度 | 图3 Password must contain… 提示（R14） |
+| `accent` | vermilion-graphic | vermilion | 强调填充：当前项、激活态、主创建操作 | 图2 CREATE NEW / MONTH 选中段（R15） |
+| `accent-foreground` | ink | ink | 强调填充上的文字 | 图2 CREATE NEW 文字（R16） |
+| `destructive` | vermilion-text | vermilion-text-dark | 删除、告警、错误 | 图2 DELETE RECORD；图3 PASSWORD [ERROR]（R14） |
+| `border` | ink | gray | 面板与组件边框（2pt） | 图1 面板边框 |
+| `input` | ink | gray | 输入框边框 | 图3 TEXTFIELD 边框 |
+| `ring` | vermilion-graphic | vermilion | 焦点边框 | 图3 [FOCUS / ACTIVE] 边框（R15） |
+| `chart-1` | vermilion-graphic | vermilion | 图表系列 1 | 图7 KLINE 阴线、ORDERBOOK 卖盘（R12） |
+| `chart-2` | ink | bone | 图表系列 2 | 图9 FLAMEGRAPH 黑条（R12） |
+| `chart-3` | gray-text | steel | 图表系列 3 | 图9 FLAMEGRAPH 灰条（R12） |
+| `chart-4` | gray-graphic | gray | 图表系列 4 | 图7 ORDERBOOK 买盘灰条（R12） |
+| `chart-5` | signal-text | signal | 图表系列 5 | 图7 +2.14% ▲ 绿色（R12） |
+| `ely-led-off` | mist | graphite | LED/点阵未亮态 | 图4 VUMETER 未亮段 |
+| `ely-inverse` | ink | ink | 反色面板底色 | 图4 XYPAD；图5 OSCILLOSCOPE；图8 SPEEDOMETER |
+| `ely-inverse-foreground` | bone | bone | 反色面板文字 | 图5 OSCILLOSCOPE 读数 |
+| `ely-inverse-line` | graphite | graphite | 反色面板网格线与未亮点 | 图6 THINKINGINDICATOR 未亮点 |
+| `ely-signal` | signal-text | signal | 正向、买入、上涨 | 图7 +2.14% ▲（R14） |
+| `ely-disabled` | gray | gray | 禁用文字与虚线 | 图2 UNAVAILABLE（R7） |
+| `ely-hatch` | gray-graphic | gray | 斜线填充 | 图10 TANKLEVEL 斜线（R15） |
 
 ## 字体与排版
 
@@ -155,8 +196,8 @@
 | R8 | 状态前缀用方括号字形：[•] 运行、[!] 告警、[✓] 完成、[ ] 空闲。 | 图1 [•] ACTIVE / [!] ALERT；图6 [•] RUNNING / [✓] COMPLETE / [ ] IDLE；图9 [✓] BUILD / [!] CANARY |
 | R9 | micro（8px 点阵）只用于装饰性编号与刻度，正文与可读标签最小 12px。 | 图1 CAPTION · 8px · DOT-MATRIX // MICRO_SPEC |
 | R10 | 触控目标最小 44pt：视觉尺寸不足时扩大命中区，不改视觉尺寸。 | 图2 KEYCAP W: 32px / H: 32px |
-| R11 | 深色主题：背景 ink，面板 graphite 线框，文字 bone，强调仍为 vermilion；即参考图深色面板的配色。 | 图4 XYPAD / SEGMENTDISPLAY；图5 OSCILLOSCOPE；图8 SPEEDOMETER；图9 TERMINALVIEW |
-| R12 | 图表系列色顺序：vermilion、ink、steel、gray、mist；正负涨跌用 vermilion（负/卖）与 signal（正/买）。 | 图7 KLINEPANEL 红空心/实心 K 线、ORDERBOOK 红卖灰买、+2.14% 绿；图9 FLAMEGRAPH 红/黑/灰 |
+| R11 | 深色主题：背景 ink，组件填充 graphite，文字 bone，强调仍为 vermilion；即参考图深色面板的配色。graphite 只作填充与装饰网格线；组件边框取 gray（graphite 对 ink 1.35，不足 R15 的 3）。 | 图4 XYPAD / SEGMENTDISPLAY；图5 OSCILLOSCOPE；图8 SPEEDOMETER；图9 TERMINALVIEW |
+| R12 | 图表系列色顺序：vermilion、ink、gray 深级、gray 浅级、signal；steel、gray、mist 按 R15 调到 ≥ 3 后明度重合，合并为 gray 深浅两级。正负涨跌用 vermilion（负/卖）与 signal（正/买）。 | 图7 KLINEPANEL 红空心/实心 K 线、ORDERBOOK 红卖灰买、+2.14% 绿；图9 FLAMEGRAPH 红/黑/灰 |
 | R13 | 参考图无中文：中文用系统无衬线字体回退，不随包分发。 | 图1 TYPE: GROTESQUE + DOT-MATRIX |
 | R14 | 彩色用作正文且与底色对比度 < 4.5 时，保色相，向远离底色亮度的方向调 HSL 明度（浅底降、深底升）到 ≥ 4.5，得到 *-text 色。 | 图2 DELETE RECORD / OPTION A (ACTIVE) vermilion 文字；图7 +2.14% 绿色文字 |
 | R15 | 彩色用作图形（指示点、填充条、描边）且与所在底色对比度 < 3 时，按 R14 的方向调 HSL 明度到 ≥ 3。参考图 vermilion 在 concrete 上为 2.84，各主题由 tools/contrast.py 计算。 | 图1 ACCENT INDICATOR 点；图4 VUMETER/PADGRID vermilion 填充 |
@@ -168,8 +209,8 @@
 
 | 字体 | 来源文件 | 授权 | 处理 |
 |---|---|---|---|
-| Doto | google/fonts `ofl/doto/Doto[ROND,wght].ttf` | OFL-1.1 | 实例化 ROND 100、wght 900，转 woff2 |
-| Inter | google/fonts `ofl/inter/Inter[opsz,wght].ttf` | OFL-1.1 | 实例化 opsz 32、wght 500/600/700，各转 woff2 |
-| ELY Mono | google/fonts `ofl/jetbrainsmono/JetBrainsMono[wght].ttf` | OFL-1.1 | 实例化 wght 400/500/700；cmap `0` 指向 `zero.zero`；改名 ELY Mono；各转 woff2 |
+| Doto | google/fonts `ofl/doto/Doto[ROND,wght].ttf` | OFL-1.1 | 实例化 ROND 100、wght 900，子集化，转 woff2 |
+| Inter | google/fonts `ofl/inter/Inter[opsz,wght].ttf` | OFL-1.1 | 实例化 opsz 32、wght 500/600/700，子集化，各转 woff2 |
+| ELY Mono | google/fonts `ofl/jetbrainsmono/JetBrainsMono[wght].ttf` | OFL-1.1 | 实例化 wght 400/500/700；cmap `0` 指向 `zero.zero`；改名 ELY Mono；子集化，各转 woff2 |
 
-打包：字体文件放 `crates/ely-base/assets/fonts/`，`#[native_module]` 中 `registry.assets(assets!())` 随包分发，六个 target 同一方式（NSH `website/docs/fonts.md` "Shipping a font"，woff2 各平台可读）。同族多字重各一个文件，按字重选面。OFL 全文随字体放 `assets/fonts/OFL-*.txt`。生成由 T06 token 管线完成。
+来源固定在 google/fonts 提交 `1179807583d55291a13604e30b6affd988d08bb4`，下载后校验 sha256。产物放 `crates/ely-base/assets/fonts/`，`#[native_module]` 中 `registry.assets(assets!())` 随包分发，六个 target 同一方式（NSH `website/docs/fonts.md` "Shipping a font"，woff2 各平台可读）。同族多字重各一个文件，按字重选面。OFL 全文随字体分发。
