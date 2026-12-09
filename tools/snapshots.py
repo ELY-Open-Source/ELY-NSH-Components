@@ -41,7 +41,7 @@ def shoot(target, all_themes, serial):
     shutil.rmtree(RUN, ignore_errors=True)
     for folder in theme_folders() if all_themes else [default_folder()]:
         (RUN / folder).mkdir(parents=True)
-    test = "every theme" if all_themes else "default theme"
+    test = "snapshots themes" if all_themes else "snapshots default"
     command = [str(source.nsh()), "test", TEST, "--target", target, "--filter", test]
     print(f"== {' '.join(command)}", flush=True)
     env = {**os.environ, **(perf.adb_for(serial)[1] if target == "android" else {})}

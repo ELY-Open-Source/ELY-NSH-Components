@@ -15,10 +15,10 @@ const OPENED: Record<string, [string, string]> = {
   "0392": ["CLOSE POSITION", "CANCEL"],
 };
 
-/** Opens the gallery on each page in `theme` (its stored choice: the iOS agent cannot press a page button scrolled
- * out of view) and shoots it into `folder`. */
-async function shootPages(theme: string, scheme: ColorScheme, folder: string): Promise<void> {
-  for (const page of pages) {
+/** Opens the gallery on `page` in `theme` (its stored choice: the iOS agent cannot press a page button scrolled out
+ * of view) and shoots it into `folder`; one test each, so the app closes before the next opens. */
+function shoot(page: (typeof pages)[number], theme: string, scheme: ColorScheme, folder: string, name: string) {
+  test(`${name} ${folder} ${page.number}`, async () => {
     const app = await open("../App.tsx", { storage: { page: page.number, theme } });
     await app.setColorScheme(scheme);
     await app.waitFor(`${page.number} ${page.name}`.toUpperCase() + " >> nth=1", { timeout: RENDER });
@@ -29,17 +29,14 @@ async function shootPages(theme: string, scheme: ColorScheme, folder: string): P
     }
     await app.wait(300);
     await app.screenshot(`${OUT}/${folder}/${page.number}.png`);
-  }
+  }, 120_000);
 }
 
-test("snapshots: every page in the default theme", async () => {
-  await shootPages(themes[0].id, "light", `${themes[0].id}-light`);
-}, 1_800_000);
-
-test("snapshots: every page in every theme, light and dark", async () => {
-  for (const scheme of SCHEMES) {
-    for (const theme of themes) {
-      await shootPages(theme.id, scheme, `${theme.id}-${scheme}`);
-    }
+for (const page of pages) {
+  shoot(page, themes[0].id, "light", `${themes[0].id}-light`, "snapshots default");
+}
+for (const scheme of SCHEMES) {
+  for (const theme of themes) {
+    for (const page of pages) shoot(page, theme.id, scheme, `${theme.id}-${scheme}`, "snapshots themes");
   }
-}, 7_200_000);
+}
