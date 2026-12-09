@@ -9,6 +9,7 @@
 - 节点是构造函数调用：ely-base 组件（记组件名，如 `Button`）、NSH 原语（`view`、`text` 等）、`nsh_base::` 控件；`ely_base::`、`nsh_core::…::` 前缀同样识别。
 - 子节点是调用链中方法参数产出的元素（`.child(…)`、`.children(…)` 等）；非构造函数调用（`dynamic`、迭代器 `map`、闭包）把参数里的元素原样传出；`if` / `match` 各分支都计入。
 - `canvas` 节点的子节点另含其绘制闭包里每处 `Painter` 绘制调用（`arc`、`stroke`、`fill_svg` 等，不含样式设置），标签 `paint.<方法>`；否则所有纯 canvas 组件都是同一个单节点树，相似度恒为 1（T15 Icon 对 Knob）。
+- 颜色 token 调用（`color::input()`、`tokens::color::card`）不是节点：`color::` 下的函数与原语同名也不算构造函数（T16 `color::input` 对 `input`）。
 - `let` 绑定按块作用域跟踪，元素挂到绑定被使用的位置。
 - 字面量 Variant（`.variant(ButtonVariant::Accent)`）记入标签：`Button[accent]`；来自 props 或数据的 Variant 只记组件名，相似度因此偏高、偏向合并。
 

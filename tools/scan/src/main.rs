@@ -43,6 +43,8 @@ const PAINT: &[&str] = &[
 const BASE_CRATE: &str = "ely-base";
 /// Path roots that name this crate or ely-base.
 const LOCAL: &[&str] = &["crate", "self", "super", "ely_base"];
+/// Token modules: `color::input()` is a theme color, not the `input` element.
+const TOKENS: &[&str] = &["color"];
 
 /// What a call makes.
 enum Callee {
@@ -110,6 +112,9 @@ impl Reader<'_> {
     fn callee(&self, path: &syn::Path) -> Callee {
         let segments: Vec<String> = path.segments.iter().map(|s| s.ident.to_string()).collect();
         let Some((last, prefix)) = segments.split_last() else { return Callee::Other };
+        if prefix.last().is_some_and(|module| TOKENS.contains(&module.as_str())) {
+            return Callee::Other;
+        }
         let constructor = self.constructors.get(last);
         match prefix.first().map(String::as_str) {
             Some("nsh_base") if NSH_BASE.contains(&last.as_str()) => Callee::Element(format!("nsh_base::{last}")),

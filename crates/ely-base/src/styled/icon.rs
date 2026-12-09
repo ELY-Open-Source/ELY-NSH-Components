@@ -49,6 +49,16 @@ pub enum IconGlyph {
     Enter,
     /// A list (image 2 LIST ☰).
     Menu,
+    /// Search (image 3 COMMANDPALETTE ⌕).
+    Search,
+    /// Shows hidden text (a password).
+    Eye,
+    /// Hides text again.
+    EyeOff,
+    /// A fault (image 3 PASSWORD [ERROR] ⓘ).
+    Alert,
+    /// Edit (image 3 Edit Selected Token ✎).
+    Edit,
 }
 
 /// The color of an [`Icon`]; `current` is the zero value.
@@ -111,6 +121,11 @@ fn shape(glyph: IconGlyph) -> (&'static str, &'static str) {
         IconGlyph::Option => ("M4 7H9L15 17H20M14 7H20", ""),
         IconGlyph::Enter => ("M19 5V13H6M10 9L6 13L10 17", ""),
         IconGlyph::Menu => ("M5 7H19M5 12H19M5 17H19", ""),
+        IconGlyph::Search => ("M4.5 10.5A6 6 0 1 0 16.5 10.5A6 6 0 1 0 4.5 10.5ZM15 15L20 20", ""),
+        IconGlyph::Eye => ("M3 12C5.5 7.5 8.5 6 12 6C15.5 6 18.5 7.5 21 12C18.5 16.5 15.5 18 12 18C8.5 18 5.5 16.5 3 12ZM9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12Z", ""),
+        IconGlyph::EyeOff => ("M3 12C5.5 7.5 8.5 6 12 6C15.5 6 18.5 7.5 21 12C18.5 16.5 15.5 18 12 18C8.5 18 5.5 16.5 3 12ZM5 5L19 19", ""),
+        IconGlyph::Alert => ("M4 12A8 8 0 1 0 20 12A8 8 0 1 0 4 12ZM12 7.5V12.5M12 16.2V16.3", ""),
+        IconGlyph::Edit => ("M5 19L6 15L15.5 5.5L18.5 8.5L9 18ZM13.5 7.5L16.5 10.5", ""),
     }
 }
 

@@ -86,6 +86,9 @@ class SimilarityTest(unittest.TestCase):
         body = "canvas(move || Painter::new().line_width(1.0).begin_path().arc(0.0, 0.0, 1.0, 0.0, 1.0).stroke().fill_svg(d))"
         self.assertEqual(render(body), [("canvas", [("paint.arc", []), ("paint.stroke", []), ("paint.fill_svg", [])])])
 
+    def test_token_colors_are_not_elements(self):
+        self.assertEqual(render("view().border_color(move || color::input()).bg(tokens::color::input)"), [("view", [])])
+
     def test_strings_and_comments_are_not_calls(self):
         self.assertEqual(render('h_stack().child(text("button()")) // icon()'), [("HStack", [("text", [])])])
         for literal in ('"}"', '"https://x"', "'}'"):

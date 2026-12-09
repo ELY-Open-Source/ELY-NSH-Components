@@ -175,10 +175,13 @@
   "name": "TextField",
   "zh": "单行输入框",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/text_field.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/TextField.tsx",
+  "test": "crates/ely-ui/tests/ui/text_field.rs",
   "aliasOf": null
  },
  {
@@ -186,10 +189,12 @@
   "name": "TextArea",
   "zh": "多行输入框",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/text_area.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/TextArea.tsx",
+  "test": "crates/ely-ui/tests/ui/text_area.rs",
   "aliasOf": null
  },
  {
@@ -197,10 +202,13 @@
   "name": "PasswordField",
   "zh": "密码输入框",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/password_field.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/PasswordField.tsx",
+  "test": "crates/ely-ui/tests/ui/password_field.rs",
   "aliasOf": null
  },
  {
@@ -208,10 +216,12 @@
   "name": "SearchField",
   "zh": "搜索框",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/search_field.rs",
+  "dependencies": [
+   "0090"
+  ],
+  "demo": "gallery/demos/SearchField.tsx",
+  "test": "crates/ely-ui/tests/ui/search_field.rs",
   "aliasOf": null
  },
  {
@@ -219,43 +229,66 @@
   "name": "EmailField",
   "zh": "邮箱输入框",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-base/src/styled/text_field.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/TextField.tsx",
+  "test": "crates/ely-ui/tests/ui/text_field.rs",
+  "aliasOf": {
+   "number": "0013",
+   "name": "TextField",
+   "variant": "email"
+  }
  },
  {
   "number": "0018",
   "name": "PhoneField",
   "zh": "电话输入框",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-base/src/styled/text_field.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/TextField.tsx",
+  "test": "crates/ely-ui/tests/ui/text_field.rs",
+  "aliasOf": {
+   "number": "0013",
+   "name": "TextField",
+   "variant": "phone"
+  }
  },
  {
   "number": "0019",
   "name": "UrlField",
   "zh": "网址输入框",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-base/src/styled/text_field.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/TextField.tsx",
+  "test": "crates/ely-ui/tests/ui/text_field.rs",
+  "aliasOf": {
+   "number": "0013",
+   "name": "TextField",
+   "variant": "url"
+  }
  },
  {
   "number": "0020",
   "name": "OtpInput",
   "zh": "验证码输入",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/otp_input.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/OtpInput.tsx",
+  "test": "crates/ely-ui/tests/ui/otp_input.rs",
   "aliasOf": null
  },
  {
@@ -263,21 +296,30 @@
   "name": "PinInput",
   "zh": "PIN 输入",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-base/src/styled/otp_input.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/OtpInput.tsx",
+  "test": "crates/ely-ui/tests/ui/otp_input.rs",
+  "aliasOf": {
+   "number": "0020",
+   "name": "OtpInput",
+   "variant": "pin"
+  }
  },
  {
   "number": "0022",
   "name": "MaskedInput",
   "zh": "掩码输入",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/masked_input.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/MaskedInput.tsx",
+  "test": "crates/ely-ui/tests/ui/masked_input.rs",
   "aliasOf": null
  },
  {
@@ -285,10 +327,12 @@
   "name": "InputAffix",
   "zh": "输入前后缀",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/input_affix.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/InputAffix.tsx",
+  "test": "crates/ely-ui/tests/ui/input_affix.rs",
   "aliasOf": null
  },
  {
@@ -296,10 +340,13 @@
   "name": "InlineEdit",
   "zh": "行内编辑",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/inline_edit.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/InlineEdit.tsx",
+  "test": "crates/ely-ui/tests/ui/inline_edit.rs",
   "aliasOf": null
  },
  {
@@ -307,10 +354,13 @@
   "name": "TagInput",
   "zh": "标签输入",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/tag_input.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/TagInput.tsx",
+  "test": "crates/ely-ui/tests/ui/tag_input.rs",
   "aliasOf": null
  },
  {
@@ -318,11 +368,17 @@
   "name": "AutoGrowInput",
   "zh": "自适应高度输入",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-base/src/styled/text_area.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/TextArea.tsx",
+  "test": "crates/ely-ui/tests/ui/text_area.rs",
+  "aliasOf": {
+   "number": "0014",
+   "name": "TextArea",
+   "variant": "grow"
+  }
  },
  {
   "number": "0027",

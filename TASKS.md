@@ -30,6 +30,8 @@
 - A24 「关闭跟随」取 recommended：主题栏的 OMARCHY 即第 11 号主题，选中为跟随，选其他内置主题即关闭跟随并存入 Storage，不另设重复开关。writer 给出的中文名「Omarchy 跟随」记入 `docs/omarchy.md`，`Themes.list()` 仍只列十套内置主题（第 11 号仅在 Omarchy 上由 gallery 追加）。
 - A25 2026-12-09 用户要求 NSH 升级到 0.9：三台机 CLI 与 nsh crate 改为 v0.9.0（24aaed6），`.ref/nsh` 切到 tag v0.9.0，取代 A1 的钉死版本。0.5–0.9 的破坏性改动在本项目只触及 `virtual_list` → `list`、`KeyOptions` 新字段、测试 `drag` 的 `DragOptions`、帧率日志 target `nsh::fps`；本机 Rust/TSX/工具测试全过。已有快照与帧测为 0.4.0 所得，T64 全量快照与帧测在 0.9.0 重做。
 - A26 T15 相似度：纯 canvas 组件的渲染树只有一个 `canvas` 节点，Icon 对 Knob 得 1.00。取 recommended：`tools/scan` 把 canvas 绘制闭包里的 `Painter` 绘制调用记为 `paint.<方法>` 叶子（`docs/similarity.md`），按画什么比较。
+- A27 T16 输入类：聚焦文本框里平台先拿走 Escape（只离开文本框），`on_key_press` 收不到。取 NSH `command.rs` 的做法：聚焦或编辑期间用 `on_key_with("escape", When::Always)` 绑定（SearchField 清空、InlineEdit 取消、TagInput 关闭）。无头 `AccessibilityNode.value` 只读 `AccessibilityValue.text`，PasswordField 强度分由 crate 单测覆盖。`tools/scan` 不把 `color::` token 调用当节点。
+- A28 按用户「先做完全部组件，再统一做性能测试与 review」：T15–T63 每批门禁只跑 manifest、CI 静态项、相似度增量、Rust/TSX/工具测试与本批帧测场景（`tools/gate.py`）；六 target 截图、web 全主题快照与帧测数据统一在 T64 以 NSH 0.9.0 全库重拍（A25 已定 T64 重做），不逐批拍。网站仍按大类部署。
 - A22 CI 第 7 项：组件引用的 `behavior::<模块>` 源码计入该组件的 role、键盘、触控检查（行为属无样式层，PRD §6）；label 以 NSH 真实方法 `.label(` 判定；行相邻的列表行用 `touch_height` 把行高撑到 44pt，代替会重叠的 hit slop。
 
 ## §0 准备
@@ -80,8 +82,10 @@
 
 每条均含：demo、单测、a11y、动效、≤ 8 props、Variant 合并与别名、manifest 条目、本批六 target 截图 + web 22 主题快照、本批帧测、相似度增量门禁。
 
-- [ ] T15 按钮类 0001–0012
-- [ ] T16 文本输入 0013–0026
+- [x] T15 按钮类 0001–0012
+  - 完成：11 个组件文件（0007 FAB、0012 Close 为 IconButton 别名，0006 LinkButton 为 Button 别名）+ Icon 0090；门禁通过；六 target 截图已拍（0.9.0），web 全主题快照移至 T64（A28）。
+- [x] T16 文本输入 0013–0026
+  - 完成：9 个组件文件（0017/0018/0019 为 TextField 别名，0021 为 OtpInput 别名，0026 为 TextArea 别名）；Escape 走 `on_key_with`（A27）；`python tools/gate.py 0013-0026` 门禁通过（81 TSX/帧测场景、Rust 50 UI 测试）。
 - [ ] T17 选择类
 - [ ] T18 开关与勾选
 - [ ] T19 数值输入
