@@ -1,4 +1,4 @@
-import { computed, mount, Scroll, signal, Text, View, windowSize } from "nsh";
+import { computed, mount, Scroll, signal, Storage, Text, View, windowSize } from "nsh";
 import { Button, Themes } from "ely/ui";
 import { copy, fill } from "./gallery/copy";
 import { pages } from "./gallery/pages";
@@ -6,10 +6,21 @@ import { pages } from "./gallery/pages";
 const themes = Themes.list();
 // Below this width the component list sits above the page.
 const WIDE = 768;
+// Storage keys of the page and theme shown last, restored at launch.
+const PAGE = "page";
+const THEME = "theme";
 
 /** The theme switcher: one button per theme, the current one filled. */
 function ThemeSwitcher() {
   const current = signal(themes[0].id);
+  const choose = async (id: string) => {
+    await Themes.set(id);
+    current.set(id);
+    await Storage.setItem(THEME, id);
+  };
+  Storage.getItem(THEME).then((id) => {
+    if (id !== null && themes.some((theme) => theme.id === id)) return choose(id);
+  });
   return (
     <View class="flex-row items-center gap-2">
       <Text class="font-mono text-xs font-medium uppercase text-muted-foreground">{copy.theme}</Text>
@@ -20,10 +31,7 @@ function ThemeSwitcher() {
               label={theme.name}
               size="small"
               variant={current() === theme.id ? "primary" : "outline"}
-              onPress={async () => {
-                await Themes.set(theme.id);
-                current.set(theme.id);
-              }}
+              onPress={() => choose(theme.id)}
             />
           ))}
         </View>
@@ -34,6 +42,14 @@ function ThemeSwitcher() {
 
 function App() {
   const selected = signal(0);
+  const show = (i: number) => {
+    selected.set(i);
+    return Storage.setItem(PAGE, pages[i].number);
+  };
+  Storage.getItem(PAGE).then((number) => {
+    const i = pages.findIndex((page) => page.number === number);
+    if (i >= 0) selected.set(i);
+  });
   const wide = computed(() => windowSize().width >= WIDE);
   const list = (
     <View class={wide() ? "gap-2" : "flex-row gap-2"}>
@@ -42,7 +58,7 @@ function App() {
           label={`${page.number} ${page.name}`}
           size="small"
           variant={selected() === i ? "primary" : "outline"}
-          onPress={() => selected.set(i)}
+          onPress={() => show(i)}
         />
       ))}
     </View>

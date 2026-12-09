@@ -219,6 +219,14 @@ pub fn DataTable(props: DataTableProps, cx: Scope<DataTableEvent>) -> impl IntoE
     .accessible(false)
     .role(AccessibilityRole::List)
     .label(props.label);
+    let viewport = signal(0.0_f32);
+    let width = move || px(viewport.get().max(column_min() * props.columns.with(Vec::len) as f32));
+    let table = view().w(width).child(head).child(list);
+    let pan = scroll()
+        .horizontal()
+        .flex_1()
+        .on_layout(move |frame: &Bounds<Points>| viewport.set(frame.size.width.0))
+        .child(table);
     view()
         .h(move || px(row_height(props.size.get()).0 * (VISIBLE + 1.0)))
         .rounded(radius::MICRO)
@@ -226,6 +234,10 @@ pub fn DataTable(props: DataTableProps, cx: Scope<DataTableEvent>) -> impl IntoE
         .border_color(color::border)
         .bg(color::card)
         .overflow_hidden()
-        .child(head)
-        .child(list)
+        .child(pan)
+}
+
+/// The narrowest a column gets, about 12 characters of body type; narrower tables scroll sideways.
+fn column_min() -> f32 {
+    3.0 * size::CONTROL.0
 }

@@ -9,6 +9,7 @@ import os
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 import perf
 import source
@@ -20,6 +21,7 @@ INDEX = source.ROOT / "snapshots" / "index.json"
 TEST = ".snapshots/shoot.test.ts"
 BUCKET = "ely-nsh-snapshots"
 SCHEMES = ("light", "dark")
+UPLOADS = 8
 
 
 def themes():
@@ -68,15 +70,21 @@ def collect(index):
     return index, fresh
 
 
+def put(sha, png):
+    command = ["npx", "--yes", "wrangler", "r2", "object", "put", f"{BUCKET}/{sha}.png", "--file", str(png),
+               "--content-type", "image/png", "--remote"]
+    done = subprocess.run(command, cwd=source.ROOT, shell=sys.platform == "win32", capture_output=True, text=True,
+                          encoding="utf-8", errors="replace")
+    if done.returncode != 0:
+        raise RuntimeError(f"upload failed: {png}\n{done.stdout[-800:]}{done.stderr[-800:]}")
+    print(f"uploaded {png.relative_to(SHOTS).as_posix()} as {sha[:12]}", flush=True)
+
+
 def upload(fresh):
-    """Puts each PNG in R2 under its hash; a failed upload stops the run."""
-    for sha, png in fresh.items():
-        command = ["npx", "--yes", "wrangler", "r2", "object", "put", f"{BUCKET}/{sha}.png", "--file", str(png),
-                   "--content-type", "image/png", "--remote"]
-        if subprocess.run(command, cwd=source.ROOT, shell=sys.platform == "win32",
-                          stdout=subprocess.DEVNULL).returncode != 0:
-            raise SystemExit(f"upload failed: {png}")
-        print(f"uploaded {png.relative_to(SHOTS).as_posix()} as {sha[:12]}", flush=True)
+    """Puts each PNG in R2 under its hash, several at a time; a failed upload stops the run."""
+    with ThreadPoolExecutor(UPLOADS) as pool:
+        for future in [pool.submit(put, sha, png) for sha, png in fresh.items()]:
+            future.result()
 
 
 def publish():

@@ -53,3 +53,19 @@ fn the_history_variant_names_itself() {
     let (app, _) = start::<History>();
     assert_eq!(app.screen().count("role:list[ORDER HISTORY]"), Ok(1));
 }
+
+#[test]
+fn seven_columns_on_a_phone_keep_their_minimum_and_scroll_sideways() {
+    let (_app, seen) = start::<Open>();
+    let widths: Vec<f32> = seen
+        .lock()
+        .unwrap()
+        .iter()
+        .filter_map(|item| match item {
+            nsh_core::MountItem::Frame { frame, .. } => Some(frame.size.width.0),
+            _ => None,
+        })
+        .collect();
+    let column = 3.0 * ely_base::tokens::size::CONTROL.0;
+    assert!(widths.contains(&(7.0 * column)) && widths.contains(&column), "{widths:?}");
+}

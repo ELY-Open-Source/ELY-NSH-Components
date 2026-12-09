@@ -1,4 +1,4 @@
-import { type App, type ColorScheme, open, test } from "nsh/test";
+import { type ColorScheme, open, test } from "nsh/test";
 import manifest from "../manifest.json";
 import themes from "../themes/index.json";
 
@@ -13,10 +13,12 @@ const OPENED: Record<string, [string, string]> = {
   "0392": ["CLOSE POSITION", "CANCEL"],
 };
 
-/** Shoots every gallery page in the current theme; false on a headless run, which draws nothing. */
-async function shootPages(app: App, folder: string): Promise<boolean> {
+/** Opens the gallery on each page in `theme` (its stored choice: the iOS agent cannot press a page button scrolled
+ * out of view) and shoots it into `folder`. */
+async function shootPages(theme: string, scheme: ColorScheme, folder: string): Promise<void> {
   for (const page of pages) {
-    await app.press(`${page.number} ${page.name}`.toUpperCase());
+    const app = await open("../App.tsx", { storage: { page: page.number, theme } });
+    await app.setColorScheme(scheme);
     await app.waitFor(`${page.number} ${page.name}`.toUpperCase() + " >> nth=1");
     const opened = OPENED[page.number];
     if (opened) {
@@ -24,26 +26,18 @@ async function shootPages(app: App, folder: string): Promise<boolean> {
       await app.waitFor(opened[1]);
     }
     await app.wait(300);
-    const png = await app.screenshot(`${OUT}/${folder}/${page.number}.png`);
-    if (opened) await app.press(opened[1]);
-    if (png.length === 0) return false;
+    await app.screenshot(`${OUT}/${folder}/${page.number}.png`);
   }
-  return true;
 }
 
 test("snapshots: every page in the default theme", async () => {
-  const app = await open("../App.tsx");
-  await app.setColorScheme("light");
-  await shootPages(app, `${themes[0].id}-light`);
+  await shootPages(themes[0].id, "light", `${themes[0].id}-light`);
 }, 1_800_000);
 
 test("snapshots: every page in every theme, light and dark", async () => {
-  const app = await open("../App.tsx");
   for (const scheme of SCHEMES) {
-    await app.setColorScheme(scheme);
     for (const theme of themes) {
-      await app.press(theme.name);
-      if (!(await shootPages(app, `${theme.id}-${scheme}`))) return;
+      await shootPages(theme.id, scheme, `${theme.id}-${scheme}`);
     }
   }
 }, 7_200_000);
