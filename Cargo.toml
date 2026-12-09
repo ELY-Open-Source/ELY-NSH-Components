@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/ely-base", "crates/ely-finance", "crates/ely-ui"]
+members = ["crates/ely-base", "crates/ely-finance", "crates/ely-ui", "tools/scan"]
 
 [workspace.package]
 version = "0.1.0"
@@ -13,6 +13,10 @@ nsh-base = { git = "https://github.com/longbridge/nsh", tag = "v0.4.0" }
 nsh-engine = { git = "https://github.com/longbridge/nsh", tag = "v0.4.0" }
 nsh-testing = { git = "https://github.com/longbridge/nsh", tag = "v0.4.0" }
 log = "0.4"
+proc-macro2 = { version = "1", features = ["span-locations"] }
+quote = "1"
+serde_json = "1"
+syn = { version = "2", features = ["full", "visit"] }
 ely-base = { path = "crates/ely-base" }
 ely-finance = { path = "crates/ely-finance" }
 

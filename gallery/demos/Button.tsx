@@ -1,0 +1,35 @@
+import { signal, Text, View } from "nsh";
+import { Button, HStack } from "ely/ui";
+import { copy, fill } from "../copy";
+import { Section } from "../section";
+
+/** 0001 Button: its looks, sizes and states. */
+export function Demo() {
+  const pressed = signal(0);
+  const press = () => pressed.set(pressed() + 1);
+  return (
+    <View class="gap-6">
+      <Section title={copy.sections.variants}>
+        <View class="gap-2 items-start">
+          <Button label={copy.button.accent} variant="accent" onPress={press} />
+          <Button label={copy.button.primary} variant="primary" onPress={press} />
+          <Button label={copy.button.outline} onPress={press} />
+          <Button label={copy.button.quiet} variant="quiet" onPress={press} />
+        </View>
+      </Section>
+      <Section title={copy.sections.sizes}>
+        <HStack>
+          <Button label={copy.button.small} size="small" onPress={press} />
+          <Button label={copy.button.default} onPress={press} />
+          <Button label={copy.button.large} size="large" onPress={press} />
+        </HStack>
+      </Section>
+      <Section title={copy.sections.states}>
+        <View class="gap-2 items-start">
+          <Button label={copy.button.disabled} disabled />
+          <Text class="font-mono text-xs text-foreground">{fill(copy.button.pressed, { n: pressed() })}</Text>
+        </View>
+      </Section>
+    </View>
+  );
+}

@@ -2,6 +2,7 @@ import unittest
 from pathlib import Path
 
 import ci
+import source
 
 BUTTON = Path("crates/ely-base/src/styled/button.rs")
 BAR = Path("crates/ely-finance/src/bar.rs")
@@ -39,12 +40,12 @@ pub fn Bar(props: BarProps, cx: Scope<BarEvent>) -> impl IntoElement {
 }
 '''
 
-ROOT = ci.CRATES.parent
+ROOT = source.CRATES.parent
 SAMPLE = Path(__file__).with_name("ci_sample")
 
 
-def component(path, source):
-    return ci.parse(ROOT / path, source)
+def component(path, text):
+    return source.parse(ROOT / path, text)
 
 
 def scan(check, lines, suffix):
@@ -65,8 +66,20 @@ class CiTest(unittest.TestCase):
         results, lints = ci.run()
         self.assertEqual(lints, [])
         for r in results:
-            if r.number not in ci.NOT_YET and r.number != 1:
+            if r.number not in ci.NOT_YET and r.number != 4:
                 self.assertEqual(r.failures, [], r.number)
+
+    def test_coverage(self):
+        records = [{"number": "0001", "name": "Button", "demo": "d", "test": "t"},
+                   {"number": "0002", "name": "IconButton", "demo": None, "test": "t"}]
+        failures = ci.check_coverage(records)
+        self.assertEqual(failures[:2], ["1 个组件缺 demo 或单测", "0002 IconButton 缺 demo"])
+        self.assertIn("T12", failures[-1])
+
+    def test_similar_components_fail(self):
+        twin = BASE.replace("0001 Button", "0002 Twin").replace("fn Button(", "fn Twin(")
+        failures = ci.check_similar([component(BUTTON, BASE), component(Path("crates/ely-base/src/styled/twin.rs"), twin)])
+        self.assertEqual(failures, ["0001 Button ~ 0002 Twin: 1.00"])
 
     def test_samples_pass(self):
         found = self.found()
@@ -95,9 +108,9 @@ class CiTest(unittest.TestCase):
         self.assertEqual(ci.check_composition(self.found(domain=domain)), [])
 
     def test_half_a_component_header_fails(self):
-        self.assertRaisesRegex(ValueError, "needs both", ci.parse, ROOT / BAR, DOMAIN.replace("//! 0395 Bar:", "//! Bar:"))
-        self.assertRaisesRegex(ValueError, "needs both", ci.parse, ROOT / BAR, DOMAIN.replace("#[component]\n", ""))
-        self.assertIsNone(ci.parse(ROOT / BAR, "//! Helpers.\npub fn helper() {}\n"))
+        self.assertRaisesRegex(ValueError, "needs both", source.parse, ROOT / BAR, DOMAIN.replace("//! 0395 Bar:", "//! Bar:"))
+        self.assertRaisesRegex(ValueError, "needs both", source.parse, ROOT / BAR, DOMAIN.replace("#[component]\n", ""))
+        self.assertIsNone(source.parse(ROOT / BAR, "//! Helpers.\npub fn helper() {}\n"))
 
     def test_domain_qualified_primitive(self):
         domain = DOMAIN.replace('h_stack().child(button().label("a"))', 'nsh_core::prelude::view()')
@@ -123,8 +136,11 @@ pub fn Rogue(props: RogueProps) -> impl IntoElement {
         self.assertTrue(any("不应在 ely-finance" in f for f in failures), failures)
 
     def test_domain_dependency(self):
-        packages = [{"name": "ely-finance", "dependencies": [{"name": "nsh-base", "kind": None},
-                                                             {"name": "nsh-testing", "kind": "dev"}]}]
+        finance = str(source.CRATES / "ely-finance" / "Cargo.toml")
+        scan = str(source.ROOT / "tools" / "scan" / "Cargo.toml")
+        packages = [{"name": "ely-finance", "manifest_path": finance,
+                     "dependencies": [{"name": "nsh-base", "kind": None}, {"name": "nsh-testing", "kind": "dev"}]},
+                    {"name": "ely-scan", "manifest_path": scan, "dependencies": [{"name": "syn", "kind": None}]}]
         self.assertEqual(ci.check_dependencies(packages), ["ely-finance 依赖 nsh-base"])
 
     def test_hardcoded_literals(self):

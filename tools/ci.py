@@ -5,28 +5,22 @@ import json
 import re
 import subprocess
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
+import manifest as manifests
+import similarity
 import tokens
+from source import (BASE_CRATE, CATALOG, CRATES, FACADE_CRATE, MANIFEST, PRIMITIVES, ROOT, code, components, crate_of,
+                    source_files, snake)
 
-ROOT = Path(__file__).resolve().parent.parent
-CATALOG = ROOT / "catalog" / "catalog.json"
-MANIFEST = ROOT / "manifest.json"
-CRATES = ROOT / "crates"
-BASE_CRATE = "ely-base"
-FACADE_CRATE = "ely-ui"
-GENERATED = {"tokens.rs", "themes.rs"}
 DOMAIN_DEPENDENCIES = {BASE_CRATE, "nsh-core", "log"}
 LAST_BASE = 360
 MAX_PROPS = 8
+SHOWN = 10
 STATE_FLAGS = {"disabled", "checked", "selected", "open", "expanded", "pressed", "loading", "required", "read_only",
                "invalid", "indeterminate"}
-PRIMITIVES = ("canvas", "image", "input_accessory_view", "overlay", "scroll", "shader", "svg", "text", "video",
-              "view", "virtual_list", "web_view", "web_view_html")
 NOT_YET = {
-    3: "未实现：相似度工具在 T10",
-    4: "未实现：demo/单测/六 target 快照门禁在 T10、T12",
     6: "未实现：全主题快照在 T12",
     8: "未实现：帧耗时采集在 T11",
     10: "未实现：Omarchy 主题跟随在 T13–T14",
@@ -44,16 +38,10 @@ TITLES = {
     10: "Omarchy 切换五套官方主题 ≤ 500ms",
 }
 
-HEADER = re.compile(r"^//! (\d{4}) ([A-Z][A-Za-z0-9]*):", re.M)
-COMPONENT = re.compile(r"#\[component\]\s*pub fn (\w+)\(([^)]*)\)")
-PROPS = re.compile(r"pub struct (\w+)Props \{(.*?)\n\}", re.S)
-FIELD = re.compile(r"^\s*pub (\w+): ([^,]+),", re.M)
 ENUM = re.compile(r"pub enum (\w+Variant) \{(.*?)\n\}", re.S)
 IMPORT = re.compile(r"use ely_base::\{?([^;}]*)\}?;")
 PRIMITIVE_CALL = re.compile(rf"(?<![\w.:])((?:\w+::)*)({'|'.join(PRIMITIVES)})\(")
 PRIMITIVE_IMPORT = re.compile(rf"use nsh_core::[^;]*\b(?:{'|'.join(PRIMITIVES)})\b[^;]*;")
-HANDLER = re.compile(r"\.on_(?:press|long_press|key\w*|pointer_\w+|mouse_\w+|drag\w*|change|scroll)\(|(?<![\w.:])on_key\(")
-
 HARDCODED = [
     ("颜色", re.compile(r"(?<![\w.])(?:rgb|rgba|hsl|hsla|black|white|opaque_grey|transparent_black|transparent_white)\(")),
     ("颜色", re.compile(r"\b0x[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?\b|\"#[0-9A-Fa-f]{3,8}\"|\b(?:Hsla|Rgba)\s*(?:\{|::\w+\()")),
@@ -73,55 +61,9 @@ LINTS = [
 
 
 @dataclass
-class Component:
-    number: int
-    name: str
-    path: Path
-    source: str
-    interactive: bool
-    props: list = field(default_factory=list)
-
-
-@dataclass
 class Result:
     number: int
     failures: list
-
-
-def snake(name):
-    return re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
-
-
-def code(source):
-    """Lines of `source` without comments, numbered from 1."""
-    return [(n, line.split("//", 1)[0]) for n, line in enumerate(source.splitlines(), 1)]
-
-
-def parse(path, source):
-    header, component = HEADER.search(source), COMPONENT.search(source)
-    if not header and not component:
-        return None
-    if not header or not component:
-        raise ValueError(f"{path}: a component file needs both `//! NNNN Name:` and `#[component] pub fn Name`")
-    if header[2] != component[1]:
-        raise ValueError(f"{path}: header names {header[2]}, the component is {component[1]}")
-    props = PROPS.search(source)
-    fields = FIELD.findall(props[2]) if props and props[1] == header[2] else []
-    return Component(int(header[1]), header[2], path, source, "Scope<" in component[2] or bool(HANDLER.search(source)), fields)
-
-
-def components(root=CRATES):
-    found = []
-    for path in sorted(root.glob("*/src/**/*.rs")):
-        if path.name in GENERATED:
-            continue
-        if component := parse(path, path.read_text(encoding="utf-8")):
-            found.append(component)
-    return found
-
-
-def crate_of(path):
-    return path.relative_to(CRATES).parts[0]
 
 
 def check_manifest(catalog, manifest):
@@ -135,6 +77,32 @@ def check_manifest(catalog, manifest):
     return failures
 
 
+def check_fresh(catalog, found):
+    if failures := manifests.check_catalog(found, catalog):
+        return failures
+    try:
+        outputs = manifests.outputs()
+    except ValueError as error:
+        return [f"manifest 无法生成：{error}"]
+    return [f"{manifests.rel(path)} 过期：python tools/manifest.py" for path in manifests.stale(outputs)]
+
+
+def check_similar(found):
+    names = {c.number: c.name for c in found}
+    trees, errors = similarity.scan(found)
+    return errors + [f"{a:04} {names[a]} ~ {b:04} {names[b]}: {score:.2f}"
+                     for a, b, score in similarity.similar(similarity.profiles(trees))]
+
+
+def check_coverage(manifest):
+    if manifest is None:
+        return ["manifest.json 不存在"]
+    missing = [r for r in manifest if not r["demo"] or not r["test"]]
+    failures = [f"{len(missing)} 个组件缺 demo 或单测"] if missing else []
+    failures += [f"{r['number']} {r['name']} 缺 {'、'.join(k for k in ('demo', 'test') if not r[k])}" for r in missing]
+    return failures + ["六 target 截图快照未实现：T12"]
+
+
 def metadata():
     out = subprocess.run(["cargo", "metadata", "--no-deps", "--format-version", "1"], cwd=ROOT, check=True,
                          capture_output=True, text=True).stdout
@@ -144,7 +112,7 @@ def metadata():
 def check_dependencies(packages):
     failures = []
     for package in packages:
-        if package["name"] in (BASE_CRATE, FACADE_CRATE):
+        if package["name"] in (BASE_CRATE, FACADE_CRATE) or not Path(package["manifest_path"]).is_relative_to(CRATES):
             continue
         for dep in package["dependencies"]:
             if dep["kind"] is None and dep["name"] not in DOMAIN_DEPENDENCIES:
@@ -176,7 +144,7 @@ def check_composition(found):
 def check_hardcoded(paths):
     failures = []
     for path in paths:
-        for n, line in code(path.read_text(encoding="utf-8")):
+        for n, line in code(path.read_text(encoding="utf-8"), path.suffix):
             for kind, pattern in HARDCODED:
                 if pattern.search(line):
                     failures.append(f"{path.name}:{n}: 硬编码{kind}: {line.strip()}")
@@ -241,15 +209,11 @@ def check_props(found):
 def check_lints(paths):
     failures = []
     for path in paths:
-        for n, line in code(path.read_text(encoding="utf-8")):
+        for n, line in code(path.read_text(encoding="utf-8"), path.suffix):
             for kind, pattern in LINTS:
                 if pattern.search(line):
                     failures.append(f"{path.name}:{n}: {kind}: {line.strip()}")
     return failures
-
-
-def source_files():
-    return [p for p in sorted(CRATES.glob("*/src/**/*.rs")) if p.name not in GENERATED]
 
 
 def app_files():
@@ -261,8 +225,10 @@ def run():
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else None
     found = components()
     results = [
-        Result(1, check_manifest(catalog, manifest)),
+        Result(1, check_manifest(catalog, manifest) + check_fresh(catalog, found)),
         Result(2, check_dependencies(metadata()) + check_composition(found)),
+        Result(3, check_similar(found)),
+        Result(4, check_coverage(manifest)),
         Result(5, check_sources() + check_hardcoded([c.path for c in found])),
         Result(7, check_access(found)),
         Result(9, check_props(found)),
@@ -271,15 +237,19 @@ def run():
     return sorted(results, key=lambda r: r.number), check_lints(source_files() + app_files())
 
 
+def report(title, failures):
+    print(f"{'PASS' if not failures else 'FAIL'} {title}")
+    for failure in failures[:SHOWN]:
+        print(f"        {failure}")
+    if len(failures) > SHOWN:
+        print(f"        …另 {len(failures) - SHOWN} 条")
+
+
 def main():
     results, lints = run()
     for r in results:
-        print(f"{'PASS' if not r.failures else 'FAIL'} {r.number:>2} {TITLES[r.number]}")
-        for failure in r.failures:
-            print(f"        {failure}")
-    print(f"{'PASS' if not lints else 'FAIL'} §9 lint：布局动画、每帧写 signal、写死帧率")
-    for failure in lints:
-        print(f"        {failure}")
+        report(f"{r.number:>2} {TITLES[r.number]}", r.failures)
+    report("§9 lint：布局动画、每帧写 signal、写死帧率", lints)
     failed = sum(1 for r in results if r.failures) + bool(lints)
     print(f"{failed} 项未通过")
     sys.exit(1 if failed else 0)

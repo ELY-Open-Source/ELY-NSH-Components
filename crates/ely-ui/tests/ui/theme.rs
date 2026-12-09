@@ -1,14 +1,10 @@
 //! Theme switches and the system appearance restyle the tree without creating or removing views.
 
-use std::sync::{Arc, Mutex};
-
 use ely_base::{ButtonVariant, button, h_stack, theme};
 use ely_finance::{HotkeyAction, trading_hotkey_bar};
-use nsh_core::{MountBatch, MountItem, Size, element::Root, platform::ColorScheme, prelude::*};
-use nsh_engine::EngineConfig;
-use nsh_testing::Headless;
+use nsh_core::{MountItem, platform::ColorScheme, prelude::*};
 
-type Seen = Arc<Mutex<Vec<MountItem>>>;
+use crate::{Seen, start};
 
 #[component]
 fn Probe() -> impl IntoElement {
@@ -17,16 +13,6 @@ fn Probe() -> impl IntoElement {
         .child(button().label("to-cobalt").on_press(|| theme::apply("cobalt").unwrap()))
         .child(h_stack().child(button().label("primary").variant(ButtonVariant::Primary)).child(button().label("outline")))
         .child(trading_hotkey_bar().actions(actions))
-}
-
-fn start() -> (Headless, Seen) {
-    let config = EngineConfig { viewport: Size::new(px(390.0), px(844.0)), ..EngineConfig::new(Root::of::<Probe>().tokens(ely_base::theme::tokens("orthographic").unwrap())) };
-    let mut app = Headless::start(config).unwrap();
-    let seen = Seen::default();
-    let log = seen.clone();
-    app.observe(move |_: &str, batch: &MountBatch| log.lock().unwrap().extend(batch.items.iter().cloned()));
-    app.first_render().unwrap();
-    (app, seen)
 }
 
 fn structural(seen: &Seen) -> Vec<MountItem> {
@@ -40,7 +26,7 @@ fn styles(seen: &Seen) -> usize {
 
 #[test]
 fn theme_switch_restyles_without_rebuilding() {
-    let (mut app, seen) = start();
+    let (mut app, seen) = start::<Probe>();
     seen.lock().unwrap().clear();
     app.press("TO-COBALT").unwrap();
     assert!(app.settle(), "the app never settled");
@@ -51,7 +37,7 @@ fn theme_switch_restyles_without_rebuilding() {
 
 #[test]
 fn system_dark_mode_rebuilds_nothing() {
-    let (mut app, seen) = start();
+    let (mut app, seen) = start::<Probe>();
     seen.lock().unwrap().clear();
     app.set_environment("dark", |e| e.color_scheme = ColorScheme::Dark).unwrap();
     assert!(app.settle(), "the app never settled");

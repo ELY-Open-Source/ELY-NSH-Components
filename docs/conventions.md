@@ -13,6 +13,17 @@
 - 0001–0360 在 `ely-base`，组合层在 `ely-<领域>`，只依赖 `ely-base` 与 `nsh-core`（宏与 prelude），不依赖 `nsh-base`，布局用 `ely-base` 的布局原语（A6）。
 - 新组件在 `crates/ely-ui/src/lib.rs` 加一行 `register::<…>()`。nsh.json 的 `rust` 只列 `crates/ely-ui`；同一类型被两个集合注册会 panic（`docs/limits.md`）。
 - 构造函数名由 `#[component]` 按 snake case 生成：`HStack` → `h_stack()`。
+- 组件文件首行 `//! NNNN Name: …`，同文件一个 `#[component] pub fn Name`；`tools/source.py` 据此找组件。
+- 合并为 Variant 的组件：主组件 Variant 成员文档写 `/// Alias NNNN Name: …`，别名与 manifest 由 `tools/manifest.py` 生成（`docs/similarity.md`）。
+
+## 渲染树写法
+
+`tools/scan` 读组件的渲染树（`docs/similarity.md`），只认下列写法，其余报错：
+
+- 渲染树写在 `#[component]` 函数体内；不写返回元素的辅助函数。
+- 子元素经 `.child(…)` / `.children(…)` 传入；动态列表用 `dynamic(move || … .map(|x| 构造函数()) …)`。
+- 构造函数按名调用，不在宏里调用，不用 `use … as` 改名。
+- 元素绑定用 `let 名 = …;`，名字不遮蔽，绑定必须被使用；不解构绑定元素。
 
 ## Props
 
@@ -50,4 +61,6 @@
 ## 注释与测试
 
 - 注释与文档注释不超过 1 行。
-- 组件行为测试放 `crates/ely-ui/tests/ui/`（一个测试二进制，每个领域一个模块），用 `nsh_testing::Headless`。
+- 组件行为测试放 `crates/ely-ui/tests/ui/<snake 名>.rs`（一个测试二进制，每个组件一个模块，`main.rs` 的 `start::<Probe>()` 启动），用 `nsh_testing::Headless`。
+- demo 放 `gallery/demos/<Name>.tsx`，导出 `Demo`；`gallery/pages.ts`、`manifest.json`、`ely/aliases.tsx` 由 `python tools/manifest.py` 生成，不手改。
+- 每批提交前跑 `python tools/gate.py NNNN-NNNN`。
