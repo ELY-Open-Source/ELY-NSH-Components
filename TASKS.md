@@ -42,6 +42,7 @@
 - A36 T24：Breadcrumb、NavItem、Anchor 复用 `nsh_base::link`（`current` 给出 aria-current=page），Tab 复用 `nsh_base::tab`，MenuItem 复用 `nsh_base::menu_item`（菜单外单独可用），BackButton、PageDots 复用 `nsh_base::button`，SkipLink 复用 `nsh_base::link` 并用 `element_ref().on_focus_in/out` 驱动下拉；Pagination 只复用 `nsh_base::pagination_items` 算页码，格子自绘：`nsh_base::pagination` 配 Rust `render_item` 时，翻页后新露出的页格不渲染（headless 测试 3→4 页，第 12 页格消失），`content()` 源码看不出原因，根因信息不足；LinkElement、MenuItemElement、ButtonElement 无 `on_focus`，MenuItem 键盘焦点用 `group_focus_visible` 点亮竖条；CI 检查 9 的 STATE_FLAGS 加 `current`（aria-current 状态，非外观）；StepIndicator 轨道改用 canvas 画刻度，避免与 Blockquote 树相同（0.92）；writer 文案中 `crumbs.current`、`menu.disabled` 由 NSH 无障碍状态代替，`pages.prev`、`pages.next` 由箭头图标代替，四条未写入；无新 token。
 - A22 CI 第 7 项：组件引用的 `behavior::<模块>` 源码计入该组件的 role、键盘、触控检查（行为属无样式层，PRD §6）；label 以 NSH 真实方法 `.label(` 判定；行相邻的列表行用 `touch_height` 把行高撑到 44pt，代替会重叠的 hit slop。
 - A37 T25：表单组件只组合已有基础组件：Form 用 `button`、`loading_button`；FormWizard 用 `step_indicator`；AddressForm 用 `text_field`、`select`；LoginForm 用 `password_field`、`checkbox`；PaymentCardForm 用 `masked_input`；SearchBar 用 `tab`、`search_field`；FilterBar 用 `tag`；FilterPanel 用 `chip_select`；SurveyQuestion 单选与量表用 `nsh_base::radio_group`（方向键换选项）；SortMenu、QueryBuilder 的下拉用 `nsh_base::popover`（MenuButton 在 web 不显示，不用）；PaymentCardForm 用 Luhn 校验卡号、`nsh_core::time::unix_ms` 判断有效期，不识别卡组织；SignaturePad 的 canvas 用 `claim_touches(on_start)` 接手势，标签与角色放在 canvas 上，headless `drag` 按标签命中它；FormField 必填标记改为 canvas 画的星号、错误行加 Alert 图标，使其与 0023 InputAffix（0.88）、0070 NumberDisplay（0.85）的树不同；writer 文案 `paycard.brand_a11y`（无卡组织识别）、`login.hide_a11y`（PasswordField 只有一个显示标签）、`filterpanel.apply`（应用键用带数量的 `count`）未写入；无新 token。
+- A38 T26：结构相近的数据组件并为 Variant 并导出别名：0142 VirtualTable = DataTable `ledger`（行号槽）、0147 VirtualList = List `index`、0150 Tree = TreeTable `outline`、0155 Masonry = CardGrid `masonry`（按最短列装填）；十万行用 `nsh_core::element::list` 虚拟化（DataTable、List、LogViewer）；TreeTable 用 `nsh_base::tree`；EditableTable、PropertyGrid 用 `inline_edit`，数字格拒收文字时回退并记 `log::warn!`；LogViewer 用 `search_field`、`segmented_control`、`toggle_button`，跟随用 `ElementRef::scroll_to_end`；DiffViewer 用最长公共子序列按行比对，切换键用 `segmented_control`；JsonViewer 用工作区已有的 `serde_json`（开 `preserve_order` 保持键序），解析失败显示解析器原文并记 `log::error!`；Timeline 竖轨改为 canvas 绘制，使其与 0060 Heading（0.85）、0158 Comparison（0.88）的树不同；无事件的展示组件不取 `Scope`；writer 文案 `datatable.select_all_a11y`、`datatable.select_row_a11y`（单选表格）、`vtable.jump_a11y`、`vlist.top_a11y`（无跳转键）、`edittable.save`、`edittable.cancel`（InlineEdit 回车保存、Esc 取消）、`treetable`/`treeview` 的 `expand_a11y`、`collapse_a11y`（nsh tree 自报展开状态）、`pivot.value_field`、`pivot.sum_label` 未写入；无新 token。
 
 ## §0 准备
 
@@ -113,7 +114,8 @@
   - 完成：10 个组件文件；`python tools/gate.py 0111-0120` 门禁通过（235 TSX/帧测场景、Rust 128 UI 测试）；相似度 0 对 > 0.8；假设见 A36。
 - [x] T25 表单
   - 完成：20 个组件文件；`python tools/gate.py 0121-0140` 门禁通过（277 TSX/帧测场景、Rust 150 UI 测试）；相似度 0 对 > 0.8；假设见 A37。
-- [ ] T26 数据展示（含 VirtualList 十万行）
+- [x] T26 数据展示（含 VirtualList 十万行）
+  - 完成：17 个组件文件、4 个别名（0142、0147、0150、0155）；`python tools/gate.py 0141-0162` 门禁通过（313 TSX/帧测场景、Rust 169 UI 测试）；相似度 0 对 > 0.8；假设见 A38。
 - [ ] T27 导航
 - [ ] T28 浮层与对话
 - [ ] T29 日期时间

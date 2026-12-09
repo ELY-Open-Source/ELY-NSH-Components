@@ -1,0 +1,17 @@
+//! 0148 DescriptionList: each term sits by its detail; screen readers hear them as one.
+
+use ely_base::description_list;
+use nsh_core::prelude::*;
+
+use crate::start;
+
+#[component]
+fn Probe() -> impl IntoElement {
+    description_list().title("unit").terms(vec!["serial".into(), "firmware".into()]).details(vec!["EL-0042".into(), "2.4.1".into()])
+}
+
+#[test]
+fn terms_meet_details() {
+    let (app, _) = start::<Probe>();
+    assert!(app.shows("EL-0042") && app.shows("2.4.1") && app.shows("SERIAL"), "{:?}", app.screen().texts());
+}

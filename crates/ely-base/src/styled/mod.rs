@@ -1,5 +1,22 @@
 //! The styled layer: the look of each component, from tokens and theme roles only.
 
+mod editable_table;
+mod tree_table;
+mod pivot_table;
+mod list;
+mod description_list;
+mod property_grid;
+mod timeline;
+mod feed;
+mod kanban;
+mod card_grid;
+mod stat_card;
+mod kpi_strip;
+mod comparison;
+mod diff_viewer;
+mod json_viewer;
+mod log_viewer;
+mod gantt_chart;
 mod anchor;
 mod back_button;
 mod breadcrumb;
@@ -247,3 +264,20 @@ pub use dynamic_field_list::{DynamicFieldList, DynamicFieldListElement, DynamicF
 pub use signature_pad::{SignaturePad, SignaturePadElement, SignaturePadEvent, SignaturePadProps, SignaturePadVariant, signature_pad};
 pub use survey_question::{SurveyQuestion, SurveyQuestionElement, SurveyQuestionEvent, SurveyQuestionProps, SurveyQuestionVariant, survey_question};
 pub use consent_form::{ConsentForm, ConsentFormElement, ConsentFormEvent, ConsentFormProps, ConsentFormVariant, consent_form};
+pub use editable_table::{EditableTable, EditableTableElement, EditableTableProps, EditableTableEvent, EditableTableVariant, editable_table};
+pub use tree_table::{TreeTable, TreeTableElement, TreeTableEvent, TreeTableProps, TreeTableVariant, tree_table};
+pub use pivot_table::{PivotTable, PivotTableElement, PivotTableEvent, PivotTableProps, PivotTableVariant, pivot_table};
+pub use list::{List, ListElement, ListEvent, ListProps, ListVariant, list};
+pub use description_list::{DescriptionList, DescriptionListElement, DescriptionListProps, DescriptionListVariant, description_list};
+pub use property_grid::{PropertyGrid, PropertyGridElement, PropertyGridEvent, PropertyGridProps, PropertyGridVariant, property_grid};
+pub use timeline::{Timeline, TimelineElement, TimelineEvent, TimelineProps, TimelineVariant, timeline};
+pub use feed::{Feed, FeedElement, FeedEvent, FeedProps, FeedVariant, feed};
+pub use kanban::{Kanban, KanbanElement, KanbanEvent, KanbanProps, KanbanVariant, kanban};
+pub use card_grid::{CardGrid, CardGridElement, CardGridEvent, CardGridProps, CardGridVariant, card_grid};
+pub use stat_card::{StatCard, StatCardElement, StatCardProps, StatCardVariant, stat_card};
+pub use kpi_strip::{KpiStrip, KpiStripElement, KpiStripProps, KpiStripVariant, kpi_strip};
+pub use comparison::{Comparison, ComparisonElement, ComparisonEvent, ComparisonProps, ComparisonVariant, comparison};
+pub use diff_viewer::{DiffViewer, DiffViewerElement, DiffViewerProps, DiffViewerVariant, diff_viewer};
+pub use json_viewer::{JsonViewer, JsonViewerElement, JsonViewerProps, JsonViewerVariant, json_viewer};
+pub use log_viewer::{LogViewer, LogViewerElement, LogViewerProps, LogViewerVariant, log_viewer};
+pub use gantt_chart::{GanttChart, GanttChartElement, GanttChartEvent, GanttChartProps, GanttChartVariant, gantt_chart};

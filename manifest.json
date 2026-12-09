@@ -2055,7 +2055,8 @@
   "domain": "通用",
   "source": "crates/ely-base/src/styled/data_table.rs",
   "dependencies": [
-   "0059"
+   "0059",
+   "0146"
   ],
   "demo": "gallery/demos/DataTable.tsx",
   "test": "crates/ely-ui/tests/ui/data_table.rs",
@@ -2066,21 +2067,31 @@
   "name": "VirtualTable",
   "zh": "虚拟滚动表格",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-base/src/styled/data_table.rs",
+  "dependencies": [
+   "0059",
+   "0146"
+  ],
+  "demo": "gallery/demos/DataTable.tsx",
+  "test": "crates/ely-ui/tests/ui/data_table.rs",
+  "aliasOf": {
+   "number": "0141",
+   "name": "DataTable",
+   "variant": "ledger"
+  }
  },
  {
   "number": "0143",
   "name": "EditableTable",
   "zh": "可编辑表格",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/editable_table.rs",
+  "dependencies": [
+   "0024",
+   "0059"
+  ],
+  "demo": "gallery/demos/EditableTable.tsx",
+  "test": "crates/ely-ui/tests/ui/editable_table.rs",
   "aliasOf": null
  },
  {
@@ -2088,10 +2099,13 @@
   "name": "TreeTable",
   "zh": "树形表格",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/tree_table.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/TreeTable.tsx",
+  "test": "crates/ely-ui/tests/ui/tree_table.rs",
   "aliasOf": null
  },
  {
@@ -2099,10 +2113,12 @@
   "name": "PivotTable",
   "zh": "透视表",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/pivot_table.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/PivotTable.tsx",
+  "test": "crates/ely-ui/tests/ui/pivot_table.rs",
   "aliasOf": null
  },
  {
@@ -2110,10 +2126,12 @@
   "name": "List",
   "zh": "列表",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/list.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/List.tsx",
+  "test": "crates/ely-ui/tests/ui/list.rs",
   "aliasOf": null
  },
  {
@@ -2121,21 +2139,29 @@
   "name": "VirtualList",
   "zh": "虚拟列表",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-base/src/styled/list.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/List.tsx",
+  "test": "crates/ely-ui/tests/ui/list.rs",
+  "aliasOf": {
+   "number": "0146",
+   "name": "List",
+   "variant": "index"
+  }
  },
  {
   "number": "0148",
   "name": "DescriptionList",
   "zh": "描述列表",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/description_list.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/DescriptionList.tsx",
+  "test": "crates/ely-ui/tests/ui/description_list.rs",
   "aliasOf": null
  },
  {
@@ -2143,10 +2169,16 @@
   "name": "PropertyGrid",
   "zh": "属性网格",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/property_grid.rs",
+  "dependencies": [
+   "0002",
+   "0016",
+   "0024",
+   "0059",
+   "0108"
+  ],
+  "demo": "gallery/demos/PropertyGrid.tsx",
+  "test": "crates/ely-ui/tests/ui/property_grid.rs",
   "aliasOf": null
  },
  {
@@ -2154,21 +2186,30 @@
   "name": "Tree",
   "zh": "树",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-base/src/styled/tree_table.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/TreeTable.tsx",
+  "test": "crates/ely-ui/tests/ui/tree_table.rs",
+  "aliasOf": {
+   "number": "0144",
+   "name": "TreeTable",
+   "variant": "outline"
+  }
  },
  {
   "number": "0151",
   "name": "Timeline",
   "zh": "时间线",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/timeline.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/Timeline.tsx",
+  "test": "crates/ely-ui/tests/ui/timeline.rs",
   "aliasOf": null
  },
  {
@@ -2176,10 +2217,13 @@
   "name": "Feed",
   "zh": "信息流",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/feed.rs",
+  "dependencies": [
+   "0001",
+   "0059"
+  ],
+  "demo": "gallery/demos/Feed.tsx",
+  "test": "crates/ely-ui/tests/ui/feed.rs",
   "aliasOf": null
  },
  {
@@ -2187,10 +2231,14 @@
   "name": "Kanban",
   "zh": "看板",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/kanban.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0059"
+  ],
+  "demo": "gallery/demos/Kanban.tsx",
+  "test": "crates/ely-ui/tests/ui/kanban.rs",
   "aliasOf": null
  },
  {
@@ -2198,10 +2246,12 @@
   "name": "CardGrid",
   "zh": "卡片网格",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/card_grid.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/CardGrid.tsx",
+  "test": "crates/ely-ui/tests/ui/card_grid.rs",
   "aliasOf": null
  },
  {
@@ -2209,21 +2259,30 @@
   "name": "Masonry",
   "zh": "瀑布流",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-base/src/styled/card_grid.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/CardGrid.tsx",
+  "test": "crates/ely-ui/tests/ui/card_grid.rs",
+  "aliasOf": {
+   "number": "0154",
+   "name": "CardGrid",
+   "variant": "masonry"
+  }
  },
  {
   "number": "0156",
   "name": "StatCard",
   "zh": "指标卡",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/stat_card.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/StatCard.tsx",
+  "test": "crates/ely-ui/tests/ui/stat_card.rs",
   "aliasOf": null
  },
  {
@@ -2231,10 +2290,12 @@
   "name": "KpiStrip",
   "zh": "指标条",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/kpi_strip.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/KpiStrip.tsx",
+  "test": "crates/ely-ui/tests/ui/kpi_strip.rs",
   "aliasOf": null
  },
  {
@@ -2242,10 +2303,12 @@
   "name": "Comparison",
   "zh": "对比表",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/comparison.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/Comparison.tsx",
+  "test": "crates/ely-ui/tests/ui/comparison.rs",
   "aliasOf": null
  },
  {
@@ -2253,10 +2316,13 @@
   "name": "DiffViewer",
   "zh": "差异对比",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/diff_viewer.rs",
+  "dependencies": [
+   "0033",
+   "0059"
+  ],
+  "demo": "gallery/demos/DiffViewer.tsx",
+  "test": "crates/ely-ui/tests/ui/diff_viewer.rs",
   "aliasOf": null
  },
  {
@@ -2264,10 +2330,14 @@
   "name": "JsonViewer",
   "zh": "JSON 查看器",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/json_viewer.rs",
+  "dependencies": [
+   "0008",
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/JsonViewer.tsx",
+  "test": "crates/ely-ui/tests/ui/json_viewer.rs",
   "aliasOf": null
  },
  {
@@ -2275,10 +2345,17 @@
   "name": "LogViewer",
   "zh": "日志查看器",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/log_viewer.rs",
+  "dependencies": [
+   "0003",
+   "0016",
+   "0033",
+   "0059",
+   "0074",
+   "0146"
+  ],
+  "demo": "gallery/demos/LogViewer.tsx",
+  "test": "crates/ely-ui/tests/ui/log_viewer.rs",
   "aliasOf": null
  },
  {
@@ -2286,10 +2363,12 @@
   "name": "GanttChart",
   "zh": "甘特图",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/gantt_chart.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/GanttChart.tsx",
+  "test": "crates/ely-ui/tests/ui/gantt_chart.rs",
   "aliasOf": null
  },
  {

@@ -19,6 +19,8 @@ pub enum DataTableVariant {
     Outline,
     /// Every other row in the muted fill.
     Striped,
+    /// Alias 0142 VirtualTable: a row-number gutter before the cells, for long feeds.
+    Ledger,
 }
 
 /// The props of [`DataTable`].
@@ -30,6 +32,12 @@ pub struct DataTableProps {
     pub rows: Prop<Vec<Vec<SharedString>>>,
     /// What screen readers call it.
     pub label: Prop<SharedString>,
+    /// Shown in place of the rows while there are none.
+    #[prop(default)]
+    pub empty: Prop<SharedString>,
+    /// What screen readers hear on a column title; `{column}` is the title.
+    #[prop(default)]
+    pub sort: Prop<SharedString>,
     /// The look.
     #[prop(default)]
     pub variant: Prop<DataTableVariant>,
@@ -103,11 +111,14 @@ pub fn DataTable(props: DataTableProps, cx: Scope<DataTableEvent>) -> impl IntoE
     });
     let label = text::LABEL;
     let body = text::BODY;
+    let ledger = move || props.variant.get() == DataTableVariant::Ledger;
+    let gutter = move || if ledger() { gutter_width() } else { space::S0 };
     let head = view()
         .flex_row()
         .h(move || row_height(props.size.get()))
         .border_b(stroke::BORDER)
         .border_color(color::border)
+        .child(view().w(gutter).h_full().border_r(move || if ledger() { stroke::HAIRLINE } else { space::S0 }).border_color(color::border))
         .child(dynamic(move || {
             props.columns.with(|columns| {
                 columns
@@ -120,8 +131,10 @@ pub fn DataTable(props: DataTableProps, cx: Scope<DataTableEvent>) -> impl IntoE
                             _ => "",
                         };
                         let title = title.clone();
+                        let named = title.clone();
                         state_transition(
                             nsh_base::button()
+                                .accessibility_label(move || Some(props.sort.with(|s| s.replace("{column}", &named)).into()))
                                 .flex_1()
                                 .flex_row()
                                 .items_center()
@@ -186,6 +199,22 @@ pub fn DataTable(props: DataTableProps, cx: Scope<DataTableEvent>) -> impl IntoE
                     selected.set(Some(index()));
                     cx.emit(DataTableEvent::Select(index()));
                 })
+                .child(
+                    text(move || format!("{:06}", at.index() + 1))
+                        .w(gutter)
+                        .h_full()
+                        .pr(move || if ledger() { space::S2 } else { space::S0 })
+                        .text_right()
+                        .border_r(move || if ledger() { stroke::HAIRLINE } else { space::S0 })
+                        .border_color(color::border)
+                        .font_family(body.font)
+                        .font_weight(FontWeight(body.weight))
+                        .text_size(body.size)
+                        .line_height(row_height(Size::Small))
+                        .text_color(color::muted_foreground)
+                        .number_of_lines(1)
+                        .style_when(move || !ledger(), |s| s.hidden()),
+                )
                 .child(dynamic(move || {
                     (0..props.columns.with(Vec::len))
                         .map(|c| {
@@ -215,12 +244,21 @@ pub fn DataTable(props: DataTableProps, cx: Scope<DataTableEvent>) -> impl IntoE
         )
     })
     .estimated_item_size(move || row_height(props.size.get()))
+    .empty(
+        text(props.empty)
+            .p(space::S4)
+            .font_family(label.font)
+            .font_weight(FontWeight(label.weight))
+            .text_size(label.size)
+            .uppercase()
+            .text_color(color::muted_foreground),
+    )
     .flex_1()
     .accessible(false)
     .role(AccessibilityRole::List)
     .label(props.label);
     let viewport = signal(0.0_f32);
-    let width = move || px(viewport.get().max(column_min() * props.columns.with(Vec::len) as f32));
+    let width = move || px(viewport.get().max(column_min() * props.columns.with(Vec::len) as f32 + gutter().0));
     let table = view().w(width).child(head).child(list);
     let pan = scroll()
         .horizontal()
@@ -240,4 +278,9 @@ pub fn DataTable(props: DataTableProps, cx: Scope<DataTableEvent>) -> impl IntoE
 /// The narrowest a column gets, about 12 characters of body type; narrower tables scroll sideways.
 fn column_min() -> f32 {
     3.0 * size::CONTROL.0
+}
+
+/// The ledger gutter: six digits of body type and their padding.
+fn gutter_width() -> Points {
+    size::CONTROL * 2.0
 }

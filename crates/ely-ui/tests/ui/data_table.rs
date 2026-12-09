@@ -1,6 +1,6 @@
 //! 0141 DataTable: 100 000 rows, created only near the screen; header presses sort, row presses select.
 
-use ely_base::data_table;
+use ely_base::{DataTableVariant, data_table};
 use nsh_core::prelude::*;
 
 use crate::{Seen, start};
@@ -54,3 +54,17 @@ fn a_row_press_selects_its_index() {
     assert!(app.shows("selected:Some(3)"));
 }
 
+
+#[component]
+fn Ledger() -> impl IntoElement {
+    view()
+        .child(data_table().columns(vec!["id".into()]).label("none").empty("no rows"))
+        .child(data_table().columns(vec!["id".into()]).rows(vec![vec!["R1".into()]]).label("feed").variant(DataTableVariant::Ledger))
+}
+
+#[test]
+fn the_ledger_numbers_rows_and_no_rows_says_so() {
+    let (app, _) = start::<Ledger>();
+    assert!(app.shows("NO ROWS"), "{:?}", app.screen().texts());
+    assert!(app.shows("000001") && app.shows("R1"), "{:?}", app.screen().texts());
+}

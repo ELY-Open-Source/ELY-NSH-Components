@@ -1,0 +1,23 @@
+//! 0157 KpiStrip: each name sits over its reading; screen readers hear them as one.
+
+use ely_base::kpi_strip;
+use nsh_core::prelude::*;
+
+use crate::start;
+
+#[component]
+fn Probe() -> impl IntoElement {
+    let values = signal(vec![SharedString::from("48k"), SharedString::from("2 ms")]);
+    view()
+        .child(kpi_strip().label("bus").items(vec!["rate".into(), "lag".into()]).values(values))
+        .child(ely_base::button().label("bump").on_press(move || values.set(vec!["96k".into(), "1 ms".into()])))
+}
+
+#[test]
+fn readings_follow_their_values() {
+    let (mut app, _) = start::<Probe>();
+    assert!(app.shows("48K") && app.screen().matches("label:lag 2 ms").unwrap(), "{:?}", app.screen().texts());
+    app.press("BUMP").unwrap();
+    assert!(app.settle(), "the app never settled");
+    assert!(app.shows("96K") && app.screen().matches("label:lag 1 ms").unwrap(), "{:?}", app.screen().texts());
+}
