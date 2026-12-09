@@ -12,3 +12,6 @@ workspace = true
 nsh-core.workspace = true
 nsh-base.workspace = true
 log.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+inotify.workspace = true

@@ -5,19 +5,64 @@ pub(crate) struct ThemeFile {
     pub(crate) id: &'static str,
     pub(crate) name: &'static str,
     pub(crate) zh: &'static str,
+    pub(crate) hue: f32,
     pub(crate) json: &'static str,
 }
 
 /// The ten themes, in order.
 pub(crate) const THEMES: &[ThemeFile] = &[
-    ThemeFile { id: "orthographic", name: "ORTHOGRAPHIC", zh: "正交工业", json: include_str!("../../../themes/orthographic.json") },
-    ThemeFile { id: "amber", name: "AMBER", zh: "琥珀", json: include_str!("../../../themes/amber.json") },
-    ThemeFile { id: "volt", name: "VOLT", zh: "伏特绿", json: include_str!("../../../themes/volt.json") },
-    ThemeFile { id: "phosphor", name: "PHOSPHOR", zh: "荧光绿", json: include_str!("../../../themes/phosphor.json") },
-    ThemeFile { id: "verdigris", name: "VERDIGRIS", zh: "铜绿", json: include_str!("../../../themes/verdigris.json") },
-    ThemeFile { id: "cyanotype", name: "CYANOTYPE", zh: "蓝晒", json: include_str!("../../../themes/cyanotype.json") },
-    ThemeFile { id: "cobalt", name: "COBALT", zh: "钴蓝", json: include_str!("../../../themes/cobalt.json") },
-    ThemeFile { id: "ultraviolet", name: "ULTRAVIOLET", zh: "紫外", json: include_str!("../../../themes/ultraviolet.json") },
-    ThemeFile { id: "magenta", name: "MAGENTA", zh: "品红", json: include_str!("../../../themes/magenta.json") },
-    ThemeFile { id: "carmine", name: "CARMINE", zh: "胭脂红", json: include_str!("../../../themes/carmine.json") },
+    ThemeFile { id: "orthographic", name: "ORTHOGRAPHIC", zh: "正交工业", hue: 16.0, json: include_str!("../../../themes/orthographic.json") },
+    ThemeFile { id: "amber", name: "AMBER", zh: "琥珀", hue: 52.0, json: include_str!("../../../themes/amber.json") },
+    ThemeFile { id: "volt", name: "VOLT", zh: "伏特绿", hue: 88.0, json: include_str!("../../../themes/volt.json") },
+    ThemeFile { id: "phosphor", name: "PHOSPHOR", zh: "荧光绿", hue: 124.0, json: include_str!("../../../themes/phosphor.json") },
+    ThemeFile { id: "verdigris", name: "VERDIGRIS", zh: "铜绿", hue: 160.0, json: include_str!("../../../themes/verdigris.json") },
+    ThemeFile { id: "cyanotype", name: "CYANOTYPE", zh: "蓝晒", hue: 196.0, json: include_str!("../../../themes/cyanotype.json") },
+    ThemeFile { id: "cobalt", name: "COBALT", zh: "钴蓝", hue: 232.0, json: include_str!("../../../themes/cobalt.json") },
+    ThemeFile { id: "ultraviolet", name: "ULTRAVIOLET", zh: "紫外", hue: 268.0, json: include_str!("../../../themes/ultraviolet.json") },
+    ThemeFile { id: "magenta", name: "MAGENTA", zh: "品红", hue: 304.0, json: include_str!("../../../themes/magenta.json") },
+    ThemeFile { id: "carmine", name: "CARMINE", zh: "胭脂红", hue: 340.0, json: include_str!("../../../themes/carmine.json") },
 ];
+
+/// The text contrast pairs (foreground, background) and their minimum.
+pub(crate) const TEXT: (&[(&str, &str)], f32) = (
+    &[
+        ("foreground", "background"),
+        ("foreground", "muted"),
+        ("card-foreground", "card"),
+        ("popover-foreground", "popover"),
+        ("primary-foreground", "primary"),
+        ("secondary-foreground", "secondary"),
+        ("muted-foreground", "background"),
+        ("muted-foreground", "card"),
+        ("muted-foreground", "muted"),
+        ("accent-foreground", "accent"),
+        ("destructive", "background"),
+        ("destructive", "card"),
+        ("ely-inverse-foreground", "ely-inverse"),
+        ("ely-signal", "background"),
+        ("ely-signal", "card"),
+    ],
+    4.5,
+);
+
+/// The graphic contrast pairs (foreground, background) and their minimum.
+pub(crate) const GRAPHIC: (&[(&str, &str)], f32) = (
+    &[
+        ("border", "background"),
+        ("border", "card"),
+        ("input", "card"),
+        ("ring", "background"),
+        ("ring", "card"),
+        ("accent", "background"),
+        ("accent", "card"),
+        ("chart-1", "card"),
+        ("chart-2", "card"),
+        ("chart-3", "card"),
+        ("chart-4", "card"),
+        ("chart-5", "card"),
+        ("ely-hatch", "card"),
+        ("ely-signal", "ely-inverse"),
+        ("ely-inverse-accent", "ely-inverse"),
+    ],
+    3.0,
+);

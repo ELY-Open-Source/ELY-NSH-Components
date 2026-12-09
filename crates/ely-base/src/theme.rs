@@ -1,6 +1,9 @@
-//! The ten themes, switched by `set_tokens` without rebuilding the tree; light/dark follow the system.
+//! The ten themes, switched by `set_tokens` without rebuilding the tree; light/dark follow the system; theme 11 follows Omarchy.
 
-use nsh_core::{element::Tokens, prelude::*};
+use nsh_core::{
+    element::{Appearance, CallCx, Tokens, set_color_scheme},
+    prelude::*,
+};
 
 use crate::themes::THEMES;
 
@@ -17,6 +20,7 @@ pub fn tokens(id: &str) -> Result<Tokens, String> {
 /// Switches to theme `id`, restyling without rebuilding the tree.
 pub fn apply(id: &str) -> Result<(), String> {
     set_tokens(tokens(id)?);
+    set_color_scheme(Appearance::System);
     log::info!(target: "ely::theme", "theme {id}");
     Ok(())
 }
@@ -41,6 +45,28 @@ impl Themes {
     /// Switches to theme `id`, restyling the app without rebuilding it.
     pub async fn set(id: String) -> Result<(), String> {
         apply(&id)
+    }
+
+    /// Follows the Omarchy theme as theme 11 `omarchy` (or stops, `on` false); false when this is not Omarchy.
+    pub fn follow(on: bool, cx: CallCx<'_>) -> Result<bool, String> {
+        #[cfg(target_os = "linux")]
+        return crate::follow::follow(on, cx);
+        #[cfg(not(target_os = "linux"))]
+        {
+            let _ = (on, cx);
+            Ok(false)
+        }
+    }
+
+    /// Adds Omarchy's theme-set hook for this app (or removes it, `on` false); false when this is not Omarchy.
+    pub fn hook(on: bool) -> Result<bool, String> {
+        #[cfg(target_os = "linux")]
+        return crate::follow::hook(on);
+        #[cfg(not(target_os = "linux"))]
+        {
+            let _ = on;
+            Ok(false)
+        }
     }
 
     /// The themes, in order.

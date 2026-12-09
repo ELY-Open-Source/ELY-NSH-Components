@@ -2,7 +2,10 @@
 
 pub mod adaptive;
 pub mod behavior;
+#[cfg(target_os = "linux")]
+mod follow;
 pub mod motion;
+pub mod omarchy;
 mod size;
 mod styled;
 pub mod theme;
