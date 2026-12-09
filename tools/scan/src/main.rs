@@ -33,6 +33,13 @@ const NSH_BASE: &[&str] = &[
     "toast_stack", "toggle", "toggle_group", "toolbar", "toolbar_group", "toolbar_separator", "tooltip", "tree",
     "treemap", "v_resizable",
 ];
+/// `Painter`'s drawing calls: a canvas node's leaves, one per call site, so canvases compare by what they draw.
+const PAINT: &[&str] = &[
+    "arc", "arc_counterclockwise", "arc_to", "bezier_curve_to", "clear_rect", "clip", "clip_path", "clip_with",
+    "close_path", "draw_image", "draw_image_part", "ellipse", "fill", "fill_path", "fill_rect", "fill_svg", "fill_text",
+    "fill_text_max_width", "fill_with", "line_to", "move_to", "quadratic_curve_to", "rect", "round_rect",
+    "round_rect_corners", "stroke", "stroke_path", "stroke_rect", "stroke_svg", "stroke_text", "stroke_text_max_width",
+];
 const BASE_CRATE: &str = "ely-base";
 /// Path roots that name this crate or ely-base.
 const LOCAL: &[&str] = &["crate", "self", "super", "ely_base"];
@@ -152,7 +159,15 @@ impl Reader<'_> {
                 let args = self.all(&call.args);
                 if let Expr::Path(p) = &*call.func {
                     match self.callee(&p.path) {
-                        Callee::Element(label) => return vec![Node { label, children: args }],
+                        Callee::Element(label) => {
+                            let mut children = args;
+                            if label == "canvas" {
+                                let mut paint = Paint(Vec::new());
+                                call.args.iter().for_each(|a| paint.visit_expr(a));
+                                children.extend(paint.0.into_iter().map(|op| Node { label: format!("paint.{op}"), children: Vec::new() }));
+                            }
+                            return vec![Node { label, children }];
+                        }
                         Callee::Helper => {
                             self.error(line(call), "a helper fn returns an element: write the tree in the component")
                         }
@@ -322,6 +337,18 @@ impl<'ast> Visit<'ast> for Finder<'_, '_> {
 
     fn visit_macro(&mut self, mac: &'ast syn::Macro) {
         self.found |= self.reader.calls_constructor(mac.tokens.clone());
+    }
+}
+
+/// The drawing calls in a canvas's paint closure.
+struct Paint(Vec<String>);
+
+impl<'ast> Visit<'ast> for Paint {
+    fn visit_expr_method_call(&mut self, m: &'ast syn::ExprMethodCall) {
+        syn::visit::visit_expr_method_call(self, m);
+        if PAINT.contains(&m.method.to_string().as_str()) {
+            self.0.push(m.method.to_string());
+        }
     }
 }
 

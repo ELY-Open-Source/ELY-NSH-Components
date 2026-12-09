@@ -19,6 +19,8 @@ pub enum ButtonVariant {
     Accent,
     /// Muted border and text (image 2 CANCEL).
     Quiet,
+    /// Alias 0006 LinkButton: underlined text, no fill or border.
+    Link,
 }
 
 /// The props of [`Button`].
@@ -45,12 +47,13 @@ pub enum ButtonEvent {
 }
 
 /// The fill, border and text colors of `variant` at rest.
-fn colors(variant: ButtonVariant) -> (AdaptiveColor, AdaptiveColor, AdaptiveColor) {
+pub(crate) fn colors(variant: ButtonVariant) -> (AdaptiveColor, AdaptiveColor, AdaptiveColor) {
     match variant {
         ButtonVariant::Outline => (color::card(), color::border(), color::card_foreground()),
         ButtonVariant::Primary => (color::primary(), color::primary(), color::primary_foreground()),
         ButtonVariant::Accent => (color::accent(), color::accent(), color::accent_foreground()),
         ButtonVariant::Quiet => (color::card(), color::muted_foreground(), color::muted_foreground()),
+        ButtonVariant::Link => (AdaptiveColor::TRANSPARENT, AdaptiveColor::TRANSPARENT, color::foreground()),
     }
 }
 
@@ -58,11 +61,21 @@ fn colors(variant: ButtonVariant) -> (AdaptiveColor, AdaptiveColor, AdaptiveColo
 fn pressed(variant: ButtonVariant) -> (AdaptiveColor, AdaptiveColor) {
     match variant {
         ButtonVariant::Primary => (color::accent(), color::accent_foreground()),
+        ButtonVariant::Link => (AdaptiveColor::TRANSPARENT, color::destructive()),
         _ => (color::primary(), color::primary_foreground()),
     }
 }
 
-fn height(size: Size) -> Points {
+/// The fill of `variant` under a pointer.
+fn hovered(variant: ButtonVariant) -> AdaptiveColor {
+    match variant {
+        ButtonVariant::Outline | ButtonVariant::Quiet => color::muted(),
+        _ => colors(variant).0,
+    }
+}
+
+/// The height of a press target: 32, 40 or 48 pt.
+pub(crate) fn height(size: Size) -> Points {
     match size {
         Size::Small => size::CONTROL,
         Size::Default => size::CONTROL_LARGE,
@@ -70,11 +83,31 @@ fn height(size: Size) -> Points {
     }
 }
 
+/// The look of a press target in `variant`: fill, 2 pt border, label type, and its hover, press, focus and disabled states.
+pub(crate) fn face<E: ComponentBuilder + Styled>(element: E, variant: impl Fn() -> ButtonVariant + Copy + 'static) -> E {
+    let label = text::LABEL;
+    let element = element
+        .rounded(radius::MICRO)
+        .border(stroke::BORDER)
+        .bg(move || colors(variant()).0)
+        .border_color(move || colors(variant()).1)
+        .text_color(move || colors(variant()).2)
+        .font_family(label.font)
+        .font_weight(FontWeight(label.weight))
+        .text_size(label.size)
+        .line_height(label.line_height)
+        .uppercase()
+        .hover(|s| s.bg(move || hovered(variant())))
+        .active(|s| s.bg(move || pressed(variant()).0).border_color(move || pressed(variant()).0).text_color(move || pressed(variant()).1))
+        .focus(|s| s.border_color(color::ring))
+        .disabled_style(|s| s.bg(color::background).border(stroke::HAIRLINE).border_dashed().border_color(color::disabled).text_color(color::disabled));
+    state_transition(element)
+}
+
 /// A press target labeled in upper case mono, in four looks and three sizes.
 #[component]
 pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
     let variant = props.variant;
-    let label = text::LABEL;
     let width = signal(px(0.0));
     let button = nsh_base::button()
         .disabled(props.disabled)
@@ -83,28 +116,19 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
         .flex_row()
         .items_center()
         .justify_center()
-        .h(move || height(props.size.get()))
-        .rounded(radius::MICRO)
-        .border(stroke::BORDER)
-        .bg(move || colors(variant.get()).0)
-        .border_color(move || colors(variant.get()).1)
-        .text_color(move || colors(variant.get()).2)
-        .font_family(label.font)
-        .font_weight(FontWeight(label.weight))
-        .text_size(label.size)
-        .line_height(label.line_height)
-        .uppercase()
-        .hover(|s| s.bg(move || if variant.get() == ButtonVariant::Outline || variant.get() == ButtonVariant::Quiet { color::muted() } else { colors(variant.get()).0 }))
-        .active(|s| s.bg(move || pressed(variant.get()).0).border_color(move || pressed(variant.get()).0).text_color(move || pressed(variant.get()).1))
-        .focus(|s| s.border_color(color::ring))
-        .disabled_style(|s| s.bg(color::background).border(stroke::HAIRLINE).border_dashed().border_color(color::disabled).text_color(color::disabled))
+        .h(move || height(props.size.get()));
+    face(button, move || variant.get())
         .child(
             view()
                 .h_full()
                 .justify_center()
                 .px(move || if props.size.get() == Size::Small { space::S3 } else { space::S4 })
                 .on_layout(move |bounds: &Bounds<Points>| width.set(bounds.size.width + stroke::BORDER + stroke::BORDER))
-                .child(text(props.label).number_of_lines(1)),
-        );
-    state_transition(button)
+                .child(
+                    text(props.label)
+                        .number_of_lines(1)
+                        .underline()
+                        .text_decoration_color(move || if variant.get() == ButtonVariant::Link { colors(ButtonVariant::Link).2 } else { AdaptiveColor::TRANSPARENT }),
+                ),
+        )
 }

@@ -7,7 +7,7 @@ import source
 CATALOG = [
     {"number": "0001", "name": "Button", "zh": "按钮", "domain": "通用"},
     {"number": "0002", "name": "IconButton", "zh": "图标按钮", "domain": "通用"},
-    {"number": "0003", "name": "ToggleButton", "zh": "切换按钮", "domain": "通用"},
+    {"number": "0003", "name": "UnbuiltSample", "zh": "未实现样例", "domain": "通用"},
     {"number": "0395", "name": "TradingHotkeyBar", "zh": "交易快捷键栏", "domain": "金融交易"},
 ]
 
@@ -68,7 +68,7 @@ class ManifestTest(unittest.TestCase):
 
     def test_source_must_match_the_catalog(self):
         wrong = BUTTON.replace("//! 0001 Button:", "//! 0003 Button:").replace("Alias 0002", "Alias 0099")
-        self.assertRaisesRegex(ValueError, "0003 Button，清单为 ToggleButton", manifest.manifest, CATALOG, found(wrong))
+        self.assertRaisesRegex(ValueError, "0003 Button，清单为 UnbuiltSample", manifest.manifest, CATALOG, found(wrong))
         twice = found() + [source.parse(source.CRATES / "ely-base/src/styled/other.rs", BUTTON)]
         self.assertTrue(any("重复" in f for f in manifest.check_catalog(twice, CATALOG)))
 
@@ -83,12 +83,12 @@ class ManifestTest(unittest.TestCase):
         text = manifest.pages(manifest.manifest(CATALOG, found()))
         self.assertIn('import { Demo as D0 } from "./demos/Button";', text)
         self.assertIn('{ number: "0002", name: "IconButton", Demo: D0 },', text)
-        self.assertNotIn("ToggleButton", text)
+        self.assertNotIn("UnbuiltSample", text)
 
     def test_gate_batch_coverage(self):
         records = manifest.manifest(CATALOG, found())
         self.assertEqual(gate.check_batch({1, 2}, records), [])
-        self.assertEqual(gate.check_batch({3}, records), ["0003 ToggleButton 缺 source、demo、test、perf"])
+        self.assertEqual(gate.check_batch({3}, records), ["0003 UnbuiltSample 缺 source、demo、test、perf"])
 
 
 if __name__ == "__main__":

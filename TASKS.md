@@ -25,10 +25,11 @@
 - A17 reviewer 指定 GPT-6.2 Sol：codex 与 Pi 两条 remote-magpie 路由均报「ChatGPT 账号不支持」，改用同供应商 Pi `chatgpt/gpt-6-sol`（high）。
 - A18 PRD §2 附件名写作 `ELY-NSH组件清单-2640.txt`，仓库实际文件为 `ELY-NSH-UI-组件清单-2640.txt`（唯一清单文件），以后者为准。
 - A19 相似度与 manifest 依赖的渲染树统一由 `tools/scan`（syn）从 Rust 源码读取，基础与组合组件同一来源；组合组件的描述格式在 T44 定，生成器须产出 `docs/conventions.md`「渲染树写法」内的代码，并在生成文件中写描述哈希、CI 重生成比对（advisor T10 意见，描述读取改由生成代码等价代替）。
-- A21 组合组件所需的基础组件提前实现，随所在批次提交（HStack 随 T08，Text 0059 随 T12），T15–T43 跳过已有编号。
+- A21 组合组件所需的基础组件提前实现，随所在批次提交（HStack 随 T08，Text 0059 随 T12，Icon 0090 随 T15），T15–T43 跳过已有编号。
 - A23 TASKS 写「24 套官方主题」，Omarchy 4.5.0-3 实有 24 个目录，osaka-jade 无 `colors.toml`。取 recommended：23 套测映射对比度，osaka-jade 测回退到最接近内置主题。
 - A24 「关闭跟随」取 recommended：主题栏的 OMARCHY 即第 11 号主题，选中为跟随，选其他内置主题即关闭跟随并存入 Storage，不另设重复开关。writer 给出的中文名「Omarchy 跟随」记入 `docs/omarchy.md`，`Themes.list()` 仍只列十套内置主题（第 11 号仅在 Omarchy 上由 gallery 追加）。
 - A25 2026-12-09 用户要求 NSH 升级到 0.9：三台机 CLI 与 nsh crate 改为 v0.9.0（24aaed6），`.ref/nsh` 切到 tag v0.9.0，取代 A1 的钉死版本。0.5–0.9 的破坏性改动在本项目只触及 `virtual_list` → `list`、`KeyOptions` 新字段、测试 `drag` 的 `DragOptions`、帧率日志 target `nsh::fps`；本机 Rust/TSX/工具测试全过。已有快照与帧测为 0.4.0 所得，T64 全量快照与帧测在 0.9.0 重做。
+- A26 T15 相似度：纯 canvas 组件的渲染树只有一个 `canvas` 节点，Icon 对 Knob 得 1.00。取 recommended：`tools/scan` 把 canvas 绘制闭包里的 `Painter` 绘制调用记为 `paint.<方法>` 叶子（`docs/similarity.md`），按画什么比较。
 - A22 CI 第 7 项：组件引用的 `behavior::<模块>` 源码计入该组件的 role、键盘、触控检查（行为属无样式层，PRD §6）；label 以 NSH 真实方法 `.label(` 判定；行相邻的列表行用 `touch_height` 把行高撑到 44pt，代替会重叠的 hit slop。
 
 ## §0 准备

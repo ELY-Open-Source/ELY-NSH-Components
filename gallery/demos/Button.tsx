@@ -3,7 +3,7 @@ import { Button, HStack } from "ely/ui";
 import { copy, fill } from "../copy";
 import { Section } from "../section";
 
-/** 0001 Button: its looks, sizes and states. */
+/** 0001 Button, with 0006 LinkButton as its link variant: its looks, sizes and states. */
 export function Demo() {
   const pressed = signal(0);
   const press = () => pressed.set(pressed() + 1);
@@ -15,6 +15,8 @@ export function Demo() {
           <Button label={copy.button.primary} variant="primary" onPress={press} />
           <Button label={copy.button.outline} onPress={press} />
           <Button label={copy.button.quiet} variant="quiet" onPress={press} />
+          <Button label={copy.link.docs} variant="link" onPress={press} />
+          <Button label={copy.link.changelog} variant="link" onPress={press} />
         </View>
       </Section>
       <Section title={copy.sections.sizes}>

@@ -17,10 +17,12 @@
   "name": "IconButton",
   "zh": "图标按钮",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/icon_button.rs",
+  "dependencies": [
+   "0090"
+  ],
+  "demo": "gallery/demos/IconButton.tsx",
+  "test": "crates/ely-ui/tests/ui/icon_button.rs",
   "aliasOf": null
  },
  {
@@ -28,10 +30,12 @@
   "name": "ToggleButton",
   "zh": "切换按钮",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/toggle_button.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/ToggleButton.tsx",
+  "test": "crates/ely-ui/tests/ui/toggle_button.rs",
   "aliasOf": null
  },
  {
@@ -39,10 +43,12 @@
   "name": "ButtonGroup",
   "zh": "按钮组",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/button_group.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/ButtonGroup.tsx",
+  "test": "crates/ely-ui/tests/ui/button_group.rs",
   "aliasOf": null
  },
  {
@@ -50,10 +56,13 @@
   "name": "SplitButton",
   "zh": "分体按钮",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/split_button.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/SplitButton.tsx",
+  "test": "crates/ely-ui/tests/ui/split_button.rs",
   "aliasOf": null
  },
  {
@@ -61,32 +70,46 @@
   "name": "LinkButton",
   "zh": "链接按钮",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-base/src/styled/button.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/Button.tsx",
+  "test": "crates/ely-ui/tests/ui/button.rs",
+  "aliasOf": {
+   "number": "0001",
+   "name": "Button",
+   "variant": "link"
+  }
  },
  {
   "number": "0007",
   "name": "FloatingActionButton",
   "zh": "悬浮操作按钮",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-base/src/styled/icon_button.rs",
+  "dependencies": [
+   "0090"
+  ],
+  "demo": "gallery/demos/IconButton.tsx",
+  "test": "crates/ely-ui/tests/ui/icon_button.rs",
+  "aliasOf": {
+   "number": "0002",
+   "name": "IconButton",
+   "variant": "floating"
+  }
  },
  {
   "number": "0008",
   "name": "CopyButton",
   "zh": "复制按钮",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/copy_button.rs",
+  "dependencies": [
+   "0002"
+  ],
+  "demo": "gallery/demos/CopyButton.tsx",
+  "test": "crates/ely-ui/tests/ui/copy_button.rs",
   "aliasOf": null
  },
  {
@@ -94,10 +117,13 @@
   "name": "HoldButton",
   "zh": "长按确认按钮",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/hold_button.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/HoldButton.tsx",
+  "test": "crates/ely-ui/tests/ui/hold_button.rs",
   "aliasOf": null
  },
  {
@@ -105,10 +131,12 @@
   "name": "LoadingButton",
   "zh": "加载按钮",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/loading_button.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/LoadingButton.tsx",
+  "test": "crates/ely-ui/tests/ui/loading_button.rs",
   "aliasOf": null
  },
  {
@@ -116,10 +144,13 @@
   "name": "KeyCap",
   "zh": "键帽按钮",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/key_cap.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/KeyCap.tsx",
+  "test": "crates/ely-ui/tests/ui/key_cap.rs",
   "aliasOf": null
  },
  {
@@ -127,11 +158,17 @@
   "name": "CloseButton",
   "zh": "关闭按钮",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-base/src/styled/icon_button.rs",
+  "dependencies": [
+   "0090"
+  ],
+  "demo": "gallery/demos/IconButton.tsx",
+  "test": "crates/ely-ui/tests/ui/icon_button.rs",
+  "aliasOf": {
+   "number": "0002",
+   "name": "IconButton",
+   "variant": "close"
+  }
  },
  {
   "number": "0013",
@@ -985,10 +1022,10 @@
   "name": "Icon",
   "zh": "图标",
   "domain": "通用",
-  "source": null,
+  "source": "crates/ely-base/src/styled/icon.rs",
   "dependencies": [],
-  "demo": null,
-  "test": null,
+  "demo": "gallery/demos/Icon.tsx",
+  "test": "crates/ely-ui/tests/ui/icon.rs",
   "aliasOf": null
  },
  {
