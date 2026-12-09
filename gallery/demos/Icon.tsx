@@ -1,5 +1,6 @@
 import { Text, View } from "nsh";
-import { HStack, Icon } from "ely/ui";
+import { Icon } from "ely/ui";
+import { HStack } from "../../ely/aliases";
 import { copy } from "../copy";
 import { Section } from "../section";
 

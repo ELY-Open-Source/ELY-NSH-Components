@@ -1,6 +1,6 @@
 //! 0001 Button: presses, and touch targets grown to 44 pt on touch idioms.
 
-use ely_base::{Size, button, h_stack};
+use ely_base::{Size, StackVariant, button, stack};
 use nsh_core::{EdgeInsets, MountItem, prelude::*};
 use nsh_testing::Headless;
 
@@ -11,7 +11,7 @@ fn Probe() -> impl IntoElement {
     let pressed = signal(0);
     view()
         .child(button().label("tall").on_press(move || pressed.update(|n| *n += 1)))
-        .child(h_stack().child(button().label("i").size(Size::Small)))
+        .child(stack().variant(StackVariant::Row).child(button().label("i").size(Size::Small)))
         .child(button().label("off").disabled(true).on_press(move || pressed.update(|n| *n += 1)))
         .child(text(move || format!("pressed:{}", pressed.get())))
 }

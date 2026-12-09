@@ -1,6 +1,6 @@
 //! Theme switches and the system appearance restyle the tree without creating or removing views.
 
-use ely_base::{ButtonVariant, button, h_stack, theme};
+use ely_base::{ButtonVariant, StackVariant, button, stack, theme};
 use ely_finance::{HotkeyAction, trading_hotkey_bar};
 use nsh_core::{MountItem, platform::ColorScheme, prelude::*};
 
@@ -11,7 +11,7 @@ fn Probe() -> impl IntoElement {
     let actions = vec![HotkeyAction { id: "buy".into(), label: "BUY".into(), key: "f1".into(), variant: ButtonVariant::Accent }];
     view()
         .child(button().label("to-cobalt").on_press(|| theme::apply("cobalt").unwrap()))
-        .child(h_stack().child(button().label("primary").variant(ButtonVariant::Primary)).child(button().label("outline")))
+        .child(stack().variant(StackVariant::Row).child(button().label("primary").variant(ButtonVariant::Primary)).child(button().label("outline")))
         .child(trading_hotkey_bar().actions(actions))
 }
 

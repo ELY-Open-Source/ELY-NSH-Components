@@ -10,84 +10,90 @@ import { Demo as D6 } from "./demos/Blockquote";
 import { Demo as D7 } from "./demos/Button";
 import { Demo as D8 } from "./demos/ButtonGroup";
 import { Demo as D9 } from "./demos/Caption";
-import { Demo as D10 } from "./demos/Cascader";
-import { Demo as D11 } from "./demos/Checkbox";
-import { Demo as D12 } from "./demos/CheckboxGroup";
-import { Demo as D13 } from "./demos/ChipSelect";
-import { Demo as D14 } from "./demos/Code";
-import { Demo as D15 } from "./demos/CodeBlock";
-import { Demo as D16 } from "./demos/ColorSwatchPicker";
-import { Demo as D17 } from "./demos/Combobox";
-import { Demo as D18 } from "./demos/CopyButton";
-import { Demo as D19 } from "./demos/Counter";
-import { Demo as D20 } from "./demos/DataTable";
-import { Demo as D21 } from "./demos/Dialog";
-import { Demo as D22 } from "./demos/EmptyState";
-import { Demo as D23 } from "./demos/Fader";
-import { Demo as D24 } from "./demos/HStack";
-import { Demo as D25 } from "./demos/Heading";
-import { Demo as D26 } from "./demos/Highlight";
-import { Demo as D27 } from "./demos/HoldButton";
-import { Demo as D28 } from "./demos/Icon";
-import { Demo as D29 } from "./demos/IconButton";
-import { Demo as D30 } from "./demos/IconPicker";
-import { Demo as D31 } from "./demos/Image";
-import { Demo as D32 } from "./demos/Indicator";
-import { Demo as D33 } from "./demos/InlineEdit";
-import { Demo as D34 } from "./demos/InputAffix";
-import { Demo as D35 } from "./demos/Kbd";
-import { Demo as D36 } from "./demos/KeyCap";
-import { Demo as D37 } from "./demos/Knob";
-import { Demo as D38 } from "./demos/Label";
-import { Demo as D39 } from "./demos/LedIndicator";
-import { Demo as D40 } from "./demos/Link";
-import { Demo as D41 } from "./demos/ListBox";
-import { Demo as D42 } from "./demos/LoadingButton";
-import { Demo as D43 } from "./demos/Logo";
-import { Demo as D44 } from "./demos/MaskedInput";
-import { Demo as D45 } from "./demos/MonoReadout";
-import { Demo as D46 } from "./demos/MultiSelect";
-import { Demo as D47 } from "./demos/NumberDisplay";
-import { Demo as D48 } from "./demos/NumberField";
-import { Demo as D49 } from "./demos/OpenOrdersTable";
-import { Demo as D50 } from "./demos/Oscilloscope";
-import { Demo as D51 } from "./demos/OtpInput";
-import { Demo as D52 } from "./demos/PasswordField";
-import { Demo as D53 } from "./demos/PositionCloseDialog";
-import { Demo as D54 } from "./demos/PowerToggle";
-import { Demo as D55 } from "./demos/ProgressBar";
-import { Demo as D56 } from "./demos/ProgressRing";
-import { Demo as D57 } from "./demos/QrCode";
-import { Demo as D58 } from "./demos/RadioGroup";
-import { Demo as D59 } from "./demos/Rating";
-import { Demo as D60 } from "./demos/RelativeTime";
-import { Demo as D61 } from "./demos/RockerSwitch";
-import { Demo as D62 } from "./demos/ScrubbableNumber";
-import { Demo as D63 } from "./demos/SearchField";
-import { Demo as D64 } from "./demos/SegmentedControl";
-import { Demo as D65 } from "./demos/Select";
-import { Demo as D66 } from "./demos/Skeleton";
-import { Demo as D67 } from "./demos/Slider";
-import { Demo as D68 } from "./demos/Spinner";
-import { Demo as D69 } from "./demos/SplitButton";
-import { Demo as D70 } from "./demos/StatusDot";
-import { Demo as D71 } from "./demos/Switch";
-import { Demo as D72 } from "./demos/Tag";
-import { Demo as D73 } from "./demos/TagInput";
-import { Demo as D74 } from "./demos/Text";
-import { Demo as D75 } from "./demos/TextArea";
-import { Demo as D76 } from "./demos/TextField";
-import { Demo as D77 } from "./demos/Thumbnail";
-import { Demo as D78 } from "./demos/Toast";
-import { Demo as D79 } from "./demos/ToggleButton";
-import { Demo as D80 } from "./demos/ToggleChip";
-import { Demo as D81 } from "./demos/Tooltip";
-import { Demo as D82 } from "./demos/TradingHotkeyBar";
-import { Demo as D83 } from "./demos/TransferList";
-import { Demo as D84 } from "./demos/TreeSelect";
-import { Demo as D85 } from "./demos/TriStateCheckbox";
-import { Demo as D86 } from "./demos/Truncate";
-import { Demo as D87 } from "./demos/VideoFrame";
+import { Demo as D10 } from "./demos/Card";
+import { Demo as D11 } from "./demos/Cascader";
+import { Demo as D12 } from "./demos/Checkbox";
+import { Demo as D13 } from "./demos/CheckboxGroup";
+import { Demo as D14 } from "./demos/ChipSelect";
+import { Demo as D15 } from "./demos/Code";
+import { Demo as D16 } from "./demos/CodeBlock";
+import { Demo as D17 } from "./demos/ColorSwatchPicker";
+import { Demo as D18 } from "./demos/Combobox";
+import { Demo as D19 } from "./demos/CopyButton";
+import { Demo as D20 } from "./demos/Counter";
+import { Demo as D21 } from "./demos/DataTable";
+import { Demo as D22 } from "./demos/Dialog";
+import { Demo as D23 } from "./demos/Divider";
+import { Demo as D24 } from "./demos/EmptyState";
+import { Demo as D25 } from "./demos/Fader";
+import { Demo as D26 } from "./demos/Frame";
+import { Demo as D27 } from "./demos/Heading";
+import { Demo as D28 } from "./demos/Highlight";
+import { Demo as D29 } from "./demos/HoldButton";
+import { Demo as D30 } from "./demos/Icon";
+import { Demo as D31 } from "./demos/IconButton";
+import { Demo as D32 } from "./demos/IconPicker";
+import { Demo as D33 } from "./demos/Image";
+import { Demo as D34 } from "./demos/Indicator";
+import { Demo as D35 } from "./demos/InlineEdit";
+import { Demo as D36 } from "./demos/InputAffix";
+import { Demo as D37 } from "./demos/Kbd";
+import { Demo as D38 } from "./demos/KeyCap";
+import { Demo as D39 } from "./demos/Knob";
+import { Demo as D40 } from "./demos/Label";
+import { Demo as D41 } from "./demos/LedIndicator";
+import { Demo as D42 } from "./demos/Link";
+import { Demo as D43 } from "./demos/ListBox";
+import { Demo as D44 } from "./demos/LoadingButton";
+import { Demo as D45 } from "./demos/Logo";
+import { Demo as D46 } from "./demos/MaskedInput";
+import { Demo as D47 } from "./demos/MonoReadout";
+import { Demo as D48 } from "./demos/MultiSelect";
+import { Demo as D49 } from "./demos/NumberDisplay";
+import { Demo as D50 } from "./demos/NumberField";
+import { Demo as D51 } from "./demos/OpenOrdersTable";
+import { Demo as D52 } from "./demos/Oscilloscope";
+import { Demo as D53 } from "./demos/OtpInput";
+import { Demo as D54 } from "./demos/Panel";
+import { Demo as D55 } from "./demos/PasswordField";
+import { Demo as D56 } from "./demos/PositionCloseDialog";
+import { Demo as D57 } from "./demos/PowerToggle";
+import { Demo as D58 } from "./demos/ProgressBar";
+import { Demo as D59 } from "./demos/ProgressRing";
+import { Demo as D60 } from "./demos/QrCode";
+import { Demo as D61 } from "./demos/RadioGroup";
+import { Demo as D62 } from "./demos/Rating";
+import { Demo as D63 } from "./demos/RelativeTime";
+import { Demo as D64 } from "./demos/RockerSwitch";
+import { Demo as D65 } from "./demos/ScrollArea";
+import { Demo as D66 } from "./demos/ScrubbableNumber";
+import { Demo as D67 } from "./demos/SearchField";
+import { Demo as D68 } from "./demos/SegmentedControl";
+import { Demo as D69 } from "./demos/Select";
+import { Demo as D70 } from "./demos/Skeleton";
+import { Demo as D71 } from "./demos/Slider";
+import { Demo as D72 } from "./demos/Spacer";
+import { Demo as D73 } from "./demos/Spinner";
+import { Demo as D74 } from "./demos/SplitButton";
+import { Demo as D75 } from "./demos/Stack";
+import { Demo as D76 } from "./demos/StatusDot";
+import { Demo as D77 } from "./demos/Switch";
+import { Demo as D78 } from "./demos/Tag";
+import { Demo as D79 } from "./demos/TagInput";
+import { Demo as D80 } from "./demos/Text";
+import { Demo as D81 } from "./demos/TextArea";
+import { Demo as D82 } from "./demos/TextField";
+import { Demo as D83 } from "./demos/Thumbnail";
+import { Demo as D84 } from "./demos/Toast";
+import { Demo as D85 } from "./demos/ToggleButton";
+import { Demo as D86 } from "./demos/ToggleChip";
+import { Demo as D87 } from "./demos/Tooltip";
+import { Demo as D88 } from "./demos/TradingHotkeyBar";
+import { Demo as D89 } from "./demos/TransferList";
+import { Demo as D90 } from "./demos/TreeSelect";
+import { Demo as D91 } from "./demos/TriStateCheckbox";
+import { Demo as D92 } from "./demos/Truncate";
+import { Demo as D93 } from "./demos/VideoFrame";
 
 /** A component page: its catalog number and name, and its demo. */
 export interface Page {
@@ -99,109 +105,122 @@ export interface Page {
 /** Every component with a demo, in catalog order. */
 export const pages: Page[] = [
   { number: "0001", name: "Button", Demo: D7 },
-  { number: "0002", name: "IconButton", Demo: D29 },
-  { number: "0003", name: "ToggleButton", Demo: D79 },
+  { number: "0002", name: "IconButton", Demo: D31 },
+  { number: "0003", name: "ToggleButton", Demo: D85 },
   { number: "0004", name: "ButtonGroup", Demo: D8 },
-  { number: "0005", name: "SplitButton", Demo: D69 },
+  { number: "0005", name: "SplitButton", Demo: D74 },
   { number: "0006", name: "LinkButton", Demo: D7 },
-  { number: "0007", name: "FloatingActionButton", Demo: D29 },
-  { number: "0008", name: "CopyButton", Demo: D18 },
-  { number: "0009", name: "HoldButton", Demo: D27 },
-  { number: "0010", name: "LoadingButton", Demo: D42 },
-  { number: "0011", name: "KeyCap", Demo: D36 },
-  { number: "0012", name: "CloseButton", Demo: D29 },
-  { number: "0013", name: "TextField", Demo: D76 },
-  { number: "0014", name: "TextArea", Demo: D75 },
-  { number: "0015", name: "PasswordField", Demo: D52 },
-  { number: "0016", name: "SearchField", Demo: D63 },
-  { number: "0017", name: "EmailField", Demo: D76 },
-  { number: "0018", name: "PhoneField", Demo: D76 },
-  { number: "0019", name: "UrlField", Demo: D76 },
-  { number: "0020", name: "OtpInput", Demo: D51 },
-  { number: "0021", name: "PinInput", Demo: D51 },
-  { number: "0022", name: "MaskedInput", Demo: D44 },
-  { number: "0023", name: "InputAffix", Demo: D34 },
-  { number: "0024", name: "InlineEdit", Demo: D33 },
-  { number: "0025", name: "TagInput", Demo: D73 },
-  { number: "0026", name: "AutoGrowInput", Demo: D75 },
-  { number: "0027", name: "Select", Demo: D65 },
-  { number: "0028", name: "NativeSelect", Demo: D65 },
-  { number: "0029", name: "Combobox", Demo: D17 },
-  { number: "0030", name: "MultiSelect", Demo: D46 },
-  { number: "0031", name: "RadioGroup", Demo: D58 },
-  { number: "0032", name: "RadioCard", Demo: D58 },
-  { number: "0033", name: "SegmentedControl", Demo: D64 },
-  { number: "0034", name: "ChipSelect", Demo: D13 },
-  { number: "0035", name: "ListBox", Demo: D41 },
-  { number: "0036", name: "Cascader", Demo: D10 },
-  { number: "0037", name: "TreeSelect", Demo: D84 },
-  { number: "0038", name: "TransferList", Demo: D83 },
-  { number: "0039", name: "ColorSwatchPicker", Demo: D16 },
-  { number: "0040", name: "IconPicker", Demo: D30 },
-  { number: "0041", name: "Checkbox", Demo: D11 },
-  { number: "0042", name: "CheckboxGroup", Demo: D12 },
-  { number: "0043", name: "Switch", Demo: D71 },
-  { number: "0044", name: "TriStateCheckbox", Demo: D85 },
-  { number: "0045", name: "CheckCard", Demo: D12 },
-  { number: "0046", name: "ToggleChip", Demo: D80 },
-  { number: "0047", name: "RockerSwitch", Demo: D61 },
-  { number: "0048", name: "PowerToggle", Demo: D54 },
-  { number: "0049", name: "NumberField", Demo: D48 },
-  { number: "0050", name: "Stepper", Demo: D48 },
-  { number: "0051", name: "Slider", Demo: D67 },
-  { number: "0052", name: "RangeSlider", Demo: D67 },
-  { number: "0053", name: "VerticalSlider", Demo: D67 },
-  { number: "0054", name: "Rating", Demo: D59 },
-  { number: "0055", name: "CurrencyInput", Demo: D48 },
-  { number: "0056", name: "PercentInput", Demo: D48 },
-  { number: "0057", name: "UnitInput", Demo: D48 },
-  { number: "0058", name: "ScrubbableNumber", Demo: D62 },
-  { number: "0059", name: "Text", Demo: D74 },
-  { number: "0060", name: "Heading", Demo: D25 },
-  { number: "0061", name: "Label", Demo: D38 },
+  { number: "0007", name: "FloatingActionButton", Demo: D31 },
+  { number: "0008", name: "CopyButton", Demo: D19 },
+  { number: "0009", name: "HoldButton", Demo: D29 },
+  { number: "0010", name: "LoadingButton", Demo: D44 },
+  { number: "0011", name: "KeyCap", Demo: D38 },
+  { number: "0012", name: "CloseButton", Demo: D31 },
+  { number: "0013", name: "TextField", Demo: D82 },
+  { number: "0014", name: "TextArea", Demo: D81 },
+  { number: "0015", name: "PasswordField", Demo: D55 },
+  { number: "0016", name: "SearchField", Demo: D67 },
+  { number: "0017", name: "EmailField", Demo: D82 },
+  { number: "0018", name: "PhoneField", Demo: D82 },
+  { number: "0019", name: "UrlField", Demo: D82 },
+  { number: "0020", name: "OtpInput", Demo: D53 },
+  { number: "0021", name: "PinInput", Demo: D53 },
+  { number: "0022", name: "MaskedInput", Demo: D46 },
+  { number: "0023", name: "InputAffix", Demo: D36 },
+  { number: "0024", name: "InlineEdit", Demo: D35 },
+  { number: "0025", name: "TagInput", Demo: D79 },
+  { number: "0026", name: "AutoGrowInput", Demo: D81 },
+  { number: "0027", name: "Select", Demo: D69 },
+  { number: "0028", name: "NativeSelect", Demo: D69 },
+  { number: "0029", name: "Combobox", Demo: D18 },
+  { number: "0030", name: "MultiSelect", Demo: D48 },
+  { number: "0031", name: "RadioGroup", Demo: D61 },
+  { number: "0032", name: "RadioCard", Demo: D61 },
+  { number: "0033", name: "SegmentedControl", Demo: D68 },
+  { number: "0034", name: "ChipSelect", Demo: D14 },
+  { number: "0035", name: "ListBox", Demo: D43 },
+  { number: "0036", name: "Cascader", Demo: D11 },
+  { number: "0037", name: "TreeSelect", Demo: D90 },
+  { number: "0038", name: "TransferList", Demo: D89 },
+  { number: "0039", name: "ColorSwatchPicker", Demo: D17 },
+  { number: "0040", name: "IconPicker", Demo: D32 },
+  { number: "0041", name: "Checkbox", Demo: D12 },
+  { number: "0042", name: "CheckboxGroup", Demo: D13 },
+  { number: "0043", name: "Switch", Demo: D77 },
+  { number: "0044", name: "TriStateCheckbox", Demo: D91 },
+  { number: "0045", name: "CheckCard", Demo: D13 },
+  { number: "0046", name: "ToggleChip", Demo: D86 },
+  { number: "0047", name: "RockerSwitch", Demo: D64 },
+  { number: "0048", name: "PowerToggle", Demo: D57 },
+  { number: "0049", name: "NumberField", Demo: D50 },
+  { number: "0050", name: "Stepper", Demo: D50 },
+  { number: "0051", name: "Slider", Demo: D71 },
+  { number: "0052", name: "RangeSlider", Demo: D71 },
+  { number: "0053", name: "VerticalSlider", Demo: D71 },
+  { number: "0054", name: "Rating", Demo: D62 },
+  { number: "0055", name: "CurrencyInput", Demo: D50 },
+  { number: "0056", name: "PercentInput", Demo: D50 },
+  { number: "0057", name: "UnitInput", Demo: D50 },
+  { number: "0058", name: "ScrubbableNumber", Demo: D66 },
+  { number: "0059", name: "Text", Demo: D80 },
+  { number: "0060", name: "Heading", Demo: D27 },
+  { number: "0061", name: "Label", Demo: D40 },
   { number: "0062", name: "Caption", Demo: D9 },
-  { number: "0063", name: "Code", Demo: D14 },
-  { number: "0064", name: "CodeBlock", Demo: D15 },
-  { number: "0065", name: "Kbd", Demo: D35 },
-  { number: "0066", name: "Link", Demo: D40 },
+  { number: "0063", name: "Code", Demo: D15 },
+  { number: "0064", name: "CodeBlock", Demo: D16 },
+  { number: "0065", name: "Kbd", Demo: D37 },
+  { number: "0066", name: "Link", Demo: D42 },
   { number: "0067", name: "Blockquote", Demo: D6 },
-  { number: "0068", name: "Truncate", Demo: D86 },
-  { number: "0069", name: "Highlight", Demo: D26 },
-  { number: "0070", name: "NumberDisplay", Demo: D47 },
-  { number: "0071", name: "RelativeTime", Demo: D60 },
-  { number: "0072", name: "MonoReadout", Demo: D45 },
+  { number: "0068", name: "Truncate", Demo: D92 },
+  { number: "0069", name: "Highlight", Demo: D28 },
+  { number: "0070", name: "NumberDisplay", Demo: D49 },
+  { number: "0071", name: "RelativeTime", Demo: D63 },
+  { number: "0072", name: "MonoReadout", Demo: D47 },
   { number: "0073", name: "Badge", Demo: D4 },
-  { number: "0074", name: "Tag", Demo: D72 },
-  { number: "0075", name: "StatusDot", Demo: D70 },
-  { number: "0076", name: "Spinner", Demo: D68 },
-  { number: "0077", name: "ProgressBar", Demo: D55 },
-  { number: "0078", name: "ProgressRing", Demo: D56 },
-  { number: "0079", name: "Skeleton", Demo: D66 },
-  { number: "0080", name: "Tooltip", Demo: D81 },
+  { number: "0074", name: "Tag", Demo: D78 },
+  { number: "0075", name: "StatusDot", Demo: D76 },
+  { number: "0076", name: "Spinner", Demo: D73 },
+  { number: "0077", name: "ProgressBar", Demo: D58 },
+  { number: "0078", name: "ProgressRing", Demo: D59 },
+  { number: "0079", name: "Skeleton", Demo: D70 },
+  { number: "0080", name: "Tooltip", Demo: D87 },
   { number: "0081", name: "Alert", Demo: D0 },
-  { number: "0082", name: "Toast", Demo: D78 },
-  { number: "0083", name: "EmptyState", Demo: D22 },
-  { number: "0084", name: "Indicator", Demo: D32 },
-  { number: "0085", name: "LedIndicator", Demo: D39 },
-  { number: "0086", name: "Counter", Demo: D19 },
-  { number: "0087", name: "Image", Demo: D31 },
+  { number: "0082", name: "Toast", Demo: D84 },
+  { number: "0083", name: "EmptyState", Demo: D24 },
+  { number: "0084", name: "Indicator", Demo: D34 },
+  { number: "0085", name: "LedIndicator", Demo: D41 },
+  { number: "0086", name: "Counter", Demo: D20 },
+  { number: "0087", name: "Image", Demo: D33 },
   { number: "0088", name: "Avatar", Demo: D2 },
   { number: "0089", name: "AvatarGroup", Demo: D3 },
-  { number: "0090", name: "Icon", Demo: D28 },
-  { number: "0091", name: "Logo", Demo: D43 },
+  { number: "0090", name: "Icon", Demo: D30 },
+  { number: "0091", name: "Logo", Demo: D45 },
   { number: "0092", name: "AspectRatio", Demo: D1 },
-  { number: "0093", name: "Thumbnail", Demo: D77 },
-  { number: "0094", name: "QrCode", Demo: D57 },
+  { number: "0093", name: "Thumbnail", Demo: D83 },
+  { number: "0094", name: "QrCode", Demo: D60 },
   { number: "0095", name: "Barcode", Demo: D5 },
-  { number: "0096", name: "VideoFrame", Demo: D87 },
-  { number: "0099", name: "HStack", Demo: D24 },
-  { number: "0141", name: "DataTable", Demo: D20 },
-  { number: "0181", name: "Dialog", Demo: D21 },
-  { number: "0301", name: "Knob", Demo: D37 },
-  { number: "0305", name: "Fader", Demo: D23 },
-  { number: "0344", name: "Oscilloscope", Demo: D50 },
-  { number: "0386", name: "OpenOrdersTable", Demo: D49 },
-  { number: "0387", name: "OrderHistoryTable", Demo: D49 },
-  { number: "0392", name: "PositionCloseDialog", Demo: D53 },
-  { number: "0395", name: "TradingHotkeyBar", Demo: D82 },
+  { number: "0096", name: "VideoFrame", Demo: D93 },
+  { number: "0097", name: "Box", Demo: D75 },
+  { number: "0098", name: "Stack", Demo: D75 },
+  { number: "0099", name: "HStack", Demo: D75 },
+  { number: "0100", name: "VStack", Demo: D75 },
+  { number: "0101", name: "Grid", Demo: D75 },
+  { number: "0102", name: "Spacer", Demo: D72 },
+  { number: "0103", name: "Divider", Demo: D23 },
+  { number: "0104", name: "Container", Demo: D75 },
+  { number: "0105", name: "Center", Demo: D75 },
+  { number: "0106", name: "ScrollArea", Demo: D65 },
+  { number: "0107", name: "SafeArea", Demo: D75 },
+  { number: "0108", name: "Panel", Demo: D54 },
+  { number: "0109", name: "Card", Demo: D10 },
+  { number: "0110", name: "Frame", Demo: D26 },
+  { number: "0141", name: "DataTable", Demo: D21 },
+  { number: "0181", name: "Dialog", Demo: D22 },
+  { number: "0301", name: "Knob", Demo: D39 },
+  { number: "0305", name: "Fader", Demo: D25 },
+  { number: "0344", name: "Oscilloscope", Demo: D52 },
+  { number: "0386", name: "OpenOrdersTable", Demo: D51 },
+  { number: "0387", name: "OrderHistoryTable", Demo: D51 },
+  { number: "0392", name: "PositionCloseDialog", Demo: D56 },
+  { number: "0395", name: "TradingHotkeyBar", Demo: D88 },
 ];

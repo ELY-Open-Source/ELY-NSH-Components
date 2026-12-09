@@ -1,5 +1,6 @@
 import { View } from "nsh";
-import { HStack, Spinner } from "ely/ui";
+import { Spinner } from "ely/ui";
+import { HStack } from "../../ely/aliases";
 import { copy } from "../copy";
 import { Section } from "../section";
 

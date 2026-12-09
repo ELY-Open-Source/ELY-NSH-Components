@@ -1,5 +1,6 @@
 import { View } from "nsh";
-import { Badge, HStack } from "ely/ui";
+import { Badge } from "ely/ui";
+import { HStack } from "../../ely/aliases";
 import { copy, fill } from "../copy";
 import { Section } from "../section";
 

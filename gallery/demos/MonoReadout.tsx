@@ -1,5 +1,6 @@
 import { View } from "nsh";
-import { HStack, MonoReadout } from "ely/ui";
+import { MonoReadout } from "ely/ui";
+import { HStack } from "../../ely/aliases";
 import { copy } from "../copy";
 import { Section } from "../section";
 

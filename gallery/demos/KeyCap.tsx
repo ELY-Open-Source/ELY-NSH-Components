@@ -1,5 +1,6 @@
 import { signal, Text, View } from "nsh";
-import { HStack, KeyCap } from "ely/ui";
+import { KeyCap } from "ely/ui";
+import { HStack } from "../../ely/aliases";
 import { copy, fill } from "../copy";
 import { Section } from "../section";
 

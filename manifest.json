@@ -464,7 +464,8 @@
   "source": "crates/ely-base/src/styled/radio_group.rs",
   "dependencies": [
    "0059",
-   "0062"
+   "0062",
+   "0109"
   ],
   "demo": "gallery/demos/RadioGroup.tsx",
   "test": "crates/ely-ui/tests/ui/radio_group.rs",
@@ -478,7 +479,8 @@
   "source": "crates/ely-base/src/styled/radio_group.rs",
   "dependencies": [
    "0059",
-   "0062"
+   "0062",
+   "0109"
   ],
   "demo": "gallery/demos/RadioGroup.tsx",
   "test": "crates/ely-ui/tests/ui/radio_group.rs",
@@ -628,7 +630,8 @@
   "dependencies": [
    "0059",
    "0062",
-   "0090"
+   "0090",
+   "0109"
   ],
   "demo": "gallery/demos/CheckboxGroup.tsx",
   "test": "crates/ely-ui/tests/ui/checkbox_group.rs",
@@ -671,7 +674,8 @@
   "dependencies": [
    "0059",
    "0062",
-   "0090"
+   "0090",
+   "0109"
   ],
   "demo": "gallery/demos/CheckboxGroup.tsx",
   "test": "crates/ely-ui/tests/ui/checkbox_group.rs",
@@ -969,7 +973,8 @@
   "source": "crates/ely-base/src/styled/code_block.rs",
   "dependencies": [
    "0008",
-   "0059"
+   "0059",
+   "0108"
   ],
   "demo": "gallery/demos/CodeBlock.tsx",
   "test": "crates/ely-ui/tests/ui/code_block.rs",
@@ -1411,21 +1416,25 @@
   "name": "Box",
   "zh": "盒子",
   "domain": "通用",
-  "source": null,
+  "source": "crates/ely-base/src/styled/stack.rs",
   "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "demo": "gallery/demos/Stack.tsx",
+  "test": "crates/ely-ui/tests/ui/stack.rs",
+  "aliasOf": {
+   "number": "0098",
+   "name": "Stack",
+   "variant": "plain"
+  }
  },
  {
   "number": "0098",
   "name": "Stack",
   "zh": "堆叠",
   "domain": "通用",
-  "source": null,
+  "source": "crates/ely-base/src/styled/stack.rs",
   "dependencies": [],
-  "demo": null,
-  "test": null,
+  "demo": "gallery/demos/Stack.tsx",
+  "test": "crates/ely-ui/tests/ui/stack.rs",
   "aliasOf": null
  },
  {
@@ -1433,43 +1442,55 @@
   "name": "HStack",
   "zh": "水平排列",
   "domain": "通用",
-  "source": "crates/ely-base/src/styled/hstack.rs",
+  "source": "crates/ely-base/src/styled/stack.rs",
   "dependencies": [],
-  "demo": "gallery/demos/HStack.tsx",
-  "test": "crates/ely-ui/tests/ui/h_stack.rs",
-  "aliasOf": null
+  "demo": "gallery/demos/Stack.tsx",
+  "test": "crates/ely-ui/tests/ui/stack.rs",
+  "aliasOf": {
+   "number": "0098",
+   "name": "Stack",
+   "variant": "row"
+  }
  },
  {
   "number": "0100",
   "name": "VStack",
   "zh": "垂直排列",
   "domain": "通用",
-  "source": null,
+  "source": "crates/ely-base/src/styled/stack.rs",
   "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "demo": "gallery/demos/Stack.tsx",
+  "test": "crates/ely-ui/tests/ui/stack.rs",
+  "aliasOf": {
+   "number": "0098",
+   "name": "Stack",
+   "variant": "column"
+  }
  },
  {
   "number": "0101",
   "name": "Grid",
   "zh": "网格",
   "domain": "通用",
-  "source": null,
+  "source": "crates/ely-base/src/styled/stack.rs",
   "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "demo": "gallery/demos/Stack.tsx",
+  "test": "crates/ely-ui/tests/ui/stack.rs",
+  "aliasOf": {
+   "number": "0098",
+   "name": "Stack",
+   "variant": "grid"
+  }
  },
  {
   "number": "0102",
   "name": "Spacer",
   "zh": "间距",
   "domain": "通用",
-  "source": null,
+  "source": "crates/ely-base/src/styled/spacer.rs",
   "dependencies": [],
-  "demo": null,
-  "test": null,
+  "demo": "gallery/demos/Spacer.tsx",
+  "test": "crates/ely-ui/tests/ui/spacer.rs",
   "aliasOf": null
  },
  {
@@ -1477,10 +1498,12 @@
   "name": "Divider",
   "zh": "分隔线",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/divider.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/Divider.tsx",
+  "test": "crates/ely-ui/tests/ui/divider.rs",
   "aliasOf": null
  },
  {
@@ -1488,32 +1511,40 @@
   "name": "Container",
   "zh": "容器",
   "domain": "通用",
-  "source": null,
+  "source": "crates/ely-base/src/styled/stack.rs",
   "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "demo": "gallery/demos/Stack.tsx",
+  "test": "crates/ely-ui/tests/ui/stack.rs",
+  "aliasOf": {
+   "number": "0098",
+   "name": "Stack",
+   "variant": "container"
+  }
  },
  {
   "number": "0105",
   "name": "Center",
   "zh": "居中",
   "domain": "通用",
-  "source": null,
+  "source": "crates/ely-base/src/styled/stack.rs",
   "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "demo": "gallery/demos/Stack.tsx",
+  "test": "crates/ely-ui/tests/ui/stack.rs",
+  "aliasOf": {
+   "number": "0098",
+   "name": "Stack",
+   "variant": "center"
+  }
  },
  {
   "number": "0106",
   "name": "ScrollArea",
   "zh": "滚动区",
   "domain": "通用",
-  "source": null,
+  "source": "crates/ely-base/src/styled/scroll_area.rs",
   "dependencies": [],
-  "demo": null,
-  "test": null,
+  "demo": "gallery/demos/ScrollArea.tsx",
+  "test": "crates/ely-ui/tests/ui/scroll_area.rs",
   "aliasOf": null
  },
  {
@@ -1521,21 +1552,27 @@
   "name": "SafeArea",
   "zh": "安全区",
   "domain": "通用",
-  "source": null,
+  "source": "crates/ely-base/src/styled/stack.rs",
   "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "demo": "gallery/demos/Stack.tsx",
+  "test": "crates/ely-ui/tests/ui/stack.rs",
+  "aliasOf": {
+   "number": "0098",
+   "name": "Stack",
+   "variant": "safe"
+  }
  },
  {
   "number": "0108",
   "name": "Panel",
   "zh": "面板",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/panel.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/Panel.tsx",
+  "test": "crates/ely-ui/tests/ui/panel.rs",
   "aliasOf": null
  },
  {
@@ -1543,10 +1580,13 @@
   "name": "Card",
   "zh": "卡片",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/card.rs",
+  "dependencies": [
+   "0001",
+   "0059"
+  ],
+  "demo": "gallery/demos/Card.tsx",
+  "test": "crates/ely-ui/tests/ui/card.rs",
   "aliasOf": null
  },
  {
@@ -1554,10 +1594,12 @@
   "name": "Frame",
   "zh": "边框框体",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/frame.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/Frame.tsx",
+  "test": "crates/ely-ui/tests/ui/frame.rs",
   "aliasOf": null
  },
  {
@@ -4672,7 +4714,7 @@
   "dependencies": [
    "0001",
    "0059",
-   "0099",
+   "0098",
    "0181",
    "0305"
   ],
@@ -4710,7 +4752,7 @@
   "source": "crates/ely-finance/src/trading_hotkey_bar.rs",
   "dependencies": [
    "0001",
-   "0099"
+   "0098"
   ],
   "demo": "gallery/demos/TradingHotkeyBar.tsx",
   "test": "crates/ely-ui/tests/ui/trading_hotkey_bar.rs",

@@ -1,5 +1,6 @@
 import { cleanup, signal, View } from "nsh";
-import { HStack, NumberDisplay } from "ely/ui";
+import { NumberDisplay } from "ely/ui";
+import { HStack } from "../../ely/aliases";
 import { copy } from "../copy";
 import { Section } from "../section";
 

@@ -1,5 +1,6 @@
 import { signal, View } from "nsh";
-import { HStack, Thumbnail } from "ely/ui";
+import { Thumbnail } from "ely/ui";
+import { HStack } from "../../ely/aliases";
 import take1 from "../assets/take1.png?url";
 import take2 from "../assets/take2.png?url";
 import take3 from "../assets/take3.png?url";

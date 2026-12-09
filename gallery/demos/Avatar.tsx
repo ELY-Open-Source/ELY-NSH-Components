@@ -1,5 +1,6 @@
 import { View } from "nsh";
-import { Avatar, HStack } from "ely/ui";
+import { Avatar } from "ely/ui";
+import { HStack } from "../../ely/aliases";
 import take from "../assets/take2.png?url";
 import { copy } from "../copy";
 import { Section } from "../section";

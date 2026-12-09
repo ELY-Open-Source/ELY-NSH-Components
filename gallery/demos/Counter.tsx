@@ -1,5 +1,6 @@
 import { signal, View } from "nsh";
-import { Button, Counter, HStack } from "ely/ui";
+import { Button, Counter } from "ely/ui";
+import { HStack } from "../../ely/aliases";
 import { copy } from "../copy";
 import { Section } from "../section";
 

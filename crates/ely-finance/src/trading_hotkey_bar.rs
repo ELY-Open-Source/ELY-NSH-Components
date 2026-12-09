@@ -1,6 +1,6 @@
 //! 0395 TradingHotkeyBar: a row of trade actions, each pressed or fired by its key on the desktop.
 
-use ely_base::{ButtonVariant, Size, button, h_stack};
+use ely_base::{ButtonVariant, Size, StackVariant, button, stack};
 use nsh_core::prelude::*;
 
 /// One action of a [`TradingHotkeyBar`].
@@ -54,5 +54,5 @@ pub fn TradingHotkeyBar(props: TradingHotkeyBarProps, cx: Scope<TradingHotkeyBar
             })
             .collect::<Vec<_>>()
     });
-    h_stack().size(props.size).child(buttons)
+    stack().variant(StackVariant::Row).size(props.size).child(buttons)
 }

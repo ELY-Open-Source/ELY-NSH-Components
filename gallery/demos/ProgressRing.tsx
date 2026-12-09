@@ -1,5 +1,6 @@
 import { signal, View } from "nsh";
-import { Button, HStack, ProgressRing } from "ely/ui";
+import { Button, ProgressRing } from "ely/ui";
+import { HStack } from "../../ely/aliases";
 import { copy } from "../copy";
 import { Section } from "../section";
 

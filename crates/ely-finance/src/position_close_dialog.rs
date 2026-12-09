@@ -1,6 +1,6 @@
 //! 0392 PositionCloseDialog: closes part or all of a position at market, the share set on a fader.
 
-use ely_base::{ButtonVariant, DialogVariant, FaderVariant, Size, TextVariant, button, dialog, fader, h_stack, text};
+use ely_base::{ButtonVariant, DialogVariant, FaderVariant, Size, StackVariant, TextVariant, button, dialog, fader, stack, text};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -49,7 +49,7 @@ pub fn PositionCloseDialog(props: PositionCloseDialogProps, cx: Scope<PositionCl
         .step(STEP)
         .variant(FaderVariant::Accent)
         .on_change(move |value: &f32| percent.set(*value));
-    let actions = h_stack()
+    let actions = stack().variant(StackVariant::Row)
         .size(props.size)
         .child(button().label(copy::CLOSE_CANCEL).variant(ButtonVariant::Quiet).on_press(move || cx.emit(PositionCloseDialogEvent::Close)))
         .child(
@@ -65,6 +65,6 @@ pub fn PositionCloseDialog(props: PositionCloseDialogProps, cx: Scope<PositionCl
         .size(props.size)
         .on_close(move || cx.emit(PositionCloseDialogEvent::Close))
         .child(words)
-        .child(h_stack().size(Size::Large).child(share).child(readout))
+        .child(stack().variant(StackVariant::Row).size(Size::Large).child(share).child(readout))
         .child(actions)
 }

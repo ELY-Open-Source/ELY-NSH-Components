@@ -1,5 +1,6 @@
 import { signal, View } from "nsh";
-import { HStack, Tag } from "ely/ui";
+import { Tag } from "ely/ui";
+import { HStack } from "../../ely/aliases";
 import { copy } from "../copy";
 import { Section } from "../section";
 
