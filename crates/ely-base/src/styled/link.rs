@@ -46,7 +46,7 @@ pub enum LinkEvent {
     Press,
 }
 
-/// A press, Enter or Space opens `href`; hover draws the vermilion rule over `BASE`.
+/// A press, Return or Space opens `href` outside the app; hover draws the vermilion rule over `BASE`.
 #[component]
 pub fn Link(props: LinkProps, cx: Scope<LinkEvent>) -> impl IntoElement {
     let disabled = props.disabled;
@@ -56,19 +56,13 @@ pub fn Link(props: LinkProps, cx: Scope<LinkEvent>) -> impl IntoElement {
     effect(move || animate(&rule, if hot.get() && !disabled.get() { 1.0 } else { 0.0 }, motion::BASE, motion::OUT));
     let face = move || if external() { text::LABEL } else { text::BODY };
     let ink = move || if disabled.get() { color::disabled() } else { color::foreground() };
-    state_transition(nsh_base::button())
-        .role(AccessibilityRole::Link)
+    state_transition(nsh_base::link())
         .group()
+        .href(move || props.href.with(|h| (!h.is_empty()).then(|| h.clone())))
         .accessibility_label(move || Some(props.text.get()))
         .disabled(disabled)
-        .on_press(move || {
-            let href = props.href.get_untracked();
-            if !href.is_empty() {
-                log::info!("link opens {href}");
-                drop(open_url(href.to_string()));
-            }
-            cx.emit(LinkEvent::Press);
-        })
+        .on_open(move |href: &SharedString| log::info!("link opens {href}"))
+        .on_press(move || cx.emit(LinkEvent::Press))
         .on_mouse_enter(move |_: &MouseEvent| hot.set(true))
         .on_mouse_leave(move |_: &MouseEvent| hot.set(false))
         .hit_slop(touch_slop(nsh_core::Size::new(space::S9, text::BODY.line_height)))
