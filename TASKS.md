@@ -26,6 +26,7 @@
 - A18 PRD §2 附件名写作 `ELY-NSH组件清单-2640.txt`，仓库实际文件为 `ELY-NSH-UI-组件清单-2640.txt`（唯一清单文件），以后者为准。
 - A19 相似度与 manifest 依赖的渲染树统一由 `tools/scan`（syn）从 Rust 源码读取，基础与组合组件同一来源；组合组件的描述格式在 T44 定，生成器须产出 `docs/conventions.md`「渲染树写法」内的代码，并在生成文件中写描述哈希、CI 重生成比对（advisor T10 意见，描述读取改由生成代码等价代替）。
 - A21 组合组件所需的基础组件提前实现，随所在批次提交（HStack 随 T08，Text 0059 随 T12），T15–T43 跳过已有编号。
+- A23 TASKS 写「24 套官方主题」，Omarchy 4.5.0-3 实有 24 个目录，osaka-jade 无 `colors.toml`。取 recommended：23 套测映射对比度，osaka-jade 测回退到最接近内置主题。
 - A22 CI 第 7 项：组件引用的 `behavior::<模块>` 源码计入该组件的 role、键盘、触控检查（行为属无样式层，PRD §6）；label 以 NSH 真实方法 `.label(` 判定；行相邻的列表行用 `touch_height` 把行高撑到 44pt，代替会重叠的 hit slop。
 
 ## §0 准备
@@ -67,7 +68,8 @@
 
 ## §8 Omarchy 跟随
 
-- [ ] T13 读本机 `omarchy-theme-set`、`omarchy-theme-current`、`omarchy-theme-color` 源码，路径与配色格式写入 `docs/omarchy.md`。
+- [x] T13 读本机 `omarchy-theme-set`、`omarchy-theme-current`、`omarchy-theme-color` 源码，路径与配色格式写入 `docs/omarchy.md`。
+  - 官方主题目录 24 个，其中 osaka-jade 无配色（omarchy 4.5.0-3），有配色 23 套（18 dark、5 light）。T14 的「24 套映射静态对比度」按 23 套有配色主题测，osaka-jade 测回退（A23）。
 - [ ] T14 实现：识别 Omarchy；`omarchy theme current` + 配色 → 第 11 号主题 `omarchy`（light/dark 跟随）；inotify 监听；对比度不足保色相调明度；读取失败回退最接近内置主题；设置项「关闭跟随」与「接入 theme-set hook（追加式，用户开启）」；500ms 热更新且状态不丢。测试：24 套官方主题映射静态对比度全过；实机切 ≥ 5 套（含 light 与 dark）。
 
 ## §6 基础组件 0001–0360
