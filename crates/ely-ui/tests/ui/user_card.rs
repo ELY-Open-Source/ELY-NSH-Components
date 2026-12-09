@@ -1,0 +1,36 @@
+//! 0282 UserCard: figures read with their names; the keys report.
+
+use ely_base::user_card;
+use nsh_core::prelude::*;
+
+use crate::start;
+
+#[component]
+fn Probe() -> impl IntoElement {
+    let said = signal(String::new());
+    view()
+        .child(text(move || format!("said:{}", said.get())))
+        .child(
+            user_card()
+                .name("ada lin")
+                .bio("leads the bench")
+                .stats(vec!["channels".into(), "reviews".into()])
+                .values(vec!["64".into(), "128".into()])
+                .labels(vec!["lead".into(), "online".into(), "bench 2".into(), "message".into(), "call".into()])
+                .on_message(move || said.set("message".into()))
+                .on_call(move || said.set("call".into())),
+        )
+}
+
+#[test]
+fn figures_read_and_keys_report() {
+    let (mut app, _) = start::<Probe>();
+    assert!(app.settle());
+    assert!(app.screen().matches("label:channels: 64").unwrap());
+    app.press("text:MESSAGE").unwrap();
+    assert!(app.settle());
+    assert!(app.shows("said:message"), "{:?}", app.screen().texts());
+    app.press("text:CALL").unwrap();
+    assert!(app.settle());
+    assert!(app.shows("said:call"), "{:?}", app.screen().texts());
+}

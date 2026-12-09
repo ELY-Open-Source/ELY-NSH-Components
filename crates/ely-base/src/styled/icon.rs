@@ -129,6 +129,34 @@ pub enum IconGlyph {
     Regex,
     /// Pick a color off the screen.
     Eyedropper,
+    /// A microphone.
+    Mic,
+    /// A silenced microphone.
+    MicOff,
+    /// A camera turned off.
+    CameraOff,
+    /// A screen to share.
+    Screen,
+    /// End a call.
+    Hangup,
+    /// Send.
+    Send,
+    /// An emoji.
+    Smile,
+    /// Pin in place.
+    Pin,
+    /// A letter.
+    Mail,
+    /// A message.
+    Chat,
+    /// A link.
+    Link,
+    /// Print.
+    Print,
+    /// Reply.
+    Reply,
+    /// More options.
+    More,
 }
 
 /// The color of an [`Icon`]; `current` is the zero value.
@@ -231,6 +259,20 @@ fn shape(glyph: IconGlyph) -> (&'static str, &'static str) {
         IconGlyph::Word => ("M3 6V18M21 6V18M7 15H17", ""),
         IconGlyph::Regex => ("M17 3V11M13.5 5L20.5 9M13.5 9L20.5 5M4 17H8V21H4Z", ""),
         IconGlyph::Eyedropper => ("M14 4L20 10M17 7L6 18L4 20M6 18H9L18 9M15 6L6 15V18", ""),
+        IconGlyph::Mic => ("M9 4H15V13H9ZM5 11A7 7 0 0 0 19 11M12 18V21M8 21H16", ""),
+        IconGlyph::MicOff => ("M9 4H15V13H9ZM5 11A7 7 0 0 0 19 11M12 18V21M8 21H16M4 4L20 20", ""),
+        IconGlyph::CameraOff => ("M3 8H7L9 5H15L17 8H21V19H3ZM8.5 13A3.5 3.5 0 1 0 15.5 13A3.5 3.5 0 1 0 8.5 13ZM4 4L20 20", ""),
+        IconGlyph::Screen => ("M3 4H21V16H3ZM8 20H16M12 16V20M9 10L12 7L15 10M12 7V13", ""),
+        IconGlyph::Hangup => ("M3 14L6 10H18L21 14L18 16L16 13H8L6 16Z", ""),
+        IconGlyph::Send => ("M4 12L20 4L14 20L11 13ZM11 13L20 4", ""),
+        IconGlyph::Smile => ("M4 12A8 8 0 1 0 20 12A8 8 0 1 0 4 12ZM8.5 14A4 4 0 0 0 15.5 14M9 9.5V10M15 9.5V10", ""),
+        IconGlyph::Pin => ("M9 3H15M10 3V9L6 13H18L14 9V3M12 13V21", ""),
+        IconGlyph::Mail => ("M3 6H21V18H3ZM3 6L12 13L21 6", ""),
+        IconGlyph::Chat => ("M4 5H20V16H10L5 20V16H4Z", ""),
+        IconGlyph::Link => ("M10 14L14 10M9 7L11 5A4 4 0 0 1 17 11L15 13M15 17L13 19A4 4 0 0 1 7 13L9 11", ""),
+        IconGlyph::Print => ("M7 9V3H17V9M5 9H19V17H5ZM7 14H17V21H7Z", ""),
+        IconGlyph::Reply => ("M10 6L4 12L10 18M4 12H14A6 6 0 0 1 20 18", ""),
+        IconGlyph::More => ("M5 12V12.1M12 12V12.1M19 12V12.1", ""),
     }
 }
 

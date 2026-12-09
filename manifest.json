@@ -3777,7 +3777,8 @@
   "source": "crates/ely-base/src/styled/mention_input.rs",
   "dependencies": [
    "0059",
-   "0062"
+   "0062",
+   "0271"
   ],
   "demo": "gallery/demos/MentionInput.tsx",
   "test": "crates/ely-ui/tests/ui/mention_input.rs",
@@ -3943,10 +3944,15 @@
   "name": "ChatThread",
   "zh": "会话消息流",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/chat_thread.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0059",
+   "0270"
+  ],
+  "demo": "gallery/demos/ChatThread.tsx",
+  "test": "crates/ely-ui/tests/ui/chat_thread.rs",
   "aliasOf": null
  },
  {
@@ -3954,10 +3960,13 @@
   "name": "MessageBubble",
   "zh": "消息气泡",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/message_bubble.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/MessageBubble.tsx",
+  "test": "crates/ely-ui/tests/ui/message_bubble.rs",
   "aliasOf": null
  },
  {
@@ -3965,10 +3974,16 @@
   "name": "Composer",
   "zh": "消息输入框",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/composer.rs",
+  "dependencies": [
+   "0002",
+   "0059",
+   "0062",
+   "0090",
+   "0109"
+  ],
+  "demo": "gallery/demos/Composer.tsx",
+  "test": "crates/ely-ui/tests/ui/composer.rs",
   "aliasOf": null
  },
  {
@@ -3976,10 +3991,15 @@
   "name": "ConversationList",
   "zh": "会话列表",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/conversation_list.rs",
+  "dependencies": [
+   "0059",
+   "0073",
+   "0088",
+   "0090"
+  ],
+  "demo": "gallery/demos/ConversationList.tsx",
+  "test": "crates/ely-ui/tests/ui/conversation_list.rs",
   "aliasOf": null
  },
  {
@@ -3987,10 +4007,14 @@
   "name": "TypingIndicator",
   "zh": "输入中指示",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/typing_indicator.rs",
+  "dependencies": [
+   "0059",
+   "0088",
+   "0090"
+  ],
+  "demo": "gallery/demos/TypingIndicator.tsx",
+  "test": "crates/ely-ui/tests/ui/typing_indicator.rs",
   "aliasOf": null
  },
  {
@@ -3998,10 +4022,15 @@
   "name": "CommentThread",
   "zh": "评论串",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/comment_thread.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0059",
+   "0088"
+  ],
+  "demo": "gallery/demos/CommentThread.tsx",
+  "test": "crates/ely-ui/tests/ui/comment_thread.rs",
   "aliasOf": null
  },
  {
@@ -4009,10 +4038,13 @@
   "name": "ReactionBar",
   "zh": "表情回应",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/reaction_bar.rs",
+  "dependencies": [
+   "0002",
+   "0059"
+  ],
+  "demo": "gallery/demos/ReactionBar.tsx",
+  "test": "crates/ely-ui/tests/ui/reaction_bar.rs",
   "aliasOf": null
  },
  {
@@ -4020,10 +4052,14 @@
   "name": "PresenceAvatars",
   "zh": "在线头像",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/presence_avatars.rs",
+  "dependencies": [
+   "0059",
+   "0075",
+   "0088"
+  ],
+  "demo": "gallery/demos/PresenceAvatars.tsx",
+  "test": "crates/ely-ui/tests/ui/presence_avatars.rs",
   "aliasOf": null
  },
  {
@@ -4031,10 +4067,16 @@
   "name": "ShareSheet",
   "zh": "分享面板",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/share_sheet.rs",
+  "dependencies": [
+   "0008",
+   "0033",
+   "0059",
+   "0090",
+   "0183"
+  ],
+  "demo": "gallery/demos/ShareSheet.tsx",
+  "test": "crates/ely-ui/tests/ui/share_sheet.rs",
   "aliasOf": null
  },
  {
@@ -4042,10 +4084,17 @@
   "name": "InviteDialog",
   "zh": "邀请对话框",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/invite_dialog.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0033",
+   "0059",
+   "0074",
+   "0181"
+  ],
+  "demo": "gallery/demos/InviteDialog.tsx",
+  "test": "crates/ely-ui/tests/ui/invite_dialog.rs",
   "aliasOf": null
  },
  {
@@ -4053,10 +4102,16 @@
   "name": "ActivityLog",
   "zh": "动态记录",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/activity_log.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0059",
+   "0063",
+   "0073"
+  ],
+  "demo": "gallery/demos/ActivityLog.tsx",
+  "test": "crates/ely-ui/tests/ui/activity_log.rs",
   "aliasOf": null
  },
  {
@@ -4064,10 +4119,13 @@
   "name": "CallControls",
   "zh": "通话控制条",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/call_controls.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/CallControls.tsx",
+  "test": "crates/ely-ui/tests/ui/call_controls.rs",
   "aliasOf": null
  },
  {
@@ -4075,10 +4133,16 @@
   "name": "VideoGrid",
   "zh": "视频宫格",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/video_grid.rs",
+  "dependencies": [
+   "0002",
+   "0059",
+   "0088",
+   "0090",
+   "0178"
+  ],
+  "demo": "gallery/demos/VideoGrid.tsx",
+  "test": "crates/ely-ui/tests/ui/video_grid.rs",
   "aliasOf": null
  },
  {
@@ -4086,10 +4150,15 @@
   "name": "UserCard",
   "zh": "用户卡片",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/user_card.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0075",
+   "0088"
+  ],
+  "demo": "gallery/demos/UserCard.tsx",
+  "test": "crates/ely-ui/tests/ui/user_card.rs",
   "aliasOf": null
  },
  {
