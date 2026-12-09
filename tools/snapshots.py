@@ -1,0 +1,119 @@
+"""Snapshots of every gallery page (A8, A9): six targets in the default theme, the web in every theme, light and dark.
+usage: python tools/snapshots.py shoot --target T [--themes]   on the machine that runs T; PNGs in .nsh/snapshots/T
+       python tools/snapshots.py publish                       hash .nsh/snapshots/*, upload new PNGs to R2, write snapshots/index.json
+"""
+import argparse
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+
+import source
+
+TARGETS = ("ios", "android", "macos", "windows", "linux", "web")
+SHOTS = source.ROOT / ".nsh" / "snapshots"
+RUN = SHOTS / "run"
+INDEX = source.ROOT / "snapshots" / "index.json"
+TEST = ".snapshots/shoot.test.ts"
+BUCKET = "ely-nsh-snapshots"
+SCHEMES = ("light", "dark")
+
+
+def themes():
+    return json.loads((source.ROOT / "themes" / "index.json").read_text(encoding="utf-8"))
+
+
+def default_folder():
+    return f"{themes()[0]['id']}-light"
+
+
+def theme_folders():
+    return [f"{t['id']}-{scheme}" for scheme in SCHEMES for t in themes()]
+
+
+def shoot(target, all_themes):
+    """Runs the snapshot test on `target`'s development host into `.nsh/snapshots/<target>`."""
+    shutil.rmtree(RUN, ignore_errors=True)
+    for folder in theme_folders() if all_themes else [default_folder()]:
+        (RUN / folder).mkdir(parents=True)
+    test = "every theme" if all_themes else "default theme"
+    command = [str(source.nsh()), "test", TEST, "--target", target, "--filter", test]
+    print(f"== {' '.join(command)}", flush=True)
+    if subprocess.run(command, cwd=source.ROOT).returncode != 0:
+        raise SystemExit(f"snapshot test failed on {target}")
+    out = SHOTS / target
+    for folder in RUN.iterdir():
+        shutil.rmtree(out / folder.name, ignore_errors=True)
+        out.mkdir(parents=True, exist_ok=True)
+        folder.rename(out / folder.name)
+    shutil.rmtree(RUN)
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def collect(index):
+    """`index` with the PNGs under `.nsh/snapshots/<target>/<theme>-<scheme>/<number>.png`; the new files by hash."""
+    fresh = {}
+    for target in TARGETS:
+        for png in sorted((SHOTS / target).glob("*/*.png")):
+            sha = digest(png)
+            index.setdefault(png.stem, {}).setdefault(target, {})[png.parent.name] = sha
+            fresh[sha] = png
+    return index, fresh
+
+
+def upload(fresh):
+    """Puts each PNG in R2 under its hash; a failed upload stops the run."""
+    for sha, png in fresh.items():
+        command = ["npx", "--yes", "wrangler", "r2", "object", "put", f"{BUCKET}/{sha}.png", "--file", str(png),
+                   "--content-type", "image/png", "--remote"]
+        if subprocess.run(command, cwd=source.ROOT, shell=sys.platform == "win32",
+                          stdout=subprocess.DEVNULL).returncode != 0:
+            raise SystemExit(f"upload failed: {png}")
+        print(f"uploaded {png.relative_to(SHOTS).as_posix()} as {sha[:12]}", flush=True)
+
+
+def publish():
+    old = json.loads(INDEX.read_text(encoding="utf-8")) if INDEX.exists() else {}
+    known = {sha for targets in old.values() for folders in targets.values() for sha in folders.values()}
+    index, fresh = collect(old)
+    upload({sha: png for sha, png in fresh.items() if sha not in known})
+    INDEX.parent.mkdir(exist_ok=True)
+    INDEX.write_text(json.dumps(dict(sorted(index.items())), indent=1, sort_keys=True) + "\n", encoding="utf-8",
+                     newline="\n")
+    print(f"wrote {INDEX.relative_to(source.ROOT).as_posix()}: {len(index)} pages")
+
+
+def missing(manifest, index):
+    """Pages lacking a default-theme snapshot on a target, or a web snapshot in a theme (CI checks 4 and 6)."""
+    targets, styled = [], []
+    for record in (r for r in manifest if r["demo"]):
+        shots = index.get(record["number"], {})
+        lacks = [t for t in TARGETS if default_folder() not in shots.get(t, {})]
+        if lacks:
+            targets.append(f"{record['number']} {record['name']} 缺 {'、'.join(lacks)} 快照")
+        absent = [f for f in theme_folders() if f not in shots.get("web", {})]
+        if absent:
+            styled.append(f"{record['number']} {record['name']} 缺 {len(absent)} 个主题快照，首个 {absent[0]}")
+    return targets, styled
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("action", choices=("shoot", "publish"))
+    parser.add_argument("--target", choices=TARGETS)
+    parser.add_argument("--themes", action="store_true", help="every theme, light and dark (the web)")
+    args = parser.parse_args()
+    if args.action == "shoot":
+        if not args.target:
+            parser.error("shoot needs --target")
+        shoot(args.target, args.themes)
+    else:
+        publish()
+
+
+if __name__ == "__main__":
+    main()

@@ -67,15 +67,21 @@ class CiTest(unittest.TestCase):
         results, lints = ci.run()
         self.assertEqual(lints, [])
         for r in results:
-            if r.number not in ci.NOT_YET and r.number not in (4, 8):
+            if r.number not in ci.NOT_YET and r.number not in (4, 6, 8):
                 self.assertEqual(r.failures, [], r.number)
 
     def test_coverage(self):
         records = [{"number": "0001", "name": "Button", "demo": "d", "test": "t"},
                    {"number": "0002", "name": "IconButton", "demo": None, "test": "t"}]
-        failures = ci.check_coverage(records)
-        self.assertEqual(failures[:2], ["1 个组件缺 demo 或单测", "0002 IconButton 缺 demo"])
-        self.assertIn("T12", failures[-1])
+        index = {"0001": {t: {"orthographic-light": "x"} for t in ("ios", "android", "macos", "windows", "linux")}}
+        failures = ci.check_coverage(records, index)
+        self.assertEqual(failures, ["1 个组件缺 demo 或单测", "0002 IconButton 缺 demo", "0001 Button 缺 web 快照"])
+
+    def test_themes_need_every_web_theme(self):
+        records = [{"number": "0001", "name": "Button", "demo": "d", "test": "t"}]
+        folders = ci.snapshots.theme_folders()
+        index = {"0001": {"web": {f: "x" for f in folders[1:]}}}
+        self.assertEqual(ci.check_themes(records, index), [f"0001 Button 缺 1 个主题快照，首个 {folders[0]}"])
 
     def test_perf_needs_every_main_component_on_every_device(self):
         records = [{"number": "0001", "name": "Button", "aliasOf": None},

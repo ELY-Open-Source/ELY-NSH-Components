@@ -8,9 +8,11 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+import contrast
 import manifest as manifests
 import perf
 import similarity
+import snapshots
 import tokens
 from source import (BASE_CRATE, CATALOG, CRATES, FACADE_CRATE, MANIFEST, PRIMITIVES, ROOT, code, components, crate_of,
                     source_files, snake)
@@ -22,7 +24,6 @@ SHOWN = 10
 STATE_FLAGS = {"disabled", "checked", "selected", "open", "expanded", "pressed", "loading", "required", "read_only",
                "invalid", "indeterminate"}
 NOT_YET = {
-    6: "未实现：全主题快照在 T12",
     10: "未实现：Omarchy 主题跟随在 T13–T14",
 }
 TITLES = {
@@ -95,13 +96,26 @@ def check_similar(found):
                      for a, b, score in similarity.similar(similarity.profiles(trees))]
 
 
-def check_coverage(manifest):
+def check_coverage(manifest, index):
     if manifest is None:
         return ["manifest.json 不存在"]
     missing = [r for r in manifest if not r["demo"] or not r["test"]]
     failures = [f"{len(missing)} 个组件缺 demo 或单测"] if missing else []
     failures += [f"{r['number']} {r['name']} 缺 {'、'.join(k for k in ('demo', 'test') if not r[k])}" for r in missing]
-    return failures + ["六 target 截图快照未实现：T12"]
+    return failures + snapshots.missing(manifest, index)[0]
+
+
+def check_themes(manifest, index):
+    """Every page shot on the web in every theme, light and dark, and no theme below its contrast minimum (A9)."""
+    if manifest is None:
+        return ["manifest.json 不存在"]
+    pairs = json.loads((ROOT / "style" / "tokens.json").read_text(encoding="utf-8"))["contrast"]
+    failures = []
+    for path in sorted((ROOT / "themes").glob("*.json")):
+        if path.name != "index.json":
+            css = json.loads(path.read_text(encoding="utf-8"))["cssVars"]
+            failures += [f"{path.name}: {f}" for f in contrast.failures(css, pairs)]
+    return failures + snapshots.missing(manifest, index)[1]
 
 
 def check_perf(manifest, results=perf.RESULTS):
@@ -250,13 +264,15 @@ def app_files():
 def run():
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else None
+    index = json.loads(snapshots.INDEX.read_text(encoding="utf-8")) if snapshots.INDEX.exists() else {}
     found = components()
     results = [
         Result(1, check_manifest(catalog, manifest) + check_fresh(catalog, found)),
         Result(2, check_dependencies(metadata()) + check_composition(found)),
         Result(3, check_similar(found)),
-        Result(4, check_coverage(manifest)),
+        Result(4, check_coverage(manifest, index)),
         Result(5, check_sources() + check_hardcoded([c.path for c in found])),
+        Result(6, check_themes(manifest, index)),
         Result(7, check_access(found)),
         Result(8, check_perf(manifest)),
         Result(9, check_props(found)),

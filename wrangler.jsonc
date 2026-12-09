@@ -1,0 +1,6 @@
+// The web gallery: `nsh package --target web -o .nsh/site` output, served as static assets.
+{
+  "name": "ely-nsh-ui",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": ".nsh/site/ELY NSH UI GALLERY" }
+}
