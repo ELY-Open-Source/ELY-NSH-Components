@@ -25,15 +25,19 @@ mod list_box;
 mod loading_button;
 mod masked_input;
 mod multi_select;
+pub(crate) mod number_field;
 mod oscilloscope;
 mod otp_input;
 mod password_field;
 mod power_toggle;
 mod radio_group;
+mod rating;
 mod rocker_switch;
+mod scrubbable_number;
 mod search_field;
 mod segmented_control;
 pub(crate) mod select;
+mod slider;
 mod split_button;
 mod switch;
 mod tag_input;
@@ -73,6 +77,7 @@ pub use list_box::{ListBox, ListBoxElement, ListBoxEvent, ListBoxProps, ListBoxV
 pub use loading_button::{LoadingButton, LoadingButtonElement, LoadingButtonEvent, LoadingButtonProps, LoadingButtonVariant, loading_button};
 pub use masked_input::{MaskedInput, MaskedInputElement, MaskedInputEvent, MaskedInputProps, masked_input};
 pub use multi_select::{MultiSelect, MultiSelectElement, MultiSelectEvent, MultiSelectProps, multi_select};
+pub use number_field::{NumberField, NumberFieldElement, NumberFieldEvent, NumberFieldProps, NumberFieldVariant, NumberRange, number_field};
 pub use oscilloscope::{
     Oscilloscope, OscilloscopeElement, OscilloscopeProps, OscilloscopeVariant, oscilloscope,
 };
@@ -80,10 +85,13 @@ pub use otp_input::{OtpInput, OtpInputElement, OtpInputEvent, OtpInputProps, Otp
 pub use password_field::{PasswordField, PasswordFieldElement, PasswordFieldEvent, PasswordFieldProps, PasswordFieldVariant, password_field};
 pub use power_toggle::{PowerToggle, PowerToggleElement, PowerToggleEvent, PowerToggleProps, power_toggle};
 pub use radio_group::{RadioGroup, RadioGroupElement, RadioGroupEvent, RadioGroupProps, RadioGroupVariant, radio_group};
+pub use rating::{Rating, RatingElement, RatingEvent, RatingProps, RatingVariant, rating};
 pub use rocker_switch::{RockerSwitch, RockerSwitchElement, RockerSwitchEvent, RockerSwitchProps, RockerSwitchVariant, rocker_switch};
+pub use scrubbable_number::{ScrubbableNumber, ScrubbableNumberElement, ScrubbableNumberEvent, ScrubbableNumberProps, scrubbable_number};
 pub use search_field::{SearchField, SearchFieldElement, SearchFieldEvent, SearchFieldProps, SearchFieldVariant, search_field};
 pub use segmented_control::{SegmentedControl, SegmentedControlElement, SegmentedControlEvent, SegmentedControlProps, SegmentedControlVariant, segmented_control};
 pub use select::{Select, SelectElement, SelectEvent, SelectProps, SelectVariant, select};
+pub use slider::{Slider, SliderElement, SliderEvent, SliderProps, SliderVariant, slider};
 pub use split_button::{SplitButton, SplitButtonElement, SplitButtonEvent, SplitButtonProps, SplitButtonVariant, split_button};
 pub use switch::{Switch, SwitchElement, SwitchEvent, SwitchProps, SwitchVariant, switch};
 pub use tag_input::{TagInput, TagInputElement, TagInputEvent, TagInputProps, TagInputVariant, tag_input};

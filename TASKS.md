@@ -34,6 +34,7 @@
 - A28 按用户「先做完全部组件，再统一做性能测试与 review」：T15–T63 每批门禁只跑 manifest、CI 静态项、相似度增量、Rust/TSX/工具测试与本批帧测场景（`tools/gate.py`）；六 target 截图、web 全主题快照与帧测数据统一在 T64 以 NSH 0.9.0 全库重拍（A25 已定 T64 重做），不逐批拍。网站仍按大类部署。
 - A29 T17：ListBox 用 `nsh_base::tree()` 实现，分组标题为禁用的展开文件夹（NSH 无独立 ListBox）；NativeSelect 0028 为 Select `native` 变体，RadioCard 0032 为 RadioGroup `card` 变体；TreeSelect 的方向键只移动光标，按叶子行内容或 Return/双击才选定，重开时展开所选叶子的上级（`default_expanded`）（tree 的 `onSelectedChange` 不区分按压与方向键，见 L21）；`SelectItem`、`TreeItem` 由 `ely_base` 重导出；扫描器把「调用持有元素的局部闭包」计入调用处的渲染树。
 - A30 T18：CheckCard 0045 与 CheckboxGroup 结构相似 0.88，并为 CheckboxGroup `card` 变体并以别名导出；为守住 8 个 props，选中计数文案由 demo 显示，组件头部只画逐项点亮的格条；RockerSwitch 用 `nsh_base::switch`（角色 switch），PowerToggle 与 ToggleChip 用 `nsh_base::toggle`（按下态）；Switch/RockerSwitch 的滑块用 `translate_x` + `transition_transform`（NSH 的 track/thumb 只收样式，不收 animated value）。
+- A31 T19：Stepper 0050、CurrencyInput 0055、PercentInput 0056、UnitInput 0057 并为 NumberField 变体，RangeSlider 0052、VerticalSlider 0053 并为 Slider 变体，均以别名导出；范围与步长合成 `NumberRange` 对象以守住 8 个 props；`nsh_base::number_input` 的加减键对读屏隐藏且不可聚焦、值由组件夹在 min/max 内，故 writer 的 number.increase/decrease/error、stepper.increase/decrease 未用；UnitInput 单位键的读屏名由 label + 当前单位拼成，unit.unit_label 未用；Rating 用 `nsh_base::radio_group`，每格读屏名取 `{n} OF {total}` 模板；ScrubbableNumber 复用 `behavior::dial::Dial`（原生拖动 + 键盘 + Adjustable）；Slider 轨道在触控端扩到 44pt。
 - A22 CI 第 7 项：组件引用的 `behavior::<模块>` 源码计入该组件的 role、键盘、触控检查（行为属无样式层，PRD §6）；label 以 NSH 真实方法 `.label(` 判定；行相邻的列表行用 `touch_height` 把行高撑到 44pt，代替会重叠的 hit slop。
 
 ## §0 准备
@@ -92,7 +93,8 @@
   - 完成：12 个组件文件（0028 NativeSelect 为 Select 别名，0032 RadioCard 为 RadioGroup 别名）；`python tools/gate.py 0027-0040` 门禁通过（105 TSX/帧测场景、Rust 62 UI 测试）；相似度 0 对 > 0.8；假设见 A29，限制见 L21。
 - [x] T18 开关与勾选 0041–0048
   - 完成：7 个组件文件（0045 CheckCard 为 CheckboxGroup 别名）；`python tools/gate.py 0041-0048` 门禁通过（119 TSX/帧测场景、Rust 69 UI 测试）；相似度 0 对 > 0.8；假设见 A30。
-- [ ] T19 数值输入
+- [x] T19 数值输入
+  - 完成：4 个组件文件（0050/0055/0056/0057 为 NumberField 别名，0052/0053 为 Slider 别名）；`python tools/gate.py 0049-0058` 门禁通过（130 TSX/帧测场景、Rust 76 UI 测试）；相似度 0 对 > 0.8；假设见 A31。
 - [ ] T20 显示与排版
 - [ ] T21 反馈与状态
 - [ ] T22 媒体与图像
