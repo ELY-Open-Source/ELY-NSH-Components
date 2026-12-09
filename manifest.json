@@ -1278,10 +1278,13 @@
   "name": "Image",
   "zh": "图片",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/image.rs",
+  "dependencies": [
+   "0059",
+   "0062"
+  ],
+  "demo": "gallery/demos/Image.tsx",
+  "test": "crates/ely-ui/tests/ui/image.rs",
   "aliasOf": null
  },
  {
@@ -1289,10 +1292,12 @@
   "name": "Avatar",
   "zh": "头像",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/avatar.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/Avatar.tsx",
+  "test": "crates/ely-ui/tests/ui/avatar.rs",
   "aliasOf": null
  },
  {
@@ -1300,10 +1305,13 @@
   "name": "AvatarGroup",
   "zh": "头像组",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/avatar_group.rs",
+  "dependencies": [
+   "0059",
+   "0088"
+  ],
+  "demo": "gallery/demos/AvatarGroup.tsx",
+  "test": "crates/ely-ui/tests/ui/avatar_group.rs",
   "aliasOf": null
  },
  {
@@ -1322,10 +1330,12 @@
   "name": "Logo",
   "zh": "标志位",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/logo.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/Logo.tsx",
+  "test": "crates/ely-ui/tests/ui/logo.rs",
   "aliasOf": null
  },
  {
@@ -1333,10 +1343,12 @@
   "name": "AspectRatio",
   "zh": "比例容器",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/aspect_ratio.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/AspectRatio.tsx",
+  "test": "crates/ely-ui/tests/ui/aspect_ratio.rs",
   "aliasOf": null
  },
  {
@@ -1344,10 +1356,12 @@
   "name": "Thumbnail",
   "zh": "缩略图",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/thumbnail.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/Thumbnail.tsx",
+  "test": "crates/ely-ui/tests/ui/thumbnail.rs",
   "aliasOf": null
  },
  {
@@ -1355,10 +1369,13 @@
   "name": "QrCode",
   "zh": "二维码",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/qr_code.rs",
+  "dependencies": [
+   "0059",
+   "0062"
+  ],
+  "demo": "gallery/demos/QrCode.tsx",
+  "test": "crates/ely-ui/tests/ui/qr_code.rs",
   "aliasOf": null
  },
  {
@@ -1366,10 +1383,12 @@
   "name": "Barcode",
   "zh": "条形码",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/barcode.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/Barcode.tsx",
+  "test": "crates/ely-ui/tests/ui/barcode.rs",
   "aliasOf": null
  },
  {
@@ -1377,10 +1396,14 @@
   "name": "VideoFrame",
   "zh": "视频画面",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/video_frame.rs",
+  "dependencies": [
+   "0059",
+   "0074",
+   "0090"
+  ],
+  "demo": "gallery/demos/VideoFrame.tsx",
+  "test": "crates/ely-ui/tests/ui/video_frame.rs",
   "aliasOf": null
  },
  {

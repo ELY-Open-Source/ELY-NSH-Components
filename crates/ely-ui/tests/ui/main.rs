@@ -1,7 +1,11 @@
 //! The `ely/ui` set run headless: a module per component, plus themes and conventions.
 
 mod alert;
+mod aspect_ratio;
+mod avatar;
+mod avatar_group;
 mod badge;
+mod barcode;
 mod blockquote;
 mod button;
 mod button_group;
@@ -28,6 +32,7 @@ mod hold_button;
 mod icon;
 mod icon_button;
 mod icon_picker;
+mod image;
 mod indicator;
 mod inline_edit;
 mod input_affix;
@@ -39,6 +44,7 @@ mod led_indicator;
 mod link;
 mod list_box;
 mod loading_button;
+mod logo;
 mod masked_input;
 mod mono_readout;
 mod multi_select;
@@ -52,6 +58,7 @@ mod position_close_dialog;
 mod power_toggle;
 mod progress_bar;
 mod progress_ring;
+mod qr_code;
 mod radio_group;
 mod rating;
 mod relative_time;
@@ -72,6 +79,7 @@ mod text;
 mod text_area;
 mod text_field;
 mod theme;
+mod thumbnail;
 mod toast;
 mod toggle_button;
 mod toggle_chip;
@@ -81,6 +89,7 @@ mod transfer_list;
 mod tree_select;
 mod tri_state_checkbox;
 mod truncate;
+mod video_frame;
 
 use std::sync::{Arc, Mutex};
 
