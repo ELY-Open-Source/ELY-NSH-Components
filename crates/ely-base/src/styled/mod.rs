@@ -1,5 +1,15 @@
 //! The styled layer: the look of each component, from tokens and theme roles only.
 
+mod anchor;
+mod back_button;
+mod breadcrumb;
+mod menu_item;
+mod nav_item;
+mod page_dots;
+mod pagination;
+mod skip_link;
+mod step_indicator;
+mod tab;
 mod alert;
 mod aspect_ratio;
 mod avatar;
@@ -187,3 +197,13 @@ pub use tree_select::{TreeSelect, TreeSelectElement, TreeSelectEvent, TreeSelect
 pub use tri_state_checkbox::{TriStateCheckbox, TriStateCheckboxElement, TriStateCheckboxEvent, TriStateCheckboxProps, tri_state_checkbox};
 pub use truncate::{Truncate, TruncateElement, TruncateEvent, TruncateProps, truncate};
 pub use video_frame::{VideoFrame, VideoFrameElement, VideoFrameEvent, VideoFrameProps, VideoFrameVariant, video_frame};
+pub use anchor::{Anchor, AnchorElement, AnchorEvent, AnchorProps, AnchorVariant, anchor};
+pub use back_button::{BackButton, BackButtonElement, BackButtonEvent, BackButtonProps, BackButtonVariant, back_button};
+pub use breadcrumb::{Breadcrumb, BreadcrumbElement, BreadcrumbEvent, BreadcrumbProps, BreadcrumbVariant, breadcrumb};
+pub use menu_item::{MenuItem, MenuItemElement, MenuItemEvent, MenuItemProps, MenuItemVariant, menu_item};
+pub use nav_item::{NavItem, NavItemElement, NavItemEvent, NavItemProps, NavItemVariant, nav_item};
+pub use page_dots::{PageDots, PageDotsElement, PageDotsEvent, PageDotsProps, PageDotsVariant, page_dots};
+pub use pagination::{Pagination, PaginationElement, PaginationEvent, PaginationProps, PaginationVariant, pagination};
+pub use skip_link::{SkipLink, SkipLinkElement, SkipLinkEvent, SkipLinkProps, SkipLinkVariant, skip_link};
+pub use step_indicator::{StepIndicator, StepIndicatorElement, StepIndicatorProps, StepIndicatorVariant, step_indicator};
+pub use tab::{Tab, TabElement, TabEvent, TabProps, TabVariant, tab};

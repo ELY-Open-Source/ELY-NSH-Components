@@ -22,7 +22,7 @@ LAST_BASE = 360
 MAX_PROPS = 8
 SHOWN = 10
 STATE_FLAGS = {"disabled", "checked", "selected", "open", "expanded", "pressed", "loading", "required", "read_only",
-               "invalid", "indeterminate", "lit"}
+               "invalid", "indeterminate", "lit", "current"}
 NOT_YET = {
     10: "未实现：Omarchy 主题跟随在 T13–T14",
 }

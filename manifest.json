@@ -1607,10 +1607,13 @@
   "name": "Breadcrumb",
   "zh": "面包屑",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/breadcrumb.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/Breadcrumb.tsx",
+  "test": "crates/ely-ui/tests/ui/breadcrumb.rs",
   "aliasOf": null
  },
  {
@@ -1618,10 +1621,13 @@
   "name": "Pagination",
   "zh": "分页",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/pagination.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/Pagination.tsx",
+  "test": "crates/ely-ui/tests/ui/pagination.rs",
   "aliasOf": null
  },
  {
@@ -1629,10 +1635,12 @@
   "name": "Tab",
   "zh": "标签页项",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/tab.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/Tab.tsx",
+  "test": "crates/ely-ui/tests/ui/tab.rs",
   "aliasOf": null
  },
  {
@@ -1640,10 +1648,14 @@
   "name": "NavItem",
   "zh": "导航项",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/nav_item.rs",
+  "dependencies": [
+   "0059",
+   "0073",
+   "0090"
+  ],
+  "demo": "gallery/demos/NavItem.tsx",
+  "test": "crates/ely-ui/tests/ui/nav_item.rs",
   "aliasOf": null
  },
  {
@@ -1651,10 +1663,12 @@
   "name": "MenuItem",
   "zh": "菜单项",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/menu_item.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/MenuItem.tsx",
+  "test": "crates/ely-ui/tests/ui/menu_item.rs",
   "aliasOf": null
  },
  {
@@ -1662,10 +1676,12 @@
   "name": "Anchor",
   "zh": "锚点",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/anchor.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/Anchor.tsx",
+  "test": "crates/ely-ui/tests/ui/anchor.rs",
   "aliasOf": null
  },
  {
@@ -1673,10 +1689,13 @@
   "name": "BackButton",
   "zh": "返回按钮",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/back_button.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/BackButton.tsx",
+  "test": "crates/ely-ui/tests/ui/back_button.rs",
   "aliasOf": null
  },
  {
@@ -1684,10 +1703,12 @@
   "name": "StepIndicator",
   "zh": "步骤点",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/step_indicator.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/StepIndicator.tsx",
+  "test": "crates/ely-ui/tests/ui/step_indicator.rs",
   "aliasOf": null
  },
  {
@@ -1695,10 +1716,10 @@
   "name": "PageDots",
   "zh": "页码点",
   "domain": "通用",
-  "source": null,
+  "source": "crates/ely-base/src/styled/page_dots.rs",
   "dependencies": [],
-  "demo": null,
-  "test": null,
+  "demo": "gallery/demos/PageDots.tsx",
+  "test": "crates/ely-ui/tests/ui/page_dots.rs",
   "aliasOf": null
  },
  {
@@ -1706,10 +1727,13 @@
   "name": "SkipLink",
   "zh": "跳转链接",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/skip_link.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/SkipLink.tsx",
+  "test": "crates/ely-ui/tests/ui/skip_link.rs",
   "aliasOf": null
  },
  {
