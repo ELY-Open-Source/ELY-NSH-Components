@@ -1,0 +1,15 @@
+{
+  "device": "web",
+  "scenarios": [
+    {
+      "name": "0001 Button press and theme",
+      "frames": 236,
+      "exact": true,
+      "p95": 2.194,
+      "p99": 5.134,
+      "dropped": 0.0,
+      "target": "web",
+      "pass": true
+    }
+  ]
+}

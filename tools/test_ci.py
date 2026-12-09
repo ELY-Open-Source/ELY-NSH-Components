@@ -1,3 +1,4 @@
+import json
 import unittest
 from pathlib import Path
 
@@ -66,7 +67,7 @@ class CiTest(unittest.TestCase):
         results, lints = ci.run()
         self.assertEqual(lints, [])
         for r in results:
-            if r.number not in ci.NOT_YET and r.number != 4:
+            if r.number not in ci.NOT_YET and r.number not in (4, 8):
                 self.assertEqual(r.failures, [], r.number)
 
     def test_coverage(self):
@@ -75,6 +76,25 @@ class CiTest(unittest.TestCase):
         failures = ci.check_coverage(records)
         self.assertEqual(failures[:2], ["1 个组件缺 demo 或单测", "0002 IconButton 缺 demo"])
         self.assertIn("T12", failures[-1])
+
+    def test_perf_needs_every_main_component_on_every_device(self):
+        records = [{"number": "0001", "name": "Button", "aliasOf": None},
+                   {"number": "0002", "name": "IconButton", "aliasOf": None},
+                   {"number": "0003", "name": "Pill", "aliasOf": {"number": "0001"}}]
+        ok = {"name": "0001 Button press", "p95": 1.0, "p99": 2.0, "dropped": 0.0}
+        slow = {"name": "0002 IconButton press", "p95": 9.0, "p99": 2.0, "dropped": 0.0}
+        results = source.ROOT / ".nsh" / "test-perf"
+        results.mkdir(parents=True, exist_ok=True)
+        try:
+            (results / "windows.json").write_text(json.dumps({"device": "windows", "scenarios": [ok, slow]}))
+            (results / "ios.json").write_text(json.dumps({"device": "ios", "scenarios": [ok]}))
+            failures = ci.check_perf(records, results)
+        finally:
+            for path in results.iterdir():
+                path.unlink()
+            results.rmdir()
+        self.assertEqual(failures, ["ios 缺 1 个组件的帧测，首个 0002 IconButton", "android 无帧测报告", "macos 无帧测报告",
+                                    "windows 0002 IconButton press: p95 9.0ms p99 2.0ms 掉帧 0.00%", "omarchy 无帧测报告"])
 
     def test_similar_components_fail(self):
         twin = BASE.replace("0001 Button", "0002 Twin").replace("fn Button(", "fn Twin(")

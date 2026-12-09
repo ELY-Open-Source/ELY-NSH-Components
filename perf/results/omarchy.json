@@ -1,0 +1,16 @@
+{
+  "device": "omarchy",
+  "scenarios": [
+    {
+      "name": "0001 Button press and theme",
+      "frames": 130,
+      "exact": false,
+      "p95": 3.94,
+      "p99": 4.7,
+      "dropped": 0.0,
+      "hz": 60,
+      "target": "linux",
+      "pass": true
+    }
+  ]
+}

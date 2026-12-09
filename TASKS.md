@@ -1,6 +1,6 @@
 # TASKS
 
-续跑以本文件为准，自上而下，不跳项。每条：取文案（如有）→ 实现 → reviewer 过审 → 勾选 → commit + push。
+续跑以本文件为准，自上而下，不跳项。每条：取文案（如有）→ 实现 → 门禁 → 勾选 → commit + push。帧测与 reviewer 审查在全部组件完成后统一进行（T64，用户 2026-12-09 指示）。
 状态：`[ ]` 未做，`[x]` 完成，`[!]` 三轮未过审（下方写明未解决问题）。
 
 ## 假设（查不到时取 recommended option）
@@ -15,6 +15,7 @@
 - A8 快照存储：PNG 放 Cloudflare R2（bucket `ely-nsh-snapshots`），仓库只提交 `snapshots/index.json`（编号×target×主题 → sha256）。
 - A9 对比度：组件声明其前景/背景 token 对（文本或图形），CI 对 11 套主题 × light/dark 静态计算；快照像素抽检做旁证。主题快照只在 web target 跑（PRD §14.6 未要求乘 target），六 target 截图用默认主题。
 - A10 帧耗时：`--fps` 每秒输出聚合值（mean/p50/p95/max），无逐帧数据与 p99；T11 先确认，逐帧采集另行实现（参考 `.ref/nsh/examples/gallery/tools/perf.py`）。Android 用 `dumpsys gfxinfo framestats`；web 用 Chrome CDP Tracing。各 target 口径分别写入报告。
+- A20 帧测口径（T11 已确认，docs/perf.md）：桌面与 iOS 无逐帧数据，用 `--fps` 每秒窗口取 p95/p99/掉帧上界；Android 用 framestats 逐帧（UI 与渲染线程 CPU，模拟器 GPU 栅栏含宿主呈现节奏，不计），`nsh test` 取第一台 adb 设备，另起 5039 端口 adb server 只见模拟器；web 用 CDP Tracing 逐帧；`nsh test` 只构建 dev profile，帧测用 `CARGO_PROFILE_DEV_OPT_LEVEL=3` 环境变量。
 - A11 Omarchy 是 QEMU 虚机（默认 75Hz）；测试前用 `hyprctl keyword monitor` 设 60Hz。若软件渲染超预算，记入 `docs/limits.md`，不为此改架构。
 - A12 网站「大类别」= 清单 22 个领域；每完成一个领域部署一次；T12 首次部署。
 - A13 技能 /hai-razor、/senior-architect、/karpathy-guidelines、/clean-code、/e2e-testing-patterns、/systematic-debugging、/devops-engineer、/auth-implementation-patterns 本环境未安装，按其通用原则执行。
@@ -54,7 +55,8 @@
 
 ## §5 验证（纵向切片）
 
-- [ ] T11 性能采集 `tools/perf`：用 mixed 模板确认 `--fps` 输出与 p99 可得性；实现逐帧工作耗时采集（macOS/Windows/Linux/iOS/Android/web），输出 p95/p99/掉帧率 JSON。
+- [x] T11 性能采集 `tools/perf`：用 mixed 模板确认 `--fps` 输出与 p99 可得性；实现逐帧工作耗时采集（macOS/Windows/Linux/iOS/Android/web），输出 p95/p99/掉帧率 JSON。
+  - reviewer 第 1 轮打回三项，移至 T64 统一修：① `--fps` 窗口为最近 120 帧，含场景前的帧，行 p95 最大值不是场景 p95 上界（场景 5 帧 9ms、前 115 帧 1ms 时假 PASS）；iOS 场景仅 1 帧不足以证明指标。② web 刷新周期取观测间隔中位数，隔帧更新时把 33ms 当周期，假 PASS。③ gate/perf 只要求场景文件存在与任一场景 PASS，未校验场景编号与本批主组件一一对应。
 - [ ] T12 五组件 Knob(0301)、Fader(0305)、Oscilloscope(0344)、Dialog(0181)、DataTable(0141，十万行) + 2–3 个组合组件（验证 A5/A6/A7）；快照管线跑通五组件 × 6 target 截图 + web × 22 主题快照（验证 A8/A9）；在六 target + Omarchy 测风格还原与帧预算；首次 Cloudflare 部署；结论写入 `docs/perf-report.md` 验证章节。不达标先修架构。
 
 ## §8 Omarchy 跟随
@@ -121,7 +123,7 @@
 
 ## §13 交付与 §14 验收
 
-- [ ] T64 全库终检：相似度、快照、帧测补缺（各批已增量完成）。
+- [ ] T64 全库终检：帧测（五台设备 + web，修 T11 reviewer 三项）、相似度、快照；全部批次统一提交 reviewer。
 - [ ] T65 Omarchy 验收：`omarchy theme set` 切 ≥ 5 套官方主题（含 light/dark），500ms、帧耗时、状态、对比度。
 - [ ] T66 文档：`docs/themes.md`（主题 token 与 Omarchy 映射）、`docs/perf-report.md` 定稿、`docs/limits.md` 定稿；gallery 覆盖全部组件与主题；manifest.json 定稿。
 - [ ] T67 CI 十项全过（报告入库），网站终版部署。

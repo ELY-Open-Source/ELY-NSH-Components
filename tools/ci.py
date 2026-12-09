@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import manifest as manifests
+import perf
 import similarity
 import tokens
 from source import (BASE_CRATE, CATALOG, CRATES, FACADE_CRATE, MANIFEST, PRIMITIVES, ROOT, code, components, crate_of,
@@ -22,7 +23,6 @@ STATE_FLAGS = {"disabled", "checked", "selected", "open", "expanded", "pressed",
                "invalid", "indeterminate"}
 NOT_YET = {
     6: "未实现：全主题快照在 T12",
-    8: "未实现：帧耗时采集在 T11",
     10: "未实现：Omarchy 主题跟随在 T13–T14",
 }
 TITLES = {
@@ -101,6 +101,26 @@ def check_coverage(manifest):
     failures = [f"{len(missing)} 个组件缺 demo 或单测"] if missing else []
     failures += [f"{r['number']} {r['name']} 缺 {'、'.join(k for k in ('demo', 'test') if not r[k])}" for r in missing]
     return failures + ["六 target 截图快照未实现：T12"]
+
+
+def check_perf(manifest, results=perf.RESULTS):
+    """Each test device's report measures every main component (aliases share it, A15) and every scenario passes."""
+    if manifest is None:
+        return ["manifest.json 不存在"]
+    mains = [r for r in manifest if not r["aliasOf"]]
+    failures = []
+    for device in perf.DEVICES:
+        path = results / f"{device}.json"
+        if not path.exists():
+            failures.append(f"{device} 无帧测报告")
+            continue
+        scenarios = json.loads(path.read_text(encoding="utf-8"))["scenarios"]
+        measured = {s["name"][:4] for s in scenarios}
+        if missing := [r for r in mains if r["number"] not in measured]:
+            failures.append(f"{device} 缺 {len(missing)} 个组件的帧测，首个 {missing[0]['number']} {missing[0]['name']}")
+        failures += [f"{device} {s['name']}: p95 {s['p95']}ms p99 {s['p99']}ms 掉帧 {s['dropped']:.2%}"
+                     for s in scenarios if not perf.passes(s)]
+    return failures
 
 
 def metadata():
@@ -231,6 +251,7 @@ def run():
         Result(4, check_coverage(manifest)),
         Result(5, check_sources() + check_hardcoded([c.path for c in found])),
         Result(7, check_access(found)),
+        Result(8, check_perf(manifest)),
         Result(9, check_props(found)),
     ]
     results += [Result(n, [reason]) for n, reason in NOT_YET.items()]

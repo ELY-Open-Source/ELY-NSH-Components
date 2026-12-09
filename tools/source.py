@@ -1,5 +1,7 @@
 """The components declared in the crates: number, name, props and whether they are interactive."""
+import os
 import re
+import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -10,6 +12,7 @@ CRATES = ROOT / "crates"
 BASE_CRATE = "ely-base"
 FACADE_CRATE = "ely-ui"
 GENERATED = {"tokens.rs", "themes.rs"}
+NSH = [os.path.join(os.environ.get("LOCALAPPDATA", ""), "nsh", "bin", "nsh"), "nsh"]
 PRIMITIVES = ("canvas", "image", "input_accessory_view", "overlay", "scroll", "shader", "svg", "text", "video",
               "view", "virtual_list", "web_view", "web_view_html")
 
@@ -84,3 +87,14 @@ def components(root=CRATES):
 
 def crate_of(path):
     return path.relative_to(CRATES).parts[0]
+
+
+def nsh():
+    """The nsh CLI: its installer's place, else PATH."""
+    for candidate in NSH:
+        try:
+            if subprocess.run([candidate, "--version"], capture_output=True).returncode == 0:
+                return candidate
+        except FileNotFoundError:
+            continue
+    raise FileNotFoundError("nsh CLI not found")

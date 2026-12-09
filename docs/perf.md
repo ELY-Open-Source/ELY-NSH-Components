@@ -1,0 +1,42 @@
+# 帧测
+
+PRD §9、§14 第 8 项。`tools/perf.py` 采集每帧工作耗时，输出 p95、p99、掉帧率。
+
+## 场景
+
+- 每个主组件一个场景文件 `perf/<snake>.test.ts`；别名共用主组件的测量（A15）。
+- 场景用 `perf/measure.ts` 的 `measure(app, "NNNN Name …", steps)` 打标记；名称以四位编号开头。
+- 一次 `open()` 只测一个场景：`--fps` 窗口不跨应用实例。
+- 场景文件也是 `nsh test .` 的测试，headless 下照常运行。
+
+## 运行
+
+```
+python tools/perf.py --target windows|macos|linux|ios|android|web [--device D] [--serial S] [perf/x.test.ts ...]
+```
+
+- 结果按场景名合入 `perf/results/<device>.json`；`--device` 默认取 target，Omarchy 上用 `--target linux --device omarchy`。
+- 第 8 项检查 ios、android、macos、windows、omarchy 五台测试设备；web 结果写入 `web.json`，不计入。
+- 判定：p95 ≤ 8.33ms，p99 ≤ 11ms，掉帧率 < 1%（帧工作超过一个刷新周期即计为掉帧）。
+- `nsh test` 只构建 dev profile。`perf.py` 设 `CARGO_PROFILE_DEV_OPT_LEVEL=3`，关闭 debug assertions 与 overflow checks，按 release 优化等级测量。web 用 NSH 生成的 `web-dev` profile。
+- 帧测在全部组件完成后统一执行（T64）；`tools/gate.py` 只检查本批场景文件存在。
+
+## 各 target 口径
+
+| target | 来源 | 每帧工作 | 精度 |
+|---|---|---|---|
+| windows、macos、linux、ios | `nsh test --fps` 每秒一行 `nsh::perf` | 主线程处理该帧的时间（NSH `PerfMonitor`：批次应用、动画、输入、绘制；不含等待垂直同步） | 上界 |
+| android | `dumpsys gfxinfo <包名> framestats`，每秒轮询，按 `IntendedVsync` 去重 | UI 线程（`HandleInputStart → SyncQueued`）加渲染线程（`SyncStart → SwapBuffers`），减去等待缓冲（`DequeueBufferDuration`） | 逐帧 |
+| web | CDP `Tracing`，连接 `nsh test` 启动的浏览器 | 页面主线程 `AnimationFrame` 区间内任务时长之和 | 逐帧 |
+
+- 上界：NSH 0.4.0 的 `--fps` 只给每秒一行的 mean/p50/p95/max，统计窗口为最近 120 帧，无逐帧数据，无 p99。`perf.py` 取窗口内有帧的各行：p95 的最大值作 p95，max 的最大值作 p99，over 的最大值作掉帧率。三者都不低于真实值。窗口可能含同一实例启动后的帧。
+- android 刷新周期取 `FrameDeadline − IntendedVsync`。framestats 表头中 `FrameInterval` 与 `FrameStartTime` 的顺序与数据不符，不使用这两列。场景结束时仍未完成的帧报错。
+- web 刷新周期取相邻 `AnimationFrame` 起点间隔的中位数。
+- `nsh test --target android` 取 `adb devices` 的第一台设备。`perf.py` 在 5039 端口另起 adb server；该 server 只看到模拟器，`perf.py` 要求它只列出 `--serial`（默认 `emulator-5554`）。
+
+## 限制
+
+- 桌面与 iOS 的帧工作只计主线程；GPU 执行时间不在 `PerfMonitor` 中。iOS 的过渡由 Core Animation 在渲染服务中执行，不产生主线程帧。
+- web 只计页面主线程；合成线程与 GPU 进程不计。
+- iOS 模拟器上 `nsh test` 的测试代理不能把横向 `Scroll` 中屏外的项滚入视野（`did not come into view`）；显式 `app.scroll` 可以。场景只按屏内可见项。
+- Android 模拟器的 EGL 为 `emulation`（宿主 GPU 转发）：`GpuCompleted` 是宿主栅栏，含宿主呈现节奏（实测中位数约 14ms），不反映 GPU 工作，不计入。

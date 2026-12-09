@@ -2,31 +2,35 @@
 usage: python tools/gate.py NNNN-NNNN
 """
 import json
-import os
 import subprocess
 import sys
 
 import ci
+import perf
 import similarity
 import source
 
 # Checks that hold for the whole library at every batch; the others are counted for the batch alone.
 ALWAYS = {1, 2, 3, 5, 7, 9}
-NSH = [os.path.join(os.environ.get("LOCALAPPDATA", ""), "nsh", "bin", "nsh"), "nsh"]
+
+
+def scenario(record):
+    """The perf scenario file of a main component; aliases share their main component's (A15)."""
+    path = perf.PERF / f"{source.snake(record['name'])}.test.ts"
+    return None if record["aliasOf"] else path
 
 
 def check_batch(batch, records):
-    """Members of `batch` the manifest lacks a source, demo or test for."""
-    by_number = {int(r["number"]): r for r in records}
-    return [f"{n:04} {by_number[n]['name']} 缺 {'、'.join(k for k in ('source', 'demo', 'test') if not by_number[n][k])}"
-            for n in sorted(batch) if not all(by_number[n][k] for k in ("source", "demo", "test"))]
-
-
-def nsh():
-    for candidate in NSH:
-        if subprocess.run([candidate, "--version"], capture_output=True).returncode == 0:
-            return candidate
-    raise FileNotFoundError("nsh CLI not found")
+    """Members of `batch` the manifest lacks a source, demo or test for, or main components without a perf scenario."""
+    by_number, failures = {int(r["number"]): r for r in records}, []
+    for n in sorted(batch):
+        record = by_number[n]
+        lacks = [k for k in ("source", "demo", "test") if not record[k]]
+        if (path := scenario(record)) and not path.exists():
+            lacks.append("perf")
+        if lacks:
+            failures.append(f"{n:04} {record['name']} 缺 {'、'.join(lacks)}")
+    return failures
 
 
 def run(title, command):
@@ -45,7 +49,7 @@ def main():
         ci.report(title, failures)
         if failures:
             failed.append(title)
-    cli = nsh()
+    cli = source.nsh()
     steps = (
         ("工具测试", [sys.executable, "-m", "unittest", "discover", "-s", "tools", "-p", "test_*.py"]),
         ("Rust 测试", ["cargo", "test", "--workspace"]),

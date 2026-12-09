@@ -9,6 +9,7 @@
 - 根目录是 NSH mixed app：gallery 与网站同一份代码，`nsh package --target web` 部署 Cloudflare Pages。
 - CI：`tools/ci.py` 跑 PRD §14 十项与 §9 lint，GitHub Actions（`.github/workflows/ci.yml`）在 ubuntu 上跑工具测试、token/对比度校验、`cargo test --workspace` 与 `tools/ci.py`。
 - 生成物：`tools/manifest.py` 由组件源码生成 `manifest.json`、`gallery/pages.ts`、`ely/aliases.tsx`；`tools/scan`（Rust/syn）读组件渲染树，`tools/similarity.py` 算结构相似度；`tools/gate.py NNNN-NNNN` 为每批门禁。
+- 帧测：`tools/perf.py` 跑 `perf/<snake>.test.ts` 场景，结果合入 `perf/results/<device>.json`（docs/perf.md）。全部组件完成后统一帧测与 review（用户 2026-12-09 指示），每批只实现、过门禁、提交。
 - 风格源：`style/tokens.json`（每条带来源图片）→ `tools/tokens` 生成 `tokens.rs` 与 `themes/*.json`（cssVars）。
 
 ## 规则

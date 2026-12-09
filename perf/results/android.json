@@ -1,0 +1,15 @@
+{
+  "device": "android",
+  "scenarios": [
+    {
+      "name": "0001 Button press and theme",
+      "frames": 108,
+      "exact": true,
+      "p95": 4.684,
+      "p99": 8.859,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": true
+    }
+  ]
+}

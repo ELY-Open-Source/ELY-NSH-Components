@@ -88,7 +88,7 @@ class ManifestTest(unittest.TestCase):
     def test_gate_batch_coverage(self):
         records = manifest.manifest(CATALOG, found())
         self.assertEqual(gate.check_batch({1, 2}, records), [])
-        self.assertEqual(gate.check_batch({3}, records), ["0003 ToggleButton 缺 source、demo、test"])
+        self.assertEqual(gate.check_batch({3}, records), ["0003 ToggleButton 缺 source、demo、test、perf"])
 
 
 if __name__ == "__main__":
