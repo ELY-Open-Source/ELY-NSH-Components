@@ -1,0 +1,106 @@
+# NSH v0.4.0 备忘与限制
+
+源码位置相对 NSH tag v0.4.0 checkout（本地 `.ref/nsh`）。文档页指 `website/docs/*.md`、`docs/dev/*.md`。
+
+## 本项目用到的 API
+
+### 组件与导出
+
+| API | 用途 | 位置 |
+|---|---|---|
+| `#[native_module("spec")]` | crate 的 UI 集合，TSX 用 `import … from "spec"` | `crates/nsh-macros/src/lib.rs:1659`；`website/docs/rust.md` |
+| `#[component]` | Rust 组件 | `crates/nsh-macros/src/lib.rs:1462`；`docs/dev/components.md` |
+| `#[derive(Props)]` / `Prop<T>` | 组件 props，TS 声明自动生成 | `crates/nsh-macros/src/lib.rs:406` |
+| `#[derive(PropEnum)]` | Variant / Size 枚举 | `crates/nsh-macros/src/lib.rs:928` |
+| `#[derive(Event)]` | 组件事件，载荷为单个对象 | `crates/nsh-macros/src/lib.rs:1053` |
+| `Registry::register::<C>()` | 按类型名导出组件，无别名参数 | `crates/nsh-core/src/element/component.rs:745` |
+| `Registry::merged(&[Registry])` | 宿主眼中各 UI set 组件的合集，不是独立模块；不同 set 可共用导出名（从不同 specifier 导入），两个 set 注册同一组件或同名类型时 panic | `crates/nsh-core/src/element/component.rs:909-930` |
+| nsh.json `"rust": [..]` | 多 crate，每个 crate 一个 specifier；crate 间用 Cargo path 依赖共享代码，只有列出的 crate 导出到 TSX | `website/docs/rust.md` "Several crates" |
+| `registry.assets(assets!())`、`asset!("fonts/x.ttf")` | 随 crate 打包字体等资源 | `website/docs/fonts.md` "Shipping a font" |
+
+### 主题与外观
+
+| API | 用途 | 位置 |
+|---|---|---|
+| nsh.json `"theme"` | shadcn `cssVars` 文件（`theme`/`light`/`dark`），覆盖默认 `neutral`；自定义名即 app token | `website/docs/rust.md` "Theme" |
+| `nsh_base::theme()` | Rust 读主题，`theme().color("x")`、`theme().number("x")` | `crates/nsh-base/src/theme.rs:64` |
+| `token("x")` | TSX 读 token | `website/docs/tailwind.md` "Theme tokens" |
+| `set_tokens(tokens)` | 运行时换整套 token，读过 token 的绑定原生更新；TSX 读到新 token（`crates/nsh-js/src/env.rs:133`） | `crates/nsh-core/src/element/ambient.rs:341` |
+| TSX 换主题 | v0.4.0 无 TSX 通用 `setTheme`/`setTokens`（`setTheme` 只有 `Scrollbar.setTheme`，嵌入宿主有 `setThemeOverrides`）；换主题走 Rust `set_tokens`，由本项目 crate 的 `#[module]` 函数暴露给 TSX | 源码搜索 `setTheme` |
+| TSX `setColorScheme("light"\|"dark"\|"system")` | 只换明暗，不换 token | `crates/nsh-js/src/env.rs:287` |
+| `tokens()` | 当前 token，读即订阅 | `crates/nsh-core/src/element/ambient.rs:329` |
+| `dark()` / TSX `colorScheme()` | 当前明暗，跟随系统或 app 设定 | `crates/nsh-core/src/element/ambient.rs:216` |
+| `set_color_scheme(Appearance)` | app 指定明暗 | `crates/nsh-core/src/element/ambient.rs:791` |
+| `AdaptiveColor` | 一明一暗两值，原生跟随 | `crates/nsh-core/src/element/style.rs:70` |
+
+### 动画
+
+| API | 用途 | 位置 |
+|---|---|---|
+| `animated_value(v)` | 原生动画值，`.timing` / `.spring` / `.decay` | `crates/nsh-core/src/element/ambient.rs:1031`；`crates/nsh-core/src/element/animated.rs:828` |
+| `motion()` | keyframes / motion | `crates/nsh-core/src/element/ambient.rs:1038` |
+| `animate_layout` | 布局动画（本项目禁用于动画期间） | `crates/nsh-core/src/element/ambient.rs:431` |
+| `reduce_motion()` | 系统减少动态效果 | `crates/nsh-core/src/element/ambient.rs:233` |
+| 可绑定属性 | opacity、backgroundColor、borderColor、文本 color、translate/rotate/scale、transform 步、sticky 偏移、原生组件自有 prop | `docs/dev/animation.md:35` |
+| `request_animation_frame`、`next_frame` | 帧回调（逐帧写 signal 属本项目禁用项） | `crates/nsh-core/src/element/ambient.rs:892`、`:969` |
+
+### 环境与自适应
+
+| API | 用途 | 位置 |
+|---|---|---|
+| `is_desktop()` | NSH 唯一的桌面定义（桌面 OS 或桌面 idiom 的 web） | `crates/nsh-core/src/element/ambient.rs:321` |
+| `idiom()` | 设备类别 | `crates/nsh-core/src/element/ambient.rs:305` |
+| `window()`、`safe_area()`、`pixel_ratio()`、`font_scale()`、`screen_reader()`、`os()` | 尺寸、安全区、像素比、字号、读屏、系统 | `crates/nsh-core/src/element/ambient.rs:194-297` |
+| `announce_for_accessibility` | 读屏播报 | `crates/nsh-core/src/element/ambient.rs:440` |
+| `Accessible::label` / `role` / 状态 | 读屏名称、角色（`AccessibilityRole`）、状态 | `crates/nsh-core/src/element/builder.rs:1212-1245` |
+| `focusable(bool)` | 焦点停靠 | `crates/nsh-core/src/element/builder.rs:1761` |
+| `on_key(..)` / `on_key_with(..)` | owner 存活期间的快捷键（TS `keymap.bind`），只在桌面触发；不限于聚焦，需聚焦才处理时由组件按 `on_focus`/`on_blur` 自行判定 | `crates/nsh-core/src/element/ambient.rs:1086-1107` |
+| `on_focus` / `on_blur` | 焦点进出 | `crates/nsh-core/src/element/builder.rs:1430`、`:1438` |
+| `on_key_press` | 文本输入的按键 | `crates/nsh-core/src/element/host.rs:854` |
+
+### 列表与基础组件
+
+| API | 用途 | 位置 |
+|---|---|---|
+| `virtual_list(count, row)` | 虚拟化长列表 | `crates/nsh-core/src/element/virtual_list.rs:190`；`docs/dev/scrolling-and-lists.md` |
+| `nsh_base` DataTable | 双向虚拟化表格 | `crates/nsh-base/src/lib.rs:432`；`docs/dev/data-table.md` |
+| `nsh_base` 其余组件 | Button、Dialog、Slider、Select、Tabs、Tree、Command、Editor 等无样式组件 | `crates/nsh-base/src/`；根 `AGENTS.md` "Layout" |
+
+### 测试与性能
+
+| API | 用途 | 位置 |
+|---|---|---|
+| `nsh test [--target X]` | headless 或真实平台跑 `*.test.tsx` | `website/docs/cli.md`；`website/docs/testing-and-trace.md` |
+| `app.screenshot(path)` | 真实平台窗口截图（headless 不绘制） | `website/docs/testing-and-trace.md` "On a real platform" |
+| `nsh_testing::Headless` | Rust 侧 headless 驱动 | `crates/nsh-testing/src/headless/mod.rs:259` |
+| `--trace` | 每次 commit 的 mount item 与耗时 | `website/docs/testing-and-trace.md` |
+| `--fps` | 每秒一行：帧率、帧各阶段耗时、commit、CPU、内存 | `website/docs/cli.md` `nsh test` 表；`website/docs/performance.md` |
+| Omarchy 文件监听 | NSH 无文件监听 API；NSH 工作区依赖 `notify = "8.2"`，本项目同用 | 根 `Cargo.toml:51` |
+
+## 六 target 差异
+
+| 项 | ios | android | macos | windows | linux | web |
+|---|---|---|---|---|---|---|
+| 视图 | UIKit | Android views | AppKit `NSView` + Core Animation | Win32，Direct2D 绘制单个 swap chain | GTK 4，GSK | DOM |
+| 文本排版 | CoreText | StaticLayout | CoreText | DirectWrite | Pango | 浏览器字体度量 |
+| 原生动画驱动 | 主线程 `CADisplayLink` | UI 线程 animator | 根视图 display link | `DwmFlush` 节拍线程 | GTK frame clock | `requestAnimationFrame` |
+| 引擎（JS + 布局）线程 | 独立引擎线程 | 独立引擎线程 | 独立引擎线程 | 独立引擎线程 | 独立引擎线程 | 页面主线程（`LocalEngine`） |
+| `nsh test --target` | 模拟器 | adb 第一台设备 | 窗口 | 窗口 | 窗口（无显示器时 xvfb） | 无头 Chrome/Edge |
+| `--fps` 读数 | 有 | 无 | 有（另有屏上监视器） | 有 | 有 | 无 |
+| 截图 | `app.screenshot` | `app.screenshot` | `app.screenshot` | `app.screenshot` | `app.screenshot` | `app.screenshot` |
+| 平台坑 | `docs/dev/pitfalls.md` "iOS, UIKit and Mac Catalyst" | "Android" | "macOS, AppKit" | "Windows, Win32" | "Linux, GTK" | "Web, browsers" |
+
+位置：`docs/dev/architecture.md`（线程与提交路径）、`docs/dev/animation.md:42`、`docs/dev/linux.md:65`、`docs/dev/windows.md:87`、`docs/dev/web.md`、`website/docs/cli.md:102`、`:146`。
+
+## 限制与 workaround
+
+| # | 限制 | 影响 | workaround | 依据 |
+|---|---|---|---|---|
+| L1 | crates.io `nsh-platform-ios 0.4.0` 引用包外文件 `../../nsh-platform-macos/src/speech.rs` | iOS 构建失败 | nsh crate 全部用 `git = "https://github.com/longbridge/nsh", tag = "v0.4.0"` | `crates/nsh-platform-ios/src/lib.rs:45`；`docs/environment.md` |
+| L2 | `nsh` 取 `adb devices` 第一台，无设备参数 | 本机连 10 台真机时会装到真机 | 独立 adb server：`ANDROID_ADB_SERVER_PORT=5039`、`adb --one-device none-usb start-server` | `crates/nsh-cli/src/android.rs:447` |
+| L3 | `--fps` 只给每秒聚合值，无逐帧数据与 p99；android、web 无读数 | CI ⑧ 的 p95/p99/掉帧率不能直接取 | T11 另做逐帧采集（Android `dumpsys gfxinfo framestats`，web CDP Tracing） | `website/docs/cli.md:146` |
+| L4 | NSH 无独立合成线程 API；原生动画图在各平台主线程 / UI 线程的帧时钟上求值，与引擎线程（JS、布局）分离；web 二者同在页面主线程 | §9「动画在 compositor/render 线程」按「原生动画图，不经引擎线程」实现 | 动画只绑可绑定属性，不逐帧写 signal | `docs/dev/animation.md:42`；`docs/dev/architecture.md` |
+| L5 | 真实平台测试中，平台每显示一帧，app 的手动时钟前进 1/60 s | 测试内时间按 60Hz 推进 | 帧耗时用平台帧时钟实测，不用 app 时钟 | `website/docs/testing-and-trace.md` "On a real platform" |
+| L6 | Omarchy 为 QEMU 虚机，virtio GPU 无 3D，EGL 渲染器 llvmpipe（软件渲染），默认 74.99Hz | 帧预算在软件渲染下测 | 测前 `hyprctl eval` 设 60Hz；超预算记入本表，不改架构 | `docs/environment.md` |
+| L7 | `Registry::register` 只按类型名导出，无别名 | 合并后原名不能在 Rust 注册表另行导出 | 原名用 TSX 别名导出（TASKS A5） | `crates/nsh-core/src/element/component.rs:745` |
+| L8 | TSX 无通用换主题 API | 主题切换器不能只写 TSX | Rust `set_tokens` 经本项目 `#[module]` 暴露 | `crates/nsh-core/src/element/ambient.rs:341` |
