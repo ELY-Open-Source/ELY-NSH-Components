@@ -263,3 +263,17 @@ fn frame(seen: &Seen, id: NodeId) -> Bounds<Points> {
         _ => None,
     }).unwrap()
 }
+mod rich_text_editor;
+mod markdown_editor;
+mod code_editor;
+mod mention_input;
+mod color_picker;
+mod curve_editor;
+mod formula_input;
+mod slash_menu;
+mod find_replace;
+mod whiteboard_canvas;
+mod node_editor;
+mod spreadsheet_grid;
+mod terminal_view;
+mod emoji_picker;

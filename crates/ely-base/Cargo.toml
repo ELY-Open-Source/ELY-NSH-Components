@@ -10,7 +10,7 @@ workspace = true
 
 [dependencies]
 nsh-core.workspace = true
-nsh-base.workspace = true
+nsh-base = { workspace = true, features = ["emoji-picker"] }
 log.workspace = true
 qrcode.workspace = true
 barcoders.workspace = true

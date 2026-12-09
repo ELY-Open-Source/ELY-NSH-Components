@@ -103,6 +103,32 @@ pub enum IconGlyph {
     Grid,
     /// Attach: a clip.
     Attach,
+    /// Take back the last change.
+    Undo,
+    /// Do again what was taken back.
+    Redo,
+    /// Select and move.
+    Pointer,
+    /// Draw freehand.
+    Pen,
+    /// A straight line.
+    Line,
+    /// A rectangle.
+    Rect,
+    /// An ellipse.
+    Ellipse,
+    /// Set text.
+    Type,
+    /// Rub out.
+    Eraser,
+    /// Match letter case.
+    Case,
+    /// Match whole words.
+    Word,
+    /// A pattern.
+    Regex,
+    /// Pick a color off the screen.
+    Eyedropper,
 }
 
 /// The color of an [`Icon`]; `current` is the zero value.
@@ -192,6 +218,19 @@ fn shape(glyph: IconGlyph) -> (&'static str, &'static str) {
         IconGlyph::Minus => ("M5 12H19", ""),
         IconGlyph::Grid => ("M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z", ""),
         IconGlyph::Attach => ("M16 7V16A4 4 0 0 1 8 16V6A2.5 2.5 0 0 1 13 6V15A1 1 0 0 1 11 15V8", ""),
+        IconGlyph::Undo => ("M9 14L4 9L9 4M4 9H15A5 5 0 0 1 15 19H11", ""),
+        IconGlyph::Redo => ("M15 14L20 9L15 4M20 9H9A5 5 0 0 0 9 19H13", ""),
+        IconGlyph::Pointer => ("M5 3L19 12L12 13.5L9 20Z", ""),
+        IconGlyph::Pen => ("M4 20L5 15L16 4L20 8L9 19ZM14 6L18 10", ""),
+        IconGlyph::Line => ("M5 19L19 5", ""),
+        IconGlyph::Rect => ("M4 6H20V18H4Z", ""),
+        IconGlyph::Ellipse => ("M3 12A9 6 0 1 0 21 12A9 6 0 1 0 3 12Z", ""),
+        IconGlyph::Type => ("M5 6V4H19V6M12 4V20M9 20H15", ""),
+        IconGlyph::Eraser => ("M8 20H20M3 15L13 5L20 12L12 20H8ZM8 10L15 17", ""),
+        IconGlyph::Case => ("M2 19L7 5L12 19M4 14H10M14 12H20V19H14Z", ""),
+        IconGlyph::Word => ("M3 6V18M21 6V18M7 15H17", ""),
+        IconGlyph::Regex => ("M17 3V11M13.5 5L20.5 9M13.5 9L20.5 5M4 17H8V21H4Z", ""),
+        IconGlyph::Eyedropper => ("M14 4L20 10M17 7L6 18L4 20M6 18H9L18 9M15 6L6 15V18", ""),
     }
 }
 

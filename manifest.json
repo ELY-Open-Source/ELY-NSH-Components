@@ -3731,10 +3731,13 @@
   "name": "RichTextEditor",
   "zh": "富文本编辑器",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/rich_text_editor.rs",
+  "dependencies": [
+   "0059",
+   "0062"
+  ],
+  "demo": "gallery/demos/RichTextEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/rich_text_editor.rs",
   "aliasOf": null
  },
  {
@@ -3742,10 +3745,13 @@
   "name": "MarkdownEditor",
   "zh": "Markdown 编辑器",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/markdown_editor.rs",
+  "dependencies": [
+   "0033",
+   "0059"
+  ],
+  "demo": "gallery/demos/MarkdownEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/markdown_editor.rs",
   "aliasOf": null
  },
  {
@@ -3753,10 +3759,14 @@
   "name": "CodeEditor",
   "zh": "代码编辑器",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/code_editor.rs",
+  "dependencies": [
+   "0008",
+   "0059",
+   "0108"
+  ],
+  "demo": "gallery/demos/CodeEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/code_editor.rs",
   "aliasOf": null
  },
  {
@@ -3764,10 +3774,13 @@
   "name": "MentionInput",
   "zh": "提及输入",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/mention_input.rs",
+  "dependencies": [
+   "0059",
+   "0062"
+  ],
+  "demo": "gallery/demos/MentionInput.tsx",
+  "test": "crates/ely-ui/tests/ui/mention_input.rs",
   "aliasOf": null
  },
  {
@@ -3775,10 +3788,14 @@
   "name": "EmojiPicker",
   "zh": "表情选择",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/emoji_picker.rs",
+  "dependencies": [
+   "0059",
+   "0062",
+   "0090"
+  ],
+  "demo": "gallery/demos/EmojiPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/emoji_picker.rs",
   "aliasOf": null
  },
  {
@@ -3786,10 +3803,15 @@
   "name": "ColorPicker",
   "zh": "颜色选择器",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/color_picker.rs",
+  "dependencies": [
+   "0033",
+   "0059",
+   "0062",
+   "0090"
+  ],
+  "demo": "gallery/demos/ColorPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/color_picker.rs",
   "aliasOf": null
  },
  {
@@ -3797,10 +3819,15 @@
   "name": "CurveEditor",
   "zh": "曲线编辑器",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/curve_editor.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0059",
+   "0062"
+  ],
+  "demo": "gallery/demos/CurveEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/curve_editor.rs",
   "aliasOf": null
  },
  {
@@ -3808,10 +3835,14 @@
   "name": "FormulaInput",
   "zh": "公式输入",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/formula_input.rs",
+  "dependencies": [
+   "0059",
+   "0062",
+   "0090"
+  ],
+  "demo": "gallery/demos/FormulaInput.tsx",
+  "test": "crates/ely-ui/tests/ui/formula_input.rs",
   "aliasOf": null
  },
  {
@@ -3819,10 +3850,14 @@
   "name": "SlashMenu",
   "zh": "斜杠命令菜单",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/slash_menu.rs",
+  "dependencies": [
+   "0059",
+   "0062",
+   "0090"
+  ],
+  "demo": "gallery/demos/SlashMenu.tsx",
+  "test": "crates/ely-ui/tests/ui/slash_menu.rs",
   "aliasOf": null
  },
  {
@@ -3830,10 +3865,15 @@
   "name": "FindReplace",
   "zh": "查找替换",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/find_replace.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/FindReplace.tsx",
+  "test": "crates/ely-ui/tests/ui/find_replace.rs",
   "aliasOf": null
  },
  {
@@ -3841,10 +3881,16 @@
   "name": "WhiteboardCanvas",
   "zh": "白板画布",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/whiteboard_canvas.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0059",
+   "0062",
+   "0090"
+  ],
+  "demo": "gallery/demos/WhiteboardCanvas.tsx",
+  "test": "crates/ely-ui/tests/ui/whiteboard_canvas.rs",
   "aliasOf": null
  },
  {
@@ -3852,10 +3898,14 @@
   "name": "NodeEditor",
   "zh": "节点编辑器",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/node_editor.rs",
+  "dependencies": [
+   "0002",
+   "0059",
+   "0062"
+  ],
+  "demo": "gallery/demos/NodeEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/node_editor.rs",
   "aliasOf": null
  },
  {
@@ -3863,10 +3913,13 @@
   "name": "SpreadsheetGrid",
   "zh": "电子表格网格",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/spreadsheet_grid.rs",
+  "dependencies": [
+   "0059",
+   "0062"
+  ],
+  "demo": "gallery/demos/SpreadsheetGrid.tsx",
+  "test": "crates/ely-ui/tests/ui/spreadsheet_grid.rs",
   "aliasOf": null
  },
  {
@@ -3874,10 +3927,15 @@
   "name": "TerminalView",
   "zh": "终端视图",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/terminal_view.rs",
+  "dependencies": [
+   "0002",
+   "0008",
+   "0059",
+   "0108"
+  ],
+  "demo": "gallery/demos/TerminalView.tsx",
+  "test": "crates/ely-ui/tests/ui/terminal_view.rs",
   "aliasOf": null
  },
  {
