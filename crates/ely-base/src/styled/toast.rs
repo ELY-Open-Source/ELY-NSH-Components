@@ -25,6 +25,8 @@ pub enum ToastVariant {
     Ink,
     /// Card in a hairline frame, ink countdown.
     Outline,
+    /// Alias 0193 Snackbar: one ink line at the bottom centre: the message in `title`, its action, no dismiss key.
+    Snack,
 }
 
 /// The props of [`Toast`].
@@ -64,7 +66,8 @@ const LIFE: f32 = motion::HOLD * 4.0;
 /// A notice read out as it shows; it rises over `BASE`, its rule drains over its life, it fades out over `BASE`.
 #[component]
 pub fn Toast(props: ToastProps, cx: Scope<ToastEvent>) -> impl IntoElement {
-    let ink = move || props.variant.get() == ToastVariant::Ink;
+    let ink = move || props.variant.get() != ToastVariant::Outline;
+    let snack = move || props.variant.get() == ToastVariant::Snack;
     let status = signal(None::<ToastTransitionStatus>);
     let (life, round) = (animated_value(1.0), signal(0_u32));
     let close = move || {
@@ -105,7 +108,7 @@ pub fn Toast(props: ToastProps, cx: Scope<ToastEvent>) -> impl IntoElement {
             .transition()
             .duration(duration(motion::BASE))
             .ease_bezier(x1, y1, x2, y2)
-            .w(space::S9 * 5.0)
+            .w(move || if snack() { space::S9 * 7.0 } else { space::S9 * 5.0 })
             .rounded(radius::MICRO)
             .border(stroke::BORDER)
             .border_color(color::foreground)
@@ -123,7 +126,7 @@ pub fn Toast(props: ToastProps, cx: Scope<ToastEvent>) -> impl IntoElement {
                             .flex_shrink(1.0)
                             .gap(space::S1)
                             .child(typeset(text(props.title), text::LABEL).text_color(move || if ink() { color::inverse_foreground() } else { color::foreground() }))
-                            .child(typeset(text(props.body), text::BODY).text_color(move || if ink() { color::inverse_foreground() } else { color::muted_foreground() })),
+                            .child(typeset(text(props.body), text::BODY).text_color(move || if ink() { color::inverse_foreground() } else { color::muted_foreground() }).style_when(move || props.body.with(|b| b.is_empty()), |s| s.hidden())),
                     )
                     .child(dynamic(move || {
                         (!props.action.with(|a| a.is_empty())).then(|| {
@@ -133,10 +136,10 @@ pub fn Toast(props: ToastProps, cx: Scope<ToastEvent>) -> impl IntoElement {
                             })
                         })
                     }))
-                    .child(icon_button().glyph(IconGlyph::Close).label(props.dismiss).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(close)),
+                    .child(view().style_when(snack, |s| s.hidden()).child(icon_button().glyph(IconGlyph::Close).label(props.dismiss).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(close))),
             )
             .child(view().w_full().h(stroke::BORDER).bg(move || if ink() { color::inverse_accent() } else { color::foreground() }).origin_left().bind_transform(TransformKind::ScaleX, &life))
     };
     let shown = computed(move || status.get().is_some());
-    dynamic(move || shown.get().then(|| nsh_base::toast_stack().placement(Anchor::BottomRight).p(space::S4).child(card())))
+    dynamic(move || shown.get().then(|| nsh_base::toast_stack().placement(move || if snack() { Anchor::BottomCenter } else { Anchor::BottomRight }).p(space::S4).child(card())))
 }

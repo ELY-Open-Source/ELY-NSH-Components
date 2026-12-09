@@ -55,38 +55,11 @@ fn width(size: Size) -> f32 {
 /// A modal panel: a hatched backdrop, a title bar with a status dot, and the body; fades in unless motion is reduced.
 #[component]
 pub fn Dialog(props: DialogProps, cx: Scope<DialogEvent>) -> impl IntoElement {
-    let area = signal((0.0_f32, 0.0_f32));
-    let paint = |c: AdaptiveColor| nsh_core::prelude::color(c);
     let title = text::TITLE;
     when(
         move || props.open.get(),
         move || {
-            let backdrop = canvas(move || {
-                let (w, h) = area.get();
-                let step = hatch::PITCH.0;
-                let mut p = Painter::new()
-                    .fill_color(paint(color::background()))
-                    .fill_rect(0.0, 0.0, w, h)
-                    .stroke_color(paint(color::hatch()))
-                    .line_width(hatch::STROKE.0)
-                    .begin_path();
-                let mut x = -h;
-                while x < w {
-                    p = p.move_to(x, h).line_to(x + h, 0.0);
-                    x += step;
-                }
-                p.stroke()
-            })
-            .absolute()
-            .inset(space::S0)
-            .on_layout(move |frame: &Bounds<Points>| {
-                area.set((frame.size.width.0, frame.size.height.0))
-            })
-            .hit_slop(move || {
-                let (w, h) = area.get();
-                touch_slop(nsh_core::Size::new(px(w), px(h)))
-            })
-            .on_press(move || cx.emit(DialogEvent::Close));
+            let backdrop = hatched().on_press(move || cx.emit(DialogEvent::Close));
             let dot = view().size(icon_dot()).rounded(radius::PILL).bg(move || {
                 match props.variant.get() {
                     DialogVariant::Outline => color::foreground(),
@@ -144,6 +117,35 @@ pub fn Dialog(props: DialogProps, cx: Scope<DialogEvent>) -> impl IntoElement {
                 .child(layer)
         },
     )
+}
+
+/// The hatched backdrop of a modal layer, filling its parent and taking presses across it (image 10 hatching).
+pub(crate) fn hatched() -> CanvasView {
+    let area = signal((0.0_f32, 0.0_f32));
+    let paint = |c: AdaptiveColor| nsh_core::prelude::color(c);
+    canvas(move || {
+        let (w, h) = area.get();
+        let step = hatch::PITCH.0;
+        let mut p = Painter::new()
+            .fill_color(paint(color::background()))
+            .fill_rect(0.0, 0.0, w, h)
+            .stroke_color(paint(color::hatch()))
+            .line_width(hatch::STROKE.0)
+            .begin_path();
+        let mut x = -h;
+        while x < w {
+            p = p.move_to(x, h).line_to(x + h, 0.0);
+            x += step;
+        }
+        p.stroke()
+    })
+    .absolute()
+    .inset(space::S0)
+    .on_layout(move |frame: &Bounds<Points>| area.set((frame.size.width.0, frame.size.height.0)))
+    .hit_slop(move || {
+        let (w, h) = area.get();
+        touch_slop(nsh_core::Size::new(px(w), px(h)))
+    })
 }
 
 /// The title bar's status dot (image 2 panel headers).

@@ -1819,7 +1819,8 @@
   "source": "crates/ely-base/src/styled/validation_summary.rs",
   "dependencies": [
    "0059",
-   "0090"
+   "0090",
+   "0192"
   ],
   "demo": "gallery/demos/ValidationSummary.tsx",
   "test": "crates/ely-ui/tests/ui/validation_summary.rs",
@@ -2653,10 +2654,13 @@
   "name": "AlertDialog",
   "zh": "确认对话框",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/alert_dialog.rs",
+  "dependencies": [
+   "0001",
+   "0059"
+  ],
+  "demo": "gallery/demos/AlertDialog.tsx",
+  "test": "crates/ely-ui/tests/ui/alert_dialog.rs",
   "aliasOf": null
  },
  {
@@ -2664,10 +2668,13 @@
   "name": "Drawer",
   "zh": "抽屉",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/drawer.rs",
+  "dependencies": [
+   "0002",
+   "0059"
+  ],
+  "demo": "gallery/demos/Drawer.tsx",
+  "test": "crates/ely-ui/tests/ui/drawer.rs",
   "aliasOf": null
  },
  {
@@ -2675,21 +2682,30 @@
   "name": "Sheet",
   "zh": "底部面板",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-base/src/styled/drawer.rs",
+  "dependencies": [
+   "0002",
+   "0059"
+  ],
+  "demo": "gallery/demos/Drawer.tsx",
+  "test": "crates/ely-ui/tests/ui/drawer.rs",
+  "aliasOf": {
+   "number": "0183",
+   "name": "Drawer",
+   "variant": "bottom"
+  }
  },
  {
   "number": "0185",
   "name": "ActionSheet",
   "zh": "操作表",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/action_sheet.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/ActionSheet.tsx",
+  "test": "crates/ely-ui/tests/ui/action_sheet.rs",
   "aliasOf": null
  },
  {
@@ -2697,10 +2713,14 @@
   "name": "Popover",
   "zh": "弹出框",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/popover.rs",
+  "dependencies": [
+   "0002",
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/Popover.tsx",
+  "test": "crates/ely-ui/tests/ui/popover.rs",
   "aliasOf": null
  },
  {
@@ -2708,10 +2728,12 @@
   "name": "HoverCard",
   "zh": "悬停卡片",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/hover_card.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/HoverCard.tsx",
+  "test": "crates/ely-ui/tests/ui/hover_card.rs",
   "aliasOf": null
  },
  {
@@ -2719,10 +2741,15 @@
   "name": "Lightbox",
   "zh": "灯箱",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/lightbox.rs",
+  "dependencies": [
+   "0002",
+   "0059",
+   "0062",
+   "0087"
+  ],
+  "demo": "gallery/demos/Lightbox.tsx",
+  "test": "crates/ely-ui/tests/ui/lightbox.rs",
   "aliasOf": null
  },
  {
@@ -2730,10 +2757,14 @@
   "name": "FullscreenModal",
   "zh": "全屏模态",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/fullscreen_modal.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0059"
+  ],
+  "demo": "gallery/demos/FullscreenModal.tsx",
+  "test": "crates/ely-ui/tests/ui/fullscreen_modal.rs",
   "aliasOf": null
  },
  {
@@ -2741,10 +2772,14 @@
   "name": "Notification",
   "zh": "通知",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/notification.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0059"
+  ],
+  "demo": "gallery/demos/Notification.tsx",
+  "test": "crates/ely-ui/tests/ui/notification.rs",
   "aliasOf": null
  },
  {
@@ -2752,10 +2787,15 @@
   "name": "NotificationCenter",
   "zh": "通知中心",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/notification_center.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0090",
+   "0190"
+  ],
+  "demo": "gallery/demos/NotificationCenter.tsx",
+  "test": "crates/ely-ui/tests/ui/notification_center.rs",
   "aliasOf": null
  },
  {
@@ -2763,10 +2803,13 @@
   "name": "Banner",
   "zh": "横幅",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/banner.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/Banner.tsx",
+  "test": "crates/ely-ui/tests/ui/banner.rs",
   "aliasOf": null
  },
  {
@@ -2774,21 +2817,32 @@
   "name": "Snackbar",
   "zh": "底部提示条",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-base/src/styled/toast.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0059"
+  ],
+  "demo": "gallery/demos/Toast.tsx",
+  "test": "crates/ely-ui/tests/ui/toast.rs",
+  "aliasOf": {
+   "number": "0082",
+   "name": "Toast",
+   "variant": "snack"
+  }
  },
  {
   "number": "0194",
   "name": "Coachmark",
   "zh": "新手引导",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/coachmark.rs",
+  "dependencies": [
+   "0001",
+   "0059"
+  ],
+  "demo": "gallery/demos/Coachmark.tsx",
+  "test": "crates/ely-ui/tests/ui/coachmark.rs",
   "aliasOf": null
  },
  {
@@ -2796,10 +2850,13 @@
   "name": "Tour",
   "zh": "产品导览",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/tour.rs",
+  "dependencies": [
+   "0001",
+   "0059"
+  ],
+  "demo": "gallery/demos/Tour.tsx",
+  "test": "crates/ely-ui/tests/ui/tour.rs",
   "aliasOf": null
  },
  {
@@ -2807,10 +2864,13 @@
   "name": "Callout",
   "zh": "标注气泡",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/callout.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/Callout.tsx",
+  "test": "crates/ely-ui/tests/ui/callout.rs",
   "aliasOf": null
  },
  {
@@ -2818,10 +2878,14 @@
   "name": "InlineConfirm",
   "zh": "行内确认",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/inline_confirm.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/InlineConfirm.tsx",
+  "test": "crates/ely-ui/tests/ui/inline_confirm.rs",
   "aliasOf": null
  },
  {
@@ -2829,10 +2893,14 @@
   "name": "Overlay",
   "zh": "遮罩层",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/overlay.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0076"
+  ],
+  "demo": "gallery/demos/Overlay.tsx",
+  "test": "crates/ely-ui/tests/ui/overlay.rs",
   "aliasOf": null
  },
  {
