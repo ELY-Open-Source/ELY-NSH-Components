@@ -195,6 +195,8 @@ pub mod motion {
     pub const HOLD: f32 = 1200.0;
     /// 图6 CODER_AGENT 同心脉冲、VOICEMODEORB；图2 HOLD TIMEOUT 1200ms（R3）
     pub const PULSE: f32 = 1200.0;
+    /// 图7 0369 KLINEPANEL 十字线时间 14:32:00，时:分:秒，秒为最小刻度
+    pub const TICK: f32 = 1000.0;
     /// 图4 CROSSFADER CURVE: LINEAR
     pub const LINEAR: Easing = Easing::Linear;
     /// 图2 HOLDBUTTON PROGRESSIVE SEGMENTS；图6 CONTEXTWINDOWMETER 分段

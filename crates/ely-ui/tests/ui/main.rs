@@ -1,11 +1,15 @@
 //! The `ely/ui` set run headless: a module per component, plus themes and conventions.
 
+mod blockquote;
 mod button;
 mod button_group;
+mod caption;
 mod cascader;
 mod checkbox;
 mod checkbox_group;
 mod chip_select;
+mod code;
+mod code_block;
 mod color_swatch_picker;
 mod combobox;
 mod conventions;
@@ -14,18 +18,25 @@ mod data_table;
 mod dialog;
 mod fader;
 mod h_stack;
+mod heading;
+mod highlight;
 mod hold_button;
 mod icon;
 mod icon_button;
 mod icon_picker;
 mod inline_edit;
 mod input_affix;
+mod kbd;
 mod key_cap;
 mod knob;
+mod label;
+mod link;
 mod list_box;
 mod loading_button;
 mod masked_input;
+mod mono_readout;
 mod multi_select;
+mod number_display;
 mod number_field;
 mod open_orders_table;
 mod oscilloscope;
@@ -35,6 +46,7 @@ mod position_close_dialog;
 mod power_toggle;
 mod radio_group;
 mod rating;
+mod relative_time;
 mod rocker_switch;
 mod scrubbable_number;
 mod search_field;
@@ -54,6 +66,7 @@ mod trading_hotkey_bar;
 mod transfer_list;
 mod tree_select;
 mod tri_state_checkbox;
+mod truncate;
 
 use std::sync::{Arc, Mutex};
 

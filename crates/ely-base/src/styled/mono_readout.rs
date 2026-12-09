@@ -1,0 +1,107 @@
+//! 0072 MonoReadout: an instrument readout in fixed-width digits over unlit 8 segments, framed with its label and unit (reference image 4 LCD readouts, image 5 0344 frequency field).
+
+use nsh_core::prelude::*;
+
+use crate::{
+    Size,
+    styled::{text::typeset, text_field::caption},
+    tokens::{TypeStyle, color, radius, space, stroke, text},
+};
+
+/// The look of a [`MonoReadout`]; `lcd` is the zero value.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+pub enum MonoReadoutVariant {
+    /// Ink window, lit digits over ghost segments (image 4 LCD).
+    #[default]
+    Lcd,
+    /// Hairline frame on the page, ghost segments in the border ink.
+    Frame,
+}
+
+/// The props of [`MonoReadout`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct MonoReadoutProps {
+    /// What it measures, above the window.
+    pub label: Prop<SharedString>,
+    /// The reading, as it should show: digits, a sign, a point.
+    #[prop(default)]
+    pub value: Prop<SharedString>,
+    /// The unit after the reading; empty shows none.
+    #[prop(default)]
+    pub unit: Prop<SharedString>,
+    /// How many places the window holds; the reading is right-aligned in it.
+    #[prop(default = 6)]
+    pub places: Prop<u32>,
+    /// The look.
+    #[prop(default)]
+    pub variant: Prop<MonoReadoutVariant>,
+    /// The digit type: 28, 20 or 40 pt.
+    #[prop(default)]
+    pub size: Prop<Size>,
+}
+
+/// The digit type at `size`, always the mono face.
+fn face(size: Size) -> TypeStyle {
+    match size {
+        Size::Small => TypeStyle { upper: false, ..text::LEAD },
+        Size::Default => text::READOUT,
+        Size::Large => TypeStyle { font: text::READOUT.font, ..text::READOUT_XL },
+    }
+}
+
+/// The ghost: an 8 for each digit of `value` padded to `places`, keeping its points.
+fn ghost(value: &str, places: usize) -> String {
+    let lit: String = value.chars().map(|c| if c == '.' || c == ':' { c } else { '8' }).collect();
+    let pad = places.saturating_sub(lit.chars().filter(|c| *c != '.' && *c != ':').count());
+    format!("{}{}", "8".repeat(pad), lit)
+}
+
+/// A readout; screen readers hear the label, reading and unit.
+#[component]
+pub fn MonoReadout(props: MonoReadoutProps) -> impl IntoElement {
+    let lcd = move || props.variant.get() == MonoReadoutVariant::Lcd;
+    let style = move || face(props.size.get());
+    let digits = move |content: Box<dyn Fn() -> SharedString>, lit: bool| {
+        text(content)
+            .font_family(move || style().font)
+            .font_weight(FontWeight(text::READOUT.weight))
+            .text_size(move || style().size)
+            .line_height(move || style().line_height)
+            .number_of_lines(1)
+            .text_right()
+            .text_color(move || match (lit, lcd()) {
+                (true, true) => color::inverse_accent(),
+                (true, false) => color::foreground(),
+                (false, true) => color::inverse_line(),
+                (false, false) => color::border(),
+            })
+    };
+    view()
+        .gap(space::S1)
+        .items_start()
+        .accessible(true)
+        .label(move || SharedString::from(format!("{} {} {}", props.label.get(), props.value.get(), props.unit.get()).trim().to_string()))
+        .child(caption(text(props.label).number_of_lines(1)))
+        .child(
+            view()
+                .flex_row()
+                .items_end()
+                .gap(space::S2)
+                .px(space::S3)
+                .py(space::S1)
+                .rounded(radius::MICRO)
+                .border(stroke::BORDER)
+                .border_color(move || if lcd() { color::inverse() } else { color::foreground() })
+                .bg(move || if lcd() { color::inverse() } else { color::card() })
+                .accessibility_elements_hidden(true)
+                .child(
+                    view()
+                        .relative()
+                        .child(digits(Box::new(move || SharedString::from(props.value.with(|v| ghost(v, props.places.get() as usize)))), false))
+                        .child(view().absolute().right(space::S0).top(space::S0).child(digits(Box::new(move || props.value.get()), true))),
+                )
+                .child(dynamic(move || {
+                    (!props.unit.with(|u| u.is_empty())).then(|| typeset(text(props.unit), text::LABEL).pb(space::S1).text_color(move || if lcd() { color::inverse_foreground() } else { color::muted_foreground() }))
+                })),
+        )
+}

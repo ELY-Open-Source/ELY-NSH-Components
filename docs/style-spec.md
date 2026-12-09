@@ -202,6 +202,7 @@
 | `motion.duration.emphasis` | 480 | 图2 HOLD TIMEOUT 1200ms（R3） |
 | `motion.duration.hold` | 1200 | 图2 HOLD TIMEOUT: 1200ms |
 | `motion.duration.pulse` | 1200 | 图6 CODER_AGENT 同心脉冲、VOICEMODEORB；图2 HOLD TIMEOUT 1200ms（R3） |
+| `motion.duration.tick` | 1000 | 图7 0369 KLINEPANEL 十字线时间 14:32:00，时:分:秒，秒为最小刻度 |
 
 | token | 值 | 来源 |
 |---|---|---|

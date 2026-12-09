@@ -2,7 +2,7 @@
 
 use nsh_core::prelude::*;
 
-use crate::tokens::{self, color};
+use crate::tokens::{self, TypeStyle, color};
 
 /// The look of a [`Text`]; `body` is the zero value.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
@@ -24,6 +24,12 @@ pub struct TextProps {
     /// The look.
     #[prop(default)]
     pub variant: Prop<TextVariant>,
+}
+
+/// Sets the face, weight, size and line height of `style`, upper case when it is.
+pub(crate) fn typeset<E: Styled>(element: E, style: TypeStyle) -> E {
+    let element = element.font_family(style.font).font_weight(FontWeight(style.weight)).text_size(style.size).line_height(style.line_height);
+    if style.upper { element.uppercase() } else { element }
 }
 
 /// A run of body text, wrapped to its width.

@@ -195,7 +195,10 @@ def check_sources():
 
 
 def check_access(found):
-    base = {snake(c.name) for c in found if crate_of(c.path) == BASE_CRATE and c.interactive and access(c, set()) == []}
+    base, grown = set(), True
+    while grown:
+        more = {snake(c.name) for c in found if crate_of(c.path) == BASE_CRATE and c.interactive and access(c, base) == []}
+        grown, base = more > base, more
     failures = []
     for c in found:
         if c.interactive:
@@ -213,7 +216,7 @@ def access(c, accessible_base):
     lacks = []
     if not native and ".role(" not in text:
         lacks.append("role")
-    if "label" not in names and ".label(" not in text:
+    if "label" not in names and ".label(" not in text and ".accessibility_label(" not in text:
         lacks.append("label")
     if not native and "on_key" not in text:
         lacks.append("键盘")

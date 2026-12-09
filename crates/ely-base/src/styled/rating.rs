@@ -1,4 +1,4 @@
-//! 0054 Rating: a row of pads or rising bars that light one after another up to the chosen step (reference image 4 PADGRID, image 2 HOLDBUTTON PROGRESSIVE SEGMENTS).
+//! 0054 Rating: a row of pads or rising bars that light one after another up to the chosen step, with a dot-matrix readout (reference image 4 PADGRID, image 2 HOLDBUTTON PROGRESSIVE SEGMENTS).
 
 use nsh_core::{TransformKind, prelude::*};
 
@@ -6,8 +6,8 @@ use crate::{
     Size,
     adaptive::touch_slop,
     motion::state_transition,
-    styled::text_field::caption,
-    tokens::{color, motion, radius, space, stroke},
+    styled::{text::typeset, text_field::caption},
+    tokens::{color, motion, radius, space, stroke, text},
 };
 
 /// The look of a [`Rating`]; `pads` is the zero value.
@@ -34,6 +34,9 @@ pub struct RatingProps {
     /// What screen readers call each step: `{n}` is its number, `{total}` the count.
     #[prop(default)]
     pub step: Prop<SharedString>,
+    /// The readout after the steps: `{n}` lit of `{total}`; empty shows none.
+    #[prop(default)]
+    pub format: Prop<SharedString>,
     /// The look.
     #[prop(default)]
     pub variant: Prop<RatingVariant>,
@@ -124,12 +127,20 @@ pub fn Rating(props: RatingProps, cx: Scope<RatingEvent>) -> impl IntoElement {
                 ),
         )
     };
+    let readout = move || SharedString::from(props.format.with(|f| f.replace("{n}", &chosen.get().to_string()).replace("{total}", &props.total.get().to_string())));
     view().gap(space::S2).child(caption(text(props.label).number_of_lines(1))).child(
-        nsh_base::radio_group()
-            .accessibility_label(move || Some(props.label.get()))
+        view()
             .flex_row()
             .items_end()
-            .gap(move || if bars() { space::S1 } else { space::S2 })
-            .child(each(move || (0..props.total.get() as usize).collect::<Vec<_>>(), |i: &usize| *i, step)),
+            .gap(space::S3)
+            .child(
+                nsh_base::radio_group()
+                    .accessibility_label(move || Some(props.label.get()))
+                    .flex_row()
+                    .items_end()
+                    .gap(move || if bars() { space::S1 } else { space::S2 })
+                    .child(each(move || (0..props.total.get() as usize).collect::<Vec<_>>(), |i: &usize| *i, step)),
+            )
+            .child(typeset(text(readout), text::LABEL).accessibility_elements_hidden(true).text_color(move || if disabled.get() { color::disabled() } else { color::foreground() })),
     )
 }

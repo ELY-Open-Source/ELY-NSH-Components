@@ -1,17 +1,23 @@
 //! The styled layer: the look of each component, from tokens and theme roles only.
 
+mod blockquote;
 pub(crate) mod button;
 mod button_group;
+mod caption;
 mod cascader;
 pub(crate) mod checkbox;
 mod checkbox_group;
 mod chip_select;
+mod code;
+mod code_block;
 mod color_swatch_picker;
 mod combobox;
 mod copy_button;
 mod data_table;
 mod dialog;
 mod fader;
+mod heading;
+mod highlight;
 mod hold_button;
 mod hstack;
 pub(crate) mod icon;
@@ -19,12 +25,17 @@ pub(crate) mod icon_button;
 mod icon_picker;
 mod inline_edit;
 mod input_affix;
+mod kbd;
 mod key_cap;
 mod knob;
+mod label;
+mod link;
 mod list_box;
 mod loading_button;
 mod masked_input;
+mod mono_readout;
 mod multi_select;
+mod number_display;
 pub(crate) mod number_field;
 mod oscilloscope;
 mod otp_input;
@@ -32,6 +43,7 @@ mod password_field;
 mod power_toggle;
 mod radio_group;
 mod rating;
+mod relative_time;
 mod rocker_switch;
 mod scrubbable_number;
 mod search_field;
@@ -49,13 +61,18 @@ mod toggle_chip;
 mod transfer_list;
 pub(crate) mod tree_select;
 mod tri_state_checkbox;
+mod truncate;
 
+pub use blockquote::{Blockquote, BlockquoteElement, BlockquoteProps, BlockquoteVariant, blockquote};
 pub use button::{Button, ButtonElement, ButtonEvent, ButtonProps, ButtonVariant, button};
 pub use button_group::{ButtonGroup, ButtonGroupElement, ButtonGroupEvent, ButtonGroupProps, ButtonGroupVariant, button_group};
+pub use caption::{Caption, CaptionElement, CaptionProps, CaptionVariant, caption};
 pub use cascader::{Cascader, CascaderElement, CascaderEvent, CascaderProps, cascader};
 pub use checkbox::{Checkbox, CheckboxElement, CheckboxEvent, CheckboxProps, checkbox};
 pub use checkbox_group::{CheckboxGroup, CheckboxGroupElement, CheckboxGroupEvent, CheckboxGroupProps, CheckboxGroupVariant, checkbox_group};
 pub use chip_select::{ChipSelect, ChipSelectElement, ChipSelectEvent, ChipSelectProps, ChipSelectVariant, chip_select};
+pub use code::{Code, CodeElement, CodeProps, CodeVariant, code};
+pub use code_block::{CodeBlock, CodeBlockElement, CodeBlockEvent, CodeBlockProps, CodeBlockVariant, code_block};
 pub use color_swatch_picker::{ColorSwatchPicker, ColorSwatchPickerElement, ColorSwatchPickerEvent, ColorSwatchPickerProps, ColorSwatchPickerVariant, SWATCHES, color_swatch_picker};
 pub use combobox::{Combobox, ComboboxElement, ComboboxEvent, ComboboxProps, combobox};
 pub use copy_button::{CopyButton, CopyButtonElement, CopyButtonEvent, CopyButtonProps, CopyButtonVariant, copy_button};
@@ -64,6 +81,8 @@ pub use data_table::{
 };
 pub use dialog::{Dialog, DialogElement, DialogEvent, DialogProps, DialogVariant, dialog};
 pub use fader::{Fader, FaderElement, FaderEvent, FaderProps, FaderVariant, fader};
+pub use heading::{Heading, HeadingElement, HeadingProps, HeadingVariant, heading};
+pub use highlight::{Highlight, HighlightElement, HighlightProps, HighlightVariant, highlight};
 pub use hold_button::{HoldButton, HoldButtonElement, HoldButtonEvent, HoldButtonProps, HoldButtonVariant, hold_button};
 pub use hstack::{HStack, HStackElement, HStackProps, h_stack};
 pub use icon::{Icon, IconElement, IconGlyph, IconProps, IconVariant, icon};
@@ -71,12 +90,17 @@ pub use icon_button::{IconButton, IconButtonElement, IconButtonEvent, IconButton
 pub use icon_picker::{GLYPHS, IconPicker, IconPickerElement, IconPickerEvent, IconPickerProps, icon_picker};
 pub use inline_edit::{InlineEdit, InlineEditElement, InlineEditEvent, InlineEditProps, InlineEditVariant, inline_edit};
 pub use input_affix::{InputAffix, InputAffixElement, InputAffixEvent, InputAffixProps, input_affix};
+pub use kbd::{Kbd, KbdElement, KbdProps, KbdVariant, kbd};
 pub use key_cap::{KeyCap, KeyCapElement, KeyCapEvent, KeyCapProps, KeyCapVariant, key_cap};
 pub use knob::{Knob, KnobElement, KnobEvent, KnobProps, KnobVariant, knob};
+pub use label::{Label, LabelElement, LabelProps, label};
+pub use link::{Link, LinkElement, LinkEvent, LinkProps, LinkVariant, link};
 pub use list_box::{ListBox, ListBoxElement, ListBoxEvent, ListBoxProps, ListBoxVariant, list_box};
 pub use loading_button::{LoadingButton, LoadingButtonElement, LoadingButtonEvent, LoadingButtonProps, LoadingButtonVariant, loading_button};
 pub use masked_input::{MaskedInput, MaskedInputElement, MaskedInputEvent, MaskedInputProps, masked_input};
+pub use mono_readout::{MonoReadout, MonoReadoutElement, MonoReadoutProps, MonoReadoutVariant, mono_readout};
 pub use multi_select::{MultiSelect, MultiSelectElement, MultiSelectEvent, MultiSelectProps, multi_select};
+pub use number_display::{NumberDisplay, NumberDisplayElement, NumberDisplayProps, NumberDisplayVariant, number_display};
 pub use number_field::{NumberField, NumberFieldElement, NumberFieldEvent, NumberFieldProps, NumberFieldVariant, NumberRange, number_field};
 pub use oscilloscope::{
     Oscilloscope, OscilloscopeElement, OscilloscopeProps, OscilloscopeVariant, oscilloscope,
@@ -86,6 +110,7 @@ pub use password_field::{PasswordField, PasswordFieldElement, PasswordFieldEvent
 pub use power_toggle::{PowerToggle, PowerToggleElement, PowerToggleEvent, PowerToggleProps, power_toggle};
 pub use radio_group::{RadioGroup, RadioGroupElement, RadioGroupEvent, RadioGroupProps, RadioGroupVariant, radio_group};
 pub use rating::{Rating, RatingElement, RatingEvent, RatingProps, RatingVariant, rating};
+pub use relative_time::{RelativeTime, RelativeTimeElement, RelativeTimeProps, RelativeTimeVariant, relative_time};
 pub use rocker_switch::{RockerSwitch, RockerSwitchElement, RockerSwitchEvent, RockerSwitchProps, RockerSwitchVariant, rocker_switch};
 pub use scrubbable_number::{ScrubbableNumber, ScrubbableNumberElement, ScrubbableNumberEvent, ScrubbableNumberProps, scrubbable_number};
 pub use search_field::{SearchField, SearchFieldElement, SearchFieldEvent, SearchFieldProps, SearchFieldVariant, search_field};
@@ -103,3 +128,4 @@ pub use toggle_chip::{ToggleChip, ToggleChipElement, ToggleChipEvent, ToggleChip
 pub use transfer_list::{TransferList, TransferListElement, TransferListEvent, TransferListProps, TransferListWords, transfer_list};
 pub use tree_select::{TreeSelect, TreeSelectElement, TreeSelectEvent, TreeSelectProps, tree_select};
 pub use tri_state_checkbox::{TriStateCheckbox, TriStateCheckboxElement, TriStateCheckboxEvent, TriStateCheckboxProps, tri_state_checkbox};
+pub use truncate::{Truncate, TruncateElement, TruncateEvent, TruncateProps, truncate};

@@ -35,6 +35,7 @@
 - A29 T17：ListBox 用 `nsh_base::tree()` 实现，分组标题为禁用的展开文件夹（NSH 无独立 ListBox）；NativeSelect 0028 为 Select `native` 变体，RadioCard 0032 为 RadioGroup `card` 变体；TreeSelect 的方向键只移动光标，按叶子行内容或 Return/双击才选定，重开时展开所选叶子的上级（`default_expanded`）（tree 的 `onSelectedChange` 不区分按压与方向键，见 L21）；`SelectItem`、`TreeItem` 由 `ely_base` 重导出；扫描器把「调用持有元素的局部闭包」计入调用处的渲染树。
 - A30 T18：CheckCard 0045 与 CheckboxGroup 结构相似 0.88，并为 CheckboxGroup `card` 变体并以别名导出；为守住 8 个 props，选中计数文案由 demo 显示，组件头部只画逐项点亮的格条；RockerSwitch 用 `nsh_base::switch`（角色 switch），PowerToggle 与 ToggleChip 用 `nsh_base::toggle`（按下态）；Switch/RockerSwitch 的滑块用 `translate_x` + `transition_transform`（NSH 的 track/thumb 只收样式，不收 animated value）。
 - A31 T19：Stepper 0050、CurrencyInput 0055、PercentInput 0056、UnitInput 0057 并为 NumberField 变体，RangeSlider 0052、VerticalSlider 0053 并为 Slider 变体，均以别名导出；范围与步长合成 `NumberRange` 对象以守住 8 个 props；`nsh_base::number_input` 的加减键对读屏隐藏且不可聚焦、值由组件夹在 min/max 内，故 writer 的 number.increase/decrease/error、stepper.increase/decrease 未用；UnitInput 单位键的读屏名由 label + 当前单位拼成，unit.unit_label 未用；Rating 用 `nsh_base::radio_group`，每格读屏名取 `{n} OF {total}` 模板；ScrubbableNumber 复用 `behavior::dial::Dial`（原生拖动 + 键盘 + Adjustable）；Slider 轨道在触控端扩到 44pt。
+- A32 T20：copy.ts 已有 `link`、`number` 键，0066 Link 与 0070 NumberDisplay 的文案改放 `textlink`、`numdisplay`（正文原样）；新 token `motion.tick` 1000ms 取自图7 0369 KLINEPANEL 十字线时间 14:32:00（秒为最小刻度），供 RelativeTime 每秒刷新；Rating 与 ColorSwatchPicker 结构相似 0.82，Rating 加 `format` 读数（用 writer 的 rating.value），两者语义不同不合并；RelativeTime 加 12 格进度条示当前单位走过的比例；`nsh_base::button` 无焦点事件，Link 键盘焦点用 group_focus_visible 把下划线改为 ring 色；Highlight 用嵌套 text span，整段换行；CI 第 7 项：组合可及基础组件的认定改为传递闭包（CodeBlock → CopyButton → IconButton），`.accessibility_label(` 计为 label。
 - A22 CI 第 7 项：组件引用的 `behavior::<模块>` 源码计入该组件的 role、键盘、触控检查（行为属无样式层，PRD §6）；label 以 NSH 真实方法 `.label(` 判定；行相邻的列表行用 `touch_height` 把行高撑到 44pt，代替会重叠的 hit slop。
 
 ## §0 准备
@@ -95,7 +96,8 @@
   - 完成：7 个组件文件（0045 CheckCard 为 CheckboxGroup 别名）；`python tools/gate.py 0041-0048` 门禁通过（119 TSX/帧测场景、Rust 69 UI 测试）；相似度 0 对 > 0.8；假设见 A30。
 - [x] T19 数值输入
   - 完成：4 个组件文件（0050/0055/0056/0057 为 NumberField 别名，0052/0053 为 Slider 别名）；`python tools/gate.py 0049-0058` 门禁通过（130 TSX/帧测场景、Rust 76 UI 测试）；相似度 0 对 > 0.8；假设见 A31。
-- [ ] T20 显示与排版
+- [x] T20 显示与排版
+  - 完成：13 个组件文件（0059 Text 已有）；`python tools/gate.py 0059-0072` 门禁通过（156 TSX/帧测场景、Rust UI 测试全过）；相似度 0 对 > 0.8；假设见 A32。
 - [ ] T21 反馈与状态
 - [ ] T22 媒体与图像
 - [ ] T23 布局原语
