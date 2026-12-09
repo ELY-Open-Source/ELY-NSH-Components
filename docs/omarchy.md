@@ -57,3 +57,65 @@ dark（18）：catppuccin、ethereal、everforest、gruvbox、hackerman、jade-h
 light（5）：catppuccin-latte、flexoki-light、lupine、rose-pine、white。
 
 无配色：osaka-jade 目录只有 `backgrounds/`，无 `colors.toml` 与 `alacritty.toml`。本项目把它作为读取失败、回退内置主题的实例。
+
+## 第 11 号主题 `omarchy` 的实现（T14）
+
+- 代码：`crates/ely-base/src/omarchy.rs`（解析、回退、映射、对比度修正，全平台）；`crates/ely-base/src/follow.rs`（Linux：inotify 与 hook）。
+- 识别：`$HOME/.local/state/omarchy/current` 是目录即为 Omarchy。`Themes.follow(on)` 在非 Omarchy 返回 false。
+- 解析：按 `omarchy-theme-color` 的行格式与回退链取 `background foreground accent red green lighter_background dark_foreground muted selection dark_background darker_background`；缺 `accent` 等必需色报错。
+- 明暗：`mode` → `theme_type` → `light.mode` → 背景三通道和 > 382 为 light。用 `set_color_scheme` 设为该明暗；切回内置主题时恢复跟随系统。
+
+### 角色映射
+
+| 角色 | light 主题取 | dark 主题取 |
+|---|---|---|
+| background | background | background |
+| foreground、card-foreground、popover-foreground、secondary-foreground、primary、chart-2 | foreground | foreground |
+| card、popover、secondary、ely-led-off | dark_background | lighter_background |
+| primary-foreground、accent-foreground | background | background |
+| muted | selection | selection |
+| muted-foreground、chart-3 | dark_foreground | dark_foreground |
+| accent、ring、chart-1、ely-inverse-accent | accent | accent |
+| destructive | red | red |
+| border、input | foreground | muted |
+| chart-4、ely-disabled、ely-hatch | muted | muted |
+| chart-5、ely-signal | green | green |
+| ely-inverse | foreground | darker_background |
+| ely-inverse-foreground | background | foreground |
+| ely-inverse-line | muted | lighter_background |
+
+字体与圆角沿用第 1 号主题 orthographic。
+
+### 对比度修正
+
+对比度对与阈值取自 `style/tokens.json`（由 `tools/tokens.py` 生成到 `themes.rs`）：正文 4.5、图形 3。逐对检查，不达标时保持色相与饱和度，只调 HSL 明度：
+
+1. 默认移动前景色，背离背景（与 `tools/contrast.py` `adjust` 同算法）。
+2. 若移动前景会破坏它已满足的另一对，且背景不是表面色（background、card、popover、secondary、muted），改为把背景向自身一侧加深或提亮（如浅色主题里的 ely-inverse 面板变得更暗）。
+3. 64 步内仍有不达标对即报错，回退到内置主题。
+
+23 套有配色的官方主题全部映射通过（`cargo test -p ely-base --test omarchy`）。
+
+### 回退
+
+读取或映射失败时记 `ely::theme` error 日志，应用色相最接近 `accent` 的内置主题；读不到 `accent` 时用 orthographic。osaka-jade 无配色，走此路径。
+
+### 实时更新
+
+- inotify 监听 `current/` 目录的 CLOSE_WRITE 与 MOVED_TO，事件名为 `theme.name` 时重新读取并 `set_tokens`，不重建组件树。
+- hook（用户开启）：在 `~/.config/omarchy/hooks/theme-set.d/` 新增 `90-ely-nsh-ui`，不改用户已有 hook；它把 slug 写到 `$XDG_RUNTIME_DIR/ely-nsh-ui/theme-set`，同一监听收到后重新应用。关闭时只删除该文件。
+- gallery：主题栏在 Omarchy 上多出 OMARCHY（第 11 号，中文名「Omarchy 跟随」），选它即跟随，选其他主题即关闭跟随；下方 THEME HOOK 开关。两项存入 Storage。
+
+### 实机结果（2026-12-09，Omarchy 4.5.0-3，`.omarchy/run.sh`）
+
+| 切换 | 明暗 | theme.name 写入 → 测试读到新颜色 |
+|---|---|---|
+| catppuccin | dark | 40 ms |
+| catppuccin-latte | light | 63 ms |
+| gruvbox | dark | 96 ms |
+| flexoki-light | light | 124 ms |
+| nord | dark | 90 ms |
+| rose-pine | light | 138 ms |
+| tokyo-night | dark | 94 ms |
+
+7 次全部 ≤ 500 ms；切换前按下的 `PRESSED: 1` 每次仍在；hook 文件开启后存在、关闭后删除。测量含测试轮询间隔，是上界。帧耗时随 T64/T65。

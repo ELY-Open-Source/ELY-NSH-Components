@@ -111,3 +111,6 @@
 | L13 | Omarchy 软件渲染下页面首帧可达数秒 | 默认 5 s `waitFor` 不够 | 快照等待首帧 30 s | 本项目实测 |
 | L14 | Android `app.screenshot` 只截主窗口，原生模态（Dialog）在独立窗口 | 0181、0392 的 Android 快照不含对话框 | 对话框外观以其余五个 target 快照为准；Android 上由单测核对显示与关闭 | 本项目实测 |
 | L15 | Android 模拟器长时间运行后 adb shell 无响应，`nsh test` 超时、`adb install` 失败 | 快照或帧测中断 | 结束 qemu 进程，按 `docs/environment.md` 命令重启模拟器 | 本项目实测 2026-12-09 |
+| L16 | 同步 `#[module]` 函数（非 async）里调 `set_tokens`/`set_color_scheme` 会 panic：no reactive runtime | `Themes.follow` 首次应用主题 | 首次应用放进 `CallCx::start` 启动的任务里执行 | `nsh-core` `element/reactive.rs:164`；本项目实测 |
+| L17 | 开发宿主日志只输出 `nsh*`、`js` 目标与 warn 以上，组件库 `ely::theme` 的 info 日志在 `nsh test`/`nsh run` 中不显示 | 无法从测试输出读应用内耗时日志 | Omarchy 跟随耗时改为端到端测量：脚本记录 `theme.name` 写入时间，测试记录颜色变化时刻（同机时钟） | `nsh-platform-linux` `dev.rs:39` |
+| L18 | `nsh test` 的测试 VM 不能用 `process`（报 "process is available on desktop hosts"） | 测试内无法调用 `omarchy-theme-set` | `.omarchy/run.sh` 在 shell 中切换主题，测试只等待并断言 | 本项目实测 |
