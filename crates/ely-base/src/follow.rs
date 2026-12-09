@@ -85,7 +85,6 @@ pub(crate) fn follow(on: bool, cx: CallCx<'_>) -> Result<bool, String> {
     if !on {
         return Ok(true);
     }
-    apply_current(&dir)?;
     let inotify = Inotify::init().map_err(|e| format!("inotify: {e}"))?;
     let mut watches = inotify.watches();
     let mut descriptors = vec![
@@ -114,8 +113,11 @@ pub(crate) fn follow(on: bool, cx: CallCx<'_>) -> Result<bool, String> {
     Ok(true)
 }
 
-/// Reads the watch's events until it stops, applying the theme on each switch.
+/// Applies the current theme, then reads the watch's events until it stops, applying the theme on each switch.
 async fn run(mut inotify: Inotify, dir: PathBuf, stopped: Arc<AtomicBool>) {
+    if let Err(e) = apply_current(&dir) {
+        log::error!(target: "ely::theme", "omarchy apply: {e}");
+    }
     loop {
         let read = blocking(move || {
             let mut buffer = [0; 4096];
