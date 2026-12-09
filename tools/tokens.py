@@ -207,6 +207,19 @@ def rust(tokens):
             f"    pub const PITCH: Points = {pt(hatch['pitch']['value'])};",
             f"    /// {cite(hatch['stroke'])}",
             f"    pub const STROKE: Points = {pt(hatch['stroke']['value'])};", "}"]
+    dial, scope = tokens["dial"], tokens["scope"]
+    out += ["", "/// Knobs and faders.", "pub mod dial {", "    use super::*;",
+            f"    /// {cite(dial['sweep'])}",
+            f"    pub const SWEEP_DEGREES: f32 = {float(dial['sweep']['value'])!r};",
+            f"    /// {cite(dial['tick'])}",
+            f"    pub const TICK_DEGREES: f32 = {float(dial['tick']['value'])!r};",
+            f"    /// {cite(dial['travel'])}",
+            f"    pub const TRAVEL: Points = {pt(dial['travel']['value'])};", "}",
+            "", "/// Scope graticules.", "pub mod scope {",
+            f"    /// {cite(scope['columns'])}",
+            f"    pub const COLUMNS: u32 = {scope['columns']['value']};",
+            f"    /// {cite(scope['rows'])}",
+            f"    pub const ROWS: u32 = {scope['rows']['value']};", "}"]
     motion = tokens["motion"]
     out += ["", "/// Durations in milliseconds and easings.", "pub mod motion {", "    use super::*;"]
     for k, t in motion["duration"].items():
@@ -273,7 +286,7 @@ def spec(tokens, copy):
         "## 间距与尺寸", "", copy["spec.space"], "", table(tokens["space"], "space."), "", table(tokens["size"], "size."), "",
         "## 圆角与描边", "", copy["spec.shape"], "", table(tokens["radius"], "radius."), "", table(tokens["stroke"], "stroke."), "",
         "## 图标、点阵与斜线", "", copy["spec.icon"], "", table(tokens["icon"], "icon."), "", table(tokens["dot"], "dot."), "",
-        table(tokens["hatch"], "hatch."), "",
+        table(tokens["hatch"], "hatch."), "", table(tokens["dial"], "dial."), "", table(tokens["scope"], "scope."), "",
         "## 动效", "", copy["spec.motion"], "", table(tokens["motion"]["duration"], "motion.duration."), "",
         table(tokens["motion"]["easing"], "motion.easing."), "",
         "## 外推规则", "", copy["spec.extrapolation"], "", "\n".join(rules), "",

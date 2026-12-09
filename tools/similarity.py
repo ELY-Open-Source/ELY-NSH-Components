@@ -90,8 +90,12 @@ def similar(profiles, batch=None):
 
 
 def batch_of(text):
-    first, _, last = text.partition("-")
-    return set(range(int(first), int(last or first) + 1))
+    """Numbers of `NNNN-NNNN[,NNNN…]`: ranges and single numbers, comma separated."""
+    numbers = set()
+    for part in text.split(","):
+        first, _, last = part.partition("-")
+        numbers |= set(range(int(first), int(last or first) + 1))
+    return numbers
 
 
 def main():

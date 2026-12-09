@@ -25,6 +25,8 @@
 - A17 reviewer 指定 GPT-6.2 Sol：codex 与 Pi 两条 remote-magpie 路由均报「ChatGPT 账号不支持」，改用同供应商 Pi `chatgpt/gpt-6-sol`（high）。
 - A18 PRD §2 附件名写作 `ELY-NSH组件清单-2640.txt`，仓库实际文件为 `ELY-NSH-UI-组件清单-2640.txt`（唯一清单文件），以后者为准。
 - A19 相似度与 manifest 依赖的渲染树统一由 `tools/scan`（syn）从 Rust 源码读取，基础与组合组件同一来源；组合组件的描述格式在 T44 定，生成器须产出 `docs/conventions.md`「渲染树写法」内的代码，并在生成文件中写描述哈希、CI 重生成比对（advisor T10 意见，描述读取改由生成代码等价代替）。
+- A21 组合组件所需的基础组件提前实现，随所在批次提交（HStack 随 T08，Text 0059 随 T12），T15–T43 跳过已有编号。
+- A22 CI 第 7 项：组件引用的 `behavior::<模块>` 源码计入该组件的 role、键盘、触控检查（行为属无样式层，PRD §6）；label 以 NSH 真实方法 `.label(` 判定；行相邻的列表行用 `touch_height` 把行高撑到 44pt，代替会重叠的 hit slop。
 
 ## §0 准备
 
@@ -58,6 +60,8 @@
 - [x] T11 性能采集 `tools/perf`：用 mixed 模板确认 `--fps` 输出与 p99 可得性；实现逐帧工作耗时采集（macOS/Windows/Linux/iOS/Android/web），输出 p95/p99/掉帧率 JSON。
   - reviewer 第 1 轮打回三项，移至 T64 统一修：① `--fps` 窗口为最近 120 帧，含场景前的帧，行 p95 最大值不是场景 p95 上界（场景 5 帧 9ms、前 115 帧 1ms 时假 PASS）；iOS 场景仅 1 帧不足以证明指标。② web 刷新周期取观测间隔中位数，隔帧更新时把 33ms 当周期，假 PASS。③ gate/perf 只要求场景文件存在与任一场景 PASS，未校验场景编号与本批主组件一一对应。
 - [ ] T12 五组件 Knob(0301)、Fader(0305)、Oscilloscope(0344)、Dialog(0181)、DataTable(0141，十万行) + 2–3 个组合组件（验证 A5/A6/A7）；快照管线跑通五组件 × 6 target 截图 + web × 22 主题快照（验证 A8/A9）；在六 target + Omarchy 测风格还原与帧预算；首次 Cloudflare 部署；结论写入 `docs/perf-report.md` 验证章节。不达标先修架构。
+  - 已完成：五组件 + Text(0059) + 组合 OpenOrdersTable(0386，0387 OrderHistoryTable 为其 Variant 别名)、PositionCloseDialog(0392)；demo、单测、帧测场景；门禁 `gate.py 0059,0141,0181,0301,0305,0344,0386-0387,0392` 通过。
+  - 待办：快照管线（6 target + web × 22 主题）、首次 Cloudflare 部署、`docs/perf-report.md` 验证章节（帧测数值随 T64）。
 
 ## §8 Omarchy 跟随
 

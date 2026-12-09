@@ -142,6 +142,7 @@ class SimilarityTest(unittest.TestCase):
     def test_batch_of(self):
         self.assertEqual(similarity.batch_of("0001-0003"), {1, 2, 3})
         self.assertEqual(similarity.batch_of("0395"), {395})
+        self.assertEqual(similarity.batch_of("0141,0386-0387"), {141, 386, 387})
 
 
 if __name__ == "__main__":

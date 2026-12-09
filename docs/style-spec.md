@@ -178,6 +178,17 @@
 | `hatch.pitch` | 8 | 图10 TANKLEVEL 斜线水平间距实测 7.4（R1） |
 | `hatch.stroke` | 1 | 图10 TANKLEVEL 斜线；图2 1px HAIRLINE |
 
+| token | 值 | 来源 |
+|---|---|---|
+| `dial.sweep` | 270 | 图4 0301 KNOB ANGLE: 270°；图4 0303 STEPPEDKNOB ANGLE: 270° |
+| `dial.tick` | 10 | 图4 0301 KNOB 01 / GAIN 刻度环间距实测约 10°，长短刻度相间 |
+| `dial.travel` | 192 | 图4 GRID: 8px / 24px MODULES（R1） |
+
+| token | 值 | 来源 |
+|---|---|---|
+| `scope.columns` | 10 | 图5 0344 OSCILLOSCOPE 格线 10 列，中轴每格 5 个小刻度 |
+| `scope.rows` | 8 | 图5 0344 OSCILLOSCOPE 格线 8 行 |
+
 ## 动效
 
 拖动、旋钮与推子等跟手交互采用线性、同帧跟随；分段指示采用阶跃。状态切换时长为 80、160、240、480ms，均为 80ms 的整数倍，长按 1200ms 为其 15 倍。系统开启减少动态效果时，只保留必要的进度反馈。

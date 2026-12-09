@@ -11,5 +11,19 @@ pub fn touch_slop(size: Size<Points>) -> EdgeInsets {
     }
     let grow = |length: Points| px(((size::TOUCH_MIN.0 - length.0) / 2.0).max(0.0));
     let (x, y) = (grow(size.width), grow(size.height));
-    EdgeInsets { top: y, right: x, bottom: y, left: x }
+    EdgeInsets {
+        top: y,
+        right: x,
+        bottom: y,
+        left: x,
+    }
+}
+
+/// `height` grown to `TOUCH_MIN` on touch idioms, for targets that abut and cannot take slop.
+pub fn touch_height(height: Points) -> Points {
+    if is_desktop() {
+        height
+    } else {
+        px(height.0.max(size::TOUCH_MIN.0))
+    }
 }

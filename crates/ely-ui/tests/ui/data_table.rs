@@ -1,0 +1,56 @@
+//! 0141 DataTable: 100 000 rows, created only near the screen; header presses sort, row presses select.
+
+use ely_base::data_table;
+use nsh_core::prelude::*;
+
+use crate::{Seen, start};
+
+const ROWS: usize = 100_000;
+
+#[component]
+fn Probe() -> impl IntoElement {
+    let selected = signal(None::<u32>);
+    let rows: Vec<Vec<SharedString>> =
+        (0..ROWS).map(|i| vec![format!("R{i:06}").into(), format!("{}", (i * 7919) % ROWS).into()]).collect();
+    view()
+        .child(text(move || format!("selected:{:?}", selected.get())))
+        .child(
+            data_table()
+                .columns(vec!["id".into(), "qty".into()])
+                .rows(rows)
+                .label("orders")
+                .on_select(move |i: &u32| selected.set(Some(*i))),
+        )
+}
+
+/// Text views the platforms got.
+fn texts(seen: &Seen) -> usize {
+    seen.lock().unwrap().iter().filter(|i| matches!(i, nsh_core::MountItem::Create { kind: nsh_core::ViewKind::Text, .. })).count()
+}
+
+#[test]
+fn only_rows_near_the_screen_exist() {
+    let (app, seen) = start::<Probe>();
+    assert!(app.shows("R000000"));
+    assert!(texts(&seen) < 200, "{} texts made for {ROWS} rows", texts(&seen));
+}
+
+#[test]
+fn a_header_press_sorts_and_a_second_reverses() {
+    let (mut app, _) = start::<Probe>();
+    app.press("QTY").unwrap();
+    assert!(app.settle(), "the app never settled");
+    assert!(app.shows("R000000") && app.shows("QTY ▲"), "{:?}", app.screen().texts());
+    app.press("QTY ▲").unwrap();
+    assert!(app.settle());
+    assert!(app.shows("99999") && !app.shows("R000000"), "{:?}", app.screen().texts());
+}
+
+#[test]
+fn a_row_press_selects_its_index() {
+    let (mut app, _) = start::<Probe>();
+    app.press("R000003").unwrap();
+    assert!(app.settle());
+    assert!(app.shows("selected:Some(3)"));
+}
+

@@ -40,6 +40,7 @@ TITLES = {
 
 ENUM = re.compile(r"pub enum (\w+Variant) \{(.*?)\n\}", re.S)
 IMPORT = re.compile(r"use ely_base::\{?([^;}]*)\}?;")
+BEHAVIOR = CRATES / "ely-base" / "src" / "behavior"
 PRIMITIVE_CALL = re.compile(rf"(?<![\w.:])((?:\w+::)*)({'|'.join(PRIMITIVES)})\(")
 PRIMITIVE_IMPORT = re.compile(rf"use nsh_core::[^;]*\b(?:{'|'.join(PRIMITIVES)})\b[^;]*;")
 HARDCODED = [
@@ -192,18 +193,24 @@ def access(c, accessible_base):
     """What `c` lacks of role, label, keyboard and touch target; composing an accessible base control covers all."""
     if any(re.search(rf"(?<![\w.:]){name}\(", c.source) for name in accessible_base):
         return []
-    native = "nsh_base::" in c.source
+    text = c.source + "".join(module.read_text(encoding="utf-8") for module in behaviors(c.source))
+    native = "nsh_base::" in text
     names = {name for name, _ in c.props}
     lacks = []
-    if not native and ".role(" not in c.source:
+    if not native and ".role(" not in text:
         lacks.append("role")
-    if "label" not in names and ".accessibility_label(" not in c.source:
+    if "label" not in names and ".label(" not in text:
         lacks.append("label")
-    if not native and "on_key" not in c.source:
+    if not native and "on_key" not in text:
         lacks.append("键盘")
-    if "touch_slop(" not in c.source:
+    if "touch_slop(" not in text and "touch_height(" not in text:
         lacks.append("44pt 触控目标")
     return lacks
+
+
+def behaviors(text):
+    """The unstyled behavior modules `text` uses, whose role, keys and touch handling count as its own."""
+    return [BEHAVIOR / f"{name}.rs" for name in sorted(set(re.findall(r"\bbehavior::(\w+)", text)))]
 
 
 def check_props(found):

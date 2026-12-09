@@ -2,7 +2,15 @@
 
 mod button;
 mod conventions;
+mod data_table;
+mod dialog;
+mod fader;
 mod h_stack;
+mod knob;
+mod open_orders_table;
+mod oscilloscope;
+mod position_close_dialog;
+mod text;
 mod theme;
 mod trading_hotkey_bar;
 

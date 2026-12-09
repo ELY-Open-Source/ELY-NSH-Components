@@ -1,5 +1,5 @@
 """The gate a batch of components passes before it is committed: manifest, similarity against the library, checks, tests.
-usage: python tools/gate.py NNNN-NNNN
+usage: python tools/gate.py NNNN-NNNN[,NNNN…]
 """
 import json
 import subprocess

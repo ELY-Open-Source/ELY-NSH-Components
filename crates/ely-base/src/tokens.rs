@@ -159,6 +159,25 @@ pub mod hatch {
     pub const STROKE: Points = px(1.0);
 }
 
+/// Knobs and faders.
+pub mod dial {
+    use super::*;
+    /// 图4 0301 KNOB ANGLE: 270°；图4 0303 STEPPEDKNOB ANGLE: 270°
+    pub const SWEEP_DEGREES: f32 = 270.0;
+    /// 图4 0301 KNOB 01 / GAIN 刻度环间距实测约 10°，长短刻度相间
+    pub const TICK_DEGREES: f32 = 10.0;
+    /// 图4 GRID: 8px / 24px MODULES（R1）
+    pub const TRAVEL: Points = px(192.0);
+}
+
+/// Scope graticules.
+pub mod scope {
+    /// 图5 0344 OSCILLOSCOPE 格线 10 列，中轴每格 5 个小刻度
+    pub const COLUMNS: u32 = 10;
+    /// 图5 0344 OSCILLOSCOPE 格线 8 行
+    pub const ROWS: u32 = 8;
+}
+
 /// Durations in milliseconds and easings.
 pub mod motion {
     use super::*;

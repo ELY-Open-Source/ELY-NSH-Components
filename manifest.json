@@ -5,7 +5,9 @@
   "zh": "按钮",
   "domain": "通用",
   "source": "crates/ely-base/src/styled/button.rs",
-  "dependencies": [],
+  "dependencies": [
+   "0059"
+  ],
   "demo": "gallery/demos/Button.tsx",
   "test": "crates/ely-ui/tests/ui/button.rs",
   "aliasOf": null
@@ -642,10 +644,10 @@
   "name": "Text",
   "zh": "文本",
   "domain": "通用",
-  "source": null,
+  "source": "crates/ely-base/src/styled/text.rs",
   "dependencies": [],
-  "demo": null,
-  "test": null,
+  "demo": "gallery/demos/Text.tsx",
+  "test": "crates/ely-ui/tests/ui/text.rs",
   "aliasOf": null
  },
  {
@@ -1544,10 +1546,12 @@
   "name": "DataTable",
   "zh": "数据表格",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/data_table.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/DataTable.tsx",
+  "test": "crates/ely-ui/tests/ui/data_table.rs",
   "aliasOf": null
  },
  {
@@ -1984,10 +1988,12 @@
   "name": "Dialog",
   "zh": "对话框",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/dialog.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/Dialog.tsx",
+  "test": "crates/ely-ui/tests/ui/dialog.rs",
   "aliasOf": null
  },
  {
@@ -3304,10 +3310,10 @@
   "name": "Knob",
   "zh": "旋钮",
   "domain": "硬件控件",
-  "source": null,
+  "source": "crates/ely-base/src/styled/knob.rs",
   "dependencies": [],
-  "demo": null,
-  "test": null,
+  "demo": "gallery/demos/Knob.tsx",
+  "test": "crates/ely-ui/tests/ui/knob.rs",
   "aliasOf": null
  },
  {
@@ -3348,10 +3354,10 @@
   "name": "Fader",
   "zh": "推子",
   "domain": "硬件控件",
-  "source": null,
+  "source": "crates/ely-base/src/styled/fader.rs",
   "dependencies": [],
-  "demo": null,
-  "test": null,
+  "demo": "gallery/demos/Fader.tsx",
+  "test": "crates/ely-ui/tests/ui/fader.rs",
   "aliasOf": null
  },
  {
@@ -3777,10 +3783,10 @@
   "name": "Oscilloscope",
   "zh": "示波器",
   "domain": "硬件控件",
-  "source": null,
+  "source": "crates/ely-base/src/styled/oscilloscope.rs",
   "dependencies": [],
-  "demo": null,
-  "test": null,
+  "demo": "gallery/demos/Oscilloscope.tsx",
+  "test": "crates/ely-ui/tests/ui/oscilloscope.rs",
   "aliasOf": null
  },
  {
@@ -4239,10 +4245,12 @@
   "name": "OpenOrdersTable",
   "zh": "当前委托表",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/open_orders_table.rs",
+  "dependencies": [
+   "0141"
+  ],
+  "demo": "gallery/demos/OpenOrdersTable.tsx",
+  "test": "crates/ely-ui/tests/ui/open_orders_table.rs",
   "aliasOf": null
  },
  {
@@ -4250,11 +4258,17 @@
   "name": "OrderHistoryTable",
   "zh": "历史委托表",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-finance/src/open_orders_table.rs",
+  "dependencies": [
+   "0141"
+  ],
+  "demo": "gallery/demos/OpenOrdersTable.tsx",
+  "test": "crates/ely-ui/tests/ui/open_orders_table.rs",
+  "aliasOf": {
+   "number": "0386",
+   "name": "OpenOrdersTable",
+   "variant": "history"
+  }
  },
  {
   "number": "0388",
@@ -4305,10 +4319,16 @@
   "name": "PositionCloseDialog",
   "zh": "平仓对话框",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/position_close_dialog.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0099",
+   "0181",
+   "0305"
+  ],
+  "demo": "gallery/demos/PositionCloseDialog.tsx",
+  "test": "crates/ely-ui/tests/ui/position_close_dialog.rs",
   "aliasOf": null
  },
  {

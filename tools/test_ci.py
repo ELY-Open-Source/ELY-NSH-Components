@@ -176,6 +176,12 @@ pub fn Rogue(props: RogueProps) -> impl IntoElement {
         failures = ci.check_access([component(BUTTON, base)])
         self.assertEqual([f.rsplit("缺 ", 1)[1] for f in failures], ["role", "label", "键盘", "44pt 触控目标"])
 
+    def test_access_through_a_behavior_module(self):
+        knob = BASE.replace("nsh_base::button()", "canvas()")
+        knob = knob.replace("pub label:", "pub title:").replace("#[component]", "use crate::behavior::dial::Dial;\n#[component]")
+        failures = ci.check_access([component(BUTTON, knob)])
+        self.assertEqual([f.rsplit("缺 ", 1)[1] for f in failures], [])
+
     def test_domain_without_accessible_base(self):
         base = BASE.replace("touch_slop(size)", "size")
         failures = ci.check_access(self.found(base=base))
