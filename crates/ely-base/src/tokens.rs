@@ -4,120 +4,185 @@ use nsh_core::prelude::{AdaptiveColor, Easing, Points, StepPosition, px};
 
 /// Font family lists, with the CJK fallback.
 pub mod font {
+    /// 图1 DISPLAY 64px DOT-MATRIX；标题圆点；图4 SEGMENTDISPLAY/LEDRING
     pub const DOT: &str = "Doto, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif";
+    /// 图1 H1 SWISS GROTESQUE / H2 INDUSTRIAL MEDIUM
     pub const GROTESK: &str = "Inter, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif";
+    /// 图1 BODY MONOSPACE；面板标题 0039 的斜线 0；图3 OTP 与数值输入
     pub const MONO: &str = "ELY Mono, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif";
 }
 
 /// A text style of the type scale; `tracking` is in em.
 #[derive(Clone, Copy, Debug)]
 pub struct TypeStyle {
+    /// The family list.
     pub font: &'static str,
+    /// The weight, 100–900.
     pub weight: u16,
+    /// The font size.
     pub size: Points,
+    /// The line height (R2).
     pub line_height: Points,
+    /// Letter spacing in em.
     pub tracking: f32,
+    /// Upper case.
     pub upper: bool,
 }
 
 /// The type scale.
 pub mod text {
     use super::*;
+    /// 图1 DISPLAY · 64px · DOT-MATRIX · TRACKING +0.02；标题字高实测 45.6
     pub const DISPLAY: TypeStyle = TypeStyle { font: font::DOT, weight: 900, size: px(64.0), line_height: px(80.0), tracking: 0.02, upper: true };
+    /// 图8 CLIMATECONTROL 21.5° 字高实测 30.2
     pub const READOUT_XL: TypeStyle = TypeStyle { font: font::GROTESK, weight: 700, size: px(40.0), line_height: px(52.0), tracking: 0.0, upper: false };
+    /// 图1 H1 · SWISS GROTESQUE · 32px · BOLD
     pub const H1: TypeStyle = TypeStyle { font: font::GROTESK, weight: 700, size: px(32.0), line_height: px(40.0), tracking: 0.0, upper: false };
+    /// 图3 SCRUBBABLENUMBER 142.8 kHz 字高实测 20.1；图4 KNOB +6dB 字高实测 19.5
     pub const READOUT: TypeStyle = TypeStyle { font: font::MONO, weight: 500, size: px(28.0), line_height: px(36.0), tracking: 0.0, upper: false };
+    /// 图1 H2 · INDUSTRIAL MEDIUM · 20px · SEMIBOLD
     pub const H2: TypeStyle = TypeStyle { font: font::GROTESK, weight: 600, size: px(20.0), line_height: px(28.0), tracking: 0.0, upper: false };
+    /// 图1 副标题 2640 COMPONENTS 字高实测 15.4
     pub const LEAD: TypeStyle = TypeStyle { font: font::MONO, weight: 500, size: px(20.0), line_height: px(28.0), tracking: 0.0, upper: true };
+    /// 图1 面板标题 0039 COLOR TOKENS 字高实测 13.4；图2 面板标题；图9 面板标题
     pub const TITLE: TypeStyle = TypeStyle { font: font::MONO, weight: 500, size: px(18.0), line_height: px(24.0), tracking: 0.0, upper: true };
+    /// 图3 TEXTFIELD 输入文字字高实测 10.7
     pub const INPUT: TypeStyle = TypeStyle { font: font::MONO, weight: 400, size: px(14.0), line_height: px(20.0), tracking: 0.0, upper: false };
+    /// 图1 BODY · MONOSPACE · 12px / 16px · REGULAR
     pub const BODY: TypeStyle = TypeStyle { font: font::MONO, weight: 400, size: px(12.0), line_height: px(16.0), tracking: 0.0, upper: false };
+    /// 图3 FREQUENCY BAND / EMAIL ADDRESS 字段标签
     pub const LABEL: TypeStyle = TypeStyle { font: font::MONO, weight: 500, size: px(12.0), line_height: px(16.0), tracking: 0.0, upper: true };
+    /// 图1 CAPTION · 8px · DOT-MATRIX（R9）
     pub const MICRO: TypeStyle = TypeStyle { font: font::DOT, weight: 900, size: px(8.0), line_height: px(12.0), tracking: 0.0, upper: false };
 }
 
 /// Spacing steps.
 pub mod space {
     use super::*;
+    /// 图1 GRID 8px
     pub const S0: Points = px(0.0);
+    /// 图1 4px MICRO（R1）
     pub const S1: Points = px(4.0);
+    /// 图1 GRID: 8px
     pub const S2: Points = px(8.0);
+    /// 图1 R=12 STANDARD（R1）
     pub const S3: Points = px(12.0);
+    /// 图1 BODY 行高 16（R1）
     pub const S4: Points = px(16.0);
+    /// 图1 24px MODULES；面板内边距实测 22、面板间距实测 26
     pub const S5: Points = px(24.0);
+    /// 图2 KEYCAP 32px（R1）
     pub const S6: Points = px(32.0);
+    /// 图1 面板标题栏高实测 37（R1）
     pub const S7: Points = px(40.0);
+    /// 图1 24px MODULES × 2（R1）
     pub const S8: Points = px(48.0);
+    /// 图1 DISPLAY 64px（R1）
     pub const S9: Points = px(64.0);
 }
 
 /// Control, icon and touch sizes.
 pub mod size {
     use super::*;
+    /// 图1 24px MODULES（R1）
     pub const CONTROL_SMALL: Points = px(24.0);
+    /// 图3 TEXTFIELD 高实测 32；图2 KEYCAP W/H 32px
     pub const CONTROL: Points = px(32.0);
+    /// 图2 BUTTON 高实测 38
     pub const CONTROL_LARGE: Points = px(40.0);
+    /// 图1 24×24 GRID（R1）
     pub const ICON_SMALL: Points = px(16.0);
+    /// 图1 BESPOKE ICONOGRAPHY (24X24 GRID)
     pub const ICON: Points = px(24.0);
+    /// 图1 面板标题栏高实测 37（R1）
     pub const PANEL_HEADER: Points = px(40.0);
+    /// 图2 KEYCAP 32px（R10）
     pub const TOUCH_MIN: Points = px(44.0);
 }
 
 /// Corner radii.
 pub mod radius {
     use super::*;
+    /// 图1 R=0 0px (SHARP)；图2 0px SHARP CORNERS 复选框
     pub const NONE: Points = px(0.0);
+    /// 图2 KEYCAP R=2px
     pub const KEY: Points = px(2.0);
+    /// 图1 R=4 4px (MICRO)
     pub const MICRO: Points = px(4.0);
+    /// 图1 R=12 12px (STANDARD)；面板圆角
     pub const STANDARD: Points = px(12.0);
+    /// 图1 R=PILL (FULL)；STATUS PILLS；图2 PILL TOGGLE SWITCHES
     pub const PILL: Points = px(9999.0);
 }
 
 /// Stroke widths.
 pub mod stroke {
     use super::*;
+    /// 图2 1px HAIRLINE；1px STROKE 复选框；图2 HAIRLINE DIVIDERS: 1px
     pub const HAIRLINE: Points = px(1.0);
+    /// 图1 面板边框与标题分隔线实测 2.0
     pub const BORDER: Points = px(2.0);
+    /// 图3 PHONE NUMBER [FOCUS / ACTIVE] vermilion 边框
     pub const FOCUS: Points = px(2.0);
+    /// 图1 图标描边实测 4.4px，放大约 3.1 倍
     pub const ICON: Points = px(1.5);
 }
 
 /// The icon grid.
 pub mod icon {
     use super::*;
+    /// 图1 24X24 GRID
     pub const GRID: Points = px(24.0);
+    /// 图1 图标外留 2px 网格边（R1）
     pub const LIVE: Points = px(20.0);
+    /// 图1 每个图标右下角 vermilion 点
     pub const INDICATOR: Points = px(4.0);
 }
 
 /// Dot matrices.
 pub mod dot {
     use super::*;
+    /// 图1 右上角 vermilion 点阵间距实测 8.4
     pub const PITCH: Points = px(8.0);
+    /// 图1 标题点阵点径/间距实测 6/12.7（R1）
     pub const DIAMETER: Points = px(4.0);
 }
 
 /// Hatch fills.
 pub mod hatch {
     use super::*;
+    /// 图10 TANKLEVEL 斜线填充；图9 db.query 斜线
     pub const ANGLE_DEGREES: f32 = 45.0;
+    /// 图10 TANKLEVEL 斜线水平间距实测 7.4（R1）
     pub const PITCH: Points = px(8.0);
+    /// 图10 TANKLEVEL 斜线；图2 1px HAIRLINE
     pub const STROKE: Points = px(1.0);
 }
 
 /// Durations in milliseconds and easings.
 pub mod motion {
     use super::*;
+    /// 图3 SCRUB 跟手；图4 推子跟手（R4）
     pub const INSTANT: f32 = 0.0;
+    /// 图2 HOLD TIMEOUT 1200ms（R3）
     pub const FAST: f32 = 80.0;
+    /// 图2 HOLD TIMEOUT 1200ms（R3）
     pub const BASE: f32 = 160.0;
+    /// 图2 HOLD TIMEOUT 1200ms（R3）
     pub const SLOW: f32 = 240.0;
+    /// 图2 HOLD TIMEOUT 1200ms（R3）
     pub const EMPHASIS: f32 = 480.0;
+    /// 图2 HOLD TIMEOUT: 1200ms
     pub const HOLD: f32 = 1200.0;
+    /// 图6 CODER_AGENT 同心脉冲、VOICEMODEORB；图2 HOLD TIMEOUT 1200ms（R3）
     pub const PULSE: f32 = 1200.0;
+    /// 图4 CROSSFADER CURVE: LINEAR
     pub const LINEAR: Easing = Easing::Linear;
+    /// 图2 HOLDBUTTON PROGRESSIVE SEGMENTS；图6 CONTEXTWINDOWMETER 分段
     pub const fn steps(count: u32) -> Easing { Easing::Steps(count, StepPosition::JumpEnd) }
+    /// 图2 离散状态切换（R4）
     pub const OUT: Easing = Easing::Bezier(0.2, 0.0, 0.0, 1.0);
+    /// 图2 离散状态切换（R4）
     pub const IN: Easing = Easing::Bezier(0.4, 0.0, 1.0, 1.0);
 }
 

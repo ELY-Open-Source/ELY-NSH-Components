@@ -1,0 +1,21 @@
+[workspace]
+resolver = "3"
+members = ["crates/ely-base", "crates/ely-finance", "crates/ely-ui"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace.dependencies]
+nsh-core = { git = "https://github.com/longbridge/nsh", tag = "v0.4.0" }
+nsh-base = { git = "https://github.com/longbridge/nsh", tag = "v0.4.0" }
+nsh-engine = { git = "https://github.com/longbridge/nsh", tag = "v0.4.0" }
+nsh-testing = { git = "https://github.com/longbridge/nsh", tag = "v0.4.0" }
+log = "0.4"
+ely-base = { path = "crates/ely-base" }
+ely-finance = { path = "crates/ely-finance" }
+
+[workspace.lints.rust]
+missing_docs = "warn"
+unreachable_pub = "deny"

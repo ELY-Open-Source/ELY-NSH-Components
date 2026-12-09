@@ -1,0 +1,80 @@
+import { computed, mount, Scroll, signal, Text, View, windowSize } from "nsh";
+import { Button, Themes } from "ely/ui";
+import { copy, fill } from "./gallery/copy";
+import { pages } from "./gallery/pages";
+
+const themes = Themes.list();
+// Below this width the component list sits above the page.
+const WIDE = 768;
+
+/** The theme switcher: one button per theme, the current one filled. */
+function ThemeSwitcher() {
+  const current = signal(themes[0].id);
+  return (
+    <View class="flex-row items-center gap-2">
+      <Text class="font-mono text-xs font-medium uppercase text-muted-foreground">{copy.theme}</Text>
+      <Scroll horizontal class="flex-1">
+        <View class="flex-row gap-2">
+          {themes.map((theme) => (
+            <Button
+              label={theme.name}
+              size="small"
+              variant={current() === theme.id ? "primary" : "outline"}
+              onPress={async () => {
+                await Themes.set(theme.id);
+                current.set(theme.id);
+              }}
+            />
+          ))}
+        </View>
+      </Scroll>
+    </View>
+  );
+}
+
+function App() {
+  const selected = signal(0);
+  const wide = computed(() => windowSize().width >= WIDE);
+  const list = (
+    <View class={wide() ? "gap-2" : "flex-row gap-2"}>
+      {pages.map((page, i) => (
+        <Button
+          label={`${page.number} ${page.name}`}
+          size="small"
+          variant={selected() === i ? "primary" : "outline"}
+          onPress={() => selected.set(i)}
+        />
+      ))}
+    </View>
+  );
+  return (
+    <View class="flex-1 bg-background">
+      <View class="gap-3 border-b-2 border-border p-4">
+        <Text class="font-mono text-lg font-medium uppercase text-foreground">{copy.title}</Text>
+        <ThemeSwitcher />
+      </View>
+      <View class={wide() ? "flex-1 flex-row" : "flex-1"}>
+        <View class={wide() ? "w-64 gap-2 border-r-2 border-border p-4" : "gap-2 border-b-2 border-border p-4"}>
+          <View class="flex-row justify-between">
+            <Text class="font-mono text-xs font-medium uppercase text-muted-foreground">{copy.components}</Text>
+            <Text class="font-mono text-xs text-muted-foreground">{fill(copy.count, { n: pages.length })}</Text>
+          </View>
+          {wide() ? <Scroll class="flex-1">{list}</Scroll> : <Scroll horizontal>{list}</Scroll>}
+        </View>
+        <Scroll class="flex-1">
+          <View class="gap-4 p-6">
+            <Text class="font-mono text-lg font-medium uppercase text-foreground">
+              {pages[selected()].number} {pages[selected()].name}
+            </Text>
+            {(() => {
+              const Demo = pages[selected()].Demo;
+              return <Demo />;
+            })()}
+          </View>
+        </Scroll>
+      </View>
+    </View>
+  );
+}
+
+mount(App);

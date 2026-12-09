@@ -210,7 +210,7 @@
 | R3 | 动效时长取 80ms 的整数倍：80（×1）、160（×2）、240（×3）、480（×6）；长按 1200 = 80 × 15。 | 图2 HOLD TIMEOUT: 1200ms |
 | R4 | 跟手的数值（拖动、滚动、旋钮、推子）用线性，与指针同帧；分段指示用 steps；离散状态切换用 out 曲线进入、in 曲线退出。 | 图4 CROSSFADER CURVE: LINEAR；图2 PROGRESSIVE SEGMENTS；图3 BIDIRECTIONAL SCRUB NUMBERS // CLICK + DRAG |
 | R5 | 无阴影、无渐变、无模糊；层级靠 2px 描边与反色面板（ink 底）区分。 | 图1 STRICTLY FLAT 2D VECTOR；图4 深色 XYPAD / SEGMENTDISPLAY；图7 深色 KLINEPANEL |
-| R6 | 未出现的悬停态：填充由 bone 变 mist；按下态：填充 ink、文字 bone。 | 图4 PADGRID 空闲键 mist 填充；图2 CONFIRM ACTION ink 填充 |
+| R6 | 未出现的悬停态：填充由 bone 变 mist；按下态：填充 ink、文字 bone；本身为 ink 填充者按下改为 accent 填充、accent-foreground 文字。 | 图4 PADGRID 空闲键 mist 填充；图2 CONFIRM ACTION ink 填充 |
 | R7 | 禁用态不降透明度：文字 gray，1px 虚线边框。 | 图2 UNAVAILABLE / OPTION D (DISABLED) / DISABLED 开关 |
 | R8 | 状态前缀用方括号字形：[•] 运行、[!] 告警、[✓] 完成、[ ] 空闲。 | 图1 [•] ACTIVE / [!] ALERT；图6 [•] RUNNING / [✓] COMPLETE / [ ] IDLE；图9 [✓] BUILD / [!] CANARY |
 | R9 | micro（8px 点阵）只用于装饰性编号与刻度，正文与可读标签最小 12px。 | 图1 CAPTION · 8px · DOT-MATRIX // MICRO_SPEC |

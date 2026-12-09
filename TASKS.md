@@ -8,7 +8,7 @@
 - A1 NSH 0.4.x 只有 v0.4.0 一个发布（gh release list，2026-12-08），钉死 v0.4.0。nsh.dev 现为 0.8.1，API 以 tag v0.4.0 的 `website/docs`、`docs/dev` 和源码为准（本地 `.ref/nsh`，不入库）。crates.io 的 nsh-platform-ios 0.4.0 缺包外文件，iOS 编不过；nsh crate 改用 git tag v0.4.0（T01 实测六 target 通过）。
 - A2 nsh-core 0.4.0 需 rustc ≥ 1.96（`isolate_lowest_one`）；`rust-toolchain.toml` 用 stable（1.100.1）。
 - A3 本机即 Windows 测试机，Windows target 和 Android 模拟器在本机跑；Mac、Omarchy 走密码网关（`scripts/remote.py`，密码取自环境变量 `ELY_REMOTE_PASS`，不入库）。
-- A4 架构：Cargo workspace。`crates/ely-base`（0001–0360，无样式层 = `nsh_base` + `behavior/`，样式层 = `styled/`，只读 token）；每个领域一个 crate `crates/ely-<domain>`，只依赖 `ely-base`，不依赖 `nsh_base`；导出入口 `ely/ui`。单入口 = 门面 crate `crates/ely-ui`（`#[native_module("ely/ui")]`），经 Cargo path 依赖注册各 crate 的组件（`website/docs/rust.md` "Several crates"；`Registry::merged` 不是独立模块，见 `docs/limits.md`），在 T08 实测；不成立则 nsh.json `rust` 用数组、每 crate 一个 specifier。gallery 与网站 = 同一 NSH mixed app，`nsh package --target web` 产出 wasm 站点，部署 Cloudflare Pages。
+- A4 架构：Cargo workspace。`crates/ely-base`（0001–0360，无样式层 = `nsh_base` + `behavior/`，样式层 = `styled/`，只读 token）；每个领域一个 crate `crates/ely-<domain>`，只依赖 `ely-base`，不依赖 `nsh_base`；导出入口 `ely/ui`。单入口 = 门面 crate `crates/ely-ui`（`#[native_module("ely/ui")]`），经 Cargo path 依赖注册各 crate 的组件（`website/docs/rust.md` "Several crates"；`Registry::merged` 不是独立模块，见 `docs/limits.md`），T08 实测成立：nsh.json `rust` 只列 `crates/ely-ui`，其 `register::<ely_base::…>()`、`register::<ely_finance::…>()` 导出到 TSX（`App.test.tsx`、`crates/ely-ui/tests/ui/`）。gallery 与网站 = 同一 NSH mixed app，`nsh package --target web` 产出 wasm 站点，部署 Cloudflare Pages。
 - A5 别名：`Registry::register` 只按类型名导出，无别名 API。合并后的原名以 TSX 别名导出：生成器产出 `ely/aliases.tsx`，`export const 原名 = (p) => <主组件 variant="…" {...p} />`；manifest 记录 `aliasOf`。
 - A6 0361–2640 只调用 `ely-base` 的构造函数，布局也走基础组件里的布局原语，不直接用 `nsh_core` 的 `view()`。CI 用 crate 依赖图 + 源码扫描双重检查。
 - A7 结构相似度 = 组件渲染树的层级子树 shingle（父子路径 n-gram）多重集相似度；叶子保留基础组件名与 variant，不归一为元素类型。> 0.8 必须合并。口径在 T10 用样本校准，写入 `docs/similarity.md`。
@@ -46,7 +46,7 @@
 
 ## §3 核心骨架
 
-- [ ] T08 workspace 骨架：`ely-base` 与一个领域 crate 样例、导出入口（验证 A4）；Variant/Size 约定（`PropEnum`，零值默认，size ∈ default/small/large）；motion 封装（token 时长/曲线 → NSH transition / animated value，`reduce_motion()`）；a11y 约定（role、label、键盘）；自适应（`is_desktop()`/`idiom()`，触控目标 ≥ 44pt）；gallery 外壳（`nsh.json`、`App.tsx`、主题切换器、组件页路由）；运行时 Rust `set_tokens`（经本项目 `#[module]` 暴露给 TSX，见 `docs/limits.md` L8）切换 T07 主题不重建组件树（headless 断言无 Create/Remove）；非 Omarchy 跟随系统 appearance。
+- [x] T08 workspace 骨架：`ely-base` 与一个领域 crate 样例、导出入口（验证 A4）；Variant/Size 约定（`PropEnum`，零值默认，size ∈ default/small/large）；motion 封装（token 时长/曲线 → NSH transition / animated value，`reduce_motion()`）；a11y 约定（role、label、键盘）；自适应（`is_desktop()`/`idiom()`，触控目标 ≥ 44pt）；gallery 外壳（`nsh.json`、`App.tsx`、主题切换器、组件页路由）；运行时 Rust `set_tokens`（经本项目 `#[module]` 暴露给 TSX，见 `docs/limits.md` L8）切换 T07 主题不重建组件树（headless 断言无 Create/Remove）；非 Omarchy 跟随系统 appearance。
 - [ ] T09 CI 真检查（`tools/ci.py`，GitHub Actions 跑 headless 部分）：①manifest 与清单差集 ②组合依赖扫描（依赖图 + 源码）⑤token 来源与硬编码 lint ⑦role/label/键盘/44pt ⑨props ≤ 8、外观布尔；§9 lint：禁对布局属性做动画（只允许 animated value 绑定 opacity/transform/颜色/canvas 参数）、禁每帧写 signal、禁写死帧率。③④⑥⑧⑩先报告未通过。
 - [ ] T10 生成器与门禁：manifest 生成器 `tools/manifest.py`（0001–2640 全量，含 demo/测试路径与依赖）；相似度工具 `tools/similarity`（A7）；别名生成器（A5）；每批增量门禁脚本（相似度对全库增量比对、快照、帧测、manifest）。
 

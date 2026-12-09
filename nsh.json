@@ -1,0 +1,8 @@
+{
+  "name": "ELY NSH UI GALLERY",
+  "id": "dev.ely.nsh.gallery",
+  "version": "0.1.0",
+  "build": 1,
+  "rust": "crates/ely-ui",
+  "theme": "themes/orthographic.json"
+}
