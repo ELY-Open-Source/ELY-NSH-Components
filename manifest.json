@@ -585,10 +585,13 @@
   "name": "Checkbox",
   "zh": "复选框",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/checkbox.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/Checkbox.tsx",
+  "test": "crates/ely-ui/tests/ui/checkbox.rs",
   "aliasOf": null
  },
  {
@@ -596,10 +599,13 @@
   "name": "CheckboxGroup",
   "zh": "复选框组",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/checkbox_group.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/CheckboxGroup.tsx",
+  "test": "crates/ely-ui/tests/ui/checkbox_group.rs",
   "aliasOf": null
  },
  {
@@ -607,10 +613,13 @@
   "name": "Switch",
   "zh": "开关",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/switch.rs",
+  "dependencies": [
+   "0059",
+   "0301"
+  ],
+  "demo": "gallery/demos/Switch.tsx",
+  "test": "crates/ely-ui/tests/ui/switch.rs",
   "aliasOf": null
  },
  {
@@ -618,10 +627,13 @@
   "name": "TriStateCheckbox",
   "zh": "三态复选框",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/tri_state_checkbox.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/TriStateCheckbox.tsx",
+  "test": "crates/ely-ui/tests/ui/tri_state_checkbox.rs",
   "aliasOf": null
  },
  {
@@ -629,21 +641,30 @@
   "name": "CheckCard",
   "zh": "勾选卡片",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-base/src/styled/checkbox_group.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/CheckboxGroup.tsx",
+  "test": "crates/ely-ui/tests/ui/checkbox_group.rs",
+  "aliasOf": {
+   "number": "0042",
+   "name": "CheckboxGroup",
+   "variant": "card"
+  }
  },
  {
   "number": "0046",
   "name": "ToggleChip",
   "zh": "切换标签",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/toggle_chip.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/ToggleChip.tsx",
+  "test": "crates/ely-ui/tests/ui/toggle_chip.rs",
   "aliasOf": null
  },
  {
@@ -651,10 +672,12 @@
   "name": "RockerSwitch",
   "zh": "翘板开关",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/rocker_switch.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/RockerSwitch.tsx",
+  "test": "crates/ely-ui/tests/ui/rocker_switch.rs",
   "aliasOf": null
  },
  {
@@ -662,10 +685,13 @@
   "name": "PowerToggle",
   "zh": "电源开关",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/power_toggle.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/PowerToggle.tsx",
+  "test": "crates/ely-ui/tests/ui/power_toggle.rs",
   "aliasOf": null
  },
  {

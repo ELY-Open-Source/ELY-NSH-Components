@@ -57,7 +57,7 @@ pub enum RadioGroupEvent {
 }
 
 /// The ring's side and the label type at `size`.
-fn ring(size: Size) -> (Points, TypeStyle) {
+pub(crate) fn ring(size: Size) -> (Points, TypeStyle) {
     match size {
         Size::Small => (space::S3, text::BODY),
         Size::Default => (size::ICON_SMALL, text::LABEL),
@@ -66,7 +66,7 @@ fn ring(size: Size) -> (Points, TypeStyle) {
 }
 
 /// Body type in the muted color.
-fn hint<E: Styled>(element: E) -> E {
+pub(crate) fn hint<E: Styled>(element: E) -> E {
     let body = text::BODY;
     element.font_family(body.font).text_size(body.size).line_height(body.line_height).text_color(color::muted_foreground)
 }

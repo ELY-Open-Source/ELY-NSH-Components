@@ -3,6 +3,8 @@
 mod button;
 mod button_group;
 mod cascader;
+mod checkbox;
+mod checkbox_group;
 mod chip_select;
 mod color_swatch_picker;
 mod combobox;
@@ -29,20 +31,25 @@ mod oscilloscope;
 mod otp_input;
 mod password_field;
 mod position_close_dialog;
+mod power_toggle;
 mod radio_group;
+mod rocker_switch;
 mod search_field;
 mod segmented_control;
 mod select;
 mod split_button;
+mod switch;
 mod tag_input;
 mod text;
 mod text_area;
 mod text_field;
 mod theme;
 mod toggle_button;
+mod toggle_chip;
 mod trading_hotkey_bar;
 mod transfer_list;
 mod tree_select;
+mod tri_state_checkbox;
 
 use std::sync::{Arc, Mutex};
 
