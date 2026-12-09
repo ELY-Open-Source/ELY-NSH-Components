@@ -5,10 +5,12 @@ usage: python tools/snapshots.py shoot --target T [--themes]   on the machine th
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
 
+import perf
 import source
 
 TARGETS = ("ios", "android", "macos", "windows", "linux", "web")
@@ -32,7 +34,7 @@ def theme_folders():
     return [f"{t['id']}-{scheme}" for scheme in SCHEMES for t in themes()]
 
 
-def shoot(target, all_themes):
+def shoot(target, all_themes, serial):
     """Runs the snapshot test on `target`'s development host into `.nsh/snapshots/<target>`."""
     shutil.rmtree(RUN, ignore_errors=True)
     for folder in theme_folders() if all_themes else [default_folder()]:
@@ -40,7 +42,8 @@ def shoot(target, all_themes):
     test = "every theme" if all_themes else "default theme"
     command = [str(source.nsh()), "test", TEST, "--target", target, "--filter", test]
     print(f"== {' '.join(command)}", flush=True)
-    if subprocess.run(command, cwd=source.ROOT).returncode != 0:
+    env = {**os.environ, **(perf.adb_for(serial)[1] if target == "android" else {})}
+    if subprocess.run(command, cwd=source.ROOT, env=env).returncode != 0:
         raise SystemExit(f"snapshot test failed on {target}")
     out = SHOTS / target
     for folder in RUN.iterdir():
@@ -106,11 +109,12 @@ def main():
     parser.add_argument("action", choices=("shoot", "publish"))
     parser.add_argument("--target", choices=TARGETS)
     parser.add_argument("--themes", action="store_true", help="every theme, light and dark (the web)")
+    parser.add_argument("--serial", default="emulator-5554", help="the Android emulator")
     args = parser.parse_args()
     if args.action == "shoot":
         if not args.target:
             parser.error("shoot needs --target")
-        shoot(args.target, args.themes)
+        shoot(args.target, args.themes, args.serial)
     else:
         publish()
 
