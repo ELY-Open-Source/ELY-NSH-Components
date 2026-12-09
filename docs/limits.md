@@ -104,3 +104,10 @@
 | L6 | Omarchy 为 QEMU 虚机，virtio GPU 无 3D，EGL 渲染器 llvmpipe（软件渲染），默认 74.99Hz | 帧预算在软件渲染下测 | 测前 `hyprctl eval` 设 60Hz；超预算记入本表，不改架构 | `docs/environment.md` |
 | L7 | `Registry::register` 只按类型名导出，无别名 | 合并后原名不能在 Rust 注册表另行导出 | 原名用 TSX 别名导出（TASKS A5） | `crates/nsh-core/src/element/component.rs:745` |
 | L8 | TSX 无通用换主题 API | 主题切换器不能只写 TSX | Rust `set_tokens` 经本项目 `#[module]` 暴露 | `crates/nsh-core/src/element/ambient.rs:341` |
+| L9 | iOS 测试代理按不到滚出视口的视图（横向列表中靠后的按钮） | 快照按页面按钮切页在 iOS 超时 | gallery 把当前页、主题存入 `nsh/storage`，快照用 `open(..., { storage })` 直接开到该页（`.snapshots/shoot.test.ts`） | 本项目实测，`perf/button.test.ts` 注释 |
+| L10 | 同一测试内多次 `open` 的应用持续到测试结束 | Linux 上前一页的模态窗口压在新窗口上，iOS 上新旧宿主冲突，步骤超时 | 每页一个测试 | `nsh/test` `open` 文档；本项目实测 |
+| L11 | iOS 开发宿主偶发 30 s 步骤超时（紧接 macOS 宿主运行后出现，单独重跑 12/12 通过） | 快照或帧测单次失败 | 单独重跑；不加自动重试 | 本项目实测 2026-12-09 |
+| L12 | wrangler 4.172 `pages project create` 转交 Workers 并失败 | 不能新建 Pages 项目 | 用 Workers 静态资源部署（`wrangler.jsonc` `assets.directory`） | wrangler 输出 |
+| L13 | Omarchy 软件渲染下页面首帧可达数秒 | 默认 5 s `waitFor` 不够 | 快照等待首帧 30 s | 本项目实测 |
+| L14 | Android `app.screenshot` 只截主窗口，原生模态（Dialog）在独立窗口 | 0181、0392 的 Android 快照不含对话框 | 对话框外观以其余五个 target 快照为准；Android 上由单测核对显示与关闭 | 本项目实测 |
+| L15 | Android 模拟器长时间运行后 adb shell 无响应，`nsh test` 超时、`adb install` 失败 | 快照或帧测中断 | 结束 qemu 进程，按 `docs/environment.md` 命令重启模拟器 | 本项目实测 2026-12-09 |

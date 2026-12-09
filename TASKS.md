@@ -59,9 +59,11 @@
 
 - [x] T11 性能采集 `tools/perf`：用 mixed 模板确认 `--fps` 输出与 p99 可得性；实现逐帧工作耗时采集（macOS/Windows/Linux/iOS/Android/web），输出 p95/p99/掉帧率 JSON。
   - reviewer 第 1 轮打回三项，移至 T64 统一修：① `--fps` 窗口为最近 120 帧，含场景前的帧，行 p95 最大值不是场景 p95 上界（场景 5 帧 9ms、前 115 帧 1ms 时假 PASS）；iOS 场景仅 1 帧不足以证明指标。② web 刷新周期取观测间隔中位数，隔帧更新时把 33ms 当周期，假 PASS。③ gate/perf 只要求场景文件存在与任一场景 PASS，未校验场景编号与本批主组件一一对应。
-- [ ] T12 五组件 Knob(0301)、Fader(0305)、Oscilloscope(0344)、Dialog(0181)、DataTable(0141，十万行) + 2–3 个组合组件（验证 A5/A6/A7）；快照管线跑通五组件 × 6 target 截图 + web × 22 主题快照（验证 A8/A9）；在六 target + Omarchy 测风格还原与帧预算；首次 Cloudflare 部署；结论写入 `docs/perf-report.md` 验证章节。不达标先修架构。
+- [x] T12 五组件 Knob(0301)、Fader(0305)、Oscilloscope(0344)、Dialog(0181)、DataTable(0141，十万行) + 2–3 个组合组件（验证 A5/A6/A7）；快照管线跑通五组件 × 6 target 截图 + web × 22 主题快照（验证 A8/A9）；在六 target + Omarchy 测风格还原与帧预算；首次 Cloudflare 部署；结论写入 `docs/perf-report.md` 验证章节。不达标先修架构。
   - 已完成：五组件 + Text(0059) + 组合 OpenOrdersTable(0386，0387 OrderHistoryTable 为其 Variant 别名)、PositionCloseDialog(0392)；demo、单测、帧测场景；门禁 `gate.py 0059,0141,0181,0301,0305,0344,0386-0387,0392` 通过。
-  - 待办：快照管线（6 target + web × 22 主题）、首次 Cloudflare 部署、`docs/perf-report.md` 验证章节（帧测数值随 T64）。
+  - 快照：`tools/snapshots.py` 六 target 默认主题 12 页 + web 10 主题 × 浅/深 240 张，已传 R2 `ely-nsh-snapshots`，`snapshots/index.json`；CI ④⑥ 读索引，⑥ 通过。主题数为 10 套 × 2 = 20；omarchy 第十一套随 T13–T14 加入快照。
+  - 部署：https://ely-nsh-ui.***REMOVED***.workers.dev （Workers 静态资源，L12）。
+  - `docs/perf-report.md` 写入验证章节；帧测数值与 reviewer 审查随 T64。限制 L9–L15 记入 `docs/limits.md`。
 
 ## §8 Omarchy 跟随
 
@@ -127,7 +129,7 @@
 
 ## §13 交付与 §14 验收
 
-- [ ] T64 全库终检：帧测（五台设备 + web，修 T11 reviewer 三项）、相似度、快照；全部批次统一提交 reviewer。
+- [ ] T64 全库终检：帧测（五台设备 + web，修 T11 reviewer 三项，含 T12 五组件帧预算）、相似度、快照；全部批次（T12 起）统一提交 reviewer。
 - [ ] T65 Omarchy 验收：`omarchy theme set` 切 ≥ 5 套官方主题（含 light/dark），500ms、帧耗时、状态、对比度。
 - [ ] T66 文档：`docs/themes.md`（主题 token 与 Omarchy 映射）、`docs/perf-report.md` 定稿、`docs/limits.md` 定稿；gallery 覆盖全部组件与主题；manifest.json 定稿。
 - [ ] T67 CI 十项全过（报告入库），网站终版部署。

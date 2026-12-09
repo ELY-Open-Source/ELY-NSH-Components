@@ -1,0 +1,470 @@
+{
+ "0001": {
+  "android": {
+   "orthographic-light": "0bcbb5f7f66fee11143a6151418ca927e880bd415510561693b9f893bf788e82"
+  },
+  "ios": {
+   "orthographic-light": "a93699b652e1e09002d942ad63cadc9d4d6843ae69fb06b1c6502fde86b019b4"
+  },
+  "linux": {
+   "orthographic-light": "aed1e62a353438c769c53f83a0bd155e71665a6ff970f07696e05cce6feaee09"
+  },
+  "macos": {
+   "orthographic-light": "3392f5ce025cafe339fb4839a01b412caad5676410b71d116e9e49fa1ee5d6dd"
+  },
+  "web": {
+   "amber-dark": "e9af3e886363545d9c4ac7e06f33970b8fe36f12d39601b52bd0155d134b559c",
+   "amber-light": "4063d5c7db950b75fde883d67cf9968950c262d4ecf0ec054c61423c55b6bddd",
+   "carmine-dark": "cdd7e660e6e7077f15a78cfbeee400faff468c43729157f72296aba210636084",
+   "carmine-light": "be8c78f788568afd9d912abf9556265c05ea2f4851bfcaf464a4056446a3010a",
+   "cobalt-dark": "facc067115842cb75f66590e70f2ddf45385871d1dd33dee548d69ccbfe0e654",
+   "cobalt-light": "d9ba89521af18b98803ab39750426f8b791694fb8a577261ff4fa853f04e566f",
+   "cyanotype-dark": "437df4fb21f05b87da6b12e8d4c8908c26ce4705558a96cbe8f36a6f3cb61472",
+   "cyanotype-light": "91ace6fabc300c4d7509ea9671b9e7600cb47093eaf27293b6075ab4b745c965",
+   "magenta-dark": "411947db119f197a664ab38c18a6c6b2caaae34e1b81dee4eb884e2bf232613d",
+   "magenta-light": "56c5e0e0669ccf12bbd7014f1cc2cdfda68a3c5a38543bb6e26e65375f1e47a7",
+   "orthographic-dark": "c6baa0d99a9b84872441fcefca0e71d84dc202b05bd9d1d5346db224aa0e9aef",
+   "orthographic-light": "3959d2e6a8ed004704f219903e838bd542f5a367bf5cf132f23177d8c4111568",
+   "phosphor-dark": "a48de511af06920342ea66a148eb9c3398363c18635cf06a52c008f1e32566c1",
+   "phosphor-light": "d75102c0e5d300b29897c75f7ae87ac7813988e1fe2871367f68aa210c74eaf0",
+   "ultraviolet-dark": "1fd892906bb0a18b67a80d02febaf958c68c2047e108c552c2a9f535015d50f4",
+   "ultraviolet-light": "f69cd7f95615aa053bab4fcb94710e891c79d98eb35762e6cbc855c7ac4fbdd4",
+   "verdigris-dark": "4c836c5faaea24b687133dcc196bc6869cf464728bd124888a7c5d95c7372485",
+   "verdigris-light": "8ae615f61166d2d95f0cc2edd87076e9a2eb1fbf9d1b8cd35e73a7eb45aac57d",
+   "volt-dark": "370426d5635b8a0c1bea55f1b51d663d9cfc764d0c0f2a2a9a4aab6dc3c913e4",
+   "volt-light": "a899ccee0aee09ccd6f7dc0ea9967efdda409364af652f59a4939df65cb8fcc5"
+  },
+  "windows": {
+   "orthographic-light": "3bca746666993300c211a0564ac2efa16734d73a1dac99609ec1a764fb4db7f4"
+  }
+ },
+ "0059": {
+  "android": {
+   "orthographic-light": "01fb83e76bd2915c13113a2fce134fedac97499f7d446e51ff1e885287a81307"
+  },
+  "ios": {
+   "orthographic-light": "9ef80d614960b89034eb358b2e7f2820e534e6beb167c3cbe295adf648d42734"
+  },
+  "linux": {
+   "orthographic-light": "fd032374326ed3af0a798a6131a6663bbf816c8e98a2999fdb93897274e3e21d"
+  },
+  "macos": {
+   "orthographic-light": "79a2bb962028cbc390501617ce255055b2536e1c5491a04c8a3af62cb05a16be"
+  },
+  "web": {
+   "amber-dark": "6d5ec8d7f40b4144a441013f835563736c7bd7c4aa3ce4aed2a50b47bbab199e",
+   "amber-light": "e9f894a9627f065149a38fbfa2abad2838c2d1271d7004ac01f91e598984bdd7",
+   "carmine-dark": "fe5564eb10a2e3e2bd777bb81292fcbbbab8e94de03592b6e1a9d6cf2e66f51b",
+   "carmine-light": "32f340f530285821f99109ce7d7c73838084c3fdd75cc51c21acff2541a936f3",
+   "cobalt-dark": "c5d26a96a1e03a19c21976018997ad5858b3dd9c0ff9ada0c6b653cc64d443bd",
+   "cobalt-light": "f506d8cf74ccf62e75c1b97294c49f52fba88d08e893898dda453f360651624a",
+   "cyanotype-dark": "a937d79636a9309268c33d9675ad449bb3c8050fff41f0867a446f3db42d39e5",
+   "cyanotype-light": "6c61ef1dd74f27f6af54829f9d31b2134477debbb265ef2c3efe284b2cc1e904",
+   "magenta-dark": "4a7276de445790afda5c77f378f2ce0832a72a6bd3487e6a45f11e044b8a4ff7",
+   "magenta-light": "5fb6b86a0fe59c1c2e585bdf2e0a69dfb8fee6257fac89cade16dea8e657834a",
+   "orthographic-dark": "3384cfa56f88a11d9e2e69cbab312c78dbf69b8cc06aacc8551af3c597ac8426",
+   "orthographic-light": "a372ea169aba5842227adcecc6a32d73216d8c6219b292b93dc736ce29a74f09",
+   "phosphor-dark": "f4e4e590841b401013b79748b5c3a24a2932f7df1c1b4738d27bec57d66ebf97",
+   "phosphor-light": "b37a8fad0540ffc22f51ab5a6ffd9e7a0666c6d15f793950fce9c9c4371bb7fb",
+   "ultraviolet-dark": "2f7f1b84e953abae8ed05c4cc6a36cb5926fb344664c20058ff8e99f6c92b014",
+   "ultraviolet-light": "a5cb6b93fd525c147ed8da4d0887be510f83664576e85cb58c3b7d8528adff44",
+   "verdigris-dark": "7cefc5e32bb6d7541c5147084e6efabb4ca524d43ac424946116bb916f70ba6c",
+   "verdigris-light": "720cc6fce82fb0675821457e2beb605ade876868f11e54c847a9597e9d8d7aa8",
+   "volt-dark": "23863fd5de9b8758355a1ff66590d16805432a65413726c450bf5ae470a5f0b0",
+   "volt-light": "12e82c32a2988a487f02146e897792153b821d7907a87607070734c7ae6688a2"
+  },
+  "windows": {
+   "orthographic-light": "c5a031f0a0d5a81cf72e931d819fba78ab04b459001fdc57de95455c2ff430e1"
+  }
+ },
+ "0099": {
+  "android": {
+   "orthographic-light": "14653ad11a8e68545aa1864b9d9d527fcf458e08b617660e2c46c5266670ebde"
+  },
+  "ios": {
+   "orthographic-light": "d704cf1d2629f16af4837fbcaac55339a84f6ae18ce0146ff19d600ac7dd0f58"
+  },
+  "linux": {
+   "orthographic-light": "b1c022b91cb937725ff880d2064cafb6d65da33fef5b6a4726c6451582c6c9fd"
+  },
+  "macos": {
+   "orthographic-light": "22e26a6aab505f6827d88ea49cf414a180143c6dc50a0a39e5e73d13df8a7f9c"
+  },
+  "web": {
+   "amber-dark": "b6fcd889fe14cf73a93e336e86541290d086bbe555929d7213d5ff437a690999",
+   "amber-light": "5598e898fc653c1ca8cde88fd7a6eafd66aad7f821a67218dd6d49a94b59447f",
+   "carmine-dark": "ca029d835f5ef36577d2342b48ca1ceea2c7eeea31e46669e18afb9f96c900fd",
+   "carmine-light": "93aa72878e99cb6c3161bc4c822083d8120285d3dda5ac86d79010d4887b9746",
+   "cobalt-dark": "5017726f2fd61991ac60a9b1823a7f463f621f3943d4a56197ebdd8f1b16545b",
+   "cobalt-light": "257150cc3059b0a2087254d31464813e73ba790bf9152fbda963c786fcd869bb",
+   "cyanotype-dark": "594923bf6223a5b11e947578e3832b7dc8d42eef39e7081ff121e172c7011c7a",
+   "cyanotype-light": "d2ec1203b0787fcdd48096e1d8f61af91a30cfa3dd6f94335e43959e32911d09",
+   "magenta-dark": "7468370017c0b384fe6a54c2cfddd4b3b81aeb9b35ff65432895b1e2fe79bc4c",
+   "magenta-light": "bd5e186a4b26a9856722b023c0df193ebe899594fb6f0edf598b81ef7db6116a",
+   "orthographic-dark": "fcce1f2c33403c45f6411c0fa690d515af5052a5ffb3583f541a4f11f17f4ef9",
+   "orthographic-light": "bef5f10e993dd6cc88f79fdecfe67da8abd09f7bfe17de12d1482c95d7e893cf",
+   "phosphor-dark": "03826fbfaffb14ac39c9eceb8737e619911df5f830eadf3806536bd6f0de1413",
+   "phosphor-light": "00217fe653c2ac985eef978350092e7eb4e3805819c775f822b281adc926ee98",
+   "ultraviolet-dark": "8c44078271d2a45ce6785b64a97793c5e45fc6efb60e8f7ec5ef4caa053e765d",
+   "ultraviolet-light": "cef84d2978213d14adaf3a2bae6d79a40e7ad1e33a4df77b74fe01356a736b73",
+   "verdigris-dark": "b377a2e1446823a1a41db95956722c252930857961363a53dcda3bf0f10ab4f8",
+   "verdigris-light": "96291f17f605c16496186214d77b6656e652169006781f374d15a1e7f88a1a13",
+   "volt-dark": "811acc3a4d3f23506758d825bd914fa03862cb3418ca9708de47293f2ce978a0",
+   "volt-light": "5d6aa168cc3807c2e21b7be60e8d1a7f49332705f203650cb87c2a3dd94ddd87"
+  },
+  "windows": {
+   "orthographic-light": "987f3fc9134cab50d0c1c8f07d093983725f936644f288616c6c849a2bda921e"
+  }
+ },
+ "0141": {
+  "android": {
+   "orthographic-light": "60bce08c7e6b0c451e92007454374ec1823cb6dc0c88d64e9956cb31c75fcfd2"
+  },
+  "ios": {
+   "orthographic-light": "080894a67e185dc595d2e815888f3776105e00eab329dde89e82769efab719dc"
+  },
+  "linux": {
+   "orthographic-light": "3e736003e0c4d5a00b1c0a96d2477a325347724163eb0f89e9dccd392789a7fb"
+  },
+  "macos": {
+   "orthographic-light": "0ab6313c06c2185f4db129e116bc3a206376d159fd5dd803901b5a2c348ef3d7"
+  },
+  "web": {
+   "amber-dark": "5dbce496623a8b3b88ed6882b251dd52a9be6413a82ac37c4aefe8aab63f5010",
+   "amber-light": "7da7870e1d9c9dd3790c40a6e07a209b812a0b6632e5630a95348032eb12c987",
+   "carmine-dark": "72d3895cb37ccf32d0054585cb57a5313bd943c3dde5dcd124d94e96982d6efa",
+   "carmine-light": "16d0f5e6f60ee033c2b7d3ed40d412964a8833fcdda649e2ac51e1a6ba032180",
+   "cobalt-dark": "a0177edf1e56675c3a5aa5cb9f0d1423551b9f568e52a09bd90e1eaea1884be4",
+   "cobalt-light": "333301c68b181364623a72ea4ab7aca0a699a70a4da9ce10902f1c705d1ae860",
+   "cyanotype-dark": "6d57f0bdc0728c3cb6a93465e4d9cd67425ac1a4a74fefd6f9b7b7fc2165bbce",
+   "cyanotype-light": "9961df2cc474d1fd189d083710e6709bdc7aba29d4d6cbeaf17afad0cf391a16",
+   "magenta-dark": "d23dffba8cdbb369714eeabaec4bd04d810787533805d98981b0bc8ace285f82",
+   "magenta-light": "3d9a3029afe7ff5e21bb785140be9c422207e35340bb16cf2494d49dea8a1021",
+   "orthographic-dark": "d79b29c1e24beea6f4830afe0f2c7146e25bfc2d8cdaa5135dff9e5967ed56ef",
+   "orthographic-light": "629303748a527e454e666d4c45b138b57c1098d3882d569a828eb16e3cf51ed6",
+   "phosphor-dark": "532403eeedb354e9836d2726fa985e46d2e35a7c3497be9b983c41b2c957c16a",
+   "phosphor-light": "182f49ba5c04d25fb7d444dceb20f8d5c869612b47dc1fdfe44bd42bb6dd2926",
+   "ultraviolet-dark": "6618c57c6c64c10cd16bc642ce9781bc0d4c9546f050b4ff22be22f629f97fc9",
+   "ultraviolet-light": "1ea7daa3dddcb714bdbdc20e404a3b20e0ba82662b48d856308b0f92352aa9fc",
+   "verdigris-dark": "6357e443ecfe330fa3aeef518a690b38a469e8f70791878ef1c6157eba28d6f6",
+   "verdigris-light": "49ecec2b9d44842c2306fbfbb7593a784ea90d6d8728df55df275c442cbf9656",
+   "volt-dark": "d90993fc99918571fcec1a0554141426467b0456e8f81b3d5529b725e2227d6b",
+   "volt-light": "44bf1f31ef329c22d81519a08f9ca0822dcfe0f30094b8b6fa822c4039c6c3ad"
+  },
+  "windows": {
+   "orthographic-light": "e5cd6ae3438b3983e71ce856b3a3677679b7f6aab1252b78b4872fb5218e29ce"
+  }
+ },
+ "0181": {
+  "android": {
+   "orthographic-light": "656eadee2ebd26b5eaccebf9cccd1fa6f54c0841a92a6d465122ae9914e02322"
+  },
+  "ios": {
+   "orthographic-light": "44cec028dcf824020ea0695432301deb5fc5102f35b0f36b5e2c372d2798336a"
+  },
+  "linux": {
+   "orthographic-light": "5f052318e7c1b9a462d6b440b57e5c980fbce23dc89f0c433705311c3714aba3"
+  },
+  "macos": {
+   "orthographic-light": "4cb0dad4f37f6321b42bb1f8d4ddd56ad448c18a92be98ea819ad91903f7a45b"
+  },
+  "web": {
+   "amber-dark": "2fbee6c151b60b5972759cce2d6bb53629ee49dfdcee66e15cd5b0b92af3792d",
+   "amber-light": "c440bfc658aec22413fd150f420880254ad901d105f79656067547fe4b3c30a2",
+   "carmine-dark": "0a486b6f8b4cf8c786b788d87638adfcffb5526a1a43b3d232ec3d8ea986c152",
+   "carmine-light": "81582816f125ebc5da894227116d4c4167342a0b187b82eac85efbe7c9518895",
+   "cobalt-dark": "70068ed61af2095cbf0c2bb370beaabd91586a01434ac645024339360d9299c5",
+   "cobalt-light": "eee1a836e313ed8a98dc94a2f11b80ec098bb8727c4af4777e45725b9367374e",
+   "cyanotype-dark": "0f2a6eaa8f6e7e189168c6ad85b6ae2f16aca7cfe50132363babcf4396b29ee4",
+   "cyanotype-light": "3b22fb66c3a0650d5524eaed7f48f60f53a2251b0f42f9480bbac542b4e9dd56",
+   "magenta-dark": "96338e31b6c7ea8c8b75e50fa184c80cd9254f78ce81a00ab587daa58d74057d",
+   "magenta-light": "8b69e41a18c2409c985806497d48f7acde88db3ce50e604070f8aa341c64bfa7",
+   "orthographic-dark": "571bee1b6b544c3b94a33dae8820497236655b777f91f514225a00fccee85e57",
+   "orthographic-light": "e21d3a86298ec1e836f1e315af9bdac31ef1d2946e0ebab503eb89cffb1d5dfd",
+   "phosphor-dark": "cac59838b5eca7fff4042a7917dee4890b6068e4d2ef2a2faeee5f96a94e30d2",
+   "phosphor-light": "53e821358b5a7de367633b3c71179f1c826f634633166fc4499e25754eab4076",
+   "ultraviolet-dark": "8abd6d5dceb5fe91399673079b03fda9d0c9d9c75755e21532f996bb5d04eeaa",
+   "ultraviolet-light": "67f624e35a87b2edb26824ed17d75919b807a61b589d4564eddc6dde9fcb1e6a",
+   "verdigris-dark": "0a8b92f20d742f007f1f8f8c75219173220b5da12b3af061cffa05a68d63020a",
+   "verdigris-light": "576a95cf1ae1657ea17fc2b007a7881747a9bd7be8e11036f9b704efe4281bf5",
+   "volt-dark": "5491aecde6af50e4fe5c6681f5d9059b07d65dc129ac8af5b4e9fafa71fb71a6",
+   "volt-light": "3db6d7f31b7085e0568126b54c055038d43ab3a70b9343faecb249d487b67757"
+  },
+  "windows": {
+   "orthographic-light": "5bd928507376fbc4381866df105d29fca484c1e7c3cf3d6022c03a83bdedd771"
+  }
+ },
+ "0301": {
+  "android": {
+   "orthographic-light": "63f35bac31f531106904c50e91cafb45bbc96ba19a6d6815371cd673a5f78d91"
+  },
+  "ios": {
+   "orthographic-light": "bd0d568af03fbd4e551c997a826bb365b2b0c3ec7ae1f5db07f2fd2483c249dd"
+  },
+  "linux": {
+   "orthographic-light": "5fdce32c2ce0c3b20d5f0fed9f46a33efc25886d8e9f47ee6fa730f6698bd533"
+  },
+  "macos": {
+   "orthographic-light": "0ce0ee2aad682f5be88def25554d62649833fcfb7e1e718e2eb57fc1a563427e"
+  },
+  "web": {
+   "amber-dark": "d648e138e7f673b9a4943c4c5dc398c5eee85686e0f135f616a09135892d1804",
+   "amber-light": "8661527f95a9f218117526934115031a21361c720efb8555b8c629885a4f929b",
+   "carmine-dark": "6bccf876a321144ec49b19f3e05fa942985af8fd45514719424f70436551c745",
+   "carmine-light": "355a16c16733403eb607d0f21d09cd33f5a522d9b29386a89d9eb121c2bea9aa",
+   "cobalt-dark": "6ce8451c15372c0f0d2d0859b8a9d797a80180457026a0c751af2046427a2dc8",
+   "cobalt-light": "8694e3a5681c00faa8e2ea0d6937b5ca23fa76d1eb99d80bb1e6a0b34e1b8ffc",
+   "cyanotype-dark": "840143e0b6170af796f5a1a7ed9c13e352d8f6ebdb09abd5d53e6b0a24f41cad",
+   "cyanotype-light": "05a82f69ba73047f0b5b6b982d1404186bc78a738f90ac755ef22f8bd1eb4055",
+   "magenta-dark": "46531d5cc986698a42b52b1d31a4fa2dec4b3b2152ab781735627b333292d055",
+   "magenta-light": "0952a62324fd416c57821c30ff319bae5f16776efea5462feea3ecd64a34c498",
+   "orthographic-dark": "e0bdc3074f4bd7ba4fa1e85925d1c44d15cd448b3e3ae2f36a4eae7abfd63f80",
+   "orthographic-light": "025dc194c7ff7fddf53a6195b86a9f34bcc1a32afd34fed0728fc3672d720adc",
+   "phosphor-dark": "1db2ccb604ddffc0a2c906aa8ef10089e3bd0de3acd333697c68497e63bce557",
+   "phosphor-light": "df6c9400cfe78f36ff3846ec222ffe266ee03f0e3432a21ae0d737753248deac",
+   "ultraviolet-dark": "b42862d95fc782ba3e10ab90161b7654f2748c9a256ff6738e07c864713bde93",
+   "ultraviolet-light": "74ea36eb37c76eefe991029c5c3c242a11e50edd2462c249eada37290b0de326",
+   "verdigris-dark": "bd053bce8e47018418e77839cdbd7845dbde85aa2680e42e6a8eea930ae6e322",
+   "verdigris-light": "c0bfeae164db2e94f59fe9ae91529f6e80e50c2ea00ff4dd1ac44eb45deae26d",
+   "volt-dark": "c594582784daeb9ac18a26928759a373a63fa35fd9b8180208fcc2c35190f1f5",
+   "volt-light": "fa1d36f1fa91fdb27d0e4eec47076ece13ff8da5ad20a1b2d9145b73b6fe129c"
+  },
+  "windows": {
+   "orthographic-light": "624ad651824c4225053404351f636a23e56b7a4a953504692b9aa4818773cd32"
+  }
+ },
+ "0305": {
+  "android": {
+   "orthographic-light": "cdf4b14f6fba83713eea518b0fe62d14614eeb09b8864782e81b4994b07e661c"
+  },
+  "ios": {
+   "orthographic-light": "000b5ac8b00aff4e9dab9fd2a427da53cd334953ab24a78f7db9164c7334631f"
+  },
+  "linux": {
+   "orthographic-light": "5cc71762edb2569321597d731f5aa65f9423b9c0b8a559dcb40cab865d9c7183"
+  },
+  "macos": {
+   "orthographic-light": "4f40658f74038da4ce8987dd9b47113d7a1dbe70bf7d70fd5bc684f2c5c573fe"
+  },
+  "web": {
+   "amber-dark": "84fe214f3e4c1ebea4d4f5947d82dabe060590c49ef9aa94eab577300a5ff4d7",
+   "amber-light": "64d0655da2067bf566b174fe7badc0b0ad16f4d08fc0d370b9e9bbbfc977e28a",
+   "carmine-dark": "fca5b1bbae4d241b924a2bd12404f1254a5c3c5c2b01ff076b56c520894a37bb",
+   "carmine-light": "cf7f47476f9537353bb8bd40667e02bd9b4a730026ab1bda71d7e64449d0cc13",
+   "cobalt-dark": "81c077c71f511730193c0b7aad17194ab912e0b8448382d4940f63d940a194e5",
+   "cobalt-light": "5fa36da6c7e8002db11e08b6a1f8d2bcaa0a3233b0f3bba7650926818c834eea",
+   "cyanotype-dark": "83336b8a658d2cc71f3372e7082bd8e4b5cd30fc51e9289767904d44723ebcff",
+   "cyanotype-light": "1abeb615157bd53e918fa0556b0850ef9a1c5bd393520a0b92b37ab9ba77a1c5",
+   "magenta-dark": "81c28ce41b13028fbce0b3157df623994e6a5926a9f5c47e542fcf606bcfc31d",
+   "magenta-light": "2a27f35795366683ad93c98be95ac801c7c847bbc4ccf7dc4ff737a5e9bf9d48",
+   "orthographic-dark": "5c78dbfedcad9bd683425f05b8b7648cf4c6282e7733e6d3356afde6730e26f9",
+   "orthographic-light": "de0c6ab0cc52759c69107362b7a6ca84e48e1cf5d262eeb87bb78654d84f9ea6",
+   "phosphor-dark": "42c26e622664c852bae69991754ea330f9a2c3594a5e6eab0ab5adab9cd8f96c",
+   "phosphor-light": "e66c11d7ae17a11098305a9c07d7643c819d594f05013a2d75079db86a403693",
+   "ultraviolet-dark": "2e484286d0f847add6db0226c4c8da1521b71e9eebc139401b33ceef126666e6",
+   "ultraviolet-light": "6b370f74bf91aff5dce28b6bf32d8f35e7d77d2f0588460412815e583e53709e",
+   "verdigris-dark": "0a0f5ed1499808a2074e0e435fb6526284b25bbe7b42a10c769261cc9bbd2c47",
+   "verdigris-light": "22a2216b4ac336e21941b70d413a8d113075c86562ffc21c1b1df406165e2e9d",
+   "volt-dark": "bd49921b175eb9c1d97f23b597dd9350cf68bd81050d8b9057375a5c608e0cf8",
+   "volt-light": "d62e69fefe2dfbee99ce18d364bf25e402d012798ecbd2217b33ad08708ba1db"
+  },
+  "windows": {
+   "orthographic-light": "d962d7825a2fc829683adf42a9f779cb72c6eafcd37b09c6aa95864aac0d72bf"
+  }
+ },
+ "0344": {
+  "android": {
+   "orthographic-light": "21907b6b47d86908171fff0719a93056cab6e8ffe57fff68748268a042a45ee9"
+  },
+  "ios": {
+   "orthographic-light": "f11c1d6a81295882b9a74ae9423e385e69ff9de5646d1b88383ad4fb9766e1fd"
+  },
+  "linux": {
+   "orthographic-light": "6233b48334497f3f75aaaf8ad648c423ca9b9336c1783cdf9a37866a2b4ad1a1"
+  },
+  "macos": {
+   "orthographic-light": "a106e98802b464bf8ab47e3cfc80ae10f0327e4d7bcd2a6ffb3a0051a2f5c145"
+  },
+  "web": {
+   "amber-dark": "33fec736d75b597385785bc5f06ea82b0690872cd0b47e74536d51fcf89d2536",
+   "amber-light": "e87e4bb6e2dfc482dbc277e67117d0c423415321a2e9bea32b529b0a2333423f",
+   "carmine-dark": "00be2f89a0f4098f41129ee12c071acb53304bff68b7885f9606678d9bf4e992",
+   "carmine-light": "62aa7749a259fd12cfd967128299c8b46daa9f1d8188c9c25f6143997487a427",
+   "cobalt-dark": "c5a0f390ce60e3fb74876a5144354282dfbc2a9689d66bca8dd8ffc12dbfd982",
+   "cobalt-light": "0f6669dc6990b7c1bfe0c35ec2d3ac90f813b191f79435a3812ab36e40eff37a",
+   "cyanotype-dark": "25f158954f2b3c6db7ec8a7bc876893e9de717ec990eef124fa7705fe6ea5bd9",
+   "cyanotype-light": "49dacd054e6caaeb2ff5235276849e5b442385ac68c929d792e284070298fbf8",
+   "magenta-dark": "f6b0a5865831ae0011c698ae8bee33e3020fcac86f55459b7cb5b1a77334c167",
+   "magenta-light": "c3d0a88405672acd7df6e323ca9167132b66694730e04f955bc28f595883006b",
+   "orthographic-dark": "ae5f4ef804027bf32861416c9210cf83e8fa83cc222a1335172eabaa437e2dd6",
+   "orthographic-light": "f9686791203080ca77fd9fed9c2028b06390b89e2f0b690e40f2b0072e611127",
+   "phosphor-dark": "8a9ed3c224672fee7416e879511aad79d8c4cdf4f24fa661713b2bfdeae725c7",
+   "phosphor-light": "8aebb0e768c0967fb34592c0231e0a4ca4bcd0c47e73a1a41988a72233c38938",
+   "ultraviolet-dark": "cc3391725ac07f5a229e14faf6d7ac24482a388c4a3392879b6628c0ffd6f74a",
+   "ultraviolet-light": "5f8ff813ede89fe5e94a7acdc84e44de7e689f5d891e95d8af8bfa9f518aa84b",
+   "verdigris-dark": "4777301b885876e08eb2f2dcd0387e549a779dd8f05239cbbbfdeb32a50c04b6",
+   "verdigris-light": "f83d3570a8a3cba62ad7112a0d4d38ef8e61a817ea9fae94eccb03bad62288fe",
+   "volt-dark": "69fac1082c32eadb3d189016bbca616f1757ed98e3e7bca354aeeb8d2be9f4c0",
+   "volt-light": "8a2c06510591af906f616daa47c35f38a899f443927dc4017dbbd06c1a2d2b14"
+  },
+  "windows": {
+   "orthographic-light": "1b196037708bf053343c72d885290c5331f655e09058e487458d4bd5e8d17362"
+  }
+ },
+ "0386": {
+  "android": {
+   "orthographic-light": "64241578d66e23b7a6e360acecae8ac535422926fd2b0b6b55828e3a69b3722f"
+  },
+  "ios": {
+   "orthographic-light": "558afbabe55424515c7275d5d852196bfa4695a88b79b301b3496174edc980d6"
+  },
+  "linux": {
+   "orthographic-light": "b101331f58fee099fa1f13bfe0630791952fc0e7fc486241066c11515bfa7a18"
+  },
+  "macos": {
+   "orthographic-light": "abc06520b6d9dc938d7121aee3a017d662e9c490c28e22ebc88d1a1a5245c321"
+  },
+  "web": {
+   "amber-dark": "420320e15b3795f073fc8d0b41f40dc35f22c4cc544a6f9a450a22afbede252d",
+   "amber-light": "c4223c89f35f46bc9e263c39ba816d5e88b5dcb0af3e60f36bfce852bf644d02",
+   "carmine-dark": "90e840d6de94d57da1be1a898667b4ef1337d7771c8fed2fe4d09674d7e0b962",
+   "carmine-light": "8e0af3053be9357633f3fcfe960042a82ab2bf147c8cd3fce652d9918e6e03eb",
+   "cobalt-dark": "2e0dab10cc2bd6ff5f7b76c0c4877467b367b03c62a1a34e1c165ade4d692afa",
+   "cobalt-light": "1984d58a3d2fef0779f67a9b707a87abab3700ad6264e709e3781d69bad72cd1",
+   "cyanotype-dark": "9803905230ecdd00d907581e066796bd2ecb4d9b1cf60cd08fb6464eab95a99e",
+   "cyanotype-light": "954330afc3663ef6c3abe6c71f5553bf9b819e38ffd70e5b47efed730efce29a",
+   "magenta-dark": "2315a2da6b778240c8a1da6928452d8564c0defe50671dc2c291b6e6d52ab706",
+   "magenta-light": "dee142a781ec21fef3c11eabd5b077aa4d19a7cdbde1499a57f0619fefeab4fc",
+   "orthographic-dark": "fec199fe44727a6462322955e04df5cb0773b439e7c783f180800b03feadbe60",
+   "orthographic-light": "9fea63560af59ab7dbc30e96f1e5a4410499fec3839cf123664d6dd9966edec7",
+   "phosphor-dark": "ae299c681638d8b5f20a880f3146e876c420e6ce35a779a030a64aa715ab0544",
+   "phosphor-light": "afa7608b548caa27ba9ec82d400ee26f52a7d0cb837b8d73b5a4518b21b01dda",
+   "ultraviolet-dark": "fe8e63fc5472334041d2488f752839e5de0b74fdca1945ac6a973626d3e30f9d",
+   "ultraviolet-light": "79f9c9e34d23a2162636abebfdb4f3c26a0b899c0970f4638ea10a57819391cb",
+   "verdigris-dark": "4408924c33a35e1844f9352800c4ae75f8c4d8b715e1de299f647e243e7b33a9",
+   "verdigris-light": "79eaf58d4c793c54d8c9b9f239ce9dd816662197ad27e6903d7c79a913894b5a",
+   "volt-dark": "35b7b3dc6427584a2516f4f3e631fc0ff946fa2c8da4f2b20700cb9656fade4b",
+   "volt-light": "785cbb71ad33b5d923e075f8862486547a2cbdeb91b1428ee538cdcba5bc10ff"
+  },
+  "windows": {
+   "orthographic-light": "bfb61ce7b9af4f763a86e3451f721e8c5fc841960791f687e52368b402b3e41c"
+  }
+ },
+ "0387": {
+  "android": {
+   "orthographic-light": "ad2e035bd149c814cb26217b2e1b9a167c005edc2bb8a0eed0039a1608f6e746"
+  },
+  "ios": {
+   "orthographic-light": "14010d94a2b4cb8f39cac61da21eeb760f32e43d68b0606869de87cd14d87d50"
+  },
+  "linux": {
+   "orthographic-light": "ec30ccc8abb5c3e8debae8db4786b5b04d1d883180eacabb5cca41bddb9e53dc"
+  },
+  "macos": {
+   "orthographic-light": "82f031fbf1233405fc3699dee751db649242e7468fc9f7eea49a3a0ac0941f7d"
+  },
+  "web": {
+   "amber-dark": "fb6807eb0c9f35a5c07b0c6c37cd690767e58155eaa314aedbd02834e80d9ade",
+   "amber-light": "01773972b0595efa0cf6c34917991a276a9bd986bcdfc8c4275860eb83a73686",
+   "carmine-dark": "9629c53acaf3858eb1ca37b114c1bee1972085d383f60faf409535b3e4f5da79",
+   "carmine-light": "81b67454af6a2ee60f7dfe7c2a56e45ba08c3f25e63730c68cf5df991fff1b59",
+   "cobalt-dark": "1d74365909a34065f70109ae11f7eadcba59eb071c9318cd35bcdb8843da4994",
+   "cobalt-light": "4ce582e1c004ab01c45dbf85dbf6502a3ea17464070682b5c3fc50464d2d8aed",
+   "cyanotype-dark": "fb9e7b5685bad996f0c2d7510cb6030c1999f24627cd47a2d7182dbe75232c3f",
+   "cyanotype-light": "f30e9244f3358b9439e81d58c89a5a79c78fbffd8e9ca49a4d478b4857549f7b",
+   "magenta-dark": "cf8fb58f77e36d20bfa045d12053ebd28861708775c83c85a2e5c4f5d9e384fd",
+   "magenta-light": "3fea66442acb1a6965c01edb05356ffe8122b0ca6600c79c9db77388f9d041b8",
+   "orthographic-dark": "8bf5784a9b4b81a0a1db97e18ae83ecfdb8f44bcdd10a6c372afc472e00e8a3e",
+   "orthographic-light": "8673d6c5315b746ff4289e42729bc681bdd4391c92c5b1d33df1de8f46787d7c",
+   "phosphor-dark": "2cdc8846134d1076f26f30d4ccd73f4735aecb9f4a7b3c80d2774457bef04d18",
+   "phosphor-light": "e42d8c146e131042703665db9a2682c496ddf15c0e72fa2e17f520835575f84a",
+   "ultraviolet-dark": "4765f8fa3d370e013531ca8427bc2ecb70cf24fc51b59a441630560884f62c2a",
+   "ultraviolet-light": "960b3c631062dcf32cc04c6b6622c1eed0cf6726a85d04dc51622d2693060b1e",
+   "verdigris-dark": "887aa198bca4a10a8ea41af783040d7c2a79810eaee372c7ec893bf68c06db3e",
+   "verdigris-light": "4d6b945ce767041a6747d681eaed2d2ce056afbc66e17825198a1997e39669ee",
+   "volt-dark": "9e24799231387a41ed659977662772d989ae8677805549fabdbc2d254feafc0f",
+   "volt-light": "fa437d3437bfc268b4fca8fd7b6806f4f8171cf894c4b6174e27f644691fd885"
+  },
+  "windows": {
+   "orthographic-light": "bcf710abc23edc868879cb1a14cc637b2c24ba005c1d6bdf62bd4bef1e61e4ac"
+  }
+ },
+ "0392": {
+  "android": {
+   "orthographic-light": "1d2b412f68a63393b9f054df6db44ce8cd00ac6e58b741a293b3be53876f0bd9"
+  },
+  "ios": {
+   "orthographic-light": "d885b82736be9e0aa0bdf42fb6d1b4933b06c49104d96ea0502b064e120fbbe8"
+  },
+  "linux": {
+   "orthographic-light": "23ebe2660ba67a9186076e2dd0cd93b0f818c7645421d40c6000da3773e3550e"
+  },
+  "macos": {
+   "orthographic-light": "25eea0036d2b0adf7c59a89bd3f9b63d1c686cd37995a03e5a93e0581d458a81"
+  },
+  "web": {
+   "amber-dark": "5249215d036d27619c7873624879c2c9a41a8fa9a350f19398fe234b6cd4903b",
+   "amber-light": "d79b64a443603996a2f0756cf406021d7f69f6bb31815948b1544ee9dd284423",
+   "carmine-dark": "31a49febb0b1abd057d0422022f162658e03a8c6163a8fc3d0292dc3f4adbf33",
+   "carmine-light": "8d8d4612f5c9688bdb3325bf1ec800e62ef42ae5dfe3d5ba4f88fe8beca60306",
+   "cobalt-dark": "97c2e4930e8ea7644a36863bff66ba488bde2f77f67bb1e6ec94770bc37b407b",
+   "cobalt-light": "1897b7fac13523c10b8a4d11dc17b8d0fcb11e332bce840fae4f44177fb7aba6",
+   "cyanotype-dark": "4d7b2bf8e58f92f268a8e890abac1b9b6e5ffe899d34bd1ed39701bba5d11624",
+   "cyanotype-light": "2cbd500b1252972e207c7bb615174e19e5115896f4a2183d1ae8f2fbbcab9dbc",
+   "magenta-dark": "3850530c740005c07d85337cabe1f5f1456e198e9192d65b98d7c3ddad576d74",
+   "magenta-light": "b6dbaf49b04f27985a2bde0785d91cad50f38aa84420cbb12cf00e90dbd80c7b",
+   "orthographic-dark": "cc4f889b711d5b43c58a1b4f03a1fa23ac66edeb359234b410277722f00d6863",
+   "orthographic-light": "96862dec5df0e801c6f2fccff7340c37468b7a65d02b45dc507660d23f0c0376",
+   "phosphor-dark": "bba327f62505d732a23f922ca7777a533e84103f41a4a03daea0ce50653c008c",
+   "phosphor-light": "342a00f87a9f180535270b855c45a7ffc47c2e47f9aad195cc8b2a544f6edd62",
+   "ultraviolet-dark": "47a97d5e59811c42d1e4c4da833f1d3314ab2625e538c79a7d6d7ec2bbc3c5c7",
+   "ultraviolet-light": "70aa6d459571f0e83158e195cfa8a6b0609be70a4202a38f2767ee5f7522a7fc",
+   "verdigris-dark": "c63e1dbc788b9a7a2d9b6b7ed11078ae71c56e11628a9467f2e28780c2c2686d",
+   "verdigris-light": "c8bf5e454c378e3e4e96c69d933a448a2552e69b426f422fe3cfd09c67172925",
+   "volt-dark": "ddf22e07384a931ea1ee7e856a3be927460f1f1fa79d8942fd2aab6373711070",
+   "volt-light": "398189b2734898d6cdfe8e63b744f668d4ac8259eefc2b13ed917371ceb91842"
+  },
+  "windows": {
+   "orthographic-light": "e90e9182e07b26dc38535d6737ff4da9d4b8a259db1ca0a68f28d34d8192f764"
+  }
+ },
+ "0395": {
+  "android": {
+   "orthographic-light": "d8cb17e214f3a56dab7118eed7328393559da984d0c1c314a28e735145fe2f6c"
+  },
+  "ios": {
+   "orthographic-light": "ea1b6100ed0459c9a843c4bd34d21d78c058d9fe1e8e14e6f141a376ad990752"
+  },
+  "linux": {
+   "orthographic-light": "4052fb4b81a7eaf117f3b6d1f6b33aaa1f9d0caa3dc4234ac96c1d5cfb89517a"
+  },
+  "macos": {
+   "orthographic-light": "6668a0d85be87f33d0f2f005fe7426cd9a9253c81d15dfcbf5d051fc6137d12f"
+  },
+  "web": {
+   "amber-dark": "5f6c92625ed5e6362d6550eaef577963304af1d92139162ac77a24ed0f5e9018",
+   "amber-light": "b6516b4e47115c0a438392dc1684c7f1fc753080d7a98810ceb4f47b7e4e1fbf",
+   "carmine-dark": "6815a1aaff6c17f4efdd5d6866667e1a8a24e7b64e28d78a7888ac022d6bff0a",
+   "carmine-light": "5b115640672ca11f5b83071454c6d6b9f69b060a734894b10b4d3716d88755f4",
+   "cobalt-dark": "0e2acf3b3dd3e046fbcbb174df65d7396b2407719bddaf049d2d3b4e2befc80c",
+   "cobalt-light": "c405fd11aaba42c500b98ff1667074e3bc747acc6651b24801b0d6aff1dc50c2",
+   "cyanotype-dark": "c7dfbb8f79ddc28eca6ce0beb8501f74510f0ee8da16b14a57474d4e5a8850e6",
+   "cyanotype-light": "3efe1acc742eb96723d87caac8d4643afb75ff71465d2e7cf59e5bdc46bb28e0",
+   "magenta-dark": "2d8e8287bdfa96be2ebe13fd25d84e659232f1b450756006ebb152c963da94f3",
+   "magenta-light": "b1bbc235fbfcfbf82f5dac08fd80b88bf187b30eb5f74c0c194ed99bf447accc",
+   "orthographic-dark": "7c5e0c4097fc06287e6e9b2120fe3573bc77239f7fa994f62983bc1e8654932a",
+   "orthographic-light": "c75cbf9ffb3ea7f6a79f0af6d0f509b8a539990d937fed70f93d5f6b5d1788c9",
+   "phosphor-dark": "392f7e64262cd4d6313e0fbbea721b884ea9554715f553129cd1b0321507b042",
+   "phosphor-light": "dc7c151b2b833b81542e4ce3c338c374c6dc476175a8ef8527226c8cf95b7bd3",
+   "ultraviolet-dark": "edc802e710ec111abe7b3e94908479cbb1fef88036b977268a0f386e11396ef3",
+   "ultraviolet-light": "af67b10cd2a8cb36faa87ed967420467e9efca35b302206d1dbf804cffa21a3f",
+   "verdigris-dark": "70f9738a3c2a2177f6a94c9dc3a95ed724564e121b8aed1d77bfd97f985e925f",
+   "verdigris-light": "beae50149de4b2fbf55a6cca1adc14ebab6ca667ece4ae2929c085b177762ffd",
+   "volt-dark": "44594a14b6c5815eb5a73805cc40190efd737295aeeb3f64577463b7c724fe31",
+   "volt-light": "30fe27c1f7e28c2bb2e137209db3e48e6a2bae46c09cfa81227b83489af691cd"
+  },
+  "windows": {
+   "orthographic-light": "453c5252e8c283d0fa576bf150c9488f664f06ac43962ebc323e1575c7ad4b0e"
+  }
+ }
+}
