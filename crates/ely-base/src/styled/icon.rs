@@ -59,6 +59,34 @@ pub enum IconGlyph {
     Alert,
     /// Edit (image 3 Edit Selected Token ✎).
     Edit,
+    /// Pause (image 4 transport keys).
+    Pause,
+    /// The track before (image 4 transport keys).
+    Previous,
+    /// The track after (image 4 transport keys).
+    Next,
+    /// Sound on.
+    Volume,
+    /// Sound off.
+    VolumeOff,
+    /// Fill the screen.
+    Expand,
+    /// Leave the full screen.
+    Collapse,
+    /// Captions.
+    Captions,
+    /// A camera.
+    Camera,
+    /// A quarter turn clockwise: rotate, skip ahead.
+    Turn,
+    /// A turn back: skip back.
+    TurnBack,
+    /// Play again from the start at the end.
+    Loop,
+    /// A flash.
+    Flash,
+    /// Settings: two faders.
+    Settings,
 }
 
 /// The color of an [`Icon`]; `current` is the zero value.
@@ -126,6 +154,20 @@ fn shape(glyph: IconGlyph) -> (&'static str, &'static str) {
         IconGlyph::EyeOff => ("M3 12C5.5 7.5 8.5 6 12 6C15.5 6 18.5 7.5 21 12C18.5 16.5 15.5 18 12 18C8.5 18 5.5 16.5 3 12ZM5 5L19 19", ""),
         IconGlyph::Alert => ("M4 12A8 8 0 1 0 20 12A8 8 0 1 0 4 12ZM12 7.5V12.5M12 16.2V16.3", ""),
         IconGlyph::Edit => ("M5 19L6 15L15.5 5.5L18.5 8.5L9 18ZM13.5 7.5L16.5 10.5", ""),
+        IconGlyph::Pause => ("", "M7 5H10V19H7ZM14 5H17V19H14Z"),
+        IconGlyph::Previous => ("", "M6 5H8V19H6ZM19 5L9 12L19 19Z"),
+        IconGlyph::Next => ("", "M16 5H18V19H16ZM5 5L15 12L5 19Z"),
+        IconGlyph::Volume => ("M16 9A4 4 0 0 1 16 15M18.5 6.5A7.5 7.5 0 0 1 18.5 17.5", "M3 9H7L12 5V19L7 15H3Z"),
+        IconGlyph::VolumeOff => ("M16 9.5L21 14.5M21 9.5L16 14.5", "M3 9H7L12 5V19L7 15H3Z"),
+        IconGlyph::Expand => ("M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15", ""),
+        IconGlyph::Collapse => ("M9 4V9H4M15 4V9H20M20 15H15V20M9 20V15H4", ""),
+        IconGlyph::Captions => ("M3 6H21V18H3ZM7 11H11M13 11H17M7 14H15", ""),
+        IconGlyph::Camera => ("M3 8H7L9 5H15L17 8H21V19H3ZM8.5 13A3.5 3.5 0 1 0 15.5 13A3.5 3.5 0 1 0 8.5 13Z", ""),
+        IconGlyph::Turn => ("M20 12A8 8 0 1 1 17.66 6.34M20 4V8H16", ""),
+        IconGlyph::TurnBack => ("M4 12A8 8 0 1 0 6.34 6.34M4 4V8H8", ""),
+        IconGlyph::Loop => ("M4 11V9A3 3 0 0 1 7 6H18M15 3L18 6L15 9M20 13V15A3 3 0 0 1 17 18H6M9 15L6 18L9 21", ""),
+        IconGlyph::Flash => ("", "M13 3L5 14H11L10 21L19 10H13Z"),
+        IconGlyph::Settings => ("M4 7H20M4 17H20M9 4V10M15 14V20", ""),
     }
 }
 

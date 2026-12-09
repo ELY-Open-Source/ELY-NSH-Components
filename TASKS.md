@@ -47,6 +47,7 @@
 - A40 T28：0184 Sheet = Drawer `bottom`（`nsh_base::sheet` 底边、抓手、Medium/Large 两档）；0193 Snackbar = Toast `snack`（底部居中墨条，无关闭键）；Dialog 的斜线遮罩抽成 `styled::dialog::hatched()`，AlertDialog、ActionSheet、Overlay 复用；AlertDialog 用 `nsh_base::dialog` 角色 AlertDialog、点遮罩不关闭，只能按键或 Esc 作答；FullscreenModal 用 `ModalPresentation::FullScreen` + `ModalAnimation::Slide`；Popover、HoverCard、NotificationCenter、Tour 用 `nsh_base::popover`/`hover_card`；Coachmark 气泡不用 popover，绝对定位在控件下方，因为 popover 常开时遮住页面其余部分（gallery 帧测按不到主题键），页面保持可用；Callout 引线用 canvas 绘制，使其与 0091 Logo（0.89）的树不同；Lightbox 左右键换图；无 Note 角色，Callout 用 Group；Banner 墨条上的动作键与关闭键自绘，文字取 accent_foreground/background 保持对比度；NotificationCenter 无逐条关闭（无文案）；单序号事件统一 `#[args(index)]`；无新 token。
 - A41 T29：0201 DateRangePicker = DatePicker `range`，0203 DateTimePicker = DatePicker `time`，0205 YearPicker = MonthPicker `year`（每页 12 年），0207 DayView = WeekView `day`；Calendar、DatePicker、TimePicker 包 `nsh_base::calendar`/`date_picker`/`time_field`（键盘、无障碍、手机 sheet 由 NSH 提供），日期格式统一 ISO：`2026-12-09`、区间 `start/end`、带时间 `2026-12-09T09:30`，时间 `09:30` 或 `09:30:15`（有秒即显示秒段）；Calendar 的区间模式由 `value` 含 `/` 决定，不加布尔 prop；DatePicker 空值显示零读数 `0000-00-00`（格式掩码，非文案）；本地时间用 `nsh_core::time::unix_ms` 加本地时区偏移（非 wasm 用 chrono `Local`，web 用 nsh.js `local_offset`，同 nsh-base `today()`）；新增依赖 chrono（与 nsh-base 同版本），已写入 agents.md；TimezonePicker 不带时区库，偏移由应用给出（`+09:00`），不处理夏令时，demo 偏移按 12 月取值；Countdown 无事件（纯展示，CI 7 不计交互），归零显示 done 文案；WeekView 预定块最小高度取触控高度；测试按文本 `text:12` 选日，裸 `12` 会命中月份键（12 月的值为 12）；无新 token。
 - A42 T30：0212 AreaChart = LineChart `area`，0214 StackedBarChart = BarChart `stacked`，0222 Histogram = BarChart `histogram`（等宽 8 箱），0216 DonutChart = PieChart `donut`，0218 BubbleChart = ScatterChart `bubble`；绘图型图表包 `nsh_base::plot` 标记（line、area、bar、dot、rule、pie、arc、radial_line、sankey、treemap），标记按全路径 `nsh_base::plot::x()` 调用，否则 tools/scan 读不到；NSH plot 只在鼠标下报告悬停，手机上叠一层触摸擦读层（`test_id("scrub")`，桌面为空层），饼图、矩形树图、桑基图、雷达图用图例/轴名开关键选中；热力图、漏斗图用 view 搭建，主题切换不重建；BoxPlot 四分位用线性插值，须线到 1.5 IQR（Tukey），之外画离群环，读数列五数；Sparkline 变化量用 ▲/▼ 字形（符号，非文案）；ChartTooltip 无 Tooltip 角色，取 `Summary`；Gauge 扫角取 `dial::SWEEP_DEGREES`；Sparkline、Gauge、ChartTooltip 无事件（纯展示）；单位为空时读数不带尾空格；无新 token。
+- A43 T31：音频走 `nsh_core::prelude::audio_player`（PlayerSettings 非穷尽，先 default 再赋值），事件循环 `poll_next`；视频跳转经 `element_ref().seek()`，全屏把画面重挂进 `overlay()`，加载后跳回当前时刻；NSH 无相机实时预览（nsh-extra camera 只有 take_photo），CameraCapture 取应用给的流地址 `src`，空时显示不可用牌；倍速固定 0.5–2.0 步长 0.25；Lightbox 计数 `{n} / {total}` 是格式掩码，非文案；×、▲ 为符号；裁切与对比只用变换（TranslateX/Scale），不重排；labels 向量按组件文档顺序拼写手各组文案（VideoPlayer 的后退/前进/设置、MiniPlayer 的播放/暂停取 mediacontrols，轨道读数取 scrubber.seek_a11y）；CI 状态旗标加 `playing`；Icon 新增 14 个字形（Pause、Previous、Next、Volume、VolumeOff、Expand、Collapse、Captions、Camera、Turn、TurnBack、Loop、Flash、Settings）；方向键经焦点时的 `on_key_with` 注册（同 Dial）；gallery 加 take.wav（程序生成的鼓点）；无新 token。
 
 ## §0 准备
 
@@ -128,7 +129,8 @@
   - 完成：8 个组件文件、4 个别名（0201、0203、0205、0207）；`python tools/gate.py 0199-0210` 门禁通过（397 TSX/帧测场景、Rust 213 UI 测试）；相似度 0 对 > 0.8；假设见 A41。
 - [x] T30 图表基元
   - 完成：15 个组件文件、5 个别名（0212、0214、0216、0218、0222）；`python tools/gate.py 0211-0230` 门禁通过（428 TSX/帧测场景、Rust 229 UI 测试）；相似度 0 对 > 0.8；假设见 A42。
-- [ ] T31 媒体播放与编辑
+- [x] T31 媒体播放与编辑
+  - 完成：14 个组件文件、0 个别名，改动 Icon；`python tools/gate.py 0231-0244` 门禁通过（457 TSX/帧测场景、Rust 244 UI 测试）；相似度 0 对 > 0.8；假设见 A43。
 - [ ] T32 文件与上传
 - [ ] T33 编辑器
 - [ ] T34 通信与协作

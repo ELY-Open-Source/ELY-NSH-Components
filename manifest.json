@@ -3371,10 +3371,14 @@
   "name": "AudioPlayer",
   "zh": "音频播放器",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/audio_player.rs",
+  "dependencies": [
+   "0002",
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/AudioPlayer.tsx",
+  "test": "crates/ely-ui/tests/ui/audio_player.rs",
   "aliasOf": null
  },
  {
@@ -3382,10 +3386,15 @@
   "name": "VideoPlayer",
   "zh": "视频播放器",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/video_player.rs",
+  "dependencies": [
+   "0002",
+   "0059",
+   "0198",
+   "0243"
+  ],
+  "demo": "gallery/demos/VideoPlayer.tsx",
+  "test": "crates/ely-ui/tests/ui/video_player.rs",
   "aliasOf": null
  },
  {
@@ -3393,10 +3402,15 @@
   "name": "MiniPlayer",
   "zh": "迷你播放器",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/mini_player.rs",
+  "dependencies": [
+   "0002",
+   "0059",
+   "0087",
+   "0109"
+  ],
+  "demo": "gallery/demos/MiniPlayer.tsx",
+  "test": "crates/ely-ui/tests/ui/mini_player.rs",
   "aliasOf": null
  },
  {
@@ -3404,10 +3418,12 @@
   "name": "Playlist",
   "zh": "播放列表",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/playlist.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/Playlist.tsx",
+  "test": "crates/ely-ui/tests/ui/playlist.rs",
   "aliasOf": null
  },
  {
@@ -3415,10 +3431,14 @@
   "name": "Carousel",
   "zh": "轮播",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/carousel.rs",
+  "dependencies": [
+   "0059",
+   "0087",
+   "0090"
+  ],
+  "demo": "gallery/demos/Carousel.tsx",
+  "test": "crates/ely-ui/tests/ui/carousel.rs",
   "aliasOf": null
  },
  {
@@ -3426,10 +3446,14 @@
   "name": "ImageGallery",
   "zh": "图片画廊",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/image_gallery.rs",
+  "dependencies": [
+   "0059",
+   "0087",
+   "0188"
+  ],
+  "demo": "gallery/demos/ImageGallery.tsx",
+  "test": "crates/ely-ui/tests/ui/image_gallery.rs",
   "aliasOf": null
  },
  {
@@ -3437,10 +3461,14 @@
   "name": "ImageCropper",
   "zh": "图片裁剪",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/image_cropper.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0087"
+  ],
+  "demo": "gallery/demos/ImageCropper.tsx",
+  "test": "crates/ely-ui/tests/ui/image_cropper.rs",
   "aliasOf": null
  },
  {
@@ -3448,10 +3476,14 @@
   "name": "ImageCompare",
   "zh": "图片对比滑块",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/image_compare.rs",
+  "dependencies": [
+   "0059",
+   "0087",
+   "0090"
+  ],
+  "demo": "gallery/demos/ImageCompare.tsx",
+  "test": "crates/ely-ui/tests/ui/image_compare.rs",
   "aliasOf": null
  },
  {
@@ -3459,10 +3491,13 @@
   "name": "VolumeControl",
   "zh": "音量控制",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/volume_control.rs",
+  "dependencies": [
+   "0002",
+   "0059"
+  ],
+  "demo": "gallery/demos/VolumeControl.tsx",
+  "test": "crates/ely-ui/tests/ui/volume_control.rs",
   "aliasOf": null
  },
  {
@@ -3470,10 +3505,14 @@
   "name": "PlaybackSpeed",
   "zh": "倍速选择",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/playback_speed.rs",
+  "dependencies": [
+   "0033",
+   "0059",
+   "0073"
+  ],
+  "demo": "gallery/demos/PlaybackSpeed.tsx",
+  "test": "crates/ely-ui/tests/ui/playback_speed.rs",
   "aliasOf": null
  },
  {
@@ -3481,10 +3520,13 @@
   "name": "SubtitleTrack",
   "zh": "字幕轨",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/subtitle_track.rs",
+  "dependencies": [
+   "0033",
+   "0059"
+  ],
+  "demo": "gallery/demos/SubtitleTrack.tsx",
+  "test": "crates/ely-ui/tests/ui/subtitle_track.rs",
   "aliasOf": null
  },
  {
@@ -3492,10 +3534,12 @@
   "name": "Scrubber",
   "zh": "进度拖动条",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/scrubber.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/Scrubber.tsx",
+  "test": "crates/ely-ui/tests/ui/scrubber.rs",
   "aliasOf": null
  },
  {
@@ -3503,10 +3547,15 @@
   "name": "MediaControls",
   "zh": "媒体控制条",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/media_controls.rs",
+  "dependencies": [
+   "0002",
+   "0059",
+   "0090",
+   "0242"
+  ],
+  "demo": "gallery/demos/MediaControls.tsx",
+  "test": "crates/ely-ui/tests/ui/media_controls.rs",
   "aliasOf": null
  },
  {
@@ -3514,10 +3563,14 @@
   "name": "CameraCapture",
   "zh": "拍摄取景",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/camera_capture.rs",
+  "dependencies": [
+   "0002",
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/CameraCapture.tsx",
+  "test": "crates/ely-ui/tests/ui/camera_capture.rs",
   "aliasOf": null
  },
  {

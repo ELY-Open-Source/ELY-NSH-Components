@@ -198,6 +198,20 @@ mod truncate;
 mod validation_summary;
 mod video_frame;
 mod week_view;
+mod audio_player;
+mod video_player;
+mod mini_player;
+mod playlist;
+mod carousel;
+mod image_gallery;
+mod image_cropper;
+mod image_compare;
+mod volume_control;
+mod playback_speed;
+mod subtitle_track;
+mod scrubber;
+mod media_controls;
+mod camera_capture;
 
 use std::sync::{Arc, Mutex};
 
