@@ -32,7 +32,7 @@
 
 ## §2 组件清单
 
-- [ ] T03 清单解析：`tools/catalog.py` 解析 `ELY-NSH-UI-组件清单-2640.txt`（A18）为 `catalog/catalog.json`（编号、名称、中文名、领域、子类），单测保证 2640 条、名称唯一、与附件逐行一致。
+- [x] T03 清单解析：`tools/catalog.py` 解析 `ELY-NSH-UI-组件清单-2640.txt`（A18）为 `catalog/catalog.json`（编号、名称、中文名、领域、子类），单测保证 2640 条、名称唯一、与附件逐行一致。
 - [ ] T04 基础组件充分性预检：20 个领域 × 子类粗映射到 0001–0360，列出缺口，缺口落到对应基础组件的 Variant 需求，写入 `catalog/base-coverage.md`。
 
 ## §4 风格规范
