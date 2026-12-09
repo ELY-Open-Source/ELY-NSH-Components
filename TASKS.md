@@ -46,6 +46,7 @@
 - A39 T27：0169 ContextMenu = Menu `context`（右键、长按、菜单键打开虚线区域）；Menu 用 `nsh_base::menu`/`context_menu`，MenuBar 共享打开序号，开着时指针移入或左右键切换菜单；CommandPalette 用 `nsh_base::command`（`modal` 放进 `nsh_base::dialog`，`mod+k` 打开），快捷键文字自绘，高亮行用 `focus:`/`group-focus:` class；Toolbar 用 `nsh_base::toolbar`/`toolbar_group` 方向键漫游，放不下的工具收进 more 菜单；HamburgerMenu `drawer` 用 `nsh_base::sheet`（左侧）；MegaMenu、AppSwitcher 用 `nsh_base::popover`；Spotlight 需在输入框聚焦时绑定方向键与 Esc（聚焦的原生输入框不上报按键），为此给 0016 SearchField 加 `Focus(bool)` 事件；StepsNav 横向放进 `scroll().horizontal()`，窄屏可滑动，使其与 0071 RelativeTime（0.81）的树不同；单序号事件统一 `#[args(index)]`；图标库无 Cut、Paste、Undo、Settings 字形，Toolbar demo 用 close、plus、arrowRight、option 代替；writer 补文案 `menu_list.trigger`、`mega.label`；无新 token。
 - A40 T28：0184 Sheet = Drawer `bottom`（`nsh_base::sheet` 底边、抓手、Medium/Large 两档）；0193 Snackbar = Toast `snack`（底部居中墨条，无关闭键）；Dialog 的斜线遮罩抽成 `styled::dialog::hatched()`，AlertDialog、ActionSheet、Overlay 复用；AlertDialog 用 `nsh_base::dialog` 角色 AlertDialog、点遮罩不关闭，只能按键或 Esc 作答；FullscreenModal 用 `ModalPresentation::FullScreen` + `ModalAnimation::Slide`；Popover、HoverCard、NotificationCenter、Tour 用 `nsh_base::popover`/`hover_card`；Coachmark 气泡不用 popover，绝对定位在控件下方，因为 popover 常开时遮住页面其余部分（gallery 帧测按不到主题键），页面保持可用；Callout 引线用 canvas 绘制，使其与 0091 Logo（0.89）的树不同；Lightbox 左右键换图；无 Note 角色，Callout 用 Group；Banner 墨条上的动作键与关闭键自绘，文字取 accent_foreground/background 保持对比度；NotificationCenter 无逐条关闭（无文案）；单序号事件统一 `#[args(index)]`；无新 token。
 - A41 T29：0201 DateRangePicker = DatePicker `range`，0203 DateTimePicker = DatePicker `time`，0205 YearPicker = MonthPicker `year`（每页 12 年），0207 DayView = WeekView `day`；Calendar、DatePicker、TimePicker 包 `nsh_base::calendar`/`date_picker`/`time_field`（键盘、无障碍、手机 sheet 由 NSH 提供），日期格式统一 ISO：`2026-12-09`、区间 `start/end`、带时间 `2026-12-09T09:30`，时间 `09:30` 或 `09:30:15`（有秒即显示秒段）；Calendar 的区间模式由 `value` 含 `/` 决定，不加布尔 prop；DatePicker 空值显示零读数 `0000-00-00`（格式掩码，非文案）；本地时间用 `nsh_core::time::unix_ms` 加本地时区偏移（非 wasm 用 chrono `Local`，web 用 nsh.js `local_offset`，同 nsh-base `today()`）；新增依赖 chrono（与 nsh-base 同版本），已写入 agents.md；TimezonePicker 不带时区库，偏移由应用给出（`+09:00`），不处理夏令时，demo 偏移按 12 月取值；Countdown 无事件（纯展示，CI 7 不计交互），归零显示 done 文案；WeekView 预定块最小高度取触控高度；测试按文本 `text:12` 选日，裸 `12` 会命中月份键（12 月的值为 12）；无新 token。
+- A42 T30：0212 AreaChart = LineChart `area`，0214 StackedBarChart = BarChart `stacked`，0222 Histogram = BarChart `histogram`（等宽 8 箱），0216 DonutChart = PieChart `donut`，0218 BubbleChart = ScatterChart `bubble`；绘图型图表包 `nsh_base::plot` 标记（line、area、bar、dot、rule、pie、arc、radial_line、sankey、treemap），标记按全路径 `nsh_base::plot::x()` 调用，否则 tools/scan 读不到；NSH plot 只在鼠标下报告悬停，手机上叠一层触摸擦读层（`test_id("scrub")`，桌面为空层），饼图、矩形树图、桑基图、雷达图用图例/轴名开关键选中；热力图、漏斗图用 view 搭建，主题切换不重建；BoxPlot 四分位用线性插值，须线到 1.5 IQR（Tukey），之外画离群环，读数列五数；Sparkline 变化量用 ▲/▼ 字形（符号，非文案）；ChartTooltip 无 Tooltip 角色，取 `Summary`；Gauge 扫角取 `dial::SWEEP_DEGREES`；Sparkline、Gauge、ChartTooltip 无事件（纯展示）；单位为空时读数不带尾空格；无新 token。
 
 ## §0 准备
 
@@ -125,7 +126,8 @@
   - 完成：15 个组件文件、2 个别名（0184、0193），改动 Dialog、Toast；`python tools/gate.py 0181-0198` 门禁通过（377 TSX/帧测场景、Rust 201 UI 测试）；相似度 0 对 > 0.8；假设见 A40。
 - [x] T29 日期时间
   - 完成：8 个组件文件、4 个别名（0201、0203、0205、0207）；`python tools/gate.py 0199-0210` 门禁通过（397 TSX/帧测场景、Rust 213 UI 测试）；相似度 0 对 > 0.8；假设见 A41。
-- [ ] T30 图表基元
+- [x] T30 图表基元
+  - 完成：15 个组件文件、5 个别名（0212、0214、0216、0218、0222）；`python tools/gate.py 0211-0230` 门禁通过（428 TSX/帧测场景、Rust 229 UI 测试）；相似度 0 对 > 0.8；假设见 A42。
 - [ ] T31 媒体播放与编辑
 - [ ] T32 文件与上传
 - [ ] T33 编辑器

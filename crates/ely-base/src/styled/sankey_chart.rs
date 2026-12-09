@@ -1,0 +1,144 @@
+//! 0226 SankeyChart: flows between nodes as ribbons, each tinted by its source, the rest dimmed around a picked node (reference image 3 patch cables, image 5 signal path).
+
+use nsh_base::plot::{AppearKey, RowClass, SankeyLinkClass, SankeyLinks, SankeyValueLabel};
+use nsh_core::{
+    element::{RowText, StyleRefinement},
+    prelude::*,
+};
+
+use crate::{
+    adaptive::{touch_height, touch_slop},
+    motion::state_transition,
+    styled::{
+        line_chart::{HEIGHT, fill_class, ink, plot_motion, reading, rows},
+        text::typeset,
+    },
+    tokens::{color, radius, size, space, stroke, text},
+};
+
+/// The look of a [`SankeyChart`]; `flow` is the zero value.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
+pub enum SankeyChartVariant {
+    /// Tinted ribbons.
+    #[default]
+    Flow,
+    /// Ribbons drawn as hairline outlines.
+    Ruled,
+}
+
+/// The props of [`SankeyChart`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct SankeyChartProps {
+    /// The caption; screen readers name the chart by it.
+    pub label: Prop<SharedString>,
+    /// The node names.
+    #[prop(default)]
+    pub nodes: Prop<Vec<SharedString>>,
+    /// The flows: `[source, target, value]`, the nodes by place.
+    #[prop(default)]
+    pub links: Prop<Vec<Vec<f64>>>,
+    /// The unit after each value.
+    #[prop(default)]
+    pub unit: Prop<SharedString>,
+    /// The look.
+    #[prop(default)]
+    pub variant: Prop<SankeyChartVariant>,
+}
+
+/// What a [`SankeyChart`] reports.
+#[derive(Debug, Clone, PartialEq, Event)]
+pub enum SankeyChartEvent {
+    /// Another node is under the pointer or picked; `null` when none.
+    #[args(index)]
+    Hover(Option<u32>),
+}
+
+/// The flows as the layout takes them.
+fn flows(links: &[Vec<f64>]) -> Vec<(usize, usize, f64)> {
+    links.iter().filter(|l| l.len() >= 3).map(|l| (l[0] as usize, l[1] as usize, l[2])).collect()
+}
+
+/// A sankey: ribbons sweep in from the sources; the pointer or a node chip picks a node, dims the flows that miss it, and reads its throughput.
+#[component]
+pub fn SankeyChart(props: SankeyChartProps, cx: Scope<SankeyChartEvent>) -> impl IntoElement {
+    let hovered = signal(None::<u32>);
+    let report = move |row: Option<u32>| {
+        hovered.set(row);
+        cx.emit(SankeyChartEvent::Hover(row));
+    };
+    let name = move |i: usize| props.nodes.with(|n| n.get(i).cloned().unwrap_or_default());
+    let through = move |n: usize| {
+        props.links.with(|l| {
+            let all = flows(l);
+            let (into, out) = all.iter().fold((0.0, 0.0), |(i, o), (s, t, v)| (i + if *t == n { *v } else { 0.0 }, o + if *s == n { *v } else { 0.0 }));
+            into.max(out)
+        })
+    };
+    let readout = dynamic(move || {
+        view().flex_row().items_center().gap(space::S2).children(hovered.get().map(|n| {
+            let n = n as usize;
+            view()
+                .flex_row()
+                .items_center()
+                .gap(space::S2)
+                .child(view().size(space::S2).rounded(radius::NONE).bg(ink(n)))
+                .child(typeset(text(name(n)), text::MICRO).uppercase().text_color(color::muted_foreground))
+                .child(typeset(text(reading(through(n), &props.unit.get())), text::LABEL).text_color(color::foreground))
+        }))
+    });
+    let chart = dynamic(move || {
+        let ruled = props.variant.get() == SankeyChartVariant::Ruled;
+        let source = move |link: usize| props.links.with_untracked(|l| flows(l).get(link).map_or(0, |f| f.0));
+        let tag = |s: StyleRefinement| s.font_family(text::MICRO.font).font_weight(FontWeight(text::MICRO.weight)).text_size(text::MICRO.size).uppercase().text_color(color::foreground());
+        let flows_mark = nsh_base::plot::sankey()
+            .links(move || SankeyLinks::new(props.links.with(|l| flows(l))))
+            .node_width(space::S2)
+            .node_padding(space::S3)
+            .min_link_width(stroke::HAIRLINE)
+            .node_class(Some(RowClass::from_fn(fill_class)))
+            .hover_dim(Percentage(0.75))
+            .node_label(Some(RowText::from_fn(move |i| props.nodes.with_untracked(|n| n.get(i).cloned().unwrap_or_default()))))
+            .value_label(Some(SankeyValueLabel::from_fn(|_, v| format!("{v:.0}").into())))
+            .node_label_style(tag)
+            .value_label_style(move |s: StyleRefinement| tag(s).text_color(color::muted_foreground()));
+        let ribbons = if ruled {
+            flows_mark.link_style(|s| s.fill_color(AdaptiveColor::TRANSPARENT).stroke_color(color::foreground()).stroke_width(stroke::HAIRLINE))
+        } else {
+            flows_mark.link_class(Some(SankeyLinkClass::from(RowClass::from_fn(move |link| format!("fill-chart-{}/30", source(link) % 5 + 1).into()))))
+        };
+        nsh_base::plot::plot()
+            .data(move || rows(&[vec![0.0; props.nodes.with(Vec::len)]]))
+            .accessibility_label(move || Some(props.label.get()))
+            .motion(plot_motion())
+            .appear_generation(Some(AppearKey::from(0u32)))
+            .w_full()
+            .h(touch_height(HEIGHT))
+            .on_hover_change(move |index: &Option<u32>| report(*index))
+            .child(ribbons)
+    });
+    let chips = dynamic(move || {
+        view().flex_row().flex_wrap().gap(space::S1).children((0..props.nodes.with(Vec::len)).map(|i| {
+            let on = move || hovered.get() == Some(i as u32);
+            state_transition(nsh_base::toggle())
+                .pressed(move || on())
+                .accessibility_label(move || Some(name(i)))
+                .on_change(move |next: &bool| report(next.then_some(i as u32)))
+                .hit_slop(touch_slop(nsh_core::Size::new(space::S9, size::CONTROL_SMALL)))
+                .flex_row()
+                .items_center()
+                .gap(space::S1)
+                .h(size::CONTROL_SMALL)
+                .px(space::S2)
+                .rounded(radius::NONE)
+                .border(stroke::HAIRLINE)
+                .border_color(move || if on() { color::accent() } else { color::border() })
+                .child(view().w(stroke::BORDER).h(space::S3).bg(ink(i)))
+                .child(typeset(text(move || name(i)), text::MICRO).uppercase().text_color(color::foreground))
+        }))
+    });
+    view()
+        .gap(space::S2)
+        .child(view().flex_row().justify_between().items_end().gap(space::S3).child(typeset(text(props.label), text::LABEL).uppercase().text_color(color::muted_foreground)).child(readout))
+        .child(chart)
+        .child(chips)
+}
