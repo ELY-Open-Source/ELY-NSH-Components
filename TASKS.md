@@ -48,6 +48,7 @@
 - A41 T29：0201 DateRangePicker = DatePicker `range`，0203 DateTimePicker = DatePicker `time`，0205 YearPicker = MonthPicker `year`（每页 12 年），0207 DayView = WeekView `day`；Calendar、DatePicker、TimePicker 包 `nsh_base::calendar`/`date_picker`/`time_field`（键盘、无障碍、手机 sheet 由 NSH 提供），日期格式统一 ISO：`2026-12-09`、区间 `start/end`、带时间 `2026-12-09T09:30`，时间 `09:30` 或 `09:30:15`（有秒即显示秒段）；Calendar 的区间模式由 `value` 含 `/` 决定，不加布尔 prop；DatePicker 空值显示零读数 `0000-00-00`（格式掩码，非文案）；本地时间用 `nsh_core::time::unix_ms` 加本地时区偏移（非 wasm 用 chrono `Local`，web 用 nsh.js `local_offset`，同 nsh-base `today()`）；新增依赖 chrono（与 nsh-base 同版本），已写入 agents.md；TimezonePicker 不带时区库，偏移由应用给出（`+09:00`），不处理夏令时，demo 偏移按 12 月取值；Countdown 无事件（纯展示，CI 7 不计交互），归零显示 done 文案；WeekView 预定块最小高度取触控高度；测试按文本 `text:12` 选日，裸 `12` 会命中月份键（12 月的值为 12）；无新 token。
 - A42 T30：0212 AreaChart = LineChart `area`，0214 StackedBarChart = BarChart `stacked`，0222 Histogram = BarChart `histogram`（等宽 8 箱），0216 DonutChart = PieChart `donut`，0218 BubbleChart = ScatterChart `bubble`；绘图型图表包 `nsh_base::plot` 标记（line、area、bar、dot、rule、pie、arc、radial_line、sankey、treemap），标记按全路径 `nsh_base::plot::x()` 调用，否则 tools/scan 读不到；NSH plot 只在鼠标下报告悬停，手机上叠一层触摸擦读层（`test_id("scrub")`，桌面为空层），饼图、矩形树图、桑基图、雷达图用图例/轴名开关键选中；热力图、漏斗图用 view 搭建，主题切换不重建；BoxPlot 四分位用线性插值，须线到 1.5 IQR（Tukey），之外画离群环，读数列五数；Sparkline 变化量用 ▲/▼ 字形（符号，非文案）；ChartTooltip 无 Tooltip 角色，取 `Summary`；Gauge 扫角取 `dial::SWEEP_DEGREES`；Sparkline、Gauge、ChartTooltip 无事件（纯展示）；单位为空时读数不带尾空格；无新 token。
 - A43 T31：音频走 `nsh_core::prelude::audio_player`（PlayerSettings 非穷尽，先 default 再赋值），事件循环 `poll_next`；视频跳转经 `element_ref().seek()`，全屏把画面重挂进 `overlay()`，加载后跳回当前时刻；NSH 无相机实时预览（nsh-extra camera 只有 take_photo），CameraCapture 取应用给的流地址 `src`，空时显示不可用牌；倍速固定 0.5–2.0 步长 0.25；Lightbox 计数 `{n} / {total}` 是格式掩码，非文案；×、▲ 为符号；裁切与对比只用变换（TranslateX/Scale），不重排；labels 向量按组件文档顺序拼写手各组文案（VideoPlayer 的后退/前进/设置、MiniPlayer 的播放/暂停取 mediacontrols，轨道读数取 scrubber.seek_a11y）；CI 状态旗标加 `playing`；Icon 新增 14 个字形（Pause、Previous、Next、Volume、VolumeOff、Expand、Collapse、Captions、Camera、Turn、TurnBack、Loop、Flash、Settings）；方向键经焦点时的 `on_key_with` 注册（同 Dial）；gallery 加 take.wav（程序生成的鼓点）；无新 token。
+- A44 T32：Rust 组件拿不到选择器（core 拒绝组件发起的 pick，`PickedFile` 也不能作事件载荷进 TSX），FileUpload、Dropzone、ImageUploader、AttachmentBar 只发 `Choose`/`Browse`/`Add`，应用用 `nsh` 的 `Picker.pickFiles`/`pickImages` 取文件，再把名字、字节数传回；拖放用 `on_file_drag_enter/leave` 与 `on_file_drop`，事件给 `file:` URL，web 上 URL 为空时给文件名（内容留在应用侧）；Dropzone 按扩展名分收与拒，拒绝数用文案 `{n}`；NSH 无 PDF 渲染，PdfViewer 取应用渲染好的逐页图片（`pages`），缩放 50–200% 步长 25，宽度一次到位、比例用 Scale 缓动；FilePreview 按扩展名认类型（图、文本、视频就地显示；音频、PDF、其他给盖章牌）；FileBrowser 文件行 `rows` 为 [名、字节数、改动时间、种类]，改动时间取 filelist 文案；字节数显示用 1024 进位与文案单位；`size` 名留给尺寸枚举，FileCard 字节数 prop 叫 `bytes`；`is_desktop()` 在会话内不变，桌面列只在桌面平台测；Icon 新增 8 个字形（File、Folder、Upload、Download、Trash、Minus、Grid、Attach）；装饰叠层设 `PointerEvents::None`；无新 token。
 
 ## §0 准备
 
@@ -131,7 +132,8 @@
   - 完成：15 个组件文件、5 个别名（0212、0214、0216、0218、0222）；`python tools/gate.py 0211-0230` 门禁通过（428 TSX/帧测场景、Rust 229 UI 测试）；相似度 0 对 > 0.8；假设见 A42。
 - [x] T31 媒体播放与编辑
   - 完成：14 个组件文件、0 个别名，改动 Icon；`python tools/gate.py 0231-0244` 门禁通过（457 TSX/帧测场景、Rust 244 UI 测试）；相似度 0 对 > 0.8；假设见 A43。
-- [ ] T32 文件与上传
+- [x] T32 文件与上传
+  - 完成：10 个组件文件、0 个别名，改动 Icon；`python tools/gate.py 0245-0254` 门禁通过（477 TSX/帧测场景、Rust 254 UI 测试）；相似度 0 对 > 0.8；假设见 A44。
 - [ ] T33 编辑器
 - [ ] T34 通信与协作
 - [ ] T35 桌面系统与窗口

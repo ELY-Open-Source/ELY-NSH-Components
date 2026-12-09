@@ -87,6 +87,22 @@ pub enum IconGlyph {
     Flash,
     /// Settings: two faders.
     Settings,
+    /// A file with a folded corner.
+    File,
+    /// A folder.
+    Folder,
+    /// Send up: upload.
+    Upload,
+    /// Bring down: download.
+    Download,
+    /// Remove for good.
+    Trash,
+    /// Less: zoom out.
+    Minus,
+    /// A grid of tiles.
+    Grid,
+    /// Attach: a clip.
+    Attach,
 }
 
 /// The color of an [`Icon`]; `current` is the zero value.
@@ -168,6 +184,14 @@ fn shape(glyph: IconGlyph) -> (&'static str, &'static str) {
         IconGlyph::Loop => ("M4 11V9A3 3 0 0 1 7 6H18M15 3L18 6L15 9M20 13V15A3 3 0 0 1 17 18H6M9 15L6 18L9 21", ""),
         IconGlyph::Flash => ("", "M13 3L5 14H11L10 21L19 10H13Z"),
         IconGlyph::Settings => ("M4 7H20M4 17H20M9 4V10M15 14V20", ""),
+        IconGlyph::File => ("M6 3H14L19 8V21H6ZM14 3V8H19", ""),
+        IconGlyph::Folder => ("M3 6H10L12 8H21V19H3Z", ""),
+        IconGlyph::Upload => ("M12 16V4M7 9L12 4L17 9M4 15V20H20V15", ""),
+        IconGlyph::Download => ("M12 4V16M7 11L12 16L17 11M4 15V20H20V15", ""),
+        IconGlyph::Trash => ("M4 7H20M9 7V4H15V7M6 7L7 20H17L18 7M10 11V16M14 11V16", ""),
+        IconGlyph::Minus => ("M5 12H19", ""),
+        IconGlyph::Grid => ("M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z", ""),
+        IconGlyph::Attach => ("M16 7V16A4 4 0 0 1 8 16V6A2.5 2.5 0 0 1 13 6V15A1 1 0 0 1 11 15V8", ""),
     }
 }
 

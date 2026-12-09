@@ -3578,10 +3578,15 @@
   "name": "FileUpload",
   "zh": "文件上传",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/file_upload.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/FileUpload.tsx",
+  "test": "crates/ely-ui/tests/ui/file_upload.rs",
   "aliasOf": null
  },
  {
@@ -3589,10 +3594,14 @@
   "name": "Dropzone",
   "zh": "拖放区",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/dropzone.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/Dropzone.tsx",
+  "test": "crates/ely-ui/tests/ui/dropzone.rs",
   "aliasOf": null
  },
  {
@@ -3600,10 +3609,14 @@
   "name": "FileList",
   "zh": "文件列表",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/file_list.rs",
+  "dependencies": [
+   "0002",
+   "0059",
+   "0083"
+  ],
+  "demo": "gallery/demos/FileList.tsx",
+  "test": "crates/ely-ui/tests/ui/file_list.rs",
   "aliasOf": null
  },
  {
@@ -3611,10 +3624,14 @@
   "name": "FileCard",
   "zh": "文件卡片",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/file_card.rs",
+  "dependencies": [
+   "0002",
+   "0059",
+   "0087"
+  ],
+  "demo": "gallery/demos/FileCard.tsx",
+  "test": "crates/ely-ui/tests/ui/file_card.rs",
   "aliasOf": null
  },
  {
@@ -3622,10 +3639,15 @@
   "name": "UploadProgress",
   "zh": "上传进度",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/upload_progress.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/UploadProgress.tsx",
+  "test": "crates/ely-ui/tests/ui/upload_progress.rs",
   "aliasOf": null
  },
  {
@@ -3633,10 +3655,14 @@
   "name": "FileBrowser",
   "zh": "文件浏览器",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/file_browser.rs",
+  "dependencies": [
+   "0002",
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/FileBrowser.tsx",
+  "test": "crates/ely-ui/tests/ui/file_browser.rs",
   "aliasOf": null
  },
  {
@@ -3644,10 +3670,14 @@
   "name": "FilePreview",
   "zh": "文件预览",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/file_preview.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0087"
+  ],
+  "demo": "gallery/demos/FilePreview.tsx",
+  "test": "crates/ely-ui/tests/ui/file_preview.rs",
   "aliasOf": null
  },
  {
@@ -3655,10 +3685,14 @@
   "name": "PdfViewer",
   "zh": "PDF 查看器",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/pdf_viewer.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0059"
+  ],
+  "demo": "gallery/demos/PdfViewer.tsx",
+  "test": "crates/ely-ui/tests/ui/pdf_viewer.rs",
   "aliasOf": null
  },
  {
@@ -3666,10 +3700,16 @@
   "name": "ImageUploader",
   "zh": "图片上传",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/image_uploader.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0059",
+   "0087",
+   "0090"
+  ],
+  "demo": "gallery/demos/ImageUploader.tsx",
+  "test": "crates/ely-ui/tests/ui/image_uploader.rs",
   "aliasOf": null
  },
  {
@@ -3677,10 +3717,13 @@
   "name": "AttachmentBar",
   "zh": "附件栏",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/attachment_bar.rs",
+  "dependencies": [
+   "0002",
+   "0059"
+  ],
+  "demo": "gallery/demos/AttachmentBar.tsx",
+  "test": "crates/ely-ui/tests/ui/attachment_bar.rs",
   "aliasOf": null
  },
  {

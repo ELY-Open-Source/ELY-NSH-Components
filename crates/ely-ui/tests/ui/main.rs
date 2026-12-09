@@ -212,6 +212,16 @@ mod subtitle_track;
 mod scrubber;
 mod media_controls;
 mod camera_capture;
+mod file_upload;
+mod dropzone;
+mod file_list;
+mod file_card;
+mod upload_progress;
+mod file_browser;
+mod file_preview;
+mod pdf_viewer;
+mod image_uploader;
+mod attachment_bar;
 
 use std::sync::{Arc, Mutex};
 
