@@ -146,7 +146,8 @@
   - 完成：10 个组件文件、0 个别名，改动 Icon（Maximize、Restore、Keyboard）；`python tools/gate.py 0283-0292` 门禁通过（564 TSX/帧测场景）；Rust UI 测试 11 个新增全过；相似度 0 对 > 0.8；假设见 A47。
 - [x] T36 移动端专属
   - 完成：8 个组件文件、0 个别名，未改 Icon；`python tools/gate.py 0293-0300` 门禁通过（580 TSX/帧测场景）；Rust UI 测试 8 个新增全过；相似度 0 对 > 0.8；CI 状态标志加入 `done`；假设见 A48。
-- [ ] T37 网站部署：通用
+- [x] T37 网站部署：通用
+  - 完成：`nsh package --target web -o .nsh/site`（17.8 MB）后 `npx wrangler deploy`，版本 f88d881f-9e0f-4690-8fba-b4831c47b7fe；https://ely-nsh-ui.***REMOVED***.workers.dev 返回 200，app 包含 0293–0300 组件。
 - [ ] T38 硬件 · 物理控件
 - [ ] T39 硬件 · 显示器与仪表
 - [ ] T40 硬件 · 音序与节奏
