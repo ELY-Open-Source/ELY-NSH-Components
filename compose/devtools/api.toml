@@ -1,0 +1,692 @@
+# 开发者工具 · API 与数据库 1216–1234
+
+[[component]]
+number = "1216"
+name = "ApiRequestBuilder"
+doc = "a request to try: the method menu, the URL, a send key that spins while it runs, and a switch between the headers as key and value rows and the body."
+props = [
+  "url: SharedString # The URL to start from.",
+  "headers: Vec<SharedString> # The first headers, as KEY=VALUE.",
+  "body: SharedString # The first body.",
+  "loading: bool # The request is running.",
+  "variant: ApiRequestBuilderVariant # Table or ink header rows.",
+]
+variants = ["Table # A table.", "Ink # Ink."]
+events = ["Send(u32, String, Vec<String>, String) method, url, headers, body # The request was sent: the method's index, the URL, the headers as KEY=VALUE, the body."]
+body = '''
+let method = signal(0u32);
+let tab = signal(0u32);
+let url = signal(props.url.get_untracked().to_string());
+let pairs = signal(props.headers.get_untracked().iter().map(|h| h.to_string()).collect::<Vec<_>>());
+let text = signal(props.body.get_untracked().to_string());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let part = dynamic(move || if tab.get() == 0 {
+    key_value_editor().title(copy::AB_HEADERS).key_label(copy::AB_KEY).value_label(copy::AB_VALUE).pairs(pairs.get().into_iter().map(SharedString::from).collect::<Vec<_>>()).add(copy::AB_ADD).remove(copy::AB_REMOVE).duplicate(copy::AB_DUPLICATE)
+        .variant(match props.variant.get() { ApiRequestBuilderVariant::Table => KeyValueEditorVariant::Table, ApiRequestBuilderVariant::Ink => KeyValueEditorVariant::Ink })
+        .on_change(move |v: &Vec<String>| pairs.set(v.clone())).into_element()
+} else {
+    text_area().label(copy::AB_BODY).value(SharedString::from(text.get())).placeholder(copy::AB_BODY_HINT).max(20000).on_change(move |v: &String| text.set(v.clone())).into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    dropdown_menu().label(copy::AB_METHOD).items(split(copy::AB_METHODS)).value(Prop::bind(move || method.get())).checked(copy::AB_CHECKED).variant(DropdownMenuVariant::Field).size(Size::Small)
+      .trigger(Prop::bind(move || SharedString::from(copy::AB_METHODS.split(" | ").nth(method.get() as usize).unwrap_or_default())))
+      .on_change(move |i: &u32| method.set(*i))
+    text_field().label(copy::AB_URL).value(props.url).placeholder(copy::AB_URL_HINT).variant(TextFieldVariant::Url).size(Size::Small).on_change(move |v: &String| url.set(v.clone()))
+    loading_button().label(copy::AB_SEND).loading(props.loading).variant(LoadingButtonVariant::Primary).size(Size::Small)
+      .on_press(move || cx.emit(ApiRequestBuilderEvent::Send(method.get(), url.get(), pairs.get(), text.get())))
+  segmented_nav().label(copy::AB_PARTS).items(split(copy::AB_TABS)).current(Prop::bind(move || tab.get())).size(Size::Small).on_change(move |i: &u32| tab.set(*i))
+    .counts(Prop::bind(move || vec![SharedString::from(pairs.with(|p| p.len()).to_string()), SharedString::from(text.with(|t| t.lines().count()).to_string())]))
+  part
+'''
+probe = 'scroll().h(px(1200.0)).child(api_request_builder().url("https://api.acme.dev/users").headers(vec!["Accept=application/json".into()]).on_send(move |e: &ely_devtools::ApiRequestBuilderEvent| { let ely_devtools::ApiRequestBuilderEvent::Send(m, u, h, _) = e; said.set(format!("send {m} {} {}", u.len(), h.len()).into()) }))'
+checks = ["press text:@^AB_SEND", "shows text:said:send 0 26 1"]
+demo = '''
+<ApiRequestBuilder url={sample.api_url} headers={sample.api_headers} body={sample.api_body} />
+<ApiRequestBuilder url={sample.api_url} headers={sample.api_headers} body={sample.api_body} loading={true} variant="ink" />
+'''
+
+[[component]]
+number = "1217"
+name = "ResponseViewer"
+doc = "what came back: the status code with its class, the time and size, and a switch between the body as a JSON tree and the headers."
+props = [
+  "status: u32 # The HTTP status code.",
+  "millis: f64 # How long it took.",
+  "bytes: f64 # The body's size.",
+  "body: SharedString # The body, as JSON.",
+  "headers: Vec<SharedString> # The headers, as Name: value.",
+  "variant: ResponseViewerVariant # A tree or text body.",
+]
+variants = ["Tree # A tree.", "Text # Text."]
+events = []
+body = '''
+let tab = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let part = dynamic(move || if tab.get() == 0 {
+    json_viewer().label(copy::RE_BODY).source(props.body.get()).expand(copy::RE_EXPAND).collapse(copy::RE_COLLAPSE).copy(copy::RE_COPY).copied(copy::RE_COPIED)
+        .variant(match props.variant.get() { ResponseViewerVariant::Tree => JsonViewerVariant::Tree, ResponseViewerVariant::Text => JsonViewerVariant::Text }).into_element()
+} else {
+    description_list().title("").variant(DescriptionListVariant::Rows)
+        .terms(props.headers.with(|h| h.iter().map(|x| SharedString::from(x.split_once(": ").map(|p| p.0).unwrap_or(x).to_string())).collect::<Vec<_>>()))
+        .details(props.headers.with(|h| h.iter().map(|x| SharedString::from(x.split_once(": ").map(|p| p.1).unwrap_or("").to_string())).collect::<Vec<_>>())).into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    badge().label(Prop::bind(move || SharedString::from(props.status.get().to_string())))
+      .variant(Prop::bind(move || match props.status.get() / 100 { 2 => BadgeVariant::Accent, 3 => BadgeVariant::Outline, 4 => BadgeVariant::Ink, _ => BadgeVariant::Live }))
+    kpi_strip().label(copy::RE_STATS).items(split(copy::RE_STAT_NAMES))
+      .values(Prop::bind(move || vec![SharedString::from(copy::RE_MS.replace("{n}", &format!("{:.0}", props.millis.get()))), SharedString::from(copy::RE_KB.replace("{n}", &format!("{:.1}", props.bytes.get() / 1024.0)))]))
+  segmented_control().label(copy::RE_SHOW).items(split(copy::RE_TABS)).value(Prop::bind(move || tab.get())).size(Size::Small).on_change(move |i: &u32| tab.set(*i))
+  part
+'''
+probe = 'scroll().h(px(1200.0)).child(response_viewer().status(404).millis(42.0).bytes(2048.0).body("{\"error\": \"none\"}").headers(vec!["Content-Type: application/json".into()]))'
+checks = ["shows text:404", "press text:@^RE_TABS#1", "shows text:application/json"]
+demo = '''
+<ResponseViewer status={200} millis={84} bytes={3120} body={sample.api_response} headers={sample.response_headers} />
+<ResponseViewer status={500} millis={1204} bytes={210} body={sample.api_error} headers={sample.response_headers} variant="text" />
+'''
+
+[[component]]
+number = "1218"
+name = "EndpointList"
+doc = "an API's endpoints under sticky tag bands: a find field over paths, each endpoint as its method and path, and a count of what matches."
+props = [
+  "tags: Vec<SharedString> # The tags, one band each.",
+  "owners: Vec<u32> # Each endpoint's tag.",
+  "methods: Vec<u32> # Each endpoint's method: 0 GET, 1 POST, 2 PUT, 3 PATCH, 4 DELETE.",
+  "paths: Vec<SharedString> # Each endpoint's path.",
+  "variant: EndpointListVariant # Bands or rules.",
+]
+variants = ["Band # Bands.", "Rule # Rules."]
+events = ["Select(u32) endpoint # An endpoint was opened: its index."]
+body = '''
+let query = signal(String::new());
+let keep = move || props.paths.with(|p| props.owners.with(|o| { let mut v = (0..p.len()).filter(|i| query.with(|q| q.is_empty() || p[*i].to_lowercase().contains(&q.to_lowercase()))).collect::<Vec<_>>(); v.sort_by_key(|i| o.get(*i).copied().unwrap_or(0)); v }));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::EL_FIND).placeholder(copy::EL_FIND_HINT).clear(copy::EL_CLEAR).size(Size::Small).on_change(move |v: &String| query.set(v.clone()))
+  sticky_header().label(copy::EL_LABEL).sections(props.tags)
+    .counts(Prop::bind(move || props.tags.with(|t| props.owners.with(|o| (0..t.len() as u32).map(|g| keep().into_iter().filter(|i| o.get(*i).copied().unwrap_or(0) == g).count() as u32).collect::<Vec<_>>()))))
+    .rows(Prop::bind(move || props.paths.with(|p| props.methods.with(|m| keep().into_iter().map(|i| SharedString::from(format!("{} {}", copy::AB_METHODS.split(" | ").nth(m.get(i).copied().unwrap_or(0).min(4) as usize).unwrap_or_default(), p[i]))).collect::<Vec<_>>()))))
+    .variant(Prop::bind(move || match props.variant.get() { EndpointListVariant::Band => StickyHeaderVariant::Band, EndpointListVariant::Rule => StickyHeaderVariant::Rule }))
+    .on_select(move |i: &u32| { if let Some(x) = keep().get(*i as usize) { cx.emit(EndpointListEvent::Select(*x as u32)) } })
+  text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::EL_COUNT.replace("{n}", &keep().len().to_string()))))
+'''
+probe = 'scroll().h(px(1200.0)).child(endpoint_list().tags(vec!["Users".into(), "Orders".into()]).owners(vec![1, 0]).methods(vec![1, 0]).paths(vec!["/orders".into(), "/users".into()]).on_select(move |i: &u32| said.set(format!("ep {i}").into())))'
+checks = ["press text:/orders$/i", "shows text:said:ep 0"]
+demo = '''
+<EndpointList tags={sample.api_tags} owners={sample.endpoint_tags} methods={sample.endpoint_methods} paths={sample.endpoint_paths} />
+<EndpointList tags={sample.api_tags} owners={sample.endpoint_tags} methods={sample.endpoint_methods} paths={sample.endpoint_paths} variant="rule" />
+'''
+
+[[component]]
+number = "1219"
+name = "SchemaExplorer"
+doc = "the types in a schema: the types down the side, and the chosen type's fields as a table of name, type and note."
+props = [
+  "types: Vec<SharedString> # The type names.",
+  "owners: Vec<u32> # Each field's type.",
+  "fields: Vec<SharedString> # The field names.",
+  "kinds: Vec<SharedString> # Each field's type.",
+  "notes: Vec<SharedString> # A note on each field.",
+  "variant: SchemaExplorerVariant # Outline, striped or ledger table.",
+]
+variants = ["Outline # Outlined.", "Striped # Striped.", "Ledger # A ledger."]
+events = ["Type(u32) index # Another type was shown."]
+body = '''
+let at = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let pick = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
+let rows = move || props.owners.with(|o| props.fields.with(|f| props.kinds.with(|k| props.notes.with(|n| (0..f.len()).filter(|i| o.get(*i).copied() == Some(at.get())).map(|i| vec![f[i].clone(), pick(k, i), pick(n, i)]).collect::<Vec<_>>()))));
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  list().label(copy::SX_TYPES).items(props.types).empty(copy::SX_NONE).variant(ListVariant::Index).size(Size::Small)
+    .descriptions(Prop::bind(move || props.types.with(|t| props.owners.with(|o| (0..t.len() as u32).map(|g| SharedString::from(copy::SX_FIELDS.replace("{n}", &o.iter().filter(|x| **x == g).count().to_string()))).collect::<Vec<_>>()))))
+    .on_select(move |i: &u32| { at.set(*i); cx.emit(SchemaExplorerEvent::Type(*i)) })
+  data_table().label(copy::SX_LABEL).columns(split(copy::SX_COLUMNS)).rows(Prop::bind(rows)).empty(copy::SX_EMPTY).sort(copy::SX_SORT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { SchemaExplorerVariant::Outline => DataTableVariant::Outline, SchemaExplorerVariant::Striped => DataTableVariant::Striped, SchemaExplorerVariant::Ledger => DataTableVariant::Ledger }))
+'''
+probe = 'scroll().h(px(900.0)).child(schema_explorer().types(vec!["User".into(), "Order".into()]).owners(vec![0, 1]).fields(vec!["email".into(), "total".into()]).kinds(vec!["String".into(), "Float".into()]).notes(vec!["".into(), "".into()]))'
+checks = ["hides text:total", "press text:ORDER", "shows text:total"]
+demo = '''
+<SchemaExplorer types={sample.schema_types} owners={sample.field_owners} fields={sample.schema_fields} kinds={sample.schema_kinds} notes={sample.schema_notes} />
+<SchemaExplorer types={sample.schema_types} owners={sample.field_owners} fields={sample.schema_fields} kinds={sample.schema_kinds} notes={sample.schema_notes} variant="ledger" />
+'''
+
+[[component]]
+number = "1220"
+name = "OpenApiDocs"
+doc = "reference docs for an API: the endpoints grouped by tag in a side bar, and the chosen endpoint's method and path, summary and an example response."
+props = [
+  "tags: Vec<SharedString> # The tags.",
+  "endpoints: Vec<SharedString> # Each endpoint, as method and path.",
+  "members: Vec<u32> # Each endpoint's tag.",
+  "summaries: Vec<SharedString> # What each endpoint does.",
+  "examples: Vec<SharedString> # An example response for each.",
+  "variant: OpenApiDocsVariant # Panel or ink side bar.",
+]
+variants = ["Panel # A panel.", "Ink # Ink."]
+events = ["Select(u32) endpoint # An endpoint was opened."]
+body = '''
+let at = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let pick = move |v: &Vec<SharedString>| v.get(at.get() as usize).cloned().unwrap_or_default();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  side_bar().label(copy::OD_LABEL).sections(props.tags).items(props.endpoints).members(props.members).current(Prop::bind(move || at.get())).toggle(split(copy::OD_TOGGLE)).footer(copy::OD_FOOTER)
+    .variant(Prop::bind(move || match props.variant.get() { OpenApiDocsVariant::Panel => SideBarVariant::Panel, OpenApiDocsVariant::Ink => SideBarVariant::Ink }))
+    .on_navigate(move |i: &u32| { at.set(*i); cx.emit(OpenApiDocsEvent::Select(*i)) })
+  stack().variant(StackVariant::Column)
+    heading().text(Prop::bind(move || props.endpoints.with(pick))).variant(HeadingVariant::Title)
+    text().text(Prop::bind(move || props.summaries.with(pick)))
+    code_block().title(copy::OD_EXAMPLE).copy(copy::OD_COPY).code(Prop::bind(move || props.examples.with(pick))).variant(CodeBlockVariant::Panel)
+'''
+probe = 'scroll().h(px(1200.0)).child(open_api_docs().tags(vec!["Users".into()]).endpoints(vec!["GET /users".into(), "POST /users".into()]).members(vec![0, 0]).summaries(vec!["Lists users".into(), "Adds a user".into()]).examples(vec!["[]".into(), "{}".into()]).on_select(move |i: &u32| said.set(format!("doc {i}").into())))'
+checks = ["press text:/^post .users$/i", "shows text:Adds a user", "shows text:said:doc 1"]
+demo = '''
+<OpenApiDocs tags={sample.api_tags} endpoints={sample.endpoints} members={sample.endpoint_tags} summaries={sample.endpoint_summaries} examples={sample.endpoint_examples} />
+<OpenApiDocs tags={sample.api_tags} endpoints={sample.endpoints} members={sample.endpoint_tags} summaries={sample.endpoint_summaries} examples={sample.endpoint_examples} variant="ink" />
+'''
+
+[[component]]
+number = "1221"
+name = "GraphqlPlayground"
+doc = "trying GraphQL: a menu of saved operations, a run key that spins while it runs, the query in an editor, and the result as a JSON tree."
+props = [
+  "operations: Vec<SharedString> # The saved operations.",
+  "queries: Vec<SharedString> # Each operation's query.",
+  "result: SharedString # The last result, as JSON.",
+  "running: bool # A query is running.",
+  "variant: GraphqlPlaygroundVariant # A tree or text result.",
+]
+variants = ["Tree # A tree.", "Text # Text."]
+events = ["Run(String) query # The query was run."]
+body = '''
+let at = signal(0u32);
+let text = signal(props.queries.get_untracked().first().map(|q| q.to_string()).unwrap_or_default());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    dropdown_menu().label(copy::GQ_SAVED).items(props.operations).value(Prop::bind(move || at.get())).checked(copy::GQ_CHECKED).variant(DropdownMenuVariant::Quiet).size(Size::Small)
+      .trigger(Prop::bind(move || props.operations.with(|o| o.get(at.get() as usize).cloned().unwrap_or_default())))
+      .on_change(move |i: &u32| { at.set(*i); text.set(props.queries.with(|q| q.get(*i as usize).map(|x| x.to_string()).unwrap_or_default())) })
+    loading_button().label(copy::GQ_RUN).loading(props.running).variant(LoadingButtonVariant::Accent).size(Size::Small).on_press(move || cx.emit(GraphqlPlaygroundEvent::Run(text.get())))
+  code_editor().label(copy::GQ_QUERY).filename(copy::GQ_FILE).labels(split(copy::GQ_EDITOR_WORDS)).size(Size::Small).value(Prop::bind(move || SharedString::from(text.get()))).on_change(move |v: &String| text.set(v.clone()))
+  json_viewer().label(copy::GQ_RESULT).source(props.result).expand(copy::GQ_EXPAND).collapse(copy::GQ_COLLAPSE).copy(copy::GQ_COPY).copied(copy::GQ_COPIED)
+    .variant(Prop::bind(move || match props.variant.get() { GraphqlPlaygroundVariant::Tree => JsonViewerVariant::Tree, GraphqlPlaygroundVariant::Text => JsonViewerVariant::Text }))
+'''
+probe = 'scroll().h(px(1200.0)).child(graphql_playground().operations(vec!["Me".into()]).queries(vec!["{ me { id } }".into()]).result("{}").on_run(move |q: &String| said.set(format!("run {}", q.len()).into())))'
+checks = ["press text:@^GQ_RUN", "shows text:said:run 13"]
+demo = '''
+<GraphqlPlayground operations={sample.gql_operations} queries={sample.gql_queries} result={sample.gql_result} />
+<GraphqlPlayground operations={sample.gql_operations} queries={sample.gql_queries} result={sample.gql_result} running={true} variant="text" />
+'''
+
+[[component]]
+number = "1222"
+name = "SdkSnippetTabs"
+doc = "the same call in each SDK: a switch between languages, the install line, and that language's snippet with a copy key."
+props = [
+  "languages: Vec<SharedString> # The languages.",
+  "installs: Vec<SharedString> # Each language's install command.",
+  "snippets: Vec<SharedString> # Each language's snippet.",
+  "variant: SdkSnippetTabsVariant # Panel or bare code.",
+]
+variants = ["Panel # A panel.", "Bare # Bare."]
+events = ["Copy(u32) language # A snippet was copied."]
+body = '''
+let at = signal(0u32);
+let pick = move |v: &Vec<SharedString>| v.get(at.get() as usize).cloned().unwrap_or_default();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::SN_LANGUAGE).items(props.languages).value(Prop::bind(move || at.get())).size(Size::Small).on_change(move |i: &u32| at.set(*i))
+  code().text(Prop::bind(move || props.installs.with(pick))).variant(CodeVariant::Muted)
+  code_block().copy(copy::SN_COPY).code(Prop::bind(move || props.snippets.with(pick))).title(Prop::bind(move || props.languages.with(pick)))
+    .variant(Prop::bind(move || match props.variant.get() { SdkSnippetTabsVariant::Panel => CodeBlockVariant::Panel, SdkSnippetTabsVariant::Bare => CodeBlockVariant::Bare }))
+    .on_copy(move || cx.emit(SdkSnippetTabsEvent::Copy(at.get())))
+'''
+probe = 'sdk_snippet_tabs().languages(vec!["Rust".into(), "Go".into()]).installs(vec!["cargo add ely".into(), "go get ely".into()]).snippets(vec!["ely::run()".into(), "ely.Run()".into()])'
+checks = ["press text:GO", "shows text:go get ely"]
+demo = '''
+<SdkSnippetTabs languages={sample.sdk_languages} installs={sample.sdk_installs} snippets={sample.sdk_snippets} />
+<SdkSnippetTabs languages={sample.sdk_languages} installs={sample.sdk_installs} snippets={sample.sdk_snippets} variant="bare" />
+'''
+
+[[component]]
+number = "1223"
+name = "RateLimitPanel"
+doc = "how close a client is to its rate limit: requests used on a gauge, what is left, the limit, window and reset, and the request rate over time."
+props = [
+  "limit: u32 # Requests allowed per window.",
+  "used: u32 # Requests used in this window.",
+  "reset: u32 # Seconds until the window resets.",
+  "history: Vec<f64> # Requests per minute, oldest first.",
+  "ticks: Vec<SharedString> # The time of each reading.",
+  "variant: RateLimitPanelVariant # An arc or a meter.",
+]
+variants = ["Arc # An arc.", "Meter # A meter."]
+events = []
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let left = move || props.limit.get().saturating_sub(props.used.get());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    gauge_chart().label(copy::RT_USED).value(Prop::bind(move || props.used.get() as f64)).max(Prop::bind(move || props.limit.get().max(1) as f64)).unit(copy::RT_UNIT).marks(split(copy::RT_MARKS)).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { RateLimitPanelVariant::Arc => GaugeChartVariant::Arc, RateLimitPanelVariant::Meter => GaugeChartVariant::Meter }))
+    description_list().title(copy::RT_TITLE).terms(split(copy::RT_TERMS)).variant(DescriptionListVariant::Rows)
+      .details(Prop::bind(move || vec![SharedString::from(props.limit.get().to_string()), SharedString::from(left().to_string()), SharedString::from(copy::RT_RESET.replace("{n}", &props.reset.get().to_string()))]))
+  line_chart().label(copy::RT_LABEL).series(vec![SharedString::from(copy::RT_SERIES)]).values(Prop::bind(move || vec![props.history.get()])).ticks(props.ticks).unit(copy::RT_RATE).variant(LineChartVariant::Area)
+'''
+probe = 'scroll().h(px(1200.0)).child(rate_limit_panel().limit(1000).used(820).reset(40).history(vec![10.0, 30.0]).ticks(vec!["1".into(), "2".into()]))'
+checks = ["shows text:180"]
+demo = '''
+<RateLimitPanel limit={5000} used={4120} reset={1260} history={sample.request_rate} ticks={sample.metric_ticks} />
+<RateLimitPanel limit={5000} used={1300} reset={2400} history={sample.request_rate} ticks={sample.metric_ticks} variant="meter" />
+'''
+
+[[component]]
+number = "1224"
+name = "SqlEditor"
+doc = "writing SQL: the connection in use, a menu of recent queries, a run key, the query in an editor, and a status strip with the connection and line count."
+props = [
+  "value: SharedString # The query to start from.",
+  "connection: SharedString # The database it runs on.",
+  "history: Vec<SharedString> # Recent queries, newest first.",
+  "variant: SqlEditorVariant # Panel or bare editor.",
+]
+variants = ["Panel # A panel.", "Bare # Bare."]
+events = ["Run(String) query # The query was run."]
+body = '''
+let text = signal(props.value.get_untracked().to_string());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    dropdown_menu().label(copy::SQ_RECENT).trigger(copy::SQ_RECENT).items(props.history).value(u32::MAX).checked(copy::SQ_CHECKED).variant(DropdownMenuVariant::Quiet).size(Size::Small)
+      .on_change(move |i: &u32| text.set(props.history.with(|h| h.get(*i as usize).map(|x| x.to_string()).unwrap_or_default())))
+    button().label(copy::SQ_RUN).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(SqlEditorEvent::Run(text.get())))
+  code_editor().label(copy::SQ_LABEL).filename(copy::SQ_FILE).labels(split(copy::SQ_EDITOR_WORDS)).value(Prop::bind(move || SharedString::from(text.get())))
+    .variant(Prop::bind(move || match props.variant.get() { SqlEditorVariant::Panel => CodeEditorVariant::Panel, SqlEditorVariant::Bare => CodeEditorVariant::Bare }))
+    .on_change(move |v: &String| text.set(v.clone()))
+  status_bar().label(copy::SQ_STATUS).items(split(copy::SQ_ITEMS)).message("")
+    .values(Prop::bind(move || vec![props.connection.get(), SharedString::from(text.with(|t| t.lines().count()).to_string())]))
+'''
+probe = 'scroll().h(px(1200.0)).child(sql_editor().value("select 1;").connection("pg://local").history(vec!["select now();".into()]).on_run(move |q: &String| said.set(format!("run {q}").into())))'
+checks = ["press text:@^SQ_RUN", "shows text:said:run select 1;"]
+demo = '''
+<SqlEditor value={sample.sql} connection={sample.db_name} history={sample.sql_history} />
+<SqlEditor value={sample.sql} connection={sample.db_name} history={sample.sql_history} variant="bare" />
+'''
+
+[[component]]
+number = "1225"
+name = "QueryResultGrid"
+doc = "the rows a query returned: how many and how fast, a key to copy them as CSV, the rows a page at a time, and the pages."
+props = [
+  "columns: Vec<SharedString> # The column names.",
+  "rows: Vec<Vec<SharedString>> # The rows.",
+  "millis: f64 # How long the query took.",
+  "variant: QueryResultGridVariant # Outline, striped or ledger.",
+]
+variants = ["Outline # Outlined.", "Striped # Striped.", "Ledger # A ledger."]
+events = []
+body = '''
+let page = signal(1u32);
+let per = 50usize;
+let pages = move || props.rows.with(|r| r.len().div_ceil(per).max(1)) as u32;
+let csv = move || props.columns.with(|c| props.rows.with(|r| std::iter::once(c.join(",")).chain(r.iter().map(|x| x.join(","))).collect::<Vec<_>>().join("\n")));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::QR_SUMMARY.replace("{n}", &props.rows.with(|r| r.len()).to_string()).replace("{ms}", &format!("{:.0}", props.millis.get())))))
+    copy_button().label(copy::QR_COPY).value(Prop::bind(move || SharedString::from(csv()))).variant(CopyButtonVariant::Outline).size(Size::Small)
+  data_table().label(copy::QR_LABEL).columns(props.columns).empty(copy::QR_EMPTY).sort(copy::QR_SORT).size(Size::Small)
+    .rows(Prop::bind(move || props.rows.with(|r| r.iter().skip((page.get() as usize - 1) * per).take(per).cloned().collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { QueryResultGridVariant::Outline => DataTableVariant::Outline, QueryResultGridVariant::Striped => DataTableVariant::Striped, QueryResultGridVariant::Ledger => DataTableVariant::Ledger }))
+  pagination().page(Prop::bind(move || page.get())).total(Prop::bind(pages)).label(copy::QR_PAGES).previous(copy::QR_PREVIOUS).next(copy::QR_NEXT).page_label(copy::QR_PAGE).ellipsis(copy::QR_ELLIPSIS)
+    .variant(PaginationVariant::Compact).on_change(move |p: &u32| page.set(*p))
+'''
+probe = 'scroll().h(px(1200.0)).child(query_result_grid().columns(vec!["id".into()]).rows((1..=60).map(|i| vec![SharedString::from(i.to_string())]).collect::<Vec<_>>()).millis(12.0))'
+checks = ["hides text:/^55$/", "press label:@QR_NEXT", "shows text:/^55$/"]
+demo = '''
+<QueryResultGrid columns={sample.result_columns} rows={sample.result_rows} millis={18} />
+<QueryResultGrid columns={sample.result_columns} rows={sample.result_rows} millis={18} variant="ledger" />
+'''
+
+[[component]]
+number = "1226"
+name = "TableBrowser"
+doc = "browsing a database: its tables with row counts down the side, and the chosen table's rows to edit in place."
+props = [
+  "tables: Vec<SharedString> # The tables.",
+  "counts: Vec<u32> # Each table's row count.",
+  "columns: Vec<SharedString> # The chosen table's columns.",
+  "rows: Vec<Vec<SharedString>> # The chosen table's rows.",
+  "variant: TableBrowserVariant # A grid or a sheet.",
+]
+variants = ["Grid # A grid.", "Sheet # A sheet."]
+events = ["Table(u32) table # Another table was opened.", "Edit(u32, u32, String) row, column, value # A cell was edited."]
+body = '''
+let at = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  list().label(copy::TB_TABLES).items(props.tables).empty(copy::TB_NONE).variant(ListVariant::Index).size(Size::Small)
+    .descriptions(Prop::bind(move || props.counts.with(|c| c.iter().map(|n| SharedString::from(copy::TB_ROWS.replace("{n}", &n.to_string()))).collect::<Vec<_>>())))
+    .on_select(move |i: &u32| { at.set(*i); cx.emit(TableBrowserEvent::Table(*i)) })
+  editable_table().label(Prop::bind(move || props.tables.with(|t| t.get(at.get() as usize).cloned().unwrap_or_default()))).columns(props.columns).rows(props.rows).edit(copy::TB_EDIT).invalid(copy::TB_INVALID)
+    .variant(Prop::bind(move || match props.variant.get() { TableBrowserVariant::Grid => EditableTableVariant::Grid, TableBrowserVariant::Sheet => EditableTableVariant::Sheet }))
+    .on_change(move |e: &EditableTableEvent| { let EditableTableEvent::Change(r, c, v) = e; cx.emit(TableBrowserEvent::Edit(*r, *c, v.clone())) })
+'''
+probe = 'scroll().h(px(900.0)).child(table_browser().tables(vec!["users".into(), "orders".into()]).counts(vec![120, 40]).columns(vec!["id".into(), "email".into()]).rows(vec![vec!["1".into(), "a@b.c".into()]]).on_table(move |i: &u32| said.set(format!("table {i}").into())))'
+checks = ["press text:ORDERS", "shows text:said:table 1"]
+demo = '''
+<TableBrowser tables={sample.db_tables} counts={sample.table_counts} columns={sample.result_columns} rows={sample.result_rows} />
+<TableBrowser tables={sample.db_tables} counts={sample.table_counts} columns={sample.result_columns} rows={sample.result_rows} variant="sheet" />
+'''
+
+[[component]]
+number = "1227"
+name = "ErDiagram"
+doc = "a database's shape: each table as a card listing its columns and types, and the foreign keys between them."
+props = [
+  "tables: Vec<SharedString> # The tables.",
+  "columns: Vec<SharedString> # The columns of every table.",
+  "owners: Vec<u32> # Each column's table.",
+  "types: Vec<SharedString> # Each column's type.",
+  "relations: Vec<SharedString> # The foreign keys, as from and to.",
+  "variant: ErDiagramVariant # Outline or ink cards.",
+]
+variants = ["Outline # Outlined.", "Ink # Ink."]
+events = ["Table(u32) table # A table was opened."]
+body = '''
+let cards = dynamic(move || stack().variant(StackVariant::Grid).columns(3).children(props.tables.get().into_iter().enumerate().map(move |(t, name)| { let own = props.owners.with(|o| (0..o.len()).filter(|i| o[*i] == t as u32).collect::<Vec<_>>());
+    card().title(name.clone()).body("").meta(SharedString::from(copy::ER_COLUMNS.replace("{n}", &own.len().to_string()))).action(copy::ER_OPEN)
+        .variant(match props.variant.get() { ErDiagramVariant::Outline => CardVariant::Outline, ErDiagramVariant::Ink => CardVariant::Ink })
+        .on_action(move || cx.emit(ErDiagramEvent::Table(t as u32)))
+        .child(description_list().title("").variant(DescriptionListVariant::Rows)
+            .terms(props.columns.with(|c| own.iter().map(|i| c.get(*i).cloned().unwrap_or_default()).collect::<Vec<_>>()))
+            .details(props.types.with(|y| own.iter().map(|i| y.get(*i).cloned().unwrap_or_default()).collect::<Vec<_>>()))) })).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  cards
+  list().label(copy::ER_KEYS).items(props.relations).empty(copy::ER_NO_KEYS).variant(ListVariant::Rows).size(Size::Small)
+'''
+probe = 'scroll().h(px(1200.0)).child(er_diagram().tables(vec!["users".into(), "orders".into()]).columns(vec!["id".into(), "user_id".into()]).owners(vec![0, 1]).types(vec!["int".into(), "int".into()]).relations(vec!["orders.user_id → users.id".into()]).on_table(move |i: &u32| said.set(format!("t {i}").into())))'
+checks = ["press text:@^ER_OPEN >> nth=1", "shows text:said:t 1"]
+demo = '''
+<ErDiagram tables={sample.db_tables} columns={sample.er_columns} owners={sample.er_owners} types={sample.er_types} relations={sample.er_relations} />
+<ErDiagram tables={sample.db_tables} columns={sample.er_columns} owners={sample.er_owners} types={sample.er_types} relations={sample.er_relations} variant="ink" />
+'''
+
+[[component]]
+number = "1228"
+name = "MigrationList"
+doc = "the schema's migrations: how many are pending, keys to run them or roll back the last, and every migration with its version, name, when it ran and its state."
+props = [
+  "versions: Vec<SharedString> # Each migration's version, oldest first.",
+  "names: Vec<SharedString> # Each migration's name.",
+  "applied: Vec<SharedString> # When each ran; empty while pending.",
+  "variant: MigrationListVariant # Outline, striped or ledger.",
+]
+variants = ["Outline # Outlined.", "Striped # Striped.", "Ledger # A ledger."]
+events = ["Run # The pending migrations were run.", "Rollback # The last applied migration was rolled back."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let pending = move || props.applied.with(|a| props.versions.with(|v| (0..v.len()).filter(|i| a.get(*i).is_none_or(|x| x.is_empty())).count()));
+let rows = move || props.versions.with(|v| props.names.with(|n| props.applied.with(|a| (0..v.len()).map(|i| { let at = a.get(i).cloned().unwrap_or_default();
+    vec![v[i].clone(), n.get(i).cloned().unwrap_or_default(), at.clone(), SharedString::from(copy::MG_STATES.split(" | ").nth(at.is_empty() as usize).unwrap_or_default())] }).collect::<Vec<_>>())));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    badge().label(Prop::bind(move || SharedString::from(copy::MG_PENDING.replace("{n}", &pending().to_string())))).variant(BadgeVariant::Accent).size(Size::Small)
+    button_group().label(copy::MG_ACTIONS).items(split(copy::MG_KEYS)).size(Size::Small)
+      .on_press(move |i: &u32| if *i == 0 { cx.emit(MigrationListEvent::Run) } else { cx.emit(MigrationListEvent::Rollback) })
+  data_table().label(copy::MG_LABEL).columns(split(copy::MG_COLUMNS)).rows(Prop::bind(rows)).empty(copy::MG_EMPTY).sort(copy::MG_SORT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { MigrationListVariant::Outline => DataTableVariant::Outline, MigrationListVariant::Striped => DataTableVariant::Striped, MigrationListVariant::Ledger => DataTableVariant::Ledger }))
+'''
+probe = 'scroll().h(px(900.0)).child(migration_list().versions(vec!["001".into(), "002".into()]).names(vec!["init".into(), "add_index".into()]).applied(vec!["1 Dec".into(), "".into()]).on_run(move || said.set("run".into())))'
+checks = ["press text:@^MG_KEYS#0", "shows text:said:run"]
+demo = '''
+<MigrationList versions={sample.migration_versions} names={sample.migration_names} applied={sample.migration_applied} />
+<MigrationList versions={sample.migration_versions} names={sample.migration_names} applied={sample.migration_applied} variant="ledger" />
+'''
+
+[[component]]
+number = "1229"
+name = "QueryPlanView"
+doc = "how the database runs a query: a warning when it scans a whole table, the plan as an outline with rows and cost per step, and the cost of each step as tiles."
+props = [
+  "steps: Vec<SharedString> # The plan's steps, in outline order.",
+  "depths: Vec<u32> # Each step's depth.",
+  "rows: Vec<f64> # Rows each step returns.",
+  "costs: Vec<f64> # Each step's cost.",
+  "variant: QueryPlanViewVariant # A table or an outline.",
+]
+variants = ["Table # A table.", "Outline # An outline."]
+events = ["Step(u32) step # A step was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let scan = move || props.steps.with(|s| s.iter().any(|x| x.to_lowercase().contains("seq scan")));
+let word = |s: &'static str, b: bool| SharedString::from(s.split(" | ").nth(b as usize).unwrap_or_default());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  callout().title(Prop::bind(move || word(copy::QP_VERDICTS, scan()))).body(Prop::bind(move || word(copy::QP_VERDICT_BODIES, scan())))
+    .variant(Prop::bind(move || if scan() { CalloutVariant::Warning } else { CalloutVariant::Note }))
+  tree_table().label(copy::QP_LABEL).columns(split(copy::QP_COLUMNS)).depths(props.depths)
+    .rows(Prop::bind(move || props.steps.with(|s| props.rows.with(|r| props.costs.with(|c| s.iter().enumerate().map(|(i, x)| vec![x.clone(), SharedString::from(format!("{:.0}", r.get(i).copied().unwrap_or(0.0))), SharedString::from(format!("{:.1}", c.get(i).copied().unwrap_or(0.0)))]).collect::<Vec<_>>())))))
+    .variant(Prop::bind(move || match props.variant.get() { QueryPlanViewVariant::Table => TreeTableVariant::Table, QueryPlanViewVariant::Outline => TreeTableVariant::Outline }))
+    .on_select(move |i: &u32| cx.emit(QueryPlanViewEvent::Step(*i)))
+  treemap().label(copy::QP_COST).items(props.steps).values(props.costs).unit(copy::QP_UNIT).variant(TreemapVariant::Outline)
+'''
+probe = 'scroll().h(px(1200.0)).child(query_plan_view().steps(vec!["Sort".into(), "Seq Scan on users".into()]).depths(vec![0, 1]).rows(vec![100.0, 100.0]).costs(vec![12.0, 40.0]))'
+checks = ["shows text:@^QP_VERDICTS#1"]
+demo = '''
+<QueryPlanView steps={sample.plan_steps} depths={sample.plan_depths} rows={sample.plan_rows} costs={sample.plan_costs} />
+<QueryPlanView steps={sample.plan_steps} depths={sample.plan_depths} rows={sample.plan_rows} costs={sample.plan_costs} variant="outline" />
+'''
+
+[[component]]
+number = "1230"
+name = "SlowQueryList"
+doc = "the queries that cost the most: a sort by mean time or by calls, the queries with their mean and calls, and the chosen query's text."
+props = [
+  "queries: Vec<SharedString> # The query texts.",
+  "means: Vec<f64> # Each query's mean time in milliseconds.",
+  "calls: Vec<u32> # How often each ran.",
+  "variant: SlowQueryListVariant # Rows or an index.",
+]
+variants = ["Rows # Rows.", "Index # An index."]
+events = ["Select(u32) query # A query was opened."]
+body = '''
+let by = signal(0u32);
+let at = signal(None::<usize>);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let order = move || props.means.with(|m| props.calls.with(|c| { let mut o = (0..m.len()).collect::<Vec<_>>(); if by.get() == 0 { o.sort_by(|a, b| m[*b].total_cmp(&m[*a])) } else { o.sort_by_key(|i| std::cmp::Reverse(c.get(*i).copied().unwrap_or(0))) } o }));
+let chosen = move || at.get().or_else(|| order().first().copied()).unwrap_or(0);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::SL_SORT).items(split(copy::SL_SORTS)).value(Prop::bind(move || by.get())).size(Size::Small).on_change(move |i: &u32| by.set(*i))
+  list().label(copy::SL_LABEL).empty(copy::SL_NONE).size(Size::Small)
+    .items(Prop::bind(move || props.queries.with(|q| order().into_iter().map(|i| SharedString::from(q[i].lines().next().unwrap_or_default().to_string())).collect::<Vec<_>>())))
+    .descriptions(Prop::bind(move || props.means.with(|m| props.calls.with(|c| order().into_iter().map(|i| SharedString::from(copy::SL_LINE.replace("{ms}", &format!("{:.0}", m[i])).replace("{n}", &c.get(i).copied().unwrap_or(0).to_string()))).collect::<Vec<_>>()))))
+    .variant(Prop::bind(move || match props.variant.get() { SlowQueryListVariant::Rows => ListVariant::Rows, SlowQueryListVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| { if let Some(x) = order().get(*i as usize).copied() { at.set(Some(x)); cx.emit(SlowQueryListEvent::Select(x as u32)) } })
+  code_block().title(copy::SL_QUERY).copy(copy::SL_COPY).variant(CodeBlockVariant::Bare).code(Prop::bind(move || props.queries.with(|q| q.get(chosen()).cloned().unwrap_or_default())))
+'''
+probe = 'scroll().h(px(1200.0)).child(slow_query_list().queries(vec!["select a".into(), "select b".into()]).means(vec![900.0, 30.0]).calls(vec![2, 5000]).on_select(move |i: &u32| said.set(format!("q {i}").into())))'
+checks = ["press text:@^SL_SORTS#1", "press text:SELECT B", "shows text:said:q 1"]
+demo = '''
+<SlowQueryList queries={sample.slow_queries} means={sample.slow_means} calls={sample.slow_calls} />
+<SlowQueryList queries={sample.slow_queries} means={sample.slow_means} calls={sample.slow_calls} variant="index" />
+'''
+
+[[component]]
+number = "1231"
+name = "ConnectionManager"
+doc = "saved database connections: each with its lamp, host and a connect key, then fields for a new one with a key that tests and saves it."
+props = [
+  "names: Vec<SharedString> # The saved connections.",
+  "hosts: Vec<SharedString> # Each one's host and port.",
+  "states: Vec<u32> # Each one: 0 connected, 1 idle, 2 failing.",
+  "loading: bool # A new connection is being tested.",
+  "variant: ConnectionManagerVariant # Ruled or inset.",
+]
+variants = ["Ruled # A ruled panel.", "Inset # An inset panel."]
+events = ["Connect(u32) connection # A saved connection was opened.", "Add(String, String, String) name, host, user # A new connection was tested and saved."]
+body = '''
+let name = signal(String::new());
+let host = signal(String::new());
+let user = signal(String::new());
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let s = props.states.with(|x| x.get(i).copied().unwrap_or(1).min(2));
+    stack().variant(StackVariant::Row)
+        .child(status_dot().label(SharedString::from(copy::CN_STATES.split(" | ").nth(s as usize).unwrap_or_default())).size(Size::Small)
+            .variant(match s { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, _ => StatusDotVariant::Busy }))
+        .child(text().text(n))
+        .child(text().variant(TextVariant::Muted).text(props.hosts.with(|h| h.get(i).cloned().unwrap_or_default())))
+        .child(button().label(copy::CN_CONNECT).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(ConnectionManagerEvent::Connect(i as u32)))) })).into_element());
+'''
+tree = '''
+panel().title(copy::CN_TITLE).meta(Prop::bind(move || SharedString::from(copy::CN_COUNT.replace("{n}", &props.names.with(|n| n.len()).to_string()))))
+  .variant(Prop::bind(move || match props.variant.get() { ConnectionManagerVariant::Ruled => PanelVariant::Ruled, ConnectionManagerVariant::Inset => PanelVariant::Inset }))
+  rows
+  divider().label(copy::CN_NEW).variant(DividerVariant::Rule)
+  text_field().label(copy::CN_NAME).placeholder(copy::CN_NAME_HINT).size(Size::Small).on_change(move |v: &String| name.set(v.clone()))
+  text_field().label(copy::CN_HOST).placeholder(copy::CN_HOST_HINT).size(Size::Small).on_change(move |v: &String| host.set(v.clone()))
+  text_field().label(copy::CN_USER).placeholder(copy::CN_USER_HINT).size(Size::Small).on_change(move |v: &String| user.set(v.clone()))
+  loading_button().label(copy::CN_TEST).loading(props.loading).variant(LoadingButtonVariant::Primary).size(Size::Small)
+    .on_press(move || cx.emit(ConnectionManagerEvent::Add(name.get(), host.get(), user.get())))
+'''
+probe = 'scroll().h(px(1600.0)).child(connection_manager().names(vec!["prod".into(), "local".into()]).hosts(vec!["db:5432".into(), "localhost:5432".into()]).states(vec![0, 1]).on_connect(move |i: &u32| said.set(format!("conn {i}").into())))'
+checks = ["press text:@^CN_CONNECT >> nth=1", "shows text:said:conn 1"]
+demo = '''
+<ConnectionManager names={sample.db_connections} hosts={sample.db_hosts} states={sample.db_states} />
+<ConnectionManager names={sample.db_connections} hosts={sample.db_hosts} states={sample.db_states} loading={true} variant="inset" />
+'''
+
+[[component]]
+number = "1232"
+name = "IndexAdvisor"
+doc = "indexes worth adding: how many suggestions and the time they would save, and a card per suggestion with the table and columns, why, the gain, the statement, and a key to create it."
+props = [
+  "targets: Vec<SharedString> # Each suggestion's table and columns.",
+  "reasons: Vec<SharedString> # Why each helps.",
+  "gains: Vec<f64> # Each one's saving in percent of query time.",
+  "statements: Vec<SharedString> # Each one's CREATE INDEX statement.",
+  "variant: IndexAdvisorVariant # Outline or rail cards.",
+]
+variants = ["Outline # Outlined.", "Rail # Railed."]
+events = ["Create(u32) suggestion # An index was created from a suggestion."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let cards = dynamic(move || stack().variant(StackVariant::Column).children(props.targets.get().into_iter().enumerate().map(move |(i, t)| card().title(t).action(copy::IA_CREATE)
+    .body(props.reasons.with(|r| r.get(i).cloned().unwrap_or_default()))
+    .meta(SharedString::from(copy::IA_GAIN.replace("{n}", &format!("{:.0}", props.gains.with(|g| g.get(i).copied().unwrap_or(0.0))))))
+    .variant(match props.variant.get() { IndexAdvisorVariant::Outline => CardVariant::Outline, IndexAdvisorVariant::Rail => CardVariant::Rail })
+    .on_action(move || cx.emit(IndexAdvisorEvent::Create(i as u32)))
+    .child(code().text(props.statements.with(|s| s.get(i).cloned().unwrap_or_default())).variant(CodeVariant::Ink)))).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::IA_STATS).items(split(copy::IA_STAT_NAMES))
+    .values(Prop::bind(move || vec![SharedString::from(props.targets.with(|t| t.len()).to_string()), SharedString::from(copy::IA_GAIN.replace("{n}", &format!("{:.0}", props.gains.with(|g| g.iter().copied().fold(0.0, f64::max)))))]))
+  cards
+'''
+probe = 'scroll().h(px(1200.0)).child(index_advisor().targets(vec!["orders(user_id)".into(), "users(email)".into()]).reasons(vec!["Scan".into(), "Lookup".into()]).gains(vec![40.0, 12.0]).statements(vec!["CREATE INDEX a".into(), "CREATE INDEX b".into()]).on_create(move |i: &u32| said.set(format!("make {i}").into())))'
+checks = ["press text:@^IA_CREATE >> nth=1", "shows text:said:make 1"]
+demo = '''
+<IndexAdvisor targets={sample.index_targets} reasons={sample.index_reasons} gains={sample.index_gains} statements={sample.index_statements} />
+<IndexAdvisor targets={sample.index_targets} reasons={sample.index_reasons} gains={sample.index_gains} statements={sample.index_statements} variant="rail" />
+'''
+
+[[component]]
+number = "1233"
+name = "BackupRestore"
+doc = "backups of a database: the schedule and a key to back up now, the backups on a rail with when and how big, and a confirm before restoring the chosen one."
+props = [
+  "names: Vec<SharedString> # The backups, oldest first.",
+  "times: Vec<SharedString> # When each was taken.",
+  "sizes: Vec<SharedString> # How big each is.",
+  "schedule: SharedString # When backups run.",
+  "variant: BackupRestoreVariant # Rail or ledger.",
+]
+variants = ["Rail # A rail.", "Ledger # A ledger."]
+events = ["Backup # A backup now was asked for.", "Restore(u32) backup # A restore was confirmed."]
+body = '''
+let ask = signal(None::<u32>);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::BK_SCHEDULE.replace("{when}", &props.schedule.get()))))
+    button().label(copy::BK_NOW).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(BackupRestoreEvent::Backup))
+  timeline().label(copy::BK_LABEL).events(props.names).times(props.times).details(props.sizes).now(copy::BK_LATEST)
+    .current(Prop::bind(move || props.names.with(|n| n.len().saturating_sub(1)) as u32))
+    .variant(Prop::bind(move || match props.variant.get() { BackupRestoreVariant::Rail => TimelineVariant::Rail, BackupRestoreVariant::Ledger => TimelineVariant::Ledger }))
+    .on_select(move |i: &u32| ask.set(Some(*i)))
+  alert_dialog().open(Prop::bind(move || ask.get().is_some())).title(copy::BK_ASK).body(copy::BK_ASK_BODY).confirm(copy::BK_YES).cancel(copy::BK_NO).variant(AlertDialogVariant::Danger)
+    .on_confirm(move || { if let Some(i) = ask.get() { cx.emit(BackupRestoreEvent::Restore(i)) } ask.set(None) })
+    .on_cancel(move || ask.set(None))
+'''
+probe = 'scroll().h(px(1200.0)).child(backup_restore().names(vec!["nightly-1".into(), "nightly-2".into()]).times(vec!["1 Dec".into(), "2 Dec".into()]).sizes(vec!["2 GB".into(), "2 GB".into()]).schedule("02:00").on_restore(move |i: &u32| said.set(format!("restore {i}").into())))'
+checks = ["press text:/nightly-1/i", "press text:@^BK_YES", "shows text:said:restore 0"]
+demo = '''
+<BackupRestore names={sample.backups} times={sample.backup_times} sizes={sample.backup_sizes} schedule={sample.backup_schedule} />
+<BackupRestore names={sample.backups} times={sample.backup_times} sizes={sample.backup_sizes} schedule={sample.backup_schedule} variant="ledger" />
+'''
+
+[[component]]
+number = "1234"
+name = "DataSeeder"
+doc = "filling a table with test data: the table, how many rows, which columns to fill, a progress bar while it runs, and a key to start."
+props = [
+  "tables: Vec<SharedString> # The tables.",
+  "columns: Vec<SharedString> # The chosen table's columns.",
+  "progress: f64 # Rows written so far, in percent.",
+  "variant: DataSeederVariant # A sheet or bare form.",
+]
+variants = ["Sheet # A sheet.", "Bare # Bare."]
+events = ["Seed(u32, u32, Vec<String>) table, rows, columns # Seeding was started."]
+body = '''
+let table = signal(0u32);
+let count = signal(100.0f64);
+let picked = signal(props.columns.get_untracked());
+'''
+tree = '''
+form().title(copy::DS_TITLE).submit(copy::DS_START).reset("").message("").invalid(false).loading(Prop::bind(move || props.progress.get() > 0.0 && props.progress.get() < 100.0))
+  .variant(Prop::bind(move || match props.variant.get() { DataSeederVariant::Sheet => FormVariant::Sheet, DataSeederVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(DataSeederEvent::Seed(table.get(), count.get() as u32, picked.get().iter().map(|x| x.to_string()).collect())))
+  select().label(copy::DS_TABLE).placeholder(copy::DS_PICK).clear("").size(Size::Small)
+    .items(Prop::bind(move || props.tables.with(|t| t.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>())))
+    .value(Prop::bind(move || Some(SharedString::from(table.get().to_string()))))
+    .on_change(move |v: &String| { if let Ok(i) = v.parse::<u32>() { table.set(i) } })
+  number_field().label(copy::DS_ROWS).hint(copy::DS_ROWS_HINT).value(Prop::bind(move || count.get())).range(NumberRange::new(1.0, 100_000.0, 1.0)).size(Size::Small).on_change(move |v: &f64| count.set(*v))
+  checkbox_group().label(copy::DS_COLUMNS).items(props.columns).value(Prop::bind(move || picked.get())).variant(CheckboxGroupVariant::List).size(Size::Small)
+    .on_change(move |v: &Vec<String>| picked.set(v.iter().map(|x| SharedString::from(x.clone())).collect()))
+  progress_bar().label(copy::DS_PROGRESS).value(props.progress).format(copy::DS_FORMAT).variant(ProgressBarVariant::Scan)
+'''
+probe = 'scroll().h(px(1600.0)).child(data_seeder().tables(vec!["users".into()]).columns(vec!["email".into(), "name".into()]).on_seed(move |e: &ely_devtools::DataSeederEvent| { let ely_devtools::DataSeederEvent::Seed(t, r, c) = e; said.set(format!("seed {t} {r} {}", c.len()).into()) }))'
+checks = ["press label:name", "press text:@^DS_START", "shows text:said:seed 0 100 1"]
+demo = '''
+<DataSeeder tables={sample.db_tables} columns={sample.seed_columns} progress={0} />
+<DataSeeder tables={sample.db_tables} columns={sample.seed_columns} progress={42} variant="bare" />
+'''

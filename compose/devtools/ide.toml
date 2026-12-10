@@ -1,0 +1,677 @@
+# 开发者工具 · IDE 1254–1272
+
+[[component]]
+number = "1254"
+name = "EditorTabs"
+doc = "the files open in an editor: a tab per file with a dot on unsaved ones, the shown file's text, and a line counting unsaved files."
+props = [
+  "names: Vec<SharedString> # The open files.",
+  "bodies: Vec<SharedString> # Each file's text.",
+  "edited: Vec<u32> # The files with unsaved changes.",
+  "variant: EditorTabsVariant # Folder or strip tabs.",
+]
+variants = ["Folder # Folder tabs.", "Strip # A strip."]
+events = ["Select(u32) file # A file was shown.", "Close(u32) file # A file was closed.", "New # A new file was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  tabbed_document().label(copy::ET_LABEL).names(props.names).bodies(props.bodies).edited(props.edited).labels(split(copy::ET_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { EditorTabsVariant::Folder => TabbedDocumentVariant::Folder, EditorTabsVariant::Strip => TabbedDocumentVariant::Strip }))
+    .on_select(move |i: &u32| cx.emit(EditorTabsEvent::Select(*i)))
+    .on_close(move |i: &u32| cx.emit(EditorTabsEvent::Close(*i)))
+    .on_new(move || cx.emit(EditorTabsEvent::New))
+  text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::ET_UNSAVED.replace("{n}", &props.edited.with(|e| e.len()).to_string()))))
+'''
+probe = 'scroll().h(px(1200.0)).child(editor_tabs().names(vec!["main.rs".into(), "lib.rs".into()]).bodies(vec!["fn main() {}".into(), "pub fn lib() {}".into()]).edited(vec![1]).on_select(move |i: &u32| said.set(format!("tab {i}").into())))'
+checks = ["shows text:/fn main/", "press text:/^lib.rs$/i", "shows text:said:tab 1"]
+demo = '''
+<EditorTabs names={sample.open_files} bodies={sample.file_bodies} edited={[1]} />
+<EditorTabs names={sample.open_files} bodies={sample.file_bodies} edited={[0, 2]} variant="strip" />
+'''
+
+[[component]]
+number = "1255"
+name = "EditorGutter"
+doc = "the gutter beside code: each line's number, a mark for added, changed or deleted lines, a key to set or clear a breakpoint, and the line itself."
+props = [
+  "lines: Vec<SharedString> # The lines shown.",
+  "start: u32 # The first line's number.",
+  "changes: Vec<u32> # Each line: 0 as committed, 1 added, 2 changed, 3 deleted below.",
+  "breakpoints: Vec<u32> # The line numbers with breakpoints.",
+  "variant: EditorGutterVariant # Ink or outline marks.",
+]
+variants = ["Ink # Ink marks.", "Outline # Outlined marks."]
+events = ["Toggle(u32) line # A breakpoint was set or cleared on a line."]
+body = '''
+let marks = signal(props.breakpoints.get_untracked());
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.lines.get().into_iter().enumerate().map(move |(i, l)| { let n = props.start.get() + i as u32; let c = props.changes.with(|x| x.get(i).copied().unwrap_or(0)).min(3); let on = marks.with(|m| m.contains(&n));
+    stack().variant(StackVariant::Row)
+        .child(icon_button().glyph(if on { IconGlyph::Record } else { IconGlyph::Minus }).label(SharedString::from(copy::GU_TOGGLE.replace("{n}", &n.to_string()))).variant(IconButtonVariant::Quiet).size(Size::Small)
+            .on_press(move || { marks.update(|m| if let Some(p) = m.iter().position(|x| *x == n) { m.remove(p); } else { m.push(n) }); cx.emit(EditorGutterEvent::Toggle(n)) }))
+        .child(code().text(SharedString::from(format!("{n:>4}"))).variant(CodeVariant::Muted))
+        .child(badge().label(SharedString::from(copy::GU_MARKS.split(" | ").nth(c as usize).unwrap_or_default())).size(Size::Small)
+            .variant(match props.variant.get() { EditorGutterVariant::Ink => BadgeVariant::Ink, EditorGutterVariant::Outline => BadgeVariant::Outline }))
+        .child(code().text(l).variant(CodeVariant::Ink)) })).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  rows
+'''
+probe = 'scroll().h(px(1200.0)).child(editor_gutter().lines(vec!["let a = 1;".into(), "let b = 2;".into()]).start(10).changes(vec![0, 1]).on_toggle(move |n: &u32| said.set(format!("bp {n}").into())))'
+checks = ["shows text:/  11/", "press label:/line 11$/", "shows text:said:bp 11"]
+demo = '''
+<EditorGutter lines={sample.code_lines} start={40} changes={sample.line_changes} breakpoints={[42]} />
+<EditorGutter lines={sample.code_lines} start={40} changes={sample.line_changes} breakpoints={[42]} variant="outline" />
+'''
+
+[[component]]
+number = "1256"
+name = "CodeMinimap"
+doc = "a long file with its overview: the lines in view, and beside them every line's length as a thin bar trace with a slider to move the view."
+props = [
+  "lines: Vec<SharedString> # The file's lines.",
+  "window: u32 # How many lines show at once.",
+  "variant: CodeMinimapVariant # Bars or a line trace.",
+]
+variants = ["Bars # Bars.", "Line # A line."]
+events = ["Scroll(u32) line # The view moved: its top line, from 1."]
+body = '''
+let top = signal(0usize);
+let last = move || props.lines.with(|l| l.len().saturating_sub(props.window.get() as usize));
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  code_block().title(Prop::bind(move || SharedString::from(copy::MM_RANGE.replace("{from}", &(top.get() + 1).to_string()).replace("{to}", &props.lines.with(|l| (top.get() + props.window.get() as usize).min(l.len())).to_string()))))
+    .copy(copy::MM_COPY).variant(CodeBlockVariant::Bare)
+    .code(Prop::bind(move || SharedString::from(props.lines.with(|l| l.iter().skip(top.get()).take(props.window.get() as usize).map(|x| x.to_string()).collect::<Vec<_>>().join("\n")))))
+  stack().variant(StackVariant::Column)
+    sparkline().label(copy::MM_LABEL).unit("").size(Size::Small).values(Prop::bind(move || props.lines.with(|l| l.iter().map(|x| x.len() as f64).collect::<Vec<_>>())))
+      .variant(Prop::bind(move || match props.variant.get() { CodeMinimapVariant::Bars => SparklineVariant::Bars, CodeMinimapVariant::Line => SparklineVariant::Line }))
+    slider().label(copy::MM_VIEW).value(Prop::bind(move || vec![top.get() as f64])).range(Prop::bind(move || NumberRange::new(0.0, last().max(1) as f64, 1.0))).format(copy::MM_FORMAT).variant(SliderVariant::Vertical).size(Size::Small)
+      .on_change(move |v: &Vec<f64>| { let t = (v.first().copied().unwrap_or(0.0) as usize).min(last()); top.set(t); cx.emit(CodeMinimapEvent::Scroll(t as u32 + 1)) })
+'''
+probe = 'scroll().h(px(1200.0)).child(code_minimap().lines((1..=40).map(|i| SharedString::from(format!("line {i}"))).collect::<Vec<_>>()).window(10))'
+checks = ["shows text:/line 10/", "hides text:/line 11/"]
+demo = '''
+<CodeMinimap lines={sample.long_file} window={16} />
+<CodeMinimap lines={sample.long_file} window={16} variant="line" />
+'''
+
+[[component]]
+number = "1257"
+name = "ProblemsPanel"
+doc = "the problems in a workspace: counts of errors, warnings and notes, a switch to show one level, and the problems under sticky file bands with their line."
+props = [
+  "files: Vec<SharedString> # The files with problems.",
+  "owners: Vec<u32> # Each problem's file.",
+  "levels: Vec<u32> # Each problem: 0 error, 1 warning, 2 note.",
+  "messages: Vec<SharedString> # Each problem's message.",
+  "lines: Vec<u32> # Each problem's line.",
+  "variant: ProblemsPanelVariant # Bands or rules.",
+]
+variants = ["Band # Bands.", "Rule # Rules."]
+events = ["Open(u32) problem # A problem was opened."]
+body = '''
+let level = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let keep = move || props.levels.with(|v| props.owners.with(|o| { let mut k = (0..v.len()).filter(|i| level.get() == 0 || v[*i] == level.get() - 1).collect::<Vec<_>>(); k.sort_by_key(|i| o.get(*i).copied().unwrap_or(0)); k }));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::PB_COUNTS).items(split(copy::PB_COUNT_NAMES)).variant(KpiStripVariant::Strip)
+    .values(Prop::bind(move || props.levels.with(|v| (0..3).map(|k| SharedString::from(v.iter().filter(|x| **x == k).count().to_string())).collect::<Vec<_>>())))
+  segmented_control().label(copy::PB_SHOW).items(split(copy::PB_LEVELS)).value(Prop::bind(move || level.get())).size(Size::Small).on_change(move |i: &u32| level.set(*i))
+  sticky_header().label(copy::PB_LABEL).sections(props.files)
+    .counts(Prop::bind(move || props.files.with(|f| props.owners.with(|o| (0..f.len() as u32).map(|g| keep().into_iter().filter(|i| o.get(*i).copied().unwrap_or(0) == g).count() as u32).collect::<Vec<_>>()))))
+    .rows(Prop::bind(move || props.messages.with(|m| props.lines.with(|l| keep().into_iter().map(|i| SharedString::from(copy::PB_LINE.replace("{line}", &l.get(i).copied().unwrap_or(0).to_string()).replace("{message}", &m[i]))).collect::<Vec<_>>()))))
+    .variant(Prop::bind(move || match props.variant.get() { ProblemsPanelVariant::Band => StickyHeaderVariant::Band, ProblemsPanelVariant::Rule => StickyHeaderVariant::Rule }))
+    .on_select(move |i: &u32| { if let Some(x) = keep().get(*i as usize) { cx.emit(ProblemsPanelEvent::Open(*x as u32)) } })
+'''
+probe = 'scroll().h(px(1200.0)).child(problems_panel().files(vec!["main.rs".into()]).owners(vec![0, 0]).levels(vec![0, 1]).messages(vec!["mismatched types".into(), "unused variable".into()]).lines(vec![4, 9]))'
+checks = ["shows text:/mismatched types/", "press text:@^PB_LEVELS#2", "hides text:/mismatched types/"]
+demo = '''
+<ProblemsPanel files={sample.problem_files} owners={sample.problem_owners} levels={sample.problem_levels} messages={sample.problem_messages} lines={sample.problem_lines} />
+<ProblemsPanel files={sample.problem_files} owners={sample.problem_owners} levels={sample.problem_levels} messages={sample.problem_messages} lines={sample.problem_lines} variant="rule" />
+'''
+
+[[component]]
+number = "1258"
+name = "OutlinePanel"
+doc = "the symbols in a file: chips to keep some kinds, and the symbols in file order with their kind and line."
+props = [
+  "symbols: Vec<SharedString> # The symbols, in file order.",
+  "kinds: Vec<SharedString> # Each symbol's kind.",
+  "lines: Vec<u32> # Each symbol's line.",
+  "variant: OutlinePanelVariant # An index or rows.",
+]
+variants = ["Index # An index.", "Rows # Rows."]
+events = ["Jump(u32) line # The editor was sent to a symbol's line."]
+body = '''
+let picked = signal(Vec::<String>::new());
+let kinds = move || props.kinds.with(|k| k.iter().enumerate().filter(|(i, x)| !k[..*i].contains(x)).map(|(_, x)| x.clone()).collect::<Vec<_>>());
+let keep = move || props.kinds.with(|k| (0..props.symbols.with(|s| s.len())).filter(|i| picked.with(|p| p.is_empty() || p.iter().any(|x| k.get(*i).is_some_and(|y| x.as_str() == y.as_ref())))).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  chip_select().label(copy::OL_KINDS).items(Prop::bind(kinds)).variant(ChipSelectVariant::Accent).size(Size::Small).on_change(move |v: &Vec<String>| picked.set(v.clone()))
+  list().label(copy::OL_LABEL).empty(copy::OL_NONE).size(Size::Small)
+    .items(Prop::bind(move || props.symbols.with(|s| keep().into_iter().map(|i| s[i].clone()).collect::<Vec<_>>())))
+    .descriptions(Prop::bind(move || props.kinds.with(|k| props.lines.with(|l| keep().into_iter().map(|i| SharedString::from(copy::OL_LINE.replace("{kind}", &k.get(i).cloned().unwrap_or_default()).replace("{line}", &l.get(i).copied().unwrap_or(0).to_string()))).collect::<Vec<_>>()))))
+    .variant(Prop::bind(move || match props.variant.get() { OutlinePanelVariant::Index => ListVariant::Index, OutlinePanelVariant::Rows => ListVariant::Rows }))
+    .on_select(move |i: &u32| { if let Some(x) = keep().get(*i as usize) { cx.emit(OutlinePanelEvent::Jump(props.lines.with(|l| l.get(*x).copied().unwrap_or(0)))) } })
+'''
+probe = 'scroll().h(px(1200.0)).child(outline_panel().symbols(vec!["Config".into(), "load".into()]).kinds(vec!["struct".into(), "fn".into()]).lines(vec![3, 12]).on_jump(move |l: &u32| said.set(format!("line {l}").into())))'
+checks = ["press text:LOAD", "shows text:said:line 12"]
+demo = '''
+<OutlinePanel symbols={sample.symbols} kinds={sample.symbol_kinds} lines={sample.symbol_lines} />
+<OutlinePanel symbols={sample.symbols} kinds={sample.symbol_kinds} lines={sample.symbol_lines} variant="rows" />
+'''
+
+[[component]]
+number = "1259"
+name = "SearchPanel"
+doc = "searching a workspace: the query, a match case chip, a count of matches and files, and each matching line under its file with the match marked."
+props = [
+  "query: SharedString # The first query.",
+  "files: Vec<SharedString> # The files searched.",
+  "owners: Vec<u32> # Each line's file.",
+  "lines: Vec<SharedString> # The lines searched.",
+  "numbers: Vec<u32> # Each line's number.",
+  "variant: SearchPanelVariant # Filled or underlined marks.",
+]
+variants = ["Fill # Filled.", "Underline # Underlined."]
+events = ["Open(u32) line # A matching line was opened."]
+body = '''
+let query = signal(props.query.get_untracked().to_string());
+let case = signal(Vec::<String>::new());
+let hits = move || props.lines.with(|l| query.with(|q| { let exact = case.with(|c| !c.is_empty()); (0..l.len()).filter(|i| !q.is_empty() && if exact { l[*i].contains(q.as_str()) } else { l[*i].to_lowercase().contains(&q.to_lowercase()) }).collect::<Vec<_>>() }));
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(hits().into_iter().map(move |i| stack().variant(StackVariant::Row)
+    .child(text().variant(TextVariant::Muted).text(SharedString::from(copy::SE_WHERE.replace("{file}", &props.files.with(|f| f.get(props.owners.with(|o| o.get(i).copied().unwrap_or(0)) as usize).cloned().unwrap_or_default())).replace("{line}", &props.numbers.with(|n| n.get(i).copied().unwrap_or(0)).to_string()))))
+    .child(highlight().text(props.lines.with(|l| l[i].clone())).query(SharedString::from(query.get()))
+        .variant(match props.variant.get() { SearchPanelVariant::Fill => HighlightVariant::Fill, SearchPanelVariant::Underline => HighlightVariant::Underline }))
+    .child(button().label(copy::SE_OPEN).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(SearchPanelEvent::Open(i as u32)))))).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    search_field().label(copy::SE_FIND).value(props.query).placeholder(copy::SE_FIND_HINT).clear(copy::SE_CLEAR).size(Size::Small).on_change(move |v: &String| query.set(v.clone()))
+    chip_select().label(copy::SE_OPTIONS).items(Prop::bind(move || vec![SharedString::from(copy::SE_CASE)])).variant(ChipSelectVariant::Outline).size(Size::Small).on_change(move |v: &Vec<String>| case.set(v.clone()))
+  text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::SE_COUNT.replace("{n}", &hits().len().to_string()).replace("{files}", &props.owners.with(|o| { let h = hits(); h.iter().enumerate().filter(|(k, i)| !h[..*k].iter().any(|j| o.get(*j) == o.get(**i))).count() }).to_string()))))
+  rows
+'''
+probe = 'scroll().h(px(1200.0)).child(search_panel().query("Todo").files(vec!["a.rs".into()]).owners(vec![0, 0]).lines(vec!["// todo: fix".into(), "let x = 1;".into()]).numbers(vec![3, 4]).on_open(move |i: &u32| said.set(format!("hit {i}").into())))'
+checks = ["press text:@^SE_OPEN", "shows text:said:hit 0"]
+demo = '''
+<SearchPanel query="config" files={sample.search_files} owners={sample.search_owners} lines={sample.search_lines} numbers={sample.search_numbers} />
+<SearchPanel query="config" files={sample.search_files} owners={sample.search_owners} lines={sample.search_lines} numbers={sample.search_numbers} variant="underline" />
+'''
+
+[[component]]
+number = "1260"
+name = "ReplacePreview"
+doc = "replace across a file before doing it: find and replace fields, the file before and after the replace as a diff, and a key to replace all."
+props = [
+  "lines: Vec<SharedString> # The file's lines.",
+  "find: SharedString # The first text to find.",
+  "replace: SharedString # The first replacement.",
+  "variant: ReplacePreviewVariant # Split or unified diff.",
+]
+variants = ["Split # Side by side.", "Unified # Unified."]
+events = ["Apply(String, String) find, replace # Replace all was pressed."]
+body = '''
+let find = signal(props.find.get_untracked().to_string());
+let put = signal(props.replace.get_untracked().to_string());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let hit = move || props.lines.with(|l| find.with(|f| (0..l.len()).filter(|i| !f.is_empty() && l[*i].contains(f.as_str())).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    text_field().label(copy::RP_FIND).value(props.find).placeholder(copy::RP_FIND_HINT).size(Size::Small).on_change(move |v: &String| find.set(v.clone()))
+    text_field().label(copy::RP_REPLACE).value(props.replace).placeholder(copy::RP_REPLACE_HINT).size(Size::Small).on_change(move |v: &String| put.set(v.clone()))
+  diff_viewer().label(copy::RP_LABEL).titles(split(copy::RP_SIDES)).counts(split(copy::RP_COUNTS)).modes(split(copy::RP_MODES))
+    .before(Prop::bind(move || props.lines.with(|l| hit().into_iter().map(|i| l[i].clone()).collect::<Vec<_>>())))
+    .after(Prop::bind(move || props.lines.with(|l| hit().into_iter().map(|i| SharedString::from(find.with(|f| put.with(|p| l[i].replace(f.as_str(), p))))).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { ReplacePreviewVariant::Split => DiffViewerVariant::Split, ReplacePreviewVariant::Unified => DiffViewerVariant::Unified }))
+  button().label(Prop::bind(move || SharedString::from(copy::RP_ALL.replace("{n}", &hit().len().to_string())))).variant(ButtonVariant::Primary).size(Size::Small)
+    .on_press(move || cx.emit(ReplacePreviewEvent::Apply(find.get(), put.get())))
+'''
+probe = 'scroll().h(px(1200.0)).child(replace_preview().lines(vec!["let colour = 1;".into(), "x".into()]).find("colour").replace("color").on_apply(move |e: &ely_devtools::ReplacePreviewEvent| { let ely_devtools::ReplacePreviewEvent::Apply(f, r) = e; said.set(format!("apply {f} {r}").into()) }))'
+checks = ["shows text:/let color = 1;/"]
+demo = '''
+<ReplacePreview lines={sample.code_lines} find="config" replace="settings" />
+<ReplacePreview lines={sample.code_lines} find="config" replace="settings" variant="unified" />
+'''
+
+[[component]]
+number = "1261"
+name = "GitPanel"
+doc = "source control in an editor: the branch, the changed files with their status to tick for staging, a commit message, and a split key to commit or commit and push."
+props = [
+  "branch: SharedString # The branch checked out.",
+  "files: Vec<SharedString> # The changed files.",
+  "statuses: Vec<SharedString> # Each file's status letter.",
+  "staged: Vec<SharedString> # The files staged.",
+  "variant: GitPanelVariant # A list or a card set.",
+]
+variants = ["List # A list.", "Cards # Cards."]
+events = ["Commit(u32, String, Vec<String>) action, message, files # A commit was made: 0 commit, then the menu's in order."]
+body = '''
+let message = signal(String::new());
+let staged = signal(props.staged.get_untracked());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let send = move |k: u32| cx.emit(GitPanelEvent::Commit(k, message.get(), staged.get().iter().map(|x| x.to_string()).collect()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    badge().label(props.branch).variant(BadgeVariant::Ink).size(Size::Small)
+    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::GT_CHANGES.replace("{n}", &props.files.with(|f| f.len()).to_string()))))
+  checkbox_group().label(copy::GT_STAGE).size(Size::Small)
+    .items(Prop::bind(move || props.files.with(|f| props.statuses.with(|s| (0..f.len()).map(|i| SharedString::from(format!("{} {}", s.get(i).cloned().unwrap_or_default(), f[i]))).collect::<Vec<_>>()))))
+    .value(Prop::bind(move || props.files.with(|f| props.statuses.with(|s| (0..f.len()).filter(|i| staged.with(|g| g.contains(&f[*i]))).map(|i| SharedString::from(format!("{} {}", s.get(i).cloned().unwrap_or_default(), f[i]))).collect::<Vec<_>>()))))
+    .variant(Prop::bind(move || match props.variant.get() { GitPanelVariant::List => CheckboxGroupVariant::List, GitPanelVariant::Cards => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| staged.set(v.iter().map(|x| SharedString::from(x.split_once(' ').map(|p| p.1).unwrap_or(x).to_string())).collect()))
+  text_area().label(copy::GT_MESSAGE).placeholder(copy::GT_MESSAGE_HINT).max(500).on_change(move |v: &String| message.set(v.clone()))
+  split_button().label(copy::GT_COMMIT).items(split(copy::GT_MORE_ITEMS)).more(copy::GT_MORE).variant(SplitButtonVariant::Primary).size(Size::Small)
+    .on_press(move || send(0))
+    .on_select(move |i: &u32| send(i + 1))
+'''
+probe = 'scroll().h(px(1600.0)).child(git_panel().branch("main").files(vec!["a.rs".into(), "b.rs".into()]).statuses(vec!["M".into(), "A".into()]).staged(vec!["a.rs".into()]).on_commit(move |e: &ely_devtools::GitPanelEvent| { let ely_devtools::GitPanelEvent::Commit(k, _, f) = e; said.set(format!("commit {k} {}", f.join(",")).into()) }))'
+checks = ["press label:/A b.rs$/", "press text:@^GT_COMMIT", "shows text:said:commit 0 a.rs,b.rs"]
+demo = '''
+<GitPanel branch="feat/login" files={sample.changed_files} statuses={sample.file_statuses} staged={sample.staged_files} />
+<GitPanel branch="feat/login" files={sample.changed_files} statuses={sample.file_statuses} staged={sample.staged_files} variant="cards" />
+'''
+
+[[component]]
+number = "1262"
+name = "DebugToolbar"
+doc = "the debugger's keys: a lamp and line for where the program stopped, then continue or pause, step over, step into, step out, restart and stop."
+props = [
+  "halted: bool # The program is stopped at a breakpoint.",
+  "location: SharedString # Where it stopped, as file:line.",
+  "variant: DebugToolbarVariant # A bar or keys.",
+]
+variants = ["Bar # A bar.", "Keys # Keys."]
+events = ["Use(u32) key # A key was used: 0 continue or pause, 1 step over, 2 step into, 3 step out, 4 restart, 5 stop."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  status_dot().label(Prop::bind(move || SharedString::from(copy::DB_STATES.split(" | ").nth(props.halted.get() as usize).unwrap_or_default()))).size(Size::Small)
+    .variant(Prop::bind(move || if props.halted.get() { StatusDotVariant::Idle } else { StatusDotVariant::Online }))
+  toolbar().label(copy::DB_LABEL).groups(split(copy::DB_GROUPS)).members(vec![0, 1, 1, 1, 2, 2]).more(copy::DB_MORE).size(Size::Small)
+    .tools(Prop::bind(move || { let mut t = split(copy::DB_TOOLS); if !props.halted.get() { t[0] = SharedString::from(copy::DB_PAUSE) } t }))
+    .glyphs(Prop::bind(move || vec![if props.halted.get() { IconGlyph::Play } else { IconGlyph::Pause }, IconGlyph::Next, IconGlyph::Enter, IconGlyph::TurnBack, IconGlyph::Restore, IconGlyph::Stop]))
+    .variant(Prop::bind(move || match props.variant.get() { DebugToolbarVariant::Bar => ToolbarVariant::Bar, DebugToolbarVariant::Keys => ToolbarVariant::Keys }))
+    .on_use(move |i: &u32| cx.emit(DebugToolbarEvent::Use(*i)))
+  text().variant(TextVariant::Muted).text(Prop::bind(move || if props.halted.get() { SharedString::from(copy::DB_AT.replace("{where}", &props.location.get())) } else { SharedString::from(copy::DB_RUNNING) }))
+'''
+probe = 'debug_toolbar().halted(true).location("main.rs:12").on_use(move |i: &u32| said.set(format!("use {i}").into()))'
+checks = ["press label:@DB_TOOLS#5", "shows text:said:use 5"]
+demo = '''
+<DebugToolbar halted={true} location={sample.debug_location} />
+<DebugToolbar location={sample.debug_location} variant="keys" />
+'''
+
+[[component]]
+number = "1263"
+name = "BreakpointList"
+doc = "the breakpoints set: each as a box to tick on or off with its file, line and condition, a switch to stop on thrown errors, and a confirm to remove them all."
+props = [
+  "places: Vec<SharedString> # Each breakpoint, as file:line.",
+  "conditions: Vec<SharedString> # Each one's condition; empty for none.",
+  "enabled: Vec<SharedString> # The places of the breakpoints that are on.",
+  "checked: bool # The debugger stops on thrown errors.",
+  "variant: BreakpointListVariant # A list or cards.",
+]
+variants = ["List # A list.", "Cards # Cards."]
+events = ["Change(Vec<String>) places # The breakpoints that are on changed.", "Exceptions(bool) on # Stopping on thrown errors was switched.", "Clear # Every breakpoint was removed."]
+body = '''
+let shown = move || props.places.with(|p| props.conditions.with(|c| (0..p.len()).map(|i| { let w = c.get(i).cloned().unwrap_or_default(); SharedString::from(if w.is_empty() { p[i].to_string() } else { copy::BP_WHEN.replace("{place}", &p[i]).replace("{condition}", &w) }) }).collect::<Vec<_>>()));
+let place = move |l: &str| props.places.with(|p| shown().iter().position(|x| x.as_ref() == l).and_then(|i| p.get(i).map(|x| x.to_string())).unwrap_or_default());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  checkbox_group().label(copy::BP_LABEL).size(Size::Small).items(Prop::bind(shown))
+    .value(Prop::bind(move || props.places.with(|p| props.enabled.with(|e| shown().into_iter().enumerate().filter(|(i, _)| e.contains(&p[*i])).map(|(_, x)| x).collect::<Vec<_>>()))))
+    .variant(Prop::bind(move || match props.variant.get() { BreakpointListVariant::List => CheckboxGroupVariant::List, BreakpointListVariant::Cards => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| cx.emit(BreakpointListEvent::Change(v.iter().map(|x| place(x)).collect())))
+  switch().label(copy::BP_THROWN).hint(copy::BP_THROWN_HINT).on(copy::BP_ON).off(copy::BP_OFF).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(BreakpointListEvent::Exceptions(*v)))
+  inline_confirm().action(copy::BP_CLEAR).prompt(copy::BP_ASK).confirm(copy::BP_YES).cancel(copy::BP_NO).done(copy::BP_DONE).variant(InlineConfirmVariant::Danger).size(Size::Small)
+    .on_confirm(move || cx.emit(BreakpointListEvent::Clear))
+'''
+probe = 'scroll().h(px(1200.0)).child(breakpoint_list().places(vec!["a.rs:4".into(), "b.rs:9".into()]).conditions(vec!["".into(), "".into()]).enabled(vec!["a.rs:4".into()]).on_change(move |v: &Vec<String>| said.set(format!("on {}", v.join(",")).into())))'
+checks = ["press label:b.rs:9", "shows text:said:on a.rs:4,b.rs:9"]
+demo = '''
+<BreakpointList places={sample.bp_places} conditions={sample.bp_conditions} enabled={sample.bp_enabled} />
+<BreakpointList places={sample.bp_places} conditions={sample.bp_conditions} enabled={sample.bp_enabled} checked={true} variant="cards" />
+'''
+
+[[component]]
+number = "1264"
+name = "VariablesInspector"
+doc = "the variables in the paused frame: the frame's name, and the locals and globals as sections of name and value, each value editable in place."
+props = [
+  "frame: SharedString # The frame paused in.",
+  "sections: Vec<SharedString> # The scopes, as locals and globals.",
+  "counts: Vec<u32> # How many variables each scope holds.",
+  "names: Vec<SharedString> # The variables' names.",
+  "values: Vec<SharedString> # The variables' values.",
+  "variant: VariablesInspectorVariant # Panel or flush.",
+]
+variants = ["Panel # A panel.", "Flush # Flush."]
+events = ["Change(u32, String) variable, value # A variable's value was set."]
+body = '''
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::VI_FRAME.replace("{frame}", &props.frame.get()))))
+  inspector().label(copy::VI_LABEL).sections(props.sections).counts(props.counts).fields(props.names).values(props.values).empty(copy::VI_EMPTY)
+    .variant(Prop::bind(move || match props.variant.get() { VariablesInspectorVariant::Panel => InspectorVariant::Panel, VariablesInspectorVariant::Flush => InspectorVariant::Flush }))
+    .on_change(move |e: &InspectorEvent| { let InspectorEvent::Change(i, v) = e; cx.emit(VariablesInspectorEvent::Change(*i, v.to_string())) })
+'''
+probe = 'scroll().h(px(1200.0)).child(variables_inspector().frame("main").sections(vec!["Locals".into()]).counts(vec![2]).names(vec!["count".into(), "name".into()]).values(vec!["3".into(), "\"ada\"".into()]))'
+checks = ["shows text:/\"ada\"/"]
+demo = '''
+<VariablesInspector frame={sample.debug_frame} sections={sample.var_scopes} counts={sample.var_counts} names={sample.var_names} values={sample.var_values} />
+<VariablesInspector frame={sample.debug_frame} sections={sample.var_scopes} counts={sample.var_counts} names={sample.var_names} values={sample.var_values} variant="flush" />
+'''
+
+[[component]]
+number = "1265"
+name = "CallStackPanel"
+doc = "the call stack when paused: a pick of thread, the frames from innermost out, and the chosen frame's function, file, line and module."
+props = [
+  "threads: Vec<SharedString> # The threads.",
+  "functions: Vec<SharedString> # The frames' functions, innermost first.",
+  "files: Vec<SharedString> # Each frame's file.",
+  "lines: Vec<u32> # Each frame's line.",
+  "modules: Vec<SharedString> # Each frame's module.",
+  "variant: CallStackPanelVariant # Index or rows.",
+]
+variants = ["Index # An index.", "Rows # Rows."]
+events = ["Thread(u32) thread # Another thread was picked.", "Frame(u32) frame # A frame was picked."]
+body = '''
+let at = signal(0usize);
+let thread = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let pick = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  select().label(copy::CK_THREAD).placeholder(copy::CK_PICK).clear("").size(Size::Small).variant(SelectVariant::Quiet)
+    .items(Prop::bind(move || props.threads.with(|t| t.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>())))
+    .value(Prop::bind(move || Some(SharedString::from(thread.get().to_string()))))
+    .on_change(move |v: &String| { if let Ok(i) = v.parse::<u32>() { thread.set(i); cx.emit(CallStackPanelEvent::Thread(i)) } })
+  list().label(copy::CK_LABEL).items(props.functions).empty(copy::CK_NONE).size(Size::Small)
+    .descriptions(Prop::bind(move || props.files.with(|f| props.lines.with(|l| (0..f.len()).map(|i| SharedString::from(format!("{}:{}", f[i], l.get(i).copied().unwrap_or(0)))).collect::<Vec<_>>()))))
+    .variant(Prop::bind(move || match props.variant.get() { CallStackPanelVariant::Index => ListVariant::Index, CallStackPanelVariant::Rows => ListVariant::Rows }))
+    .on_select(move |i: &u32| { at.set(*i as usize); cx.emit(CallStackPanelEvent::Frame(*i)) })
+  description_list().title(copy::CK_FRAME).terms(split(copy::CK_TERMS)).variant(DescriptionListVariant::Rows)
+    .details(Prop::bind(move || vec![props.functions.with(|f| pick(f, at.get())), props.files.with(|f| pick(f, at.get())), SharedString::from(props.lines.with(|l| l.get(at.get()).copied().unwrap_or(0)).to_string()), props.modules.with(|m| pick(m, at.get()))]))
+'''
+probe = 'scroll().h(px(1200.0)).child(call_stack_panel().threads(vec!["main".into()]).functions(vec!["parse".into(), "main".into()]).files(vec!["p.rs".into(), "m.rs".into()]).lines(vec![7, 3]).modules(vec!["app::p".into(), "app".into()]).on_frame(move |i: &u32| said.set(format!("frame {i}").into())))'
+checks = ["shows text:app::p", "press text:MAIN", "shows text:said:frame 1"]
+demo = '''
+<CallStackPanel threads={sample.threads} functions={sample.stack_functions} files={sample.stack_files} lines={sample.stack_lines} modules={sample.stack_modules} />
+<CallStackPanel threads={sample.threads} functions={sample.stack_functions} files={sample.stack_files} lines={sample.stack_lines} modules={sample.stack_modules} variant="rows" />
+'''
+
+[[component]]
+number = "1266"
+name = "TerminalTabs"
+doc = "several terminals in tabs: a tab per terminal with a key for a new one, and the shown terminal's console."
+props = [
+  "names: Vec<SharedString> # The terminals.",
+  "outputs: Vec<Vec<SharedString>> # Each terminal's output so far.",
+  "prompt: SharedString # Printed before each command.",
+  "variant: TerminalTabsVariant # Panel or bare console.",
+]
+variants = ["Panel # A panel.", "Bare # Bare."]
+events = ["Command(u32, String) terminal, command # A command was entered in a terminal.", "New # A new terminal was asked for.", "Switch(u32) terminal # Another terminal was shown."]
+body = '''
+let at = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let console = dynamic(move || { let k = at.get(); terminal_view().label(copy::TT_CONSOLE).prompt(props.prompt.get()).labels(split(copy::TT_WORDS)).connected(true).size(Size::Small)
+    .lines(props.outputs.with(|o| o.get(k as usize).cloned().unwrap_or_default()))
+    .variant(match props.variant.get() { TerminalTabsVariant::Panel => TerminalViewVariant::Panel, TerminalTabsVariant::Bare => TerminalViewVariant::Bare })
+    .on_command(move |c: &String| cx.emit(TerminalTabsEvent::Command(k, c.clone()))).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    segmented_nav().label(copy::TT_LABEL).items(props.names).current(Prop::bind(move || at.get())).variant(SegmentedNavVariant::Open).size(Size::Small)
+      .on_change(move |i: &u32| { at.set(*i); cx.emit(TerminalTabsEvent::Switch(*i)) })
+    icon_button().glyph(IconGlyph::Plus).label(copy::TT_NEW).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(TerminalTabsEvent::New))
+  console
+'''
+probe = 'scroll().h(px(1200.0)).child(terminal_tabs().names(vec!["zsh".into(), "cargo".into()]).outputs(vec![vec!["ready".into()], vec!["Compiling ely".into()]]).prompt("$"))'
+checks = ["hides text:/Compiling ely/", "press text:CARGO", "shows text:/Compiling ely/"]
+demo = '''
+<TerminalTabs names={sample.terminals} outputs={sample.terminal_outputs} prompt="$" />
+<TerminalTabs names={sample.terminals} outputs={sample.terminal_outputs} prompt="$" variant="bare" />
+'''
+
+[[component]]
+number = "1267"
+name = "TerminalSplit"
+doc = "two terminals side by side or stacked: a switch between the two layouts, and each terminal under its title."
+props = [
+  "titles: Vec<SharedString> # The two terminals' titles.",
+  "first: Vec<SharedString> # The first terminal's output.",
+  "second: Vec<SharedString> # The second terminal's output.",
+  "prompt: SharedString # Printed before each command.",
+  "variant: TerminalSplitVariant # Panel or bare consoles.",
+]
+variants = ["Panel # Panels.", "Bare # Bare."]
+events = ["Command(u32, String) terminal, command # A command was entered: 0 the first terminal, 1 the second."]
+body = '''
+let layout = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let look = move || match props.variant.get() { TerminalSplitVariant::Panel => TerminalViewVariant::Panel, TerminalSplitVariant::Bare => TerminalViewVariant::Bare };
+let pane = move |k: u32| stack().variant(StackVariant::Column)
+    .child(heading().text(props.titles.with(|t| t.get(k as usize).cloned().unwrap_or_default())).variant(HeadingVariant::Section))
+    .child(terminal_view().label(copy::TX_CONSOLE).prompt(props.prompt.get()).labels(split(copy::TX_WORDS)).connected(true).size(Size::Small).variant(look())
+        .lines(if k == 0 { props.first.get() } else { props.second.get() })
+        .on_command(move |c: &String| cx.emit(TerminalSplitEvent::Command(k, c.clone()))));
+let panes = dynamic(move || stack().variant(if layout.get() == 0 { StackVariant::Row } else { StackVariant::Column }).child(pane(0)).child(pane(1)).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::TX_LAYOUT).items(split(copy::TX_LAYOUTS)).value(Prop::bind(move || layout.get())).size(Size::Small).on_change(move |i: &u32| layout.set(*i))
+  panes
+'''
+probe = 'scroll().h(px(1600.0)).child(terminal_split().titles(vec!["server".into(), "tests".into()]).first(vec!["listening on 8080".into()]).second(vec!["12 passed".into()]).prompt("$"))'
+checks = ["shows text:/listening on 8080/", "shows text:/12 passed/", "press text:@^TX_LAYOUTS#1", "shows text:/12 passed/"]
+demo = '''
+<TerminalSplit titles={sample.split_titles} first={sample.server_output} second={sample.test_output} prompt="$" />
+<TerminalSplit titles={sample.split_titles} first={sample.server_output} second={sample.test_output} prompt="$" variant="bare" />
+'''
+
+[[component]]
+number = "1268"
+name = "CommandHistory"
+doc = "commands run before: a find field, the commands as a table of command, exit code, time taken and when, and keys to copy or run again the chosen one."
+props = [
+  "commands: Vec<SharedString> # The commands, newest first.",
+  "codes: Vec<i32> # Each one's exit code.",
+  "durations: Vec<SharedString> # How long each took.",
+  "times: Vec<SharedString> # When each ran.",
+  "variant: CommandHistoryVariant # Outline, striped or ledger.",
+]
+variants = ["Outline # Outlined.", "Striped # Striped.", "Ledger # A ledger."]
+events = ["Run(u32) command # A command was run again."]
+body = '''
+let query = signal(String::new());
+let at = signal(None::<usize>);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let keep = move || props.commands.with(|c| (0..c.len()).filter(|i| query.with(|q| c[*i].contains(q.as_str()))).collect::<Vec<_>>());
+let chosen = move || at.get().or_else(|| keep().first().copied());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::CH_FIND).placeholder(copy::CH_FIND_HINT).clear(copy::CH_CLEAR).size(Size::Small).variant(SearchFieldVariant::Quiet).on_change(move |v: &String| { query.set(v.clone()); at.set(None) })
+  data_table().label(copy::CH_LABEL).columns(split(copy::CH_COLUMNS)).empty(copy::CH_EMPTY).sort(copy::CH_SORT).size(Size::Small)
+    .rows(Prop::bind(move || props.commands.with(|c| props.codes.with(|e| props.durations.with(|d| props.times.with(|t| keep().into_iter().map(|i| vec![c[i].clone(), SharedString::from(e.get(i).copied().unwrap_or(0).to_string()), d.get(i).cloned().unwrap_or_default(), t.get(i).cloned().unwrap_or_default()]).collect::<Vec<_>>()))))))
+    .variant(Prop::bind(move || match props.variant.get() { CommandHistoryVariant::Outline => DataTableVariant::Outline, CommandHistoryVariant::Striped => DataTableVariant::Striped, CommandHistoryVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| at.set(keep().get(*i as usize).copied()))
+  stack().variant(StackVariant::Row)
+    copy_button().label(copy::CH_COPY).variant(CopyButtonVariant::Outline).size(Size::Small).value(Prop::bind(move || props.commands.with(|c| chosen().and_then(|i| c.get(i).cloned()).unwrap_or_default())))
+    button().label(copy::CH_RUN).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || { if let Some(i) = chosen() { cx.emit(CommandHistoryEvent::Run(i as u32)) } })
+'''
+probe = 'scroll().h(px(1200.0)).child(command_history().commands(vec!["cargo test".into(), "git status".into()]).codes(vec![0, 0]).durations(vec!["12 s".into(), "0.1 s".into()]).times(vec!["09:12".into(), "09:10".into()]).on_run(move |i: &u32| said.set(format!("run {i}").into())))'
+checks = ["press text:@^CH_RUN", "shows text:said:run 0"]
+demo = '''
+<CommandHistory commands={sample.history_commands} codes={sample.history_codes} durations={sample.history_durations} times={sample.history_times} />
+<CommandHistory commands={sample.history_commands} codes={sample.history_codes} durations={sample.history_durations} times={sample.history_times} variant="ledger" />
+'''
+
+[[component]]
+number = "1269"
+name = "AiCompletionGhost"
+doc = "an AI code suggestion shown faint after the cursor: the code so far, the suggestion, which of the suggestions shows, the keys that accept, cycle or dismiss it, and the same actions as keys to press."
+props = [
+  "before: SharedString # The code up to the cursor.",
+  "suggestions: Vec<SharedString> # The suggested continuations.",
+  "variant: AiCompletionGhostVariant # Outline or ink key caps.",
+]
+variants = ["Outline # Outlined.", "Ink # Ink."]
+events = ["Accept(u32) suggestion # A suggestion was accepted.", "Dismiss # The suggestion was dismissed."]
+body = '''
+let at = signal(0usize);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let look = move || match props.variant.get() { AiCompletionGhostVariant::Outline => KbdVariant::Outline, AiCompletionGhostVariant::Ink => KbdVariant::Ink };
+let keys = dynamic(move || { let a = split(copy::AI_ACTIONS); stack().variant(StackVariant::Row)
+    .child(kbd().keys(vec![SharedString::from("Tab")]).action(a[0].clone()).variant(look()).size(Size::Small))
+    .child(kbd().keys(vec![SharedString::from("Alt"), SharedString::from("]")]).action(a.get(1).cloned().unwrap_or_default()).variant(look()).size(Size::Small))
+    .child(kbd().keys(vec![SharedString::from("Esc")]).action(a.get(2).cloned().unwrap_or_default()).variant(look()).size(Size::Small)).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  code().text(props.before).variant(CodeVariant::Ink)
+  text().variant(TextVariant::Muted).text(Prop::bind(move || props.suggestions.with(|s| s.get(at.get()).cloned().unwrap_or_default())))
+  text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::AI_WHICH.replace("{n}", &(at.get() + 1).to_string()).replace("{total}", &props.suggestions.with(|s| s.len()).to_string()))))
+  keys
+  button_group().label(copy::AI_LABEL).items(split(copy::AI_ACTIONS)).variant(ButtonGroupVariant::Outline).size(Size::Small)
+    .on_press(move |i: &u32| match i { 0 => cx.emit(AiCompletionGhostEvent::Accept(at.get() as u32)), 1 => at.set((at.get() + 1) % props.suggestions.with(|s| s.len().max(1))), _ => cx.emit(AiCompletionGhostEvent::Dismiss) })
+'''
+probe = 'scroll().h(px(1200.0)).child(ai_completion_ghost().before("fn add(a: i32, b: i32) -> i32 {").suggestions(vec!["a + b }".into(), "b + a }".into()]).on_accept(move |i: &u32| said.set(format!("take {i}").into())))'
+checks = ["shows text:a + b }", "press text:@^AI_ACTIONS#1", "shows text:b + a }", "press text:@^AI_ACTIONS#0", "shows text:said:take 1"]
+demo = '''
+<AiCompletionGhost before={sample.ghost_before} suggestions={sample.ghost_suggestions} />
+<AiCompletionGhost before={sample.ghost_before} suggestions={sample.ghost_suggestions} variant="ink" />
+'''
+
+[[component]]
+number = "1270"
+name = "AiChatSidebar"
+doc = "an AI assistant beside the code: the conversation, chips for the files to share as context, and a box to write and send."
+props = [
+  "authors: Vec<SharedString> # Each message's author.",
+  "messages: Vec<SharedString> # The messages, oldest first.",
+  "times: Vec<SharedString> # Each message's time.",
+  "me: SharedString # The author who is the user.",
+  "files: Vec<SharedString> # The files that may go along as context.",
+  "variant: AiChatSidebarVariant # Bubbles or a log.",
+]
+variants = ["Bubbles # Bubbles.", "Log # A log."]
+events = ["Send(String, Vec<String>) message, files # A message was sent with the files picked."]
+body = '''
+let picked = signal(Vec::<String>::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::AS_TITLE).variant(HeadingVariant::Section)
+  chat_thread().label(copy::AS_LABEL).authors(props.authors).messages(props.messages).times(props.times).me(props.me).labels(split(copy::AS_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { AiChatSidebarVariant::Bubbles => ChatThreadVariant::Bubbles, AiChatSidebarVariant::Log => ChatThreadVariant::Log }))
+  chip_select().label(copy::AS_CONTEXT).items(props.files).variant(ChipSelectVariant::Outline).size(Size::Small).on_change(move |v: &Vec<String>| picked.set(v.clone()))
+  composer().label(copy::AS_ASK).placeholder(copy::AS_ASK_HINT).max(4000).labels(split(copy::AS_COMPOSER_WORDS)).variant(ComposerVariant::Bar)
+    .on_send(move |m: &String| cx.emit(AiChatSidebarEvent::Send(m.clone(), picked.get())))
+'''
+probe = 'scroll().h(px(1600.0)).child(ai_chat_sidebar().authors(vec!["me".into(), "ai".into()]).messages(vec!["Why does this panic?".into(), "The index is out of range.".into()]).times(vec!["09:12".into(), "09:12".into()]).me("me").files(vec!["main.rs".into()]))'
+checks = ["shows text:The index is out of range."]
+demo = '''
+<AiChatSidebar authors={sample.ai_authors} messages={sample.ai_messages} times={sample.ai_times} me="you" files={sample.open_files} />
+<AiChatSidebar authors={sample.ai_authors} messages={sample.ai_messages} times={sample.ai_times} me="you" files={sample.open_files} variant="log" />
+'''
+
+[[component]]
+number = "1271"
+name = "ExtensionCard"
+doc = "one editor extension on a card: its name, publisher and version, what it does, its rating and installs, and a key to install or remove it."
+props = [
+  "name: SharedString # The extension.",
+  "publisher: SharedString # Who publishes it.",
+  "version: SharedString # Its version.",
+  "description: SharedString # What it does.",
+  "rating: u32 # Its rating out of 5.",
+  "installs: f64 # How many installed it.",
+  "done: bool # It is installed.",
+  "variant: ExtensionCardVariant # Outline or ink card.",
+]
+variants = ["Outline # Outlined.", "Ink # Ink."]
+events = ["Install # Install was pressed.", "Remove # Remove was pressed."]
+body = '''
+let count = move || { let n = props.installs.get(); if n >= 1e6 { format!("{:.1}M", n / 1e6) } else if n >= 1e3 { format!("{:.0}K", n / 1e3) } else { format!("{n:.0}") } };
+'''
+tree = '''
+card().title(props.name).body(props.description)
+  .meta(Prop::bind(move || SharedString::from(copy::XC_META.replace("{publisher}", &props.publisher.get()).replace("{version}", &props.version.get()))))
+  .action(Prop::bind(move || SharedString::from(if props.done.get() { copy::XC_REMOVE } else { copy::XC_INSTALL })))
+  .variant(Prop::bind(move || match props.variant.get() { ExtensionCardVariant::Outline => CardVariant::Outline, ExtensionCardVariant::Ink => CardVariant::Ink }))
+  .on_action(move || if props.done.get() { cx.emit(ExtensionCardEvent::Remove) } else { cx.emit(ExtensionCardEvent::Install) })
+  rating().label(copy::XC_RATING).value(props.rating).total(5).step(copy::XC_STEP).format(copy::XC_FORMAT).variant(RatingVariant::Bars).size(Size::Small).disabled(true)
+  text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::XC_INSTALLS.replace("{n}", &count()))))
+'''
+probe = 'scroll().h(px(1200.0)).child(extension_card().name("Rust Tools").publisher("ely").version("1.2.0").description("Lints").rating(4).installs(1_250_000.0).on_install(move || said.set("install".into())))'
+checks = ["shows text:1.2M installs", "press text:@^XC_INSTALL", "shows text:said:install"]
+demo = '''
+<ExtensionCard name={sample.ext_name} publisher={sample.ext_publisher} version="2.4.1" description={sample.ext_description} rating={4} installs={1250000} />
+<ExtensionCard name={sample.ext_name} publisher={sample.ext_publisher} version="2.4.1" description={sample.ext_description} rating={5} installs={83000} done={true} variant="ink" />
+'''
+
+[[component]]
+number = "1272"
+name = "KeybindingEditor"
+doc = "an editor's key bindings: a find field over commands, the bindings as a table of command, keys and when, the chosen binding's keys as caps, a field for new keys, and a save key."
+props = [
+  "commands: Vec<SharedString> # The commands.",
+  "keys: Vec<SharedString> # Each command's keys, joined by +.",
+  "contexts: Vec<SharedString> # When each binding applies.",
+  "variant: KeybindingEditorVariant # Outline, striped or ledger.",
+]
+variants = ["Outline # Outlined.", "Striped # Striped.", "Ledger # A ledger."]
+events = ["Bind(u32, String) command, keys # A command was given new keys."]
+body = '''
+let query = signal(String::new());
+let at = signal(None::<usize>);
+let next = signal(String::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let keep = move || props.commands.with(|c| (0..c.len()).filter(|i| query.with(|q| c[*i].to_lowercase().contains(&q.to_lowercase()))).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::KB_FIND).placeholder(copy::KB_FIND_HINT).clear(copy::KB_CLEAR).size(Size::Small).on_change(move |v: &String| { query.set(v.clone()); at.set(None) })
+  data_table().label(copy::KB_LABEL).columns(split(copy::KB_COLUMNS)).empty(copy::KB_EMPTY).sort(copy::KB_SORT).size(Size::Small)
+    .rows(Prop::bind(move || props.commands.with(|c| props.keys.with(|k| props.contexts.with(|w| keep().into_iter().map(|i| vec![c[i].clone(), k.get(i).cloned().unwrap_or_default(), w.get(i).cloned().unwrap_or_default()]).collect::<Vec<_>>())))))
+    .variant(Prop::bind(move || match props.variant.get() { KeybindingEditorVariant::Outline => DataTableVariant::Outline, KeybindingEditorVariant::Striped => DataTableVariant::Striped, KeybindingEditorVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| at.set(keep().get(*i as usize).copied()))
+  stack().variant(StackVariant::Row)
+    kbd().variant(KbdVariant::Outline).size(Size::Small)
+      .keys(Prop::bind(move || props.keys.with(|k| at.get().and_then(|i| k.get(i)).map(|x| x.split('+').map(|p| SharedString::from(p.to_string())).collect::<Vec<_>>()).unwrap_or_default())))
+      .action(Prop::bind(move || props.commands.with(|c| at.get().and_then(|i| c.get(i).cloned()).unwrap_or(SharedString::from(copy::KB_PICK)))))
+    text_field().label(copy::KB_NEW).placeholder(copy::KB_NEW_HINT).size(Size::Small).on_change(move |v: &String| next.set(v.clone()))
+    button().label(copy::KB_SAVE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || { if let Some(i) = at.get() { cx.emit(KeybindingEditorEvent::Bind(i as u32, next.get())) } })
+'''
+probe = 'scroll().h(px(1200.0)).child(keybinding_editor().commands(vec!["Save".into(), "Find".into()]).keys(vec!["Ctrl+S".into(), "Ctrl+F".into()]).contexts(vec!["editor".into(), "editor".into()]))'
+checks = ["shows text:Ctrl+F"]
+demo = '''
+<KeybindingEditor commands={sample.kb_commands} keys={sample.kb_keys} contexts={sample.kb_contexts} />
+<KeybindingEditor commands={sample.kb_commands} keys={sample.kb_keys} contexts={sample.kb_contexts} variant="ledger" />
+'''

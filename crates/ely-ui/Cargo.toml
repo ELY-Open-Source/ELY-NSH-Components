@@ -16,6 +16,7 @@ ely-base.workspace = true
 ely-finance.workspace = true
 ely-education.workspace = true
 ely-saas.workspace = true
+ely-devtools.workspace = true
 ely-logistics.workspace = true
 ely-medical.workspace = true
 

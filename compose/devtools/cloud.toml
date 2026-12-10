@@ -1,0 +1,719 @@
+# 开发者工具 · 云与基础设施 1235–1253
+
+[[component]]
+number = "1235"
+name = "ResourceList"
+doc = "a project's cloud resources: a find field, chips to keep some kinds, the resources as a table of name, kind, region and state, and a count of what shows."
+props = [
+  "names: Vec<SharedString> # The resources.",
+  "kinds: Vec<SharedString> # Each one's kind.",
+  "regions: Vec<SharedString> # Each one's region.",
+  "states: Vec<u32> # Each one: 0 running, 1 stopped, 2 failing.",
+  "variant: ResourceListVariant # Outline, striped or ledger.",
+]
+variants = ["Outline # Outlined.", "Striped # Striped.", "Ledger # A ledger."]
+events = ["Select(u32) resource # A resource was opened."]
+body = '''
+let query = signal(String::new());
+let picked = signal(Vec::<String>::new());
+let pick = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
+let kinds = move || props.kinds.with(|k| k.iter().enumerate().filter(|(i, x)| !k[..*i].contains(x)).map(|(_, x)| x.clone()).collect::<Vec<_>>());
+let keep = move || props.names.with(|n| props.kinds.with(|k| (0..n.len()).filter(|i| query.with(|q| n[*i].to_lowercase().contains(&q.to_lowercase())) && picked.with(|p| p.is_empty() || p.iter().any(|x| k.get(*i).is_some_and(|y| x.as_str() == y.as_ref())))).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::RX_FIND).placeholder(copy::RX_FIND_HINT).clear(copy::RX_CLEAR).size(Size::Small).on_change(move |v: &String| query.set(v.clone()))
+  chip_select().label(copy::RX_KINDS).items(Prop::bind(kinds)).variant(ChipSelectVariant::Outline).size(Size::Small).on_change(move |v: &Vec<String>| picked.set(v.clone()))
+  data_table().label(copy::RX_LABEL).columns(Prop::bind(move || copy::RX_COLUMNS.split(" | ").map(SharedString::from).collect::<Vec<_>>())).empty(copy::RX_EMPTY).sort(copy::RX_SORT).size(Size::Small)
+    .rows(Prop::bind(move || props.names.with(|n| props.kinds.with(|k| props.regions.with(|r| props.states.with(|s| keep().into_iter().map(|i| vec![n[i].clone(), pick(k, i), pick(r, i), SharedString::from(copy::RX_STATES.split(" | ").nth(s.get(i).copied().unwrap_or(1).min(2) as usize).unwrap_or_default())]).collect::<Vec<_>>()))))))
+    .variant(Prop::bind(move || match props.variant.get() { ResourceListVariant::Outline => DataTableVariant::Outline, ResourceListVariant::Striped => DataTableVariant::Striped, ResourceListVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| { if let Some(x) = keep().get(*i as usize) { cx.emit(ResourceListEvent::Select(*x as u32)) } })
+  text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::RX_COUNT.replace("{n}", &keep().len().to_string()))))
+'''
+probe = 'scroll().h(px(1200.0)).child(resource_list().names(vec!["web-1".into(), "db-1".into()]).kinds(vec!["VM".into(), "Database".into()]).regions(vec!["eu".into(), "us".into()]).states(vec![0, 1]).on_select(move |i: &u32| said.set(format!("res {i}").into())))'
+checks = ["shows text:web-1", "press text:/^database$/i >> nth=0", "hides text:web-1"]
+demo = '''
+<ResourceList names={sample.resources} kinds={sample.resource_kinds} regions={sample.resource_regions} states={sample.resource_states} />
+<ResourceList names={sample.resources} kinds={sample.resource_kinds} regions={sample.resource_regions} states={sample.resource_states} variant="ledger" />
+'''
+
+[[component]]
+number = "1236"
+name = "ResourceDetail"
+doc = "one cloud resource: its name and state, a split key for its actions, and a switch between its facts and its recent activity on a rail."
+props = [
+  "name: SharedString # The resource.",
+  "state: u32 # 0 running, 1 stopped, 2 failing.",
+  "terms: Vec<SharedString> # The facts' names.",
+  "details: Vec<SharedString> # The facts.",
+  "activity: Vec<SharedString> # What happened to it, oldest first.",
+  "times: Vec<SharedString> # When each happened.",
+  "variant: ResourceDetailVariant # Rows or cells.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+events = ["Act(u32) action # An action was chosen: 0 the main one, then the menu's in order."]
+body = '''
+let tab = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let part = dynamic(move || if tab.get() == 0 {
+    description_list().title("").terms(props.terms.get()).details(props.details.get())
+        .variant(match props.variant.get() { ResourceDetailVariant::Rows => DescriptionListVariant::Rows, ResourceDetailVariant::Cells => DescriptionListVariant::Cells }).into_element()
+} else {
+    timeline().label(copy::RD_ACTIVITY).events(props.activity.get()).times(props.times.get()).now(copy::RD_LATEST).current(props.activity.with(|a| a.len().saturating_sub(1)) as u32).variant(TimelineVariant::Ledger).into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(props.name).variant(HeadingVariant::Title)
+    badge().label(Prop::bind(move || SharedString::from(copy::RD_STATES.split(" | ").nth(props.state.get().min(2) as usize).unwrap_or_default())))
+      .variant(Prop::bind(move || match props.state.get() { 0 => BadgeVariant::Accent, 1 => BadgeVariant::Outline, _ => BadgeVariant::Live }))
+    split_button().label(copy::RD_MAIN).items(split(copy::RD_MORE_ITEMS)).more(copy::RD_MORE).variant(SplitButtonVariant::Outline).size(Size::Small)
+      .on_press(move || cx.emit(ResourceDetailEvent::Act(0)))
+      .on_select(move |i: &u32| cx.emit(ResourceDetailEvent::Act(i + 1)))
+  segmented_nav().label(copy::RD_PARTS).items(split(copy::RD_TABS)).current(Prop::bind(move || tab.get())).size(Size::Small).on_change(move |i: &u32| tab.set(*i))
+  part
+'''
+probe = 'scroll().h(px(1200.0)).child(resource_detail().name("web-1").terms(vec!["Zone".into()]).details(vec!["eu-1a".into()]).activity(vec!["Created".into()]).times(vec!["09:12".into()]).on_act(move |i: &u32| said.set(format!("act {i}").into())))'
+checks = ["shows text:eu-1a", "press text:@^RD_TABS#1", "shows text:09:12", "press text:@^RD_MAIN", "shows text:said:act 0"]
+demo = '''
+<ResourceDetail name={sample.resource_name} terms={sample.resource_terms} details={sample.resource_details} activity={sample.resource_activity} times={sample.resource_times} />
+<ResourceDetail name={sample.resource_name} state={2} terms={sample.resource_terms} details={sample.resource_details} activity={sample.resource_activity} times={sample.resource_times} variant="cells" />
+'''
+
+[[component]]
+number = "1237"
+name = "InstanceCard"
+doc = "one virtual machine on a card: its name, type and region, a lamp for its state, CPU, memory and disk readings, a CPU trace, and a split key to connect or act on it."
+props = [
+  "name: SharedString # The instance.",
+  "machine: SharedString # Its machine type.",
+  "region: SharedString # Its region.",
+  "state: u32 # 0 running, 1 stopped, 2 failing.",
+  "cpu: Vec<f64> # CPU use in percent, oldest first.",
+  "usage: Vec<f64> # Memory and disk use in percent.",
+  "variant: InstanceCardVariant # Outline or rail card.",
+]
+variants = ["Outline # Outlined.", "Rail # Railed."]
+events = ["Connect # Connect was pressed.", "Act(u32) action # A menu action was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let pct = |x: f64| SharedString::from(format!("{x:.0}%"));
+'''
+tree = '''
+card().title(props.name).body(props.machine).meta(props.region).action("")
+  .variant(Prop::bind(move || match props.variant.get() { InstanceCardVariant::Outline => CardVariant::Outline, InstanceCardVariant::Rail => CardVariant::Rail }))
+  status_dot().label(Prop::bind(move || SharedString::from(copy::IN_STATES.split(" | ").nth(props.state.get().min(2) as usize).unwrap_or_default()))).size(Size::Small)
+    .variant(Prop::bind(move || match props.state.get() { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Offline, _ => StatusDotVariant::Busy }))
+  kpi_strip().label(copy::IN_USE).items(split(copy::IN_USE_NAMES)).variant(KpiStripVariant::Strip)
+    .values(Prop::bind(move || { let u = props.usage.get(); vec![pct(props.cpu.with(|c| c.last().copied().unwrap_or(0.0))), pct(u.first().copied().unwrap_or(0.0)), pct(u.get(1).copied().unwrap_or(0.0))] }))
+  sparkline().label(copy::IN_TRACE).values(props.cpu).unit("%").variant(SparklineVariant::Line).size(Size::Small)
+  split_button().label(copy::IN_CONNECT).items(split(copy::IN_ACTIONS)).more(copy::IN_MORE).variant(SplitButtonVariant::Primary).size(Size::Small)
+    .on_press(move || cx.emit(InstanceCardEvent::Connect))
+    .on_select(move |i: &u32| cx.emit(InstanceCardEvent::Act(*i)))
+'''
+probe = 'scroll().h(px(1200.0)).child(instance_card().name("web-1").machine("e2-small").region("eu-west").cpu(vec![20.0, 42.0]).usage(vec![61.0, 30.0]).on_connect(move || said.set("connect".into())))'
+checks = ["shows text:42%", "press text:@^IN_CONNECT", "shows text:said:connect"]
+demo = '''
+<InstanceCard name={sample.instance_name} machine={sample.instance_type} region={sample.instance_region} cpu={sample.cpu_trace} usage={sample.instance_usage} />
+<InstanceCard name={sample.instance_name} machine={sample.instance_type} region={sample.instance_region} state={1} cpu={sample.cpu_trace} usage={sample.instance_usage} variant="rail" />
+'''
+
+[[component]]
+number = "1238"
+name = "ClusterOverview"
+doc = "a Kubernetes cluster at a glance: its version, node and pod counts, cluster CPU and memory on two gauges, and a grid of every node's CPU, memory and pod load."
+props = [
+  "version: SharedString # The Kubernetes version.",
+  "nodes: Vec<SharedString> # The nodes.",
+  "cpu: Vec<f64> # Each node's CPU use in percent.",
+  "memory: Vec<f64> # Each node's memory use in percent.",
+  "pods: Vec<f64> # Each node's pods, in percent of its pod limit.",
+  "variant: ClusterOverviewVariant # Cells or dots.",
+]
+variants = ["Cells # Cells.", "Dots # Dots."]
+events = ["Node(u32) node # A node was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let mean = |v: &Vec<f64>| if v.is_empty() { 0.0 } else { v.iter().sum::<f64>() / v.len() as f64 };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::CL_STATS).items(split(copy::CL_STAT_NAMES)).variant(KpiStripVariant::Ink)
+    .values(Prop::bind(move || vec![props.version.get(), SharedString::from(props.nodes.with(|n| n.len()).to_string())]))
+  stack().variant(StackVariant::Row)
+    gauge_chart().label(copy::CL_CPU).value(Prop::bind(move || props.cpu.with(mean))).max(100.0).unit("%").marks(split(copy::CL_MARKS)).variant(GaugeChartVariant::Arc).size(Size::Small)
+    gauge_chart().label(copy::CL_MEMORY).value(Prop::bind(move || props.memory.with(mean))).max(100.0).unit("%").marks(split(copy::CL_MARKS)).variant(GaugeChartVariant::Arc).size(Size::Small)
+  heatmap().label(copy::CL_GRID).rows(props.nodes).columns(split(copy::CL_COLUMNS)).legend(split(copy::CL_LEGEND))
+    .values(Prop::bind(move || props.nodes.with(|n| props.cpu.with(|c| props.memory.with(|m| props.pods.with(|p| (0..n.len()).map(|i| vec![c.get(i).copied().unwrap_or(0.0), m.get(i).copied().unwrap_or(0.0), p.get(i).copied().unwrap_or(0.0)]).collect::<Vec<_>>()))))))
+    .variant(Prop::bind(move || match props.variant.get() { ClusterOverviewVariant::Cells => HeatmapVariant::Cells, ClusterOverviewVariant::Dots => HeatmapVariant::Dots }))
+    .on_select(move |i: &u32| cx.emit(ClusterOverviewEvent::Node(i / 3)))
+'''
+probe = 'scroll().h(px(1200.0)).child(cluster_overview().version("1.31").nodes(vec!["node-a".into(), "node-b".into()]).cpu(vec![40.0, 60.0]).memory(vec![50.0, 70.0]).pods(vec![30.0, 90.0]))'
+checks = ["shows text:1.31", "shows text:/node-b/i"]
+demo = '''
+<ClusterOverview version={sample.k8s_version} nodes={sample.k8s_nodes} cpu={sample.node_cpu} memory={sample.node_memory} pods={sample.node_pods} />
+<ClusterOverview version={sample.k8s_version} nodes={sample.k8s_nodes} cpu={sample.node_cpu} memory={sample.node_memory} pods={sample.node_pods} variant="dots" />
+'''
+
+[[component]]
+number = "1239"
+name = "PodTable"
+doc = "the pods in a cluster: a switch between namespaces, counts by phase, the pods as a table of name, phase, restarts and age, and a confirm to delete the chosen pod."
+props = [
+  "namespaces: Vec<SharedString> # The namespaces.",
+  "owners: Vec<u32> # Each pod's namespace.",
+  "pods: Vec<SharedString> # The pods.",
+  "phases: Vec<u32> # Each pod: 0 running, 1 pending, 2 failed.",
+  "restarts: Vec<u32> # How often each restarted.",
+  "ages: Vec<SharedString> # How old each is.",
+  "variant: PodTableVariant # Outline, striped or ledger.",
+]
+variants = ["Outline # Outlined.", "Striped # Striped.", "Ledger # A ledger."]
+events = ["Delete(u32) pod # A pod's delete was confirmed."]
+body = '''
+let space = signal(0u32);
+let chosen = signal(None::<usize>);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let keep = move || props.owners.with(|o| props.pods.with(|p| (0..p.len()).filter(|i| o.get(*i).copied().unwrap_or(0) == space.get()).collect::<Vec<_>>()));
+let phase = move |k: u32| props.phases.with(|f| keep().into_iter().filter(|i| f.get(*i).copied().unwrap_or(1) == k).count());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::PT_SPACE).items(props.namespaces).value(Prop::bind(move || space.get())).size(Size::Small).on_change(move |i: &u32| { space.set(*i); chosen.set(None) })
+  kpi_strip().label(copy::PT_PHASES).items(split(copy::PT_PHASE_NAMES)).variant(KpiStripVariant::Strip)
+    .values(Prop::bind(move || (0..3).map(|k| SharedString::from(phase(k).to_string())).collect::<Vec<_>>()))
+  data_table().label(copy::PT_LABEL).columns(split(copy::PT_COLUMNS)).empty(copy::PT_EMPTY).sort(copy::PT_SORT).size(Size::Small)
+    .rows(Prop::bind(move || props.pods.with(|p| props.phases.with(|f| props.restarts.with(|r| props.ages.with(|a| keep().into_iter().map(|i| vec![p[i].clone(), SharedString::from(copy::PT_PHASE_NAMES.split(" | ").nth(f.get(i).copied().unwrap_or(1).min(2) as usize).unwrap_or_default()), SharedString::from(r.get(i).copied().unwrap_or(0).to_string()), a.get(i).cloned().unwrap_or_default()]).collect::<Vec<_>>()))))))
+    .variant(Prop::bind(move || match props.variant.get() { PodTableVariant::Outline => DataTableVariant::Outline, PodTableVariant::Striped => DataTableVariant::Striped, PodTableVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| chosen.set(keep().get(*i as usize).copied()))
+  inline_confirm().action(copy::PT_DELETE).prompt(copy::PT_ASK).confirm(copy::PT_YES).cancel(copy::PT_NO).done(copy::PT_DONE).variant(InlineConfirmVariant::Danger).size(Size::Small)
+    .on_confirm(move || { if let Some(i) = chosen.get() { cx.emit(PodTableEvent::Delete(i as u32)) } })
+'''
+probe = 'scroll().h(px(1200.0)).child(pod_table().namespaces(vec!["default".into(), "kube-system".into()]).owners(vec![0, 1]).pods(vec!["web-7f".into(), "dns-2c".into()]).phases(vec![0, 0]).restarts(vec![0, 3]).ages(vec!["2d".into(), "9d".into()]))'
+checks = ["hides text:dns-2c", "press text:KUBE-SYSTEM", "shows text:dns-2c"]
+demo = '''
+<PodTable namespaces={sample.namespaces} owners={sample.pod_spaces} pods={sample.pods} phases={sample.pod_phases} restarts={sample.pod_restarts} ages={sample.pod_ages} />
+<PodTable namespaces={sample.namespaces} owners={sample.pod_spaces} pods={sample.pods} phases={sample.pod_phases} restarts={sample.pod_restarts} ages={sample.pod_ages} variant="ledger" />
+'''
+
+[[component]]
+number = "1240"
+name = "NodePoolPanel"
+doc = "a cluster's node pools: the pools with machine type and size, then for the chosen pool its node count, an autoscale switch, the autoscale bounds on a two-thumb slider, and a save key."
+props = [
+  "pools: Vec<SharedString> # The node pools.",
+  "machines: Vec<SharedString> # Each pool's machine type.",
+  "counts: Vec<u32> # Each pool's node count.",
+  "limit: u32 # The most nodes a pool may have.",
+  "variant: NodePoolPanelVariant # Ruled or inset panel.",
+]
+variants = ["Ruled # Ruled.", "Inset # Inset."]
+events = ["Save(u32, u32, bool, u32, u32) pool, nodes, autoscale, min, max # A pool's size was saved."]
+body = '''
+let at = signal(0u32);
+let nodes = signal(props.counts.get_untracked().first().copied().unwrap_or(1) as f64);
+let auto = signal(false);
+let bounds = signal(vec![1.0f64, 5.0]);
+'''
+tree = '''
+panel().title(copy::NP_TITLE).meta(Prop::bind(move || SharedString::from(copy::NP_COUNT.replace("{n}", &props.pools.with(|p| p.len()).to_string()))))
+  .variant(Prop::bind(move || match props.variant.get() { NodePoolPanelVariant::Ruled => PanelVariant::Ruled, NodePoolPanelVariant::Inset => PanelVariant::Inset }))
+  list().label(copy::NP_POOLS).items(props.pools).empty(copy::NP_NONE).variant(ListVariant::Rows).size(Size::Small)
+    .descriptions(Prop::bind(move || props.machines.with(|m| props.counts.with(|c| (0..m.len()).map(|i| SharedString::from(copy::NP_LINE.replace("{type}", &m[i]).replace("{n}", &c.get(i).copied().unwrap_or(0).to_string()))).collect::<Vec<_>>()))))
+    .on_select(move |i: &u32| { at.set(*i); nodes.set(props.counts.with(|c| c.get(*i as usize).copied().unwrap_or(1)) as f64) })
+  number_field().label(copy::NP_NODES).hint(copy::NP_NODES_HINT).value(Prop::bind(move || nodes.get())).range(Prop::bind(move || NumberRange::new(0.0, props.limit.get().max(1) as f64, 1.0))).variant(NumberFieldVariant::Stepper).size(Size::Small)
+    .on_change(move |v: &f64| nodes.set(*v))
+  switch().label(copy::NP_AUTO).hint(copy::NP_AUTO_HINT).on(copy::NP_ON).off(copy::NP_OFF).checked(Prop::bind(move || auto.get())).size(Size::Small).on_change(move |v: &bool| auto.set(*v))
+  slider().label(copy::NP_BOUNDS).value(Prop::bind(move || bounds.get())).range(Prop::bind(move || NumberRange::new(0.0, props.limit.get().max(1) as f64, 1.0))).format(copy::NP_FORMAT).thumbs(Prop::bind(move || copy::NP_THUMBS.split(" | ").map(SharedString::from).collect::<Vec<_>>()))
+    .variant(SliderVariant::Range).size(Size::Small).on_change(move |v: &Vec<f64>| bounds.set(v.clone()))
+  button().label(copy::NP_SAVE).variant(ButtonVariant::Primary).size(Size::Small)
+    .on_press(move || { let b = bounds.get(); cx.emit(NodePoolPanelEvent::Save(at.get(), nodes.get() as u32, auto.get(), b.first().copied().unwrap_or(0.0) as u32, b.get(1).copied().unwrap_or(0.0) as u32)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(node_pool_panel().pools(vec!["default".into(), "gpu".into()]).machines(vec!["e2".into(), "a2".into()]).counts(vec![3, 2]).limit(10).on_save(move |e: &ely_devtools::NodePoolPanelEvent| { let ely_devtools::NodePoolPanelEvent::Save(p, n, a, lo, hi) = e; said.set(format!("save {p} {n} {a} {lo} {hi}").into()) }))'
+checks = ["press text:GPU", "press text:@^NP_SAVE", "shows text:said:save 1 2 false 1 5"]
+demo = '''
+<NodePoolPanel pools={sample.node_pools} machines={sample.pool_machines} counts={sample.pool_counts} limit={20} />
+<NodePoolPanel pools={sample.node_pools} machines={sample.pool_machines} counts={sample.pool_counts} limit={20} variant="inset" />
+'''
+
+[[component]]
+number = "1241"
+name = "ContainerLogs"
+doc = "a pod's container logs: a pick of container, a key to copy what shows, and that container's lines with level filters and follow."
+props = [
+  "containers: Vec<SharedString> # The pod's containers.",
+  "owners: Vec<u32> # Each line's container.",
+  "lines: Vec<SharedString> # The lines, oldest first, each LEVEL: message.",
+  "variant: ContainerLogsVariant # Console or bare.",
+]
+variants = ["Console # A console.", "Bare # Bare."]
+events = ["Container(u32) container # Another container was picked."]
+body = '''
+let at = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let shown = move || props.owners.with(|o| props.lines.with(|l| (0..l.len()).filter(|i| o.get(*i).copied().unwrap_or(0) == at.get()).map(|i| l[i].clone()).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    select().label(copy::CT_CONTAINER).placeholder(copy::CT_PICK).clear("").size(Size::Small).variant(SelectVariant::Quiet)
+      .items(Prop::bind(move || props.containers.with(|c| c.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>())))
+      .value(Prop::bind(move || Some(SharedString::from(at.get().to_string()))))
+      .on_change(move |v: &String| { if let Ok(i) = v.parse::<u32>() { at.set(i); cx.emit(ContainerLogsEvent::Container(i)) } })
+    copy_button().label(copy::CT_COPY).value(Prop::bind(move || SharedString::from(shown().join("\n")))).variant(CopyButtonVariant::Quiet).size(Size::Small)
+  log_viewer().label(copy::CT_LABEL).placeholder(copy::CT_FILTER_HINT).levels(split(copy::CT_LEVELS)).follow(copy::CT_FOLLOW).paused(copy::CT_PAUSED).lines(Prop::bind(shown))
+    .variant(Prop::bind(move || match props.variant.get() { ContainerLogsVariant::Console => LogViewerVariant::Console, ContainerLogsVariant::Bare => LogViewerVariant::Bare }))
+'''
+probe = 'scroll().h(px(1200.0)).child(container_logs().containers(vec!["app".into(), "proxy".into()]).owners(vec![0, 1]).lines(vec!["INFO: app ready".into(), "WARN: proxy slow".into()]))'
+checks = ["shows text:/app ready/", "hides text:/proxy slow/"]
+demo = '''
+<ContainerLogs containers={sample.containers} owners={sample.log_containers} lines={sample.container_lines} />
+<ContainerLogs containers={sample.containers} owners={sample.log_containers} lines={sample.container_lines} variant="bare" />
+'''
+
+[[component]]
+number = "1242"
+name = "ScaleControl"
+doc = "scaling a service by hand: the replicas running on a seven-segment readout, keys to step the target down or up, the target on a slider between the bounds, and an apply key that spins while it scales."
+props = [
+  "current: u32 # The replicas running.",
+  "min: u32 # The fewest replicas.",
+  "max: u32 # The most replicas.",
+  "loading: bool # A scale is in progress.",
+  "variant: ScaleControlVariant # LED or LCD digits.",
+]
+variants = ["Led # LED.", "Lcd # LCD."]
+events = ["Apply(u32) replicas # A new replica count was applied."]
+body = '''
+let target = signal(props.current.get_untracked() as f64);
+let clamp = move |v: f64| v.clamp(props.min.get() as f64, props.max.get().max(props.min.get()) as f64);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    segment_display().label(copy::SC_RUNNING).value(Prop::bind(move || SharedString::from(props.current.get().to_string()))).unit(copy::SC_UNIT).places(3).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { ScaleControlVariant::Led => SegmentDisplayVariant::Led, ScaleControlVariant::Lcd => SegmentDisplayVariant::Lcd }))
+    button_group().label(copy::SC_STEP).items(Prop::bind(move || copy::SC_STEPS.split(" | ").map(SharedString::from).collect::<Vec<_>>())).variant(ButtonGroupVariant::Outline).size(Size::Small)
+      .on_press(move |i: &u32| target.set(clamp(target.get() + if *i == 0 { -1.0 } else { 1.0 })))
+  slider().label(copy::SC_TARGET).value(Prop::bind(move || vec![target.get()])).range(Prop::bind(move || NumberRange::new(props.min.get() as f64, props.max.get().max(props.min.get() + 1) as f64, 1.0))).format(copy::SC_FORMAT)
+    .variant(SliderVariant::Steps).size(Size::Small).on_change(move |v: &Vec<f64>| target.set(v.first().copied().unwrap_or(0.0)))
+  loading_button().label(copy::SC_APPLY).loading(props.loading).variant(LoadingButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ScaleControlEvent::Apply(target.get() as u32)))
+'''
+probe = 'scroll().h(px(1200.0)).child(scale_control().current(3).min(1).max(10).on_apply(move |n: &u32| said.set(format!("apply {n}").into())))'
+checks = ["press text:@^SC_STEPS#1", "press text:@^SC_APPLY", "shows text:said:apply 4"]
+demo = '''
+<ScaleControl current={3} min={1} max={12} />
+<ScaleControl current={6} min={2} max={20} loading={true} variant="lcd" />
+'''
+
+[[component]]
+number = "1243"
+name = "DnsRecordTable"
+doc = "a zone's DNS records: the zone's name, the records as cells to edit in place, and a row to add a record by type, name and value."
+props = [
+  "zone: SharedString # The zone.",
+  "names: Vec<SharedString> # Each record's name.",
+  "kinds: Vec<SharedString> # Each record's type.",
+  "values: Vec<SharedString> # Each record's value.",
+  "ttls: Vec<u32> # Each record's TTL in seconds.",
+  "variant: DnsRecordTableVariant # A grid or a sheet.",
+]
+variants = ["Grid # A grid.", "Sheet # A sheet."]
+events = ["Edit(u32, u32, String) record, column, value # A cell was edited.", "Add(u32, String, String) kind, name, value # A record was added: its type's index, name and value."]
+body = '''
+let kind = signal(0u32);
+let name = signal(String::new());
+let value = signal(String::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let pick = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.zone).variant(HeadingVariant::Section)
+  editable_table().label(copy::DN_LABEL).columns(split(copy::DN_COLUMNS)).edit(copy::DN_EDIT).invalid(copy::DN_INVALID)
+    .rows(Prop::bind(move || props.names.with(|n| props.kinds.with(|k| props.values.with(|v| props.ttls.with(|t| (0..n.len()).map(|i| vec![n[i].clone(), pick(k, i), pick(v, i), SharedString::from(t.get(i).copied().unwrap_or(0).to_string())]).collect::<Vec<_>>()))))))
+    .variant(Prop::bind(move || match props.variant.get() { DnsRecordTableVariant::Grid => EditableTableVariant::Grid, DnsRecordTableVariant::Sheet => EditableTableVariant::Sheet }))
+    .on_change(move |e: &EditableTableEvent| { let EditableTableEvent::Change(r, c, v) = e; cx.emit(DnsRecordTableEvent::Edit(*r, *c, v.clone())) })
+  stack().variant(StackVariant::Row)
+    segmented_control().label(copy::DN_KIND).items(split(copy::DN_KINDS)).value(Prop::bind(move || kind.get())).size(Size::Small).on_change(move |i: &u32| kind.set(*i))
+    text_field().label(copy::DN_NAME).placeholder(copy::DN_NAME_HINT).size(Size::Small).on_change(move |v: &String| name.set(v.clone()))
+    text_field().label(copy::DN_VALUE).placeholder(copy::DN_VALUE_HINT).size(Size::Small).on_change(move |v: &String| value.set(v.clone()))
+    button().label(copy::DN_ADD).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(DnsRecordTableEvent::Add(kind.get(), name.get(), value.get())))
+'''
+probe = 'scroll().h(px(1200.0)).child(dns_record_table().zone("acme.dev").names(vec!["www".into()]).kinds(vec!["CNAME".into()]).values(vec!["acme.dev.".into()]).ttls(vec![300]).on_add(move |e: &ely_devtools::DnsRecordTableEvent| { if let ely_devtools::DnsRecordTableEvent::Add(k, n, v) = e { said.set(format!("add {k} {} {}", n.len(), v.len()).into()) } }))'
+checks = ["press text:@^DN_KINDS#1", "press text:@^DN_ADD", "shows text:said:add 1 0 0"]
+demo = '''
+<DnsRecordTable zone={sample.dns_zone} names={sample.dns_names} kinds={sample.dns_kinds} values={sample.dns_values} ttls={sample.dns_ttls} />
+<DnsRecordTable zone={sample.dns_zone} names={sample.dns_names} kinds={sample.dns_kinds} values={sample.dns_values} ttls={sample.dns_ttls} variant="sheet" />
+'''
+
+[[component]]
+number = "1244"
+name = "CertificateList"
+doc = "TLS certificates: a warning naming how many expire within 30 days, then each domain with its issuer, expiry and days left, and a key to renew it."
+props = [
+  "domains: Vec<SharedString> # The certificates' domains.",
+  "issuers: Vec<SharedString> # Each one's issuer.",
+  "expiries: Vec<SharedString> # When each expires.",
+  "days: Vec<u32> # Days left on each.",
+  "variant: CertificateListVariant # Rows or an index.",
+]
+variants = ["Rows # Rows.", "Index # An index."]
+events = ["Renew(u32) certificate # A certificate's renewal was asked for."]
+body = '''
+let soon = move || props.days.with(|d| d.iter().filter(|x| **x <= 30).count());
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.domains.get().into_iter().enumerate().map(move |(i, d)| { let left = props.days.with(|x| x.get(i).copied().unwrap_or(0));
+    stack().variant(StackVariant::Row)
+        .child(list().label(d.clone()).items(vec![d]).empty("").size(Size::Small)
+            .variant(match props.variant.get() { CertificateListVariant::Rows => ListVariant::Rows, CertificateListVariant::Index => ListVariant::Index })
+            .descriptions(vec![SharedString::from(copy::CE_LINE.replace("{issuer}", &props.issuers.with(|x| x.get(i).cloned().unwrap_or_default())).replace("{date}", &props.expiries.with(|x| x.get(i).cloned().unwrap_or_default())))]))
+        .child(badge().label(SharedString::from(copy::CE_LEFT.replace("{n}", &left.to_string()))).size(Size::Small).variant(if left <= 30 { BadgeVariant::Live } else { BadgeVariant::Outline }))
+        .child(button().label(copy::CE_RENEW).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(CertificateListEvent::Renew(i as u32)))) })).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  alert().title(Prop::bind(move || SharedString::from(copy::CE_SOON.replace("{n}", &soon().to_string())))).body(copy::CE_SOON_BODY).action("").dismiss(copy::CE_DISMISS)
+    .variant(Prop::bind(move || if soon() > 0 { AlertVariant::Warning } else { AlertVariant::Success }))
+  rows
+'''
+probe = 'scroll().h(px(1200.0)).child(certificate_list().domains(vec!["acme.dev".into(), "shop.acme.dev".into()]).issuers(vec!["LE".into(), "LE".into()]).expiries(vec!["1 Mar".into(), "20 Dec".into()]).days(vec![80, 10]).on_renew(move |i: &u32| said.set(format!("renew {i}").into())))'
+checks = ["press text:@^CE_RENEW >> nth=1", "shows text:said:renew 1"]
+demo = '''
+<CertificateList domains={sample.cert_domains} issuers={sample.cert_issuers} expiries={sample.cert_expiries} days={sample.cert_days} />
+<CertificateList domains={sample.cert_domains} issuers={sample.cert_issuers} expiries={sample.cert_expiries} days={sample.cert_days} variant="index" />
+'''
+
+[[component]]
+number = "1245"
+name = "LoadBalancerConfig"
+doc = "a load balancer's setup: the balancing method as cards, the backend targets as slots to add, move and remove, the health check path and interval, and a save key."
+props = [
+  "targets: Vec<SharedString> # The backend targets, as host:port.",
+  "method: u32 # The balancing method's index.",
+  "path: SharedString # The health check path.",
+  "interval: f64 # Seconds between health checks.",
+  "loading: bool # The setup is being saved.",
+  "variant: LoadBalancerConfigVariant # A sheet or bare form.",
+]
+variants = ["Sheet # A sheet.", "Bare # Bare."]
+events = ["Save(u32, Vec<String>, String, u32) method, targets, path, interval # The setup was saved."]
+body = '''
+let method = signal(props.method.get_untracked());
+let targets = signal(props.targets.get_untracked().iter().map(|x| x.to_string()).collect::<Vec<_>>());
+let path = signal(props.path.get_untracked().to_string());
+let every = signal(props.interval.get_untracked());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+form().title(copy::LB_TITLE).submit(copy::LB_SAVE).reset("").message("").invalid(false).loading(props.loading)
+  .variant(Prop::bind(move || match props.variant.get() { LoadBalancerConfigVariant::Sheet => FormVariant::Sheet, LoadBalancerConfigVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(LoadBalancerConfigEvent::Save(method.get(), targets.get(), path.get(), every.get() as u32)))
+  radio_group().label(copy::LB_METHOD).items(split(copy::LB_METHODS)).hints(split(copy::LB_METHOD_HINTS)).value(props.method).variant(RadioGroupVariant::Card).size(Size::Small).on_change(move |i: &u32| method.set(*i))
+  dynamic_field_list().title(copy::LB_TARGETS).item_label(copy::LB_TARGET).items(props.targets).max(16).add(copy::LB_ADD).limit(copy::LB_LIMIT).actions(split(copy::LB_ACTIONS)).variant(DynamicFieldListVariant::Rows)
+    .on_change(move |v: &Vec<String>| targets.set(v.clone()))
+  text_field().label(copy::LB_PATH).value(props.path).placeholder(copy::LB_PATH_HINT).size(Size::Small).on_change(move |v: &String| path.set(v.clone()))
+  number_field().label(copy::LB_INTERVAL).hint(copy::LB_INTERVAL_HINT).value(props.interval).range(NumberRange::new(1.0, 300.0, 1.0)).units(split(copy::LB_UNITS)).variant(NumberFieldVariant::Unit).size(Size::Small).on_change(move |v: &f64| every.set(*v))
+'''
+probe = 'scroll().h(px(1600.0)).child(load_balancer_config().targets(vec!["10.0.0.4:80".into(), "10.0.0.5:80".into()]).path("/health").interval(10.0).on_save(move |e: &ely_devtools::LoadBalancerConfigEvent| { let ely_devtools::LoadBalancerConfigEvent::Save(m, t, p, i) = e; said.set(format!("save {m} {} {p} {i}", t.len()).into()) }))'
+checks = ["press text:@^LB_METHODS#1", "press text:@^LB_SAVE", "shows text:said:save 1 2 /health 10"]
+demo = '''
+<LoadBalancerConfig targets={sample.lb_targets} path={sample.health_path} interval={15} />
+<LoadBalancerConfig targets={sample.lb_targets} method={2} path={sample.health_path} interval={30} loading={true} variant="bare" />
+'''
+
+[[component]]
+number = "1246"
+name = "StorageBucketBrowser"
+doc = "an object storage bucket: a pick of bucket, how full it is on a lamp bar, an upload key, and the bucket's folders and objects to browse."
+props = [
+  "buckets: Vec<SharedString> # The buckets.",
+  "used: f64 # How full the bucket is, 0 to 1.",
+  "path: Vec<SharedString> # The folders from the bucket down to the one shown.",
+  "folders: Vec<SharedString> # The folders in the one shown.",
+  "rows: Vec<Vec<SharedString>> # The objects in the one shown: name, size in bytes, when it changed, kind.",
+  "variant: StorageBucketBrowserVariant # A list or a grid.",
+]
+variants = ["List # A list.", "Grid # A grid."]
+events = ["Bucket(u32) bucket # Another bucket was picked.", "Upload # Upload was pressed.", "Enter(u32) folder # A folder was opened.", "Open(u32) object # An object was opened.", "Navigate(u32) depth # The path was cut back to this many folders."]
+body = '''
+let at = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    select().label(copy::SG_BUCKET).placeholder(copy::SG_PICK).clear("").size(Size::Small).variant(SelectVariant::Outline)
+      .items(Prop::bind(move || props.buckets.with(|b| b.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>())))
+      .value(Prop::bind(move || Some(SharedString::from(at.get().to_string()))))
+      .on_change(move |v: &String| { if let Ok(i) = v.parse::<u32>() { at.set(i); cx.emit(StorageBucketBrowserEvent::Bucket(i)) } })
+    led_bar().label(copy::SG_USED).value(Prop::bind(move || props.used.get() as f32)).readout(copy::SG_READOUT).segments(12).variant(LedBarVariant::Block).size(Size::Small)
+    button().label(copy::SG_UPLOAD).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(StorageBucketBrowserEvent::Upload))
+  file_browser().label(copy::SG_LABEL).path(props.path).folders(props.folders).rows(props.rows).labels(split(copy::SG_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { StorageBucketBrowserVariant::List => FileBrowserVariant::List, StorageBucketBrowserVariant::Grid => FileBrowserVariant::Grid }))
+    .on_enter(move |i: &u32| cx.emit(StorageBucketBrowserEvent::Enter(*i)))
+    .on_open(move |i: &u32| cx.emit(StorageBucketBrowserEvent::Open(*i)))
+    .on_navigate(move |i: &u32| cx.emit(StorageBucketBrowserEvent::Navigate(*i)))
+'''
+probe = 'scroll().h(px(1200.0)).child(storage_bucket_browser().buckets(vec!["assets".into()]).used(0.42).path(vec!["assets".into()]).folders(vec!["img".into()]).rows(vec![vec!["logo.svg".into(), "2048".into(), "1 Dec".into(), "svg".into()]]).on_upload(move || said.set("upload".into())))'
+checks = ["press text:@^SG_UPLOAD", "shows text:said:upload"]
+demo = '''
+<StorageBucketBrowser buckets={sample.buckets} used={0.42} path={sample.bucket_path} folders={sample.bucket_folders} rows={sample.bucket_rows} />
+<StorageBucketBrowser buckets={sample.buckets} used={0.87} path={sample.bucket_path} folders={sample.bucket_folders} rows={sample.bucket_rows} variant="grid" />
+'''
+
+[[component]]
+number = "1247"
+name = "CostExplorer"
+doc = "where cloud spend goes: a switch between periods, the total against the period before, spend per day stacked by service, and each service's share."
+props = [
+  "services: Vec<SharedString> # The services.",
+  "days: Vec<SharedString> # The days.",
+  "costs: Vec<Vec<f64>> # Spend per service, one value per day.",
+  "previous: f64 # The total the period before.",
+  "currency: SharedString # The currency's symbol.",
+  "variant: CostExplorerVariant # Stacked or grouped bars.",
+]
+variants = ["Stacked # Stacked.", "Grouped # Grouped."]
+events = ["Period(u32) period # Another period was picked."]
+body = '''
+let period = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let total = move || props.costs.with(|c| c.iter().flatten().sum::<f64>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::CX_PERIOD).items(split(copy::CX_PERIODS)).value(Prop::bind(move || period.get())).size(Size::Small)
+    .on_change(move |i: &u32| { period.set(*i); cx.emit(CostExplorerEvent::Period(*i)) })
+  stat_card().label(copy::CX_TOTAL).up(copy::CX_UP).down(copy::CX_DOWN).period(copy::CX_BEFORE).variant(StatCardVariant::Plate)
+    .value(Prop::bind(move || SharedString::from(format!("{}{:.2}", props.currency.get(), total()))))
+    .delta(Prop::bind(move || { let p = props.previous.get(); SharedString::from(if p > 0.0 { format!("{:+.1}%", (total() - p) / p * 100.0) } else { String::new() }) }))
+  bar_chart().label(copy::CX_DAILY).series(props.services).values(props.costs).categories(props.days).unit(props.currency)
+    .variant(Prop::bind(move || match props.variant.get() { CostExplorerVariant::Stacked => BarChartVariant::Stacked, CostExplorerVariant::Grouped => BarChartVariant::Grouped }))
+  pie_chart().label(copy::CX_SHARE).slices(props.services).unit(props.currency).total(copy::CX_SUM).variant(PieChartVariant::Donut)
+    .values(Prop::bind(move || props.costs.with(|c| c.iter().map(|s| s.iter().sum::<f64>()).collect::<Vec<_>>())))
+'''
+probe = 'scroll().h(px(1600.0)).child(cost_explorer().services(vec!["Compute".into(), "Storage".into()]).days(vec!["Mon".into(), "Tue".into()]).costs(vec![vec![10.0, 20.0], vec![5.0, 5.0]]).previous(32.0).currency("$"))'
+checks = ["shows text:$40.00", "shows text:+25.0%"]
+demo = '''
+<CostExplorer services={sample.cost_services} days={sample.cost_days} costs={sample.cost_values} previous={4120} currency="$" />
+<CostExplorer services={sample.cost_services} days={sample.cost_days} costs={sample.cost_values} previous={5200} currency="$" variant="grouped" />
+'''
+
+[[component]]
+number = "1248"
+name = "RegionSelector"
+doc = "choosing where to deploy: a switch between continents, that continent's regions with their measured latency, and a line naming the chosen region."
+props = [
+  "continents: Vec<SharedString> # The continents.",
+  "regions: Vec<SharedString> # The region codes.",
+  "owners: Vec<u32> # Each region's continent.",
+  "latencies: Vec<f64> # Each region's latency from here in milliseconds.",
+  "value: SharedString # The chosen region's code.",
+  "variant: RegionSelectorVariant # Outline or quiet list.",
+]
+variants = ["Outline # Outlined.", "Quiet # Quiet."]
+events = ["Change(String) region # Another region was chosen."]
+body = '''
+let place = signal(0u32);
+let chosen = signal(props.value.get_untracked().to_string());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::RG_CONTINENT).items(props.continents).value(Prop::bind(move || place.get())).size(Size::Small).on_change(move |i: &u32| place.set(*i))
+  list_box().label(copy::RG_REGIONS).size(Size::Small).value(Prop::bind(move || Some(SharedString::from(chosen.get()))))
+    .items(Prop::bind(move || props.regions.with(|r| props.owners.with(|o| props.latencies.with(|l| (0..r.len()).filter(|i| o.get(*i).copied().unwrap_or(0) == place.get()).map(|i| SelectItem::new(r[i].clone(), SharedString::from(copy::RG_LINE.replace("{region}", &r[i]).replace("{ms}", &format!("{:.0}", l.get(i).copied().unwrap_or(0.0)))))).collect::<Vec<_>>())))))
+    .variant(Prop::bind(move || match props.variant.get() { RegionSelectorVariant::Outline => ListBoxVariant::Outline, RegionSelectorVariant::Quiet => ListBoxVariant::Quiet }))
+    .on_change(move |v: &String| { chosen.set(v.clone()); cx.emit(RegionSelectorEvent::Change(v.clone())) })
+  text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::RG_CHOSEN.replace("{region}", &chosen.get()))))
+'''
+probe = 'scroll().h(px(1200.0)).child(region_selector().continents(vec!["Europe".into(), "Asia".into()]).regions(vec!["eu-west-1".into(), "ap-east-1".into()]).owners(vec![0, 1]).latencies(vec![24.0, 180.0]).on_change(move |r: &String| said.set(format!("region {r}").into())))'
+checks = ["press text:ASIA", "press text:/ap-east-1/i", "shows text:said:region ap-east-1"]
+demo = '''
+<RegionSelector continents={sample.continents} regions={sample.regions} owners={sample.region_continents} latencies={sample.region_latencies} value="eu-west-1" />
+<RegionSelector continents={sample.continents} regions={sample.regions} owners={sample.region_continents} latencies={sample.region_latencies} value="eu-west-1" variant="quiet" />
+'''
+
+[[component]]
+number = "1249"
+name = "IamPolicyEditor"
+doc = "writing an access policy: allow or deny, the resource it covers, the actions moved between two lists, the policy as JSON as it is built, and a save key."
+props = [
+  "actions: Vec<SharedString> # Every action the policy can grant.",
+  "granted: Vec<SharedString> # The actions in the policy.",
+  "resource: SharedString # The resource it covers.",
+  "variant: IamPolicyEditorVariant # Panel or bare JSON.",
+]
+variants = ["Panel # A panel.", "Bare # Bare."]
+events = ["Save(String) policy # The policy was saved, as JSON."]
+body = '''
+let effect = signal(0u32);
+let resource = signal(props.resource.get_untracked().to_string());
+let picked = signal(props.granted.get_untracked().iter().map(|x| x.to_string()).collect::<Vec<_>>());
+let mut words = TransferListWords::default();
+(words.source, words.target, words.add, words.remove) = (copy::IP_ALL.into(), copy::IP_GRANTED.into(), copy::IP_ADD.into(), copy::IP_REMOVE.into());
+(words.add_all, words.remove_all, words.search, words.count, words.empty) = (copy::IP_ADD_ALL.into(), copy::IP_REMOVE_ALL.into(), copy::IP_SEARCH.into(), copy::IP_COUNT.into(), copy::IP_EMPTY.into());
+let json = move || format!("{{\n  \"Effect\": \"{}\",\n  \"Action\": [{}],\n  \"Resource\": \"{}\"\n}}", ["Allow", "Deny"][effect.get().min(1) as usize], picked.with(|p| p.iter().map(|a| format!("\"{a}\"")).collect::<Vec<_>>().join(", ")), resource.get());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    segmented_control().label(copy::IP_EFFECT).items(Prop::bind(move || copy::IP_EFFECTS.split(" | ").map(SharedString::from).collect::<Vec<_>>())).value(Prop::bind(move || effect.get())).size(Size::Small).on_change(move |i: &u32| effect.set(*i))
+    text_field().label(copy::IP_RESOURCE).value(props.resource).placeholder(copy::IP_RESOURCE_HINT).size(Size::Small).on_change(move |v: &String| resource.set(v.clone()))
+  transfer_list().items(props.actions).value(props.granted).size(Size::Small).words(words).on_change(move |v: &Vec<String>| picked.set(v.clone()))
+  code_block().title(copy::IP_PREVIEW).copy(copy::IP_COPY).code(Prop::bind(move || SharedString::from(json())))
+    .variant(Prop::bind(move || match props.variant.get() { IamPolicyEditorVariant::Panel => CodeBlockVariant::Panel, IamPolicyEditorVariant::Bare => CodeBlockVariant::Bare }))
+  button().label(copy::IP_SAVE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(IamPolicyEditorEvent::Save(json())))
+'''
+probe = 'scroll().h(px(1600.0)).child(iam_policy_editor().actions(vec!["s3:GetObject".into(), "s3:PutObject".into()]).granted(vec!["s3:GetObject".into()]).resource("arn:aws:s3:::assets/*"))'
+checks = ["shows text:/\"Effect\": \"Allow\"/", "press text:@^IP_EFFECTS#1", "shows text:/\"Effect\": \"Deny\"/"]
+demo = '''
+<IamPolicyEditor actions={sample.iam_actions} granted={sample.iam_granted} resource={sample.iam_resource} />
+<IamPolicyEditor actions={sample.iam_actions} granted={sample.iam_granted} resource={sample.iam_resource} variant="bare" />
+'''
+
+[[component]]
+number = "1250"
+name = "NetworkTopology"
+doc = "a cloud network laid out as an outline: counts of networks, subnets and hosts, every network, subnet and host with its address range and zone, and the chosen row's facts."
+props = [
+  "names: Vec<SharedString> # The networks, subnets and hosts, in outline order.",
+  "depths: Vec<u32> # Each row's depth: 0 a network, 1 a subnet, 2 a host.",
+  "cidrs: Vec<SharedString> # Each row's address or range.",
+  "zones: Vec<SharedString> # Each row's zone.",
+  "variant: NetworkTopologyVariant # A table or an outline.",
+]
+variants = ["Table # A table.", "Outline # An outline."]
+events = ["Select(u32) row # A row was picked."]
+body = '''
+let at = signal(0usize);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let pick = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::NT_STATS).items(split(copy::NT_STAT_NAMES)).variant(KpiStripVariant::Strip)
+    .values(Prop::bind(move || props.depths.with(|d| (0..3).map(|k| SharedString::from(d.iter().filter(|x| **x == k).count().to_string())).collect::<Vec<_>>())))
+  tree_table().label(copy::NT_LABEL).columns(split(copy::NT_COLUMNS)).depths(props.depths)
+    .rows(Prop::bind(move || props.names.with(|n| props.cidrs.with(|c| props.zones.with(|z| (0..n.len()).map(|i| vec![n[i].clone(), pick(c, i), pick(z, i)]).collect::<Vec<_>>())))))
+    .variant(Prop::bind(move || match props.variant.get() { NetworkTopologyVariant::Table => TreeTableVariant::Table, NetworkTopologyVariant::Outline => TreeTableVariant::Outline }))
+    .on_select(move |i: &u32| { at.set(*i as usize); cx.emit(NetworkTopologyEvent::Select(*i)) })
+  description_list().title(Prop::bind(move || props.names.with(|n| pick(n, at.get())))).terms(split(copy::NT_TERMS)).variant(DescriptionListVariant::Cells)
+    .details(Prop::bind(move || vec![props.cidrs.with(|c| pick(c, at.get())), props.zones.with(|z| pick(z, at.get())), SharedString::from(copy::NT_KINDS.split(" | ").nth(props.depths.with(|d| d.get(at.get()).copied().unwrap_or(0)).min(2) as usize).unwrap_or_default())]))
+'''
+probe = 'scroll().h(px(1200.0)).child(network_topology().names(vec!["vpc-main".into(), "subnet-a".into(), "web-1".into()]).depths(vec![0, 1, 2]).cidrs(vec!["10.0.0.0/16".into(), "10.0.1.0/24".into(), "10.0.1.4".into()]).zones(vec!["".into(), "eu-1a".into(), "eu-1a".into()]).on_select(move |i: &u32| said.set(format!("row {i}").into())))'
+checks = ["shows text:10.0.0.0/16", "shows text:10.0.1.4"]
+demo = '''
+<NetworkTopology names={sample.net_names} depths={sample.net_depths} cidrs={sample.net_cidrs} zones={sample.net_zones} />
+<NetworkTopology names={sample.net_names} depths={sample.net_depths} cidrs={sample.net_cidrs} zones={sample.net_zones} variant="outline" />
+'''
+
+[[component]]
+number = "1251"
+name = "FirewallRules"
+doc = "a firewall's rules: a switch between inbound and outbound, those rules as a table of port, source and action, and a row to add a rule."
+props = [
+  "directions: Vec<u32> # Each rule: 0 inbound, 1 outbound.",
+  "ports: Vec<SharedString> # Each rule's ports.",
+  "sources: Vec<SharedString> # Each rule's source or destination range.",
+  "actions: Vec<u32> # Each rule: 0 allow, 1 deny.",
+  "variant: FirewallRulesVariant # Outline, striped or ledger.",
+]
+variants = ["Outline # Outlined.", "Striped # Striped.", "Ledger # A ledger."]
+events = ["Add(u32, String, String, u32) direction, ports, source, action # A rule was added.", "Select(u32) rule # A rule was picked."]
+body = '''
+let way = signal(0u32);
+let verdict = signal(0u32);
+let port = signal(String::new());
+let source = signal(String::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let keep = move || props.directions.with(|d| (0..d.len()).filter(|i| d[*i] == way.get()).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::FW_WAY).items(split(copy::FW_WAYS)).value(Prop::bind(move || way.get())).size(Size::Small).on_change(move |i: &u32| way.set(*i))
+  data_table().label(copy::FW_LABEL).columns(split(copy::FW_COLUMNS)).empty(copy::FW_EMPTY).sort(copy::FW_SORT).size(Size::Small)
+    .rows(Prop::bind(move || props.ports.with(|p| props.sources.with(|s| props.actions.with(|a| keep().into_iter().map(|i| vec![p.get(i).cloned().unwrap_or_default(), s.get(i).cloned().unwrap_or_default(), SharedString::from(copy::FW_VERDICTS.split(" | ").nth(a.get(i).copied().unwrap_or(0).min(1) as usize).unwrap_or_default())]).collect::<Vec<_>>())))))
+    .variant(Prop::bind(move || match props.variant.get() { FirewallRulesVariant::Outline => DataTableVariant::Outline, FirewallRulesVariant::Striped => DataTableVariant::Striped, FirewallRulesVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| { if let Some(x) = keep().get(*i as usize) { cx.emit(FirewallRulesEvent::Select(*x as u32)) } })
+  stack().variant(StackVariant::Row)
+    text_field().label(copy::FW_PORT).placeholder(copy::FW_PORT_HINT).size(Size::Small).on_change(move |v: &String| port.set(v.clone()))
+    text_field().label(copy::FW_SOURCE).placeholder(copy::FW_SOURCE_HINT).size(Size::Small).on_change(move |v: &String| source.set(v.clone()))
+    radio_group().label(copy::FW_ACTION).items(split(copy::FW_VERDICTS)).value(Prop::bind(move || verdict.get())).variant(RadioGroupVariant::List).size(Size::Small).on_change(move |i: &u32| verdict.set(*i))
+    button().label(copy::FW_ADD).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(FirewallRulesEvent::Add(way.get(), port.get(), source.get(), verdict.get())))
+'''
+probe = 'scroll().h(px(1600.0)).child(firewall_rules().directions(vec![0, 1]).ports(vec!["443".into(), "53".into()]).sources(vec!["0.0.0.0/0".into(), "192.168.0.0/16".into()]).actions(vec![0, 1]).on_add(move |e: &ely_devtools::FirewallRulesEvent| { if let ely_devtools::FirewallRulesEvent::Add(w, p, s, a) = e { said.set(format!("add {w} {} {} {a}", p.len(), s.len()).into()) } }))'
+checks = ["hides text:192.168.0.0/16", "press text:@^FW_WAYS#1", "shows text:192.168.0.0/16", "press text:@^FW_ADD", "shows text:said:add 1 0 0 0"]
+demo = '''
+<FirewallRules directions={sample.fw_directions} ports={sample.fw_ports} sources={sample.fw_sources} actions={sample.fw_actions} />
+<FirewallRules directions={sample.fw_directions} ports={sample.fw_ports} sources={sample.fw_sources} actions={sample.fw_actions} variant="ledger" />
+'''
+
+[[component]]
+number = "1252"
+name = "TerraformPlanDiff"
+doc = "a Terraform plan before apply: counts to add, change and destroy, a warning when anything is destroyed, the changed resources, the chosen one's diff, and a key held to apply."
+props = [
+  "resources: Vec<SharedString> # The changed resources, each led by + to add, ~ to change or - to destroy.",
+  "before: Vec<Vec<SharedString>> # Each resource's lines before.",
+  "after: Vec<Vec<SharedString>> # Each resource's lines after.",
+  "variant: TerraformPlanDiffVariant # Split or unified diff.",
+]
+variants = ["Split # Side by side.", "Unified # Unified."]
+events = ["Apply # The plan was applied."]
+body = '''
+let at = signal(0usize);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let count = move |mark: char| props.resources.with(|r| r.iter().filter(|x| x.starts_with(mark)).count());
+let word = |s: &'static str, b: bool| SharedString::from(s.split(" | ").nth(b as usize).unwrap_or_default());
+let side = move |v: &Vec<Vec<SharedString>>| v.get(at.get()).cloned().unwrap_or_default();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::TF_STATS).items(split(copy::TF_STAT_NAMES)).variant(KpiStripVariant::Ink)
+    .values(Prop::bind(move || ['+', '~', '-'].into_iter().map(|m| SharedString::from(count(m).to_string())).collect::<Vec<_>>()))
+  callout().title(Prop::bind(move || word(copy::TF_VERDICTS, count('-') > 0))).body(Prop::bind(move || word(copy::TF_VERDICT_BODIES, count('-') > 0)))
+    .variant(Prop::bind(move || if count('-') > 0 { CalloutVariant::Warning } else { CalloutVariant::Note }))
+  list().label(copy::TF_RESOURCES).items(props.resources).empty(copy::TF_NONE).variant(ListVariant::Rows).size(Size::Small).on_select(move |i: &u32| at.set(*i as usize))
+  diff_viewer().label(copy::TF_DIFF).titles(split(copy::TF_SIDES)).counts(split(copy::TF_COUNTS)).modes(split(copy::TF_MODES))
+    .before(Prop::bind(move || props.before.with(side))).after(Prop::bind(move || props.after.with(side)))
+    .variant(Prop::bind(move || match props.variant.get() { TerraformPlanDiffVariant::Split => DiffViewerVariant::Split, TerraformPlanDiffVariant::Unified => DiffViewerVariant::Unified }))
+  hold_button().label(copy::TF_APPLY).variant(Prop::bind(move || if count('-') > 0 { HoldButtonVariant::Erase } else { HoldButtonVariant::Confirm })).size(Size::Small).on_confirm(move || cx.emit(TerraformPlanDiffEvent::Apply))
+'''
+probe = 'scroll().h(px(1600.0)).child(terraform_plan_diff().resources(vec!["+ aws_s3_bucket.logs".into(), "- aws_instance.old".into()]).before(vec![vec![], vec!["ami = a".into()]]).after(vec![vec!["acl = private".into()], vec![]]))'
+checks = ["shows text:@^TF_VERDICTS#1", "shows text:/acl = private/"]
+demo = '''
+<TerraformPlanDiff resources={sample.tf_resources} before={sample.tf_before} after={sample.tf_after} />
+<TerraformPlanDiff resources={sample.tf_resources} before={sample.tf_before} after={sample.tf_after} variant="unified" />
+'''
+
+[[component]]
+number = "1253"
+name = "QuotaUsage"
+doc = "an account's quotas: each quota's name, a bar of how much is used with used and limit, and a key to ask for more on those past 80 percent."
+props = [
+  "names: Vec<SharedString> # The quotas.",
+  "used: Vec<f64> # How much of each is used.",
+  "limits: Vec<f64> # Each quota's limit.",
+  "variant: QuotaUsageVariant # A filled or a cell bar.",
+]
+variants = ["Fill # Filled.", "Cells # Cells."]
+events = ["Request(u32) quota # More of a quota was asked for."]
+body = '''
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let u = props.used.with(|x| x.get(i).copied().unwrap_or(0.0)); let l = props.limits.with(|x| x.get(i).copied().unwrap_or(0.0)); let pct = if l > 0.0 { u / l * 100.0 } else { 0.0 };
+    stack().variant(StackVariant::Row)
+        .child(progress_bar().label(n).value(pct).format(SharedString::from(copy::QU_FORMAT.replace("{used}", &format!("{u:.0}")).replace("{limit}", &format!("{l:.0}")))).size(Size::Small)
+            .variant(match props.variant.get() { QuotaUsageVariant::Fill => ProgressBarVariant::Fill, QuotaUsageVariant::Cells => ProgressBarVariant::Cells }))
+        .child(if pct >= 80.0 { button().label(copy::QU_REQUEST).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(QuotaUsageEvent::Request(i as u32))).into_element() } else { text().variant(TextVariant::Muted).text(copy::QU_OK).into_element() }) })).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::QU_TITLE).variant(HeadingVariant::Section)
+  rows
+'''
+probe = 'scroll().h(px(1200.0)).child(quota_usage().names(vec!["vCPUs".into(), "IPs".into()]).used(vec![10.0, 9.0]).limits(vec![100.0, 10.0]).on_request(move |i: &u32| said.set(format!("ask {i}").into())))'
+checks = ["press text:@^QU_REQUEST", "shows text:said:ask 1"]
+demo = '''
+<QuotaUsage names={sample.quotas} used={sample.quota_used} limits={sample.quota_limits} />
+<QuotaUsage names={sample.quotas} used={sample.quota_used} limits={sample.quota_limits} variant="cells" />
+'''

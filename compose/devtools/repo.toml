@@ -1,0 +1,690 @@
+# 开发者工具 · 代码与仓库 1159–1177
+
+[[component]]
+number = "1159"
+name = "RepoHeader"
+doc = "the head of a repository page: its name, whether it is public, the description, the counts of stars, forks, issues and pull requests, and keys to star, fork and copy the clone URL."
+props = [
+  "name: SharedString # The repository, as owner/name.",
+  "description: SharedString # What it is.",
+  "visibility: u32 # 0 public, 1 private.",
+  "counts: Vec<u32> # Stars, forks, open issues, open pull requests.",
+  "clone: SharedString # The clone URL.",
+  "checked: bool # The viewer has starred it.",
+  "variant: RepoHeaderVariant # Ruled or ink.",
+]
+variants = ["Ruled # A ruled panel.", "Ink # An ink panel."]
+events = ["Star(bool) starred # The star key was toggled.", "Fork # A fork was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(props.name).meta(Prop::bind(move || SharedString::from(copy::RH_VISIBILITY.split(" | ").nth(props.visibility.get().min(1) as usize).unwrap_or_default())))
+  .variant(Prop::bind(move || match props.variant.get() { RepoHeaderVariant::Ruled => PanelVariant::Ruled, RepoHeaderVariant::Ink => PanelVariant::Ink }))
+  text().text(props.description)
+  kpi_strip().label(copy::RH_STATS_LABEL).items(split(copy::RH_STATS)).values(Prop::bind(move || props.counts.with(|c| c.iter().map(|n| SharedString::from(n.to_string())).collect::<Vec<_>>())))
+  stack().variant(StackVariant::Row)
+    toggle_button().label(copy::RH_STAR).pressed(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(RepoHeaderEvent::Star(*v)))
+    button().label(copy::RH_FORK).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(RepoHeaderEvent::Fork))
+    copy_button().value(props.clone).label(copy::RH_CLONE).variant(CopyButtonVariant::Outline).size(Size::Small)
+'''
+probe = 'repo_header().name("acme/ely").description("A ruled toolkit").counts(vec![12, 3, 4, 2]).clone("https://git.acme.dev/acme/ely.git").on_fork(move || said.set("fork".into()))'
+checks = ["shows text:ACME/ELY", "press text:@^RH_FORK", "shows text:said:fork"]
+demo = '''
+<RepoHeader name={sample.repo} description={sample.repo_about} counts={sample.repo_counts} clone={sample.clone_url} />
+<RepoHeader name={sample.repo} description={sample.repo_about} visibility={1} counts={sample.repo_counts} clone={sample.clone_url} checked={true} variant="ink" />
+'''
+
+[[component]]
+number = "1160"
+name = "FileTree"
+doc = "a repository's files as an outline with a size column, and a find field that narrows it to the names that match."
+props = [
+  "names: Vec<SharedString> # Each folder or file, in outline order.",
+  "depths: Vec<u32> # Each entry's depth, 0 at the top.",
+  "sizes: Vec<SharedString> # Each entry's size; empty for folders.",
+  "variant: FileTreeVariant # A table or an outline.",
+]
+variants = ["Table # A table.", "Outline # An outline."]
+events = ["Open(u32) entry # An entry was opened: its index."]
+body = '''
+let query = signal(String::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let keep = move || props.names.with(|n| n.iter().enumerate().filter(|(_, x)| query.with(|q| q.is_empty() || x.to_lowercase().contains(&q.to_lowercase()))).map(|(i, _)| i).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::FT_FIND).placeholder(copy::FT_FIND_HINT).clear(copy::FT_CLEAR).size(Size::Small).on_change(move |v: &String| query.set(v.clone()))
+  tree_table().label(copy::FT_LABEL).columns(split(copy::FT_COLUMNS))
+    .rows(Prop::bind(move || props.names.with(|n| props.sizes.with(|s| keep().into_iter().map(|i| vec![n[i].clone(), s.get(i).cloned().unwrap_or_default()]).collect::<Vec<_>>()))))
+    .depths(Prop::bind(move || if query.with(|q| q.is_empty()) { props.depths.get() } else { keep().into_iter().map(|_| 0).collect() }))
+    .variant(Prop::bind(move || match props.variant.get() { FileTreeVariant::Table => TreeTableVariant::Table, FileTreeVariant::Outline => TreeTableVariant::Outline }))
+    .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(FileTreeEvent::Open(*at as u32)) } })
+  text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::FT_COUNT.replace("{n}", &keep().len().to_string()))))
+'''
+probe = 'file_tree().names(vec!["src".into(), "main.rs".into(), "Cargo.toml".into()]).depths(vec![0, 1, 0]).sizes(vec!["".into(), "2 KB".into(), "1 KB".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into()))'
+checks = ["press text:CARGO.TOML", "shows text:said:open 2"]
+demo = '''
+<FileTree names={sample.tree_names} depths={sample.tree_depths} sizes={sample.tree_sizes} />
+<FileTree names={sample.tree_names} depths={sample.tree_depths} sizes={sample.tree_sizes} variant="outline" />
+'''
+
+[[component]]
+number = "1161"
+name = "CodeViewer"
+doc = "one file read-only: its path and line count over the code with marked lines on the rail, a copy key, and a status strip with the language, the lines and the marks."
+props = [
+  "path: SharedString # The file's path.",
+  "code: SharedString # The file's text.",
+  "language: SharedString # The language name.",
+  "marked: Vec<u32> # Lines to mark, from 1.",
+  "variant: CodeViewerVariant # Panel or bare.",
+]
+variants = ["Panel # A panel.", "Bare # Bare."]
+events = ["Copy # The code went on the clipboard."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let lines = move || props.code.with(|c| c.lines().count());
+'''
+tree = '''
+panel().title(props.path).meta(Prop::bind(move || SharedString::from(copy::CV_LINES.replace("{n}", &lines().to_string())))).variant(PanelVariant::Inset)
+  code_block().code(props.code).title(props.language).copy(copy::CV_COPY).marked(props.marked)
+    .variant(Prop::bind(move || match props.variant.get() { CodeViewerVariant::Panel => CodeBlockVariant::Panel, CodeViewerVariant::Bare => CodeBlockVariant::Bare }))
+    .on_copy(move || cx.emit(CodeViewerEvent::Copy))
+  status_bar().label(copy::CV_STATUS).items(split(copy::CV_ITEMS)).message("")
+    .values(Prop::bind(move || vec![props.language.get(), SharedString::from(lines().to_string()), SharedString::from(props.marked.with(|m| m.len()).to_string())]))
+'''
+probe = 'code_viewer().path("src/lib.rs").code("fn main() {}\nlet x = 1;").language("Rust").marked(vec![2])'
+checks = ["shows text:SRC/LIB.RS", "shows text:Rust"]
+demo = '''
+<CodeViewer path={sample.code_path} code={sample.code} language={sample.code_language} marked={sample.code_marked} />
+<CodeViewer path={sample.code_path} code={sample.code} language={sample.code_language} marked={sample.code_marked} variant="bare" />
+'''
+
+[[component]]
+number = "1162"
+name = "BlameView"
+doc = "who last touched each line: the file's lines under sticky commit bands, each band a commit with its author and age, and a tally of commits and lines."
+props = [
+  "commits: Vec<SharedString> # Each band's commit, as hash, author and age.",
+  "counts: Vec<u32> # How many lines each commit holds, in order.",
+  "lines: Vec<SharedString> # The file's lines, band after band.",
+  "variant: BlameViewVariant # Bands or rules.",
+]
+variants = ["Band # Bands.", "Rule # Rules."]
+events = ["Commit(u32) commit # A line was pressed: its commit's index."]
+body = '''
+let owner = move |row: u32| props.counts.with(|c| { let mut left = row; c.iter().position(|n| if left < *n { true } else { left -= n; false }).unwrap_or(0) as u32 });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  sticky_header().label(copy::BV_LABEL).sections(props.commits).counts(props.counts).rows(props.lines)
+    .variant(Prop::bind(move || match props.variant.get() { BlameViewVariant::Band => StickyHeaderVariant::Band, BlameViewVariant::Rule => StickyHeaderVariant::Rule }))
+    .on_select(move |i: &u32| cx.emit(BlameViewEvent::Commit(owner(*i))))
+  text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::BV_SUMMARY.replace("{n}", &props.commits.with(|c| c.len()).to_string()).replace("{total}", &props.lines.with(|l| l.len()).to_string()))))
+'''
+probe = 'scroll().h(px(700.0)).child(blame_view().commits(vec!["a1 Ada".into(), "b2 Lin".into()]).counts(vec![1, 2]).lines(vec!["fn a()".into(), "fn b()".into(), "fn c()".into()]).on_commit(move |i: &u32| said.set(format!("commit {i}").into())))'
+checks = ["press text:/fn c/i", "shows text:said:commit 1"]
+demo = '''
+<BlameView commits={sample.blame_commits} counts={sample.blame_counts} lines={sample.blame_lines} />
+<BlameView commits={sample.blame_commits} counts={sample.blame_counts} lines={sample.blame_lines} variant="rule" />
+'''
+
+[[component]]
+number = "1163"
+name = "CommitList"
+doc = "a branch's history, newest first: a find field over messages and authors, the commits on a rail with author and hash under each, and a key for older ones."
+props = [
+  "messages: Vec<SharedString> # Each commit's message, newest first.",
+  "authors: Vec<SharedString> # Each commit's author.",
+  "hashes: Vec<SharedString> # Each commit's short hash.",
+  "times: Vec<SharedString> # When each was made.",
+  "variant: CommitListVariant # Rail or ledger.",
+]
+variants = ["Rail # A rail.", "Ledger # A ledger."]
+events = ["Open(u32) commit # A commit was opened: its index.", "More # Older commits were asked for."]
+body = '''
+let query = signal(String::new());
+let keep = move || props.messages.with(|m| props.authors.with(|a| m.iter().enumerate().filter(|(i, x)| query.with(|q| { let q = q.to_lowercase(); q.is_empty() || x.to_lowercase().contains(&q) || a.get(*i).is_some_and(|w| w.to_lowercase().contains(&q)) })).map(|(i, _)| i).collect::<Vec<_>>()));
+let pick = move |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::CM_FIND).placeholder(copy::CM_FIND_HINT).clear(copy::CM_CLEAR).size(Size::Small).on_change(move |v: &String| query.set(v.clone()))
+  timeline().label(copy::CM_LABEL).now(copy::CM_HEAD).current(0)
+    .events(Prop::bind(move || props.messages.with(|m| keep().into_iter().map(|i| pick(m, i)).collect::<Vec<_>>())))
+    .times(Prop::bind(move || props.times.with(|t| keep().into_iter().map(|i| pick(t, i)).collect::<Vec<_>>())))
+    .details(Prop::bind(move || props.authors.with(|a| props.hashes.with(|h| keep().into_iter().map(|i| SharedString::from(copy::CM_DETAIL.replace("{author}", &pick(a, i)).replace("{hash}", &pick(h, i)))).collect::<Vec<_>>()))))
+    .variant(Prop::bind(move || match props.variant.get() { CommitListVariant::Rail => TimelineVariant::Rail, CommitListVariant::Ledger => TimelineVariant::Ledger }))
+    .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(CommitListEvent::Open(*at as u32)) } })
+  button().label(copy::CM_MORE).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(CommitListEvent::More))
+'''
+probe = 'scroll().h(px(900.0)).child(commit_list().messages(vec!["Fix build".into(), "Add tree".into()]).authors(vec!["Ada".into(), "Lin".into()]).hashes(vec!["a1b2".into(), "c3d4".into()]).times(vec!["2h".into(), "1d".into()]).on_more(move || said.set("more".into())))'
+checks = ["press text:@^CM_MORE", "shows text:said:more"]
+demo = '''
+<CommitList messages={sample.commit_messages} authors={sample.commit_authors} hashes={sample.commit_hashes} times={sample.commit_times} />
+<CommitList messages={sample.commit_messages} authors={sample.commit_authors} hashes={sample.commit_hashes} times={sample.commit_times} variant="ledger" />
+'''
+
+[[component]]
+number = "1164"
+name = "CommitGraph"
+doc = "how branches split and meet: each commit plotted by order and branch lane, colored by branch, over the list of messages tagged with their branch."
+props = [
+  "branches: Vec<SharedString> # The branch names, one lane each.",
+  "lanes: Vec<u32> # Each commit's branch, oldest first.",
+  "messages: Vec<SharedString> # Each commit's message.",
+  "variant: CommitGraphVariant # Dots or bubbles.",
+]
+variants = ["Dots # Dots.", "Bubbles # Bubbles."]
+events = ["Select(u32) commit # A commit was picked: its index."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  scatter_chart().label(copy::CG_LABEL).series(props.branches).units(split(copy::CG_UNITS))
+    .points(Prop::bind(move || props.lanes.with(|l| l.iter().enumerate().map(|(i, b)| vec![*b as f64, i as f64 + 1.0, *b as f64 + 1.0, 1.0]).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { CommitGraphVariant::Dots => ScatterChartVariant::Scatter, CommitGraphVariant::Bubbles => ScatterChartVariant::Bubble }))
+  list().label(copy::CG_COMMITS).items(props.messages).empty(copy::CG_NONE).variant(ListVariant::Index).size(Size::Small)
+    .descriptions(Prop::bind(move || props.lanes.with(|l| props.branches.with(|b| l.iter().map(|x| b.get(*x as usize).cloned().unwrap_or_default()).collect::<Vec<_>>()))))
+    .on_select(move |i: &u32| cx.emit(CommitGraphEvent::Select(*i)))
+'''
+probe = 'scroll().h(px(900.0)).child(commit_graph().branches(vec!["main".into(), "dev".into()]).lanes(vec![0, 1, 0]).messages(vec!["Init".into(), "Try".into(), "Merge".into()]).on_select(move |i: &u32| said.set(format!("pick {i}").into())))'
+checks = ["press text:MERGE", "shows text:said:pick 2"]
+demo = '''
+<CommitGraph branches={sample.branches} lanes={sample.commit_lanes} messages={sample.commit_messages} />
+<CommitGraph branches={sample.branches} lanes={sample.commit_lanes} messages={sample.commit_messages} variant="bubbles" />
+'''
+
+[[component]]
+number = "1165"
+name = "BranchSelector"
+doc = "the branch or tag in view: a key naming it that opens a pane with a switch between branches and tags, a find box over them, and a key to create a branch from what was typed."
+props = [
+  "branches: Vec<SharedString> # The branches.",
+  "tags: Vec<SharedString> # The tags.",
+  "current: SharedString # The branch or tag in view.",
+  "variant: BranchSelectorVariant # A card or ink pane.",
+]
+variants = ["Card # A card.", "Ink # Ink."]
+events = ["Switch(String) name # Another branch or tag was chosen.", "Create(String) name # A new branch was asked for."]
+body = '''
+let kind = signal(0u32);
+let query = signal(String::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let names = move || if kind.get() == 0 { props.branches.get() } else { props.tags.get() };
+'''
+tree = '''
+popover().trigger(props.current).title(copy::BS_TITLE).close(copy::BS_CLOSE)
+  .variant(Prop::bind(move || match props.variant.get() { BranchSelectorVariant::Card => PopoverVariant::Card, BranchSelectorVariant::Ink => PopoverVariant::Ink }))
+  segmented_control().label(copy::BS_KIND).items(split(copy::BS_KINDS)).value(Prop::bind(move || kind.get())).size(Size::Small).on_change(move |i: &u32| kind.set(*i))
+  combobox().label(copy::BS_FIND).placeholder(copy::BS_FIND_HINT).empty(copy::BS_NONE).size(Size::Small)
+    .items(Prop::bind(move || names().into_iter().map(|n| SelectItem::new(n.clone(), n)).collect::<Vec<_>>()))
+    .value(Prop::bind(move || Some(props.current.get())))
+    .on_change(move |v: &String| cx.emit(BranchSelectorEvent::Switch(v.clone())))
+    .on_query(move |q: &String| query.set(q.clone()))
+  button().variant(ButtonVariant::Outline).size(Size::Small)
+    .label(Prop::bind(move || SharedString::from(copy::BS_CREATE.replace("{name}", &query.get()))))
+    .disabled(Prop::bind(move || kind.get() == 1 || query.with(|q| q.trim().is_empty())))
+    .on_press(move || cx.emit(BranchSelectorEvent::Create(query.get())))
+'''
+probe = 'branch_selector().branches(vec!["main".into(), "dev".into()]).tags(vec!["v1.0".into()]).current("main")'
+checks = ["press text:MAIN", "press text:@^BS_KINDS#1", "shows text:@^BS_FIND"]
+demo = '''
+<BranchSelector branches={sample.branches} tags={sample.release_tags} current="main" />
+<BranchSelector branches={sample.branches} tags={sample.release_tags} current="main" variant="ink" />
+'''
+
+[[component]]
+number = "1166"
+name = "PullRequestCard"
+doc = "a pull request at a glance: title, number and author, its state, the reviewers, the comment count, how many checks pass, and a key to open it."
+props = [
+  "title: SharedString # The pull request's title.",
+  "number: u32 # Its number.",
+  "author: SharedString # Who opened it.",
+  "state: u32 # 0 open, 1 draft, 2 merged, 3 closed.",
+  "reviewers: Vec<SharedString> # The reviewers.",
+  "checks: Vec<u32> # Checks passing, then checks in all.",
+  "comments: u32 # How many comments it has.",
+  "variant: PullRequestCardVariant # Outline or rail.",
+]
+variants = ["Outline # An outlined card.", "Rail # A railed card."]
+events = ["Open # The pull request was opened."]
+body = '''
+let word = move || SharedString::from(copy::PR_STATES.split(" | ").nth(props.state.get().min(3) as usize).unwrap_or_default());
+let pass = move || props.checks.with(|c| match (c.first(), c.get(1)) { (Some(p), Some(t)) if *t > 0 => *p as f64 * 100.0 / *t as f64, _ => 0.0 });
+'''
+tree = '''
+card().title(props.title).meta(Prop::bind(word)).action(copy::PR_OPEN)
+  .body(Prop::bind(move || SharedString::from(copy::PR_BY.replace("{n}", &props.number.get().to_string()).replace("{author}", &props.author.get()))))
+  .variant(Prop::bind(move || match props.variant.get() { PullRequestCardVariant::Outline => CardVariant::Outline, PullRequestCardVariant::Rail => CardVariant::Rail }))
+  .on_action(move || cx.emit(PullRequestCardEvent::Open))
+  stack().variant(StackVariant::Row)
+    badge().label(Prop::bind(word)).size(Size::Small)
+      .variant(Prop::bind(move || match props.state.get() { 0 => BadgeVariant::Accent, 1 => BadgeVariant::Outline, 2 => BadgeVariant::Ink, _ => BadgeVariant::Live }))
+    indicator().label(copy::PR_COMMENTS).count(props.comments).max(99).announce(copy::PR_COMMENTS_SAY).size(Size::Small)
+    avatar_group().names(props.reviewers).label(copy::PR_REVIEWERS).max(3).overflow(copy::PR_MORE).more(copy::PR_MORE_SAY).size(Size::Small)
+  progress_bar().label(copy::PR_CHECKS).value(Prop::bind(pass)).format(copy::PR_CHECKS_FORMAT).size(Size::Small)
+'''
+probe = 'pull_request_card().title("Add file tree").number(42).author("ada").checks(vec![3, 4]).on_open(move || said.set("open".into()))'
+checks = ["press text:@^PR_OPEN", "shows text:said:open"]
+demo = '''
+<PullRequestCard title={sample.pr_title} number={42} author={sample.pr_author} reviewers={sample.pr_reviewers} checks={sample.pr_checks} comments={5} />
+<PullRequestCard title={sample.pr_title} number={42} author={sample.pr_author} state={2} reviewers={sample.pr_reviewers} checks={sample.pr_checks} comments={5} variant="rail" />
+'''
+
+[[component]]
+number = "1167"
+name = "PullRequestDiff"
+doc = "a pull request's changes file by file: a strip of files with their added and removed counts, the chosen file's diff side by side or unified, and a box to mark it viewed."
+props = [
+  "files: Vec<SharedString> # The changed files.",
+  "befores: Vec<SharedString> # Each file's text before.",
+  "afters: Vec<SharedString> # Each file's text after.",
+  "variant: PullRequestDiffVariant # Split or unified at first.",
+]
+variants = ["Split # Side by side.", "Unified # Unified."]
+events = ["Viewed(u32, bool) file, viewed # A file was marked viewed or not."]
+body = '''
+let at = signal(0u32);
+let seen = signal(Vec::<u32>::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let lines = |v: &Vec<SharedString>, i: usize| v.get(i).map(|t| t.lines().map(|l| SharedString::from(l.to_string())).collect::<Vec<_>>()).unwrap_or_default();
+let tally = move |i: usize| props.befores.with(|b| props.afters.with(|a| { let (old, new) = (lines(b, i), lines(a, i)); SharedString::from(copy::PD_TALLY.replace("{added}", &new.iter().filter(|l| !old.contains(l)).count().to_string()).replace("{removed}", &old.iter().filter(|l| !new.contains(l)).count().to_string())) }));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_nav().label(copy::PD_FILES).items(props.files).current(Prop::bind(move || at.get())).size(Size::Small)
+    .counts(Prop::bind(move || props.files.with(|f| (0..f.len()).map(tally).collect::<Vec<_>>())))
+    .on_change(move |i: &u32| at.set(*i))
+  diff_viewer().label(copy::PD_LABEL).titles(split(copy::PD_SIDES)).counts(split(copy::PD_COUNTS)).modes(split(copy::PD_MODES))
+    .before(Prop::bind(move || props.befores.with(|b| lines(b, at.get() as usize))))
+    .after(Prop::bind(move || props.afters.with(|a| lines(a, at.get() as usize))))
+    .variant(Prop::bind(move || match props.variant.get() { PullRequestDiffVariant::Split => DiffViewerVariant::Split, PullRequestDiffVariant::Unified => DiffViewerVariant::Unified }))
+  checkbox().label(copy::PD_VIEWED).size(Size::Small).checked(Prop::bind(move || seen.with(|s| s.contains(&at.get()))))
+    .on_change(move |v: &bool| { let f = at.get(); seen.update(|s| if *v { s.push(f) } else { s.retain(|x| *x != f) }); cx.emit(PullRequestDiffEvent::Viewed(f, *v)) })
+'''
+probe = 'scroll().h(px(900.0)).child(pull_request_diff().files(vec!["a.rs".into(), "b.rs".into()]).befores(vec!["x".into(), "y".into()]).afters(vec!["x\nz".into(), "w".into()]).on_viewed(move |e: &ely_devtools::PullRequestDiffEvent| { let ely_devtools::PullRequestDiffEvent::Viewed(f, v) = e; said.set(format!("viewed {f} {v}").into()) }))'
+checks = ["press text:@^PD_VIEWED", "shows text:said:viewed 0 true"]
+demo = '''
+<PullRequestDiff files={sample.diff_files} befores={sample.diff_before} afters={sample.diff_after} />
+<PullRequestDiff files={sample.diff_files} befores={sample.diff_before} afters={sample.diff_after} variant="unified" />
+'''
+
+[[component]]
+number = "1168"
+name = "ReviewComment"
+doc = "a review thread pinned to code: the commented lines with the range marked, then the thread under them with reply and resolve."
+props = [
+  "path: SharedString # The file the thread is on.",
+  "code: SharedString # The lines around the comment.",
+  "marked: Vec<u32> # The lines commented on, from 1.",
+  "authors: Vec<SharedString> # Each comment's author.",
+  "comments: Vec<SharedString> # The comments, oldest first.",
+  "times: Vec<SharedString> # Each comment's time.",
+  "variant: ReviewCommentVariant # A thread or a margin note.",
+]
+variants = ["Thread # A thread.", "Margin # A margin note."]
+events = ["Reply(String) text # A reply was sent.", "Resolve # The thread was resolved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let range = move || props.marked.with(|m| SharedString::from(copy::RC_LINES.replace("{from}", &m.iter().min().copied().unwrap_or(1).to_string()).replace("{to}", &m.iter().max().copied().unwrap_or(1).to_string())));
+'''
+tree = '''
+panel().title(copy::RC_TITLE).meta(Prop::bind(range)).variant(PanelVariant::Ruled)
+  code_block().code(props.code).title(props.path).copy(copy::RC_COPY).marked(props.marked).variant(CodeBlockVariant::Bare)
+  comment_thread().label(copy::RC_THREAD).authors(props.authors).comments(props.comments).times(props.times).labels(split(copy::RC_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { ReviewCommentVariant::Thread => CommentThreadVariant::Thread, ReviewCommentVariant::Margin => CommentThreadVariant::Margin }))
+    .on_reply(move |t: &String| cx.emit(ReviewCommentEvent::Reply(t.clone())))
+    .on_resolve(move || cx.emit(ReviewCommentEvent::Resolve))
+'''
+probe = 'scroll().h(px(900.0)).child(review_comment().path("a.rs").code("let x = 1;\nlet y = 2;").marked(vec![2]).authors(vec!["Ada".into()]).comments(vec!["Rename y".into()]).times(vec!["1h".into()]).on_resolve(move || said.set("resolved".into())))'
+checks = ["press text:@^RC_WORDS#1", "shows text:said:resolved"]
+demo = '''
+<ReviewComment path={sample.code_path} code={sample.code} marked={sample.code_marked} authors={sample.review_authors} comments={sample.review_comments} times={sample.review_times} />
+<ReviewComment path={sample.code_path} code={sample.code} marked={sample.code_marked} authors={sample.review_authors} comments={sample.review_comments} times={sample.review_times} variant="margin" />
+'''
+
+[[component]]
+number = "1169"
+name = "ReviewChecklist"
+doc = "a reviewer's checklist: a ring of how much is ticked, the points to check with a hint each, a note, and keys to approve once all are ticked or to ask for changes."
+props = [
+  "items: Vec<SharedString> # The points to check.",
+  "hints: Vec<SharedString> # A hint under each point.",
+  "variant: ReviewChecklistVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Approve(String) note # The review was approved with this note.", "Changes(String) note # Changes were asked for with this note."]
+body = '''
+let done = signal(Vec::<SharedString>::new());
+let note = signal(String::new());
+let all = move || props.items.with(|i| !i.is_empty() && done.with(|d| i.iter().all(|x| d.contains(x))));
+let share = move || props.items.with(|i| if i.is_empty() { 0.0 } else { done.with(|d| d.len()) as f64 * 100.0 / i.len() as f64 });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  progress_ring().label(copy::RL_DONE).value(Prop::bind(share)).format(copy::RL_FORMAT).size(Size::Small)
+  checkbox_group().label(copy::RL_LABEL).items(props.items).hints(props.hints).value(Prop::bind(move || done.get())).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ReviewChecklistVariant::List => CheckboxGroupVariant::List, ReviewChecklistVariant::Card => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| done.set(v.iter().map(|x| SharedString::from(x.clone())).collect()))
+  text_area().label(copy::RL_NOTE).placeholder(copy::RL_NOTE_HINT).max(500).on_change(move |v: &String| note.set(v.clone()))
+  stack().variant(StackVariant::Row)
+    button().label(copy::RL_CHANGES).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ReviewChecklistEvent::Changes(note.get())))
+    button().label(copy::RL_APPROVE).variant(ButtonVariant::Primary).size(Size::Small).disabled(Prop::bind(move || !all())).on_press(move || cx.emit(ReviewChecklistEvent::Approve(note.get())))
+'''
+probe = 'scroll().h(px(900.0)).child(review_checklist().items(vec!["Tests pass".into()]).hints(vec!["CI is green".into()]).on_approve(move |n: &String| said.set(format!("ok {}", n.len()).into())))'
+checks = ["press label:Tests pass", "press text:@^RL_APPROVE", "shows text:said:ok 0"]
+demo = '''
+<ReviewChecklist items={sample.review_points} hints={sample.review_hints} />
+<ReviewChecklist items={sample.review_points} hints={sample.review_hints} variant="card" />
+'''
+
+[[component]]
+number = "1170"
+name = "MergeBox"
+doc = "the merge gate of a pull request: whether it can merge, each check with its state, a box to delete the branch after, and a split key that merges by the chosen method."
+props = [
+  "checks: Vec<SharedString> # The checks.",
+  "states: Vec<u32> # Each check: 0 passed, 1 running, 2 failed.",
+  "invalid: bool # The branch conflicts with the base.",
+  "variant: MergeBoxVariant # Ruled or inset.",
+]
+variants = ["Ruled # A ruled panel.", "Inset # An inset panel."]
+events = ["Merge(u32, bool) method, delete # A merge was asked for: 0 merge, 1 squash, 2 rebase; and whether to delete the branch."]
+body = '''
+let method = signal(0u32);
+let drop = signal(true);
+let word = |s: &'static str, i: u32| SharedString::from(s.split(" | ").nth(i as usize).unwrap_or_default());
+let passing = move || props.states.with(|s| s.iter().filter(|x| **x == 0).count());
+let blocked = move || props.invalid.get() || props.states.with(|s| s.iter().any(|x| *x != 0));
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::MB_TITLE).meta(Prop::bind(move || SharedString::from(copy::MB_PASSING.replace("{n}", &passing().to_string()).replace("{total}", &props.states.with(|s| s.len()).to_string()))))
+  .variant(Prop::bind(move || match props.variant.get() { MergeBoxVariant::Ruled => PanelVariant::Ruled, MergeBoxVariant::Inset => PanelVariant::Inset }))
+  alert().action("").dismiss("")
+    .title(Prop::bind(move || word(copy::MB_VERDICTS, if props.invalid.get() { 2 } else if blocked() { 1 } else { 0 })))
+    .body(Prop::bind(move || word(copy::MB_VERDICT_BODIES, if props.invalid.get() { 2 } else if blocked() { 1 } else { 0 })))
+    .variant(Prop::bind(move || if props.invalid.get() { AlertVariant::Danger } else if blocked() { AlertVariant::Warning } else { AlertVariant::Success }))
+  list().label(copy::MB_CHECKS).items(props.checks).empty(copy::MB_NO_CHECKS).size(Size::Small)
+    .descriptions(Prop::bind(move || props.states.with(|s| s.iter().map(|x| word(copy::MB_STATES, (*x).min(2))).collect::<Vec<_>>())))
+  checkbox().label(copy::MB_DELETE).checked(Prop::bind(move || drop.get())).size(Size::Small).on_change(move |v: &bool| drop.set(*v))
+  split_button().items(split(copy::MB_METHODS)).more(copy::MB_MORE).variant(SplitButtonVariant::Primary).disabled(Prop::bind(blocked))
+    .label(Prop::bind(move || word(copy::MB_METHODS, method.get())))
+    .on_press(move || cx.emit(MergeBoxEvent::Merge(method.get(), drop.get())))
+    .on_select(move |i: &u32| method.set(*i))
+'''
+probe = 'scroll().h(px(900.0)).child(merge_box().checks(vec!["Build".into()]).states(vec![0]).on_merge(move |e: &ely_devtools::MergeBoxEvent| { let ely_devtools::MergeBoxEvent::Merge(m, d) = e; said.set(format!("merge {m} {d}").into()) }))'
+checks = ["shows text:@^MB_VERDICTS#0", "press text:@^MB_METHODS#0", "shows text:said:merge 0 true"]
+demo = '''
+<MergeBox checks={sample.check_names} states={sample.check_states} />
+<MergeBox checks={sample.check_names} states={sample.check_states} invalid={true} variant="inset" />
+'''
+
+[[component]]
+number = "1171"
+name = "ConflictResolver"
+doc = "one merge conflict: our side and theirs side by side, a choice to keep ours, theirs or both, the result in an editor that takes hand edits, and a key to mark it resolved."
+props = [
+  "path: SharedString # The conflicted file.",
+  "ours: Vec<SharedString> # Our lines.",
+  "theirs: Vec<SharedString> # Their lines.",
+  "variant: ConflictResolverVariant # Ruled or ink.",
+]
+variants = ["Ruled # A ruled panel.", "Ink # An ink panel."]
+events = ["Resolve(u32, String) choice, text # The conflict was marked resolved: 0 ours, 1 theirs, 2 both, 3 hand edit; and the result."]
+body = '''
+let pick = signal(0u32);
+let hand = signal(None::<String>);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let join = |v: Vec<SharedString>| v.iter().map(|l| l.to_string()).collect::<Vec<_>>().join("\n");
+let merged = move || hand.get().unwrap_or_else(|| match pick.get() { 0 => join(props.ours.get()), 1 => join(props.theirs.get()), _ => join(props.ours.get().into_iter().chain(props.theirs.get()).collect()) });
+'''
+tree = '''
+panel().title(props.path).meta(copy::CR_META)
+  .variant(Prop::bind(move || match props.variant.get() { ConflictResolverVariant::Ruled => PanelVariant::Ruled, ConflictResolverVariant::Ink => PanelVariant::Ink }))
+  diff_viewer().label(copy::CR_LABEL).titles(split(copy::CR_SIDES)).before(props.ours).after(props.theirs).counts(split(copy::CR_COUNTS)).modes(split(copy::CR_MODES)).variant(DiffViewerVariant::Split)
+  radio_group().label(copy::CR_KEEP).items(split(copy::CR_CHOICES)).value(Prop::bind(move || pick.get())).size(Size::Small).on_change(move |i: &u32| { hand.set(None); pick.set(*i) })
+  code_editor().label(copy::CR_RESULT).filename(props.path).labels(split(copy::CR_EDITOR_WORDS)).size(Size::Small).value(Prop::bind(move || SharedString::from(merged())))
+    .on_change(move |v: &String| hand.set(Some(v.clone())))
+  button().label(copy::CR_MARK).variant(ButtonVariant::Primary).size(Size::Small)
+    .on_press(move || cx.emit(ConflictResolverEvent::Resolve(if hand.with(|h| h.is_some()) { 3 } else { pick.get() }, merged())))
+'''
+probe = 'scroll().h(px(1200.0)).child(conflict_resolver().path("a.rs").ours(vec!["let x = 1;".into()]).theirs(vec!["let x = 2;".into()]).on_resolve(move |e: &ely_devtools::ConflictResolverEvent| { let ely_devtools::ConflictResolverEvent::Resolve(c, t) = e; said.set(format!("resolve {c} {}", t.lines().count()).into()) }))'
+checks = ["press label:@CR_CHOICES#2", "press text:@^CR_MARK", "shows text:said:resolve 2 2"]
+demo = '''
+<ConflictResolver path={sample.code_path} ours={sample.conflict_ours} theirs={sample.conflict_theirs} />
+<ConflictResolver path={sample.code_path} ours={sample.conflict_ours} theirs={sample.conflict_theirs} variant="ink" />
+'''
+
+[[component]]
+number = "1172"
+name = "IssueList"
+doc = "a repository's issues: a switch between open and closed with their counts, a key for a new issue, a find field, and the issues with their number and labels."
+props = [
+  "titles: Vec<SharedString> # Each issue's title.",
+  "numbers: Vec<u32> # Each issue's number.",
+  "tags: Vec<SharedString> # Each issue's labels, as one line.",
+  "closed: Vec<u32> # The indexes of the closed issues.",
+  "variant: IssueListVariant # Rows or an index.",
+]
+variants = ["Rows # Rows.", "Index # An index."]
+events = ["Open(u32) issue # An issue was opened: its index.", "New # A new issue was asked for."]
+body = '''
+let view = signal(0u32);
+let query = signal(String::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let shut = move |i: usize| props.closed.with(|c| c.contains(&(i as u32)));
+let keep = move || props.titles.with(|t| t.iter().enumerate().filter(|(i, x)| shut(*i) == (view.get() == 1) && query.with(|q| q.is_empty() || x.to_lowercase().contains(&q.to_lowercase()))).map(|(i, _)| i).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    segmented_nav().label(copy::IL_VIEWS).items(split(copy::IL_STATES)).current(Prop::bind(move || view.get())).size(Size::Small)
+      .counts(Prop::bind(move || props.titles.with(|t| { let c = props.closed.with(|c| c.len()); vec![SharedString::from((t.len() - c.min(t.len())).to_string()), SharedString::from(c.to_string())] })))
+      .on_change(move |i: &u32| view.set(*i))
+    button().label(copy::IL_NEW).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(IssueListEvent::New))
+  search_field().label(copy::IL_FIND).placeholder(copy::IL_FIND_HINT).clear(copy::IL_CLEAR).size(Size::Small).on_change(move |v: &String| query.set(v.clone()))
+  list().label(copy::IL_LABEL).empty(copy::IL_NONE).size(Size::Small)
+    .items(Prop::bind(move || props.titles.with(|t| keep().into_iter().map(|i| t[i].clone()).collect::<Vec<_>>())))
+    .descriptions(Prop::bind(move || props.numbers.with(|n| props.tags.with(|g| keep().into_iter().map(|i| SharedString::from(copy::IL_LINE.replace("{n}", &n.get(i).copied().unwrap_or(0).to_string()).replace("{labels}", &g.get(i).cloned().unwrap_or_default()))).collect::<Vec<_>>()))))
+    .variant(Prop::bind(move || match props.variant.get() { IssueListVariant::Rows => ListVariant::Rows, IssueListVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(IssueListEvent::Open(*at as u32)) } })
+'''
+probe = 'scroll().h(px(900.0)).child(issue_list().titles(vec!["Crash on load".into(), "Typo".into()]).numbers(vec![7, 8]).tags(vec!["bug".into(), "docs".into()]).closed(vec![1]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["hides text:/typo/i", "press text:CRASH ON LOAD", "shows text:said:open 0"]
+demo = '''
+<IssueList titles={sample.issue_titles} numbers={sample.issue_numbers} tags={sample.issue_tags} closed={sample.issue_closed} />
+<IssueList titles={sample.issue_titles} numbers={sample.issue_numbers} tags={sample.issue_tags} closed={sample.issue_closed} variant="index" />
+'''
+
+[[component]]
+number = "1173"
+name = "IssueDetail"
+doc = "one issue: its title and number with an open or closed badge, who it is assigned to, its labels and milestone, the report, the discussion, and a key to close or reopen it."
+props = [
+  "title: SharedString # The issue's title.",
+  "number: u32 # Its number.",
+  "report: SharedString # The opening report.",
+  "facts: Vec<SharedString> # Assignee, labels, milestone.",
+  "authors: Vec<SharedString> # Each comment's author.",
+  "comments: Vec<SharedString> # The comments, oldest first.",
+  "times: Vec<SharedString> # Each comment's time.",
+  "variant: IssueDetailVariant # Rows or cells for the facts.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+events = ["Toggle(bool) closed # The issue was closed or reopened.", "Reply(String) text # A comment was sent."]
+body = '''
+let shut = signal(false);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let word = |s: &'static str, b: bool| SharedString::from(s.split(" | ").nth(b as usize).unwrap_or_default());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(props.title).index(Prop::bind(move || SharedString::from(copy::ID_NUMBER.replace("{n}", &props.number.get().to_string())))).variant(HeadingVariant::Title)
+    badge().label(Prop::bind(move || word(copy::ID_STATES, shut.get()))).size(Size::Small).variant(Prop::bind(move || if shut.get() { BadgeVariant::Ink } else { BadgeVariant::Accent }))
+  description_list().title(copy::ID_ABOUT).terms(split(copy::ID_TERMS)).details(props.facts)
+    .variant(Prop::bind(move || match props.variant.get() { IssueDetailVariant::Rows => DescriptionListVariant::Rows, IssueDetailVariant::Cells => DescriptionListVariant::Cells }))
+  text().text(props.report)
+  comment_thread().label(copy::ID_THREAD).authors(props.authors).comments(props.comments).times(props.times).labels(split(copy::ID_WORDS)).variant(CommentThreadVariant::Thread)
+    .on_reply(move |t: &String| cx.emit(IssueDetailEvent::Reply(t.clone())))
+  button().variant(ButtonVariant::Outline).size(Size::Small).label(Prop::bind(move || word(copy::ID_TOGGLE, shut.get())))
+    .on_press(move || { shut.update(|s| *s = !*s); cx.emit(IssueDetailEvent::Toggle(shut.get())) })
+'''
+probe = 'scroll().h(px(1200.0)).child(issue_detail().title("Crash on load").number(7).report("It crashes.").facts(vec!["ada".into(), "bug".into(), "v2".into()]).on_toggle(move |b: &bool| said.set(format!("closed {b}").into())))'
+checks = ["press text:@^ID_TOGGLE#0", "shows text:said:closed true", "shows text:@^ID_STATES#1"]
+demo = '''
+<IssueDetail title={sample.issue_title} number={7} report={sample.issue_report} facts={sample.issue_facts} authors={sample.review_authors} comments={sample.review_comments} times={sample.review_times} />
+<IssueDetail title={sample.issue_title} number={7} report={sample.issue_report} facts={sample.issue_facts} authors={sample.review_authors} comments={sample.review_comments} times={sample.review_times} variant="cells" />
+'''
+
+[[component]]
+number = "1174"
+name = "LabelManager"
+doc = "a repository's labels: the labels as chips with remove keys, a field to add one, the swatch it will wear, and a line on how labels are used."
+props = [
+  "names: Vec<SharedString> # The labels.",
+  "variant: LabelManagerVariant # Outline, ink or accent chips.",
+]
+variants = ["Outline # Outlined chips.", "Ink # Ink chips.", "Accent # Accent chips."]
+events = ["Add(String, u32) name, color # A label was added with a swatch index.", "Remove(u32) label # A label was removed: its index."]
+body = '''
+let color = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  tag_input().label(copy::LM_LABEL).tags(props.names).add(copy::LM_ADD).placeholder(copy::LM_HINT).remove(copy::LM_REMOVE).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { LabelManagerVariant::Outline => TagInputVariant::Outline, LabelManagerVariant::Ink => TagInputVariant::Ink, LabelManagerVariant::Accent => TagInputVariant::Accent }))
+    .on_add(move |t: &String| cx.emit(LabelManagerEvent::Add(t.clone(), color.get())))
+    .on_remove(move |i: &u32| cx.emit(LabelManagerEvent::Remove(*i)))
+  color_swatch_picker().label(copy::LM_COLOR).names(split(copy::LM_SWATCHES)).value(Prop::bind(move || color.get())).variant(ColorSwatchPickerVariant::Strip).size(Size::Small).on_change(move |i: &u32| color.set(*i))
+  text().variant(TextVariant::Muted).text(copy::LM_NOTE)
+'''
+probe = 'label_manager().names(vec!["bug".into(), "docs".into()]).on_remove(move |i: &u32| said.set(format!("remove {i}").into()))'
+checks = ["press label:/docs$/", "shows text:said:remove 1"]
+demo = '''
+<LabelManager names={sample.label_names} />
+<LabelManager names={sample.label_names} variant="ink" />
+'''
+
+[[component]]
+number = "1175"
+name = "ContributorGraph"
+doc = "who commits and when: a switch for how many top contributors to show, their weekly commits as traces, and their avatars as a key to the full list."
+props = [
+  "people: Vec<SharedString> # The contributors, most commits first.",
+  "weeks: Vec<SharedString> # The week names.",
+  "commits: Vec<Vec<f64>> # Each contributor's commits per week.",
+  "variant: ContributorGraphVariant # Lines or areas.",
+]
+variants = ["Line # Lines.", "Area # Areas."]
+events = ["People # The full list was asked for."]
+body = '''
+let top = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let count = move || match top.get() { 0 => 3, 1 => 5, _ => usize::MAX };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::CO_SHOW).items(split(copy::CO_TOPS)).value(Prop::bind(move || top.get())).size(Size::Small).on_change(move |i: &u32| top.set(*i))
+  line_chart().label(copy::CO_LABEL).ticks(props.weeks).unit(copy::CO_UNIT)
+    .series(Prop::bind(move || props.people.with(|p| p.iter().take(count()).cloned().collect::<Vec<_>>())))
+    .values(Prop::bind(move || props.commits.with(|c| c.iter().take(count()).cloned().collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { ContributorGraphVariant::Line => LineChartVariant::Line, ContributorGraphVariant::Area => LineChartVariant::Area }))
+  avatar_group().names(props.people).label(copy::CO_PEOPLE).max(5).overflow(copy::CO_MORE).more(copy::CO_MORE_SAY).size(Size::Small).on_press(move || cx.emit(ContributorGraphEvent::People))
+'''
+probe = 'scroll().h(px(900.0)).child(contributor_graph().people(vec!["Ada".into()]).weeks(vec!["W1".into(), "W2".into()]).commits(vec![vec![3.0, 5.0]]).on_people(move || said.set("people".into())))'
+checks = ["press label:/: Ada$/", "shows text:said:people"]
+demo = '''
+<ContributorGraph people={sample.contributors} weeks={sample.weeks} commits={sample.contributor_commits} />
+<ContributorGraph people={sample.contributors} weeks={sample.weeks} commits={sample.contributor_commits} variant="area" />
+'''
+
+[[component]]
+number = "1176"
+name = "ReleaseNotes"
+doc = "what a release holds: a menu of versions, the release date and change count, the changes under sticky feature, fix and breaking bands, and the files to download."
+props = [
+  "versions: Vec<SharedString> # The releases, newest first.",
+  "dates: Vec<SharedString> # When each was released.",
+  "notes: Vec<SharedString> # The changes in the chosen release.",
+  "kinds: Vec<u32> # Each change's kind: 0 feature, 1 fix, 2 breaking.",
+  "assets: Vec<SharedString> # The files attached to it.",
+  "variant: ReleaseNotesVariant # Rows or cells for the facts.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+events = ["Version(u32) release # Another release was chosen.", "Download(u32) asset # A file was asked for."]
+body = '''
+let at = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let order = move || props.kinds.with(|k| { let mut o = (0..k.len()).collect::<Vec<_>>(); o.sort_by_key(|i| k[*i].min(2)); o });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  dropdown_menu().label(copy::RN_VERSION).items(props.versions).value(Prop::bind(move || at.get())).checked(copy::RN_CHECKED).variant(DropdownMenuVariant::Field).size(Size::Small)
+    .trigger(Prop::bind(move || props.versions.with(|v| v.get(at.get() as usize).cloned().unwrap_or_default())))
+    .on_change(move |i: &u32| { at.set(*i); cx.emit(ReleaseNotesEvent::Version(*i)) })
+  description_list().title("").terms(split(copy::RN_TERMS))
+    .details(Prop::bind(move || vec![props.dates.with(|d| d.get(at.get() as usize).cloned().unwrap_or_default()), SharedString::from(props.notes.with(|n| n.len()).to_string())]))
+    .variant(Prop::bind(move || match props.variant.get() { ReleaseNotesVariant::Rows => DescriptionListVariant::Rows, ReleaseNotesVariant::Cells => DescriptionListVariant::Cells }))
+  sticky_header().label(copy::RN_LABEL).sections(split(copy::RN_KINDS)).variant(StickyHeaderVariant::Rule)
+    .counts(Prop::bind(move || props.kinds.with(|k| (0..3).map(|n| k.iter().filter(|x| (**x).min(2) == n).count() as u32).collect::<Vec<_>>())))
+    .rows(Prop::bind(move || props.notes.with(|n| order().into_iter().map(|i| n.get(i).cloned().unwrap_or_default()).collect::<Vec<_>>())))
+  list().label(copy::RN_ASSETS).items(props.assets).empty(copy::RN_NO_ASSETS).variant(ListVariant::Index).size(Size::Small).on_select(move |i: &u32| cx.emit(ReleaseNotesEvent::Download(*i)))
+'''
+probe = 'scroll().h(px(1200.0)).child(release_notes().versions(vec!["v2.0".into(), "v1.9".into()]).dates(vec!["1 Dec".into(), "1 Nov".into()]).notes(vec!["Dark mode".into()]).kinds(vec![0]).assets(vec!["ely.zip".into()]).on_download(move |i: &u32| said.set(format!("get {i}").into())))'
+checks = ["press text:ELY.ZIP", "shows text:said:get 0"]
+demo = '''
+<ReleaseNotes versions={sample.release_tags} dates={sample.release_dates} notes={sample.release_changes} kinds={sample.release_kinds} assets={sample.release_assets} />
+<ReleaseNotes versions={sample.release_tags} dates={sample.release_dates} notes={sample.release_changes} kinds={sample.release_kinds} assets={sample.release_assets} variant="cells" />
+'''
+
+[[component]]
+number = "1177"
+name = "ReadmeRenderer"
+doc = "a README drawn as a page: the headings as a contents rail, then the text with headings, paragraphs, bullet lists and code blocks from its Markdown."
+props = [
+  "source: SharedString # The README in Markdown: # and ## headings, - bullets, fenced code, paragraphs.",
+  "variant: ReadmeRendererVariant # A rail or numbered contents.",
+]
+variants = ["Rail # A rail.", "Numbered # Numbered."]
+events = ["Jump(u32) heading # A heading was chosen from the contents."]
+body = '''
+let at = signal(0u32);
+let blocks = move || props.source.with(|src| { let mut out: Vec<(u8, String)> = Vec::new(); let mut code: Option<String> = None;
+    for l in src.lines() {
+        if l.starts_with("```") { match code.take() { Some(c) => out.push((3, c)), None => code = Some(String::new()) } continue }
+        if let Some(c) = code.as_mut() { if !c.is_empty() { c.push('\n') } c.push_str(l); continue }
+        if let Some(h) = l.strip_prefix("## ") { out.push((2, h.into())) } else if let Some(h) = l.strip_prefix("# ") { out.push((1, h.into())) }
+        else if let Some(x) = l.strip_prefix("- ") { match out.last_mut() { Some((4, last)) => { last.push('\n'); last.push_str(x) } _ => out.push((4, x.into())) } }
+        else if !l.trim().is_empty() { out.push((0, l.into())) }
+    }
+    out });
+let heads = move || blocks().into_iter().filter(|(k, _)| *k == 1 || *k == 2).collect::<Vec<_>>();
+let page = dynamic(move || stack().variant(StackVariant::Column).children(blocks().into_iter().map(|(k, t)| match k {
+    1 | 2 => heading().text(SharedString::from(t)).variant(if k == 1 { HeadingVariant::Title } else { HeadingVariant::Section }).into_element(),
+    3 => code_block().code(SharedString::from(t)).copy(copy::RR_COPY).variant(CodeBlockVariant::Panel).into_element(),
+    4 => list().label(copy::RR_LIST).empty(copy::RR_LIST).size(Size::Small).items(t.split('\n').map(|x| SharedString::from(x.to_string())).collect::<Vec<_>>()).into_element(),
+    _ => text().text(SharedString::from(t)).into_element(),
+})).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  table_of_contents().title(copy::RR_CONTENTS).label(copy::RR_HERE).current(Prop::bind(move || at.get()))
+    .headings(Prop::bind(move || heads().into_iter().map(|(_, t)| SharedString::from(t)).collect::<Vec<_>>()))
+    .levels(Prop::bind(move || heads().into_iter().map(|(k, _)| k as u32 - 1).collect::<Vec<_>>()))
+    .variant(Prop::bind(move || match props.variant.get() { ReadmeRendererVariant::Rail => TableOfContentsVariant::Rail, ReadmeRendererVariant::Numbered => TableOfContentsVariant::Numbered }))
+    .on_jump(move |i: &u32| { at.set(*i); cx.emit(ReadmeRendererEvent::Jump(*i)) })
+  page
+'''
+probe = 'scroll().h(px(1200.0)).child(readme_renderer().source("# Ely\nA kit.\n## Install\n- cargo add ely\n```\nnsh run\n```").on_jump(move |i: &u32| said.set(format!("jump {i}").into())))'
+checks = ["shows text:A kit.", "press text:/^install$/i >> nth=0", "shows text:said:jump 1"]
+demo = '''
+<ReadmeRenderer source={sample.readme} />
+<ReadmeRenderer source={sample.readme} variant="numbered" />
+'''

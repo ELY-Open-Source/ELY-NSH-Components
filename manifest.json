@@ -18472,10 +18472,18 @@
   "name": "RepoHeader",
   "zh": "仓库头部",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/repo_header.rs",
+  "dependencies": [
+   "0001",
+   "0003",
+   "0008",
+   "0059",
+   "0098",
+   "0108",
+   "0157"
+  ],
+  "demo": "gallery/demos/RepoHeader.tsx",
+  "test": "crates/ely-ui/tests/ui/repo_header.rs",
   "aliasOf": null
  },
  {
@@ -18483,10 +18491,15 @@
   "name": "FileTree",
   "zh": "文件树",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/file_tree.rs",
+  "dependencies": [
+   "0016",
+   "0059",
+   "0098",
+   "0144"
+  ],
+  "demo": "gallery/demos/FileTree.tsx",
+  "test": "crates/ely-ui/tests/ui/file_tree.rs",
   "aliasOf": null
  },
  {
@@ -18494,10 +18507,14 @@
   "name": "CodeViewer",
   "zh": "代码查看",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/code_viewer.rs",
+  "dependencies": [
+   "0064",
+   "0108",
+   "0285"
+  ],
+  "demo": "gallery/demos/CodeViewer.tsx",
+  "test": "crates/ely-ui/tests/ui/code_viewer.rs",
   "aliasOf": null
  },
  {
@@ -18505,10 +18522,14 @@
   "name": "BlameView",
   "zh": "逐行追溯",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/blame_view.rs",
+  "dependencies": [
+   "0059",
+   "0098",
+   "0299"
+  ],
+  "demo": "gallery/demos/BlameView.tsx",
+  "test": "crates/ely-ui/tests/ui/blame_view.rs",
   "aliasOf": null
  },
  {
@@ -18516,10 +18537,15 @@
   "name": "CommitList",
   "zh": "提交列表",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/commit_list.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0098",
+   "0151"
+  ],
+  "demo": "gallery/demos/CommitList.tsx",
+  "test": "crates/ely-ui/tests/ui/commit_list.rs",
   "aliasOf": null
  },
  {
@@ -18527,10 +18553,14 @@
   "name": "CommitGraph",
   "zh": "提交图",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/commit_graph.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0217"
+  ],
+  "demo": "gallery/demos/CommitGraph.tsx",
+  "test": "crates/ely-ui/tests/ui/commit_graph.rs",
   "aliasOf": null
  },
  {
@@ -18538,10 +18568,15 @@
   "name": "BranchSelector",
   "zh": "分支选择",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/branch_selector.rs",
+  "dependencies": [
+   "0001",
+   "0029",
+   "0033",
+   "0186"
+  ],
+  "demo": "gallery/demos/BranchSelector.tsx",
+  "test": "crates/ely-ui/tests/ui/branch_selector.rs",
   "aliasOf": null
  },
  {
@@ -18549,10 +18584,17 @@
   "name": "PullRequestCard",
   "zh": "PR 卡",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/pull_request_card.rs",
+  "dependencies": [
+   "0073",
+   "0077",
+   "0084",
+   "0089",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/PullRequestCard.tsx",
+  "test": "crates/ely-ui/tests/ui/pull_request_card.rs",
   "aliasOf": null
  },
  {
@@ -18560,10 +18602,15 @@
   "name": "PullRequestDiff",
   "zh": "PR 差异",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/pull_request_diff.rs",
+  "dependencies": [
+   "0041",
+   "0098",
+   "0159",
+   "0176"
+  ],
+  "demo": "gallery/demos/PullRequestDiff.tsx",
+  "test": "crates/ely-ui/tests/ui/pull_request_diff.rs",
   "aliasOf": null
  },
  {
@@ -18571,10 +18618,14 @@
   "name": "ReviewComment",
   "zh": "评审评论",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/review_comment.rs",
+  "dependencies": [
+   "0064",
+   "0108",
+   "0274"
+  ],
+  "demo": "gallery/demos/ReviewComment.tsx",
+  "test": "crates/ely-ui/tests/ui/review_comment.rs",
   "aliasOf": null
  },
  {
@@ -18582,10 +18633,16 @@
   "name": "ReviewChecklist",
   "zh": "评审清单",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/review_checklist.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0042",
+   "0078",
+   "0098"
+  ],
+  "demo": "gallery/demos/ReviewChecklist.tsx",
+  "test": "crates/ely-ui/tests/ui/review_checklist.rs",
   "aliasOf": null
  },
  {
@@ -18593,10 +18650,16 @@
   "name": "MergeBox",
   "zh": "合并框",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/merge_box.rs",
+  "dependencies": [
+   "0005",
+   "0041",
+   "0081",
+   "0108",
+   "0146"
+  ],
+  "demo": "gallery/demos/MergeBox.tsx",
+  "test": "crates/ely-ui/tests/ui/merge_box.rs",
   "aliasOf": null
  },
  {
@@ -18604,10 +18667,16 @@
   "name": "ConflictResolver",
   "zh": "冲突解决",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/conflict_resolver.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0108",
+   "0159",
+   "0257"
+  ],
+  "demo": "gallery/demos/ConflictResolver.tsx",
+  "test": "crates/ely-ui/tests/ui/conflict_resolver.rs",
   "aliasOf": null
  },
  {
@@ -18615,10 +18684,16 @@
   "name": "IssueList",
   "zh": "Issue 列表",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/issue_list.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0098",
+   "0146",
+   "0176"
+  ],
+  "demo": "gallery/demos/IssueList.tsx",
+  "test": "crates/ely-ui/tests/ui/issue_list.rs",
   "aliasOf": null
  },
  {
@@ -18626,10 +18701,18 @@
   "name": "IssueDetail",
   "zh": "Issue 详情",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/issue_detail.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0060",
+   "0073",
+   "0098",
+   "0148",
+   "0274"
+  ],
+  "demo": "gallery/demos/IssueDetail.tsx",
+  "test": "crates/ely-ui/tests/ui/issue_detail.rs",
   "aliasOf": null
  },
  {
@@ -18637,10 +18720,15 @@
   "name": "LabelManager",
   "zh": "标签管理",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/label_manager.rs",
+  "dependencies": [
+   "0025",
+   "0039",
+   "0059",
+   "0098"
+  ],
+  "demo": "gallery/demos/LabelManager.tsx",
+  "test": "crates/ely-ui/tests/ui/label_manager.rs",
   "aliasOf": null
  },
  {
@@ -18648,10 +18736,15 @@
   "name": "ContributorGraph",
   "zh": "贡献者图",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/contributor_graph.rs",
+  "dependencies": [
+   "0033",
+   "0089",
+   "0098",
+   "0211"
+  ],
+  "demo": "gallery/demos/ContributorGraph.tsx",
+  "test": "crates/ely-ui/tests/ui/contributor_graph.rs",
   "aliasOf": null
  },
  {
@@ -18659,10 +18752,16 @@
   "name": "ReleaseNotes",
   "zh": "发布说明",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/release_notes.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0148",
+   "0170",
+   "0299"
+  ],
+  "demo": "gallery/demos/ReleaseNotes.tsx",
+  "test": "crates/ely-ui/tests/ui/release_notes.rs",
   "aliasOf": null
  },
  {
@@ -18670,10 +18769,17 @@
   "name": "ReadmeRenderer",
   "zh": "README 渲染",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/readme_renderer.rs",
+  "dependencies": [
+   "0059",
+   "0060",
+   "0064",
+   "0098",
+   "0146",
+   "0177"
+  ],
+  "demo": "gallery/demos/ReadmeRenderer.tsx",
+  "test": "crates/ely-ui/tests/ui/readme_renderer.rs",
   "aliasOf": null
  },
  {
@@ -18681,10 +18787,14 @@
   "name": "PipelineGraph",
   "zh": "流水线图",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/pipeline_graph.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0172"
+  ],
+  "demo": "gallery/demos/PipelineGraph.tsx",
+  "test": "crates/ely-ui/tests/ui/pipeline_graph.rs",
   "aliasOf": null
  },
  {
@@ -18692,10 +18802,15 @@
   "name": "PipelineRunList",
   "zh": "运行列表",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/pipeline_run_list.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0141",
+   "0221"
+  ],
+  "demo": "gallery/demos/PipelineRunList.tsx",
+  "test": "crates/ely-ui/tests/ui/pipeline_run_list.rs",
   "aliasOf": null
  },
  {
@@ -18703,10 +18818,14 @@
   "name": "JobLogViewer",
   "zh": "任务日志",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/job_log_viewer.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0161"
+  ],
+  "demo": "gallery/demos/JobLogViewer.tsx",
+  "test": "crates/ely-ui/tests/ui/job_log_viewer.rs",
   "aliasOf": null
  },
  {
@@ -18714,10 +18833,14 @@
   "name": "StepDurationBar",
   "zh": "步骤耗时条",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/step_duration_bar.rs",
+  "dependencies": [
+   "0098",
+   "0156",
+   "0162"
+  ],
+  "demo": "gallery/demos/StepDurationBar.tsx",
+  "test": "crates/ely-ui/tests/ui/step_duration_bar.rs",
   "aliasOf": null
  },
  {
@@ -18725,10 +18848,15 @@
   "name": "BuildStatusBadge",
   "zh": "构建状态徽章",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/build_status_badge.rs",
+  "dependencies": [
+   "0066",
+   "0073",
+   "0075",
+   "0098"
+  ],
+  "demo": "gallery/demos/BuildStatusBadge.tsx",
+  "test": "crates/ely-ui/tests/ui/build_status_badge.rs",
   "aliasOf": null
  },
  {
@@ -18736,10 +18864,15 @@
   "name": "ArtifactList",
   "zh": "构建产物",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/artifact_list.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0098",
+   "0247"
+  ],
+  "demo": "gallery/demos/ArtifactList.tsx",
+  "test": "crates/ely-ui/tests/ui/artifact_list.rs",
   "aliasOf": null
  },
  {
@@ -18747,10 +18880,15 @@
   "name": "TestResultsTable",
   "zh": "测试结果表",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/test_results_table.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0176",
+   "0215"
+  ],
+  "demo": "gallery/demos/TestResultsTable.tsx",
+  "test": "crates/ely-ui/tests/ui/test_results_table.rs",
   "aliasOf": null
  },
  {
@@ -18758,10 +18896,15 @@
   "name": "FlakyTestList",
   "zh": "不稳定测试列表",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/flaky_test_list.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0197",
+   "0213"
+  ],
+  "demo": "gallery/demos/FlakyTestList.tsx",
+  "test": "crates/ely-ui/tests/ui/flaky_test_list.rs",
   "aliasOf": null
  },
  {
@@ -18769,10 +18912,15 @@
   "name": "CoverageReport",
   "zh": "覆盖率报告",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/coverage_report.rs",
+  "dependencies": [
+   "0098",
+   "0144",
+   "0156",
+   "0228"
+  ],
+  "demo": "gallery/demos/CoverageReport.tsx",
+  "test": "crates/ely-ui/tests/ui/coverage_report.rs",
   "aliasOf": null
  },
  {
@@ -18780,10 +18928,15 @@
   "name": "DeploymentTimeline",
   "zh": "部署时间线",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/deployment_timeline.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0148",
+   "0151"
+  ],
+  "demo": "gallery/demos/DeploymentTimeline.tsx",
+  "test": "crates/ely-ui/tests/ui/deployment_timeline.rs",
   "aliasOf": null
  },
  {
@@ -18791,10 +18944,16 @@
   "name": "EnvironmentCards",
   "zh": "环境卡",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/environment_cards.rs",
+  "dependencies": [
+   "0060",
+   "0075",
+   "0098",
+   "0109",
+   "0221"
+  ],
+  "demo": "gallery/demos/EnvironmentCards.tsx",
+  "test": "crates/ely-ui/tests/ui/environment_cards.rs",
   "aliasOf": null
  },
  {
@@ -18802,10 +18961,18 @@
   "name": "ApprovalGate",
   "zh": "审批关卡",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/approval_gate.rs",
+  "dependencies": [
+   "0004",
+   "0014",
+   "0078",
+   "0089",
+   "0098",
+   "0108",
+   "0148"
+  ],
+  "demo": "gallery/demos/ApprovalGate.tsx",
+  "test": "crates/ely-ui/tests/ui/approval_gate.rs",
   "aliasOf": null
  },
  {
@@ -18813,10 +18980,18 @@
   "name": "RollbackDialog",
   "zh": "回滚对话框",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/rollback_dialog.rs",
+  "dependencies": [
+   "0001",
+   "0009",
+   "0031",
+   "0059",
+   "0098",
+   "0181",
+   "0196"
+  ],
+  "demo": "gallery/demos/RollbackDialog.tsx",
+  "test": "crates/ely-ui/tests/ui/rollback_dialog.rs",
   "aliasOf": null
  },
  {
@@ -18824,10 +18999,16 @@
   "name": "CanaryProgress",
   "zh": "金丝雀进度",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/canary_progress.rs",
+  "dependencies": [
+   "0001",
+   "0077",
+   "0098",
+   "0118",
+   "0157"
+  ],
+  "demo": "gallery/demos/CanaryProgress.tsx",
+  "test": "crates/ely-ui/tests/ui/canary_progress.rs",
   "aliasOf": null
  },
  {
@@ -18835,10 +19016,17 @@
   "name": "SecretsManager",
   "zh": "密钥管理",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/secrets_manager.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0015",
+   "0098",
+   "0146",
+   "0197"
+  ],
+  "demo": "gallery/demos/SecretsManager.tsx",
+  "test": "crates/ely-ui/tests/ui/secrets_manager.rs",
   "aliasOf": null
  },
  {
@@ -18846,10 +19034,17 @@
   "name": "RunnerStatus",
   "zh": "Runner 状态",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/runner_status.rs",
+  "dependencies": [
+   "0033",
+   "0059",
+   "0075",
+   "0098",
+   "0157",
+   "0221"
+  ],
+  "demo": "gallery/demos/RunnerStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/runner_status.rs",
   "aliasOf": null
  },
  {
@@ -18857,10 +19052,15 @@
   "name": "CronScheduleEditor",
   "zh": "定时配置编辑",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/cron_schedule_editor.rs",
+  "dependencies": [
+   "0004",
+   "0072",
+   "0098",
+   "0297"
+  ],
+  "demo": "gallery/demos/CronScheduleEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/cron_schedule_editor.rs",
   "aliasOf": null
  },
  {
@@ -18868,10 +19068,15 @@
   "name": "WorkflowYamlEditor",
   "zh": "工作流 YAML 编辑",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/workflow_yaml_editor.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0126",
+   "0257"
+  ],
+  "demo": "gallery/demos/WorkflowYamlEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/workflow_yaml_editor.rs",
   "aliasOf": null
  },
  {
@@ -18879,10 +19084,14 @@
   "name": "DeployFrequencyChart",
   "zh": "部署频率图",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/deploy_frequency_chart.rs",
+  "dependencies": [
+   "0098",
+   "0156",
+   "0213"
+  ],
+  "demo": "gallery/demos/DeployFrequencyChart.tsx",
+  "test": "crates/ely-ui/tests/ui/deploy_frequency_chart.rs",
   "aliasOf": null
  },
  {
@@ -18890,10 +19099,16 @@
   "name": "MetricsExplorer",
   "zh": "指标浏览器",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/metrics_explorer.rs",
+  "dependencies": [
+   "0027",
+   "0033",
+   "0098",
+   "0157",
+   "0211"
+  ],
+  "demo": "gallery/demos/MetricsExplorer.tsx",
+  "test": "crates/ely-ui/tests/ui/metrics_explorer.rs",
   "aliasOf": null
  },
  {
@@ -18901,10 +19116,16 @@
   "name": "TimeSeriesPanel",
   "zh": "时序面板",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/time_series_panel.rs",
+  "dependencies": [
+   "0098",
+   "0108",
+   "0167",
+   "0211",
+   "0229"
+  ],
+  "demo": "gallery/demos/TimeSeriesPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/time_series_panel.rs",
   "aliasOf": null
  },
  {
@@ -18912,10 +19133,15 @@
   "name": "LogSearch",
   "zh": "日志检索",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/log_search.rs",
+  "dependencies": [
+   "0098",
+   "0131",
+   "0141",
+   "0213"
+  ],
+  "demo": "gallery/demos/LogSearch.tsx",
+  "test": "crates/ely-ui/tests/ui/log_search.rs",
   "aliasOf": null
  },
  {
@@ -18923,10 +19149,16 @@
   "name": "LogStream",
   "zh": "实时日志流",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/log_stream.rs",
+  "dependencies": [
+   "0033",
+   "0059",
+   "0085",
+   "0098",
+   "0161"
+  ],
+  "demo": "gallery/demos/LogStream.tsx",
+  "test": "crates/ely-ui/tests/ui/log_stream.rs",
   "aliasOf": null
  },
  {
@@ -18934,10 +19166,15 @@
   "name": "TraceWaterfall",
   "zh": "链路瀑布图",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/trace_waterfall.rs",
+  "dependencies": [
+   "0098",
+   "0148",
+   "0157",
+   "0162"
+  ],
+  "demo": "gallery/demos/TraceWaterfall.tsx",
+  "test": "crates/ely-ui/tests/ui/trace_waterfall.rs",
   "aliasOf": null
  },
  {
@@ -18945,10 +19182,17 @@
   "name": "SpanDetail",
   "zh": "Span 详情",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/span_detail.rs",
+  "dependencies": [
+   "0008",
+   "0060",
+   "0073",
+   "0098",
+   "0148",
+   "0160"
+  ],
+  "demo": "gallery/demos/SpanDetail.tsx",
+  "test": "crates/ely-ui/tests/ui/span_detail.rs",
   "aliasOf": null
  },
  {
@@ -18956,10 +19200,14 @@
   "name": "ServiceMap",
   "zh": "服务拓扑",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/service_map.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0226"
+  ],
+  "demo": "gallery/demos/ServiceMap.tsx",
+  "test": "crates/ely-ui/tests/ui/service_map.rs",
   "aliasOf": null
  },
  {
@@ -18967,10 +19215,16 @@
   "name": "ErrorGroupList",
   "zh": "错误分组列表",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/error_group_list.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0098",
+   "0109",
+   "0221"
+  ],
+  "demo": "gallery/demos/ErrorGroupList.tsx",
+  "test": "crates/ely-ui/tests/ui/error_group_list.rs",
   "aliasOf": null
  },
  {
@@ -18978,10 +19232,15 @@
   "name": "StackTraceView",
   "zh": "堆栈视图",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/stack_trace_view.rs",
+  "dependencies": [
+   "0033",
+   "0064",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/StackTraceView.tsx",
+  "test": "crates/ely-ui/tests/ui/stack_trace_view.rs",
   "aliasOf": null
  },
  {
@@ -18989,10 +19248,18 @@
   "name": "AlertRuleEditor",
   "zh": "告警规则编辑",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/alert_rule_editor.rs",
+  "dependencies": [
+   "0013",
+   "0027",
+   "0031",
+   "0033",
+   "0042",
+   "0049",
+   "0121"
+  ],
+  "demo": "gallery/demos/AlertRuleEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/alert_rule_editor.rs",
   "aliasOf": null
  },
  {
@@ -19000,10 +19267,15 @@
   "name": "AlertTimeline",
   "zh": "告警时间线",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/alert_timeline.rs",
+  "dependencies": [
+   "0098",
+   "0151",
+   "0157",
+   "0219"
+  ],
+  "demo": "gallery/demos/AlertTimeline.tsx",
+  "test": "crates/ely-ui/tests/ui/alert_timeline.rs",
   "aliasOf": null
  },
  {
@@ -19011,10 +19283,14 @@
   "name": "OnCallSchedule",
   "zh": "值班表",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/on_call_schedule.rs",
+  "dependencies": [
+   "0098",
+   "0206",
+   "0282"
+  ],
+  "demo": "gallery/demos/OnCallSchedule.tsx",
+  "test": "crates/ely-ui/tests/ui/on_call_schedule.rs",
   "aliasOf": null
  },
  {
@@ -19022,10 +19298,17 @@
   "name": "IncidentCommand",
   "zh": "故障指挥台",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/incident_command.rs",
+  "dependencies": [
+   "0009",
+   "0042",
+   "0073",
+   "0108",
+   "0148",
+   "0274"
+  ],
+  "demo": "gallery/demos/IncidentCommand.tsx",
+  "test": "crates/ely-ui/tests/ui/incident_command.rs",
   "aliasOf": null
  },
  {
@@ -19033,10 +19316,16 @@
   "name": "PostmortemTemplate",
   "zh": "复盘模板",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/postmortem_template.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0137",
+   "0172",
+   "0256"
+  ],
+  "demo": "gallery/demos/PostmortemTemplate.tsx",
+  "test": "crates/ely-ui/tests/ui/postmortem_template.rs",
   "aliasOf": null
  },
  {
@@ -19044,10 +19333,16 @@
   "name": "SloBurnChart",
   "zh": "SLO 消耗图",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/slo_burn_chart.rs",
+  "dependencies": [
+   "0081",
+   "0098",
+   "0156",
+   "0211",
+   "0228"
+  ],
+  "demo": "gallery/demos/SloBurnChart.tsx",
+  "test": "crates/ely-ui/tests/ui/slo_burn_chart.rs",
   "aliasOf": null
  },
  {
@@ -19055,10 +19350,16 @@
   "name": "UptimeBars",
   "zh": "可用性条",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/uptime_bars.rs",
+  "dependencies": [
+   "0033",
+   "0059",
+   "0073",
+   "0098",
+   "0221"
+  ],
+  "demo": "gallery/demos/UptimeBars.tsx",
+  "test": "crates/ely-ui/tests/ui/uptime_bars.rs",
   "aliasOf": null
  },
  {
@@ -19066,10 +19367,15 @@
   "name": "FlameGraph",
   "zh": "火焰图",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/flame_graph.rs",
+  "dependencies": [
+   "0098",
+   "0111",
+   "0146",
+   "0225"
+  ],
+  "demo": "gallery/demos/FlameGraph.tsx",
+  "test": "crates/ely-ui/tests/ui/flame_graph.rs",
   "aliasOf": null
  },
  {
@@ -19077,10 +19383,16 @@
   "name": "ProfilerTimeline",
   "zh": "性能剖析时间线",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/profiler_timeline.rs",
+  "dependencies": [
+   "0059",
+   "0098",
+   "0148",
+   "0213",
+   "0242"
+  ],
+  "demo": "gallery/demos/ProfilerTimeline.tsx",
+  "test": "crates/ely-ui/tests/ui/profiler_timeline.rs",
   "aliasOf": null
  },
  {
@@ -19088,10 +19400,14 @@
   "name": "RumVitals",
   "zh": "前端性能指标",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/rum_vitals.rs",
+  "dependencies": [
+   "0098",
+   "0156",
+   "0223"
+  ],
+  "demo": "gallery/demos/RumVitals.tsx",
+  "test": "crates/ely-ui/tests/ui/rum_vitals.rs",
   "aliasOf": null
  },
  {
@@ -19099,10 +19415,18 @@
   "name": "ApiRequestBuilder",
   "zh": "API 请求构建",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/api_request_builder.rs",
+  "dependencies": [
+   "0010",
+   "0013",
+   "0014",
+   "0098",
+   "0136",
+   "0170",
+   "0176"
+  ],
+  "demo": "gallery/demos/ApiRequestBuilder.tsx",
+  "test": "crates/ely-ui/tests/ui/api_request_builder.rs",
   "aliasOf": null
  },
  {
@@ -19110,10 +19434,17 @@
   "name": "ResponseViewer",
   "zh": "响应查看",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/response_viewer.rs",
+  "dependencies": [
+   "0033",
+   "0073",
+   "0098",
+   "0148",
+   "0157",
+   "0160"
+  ],
+  "demo": "gallery/demos/ResponseViewer.tsx",
+  "test": "crates/ely-ui/tests/ui/response_viewer.rs",
   "aliasOf": null
  },
  {
@@ -19121,10 +19452,15 @@
   "name": "EndpointList",
   "zh": "接口列表",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/endpoint_list.rs",
+  "dependencies": [
+   "0016",
+   "0059",
+   "0098",
+   "0299"
+  ],
+  "demo": "gallery/demos/EndpointList.tsx",
+  "test": "crates/ely-ui/tests/ui/endpoint_list.rs",
   "aliasOf": null
  },
  {
@@ -19132,10 +19468,14 @@
   "name": "SchemaExplorer",
   "zh": "Schema 浏览",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/schema_explorer.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0146"
+  ],
+  "demo": "gallery/demos/SchemaExplorer.tsx",
+  "test": "crates/ely-ui/tests/ui/schema_explorer.rs",
   "aliasOf": null
  },
  {
@@ -19143,10 +19483,16 @@
   "name": "OpenApiDocs",
   "zh": "OpenAPI 文档",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/open_api_docs.rs",
+  "dependencies": [
+   "0059",
+   "0060",
+   "0064",
+   "0098",
+   "0164"
+  ],
+  "demo": "gallery/demos/OpenApiDocs.tsx",
+  "test": "crates/ely-ui/tests/ui/open_api_docs.rs",
   "aliasOf": null
  },
  {
@@ -19154,10 +19500,16 @@
   "name": "GraphqlPlayground",
   "zh": "GraphQL 调试台",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/graphql_playground.rs",
+  "dependencies": [
+   "0010",
+   "0098",
+   "0160",
+   "0170",
+   "0257"
+  ],
+  "demo": "gallery/demos/GraphqlPlayground.tsx",
+  "test": "crates/ely-ui/tests/ui/graphql_playground.rs",
   "aliasOf": null
  },
  {
@@ -19165,10 +19517,15 @@
   "name": "SdkSnippetTabs",
   "zh": "SDK 代码片段",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/sdk_snippet_tabs.rs",
+  "dependencies": [
+   "0033",
+   "0063",
+   "0064",
+   "0098"
+  ],
+  "demo": "gallery/demos/SdkSnippetTabs.tsx",
+  "test": "crates/ely-ui/tests/ui/sdk_snippet_tabs.rs",
   "aliasOf": null
  },
  {
@@ -19176,10 +19533,15 @@
   "name": "RateLimitPanel",
   "zh": "限流面板",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/rate_limit_panel.rs",
+  "dependencies": [
+   "0098",
+   "0148",
+   "0211",
+   "0228"
+  ],
+  "demo": "gallery/demos/RateLimitPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/rate_limit_panel.rs",
   "aliasOf": null
  },
  {
@@ -19187,10 +19549,16 @@
   "name": "SqlEditor",
   "zh": "SQL 编辑器",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/sql_editor.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0170",
+   "0257",
+   "0285"
+  ],
+  "demo": "gallery/demos/SqlEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/sql_editor.rs",
   "aliasOf": null
  },
  {
@@ -19198,10 +19566,16 @@
   "name": "QueryResultGrid",
   "zh": "查询结果网格",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/query_result_grid.rs",
+  "dependencies": [
+   "0008",
+   "0059",
+   "0098",
+   "0112",
+   "0141"
+  ],
+  "demo": "gallery/demos/QueryResultGrid.tsx",
+  "test": "crates/ely-ui/tests/ui/query_result_grid.rs",
   "aliasOf": null
  },
  {
@@ -19209,10 +19583,14 @@
   "name": "TableBrowser",
   "zh": "表浏览",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/table_browser.rs",
+  "dependencies": [
+   "0098",
+   "0143",
+   "0146"
+  ],
+  "demo": "gallery/demos/TableBrowser.tsx",
+  "test": "crates/ely-ui/tests/ui/table_browser.rs",
   "aliasOf": null
  },
  {
@@ -19220,10 +19598,15 @@
   "name": "ErDiagram",
   "zh": "ER 图",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/er_diagram.rs",
+  "dependencies": [
+   "0098",
+   "0109",
+   "0146",
+   "0148"
+  ],
+  "demo": "gallery/demos/ErDiagram.tsx",
+  "test": "crates/ely-ui/tests/ui/er_diagram.rs",
   "aliasOf": null
  },
  {
@@ -19231,10 +19614,15 @@
   "name": "MigrationList",
   "zh": "迁移列表",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/migration_list.rs",
+  "dependencies": [
+   "0004",
+   "0073",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/MigrationList.tsx",
+  "test": "crates/ely-ui/tests/ui/migration_list.rs",
   "aliasOf": null
  },
  {
@@ -19242,10 +19630,15 @@
   "name": "QueryPlanView",
   "zh": "执行计划",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/query_plan_view.rs",
+  "dependencies": [
+   "0098",
+   "0144",
+   "0196",
+   "0225"
+  ],
+  "demo": "gallery/demos/QueryPlanView.tsx",
+  "test": "crates/ely-ui/tests/ui/query_plan_view.rs",
   "aliasOf": null
  },
  {
@@ -19253,10 +19646,15 @@
   "name": "SlowQueryList",
   "zh": "慢查询列表",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/slow_query_list.rs",
+  "dependencies": [
+   "0033",
+   "0064",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/SlowQueryList.tsx",
+  "test": "crates/ely-ui/tests/ui/slow_query_list.rs",
   "aliasOf": null
  },
  {
@@ -19264,10 +19662,19 @@
   "name": "ConnectionManager",
   "zh": "连接管理",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/connection_manager.rs",
+  "dependencies": [
+   "0001",
+   "0010",
+   "0013",
+   "0059",
+   "0075",
+   "0098",
+   "0103",
+   "0108"
+  ],
+  "demo": "gallery/demos/ConnectionManager.tsx",
+  "test": "crates/ely-ui/tests/ui/connection_manager.rs",
   "aliasOf": null
  },
  {
@@ -19275,10 +19682,15 @@
   "name": "IndexAdvisor",
   "zh": "索引建议",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/index_advisor.rs",
+  "dependencies": [
+   "0063",
+   "0098",
+   "0109",
+   "0157"
+  ],
+  "demo": "gallery/demos/IndexAdvisor.tsx",
+  "test": "crates/ely-ui/tests/ui/index_advisor.rs",
   "aliasOf": null
  },
  {
@@ -19286,10 +19698,16 @@
   "name": "BackupRestore",
   "zh": "备份恢复",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/backup_restore.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0098",
+   "0151",
+   "0182"
+  ],
+  "demo": "gallery/demos/BackupRestore.tsx",
+  "test": "crates/ely-ui/tests/ui/backup_restore.rs",
   "aliasOf": null
  },
  {
@@ -19297,10 +19715,16 @@
   "name": "DataSeeder",
   "zh": "测试数据生成",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/data_seeder.rs",
+  "dependencies": [
+   "0027",
+   "0042",
+   "0049",
+   "0077",
+   "0121"
+  ],
+  "demo": "gallery/demos/DataSeeder.tsx",
+  "test": "crates/ely-ui/tests/ui/data_seeder.rs",
   "aliasOf": null
  },
  {
@@ -19308,10 +19732,16 @@
   "name": "ResourceList",
   "zh": "资源列表",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/resource_list.rs",
+  "dependencies": [
+   "0016",
+   "0034",
+   "0059",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/ResourceList.tsx",
+  "test": "crates/ely-ui/tests/ui/resource_list.rs",
   "aliasOf": null
  },
  {
@@ -19319,10 +19749,18 @@
   "name": "ResourceDetail",
   "zh": "资源详情",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/resource_detail.rs",
+  "dependencies": [
+   "0005",
+   "0060",
+   "0073",
+   "0098",
+   "0148",
+   "0151",
+   "0176"
+  ],
+  "demo": "gallery/demos/ResourceDetail.tsx",
+  "test": "crates/ely-ui/tests/ui/resource_detail.rs",
   "aliasOf": null
  },
  {
@@ -19330,10 +19768,16 @@
   "name": "InstanceCard",
   "zh": "实例卡",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/instance_card.rs",
+  "dependencies": [
+   "0005",
+   "0075",
+   "0109",
+   "0157",
+   "0221"
+  ],
+  "demo": "gallery/demos/InstanceCard.tsx",
+  "test": "crates/ely-ui/tests/ui/instance_card.rs",
   "aliasOf": null
  },
  {
@@ -19341,10 +19785,15 @@
   "name": "ClusterOverview",
   "zh": "集群概览",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/cluster_overview.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0219",
+   "0228"
+  ],
+  "demo": "gallery/demos/ClusterOverview.tsx",
+  "test": "crates/ely-ui/tests/ui/cluster_overview.rs",
   "aliasOf": null
  },
  {
@@ -19352,10 +19801,16 @@
   "name": "PodTable",
   "zh": "Pod 表",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/pod_table.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0141",
+   "0157",
+   "0197"
+  ],
+  "demo": "gallery/demos/PodTable.tsx",
+  "test": "crates/ely-ui/tests/ui/pod_table.rs",
   "aliasOf": null
  },
  {
@@ -19363,10 +19818,17 @@
   "name": "NodePoolPanel",
   "zh": "节点池面板",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/node_pool_panel.rs",
+  "dependencies": [
+   "0001",
+   "0043",
+   "0049",
+   "0051",
+   "0108",
+   "0146"
+  ],
+  "demo": "gallery/demos/NodePoolPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/node_pool_panel.rs",
   "aliasOf": null
  },
  {
@@ -19374,10 +19836,15 @@
   "name": "ContainerLogs",
   "zh": "容器日志",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/container_logs.rs",
+  "dependencies": [
+   "0008",
+   "0027",
+   "0098",
+   "0161"
+  ],
+  "demo": "gallery/demos/ContainerLogs.tsx",
+  "test": "crates/ely-ui/tests/ui/container_logs.rs",
   "aliasOf": null
  },
  {
@@ -19385,10 +19852,16 @@
   "name": "ScaleControl",
   "zh": "扩缩容控制",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/scale_control.rs",
+  "dependencies": [
+   "0004",
+   "0010",
+   "0051",
+   "0098",
+   "0317"
+  ],
+  "demo": "gallery/demos/ScaleControl.tsx",
+  "test": "crates/ely-ui/tests/ui/scale_control.rs",
   "aliasOf": null
  },
  {
@@ -19396,10 +19869,17 @@
   "name": "DnsRecordTable",
   "zh": "DNS 记录表",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/dns_record_table.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0033",
+   "0060",
+   "0098",
+   "0143"
+  ],
+  "demo": "gallery/demos/DnsRecordTable.tsx",
+  "test": "crates/ely-ui/tests/ui/dns_record_table.rs",
   "aliasOf": null
  },
  {
@@ -19407,10 +19887,16 @@
   "name": "CertificateList",
   "zh": "证书列表",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/certificate_list.rs",
+  "dependencies": [
+   "0001",
+   "0073",
+   "0081",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/CertificateList.tsx",
+  "test": "crates/ely-ui/tests/ui/certificate_list.rs",
   "aliasOf": null
  },
  {
@@ -19418,10 +19904,16 @@
   "name": "LoadBalancerConfig",
   "zh": "负载均衡配置",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/load_balancer_config.rs",
+  "dependencies": [
+   "0013",
+   "0031",
+   "0049",
+   "0121",
+   "0137"
+  ],
+  "demo": "gallery/demos/LoadBalancerConfig.tsx",
+  "test": "crates/ely-ui/tests/ui/load_balancer_config.rs",
   "aliasOf": null
  },
  {
@@ -19429,10 +19921,16 @@
   "name": "StorageBucketBrowser",
   "zh": "存储桶浏览",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/storage_bucket_browser.rs",
+  "dependencies": [
+   "0001",
+   "0027",
+   "0098",
+   "0250",
+   "0322"
+  ],
+  "demo": "gallery/demos/StorageBucketBrowser.tsx",
+  "test": "crates/ely-ui/tests/ui/storage_bucket_browser.rs",
   "aliasOf": null
  },
  {
@@ -19440,10 +19938,16 @@
   "name": "CostExplorer",
   "zh": "成本分析",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/cost_explorer.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0156",
+   "0213",
+   "0215"
+  ],
+  "demo": "gallery/demos/CostExplorer.tsx",
+  "test": "crates/ely-ui/tests/ui/cost_explorer.rs",
   "aliasOf": null
  },
  {
@@ -19451,10 +19955,15 @@
   "name": "RegionSelector",
   "zh": "区域选择",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/region_selector.rs",
+  "dependencies": [
+   "0033",
+   "0035",
+   "0059",
+   "0098"
+  ],
+  "demo": "gallery/demos/RegionSelector.tsx",
+  "test": "crates/ely-ui/tests/ui/region_selector.rs",
   "aliasOf": null
  },
  {
@@ -19462,10 +19971,17 @@
   "name": "IamPolicyEditor",
   "zh": "IAM 策略编辑",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/iam_policy_editor.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0033",
+   "0038",
+   "0064",
+   "0098"
+  ],
+  "demo": "gallery/demos/IamPolicyEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/iam_policy_editor.rs",
   "aliasOf": null
  },
  {
@@ -19473,10 +19989,15 @@
   "name": "NetworkTopology",
   "zh": "网络拓扑",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/network_topology.rs",
+  "dependencies": [
+   "0098",
+   "0144",
+   "0148",
+   "0157"
+  ],
+  "demo": "gallery/demos/NetworkTopology.tsx",
+  "test": "crates/ely-ui/tests/ui/network_topology.rs",
   "aliasOf": null
  },
  {
@@ -19484,10 +20005,17 @@
   "name": "FirewallRules",
   "zh": "防火墙规则",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/firewall_rules.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0031",
+   "0033",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/FirewallRules.tsx",
+  "test": "crates/ely-ui/tests/ui/firewall_rules.rs",
   "aliasOf": null
  },
  {
@@ -19495,10 +20023,17 @@
   "name": "TerraformPlanDiff",
   "zh": "Terraform 变更",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/terraform_plan_diff.rs",
+  "dependencies": [
+   "0009",
+   "0098",
+   "0146",
+   "0157",
+   "0159",
+   "0196"
+  ],
+  "demo": "gallery/demos/TerraformPlanDiff.tsx",
+  "test": "crates/ely-ui/tests/ui/terraform_plan_diff.rs",
   "aliasOf": null
  },
  {
@@ -19506,10 +20041,16 @@
   "name": "QuotaUsage",
   "zh": "配额用量",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/quota_usage.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0060",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/QuotaUsage.tsx",
+  "test": "crates/ely-ui/tests/ui/quota_usage.rs",
   "aliasOf": null
  },
  {
@@ -19517,10 +20058,14 @@
   "name": "EditorTabs",
   "zh": "编辑器标签",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/editor_tabs.rs",
+  "dependencies": [
+   "0059",
+   "0098",
+   "0288"
+  ],
+  "demo": "gallery/demos/EditorTabs.tsx",
+  "test": "crates/ely-ui/tests/ui/editor_tabs.rs",
   "aliasOf": null
  },
  {
@@ -19528,10 +20073,15 @@
   "name": "EditorGutter",
   "zh": "编辑器行号栏",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/editor_gutter.rs",
+  "dependencies": [
+   "0002",
+   "0063",
+   "0073",
+   "0098"
+  ],
+  "demo": "gallery/demos/EditorGutter.tsx",
+  "test": "crates/ely-ui/tests/ui/editor_gutter.rs",
   "aliasOf": null
  },
  {
@@ -19539,10 +20089,15 @@
   "name": "CodeMinimap",
   "zh": "代码缩略图",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/code_minimap.rs",
+  "dependencies": [
+   "0051",
+   "0064",
+   "0098",
+   "0221"
+  ],
+  "demo": "gallery/demos/CodeMinimap.tsx",
+  "test": "crates/ely-ui/tests/ui/code_minimap.rs",
   "aliasOf": null
  },
  {
@@ -19550,10 +20105,15 @@
   "name": "ProblemsPanel",
   "zh": "问题面板",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/problems_panel.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0157",
+   "0299"
+  ],
+  "demo": "gallery/demos/ProblemsPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/problems_panel.rs",
   "aliasOf": null
  },
  {
@@ -19561,10 +20121,14 @@
   "name": "OutlinePanel",
   "zh": "大纲面板",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/outline_panel.rs",
+  "dependencies": [
+   "0034",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/OutlinePanel.tsx",
+  "test": "crates/ely-ui/tests/ui/outline_panel.rs",
   "aliasOf": null
  },
  {
@@ -19572,10 +20136,17 @@
   "name": "SearchPanel",
   "zh": "全局搜索",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/search_panel.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0034",
+   "0059",
+   "0069",
+   "0098"
+  ],
+  "demo": "gallery/demos/SearchPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/search_panel.rs",
   "aliasOf": null
  },
  {
@@ -19583,10 +20154,15 @@
   "name": "ReplacePreview",
   "zh": "替换预览",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/replace_preview.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0098",
+   "0159"
+  ],
+  "demo": "gallery/demos/ReplacePreview.tsx",
+  "test": "crates/ely-ui/tests/ui/replace_preview.rs",
   "aliasOf": null
  },
  {
@@ -19594,10 +20170,17 @@
   "name": "GitPanel",
   "zh": "Git 面板",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/git_panel.rs",
+  "dependencies": [
+   "0005",
+   "0014",
+   "0042",
+   "0059",
+   "0073",
+   "0098"
+  ],
+  "demo": "gallery/demos/GitPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/git_panel.rs",
   "aliasOf": null
  },
  {
@@ -19605,10 +20188,15 @@
   "name": "DebugToolbar",
   "zh": "调试工具栏",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/debug_toolbar.rs",
+  "dependencies": [
+   "0059",
+   "0075",
+   "0098",
+   "0175"
+  ],
+  "demo": "gallery/demos/DebugToolbar.tsx",
+  "test": "crates/ely-ui/tests/ui/debug_toolbar.rs",
   "aliasOf": null
  },
  {
@@ -19616,10 +20204,15 @@
   "name": "BreakpointList",
   "zh": "断点列表",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/breakpoint_list.rs",
+  "dependencies": [
+   "0042",
+   "0043",
+   "0098",
+   "0197"
+  ],
+  "demo": "gallery/demos/BreakpointList.tsx",
+  "test": "crates/ely-ui/tests/ui/breakpoint_list.rs",
   "aliasOf": null
  },
  {
@@ -19627,10 +20220,14 @@
   "name": "VariablesInspector",
   "zh": "变量查看",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/variables_inspector.rs",
+  "dependencies": [
+   "0059",
+   "0098",
+   "0289"
+  ],
+  "demo": "gallery/demos/VariablesInspector.tsx",
+  "test": "crates/ely-ui/tests/ui/variables_inspector.rs",
   "aliasOf": null
  },
  {
@@ -19638,10 +20235,15 @@
   "name": "CallStackPanel",
   "zh": "调用栈",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/call_stack_panel.rs",
+  "dependencies": [
+   "0027",
+   "0098",
+   "0146",
+   "0148"
+  ],
+  "demo": "gallery/demos/CallStackPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/call_stack_panel.rs",
   "aliasOf": null
  },
  {
@@ -19649,10 +20251,15 @@
   "name": "TerminalTabs",
   "zh": "终端标签",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/terminal_tabs.rs",
+  "dependencies": [
+   "0002",
+   "0098",
+   "0176",
+   "0268"
+  ],
+  "demo": "gallery/demos/TerminalTabs.tsx",
+  "test": "crates/ely-ui/tests/ui/terminal_tabs.rs",
   "aliasOf": null
  },
  {
@@ -19660,10 +20267,15 @@
   "name": "TerminalSplit",
   "zh": "终端分屏",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/terminal_split.rs",
+  "dependencies": [
+   "0033",
+   "0060",
+   "0098",
+   "0268"
+  ],
+  "demo": "gallery/demos/TerminalSplit.tsx",
+  "test": "crates/ely-ui/tests/ui/terminal_split.rs",
   "aliasOf": null
  },
  {
@@ -19671,10 +20283,16 @@
   "name": "CommandHistory",
   "zh": "命令历史",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/command_history.rs",
+  "dependencies": [
+   "0001",
+   "0008",
+   "0016",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/CommandHistory.tsx",
+  "test": "crates/ely-ui/tests/ui/command_history.rs",
   "aliasOf": null
  },
  {
@@ -19682,10 +20300,16 @@
   "name": "AiCompletionGhost",
   "zh": "AI 补全提示",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/ai_completion_ghost.rs",
+  "dependencies": [
+   "0004",
+   "0059",
+   "0063",
+   "0065",
+   "0098"
+  ],
+  "demo": "gallery/demos/AiCompletionGhost.tsx",
+  "test": "crates/ely-ui/tests/ui/ai_completion_ghost.rs",
   "aliasOf": null
  },
  {
@@ -19693,10 +20317,16 @@
   "name": "AiChatSidebar",
   "zh": "AI 对话侧栏",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/ai_chat_sidebar.rs",
+  "dependencies": [
+   "0034",
+   "0060",
+   "0098",
+   "0269",
+   "0271"
+  ],
+  "demo": "gallery/demos/AiChatSidebar.tsx",
+  "test": "crates/ely-ui/tests/ui/ai_chat_sidebar.rs",
   "aliasOf": null
  },
  {
@@ -19704,10 +20334,14 @@
   "name": "ExtensionCard",
   "zh": "扩展卡",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/extension_card.rs",
+  "dependencies": [
+   "0054",
+   "0059",
+   "0109"
+  ],
+  "demo": "gallery/demos/ExtensionCard.tsx",
+  "test": "crates/ely-ui/tests/ui/extension_card.rs",
   "aliasOf": null
  },
  {
@@ -19715,10 +20349,17 @@
   "name": "KeybindingEditor",
   "zh": "快捷键编辑",
   "domain": "开发者工具",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-devtools/src/keybinding_editor.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0016",
+   "0065",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/KeybindingEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/keybinding_editor.rs",
   "aliasOf": null
  },
  {
