@@ -1,0 +1,562 @@
+# 智能家居 · 设备控制 1501–1519
+
+[[component]]
+number = "1501"
+name = "LightControl"
+doc = "one light: a power key with its state, and the brightness to drag."
+props = [
+  "name: SharedString # The light's name.",
+  "checked: bool # The light is on.",
+  "level: f64 # The brightness, 1 to 100.",
+  "variant: LightControlVariant # A bar or stepped rail.",
+]
+variants = ["Bar # A bar.", "Steps # A stepped rail."]
+events = ["Power(bool) on # The light was switched.", "Level(f64) percent # The brightness moved."]
+tree = '''
+stack().variant(StackVariant::Column)
+  power_toggle().label(props.name).on(copy::LC_ON).off(copy::LC_OFF).checked(props.checked).on_change(move |v: &bool| cx.emit(LightControlEvent::Power(*v)))
+  slider().label(copy::LC_LEVEL).format(copy::LC_PERCENT).value(Prop::bind(move || vec![props.level.get()])).range(NumberRange::new(1.0, 100.0, 1.0)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { LightControlVariant::Bar => SliderVariant::Bar, LightControlVariant::Steps => SliderVariant::Steps }))
+    .on_change(move |v: &Vec<f64>| cx.emit(LightControlEvent::Level(v.first().copied().unwrap_or(0.0))))
+'''
+probe = 'scroll().h(px(1600.0)).child(light_control().name("Desk lamp").level(60.0).on_power(move |v: &bool| said.set(format!("power {v}").into())))'
+checks = ["press label:/desk lamp/i", "shows text:said:power true"]
+demo = '''
+<LightControl name="Kitchen pendants" checked level={70} />
+<LightControl name="Hallway" level={30} variant="steps" />
+'''
+
+[[component]]
+number = "1502"
+name = "DimmerSlider"
+doc = "a wall dimmer: a tall slider for the level, and a row of lamps that fill with it."
+props = [
+  "name: SharedString # The light it dims.",
+  "level: f64 # The level, 0 to 100.",
+  "variant: DimmerSliderVariant # Block or dot lamps.",
+]
+variants = ["Block # Block lamps.", "Dot # Dot lamps."]
+events = ["Change(f64) percent # The level moved."]
+body = '''
+let level = signal(props.level.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  slider().label(props.name).format(copy::DS_PERCENT).value(Prop::bind(move || vec![level.get()])).range(NumberRange::new(0.0, 100.0, 1.0)).variant(SliderVariant::Vertical)
+    .on_change(move |v: &Vec<f64>| { let x = v.first().copied().unwrap_or(0.0); level.set(x); cx.emit(DimmerSliderEvent::Change(x)) })
+  led_bar().label(copy::DS_LAMPS).value(Prop::bind(move || (level.get() / 100.0) as f32)).readout(copy::DS_PERCENT).segments(10)
+    .variant(Prop::bind(move || match props.variant.get() { DimmerSliderVariant::Block => LedBarVariant::Block, DimmerSliderVariant::Dot => LedBarVariant::Dot }))
+'''
+probe = 'scroll().h(px(1600.0)).child(dimmer_slider().name("Lounge").level(40.0))'
+checks = ["shows label:/lounge/i"]
+demo = '''
+<DimmerSlider name="Lounge" level={40} />
+<DimmerSlider name="Bedroom" level={15} variant="dot" />
+'''
+
+[[component]]
+number = "1503"
+name = "ColorTempSlider"
+doc = "a light's white from warm to cool: the color temperature to drag, and keys for warm, neutral and daylight."
+props = [
+  "kelvin: f64 # The color temperature in kelvin, 2700 to 6500.",
+  "variant: ColorTempSliderVariant # Outline or solid preset keys.",
+]
+variants = ["Outline # Outline keys.", "Solid # Solid keys."]
+events = ["Change(f64) kelvin # The color temperature changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+const PRESETS: [f64; 3] = [2700.0, 4000.0, 6500.0];
+let kelvin = signal(props.kelvin.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  slider().label(copy::CT_LABEL).format(copy::CT_KELVIN).value(Prop::bind(move || vec![kelvin.get()])).range(NumberRange::new(2700.0, 6500.0, 100.0)).variant(SliderVariant::Bar)
+    .on_change(move |v: &Vec<f64>| { let k = v.first().copied().unwrap_or(2700.0); kelvin.set(k); cx.emit(ColorTempSliderEvent::Change(k)) })
+  segmented_control().label(copy::CT_PRESET).items(split(copy::CT_PRESETS)).value(Prop::bind(move || PRESETS.iter().position(|p| *p == kelvin.get()).map_or(u32::MAX, |i| i as u32))).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ColorTempSliderVariant::Outline => SegmentedControlVariant::Outline, ColorTempSliderVariant::Solid => SegmentedControlVariant::Solid }))
+    .on_change(move |i: &u32| { let k = PRESETS[*i as usize]; kelvin.set(k); cx.emit(ColorTempSliderEvent::Change(k)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(color_temp_slider().kelvin(3000.0).on_change(move |k: &f64| said.set(format!("kelvin {k}").into())))'
+checks = ["press text:@^CT_PRESETS#2", "shows text:said:kelvin 6500"]
+demo = '''
+<ColorTempSlider kelvin={3000} />
+<ColorTempSlider kelvin={5000} variant="solid" />
+'''
+
+[[component]]
+number = "1504"
+name = "RgbLightPicker"
+doc = "a color light: the color to pick, and its brightness."
+props = [
+  "value: SharedString # The color, as #rrggbb.",
+  "level: f64 # The brightness, 1 to 100.",
+  "variant: RgbLightPickerVariant # A full or compact picker.",
+]
+variants = ["Panel # A full picker.", "Compact # A compact picker."]
+events = ["Change(String) color # The color changed.", "Level(f64) percent # The brightness moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  color_picker().label(copy::RG_LABEL).value(props.value).labels(split(copy::RG_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { RgbLightPickerVariant::Panel => ColorPickerVariant::Panel, RgbLightPickerVariant::Compact => ColorPickerVariant::Compact }))
+    .on_change(move |c: &String| cx.emit(RgbLightPickerEvent::Change(c.clone())))
+  slider().label(copy::RG_LEVEL).format(copy::RG_PERCENT).value(Prop::bind(move || vec![props.level.get()])).range(NumberRange::new(1.0, 100.0, 1.0)).variant(SliderVariant::Bar).size(Size::Small)
+    .on_change(move |v: &Vec<f64>| cx.emit(RgbLightPickerEvent::Level(v.first().copied().unwrap_or(0.0))))
+'''
+probe = 'scroll().h(px(1600.0)).child(rgb_light_picker().value("#ff5a1f").level(80.0))'
+checks = ["shows label:/@RG_LEVEL/"]
+demo = '''
+<RgbLightPicker value="#ff5a1f" level={80} />
+<RgbLightPicker value="#3a7bd5" level={45} variant="compact" />
+'''
+
+[[component]]
+number = "1505"
+name = "ThermostatDial"
+doc = "the thermostat: a dial for the set point, the room temperature now, and the heat, cool, auto or off mode."
+props = [
+  "target: f32 # The set point in °C, 10 to 30.",
+  "current: SharedString # The room temperature now, as shown.",
+  "mode: u32 # The mode: 0 heat, 1 cool, 2 auto, 3 off.",
+  "variant: ThermostatDialVariant # Outline or inverse dial.",
+]
+variants = ["Outline # An outline dial.", "Inverse # An inverse dial."]
+events = ["Target(f32) celsius # The set point moved.", "Mode(u32) mode # The mode changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  knob().label(copy::TH_TARGET).value(props.target).min(10.0).max(30.0).step(0.5).size(Size::Large)
+    .variant(Prop::bind(move || match props.variant.get() { ThermostatDialVariant::Outline => KnobVariant::Outline, ThermostatDialVariant::Inverse => KnobVariant::Inverse }))
+    .on_change(move |v: &f32| cx.emit(ThermostatDialEvent::Target(*v)))
+  stack().variant(StackVariant::Column)
+    segment_display().label(copy::TH_NOW).value(props.current).unit(copy::TH_UNIT).places(4).variant(SegmentDisplayVariant::Lcd)
+    mode_selector().label(copy::TH_MODE).modes(split(copy::TH_MODES)).value(props.mode).labels(split(copy::TH_MODE_WORDS)).size(Size::Small).on_change(move |i: &u32| cx.emit(ThermostatDialEvent::Mode(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(thermostat_dial().target(21.0).current("19.5").mode(0))'
+checks = ["shows label:/19.5/"]
+demo = '''
+<ThermostatDial target={21} current="19.5" mode={0} />
+<ThermostatDial target={24} current="26.1" mode={1} variant="inverse" />
+'''
+
+[[component]]
+number = "1506"
+name = "AcControl"
+doc = "the air conditioner: a power rocker, the mode, the fan speed, and the set point to scrub."
+props = [
+  "checked: bool # The unit is on.",
+  "target: f64 # The set point in °C, 16 to 30.",
+  "variant: AcControlVariant # Accent or ink rocker.",
+]
+variants = ["Accent # An accent rocker.", "Ink # An ink rocker."]
+events = ["Power(bool) on # The unit was switched.", "Mode(u32) mode # The mode changed: 0 cool, 1 dry, 2 fan, 3 heat.", "Fan(u32) speed # The fan speed changed: 0 auto, then low to high.", "Target(f64) celsius # The set point moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  rocker_switch().label(copy::AC_POWER).on(copy::AC_ON).off(copy::AC_OFF).checked(props.checked)
+    .variant(Prop::bind(move || match props.variant.get() { AcControlVariant::Accent => RockerSwitchVariant::Accent, AcControlVariant::Ink => RockerSwitchVariant::Ink }))
+    .on_change(move |v: &bool| cx.emit(AcControlEvent::Power(*v)))
+  segmented_control().label(copy::AC_MODE).items(split(copy::AC_MODES)).value(0).size(Size::Small).on_change(move |i: &u32| cx.emit(AcControlEvent::Mode(*i)))
+  stack().variant(StackVariant::Row)
+    stepped_knob().label(copy::AC_FAN).positions(split(copy::AC_SPEEDS)).value(0).size(Size::Small).on_change(move |i: &u32| cx.emit(AcControlEvent::Fan(*i)))
+    scrubbable_number().label(copy::AC_TARGET).hint(copy::AC_HINT).value(props.target).range(NumberRange::new(16.0, 30.0, 0.5)).format(copy::AC_DEGREES).on_change(move |v: &f64| cx.emit(AcControlEvent::Target(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(ac_control().target(23.0).on_mode(move |i: &u32| said.set(format!("mode {i}").into())))'
+checks = ["press text:@^AC_MODES#3", "shows text:said:mode 3"]
+demo = '''
+<AcControl checked target={23} />
+<AcControl target={26} variant="ink" />
+'''
+
+[[component]]
+number = "1507"
+name = "FanSpeed"
+doc = "a fan: the speed on a stepped knob, and a chip to swing it side to side."
+props = [
+  "speed: u32 # The speed: 0 off, then low to high.",
+  "pressed: bool # The fan swings.",
+  "variant: FanSpeedVariant # Outline or inverse knob.",
+]
+variants = ["Outline # An outline knob.", "Inverse # An inverse knob."]
+events = ["Speed(u32) speed # The speed changed.", "Swing(bool) on # Swinging was switched."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  stepped_knob().label(copy::FS_LABEL).positions(split(copy::FS_SPEEDS)).value(props.speed)
+    .variant(Prop::bind(move || match props.variant.get() { FanSpeedVariant::Outline => SteppedKnobVariant::Outline, FanSpeedVariant::Inverse => SteppedKnobVariant::Inverse }))
+    .on_change(move |i: &u32| cx.emit(FanSpeedEvent::Speed(*i)))
+  toggle_chip().label(copy::FS_SWING).pressed(props.pressed).variant(ToggleChipVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(FanSpeedEvent::Swing(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(fan_speed().speed(2).on_swing(move |v: &bool| said.set(format!("swing {v}").into())))'
+checks = ["press text:@^FS_SWING", "shows text:said:swing true"]
+demo = '''
+<FanSpeed speed={2} />
+<FanSpeed speed={1} pressed variant="inverse" />
+'''
+
+[[component]]
+number = "1508"
+name = "CurtainControl"
+doc = "a curtain or blind: how far it is open, and keys to open, stop or close it."
+props = [
+  "name: SharedString # The window.",
+  "position: f64 # How far it is open, 0 to 100.",
+  "variant: CurtainControlVariant # A bar or stepped rail.",
+]
+variants = ["Bar # A bar.", "Steps # A stepped rail."]
+events = ["Position(f64) percent # The opening moved.", "Act(u32) action # A key was pressed: 0 open, 1 stop, 2 close."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  slider().label(props.name).format(copy::CC_PERCENT).value(Prop::bind(move || vec![props.position.get()])).range(NumberRange::new(0.0, 100.0, 5.0)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { CurtainControlVariant::Bar => SliderVariant::Bar, CurtainControlVariant::Steps => SliderVariant::Steps }))
+    .on_change(move |v: &Vec<f64>| cx.emit(CurtainControlEvent::Position(v.first().copied().unwrap_or(0.0))))
+  button_group().label(copy::CC_ACTIONS).items(split(copy::CC_KEYS)).size(Size::Small).on_press(move |k: &u32| cx.emit(CurtainControlEvent::Act(*k)))
+'''
+probe = 'scroll().h(px(1600.0)).child(curtain_control().name("Bay window").position(50.0).on_act(move |k: &u32| said.set(format!("act {k}").into())))'
+checks = ["press text:@^CC_KEYS#1", "shows text:said:act 1"]
+demo = '''
+<CurtainControl name="Bay window" position={50} />
+<CurtainControl name="Bedroom blind" position={0} variant="steps" />
+'''
+
+[[component]]
+number = "1509"
+name = "SmartPlug"
+doc = "a smart plug: its power key, the draw now in watts, and the energy used today."
+props = [
+  "name: SharedString # What is plugged in.",
+  "checked: bool # The plug is on.",
+  "watts: f64 # The draw now in watts.",
+  "today: Vec<f64> # The draw each hour today, in watts.",
+  "variant: SmartPlugVariant # A line or bars.",
+]
+variants = ["Line # A line.", "Bars # Bars."]
+events = ["Power(bool) on # The plug was switched."]
+tree = '''
+stack().variant(StackVariant::Column)
+  power_toggle().label(props.name).on(copy::SP_ON).off(copy::SP_OFF).checked(props.checked).on_change(move |v: &bool| cx.emit(SmartPlugEvent::Power(*v)))
+  number_display().label(copy::SP_NOW).value(props.watts).decimals(1).unit(copy::SP_WATTS).variant(NumberDisplayVariant::Plain)
+  sparkline().label(copy::SP_TODAY).values(props.today).unit(copy::SP_WATTS).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { SmartPlugVariant::Line => SparklineVariant::Line, SmartPlugVariant::Bars => SparklineVariant::Bars }))
+'''
+probe = 'scroll().h(px(1600.0)).child(smart_plug().name("Kettle").watts(1840.0).today(vec![0.0, 1840.0]).on_power(move |v: &bool| said.set(format!("power {v}").into())))'
+checks = ["press label:/kettle/i", "shows text:said:power true"]
+demo = '''
+<SmartPlug name="Kettle" checked watts={1840} today={sample.plug_hours} />
+<SmartPlug name="Desk fan" watts={0} today={sample.plug_hours} variant="bars" />
+'''
+
+[[component]]
+number = "1510"
+name = "LockControl"
+doc = "a door lock: a lamp for locked, the battery, and a key held down to lock or unlock."
+props = [
+  "name: SharedString # The door.",
+  "checked: bool # The door is locked.",
+  "battery: f32 # The lock's battery, 0 to 1.",
+  "variant: LockControlVariant # Cells or bar battery.",
+]
+variants = ["Cells # A cell battery.", "Bar # A bar battery."]
+events = ["Lock(bool) locked # The door was locked or unlocked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let locked = signal(props.checked.get_untracked());
+let key = dynamic(move || if locked.get() {
+  hold_button().label(copy::LK_UNLOCK).variant(HoldButtonVariant::Erase).on_confirm(move || { locked.set(false); cx.emit(LockControlEvent::Lock(false)) }).into_element()
+} else {
+  hold_button().label(copy::LK_LOCK).variant(HoldButtonVariant::Confirm).on_confirm(move || { locked.set(true); cx.emit(LockControlEvent::Lock(true)) }).into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    led_indicator().label(props.name).lit(Prop::bind(move || locked.get())).on(copy::LK_LOCKED).off(copy::LK_OPEN).variant(LedIndicatorVariant::Signal)
+    battery_gauge().label(copy::LK_BATTERY).value(props.battery).labels(split(copy::LK_BATTERY_WORDS)).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { LockControlVariant::Cells => BatteryGaugeVariant::Cells, LockControlVariant::Bar => BatteryGaugeVariant::Bar }))
+  key
+'''
+probe = 'scroll().h(px(1600.0)).child(lock_control().name("Front door").checked(true).battery(0.8))'
+checks = ["shows text:@^LK_UNLOCK", "shows label:/front door/i"]
+demo = '''
+<LockControl name="Front door" checked battery={0.8} />
+<LockControl name="Back door" battery={0.15} variant="bar" />
+'''
+
+[[component]]
+number = "1511"
+name = "GarageDoor"
+doc = "the garage door: how far it is up as a row of lamps, a lamp while it stands open, and a key held down to move it."
+props = [
+  "open: bool # The door is up.",
+  "height: f32 # How far it is up, 0 to 1.",
+  "variant: GarageDoorVariant # Block or dot lamps.",
+]
+variants = ["Block # Block lamps.", "Dot # Dot lamps."]
+events = ["Move(bool) open # The door was sent up or down."]
+tree = '''
+stack().variant(StackVariant::Column)
+  led_indicator().label(copy::GD_STATE).lit(props.open).on(copy::GD_OPEN).off(copy::GD_CLOSED).variant(LedIndicatorVariant::Accent)
+  led_bar().label(copy::GD_HEIGHT).value(props.height).readout(copy::GD_PERCENT).segments(8)
+    .variant(Prop::bind(move || match props.variant.get() { GarageDoorVariant::Block => LedBarVariant::Block, GarageDoorVariant::Dot => LedBarVariant::Dot }))
+  hold_button().label(Prop::bind(move || SharedString::from(if props.open.get() { copy::GD_CLOSE } else { copy::GD_RAISE }))).variant(HoldButtonVariant::Confirm)
+    .on_confirm(move || cx.emit(GarageDoorEvent::Move(!props.open.get())))
+'''
+probe = 'scroll().h(px(1600.0)).child(garage_door().open(true).height(1.0))'
+checks = ["shows text:@^GD_CLOSE"]
+demo = '''
+<GarageDoor open height={1} />
+<GarageDoor height={0} variant="dot" />
+'''
+
+[[component]]
+number = "1512"
+name = "SpeakerControl"
+doc = "a speaker: what plays with its transport and rail, and the volume."
+props = [
+  "title: SharedString # What plays.",
+  "playing: bool # It is playing.",
+  "at: f64 # The position in seconds.",
+  "duration: f64 # The length in seconds.",
+  "volume: f64 # The volume, 0 to 100.",
+  "variant: SpeakerControlVariant # A bar or meter volume.",
+]
+variants = ["Bar # A bar.", "Meter # A meter."]
+events = ["Play(bool) on # Play or pause was pressed.", "Seek(f64) seconds # The rail moved.", "Volume(f64) level # The volume moved.", "Mute(bool) on # Mute was switched."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.title).variant(HeadingVariant::Section)
+  media_controls().label(copy::SC_LABEL).playing(props.playing).at(props.at).duration(props.duration).buffered(props.duration).labels(split(copy::SC_WORDS)).variant(MediaControlsVariant::Bar)
+    .on_play(move |v: &bool| cx.emit(SpeakerControlEvent::Play(*v)))
+    .on_seek(move |s: &f64| cx.emit(SpeakerControlEvent::Seek(*s)))
+  volume_control().label(copy::SC_VOLUME).value(props.volume).mute(copy::SC_MUTE).unmute(copy::SC_UNMUTE)
+    .variant(Prop::bind(move || match props.variant.get() { SpeakerControlVariant::Bar => VolumeControlVariant::Bar, SpeakerControlVariant::Meter => VolumeControlVariant::Meter }))
+    .on_change(move |v: &f64| cx.emit(SpeakerControlEvent::Volume(*v)))
+    .on_mute(move |v: &bool| cx.emit(SpeakerControlEvent::Mute(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(speaker_control().title("Morning Radio").duration(180.0).volume(40.0))'
+checks = ["shows text:/morning radio/i"]
+demo = '''
+<SpeakerControl title="Morning Radio" playing at={42} duration={180} volume={40} />
+<SpeakerControl title="Rain Sounds" at={0} duration={3600} volume={20} variant="meter" />
+'''
+
+[[component]]
+number = "1513"
+name = "TvRemote"
+doc = "a TV remote: power and input, the arrow pad with OK, and back, home, volume and mute keys."
+props = [
+  "variant: TvRemoteVariant # Outline or primary keys.",
+]
+variants = ["Outline # Outline keys.", "Primary # Primary keys."]
+events = ["Key(u32) key # A key was pressed, in the order of the legends."]
+body = '''
+let look = move || match props.variant.get() { TvRemoteVariant::Outline => KeyCapVariant::Outline, TvRemoteVariant::Primary => KeyCapVariant::Primary };
+let rows = dynamic(move || stack().variant(StackVariant::Column).children((0..4).map(move |r| stack().variant(StackVariant::Row).children(copy::TV_KEYS.split(" | ").enumerate().skip(r * 3).take(3).map(move |(i, k)| key_cap().label(SharedString::from(k)).variant(Prop::bind(look)).size(Size::Small).on_press(move || cx.emit(TvRemoteEvent::Key(i as u32))).into_element()).collect::<Vec<_>>()).into_element()).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  key_cap().label(copy::TV_POWER).glyph(Some(IconGlyph::Power)).variant(KeyCapVariant::Primary).on_press(move || cx.emit(TvRemoteEvent::Key(12)))
+  rows
+'''
+probe = 'scroll().h(px(1600.0)).child(tv_remote().on_key(move |k: &u32| said.set(format!("key {k}").into())))'
+checks = ["press text:@^TV_KEYS#4", "shows text:said:key 4"]
+demo = '''
+<TvRemote />
+<TvRemote variant="primary" />
+'''
+
+[[component]]
+number = "1514"
+name = "RobotVacuum"
+doc = "the robot vacuum: how much of the floor is done, a lamp while it runs, the suction, and keys to start, pause or send it home."
+props = [
+  "running: bool # It is cleaning.",
+  "progress: f64 # The floor done, 0 to 100.",
+  "variant: RobotVacuumVariant # Ticks or segments ring.",
+]
+variants = ["Ticks # A ticked ring.", "Segments # A segmented ring."]
+events = ["Act(u32) action # A key was pressed: 0 start, 1 pause, 2 dock.", "Suction(u32) level # The suction changed: 0 quiet, 1 standard, 2 max."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  progress_ring().label(copy::RV_DONE).value(props.progress).format(copy::RV_PERCENT)
+    .variant(Prop::bind(move || match props.variant.get() { RobotVacuumVariant::Ticks => ProgressRingVariant::Ticks, RobotVacuumVariant::Segments => ProgressRingVariant::Segments }))
+  stack().variant(StackVariant::Column)
+    led_indicator().label(copy::RV_STATE).lit(props.running).on(copy::RV_CLEANING).off(copy::RV_IDLE).variant(LedIndicatorVariant::Signal)
+    segmented_control().label(copy::RV_SUCTION).items(split(copy::RV_LEVELS)).value(1).size(Size::Small).on_change(move |i: &u32| cx.emit(RobotVacuumEvent::Suction(*i)))
+    button_group().label(copy::RV_ACTIONS).items(split(copy::RV_KEYS)).size(Size::Small).on_press(move |k: &u32| cx.emit(RobotVacuumEvent::Act(*k)))
+'''
+probe = 'scroll().h(px(1600.0)).child(robot_vacuum().running(true).progress(35.0).on_act(move |k: &u32| said.set(format!("act {k}").into())))'
+checks = ["press text:@^RV_KEYS#2", "shows text:said:act 2"]
+demo = '''
+<RobotVacuum running progress={35} />
+<RobotVacuum progress={100} variant="segments" />
+'''
+
+[[component]]
+number = "1515"
+name = "WasherStatus"
+doc = "the washing machine: the program, where the cycle is, the time left, and a key to pause."
+props = [
+  "program: SharedString # The program.",
+  "stage: u32 # The stage: 0 wash, 1 rinse, 2 spin, 3 done.",
+  "left: SharedString # The time left, as shown.",
+  "variant: WasherStatusVariant # Stops or numbered stages.",
+]
+variants = ["Stops # Stops.", "Numbered # Numbered stages."]
+events = ["Pause # Pause was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.program).variant(HeadingVariant::Section)
+  step_indicator().items(split(copy::WS_STAGES)).value(props.stage).step_label(copy::WS_STEP).complete(copy::WS_COMPLETE).current(copy::WS_CURRENT).upcoming(copy::WS_UPCOMING)
+    .variant(Prop::bind(move || match props.variant.get() { WasherStatusVariant::Stops => StepIndicatorVariant::Stops, WasherStatusVariant::Numbered => StepIndicatorVariant::Numbered }))
+  stack().variant(StackVariant::Row)
+    mono_readout().label(copy::WS_LEFT).value(props.left).places(5).variant(MonoReadoutVariant::Lcd)
+    button().label(copy::WS_PAUSE).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(WasherStatusEvent::Pause))
+'''
+probe = 'scroll().h(px(1600.0)).child(washer_status().program("Cotton 40°").stage(1).left("0:42").on_pause(move || said.set("pause".into())))'
+checks = ["press text:@^WS_PAUSE", "shows text:said:pause"]
+demo = '''
+<WasherStatus program="Cotton 40°" stage={1} left="0:42" />
+<WasherStatus program="Quick 30" stage={3} left="0:00" variant="numbered" />
+'''
+
+[[component]]
+number = "1516"
+name = "OvenControl"
+doc = "the oven: the heating mode, a dial for the temperature, and the timer."
+props = [
+  "mode: u32 # The mode: 0 bake, 1 fan, 2 grill, 3 defrost.",
+  "target: f32 # The temperature in °C, 50 to 250.",
+  "timer: SharedString # The timer, as HH:MM.",
+  "variant: OvenControlVariant # Bone or ink mode keys.",
+]
+variants = ["Bone # Bone keys.", "Ink # Ink keys."]
+events = ["Mode(u32) mode # The mode changed.", "Target(f32) celsius # The temperature moved.", "Timer(String) time # The timer changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  mode_selector().label(copy::OV_MODE).modes(split(copy::OV_MODES)).value(props.mode).labels(split(copy::OV_MODE_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { OvenControlVariant::Bone => ModeSelectorVariant::Bone, OvenControlVariant::Ink => ModeSelectorVariant::Ink }))
+    .on_change(move |i: &u32| cx.emit(OvenControlEvent::Mode(*i)))
+  stack().variant(StackVariant::Column)
+    knob().label(copy::OV_TEMP).value(props.target).min(50.0).max(250.0).step(5.0).on_change(move |v: &f32| cx.emit(OvenControlEvent::Target(*v)))
+    time_picker().label(copy::OV_TIMER).value(props.timer).min("00:00").max("05:00").size(Size::Small).on_change(move |t: &String| cx.emit(OvenControlEvent::Timer(t.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(oven_control().mode(1).target(180.0).timer("00:45"))'
+checks = ["shows label:/@OV_TEMP/"]
+demo = '''
+<OvenControl mode={1} target={180} timer="00:45" />
+<OvenControl mode={2} target={220} timer="00:15" variant="ink" />
+'''
+
+[[component]]
+number = "1517"
+name = "FridgePanel"
+doc = "the fridge: the fridge and freezer set points to scrub, a lamp when a door is left open, and a chip for fast freeze."
+props = [
+  "fridge: f64 # The fridge set point in °C, 1 to 8.",
+  "freezer: f64 # The freezer set point in °C, -24 to -14.",
+  "open: bool # A door is open.",
+  "variant: FridgePanelVariant # Signal or accent lamp.",
+]
+variants = ["Signal # A signal lamp.", "Accent # An accent lamp."]
+events = ["Fridge(f64) celsius # The fridge set point moved.", "Freezer(f64) celsius # The freezer set point moved.", "Fast(bool) on # Fast freeze was switched."]
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    scrubbable_number().label(copy::FR_FRIDGE).hint(copy::FR_HINT).value(props.fridge).range(NumberRange::new(1.0, 8.0, 0.5)).format(copy::FR_DEGREES).on_change(move |v: &f64| cx.emit(FridgePanelEvent::Fridge(*v)))
+    scrubbable_number().label(copy::FR_FREEZER).hint(copy::FR_HINT).value(props.freezer).range(NumberRange::new(-24.0, -14.0, 1.0)).format(copy::FR_DEGREES).on_change(move |v: &f64| cx.emit(FridgePanelEvent::Freezer(*v)))
+  stack().variant(StackVariant::Row)
+    led_indicator().label(copy::FR_DOOR).lit(props.open).on(copy::FR_DOOR_OPEN).off(copy::FR_DOOR_SHUT)
+      .variant(Prop::bind(move || match props.variant.get() { FridgePanelVariant::Signal => LedIndicatorVariant::Signal, FridgePanelVariant::Accent => LedIndicatorVariant::Accent }))
+    toggle_chip().label(copy::FR_FAST).variant(ToggleChipVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(FridgePanelEvent::Fast(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(fridge_panel().fridge(4.0).freezer(-18.0).on_fast(move |v: &bool| said.set(format!("fast {v}").into())))'
+checks = ["press text:@^FR_FAST", "shows text:said:fast true"]
+demo = '''
+<FridgePanel fridge={4} freezer={-18} />
+<FridgePanel fridge={3} freezer={-20} open variant="accent" />
+'''
+
+[[component]]
+number = "1518"
+name = "WaterHeater"
+doc = "the water heater: the tank temperature on a gauge, the set point, and the eco, boost or holiday mode."
+props = [
+  "temperature: f64 # The tank temperature in °C.",
+  "target: f64 # The set point in °C, 40 to 75.",
+  "variant: WaterHeaterVariant # An arc or meter gauge.",
+]
+variants = ["Arc # An arc.", "Meter # A meter."]
+events = ["Target(f64) celsius # The set point moved.", "Mode(u32) mode # The mode changed: 0 eco, 1 boost, 2 holiday."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  gauge_chart().label(copy::WH_TANK).value(props.temperature).max(80.0).unit(copy::WH_UNIT).marks(split(copy::WH_MARKS))
+    .variant(Prop::bind(move || match props.variant.get() { WaterHeaterVariant::Arc => GaugeChartVariant::Arc, WaterHeaterVariant::Meter => GaugeChartVariant::Meter }))
+  slider().label(copy::WH_TARGET).format(copy::WH_DEGREES).value(Prop::bind(move || vec![props.target.get()])).range(NumberRange::new(40.0, 75.0, 1.0)).variant(SliderVariant::Bar).size(Size::Small)
+    .on_change(move |v: &Vec<f64>| cx.emit(WaterHeaterEvent::Target(v.first().copied().unwrap_or(0.0))))
+  segmented_control().label(copy::WH_MODE).items(split(copy::WH_MODES)).value(0).size(Size::Small).on_change(move |i: &u32| cx.emit(WaterHeaterEvent::Mode(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(water_heater().temperature(52.0).target(55.0).on_mode(move |i: &u32| said.set(format!("mode {i}").into())))'
+checks = ["press text:@^WH_MODES#1", "shows text:said:mode 1"]
+demo = '''
+<WaterHeater temperature={52} target={55} />
+<WaterHeater temperature={38} target={60} variant="meter" />
+'''
+
+[[component]]
+number = "1519"
+name = "SprinklerControl"
+doc = "the garden sprinklers: the zones to water, the minutes per zone, and a key to run them now."
+props = [
+  "zones: Vec<SharedString> # The zones.",
+  "chosen: Vec<SharedString> # The zones picked.",
+  "minutes: f64 # The minutes per zone.",
+  "variant: SprinklerControlVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Zones(Vec<String>) zones # The zones picked changed.", "Minutes(f64) minutes # The minutes changed.", "Run # Run now was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  checkbox_group().label(copy::SK_ZONES).items(props.zones).value(props.chosen).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { SprinklerControlVariant::List => CheckboxGroupVariant::List, SprinklerControlVariant::Card => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| cx.emit(SprinklerControlEvent::Zones(v.clone())))
+  number_field().label(copy::SK_MINUTES).value(props.minutes).range(NumberRange::new(1.0, 60.0, 1.0)).units(split(copy::SK_UNITS)).variant(NumberFieldVariant::Stepper).size(Size::Small)
+    .on_change(move |v: &f64| cx.emit(SprinklerControlEvent::Minutes(*v)))
+  button().label(copy::SK_RUN).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(SprinklerControlEvent::Run))
+'''
+probe = 'scroll().h(px(1600.0)).child(sprinkler_control().zones(vec!["Front lawn".into()]).minutes(10.0).on_run(move || said.set("run".into())))'
+checks = ["press text:@^SK_RUN", "shows text:said:run"]
+demo = '''
+<SprinklerControl zones={sample.zones} chosen={sample.zones_chosen} minutes={10} />
+<SprinklerControl zones={sample.zones} chosen={sample.zones_chosen} minutes={20} variant="card" />
+'''

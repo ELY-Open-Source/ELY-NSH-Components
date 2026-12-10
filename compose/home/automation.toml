@@ -1,0 +1,557 @@
+# 智能家居 · 自动化 1577–1595
+
+[[component]]
+number = "1577"
+name = "AutomationList"
+doc = "the home's automations, each with what starts it; swipe a row to pin, share or delete it."
+props = [
+  "names: Vec<SharedString> # The automations.",
+  "triggers: Vec<SharedString> # What starts each.",
+  "variant: AutomationListVariant # Solid or plate actions.",
+]
+variants = ["Solid # Solid actions.", "Plates # Plate actions."]
+events = ["Pin(u32) index # An automation was pinned or unpinned.", "Share(u32) index # An automation was shared.", "Delete(u32) index # An automation was deleted."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::AL_TITLE).variant(HeadingVariant::Section)
+  swipe_actions().label(copy::AL_TITLE).titles(props.names).details(props.triggers).labels(split(copy::AL_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { AutomationListVariant::Solid => SwipeActionsVariant::Solid, AutomationListVariant::Plates => SwipeActionsVariant::Plates }))
+    .on_pin(move |i: &u32| cx.emit(AutomationListEvent::Pin(*i)))
+    .on_export(move |i: &u32| cx.emit(AutomationListEvent::Share(*i)))
+    .on_delete(move |i: &u32| cx.emit(AutomationListEvent::Delete(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(automation_list().names(vec!["Lights at sunset".into()]).triggers(vec!["Sunset".into()]))'
+checks = ["shows text:/lights at sunset/i"]
+demo = '''
+<AutomationList names={sample.automations} triggers={sample.automation_triggers} />
+<AutomationList names={sample.automations} triggers={sample.automation_triggers} variant="plates" />
+'''
+
+[[component]]
+number = "1578"
+name = "TriggerPicker"
+doc = "what starts an automation: time, the sun, where people are, a device or a sensor, each with a line on it, and a key to go on."
+props = [
+  "value: u32 # The trigger kind chosen.",
+  "variant: TriggerPickerVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Change(u32) kind # Another kind was chosen.", "Next # Next was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  radio_group().label(copy::TP_LABEL).items(split(copy::TP_KINDS)).hints(split(copy::TP_HINTS)).value(props.value)
+    .variant(Prop::bind(move || match props.variant.get() { TriggerPickerVariant::List => RadioGroupVariant::List, TriggerPickerVariant::Card => RadioGroupVariant::Card }))
+    .on_change(move |i: &u32| cx.emit(TriggerPickerEvent::Change(*i)))
+  button().label(copy::TP_NEXT).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(TriggerPickerEvent::Next))
+'''
+probe = 'scroll().h(px(1600.0)).child(trigger_picker().on_next(move || said.set("next".into())))'
+checks = ["press text:@^TP_NEXT", "shows text:said:next"]
+demo = '''
+<TriggerPicker value={1} />
+<TriggerPicker value={3} variant="card" />
+'''
+
+[[component]]
+number = "1579"
+name = "ConditionBuilder"
+doc = "the conditions that must hold before an automation runs, as rules joined by all or any, read back below."
+props = [
+  "fields: Vec<SharedString> # What a rule can test.",
+  "variant: ConditionBuilderVariant # A ruled or inset panel.",
+]
+variants = ["Ruled # A ruled panel.", "Inset # An inset panel."]
+events = ["Change(String) query # A rule or the join changed: the conditions as read back."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::CB_TITLE).meta(copy::CB_META)
+  .variant(Prop::bind(move || match props.variant.get() { ConditionBuilderVariant::Ruled => PanelVariant::Ruled, ConditionBuilderVariant::Inset => PanelVariant::Inset }))
+  query_builder().title(copy::CB_RULES).fields(props.fields).operators(split(copy::CB_OPERATORS)).placeholder(copy::CB_PLACEHOLDER).combinators(split(copy::CB_JOINS)).add(copy::CB_ADD).remove(copy::CB_REMOVE).preview(copy::CB_PREVIEW)
+    .on_change(move |q: &String| cx.emit(ConditionBuilderEvent::Change(q.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(condition_builder().fields(vec!["Someone is home".into()]))'
+checks = ["shows text:@^CB_RULES"]
+demo = '''
+<ConditionBuilder fields={sample.condition_fields} />
+<ConditionBuilder fields={sample.condition_fields} variant="inset" />
+'''
+
+[[component]]
+number = "1580"
+name = "ActionPicker"
+doc = "what an automation does: the device, whether it turns on, off or to a level, and the level."
+props = [
+  "devices: Vec<SharedString> # The devices.",
+  "device: SharedString # The device chosen, by its index as text.",
+  "level: f64 # The level, 0 to 100.",
+  "variant: ActionPickerVariant # Outline or quiet field.",
+]
+variants = ["Outline # An outline field.", "Quiet # A quiet field."]
+events = ["Device(String) index # Another device was chosen.", "Act(u32) action # The action changed: 0 on, 1 off, 2 set level.", "Level(f64) percent # The level moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let items = move || props.devices.with(|d| d.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  select().label(copy::AN_DEVICE).items(Prop::bind(items)).value(Prop::bind(move || Some(props.device.get()))).placeholder(copy::AN_PLACEHOLDER)
+    .variant(Prop::bind(move || match props.variant.get() { ActionPickerVariant::Outline => SelectVariant::Outline, ActionPickerVariant::Quiet => SelectVariant::Quiet }))
+    .on_change(move |v: &String| cx.emit(ActionPickerEvent::Device(v.clone())))
+  segmented_control().label(copy::AN_ACTION).items(split(copy::AN_ACTIONS)).value(0).size(Size::Small).on_change(move |i: &u32| cx.emit(ActionPickerEvent::Act(*i)))
+  slider().label(copy::AN_LEVEL).format(copy::AN_PERCENT).value(Prop::bind(move || vec![props.level.get()])).range(NumberRange::new(0.0, 100.0, 5.0)).variant(SliderVariant::Bar).size(Size::Small)
+    .on_change(move |v: &Vec<f64>| cx.emit(ActionPickerEvent::Level(v.first().copied().unwrap_or(0.0))))
+'''
+probe = 'scroll().h(px(1600.0)).child(action_picker().devices(vec!["Porch light".into()]).device("0").on_act(move |i: &u32| said.set(format!("act {i}").into())))'
+checks = ["press text:@^AN_ACTIONS#2", "shows text:said:act 2"]
+demo = '''
+<ActionPicker devices={sample.device_names} device="0" level={60} />
+<ActionPicker devices={sample.device_names} device="2" level={20} variant="quiet" />
+'''
+
+[[component]]
+number = "1581"
+name = "ScheduleEditor"
+doc = "when an automation runs: the time, and the days of the week as chips."
+props = [
+  "at: SharedString # The time, as HH:MM.",
+  "days: Vec<SharedString> # The days chosen.",
+  "variant: ScheduleEditorVariant # Outline or accent chips.",
+]
+variants = ["Outline # Outline chips.", "Accent # Accent chips."]
+events = ["Time(String) time # The time changed.", "Days(Vec<String>) days # The days changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  time_picker().label(copy::SH_AT).value(props.at).variant(TimePickerVariant::Period).on_change(move |t: &String| cx.emit(ScheduleEditorEvent::Time(t.clone())))
+  chip_select().label(copy::SH_DAYS).items(split(copy::SH_WEEK)).value(props.days)
+    .variant(Prop::bind(move || match props.variant.get() { ScheduleEditorVariant::Outline => ChipSelectVariant::Outline, ScheduleEditorVariant::Accent => ChipSelectVariant::Accent }))
+    .on_change(move |v: &Vec<String>| cx.emit(ScheduleEditorEvent::Days(v.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(schedule_editor().at("07:00"))'
+checks = ["shows label:/@SH_AT/i"]
+demo = '''
+<ScheduleEditor at="07:00" days={sample.weekdays_chosen} />
+<ScheduleEditor at="21:30" days={sample.weekdays_chosen} variant="accent" />
+'''
+
+[[component]]
+number = "1582"
+name = "SunriseSunset"
+doc = "run at sunrise or sunset, a number of minutes before or after, with today's times below."
+props = [
+  "sun: u32 # The moment: 0 sunrise, 1 sunset.",
+  "offset: f64 # Minutes before (negative) or after.",
+  "times: Vec<SharedString> # Today's sunrise and sunset, as shown.",
+  "variant: SunriseSunsetVariant # Rows or cells.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+events = ["Sun(u32) moment # The moment changed.", "Offset(f64) minutes # The offset changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::SS_LABEL).items(split(copy::SS_MOMENTS)).value(props.sun).variant(SegmentedControlVariant::Solid).on_change(move |i: &u32| cx.emit(SunriseSunsetEvent::Sun(*i)))
+  scrubbable_number().label(copy::SS_OFFSET).hint(copy::SS_HINT).value(props.offset).range(NumberRange::new(-120.0, 120.0, 5.0)).format(copy::SS_MINUTES).on_change(move |v: &f64| cx.emit(SunriseSunsetEvent::Offset(*v)))
+  description_list().title(copy::SS_TODAY).terms(split(copy::SS_MOMENTS)).details(props.times)
+    .variant(Prop::bind(move || match props.variant.get() { SunriseSunsetVariant::Rows => DescriptionListVariant::Rows, SunriseSunsetVariant::Cells => DescriptionListVariant::Cells }))
+'''
+probe = 'scroll().h(px(1600.0)).child(sunrise_sunset().times(vec!["07:58".into(), "15:52".into()]).on_sun(move |i: &u32| said.set(format!("sun {i}").into())))'
+checks = ["press text:@^SS_MOMENTS#1", "shows text:said:sun 1"]
+demo = '''
+<SunriseSunset sun={1} offset={-15} times={sample.sun_times} />
+<SunriseSunset sun={0} offset={30} times={sample.sun_times} variant="cells" />
+'''
+
+[[component]]
+number = "1583"
+name = "GeofenceTrigger"
+doc = "run when people arrive or leave: arrive or leave, how far from home counts, and whose phones."
+props = [
+  "radius: f64 # The distance from home that counts, in metres.",
+  "people: Vec<SharedString> # The people with the app.",
+  "chosen: Vec<SharedString> # The people whose phones count.",
+  "variant: GeofenceTriggerVariant # A bar or stepped rail.",
+]
+variants = ["Bar # A bar.", "Steps # A stepped rail."]
+events = ["When(u32) moment # The moment changed: 0 arrive, 1 leave.", "Radius(f64) metres # The distance moved.", "People(Vec<String>) names # The people chosen changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::GF_WHEN).items(split(copy::GF_MOMENTS)).value(0).size(Size::Small).on_change(move |i: &u32| cx.emit(GeofenceTriggerEvent::When(*i)))
+  slider().label(copy::GF_RADIUS).format(copy::GF_METRES).value(Prop::bind(move || vec![props.radius.get()])).range(NumberRange::new(100.0, 2000.0, 100.0))
+    .variant(Prop::bind(move || match props.variant.get() { GeofenceTriggerVariant::Bar => SliderVariant::Bar, GeofenceTriggerVariant::Steps => SliderVariant::Steps }))
+    .on_change(move |v: &Vec<f64>| cx.emit(GeofenceTriggerEvent::Radius(v.first().copied().unwrap_or(100.0))))
+  chip_select().label(copy::GF_WHO).items(props.people).value(props.chosen).size(Size::Small).variant(ChipSelectVariant::Accent)
+    .on_change(move |v: &Vec<String>| cx.emit(GeofenceTriggerEvent::People(v.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(geofence_trigger().radius(300.0).on_when(move |i: &u32| said.set(format!("when {i}").into())))'
+checks = ["press text:@^GF_MOMENTS#1", "shows text:said:when 1"]
+demo = '''
+<GeofenceTrigger radius={300} people={sample.members} chosen={sample.members_chosen} />
+<GeofenceTrigger radius={1000} people={sample.members} chosen={sample.members_chosen} variant="steps" />
+'''
+
+[[component]]
+number = "1584"
+name = "DeviceStateTrigger"
+doc = "run when a device changes: the device found by name, the state it turns to, and how long it must stay so."
+props = [
+  "devices: Vec<SharedString> # The devices.",
+  "state: u32 # The state: 0 turns on, 1 turns off, 2 opens, 3 closes.",
+  "minutes: f64 # How long it must stay so, in minutes.",
+  "variant: DeviceStateTriggerVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Device(String) index # Another device was chosen.", "State(u32) state # The state changed.", "Minutes(f64) minutes # The time changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let items = move || props.devices.with(|d| d.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  combobox().label(copy::DV_DEVICE).items(Prop::bind(items)).placeholder(copy::DV_PLACEHOLDER).empty(copy::DV_EMPTY).size(Size::Small)
+    .on_change(move |v: &String| cx.emit(DeviceStateTriggerEvent::Device(v.clone())))
+  radio_group().label(copy::DV_STATE).items(split(copy::DV_STATES)).value(props.state).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { DeviceStateTriggerVariant::List => RadioGroupVariant::List, DeviceStateTriggerVariant::Card => RadioGroupVariant::Card }))
+    .on_change(move |i: &u32| cx.emit(DeviceStateTriggerEvent::State(*i)))
+  number_field().label(copy::DV_FOR).hint(copy::DV_HINT).value(props.minutes).range(NumberRange::new(0.0, 240.0, 1.0)).units(split(copy::DV_UNITS)).variant(NumberFieldVariant::Unit).size(Size::Small)
+    .on_change(move |v: &f64| cx.emit(DeviceStateTriggerEvent::Minutes(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(device_state_trigger().on_state(move |i: &u32| said.set(format!("state {i}").into())))'
+checks = ["press text:@^DV_STATES#2", "shows text:said:state 2"]
+demo = '''
+<DeviceStateTrigger devices={sample.device_names} state={2} minutes={5} />
+<DeviceStateTrigger devices={sample.device_names} state={0} minutes={0} variant="card" />
+'''
+
+[[component]]
+number = "1585"
+name = "DelayAction"
+doc = "a wait between steps: hours, minutes and seconds on wheels, with the wait read back."
+props = [
+  "values: Vec<u32> # The hours, minutes and seconds chosen.",
+  "variant: DelayActionVariant # A drum or flat wheel.",
+]
+variants = ["Drum # A drum.", "Flat # Flat."]
+events = ["Change(u32) seconds # The wait changed, in seconds."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let wait = signal(props.values.get_untracked());
+let columns = vec![(0..24).map(|n| SharedString::from(n.to_string())).collect::<Vec<_>>(), (0..60).map(|n| SharedString::from(format!("{n:02}"))).collect(), (0..60).map(|n| SharedString::from(format!("{n:02}"))).collect()];
+let total = move || wait.with(|w| w.iter().zip([3600u32, 60, 1]).map(|(v, k)| v * k).sum::<u32>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  picker_wheel().label(copy::DA_LABEL).names(split(copy::DA_UNITS)).columns(columns).values(Prop::bind(move || wait.get()))
+    .variant(Prop::bind(move || match props.variant.get() { DelayActionVariant::Drum => PickerWheelVariant::Drum, DelayActionVariant::Flat => PickerWheelVariant::Flat }))
+    .on_change(move |e: &PickerWheelEvent| { let PickerWheelEvent::Change(c, o) = e; wait.update(|w| { if let Some(v) = w.get_mut(*c as usize) { *v = *o } }); cx.emit(DelayActionEvent::Change(total())) })
+  caption().text(Prop::bind(move || SharedString::from(copy::DA_READ.replace("{s}", &total().to_string())))).variant(CaptionVariant::Note)
+'''
+probe = 'scroll().h(px(1600.0)).child(delay_action().values(vec![0, 5, 30]))'
+checks = ["shows text:/330/"]
+demo = '''
+<DelayAction values={[0, 5, 30]} />
+<DelayAction values={[1, 0, 0]} variant="flat" />
+'''
+
+[[component]]
+number = "1586"
+name = "NotifyAction"
+doc = "send a notice: to whom, by push, text or email, and the message."
+props = [
+  "people: Vec<SharedString> # The people who can be told.",
+  "chosen: Vec<SharedString> # The people chosen.",
+  "message: SharedString # The message.",
+  "variant: NotifyActionVariant # Outline or accent chips.",
+]
+variants = ["Outline # Outline chips.", "Accent # Accent chips."]
+events = ["Who(Vec<String>) names # The people chosen changed.", "Channel(u32) channel # The channel changed: 0 push, 1 text, 2 email.", "Message(String) text # The message changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  chip_select().label(copy::NA_WHO).items(props.people).value(props.chosen)
+    .variant(Prop::bind(move || match props.variant.get() { NotifyActionVariant::Outline => ChipSelectVariant::Outline, NotifyActionVariant::Accent => ChipSelectVariant::Accent }))
+    .on_change(move |v: &Vec<String>| cx.emit(NotifyActionEvent::Who(v.clone())))
+  segmented_control().label(copy::NA_HOW).items(split(copy::NA_CHANNELS)).value(0).size(Size::Small).on_change(move |i: &u32| cx.emit(NotifyActionEvent::Channel(*i)))
+  text_area().label(copy::NA_MESSAGE).value(props.message).placeholder(copy::NA_PLACEHOLDER).on_change(move |t: &String| cx.emit(NotifyActionEvent::Message(t.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(notify_action().message("Garage left open").on_channel(move |i: &u32| said.set(format!("ch {i}").into())))'
+checks = ["press text:@^NA_CHANNELS#2", "shows text:said:ch 2"]
+demo = '''
+<NotifyAction people={sample.members} chosen={sample.members_chosen} message="Garage left open" />
+<NotifyAction people={sample.members} chosen={sample.members_chosen} message="" variant="accent" />
+'''
+
+[[component]]
+number = "1587"
+name = "AutomationFlow"
+doc = "an automation drawn as a flow: trigger, condition, delay and action blocks wired in a chain, with how many blocks and wires it has."
+props = [
+  "variant: AutomationFlowVariant # A board or blueprint.",
+]
+variants = ["Board # A board.", "Blueprint # A blueprint."]
+events = ["Change(u32) blocks # The flow changed: how many blocks it has."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let shape = signal((4u32, 3u32));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::AF_TITLE).variant(HeadingVariant::Section)
+  node_editor().label(copy::AF_TITLE).nodes(split(copy::AF_BLOCKS)).ports(split(copy::AF_PORTS)).labels(split(copy::AF_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { AutomationFlowVariant::Board => NodeEditorVariant::Board, AutomationFlowVariant::Blueprint => NodeEditorVariant::Blueprint }))
+    .on_change(move |e: &NodeEditorEvent| if let NodeEditorEvent::Change(n, w) = e { shape.set((*n, *w)); cx.emit(AutomationFlowEvent::Change(*n)) })
+  caption().text(Prop::bind(move || { let (n, w) = shape.get(); SharedString::from(copy::AF_COUNT.replace("{n}", &n.to_string()).replace("{w}", &w.to_string())) })).variant(CaptionVariant::Note)
+'''
+probe = 'scroll().h(px(1600.0)).child(automation_flow())'
+checks = ["shows text:@^AF_TITLE"]
+demo = '''
+<AutomationFlow />
+<AutomationFlow variant="blueprint" />
+'''
+
+[[component]]
+number = "1588"
+name = "AutomationLog"
+doc = "what the automations did, line by line, filtered by level, following the newest."
+props = [
+  "lines: Vec<SharedString> # The lines, oldest first, each LEVEL: message.",
+  "variant: AutomationLogVariant # A console or bare log.",
+]
+variants = ["Console # A console.", "Bare # Bare."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::AG_TITLE).variant(HeadingVariant::Section)
+  log_viewer().label(copy::AG_TITLE).lines(props.lines).placeholder(copy::AG_FILTER).levels(split(copy::AG_LEVELS)).follow(copy::AG_FOLLOW).paused(copy::AG_PAUSED)
+    .variant(Prop::bind(move || match props.variant.get() { AutomationLogVariant::Console => LogViewerVariant::Console, AutomationLogVariant::Bare => LogViewerVariant::Bare }))
+'''
+probe = 'scroll().h(px(1600.0)).child(automation_log().lines(vec!["INFO: Porch light on".into()]))'
+checks = ["shows text:/porch light on/i"]
+demo = '''
+<AutomationLog lines={sample.log_lines} />
+<AutomationLog lines={sample.log_lines} variant="bare" />
+'''
+
+[[component]]
+number = "1589"
+name = "TestRunButton"
+doc = "a key to try an automation now, busy while it runs, with whether the last try passed."
+props = [
+  "running: bool # A test runs.",
+  "done: bool # The last test passed.",
+  "result: SharedString # What the last test did.",
+  "variant: TestRunButtonVariant # Outline or primary key.",
+]
+variants = ["Outline # An outline key.", "Primary # A primary key."]
+events = ["Run # Test was pressed."]
+tree = '''
+stack().variant(StackVariant::Row)
+  loading_button().label(copy::TR_RUN).loading(props.running)
+    .variant(Prop::bind(move || match props.variant.get() { TestRunButtonVariant::Outline => LoadingButtonVariant::Outline, TestRunButtonVariant::Primary => LoadingButtonVariant::Primary }))
+    .on_press(move || cx.emit(TestRunButtonEvent::Run))
+  status_dot().label(Prop::bind(move || SharedString::from(if props.done.get() { copy::TR_PASSED } else { copy::TR_FAILED }))).size(Size::Small)
+    .variant(Prop::bind(move || if props.done.get() { StatusDotVariant::Online } else { StatusDotVariant::Busy }))
+  text().text(props.result).variant(TextVariant::Muted)
+'''
+probe = 'scroll().h(px(1600.0)).child(test_run_button().done(true).result("Porch light turned on").on_run(move || said.set("run".into())))'
+checks = ["press text:@^TR_RUN", "shows text:said:run"]
+demo = '''
+<TestRunButton done result="Porch light turned on in 0.4 s" />
+<TestRunButton result="Lock did not answer" variant="primary" />
+'''
+
+[[component]]
+number = "1590"
+name = "TemplateGallery"
+doc = "ready-made automations by category, each with what it does, to start from."
+props = [
+  "categories: Vec<SharedString> # The categories.",
+  "counts: Vec<SharedString> # The templates in each.",
+  "templates: Vec<SharedString> # The templates in the category shown.",
+  "descriptions: Vec<SharedString> # What each does.",
+  "variant: TemplateGalleryVariant # A strip or open bar.",
+]
+variants = ["Strip # A strip.", "Open # Open."]
+events = ["Category(u32) index # Another category was shown.", "Use(u32) index # A template was picked."]
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_nav().label(copy::TG_LABEL).items(props.categories).counts(props.counts).current(0)
+    .variant(Prop::bind(move || match props.variant.get() { TemplateGalleryVariant::Strip => SegmentedNavVariant::Strip, TemplateGalleryVariant::Open => SegmentedNavVariant::Open }))
+    .on_change(move |i: &u32| cx.emit(TemplateGalleryEvent::Category(*i)))
+  list().label(copy::TG_LIST).items(props.templates).descriptions(props.descriptions).empty(copy::TG_EMPTY).variant(ListVariant::Rows).on_select(move |i: &u32| cx.emit(TemplateGalleryEvent::Use(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(template_gallery().templates(vec!["Welcome home".into()]).on_use(move |i: &u32| said.set(format!("use {i}").into())))'
+checks = ["press text:/welcome home/i", "shows text:said:use 0"]
+demo = '''
+<TemplateGallery categories={sample.template_categories} counts={sample.template_counts} templates={sample.templates} descriptions={sample.template_descriptions} />
+<TemplateGallery categories={sample.template_categories} counts={sample.template_counts} templates={sample.templates} descriptions={sample.template_descriptions} variant="open" />
+'''
+
+[[component]]
+number = "1591"
+name = "VacationMode"
+doc = "vacation mode: a power key, the dates away, and what the home does meanwhile."
+props = [
+  "checked: bool # Vacation mode is on.",
+  "dates: SharedString # The dates away, as start/end.",
+  "chosen: Vec<SharedString> # What the home does, chosen.",
+  "variant: VacationModeVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Change(bool) on # Vacation mode was switched.", "Dates(String) range # The dates changed.", "Does(Vec<String>) chosen # What the home does changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  power_toggle().label(copy::VM_LABEL).on(copy::VM_ON).off(copy::VM_OFF).checked(props.checked).on_change(move |v: &bool| cx.emit(VacationModeEvent::Change(*v)))
+  date_picker().label(copy::VM_DATES).value(props.dates).keys(split(copy::VM_KEYS)).weekdays(split(copy::VM_WEEKDAYS)).months(split(copy::VM_MONTHS)).variant(DatePickerVariant::Range).size(Size::Small)
+    .on_change(move |d: &String| cx.emit(VacationModeEvent::Dates(d.clone())))
+  checkbox_group().label(copy::VM_DOES).items(split(copy::VM_ACTIONS)).value(props.chosen).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { VacationModeVariant::List => CheckboxGroupVariant::List, VacationModeVariant::Card => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| cx.emit(VacationModeEvent::Does(v.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(vacation_mode().dates("2026-12-20/2027-01-03").on_change(move |v: &bool| said.set(format!("on {v}").into())))'
+checks = ["press label:/@VM_LABEL/i", "shows text:said:on true"]
+demo = '''
+<VacationMode checked dates="2026-12-20/2027-01-03" chosen={sample.vacation_chosen} />
+<VacationMode dates="2027-02-10/2027-02-17" chosen={[]} variant="card" />
+'''
+
+[[component]]
+number = "1592"
+name = "RoutineCard"
+doc = "one routine on a card: its name, what it does, when it runs next, its trigger tag, a chip to turn it on, and a key to run it now."
+props = [
+  "name: SharedString # The routine.",
+  "summary: SharedString # What it does.",
+  "next: SharedString # When it runs next.",
+  "trigger: SharedString # What starts it.",
+  "pressed: bool # The routine is on.",
+  "variant: RoutineCardVariant # Outline or rail card.",
+]
+variants = ["Outline # An outline card.", "Rail # A rail card."]
+events = ["Run # Run now was pressed.", "Enable(bool) on # The routine was turned on or off."]
+tree = '''
+card().title(props.name).body(props.summary).meta(props.next).action(copy::RN_RUN)
+  .variant(Prop::bind(move || match props.variant.get() { RoutineCardVariant::Outline => CardVariant::Outline, RoutineCardVariant::Rail => CardVariant::Rail }))
+  .on_action(move || cx.emit(RoutineCardEvent::Run))
+  stack().variant(StackVariant::Row)
+    tag().label(props.trigger).variant(TagVariant::Outline).size(Size::Small)
+    toggle_chip().label(copy::RN_ON).pressed(props.pressed).variant(ToggleChipVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(RoutineCardEvent::Enable(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(routine_card().name("Bedtime").next("Tonight 22:30").on_run(move || said.set("run".into())))'
+checks = ["press text:@^RN_RUN", "shows text:said:run"]
+demo = '''
+<RoutineCard name="Bedtime" summary="Locks doors, dims the hall, arms night mode" next="Tonight 22:30" trigger="Time" pressed />
+<RoutineCard name="Leaving home" summary="Lights off, heating to eco" next="When the last person leaves" trigger="Location" variant="rail" />
+'''
+
+[[component]]
+number = "1593"
+name = "ConflictWarning"
+doc = "two automations fight over one device: a note on the clash, the two automations, and keys to keep one or edit."
+props = [
+  "device: SharedString # The device they fight over.",
+  "names: Vec<SharedString> # The two automations.",
+  "actions: Vec<SharedString> # What each does to the device.",
+  "variant: ConflictWarningVariant # A note or warning.",
+]
+variants = ["Note # A note.", "Warning # A warning."]
+events = ["Resolve(u32) choice # A key was pressed: 0 keep the first, 1 keep the second, 2 edit."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  callout().title(copy::CW_TITLE).body(Prop::bind(move || SharedString::from(copy::CW_BODY.replace("{device}", &props.device.get()))))
+    .variant(Prop::bind(move || match props.variant.get() { ConflictWarningVariant::Note => CalloutVariant::Note, ConflictWarningVariant::Warning => CalloutVariant::Warning }))
+  list().label(copy::CW_LIST).items(props.names).descriptions(props.actions).empty(copy::CW_EMPTY).variant(ListVariant::Index).size(Size::Small)
+  button_group().label(copy::CW_ACTIONS).items(split(copy::CW_KEYS)).variant(ButtonGroupVariant::Outline).size(Size::Small).on_press(move |k: &u32| cx.emit(ConflictWarningEvent::Resolve(*k)))
+'''
+probe = 'scroll().h(px(1600.0)).child(conflict_warning().device("Hall light").on_resolve(move |k: &u32| said.set(format!("keep {k}").into())))'
+checks = ["press text:@^CW_KEYS#2", "shows text:said:keep 2"]
+demo = '''
+<ConflictWarning device="Hall light" names={sample.conflict_names} actions={sample.conflict_actions} />
+<ConflictWarning device="Thermostat" names={sample.conflict_names} actions={sample.conflict_actions} variant="warning" />
+'''
+
+[[component]]
+number = "1594"
+name = "EnableToggleList"
+doc = "every automation with its own switch, to turn many on or off at once."
+props = [
+  "names: Vec<SharedString> # The automations.",
+  "on: Vec<SharedString> # The automations turned on.",
+  "variant: EnableToggleListVariant # Fill or dot switches.",
+]
+variants = ["Fill # Fill switches.", "Dot # Dot switches."]
+events = ["Change(Vec<String>) names # The automations turned on changed."]
+body = '''
+let on = signal(props.on.get_untracked());
+let rows = dynamic(move || {
+  let look = match props.variant.get() { EnableToggleListVariant::Fill => SwitchVariant::Fill, EnableToggleListVariant::Dot => SwitchVariant::Dot };
+  stack().variant(StackVariant::Column).children(props.names.get().into_iter().map(move |n| {
+    let key = n.clone();
+    switch().label(n.clone()).on(copy::EN_ON).off(copy::EN_OFF).checked(on.with_untracked(|v| v.contains(&n))).variant(look).size(Size::Small)
+      .on_change(move |v: &bool| { on.update(|s| { s.retain(|x| *x != key); if *v { s.push(key.clone()) } }); cx.emit(EnableToggleListEvent::Change(on.with_untracked(|s| s.iter().map(|x| x.to_string()).collect()))) }).into_element()
+  }).collect::<Vec<_>>())
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::EN_TITLE).variant(HeadingVariant::Section)
+  rows
+'''
+probe = 'scroll().h(px(1600.0)).child(enable_toggle_list().names(vec!["Morning blinds".into()]).on_change(move |v: &Vec<String>| said.set(format!("on {}", v.len()).into())))'
+checks = ["press label:/morning blinds/i", "shows text:said:on 1"]
+demo = '''
+<EnableToggleList names={sample.automations} on={sample.automations_on} />
+<EnableToggleList names={sample.automations} on={sample.automations_on} variant="dot" />
+'''
+
+[[component]]
+number = "1595"
+name = "BlueprintImport"
+doc = "bring in an automation blueprint: a link to paste, or a YAML or JSON file to drop."
+props = [
+  "url: SharedString # The blueprint link.",
+  "invalid: bool # The link was refused.",
+  "variant: BlueprintImportVariant # A plate or strip drop field.",
+]
+variants = ["Plate # A plate.", "Strip # A strip."]
+events = ["Url(String) link # A link was submitted.", "Files(Vec<String>) files # Files were dropped."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  text_field().label(copy::BI_URL).value(props.url).placeholder(copy::BI_PLACEHOLDER).hint(copy::BI_HINT).invalid(props.invalid).variant(TextFieldVariant::Url)
+    .on_submit(move |t: &String| cx.emit(BlueprintImportEvent::Url(t.clone())))
+  dropzone().label(copy::BI_DROP).labels(split(copy::BI_WORDS)).accept(split(copy::BI_ACCEPT))
+    .variant(Prop::bind(move || match props.variant.get() { BlueprintImportVariant::Plate => DropzoneVariant::Plate, BlueprintImportVariant::Strip => DropzoneVariant::Strip }))
+    .on_drop(move |f: &Vec<SharedString>| cx.emit(BlueprintImportEvent::Files(f.iter().map(|x| x.to_string()).collect())))
+'''
+probe = 'scroll().h(px(1600.0)).child(blueprint_import())'
+checks = ["shows text:@BI_HINT"]
+demo = '''
+<BlueprintImport url="" />
+<BlueprintImport url="example.com/blueprint" invalid variant="strip" />
+'''

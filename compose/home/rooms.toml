@@ -1,0 +1,544 @@
+# 智能家居 · 房间与场景 1520–1538
+
+[[component]]
+number = "1520"
+name = "HomeOverview"
+doc = "the home at a glance: its name, the readings that matter, and a card for each room to open."
+props = [
+  "name: SharedString # The home's name.",
+  "values: Vec<SharedString> # The inside temperature, humidity, lights on and power now, as shown.",
+  "rooms: Vec<SharedString> # The rooms.",
+  "details: Vec<SharedString> # A line under each room.",
+  "variant: HomeOverviewVariant # A strip or ink readings.",
+]
+variants = ["Strip # A strip.", "Ink # Ink."]
+events = ["Room(u32) index # A room was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.name).variant(HeadingVariant::Title)
+  kpi_strip().label(copy::HV_READINGS).items(split(copy::HV_ITEMS)).values(props.values)
+    .variant(Prop::bind(move || match props.variant.get() { HomeOverviewVariant::Strip => KpiStripVariant::Strip, HomeOverviewVariant::Ink => KpiStripVariant::Ink }))
+  card_grid().label(copy::HV_ROOMS).titles(props.rooms).meta(props.details).variant(CardGridVariant::Grid).on_select(move |i: &u32| cx.emit(HomeOverviewEvent::Room(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(home_overview().name("Maple House").rooms(vec!["Kitchen".into()]).on_room(move |i: &u32| said.set(format!("room {i}").into())))'
+checks = ["press text:/kitchen/i", "shows text:said:room 0"]
+demo = '''
+<HomeOverview name="Maple House" values={sample.home_values} rooms={sample.rooms} details={sample.room_details} />
+<HomeOverview name="Lake Cabin" values={sample.home_values} rooms={sample.rooms} details={sample.room_details} variant="ink" />
+'''
+
+[[component]]
+number = "1521"
+name = "RoomCard"
+doc = "one room on a card: the temperature above its name, how many devices run, a switch for all its lights, and a key to open it."
+props = [
+  "name: SharedString # The room.",
+  "temperature: SharedString # The temperature, as shown.",
+  "devices: u32 # The devices on.",
+  "checked: bool # Its lights are on.",
+  "variant: RoomCardVariant # Outline, ink or rail card.",
+]
+variants = ["Outline # An outline card.", "Ink # An ink card.", "Rail # A rail card."]
+events = ["Open # The room was opened.", "Lights(bool) on # All its lights were switched."]
+tree = '''
+card().title(props.name).meta(props.temperature).body(Prop::bind(move || SharedString::from(copy::RC_DEVICES.replace("{n}", &props.devices.get().to_string())))).action(copy::RC_OPEN)
+  .variant(Prop::bind(move || match props.variant.get() { RoomCardVariant::Outline => CardVariant::Outline, RoomCardVariant::Ink => CardVariant::Ink, RoomCardVariant::Rail => CardVariant::Rail }))
+  .on_action(move || cx.emit(RoomCardEvent::Open))
+  power_toggle().label(copy::RC_LIGHTS).on(copy::RC_ON).off(copy::RC_OFF).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(RoomCardEvent::Lights(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(room_card().name("Kitchen").temperature("21.5 °C").devices(4).on_open(move || said.set("open".into())))'
+checks = ["press text:@^RC_OPEN", "shows text:said:open"]
+demo = '''
+<RoomCard name="Kitchen" temperature="21.5 °C" devices={4} checked />
+<RoomCard name="Bedroom" temperature="19.0 °C" devices={1} variant="rail" />
+'''
+
+[[component]]
+number = "1522"
+name = "RoomTabs"
+doc = "the rooms as tabs over a line on each room, with a count of its devices on in the strip above."
+props = [
+  "rooms: Vec<SharedString> # The rooms.",
+  "counts: Vec<SharedString> # The devices on in each room.",
+  "summaries: Vec<SharedString> # A line on each room.",
+  "current: u32 # The room shown.",
+  "variant: RoomTabsVariant # Underline or folder tabs.",
+]
+variants = ["Underline # Underline tabs.", "Folder # Folder tabs."]
+events = ["Change(u32) index # Another room was chosen."]
+body = '''
+let current = signal(props.current.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_nav().label(copy::RT_LABEL).items(props.rooms).counts(props.counts).current(Prop::bind(move || current.get())).size(Size::Small)
+    .on_change(move |i: &u32| { current.set(*i); cx.emit(RoomTabsEvent::Change(*i)) })
+  tabs().label(copy::RT_TABS).tabs(props.rooms).panels(props.summaries).current(Prop::bind(move || current.get()))
+    .variant(Prop::bind(move || match props.variant.get() { RoomTabsVariant::Underline => TabsVariant::Underline, RoomTabsVariant::Folder => TabsVariant::Folder }))
+    .on_change(move |i: &u32| { current.set(*i); cx.emit(RoomTabsEvent::Change(*i)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(room_tabs().rooms(vec!["Kitchen".into(), "Office".into()]).summaries(vec!["Lights on".into(), "Quiet".into()]))'
+checks = ["shows text:/lights on/i"]
+demo = '''
+<RoomTabs rooms={sample.rooms} counts={sample.room_counts} summaries={sample.room_details} current={0} />
+<RoomTabs rooms={sample.rooms} counts={sample.room_counts} summaries={sample.room_details} current={1} variant="folder" />
+'''
+
+[[component]]
+number = "1523"
+name = "FloorPlan"
+doc = "the floor as a grid of cells shaded by temperature; a cell picked names its row and column below."
+props = [
+  "rows: Vec<SharedString> # The row names, front to back.",
+  "columns: Vec<SharedString> # The column names, left to right.",
+  "values: Vec<Vec<f64>> # The temperature in each cell, one list per row.",
+  "variant: FloorPlanVariant # Cells or dots.",
+]
+variants = ["Cells # Cells.", "Dots # Dots."]
+events = ["Pick(u32) cell # A cell was picked: its row times the column count plus its column."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let picked = signal(SharedString::from(copy::FP_NONE));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heatmap().label(copy::FP_LABEL).rows(props.rows).columns(props.columns).values(props.values).legend(split(copy::FP_LEGEND))
+    .variant(Prop::bind(move || match props.variant.get() { FloorPlanVariant::Cells => HeatmapVariant::Cells, FloorPlanVariant::Dots => HeatmapVariant::Dots }))
+    .on_select(move |c: &u32| {
+      let w = props.columns.with(|c| c.len().max(1)) as u32;
+      let row = props.rows.with(|r| r.get((*c / w) as usize).cloned().unwrap_or_default());
+      let col = props.columns.with(|k| k.get((*c % w) as usize).cloned().unwrap_or_default());
+      picked.set(SharedString::from(copy::FP_PICKED.replace("{row}", &row).replace("{column}", &col)));
+      cx.emit(FloorPlanEvent::Pick(*c))
+    })
+  caption().text(Prop::bind(move || picked.get())).variant(CaptionVariant::Note)
+'''
+probe = 'scroll().h(px(1600.0)).child(floor_plan().rows(vec!["Front".into()]).columns(vec!["West".into(), "East".into()]).values(vec![vec![20.0, 22.0]]))'
+checks = ["shows text:@FP_NONE"]
+demo = '''
+<FloorPlan rows={sample.plan_rows} columns={sample.plan_columns} values={sample.plan_values} />
+<FloorPlan rows={sample.plan_rows} columns={sample.plan_columns} values={sample.plan_values} variant="dots" />
+'''
+
+[[component]]
+number = "1524"
+name = "DeviceTile"
+doc = "one device in a framed tile tagged with its room: its name, an online dot, and a key to switch it."
+props = [
+  "name: SharedString # The device.",
+  "room: SharedString # The room it is in.",
+  "checked: bool # The device is on.",
+  "connected: bool # The device answers.",
+  "variant: DeviceTileVariant # Bracket or ruler frame.",
+]
+variants = ["Bracket # A bracket frame.", "Ruler # A ruler frame."]
+events = ["Power(bool) on # The device was switched."]
+body = '''
+let on = signal(props.checked.get_untracked());
+'''
+tree = '''
+frame().tag(props.room)
+  .variant(Prop::bind(move || match props.variant.get() { DeviceTileVariant::Bracket => FrameVariant::Bracket, DeviceTileVariant::Ruler => FrameVariant::Ruler }))
+  stack().variant(StackVariant::Column)
+    text().text(props.name).variant(TextVariant::Body)
+    status_dot().label(Prop::bind(move || SharedString::from(if props.connected.get() { copy::DT_ONLINE } else { copy::DT_OFFLINE }))).size(Size::Small)
+      .variant(Prop::bind(move || if props.connected.get() { StatusDotVariant::Online } else { StatusDotVariant::Offline }))
+    toggle_button().label(Prop::bind(move || SharedString::from(if on.get() { copy::DT_ON } else { copy::DT_OFF }))).pressed(Prop::bind(move || on.get())).size(Size::Small).variant(ToggleButtonVariant::Accent)
+      .on_change(move |v: &bool| { on.set(*v); cx.emit(DeviceTileEvent::Power(*v)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(device_tile().name("Floor lamp").room("Lounge").connected(true).on_power(move |v: &bool| said.set(format!("power {v}").into())))'
+checks = ["press text:@^DT_OFF", "shows text:said:power true"]
+demo = '''
+<DeviceTile name="Floor lamp" room="Lounge" checked connected />
+<DeviceTile name="Patio heater" room="Garden" variant="ruler" />
+'''
+
+[[component]]
+number = "1525"
+name = "DeviceGrid"
+doc = "all devices as cards, with chips to show only some kinds."
+props = [
+  "kinds: Vec<SharedString> # The device kinds to filter by.",
+  "shown: Vec<SharedString> # The kinds shown.",
+  "names: Vec<SharedString> # The devices.",
+  "states: Vec<SharedString> # A state line under each device.",
+  "variant: DeviceGridVariant # A grid or masonry.",
+]
+variants = ["Grid # A grid.", "Masonry # Masonry."]
+events = ["Open(u32) index # A device was opened.", "Filter(Vec<String>) kinds # The kinds shown changed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  chip_select().label(copy::DG_KINDS).items(props.kinds).value(props.shown).size(Size::Small).variant(ChipSelectVariant::Outline)
+    .on_change(move |v: &Vec<String>| cx.emit(DeviceGridEvent::Filter(v.clone())))
+  card_grid().label(copy::DG_LABEL).titles(props.names).meta(props.states)
+    .variant(Prop::bind(move || match props.variant.get() { DeviceGridVariant::Grid => CardGridVariant::Grid, DeviceGridVariant::Masonry => CardGridVariant::Masonry }))
+    .on_select(move |i: &u32| cx.emit(DeviceGridEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(device_grid().names(vec!["Hall light".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:/hall light/i", "shows text:said:open 0"]
+demo = '''
+<DeviceGrid kinds={sample.device_kinds} shown={sample.device_kinds} names={sample.device_names} states={sample.device_states} />
+<DeviceGrid kinds={sample.device_kinds} shown={sample.device_kinds} names={sample.device_names} states={sample.device_states} variant="masonry" />
+'''
+
+[[component]]
+number = "1526"
+name = "SceneButton"
+doc = "one scene on a key with a play glyph, and a note on what it sets."
+props = [
+  "name: SharedString # The scene.",
+  "detail: SharedString # What it sets.",
+  "variant: SceneButtonVariant # Outline or primary key.",
+]
+variants = ["Outline # An outline key.", "Primary # A primary key."]
+events = ["Run # The scene was run."]
+tree = '''
+stack().variant(StackVariant::Row)
+  key_cap().label(props.name).glyph(Some(IconGlyph::Play))
+    .variant(Prop::bind(move || match props.variant.get() { SceneButtonVariant::Outline => KeyCapVariant::Outline, SceneButtonVariant::Primary => KeyCapVariant::Primary }))
+    .on_press(move || cx.emit(SceneButtonEvent::Run))
+  caption().text(props.detail).variant(CaptionVariant::Note)
+'''
+probe = 'scroll().h(px(1600.0)).child(scene_button().name("Movie night").detail("Dims lounge to 20%").on_run(move || said.set("run".into())))'
+checks = ["press text:/movie night/i", "shows text:said:run"]
+demo = '''
+<SceneButton name="Movie night" detail="Dims lounge to 20%, closes blinds" />
+<SceneButton name="Good morning" detail="Opens blinds, starts the kettle" variant="primary" />
+'''
+
+[[component]]
+number = "1527"
+name = "SceneEditor"
+doc = "a scene being built: its name, the devices it sets with what each does, and keys to add a device or save."
+props = [
+  "name: SharedString # The scene's name.",
+  "devices: Vec<SharedString> # The devices in the scene.",
+  "settings: Vec<SharedString> # What the scene sets each device to.",
+  "variant: SceneEditorVariant # Rows or indexed list.",
+]
+variants = ["Rows # Rows.", "Index # An indexed list."]
+events = ["Name(String) text # The name changed.", "Pick(u32) index # A device was picked to edit.", "Act(u32) action # A key was pressed: 0 add a device, 1 save."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  text_field().label(copy::SE_NAME).value(props.name).placeholder(copy::SE_PLACEHOLDER).size(Size::Small).on_change(move |t: &String| cx.emit(SceneEditorEvent::Name(t.clone())))
+  list().label(copy::SE_DEVICES).items(props.devices).descriptions(props.settings).empty(copy::SE_EMPTY)
+    .variant(Prop::bind(move || match props.variant.get() { SceneEditorVariant::Rows => ListVariant::Rows, SceneEditorVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| cx.emit(SceneEditorEvent::Pick(*i)))
+  button_group().label(copy::SE_ACTIONS).items(split(copy::SE_KEYS)).variant(ButtonGroupVariant::Primary).size(Size::Small).on_press(move |k: &u32| cx.emit(SceneEditorEvent::Act(*k)))
+'''
+probe = 'scroll().h(px(1600.0)).child(scene_editor().name("Reading").on_act(move |k: &u32| said.set(format!("act {k}").into())))'
+checks = ["press text:@^SE_KEYS#1", "shows text:said:act 1", "shows text:@^SE_EMPTY"]
+demo = '''
+<SceneEditor name="Reading" devices={sample.scene_devices} settings={sample.scene_settings} />
+<SceneEditor name="" devices={[]} settings={[]} variant="index" />
+'''
+
+[[component]]
+number = "1528"
+name = "QuickScenesBar"
+doc = "a row of scene keys under a caption, one press each."
+props = [
+  "scenes: Vec<SharedString> # The scenes.",
+  "variant: QuickScenesBarVariant # Outline or primary keys.",
+]
+variants = ["Outline # Outline keys.", "Primary # Primary keys."]
+events = ["Run(u32) index # A scene was run."]
+tree = '''
+stack().variant(StackVariant::Column)
+  silkscreen_label().text(copy::QS_LABEL)
+  button_group().label(copy::QS_LABEL).items(props.scenes)
+    .variant(Prop::bind(move || match props.variant.get() { QuickScenesBarVariant::Outline => ButtonGroupVariant::Outline, QuickScenesBarVariant::Primary => ButtonGroupVariant::Primary }))
+    .on_press(move |i: &u32| cx.emit(QuickScenesBarEvent::Run(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(quick_scenes_bar().scenes(vec!["Relax".into(), "Away".into()]).on_run(move |i: &u32| said.set(format!("run {i}").into())))'
+checks = ["press text:AWAY", "shows text:said:run 1"]
+demo = '''
+<QuickScenesBar scenes={sample.scenes} />
+<QuickScenesBar scenes={sample.scenes} variant="primary" />
+'''
+
+[[component]]
+number = "1529"
+name = "FavoritesRow"
+doc = "the favorite devices as chips that switch them, under a heading with a key to edit the row."
+props = [
+  "names: Vec<SharedString> # The favorite devices.",
+  "on: Vec<SharedString> # The favorites now on.",
+  "variant: FavoritesRowVariant # Outline or accent chips.",
+]
+variants = ["Outline # Outline chips.", "Accent # Accent chips."]
+events = ["Change(Vec<String>) names # The favorites on changed.", "Edit # Edit was pressed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(copy::FV_TITLE).variant(HeadingVariant::Section)
+    button().label(copy::FV_EDIT).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(FavoritesRowEvent::Edit))
+  chip_select().label(copy::FV_LABEL).items(props.names).value(props.on)
+    .variant(Prop::bind(move || match props.variant.get() { FavoritesRowVariant::Outline => ChipSelectVariant::Outline, FavoritesRowVariant::Accent => ChipSelectVariant::Accent }))
+    .on_change(move |v: &Vec<String>| cx.emit(FavoritesRowEvent::Change(v.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(favorites_row().names(vec!["Porch".into()]).on_edit(move || said.set("edit".into())))'
+checks = ["press text:@^FV_EDIT", "shows text:said:edit"]
+demo = '''
+<FavoritesRow names={sample.favorites} on={sample.favorites_on} />
+<FavoritesRow names={sample.favorites} on={sample.favorites_on} variant="accent" />
+'''
+
+[[component]]
+number = "1530"
+name = "AwayModeToggle"
+doc = "away mode: a switch, and what it does while on, each ticked or not."
+props = [
+  "checked: bool # Away mode is on.",
+  "actions: Vec<SharedString> # The things away mode does.",
+  "variant: AwayModeToggleVariant # Fill or dot switch.",
+]
+variants = ["Fill # A fill switch.", "Dot # A dot switch."]
+events = ["Change(bool) on # Away mode was switched.", "Actions(Vec<String>) chosen # The things it does changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  switch().label(copy::AW_LABEL).hint(copy::AW_HINT).on(copy::AW_ON).off(copy::AW_OFF).checked(props.checked)
+    .variant(Prop::bind(move || match props.variant.get() { AwayModeToggleVariant::Fill => SwitchVariant::Fill, AwayModeToggleVariant::Dot => SwitchVariant::Dot }))
+    .on_change(move |v: &bool| cx.emit(AwayModeToggleEvent::Change(*v)))
+  checkbox_group().label(copy::AW_DOES).items(split(copy::AW_ACTIONS)).value(props.actions).size(Size::Small).variant(CheckboxGroupVariant::List)
+    .on_change(move |v: &Vec<String>| cx.emit(AwayModeToggleEvent::Actions(v.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(away_mode_toggle().on_change(move |v: &bool| said.set(format!("away {v}").into())))'
+checks = ["press label:/@AW_LABEL/i", "shows text:said:away true"]
+demo = '''
+<AwayModeToggle checked actions={sample.away_actions} />
+<AwayModeToggle actions={[]} variant="dot" />
+'''
+
+[[component]]
+number = "1531"
+name = "NightModeToggle"
+doc = "night mode: a rocker, and the hours it runs from and to."
+props = [
+  "checked: bool # Night mode is on.",
+  "from: SharedString # When it starts, as HH:MM.",
+  "to: SharedString # When it ends, as HH:MM.",
+  "variant: NightModeToggleVariant # Accent or ink rocker.",
+]
+variants = ["Accent # An accent rocker.", "Ink # An ink rocker."]
+events = ["Change(bool) on # Night mode was switched.", "From(String) time # The start changed.", "To(String) time # The end changed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  rocker_switch().label(copy::NM_LABEL).on(copy::NM_ON).off(copy::NM_OFF).checked(props.checked)
+    .variant(Prop::bind(move || match props.variant.get() { NightModeToggleVariant::Accent => RockerSwitchVariant::Accent, NightModeToggleVariant::Ink => RockerSwitchVariant::Ink }))
+    .on_change(move |v: &bool| cx.emit(NightModeToggleEvent::Change(*v)))
+  stack().variant(StackVariant::Row)
+    time_picker().label(copy::NM_FROM).value(props.from).size(Size::Small).variant(TimePickerVariant::Box).on_change(move |t: &String| cx.emit(NightModeToggleEvent::From(t.clone())))
+    time_picker().label(copy::NM_TO).value(props.to).size(Size::Small).variant(TimePickerVariant::Box).on_change(move |t: &String| cx.emit(NightModeToggleEvent::To(t.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(night_mode_toggle().from("22:30").to("06:30"))'
+checks = ["shows label:/@NM_FROM/i"]
+demo = '''
+<NightModeToggle checked from="22:30" to="06:30" />
+<NightModeToggle from="23:00" to="07:00" variant="ink" />
+'''
+
+[[component]]
+number = "1532"
+name = "GuestAccess"
+doc = "a guest's access: the door code to copy, the day it lapses, and a key to revoke it."
+props = [
+  "code: SharedString # The guest's door code.",
+  "until: SharedString # The last day it works, as 2026-12-09.",
+  "variant: GuestAccessVariant # Lcd or framed code.",
+]
+variants = ["Lcd # An LCD code.", "Frame # A framed code."]
+events = ["Until(String) date # The last day changed.", "Revoke # The access was revoked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    mono_readout().label(copy::GA_CODE).value(props.code).places(6)
+      .variant(Prop::bind(move || match props.variant.get() { GuestAccessVariant::Lcd => MonoReadoutVariant::Lcd, GuestAccessVariant::Frame => MonoReadoutVariant::Frame }))
+    copy_button().value(props.code).label(copy::GA_COPY).size(Size::Small)
+  date_picker().label(copy::GA_UNTIL).value(props.until).keys(split(copy::GA_KEYS)).weekdays(split(copy::GA_WEEKDAYS)).months(split(copy::GA_MONTHS)).size(Size::Small)
+    .on_change(move |d: &String| cx.emit(GuestAccessEvent::Until(d.clone())))
+  button().label(copy::GA_REVOKE).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(GuestAccessEvent::Revoke))
+'''
+probe = 'scroll().h(px(1600.0)).child(guest_access().code("482913").until("2026-12-20").on_revoke(move || said.set("revoke".into())))'
+checks = ["press text:@^GA_REVOKE", "shows text:said:revoke"]
+demo = '''
+<GuestAccess code="482913" until="2026-12-20" />
+<GuestAccess code="907155" until="2027-01-04" variant="frame" />
+'''
+
+[[component]]
+number = "1533"
+name = "FamilyMembers"
+doc = "the people in the home: their faces in a row, each with a role, and a key to invite someone."
+props = [
+  "names: Vec<SharedString> # The people.",
+  "roles: Vec<SharedString> # Each person's role.",
+  "variant: FamilyMembersVariant # Rows or indexed list.",
+]
+variants = ["Rows # Rows.", "Index # An indexed list."]
+events = ["Select(u32) index # A person was picked.", "Invite # Invite was pressed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  avatar_group().names(props.names).label(copy::FM_LABEL).max(5).overflow(copy::FM_OVERFLOW).more(copy::FM_MORE).size(Size::Small)
+  list().label(copy::FM_LABEL).items(props.names).descriptions(props.roles).empty(copy::FM_EMPTY)
+    .variant(Prop::bind(move || match props.variant.get() { FamilyMembersVariant::Rows => ListVariant::Rows, FamilyMembersVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| cx.emit(FamilyMembersEvent::Select(*i)))
+  button().label(copy::FM_INVITE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(FamilyMembersEvent::Invite))
+'''
+probe = 'scroll().h(px(1600.0)).child(family_members().names(vec!["Ana Ruiz".into()]).roles(vec!["Owner".into()]).on_invite(move || said.set("invite".into())))'
+checks = ["press text:@^FM_INVITE", "shows text:said:invite"]
+demo = '''
+<FamilyMembers names={sample.members} roles={sample.member_roles} />
+<FamilyMembers names={sample.members} roles={sample.member_roles} variant="index" />
+'''
+
+[[component]]
+number = "1534"
+name = "PresenceIndicator"
+doc = "who is home: each person's face with a home or away dot, and a tag with how many are in."
+props = [
+  "names: Vec<SharedString> # The people.",
+  "statuses: Vec<u32> # Where each is: 0 home, 1 nearby, 2 busy, 3 away.",
+  "variant: PresenceIndicatorVariant # A stack or roster.",
+]
+variants = ["Stack # A stack.", "Roster # A roster."]
+events = ["Select(u32) index # A person was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let home = move || SharedString::from(copy::PI_HOME.replace("{n}", &props.statuses.with(|s| s.iter().filter(|v| **v == 0).count()).to_string()));
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  presence_avatars().label(copy::PI_LABEL).names(props.names).statuses(props.statuses).labels(split(copy::PI_WORDS)).max(6)
+    .variant(Prop::bind(move || match props.variant.get() { PresenceIndicatorVariant::Stack => PresenceAvatarsVariant::Stack, PresenceIndicatorVariant::Roster => PresenceAvatarsVariant::Roster }))
+    .on_select(move |i: &u32| cx.emit(PresenceIndicatorEvent::Select(*i)))
+  badge().label(Prop::bind(home)).announce(Prop::bind(home)).variant(BadgeVariant::Accent).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(presence_indicator().names(vec!["Ana".into(), "Ben".into()]).statuses(vec![0, 3]))'
+checks = ["shows text:/1/"]
+demo = '''
+<PresenceIndicator names={sample.members} statuses={sample.member_statuses} />
+<PresenceIndicator names={sample.members} statuses={sample.member_statuses} variant="roster" />
+'''
+
+[[component]]
+number = "1535"
+name = "WidgetComplication"
+doc = "a small home widget for a watch face or home screen: a title, one reading on a segment display, and a status dot."
+props = [
+  "title: SharedString # What it shows.",
+  "value: SharedString # The reading, as shown.",
+  "unit: SharedString # The reading's unit.",
+  "variant: WidgetComplicationVariant # A ruled or ink panel.",
+]
+variants = ["Ruled # A ruled panel.", "Ink # An ink panel."]
+tree = '''
+panel().title(props.title).meta(copy::WC_META)
+  .variant(Prop::bind(move || match props.variant.get() { WidgetComplicationVariant::Ruled => PanelVariant::Ruled, WidgetComplicationVariant::Ink => PanelVariant::Ink }))
+  stack().variant(StackVariant::Row)
+    segment_display().label(props.title).value(props.value).unit(props.unit).places(4).variant(SegmentDisplayVariant::Led).size(Size::Small)
+    status_dot().label(copy::WC_LIVE).variant(StatusDotVariant::Online).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(widget_complication().title("Indoor").value("21.5").unit("°C"))'
+checks = ["shows label:/21.5/"]
+demo = '''
+<WidgetComplication title="Indoor" value="21.5" unit="°C" />
+<WidgetComplication title="Solar" value="3.2" unit="kW" variant="ink" />
+'''
+
+[[component]]
+number = "1536"
+name = "VoiceAssistantBar"
+doc = "the voice bar: a key to listen, the assistant's last reply, and a field to type a request instead."
+props = [
+  "live: bool # The microphone is listening.",
+  "reply: SharedString # The assistant's last reply.",
+  "variant: VoiceAssistantBarVariant # A bar or card field.",
+]
+variants = ["Bar # A bar.", "Card # A card."]
+events = ["Listen(bool) on # Listening was switched.", "Send(String) text # A typed request was sent."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    toggle_button().label(copy::VA_LISTEN).pressed(props.live).variant(ToggleButtonVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(VoiceAssistantBarEvent::Listen(*v)))
+    text().text(props.reply).variant(TextVariant::Muted)
+  composer().label(copy::VA_LABEL).placeholder(copy::VA_PLACEHOLDER).labels(split(copy::VA_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { VoiceAssistantBarVariant::Bar => ComposerVariant::Bar, VoiceAssistantBarVariant::Card => ComposerVariant::Card }))
+    .on_send(move |t: &String| cx.emit(VoiceAssistantBarEvent::Send(t.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(voice_assistant_bar().reply("The porch light is off.").on_listen(move |v: &bool| said.set(format!("listen {v}").into())))'
+checks = ["press text:@^VA_LISTEN", "shows text:said:listen true"]
+demo = '''
+<VoiceAssistantBar reply="The porch light is off." />
+<VoiceAssistantBar live reply="Listening…" variant="card" />
+'''
+
+[[component]]
+number = "1537"
+name = "WallPanelView"
+doc = "the wall tablet by the door: the clock, the home's readings, and the scene keys."
+props = [
+  "time: u32 # The time as seconds after midnight.",
+  "values: Vec<SharedString> # The inside temperature, outside temperature, humidity and alarm, as shown.",
+  "scenes: Vec<SharedString> # The scenes.",
+  "variant: WallPanelViewVariant # LED or LCD clock.",
+]
+variants = ["Led # An LED clock.", "Lcd # An LCD clock."]
+events = ["Scene(u32) index # A scene was run."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  clock_display().label(copy::WP_CLOCK).value(props.time).modes(split(copy::WP_MODES)).labels(split(copy::WP_CLOCK_WORDS)).connected(true)
+    .variant(Prop::bind(move || match props.variant.get() { WallPanelViewVariant::Led => ClockDisplayVariant::Led, WallPanelViewVariant::Lcd => ClockDisplayVariant::Lcd }))
+  kpi_strip().label(copy::WP_READINGS).items(split(copy::WP_ITEMS)).values(props.values).variant(KpiStripVariant::Ink)
+  button_group().label(copy::WP_SCENES).items(props.scenes).variant(ButtonGroupVariant::Primary).on_press(move |i: &u32| cx.emit(WallPanelViewEvent::Scene(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(wall_panel_view().time(25200).scenes(vec!["Leave".into()]).on_scene(move |i: &u32| said.set(format!("scene {i}").into())))'
+checks = ["press text:LEAVE", "shows text:said:scene 0"]
+demo = '''
+<WallPanelView time={25200} values={sample.wall_values} scenes={sample.scenes} />
+<WallPanelView time={68400} values={sample.wall_values} scenes={sample.scenes} variant="lcd" />
+'''
+
+[[component]]
+number = "1538"
+name = "HomeSwitcher"
+doc = "the homes on one account, each with its address, to switch between, and a key to add a home."
+props = [
+  "homes: Vec<SharedString> # The homes.",
+  "addresses: Vec<SharedString> # Each home's address.",
+  "current: u32 # The home in use.",
+  "variant: HomeSwitcherVariant # A grid or strip.",
+]
+variants = ["Grid # A grid.", "Strip # A strip."]
+events = ["Switch(u32) index # Another home was chosen.", "Add # Add a home was pressed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  app_switcher().label(copy::HS_LABEL).apps(props.homes).descriptions(props.addresses).current(props.current).open(copy::HS_OPEN)
+    .variant(Prop::bind(move || match props.variant.get() { HomeSwitcherVariant::Grid => AppSwitcherVariant::Grid, HomeSwitcherVariant::Strip => AppSwitcherVariant::Strip }))
+    .on_switch(move |i: &u32| cx.emit(HomeSwitcherEvent::Switch(*i)))
+  button().label(copy::HS_ADD).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(HomeSwitcherEvent::Add))
+'''
+probe = 'scroll().h(px(1600.0)).child(home_switcher().homes(vec!["Maple House".into()]).on_add(move || said.set("add".into())))'
+checks = ["press text:@^HS_ADD", "shows text:said:add"]
+demo = '''
+<HomeSwitcher homes={sample.homes} addresses={sample.home_addresses} current={0} />
+<HomeSwitcher homes={sample.homes} addresses={sample.home_addresses} current={1} variant="strip" />
+'''

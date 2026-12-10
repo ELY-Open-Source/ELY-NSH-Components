@@ -1,0 +1,554 @@
+# 智能家居 · 安防 1539–1557
+
+[[component]]
+number = "1539"
+name = "CameraFeed"
+doc = "one camera live: the picture with its name and time, a recording dot, and a key to take a snapshot."
+props = [
+  "src: SharedString # The camera's stream or file.",
+  "name: SharedString # The camera.",
+  "variant: CameraFeedVariant # A monitor or bare frame.",
+]
+variants = ["Monitor # A monitor.", "Bare # Bare."]
+events = ["Pause(bool) paused # The feed was paused or resumed.", "Snapshot # A snapshot was asked for."]
+tree = '''
+stack().variant(StackVariant::Column)
+  video_frame().src(props.src).title(props.name).timecode(copy::CF_TIME).live(copy::CF_LIVE).paused(copy::CF_PAUSED).play(copy::CF_PLAY).pause(copy::CF_PAUSE)
+    .variant(Prop::bind(move || match props.variant.get() { CameraFeedVariant::Monitor => VideoFrameVariant::Monitor, CameraFeedVariant::Bare => VideoFrameVariant::Bare }))
+    .on_pause(move |v: &bool| cx.emit(CameraFeedEvent::Pause(*v)))
+  stack().variant(StackVariant::Row)
+    status_dot().label(copy::CF_RECORDING).variant(StatusDotVariant::Busy).size(Size::Small)
+    button().label(copy::CF_SNAPSHOT).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(CameraFeedEvent::Snapshot))
+'''
+probe = 'scroll().h(px(1600.0)).child(camera_feed().name("Driveway").on_snapshot(move || said.set("snap".into())))'
+checks = ["press text:@^CF_SNAPSHOT", "shows text:said:snap"]
+demo = '''
+<CameraFeed src="asset:/gallery/assets/scope.mp4" name="Driveway" />
+<CameraFeed src="asset:/gallery/assets/scope.mp4" name="Back garden" variant="bare" />
+'''
+
+[[component]]
+number = "1540"
+name = "CameraGrid"
+doc = "all cameras in one grid, the one that saw motion last lit, any of them pinned large."
+props = [
+  "names: Vec<SharedString> # The cameras.",
+  "sources: Vec<SharedString> # Each camera's stream or file.",
+  "active: u32 # The camera that saw motion last.",
+  "variant: CameraGridVariant # A grid or spotlight.",
+]
+variants = ["Grid # A grid.", "Spotlight # A spotlight."]
+events = ["Pin(u32) index # A camera was pinned."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::CG_TITLE).variant(HeadingVariant::Section)
+  video_grid().label(copy::CG_TITLE).names(props.names).sources(props.sources).speaker(props.active).labels(split(copy::CG_WORDS)).max(6)
+    .variant(Prop::bind(move || match props.variant.get() { CameraGridVariant::Grid => VideoGridVariant::Grid, CameraGridVariant::Spotlight => VideoGridVariant::Spotlight }))
+    .on_pin(move |e: &VideoGridEvent| { let VideoGridEvent::Pin(i, on) = e; if *on { cx.emit(CameraGridEvent::Pin(*i)) } })
+'''
+probe = 'scroll().h(px(1600.0)).child(camera_grid().names(vec!["Porch".into(), "Garage".into()]).sources(vec![SharedString::default(), SharedString::default()]))'
+checks = ["shows text:/porch/i"]
+demo = '''
+<CameraGrid names={sample.cameras} sources={sample.camera_sources} active={1} />
+<CameraGrid names={sample.cameras} sources={sample.camera_sources} active={0} variant="spotlight" />
+'''
+
+[[component]]
+number = "1541"
+name = "MotionEvents"
+doc = "the snapshots motion took today, each with its time, and keys to show only people, vehicles or animals."
+props = [
+  "images: Vec<SharedString> # The snapshots.",
+  "times: Vec<SharedString> # When each was taken, with what it saw.",
+  "variant: MotionEventsVariant # A grid or strip.",
+]
+variants = ["Grid # A grid.", "Strip # A strip."]
+events = ["Open(u32) index # A snapshot was opened.", "Filter(u32) kind # The kind shown changed: 0 all, 1 people, 2 vehicles, 3 animals."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::ME_FILTER).items(split(copy::ME_KINDS)).value(0).size(Size::Small).variant(SegmentedControlVariant::Outline).on_change(move |i: &u32| cx.emit(MotionEventsEvent::Filter(*i)))
+  image_gallery().label(copy::ME_LABEL).images(props.images).captions(props.times).labels(split(copy::ME_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { MotionEventsVariant::Grid => ImageGalleryVariant::Grid, MotionEventsVariant::Strip => ImageGalleryVariant::Strip }))
+    .on_open(move |i: &u32| cx.emit(MotionEventsEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(motion_events().on_filter(move |i: &u32| said.set(format!("filter {i}").into())))'
+checks = ["press text:@^ME_KINDS#2", "shows text:said:filter 2"]
+demo = '''
+<MotionEvents images={sample.snapshots} times={sample.snapshot_times} />
+<MotionEvents images={sample.snapshots} times={sample.snapshot_times} variant="strip" />
+'''
+
+[[component]]
+number = "1542"
+name = "EventTimeline"
+doc = "the day's security events on a line, oldest first, under the day and a count of events."
+props = [
+  "day: SharedString # The day shown.",
+  "events: Vec<SharedString> # The events.",
+  "times: Vec<SharedString> # When each happened.",
+  "details: Vec<SharedString> # Each event's detail.",
+  "variant: EventTimelineVariant # A rail or ledger.",
+]
+variants = ["Rail # A rail.", "Ledger # A ledger."]
+events = ["Select(u32) index # An event was opened."]
+body = '''
+let count = move || SharedString::from(copy::ET_COUNT.replace("{n}", &props.events.with(|e| e.len()).to_string()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(props.day).variant(HeadingVariant::Section)
+    badge().label(Prop::bind(count)).announce(Prop::bind(count)).variant(BadgeVariant::Outline).size(Size::Small)
+  timeline().label(copy::ET_LABEL).events(props.events).times(props.times).details(props.details).now(copy::ET_NOW).current(Prop::bind(move || props.events.with(|e| e.len().saturating_sub(1)) as u32))
+    .variant(Prop::bind(move || match props.variant.get() { EventTimelineVariant::Rail => TimelineVariant::Rail, EventTimelineVariant::Ledger => TimelineVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(EventTimelineEvent::Select(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(event_timeline().day("Today").events(vec!["Door opened".into()]).times(vec!["08:12".into()]))'
+checks = ["shows text:/door opened/i"]
+demo = '''
+<EventTimeline day="Today" events={sample.security_events} times={sample.security_times} details={sample.security_details} />
+<EventTimeline day="Yesterday" events={sample.security_events} times={sample.security_times} details={sample.security_details} variant="ledger" />
+'''
+
+[[component]]
+number = "1543"
+name = "DoorbellRing"
+doc = "someone rang: the doorbell's snapshot with the time, and keys to answer, send a quick reply or ignore."
+props = [
+  "src: SharedString # The snapshot.",
+  "time: SharedString # When it rang.",
+  "variant: DoorbellRingVariant # A frame or plate.",
+]
+variants = ["Frame # A frame.", "Plate # A plate."]
+events = ["Act(u32) action # A key was pressed: 0 answer, 1 quick reply, 2 ignore."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::DB_TITLE).variant(HeadingVariant::Section)
+  image().src(props.src).alt(copy::DB_ALT).caption(props.time).fallback(copy::DB_FALLBACK).ratio(1.333)
+    .variant(Prop::bind(move || match props.variant.get() { DoorbellRingVariant::Frame => ImageVariant::Frame, DoorbellRingVariant::Plate => ImageVariant::Plate }))
+  button_group().label(copy::DB_ACTIONS).items(split(copy::DB_KEYS)).variant(ButtonGroupVariant::Primary).on_press(move |k: &u32| cx.emit(DoorbellRingEvent::Act(*k)))
+'''
+probe = 'scroll().h(px(1600.0)).child(doorbell_ring().time("14:02").on_act(move |k: &u32| said.set(format!("act {k}").into())))'
+checks = ["press text:@^DB_KEYS#0", "shows text:said:act 0"]
+demo = '''
+<DoorbellRing src="asset:/gallery/assets/take2.png" time="14:02" />
+<DoorbellRing src="asset:/gallery/assets/take3.png" time="09:47" variant="plate" />
+'''
+
+[[component]]
+number = "1544"
+name = "TwoWayTalk"
+doc = "talking through a camera: its live picture, and keys to mute, turn the picture off and hang up."
+props = [
+  "src: SharedString # The camera's stream or file.",
+  "name: SharedString # The camera.",
+  "variant: TwoWayTalkVariant # Docked or floating keys.",
+]
+variants = ["Dock # Docked keys.", "Floating # Floating keys."]
+events = ["Mute(bool) muted # The microphone was muted or opened.", "End # The talk was ended."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  video_frame().src(props.src).title(props.name).timecode(copy::TT_TIME).live(copy::TT_LIVE).paused(copy::TT_PAUSED).play(copy::TT_PLAY).pause(copy::TT_PAUSE).variant(VideoFrameVariant::Bare)
+  call_controls().label(copy::TT_LABEL).labels(split(copy::TT_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { TwoWayTalkVariant::Dock => CallControlsVariant::Dock, TwoWayTalkVariant::Floating => CallControlsVariant::Floating }))
+    .on_mute(move |v: &bool| cx.emit(TwoWayTalkEvent::Mute(*v)))
+    .on_end(move || cx.emit(TwoWayTalkEvent::End))
+'''
+probe = 'scroll().h(px(1600.0)).child(two_way_talk().name("Front door").on_end(move || said.set("end".into())))'
+checks = ["press label:/@TT_WORDS#6/i", "shows text:said:end"]
+demo = '''
+<TwoWayTalk src="asset:/gallery/assets/scope.mp4" name="Front door" />
+<TwoWayTalk src="asset:/gallery/assets/scope.mp4" name="Gate" variant="floating" />
+'''
+
+[[component]]
+number = "1545"
+name = "AlarmPanel"
+doc = "the alarm keypad: a lamp for armed, the mode, and the PIN cells; a full PIN asks to apply the mode."
+props = [
+  "mode: u32 # The mode: 0 disarmed, 1 home, 2 away, 3 night.",
+  "invalid: bool # The last PIN was wrong.",
+  "variant: AlarmPanelVariant # Bone or ink mode keys.",
+]
+variants = ["Bone # Bone keys.", "Ink # Ink keys."]
+events = ["Mode(u32) mode # Another mode was chosen.", "Code(String) pin # A full PIN was entered."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  led_indicator().label(copy::AP_STATE).lit(Prop::bind(move || props.mode.get() > 0)).on(copy::AP_ARMED).off(copy::AP_DISARMED).variant(LedIndicatorVariant::Signal)
+  mode_selector().label(copy::AP_MODE).modes(split(copy::AP_MODES)).value(props.mode).labels(split(copy::AP_MODE_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { AlarmPanelVariant::Bone => ModeSelectorVariant::Bone, AlarmPanelVariant::Ink => ModeSelectorVariant::Ink }))
+    .on_change(move |i: &u32| cx.emit(AlarmPanelEvent::Mode(*i)))
+  otp_input().label(copy::AP_PIN).length(4).invalid(props.invalid).variant(OtpInputVariant::Pin).on_complete(move |c: &String| cx.emit(AlarmPanelEvent::Code(c.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(alarm_panel().mode(2))'
+checks = ["shows label:/@AP_STATE/i"]
+demo = '''
+<AlarmPanel mode={2} />
+<AlarmPanel mode={0} invalid variant="ink" />
+'''
+
+[[component]]
+number = "1546"
+name = "ArmDisarm"
+doc = "arm or disarm in one row, with the exit delay counting down to the moment the alarm goes live."
+props = [
+  "mode: u32 # The mode: 0 disarm, 1 home, 2 away.",
+  "until: f64 # When the exit delay ends, in milliseconds since the Unix epoch.",
+  "variant: ArmDisarmVariant # Outline or solid keys.",
+]
+variants = ["Outline # Outline keys.", "Solid # Solid keys."]
+events = ["Change(u32) mode # Another mode was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::AD_LABEL).items(split(copy::AD_MODES)).value(props.mode)
+    .variant(Prop::bind(move || match props.variant.get() { ArmDisarmVariant::Outline => SegmentedControlVariant::Outline, ArmDisarmVariant::Solid => SegmentedControlVariant::Solid }))
+    .on_change(move |i: &u32| cx.emit(ArmDisarmEvent::Change(*i)))
+  countdown().label(copy::AD_DELAY).target(props.until).units(split(copy::AD_UNITS)).done(copy::AD_DONE).variant(CountdownVariant::Inline).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(arm_disarm().mode(2).until(1.0).on_change(move |i: &u32| said.set(format!("mode {i}").into())))'
+checks = ["shows text:@^AD_DONE", "press text:@^AD_MODES#0", "shows text:said:mode 0"]
+demo = '''
+<ArmDisarm mode={2} until={sample.exit_delay} />
+<ArmDisarm mode={0} until={0} variant="solid" />
+'''
+
+[[component]]
+number = "1547"
+name = "SensorList"
+doc = "every sensor in a table: its room, its state and its battery; a row opens the sensor."
+props = [
+  "rows: Vec<Vec<SharedString>> # The sensors: name, room, state and battery.",
+  "variant: SensorListVariant # Outline or striped rows.",
+]
+variants = ["Outline # Outline rows.", "Striped # Striped rows."]
+events = ["Select(u32) index # A sensor was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::SL_TITLE).variant(HeadingVariant::Section)
+  data_table().columns(split(copy::SL_COLUMNS)).rows(props.rows).label(copy::SL_TITLE).empty(copy::SL_EMPTY).sort(copy::SL_SORT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { SensorListVariant::Outline => DataTableVariant::Outline, SensorListVariant::Striped => DataTableVariant::Striped }))
+    .on_select(move |i: &u32| cx.emit(SensorListEvent::Select(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(sensor_list())'
+checks = ["shows text:@^SL_EMPTY"]
+demo = '''
+<SensorList rows={sample.sensor_rows} />
+<SensorList rows={sample.sensor_rows} variant="striped" />
+'''
+
+[[component]]
+number = "1548"
+name = "DoorWindowSensor"
+doc = "one door or window contact: a lamp for open or shut, how long since it changed, and its battery."
+props = [
+  "name: SharedString # The door or window.",
+  "open: bool # It stands open.",
+  "changed: f64 # When it last opened or shut, in milliseconds since the Unix epoch.",
+  "battery: f32 # The battery, 0 to 1.",
+  "variant: DoorWindowSensorVariant # Cells or bar battery.",
+]
+variants = ["Cells # A cell battery.", "Bar # A bar battery."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  led_indicator().label(props.name).lit(props.open).on(copy::DW_OPEN).off(copy::DW_SHUT).variant(LedIndicatorVariant::Accent)
+  relative_time().time(props.changed).label(copy::DW_SINCE).units(split(copy::DW_UNITS)).variant(RelativeTimeVariant::Inline)
+  battery_gauge().label(copy::DW_BATTERY).value(props.battery).labels(split(copy::DW_BATTERY_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { DoorWindowSensorVariant::Cells => BatteryGaugeVariant::Cells, DoorWindowSensorVariant::Bar => BatteryGaugeVariant::Bar }))
+'''
+probe = 'scroll().h(px(1600.0)).child(door_window_sensor().name("Patio door").open(true).battery(0.6))'
+checks = ["shows label:/patio door/i"]
+demo = '''
+<DoorWindowSensor name="Patio door" open changed={sample.changed_at} battery={0.6} />
+<DoorWindowSensor name="Office window" changed={sample.changed_at} battery={0.1} variant="bar" />
+'''
+
+[[component]]
+number = "1549"
+name = "SmokeCoAlert"
+doc = "the smoke and carbon monoxide alarm: the CO reading on a gauge, and a danger alert to silence while smoke is found."
+props = [
+  "room: SharedString # Where the alarm is.",
+  "ppm: f32 # The carbon monoxide reading in ppm.",
+  "breached: bool # Smoke is found.",
+  "variant: SmokeCoAlertVariant # A panel or ink gauge.",
+]
+variants = ["Panel # A panel gauge.", "Ink # An ink gauge."]
+events = ["Silence # The alarm was silenced.", "Dismiss # The all clear was dismissed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  alert().title(Prop::bind(move || SharedString::from(if props.breached.get() { copy::SM_SMOKE } else { copy::SM_CLEAR }))).body(props.room)
+    .action(Prop::bind(move || SharedString::from(if props.breached.get() { copy::SM_SILENCE } else { "" }))).dismiss(copy::SM_DISMISS)
+    .variant(Prop::bind(move || if props.breached.get() { AlertVariant::Danger } else { AlertVariant::Success }))
+    .on_action(move || cx.emit(SmokeCoAlertEvent::Silence))
+    .on_dismiss(move || cx.emit(SmokeCoAlertEvent::Dismiss))
+  analog_gauge().label(copy::SM_CO).value(props.ppm).min(0.0).max(100.0).labels(split(copy::SM_GAUGE)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { SmokeCoAlertVariant::Panel => AnalogGaugeVariant::Panel, SmokeCoAlertVariant::Ink => AnalogGaugeVariant::Ink }))
+'''
+probe = 'scroll().h(px(1600.0)).child(smoke_co_alert().room("Kitchen").ppm(4.0).breached(true).on_silence(move || said.set("silence".into())))'
+checks = ["press text:@^SM_SILENCE", "shows text:said:silence"]
+demo = '''
+<SmokeCoAlert room="Kitchen" ppm={4} />
+<SmokeCoAlert room="Hallway" ppm={42} breached variant="ink" />
+'''
+
+[[component]]
+number = "1550"
+name = "LeakAlert"
+doc = "water found: a warning with where, a key to shut the main valve, and the valve's state."
+props = [
+  "room: SharedString # Where water was found.",
+  "checked: bool # The main valve is open.",
+  "variant: LeakAlertVariant # Warning or info banner.",
+]
+variants = ["Warning # A warning banner.", "Info # An info banner."]
+events = ["Valve(bool) open # The main valve was opened or shut.", "Dismiss # The warning was dismissed."]
+body = '''
+let valve = signal(props.checked.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  banner().message(Prop::bind(move || SharedString::from(copy::LA_FOUND.replace("{room}", &props.room.get())))).action(copy::LA_SHUT).dismiss(copy::LA_DISMISS)
+    .variant(Prop::bind(move || match props.variant.get() { LeakAlertVariant::Warning => BannerVariant::Warning, LeakAlertVariant::Info => BannerVariant::Info }))
+    .on_action(move || { valve.set(false); cx.emit(LeakAlertEvent::Valve(false)) })
+    .on_dismiss(move || cx.emit(LeakAlertEvent::Dismiss))
+  power_toggle().label(copy::LA_VALVE).on(copy::LA_OPEN).off(copy::LA_CLOSED).checked(Prop::bind(move || valve.get())).on_change(move |v: &bool| { valve.set(*v); cx.emit(LeakAlertEvent::Valve(*v)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(leak_alert().room("Laundry").checked(true).on_valve(move |v: &bool| said.set(format!("valve {v}").into())))'
+checks = ["press text:@^LA_SHUT", "shows text:said:valve false"]
+demo = '''
+<LeakAlert room="Laundry" checked />
+<LeakAlert room="Basement" variant="info" />
+'''
+
+[[component]]
+number = "1551"
+name = "PackageDetection"
+doc = "a parcel seen at the door: a notice with the time and keys to view the clip or dismiss, beside the snapshot."
+props = [
+  "src: SharedString # The snapshot.",
+  "spot: SharedString # Where the parcel was left.",
+  "time: SharedString # When it was seen.",
+  "variant: PackageDetectionVariant # A card or row.",
+]
+variants = ["Card # A card.", "Row # A row."]
+events = ["Action(u32) index # A key was pressed: 0 view clip, 1 mark collected.", "Dismiss # The notice was dismissed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  thumbnail().src(props.src).label(copy::PD_SNAPSHOT).announce(copy::PD_SNAPSHOT).size(Size::Small)
+  notification().title(copy::PD_TITLE).body(props.spot).time(props.time).actions(split(copy::PD_ACTIONS)).dismiss(copy::PD_DISMISS).unread(copy::PD_UNREAD).lit(true)
+    .variant(Prop::bind(move || match props.variant.get() { PackageDetectionVariant::Card => NotificationVariant::Card, PackageDetectionVariant::Row => NotificationVariant::Row }))
+    .on_action(move |i: &u32| cx.emit(PackageDetectionEvent::Action(*i)))
+    .on_dismiss(move || cx.emit(PackageDetectionEvent::Dismiss))
+'''
+probe = 'scroll().h(px(1600.0)).child(package_detection().spot("Front porch").time("11:20").on_action(move |i: &u32| said.set(format!("act {i}").into())))'
+checks = ["press text:@^PD_ACTIONS#0", "shows text:said:act 0"]
+demo = '''
+<PackageDetection src="asset:/gallery/assets/take1.png" spot="Front porch" time="11:20" />
+<PackageDetection src="asset:/gallery/assets/take4.png" spot="Side gate" time="16:05" variant="row" />
+'''
+
+[[component]]
+number = "1552"
+name = "ActivityZones"
+doc = "the zone a camera watches for motion, framed on its picture, and how keen it is."
+props = [
+  "src: SharedString # The camera's picture.",
+  "zone: Vec<f64> # The zone as shares of the picture: left, top, width, height.",
+  "variant: ActivityZonesVariant # Thirds or plain guides.",
+]
+variants = ["Thirds # Thirds guides.", "Plain # No guides."]
+events = ["Change(Vec<f64>) zone # The zone moved.", "Sensitivity(u32) level # The sensitivity changed: 0 low, 1 medium, 2 high."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  image_cropper().src(props.src).label(copy::AZ_SHAPE).aspects(split(copy::AZ_ASPECTS)).labels(split(copy::AZ_WORDS)).value(props.zone)
+    .variant(Prop::bind(move || match props.variant.get() { ActivityZonesVariant::Thirds => ImageCropperVariant::Thirds, ActivityZonesVariant::Plain => ImageCropperVariant::Plain }))
+    .on_change(move |v: &Vec<f64>| cx.emit(ActivityZonesEvent::Change(v.clone())))
+  segmented_control().label(copy::AZ_SENSITIVITY).items(split(copy::AZ_LEVELS)).value(1).size(Size::Small).variant(SegmentedControlVariant::Solid).on_change(move |i: &u32| cx.emit(ActivityZonesEvent::Sensitivity(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(activity_zones().src("asset:/gallery/assets/panel.png").zone(vec![0.1, 0.2, 0.5, 0.5]).on_sensitivity(move |i: &u32| said.set(format!("level {i}").into())))'
+checks = ["press text:@^AZ_LEVELS#2", "shows text:said:level 2"]
+demo = '''
+<ActivityZones src="asset:/gallery/assets/panel.png" zone={[0.1, 0.3, 0.5, 0.5]} />
+<ActivityZones src="asset:/gallery/assets/take1.png" zone={[0.2, 0.2, 0.6, 0.4]} variant="plain" />
+'''
+
+[[component]]
+number = "1553"
+name = "PrivacyMask"
+doc = "a camera's privacy mask: the picture with and without the mask side by side under a divider, and a switch to turn the mask on."
+props = [
+  "before: SharedString # The picture without the mask.",
+  "after: SharedString # The picture with the mask.",
+  "checked: bool # The mask is on.",
+  "variant: PrivacyMaskVariant # A wipe or fade.",
+]
+variants = ["Wipe # A wipe.", "Fade # A fade."]
+events = ["Change(bool) on # The mask was switched."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  image_compare().before(props.before).after(props.after).labels(split(copy::PM_WORDS)).value(0.5).ratio(1.333)
+    .variant(Prop::bind(move || match props.variant.get() { PrivacyMaskVariant::Wipe => ImageCompareVariant::Wipe, PrivacyMaskVariant::Fade => ImageCompareVariant::Fade }))
+  switch().label(copy::PM_LABEL).hint(copy::PM_HINT).on(copy::PM_ON).off(copy::PM_OFF).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(PrivacyMaskEvent::Change(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(privacy_mask().on_change(move |v: &bool| said.set(format!("mask {v}").into())))'
+checks = ["press label:/@PM_LABEL/i", "shows text:said:mask true"]
+demo = '''
+<PrivacyMask before="asset:/gallery/assets/take1.png" after="asset:/gallery/assets/take2.png" checked />
+<PrivacyMask before="asset:/gallery/assets/take3.png" after="asset:/gallery/assets/take4.png" variant="fade" />
+'''
+
+[[component]]
+number = "1554"
+name = "ClipPlayback"
+doc = "a recorded clip: the player with its notes on the rail, when it was taken, and a key to save it."
+props = [
+  "src: SharedString # The clip.",
+  "title: SharedString # The camera and event.",
+  "taken: SharedString # When it was recorded.",
+  "cues: Vec<SharedString> # The notes on the clip.",
+  "times: Vec<f64> # Each note's start, in seconds.",
+  "variant: ClipPlaybackVariant # Inline or theater player.",
+]
+variants = ["Inline # Inline.", "Theater # Theater."]
+events = ["Play(bool) playing # The clip played or paused.", "Save # Save was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  video_player().src(props.src).title(props.title).labels(split(copy::CP_WORDS)).cues(props.cues).times(props.times)
+    .variant(Prop::bind(move || match props.variant.get() { ClipPlaybackVariant::Inline => VideoPlayerVariant::Inline, ClipPlaybackVariant::Theater => VideoPlayerVariant::Theater }))
+    .on_play(move |v: &bool| cx.emit(ClipPlaybackEvent::Play(*v)))
+  stack().variant(StackVariant::Row)
+    caption().text(props.taken).variant(CaptionVariant::Note)
+    button().label(copy::CP_SAVE).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ClipPlaybackEvent::Save))
+'''
+probe = 'scroll().h(px(1600.0)).child(clip_playback().title("Porch · motion").taken("Today 08:12").on_save(move || said.set("save".into())))'
+checks = ["press text:@^CP_SAVE", "shows text:said:save"]
+demo = '''
+<ClipPlayback src="asset:/gallery/assets/scope.mp4" title="Porch · motion" taken="Today 08:12" cues={sample.clip_cues} times={sample.clip_times} />
+<ClipPlayback src="asset:/gallery/assets/scope.mp4" title="Garage · person" taken="Yesterday 22:40" cues={sample.clip_cues} times={sample.clip_times} variant="theater" />
+'''
+
+[[component]]
+number = "1555"
+name = "SirenButton"
+doc = "the siren: a lamp while it sounds, a key held to sound or stop it, and a line on what it does."
+props = [
+  "running: bool # The siren sounds.",
+  "variant: SirenButtonVariant # Signal or accent lamp.",
+]
+variants = ["Signal # A signal lamp.", "Accent # An accent lamp."]
+events = ["Siren(bool) on # The siren was sounded or stopped."]
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    led_indicator().label(copy::SB_LABEL).lit(props.running).on(copy::SB_SOUNDING).off(copy::SB_QUIET)
+      .variant(Prop::bind(move || match props.variant.get() { SirenButtonVariant::Signal => LedIndicatorVariant::Signal, SirenButtonVariant::Accent => LedIndicatorVariant::Accent }))
+    hold_button().label(Prop::bind(move || SharedString::from(if props.running.get() { copy::SB_STOP } else { copy::SB_SOUND }))).variant(HoldButtonVariant::Emergency)
+      .on_confirm(move || cx.emit(SirenButtonEvent::Siren(!props.running.get())))
+  text().text(copy::SB_NOTE).variant(TextVariant::Muted)
+'''
+probe = 'scroll().h(px(1600.0)).child(siren_button().running(true))'
+checks = ["shows text:@^SB_STOP"]
+demo = '''
+<SirenButton />
+<SirenButton running variant="accent" />
+'''
+
+[[component]]
+number = "1556"
+name = "EmergencyCall"
+doc = "calling for help: the service to call with its number, the home's address to read out, and a key held to call."
+props = [
+  "service: u32 # The service: 0 police, 1 fire, 2 ambulance.",
+  "address: SharedString # The home's address.",
+  "variant: EmergencyCallVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Service(u32) index # Another service was chosen.", "Call # The call was placed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  radio_group().label(copy::EC_SERVICE).items(split(copy::EC_SERVICES)).hints(split(copy::EC_NUMBERS)).value(props.service).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { EmergencyCallVariant::List => RadioGroupVariant::List, EmergencyCallVariant::Card => RadioGroupVariant::Card }))
+    .on_change(move |i: &u32| cx.emit(EmergencyCallEvent::Service(*i)))
+  description_list().title(copy::EC_READ).terms(split(copy::EC_TERMS)).details(Prop::bind(move || vec![props.address.get()])).variant(DescriptionListVariant::Rows)
+  hold_button().label(copy::EC_CALL).variant(HoldButtonVariant::Emergency).on_confirm(move || cx.emit(EmergencyCallEvent::Call))
+'''
+probe = 'scroll().h(px(1600.0)).child(emergency_call().address("12 Maple Road").on_service(move |i: &u32| said.set(format!("svc {i}").into())))'
+checks = ["press text:@^EC_SERVICES#1", "shows text:said:svc 1"]
+demo = '''
+<EmergencyCall service={0} address="12 Maple Road, Leeds" />
+<EmergencyCall service={2} address="4 Lake Lane, Keswick" variant="card" />
+'''
+
+[[component]]
+number = "1557"
+name = "DoorAccessLog"
+doc = "who came and went through a door: each entry with how they got in and when, filtered by kind, with earlier entries on request."
+props = [
+  "door: SharedString # The door.",
+  "people: Vec<SharedString> # Who each entry was.",
+  "actions: Vec<SharedString> # What each did.",
+  "kinds: Vec<SharedString> # Each entry's kind: code, key or app.",
+  "times: Vec<SharedString> # When.",
+  "variant: DoorAccessLogVariant # A ledger or lines.",
+]
+variants = ["Ledger # A ledger.", "Lines # Lines."]
+events = ["Filter(u32) kind # The kind shown changed: 0 all.", "Earlier # Earlier entries were asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.door).variant(HeadingVariant::Section)
+  activity_log().label(copy::DL_LABEL).actors(props.people).actions(props.actions).kinds(props.kinds).times(props.times).labels(split(copy::DL_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { DoorAccessLogVariant::Ledger => ActivityLogVariant::Ledger, DoorAccessLogVariant::Lines => ActivityLogVariant::Lines }))
+    .on_filter(move |i: &u32| cx.emit(DoorAccessLogEvent::Filter(*i)))
+    .on_earlier(move || cx.emit(DoorAccessLogEvent::Earlier))
+'''
+probe = 'scroll().h(px(1600.0)).child(door_access_log().door("Front door").on_earlier(move || said.set("earlier".into())))'
+checks = ["press text:@^DL_WORDS#4", "shows text:said:earlier"]
+demo = '''
+<DoorAccessLog door="Front door" people={sample.access_people} actions={sample.access_actions} kinds={sample.access_kinds} times={sample.access_times} />
+<DoorAccessLog door="Garage" people={sample.access_people} actions={sample.access_actions} kinds={sample.access_kinds} times={sample.access_times} variant="lines" />
+'''

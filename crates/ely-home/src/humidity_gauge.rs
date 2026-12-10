@@ -1,0 +1,45 @@
+//! 1567 HumidityGauge: the humidity in a room on a gauge, with whether it is too dry, comfortable or too damp. (compose 6562c330)
+
+use ely_base::{CaptionVariant, GaugeChartVariant, StackVariant, caption, gauge_chart, stack};
+use nsh_core::prelude::*;
+
+use crate::copy;
+
+/// The props of [`HumidityGauge`].
+#[derive(Debug, Clone, PartialEq, Props)]
+pub struct HumidityGaugeProps {
+    /// The room.
+    #[prop(default)]
+    pub room: Prop<SharedString>,
+    /// The relative humidity, 0 to 100.
+    #[prop(default)]
+    pub value: Prop<f64>,
+    /// An arc or meter.
+    #[prop(default)]
+    pub variant: Prop<HumidityGaugeVariant>,
+}
+
+/// The looks of [`HumidityGauge`].
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PropEnum)]
+pub enum HumidityGaugeVariant {
+    /// An arc.
+    #[default]
+    Arc,
+    /// A meter.
+    Meter,
+}
+
+/// the humidity in a room on a gauge, with whether it is too dry, comfortable or too damp.
+#[component]
+pub fn HumidityGauge(props: HumidityGaugeProps) -> impl IntoElement {
+    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+    let band = move || { let v = props.value.get(); SharedString::from(copy::HG_BANDS.split(" | ").nth(if v < 30.0 { 0 } else if v <= 60.0 { 1 } else { 2 }).unwrap_or_default()) };
+    stack().variant(StackVariant::Column)
+        .child(
+            gauge_chart().label(props.room).value(props.value).max(100.0).unit(copy::HG_UNIT).marks(split(copy::HG_MARKS))
+                .variant(Prop::bind(move || match props.variant.get() { HumidityGaugeVariant::Arc => GaugeChartVariant::Arc, HumidityGaugeVariant::Meter => GaugeChartVariant::Meter }))
+        )
+        .child(
+            caption().text(Prop::bind(band)).variant(CaptionVariant::Figure)
+        )
+}

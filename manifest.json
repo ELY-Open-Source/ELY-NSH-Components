@@ -24021,10 +24021,14 @@
   "name": "LightControl",
   "zh": "灯光控制",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/light_control.rs",
+  "dependencies": [
+   "0048",
+   "0051",
+   "0098"
+  ],
+  "demo": "gallery/demos/LightControl.tsx",
+  "test": "crates/ely-ui/tests/ui/light_control.rs",
   "aliasOf": null
  },
  {
@@ -24032,10 +24036,14 @@
   "name": "DimmerSlider",
   "zh": "调光滑块",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/dimmer_slider.rs",
+  "dependencies": [
+   "0051",
+   "0098",
+   "0322"
+  ],
+  "demo": "gallery/demos/DimmerSlider.tsx",
+  "test": "crates/ely-ui/tests/ui/dimmer_slider.rs",
   "aliasOf": null
  },
  {
@@ -24043,10 +24051,14 @@
   "name": "ColorTempSlider",
   "zh": "色温滑块",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/color_temp_slider.rs",
+  "dependencies": [
+   "0033",
+   "0051",
+   "0098"
+  ],
+  "demo": "gallery/demos/ColorTempSlider.tsx",
+  "test": "crates/ely-ui/tests/ui/color_temp_slider.rs",
   "aliasOf": null
  },
  {
@@ -24054,10 +24066,14 @@
   "name": "RgbLightPicker",
   "zh": "彩光选择",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/rgb_light_picker.rs",
+  "dependencies": [
+   "0051",
+   "0098",
+   "0260"
+  ],
+  "demo": "gallery/demos/RgbLightPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/rgb_light_picker.rs",
   "aliasOf": null
  },
  {
@@ -24065,10 +24081,15 @@
   "name": "ThermostatDial",
   "zh": "温控旋钮",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/thermostat_dial.rs",
+  "dependencies": [
+   "0098",
+   "0301",
+   "0317",
+   "0360"
+  ],
+  "demo": "gallery/demos/ThermostatDial.tsx",
+  "test": "crates/ely-ui/tests/ui/thermostat_dial.rs",
   "aliasOf": null
  },
  {
@@ -24076,10 +24097,16 @@
   "name": "AcControl",
   "zh": "空调控制",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/ac_control.rs",
+  "dependencies": [
+   "0033",
+   "0047",
+   "0058",
+   "0098",
+   "0303"
+  ],
+  "demo": "gallery/demos/AcControl.tsx",
+  "test": "crates/ely-ui/tests/ui/ac_control.rs",
   "aliasOf": null
  },
  {
@@ -24087,10 +24114,14 @@
   "name": "FanSpeed",
   "zh": "风扇档位",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/fan_speed.rs",
+  "dependencies": [
+   "0046",
+   "0098",
+   "0303"
+  ],
+  "demo": "gallery/demos/FanSpeed.tsx",
+  "test": "crates/ely-ui/tests/ui/fan_speed.rs",
   "aliasOf": null
  },
  {
@@ -24098,10 +24129,14 @@
   "name": "CurtainControl",
   "zh": "窗帘控制",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/curtain_control.rs",
+  "dependencies": [
+   "0004",
+   "0051",
+   "0098"
+  ],
+  "demo": "gallery/demos/CurtainControl.tsx",
+  "test": "crates/ely-ui/tests/ui/curtain_control.rs",
   "aliasOf": null
  },
  {
@@ -24109,10 +24144,15 @@
   "name": "SmartPlug",
   "zh": "智能插座",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/smart_plug.rs",
+  "dependencies": [
+   "0048",
+   "0070",
+   "0098",
+   "0221"
+  ],
+  "demo": "gallery/demos/SmartPlug.tsx",
+  "test": "crates/ely-ui/tests/ui/smart_plug.rs",
   "aliasOf": null
  },
  {
@@ -24120,10 +24160,15 @@
   "name": "LockControl",
   "zh": "门锁控制",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/lock_control.rs",
+  "dependencies": [
+   "0009",
+   "0085",
+   "0098",
+   "0327"
+  ],
+  "demo": "gallery/demos/LockControl.tsx",
+  "test": "crates/ely-ui/tests/ui/lock_control.rs",
   "aliasOf": null
  },
  {
@@ -24131,10 +24176,15 @@
   "name": "GarageDoor",
   "zh": "车库门",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/garage_door.rs",
+  "dependencies": [
+   "0009",
+   "0085",
+   "0098",
+   "0322"
+  ],
+  "demo": "gallery/demos/GarageDoor.tsx",
+  "test": "crates/ely-ui/tests/ui/garage_door.rs",
   "aliasOf": null
  },
  {
@@ -24142,10 +24192,15 @@
   "name": "SpeakerControl",
   "zh": "音箱控制",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/speaker_control.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0239",
+   "0243"
+  ],
+  "demo": "gallery/demos/SpeakerControl.tsx",
+  "test": "crates/ely-ui/tests/ui/speaker_control.rs",
   "aliasOf": null
  },
  {
@@ -24153,10 +24208,13 @@
   "name": "TvRemote",
   "zh": "电视遥控",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/tv_remote.rs",
+  "dependencies": [
+   "0011",
+   "0098"
+  ],
+  "demo": "gallery/demos/TvRemote.tsx",
+  "test": "crates/ely-ui/tests/ui/tv_remote.rs",
   "aliasOf": null
  },
  {
@@ -24164,10 +24222,16 @@
   "name": "RobotVacuum",
   "zh": "扫地机器人",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/robot_vacuum.rs",
+  "dependencies": [
+   "0004",
+   "0033",
+   "0078",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/RobotVacuum.tsx",
+  "test": "crates/ely-ui/tests/ui/robot_vacuum.rs",
   "aliasOf": null
  },
  {
@@ -24175,10 +24239,16 @@
   "name": "WasherStatus",
   "zh": "洗衣机状态",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/washer_status.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0072",
+   "0098",
+   "0118"
+  ],
+  "demo": "gallery/demos/WasherStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/washer_status.rs",
   "aliasOf": null
  },
  {
@@ -24186,10 +24256,15 @@
   "name": "OvenControl",
   "zh": "烤箱控制",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/oven_control.rs",
+  "dependencies": [
+   "0098",
+   "0202",
+   "0301",
+   "0360"
+  ],
+  "demo": "gallery/demos/OvenControl.tsx",
+  "test": "crates/ely-ui/tests/ui/oven_control.rs",
   "aliasOf": null
  },
  {
@@ -24197,10 +24272,15 @@
   "name": "FridgePanel",
   "zh": "冰箱面板",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/fridge_panel.rs",
+  "dependencies": [
+   "0046",
+   "0058",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/FridgePanel.tsx",
+  "test": "crates/ely-ui/tests/ui/fridge_panel.rs",
   "aliasOf": null
  },
  {
@@ -24208,10 +24288,15 @@
   "name": "WaterHeater",
   "zh": "热水器",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/water_heater.rs",
+  "dependencies": [
+   "0033",
+   "0051",
+   "0098",
+   "0228"
+  ],
+  "demo": "gallery/demos/WaterHeater.tsx",
+  "test": "crates/ely-ui/tests/ui/water_heater.rs",
   "aliasOf": null
  },
  {
@@ -24219,10 +24304,15 @@
   "name": "SprinklerControl",
   "zh": "喷灌控制",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/sprinkler_control.rs",
+  "dependencies": [
+   "0001",
+   "0042",
+   "0049",
+   "0098"
+  ],
+  "demo": "gallery/demos/SprinklerControl.tsx",
+  "test": "crates/ely-ui/tests/ui/sprinkler_control.rs",
   "aliasOf": null
  },
  {
@@ -24230,10 +24320,15 @@
   "name": "HomeOverview",
   "zh": "家庭总览",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/home_overview.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0154",
+   "0157"
+  ],
+  "demo": "gallery/demos/HomeOverview.tsx",
+  "test": "crates/ely-ui/tests/ui/home_overview.rs",
   "aliasOf": null
  },
  {
@@ -24241,10 +24336,13 @@
   "name": "RoomCard",
   "zh": "房间卡",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/room_card.rs",
+  "dependencies": [
+   "0048",
+   "0109"
+  ],
+  "demo": "gallery/demos/RoomCard.tsx",
+  "test": "crates/ely-ui/tests/ui/room_card.rs",
   "aliasOf": null
  },
  {
@@ -24252,10 +24350,14 @@
   "name": "RoomTabs",
   "zh": "房间标签",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/room_tabs.rs",
+  "dependencies": [
+   "0098",
+   "0166",
+   "0176"
+  ],
+  "demo": "gallery/demos/RoomTabs.tsx",
+  "test": "crates/ely-ui/tests/ui/room_tabs.rs",
   "aliasOf": null
  },
  {
@@ -24263,10 +24365,14 @@
   "name": "FloorPlan",
   "zh": "户型图",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/floor_plan.rs",
+  "dependencies": [
+   "0062",
+   "0098",
+   "0219"
+  ],
+  "demo": "gallery/demos/FloorPlan.tsx",
+  "test": "crates/ely-ui/tests/ui/floor_plan.rs",
   "aliasOf": null
  },
  {
@@ -24274,10 +24380,16 @@
   "name": "DeviceTile",
   "zh": "设备块",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/device_tile.rs",
+  "dependencies": [
+   "0003",
+   "0059",
+   "0075",
+   "0098",
+   "0110"
+  ],
+  "demo": "gallery/demos/DeviceTile.tsx",
+  "test": "crates/ely-ui/tests/ui/device_tile.rs",
   "aliasOf": null
  },
  {
@@ -24285,10 +24397,14 @@
   "name": "DeviceGrid",
   "zh": "设备网格",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/device_grid.rs",
+  "dependencies": [
+   "0034",
+   "0098",
+   "0154"
+  ],
+  "demo": "gallery/demos/DeviceGrid.tsx",
+  "test": "crates/ely-ui/tests/ui/device_grid.rs",
   "aliasOf": null
  },
  {
@@ -24296,10 +24412,14 @@
   "name": "SceneButton",
   "zh": "场景按钮",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/scene_button.rs",
+  "dependencies": [
+   "0011",
+   "0062",
+   "0098"
+  ],
+  "demo": "gallery/demos/SceneButton.tsx",
+  "test": "crates/ely-ui/tests/ui/scene_button.rs",
   "aliasOf": null
  },
  {
@@ -24307,10 +24427,15 @@
   "name": "SceneEditor",
   "zh": "场景编辑",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/scene_editor.rs",
+  "dependencies": [
+   "0004",
+   "0013",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/SceneEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/scene_editor.rs",
   "aliasOf": null
  },
  {
@@ -24318,10 +24443,14 @@
   "name": "QuickScenesBar",
   "zh": "快捷场景栏",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/quick_scenes_bar.rs",
+  "dependencies": [
+   "0004",
+   "0098",
+   "0358"
+  ],
+  "demo": "gallery/demos/QuickScenesBar.tsx",
+  "test": "crates/ely-ui/tests/ui/quick_scenes_bar.rs",
   "aliasOf": null
  },
  {
@@ -24329,10 +24458,15 @@
   "name": "FavoritesRow",
   "zh": "常用设备",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/favorites_row.rs",
+  "dependencies": [
+   "0001",
+   "0034",
+   "0060",
+   "0098"
+  ],
+  "demo": "gallery/demos/FavoritesRow.tsx",
+  "test": "crates/ely-ui/tests/ui/favorites_row.rs",
   "aliasOf": null
  },
  {
@@ -24340,10 +24474,14 @@
   "name": "AwayModeToggle",
   "zh": "离家模式",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/away_mode_toggle.rs",
+  "dependencies": [
+   "0042",
+   "0043",
+   "0098"
+  ],
+  "demo": "gallery/demos/AwayModeToggle.tsx",
+  "test": "crates/ely-ui/tests/ui/away_mode_toggle.rs",
   "aliasOf": null
  },
  {
@@ -24351,10 +24489,14 @@
   "name": "NightModeToggle",
   "zh": "夜间模式",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/night_mode_toggle.rs",
+  "dependencies": [
+   "0047",
+   "0098",
+   "0202"
+  ],
+  "demo": "gallery/demos/NightModeToggle.tsx",
+  "test": "crates/ely-ui/tests/ui/night_mode_toggle.rs",
   "aliasOf": null
  },
  {
@@ -24362,10 +24504,16 @@
   "name": "GuestAccess",
   "zh": "访客权限",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/guest_access.rs",
+  "dependencies": [
+   "0001",
+   "0008",
+   "0072",
+   "0098",
+   "0200"
+  ],
+  "demo": "gallery/demos/GuestAccess.tsx",
+  "test": "crates/ely-ui/tests/ui/guest_access.rs",
   "aliasOf": null
  },
  {
@@ -24373,10 +24521,15 @@
   "name": "FamilyMembers",
   "zh": "家庭成员",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/family_members.rs",
+  "dependencies": [
+   "0001",
+   "0089",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/FamilyMembers.tsx",
+  "test": "crates/ely-ui/tests/ui/family_members.rs",
   "aliasOf": null
  },
  {
@@ -24384,10 +24537,14 @@
   "name": "PresenceIndicator",
   "zh": "在家状态",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/presence_indicator.rs",
+  "dependencies": [
+   "0073",
+   "0098",
+   "0276"
+  ],
+  "demo": "gallery/demos/PresenceIndicator.tsx",
+  "test": "crates/ely-ui/tests/ui/presence_indicator.rs",
   "aliasOf": null
  },
  {
@@ -24395,10 +24552,15 @@
   "name": "WidgetComplication",
   "zh": "桌面小组件",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/widget_complication.rs",
+  "dependencies": [
+   "0075",
+   "0098",
+   "0108",
+   "0317"
+  ],
+  "demo": "gallery/demos/WidgetComplication.tsx",
+  "test": "crates/ely-ui/tests/ui/widget_complication.rs",
   "aliasOf": null
  },
  {
@@ -24406,10 +24568,15 @@
   "name": "VoiceAssistantBar",
   "zh": "语音助手栏",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/voice_assistant_bar.rs",
+  "dependencies": [
+   "0003",
+   "0059",
+   "0098",
+   "0271"
+  ],
+  "demo": "gallery/demos/VoiceAssistantBar.tsx",
+  "test": "crates/ely-ui/tests/ui/voice_assistant_bar.rs",
   "aliasOf": null
  },
  {
@@ -24417,10 +24584,15 @@
   "name": "WallPanelView",
   "zh": "墙面板视图",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/wall_panel_view.rs",
+  "dependencies": [
+   "0004",
+   "0098",
+   "0157",
+   "0329"
+  ],
+  "demo": "gallery/demos/WallPanelView.tsx",
+  "test": "crates/ely-ui/tests/ui/wall_panel_view.rs",
   "aliasOf": null
  },
  {
@@ -24428,10 +24600,14 @@
   "name": "HomeSwitcher",
   "zh": "家庭切换",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/home_switcher.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0179"
+  ],
+  "demo": "gallery/demos/HomeSwitcher.tsx",
+  "test": "crates/ely-ui/tests/ui/home_switcher.rs",
   "aliasOf": null
  },
  {
@@ -24439,10 +24615,15 @@
   "name": "CameraFeed",
   "zh": "摄像头画面",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/camera_feed.rs",
+  "dependencies": [
+   "0001",
+   "0075",
+   "0096",
+   "0098"
+  ],
+  "demo": "gallery/demos/CameraFeed.tsx",
+  "test": "crates/ely-ui/tests/ui/camera_feed.rs",
   "aliasOf": null
  },
  {
@@ -24450,10 +24631,14 @@
   "name": "CameraGrid",
   "zh": "摄像头宫格",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/camera_grid.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0281"
+  ],
+  "demo": "gallery/demos/CameraGrid.tsx",
+  "test": "crates/ely-ui/tests/ui/camera_grid.rs",
   "aliasOf": null
  },
  {
@@ -24461,10 +24646,14 @@
   "name": "MotionEvents",
   "zh": "移动侦测事件",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/motion_events.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0236"
+  ],
+  "demo": "gallery/demos/MotionEvents.tsx",
+  "test": "crates/ely-ui/tests/ui/motion_events.rs",
   "aliasOf": null
  },
  {
@@ -24472,10 +24661,15 @@
   "name": "EventTimeline",
   "zh": "事件时间线",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/event_timeline.rs",
+  "dependencies": [
+   "0060",
+   "0073",
+   "0098",
+   "0151"
+  ],
+  "demo": "gallery/demos/EventTimeline.tsx",
+  "test": "crates/ely-ui/tests/ui/event_timeline.rs",
   "aliasOf": null
  },
  {
@@ -24483,10 +24677,15 @@
   "name": "DoorbellRing",
   "zh": "门铃来电",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/doorbell_ring.rs",
+  "dependencies": [
+   "0004",
+   "0060",
+   "0087",
+   "0098"
+  ],
+  "demo": "gallery/demos/DoorbellRing.tsx",
+  "test": "crates/ely-ui/tests/ui/doorbell_ring.rs",
   "aliasOf": null
  },
  {
@@ -24494,10 +24693,14 @@
   "name": "TwoWayTalk",
   "zh": "双向对讲",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/two_way_talk.rs",
+  "dependencies": [
+   "0096",
+   "0098",
+   "0280"
+  ],
+  "demo": "gallery/demos/TwoWayTalk.tsx",
+  "test": "crates/ely-ui/tests/ui/two_way_talk.rs",
   "aliasOf": null
  },
  {
@@ -24505,10 +24708,15 @@
   "name": "AlarmPanel",
   "zh": "报警面板",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/alarm_panel.rs",
+  "dependencies": [
+   "0020",
+   "0085",
+   "0098",
+   "0360"
+  ],
+  "demo": "gallery/demos/AlarmPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/alarm_panel.rs",
   "aliasOf": null
  },
  {
@@ -24516,10 +24724,14 @@
   "name": "ArmDisarm",
   "zh": "布防撤防",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/arm_disarm.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0210"
+  ],
+  "demo": "gallery/demos/ArmDisarm.tsx",
+  "test": "crates/ely-ui/tests/ui/arm_disarm.rs",
   "aliasOf": null
  },
  {
@@ -24527,10 +24739,14 @@
   "name": "SensorList",
   "zh": "传感器列表",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/sensor_list.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/SensorList.tsx",
+  "test": "crates/ely-ui/tests/ui/sensor_list.rs",
   "aliasOf": null
  },
  {
@@ -24538,10 +24754,15 @@
   "name": "DoorWindowSensor",
   "zh": "门窗传感器",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/door_window_sensor.rs",
+  "dependencies": [
+   "0071",
+   "0085",
+   "0098",
+   "0327"
+  ],
+  "demo": "gallery/demos/DoorWindowSensor.tsx",
+  "test": "crates/ely-ui/tests/ui/door_window_sensor.rs",
   "aliasOf": null
  },
  {
@@ -24549,10 +24770,14 @@
   "name": "SmokeCoAlert",
   "zh": "烟雾一氧化碳报警",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/smoke_co_alert.rs",
+  "dependencies": [
+   "0081",
+   "0098",
+   "0324"
+  ],
+  "demo": "gallery/demos/SmokeCoAlert.tsx",
+  "test": "crates/ely-ui/tests/ui/smoke_co_alert.rs",
   "aliasOf": null
  },
  {
@@ -24560,10 +24785,14 @@
   "name": "LeakAlert",
   "zh": "漏水报警",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/leak_alert.rs",
+  "dependencies": [
+   "0048",
+   "0098",
+   "0192"
+  ],
+  "demo": "gallery/demos/LeakAlert.tsx",
+  "test": "crates/ely-ui/tests/ui/leak_alert.rs",
   "aliasOf": null
  },
  {
@@ -24571,10 +24800,14 @@
   "name": "PackageDetection",
   "zh": "包裹识别",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/package_detection.rs",
+  "dependencies": [
+   "0093",
+   "0098",
+   "0190"
+  ],
+  "demo": "gallery/demos/PackageDetection.tsx",
+  "test": "crates/ely-ui/tests/ui/package_detection.rs",
   "aliasOf": null
  },
  {
@@ -24582,10 +24815,14 @@
   "name": "ActivityZones",
   "zh": "侦测区域",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/activity_zones.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0237"
+  ],
+  "demo": "gallery/demos/ActivityZones.tsx",
+  "test": "crates/ely-ui/tests/ui/activity_zones.rs",
   "aliasOf": null
  },
  {
@@ -24593,10 +24830,14 @@
   "name": "PrivacyMask",
   "zh": "隐私遮挡",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/privacy_mask.rs",
+  "dependencies": [
+   "0043",
+   "0098",
+   "0238"
+  ],
+  "demo": "gallery/demos/PrivacyMask.tsx",
+  "test": "crates/ely-ui/tests/ui/privacy_mask.rs",
   "aliasOf": null
  },
  {
@@ -24604,10 +24845,15 @@
   "name": "ClipPlayback",
   "zh": "录像回放",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/clip_playback.rs",
+  "dependencies": [
+   "0001",
+   "0062",
+   "0098",
+   "0232"
+  ],
+  "demo": "gallery/demos/ClipPlayback.tsx",
+  "test": "crates/ely-ui/tests/ui/clip_playback.rs",
   "aliasOf": null
  },
  {
@@ -24615,10 +24861,15 @@
   "name": "SirenButton",
   "zh": "警笛按钮",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/siren_button.rs",
+  "dependencies": [
+   "0009",
+   "0059",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/SirenButton.tsx",
+  "test": "crates/ely-ui/tests/ui/siren_button.rs",
   "aliasOf": null
  },
  {
@@ -24626,10 +24877,15 @@
   "name": "EmergencyCall",
   "zh": "紧急呼叫",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/emergency_call.rs",
+  "dependencies": [
+   "0009",
+   "0031",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/EmergencyCall.tsx",
+  "test": "crates/ely-ui/tests/ui/emergency_call.rs",
   "aliasOf": null
  },
  {
@@ -24637,10 +24893,14 @@
   "name": "DoorAccessLog",
   "zh": "开门记录",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/door_access_log.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0279"
+  ],
+  "demo": "gallery/demos/DoorAccessLog.tsx",
+  "test": "crates/ely-ui/tests/ui/door_access_log.rs",
   "aliasOf": null
  },
  {
@@ -24648,10 +24908,14 @@
   "name": "EnergyFlow",
   "zh": "能量流向",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/energy_flow.rs",
+  "dependencies": [
+   "0098",
+   "0226",
+   "0285"
+  ],
+  "demo": "gallery/demos/EnergyFlow.tsx",
+  "test": "crates/ely-ui/tests/ui/energy_flow.rs",
   "aliasOf": null
  },
  {
@@ -24659,10 +24923,14 @@
   "name": "PowerUsageChart",
   "zh": "用电曲线",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/power_usage_chart.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0211"
+  ],
+  "demo": "gallery/demos/PowerUsageChart.tsx",
+  "test": "crates/ely-ui/tests/ui/power_usage_chart.rs",
   "aliasOf": null
  },
  {
@@ -24670,10 +24938,14 @@
   "name": "DeviceEnergyRank",
   "zh": "设备耗电排行",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/device_energy_rank.rs",
+  "dependencies": [
+   "0060",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/DeviceEnergyRank.tsx",
+  "test": "crates/ely-ui/tests/ui/device_energy_rank.rs",
   "aliasOf": null
  },
  {
@@ -24681,10 +24953,14 @@
   "name": "SolarProduction",
   "zh": "光伏发电",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/solar_production.rs",
+  "dependencies": [
+   "0098",
+   "0156",
+   "0213"
+  ],
+  "demo": "gallery/demos/SolarProduction.tsx",
+  "test": "crates/ely-ui/tests/ui/solar_production.rs",
   "aliasOf": null
  },
  {
@@ -24692,10 +24968,15 @@
   "name": "BatteryStorage",
   "zh": "储能电池",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/battery_storage.rs",
+  "dependencies": [
+   "0031",
+   "0070",
+   "0098",
+   "0327"
+  ],
+  "demo": "gallery/demos/BatteryStorage.tsx",
+  "test": "crates/ely-ui/tests/ui/battery_storage.rs",
   "aliasOf": null
  },
  {
@@ -24703,10 +24984,17 @@
   "name": "EvCharger",
   "zh": "充电桩",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/ev_charger.rs",
+  "dependencies": [
+   "0001",
+   "0051",
+   "0070",
+   "0077",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/EvCharger.tsx",
+  "test": "crates/ely-ui/tests/ui/ev_charger.rs",
   "aliasOf": null
  },
  {
@@ -24714,10 +25002,14 @@
   "name": "TariffSchedule",
   "zh": "分时电价",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/tariff_schedule.rs",
+  "dependencies": [
+   "0098",
+   "0148",
+   "0213"
+  ],
+  "demo": "gallery/demos/TariffSchedule.tsx",
+  "test": "crates/ely-ui/tests/ui/tariff_schedule.rs",
   "aliasOf": null
  },
  {
@@ -24725,10 +25017,13 @@
   "name": "AirQualityCard",
   "zh": "空气质量卡",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/air_quality_card.rs",
+  "dependencies": [
+   "0109",
+   "0157"
+  ],
+  "demo": "gallery/demos/AirQualityCard.tsx",
+  "test": "crates/ely-ui/tests/ui/air_quality_card.rs",
   "aliasOf": null
  },
  {
@@ -24736,10 +25031,14 @@
   "name": "Co2Gauge",
   "zh": "二氧化碳指示",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/co2_gauge.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0324"
+  ],
+  "demo": "gallery/demos/Co2Gauge.tsx",
+  "test": "crates/ely-ui/tests/ui/co2_gauge.rs",
   "aliasOf": null
  },
  {
@@ -24747,10 +25046,14 @@
   "name": "HumidityGauge",
   "zh": "湿度指示",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/humidity_gauge.rs",
+  "dependencies": [
+   "0062",
+   "0098",
+   "0228"
+  ],
+  "demo": "gallery/demos/HumidityGauge.tsx",
+  "test": "crates/ely-ui/tests/ui/humidity_gauge.rs",
   "aliasOf": null
  },
  {
@@ -24758,10 +25061,14 @@
   "name": "TemperatureMap",
   "zh": "温度分布",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/temperature_map.rs",
+  "dependencies": [
+   "0098",
+   "0220",
+   "0229"
+  ],
+  "demo": "gallery/demos/TemperatureMap.tsx",
+  "test": "crates/ely-ui/tests/ui/temperature_map.rs",
   "aliasOf": null
  },
  {
@@ -24769,10 +25076,14 @@
   "name": "WaterUsage",
   "zh": "用水量",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/water_usage.rs",
+  "dependencies": [
+   "0070",
+   "0098",
+   "0213"
+  ],
+  "demo": "gallery/demos/WaterUsage.tsx",
+  "test": "crates/ely-ui/tests/ui/water_usage.rs",
   "aliasOf": null
  },
  {
@@ -24780,10 +25091,14 @@
   "name": "GasUsage",
   "zh": "燃气用量",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/gas_usage.rs",
+  "dependencies": [
+   "0086",
+   "0098",
+   "0221"
+  ],
+  "demo": "gallery/demos/GasUsage.tsx",
+  "test": "crates/ely-ui/tests/ui/gas_usage.rs",
   "aliasOf": null
  },
  {
@@ -24791,10 +25106,15 @@
   "name": "WeatherOutdoor",
   "zh": "室外天气",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/weather_outdoor.rs",
+  "dependencies": [
+   "0059",
+   "0098",
+   "0148",
+   "0317"
+  ],
+  "demo": "gallery/demos/WeatherOutdoor.tsx",
+  "test": "crates/ely-ui/tests/ui/weather_outdoor.rs",
   "aliasOf": null
  },
  {
@@ -24802,10 +25122,15 @@
   "name": "FilterLife",
   "zh": "滤网寿命",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/filter_life.rs",
+  "dependencies": [
+   "0004",
+   "0071",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/FilterLife.tsx",
+  "test": "crates/ely-ui/tests/ui/filter_life.rs",
   "aliasOf": null
  },
  {
@@ -24813,10 +25138,14 @@
   "name": "EcoScore",
   "zh": "节能评分",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/eco_score.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0323"
+  ],
+  "demo": "gallery/demos/EcoScore.tsx",
+  "test": "crates/ely-ui/tests/ui/eco_score.rs",
   "aliasOf": null
  },
  {
@@ -24824,10 +25153,14 @@
   "name": "CostEstimate",
   "zh": "费用估算",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/cost_estimate.rs",
+  "dependencies": [
+   "0098",
+   "0148",
+   "0156"
+  ],
+  "demo": "gallery/demos/CostEstimate.tsx",
+  "test": "crates/ely-ui/tests/ui/cost_estimate.rs",
   "aliasOf": null
  },
  {
@@ -24835,10 +25168,14 @@
   "name": "PeakDemandAlert",
   "zh": "峰值用电提醒",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/peak_demand_alert.rs",
+  "dependencies": [
+   "0081",
+   "0098",
+   "0322"
+  ],
+  "demo": "gallery/demos/PeakDemandAlert.tsx",
+  "test": "crates/ely-ui/tests/ui/peak_demand_alert.rs",
   "aliasOf": null
  },
  {
@@ -24846,10 +25183,16 @@
   "name": "MonthlyEnergyReport",
   "zh": "月度能耗报告",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/monthly_energy_report.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0098",
+   "0157",
+   "0215"
+  ],
+  "demo": "gallery/demos/MonthlyEnergyReport.tsx",
+  "test": "crates/ely-ui/tests/ui/monthly_energy_report.rs",
   "aliasOf": null
  },
  {
@@ -24857,10 +25200,14 @@
   "name": "AutomationList",
   "zh": "自动化列表",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/automation_list.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0294"
+  ],
+  "demo": "gallery/demos/AutomationList.tsx",
+  "test": "crates/ely-ui/tests/ui/automation_list.rs",
   "aliasOf": null
  },
  {
@@ -24868,10 +25215,14 @@
   "name": "TriggerPicker",
   "zh": "触发条件选择",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/trigger_picker.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0098"
+  ],
+  "demo": "gallery/demos/TriggerPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/trigger_picker.rs",
   "aliasOf": null
  },
  {
@@ -24879,10 +25230,13 @@
   "name": "ConditionBuilder",
   "zh": "条件构建",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/condition_builder.rs",
+  "dependencies": [
+   "0108",
+   "0135"
+  ],
+  "demo": "gallery/demos/ConditionBuilder.tsx",
+  "test": "crates/ely-ui/tests/ui/condition_builder.rs",
   "aliasOf": null
  },
  {
@@ -24890,10 +25244,15 @@
   "name": "ActionPicker",
   "zh": "动作选择",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/action_picker.rs",
+  "dependencies": [
+   "0027",
+   "0033",
+   "0051",
+   "0098"
+  ],
+  "demo": "gallery/demos/ActionPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/action_picker.rs",
   "aliasOf": null
  },
  {
@@ -24901,10 +25260,14 @@
   "name": "ScheduleEditor",
   "zh": "定时编辑",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/schedule_editor.rs",
+  "dependencies": [
+   "0034",
+   "0098",
+   "0202"
+  ],
+  "demo": "gallery/demos/ScheduleEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/schedule_editor.rs",
   "aliasOf": null
  },
  {
@@ -24912,10 +25275,15 @@
   "name": "SunriseSunset",
   "zh": "日出日落触发",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/sunrise_sunset.rs",
+  "dependencies": [
+   "0033",
+   "0058",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/SunriseSunset.tsx",
+  "test": "crates/ely-ui/tests/ui/sunrise_sunset.rs",
   "aliasOf": null
  },
  {
@@ -24923,10 +25291,15 @@
   "name": "GeofenceTrigger",
   "zh": "地理围栏触发",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/geofence_trigger.rs",
+  "dependencies": [
+   "0033",
+   "0034",
+   "0051",
+   "0098"
+  ],
+  "demo": "gallery/demos/GeofenceTrigger.tsx",
+  "test": "crates/ely-ui/tests/ui/geofence_trigger.rs",
   "aliasOf": null
  },
  {
@@ -24934,10 +25307,15 @@
   "name": "DeviceStateTrigger",
   "zh": "设备状态触发",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/device_state_trigger.rs",
+  "dependencies": [
+   "0029",
+   "0031",
+   "0049",
+   "0098"
+  ],
+  "demo": "gallery/demos/DeviceStateTrigger.tsx",
+  "test": "crates/ely-ui/tests/ui/device_state_trigger.rs",
   "aliasOf": null
  },
  {
@@ -24945,10 +25323,14 @@
   "name": "DelayAction",
   "zh": "延时动作",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/delay_action.rs",
+  "dependencies": [
+   "0062",
+   "0098",
+   "0297"
+  ],
+  "demo": "gallery/demos/DelayAction.tsx",
+  "test": "crates/ely-ui/tests/ui/delay_action.rs",
   "aliasOf": null
  },
  {
@@ -24956,10 +25338,15 @@
   "name": "NotifyAction",
   "zh": "通知动作",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/notify_action.rs",
+  "dependencies": [
+   "0014",
+   "0033",
+   "0034",
+   "0098"
+  ],
+  "demo": "gallery/demos/NotifyAction.tsx",
+  "test": "crates/ely-ui/tests/ui/notify_action.rs",
   "aliasOf": null
  },
  {
@@ -24967,10 +25354,15 @@
   "name": "AutomationFlow",
   "zh": "自动化流程图",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/automation_flow.rs",
+  "dependencies": [
+   "0060",
+   "0062",
+   "0098",
+   "0266"
+  ],
+  "demo": "gallery/demos/AutomationFlow.tsx",
+  "test": "crates/ely-ui/tests/ui/automation_flow.rs",
   "aliasOf": null
  },
  {
@@ -24978,10 +25370,14 @@
   "name": "AutomationLog",
   "zh": "执行日志",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/automation_log.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0161"
+  ],
+  "demo": "gallery/demos/AutomationLog.tsx",
+  "test": "crates/ely-ui/tests/ui/automation_log.rs",
   "aliasOf": null
  },
  {
@@ -24989,10 +25385,15 @@
   "name": "TestRunButton",
   "zh": "测试运行",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/test_run_button.rs",
+  "dependencies": [
+   "0010",
+   "0059",
+   "0075",
+   "0098"
+  ],
+  "demo": "gallery/demos/TestRunButton.tsx",
+  "test": "crates/ely-ui/tests/ui/test_run_button.rs",
   "aliasOf": null
  },
  {
@@ -25000,10 +25401,14 @@
   "name": "TemplateGallery",
   "zh": "模板库",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/template_gallery.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0176"
+  ],
+  "demo": "gallery/demos/TemplateGallery.tsx",
+  "test": "crates/ely-ui/tests/ui/template_gallery.rs",
   "aliasOf": null
  },
  {
@@ -25011,10 +25416,15 @@
   "name": "VacationMode",
   "zh": "度假模式",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/vacation_mode.rs",
+  "dependencies": [
+   "0042",
+   "0048",
+   "0098",
+   "0200"
+  ],
+  "demo": "gallery/demos/VacationMode.tsx",
+  "test": "crates/ely-ui/tests/ui/vacation_mode.rs",
   "aliasOf": null
  },
  {
@@ -25022,10 +25432,15 @@
   "name": "RoutineCard",
   "zh": "日常例程卡",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/routine_card.rs",
+  "dependencies": [
+   "0046",
+   "0074",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/RoutineCard.tsx",
+  "test": "crates/ely-ui/tests/ui/routine_card.rs",
   "aliasOf": null
  },
  {
@@ -25033,10 +25448,15 @@
   "name": "ConflictWarning",
   "zh": "冲突提醒",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/conflict_warning.rs",
+  "dependencies": [
+   "0004",
+   "0098",
+   "0146",
+   "0196"
+  ],
+  "demo": "gallery/demos/ConflictWarning.tsx",
+  "test": "crates/ely-ui/tests/ui/conflict_warning.rs",
   "aliasOf": null
  },
  {
@@ -25044,10 +25464,14 @@
   "name": "EnableToggleList",
   "zh": "启用开关列表",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/enable_toggle_list.rs",
+  "dependencies": [
+   "0043",
+   "0060",
+   "0098"
+  ],
+  "demo": "gallery/demos/EnableToggleList.tsx",
+  "test": "crates/ely-ui/tests/ui/enable_toggle_list.rs",
   "aliasOf": null
  },
  {
@@ -25055,10 +25479,14 @@
   "name": "BlueprintImport",
   "zh": "蓝图导入",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/blueprint_import.rs",
+  "dependencies": [
+   "0013",
+   "0098",
+   "0246"
+  ],
+  "demo": "gallery/demos/BlueprintImport.tsx",
+  "test": "crates/ely-ui/tests/ui/blueprint_import.rs",
   "aliasOf": null
  },
  {
@@ -25066,10 +25494,13 @@
   "name": "AddDeviceWizard",
   "zh": "添加设备向导",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/add_device_wizard.rs",
+  "dependencies": [
+   "0059",
+   "0125"
+  ],
+  "demo": "gallery/demos/AddDeviceWizard.tsx",
+  "test": "crates/ely-ui/tests/ui/add_device_wizard.rs",
   "aliasOf": null
  },
  {
@@ -25077,10 +25508,16 @@
   "name": "PairingScan",
   "zh": "配对扫描",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/pairing_scan.rs",
+  "dependencies": [
+   "0001",
+   "0062",
+   "0076",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/PairingScan.tsx",
+  "test": "crates/ely-ui/tests/ui/pairing_scan.rs",
   "aliasOf": null
  },
  {
@@ -25088,10 +25525,14 @@
   "name": "QrPairing",
   "zh": "扫码配网",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/qr_pairing.rs",
+  "dependencies": [
+   "0013",
+   "0098",
+   "0244"
+  ],
+  "demo": "gallery/demos/QrPairing.tsx",
+  "test": "crates/ely-ui/tests/ui/qr_pairing.rs",
   "aliasOf": null
  },
  {
@@ -25099,10 +25540,16 @@
   "name": "WifiProvision",
   "zh": "Wi-Fi 配网",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/wifi_provision.rs",
+  "dependencies": [
+   "0010",
+   "0015",
+   "0027",
+   "0098",
+   "0328"
+  ],
+  "demo": "gallery/demos/WifiProvision.tsx",
+  "test": "crates/ely-ui/tests/ui/wifi_provision.rs",
   "aliasOf": null
  },
  {
@@ -25110,10 +25557,15 @@
   "name": "DeviceDetail",
   "zh": "设备详情",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/device_detail.rs",
+  "dependencies": [
+   "0004",
+   "0060",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/DeviceDetail.tsx",
+  "test": "crates/ely-ui/tests/ui/device_detail.rs",
   "aliasOf": null
  },
  {
@@ -25121,10 +25573,16 @@
   "name": "FirmwareUpdate",
   "zh": "固件升级",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/firmware_update.rs",
+  "dependencies": [
+   "0001",
+   "0063",
+   "0068",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/FirmwareUpdate.tsx",
+  "test": "crates/ely-ui/tests/ui/firmware_update.rs",
   "aliasOf": null
  },
  {
@@ -25132,10 +25590,15 @@
   "name": "SignalStrength",
   "zh": "信号强度",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/signal_strength.rs",
+  "dependencies": [
+   "0072",
+   "0073",
+   "0098",
+   "0328"
+  ],
+  "demo": "gallery/demos/SignalStrength.tsx",
+  "test": "crates/ely-ui/tests/ui/signal_strength.rs",
   "aliasOf": null
  },
  {
@@ -25143,10 +25606,15 @@
   "name": "BatteryList",
   "zh": "电池列表",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/battery_list.rs",
+  "dependencies": [
+   "0059",
+   "0060",
+   "0098",
+   "0327"
+  ],
+  "demo": "gallery/demos/BatteryList.tsx",
+  "test": "crates/ely-ui/tests/ui/battery_list.rs",
   "aliasOf": null
  },
  {
@@ -25154,10 +25622,15 @@
   "name": "HubStatus",
   "zh": "网关状态",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/hub_status.rs",
+  "dependencies": [
+   "0009",
+   "0085",
+   "0098",
+   "0285"
+  ],
+  "demo": "gallery/demos/HubStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/hub_status.rs",
   "aliasOf": null
  },
  {
@@ -25165,10 +25638,14 @@
   "name": "MeshTopology",
   "zh": "Mesh 拓扑",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/mesh_topology.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0144"
+  ],
+  "demo": "gallery/demos/MeshTopology.tsx",
+  "test": "crates/ely-ui/tests/ui/mesh_topology.rs",
   "aliasOf": null
  },
  {
@@ -25176,10 +25653,14 @@
   "name": "ProtocolBadge",
   "zh": "协议标识",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/protocol_badge.rs",
+  "dependencies": [
+   "0063",
+   "0073",
+   "0098"
+  ],
+  "demo": "gallery/demos/ProtocolBadge.tsx",
+  "test": "crates/ely-ui/tests/ui/protocol_badge.rs",
   "aliasOf": null
  },
  {
@@ -25187,10 +25668,14 @@
   "name": "DeviceRename",
   "zh": "重命名",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/device_rename.rs",
+  "dependencies": [
+   "0024",
+   "0062",
+   "0098"
+  ],
+  "demo": "gallery/demos/DeviceRename.tsx",
+  "test": "crates/ely-ui/tests/ui/device_rename.rs",
   "aliasOf": null
  },
  {
@@ -25198,10 +25683,14 @@
   "name": "RoomAssign",
   "zh": "分配房间",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/room_assign.rs",
+  "dependencies": [
+   "0001",
+   "0035",
+   "0098"
+  ],
+  "demo": "gallery/demos/RoomAssign.tsx",
+  "test": "crates/ely-ui/tests/ui/room_assign.rs",
   "aliasOf": null
  },
  {
@@ -25209,10 +25698,14 @@
   "name": "OfflineDevices",
   "zh": "离线设备",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/offline_devices.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0192"
+  ],
+  "demo": "gallery/demos/OfflineDevices.tsx",
+  "test": "crates/ely-ui/tests/ui/offline_devices.rs",
   "aliasOf": null
  },
  {
@@ -25220,10 +25713,14 @@
   "name": "DeviceSharing",
   "zh": "设备共享",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/device_sharing.rs",
+  "dependencies": [
+   "0089",
+   "0098",
+   "0277"
+  ],
+  "demo": "gallery/demos/DeviceSharing.tsx",
+  "test": "crates/ely-ui/tests/ui/device_sharing.rs",
   "aliasOf": null
  },
  {
@@ -25231,10 +25728,14 @@
   "name": "ResetDevice",
   "zh": "恢复出厂",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/reset_device.rs",
+  "dependencies": [
+   "0098",
+   "0196",
+   "0197"
+  ],
+  "demo": "gallery/demos/ResetDevice.tsx",
+  "test": "crates/ely-ui/tests/ui/reset_device.rs",
   "aliasOf": null
  },
  {
@@ -25242,10 +25743,14 @@
   "name": "DiagnosticsPanel",
   "zh": "诊断面板",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/diagnostics_panel.rs",
+  "dependencies": [
+   "0004",
+   "0098",
+   "0160"
+  ],
+  "demo": "gallery/demos/DiagnosticsPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/diagnostics_panel.rs",
   "aliasOf": null
  },
  {
@@ -25253,10 +25758,15 @@
   "name": "IntegrationBridge",
   "zh": "第三方桥接",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/integration_bridge.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0136",
+   "0170"
+  ],
+  "demo": "gallery/demos/IntegrationBridge.tsx",
+  "test": "crates/ely-ui/tests/ui/integration_bridge.rs",
   "aliasOf": null
  },
  {
@@ -25264,10 +25774,14 @@
   "name": "LocalApiToggle",
   "zh": "本地 API 开关",
   "domain": "智能家居",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-home/src/local_api_toggle.rs",
+  "dependencies": [
+   "0043",
+   "0064",
+   "0098"
+  ],
+  "demo": "gallery/demos/LocalApiToggle.tsx",
+  "test": "crates/ely-ui/tests/ui/local_api_toggle.rs",
   "aliasOf": null
  },
  {

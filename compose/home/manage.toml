@@ -1,0 +1,542 @@
+# 智能家居 · 设备管理 1596–1614
+
+[[component]]
+number = "1596"
+name = "AddDeviceWizard"
+doc = "adding a device step by step: pick the kind, put it in pairing mode, find it, name it, with what to do on each step."
+props = [
+  "value: u32 # The step: 0 kind, 1 pairing mode, 2 search, 3 name.",
+  "variant: AddDeviceWizardVariant # Stops or numbered steps.",
+]
+variants = ["Stops # Stops.", "Numbered # Numbered steps."]
+events = ["Step(u32) step # Back or next moved to this step.", "Finish # The device was added."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let step = signal(props.value.get_untracked());
+'''
+tree = '''
+form_wizard().steps(split(copy::WZ_STEPS)).value(Prop::bind(move || step.get())).next(copy::WZ_NEXT).back(copy::WZ_BACK).finish(copy::WZ_FINISH).step_label(copy::WZ_STEP)
+  .variant(Prop::bind(move || match props.variant.get() { AddDeviceWizardVariant::Stops => FormWizardVariant::Stops, AddDeviceWizardVariant::Numbered => FormWizardVariant::Numbered }))
+  .on_change(move |i: &u32| { step.set(*i); cx.emit(AddDeviceWizardEvent::Step(*i)) })
+  .on_finish(move || cx.emit(AddDeviceWizardEvent::Finish))
+  text().text(Prop::bind(move || SharedString::from(copy::WZ_HINTS.split(" | ").nth(step.get() as usize).unwrap_or_default()))).variant(TextVariant::Body)
+'''
+probe = 'scroll().h(px(1600.0)).child(add_device_wizard().on_step(move |i: &u32| said.set(format!("step {i}").into())))'
+checks = ["shows text:@WZ_HINTS#0", "press text:@^WZ_NEXT", "shows text:said:step 1"]
+demo = '''
+<AddDeviceWizard value={0} />
+<AddDeviceWizard value={2} variant="numbered" />
+'''
+
+[[component]]
+number = "1597"
+name = "PairingScan"
+doc = "looking for new devices nearby: a spinner while it looks, the devices found with their protocol, and a key to stop or look again."
+props = [
+  "running: bool # The search runs.",
+  "found: Vec<SharedString> # The devices found.",
+  "protocols: Vec<SharedString> # Each device's protocol.",
+  "variant: PairingScanVariant # Block or bar spinner.",
+]
+variants = ["Blocks # A block spinner.", "Bars # A bar spinner."]
+events = ["Add(u32) index # A found device was picked.", "Search(bool) on # The search was started or stopped."]
+body = '''
+let spin = dynamic(move || if props.running.get() {
+  spinner().label(copy::PS_SEARCHING).variant(match props.variant.get() { PairingScanVariant::Blocks => SpinnerVariant::Blocks, PairingScanVariant::Bars => SpinnerVariant::Bars }).into_element()
+} else {
+  caption().text(copy::PS_STOPPED).variant(CaptionVariant::Note).into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    spin
+    button().label(Prop::bind(move || SharedString::from(if props.running.get() { copy::PS_STOP } else { copy::PS_AGAIN }))).variant(ButtonVariant::Outline).size(Size::Small)
+      .on_press(move || cx.emit(PairingScanEvent::Search(!props.running.get())))
+  list().label(copy::PS_FOUND).items(props.found).descriptions(props.protocols).empty(copy::PS_EMPTY).variant(ListVariant::Rows).on_select(move |i: &u32| cx.emit(PairingScanEvent::Add(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(pairing_scan().on_search(move |v: &bool| said.set(format!("search {v}").into())))'
+checks = ["shows text:@^PS_EMPTY", "press text:@^PS_AGAIN", "shows text:said:search true"]
+demo = '''
+<PairingScan running found={sample.found_devices} protocols={sample.found_protocols} />
+<PairingScan found={[]} protocols={[]} variant="bars" />
+'''
+
+[[component]]
+number = "1598"
+name = "QrPairing"
+doc = "pairing by the QR code on the device: the camera to scan it, or its setup code typed in."
+props = [
+  "src: SharedString # The camera feed; empty shows the plate.",
+  "code: SharedString # The setup code typed.",
+  "variant: QrPairingVariant # A photo or scan finder.",
+]
+variants = ["Photo # A photo finder.", "Scan # A scan finder."]
+events = ["Scan # The shutter was pressed.", "Code(String) code # A setup code was submitted."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  camera_capture().label(copy::QP_LABEL).src(props.src).labels(split(copy::QP_WORDS)).value(2)
+    .variant(Prop::bind(move || match props.variant.get() { QrPairingVariant::Photo => CameraCaptureVariant::Photo, QrPairingVariant::Scan => CameraCaptureVariant::Scan }))
+    .on_capture(move || cx.emit(QrPairingEvent::Scan))
+  text_field().label(copy::QP_CODE).value(props.code).placeholder(copy::QP_PLACEHOLDER).hint(copy::QP_HINT).size(Size::Small)
+    .on_submit(move |t: &String| cx.emit(QrPairingEvent::Code(t.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(qr_pairing())'
+checks = ["shows text:@QP_HINT"]
+demo = '''
+<QrPairing src="" code="" />
+<QrPairing src="" code="3497-011-2847" variant="scan" />
+'''
+
+[[component]]
+number = "1599"
+name = "WifiProvision"
+doc = "giving a new device the Wi‑Fi: the network with its signal, the password, and a key to connect, busy while it joins."
+props = [
+  "networks: Vec<SharedString> # The networks in range.",
+  "bars: u32 # The chosen network's signal bars, 0 to 4.",
+  "running: bool # The device is joining.",
+  "invalid: bool # The password was refused.",
+  "variant: WifiProvisionVariant # Signal or ink bars.",
+]
+variants = ["Signal # Signal bars.", "Ink # Ink bars."]
+events = ["Network(String) index # Another network was chosen.", "Connect(String) password # Connect was pressed with this password."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let items = move || props.networks.with(|d| d.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
+let pass = signal(String::new());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    select().label(copy::WF_NETWORK).items(Prop::bind(items)).placeholder(copy::WF_PICK).variant(SelectVariant::Outline).size(Size::Small).on_change(move |v: &String| cx.emit(WifiProvisionEvent::Network(v.clone())))
+    signal_bars().label(copy::WF_SIGNAL).value(props.bars).total(4).labels(split(copy::WF_BARS)).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { WifiProvisionVariant::Signal => SignalBarsVariant::Signal, WifiProvisionVariant::Ink => SignalBarsVariant::Ink }))
+  password_field().label(copy::WF_PASSWORD).hint(copy::WF_HINT).reveal(copy::WF_REVEAL).invalid(props.invalid).size(Size::Small).on_change(move |t: &String| pass.set(t.clone()))
+  loading_button().label(copy::WF_CONNECT).loading(props.running).variant(LoadingButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(WifiProvisionEvent::Connect(pass.get())))
+'''
+probe = 'scroll().h(px(1600.0)).child(wifi_provision().networks(vec!["Maple-5G".into()]).bars(3).on_connect(move |_: &String| said.set("connect".into())))'
+checks = ["press text:@^WF_CONNECT", "shows text:said:connect"]
+demo = '''
+<WifiProvision networks={sample.networks} bars={3} />
+<WifiProvision networks={sample.networks} bars={1} running variant="ink" />
+'''
+
+[[component]]
+number = "1600"
+name = "DeviceDetail"
+doc = "one device's facts: its model, firmware, address, protocol and when it was added, with keys to rename, move or remove it."
+props = [
+  "name: SharedString # The device.",
+  "details: Vec<SharedString> # The model, firmware, address, protocol and date added, as shown.",
+  "variant: DeviceDetailVariant # Rows or cells.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+events = ["Act(u32) action # A key was pressed: 0 rename, 1 move, 2 remove."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.name).variant(HeadingVariant::Title)
+  description_list().title(copy::DD_ABOUT).terms(split(copy::DD_TERMS)).details(props.details)
+    .variant(Prop::bind(move || match props.variant.get() { DeviceDetailVariant::Rows => DescriptionListVariant::Rows, DeviceDetailVariant::Cells => DescriptionListVariant::Cells }))
+  button_group().label(copy::DD_ACTIONS).items(split(copy::DD_KEYS)).variant(ButtonGroupVariant::Outline).size(Size::Small).on_press(move |k: &u32| cx.emit(DeviceDetailEvent::Act(*k)))
+'''
+probe = 'scroll().h(px(1600.0)).child(device_detail().name("Hall sensor").on_act(move |k: &u32| said.set(format!("act {k}").into())))'
+checks = ["press text:@^DD_KEYS#2", "shows text:said:act 2"]
+demo = '''
+<DeviceDetail name="Hall motion sensor" details={sample.device_facts} />
+<DeviceDetail name="Hall motion sensor" details={sample.device_facts} variant="cells" />
+'''
+
+[[component]]
+number = "1601"
+name = "FirmwareUpdate"
+doc = "a firmware update: the version now and the new one, the release notes folded to a few lines, the install progress, and a key to install."
+props = [
+  "versions: SharedString # The version now and the new one, as shown.",
+  "notes: SharedString # The release notes.",
+  "progress: f64 # The install progress, 0 to 100.",
+  "variant: FirmwareUpdateVariant # Fill or scan bar.",
+]
+variants = ["Fill # A fill bar.", "Scan # A scan bar."]
+events = ["Install # Install was pressed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    code().text(props.versions).variant(CodeVariant::Ink)
+    button().label(copy::FU_INSTALL).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(FirmwareUpdateEvent::Install))
+  truncate().text(props.notes).lines(3).more(copy::FU_MORE).less(copy::FU_LESS)
+  progress_bar().label(copy::FU_PROGRESS).value(props.progress).format(copy::FU_PERCENT)
+    .variant(Prop::bind(move || match props.variant.get() { FirmwareUpdateVariant::Fill => ProgressBarVariant::Fill, FirmwareUpdateVariant::Scan => ProgressBarVariant::Scan }))
+'''
+probe = 'scroll().h(px(1600.0)).child(firmware_update().versions("1.4.2 → 1.5.0").on_install(move || said.set("install".into())))'
+checks = ["press text:@^FU_INSTALL", "shows text:said:install"]
+demo = '''
+<FirmwareUpdate versions="1.4.2 → 1.5.0" notes={sample.release_notes} progress={0} />
+<FirmwareUpdate versions="2.0.1 → 2.1.0" notes={sample.release_notes} progress={64} variant="scan" />
+'''
+
+[[component]]
+number = "1602"
+name = "SignalStrength"
+doc = "how well a device hears the hub: bars, the level in dBm, and a word for it."
+props = [
+  "bars: u32 # The bars lit, 0 to 5.",
+  "dbm: SharedString # The signal level, as shown.",
+  "variant: SignalStrengthVariant # Signal or ink bars.",
+]
+variants = ["Signal # Signal bars.", "Ink # Ink bars."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let word = move || SharedString::from(copy::SG_WORDS.split(" | ").nth(match props.bars.get() { 0..=1 => 0, 2..=3 => 1, _ => 2 }).unwrap_or_default());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  signal_bars().label(copy::SG_LABEL).value(props.bars).total(5).labels(split(copy::SG_BARS))
+    .variant(Prop::bind(move || match props.variant.get() { SignalStrengthVariant::Signal => SignalBarsVariant::Signal, SignalStrengthVariant::Ink => SignalBarsVariant::Ink }))
+  mono_readout().label(copy::SG_LEVEL).value(props.dbm).unit(copy::SG_UNIT).places(4).variant(MonoReadoutVariant::Frame).size(Size::Small)
+  badge().label(Prop::bind(word)).announce(Prop::bind(word)).variant(BadgeVariant::Outline).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(signal_strength().bars(1).dbm("-88"))'
+checks = ["shows text:@^SG_WORDS#0"]
+demo = '''
+<SignalStrength bars={4} dbm="-52" />
+<SignalStrength bars={1} dbm="-88" variant="ink" />
+'''
+
+[[component]]
+number = "1603"
+name = "BatteryList"
+doc = "every battery device, each with its charge, the lowest first."
+props = [
+  "names: Vec<SharedString> # The devices.",
+  "levels: Vec<f32> # Each device's charge, 0 to 1.",
+  "variant: BatteryListVariant # Cells or bar gauges.",
+]
+variants = ["Cells # Cell gauges.", "Bar # Bar gauges."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rows = dynamic(move || {
+  let look = match props.variant.get() { BatteryListVariant::Cells => BatteryGaugeVariant::Cells, BatteryListVariant::Bar => BatteryGaugeVariant::Bar };
+  let mut all = props.names.get().into_iter().zip(props.levels.get()).collect::<Vec<_>>();
+  all.sort_by(|a, b| a.1.total_cmp(&b.1));
+  stack().variant(StackVariant::Column).children(all.into_iter().map(move |(n, l)| stack().variant(StackVariant::Row)
+    .child(text().text(n.clone()).variant(TextVariant::Body))
+    .child(battery_gauge().label(n).value(l).labels(split(copy::BL_WORDS)).variant(look).size(Size::Small)).into_element()).collect::<Vec<_>>())
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::BL_TITLE).variant(HeadingVariant::Section)
+  rows
+'''
+probe = 'scroll().h(px(1600.0)).child(battery_list().names(vec!["Door lock".into(), "Hall sensor".into()]).levels(vec![0.8, 0.1]))'
+checks = ["shows text:/hall sensor/i"]
+demo = '''
+<BatteryList names={sample.battery_names} levels={sample.battery_levels} />
+<BatteryList names={sample.battery_names} levels={sample.battery_levels} variant="bar" />
+'''
+
+[[component]]
+number = "1604"
+name = "HubStatus"
+doc = "the hub: a lamp while it is online, its uptime, devices, CPU and memory, and a key held to restart it."
+props = [
+  "connected: bool # The hub is online.",
+  "values: Vec<SharedString> # The uptime, devices, CPU and memory, as shown.",
+  "variant: HubStatusVariant # A bar or ink readout.",
+]
+variants = ["Bar # A bar.", "Ink # Ink."]
+events = ["Restart # The hub was restarted."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  led_indicator().label(copy::HB_LABEL).lit(props.connected).on(copy::HB_ONLINE).off(copy::HB_OFFLINE).variant(LedIndicatorVariant::Signal)
+  status_bar().label(copy::HB_LABEL).items(split(copy::HB_ITEMS)).values(props.values)
+    .variant(Prop::bind(move || match props.variant.get() { HubStatusVariant::Bar => StatusBarVariant::Bar, HubStatusVariant::Ink => StatusBarVariant::Ink }))
+  hold_button().label(copy::HB_RESTART).variant(HoldButtonVariant::Erase).size(Size::Small).on_confirm(move || cx.emit(HubStatusEvent::Restart))
+'''
+probe = 'scroll().h(px(1600.0)).child(hub_status().connected(true).values(vec!["12 d".into(), "48".into(), "9%".into(), "41%".into()]))'
+checks = ["shows text:/12 d/"]
+demo = '''
+<HubStatus connected values={sample.hub_values} />
+<HubStatus values={sample.hub_values} variant="ink" />
+'''
+
+[[component]]
+number = "1605"
+name = "MeshTopology"
+doc = "the mesh network as an outline: the hub, the routers under it, and the devices under each, with link quality and hops."
+props = [
+  "rows: Vec<Vec<SharedString>> # The nodes in outline order: name, link quality and hops.",
+  "depths: Vec<u32> # Each node's depth: 0 the hub.",
+  "variant: MeshTopologyVariant # A table or outline.",
+]
+variants = ["Table # A table.", "Outline # An outline."]
+events = ["Select(u32) index # A node was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::MT_TITLE).variant(HeadingVariant::Section)
+  tree_table().label(copy::MT_TITLE).columns(split(copy::MT_COLUMNS)).rows(props.rows).depths(props.depths)
+    .variant(Prop::bind(move || match props.variant.get() { MeshTopologyVariant::Table => TreeTableVariant::Table, MeshTopologyVariant::Outline => TreeTableVariant::Outline }))
+    .on_select(move |i: &u32| cx.emit(MeshTopologyEvent::Select(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(mesh_topology().rows(vec![vec!["Hub".into(), "—".into(), "0".into()]]).depths(vec![0]))'
+checks = ["shows text:/hub/i"]
+demo = '''
+<MeshTopology rows={sample.mesh_rows} depths={sample.mesh_depths} />
+<MeshTopology rows={sample.mesh_rows} depths={sample.mesh_depths} variant="outline" />
+'''
+
+[[component]]
+number = "1606"
+name = "ProtocolBadge"
+doc = "the protocol a device speaks as a tag, with its radio band beside it."
+props = [
+  "protocol: u32 # The protocol: 0 Zigbee, 1 Z-Wave, 2 Thread, 3 Matter, 4 Wi-Fi, 5 Bluetooth.",
+  "variant: ProtocolBadgeVariant # An ink or outline tag.",
+]
+variants = ["Ink # An ink tag.", "Outline # An outline tag."]
+body = '''
+let pick = |s: &'static str, i: u32| SharedString::from(s.split(" | ").nth(i as usize).unwrap_or_default());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  badge().label(Prop::bind(move || pick(copy::PR_NAMES, props.protocol.get()))).announce(Prop::bind(move || pick(copy::PR_NAMES, props.protocol.get()))).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ProtocolBadgeVariant::Ink => BadgeVariant::Ink, ProtocolBadgeVariant::Outline => BadgeVariant::Outline }))
+  code().text(Prop::bind(move || pick(copy::PR_BANDS, props.protocol.get()))).variant(CodeVariant::Muted)
+'''
+probe = 'scroll().h(px(1600.0)).child(protocol_badge().protocol(1))'
+checks = ["shows text:@^PR_NAMES#1"]
+demo = '''
+<ProtocolBadge protocol={0} />
+<ProtocolBadge protocol={3} variant="outline" />
+'''
+
+[[component]]
+number = "1607"
+name = "DeviceRename"
+doc = "a device's name to edit in place, with a line on what makes a good name."
+props = [
+  "value: SharedString # The device's name.",
+  "variant: DeviceRenameVariant # Body or title type.",
+]
+variants = ["Body # Body type.", "Title # Title type."]
+events = ["Commit(String) name # A new name was saved."]
+tree = '''
+stack().variant(StackVariant::Column)
+  inline_edit().value(props.value).label(copy::RE_LABEL).placeholder(copy::RE_PLACEHOLDER)
+    .variant(Prop::bind(move || match props.variant.get() { DeviceRenameVariant::Body => InlineEditVariant::Body, DeviceRenameVariant::Title => InlineEditVariant::Title }))
+    .on_commit(move |t: &String| cx.emit(DeviceRenameEvent::Commit(t.clone())))
+  caption().text(copy::RE_HINT).variant(CaptionVariant::Note)
+'''
+probe = 'scroll().h(px(1600.0)).child(device_rename().value("Lamp 2"))'
+checks = ["shows text:@RE_HINT"]
+demo = '''
+<DeviceRename value="Lamp 2" />
+<DeviceRename value="Reading lamp" variant="title" />
+'''
+
+[[component]]
+number = "1608"
+name = "RoomAssign"
+doc = "the room a device belongs to, chosen from a list, with a key to make a new room."
+props = [
+  "rooms: Vec<SharedString> # The rooms.",
+  "room: SharedString # The room chosen, by its index as text.",
+  "variant: RoomAssignVariant # Outline or quiet list.",
+]
+variants = ["Outline # An outline list.", "Quiet # A quiet list."]
+events = ["Room(String) index # Another room was chosen.", "New # New room was pressed."]
+body = '''
+let items = move || props.rooms.with(|d| d.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  list_box().label(copy::RA_LABEL).items(Prop::bind(items)).value(Prop::bind(move || Some(props.room.get()))).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { RoomAssignVariant::Outline => ListBoxVariant::Outline, RoomAssignVariant::Quiet => ListBoxVariant::Quiet }))
+    .on_change(move |v: &String| cx.emit(RoomAssignEvent::Room(v.clone())))
+  button().label(copy::RA_NEW).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(RoomAssignEvent::New))
+'''
+probe = 'scroll().h(px(1600.0)).child(room_assign().rooms(vec!["Kitchen".into()]).room("0").on_new(move || said.set("new".into())))'
+checks = ["press text:@^RA_NEW", "shows text:said:new"]
+demo = '''
+<RoomAssign rooms={sample.rooms} room="1" />
+<RoomAssign rooms={sample.rooms} room="0" variant="quiet" />
+'''
+
+[[component]]
+number = "1609"
+name = "OfflineDevices"
+doc = "the devices that stopped answering: a banner with how many and a key to try them all again, and each device with when it was last seen."
+props = [
+  "names: Vec<SharedString> # The offline devices.",
+  "seen: Vec<SharedString> # When each was last seen.",
+  "variant: OfflineDevicesVariant # A warning or info banner.",
+]
+variants = ["Warning # A warning banner.", "Info # An info banner."]
+events = ["Retry # Try again was pressed.", "Select(u32) index # A device was opened."]
+tree = '''
+stack().variant(StackVariant::Column)
+  banner().message(Prop::bind(move || SharedString::from(copy::OD_COUNT.replace("{n}", &props.names.with(|n| n.len()).to_string())))).action(copy::OD_RETRY).dismiss("")
+    .variant(Prop::bind(move || match props.variant.get() { OfflineDevicesVariant::Warning => BannerVariant::Warning, OfflineDevicesVariant::Info => BannerVariant::Info }))
+    .on_action(move || cx.emit(OfflineDevicesEvent::Retry))
+  list().label(copy::OD_LABEL).items(props.names).descriptions(props.seen).empty(copy::OD_EMPTY).variant(ListVariant::Rows).size(Size::Small).on_select(move |i: &u32| cx.emit(OfflineDevicesEvent::Select(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(offline_devices().on_retry(move || said.set("retry".into())))'
+checks = ["shows text:@^OD_EMPTY", "press text:@^OD_RETRY", "shows text:said:retry"]
+demo = '''
+<OfflineDevices names={sample.offline_names} seen={sample.offline_seen} />
+<OfflineDevices names={[]} seen={[]} variant="info" />
+'''
+
+[[component]]
+number = "1610"
+name = "DeviceSharing"
+doc = "who else can use a device, and a share sheet to give someone a link with view or control access."
+props = [
+  "names: Vec<SharedString> # The people who can use it.",
+  "link: SharedString # The share link.",
+  "open: bool # The sheet is shown; the inline look ignores it.",
+  "variant: DeviceSharingVariant # A sheet or inline.",
+]
+variants = ["Sheet # A sheet.", "Inline # Inline."]
+events = ["Share(u32) target # A target was chosen.", "Access(u32) level # The access level changed.", "Close # The sheet asked to close."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  avatar_group().names(props.names).label(copy::DH_PEOPLE).max(4).overflow(copy::DH_OVERFLOW).more(copy::DH_MORE).variant(AvatarGroupVariant::Row).size(Size::Small)
+  share_sheet().title(copy::DH_TITLE).open(props.open).targets(split(copy::DH_TARGETS)).link(props.link).labels(split(copy::DH_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { DeviceSharingVariant::Sheet => ShareSheetVariant::Sheet, DeviceSharingVariant::Inline => ShareSheetVariant::Inline }))
+    .on_share(move |i: &u32| cx.emit(DeviceSharingEvent::Share(*i)))
+    .on_access(move |i: &u32| cx.emit(DeviceSharingEvent::Access(*i)))
+    .on_close(move || cx.emit(DeviceSharingEvent::Close))
+'''
+probe = 'scroll().h(px(1600.0)).child(device_sharing().names(vec!["Ana Ruiz".into()]).link("https://home.example/s/42").variant(DeviceSharingVariant::Inline))'
+checks = ["shows text:@^DH_TITLE"]
+demo = '''
+const open = signal(false);
+return (
+  <View class="gap-4">
+    <Button label={sample.share_open} onPress={() => open.set(true)} />
+    <DeviceSharing names={sample.members} link="https://home.example/s/42" open={open()} onClose={() => open.set(false)} />
+    <DeviceSharing names={sample.members} link="https://home.example/s/42" variant="inline" />
+  </View>
+);
+'''
+
+[[component]]
+number = "1611"
+name = "ResetDevice"
+doc = "a factory reset: a warning on what is lost, and a reset key that asks once more before it acts."
+props = [
+  "variant: ResetDeviceVariant # Danger or plain keys.",
+]
+variants = ["Danger # Danger keys.", "Plain # Plain keys."]
+events = ["Confirm # The reset was confirmed.", "Cancel # The reset was called off."]
+tree = '''
+stack().variant(StackVariant::Column)
+  callout().title(copy::RS_TITLE).body(copy::RS_BODY).variant(CalloutVariant::Warning)
+  inline_confirm().action(copy::RS_ACTION).prompt(copy::RS_PROMPT).confirm(copy::RS_CONFIRM).cancel(copy::RS_CANCEL).done(copy::RS_DONE)
+    .variant(Prop::bind(move || match props.variant.get() { ResetDeviceVariant::Danger => InlineConfirmVariant::Danger, ResetDeviceVariant::Plain => InlineConfirmVariant::Plain }))
+    .on_confirm(move || cx.emit(ResetDeviceEvent::Confirm))
+    .on_cancel(move || cx.emit(ResetDeviceEvent::Cancel))
+'''
+probe = 'scroll().h(px(1600.0)).child(reset_device())'
+checks = ["shows text:@RS_BODY"]
+demo = '''
+<ResetDevice />
+<ResetDevice variant="plain" />
+'''
+
+[[component]]
+number = "1612"
+name = "DiagnosticsPanel"
+doc = "a device's diagnostics: keys to ping it or export a report, and the last report as folding JSON."
+props = [
+  "report: SharedString # The last report, as JSON.",
+  "variant: DiagnosticsPanelVariant # A tree or text view.",
+]
+variants = ["Tree # A tree.", "Text # Text."]
+events = ["Act(u32) action # A key was pressed: 0 ping, 1 run checks, 2 export."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  button_group().label(copy::DX_LABEL).items(split(copy::DX_TOOLS)).variant(ButtonGroupVariant::Outline).size(Size::Small).on_press(move |i: &u32| cx.emit(DiagnosticsPanelEvent::Act(*i)))
+  json_viewer().label(copy::DX_REPORT).source(props.report).expand(copy::DX_EXPAND).collapse(copy::DX_COLLAPSE).copy(copy::DX_COPY).copied(copy::DX_COPIED)
+    .variant(Prop::bind(move || match props.variant.get() { DiagnosticsPanelVariant::Tree => JsonViewerVariant::Tree, DiagnosticsPanelVariant::Text => JsonViewerVariant::Text }))
+'''
+probe = 'scroll().h(px(1600.0)).child(diagnostics_panel().report("{\"rssi\": -61}").on_act(move |i: &u32| said.set(format!("act {i}").into())))'
+checks = ["press text:@^DX_TOOLS#0", "shows text:said:act 0"]
+demo = '''
+<DiagnosticsPanel report={sample.diagnostics} />
+<DiagnosticsPanel report={sample.diagnostics} variant="text" />
+'''
+
+[[component]]
+number = "1613"
+name = "IntegrationBridge"
+doc = "linking the home to another platform: the platform, its settings as key and value pairs, and a key to connect."
+props = [
+  "service: u32 # The platform chosen.",
+  "pairs: Vec<SharedString> # The settings, as KEY=VALUE.",
+  "variant: IntegrationBridgeVariant # A table or ink editor.",
+]
+variants = ["Table # A table.", "Ink # Ink."]
+events = ["Service(u32) index # Another platform was chosen.", "Pairs(Vec<String>) pairs # The settings changed.", "Connect # Connect was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  dropdown_menu().label(copy::IB_SERVICE).trigger(copy::IB_SERVICE).items(split(copy::IB_SERVICES)).value(props.service).checked(copy::IB_CHECKED).on_change(move |i: &u32| cx.emit(IntegrationBridgeEvent::Service(*i)))
+  key_value_editor().title(copy::IB_SETTINGS).key_label(copy::IB_KEY).value_label(copy::IB_VALUE).pairs(props.pairs).add(copy::IB_ADD).remove(copy::IB_REMOVE).duplicate(copy::IB_DUPLICATE)
+    .variant(Prop::bind(move || match props.variant.get() { IntegrationBridgeVariant::Table => KeyValueEditorVariant::Table, IntegrationBridgeVariant::Ink => KeyValueEditorVariant::Ink }))
+    .on_change(move |v: &Vec<String>| cx.emit(IntegrationBridgeEvent::Pairs(v.clone())))
+  button().label(copy::IB_CONNECT).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(IntegrationBridgeEvent::Connect))
+'''
+probe = 'scroll().h(px(1600.0)).child(integration_bridge().pairs(vec!["HOST=hub.local".into()]).on_connect(move || said.set("connect".into())))'
+checks = ["press text:@^IB_CONNECT", "shows text:said:connect"]
+demo = '''
+<IntegrationBridge service={0} pairs={sample.bridge_pairs} />
+<IntegrationBridge service={2} pairs={sample.bridge_pairs} variant="ink" />
+'''
+
+[[component]]
+number = "1614"
+name = "LocalApiToggle"
+doc = "the hub's local API: a switch to open it on the home network, and the address with a sample call to copy."
+props = [
+  "checked: bool # The local API is on.",
+  "sample: SharedString # A sample call with the address.",
+  "variant: LocalApiToggleVariant # A panel or bare block.",
+]
+variants = ["Panel # A panel.", "Bare # Bare."]
+events = ["Change(bool) on # The local API was switched.", "Copy # The sample was copied."]
+tree = '''
+stack().variant(StackVariant::Column)
+  switch().label(copy::LP_LABEL).hint(copy::LP_HINT).on(copy::LP_ON).off(copy::LP_OFF).checked(props.checked).variant(SwitchVariant::Fill).on_change(move |v: &bool| cx.emit(LocalApiToggleEvent::Change(*v)))
+  code_block().code(props.sample).title(copy::LP_FILE).copy(copy::LP_COPY)
+    .variant(Prop::bind(move || match props.variant.get() { LocalApiToggleVariant::Panel => CodeBlockVariant::Panel, LocalApiToggleVariant::Bare => CodeBlockVariant::Bare }))
+    .on_copy(move || cx.emit(LocalApiToggleEvent::Copy))
+'''
+probe = 'scroll().h(px(1600.0)).child(local_api_toggle().sample("curl http://hub.local/api/devices").on_change(move |v: &bool| said.set(format!("api {v}").into())))'
+checks = ["press label:/@LP_LABEL/i", "shows text:said:api true"]
+demo = '''
+<LocalApiToggle checked sample={sample.api_sample} />
+<LocalApiToggle sample={sample.api_sample} variant="bare" />
+'''
