@@ -1,0 +1,652 @@
+# 金融交易 · 行情 0361–0379
+
+[[component]]
+number = "0361"
+name = "QuoteHeader"
+doc = "an instrument's last price ticking with its change, the intraday trend drawing in and the session's open, high, low and volume."
+props = [
+  "symbol: SharedString # The ticker.",
+  "name: SharedString # The instrument's full name.",
+  "values: Vec<f64> # Last, change in percent, open, high, low and volume.",
+  "trend: Vec<f64> # Intraday prices, oldest first.",
+  "variant: QuoteHeaderVariant # Ruled or ink panel.",
+  "size: Size # The readouts' size.",
+]
+variants = ["Ruled # A ruled panel on the page.", "Ink # An inverted panel."]
+body = '''
+let at = move |i: usize| props.values.with(|v| v.get(i).copied().unwrap_or_default());
+let stats: Vec<SharedString> = [copy::QH_OPEN, copy::QH_HIGH, copy::QH_LOW, copy::QH_VOLUME].map(SharedString::from).to_vec();
+'''
+tree = '''
+panel().title(props.symbol).meta(props.name)
+  .variant(Prop::bind(move || match props.variant.get() { QuoteHeaderVariant::Ruled => PanelVariant::Ruled, QuoteHeaderVariant::Ink => PanelVariant::Ink }))
+  stack().variant(StackVariant::Row).size(props.size)
+    number_display().label(copy::QH_LAST).value(Prop::bind(move || at(0))).decimals(2u32).size(Size::Large)
+    number_display().label(copy::QH_CHANGE).value(Prop::bind(move || at(1))).decimals(2u32).unit(copy::QH_PERCENT).variant(NumberDisplayVariant::Delta).size(props.size)
+    sparkline().label(copy::QH_TREND).values(props.trend).size(props.size)
+  kpi_strip().label(copy::QH_SESSION).items(stats)
+    .values(Prop::bind(move || (2..6).map(|i| SharedString::from(format!("{:.2}", at(i)))).collect::<Vec<_>>()))
+'''
+probe = 'quote_header().symbol("AAPL").name("Apple").values(vec![189.3, 1.25, 187.0, 190.1, 186.4, 52.1]).trend(vec![187.0, 188.2, 189.3])'
+checks = ["shows text:AAPL", "shows text:@^QH_LAST", "shows text:190.10"]
+demo = '''
+<QuoteHeader symbol={sample.symbol} name={sample.company} values={[189.34, 1.27, 187.02, 190.12, 186.41, 52.18]} trend={[187.0, 187.6, 186.9, 188.2, 188.8, 189.34]} />
+<QuoteHeader symbol={sample.symbol} name={sample.company} values={[189.34, -0.84, 187.02, 190.12, 186.41, 52.18]} trend={[190.1, 189.2, 189.9, 188.4, 189.34]} variant="ink" size="small" />
+'''
+
+[[component]]
+number = "0362"
+name = "WatchlistTable"
+doc = "watched instruments in a sortable table with a filter field; a press opens the instrument, the add key asks for another."
+props = [
+  "rows: Vec<Vec<SharedString>> # Symbol, last, change and volume per instrument.",
+  "variant: WatchlistTableVariant # Outline or striped rows.",
+  "size: Size # The row height.",
+]
+variants = ["Outline # Outlined rows.", "Striped # Striped rows."]
+events = ["Select(u32) index # A row was opened.", "Add # The add key was pressed."]
+body = '''
+let query = signal(SharedString::default());
+let columns: Vec<SharedString> = [copy::WL_SYMBOL, copy::WL_LAST, copy::WL_CHANGE, copy::WL_VOLUME].map(SharedString::from).to_vec();
+let shown = move || {
+    let q = query.get().to_lowercase();
+    props.rows.with(|rows| rows.iter().filter(|r| r.first().is_some_and(|s| s.to_lowercase().contains(&q))).cloned().collect::<Vec<_>>())
+};
+let open = move |i: &u32| {
+    let symbol = shown().get(*i as usize).and_then(|r| r.first().cloned()).unwrap_or_default();
+    let at = props.rows.with_untracked(|rows| rows.iter().position(|r| r.first() == Some(&symbol)).unwrap_or_default());
+    cx.emit(WatchlistTableEvent::Select(at as u32));
+};
+'''
+tree = '''
+stack().variant(StackVariant::Column).size(props.size)
+  stack().variant(StackVariant::Row).size(props.size)
+    search_field().label(copy::WL_FILTER).placeholder(copy::WL_PLACEHOLDER).clear(copy::WL_CLEAR).size(props.size)
+      .on_change(move |q: &String| query.set(q.clone().into()))
+    icon_button().glyph(IconGlyph::Plus).label(copy::WL_ADD).size(props.size).on_press(move || cx.emit(WatchlistTableEvent::Add))
+  data_table().label(copy::WL_TITLE).columns(columns).rows(Prop::bind(shown)).empty(copy::WL_EMPTY).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { WatchlistTableVariant::Outline => DataTableVariant::Outline, WatchlistTableVariant::Striped => DataTableVariant::Striped }))
+    .on_select(open)
+'''
+probe = '''watchlist_table().rows(vec![
+    vec!["AAPL".into(), "189.30".into(), "+1.2%".into(), "52M".into()],
+    vec!["MSFT".into(), "411.20".into(), "-0.4%".into(), "21M".into()],
+]).on_select(move |i: &u32| said.set(format!("open {i}").into())).on_add(move || said.set("add".into()))'''
+checks = ["shows text:MSFT", "press text:MSFT", "shows text:said:open 1", "press label:@WL_ADD", "shows text:said:add"]
+demo = '''
+<WatchlistTable rows={sample.watchlist} />
+<WatchlistTable rows={sample.watchlist} variant="striped" size="small" />
+'''
+
+[[component]]
+number = "0363"
+name = "TickerTape"
+doc = "quotes marching across a dot-matrix tape, a live lamp beside it; the arrows step to the next quote."
+props = [
+  "quotes: Vec<SharedString> # One message per instrument, as the caller writes it.",
+  "live: bool # The feed is streaming.",
+  "variant: TickerTapeVariant # Ink or paper tape.",
+  "size: Size # The dot size.",
+]
+variants = ["Ink # Lit dots on ink.", "Paper # Dark dots on paper."]
+body = '''
+let at = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Row).size(props.size)
+  led_indicator().label(copy::TT_FEED).lit(props.live).on(copy::TT_LIVE).off(copy::TT_PAUSED).variant(LedIndicatorVariant::Signal).size(props.size)
+  dot_matrix_display().label(copy::TT_TITLE).messages(props.quotes).value(Prop::bind(move || at.get())).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { TickerTapeVariant::Ink => DotMatrixDisplayVariant::Ink, TickerTapeVariant::Paper => DotMatrixDisplayVariant::Paper }))
+    .on_change(move |i: &u32| at.set(*i))
+'''
+probe = 'ticker_tape().quotes(vec!["AAPL 189.30 +1.2%".into(), "MSFT 411.20 -0.4%".into()]).live(true)'
+checks = ["shows label:@TT_TITLE: AAPL 189.30 +1.2%", "shows label:@TT_FEED @TT_LIVE"]
+demo = '''
+<TickerTape quotes={sample.tape} live />
+<TickerTape quotes={sample.tape} variant="paper" size="small" />
+'''
+
+[[component]]
+number = "0364"
+name = "MarketIndexStrip"
+doc = "the main indices in a strip with their sparklines, one region at a time on a segmented switch."
+props = [
+  "regions: Vec<Vec<SharedString>> # Per region: index names, then their levels, as `name|level|change`.",
+  "trends: Vec<Vec<f64>> # Per index of the shown region, its intraday line.",
+  "value: u32 # The region shown.",
+  "variant: MarketIndexStripVariant # Strip or ink.",
+  "size: Size # The switch size.",
+]
+variants = ["Strip # A ruled strip.", "Ink # An inverted strip."]
+events = ["Region(u32) index # Another region was chosen."]
+body = '''
+let region = signal(0u32);
+effect(move || region.set(props.value.get()));
+let field = move |k: usize| props.regions.with(|r| r.get(region.get() as usize).map(|row| row.iter().map(|cell| SharedString::from(cell.split('|').nth(k).unwrap_or_default().to_owned())).collect::<Vec<_>>()).unwrap_or_default());
+let names: Vec<SharedString> = [copy::MI_US, copy::MI_EUROPE, copy::MI_ASIA].map(SharedString::from).to_vec();
+let lines = dynamic(move || props.trends.get().into_iter().map(|t| sparkline().label(copy::MI_TREND).values(t).size(Size::Small)).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column).size(props.size)
+  segmented_control().label(copy::MI_REGION).items(names).value(Prop::bind(move || region.get())).size(props.size)
+    .on_change(move |i: &u32| { region.set(*i); cx.emit(MarketIndexStripEvent::Region(*i)); })
+  kpi_strip().label(copy::MI_TITLE).items(Prop::bind(move || field(0)))
+    .values(Prop::bind(move || field(1).into_iter().zip(field(2)).map(|(l, c)| SharedString::from(format!("{l} {c}"))).collect::<Vec<_>>()))
+    .variant(Prop::bind(move || match props.variant.get() { MarketIndexStripVariant::Strip => KpiStripVariant::Strip, MarketIndexStripVariant::Ink => KpiStripVariant::Ink }))
+  stack().variant(StackVariant::Row).size(Size::Small)
+    .child(lines)
+'''
+probe = '''market_index_strip().regions(vec![vec!["SPX|5,321.4|+0.6%".into()], vec!["DAX|18,402.1|-0.2%".into()]])
+    .on_region(move |i: &u32| said.set(format!("region {i}").into()))'''
+checks = ["shows text:SPX", "press text:@^MI_EUROPE", "shows text:said:region 1", "shows text:DAX"]
+demo = '''
+<MarketIndexStrip regions={sample.indices} trends={[[1, 1.2, 1.1, 1.4], [2, 1.8, 1.9, 2.2], [3, 3.1, 2.9, 3.3]]} />
+<MarketIndexStrip regions={sample.indices} value={2} variant="ink" size="small" />
+'''
+
+[[component]]
+number = "0365"
+name = "OrderBookLadder"
+doc = "bids and asks on a price ladder around the spread, the book's imbalance on an LED bar; a press picks a price."
+props = [
+  "bids: Vec<Vec<f64>> # Price and size per bid level, best first.",
+  "asks: Vec<Vec<f64>> # Price and size per ask level, best first.",
+  "decimals: u32 # Price decimals.",
+  "variant: OrderBookLadderVariant # Ledger or outline rows.",
+  "size: Size # The row height.",
+]
+variants = ["Ledger # Ruled ledger rows.", "Outline # Outlined rows."]
+events = ["Price(f64) price # A level was picked."]
+body = '''
+let columns: Vec<SharedString> = [copy::OB_BID_SIZE, copy::OB_BID, copy::OB_ASK, copy::OB_ASK_SIZE].map(SharedString::from).to_vec();
+let level = move |side: &Vec<Vec<f64>>, i: usize| side.get(i).map(|l| (l.first().copied().unwrap_or_default(), l.get(1).copied().unwrap_or_default()));
+let rows = move || {
+    let d = props.decimals.get() as usize;
+    let (bids, asks) = (props.bids.get(), props.asks.get());
+    (0..bids.len().max(asks.len())).map(|i| {
+        let cell = |l: Option<(f64, f64)>, price: bool| l.map(|(p, s)| if price { format!("{p:.d$}") } else { format!("{s}") }).unwrap_or_default().into();
+        vec![cell(level(&bids, i), false), cell(level(&bids, i), true), cell(level(&asks, i), true), cell(level(&asks, i), false)]
+    }).collect::<Vec<Vec<SharedString>>>()
+};
+let depth = move |side: Vec<Vec<f64>>| side.iter().map(|l| l.get(1).copied().unwrap_or_default()).sum::<f64>();
+let imbalance = move || { let (b, a) = (depth(props.bids.get()), depth(props.asks.get())); if b + a > 0.0 { (b / (b + a)) as f32 } else { 0.5 } };
+'''
+tree = '''
+stack().variant(StackVariant::Column).size(props.size)
+  data_table().label(copy::OB_TITLE).columns(columns).rows(Prop::bind(rows)).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { OrderBookLadderVariant::Ledger => DataTableVariant::Ledger, OrderBookLadderVariant::Outline => DataTableVariant::Outline }))
+    .on_select(move |i: &u32| {
+        let price = level(&props.bids.get_untracked(), *i as usize).or_else(|| level(&props.asks.get_untracked(), *i as usize)).map(|l| l.0).unwrap_or_default();
+        cx.emit(OrderBookLadderEvent::Price(price));
+    })
+  led_bar().label(copy::OB_IMBALANCE).value(Prop::bind(imbalance)).readout(copy::OB_READOUT).size(props.size)
+'''
+probe = '''order_book_ladder().bids(vec![vec![189.30, 400.0], vec![189.29, 900.0]]).asks(vec![vec![189.31, 300.0]]).decimals(2u32)
+    .on_price(move |p: &f64| said.set(format!("price {p}").into()))'''
+checks = ["shows text:189.29", "press text:189.29", "shows text:said:price 189.29"]
+demo = '''
+<OrderBookLadder bids={[[189.3, 400], [189.29, 900], [189.28, 1200], [189.27, 600]]} asks={[[189.31, 300], [189.32, 800], [189.33, 500], [189.34, 1500]]} decimals={2} />
+<OrderBookLadder bids={[[0.6521, 2e6], [0.652, 5e6]]} asks={[[0.6522, 1e6], [0.6523, 4e6]]} decimals={4} variant="outline" size="small" />
+'''
+
+[[component]]
+number = "0366"
+name = "DepthChart"
+doc = "cumulative bid and ask depth as two areas meeting at the mid price, the mid on a readout."
+props = [
+  "bids: Vec<f64> # Cumulative bid size per tick, far to near.",
+  "asks: Vec<f64> # Cumulative ask size per tick, near to far.",
+  "ticks: Vec<SharedString> # Price labels along the axis.",
+  "mid: SharedString # The mid price, as the caller writes it.",
+  "variant: DepthChartVariant # Area or line.",
+]
+variants = ["Area # Filled areas.", "Line # Lines only."]
+body = '''
+let series: Vec<SharedString> = [copy::DC_BIDS, copy::DC_ASKS].map(SharedString::from).to_vec();
+let values = move || {
+    let (b, a) = (props.bids.get(), props.asks.get());
+    let n = b.len() + a.len();
+    let mut bid = b.clone(); bid.resize(n, 0.0);
+    let mut ask = vec![0.0; b.len()]; ask.extend(a);
+    vec![bid, ask]
+};
+'''
+tree = '''
+panel().title(copy::DC_TITLE).variant(PanelVariant::Ruled)
+  mono_readout().label(copy::DC_MID).value(props.mid).size(Size::Small)
+  line_chart().label(copy::DC_TITLE).series(series).values(Prop::bind(values)).ticks(props.ticks).unit(copy::DC_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { DepthChartVariant::Area => LineChartVariant::Area, DepthChartVariant::Line => LineChartVariant::Line }))
+'''
+probe = 'depth_chart().bids(vec![9.0, 5.0, 2.0]).asks(vec![1.0, 4.0, 8.0]).mid("189.30")'
+checks = ["shows text:189.30", "shows label:@DC_TITLE"]
+demo = '''
+<DepthChart bids={[42, 35, 27, 18, 12, 7, 3]} asks={[2, 6, 11, 19, 26, 33, 45]} ticks={sample.depth_ticks} mid={sample.mid} />
+<DepthChart bids={[42, 35, 27, 18, 12, 7, 3]} asks={[2, 6, 11, 19, 26, 33, 45]} ticks={sample.depth_ticks} mid={sample.mid} variant="line" />
+'''
+
+[[component]]
+number = "0367"
+name = "TimeAndSales"
+doc = "prints as they cross, newest on top, buyer or seller initiated; a chip keeps only block-size prints."
+props = [
+  "prints: Vec<Vec<SharedString>> # Time, price, size and side per print, newest first.",
+  "block: f64 # The size from which a print counts as a block.",
+  "variant: TimeAndSalesVariant # Striped or ledger rows.",
+  "size: Size # The row height.",
+]
+variants = ["Striped # Striped rows.", "Ledger # Ruled ledger rows."]
+body = '''
+let blocks_only = signal(false);
+let columns: Vec<SharedString> = [copy::TS_TIME, copy::TS_PRICE, copy::TS_SIZE, copy::TS_SIDE].map(SharedString::from).to_vec();
+let rows = move || props.prints.with(|p| p.iter().filter(|r| !blocks_only.get() || r.get(2).and_then(|s| s.replace(',', "").parse::<f64>().ok()).unwrap_or_default() >= props.block.get()).cloned().collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column).size(props.size)
+  toggle_chip().label(copy::TS_BLOCKS).pressed(Prop::bind(move || blocks_only.get())).size(props.size).on_change(move |on: &bool| blocks_only.set(*on))
+  data_table().label(copy::TS_TITLE).columns(columns).rows(Prop::bind(rows)).empty(copy::TS_EMPTY).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { TimeAndSalesVariant::Striped => DataTableVariant::Striped, TimeAndSalesVariant::Ledger => DataTableVariant::Ledger }))
+'''
+probe = '''time_and_sales().block(1000.0).prints(vec![
+    vec!["09:30:01".into(), "189.30".into(), "200".into(), "B".into()],
+    vec!["09:30:02".into(), "189.31".into(), "5,000".into(), "S".into()],
+])'''
+checks = ["shows text:09:30:01", "press label:@TS_BLOCKS", "hides text:09:30:01", "shows text:09:30:02"]
+demo = '''
+<TimeAndSales prints={sample.prints} block={1000} />
+<TimeAndSales prints={sample.prints} block={1000} variant="ledger" size="small" />
+'''
+
+[[component]]
+number = "0368"
+name = "IntradayChart"
+doc = "the day's price against its VWAP, the last price on a readout and the range picked on a segmented switch."
+props = [
+  "prices: Vec<f64> # Prices through the session.",
+  "vwap: Vec<f64> # The volume-weighted average through the session.",
+  "ticks: Vec<SharedString> # Time labels.",
+  "value: u32 # The range: day or five days.",
+  "variant: IntradayChartVariant # Line or area.",
+]
+variants = ["Line # Lines.", "Area # The price filled."]
+events = ["Range(u32) index # Another range was chosen."]
+body = '''
+let range = signal(0u32);
+effect(move || range.set(props.value.get()));
+let ranges: Vec<SharedString> = [copy::ID_DAY, copy::ID_WEEK].map(SharedString::from).to_vec();
+let series: Vec<SharedString> = [copy::ID_PRICE, copy::ID_VWAP].map(SharedString::from).to_vec();
+let last = move || props.prices.with(|p| p.last().copied().unwrap_or_default());
+'''
+tree = '''
+panel().title(copy::ID_TITLE).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Row)
+    number_display().label(copy::ID_LAST).value(Prop::bind(last)).decimals(2u32)
+    segmented_control().label(copy::ID_RANGE).items(ranges).value(Prop::bind(move || range.get())).size(Size::Small)
+      .on_change(move |i: &u32| { range.set(*i); cx.emit(IntradayChartEvent::Range(*i)); })
+  line_chart().label(copy::ID_TITLE).series(series).ticks(props.ticks).unit(copy::ID_UNIT)
+    .values(Prop::bind(move || vec![props.prices.get(), props.vwap.get()]))
+    .variant(Prop::bind(move || match props.variant.get() { IntradayChartVariant::Line => LineChartVariant::Line, IntradayChartVariant::Area => LineChartVariant::Area }))
+'''
+probe = 'intraday_chart().prices(vec![187.0, 188.5, 189.3]).vwap(vec![187.0, 187.8, 188.3]).on_range(move |i: &u32| said.set(format!("range {i}").into()))'
+checks = ["shows label:@ID_LAST 189.30", "press text:@ID_WEEK", "shows text:said:range 1"]
+demo = '''
+<IntradayChart prices={[187.0, 187.6, 186.9, 188.2, 188.8, 188.1, 189.34]} vwap={[187.0, 187.2, 187.1, 187.5, 187.9, 188.0, 188.2]} ticks={sample.session_ticks} />
+<IntradayChart prices={[187.0, 187.6, 186.9, 188.2, 188.8, 188.1, 189.34]} vwap={[187.0, 187.2, 187.1, 187.5, 187.9, 188.0, 188.2]} ticks={sample.session_ticks} variant="area" />
+'''
+
+[[component]]
+number = "0369"
+name = "KlinePanel"
+doc = "candles over volume bars, the interval on a segmented switch and the legend toggling series."
+props = [
+  "candles: Vec<Vec<f64>> # Open, high, low and close per bar.",
+  "volume: Vec<f64> # Volume per bar.",
+  "ticks: Vec<SharedString> # Time labels.",
+  "value: u32 # The interval index.",
+  "variant: KlinePanelVariant # Candles or OHLC bars.",
+]
+variants = ["Candle # Filled candles.", "Ohlc # OHLC bars."]
+events = ["Interval(u32) index # Another interval was chosen."]
+body = '''
+let interval = signal(0u32);
+effect(move || interval.set(props.value.get()));
+let intervals: Vec<SharedString> = [copy::KL_1M, copy::KL_5M, copy::KL_1H, copy::KL_1D].map(SharedString::from).to_vec();
+let legend: Vec<SharedString> = [copy::KL_UP, copy::KL_DOWN].map(SharedString::from).to_vec();
+let volume_series: Vec<SharedString> = vec![copy::KL_VOLUME.into()];
+'''
+tree = '''
+panel().title(copy::KL_TITLE).variant(PanelVariant::Ruled)
+  segmented_control().label(copy::KL_INTERVAL).items(intervals).value(Prop::bind(move || interval.get())).variant(SegmentedControlVariant::Solid).size(Size::Small)
+    .on_change(move |i: &u32| { interval.set(*i); cx.emit(KlinePanelEvent::Interval(*i)); })
+  candlestick_chart().label(copy::KL_TITLE).values(props.candles).ticks(props.ticks).unit(copy::KL_UNIT).legend(legend)
+    .variant(Prop::bind(move || match props.variant.get() { KlinePanelVariant::Candle => CandlestickChartVariant::Candle, KlinePanelVariant::Ohlc => CandlestickChartVariant::Ohlc }))
+  bar_chart().label(copy::KL_VOLUME).series(volume_series).categories(props.ticks).variant(BarChartVariant::Histogram)
+    .values(Prop::bind(move || vec![props.volume.get()]))
+'''
+probe = 'kline_panel().candles(vec![vec![1.0, 2.0, 0.5, 1.5]]).volume(vec![10.0]).on_interval(move |i: &u32| said.set(format!("interval {i}").into()))'
+checks = ["press text:@^KL_1H", "shows text:said:interval 2"]
+demo = '''
+<KlinePanel candles={[[187, 189, 186.5, 188.6], [188.6, 190.1, 188.2, 189.9], [189.9, 190.4, 188.8, 189.1], [189.1, 189.6, 187.9, 188.2], [188.2, 189.8, 188.0, 189.34]]} volume={[12, 18, 9, 14, 16]} ticks={sample.bar_ticks} />
+<KlinePanel candles={[[187, 189, 186.5, 188.6], [188.6, 190.1, 188.2, 189.9], [189.9, 190.4, 188.8, 189.1]]} volume={[12, 18, 9]} ticks={sample.bar_ticks} value={3} variant="ohlc" />
+'''
+
+[[component]]
+number = "0370"
+name = "IndicatorPanel"
+doc = "an oscillator under the price, the study picked from a menu and its period set on a knob."
+props = [
+  "studies: Vec<Vec<f64>> # Per study, its line: RSI, MACD, stochastic.",
+  "ticks: Vec<SharedString> # Time labels.",
+  "value: u32 # The study shown.",
+  "period: f32 # The look-back period, 2 to 50 bars.",
+  "variant: IndicatorPanelVariant # Ruled or ink panel.",
+]
+variants = ["Ruled # A ruled panel.", "Ink # An inverted panel."]
+events = ["Study(u32) index # Another study was picked.", "Period(f32) bars # The period was turned."]
+body = '''
+let study = signal(0u32);
+effect(move || study.set(props.value.get()));
+let names: Vec<SharedString> = [copy::IP_RSI, copy::IP_MACD, copy::IP_STOCH].map(SharedString::from).to_vec();
+'''
+tree = '''
+panel().title(copy::IP_TITLE)
+  .variant(Prop::bind(move || match props.variant.get() { IndicatorPanelVariant::Ruled => PanelVariant::Ruled, IndicatorPanelVariant::Ink => PanelVariant::Ink }))
+  stack().variant(StackVariant::Row)
+    dropdown_menu().label(copy::IP_STUDY).trigger(copy::IP_STUDY).items(names).value(Prop::bind(move || study.get())).size(Size::Small)
+      .on_change(move |i: &u32| { study.set(*i); cx.emit(IndicatorPanelEvent::Study(*i)); })
+    knob().label(copy::IP_PERIOD).value(props.period).min(2.0).max(50.0).step(1.0).size(Size::Small)
+      .on_change(move |v: &f32| cx.emit(IndicatorPanelEvent::Period(*v)))
+  line_chart().label(copy::IP_TITLE).ticks(props.ticks).unit(copy::IP_UNIT)
+    .series(Prop::bind(move || vec![SharedString::from([copy::IP_RSI, copy::IP_MACD, copy::IP_STOCH][study.get() as usize % 3])]))
+    .values(Prop::bind(move || vec![props.studies.with(|s| s.get(study.get() as usize).cloned().unwrap_or_default())]))
+'''
+probe = 'indicator_panel().studies(vec![vec![40.0, 55.0, 62.0]]).period(14.0).on_period(move |v: &f32| said.set(format!("period {v}").into()))'
+checks = ["shows label:@IP_PERIOD", "key tab", "key tab", "key right", "shows text:said:period 15"]
+demo = '''
+<IndicatorPanel studies={[[38, 44, 52, 61, 68, 72, 64], [-0.4, -0.1, 0.2, 0.5, 0.4, 0.1, -0.2], [20, 35, 60, 82, 76, 55, 40]]} ticks={sample.session_ticks} period={14} />
+<IndicatorPanel studies={[[38, 44, 52, 61, 68, 72, 64], [-0.4, -0.1, 0.2, 0.5, 0.4, 0.1, -0.2], [20, 35, 60, 82, 76, 55, 40]]} ticks={sample.session_ticks} value={2} period={9} variant="ink" />
+'''
+
+[[component]]
+number = "0371"
+name = "SectorHeatmap"
+doc = "sectors as tiles sized by weight and shaded by the day's move, the scale on a legend."
+props = [
+  "sectors: Vec<SharedString> # Sector names.",
+  "weights: Vec<f64> # Market weight per sector.",
+  "moves: Vec<SharedString> # The day's move per sector, as the caller writes it.",
+  "variant: SectorHeatmapVariant # Tiles or outlined tiles.",
+]
+variants = ["Tiles # Filled tiles.", "Outline # Outlined tiles."]
+body = '''
+let legend: Vec<SharedString> = [copy::SH_DOWN, copy::SH_FLAT, copy::SH_UP].map(SharedString::from).to_vec();
+let named = move || props.sectors.with(|s| s.iter().zip(props.moves.get()).map(|(n, m)| SharedString::from(format!("{n} {m}"))).collect::<Vec<_>>());
+'''
+tree = '''
+panel().title(copy::SH_TITLE).variant(PanelVariant::Ruled)
+  treemap().label(copy::SH_TITLE).items(Prop::bind(named)).values(props.weights).unit(copy::SH_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { SectorHeatmapVariant::Tiles => TreemapVariant::Tiles, SectorHeatmapVariant::Outline => TreemapVariant::Outline }))
+  chart_legend().label(copy::SH_SCALE).items(legend).variant(ChartLegendVariant::Row)
+'''
+probe = 'sector_heatmap().sectors(vec!["TECH".into(), "ENERGY".into()]).weights(vec![30.0, 5.0]).moves(vec!["+1.2%".into(), "-0.8%".into()])'
+checks = ["shows label:@SH_SCALE"]
+demo = '''
+<SectorHeatmap sectors={sample.sectors} weights={[31, 13, 12, 10, 9, 8, 6, 4, 4, 3]} moves={sample.sector_moves} />
+<SectorHeatmap sectors={sample.sectors} weights={[31, 13, 12, 10, 9, 8, 6, 4, 4, 3]} moves={sample.sector_moves} variant="outline" />
+'''
+
+[[component]]
+number = "0372"
+name = "TopMoversList"
+doc = "the day's gainers, losers or most active as a ranked list, the board picked on a segmented switch."
+props = [
+  "boards: Vec<Vec<SharedString>> # Per board (gainers, losers, active), `symbol|detail` per row.",
+  "value: u32 # The board shown.",
+  "variant: TopMoversListVariant # Ranked rows or plain rows.",
+  "size: Size # The row height.",
+]
+variants = ["Index # Numbered rows.", "Rows # Plain rows."]
+events = ["Select(u32) index # A row of the shown board was opened."]
+body = '''
+let board = signal(0u32);
+effect(move || board.set(props.value.get()));
+let boards: Vec<SharedString> = [copy::TM_GAINERS, copy::TM_LOSERS, copy::TM_ACTIVE].map(SharedString::from).to_vec();
+let part = move |k: usize| props.boards.with(|b| b.get(board.get() as usize).map(|rows| rows.iter().map(|r| SharedString::from(r.split('|').nth(k).unwrap_or_default().to_owned())).collect::<Vec<_>>()).unwrap_or_default());
+'''
+tree = '''
+stack().variant(StackVariant::Column).size(props.size)
+  segmented_control().label(copy::TM_BOARD).items(boards).value(Prop::bind(move || board.get())).size(props.size)
+    .on_change(move |i: &u32| board.set(*i))
+  list().label(copy::TM_TITLE).items(Prop::bind(move || part(0))).descriptions(Prop::bind(move || part(1))).empty(copy::TM_EMPTY).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { TopMoversListVariant::Index => ListVariant::Index, TopMoversListVariant::Rows => ListVariant::Rows }))
+    .on_select(move |i: &u32| cx.emit(TopMoversListEvent::Select(*i)))
+'''
+probe = '''top_movers_list().boards(vec![vec!["NVDA|+6.1%".into()], vec!["INTC|-4.2%".into()]])
+    .on_select(move |i: &u32| said.set(format!("open {i}").into()))'''
+checks = ["shows text:NVDA", "press text:@^TM_LOSERS", "shows text:INTC", "press text:INTC", "shows text:said:open 0"]
+demo = '''
+<TopMoversList boards={sample.movers} />
+<TopMoversList boards={sample.movers} value={1} variant="rows" size="small" />
+'''
+
+[[component]]
+number = "0373"
+name = "MarketBreadth"
+doc = "advancers against decliners on a split bar, new highs and lows as a gauge, the counts in a strip."
+props = [
+  "values: Vec<f64> # Advancers, decliners, unchanged, new highs and new lows.",
+  "variant: MarketBreadthVariant # Fill or cell bar.",
+  "size: Size # The bar size.",
+]
+variants = ["Fill # A filled bar.", "Cells # A cell bar."]
+body = '''
+let at = move |i: usize| props.values.with(|v| v.get(i).copied().unwrap_or_default());
+let items: Vec<SharedString> = [copy::MB_ADVANCING, copy::MB_DECLINING, copy::MB_UNCHANGED].map(SharedString::from).to_vec();
+let marks: Vec<SharedString> = [copy::MB_LOWS, copy::MB_HIGHS].map(SharedString::from).to_vec();
+'''
+tree = '''
+panel().title(copy::MB_TITLE).variant(PanelVariant::Ruled)
+  progress_bar().label(copy::MB_RATIO).format(copy::MB_FORMAT).size(props.size)
+    .value(Prop::bind(move || { let t = at(0) + at(1); if t > 0.0 { at(0) / t } else { 0.0 } }))
+    .variant(Prop::bind(move || match props.variant.get() { MarketBreadthVariant::Fill => ProgressBarVariant::Fill, MarketBreadthVariant::Cells => ProgressBarVariant::Cells }))
+  stack().variant(StackVariant::Row)
+    kpi_strip().label(copy::MB_COUNTS).items(items).values(Prop::bind(move || (0..3).map(|i| SharedString::from(format!("{}", at(i)))).collect::<Vec<_>>()))
+    gauge_chart().label(copy::MB_HIGHS_LOWS).value(Prop::bind(move || at(3))).max(Prop::bind(move || (at(3) + at(4)).max(1.0))).marks(marks).variant(GaugeChartVariant::Meter).size(Size::Small)
+'''
+probe = 'market_breadth().values(vec![1800.0, 1200.0, 100.0, 140.0, 35.0])'
+checks = ["shows text:1800", "shows label:@MB_RATIO"]
+demo = '''
+<MarketBreadth values={[1843, 1176, 98, 142, 37]} />
+<MarketBreadth values={[912, 2104, 101, 21, 188]} variant="cells" size="small" />
+'''
+
+[[component]]
+number = "0374"
+name = "FuturesCurve"
+doc = "settlement prices across contract months as a term structure, contango or backwardation named on a badge."
+props = [
+  "months: Vec<SharedString> # Contract months, nearest first.",
+  "prices: Vec<f64> # Settlement per month.",
+  "prior: Vec<f64> # The prior session's curve.",
+  "contract: SharedString # The product, as the caller writes it.",
+  "variant: FuturesCurveVariant # Line or area.",
+]
+variants = ["Line # Lines.", "Area # The curve filled."]
+body = '''
+let series: Vec<SharedString> = [copy::FC_TODAY, copy::FC_PRIOR].map(SharedString::from).to_vec();
+let shape = move || props.prices.with(|p| if p.last() >= p.first() { copy::FC_CONTANGO } else { copy::FC_BACKWARDATION });
+'''
+tree = '''
+panel().title(props.contract).meta(copy::FC_TITLE).variant(PanelVariant::Ruled)
+  badge().label(Prop::bind(move || SharedString::from(shape()))).variant(BadgeVariant::Outline).size(Size::Small)
+  line_chart().label(copy::FC_TITLE).series(series).ticks(props.months).unit(copy::FC_UNIT)
+    .values(Prop::bind(move || vec![props.prices.get(), props.prior.get()]))
+    .variant(Prop::bind(move || match props.variant.get() { FuturesCurveVariant::Line => LineChartVariant::Line, FuturesCurveVariant::Area => LineChartVariant::Area }))
+'''
+probe = 'futures_curve().contract("CL").months(vec!["JAN".into(), "FEB".into()]).prices(vec![70.0, 72.0]).prior(vec![69.0, 71.0])'
+checks = ["shows text:CL", "shows text:@^FC_CONTANGO"]
+demo = '''
+<FuturesCurve contract={sample.future} months={sample.contract_months} prices={[71.2, 71.6, 71.9, 72.1, 72.2, 72.4]} prior={[70.8, 71.3, 71.7, 71.9, 72.1, 72.2]} />
+<FuturesCurve contract={sample.future} months={sample.contract_months} prices={[74.1, 73.2, 72.6, 72.0, 71.7, 71.5]} prior={[73.6, 73.0, 72.4, 71.9, 71.6, 71.4]} variant="area" />
+'''
+
+[[component]]
+number = "0375"
+name = "OptionChain"
+doc = "calls and puts either side of the strike column for one expiry, in-the-money rows marked; a press picks a contract."
+props = [
+  "expiries: Vec<SharedString> # Expiry dates.",
+  "rows: Vec<Vec<SharedString>> # Call bid, call ask, strike, put bid and put ask per strike.",
+  "value: u32 # The expiry shown.",
+  "variant: OptionChainVariant # Ledger or striped rows.",
+  "size: Size # The row height.",
+]
+variants = ["Ledger # Ruled ledger rows.", "Striped # Striped rows."]
+events = ["Expiry(u32) index # Another expiry was chosen.", "Select(u32) index # A strike row was picked."]
+body = '''
+let columns: Vec<SharedString> = [copy::OC_CALL_BID, copy::OC_CALL_ASK, copy::OC_STRIKE, copy::OC_PUT_BID, copy::OC_PUT_ASK].map(SharedString::from).to_vec();
+let items = move || props.expiries.with(|e| e.iter().map(|d| SelectItem::new(d.clone(), d.clone())).collect::<Vec<_>>());
+let chosen = move || props.expiries.with(|e| e.get(props.value.get() as usize).cloned());
+'''
+tree = '''
+stack().variant(StackVariant::Column).size(props.size)
+  select().label(copy::OC_EXPIRY).items(Prop::bind(items)).value(Prop::bind(chosen)).placeholder(copy::OC_PICK).size(props.size)
+    .on_change(move |d: &String| { let at = props.expiries.with_untracked(|e| e.iter().position(|x| x.as_str() == d.as_str()).unwrap_or_default()); cx.emit(OptionChainEvent::Expiry(at as u32)); })
+  data_table().label(copy::OC_TITLE).columns(columns).rows(props.rows).empty(copy::OC_EMPTY).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { OptionChainVariant::Ledger => DataTableVariant::Ledger, OptionChainVariant::Striped => DataTableVariant::Striped }))
+    .on_select(move |i: &u32| cx.emit(OptionChainEvent::Select(*i)))
+'''
+probe = '''option_chain().expiries(vec!["JUN 20".into()]).rows(vec![vec!["4.10".into(), "4.20".into(), "185".into(), "0.80".into(), "0.85".into()]])
+    .on_select(move |i: &u32| said.set(format!("strike {i}").into()))'''
+checks = ["shows text:185", "press text:185", "shows text:said:strike 0"]
+demo = '''
+<OptionChain expiries={sample.expiries} rows={sample.chain} />
+<OptionChain expiries={sample.expiries} rows={sample.chain} value={1} variant="striped" size="small" />
+'''
+
+[[component]]
+number = "0376"
+name = "FxRateBoard"
+doc = "currency pairs on a board of segment readouts, bid and ask side by side, a pair's move flashing its lamp."
+props = [
+  "pairs: Vec<SharedString> # Pair names.",
+  "rates: Vec<Vec<SharedString>> # Bid and ask per pair, as the caller writes them.",
+  "rising: Vec<u32> # Pairs whose last tick rose.",
+  "variant: FxRateBoardVariant # LED or LCD segments.",
+  "size: Size # The digit size.",
+]
+variants = ["Led # Lit LED segments.", "Lcd # Reflective LCD segments."]
+body = '''
+let look = move || match props.variant.get() { FxRateBoardVariant::Led => SegmentDisplayVariant::Led, FxRateBoardVariant::Lcd => SegmentDisplayVariant::Lcd };
+let rows = dynamic(move || props.pairs.get().into_iter().enumerate().map(move |(i, pair)| {
+    let rate = move |k: usize| props.rates.with(|r| r.get(i).and_then(|x| x.get(k).cloned()).unwrap_or_default());
+    stack().variant(StackVariant::Row).size(props.size)
+        .child(led_indicator().label(pair.clone()).lit(Prop::bind(move || props.rising.with(|r| r.contains(&(i as u32))))).on(copy::FX_UP).off(copy::FX_DOWN).variant(LedIndicatorVariant::Signal).size(props.size))
+        .child(segment_display().label(copy::FX_BID).value(Prop::bind(move || rate(0))).places(7u32).variant(Prop::bind(look)).size(props.size))
+        .child(segment_display().label(copy::FX_ASK).value(Prop::bind(move || rate(1))).places(7u32).variant(Prop::bind(look)).size(props.size))
+}).collect::<Vec<_>>());
+'''
+tree = '''
+panel().title(copy::FX_TITLE).variant(PanelVariant::Ink)
+  stack().variant(StackVariant::Column).size(props.size)
+    .child(rows)
+'''
+probe = 'fx_rate_board().pairs(vec!["EUR/USD".into()]).rates(vec![vec!["1.0841".into(), "1.0843".into()]]).rising(vec![0])'
+checks = ["shows text:EUR/USD", "shows label:@FX_BID 1.0841"]
+demo = '''
+<FxRateBoard pairs={sample.pairs} rates={sample.rates} rising={[0, 2]} />
+<FxRateBoard pairs={sample.pairs} rates={sample.rates} rising={[1]} variant="lcd" size="small" />
+'''
+
+[[component]]
+number = "0377"
+name = "CryptoTicker"
+doc = "a coin's price with its 24-hour change and sparkline on a stat card, the trading pair on a badge and the feed lamp."
+props = [
+  "pair: SharedString # The trading pair.",
+  "price: SharedString # The last price, as the caller writes it.",
+  "change: SharedString # The 24-hour change, signed.",
+  "trend: Vec<f32> # Prices over 24 hours.",
+  "live: bool # The feed is streaming.",
+  "variant: CryptoTickerVariant # Plate or ink card.",
+]
+variants = ["Plate # A plate card.", "Ink # An inverted card."]
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    badge().label(props.pair).variant(BadgeVariant::Outline).size(Size::Small)
+    led_indicator().label(copy::CT_FEED).lit(props.live).on(copy::CT_LIVE).off(copy::CT_STALE).variant(LedIndicatorVariant::Signal).size(Size::Small)
+  stat_card().label(copy::CT_PRICE).value(props.price).delta(props.change).up(copy::CT_UP).down(copy::CT_DOWN).period(copy::CT_PERIOD).trend(props.trend)
+    .variant(Prop::bind(move || match props.variant.get() { CryptoTickerVariant::Plate => StatCardVariant::Plate, CryptoTickerVariant::Ink => StatCardVariant::Ink }))
+'''
+probe = 'crypto_ticker().pair("BTC/USD").price("67,210.50").change("+2.4%").trend(vec![1.0, 2.0, 1.5]).live(true)'
+checks = ["shows text:BTC/USD", "shows text:67,210.50"]
+demo = '''
+<CryptoTicker pair={sample.coin_pair} price={sample.coin_price} change={sample.coin_up} trend={[64.1, 65.0, 64.6, 66.2, 66.9, 67.21]} live />
+<CryptoTicker pair={sample.coin_pair} price={sample.coin_price} change={sample.coin_down} trend={[69.4, 68.7, 68.9, 67.8, 67.21]} variant="ink" />
+'''
+
+[[component]]
+number = "0378"
+name = "MarketStatusBadge"
+doc = "the session's state on a lamp and badge with a countdown to the next open or close."
+props = [
+  "market: SharedString # The exchange, as the caller writes it.",
+  "open: bool # The session is open.",
+  "next: f64 # When the session next changes, in Unix milliseconds.",
+  "variant: MarketStatusBadgeVariant # Inline or segmented countdown.",
+  "size: Size # The badge size.",
+]
+variants = ["Inline # An inline countdown.", "Segments # A segmented countdown."]
+body = '''
+let units: Vec<SharedString> = [copy::MS_HOURS, copy::MS_MINUTES, copy::MS_SECONDS].map(SharedString::from).to_vec();
+'''
+tree = '''
+stack().variant(StackVariant::Row).size(props.size)
+  led_indicator().label(props.market).lit(props.open).on(copy::MS_OPEN).off(copy::MS_CLOSED).variant(LedIndicatorVariant::Accent).size(props.size)
+  badge().label(Prop::bind(move || SharedString::from(if props.open.get() { copy::MS_OPEN } else { copy::MS_CLOSED }))).variant(Prop::bind(move || if props.open.get() { BadgeVariant::Live } else { BadgeVariant::Outline })).size(props.size)
+  countdown().target(props.next).units(units).done(copy::MS_CHANGING).size(props.size)
+    .label(Prop::bind(move || SharedString::from(if props.open.get() { copy::MS_CLOSES_IN } else { copy::MS_OPENS_IN })))
+    .variant(Prop::bind(move || match props.variant.get() { MarketStatusBadgeVariant::Inline => CountdownVariant::Inline, MarketStatusBadgeVariant::Segments => CountdownVariant::Segments }))
+'''
+probe = 'market_status_badge().market("NYSE").open(true)'
+checks = ["shows text:NYSE", "shows text:@^MS_OPEN"]
+demo = '''
+<MarketStatusBadge market={sample.exchange} open next={Date.now() + 3 * 3600e3 + 12 * 60e3} />
+<MarketStatusBadge market={sample.exchange} next={Date.now() + 14 * 3600e3} variant="segments" size="small" />
+'''
+
+[[component]]
+number = "0379"
+name = "PreMarketPanel"
+doc = "extended-hours trading: the session picked on a switch, its price and change on a stat card and its volume beside."
+props = [
+  "sessions: Vec<Vec<SharedString>> # Pre and post: price, change and volume.",
+  "trends: Vec<Vec<f32>> # Pre and post price lines.",
+  "value: u32 # The session shown.",
+  "variant: PreMarketPanelVariant # Plate or ink card.",
+]
+variants = ["Plate # A plate card.", "Ink # An inverted card."]
+events = ["Session(u32) index # Another session was chosen."]
+body = '''
+let session = signal(0u32);
+effect(move || session.set(props.value.get()));
+let names: Vec<SharedString> = [copy::PM_PRE, copy::PM_POST].map(SharedString::from).to_vec();
+let cell = move |k: usize| props.sessions.with(|s| s.get(session.get() as usize).and_then(|r| r.get(k).cloned()).unwrap_or_default());
+'''
+tree = '''
+panel().title(copy::PM_TITLE).variant(PanelVariant::Ruled)
+  segmented_control().label(copy::PM_SESSION).items(names).value(Prop::bind(move || session.get())).size(Size::Small)
+    .on_change(move |i: &u32| { session.set(*i); cx.emit(PreMarketPanelEvent::Session(*i)); })
+  stack().variant(StackVariant::Row)
+    stat_card().label(copy::PM_PRICE).value(Prop::bind(move || cell(0))).delta(Prop::bind(move || cell(1))).up(copy::PM_UP).down(copy::PM_DOWN).period(copy::PM_PERIOD)
+      .trend(Prop::bind(move || props.trends.with(|t| t.get(session.get() as usize).cloned().unwrap_or_default())))
+      .variant(Prop::bind(move || match props.variant.get() { PreMarketPanelVariant::Plate => StatCardVariant::Plate, PreMarketPanelVariant::Ink => StatCardVariant::Ink }))
+    mono_readout().label(copy::PM_VOLUME).value(Prop::bind(move || cell(2))).size(Size::Small)
+'''
+probe = '''pre_market_panel().sessions(vec![vec!["190.10".into(), "+0.4%".into(), "1.2M".into()], vec!["188.70".into(), "-0.3%".into(), "0.8M".into()]])
+    .on_session(move |i: &u32| said.set(format!("session {i}").into()))'''
+checks = ["shows text:190.10", "press text:@^PM_POST", "shows text:said:session 1", "shows text:188.70"]
+demo = '''
+<PreMarketPanel sessions={sample.extended} trends={[[189.3, 189.6, 189.9, 190.1], [189.3, 189.0, 188.8, 188.7]]} />
+<PreMarketPanel sessions={sample.extended} trends={[[189.3, 189.6, 189.9, 190.1], [189.3, 189.0, 188.8, 188.7]]} value={1} variant="ink" />
+'''

@@ -17,6 +17,8 @@ jobs:
         run: python -m unittest discover -s tools -p "test_*.py"
       - name: Tokens and themes are fresh
         run: python tools/tokens.py --check
+      - name: Composed components are fresh
+        run: python tools/compose.py --check
       - name: Theme contrast
         run: python tools/contrast.py
       - name: Headless component tests

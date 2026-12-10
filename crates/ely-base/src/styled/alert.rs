@@ -85,7 +85,8 @@ pub fn Alert(props: AlertProps, cx: Scope<AlertEvent>) -> impl IntoElement {
         .child(view().w(stroke::BORDER * 2.0).bg(tone).origin_top().bind_transform(TransformKind::ScaleY, &grow))
         .child(
             view()
-                .flex_grow(1.0)
+                .flex_1()
+                .min_w(space::S0)
                 .flex_row()
                 .flex_wrap()
                 .items_start()
@@ -94,8 +95,8 @@ pub fn Alert(props: AlertProps, cx: Scope<AlertEvent>) -> impl IntoElement {
                 .child(dynamic(move || icon().glyph(glyph()).size(Size::Default).text_color(tone)))
                 .child(
                     view()
-                        .flex_grow(1.0)
-                        .flex_shrink(1.0)
+                        .flex_1()
+                        .min_w(space::S9 * 3.0)
                         .gap(space::S1)
                         .child(typeset(text(props.title), text::LABEL).text_color(ink))
                         .child(typeset(text(props.body), text::BODY).text_color(move || if danger() { color::inverse_foreground() } else { color::muted_foreground() })),

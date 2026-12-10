@@ -1,0 +1,26 @@
+# 金融交易：手写样例（T08）与 writer 文案
+
+hand = ["open_orders_table", "position_close_dialog", "trading_hotkey_bar"]
+
+[copy]
+OPEN_ORDERS = "OPEN ORDERS"
+ORDER_HISTORY = "ORDER HISTORY"
+ORDER = "ORDER"
+SYMBOL = "SYMBOL"
+SIDE = "SIDE"
+QTY = "QTY"
+PRICE = "PRICE"
+STATUS = "STATUS"
+TIME = "TIME"
+BUY = "BUY"
+SELL = "SELL"
+OPEN = "OPEN"
+PARTIAL = "PARTIAL"
+FILLED = "FILLED"
+CANCELLED = "CANCELLED"
+CLOSE_TITLE = "CLOSE POSITION"
+CLOSE_SIZE = "CLOSE SIZE"
+CLOSE_CONFIRM = "CONFIRM CLOSE"
+CLOSE_CANCEL = "CANCEL"
+CLOSE_BODY = "Close {qty} {symbol} at market price."
+CLOSE_PERCENT = "{percent}%"

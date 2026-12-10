@@ -1,0 +1,572 @@
+# 金融交易 · 交易下单 0380–0398（0386、0392、0395 手写；0387 为 0386 的 History）
+
+[[component]]
+number = "0380"
+name = "OrderTicket"
+doc = "an order in one sheet: side, type, quantity, limit price and time in force, the estimated cost against buying power before it is sent."
+props = [
+  "symbol: SharedString # The instrument.",
+  "price: f64 # The last price; the limit starts here.",
+  "power: f64 # Buying power.",
+  "variant: OrderTicketVariant # A sheet or bare form.",
+  "size: Size # The fields' size.",
+]
+variants = ["Sheet # A sheet with a header rule.", "Bare # Fields only."]
+events = ["Submit(u32, u32, f64, f64) side, kind, qty, limit # The order was sent: side and type index, quantity and limit."]
+body = '''
+let side = signal(0u32);
+let kind = signal(0u32);
+let qty = signal(1.0f64);
+let limit = signal(0.0f64);
+effect(move || limit.set(props.price.get()));
+let tif = signal(Some(SharedString::from(copy::OT_DAY)));
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let tifs = [copy::OT_DAY, copy::OT_GTC, copy::OT_IOC].map(|t| SelectItem::new(t, t)).to_vec();
+let cost = move || qty.get() * if kind.get() == 0 { props.price.get() } else { limit.get() };
+let terms = split(copy::OT_TERMS);
+'''
+tree = '''
+form().title(props.symbol).submit(Prop::bind(move || SharedString::from(if side.get() == 0 { copy::OT_SEND_BUY } else { copy::OT_SEND_SELL })))
+  .invalid(Prop::bind(move || cost() > props.power.get())).message(Prop::bind(move || SharedString::from(if cost() > props.power.get() { copy::OT_SHORT } else { "" })))
+  .variant(Prop::bind(move || match props.variant.get() { OrderTicketVariant::Sheet => FormVariant::Sheet, OrderTicketVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(OrderTicketEvent::Submit(side.get(), kind.get(), qty.get(), limit.get())))
+  segmented_control().label(copy::OT_SIDE).items(split(copy::OT_SIDES)).value(Prop::bind(move || side.get())).variant(SegmentedControlVariant::Solid).size(props.size)
+    .on_change(move |i: &u32| side.set(*i))
+  segmented_control().label(copy::OT_TYPE).items(split(copy::OT_TYPES)).value(Prop::bind(move || kind.get())).size(props.size)
+    .on_change(move |i: &u32| kind.set(*i))
+  number_field().label(copy::OT_QTY).value(Prop::bind(move || qty.get())).range(NumberRange::new(1.0, 1e6, 1.0)).variant(NumberFieldVariant::Stepper).size(props.size)
+    .on_change(move |v: &f64| qty.set(*v))
+  number_field().label(copy::OT_LIMIT).value(Prop::bind(move || limit.get())).range(NumberRange::new(0.0, 1e7, 0.01)).variant(NumberFieldVariant::Currency).size(props.size)
+    .disabled(Prop::bind(move || kind.get() == 0)).on_change(move |v: &f64| limit.set(*v))
+  select().label(copy::OT_TIF).items(tifs).value(Prop::bind(move || tif.get())).size(props.size)
+    .on_change(move |t: &String| tif.set(Some(t.clone().into())))
+  description_list().title(copy::OT_SUMMARY).terms(terms).variant(DescriptionListVariant::Rows)
+    .details(Prop::bind(move || vec![format!("{:.2}", cost()).into(), format!("{:.2}", props.power.get()).into()]))
+'''
+probe = 'order_ticket().symbol("AAPL").price(10.0).power(1000.0).on_submit(move |e: &ely_finance::OrderTicketEvent| { let ely_finance::OrderTicketEvent::Submit(s, k, q, _) = e; said.set(format!("send {s} {k} {q}").into()) })'
+checks = ["shows text:10.00", "press text:@^OT_SEND_BUY", "shows text:said:send 0 0 1"]
+demo = '''
+<OrderTicket symbol={sample.symbol} price={189.34} power={25000} />
+<OrderTicket symbol={sample.symbol} price={189.34} power={1500} variant="bare" size="small" />
+'''
+
+[[component]]
+number = "0381"
+name = "QuickTradeBar"
+doc = "one-hold trading: the bid and ask on two hold keys either side of the quantity; holding fires at that price."
+props = [
+  "bid: f64 # The best bid.",
+  "ask: f64 # The best ask.",
+  "qty: f64 # The quantity it starts with.",
+  "size: Size # The keys' size.",
+]
+events = ["Sell(f64, f64) qty, price # The sell key was held through.", "Buy(f64, f64) qty, price # The buy key was held through."]
+body = '''
+let qty = signal(1.0f64);
+effect(move || qty.set(props.qty.get().max(1.0)));
+'''
+tree = '''
+stack().variant(StackVariant::Row).size(props.size)
+  hold_button().label(Prop::bind(move || SharedString::from(copy::QT_SELL.replace("{price}", &format!("{:.2}", props.bid.get()))))).variant(HoldButtonVariant::Erase).size(props.size)
+    .on_confirm(move || cx.emit(QuickTradeBarEvent::Sell(qty.get(), props.bid.get())))
+  number_field().label(copy::QT_QTY).value(Prop::bind(move || qty.get())).range(NumberRange::new(1.0, 1e6, 1.0)).variant(NumberFieldVariant::Spin).size(props.size)
+    .on_change(move |v: &f64| qty.set(*v))
+  hold_button().label(Prop::bind(move || SharedString::from(copy::QT_BUY.replace("{price}", &format!("{:.2}", props.ask.get()))))).variant(HoldButtonVariant::Confirm).size(props.size)
+    .on_confirm(move || cx.emit(QuickTradeBarEvent::Buy(qty.get(), props.ask.get())))
+'''
+probe = 'quick_trade_bar().bid(189.30).ask(189.31).qty(5.0)'
+checks = ["shows label:@QT_QTY"]
+demo = '''
+<QuickTradeBar bid={189.3} ask={189.31} qty={100} />
+<QuickTradeBar bid={0.6521} ask={0.6523} qty={10000} size="large" />
+'''
+
+[[component]]
+number = "0382"
+name = "OrderTypeSelector"
+doc = "order types as cards with what each does; the arrows move the choice."
+props = [
+  "value: u32 # The chosen type.",
+  "variant: OrderTypeSelectorVariant # Cards, a list, or deposit methods.",
+  "size: Size # The rows' size.",
+]
+variants = ["Card # One card per type.", "List # A plain list.", "Deposit # Deposit methods as cards, with time and fee."]
+events = ["Change(u32) index # Another type was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let deposit = move || props.variant.get() == OrderTypeSelectorVariant::Deposit;
+'''
+tree = '''
+radio_group().label(Prop::bind(move || SharedString::from(if deposit() { copy::DM_TITLE } else { copy::OS_TITLE }))).value(props.value).size(props.size)
+  .items(Prop::bind(move || split(if deposit() { copy::DM_METHODS } else { copy::OS_TYPES })))
+  .hints(Prop::bind(move || split(if deposit() { copy::DM_TIMES } else { copy::OS_HINTS })))
+  .meta(Prop::bind(move || if deposit() { split(copy::DM_FEES) } else { Vec::new() }))
+  .variant(Prop::bind(move || match props.variant.get() { OrderTypeSelectorVariant::Card | OrderTypeSelectorVariant::Deposit => RadioGroupVariant::Card, OrderTypeSelectorVariant::List => RadioGroupVariant::List }))
+  .on_change(move |i: &u32| cx.emit(OrderTypeSelectorEvent::Change(*i)))
+'''
+probe = 'view().child(order_type_selector().on_change(move |i: &u32| said.set(format!("type {i}").into()))).child(order_type_selector().variant(OrderTypeSelectorVariant::Deposit))'
+checks = ["shows label:@OS_TITLE", "shows label:@DM_TITLE"]
+demo = '''
+<OrderTypeSelector />
+<OrderTypeSelector value={2} variant="list" size="small" />
+<OrderTypeSelector value={1} variant="deposit" />
+'''
+
+[[component]]
+number = "0383"
+name = "BracketOrderForm"
+doc = "an entry with its take-profit and stop-loss on one price slider, the risk to reward worked out below."
+props = [
+  "price: f64 # The last price the bracket starts around.",
+  "qty: f64 # The quantity.",
+  "variant: BracketOrderFormVariant # A sheet or bare form.",
+  "size: Size # The fields' size.",
+]
+variants = ["Sheet # A sheet with a header rule.", "Bare # Fields only."]
+events = ["Submit(f64, f64, f64) stop, entry, target # The bracket was sent."]
+body = '''
+let levels = signal(vec![0.0f64, 0.0, 0.0]);
+effect(move || { let p = props.price.get(); levels.set(vec![p * 0.97, p, p * 1.06]); });
+let at = move |i: usize| levels.with(|l| l.get(i).copied().unwrap_or_default());
+let ratio = move || { let risk = at(1) - at(0); if risk > 0.0 { (at(2) - at(1)) / risk } else { 0.0 } };
+let thumbs = copy::BO_THUMBS.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let terms = copy::BO_TERMS.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+form().title(copy::BO_TITLE).submit(copy::BO_SUBMIT)
+  .invalid(Prop::bind(move || !(at(0) < at(1) && at(1) < at(2)))).message(Prop::bind(move || SharedString::from(if at(0) < at(1) && at(1) < at(2) { "" } else { copy::BO_ORDER })))
+  .variant(Prop::bind(move || match props.variant.get() { BracketOrderFormVariant::Sheet => FormVariant::Sheet, BracketOrderFormVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(BracketOrderFormEvent::Submit(at(0), at(1), at(2))))
+  slider().label(copy::BO_LEVELS).thumbs(thumbs).format(copy::BO_FORMAT).variant(SliderVariant::Range).size(props.size)
+    .value(Prop::bind(move || levels.get())).range(Prop::bind(move || NumberRange::new(props.price.get() * 0.8, props.price.get() * 1.2, 0.01)))
+    .on_change(move |v: &Vec<f64>| levels.set(v.clone()))
+  description_list().title(copy::BO_RISK).terms(terms).variant(DescriptionListVariant::Cells)
+    .details(Prop::bind(move || vec![format!("{:.2}", (at(1) - at(0)) * props.qty.get()).into(), format!("{:.2}", (at(2) - at(1)) * props.qty.get()).into(), format!("{:.2}", ratio()).into()]))
+'''
+probe = 'bracket_order_form().price(100.0).qty(10.0).on_submit(move |e: &ely_finance::BracketOrderFormEvent| { let ely_finance::BracketOrderFormEvent::Submit(s, _, t) = e; said.set(format!("bracket {s:.0} {t:.0}").into()) })'
+checks = ["shows text:2.00", "press text:@^BO_SUBMIT", "shows text:said:bracket 97 106"]
+demo = '''
+<BracketOrderForm price={189.34} qty={100} />
+<BracketOrderForm price={0.6522} qty={100000} variant="bare" size="small" />
+'''
+
+[[component]]
+number = "0384"
+name = "OptionStrategyBuilder"
+doc = "option legs from a strategy preset, the payoff at expiry drawn across prices and the maximum profit, loss and breakeven read off it."
+props = [
+  "price: f64 # The underlying's price.",
+  "legs: Vec<Vec<f64>> # Per leg: kind (1 call, -1 put), strike, quantity (negative sells) and premium.",
+  "value: u32 # The preset shown.",
+  "variant: OptionStrategyBuilderVariant # Line or area payoff.",
+]
+variants = ["Line # The payoff as a line.", "Area # The payoff filled."]
+events = ["Preset(u32) index # Another preset was picked."]
+body = '''
+let preset = signal(0u32);
+effect(move || preset.set(props.value.get()));
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let grid = move || { let p = props.price.get(); (0..=20).map(|k| p * (0.8 + 0.02 * k as f64)).collect::<Vec<_>>() };
+let payoff = move || props.legs.with(|legs| grid().into_iter().map(|s| legs.iter().map(|l| {
+    let (kind, strike, qty, premium) = (l[0], l[1], l[2], l[3]);
+    qty * ((if kind > 0.0 { s - strike } else { strike - s }).max(0.0) - premium)
+}).sum::<f64>()).collect::<Vec<_>>());
+let rows = move || props.legs.with(|legs| legs.iter().map(|l| vec![
+    SharedString::from(if l[2] < 0.0 { copy::SB_SELL } else { copy::SB_BUY }), SharedString::from(if l[0] > 0.0 { copy::SB_CALL } else { copy::SB_PUT }),
+    format!("{:.2}", l[1]).into(), format!("{}", l[2].abs()).into(), format!("{:.2}", l[3]).into(),
+]).collect::<Vec<_>>());
+let stats = move || { let p = payoff(); let (hi, lo) = p.iter().fold((f64::MIN, f64::MAX), |(h, l), v| (h.max(*v), l.min(*v)));
+    let even = grid().into_iter().zip(p.windows(2)).find(|(_, w)| w[0].signum() != w[1].signum()).map(|(s, _)| format!("{s:.2}")).unwrap_or_default();
+    vec![format!("{hi:.2}").into(), format!("{lo:.2}").into(), even.into()] };
+'''
+tree = '''
+panel().title(copy::SB_TITLE).variant(PanelVariant::Ruled)
+  dropdown_menu().label(copy::SB_PRESET).trigger(copy::SB_PRESET).items(split(copy::SB_PRESETS)).value(Prop::bind(move || preset.get())).size(Size::Small)
+    .on_change(move |i: &u32| { preset.set(*i); cx.emit(OptionStrategyBuilderEvent::Preset(*i)); })
+  data_table().label(copy::SB_LEGS).columns(split(copy::SB_COLUMNS)).rows(Prop::bind(rows)).size(Size::Small).variant(DataTableVariant::Ledger)
+  line_chart().label(copy::SB_PAYOFF).series(split(copy::SB_SERIES)).unit(copy::SB_UNIT)
+    .values(Prop::bind(move || vec![payoff()])).ticks(Prop::bind(move || grid().iter().map(|s| SharedString::from(format!("{s:.0}"))).collect::<Vec<_>>()))
+    .variant(Prop::bind(move || match props.variant.get() { OptionStrategyBuilderVariant::Line => LineChartVariant::Line, OptionStrategyBuilderVariant::Area => LineChartVariant::Area }))
+  kpi_strip().label(copy::SB_STATS).items(split(copy::SB_STAT_NAMES)).values(Prop::bind(stats))
+'''
+probe = 'option_strategy_builder().price(100.0).legs(vec![vec![1.0, 100.0, 1.0, 2.0]])'
+checks = ["shows text:100.00", "shows text:@SB_CALL"]
+demo = '''
+<OptionStrategyBuilder price={189.34} legs={[[1, 185, 1, 7.1], [1, 195, -1, 2.4]]} />
+<OptionStrategyBuilder price={189.34} legs={[[1, 190, 1, 4.2], [-1, 190, 1, 4.6]]} value={2} variant="area" />
+'''
+
+[[component]]
+number = "0385"
+name = "OrderConfirmSheet"
+doc = "the order's terms on a bottom sheet for a last look; holding the send key sends it, cancel or a swipe down drops it."
+props = [
+  "open: bool # Shown while true.",
+  "terms: Vec<SharedString> # Each term's value, in the sheet's order: symbol, side, type, quantity, price, total.",
+  "warning: SharedString # A caution to show above the send key; none when empty.",
+  "variant: OrderConfirmSheetVariant # Bottom sheet or side panel.",
+]
+variants = ["Bottom # A sheet from the bottom.", "Right # A panel from the right."]
+events = ["Confirm # The send key was held through.", "Close # It was cancelled or swiped away."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+drawer().open(props.open).title(copy::CS_TITLE).close(copy::CS_CLOSE).grabber(copy::CS_GRABBER)
+  .variant(Prop::bind(move || match props.variant.get() { OrderConfirmSheetVariant::Bottom => DrawerVariant::Bottom, OrderConfirmSheetVariant::Right => DrawerVariant::Right }))
+  .on_close(move || cx.emit(OrderConfirmSheetEvent::Close))
+  description_list().title(copy::CS_TERMS).terms(split(copy::CS_TERM_NAMES)).details(props.terms).variant(DescriptionListVariant::Rows)
+  callout().title(copy::CS_CAUTION).body(props.warning).variant(CalloutVariant::Warning)
+  stack().variant(StackVariant::Row)
+    button().label(copy::CS_CANCEL).variant(ButtonVariant::Quiet).on_press(move || cx.emit(OrderConfirmSheetEvent::Close))
+    hold_button().label(copy::CS_SEND).variant(HoldButtonVariant::Confirm).on_confirm(move || cx.emit(OrderConfirmSheetEvent::Confirm))
+'''
+probe = 'order_confirm_sheet().open(true).terms(vec!["AAPL".into(), "BUY".into()]).on_close(move || said.set("close".into()))'
+checks = ["shows text:AAPL", "press text:@^CS_CANCEL", "shows text:said:close"]
+demo = '''
+const open = signal(false);
+return (
+  <View class="gap-4">
+    <Button label={sample.review} onPress={() => open.set(true)} />
+    <OrderConfirmSheet open={open()} terms={sample.confirm_terms} warning={sample.confirm_warning} onClose={() => open.set(false)} onConfirm={() => open.set(false)} />
+  </View>
+);
+'''
+
+[[component]]
+number = "0388"
+name = "FillNotification"
+doc = "a fill announced as a toast with its price and size, the order one press away."
+props = [
+  "open: bool # Shown while true.",
+  "fill: Vec<SharedString> # Side, quantity, symbol and price, as the caller writes them.",
+  "variant: FillNotificationVariant # Ink, outline or snackbar.",
+]
+variants = ["Ink # An inverted toast.", "Outline # An outlined toast.", "Snack # A snackbar along the bottom."]
+events = ["View # The order was asked for.", "Close # It was dismissed or timed out."]
+body = '''
+let field = move |i: usize| props.fill.with(|f| f.get(i).cloned().unwrap_or_default());
+'''
+tree = '''
+toast().open(props.open).title(copy::FN_TITLE).action(copy::FN_VIEW).dismiss(copy::FN_DISMISS)
+  .body(Prop::bind(move || SharedString::from(copy::FN_BODY.replace("{side}", &field(0)).replace("{qty}", &field(1)).replace("{symbol}", &field(2)).replace("{price}", &field(3)))))
+  .variant(Prop::bind(move || match props.variant.get() { FillNotificationVariant::Ink => ToastVariant::Ink, FillNotificationVariant::Outline => ToastVariant::Outline, FillNotificationVariant::Snack => ToastVariant::Snack }))
+  .on_action(move || cx.emit(FillNotificationEvent::View))
+  .on_close(move || cx.emit(FillNotificationEvent::Close))
+'''
+probe = '{ let open = signal(false); view().child(ely_base::button().label("raise").on_press(move || open.set(true))).child(fill_notification().open(open).fill(vec!["BOUGHT".into(), "100".into(), "AAPL".into(), "189.30".into()]).on_view(move || said.set("view".into()))) }'
+checks = ["press RAISE", "wait 100", "shows text:@^FN_TITLE", "press text:@^FN_VIEW", "wait 200", "shows text:said:view"]
+demo = '''
+const open = signal(false);
+return (
+  <View class="gap-4">
+    <Button label={sample.simulate_fill} onPress={() => open.set(true)} />
+    <FillNotification open={open()} fill={sample.fill} onClose={() => open.set(false)} onView={() => open.set(false)} />
+  </View>
+);
+'''
+
+[[component]]
+number = "0389"
+name = "TradeBlotter"
+doc = "the day's executions in a ledger with removable filters, the count, volume and notional totalled above."
+props = [
+  "trades: Vec<Vec<SharedString>> # Time, symbol, side, quantity, price and venue per execution.",
+  "filters: Vec<SharedString> # Active filters, as the caller writes them.",
+  "totals: Vec<SharedString> # Trades, volume and notional, as the caller writes them.",
+  "variant: TradeBlotterVariant # Ledger or striped rows.",
+  "size: Size # The row height.",
+]
+variants = ["Ledger # Ruled ledger rows.", "Striped # Striped rows."]
+events = ["Remove(u32) index # A filter was removed.", "Clear # All filters were cleared.", "Select(u32) index # A trade was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column).size(props.size)
+  kpi_strip().label(copy::TB_TOTALS).items(split(copy::TB_TOTAL_NAMES)).values(props.totals)
+  filter_bar().label(copy::TB_FILTERS).filters(props.filters).add(copy::TB_ADD).clear(copy::TB_CLEAR).remove(copy::TB_REMOVE).count(copy::TB_COUNT)
+    .results(Prop::bind(move || props.trades.with(Vec::len) as u32))
+    .on_remove(move |i: &u32| cx.emit(TradeBlotterEvent::Remove(*i)))
+    .on_clear(move || cx.emit(TradeBlotterEvent::Clear))
+  data_table().label(copy::TB_TITLE).columns(split(copy::TB_COLUMNS)).rows(props.trades).empty(copy::TB_EMPTY).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { TradeBlotterVariant::Ledger => DataTableVariant::Ledger, TradeBlotterVariant::Striped => DataTableVariant::Striped }))
+    .on_select(move |i: &u32| cx.emit(TradeBlotterEvent::Select(*i)))
+'''
+probe = '''trade_blotter().trades(vec![vec!["09:31".into(), "AAPL".into(), "BUY".into(), "100".into(), "189.30".into(), "XNAS".into()]])
+    .filters(vec!["AAPL".into()]).on_clear(move || said.set("clear".into()))'''
+checks = ["shows text:XNAS", "press text:@^TB_CLEAR", "shows text:said:clear"]
+demo = '''
+<TradeBlotter trades={sample.trades} filters={sample.blotter_filters} totals={sample.blotter_totals} />
+<TradeBlotter trades={sample.trades} totals={sample.blotter_totals} variant="striped" size="small" />
+'''
+
+[[component]]
+number = "0390"
+name = "AlgoOrderPanel"
+doc = "a working algorithm: strategy, participation and window set, its fill progress scanning across and start or pause on one key."
+props = [
+  "qty: f64 # The parent order's quantity.",
+  "filled: f64 # How much has filled.",
+  "running: bool # The algorithm is working.",
+  "window: Vec<SharedString> # Start and end time, `HH:MM`.",
+  "variant: AlgoOrderPanelVariant # Ruled or ink panel.",
+  "size: Size # The controls' size.",
+]
+variants = ["Ruled # A ruled panel.", "Ink # An inverted panel."]
+events = ["Start(u32, f64) strategy, rate # It was started with this strategy and participation rate.", "Pause # It was paused."]
+body = '''
+let strategy = signal(0u32);
+let rate = signal(vec![10.0f64]);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let time = move |i: usize| props.window.with(|w| w.get(i).cloned().unwrap_or_default());
+'''
+tree = '''
+panel().title(copy::AO_TITLE).meta(Prop::bind(move || SharedString::from(copy::AO_QTY.replace("{qty}", &props.qty.get().to_string()))))
+  .variant(Prop::bind(move || match props.variant.get() { AlgoOrderPanelVariant::Ruled => PanelVariant::Ruled, AlgoOrderPanelVariant::Ink => PanelVariant::Ink }))
+  segmented_control().label(copy::AO_STRATEGY).items(split(copy::AO_STRATEGIES)).value(Prop::bind(move || strategy.get())).variant(SegmentedControlVariant::Solid).size(props.size)
+    .disabled(props.running).on_change(move |i: &u32| strategy.set(*i))
+  slider().label(copy::AO_RATE).format(copy::AO_RATE_FORMAT).value(Prop::bind(move || rate.get())).range(NumberRange::new(1.0, 50.0, 1.0)).size(props.size)
+    .disabled(props.running).on_change(move |v: &Vec<f64>| rate.set(v.clone()))
+  stack().variant(StackVariant::Row).size(props.size)
+    time_picker().label(copy::AO_START).value(Prop::bind(move || time(0))).size(props.size).disabled(props.running)
+    time_picker().label(copy::AO_END).value(Prop::bind(move || time(1))).size(props.size).disabled(props.running)
+  progress_bar().label(copy::AO_PROGRESS).format(copy::AO_PROGRESS_FORMAT).variant(ProgressBarVariant::Scan).size(props.size)
+    .value(Prop::bind(move || if props.qty.get() > 0.0 { props.filled.get() / props.qty.get() } else { 0.0 }))
+  toggle_button().label(Prop::bind(move || SharedString::from(if props.running.get() { copy::AO_PAUSE } else { copy::AO_START_ALGO }))).pressed(props.running).variant(ToggleButtonVariant::Accent).size(props.size)
+    .on_change(move |on: &bool| if *on { cx.emit(AlgoOrderPanelEvent::Start(strategy.get(), rate.with(|r| r[0]))) } else { cx.emit(AlgoOrderPanelEvent::Pause) })
+'''
+probe = 'algo_order_panel().qty(1000.0).filled(250.0).window(vec!["09:30".into(), "16:00".into()]).on_start(move |e: &ely_finance::AlgoOrderPanelEvent| { if let ely_finance::AlgoOrderPanelEvent::Start(s, r) = e { said.set(format!("start {s} {r}").into()) } })'
+checks = ["press text:@^AO_START_ALGO", "shows text:said:start 0 10"]
+demo = '''
+<AlgoOrderPanel qty={50000} filled={18250} running window={sample.algo_window} />
+<AlgoOrderPanel qty={50000} filled={0} window={sample.algo_window} variant="ink" size="small" />
+'''
+
+[[component]]
+number = "0391"
+name = "ConditionalOrderForm"
+doc = "an order held until a condition fires: the trigger, its comparison and threshold, then the order it sends, read back as one sentence."
+props = [
+  "symbol: SharedString # The instrument the condition watches.",
+  "price: f64 # The last price the threshold starts at.",
+  "variant: ConditionalOrderFormVariant # A sheet or bare form.",
+  "size: Size # The fields' size.",
+]
+variants = ["Sheet # A sheet with a header rule.", "Bare # Fields only."]
+events = ["Submit(u32, u32, f64, u32, f64) trigger, compare, threshold, side, qty # The condition and its order were armed."]
+body = '''
+let trigger = signal(Some(SharedString::from("0")));
+let compare = signal(0u32);
+let threshold = signal(0.0f64);
+effect(move || threshold.set(props.price.get()));
+let side = signal(0u32);
+let qty = signal(1.0f64);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let triggers = split(copy::CO_TRIGGERS).into_iter().enumerate().map(|(i, t)| SelectItem::new(i.to_string(), t)).collect::<Vec<_>>();
+let index = move || trigger.with(|t| t.as_ref().and_then(|v| v.parse::<u32>().ok()).unwrap_or_default());
+let pick = move |list: &str, i: u32| list.split(" | ").nth(i as usize).unwrap_or_default().to_owned();
+let sentence = move || copy::CO_READBACK.replace("{trigger}", &pick(copy::CO_TRIGGERS, index())).replace("{compare}", &pick(copy::CO_COMPARES, compare.get()))
+    .replace("{threshold}", &format!("{:.2}", threshold.get())).replace("{side}", &pick(copy::CO_SIDES, side.get())).replace("{qty}", &qty.get().to_string()).replace("{symbol}", &props.symbol.get());
+'''
+tree = '''
+form().title(copy::CO_TITLE).submit(copy::CO_ARM).message(Prop::bind(move || SharedString::from(sentence())))
+  .variant(Prop::bind(move || match props.variant.get() { ConditionalOrderFormVariant::Sheet => FormVariant::Sheet, ConditionalOrderFormVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(ConditionalOrderFormEvent::Submit(index(), compare.get(), threshold.get(), side.get(), qty.get())))
+  stack().variant(StackVariant::Row).size(props.size)
+    select().label(copy::CO_TRIGGER).items(triggers).value(Prop::bind(move || trigger.get())).size(props.size).on_change(move |t: &String| trigger.set(Some(t.clone().into())))
+    segmented_control().label(copy::CO_COMPARE).items(split(copy::CO_COMPARES)).value(Prop::bind(move || compare.get())).size(props.size).on_change(move |i: &u32| compare.set(*i))
+    number_field().label(copy::CO_THRESHOLD).value(Prop::bind(move || threshold.get())).range(NumberRange::new(0.0, 1e7, 0.01)).size(props.size).on_change(move |v: &f64| threshold.set(*v))
+  stack().variant(StackVariant::Row).size(props.size)
+    segmented_control().label(copy::CO_SIDE).items(split(copy::CO_SIDES)).value(Prop::bind(move || side.get())).variant(SegmentedControlVariant::Solid).size(props.size).on_change(move |i: &u32| side.set(*i))
+    number_field().label(copy::CO_QTY).value(Prop::bind(move || qty.get())).range(NumberRange::new(1.0, 1e6, 1.0)).variant(NumberFieldVariant::Stepper).size(props.size).on_change(move |v: &f64| qty.set(*v))
+'''
+probe = 'conditional_order_form().symbol("AAPL").price(100.0).on_submit(move |e: &ely_finance::ConditionalOrderFormEvent| { let ely_finance::ConditionalOrderFormEvent::Submit(t, c, h, s, q) = e; said.set(format!("arm {t} {c} {h} {s} {q}").into()) })'
+checks = ["press text:@^CO_ARM", "shows text:said:arm 0 0 100 0 1"]
+demo = '''
+<ConditionalOrderForm symbol={sample.symbol} price={189.34} />
+<ConditionalOrderForm symbol={sample.symbol} price={189.34} variant="bare" size="small" />
+'''
+
+[[component]]
+number = "0393"
+name = "MarginEstimator"
+doc = "the margin an order would take: quantity, price and leverage in, the account's margin use on a gauge and the requirements listed."
+props = [
+  "price: f64 # The price the estimate starts at.",
+  "equity: f64 # Account equity.",
+  "used: f64 # Margin already in use.",
+  "variant: MarginEstimatorVariant # Arc or meter gauge.",
+  "size: Size # The fields' size.",
+]
+variants = ["Arc # An arc gauge.", "Meter # A meter gauge."]
+body = '''
+let qty = signal(100.0f64);
+let leverage = signal(4.0f32);
+let price = signal(0.0f64);
+effect(move || price.set(props.price.get()));
+let initial = move || qty.get() * price.get() / leverage.get() as f64;
+let marks = copy::ME_MARKS.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let terms = copy::ME_TERMS.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::ME_TITLE).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Row).size(props.size)
+    number_field().label(copy::ME_QTY).value(Prop::bind(move || qty.get())).range(NumberRange::new(1.0, 1e6, 1.0)).size(props.size).on_change(move |v: &f64| qty.set(*v))
+    number_field().label(copy::ME_PRICE).value(Prop::bind(move || price.get())).range(NumberRange::new(0.0, 1e7, 0.01)).variant(NumberFieldVariant::Currency).size(props.size).on_change(move |v: &f64| price.set(*v))
+    stepped_knob().label(copy::ME_LEVERAGE).positions(copy::ME_LEVERAGES.split(" | ").map(SharedString::from).collect::<Vec<_>>()).value(2u32).size(props.size)
+      .on_change(move |i: &u32| leverage.set([1.0, 2.0, 4.0, 10.0, 20.0][*i as usize % 5]))
+  gauge_chart().label(copy::ME_USE).unit(copy::ME_UNIT).marks(marks).max(100.0).size(props.size)
+    .value(Prop::bind(move || if props.equity.get() > 0.0 { 100.0 * (props.used.get() + initial()) / props.equity.get() } else { 0.0 }))
+    .variant(Prop::bind(move || match props.variant.get() { MarginEstimatorVariant::Arc => GaugeChartVariant::Arc, MarginEstimatorVariant::Meter => GaugeChartVariant::Meter }))
+  description_list().title(copy::ME_REQUIREMENTS).terms(terms).variant(DescriptionListVariant::Rows)
+    .details(Prop::bind(move || vec![format!("{:.2}", initial()).into(), format!("{:.2}", initial() * 0.75).into(), format!("{:.2}", (props.equity.get() - props.used.get() - initial()).max(0.0)).into()]))
+'''
+probe = 'margin_estimator().price(100.0).equity(100000.0).used(0.0)'
+checks = ["shows text:2500.00", "shows label:@ME_LEVERAGE"]
+demo = '''
+<MarginEstimator price={189.34} equity={120000} used={36000} />
+<MarginEstimator price={189.34} equity={40000} used={31000} variant="meter" size="small" />
+'''
+
+[[component]]
+number = "0394"
+name = "FeeEstimator"
+doc = "what a trade costs on a market: commission, exchange fee and stamp tax itemised and totalled as the notional changes."
+props = [
+  "rates: Vec<Vec<f64>> # Per market: commission, exchange fee and tax, in basis points.",
+  "value: u32 # The market chosen.",
+  "notional: f64 # The notional it starts with.",
+  "variant: FeeEstimatorVariant # Rows or cells.",
+  "size: Size # The fields' size.",
+]
+variants = ["Rows # A ruled list.", "Cells # A cell grid."]
+body = '''
+let market = signal(Some(SharedString::from("0")));
+effect(move || market.set(Some(props.value.get().to_string().into())));
+let notional = signal(0.0f64);
+effect(move || notional.set(props.notional.get()));
+let markets = copy::FE_MARKETS.split(" | ").enumerate().map(|(i, m)| SelectItem::new(i.to_string(), m)).collect::<Vec<_>>();
+let terms = copy::FE_TERMS.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let fees = move || { let at = market.with(|m| m.as_ref().and_then(|v| v.parse::<usize>().ok()).unwrap_or_default());
+    let r = props.rates.with(|r| r.get(at).cloned().unwrap_or_default());
+    let each = (0..3).map(|i| notional.get() * r.get(i).copied().unwrap_or_default() / 1e4).collect::<Vec<_>>();
+    let total: f64 = each.iter().sum();
+    each.into_iter().chain([total]).map(|v| SharedString::from(format!("{v:.2}"))).collect::<Vec<_>>() };
+'''
+tree = '''
+panel().title(copy::FE_TITLE).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Row).size(props.size)
+    select().label(copy::FE_MARKET).items(markets).value(Prop::bind(move || market.get())).size(props.size).on_change(move |m: &String| market.set(Some(m.clone().into())))
+    number_field().label(copy::FE_NOTIONAL).value(Prop::bind(move || notional.get())).range(NumberRange::new(0.0, 1e9, 100.0)).variant(NumberFieldVariant::Currency).size(props.size)
+      .on_change(move |v: &f64| notional.set(*v))
+  description_list().title(copy::FE_BREAKDOWN).terms(terms).details(Prop::bind(fees))
+    .variant(Prop::bind(move || match props.variant.get() { FeeEstimatorVariant::Rows => DescriptionListVariant::Rows, FeeEstimatorVariant::Cells => DescriptionListVariant::Cells }))
+'''
+probe = 'fee_estimator().rates(vec![vec![5.0, 1.0, 10.0]]).notional(10000.0)'
+checks = ["shows text:16.00"]
+demo = '''
+<FeeEstimator rates={[[3, 0.5, 0], [5, 0.3, 13], [8, 0.5, 10]]} notional={25000} />
+<FeeEstimator rates={[[3, 0.5, 0], [5, 0.3, 13], [8, 0.5, 10]]} notional={25000} value={1} variant="cells" size="small" />
+'''
+
+[[component]]
+number = "0396"
+name = "PaperTradingToggle"
+doc = "a rocker between paper and live trading; going live raises a warning banner and lights the live badge."
+props = [
+  "checked: bool # Live while true.",
+  "variant: PaperTradingToggleVariant # Accent or ink rocker.",
+  "size: Size # The rocker's size.",
+]
+variants = ["Accent # An accent rocker.", "Ink # An ink rocker."]
+events = ["Change(bool) live # Switched; true is live."]
+body = '''
+let live = signal(false);
+effect(move || live.set(props.checked.get()));
+'''
+tree = '''
+stack().variant(StackVariant::Column).size(props.size)
+  stack().variant(StackVariant::Row).size(props.size)
+    rocker_switch().label(copy::PP_TITLE).on(copy::PP_LIVE).off(copy::PP_PAPER).checked(Prop::bind(move || live.get())).size(props.size)
+      .variant(Prop::bind(move || match props.variant.get() { PaperTradingToggleVariant::Accent => RockerSwitchVariant::Accent, PaperTradingToggleVariant::Ink => RockerSwitchVariant::Ink }))
+      .on_change(move |on: &bool| { live.set(*on); cx.emit(PaperTradingToggleEvent::Change(*on)); })
+    badge().label(Prop::bind(move || SharedString::from(if live.get() { copy::PP_LIVE } else { copy::PP_PAPER }))).variant(Prop::bind(move || if live.get() { BadgeVariant::Live } else { BadgeVariant::Outline })).size(props.size)
+  banner().message(Prop::bind(move || SharedString::from(if live.get() { copy::PP_WARNING } else { copy::PP_SAFE }))).variant(Prop::bind(move || if live.get() { BannerVariant::Warning } else { BannerVariant::Info }))
+'''
+probe = 'paper_trading_toggle().on_change(move |on: &bool| said.set(format!("live {on}").into()))'
+checks = ["shows text:@PP_SAFE", "press label:@PP_TITLE", "shows text:said:live true", "shows text:@PP_WARNING"]
+demo = '''
+<PaperTradingToggle />
+<PaperTradingToggle checked variant="ink" size="large" />
+'''
+
+[[component]]
+number = "0397"
+name = "OrderRejectAlert"
+doc = "a rejected order as a danger alert with the broker's reason and code, editing the order one press away."
+props = [
+  "reason: SharedString # Why it was rejected, as the broker says it.",
+  "code: SharedString # The reject code.",
+  "variant: OrderRejectAlertVariant # Danger or warning.",
+]
+variants = ["Danger # A rejection.", "Warning # A soft rejection the order can retry."]
+events = ["Edit # Editing the order was asked for.", "Dismiss # It was dismissed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  alert().title(copy::OR_TITLE).body(props.reason).action(copy::OR_EDIT).dismiss(copy::OR_DISMISS)
+    .variant(Prop::bind(move || match props.variant.get() { OrderRejectAlertVariant::Danger => AlertVariant::Danger, OrderRejectAlertVariant::Warning => AlertVariant::Warning }))
+    .on_action(move || cx.emit(OrderRejectAlertEvent::Edit))
+    .on_dismiss(move || cx.emit(OrderRejectAlertEvent::Dismiss))
+  stack().variant(StackVariant::Row)
+    text().text(copy::OR_CODE).variant(TextVariant::Muted)
+    code().text(props.code)
+'''
+probe = 'order_reject_alert().reason("Insufficient buying power.").code("R-201").on_edit(move || said.set("edit".into()))'
+checks = ["shows text:R-201", "press text:@^OR_EDIT", "shows text:said:edit"]
+demo = '''
+<OrderRejectAlert reason={sample.reject_reason} code={sample.reject_code} />
+<OrderRejectAlert reason={sample.reject_soft} code={sample.reject_soft_code} variant="warning" />
+'''
+
+[[component]]
+number = "0398"
+name = "DcaPlanForm"
+doc = "a recurring buy: amount, frequency and start date set, the contributions over the next year drawn as bars."
+props = [
+  "symbol: SharedString # The instrument the plan buys.",
+  "amount: f64 # The amount it starts with.",
+  "variant: DcaPlanFormVariant # A sheet or bare form.",
+  "size: Size # The fields' size.",
+]
+variants = ["Sheet # A sheet with a header rule.", "Bare # Fields only."]
+events = ["Submit(f64, u32, SharedString) amount, frequency, start # The plan was saved."]
+body = '''
+let amount = signal(0.0f64);
+effect(move || amount.set(props.amount.get()));
+let frequency = signal(2u32);
+let start = signal(SharedString::default());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let per_month = move || amount.get() * [52.0 / 12.0, 26.0 / 12.0, 1.0][frequency.get() as usize % 3];
+let cumulative = move || (1..=12).map(|m| per_month() * m as f64).collect::<Vec<_>>();
+'''
+tree = '''
+form().title(Prop::bind(move || SharedString::from(copy::DP_TITLE.replace("{symbol}", &props.symbol.get())))).submit(copy::DP_SAVE)
+  .invalid(Prop::bind(move || amount.get() <= 0.0)).message(Prop::bind(move || SharedString::from(if amount.get() <= 0.0 { copy::DP_AMOUNT_NEEDED } else { "" })))
+  .variant(Prop::bind(move || match props.variant.get() { DcaPlanFormVariant::Sheet => FormVariant::Sheet, DcaPlanFormVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(DcaPlanFormEvent::Submit(amount.get(), frequency.get(), start.get())))
+  number_field().label(copy::DP_AMOUNT).value(Prop::bind(move || amount.get())).range(NumberRange::new(0.0, 1e6, 10.0)).variant(NumberFieldVariant::Currency).size(props.size)
+    .on_change(move |v: &f64| amount.set(*v))
+  segmented_control().label(copy::DP_FREQUENCY).items(split(copy::DP_FREQUENCIES)).value(Prop::bind(move || frequency.get())).size(props.size)
+    .on_change(move |i: &u32| frequency.set(*i))
+  date_picker().label(copy::DP_START).value(Prop::bind(move || start.get())).keys(split(copy::DP_KEYS)).weekdays(split(copy::DP_WEEKDAYS)).months(split(copy::DP_MONTHS)).size(props.size)
+    .on_change(move |d: &String| start.set(d.clone().into()))
+  bar_chart().label(copy::DP_PROJECTION).series(split(copy::DP_SERIES)).categories(split(copy::DP_MONTHS)).unit(copy::DP_UNIT)
+    .values(Prop::bind(move || vec![cumulative()]))
+'''
+probe = 'dca_plan_form().symbol("VOO").amount(100.0).on_submit(move |e: &ely_finance::DcaPlanFormEvent| { let ely_finance::DcaPlanFormEvent::Submit(a, f, _) = e; said.set(format!("plan {a} {f}").into()) })'
+checks = ["press text:@^DP_SAVE", "shows text:said:plan 100 2"]
+demo = '''
+<DcaPlanForm symbol={sample.fund} amount={250} />
+<DcaPlanForm symbol={sample.fund} amount={0} variant="bare" size="small" />
+'''

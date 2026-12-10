@@ -40,7 +40,8 @@ def run(title, command):
 
 def main():
     batch = similarity.batch_of(sys.argv[1])
-    failed = [] if run("manifest", [sys.executable, "tools/manifest.py"]) else ["manifest"]
+    failed = [] if run("组合生成", [sys.executable, "tools/compose.py", "--check"]) else ["组合生成"]
+    failed += [] if run("manifest", [sys.executable, "tools/manifest.py"]) else ["manifest"]
     records = json.loads(source.MANIFEST.read_text(encoding="utf-8"))
     results, lints = ci.run()
     checks = [(f"本批 {ci.TITLES[4]}", check_batch(batch, records)), ("§9 lint", lints)]

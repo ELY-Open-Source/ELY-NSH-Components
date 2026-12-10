@@ -58,6 +58,7 @@
 - A51 T40：StepSequencer 每轨一个 16 位步进掩码，轨后一项为重音行；播放头为渲染线程的 16 阶步进关键帧（十六分音符 = 15000/tempo ms）。PianoRoll 音符为扁平三元组（MIDI 音高、起步 0–15、步长），显示 `value` 起两个八度；拖动松手按格吸附；聚焦时 Enter 在光标处画或擦。Keyboard 两个八度加顶端 C；聚焦时 A–K 弹最低八度、Z/X 移八度；键盘与读屏按下发 NoteOn，SLOW 后 NoteOff。PatternGrid、ClipLauncher 一小节为四拍，排队的切换在下一小节线生效。ArpeggiatorPanel 组合 `segmented_control()`、`stepped_knob()`、`knob()`；预览按 120 BPM、C 大三和弦绘制，random 模式用固定置换。TempoTap 取最近 4 个敲击间隔，间隔 > 2 s 重计。Metronome 摆动 ±28°，周期两拍，16 点正弦采样；拍号取 `/` 前的数为拍数。SwingControl 0 为直拍、1 为 75%，步长 1%（0.04）。ChordPad 解析根音（含 #、b）与 m、dim、7、m7、maj7；无法解析记 warn。LoopBrace 区间为 [起小节, 止小节)，读数从 1 计；两段读数分两行显示。SongArranger 块为扁平四元组（段落、轨、起小节、小节数），总长取最大结束小节向上取 4 的倍数且不少于 16；播放头按 120 BPM 扫过。
 - A52 T41：Waveform 缩放为 1、2、4、8 倍，窗口以播放头为中；播放时播放头在渲染线程跑到窗口末端，翻页时重算窗口；已播部分用反向平移的裁切层着色；聚焦时左右键步进 1 s，`=`、`-` 缩放；峰值柱 4 pt 一列，`bars()` 与 SampleSlicer 共用。SpectrumAnalyzer 频带按 20 Hz–20 kHz 对数等分，读数 dB = 20·log10(电平)；每带 8 关键帧循环，周期 EMPHASIS×(2+i mod 3)，峰值线每拍落 8%；频率图例按 `K` 后缀解析，无法解析记 warn；F 键冻结。EnvelopeEditor A、D、R 各 0–2 s，S 0–1，箭头步进 0.02；触发点按真实时长走 A→D→保持 HOLD→R。LfoShape 速率 0.1–20 Hz；同步把速率取到最近的 2 的幂（0.125–16 Hz，对应 120 BPM 的音符时值）；S&H 每周期 8 个保持值。FilterCurve 为二阶响应，Q = 0.707 + 9.3·共振，纵轴 +18 至 −36 dB；截止拖动为对数轴平移，松手重画共振峰。EqCurve 四段，低、高为搁架，中两段为钟形，增益 ±18 dB；单段形状随节点在渲染线程平移与纵向缩放，总和松手重画；B 键旁通。Goniometer 为显示件，无交互；相关值 < 0 时警示灯以 PULSE 闪烁。SampleSlicer 网格吸附 1/16；瞬态吸附取相邻峰值升幅 ≥ 0.2 的最近点；聚焦切片或标记时数字键 1–9 试听。TapeReel 速度档二为一档的两倍；卷绕为播放的 24 倍；满卷转速 90°/s，按带盘半径反比；停止时滑行 40°。
 - A53 T42：DevicePanel 序列号按 6 位补零；电源关闭时面板盖网纹并显示待机字样，开机时扫描线从上到下走一遍；子内容不随电源禁用。ModuleRack 默认 84 HP（常见 Eurorack 机架宽度），模块宽度缺省 1 HP；拖动以模块中心落入的槽位重排，聚焦模块时左右键移一个槽位。PatchCable 插孔间距 S8/S9/S9+S4 随尺寸；落插后 6 段阻尼摆动；聚焦插头时左右键移一个插孔。PatchBay 先点输出再点输入成线，同一输入只接一根，再接替换旧线；点已接输入拔线；新线 5 段回弹落下。GridLabelStrip 每组 8 格，名称按 8 个一组分组；上下键换组，翻转逐格延迟 FAST/2。SilkscreenLabel 为显示件，无交互。PageIndicatorLeds 显示 8 灯窗口，页数超过 8 时窗口跟随当前页，边缘灯以 PULSE 闪烁提示还有页。ModeSelector 的 MODE 键循环下一模式，尾部回到首个；点模式行直接选中。
+- A54 T44：组合组件用 `compose/<领域>/*.toml` 描述，`tools/compose.py` 生成 crate、copy、示例数据、测试、demo、帧测与注册，格式见 `docs/compose.md`；`tools/gate.py` 先跑 `compose.py --check`。树中括号未闭合的行接上一行；checks 支持 `@KEY#N`（列表第 N 段）、`@^KEY`（大写，基础组件大写显示）、`wait <毫秒>`（手动时钟，用于 Toast 这类自带倒计时的件）；有 `key` 步时测试切 macOS 环境（桌面键盘焦点）。`NumberRange`、`SelectItem` 为 non_exhaustive，跨 crate 用 `NumberRange::new`（本条新增于 ely-base）与 `SelectItem::new`。Alert 正文列改为 `flex_1` + 最小宽 S9×3、内容区 `min_w(S0)`，长正文在手机宽度换行，动作键不再被挤出。0458 DepositMethodPicker 与 0382 OrderTypeSelector 相似度 1.00，并为 OrderTypeSelector 的 `Deposit` 成员，原名作别名导出。RebalancePanel 目标权重用 0–100% 滑杆，不用 FaderBank（其刻度为 −60 至 +6 dB）。writer 首稿 9 个定长列表段数不符，同线程重写后写入。 无事件且不用 `cx` 的组合组件只收 props（带 Scope 会被 CI 7 判为交互件）；`running`、`live`、`halted`、`breached` 为数据状态，加入 `tools/ci.py` 的 STATE_FLAGS。0395 TradingHotkeyBar 为手写件，帧测场景手写。EarningsCalendar 每条财报一行（日期、起止时刻、代码、时段），与 AgendaView 的预约格式一致，关注列表传序号。示例数据不加 `as const`（只读数组不能赋给组件的 string[] 参数）。
 
 ## §0 准备
 
@@ -168,7 +169,8 @@
 
 ## §6 领域组件 0361–2640（声明式描述 + 生成器；每个领域完成即过门禁并部署网站）
 
-- [ ] T44 金融交易
+- [x] T44 金融交易
+  - 完成：0361–0474 共 114 条，109 个生成组件、3 个手写件（T08）、2 个别名（0387→OpenOrdersTable、0458→OrderTypeSelector）；`python tools/gate.py 0361-0474` 门禁通过（913 TSX/帧测场景）；Rust UI 测试 477 个全过；相似度 0 对 > 0.8；假设见 A54。
 - [ ] T45 银行支付
 - [ ] T46 电商零售
 - [ ] T47 物流仓储

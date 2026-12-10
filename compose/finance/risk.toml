@@ -1,0 +1,575 @@
+# 金融交易 · 风控合规 0437–0455
+
+[[component]]
+number = "0437"
+name = "RiskDashboardHeader"
+doc = "the book's risk at a glance: VaR, gross, net, leverage and margin used in a strip, the level on a badge and the limits lamp."
+props = [
+  "figures: Vec<SharedString> # VaR, gross, net, leverage and margin used, as the caller writes them.",
+  "level: u32 # Risk level: low, elevated, high.",
+  "breached: bool # A limit is breached.",
+  "variant: RiskDashboardHeaderVariant # Strip or ink.",
+]
+variants = ["Strip # A ruled strip.", "Ink # An inverted strip."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let level = move || copy::RD_LEVELS.split(" | ").nth(props.level.get() as usize).unwrap_or_default().to_owned();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(copy::RD_TITLE).variant(HeadingVariant::Section)
+    badge().label(Prop::bind(move || SharedString::from(level()))).variant(Prop::bind(move || if props.level.get() >= 2 { BadgeVariant::Live } else { BadgeVariant::Outline }))
+    led_indicator().label(copy::RD_LIMITS).lit(props.breached).on(copy::RD_BREACHED).off(copy::RD_WITHIN).variant(LedIndicatorVariant::Signal)
+  kpi_strip().label(copy::RD_FIGURES).items(split(copy::RD_FIGURE_NAMES)).values(props.figures)
+    .variant(Prop::bind(move || match props.variant.get() { RiskDashboardHeaderVariant::Strip => KpiStripVariant::Strip, RiskDashboardHeaderVariant::Ink => KpiStripVariant::Ink }))
+'''
+probe = 'risk_dashboard_header().figures(vec!["$1.2M".into()]).level(2).breached(true)'
+checks = ["shows text:$1.2M", "shows label:@RD_LIMITS @RD_BREACHED"]
+demo = '''
+<RiskDashboardHeader figures={sample.risk_figures} level={1} />
+<RiskDashboardHeader figures={sample.risk_figures} level={2} breached variant="ink" />
+'''
+
+[[component]]
+number = "0438"
+name = "VarPanel"
+doc = "value at risk at a chosen confidence and horizon read off the P&L distribution, the cut drawn as the histogram's tail."
+props = [
+  "pnl: Vec<f64> # Simulated daily P&L, one per scenario.",
+  "bins: Vec<SharedString> # Bin labels for the histogram.",
+  "variant: VarPanelVariant # Ruled or ink panel.",
+]
+variants = ["Ruled # A ruled panel.", "Ink # An inverted panel."]
+body = '''
+let confidence = signal(0u32);
+let horizon = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let var = move || { let mut p = props.pnl.get(); p.sort_by(|a, b| a.total_cmp(b));
+    let q = if confidence.get() == 0 { 0.05 } else { 0.01 };
+    let cut = p.get(((p.len() as f64) * q) as usize).copied().unwrap_or_default();
+    -cut * if horizon.get() == 0 { 1.0 } else { 10f64.sqrt() } };
+let counts = move || { let p = props.pnl.get(); let n = props.bins.with(Vec::len).max(1);
+    let (lo, hi) = p.iter().fold((f64::MAX, f64::MIN), |(l, h), v| (l.min(*v), h.max(*v)));
+    let w = ((hi - lo) / n as f64).max(f64::EPSILON);
+    let mut c = vec![0.0; n]; for v in p { c[(((v - lo) / w) as usize).min(n - 1)] += 1.0; } c };
+'''
+tree = '''
+panel().title(copy::VR_TITLE)
+  .variant(Prop::bind(move || match props.variant.get() { VarPanelVariant::Ruled => PanelVariant::Ruled, VarPanelVariant::Ink => PanelVariant::Ink }))
+  stack().variant(StackVariant::Row)
+    segmented_control().label(copy::VR_CONFIDENCE).items(split(copy::VR_CONFIDENCES)).value(Prop::bind(move || confidence.get())).size(Size::Small).on_change(move |i: &u32| confidence.set(*i))
+    segmented_control().label(copy::VR_HORIZON).items(split(copy::VR_HORIZONS)).value(Prop::bind(move || horizon.get())).size(Size::Small).on_change(move |i: &u32| horizon.set(*i))
+  number_display().label(copy::VR_VAR).value(Prop::bind(var)).decimals(0u32).size(Size::Large)
+  bar_chart().label(copy::VR_DISTRIBUTION).series(split(copy::VR_SERIES)).categories(props.bins).values(Prop::bind(move || counts().into_iter().map(|c| vec![c]).collect::<Vec<_>>())).unit(copy::VR_UNIT).variant(BarChartVariant::Histogram)
+'''
+probe = 'var_panel().pnl((0..100).map(|i| i as f64 - 50.0).collect::<Vec<_>>()).bins(vec!["A".into(), "B".into()])'
+checks = ["shows label:@VR_VAR 45", "press text:@VR_CONFIDENCES#1", "shows label:@VR_VAR 49"]
+demo = '''
+<VarPanel pnl={Array.from({ length: 500 }, (_, i) => Math.round(Math.sin(i * 12.9898) * 43758.5453 % 1 * 80000))} bins={sample.var_bins} />
+<VarPanel pnl={Array.from({ length: 500 }, (_, i) => Math.round(Math.sin(i * 78.233) * 43758.5453 % 1 * 120000))} bins={sample.var_bins} variant="ink" />
+'''
+
+[[component]]
+number = "0439"
+name = "ExposureLimitBar"
+doc = "each limit as a cell bar filling toward its cap, the lamp lighting where usage crosses the warning line."
+props = [
+  "limits: Vec<SharedString> # Limit names.",
+  "usage: Vec<f64> # Usage per limit, 0 to 1.",
+  "warning: f64 # The share from which a lamp lights.",
+  "variant: ExposureLimitBarVariant # Cells or scan bars.",
+  "size: Size # The bars' size.",
+]
+variants = ["Cells # Cell bars.", "Scan # Scanning bars."]
+body = '''
+let look = move || match props.variant.get() { ExposureLimitBarVariant::Cells => ProgressBarVariant::Cells, ExposureLimitBarVariant::Scan => ProgressBarVariant::Scan };
+let rows = dynamic(move || props.limits.get().into_iter().enumerate().map(move |(i, name)| {
+    let used = move || props.usage.with(|u| u.get(i).copied().unwrap_or_default());
+    stack().variant(StackVariant::Row).size(props.size)
+        .child(led_indicator().label(name.clone()).lit(Prop::bind(move || used() >= props.warning.get())).on(copy::EL_WARNING).off(copy::EL_OK).variant(LedIndicatorVariant::Signal).size(props.size))
+        .child(progress_bar().label(name).value(Prop::bind(used)).format(copy::EL_FORMAT).variant(Prop::bind(look)).size(props.size))
+}).collect::<Vec<_>>());
+'''
+tree = '''
+panel().title(copy::EL_TITLE).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Column).size(props.size)
+    .child(rows)
+'''
+probe = 'exposure_limit_bar().limits(vec!["GROSS".into()]).usage(vec![0.9]).warning(0.8)'
+checks = ["shows label:GROSS", "shows label:GROSS @EL_WARNING"]
+demo = '''
+<ExposureLimitBar limits={sample.limits} usage={[0.62, 0.88, 0.41, 0.97]} warning={0.85} />
+<ExposureLimitBar limits={sample.limits} usage={[0.62, 0.88, 0.41, 0.97]} warning={0.85} variant="scan" size="small" />
+'''
+
+[[component]]
+number = "0440"
+name = "MarginCallAlert"
+doc = "a margin call: what is owed and by when, counting down; deposit or reduce positions one press away."
+props = [
+  "terms: Vec<SharedString> # Required, deposited and shortfall, as the caller writes them.",
+  "deadline: f64 # When it is due, in Unix milliseconds.",
+  "variant: MarginCallAlertVariant # Danger or warning.",
+]
+variants = ["Danger # A call due now.", "Warning # A call that is coming."]
+events = ["Deposit # Deposit was asked for.", "Reduce # Reducing positions was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  alert().title(copy::MC_TITLE).body(copy::MC_BODY).action(copy::MC_DEPOSIT).dismiss(copy::MC_REDUCE)
+    .variant(Prop::bind(move || match props.variant.get() { MarginCallAlertVariant::Danger => AlertVariant::Danger, MarginCallAlertVariant::Warning => AlertVariant::Warning }))
+    .on_action(move || cx.emit(MarginCallAlertEvent::Deposit))
+    .on_dismiss(move || cx.emit(MarginCallAlertEvent::Reduce))
+  countdown().label(copy::MC_DUE).target(props.deadline).units(split(copy::MC_UNITS)).done(copy::MC_OVERDUE).variant(CountdownVariant::Segments)
+  description_list().title(copy::MC_TERMS).terms(split(copy::MC_TERM_NAMES)).details(props.terms).variant(DescriptionListVariant::Cells)
+'''
+probe = 'margin_call_alert().terms(vec!["$40,000".into(), "$12,000".into(), "$28,000".into()]).on_deposit(move || said.set("deposit".into()))'
+checks = ["shows text:$28,000", "press text:@^MC_DEPOSIT", "shows text:said:deposit"]
+demo = '''
+<MarginCallAlert terms={sample.call_terms} deadline={Date.now() + 26 * 3600e3} />
+<MarginCallAlert terms={sample.call_terms} deadline={Date.now() + 3 * 86400e3} variant="warning" />
+'''
+
+[[component]]
+number = "0441"
+name = "StressTestTable"
+doc = "historical and hypothetical shocks with their portfolio impact, the impacts ranked as bars beside the table."
+props = [
+  "scenarios: Vec<SharedString> # Scenario names.",
+  "impacts: Vec<f64> # Portfolio impact per scenario, percent.",
+  "rows: Vec<Vec<SharedString>> # Scenario, shock, impact and worst position per scenario.",
+  "variant: StressTestTableVariant # Ledger or outline rows.",
+]
+variants = ["Ledger # Ruled ledger rows.", "Outline # Outlined rows."]
+events = ["Select(u32) index # A scenario was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  data_table().label(copy::ST_TITLE).columns(split(copy::ST_COLUMNS)).rows(props.rows)
+    .variant(Prop::bind(move || match props.variant.get() { StressTestTableVariant::Ledger => DataTableVariant::Ledger, StressTestTableVariant::Outline => DataTableVariant::Outline }))
+    .on_select(move |i: &u32| cx.emit(StressTestTableEvent::Select(*i)))
+  bar_chart().label(copy::ST_IMPACT).series(split(copy::ST_SERIES)).categories(props.scenarios).unit(copy::ST_UNIT).variant(BarChartVariant::Grouped)
+    .values(Prop::bind(move || props.impacts.with(|v| v.iter().map(|x| vec![*x]).collect::<Vec<_>>())))
+'''
+probe = 'stress_test_table().scenarios(vec!["2008".into()]).impacts(vec![-18.0]).rows(vec![vec!["2008".into(), "-50% EQ".into(), "-18%".into(), "XLF".into()]])'
+checks = ["shows text:-50% EQ"]
+demo = '''
+<StressTestTable scenarios={sample.scenarios} impacts={[-18.2, -11.4, -6.9, -3.1, 2.4]} rows={sample.stress_rows} />
+<StressTestTable scenarios={sample.scenarios} impacts={[-18.2, -11.4, -6.9, -3.1, 2.4]} rows={sample.stress_rows} variant="outline" />
+'''
+
+[[component]]
+number = "0442"
+name = "GreeksPanel"
+doc = "the book's option greeks on a parameter readout, the one picked drawn against the underlying's price."
+props = [
+  "greeks: Vec<f32> # Delta, gamma, theta, vega and rho.",
+  "curves: Vec<Vec<f64>> # Per greek, its value across the price grid.",
+  "ticks: Vec<SharedString> # Underlying prices along the grid.",
+  "value: u32 # The greek drawn.",
+  "variant: GreeksPanelVariant # Ink or paper readout.",
+]
+variants = ["Ink # An inverted readout.", "Paper # A paper readout."]
+events = ["Select(u32) index # Another greek was picked."]
+body = '''
+let pick = signal(0u32);
+effect(move || pick.set(props.value.get()));
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::GK_TITLE).variant(PanelVariant::Ruled)
+  parameter_readout().label(copy::GK_TITLE).names(split(copy::GK_NAMES)).values(props.greeks).stored(props.greeks).value(Prop::bind(move || pick.get())).labels(split(copy::GK_LABELS))
+    .variant(Prop::bind(move || match props.variant.get() { GreeksPanelVariant::Ink => ParameterReadoutVariant::Ink, GreeksPanelVariant::Paper => ParameterReadoutVariant::Paper }))
+    .on_select(move |i: &u32| { pick.set(*i); cx.emit(GreeksPanelEvent::Select(*i)); })
+  line_chart().label(copy::GK_CURVE).ticks(props.ticks).unit(copy::GK_UNIT).variant(LineChartVariant::Line)
+    .series(Prop::bind(move || vec![SharedString::from(copy::GK_NAMES.split(" | ").nth(pick.get() as usize).unwrap_or_default().to_owned())]))
+    .values(Prop::bind(move || vec![props.curves.with(|c| c.get(pick.get() as usize).cloned().unwrap_or_default())]))
+'''
+probe = 'greeks_panel().greeks(vec![0.42, 0.03, -12.0, 8.1, 0.6])'
+checks = ["shows label:@GK_CURVE"]
+demo = '''
+<GreeksPanel greeks={[0.42, 0.031, -12.4, 8.1, 0.62]} curves={[[0.1, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9], [0.01, 0.02, 0.03, 0.035, 0.03, 0.02, 0.01]]} ticks={sample.greek_ticks} />
+<GreeksPanel greeks={[0.42, 0.031, -12.4, 8.1, 0.62]} curves={[[0.1, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9], [0.01, 0.02, 0.03, 0.035, 0.03, 0.02, 0.01]]} ticks={sample.greek_ticks} value={1} variant="paper" />
+'''
+
+[[component]]
+number = "0443"
+name = "ConcentrationWarning"
+doc = "a concentration breach: the warning banner, the heaviest positions as tiles and the cap against the largest weight."
+props = [
+  "positions: Vec<SharedString> # The heaviest positions.",
+  "weights: Vec<f64> # Weight per position, percent.",
+  "cap: f64 # The single-name cap, percent.",
+  "variant: ConcentrationWarningVariant # Tiles or outlined tiles.",
+]
+variants = ["Tiles # Filled tiles.", "Outline # Outlined tiles."]
+events = ["Review # A review was asked for.", "Dismiss # It was dismissed."]
+body = '''
+let largest = move || props.weights.with(|w| w.iter().copied().fold(0.0f64, f64::max));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  banner().message(Prop::bind(move || SharedString::from(copy::CW_MESSAGE.replace("{weight}", &format!("{:.1}", largest())).replace("{cap}", &format!("{:.1}", props.cap.get())))))
+    .action(copy::CW_REVIEW).dismiss(copy::CW_DISMISS).variant(BannerVariant::Warning)
+    .on_action(move || cx.emit(ConcentrationWarningEvent::Review))
+    .on_dismiss(move || cx.emit(ConcentrationWarningEvent::Dismiss))
+  treemap().label(copy::CW_TITLE).items(props.positions).values(props.weights).unit(copy::CW_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { ConcentrationWarningVariant::Tiles => TreemapVariant::Tiles, ConcentrationWarningVariant::Outline => TreemapVariant::Outline }))
+'''
+probe = 'concentration_warning().positions(vec!["NVDA".into()]).weights(vec![28.0]).cap(20.0).on_review(move || said.set("review".into()))'
+checks = ["press label:@CW_REVIEW", "shows text:said:review"]
+demo = '''
+<ConcentrationWarning positions={sample.heavy} weights={[27.5, 14.2, 9.8, 7.1, 6.3]} cap={20} />
+<ConcentrationWarning positions={sample.heavy} weights={[27.5, 14.2, 9.8, 7.1, 6.3]} cap={20} variant="outline" />
+'''
+
+[[component]]
+number = "0444"
+name = "KycStatusCard"
+doc = "identity verification as numbered stops, the state on a badge and the next step one press away."
+props = [
+  "value: u32 # The current step.",
+  "state: u32 # Pending, in review, verified or needs action.",
+  "variant: KycStatusCardVariant # Outline or rail card.",
+]
+variants = ["Outline # An outlined card.", "Rail # A card with a side rail."]
+events = ["Continue # The next step was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let state = move || copy::KY_STATES.split(" | ").nth(props.state.get() as usize).unwrap_or_default().to_owned();
+'''
+tree = '''
+card().title(copy::KY_TITLE)
+  .variant(Prop::bind(move || match props.variant.get() { KycStatusCardVariant::Outline => CardVariant::Outline, KycStatusCardVariant::Rail => CardVariant::Rail }))
+  badge().label(Prop::bind(move || SharedString::from(state()))).variant(Prop::bind(move || if props.state.get() == 3 { BadgeVariant::Live } else { BadgeVariant::Outline }))
+  step_indicator().items(split(copy::KY_STEPS)).value(props.value).step_label(copy::KY_STEP).complete(copy::KY_DONE).current(copy::KY_NOW).upcoming(copy::KY_NEXT).variant(StepIndicatorVariant::Numbered)
+  button().label(copy::KY_CONTINUE).variant(ButtonVariant::Primary).disabled(Prop::bind(move || props.state.get() == 2)).on_press(move || cx.emit(KycStatusCardEvent::Continue))
+'''
+probe = 'kyc_status_card().value(1).on_continue(move || said.set("continue".into()))'
+checks = ["press text:@^KY_CONTINUE", "shows text:said:continue"]
+demo = '''
+<KycStatusCard value={1} state={0} />
+<KycStatusCard value={3} state={3} variant="rail" />
+'''
+
+[[component]]
+number = "0445"
+name = "SuitabilityQuiz"
+doc = "the suitability questionnaire one question at a time, progress along a cell bar, back and next stepping through."
+props = [
+  "questions: Vec<SharedString> # The questions.",
+  "options: Vec<Vec<SharedString>> # Per question, its answers.",
+  "variant: SuitabilityQuizVariant # Single choice or scale.",
+]
+variants = ["Single # One answer per question.", "Scale # A scale per question."]
+events = ["Finish(Vec<u32>) answers # Every question was answered; the answer per question."]
+body = '''
+let at = signal(0u32);
+let answers = signal(Vec::<u32>::new());
+let count = move || props.questions.with(Vec::len) as u32;
+let chosen = move || answers.with(|a| a.get(at.get() as usize).map(|v| vec![*v]).unwrap_or_default());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  progress_bar().label(copy::SQ_PROGRESS).format(copy::SQ_FORMAT).variant(ProgressBarVariant::Cells)
+    .value(Prop::bind(move || if count() > 0 { at.get() as f64 / count() as f64 } else { 0.0 }))
+  survey_question().required(copy::SQ_REQUIRED).error(copy::SQ_ERROR)
+    .question(Prop::bind(move || props.questions.with(|q| q.get(at.get() as usize).cloned().unwrap_or_default())))
+    .options(Prop::bind(move || props.options.with(|o| o.get(at.get() as usize).cloned().unwrap_or_default())))
+    .progress(Prop::bind(move || SharedString::from(copy::SQ_COUNTER.replace("{n}", &(at.get() + 1).to_string()).replace("{total}", &count().to_string()))))
+    .value(Prop::bind(chosen))
+    .variant(Prop::bind(move || match props.variant.get() { SuitabilityQuizVariant::Single => SurveyQuestionVariant::Single, SuitabilityQuizVariant::Scale => SurveyQuestionVariant::Scale }))
+    .on_change(move |v: &Vec<u32>| answers.update(|a| { let i = at.get_untracked() as usize; a.resize(a.len().max(i + 1), 0); a[i] = v.first().copied().unwrap_or_default(); }))
+  stack().variant(StackVariant::Row)
+    button().label(copy::SQ_BACK).variant(ButtonVariant::Quiet).disabled(Prop::bind(move || at.get() == 0)).on_press(move || at.update(|i| *i = i.saturating_sub(1)))
+    button().label(Prop::bind(move || SharedString::from(if at.get() + 1 >= count() { copy::SQ_FINISH } else { copy::SQ_NEXT }))).variant(ButtonVariant::Primary)
+      .disabled(Prop::bind(move || chosen().is_empty()))
+      .on_press(move || if at.get() + 1 >= count() { cx.emit(SuitabilityQuizEvent::Finish(answers.get())) } else { at.update(|i| *i += 1) })
+'''
+probe = 'suitability_quiz().questions(vec!["Horizon?".into()]).options(vec![vec!["SHORT".into(), "LONG".into()]]).on_finish(move |a: &Vec<u32>| said.set(format!("done {a:?}").into()))'
+checks = ["press text:LONG", "press text:@^SQ_FINISH", "shows text:said:done [1]"]
+demo = '''
+<SuitabilityQuiz questions={sample.quiz_questions} options={sample.quiz_options} />
+<SuitabilityQuiz questions={sample.quiz_questions} options={sample.quiz_scales} variant="scale" />
+'''
+
+[[component]]
+number = "0446"
+name = "TradeSurveillanceList"
+doc = "trades flagged by surveillance rules, the rules filtered on chips and the open alerts counted on a badge."
+props = [
+  "alerts: Vec<Vec<SharedString>> # Time, trader, symbol, rule and score per alert.",
+  "open: u32 # Alerts still open.",
+  "variant: TradeSurveillanceListVariant # Striped or ledger rows.",
+  "size: Size # The row height.",
+]
+variants = ["Striped # Striped rows.", "Ledger # Ruled ledger rows."]
+events = ["Rules(Vec<String>) rules # The rule filter changed.", "Select(u32) index # An alert was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column).size(props.size)
+  stack().variant(StackVariant::Row).size(props.size)
+    chip_select().label(copy::SV_RULES).items(split(copy::SV_RULE_NAMES)).size(props.size).on_change(move |r: &Vec<String>| cx.emit(TradeSurveillanceListEvent::Rules(r.clone())))
+    badge().label(Prop::bind(move || SharedString::from(copy::SV_OPEN.replace("{n}", &props.open.get().to_string())))).variant(BadgeVariant::Live).size(props.size)
+  data_table().label(copy::SV_TITLE).columns(split(copy::SV_COLUMNS)).rows(props.alerts).empty(copy::SV_EMPTY).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { TradeSurveillanceListVariant::Striped => DataTableVariant::Striped, TradeSurveillanceListVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(TradeSurveillanceListEvent::Select(*i)))
+'''
+probe = 'trade_surveillance_list().alerts(vec![vec!["10:02".into(), "T-17".into(), "XYZ".into(), "WASH".into(), "0.92".into()]]).open(4)'
+checks = ["shows text:T-17"]
+demo = '''
+<TradeSurveillanceList alerts={sample.surveillance} open={4} />
+<TradeSurveillanceList alerts={sample.surveillance} open={4} variant="ledger" size="small" />
+'''
+
+[[component]]
+number = "0447"
+name = "AuditTrailTable"
+doc = "every change to the account: who did what and when, filtered by kind, earlier entries loaded on demand."
+props = [
+  "actors: Vec<SharedString> # Who acted, per entry.",
+  "actions: Vec<SharedString> # What they did.",
+  "kinds: Vec<SharedString> # The kind per entry, one of the filter words after the first.",
+  "times: Vec<SharedString> # When, per entry.",
+  "variant: AuditTrailTableVariant # Ledger or lines.",
+]
+variants = ["Ledger # A ledger.", "Lines # Plain lines."]
+events = ["Earlier # Earlier entries were asked for."]
+tree = '''
+activity_log().label(copy::AU_TITLE).actors(props.actors).actions(props.actions).kinds(props.kinds).times(props.times).labels(copy::AU_LABELS.split(" | ").map(SharedString::from).collect::<Vec<_>>())
+  .variant(Prop::bind(move || match props.variant.get() { AuditTrailTableVariant::Ledger => ActivityLogVariant::Ledger, AuditTrailTableVariant::Lines => ActivityLogVariant::Lines }))
+  .on_earlier(move || cx.emit(AuditTrailTableEvent::Earlier))
+'''
+probe = 'audit_trail_table().actors(vec!["J. DOE".into()]).actions(vec!["Changed limit".into()]).kinds(vec!["".into()]).times(vec!["09:00".into()])'
+checks = ["shows text:Changed limit"]
+demo = '''
+<AuditTrailTable actors={sample.audit_actors} actions={sample.audit_actions} kinds={sample.audit_kinds} times={sample.audit_times} />
+<AuditTrailTable actors={sample.audit_actors} actions={sample.audit_actions} kinds={sample.audit_kinds} times={sample.audit_times} variant="lines" />
+'''
+
+[[component]]
+number = "0448"
+name = "RestrictedListBadge"
+doc = "a restricted instrument marked by a live badge and stop icon, the restriction's reason on its tooltip."
+props = [
+  "reason: SharedString # Why it is restricted.",
+  "variant: RestrictedListBadgeVariant # Live or ink badge.",
+  "size: Size # The badge's size.",
+]
+variants = ["Live # A pulsing badge.", "Ink # A solid badge."]
+tree = '''
+stack().variant(StackVariant::Row).size(props.size)
+  icon().glyph(IconGlyph::Stop).variant(IconVariant::Accent).size(props.size)
+  badge().label(copy::RL_LABEL).announce(props.reason).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { RestrictedListBadgeVariant::Live => BadgeVariant::Live, RestrictedListBadgeVariant::Ink => BadgeVariant::Ink }))
+  tooltip().label(copy::RL_WHY).text(props.reason).size(props.size)
+'''
+probe = 'restricted_list_badge().reason("Pending deal.")'
+checks = ["shows text:@^RL_LABEL"]
+demo = '''
+<RestrictedListBadge reason={sample.restricted} />
+<RestrictedListBadge reason={sample.restricted} variant="ink" size="large" />
+'''
+
+[[component]]
+number = "0449"
+name = "ComplianceAttestation"
+doc = "the periodic attestation: each policy acknowledged, required ones gating the signature, the signer signing below."
+props = [
+  "policies: Vec<SharedString> # The policies, one paragraph each.",
+  "variant: ComplianceAttestationVariant # Sheet or ink.",
+]
+variants = ["Sheet # A ruled sheet.", "Ink # An inverted sheet."]
+events = ["Attest(u32) strokes # It was accepted and signed with this many strokes.", "Decline # It was declined."]
+body = '''
+let strokes = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  consent_form().title(copy::CF_TITLE).terms(props.policies).required(copy::CF_REQUIRED).optional(copy::CF_OPTIONAL).accept(copy::CF_ACCEPT).decline(copy::CF_DECLINE).hint(copy::CF_HINT)
+    .variant(Prop::bind(move || match props.variant.get() { ComplianceAttestationVariant::Sheet => ConsentFormVariant::Sheet, ComplianceAttestationVariant::Ink => ConsentFormVariant::Ink }))
+    .on_accept(move |_: &bool| cx.emit(ComplianceAttestationEvent::Attest(strokes.get())))
+    .on_decline(move || cx.emit(ComplianceAttestationEvent::Decline))
+  signature_pad().label(copy::CF_SIGN).prompt(copy::CF_PROMPT).clear(copy::CF_CLEAR).undo(copy::CF_UNDO).signed(copy::CF_SIGNED).baseline(copy::CF_BASELINE)
+    .on_change(move |n: &u32| strokes.set(*n))
+'''
+probe = 'compliance_attestation().policies(vec!["Code of ethics.".into()]).on_decline(move || said.set("decline".into()))'
+checks = ["press text:@^CF_DECLINE", "shows text:said:decline"]
+demo = '''
+<ComplianceAttestation policies={sample.policies} />
+<ComplianceAttestation policies={sample.policies} variant="ink" />
+'''
+
+[[component]]
+number = "0450"
+name = "RiskDisclosureSheet"
+doc = "a risk disclosure read to the end in a scroll area, its sections headed; acknowledging unlocks only once the box is ticked."
+props = [
+  "sections: Vec<SharedString> # Section titles.",
+  "bodies: Vec<SharedString> # Section texts.",
+  "variant: RiskDisclosureSheetVariant # Rail or native scroll.",
+]
+variants = ["Rail # A ruled scroll rail.", "Native # The platform's scroll bar."]
+events = ["Acknowledge # It was acknowledged."]
+body = '''
+let read = signal(false);
+let sections = dynamic(move || props.sections.get().into_iter().enumerate().map(move |(i, title)| stack().variant(StackVariant::Column)
+    .child(heading().text(title).index(SharedString::from(format!("{:02}", i + 1))).variant(HeadingVariant::Section))
+    .child(text().text(Prop::bind(move || props.bodies.with(|b| b.get(i).cloned().unwrap_or_default()))).variant(TextVariant::Body))).collect::<Vec<_>>());
+'''
+tree = '''
+panel().title(copy::RS_TITLE).variant(PanelVariant::Ruled)
+  scroll_area().label(copy::RS_TITLE).size(Size::Large)
+    .variant(Prop::bind(move || match props.variant.get() { RiskDisclosureSheetVariant::Rail => ScrollAreaVariant::Rail, RiskDisclosureSheetVariant::Native => ScrollAreaVariant::Native }))
+    stack().variant(StackVariant::Column)
+      .child(sections)
+  checkbox().label(copy::RS_READ).checked(Prop::bind(move || read.get())).on_change(move |on: &bool| read.set(*on))
+  button().label(copy::RS_ACKNOWLEDGE).variant(ButtonVariant::Primary).disabled(Prop::bind(move || !read.get())).on_press(move || cx.emit(RiskDisclosureSheetEvent::Acknowledge))
+'''
+probe = 'risk_disclosure_sheet().sections(vec!["LEVERAGE".into()]).bodies(vec!["Losses can exceed deposits.".into()]).on_acknowledge(move || said.set("ack".into()))'
+checks = ["press label:@RS_READ", "press text:@^RS_ACKNOWLEDGE", "shows text:said:ack"]
+demo = '''
+<RiskDisclosureSheet sections={sample.disclosure_sections} bodies={sample.disclosure_bodies} />
+<RiskDisclosureSheet sections={sample.disclosure_sections} bodies={sample.disclosure_bodies} variant="native" />
+'''
+
+[[component]]
+number = "0451"
+name = "LimitBreachLog"
+doc = "limit breaches as a following log, filtered by severity, paused when scrolled back."
+props = [
+  "lines: Vec<SharedString> # Log lines, `LEVEL message` each, oldest first.",
+  "variant: LimitBreachLogVariant # Console or bare log.",
+]
+variants = ["Console # A console panel.", "Bare # The lines only."]
+tree = '''
+log_viewer().label(copy::LB_TITLE).lines(props.lines).placeholder(copy::LB_SEARCH).levels(copy::LB_LEVELS.split(" | ").map(SharedString::from).collect::<Vec<_>>()).follow(copy::LB_FOLLOW).paused(copy::LB_PAUSED)
+  .variant(Prop::bind(move || match props.variant.get() { LimitBreachLogVariant::Console => LogViewerVariant::Console, LimitBreachLogVariant::Bare => LogViewerVariant::Bare }))
+'''
+probe = 'limit_breach_log().lines(vec!["WARN Gross limit at 91%".into()])'
+checks = ["shows label:@LB_TITLE"]
+demo = '''
+<LimitBreachLog lines={sample.breaches} />
+<LimitBreachLog lines={sample.breaches} variant="bare" />
+'''
+
+[[component]]
+number = "0452"
+name = "CounterpartyRiskCard"
+doc = "a counterparty: its credit on a gauge, exposure against limit and collateral listed, its CDS spread over a month."
+props = [
+  "name: SharedString # The counterparty.",
+  "score: f64 # Credit score, 0 to 100.",
+  "terms: Vec<SharedString> # Rating, exposure, limit and collateral, as the caller writes them.",
+  "spread: Vec<f64> # CDS spread over a month.",
+  "variant: CounterpartyRiskCardVariant # Outline or ink card.",
+]
+variants = ["Outline # An outlined card.", "Ink # An inverted card."]
+tree = '''
+card().title(props.name).meta(copy::CR_TITLE)
+  .variant(Prop::bind(move || match props.variant.get() { CounterpartyRiskCardVariant::Outline => CardVariant::Outline, CounterpartyRiskCardVariant::Ink => CardVariant::Ink }))
+  stack().variant(StackVariant::Row)
+    gauge_chart().label(copy::CR_SCORE).value(props.score).max(100.0).unit(copy::CR_UNIT).marks(copy::CR_MARKS.split(" | ").map(SharedString::from).collect::<Vec<_>>()).variant(GaugeChartVariant::Arc).size(Size::Small)
+    description_list().title(copy::CR_TERMS).terms(copy::CR_TERM_NAMES.split(" | ").map(SharedString::from).collect::<Vec<_>>()).details(props.terms).variant(DescriptionListVariant::Rows)
+  sparkline().label(copy::CR_SPREAD).values(props.spread).unit(copy::CR_BP)
+'''
+probe = 'counterparty_risk_card().name("BANK A").score(72.0).terms(vec!["A+".into()])'
+checks = ["shows text:BANK A", "shows text:A+"]
+demo = '''
+<CounterpartyRiskCard name={sample.counterparty} score={72} terms={sample.counterparty_terms} spread={[61, 63, 60, 66, 71, 69, 74]} />
+<CounterpartyRiskCard name={sample.counterparty} score={41} terms={sample.counterparty_terms} spread={[88, 94, 101, 97, 112, 120]} variant="ink" />
+'''
+
+[[component]]
+number = "0453"
+name = "LiquidityRiskPanel"
+doc = "how fast the book could be sold: value by days to liquidate as a histogram, the share sellable in a day on a ring."
+props = [
+  "buckets: Vec<SharedString> # Days-to-liquidate bucket labels.",
+  "values: Vec<f64> # Book value per bucket, percent.",
+  "variant: LiquidityRiskPanelVariant # Ruled or inset panel.",
+]
+variants = ["Ruled # A ruled panel.", "Inset # An inset panel."]
+tree = '''
+panel().title(copy::LR_TITLE)
+  .variant(Prop::bind(move || match props.variant.get() { LiquidityRiskPanelVariant::Ruled => PanelVariant::Ruled, LiquidityRiskPanelVariant::Inset => PanelVariant::Inset }))
+  stack().variant(StackVariant::Row)
+    progress_ring().label(copy::LR_ONE_DAY).format(copy::LR_FORMAT).variant(ProgressRingVariant::Segments)
+      .value(Prop::bind(move || props.values.with(|v| v.first().copied().unwrap_or_default() / 100.0)))
+    bar_chart().label(copy::LR_TITLE).series(vec![SharedString::from(copy::LR_SERIES)]).categories(props.buckets).unit(copy::LR_UNIT).variant(BarChartVariant::Histogram)
+      .values(Prop::bind(move || props.values.with(|v| v.iter().map(|x| vec![*x]).collect::<Vec<_>>())))
+'''
+probe = 'liquidity_risk_panel().buckets(vec!["<1D".into()]).values(vec![64.0])'
+checks = ["shows label:@LR_ONE_DAY"]
+demo = '''
+<LiquidityRiskPanel buckets={sample.liquidity_buckets} values={[64, 18, 9, 6, 3]} />
+<LiquidityRiskPanel buckets={sample.liquidity_buckets} values={[38, 22, 17, 14, 9]} variant="inset" />
+'''
+
+[[component]]
+number = "0454"
+name = "ScenarioSimulator"
+doc = "shocks to equities, rates and currencies on sliders, the portfolio's P&L recomputed as they move and split by asset class."
+props = [
+  "classes: Vec<SharedString> # Asset classes.",
+  "sensitivities: Vec<Vec<f64>> # Per class: P&L per 1% equity, per 1 bp rates and per 1% FX move.",
+  "variant: ScenarioSimulatorVariant # Ruled or ink panel.",
+]
+variants = ["Ruled # A ruled panel.", "Ink # An inverted panel."]
+body = '''
+let shocks = [signal(vec![0.0f64]), signal(vec![0.0f64]), signal(vec![0.0f64])];
+let by_class = move || props.sensitivities.with(|s| s.iter().map(|row| (0..3).map(|k| row.get(k).copied().unwrap_or_default() * shocks[k].with(|v| v[0])).sum::<f64>()).collect::<Vec<_>>());
+let thumbs = vec![SharedString::from(copy::SC_SHOCK)];
+'''
+tree = '''
+panel().title(copy::SC_TITLE)
+  .variant(Prop::bind(move || match props.variant.get() { ScenarioSimulatorVariant::Ruled => PanelVariant::Ruled, ScenarioSimulatorVariant::Ink => PanelVariant::Ink }))
+  slider().label(copy::SC_EQUITY).format(copy::SC_PERCENT).thumbs(thumbs.clone()).value(Prop::bind(move || shocks[0].get())).range(NumberRange::new(-40.0, 40.0, 1.0)).on_change(move |v: &Vec<f64>| shocks[0].set(v.clone()))
+  slider().label(copy::SC_RATES).format(copy::SC_BP).thumbs(thumbs.clone()).value(Prop::bind(move || shocks[1].get())).range(NumberRange::new(-300.0, 300.0, 5.0)).on_change(move |v: &Vec<f64>| shocks[1].set(v.clone()))
+  slider().label(copy::SC_FX).format(copy::SC_PERCENT).thumbs(thumbs).value(Prop::bind(move || shocks[2].get())).range(NumberRange::new(-20.0, 20.0, 0.5)).on_change(move |v: &Vec<f64>| shocks[2].set(v.clone()))
+  number_display().label(copy::SC_PNL).value(Prop::bind(move || by_class().iter().sum::<f64>())).decimals(0u32).variant(NumberDisplayVariant::Delta).size(Size::Large)
+  bar_chart().label(copy::SC_BY_CLASS).series(vec![SharedString::from(copy::SC_PNL)]).categories(props.classes).unit(copy::SC_UNIT).variant(BarChartVariant::Grouped)
+    .values(Prop::bind(move || by_class().into_iter().map(|v| vec![v]).collect::<Vec<_>>()))
+'''
+probe = 'scenario_simulator().classes(vec!["EQ".into()]).sensitivities(vec![vec![1000.0, 0.0, 0.0]])'
+checks = ["shows label:@SC_EQUITY", "key tab", "key right", "shows label:@SC_PNL +1000"]
+demo = '''
+<ScenarioSimulator classes={sample.classes} sensitivities={[[2400, -10, 300], [0, -820, 0], [600, -40, 900], [180, 0, 150], [0, 0, 0]]} />
+<ScenarioSimulator classes={sample.classes} sensitivities={[[2400, -10, 300], [0, -820, 0], [600, -40, 900]]} variant="ink" />
+'''
+
+[[component]]
+number = "0455"
+name = "KillSwitchPanel"
+doc = "the emergency stop: held through to halt all trading and pull working orders, the halted state lit until trading resumes."
+props = [
+  "halted: bool # Trading is halted.",
+  "working: u32 # Working orders that would be pulled.",
+  "size: Size # The key's size.",
+]
+events = ["Halt(bool) cancel # Trading was halted; whether working orders are pulled.", "Resume # Trading was resumed."]
+body = '''
+let cancel = signal(true);
+'''
+tree = '''
+panel().title(copy::KS_TITLE).variant(PanelVariant::Ink)
+  stack().variant(StackVariant::Row).size(props.size)
+    led_indicator().label(copy::KS_STATE).lit(props.halted).on(copy::KS_HALTED).off(copy::KS_ACTIVE).variant(LedIndicatorVariant::Signal).size(props.size)
+    text().text(Prop::bind(move || SharedString::from(copy::KS_WORKING.replace("{n}", &props.working.get().to_string())))).variant(TextVariant::Muted)
+  switch().label(copy::KS_CANCEL).on(copy::KS_YES).off(copy::KS_NO).checked(Prop::bind(move || cancel.get())).disabled(props.halted).size(props.size).on_change(move |on: &bool| cancel.set(*on))
+  hold_button().label(copy::KS_HALT).variant(HoldButtonVariant::Emergency).disabled(props.halted).size(props.size).on_confirm(move || cx.emit(KillSwitchPanelEvent::Halt(cancel.get())))
+  button().label(copy::KS_RESUME).variant(ButtonVariant::Outline).disabled(Prop::bind(move || !props.halted.get())).size(props.size).on_press(move || cx.emit(KillSwitchPanelEvent::Resume))
+'''
+probe = 'kill_switch_panel().halted(true).working(3).on_resume(move || said.set("resume".into()))'
+checks = ["shows label:@KS_STATE @KS_HALTED", "press text:@^KS_RESUME", "shows text:said:resume"]
+demo = '''
+<KillSwitchPanel working={12} />
+<KillSwitchPanel halted working={0} size="large" />
+'''

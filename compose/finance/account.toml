@@ -1,0 +1,621 @@
+# 金融交易 · 账户与通知 0456–0474
+
+[[component]]
+number = "0456"
+name = "AccountOverviewHeader"
+doc = "the account holder with tier and account number, equity, cash, buying power and the day's P&L in a strip, settings one press away."
+props = [
+  "holder: SharedString # The account holder.",
+  "account: SharedString # The masked account number.",
+  "tier: SharedString # The account tier.",
+  "figures: Vec<SharedString> # Equity, cash, buying power and day P&L, as the caller writes them.",
+  "variant: AccountOverviewHeaderVariant # Strip or ink.",
+]
+variants = ["Strip # A ruled strip.", "Ink # An inverted strip."]
+events = ["Settings # Settings were asked for."]
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    avatar().name(props.holder).variant(AvatarVariant::Square)
+    heading().text(props.holder).index(props.account).variant(HeadingVariant::Title)
+    badge().label(props.tier).variant(BadgeVariant::Accent)
+    icon_button().glyph(IconGlyph::Settings).label(copy::AH_SETTINGS).variant(IconButtonVariant::Quiet).on_press(move || cx.emit(AccountOverviewHeaderEvent::Settings))
+  kpi_strip().label(copy::AH_FIGURES).items(copy::AH_FIGURE_NAMES.split(" | ").map(SharedString::from).collect::<Vec<_>>()).values(props.figures)
+    .variant(Prop::bind(move || match props.variant.get() { AccountOverviewHeaderVariant::Strip => KpiStripVariant::Strip, AccountOverviewHeaderVariant::Ink => KpiStripVariant::Ink }))
+'''
+probe = 'account_overview_header().holder("A. LEE").account("•••• 4821").tier("PRO").on_settings(move || said.set("settings".into()))'
+checks = ["shows text:A. LEE", "press label:@AH_SETTINGS", "shows text:said:settings"]
+demo = '''
+<AccountOverviewHeader holder={sample.holder} account={sample.account_number} tier={sample.tier} figures={sample.account_figures} />
+<AccountOverviewHeader holder={sample.holder} account={sample.account_number} tier={sample.tier} figures={sample.account_figures} variant="ink" />
+'''
+
+[[component]]
+number = "0457"
+name = "FundTransferForm"
+doc = "moving money in or out: direction, bank account and amount, when it lands and what it costs listed before it is sent."
+props = [
+  "banks: Vec<SharedString> # Linked bank accounts.",
+  "available: f64 # Withdrawable cash.",
+  "variant: FundTransferFormVariant # A sheet or bare form.",
+  "size: Size # The fields' size.",
+]
+variants = ["Sheet # A sheet with a header rule.", "Bare # Fields only."]
+events = ["Submit(u32, u32, f64) direction, bank, amount # The transfer was sent."]
+body = '''
+let direction = signal(0u32);
+let bank = signal(Option::<SharedString>::None);
+let amount = signal(0.0f64);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let items = move || props.banks.with(|b| b.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
+let over = move || direction.get() == 1 && amount.get() > props.available.get();
+'''
+tree = '''
+form().title(copy::FT_TITLE).submit(copy::FT_SEND)
+  .invalid(Prop::bind(move || over() || bank.get().is_none())).message(Prop::bind(move || SharedString::from(if over() { copy::FT_OVER } else if bank.get().is_none() { copy::FT_PICK } else { "" })))
+  .variant(Prop::bind(move || match props.variant.get() { FundTransferFormVariant::Sheet => FormVariant::Sheet, FundTransferFormVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(FundTransferFormEvent::Submit(direction.get(), bank.with(|b| b.as_ref().and_then(|v| v.parse().ok()).unwrap_or_default()), amount.get())))
+  segmented_control().label(copy::FT_DIRECTION).items(split(copy::FT_DIRECTIONS)).value(Prop::bind(move || direction.get())).variant(SegmentedControlVariant::Solid).size(props.size)
+    .on_change(move |i: &u32| direction.set(*i))
+  select().label(copy::FT_BANK).items(Prop::bind(items)).value(Prop::bind(move || bank.get())).placeholder(copy::FT_PICK).size(props.size)
+    .on_change(move |v: &String| bank.set(Some(v.clone().into())))
+  number_field().label(copy::FT_AMOUNT).value(Prop::bind(move || amount.get())).range(NumberRange::new(0.0, 1e7, 0.01)).variant(NumberFieldVariant::Currency).size(props.size)
+    .on_change(move |v: &f64| amount.set(*v))
+  description_list().title(copy::FT_TERMS).terms(split(copy::FT_TERM_NAMES)).variant(DescriptionListVariant::Rows)
+    .details(Prop::bind(move || vec![SharedString::from(copy::FT_ARRIVAL.split(" | ").nth(direction.get() as usize).unwrap_or_default().to_owned()), SharedString::from(copy::FT_FREE), format!("{:.2}", props.available.get()).into()]))
+'''
+probe = 'fund_transfer_form().banks(vec!["CHASE ••21".into()]).available(500.0)'
+checks = ["shows text:500.00", "shows text:@FT_PICK"]
+demo = '''
+<FundTransferForm banks={sample.banks} available={10570.5} />
+<FundTransferForm banks={sample.banks} available={10570.5} variant="bare" size="small" />
+'''
+
+[[component]]
+number = "0458"
+name = "DepositMethodPicker"
+doc = "ways to fund the account as cards with how long each takes and what it costs."
+alias_of = "OrderTypeSelector"
+variant = "Deposit"
+
+[[component]]
+number = "0459"
+name = "WithdrawalStatus"
+doc = "a withdrawal along its stops from requested to arrived, its terms listed; it can be cancelled until approved."
+props = [
+  "value: u32 # The stop reached.",
+  "terms: Vec<SharedString> # Amount, destination, requested and expected, as the caller writes them.",
+  "variant: WithdrawalStatusVariant # Stops or numbered.",
+]
+variants = ["Stops # Stops on a rail.", "Numbered # Numbered steps."]
+events = ["Cancel # Cancelling was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::WS_TITLE).variant(PanelVariant::Ruled)
+  step_indicator().items(split(copy::WS_STOPS)).value(props.value).step_label(copy::WS_STEP).complete(copy::WS_DONE).current(copy::WS_NOW).upcoming(copy::WS_NEXT)
+    .variant(Prop::bind(move || match props.variant.get() { WithdrawalStatusVariant::Stops => StepIndicatorVariant::Stops, WithdrawalStatusVariant::Numbered => StepIndicatorVariant::Numbered }))
+  description_list().title(copy::WS_TERMS).terms(split(copy::WS_TERM_NAMES)).details(props.terms).variant(DescriptionListVariant::Rows)
+  inline_confirm().action(copy::WS_CANCEL).prompt(copy::WS_PROMPT).confirm(copy::WS_YES).cancel(copy::WS_NO).done(copy::WS_CANCELLED).variant(InlineConfirmVariant::Danger)
+    .on_confirm(move || cx.emit(WithdrawalStatusEvent::Cancel))
+'''
+probe = 'withdrawal_status().terms(vec!["$2,000".into()])'
+checks = ["shows text:$2,000"]
+demo = '''
+<WithdrawalStatus value={1} terms={sample.withdrawal_terms} />
+<WithdrawalStatus value={3} terms={sample.withdrawal_terms} variant="numbered" />
+'''
+
+[[component]]
+number = "0460"
+name = "PriceAlertForm"
+doc = "an alert on a price: the level, crossing above or below, where to be told and whether it repeats."
+props = [
+  "symbol: SharedString # The instrument.",
+  "price: f64 # The last price the level starts at.",
+  "variant: PriceAlertFormVariant # A sheet or bare form.",
+  "size: Size # The fields' size.",
+]
+variants = ["Sheet # A sheet with a header rule.", "Bare # Fields only."]
+events = ["Submit(f64, u32, Vec<String>, bool) level, direction, channels, repeat # The alert was set."]
+body = '''
+let level = signal(0.0f64);
+effect(move || level.set(props.price.get()));
+let direction = signal(0u32);
+let channels = signal(vec![String::from(copy::PA2_PUSH)]);
+let repeat = signal(false);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+form().title(Prop::bind(move || SharedString::from(copy::PA2_TITLE.replace("{symbol}", &props.symbol.get())))).submit(copy::PA2_SET)
+  .invalid(Prop::bind(move || channels.with(Vec::is_empty))).message(Prop::bind(move || SharedString::from(if channels.with(Vec::is_empty) { copy::PA2_NO_CHANNEL } else { "" })))
+  .variant(Prop::bind(move || match props.variant.get() { PriceAlertFormVariant::Sheet => FormVariant::Sheet, PriceAlertFormVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(PriceAlertFormEvent::Submit(level.get(), direction.get(), channels.get(), repeat.get())))
+  number_field().label(copy::PA2_LEVEL).value(Prop::bind(move || level.get())).range(NumberRange::new(0.0, 1e7, 0.01)).variant(NumberFieldVariant::Currency).size(props.size)
+    .on_change(move |v: &f64| level.set(*v))
+  segmented_control().label(copy::PA2_DIRECTION).items(split(copy::PA2_DIRECTIONS)).value(Prop::bind(move || direction.get())).size(props.size)
+    .on_change(move |i: &u32| direction.set(*i))
+  chip_select().label(copy::PA2_CHANNELS).items(split(copy::PA2_CHANNEL_NAMES)).value(Prop::bind(move || channels.with(|c| c.iter().map(|s| SharedString::from(s.clone())).collect::<Vec<_>>()))).size(props.size)
+    .on_change(move |c: &Vec<String>| channels.set(c.clone()))
+  switch().label(copy::PA2_REPEAT).on(copy::PA2_ON).off(copy::PA2_OFF).checked(Prop::bind(move || repeat.get())).size(props.size).on_change(move |on: &bool| repeat.set(*on))
+'''
+probe = 'price_alert_form().symbol("AAPL").price(190.0).on_submit(move |e: &ely_finance::PriceAlertFormEvent| { let ely_finance::PriceAlertFormEvent::Submit(l, d, c, _) = e; said.set(format!("alert {l} {d} {}", c.len()).into()) })'
+checks = ["press text:@^PA2_SET", "shows text:said:alert 190 0 1"]
+demo = '''
+<PriceAlertForm symbol={sample.symbol} price={189.34} />
+<PriceAlertForm symbol={sample.symbol} price={189.34} variant="bare" size="small" />
+'''
+
+[[component]]
+number = "0461"
+name = "AlertList"
+doc = "price alerts as rows that swipe to pause, share or delete, a deleted one undoable for a moment."
+props = [
+  "alerts: Vec<SharedString> # What each alert watches.",
+  "states: Vec<SharedString> # Each alert's state.",
+  "variant: AlertListVariant # Solid or plate actions.",
+]
+variants = ["Solid # Solid action plates.", "Plates # Outlined plates."]
+events = ["Pause(u32) index # An alert was paused.", "Share(u32) index # An alert was shared.", "Delete(u32) index # An alert was deleted.", "Undo(u32) index # A deletion was undone."]
+tree = '''
+swipe_actions().label(copy::AL_TITLE).titles(props.alerts).details(props.states).labels(copy::AL_LABELS.split(" | ").map(SharedString::from).collect::<Vec<_>>())
+  .variant(Prop::bind(move || match props.variant.get() { AlertListVariant::Solid => SwipeActionsVariant::Solid, AlertListVariant::Plates => SwipeActionsVariant::Plates }))
+  .on_pin(move |i: &u32| cx.emit(AlertListEvent::Pause(*i)))
+  .on_export(move |i: &u32| cx.emit(AlertListEvent::Share(*i)))
+  .on_delete(move |i: &u32| cx.emit(AlertListEvent::Delete(*i)))
+  .on_undo(move |i: &u32| cx.emit(AlertListEvent::Undo(*i)))
+'''
+probe = 'alert_list().alerts(vec!["AAPL ABOVE 200".into()]).states(vec!["ACTIVE".into()])'
+checks = ["shows text:AAPL ABOVE 200"]
+demo = '''
+<AlertList alerts={sample.alerts} states={sample.alert_states} />
+<AlertList alerts={sample.alerts} states={sample.alert_states} variant="plates" />
+'''
+
+[[component]]
+number = "0462"
+name = "StatementDownloadList"
+doc = "monthly statements for the month picked, each a file to open or download."
+props = [
+  "month: SharedString # The month shown, `YYYY-MM`.",
+  "files: Vec<SharedString> # Statement names.",
+  "sizes: Vec<f64> # Sizes, in bytes.",
+  "dates: Vec<SharedString> # Issue dates.",
+  "variant: StatementDownloadListVariant # Table or compact list.",
+]
+variants = ["Table # A table.", "Compact # A compact list."]
+events = ["Month(String) month # Another month was picked.", "Open(u32) index # A statement was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  month_picker().label(copy::SD_MONTH).value(props.month).months(split(copy::SD_MONTHS)).controls(split(copy::SD_CONTROLS)).variant(MonthPickerVariant::Month)
+    .on_change(move |m: &String| cx.emit(StatementDownloadListEvent::Month(m.clone())))
+  file_list().label(copy::SD_TITLE).files(props.files).sizes(props.sizes).modified(props.dates).labels(split(copy::SD_LABELS))
+    .variant(Prop::bind(move || match props.variant.get() { StatementDownloadListVariant::Table => FileListVariant::Table, StatementDownloadListVariant::Compact => FileListVariant::Compact }))
+    .on_open(move |i: &u32| cx.emit(StatementDownloadListEvent::Open(*i)))
+'''
+probe = 'statement_download_list().month("2026-04").files(vec!["STATEMENT 2026-04".into()]).sizes(vec![240000.0]).dates(vec!["2026-05-02".into()])'
+checks = ["shows text:STATEMENT 2026-04"]
+demo = '''
+<StatementDownloadList month="2026-04" files={sample.statements_files} sizes={[241000, 88000, 12400]} dates={sample.statement_dates} />
+<StatementDownloadList month="2026-04" files={sample.statements_files} sizes={[241000, 88000, 12400]} dates={sample.statement_dates} variant="compact" />
+'''
+
+[[component]]
+number = "0463"
+name = "TaxDocumentsList"
+doc = "tax forms for the year picked, how many are ready on a badge and a note while corrected forms may still come."
+props = [
+  "years: Vec<SharedString> # Tax years.",
+  "forms: Vec<SharedString> # Form names for the shown year.",
+  "sizes: Vec<f64> # Sizes, in bytes.",
+  "dates: Vec<SharedString> # Issue dates.",
+  "value: u32 # The year shown.",
+  "variant: TaxDocumentsListVariant # Compact list or table.",
+]
+variants = ["Compact # A compact list.", "Table # A table."]
+events = ["Year(u32) index # Another year was shown.", "Open(u32) index # A form was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    segmented_control().label(copy::TD_YEAR).items(props.years).value(props.value).size(Size::Small).on_change(move |i: &u32| cx.emit(TaxDocumentsListEvent::Year(*i)))
+    badge().label(Prop::bind(move || SharedString::from(copy::TD_READY.replace("{n}", &props.forms.with(Vec::len).to_string())))).variant(BadgeVariant::Outline)
+  callout().title(copy::TD_NOTE_TITLE).body(copy::TD_NOTE).variant(CalloutVariant::Note)
+  file_list().label(copy::TD_TITLE).files(props.forms).sizes(props.sizes).modified(props.dates).labels(split(copy::TD_LABELS))
+    .variant(Prop::bind(move || match props.variant.get() { TaxDocumentsListVariant::Compact => FileListVariant::Compact, TaxDocumentsListVariant::Table => FileListVariant::Table }))
+    .on_open(move |i: &u32| cx.emit(TaxDocumentsListEvent::Open(*i)))
+'''
+probe = 'tax_documents_list().years(vec!["2025".into()]).forms(vec!["1099-B".into()]).sizes(vec![120000.0]).dates(vec!["2026-02-14".into()])'
+checks = ["shows text:1099-B"]
+demo = '''
+<TaxDocumentsList years={sample.tax_years} forms={sample.tax_forms} sizes={[120000, 64000, 31000]} dates={sample.tax_dates} />
+<TaxDocumentsList years={sample.tax_years} forms={sample.tax_forms} sizes={[120000, 64000, 31000]} dates={sample.tax_dates} value={1} variant="table" />
+'''
+
+[[component]]
+number = "0464"
+name = "BeneficiaryForm"
+doc = "a beneficiary: name, relationship, birth date and share of the account, the share checked against what is left."
+props = [
+  "left: f64 # The share not yet allocated, percent.",
+  "variant: BeneficiaryFormVariant # A sheet or bare form.",
+  "size: Size # The fields' size.",
+]
+variants = ["Sheet # A sheet with a header rule.", "Bare # Fields only."]
+events = ["Submit(SharedString, SharedString, SharedString, f64) name, relationship, born, share # The beneficiary was saved."]
+body = '''
+let name = signal(SharedString::default());
+let relation = signal(Option::<SharedString>::None);
+let born = signal(SharedString::default());
+let share = signal(0.0f64);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let relations = copy::BF_RELATIONS.split(" | ").map(|r| SelectItem::new(r, r)).collect::<Vec<_>>();
+let over = move || share.get() > props.left.get();
+'''
+tree = '''
+form().title(copy::BF_TITLE).submit(copy::BF_SAVE)
+  .invalid(Prop::bind(move || over() || name.with(|n| n.is_empty()))).message(Prop::bind(move || SharedString::from(if over() { copy::BF_OVER } else { "" })))
+  .variant(Prop::bind(move || match props.variant.get() { BeneficiaryFormVariant::Sheet => FormVariant::Sheet, BeneficiaryFormVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(BeneficiaryFormEvent::Submit(name.get(), relation.get().unwrap_or_default(), born.get(), share.get())))
+  text_field().label(copy::BF_NAME).value(Prop::bind(move || name.get())).placeholder(copy::BF_NAME_HINT).size(props.size).on_change(move |v: &String| name.set(v.clone().into()))
+  select().label(copy::BF_RELATION).items(relations).value(Prop::bind(move || relation.get())).placeholder(copy::BF_PICK).size(props.size).on_change(move |v: &String| relation.set(Some(v.clone().into())))
+  date_picker().label(copy::BF_BORN).value(Prop::bind(move || born.get())).keys(split(copy::BF_KEYS)).weekdays(split(copy::BF_WEEKDAYS)).months(split(copy::BF_MONTHS)).size(props.size)
+    .on_change(move |d: &String| born.set(d.clone().into()))
+  number_field().label(copy::BF_SHARE).hint(Prop::bind(move || SharedString::from(copy::BF_LEFT.replace("{n}", &format!("{:.0}", props.left.get())))))
+    .value(Prop::bind(move || share.get())).range(NumberRange::new(0.0, 100.0, 1.0)).variant(NumberFieldVariant::Percent).size(props.size)
+    .on_change(move |v: &f64| share.set(*v))
+'''
+probe = 'beneficiary_form().left(40.0)'
+checks = ["shows label:@BF_NAME"]
+demo = '''
+<BeneficiaryForm left={60} />
+<BeneficiaryForm left={100} variant="bare" size="small" />
+'''
+
+[[component]]
+number = "0465"
+name = "TradingPermissionsCard"
+doc = "what the account may trade: each permission ticked with its status, new ones requested in one go."
+props = [
+  "statuses: Vec<SharedString> # Per permission, its status.",
+  "granted: Vec<SharedString> # The permissions held.",
+  "variant: TradingPermissionsCardVariant # Cards or list.",
+]
+variants = ["Card # One card per permission.", "List # A plain list."]
+events = ["Request(Vec<String>) permissions # The ticked permissions were requested."]
+body = '''
+let picked = signal(Vec::<String>::new());
+effect(move || picked.set(props.granted.with(|g| g.iter().map(|s| s.to_string()).collect())));
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+card().title(copy::TP_TITLE).variant(CardVariant::Outline)
+  checkbox_group().label(copy::TP_TITLE).items(split(copy::TP_PERMISSIONS)).hints(split(copy::TP_HINTS)).meta(props.statuses)
+    .value(Prop::bind(move || picked.with(|p| p.iter().map(|s| SharedString::from(s.clone())).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { TradingPermissionsCardVariant::Card => CheckboxGroupVariant::Card, TradingPermissionsCardVariant::List => CheckboxGroupVariant::List }))
+    .on_change(move |v: &Vec<String>| picked.set(v.clone()))
+  button().label(copy::TP_REQUEST).variant(ButtonVariant::Primary).on_press(move || cx.emit(TradingPermissionsCardEvent::Request(picked.get())))
+'''
+probe = 'trading_permissions_card().on_request(move |p: &Vec<String>| said.set(format!("request {}", p.len()).into()))'
+checks = ["press text:@^TP_REQUEST", "shows text:said:request 0"]
+demo = '''
+<TradingPermissionsCard statuses={sample.permission_states} granted={sample.permissions_held} />
+<TradingPermissionsCard statuses={sample.permission_states} granted={sample.permissions_held} variant="list" />
+'''
+
+[[component]]
+number = "0466"
+name = "SubscriptionTierCard"
+doc = "market data plans: monthly or yearly billing, each tier with its price and what it includes, the chosen one subscribed."
+props = [
+  "prices: Vec<Vec<SharedString>> # Per billing period, the price per tier.",
+  "value: u32 # The tier chosen.",
+  "variant: SubscriptionTierCardVariant # Cards or a list.",
+]
+variants = ["Card # One card per tier.", "List # A plain list."]
+events = ["Subscribe(u32, u32) tier, billing # The tier was subscribed."]
+body = '''
+let billing = signal(0u32);
+let tier = signal(0u32);
+effect(move || tier.set(props.value.get()));
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::SU_TITLE).variant(PanelVariant::Ruled)
+  segmented_control().label(copy::SU_BILLING).items(split(copy::SU_BILLINGS)).value(Prop::bind(move || billing.get())).size(Size::Small).on_change(move |i: &u32| billing.set(*i))
+  radio_group().label(copy::SU_TIERS).items(split(copy::SU_TIER_NAMES)).hints(split(copy::SU_INCLUDES)).value(Prop::bind(move || tier.get()))
+    .meta(Prop::bind(move || props.prices.with(|p| p.get(billing.get() as usize).cloned().unwrap_or_default())))
+    .variant(Prop::bind(move || match props.variant.get() { SubscriptionTierCardVariant::Card => RadioGroupVariant::Card, SubscriptionTierCardVariant::List => RadioGroupVariant::List }))
+    .on_change(move |i: &u32| tier.set(*i))
+  button().label(copy::SU_SUBSCRIBE).variant(ButtonVariant::Primary).on_press(move || cx.emit(SubscriptionTierCardEvent::Subscribe(tier.get(), billing.get())))
+'''
+probe = 'subscription_tier_card().on_subscribe(move |e: &ely_finance::SubscriptionTierCardEvent| { let ely_finance::SubscriptionTierCardEvent::Subscribe(t, b) = e; said.set(format!("sub {t} {b}").into()) })'
+checks = ["press text:@^SU_SUBSCRIBE", "shows text:said:sub 0 0"]
+demo = '''
+<SubscriptionTierCard prices={sample.tier_prices} />
+<SubscriptionTierCard prices={sample.tier_prices} value={1} variant="list" />
+'''
+
+[[component]]
+number = "0467"
+name = "TwoFactorPrompt"
+doc = "a one-time code asked for in a dialog, six cells filling as it is typed; a new code can be sent once the timer runs out."
+props = [
+  "open: bool # Shown while true.",
+  "destination: SharedString # Where the code was sent, masked.",
+  "resend: f64 # When a new code may be sent, in Unix milliseconds.",
+  "invalid: bool # The last code was wrong.",
+]
+events = ["Verify(String) code # A full code was entered.", "Resend # A new code was asked for.", "Close # It was dismissed."]
+body = '''
+let units = copy::TF_UNITS.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+dialog().open(props.open).title(copy::TF_TITLE).size(Size::Small).on_close(move || cx.emit(TwoFactorPromptEvent::Close))
+  text().text(Prop::bind(move || SharedString::from(copy::TF_BODY.replace("{destination}", &props.destination.get())))).variant(TextVariant::Body)
+  otp_input().label(copy::TF_CODE).length(6u32).invalid(props.invalid).variant(OtpInputVariant::Code)
+    .on_complete(move |c: &String| cx.emit(TwoFactorPromptEvent::Verify(c.clone())))
+  stack().variant(StackVariant::Row)
+    countdown().label(copy::TF_WAIT).target(props.resend).units(units).done(copy::TF_READY).variant(CountdownVariant::Inline).size(Size::Small)
+    button().label(copy::TF_RESEND).variant(ButtonVariant::Link).on_press(move || cx.emit(TwoFactorPromptEvent::Resend))
+'''
+probe = 'two_factor_prompt().open(true).destination("••• 21").on_resend(move || said.set("resend".into()))'
+checks = ["press text:@^TF_RESEND", "shows text:said:resend"]
+demo = '''
+const open = signal(false);
+return (
+  <View class="gap-4">
+    <Button label={sample.sign_in} onPress={() => open.set(true)} />
+    <TwoFactorPrompt open={open()} destination={sample.phone_masked} resend={Date.now() + 30e3} onClose={() => open.set(false)} onVerify={() => open.set(false)} />
+  </View>
+);
+'''
+
+[[component]]
+number = "0468"
+name = "DeviceSessionsList"
+doc = "devices signed in to the account with where and when each was last seen, every other one signed out after a confirm."
+props = [
+  "devices: Vec<SharedString> # Device names, this device first.",
+  "details: Vec<SharedString> # Location and last seen per device.",
+  "variant: DeviceSessionsListVariant # Rows or numbered.",
+  "size: Size # The row height.",
+]
+variants = ["Rows # Plain rows.", "Index # Numbered rows."]
+events = ["Select(u32) index # A device was opened.", "SignOutOthers # Every other session was signed out."]
+tree = '''
+stack().variant(StackVariant::Column).size(props.size)
+  list().label(copy::DV_TITLE).items(props.devices).descriptions(props.details).empty(copy::DV_EMPTY).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { DeviceSessionsListVariant::Rows => ListVariant::Rows, DeviceSessionsListVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| cx.emit(DeviceSessionsListEvent::Select(*i)))
+  inline_confirm().action(copy::DV_SIGN_OUT).prompt(copy::DV_PROMPT).confirm(copy::DV_YES).cancel(copy::DV_NO).done(copy::DV_DONE).variant(InlineConfirmVariant::Danger).size(props.size)
+    .on_confirm(move || cx.emit(DeviceSessionsListEvent::SignOutOthers))
+'''
+probe = 'device_sessions_list().devices(vec!["MACBOOK".into()]).details(vec!["NYC · NOW".into()])'
+checks = ["shows text:MACBOOK"]
+demo = '''
+<DeviceSessionsList devices={sample.devices} details={sample.device_details} />
+<DeviceSessionsList devices={sample.devices} details={sample.device_details} variant="index" size="small" />
+'''
+
+[[component]]
+number = "0469"
+name = "MarketDataAgreement"
+doc = "the exchange data agreement: professional status declared, the terms accepted with the required ones gating it."
+props = [
+  "terms: Vec<SharedString> # The agreement, one paragraph each.",
+  "variant: MarketDataAgreementVariant # Sheet or ink.",
+]
+variants = ["Sheet # A ruled sheet.", "Ink # An inverted sheet."]
+events = ["Sign(u32) status # Accepted as non-professional (0) or professional (1).", "Decline # It was declined."]
+body = '''
+let status = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  radio_group().label(copy::MD_STATUS).items(split(copy::MD_STATUSES)).hints(split(copy::MD_STATUS_HINTS)).value(Prop::bind(move || status.get())).variant(RadioGroupVariant::List)
+    .on_change(move |i: &u32| status.set(*i))
+  consent_form().title(copy::MD_TITLE).terms(props.terms).required(copy::MD_REQUIRED).optional(copy::MD_OPTIONAL).accept(copy::MD_ACCEPT).decline(copy::MD_DECLINE).hint(copy::MD_HINT)
+    .variant(Prop::bind(move || match props.variant.get() { MarketDataAgreementVariant::Sheet => ConsentFormVariant::Sheet, MarketDataAgreementVariant::Ink => ConsentFormVariant::Ink }))
+    .on_accept(move |_: &bool| cx.emit(MarketDataAgreementEvent::Sign(status.get())))
+    .on_decline(move || cx.emit(MarketDataAgreementEvent::Decline))
+'''
+probe = 'market_data_agreement().terms(vec!["Data is for personal use.".into()]).on_decline(move || said.set("decline".into()))'
+checks = ["press text:@^MD_DECLINE", "shows text:said:decline"]
+demo = '''
+<MarketDataAgreement terms={sample.data_terms} />
+<MarketDataAgreement terms={sample.data_terms} variant="ink" />
+'''
+
+[[component]]
+number = "0470"
+name = "InviteRewardCard"
+doc = "a referral: the invite code as a QR and a copy key, friends joined and rewards earned in a strip, sharing one press away."
+props = [
+  "code: SharedString # The invite code.",
+  "link: SharedString # The invite link the QR encodes.",
+  "figures: Vec<SharedString> # Invited, joined and earned, as the caller writes them.",
+  "variant: InviteRewardCardVariant # Ink or accent QR.",
+]
+variants = ["Ink # An ink QR code.", "Accent # An accent QR code."]
+events = ["Share # Sharing was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+card().title(copy::IR_TITLE).body(copy::IR_BODY).variant(CardVariant::Rail)
+  stack().variant(StackVariant::Row)
+    qr_code().value(props.link).label(copy::IR_QR).caption(props.code)
+      .variant(Prop::bind(move || match props.variant.get() { InviteRewardCardVariant::Ink => QrCodeVariant::Ink, InviteRewardCardVariant::Accent => QrCodeVariant::Accent }))
+    stack().variant(StackVariant::Column)
+      copy_button().value(props.code).label(copy::IR_COPY)
+      button().label(copy::IR_SHARE).variant(ButtonVariant::Primary).on_press(move || cx.emit(InviteRewardCardEvent::Share))
+  kpi_strip().label(copy::IR_FIGURES).items(split(copy::IR_FIGURE_NAMES)).values(props.figures)
+'''
+probe = 'invite_reward_card().code("ELY-7Q2K").link("https://ely.example/i/7Q2K").on_share(move || said.set("share".into()))'
+checks = ["press text:@^IR_SHARE", "shows text:said:share"]
+demo = '''
+<InviteRewardCard code={sample.invite_code} link={sample.invite_link} figures={sample.invite_figures} />
+<InviteRewardCard code={sample.invite_code} link={sample.invite_link} figures={sample.invite_figures} variant="accent" />
+'''
+
+[[component]]
+number = "0471"
+name = "SupportTicketForm"
+doc = "a support request: topic, subject, what happened and screenshots attached, sent as one ticket."
+props = [
+  "files: Vec<SharedString> # Attached file names.",
+  "sizes: Vec<f64> # Attached sizes, in bytes.",
+  "variant: SupportTicketFormVariant # A sheet or bare form.",
+]
+variants = ["Sheet # A sheet with a header rule.", "Bare # Fields only."]
+events = ["Submit(SharedString, SharedString, SharedString) topic, subject, body # The ticket was sent.", "Attach # Attaching was asked for.", "Detach(u32) index # An attachment was removed."]
+body = '''
+let topic = signal(Option::<SharedString>::None);
+let subject = signal(SharedString::default());
+let body = signal(SharedString::default());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let topics = copy::TK_TOPICS.split(" | ").map(|t| SelectItem::new(t, t)).collect::<Vec<_>>();
+let missing = move || topic.get().is_none() || subject.with(|s| s.is_empty()) || body.with(|b| b.is_empty());
+'''
+tree = '''
+form().title(copy::TK_TITLE).submit(copy::TK_SEND)
+  .invalid(Prop::bind(missing)).message(Prop::bind(move || SharedString::from(if missing() { copy::TK_MISSING } else { "" })))
+  .variant(Prop::bind(move || match props.variant.get() { SupportTicketFormVariant::Sheet => FormVariant::Sheet, SupportTicketFormVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(SupportTicketFormEvent::Submit(topic.get().unwrap_or_default(), subject.get(), body.get())))
+  select().label(copy::TK_TOPIC).items(topics).value(Prop::bind(move || topic.get())).placeholder(copy::TK_PICK).on_change(move |v: &String| topic.set(Some(v.clone().into())))
+  text_field().label(copy::TK_SUBJECT).value(Prop::bind(move || subject.get())).placeholder(copy::TK_SUBJECT_HINT).on_change(move |v: &String| subject.set(v.clone().into()))
+  text_area().label(copy::TK_BODY).value(Prop::bind(move || body.get())).placeholder(copy::TK_BODY_HINT).max(2000u32).variant(TextAreaVariant::Grow).on_change(move |v: &String| body.set(v.clone().into()))
+  file_upload().label(copy::TK_FILES).files(props.files).sizes(props.sizes).limit(10e6).labels(split(copy::TK_FILE_LABELS))
+    .on_choose(move || cx.emit(SupportTicketFormEvent::Attach))
+    .on_remove(move |i: &u32| cx.emit(SupportTicketFormEvent::Detach(*i)))
+'''
+probe = 'support_ticket_form()'
+checks = ["shows label:@TK_SUBJECT"]
+demo = '''
+<SupportTicketForm files={sample.ticket_files} sizes={[184000, 92000]} />
+<SupportTicketForm variant="bare" />
+'''
+
+[[component]]
+number = "0472"
+name = "NotificationPreferences"
+doc = "which events reach which channels: a switch row per event and channel, quiet hours set at the foot."
+props = [
+  "values: Vec<Vec<u32>> # Per event, the channels switched on.",
+  "quiet: Vec<SharedString> # Quiet hours from and to, `HH:MM`.",
+  "variant: NotificationPreferencesVariant # Fill or dot switches.",
+]
+variants = ["Fill # Filled switches.", "Dot # Dot switches."]
+events = ["Change(u32, u32, bool) event, channel, on # A switch flipped."]
+body = '''
+let look = move || match props.variant.get() { NotificationPreferencesVariant::Fill => SwitchVariant::Fill, NotificationPreferencesVariant::Dot => SwitchVariant::Dot };
+let channels = copy::NP_CHANNELS.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rows = dynamic(move || copy::NP_EVENTS.split(" | ").enumerate().map(|(e, event)| {
+    let switches = channels.iter().enumerate().map(|(c, channel)| switch().label(channel.clone()).hint(event).on(copy::NP_ON).off(copy::NP_OFF).variant(Prop::bind(look)).size(Size::Small)
+        .checked(Prop::bind(move || props.values.with(|v| v.get(e).is_some_and(|row| row.contains(&(c as u32))))))
+        .on_change(move |on: &bool| cx.emit(NotificationPreferencesEvent::Change(e as u32, c as u32, *on)))).collect::<Vec<_>>();
+    stack().variant(StackVariant::Row).child(text().text(event).variant(TextVariant::Body)).children(switches)
+}).collect::<Vec<_>>());
+let time = move |i: usize| props.quiet.with(|q| q.get(i).cloned().unwrap_or_default());
+'''
+tree = '''
+panel().title(copy::NP_TITLE).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Column)
+    .child(rows)
+  stack().variant(StackVariant::Row)
+    time_picker().label(copy::NP_QUIET_FROM).value(Prop::bind(move || time(0))).size(Size::Small)
+    time_picker().label(copy::NP_QUIET_TO).value(Prop::bind(move || time(1))).size(Size::Small)
+'''
+probe = 'notification_preferences().values(vec![vec![0]]).on_change(move |e: &ely_finance::NotificationPreferencesEvent| { let ely_finance::NotificationPreferencesEvent::Change(a, b, c) = e; said.set(format!("pref {a} {b} {c}").into()) })'
+checks = ["shows label:@NP_QUIET_FROM"]
+demo = '''
+<NotificationPreferences values={[[0, 1], [0], [1, 2], [0]]} quiet={["22:00", "07:00"]} />
+<NotificationPreferences values={[[0], [0, 1, 2], [], [2]]} quiet={["23:00", "06:30"]} variant="dot" />
+'''
+
+[[component]]
+number = "0473"
+name = "LanguageRegionSettings"
+doc = "language, region, time zone and number and date formats, a live sample below showing how figures will read."
+props = [
+  "languages: Vec<SharedString> # Language names.",
+  "regions: Vec<SharedString> # Region names.",
+  "zones: Vec<Vec<SharedString>> # Time zones: name and UTC offset.",
+  "variant: LanguageRegionSettingsVariant # Outline or quiet fields.",
+  "size: Size # The fields' size.",
+]
+variants = ["Outline # Outlined fields.", "Quiet # Quiet fields."]
+events = ["Change(u32, SharedString) setting, value # A setting changed: language, region, zone, number or date format."]
+body = '''
+let numbers = signal(0u32);
+let dates = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let items = |list: Vec<SharedString>| list.into_iter().map(|t| SelectItem::new(t.clone(), t)).collect::<Vec<_>>();
+let look = move || match props.variant.get() { LanguageRegionSettingsVariant::Outline => SelectVariant::Outline, LanguageRegionSettingsVariant::Quiet => SelectVariant::Quiet };
+let sample = move || copy::LR2_SAMPLE.replace("{number}", copy::LR2_NUMBER_SAMPLES.split(" | ").nth(numbers.get() as usize).unwrap_or_default()).replace("{date}", copy::LR2_DATE_SAMPLES.split(" | ").nth(dates.get() as usize).unwrap_or_default());
+'''
+tree = '''
+panel().title(copy::LR2_TITLE).variant(PanelVariant::Ruled)
+  select().label(copy::LR2_LANGUAGE).items(Prop::bind(move || items(props.languages.get()))).placeholder(copy::LR2_PICK).variant(Prop::bind(look)).size(props.size)
+    .on_change(move |v: &String| cx.emit(LanguageRegionSettingsEvent::Change(0, v.clone().into())))
+  select().label(copy::LR2_REGION).items(Prop::bind(move || items(props.regions.get()))).placeholder(copy::LR2_PICK).variant(Prop::bind(look)).size(props.size)
+    .on_change(move |v: &String| cx.emit(LanguageRegionSettingsEvent::Change(1, v.clone().into())))
+  timezone_picker().label(copy::LR2_ZONE).zones(props.zones).placeholder(copy::LR2_PICK).clear(copy::LR2_CLEAR).size(props.size)
+    .on_change(move |v: &String| cx.emit(LanguageRegionSettingsEvent::Change(2, v.clone().into())))
+  segmented_control().label(copy::LR2_NUMBERS).items(split(copy::LR2_NUMBER_SAMPLES)).value(Prop::bind(move || numbers.get())).size(props.size)
+    .on_change(move |i: &u32| { numbers.set(*i); cx.emit(LanguageRegionSettingsEvent::Change(3, i.to_string().into())); })
+  segmented_control().label(copy::LR2_DATES).items(split(copy::LR2_DATE_SAMPLES)).value(Prop::bind(move || dates.get())).size(props.size)
+    .on_change(move |i: &u32| { dates.set(*i); cx.emit(LanguageRegionSettingsEvent::Change(4, i.to_string().into())); })
+  callout().title(copy::LR2_PREVIEW).body(Prop::bind(move || SharedString::from(sample()))).variant(CalloutVariant::Note)
+'''
+probe = 'language_region_settings().languages(vec!["ENGLISH".into()]).regions(vec!["UNITED STATES".into()])'
+checks = ["shows label:@LR2_LANGUAGE"]
+demo = '''
+<LanguageRegionSettings languages={sample.languages} regions={sample.regions} zones={sample.zones} />
+<LanguageRegionSettings languages={sample.languages} regions={sample.regions} zones={sample.zones} variant="quiet" size="small" />
+'''
+
+[[component]]
+number = "0474"
+name = "AccountClosureFlow"
+doc = "closing the account in three steps: why, where the assets go, then a held confirm; each step's fields swap in place."
+props = [
+  "destinations: Vec<SharedString> # Where assets can be moved.",
+  "variant: AccountClosureFlowVariant # Stops or numbered steps.",
+]
+variants = ["Stops # Stops on a rail.", "Numbered # Numbered steps."]
+events = ["Close(u32, u32) reason, destination # Closing was confirmed."]
+body = '''
+let step = signal(0u32);
+let reason = signal(0u32);
+let destination = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let fields = dynamic(move || match step.get() {
+    0 => radio_group().label(copy::AC_REASON).items(split(copy::AC_REASONS)).value(Prop::bind(move || reason.get())).variant(RadioGroupVariant::List).on_change(move |i: &u32| reason.set(*i)).into_element(),
+    1 => radio_group().label(copy::AC_DESTINATION).items(props.destinations).value(Prop::bind(move || destination.get())).variant(RadioGroupVariant::Card).on_change(move |i: &u32| destination.set(*i)).into_element(),
+    _ => stack().variant(StackVariant::Column)
+        .child(callout().title(copy::AC_FINAL).body(copy::AC_FINAL_BODY).variant(CalloutVariant::Warning))
+        .child(hold_button().label(copy::AC_HOLD).variant(HoldButtonVariant::Erase).on_confirm(move || cx.emit(AccountClosureFlowEvent::Close(reason.get(), destination.get()))))
+        .into_element(),
+});
+'''
+tree = '''
+form_wizard().steps(split(copy::AC_STEPS)).value(Prop::bind(move || step.get())).next(copy::AC_NEXT).back(copy::AC_BACK).finish(copy::AC_DONE).step_label(copy::AC_STEP)
+  .variant(Prop::bind(move || match props.variant.get() { AccountClosureFlowVariant::Stops => FormWizardVariant::Stops, AccountClosureFlowVariant::Numbered => FormWizardVariant::Numbered }))
+  .on_change(move |i: &u32| step.set(*i))
+  .child(fields)
+'''
+probe = 'account_closure_flow().destinations(vec!["ANOTHER BROKER".into()])'
+checks = ["press text:@^AC_NEXT", "shows text:ANOTHER BROKER"]
+demo = '''
+<AccountClosureFlow destinations={sample.closure_destinations} />
+<AccountClosureFlow destinations={sample.closure_destinations} variant="numbered" />
+'''

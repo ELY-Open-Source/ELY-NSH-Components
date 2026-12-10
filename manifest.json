@@ -5224,10 +5224,16 @@
   "name": "QuoteHeader",
   "zh": "个股行情头",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/quote_header.rs",
+  "dependencies": [
+   "0070",
+   "0098",
+   "0108",
+   "0157",
+   "0221"
+  ],
+  "demo": "gallery/demos/QuoteHeader.tsx",
+  "test": "crates/ely-ui/tests/ui/quote_header.rs",
   "aliasOf": null
  },
  {
@@ -5235,10 +5241,15 @@
   "name": "WatchlistTable",
   "zh": "自选股列表",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/watchlist_table.rs",
+  "dependencies": [
+   "0002",
+   "0016",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/WatchlistTable.tsx",
+  "test": "crates/ely-ui/tests/ui/watchlist_table.rs",
   "aliasOf": null
  },
  {
@@ -5246,10 +5257,14 @@
   "name": "TickerTape",
   "zh": "滚动行情条",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/ticker_tape.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0318"
+  ],
+  "demo": "gallery/demos/TickerTape.tsx",
+  "test": "crates/ely-ui/tests/ui/ticker_tape.rs",
   "aliasOf": null
  },
  {
@@ -5257,10 +5272,15 @@
   "name": "MarketIndexStrip",
   "zh": "大盘指数条",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/market_index_strip.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0157",
+   "0221"
+  ],
+  "demo": "gallery/demos/MarketIndexStrip.tsx",
+  "test": "crates/ely-ui/tests/ui/market_index_strip.rs",
   "aliasOf": null
  },
  {
@@ -5268,10 +5288,14 @@
   "name": "OrderBookLadder",
   "zh": "盘口深度梯",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/order_book_ladder.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0322"
+  ],
+  "demo": "gallery/demos/OrderBookLadder.tsx",
+  "test": "crates/ely-ui/tests/ui/order_book_ladder.rs",
   "aliasOf": null
  },
  {
@@ -5279,10 +5303,14 @@
   "name": "DepthChart",
   "zh": "深度图",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/depth_chart.rs",
+  "dependencies": [
+   "0072",
+   "0108",
+   "0211"
+  ],
+  "demo": "gallery/demos/DepthChart.tsx",
+  "test": "crates/ely-ui/tests/ui/depth_chart.rs",
   "aliasOf": null
  },
  {
@@ -5290,10 +5318,14 @@
   "name": "TimeAndSales",
   "zh": "逐笔成交",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/time_and_sales.rs",
+  "dependencies": [
+   "0046",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/TimeAndSales.tsx",
+  "test": "crates/ely-ui/tests/ui/time_and_sales.rs",
   "aliasOf": null
  },
  {
@@ -5301,10 +5333,16 @@
   "name": "IntradayChart",
   "zh": "分时图",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/intraday_chart.rs",
+  "dependencies": [
+   "0033",
+   "0070",
+   "0098",
+   "0108",
+   "0211"
+  ],
+  "demo": "gallery/demos/IntradayChart.tsx",
+  "test": "crates/ely-ui/tests/ui/intraday_chart.rs",
   "aliasOf": null
  },
  {
@@ -5312,10 +5350,15 @@
   "name": "KlinePanel",
   "zh": "K 线面板",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/kline_panel.rs",
+  "dependencies": [
+   "0033",
+   "0108",
+   "0213",
+   "0224"
+  ],
+  "demo": "gallery/demos/KlinePanel.tsx",
+  "test": "crates/ely-ui/tests/ui/kline_panel.rs",
   "aliasOf": null
  },
  {
@@ -5323,10 +5366,16 @@
   "name": "IndicatorPanel",
   "zh": "技术指标面板",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/indicator_panel.rs",
+  "dependencies": [
+   "0098",
+   "0108",
+   "0170",
+   "0211",
+   "0301"
+  ],
+  "demo": "gallery/demos/IndicatorPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/indicator_panel.rs",
   "aliasOf": null
  },
  {
@@ -5334,10 +5383,14 @@
   "name": "SectorHeatmap",
   "zh": "板块热力图",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/sector_heatmap.rs",
+  "dependencies": [
+   "0108",
+   "0225",
+   "0229"
+  ],
+  "demo": "gallery/demos/SectorHeatmap.tsx",
+  "test": "crates/ely-ui/tests/ui/sector_heatmap.rs",
   "aliasOf": null
  },
  {
@@ -5345,10 +5398,14 @@
   "name": "TopMoversList",
   "zh": "涨跌幅榜",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/top_movers_list.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/TopMoversList.tsx",
+  "test": "crates/ely-ui/tests/ui/top_movers_list.rs",
   "aliasOf": null
  },
  {
@@ -5356,10 +5413,16 @@
   "name": "MarketBreadth",
   "zh": "市场宽度",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/market_breadth.rs",
+  "dependencies": [
+   "0077",
+   "0098",
+   "0108",
+   "0157",
+   "0228"
+  ],
+  "demo": "gallery/demos/MarketBreadth.tsx",
+  "test": "crates/ely-ui/tests/ui/market_breadth.rs",
   "aliasOf": null
  },
  {
@@ -5367,10 +5430,14 @@
   "name": "FuturesCurve",
   "zh": "期货曲线",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/futures_curve.rs",
+  "dependencies": [
+   "0073",
+   "0108",
+   "0211"
+  ],
+  "demo": "gallery/demos/FuturesCurve.tsx",
+  "test": "crates/ely-ui/tests/ui/futures_curve.rs",
   "aliasOf": null
  },
  {
@@ -5378,10 +5445,14 @@
   "name": "OptionChain",
   "zh": "期权链",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/option_chain.rs",
+  "dependencies": [
+   "0027",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/OptionChain.tsx",
+  "test": "crates/ely-ui/tests/ui/option_chain.rs",
   "aliasOf": null
  },
  {
@@ -5389,10 +5460,15 @@
   "name": "FxRateBoard",
   "zh": "外汇牌价",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/fx_rate_board.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0108",
+   "0317"
+  ],
+  "demo": "gallery/demos/FxRateBoard.tsx",
+  "test": "crates/ely-ui/tests/ui/fx_rate_board.rs",
   "aliasOf": null
  },
  {
@@ -5400,10 +5476,15 @@
   "name": "CryptoTicker",
   "zh": "加密货币行情",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/crypto_ticker.rs",
+  "dependencies": [
+   "0073",
+   "0085",
+   "0098",
+   "0156"
+  ],
+  "demo": "gallery/demos/CryptoTicker.tsx",
+  "test": "crates/ely-ui/tests/ui/crypto_ticker.rs",
   "aliasOf": null
  },
  {
@@ -5411,10 +5492,15 @@
   "name": "MarketStatusBadge",
   "zh": "开闭市状态",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/market_status_badge.rs",
+  "dependencies": [
+   "0073",
+   "0085",
+   "0098",
+   "0210"
+  ],
+  "demo": "gallery/demos/MarketStatusBadge.tsx",
+  "test": "crates/ely-ui/tests/ui/market_status_badge.rs",
   "aliasOf": null
  },
  {
@@ -5422,10 +5508,16 @@
   "name": "PreMarketPanel",
   "zh": "盘前盘后行情",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/pre_market_panel.rs",
+  "dependencies": [
+   "0033",
+   "0072",
+   "0098",
+   "0108",
+   "0156"
+  ],
+  "demo": "gallery/demos/PreMarketPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/pre_market_panel.rs",
   "aliasOf": null
  },
  {
@@ -5433,10 +5525,16 @@
   "name": "OrderTicket",
   "zh": "下单面板",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/order_ticket.rs",
+  "dependencies": [
+   "0027",
+   "0033",
+   "0049",
+   "0121",
+   "0148"
+  ],
+  "demo": "gallery/demos/OrderTicket.tsx",
+  "test": "crates/ely-ui/tests/ui/order_ticket.rs",
   "aliasOf": null
  },
  {
@@ -5444,10 +5542,14 @@
   "name": "QuickTradeBar",
   "zh": "闪电交易条",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/quick_trade_bar.rs",
+  "dependencies": [
+   "0009",
+   "0049",
+   "0098"
+  ],
+  "demo": "gallery/demos/QuickTradeBar.tsx",
+  "test": "crates/ely-ui/tests/ui/quick_trade_bar.rs",
   "aliasOf": null
  },
  {
@@ -5455,10 +5557,12 @@
   "name": "OrderTypeSelector",
   "zh": "订单类型选择",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/order_type_selector.rs",
+  "dependencies": [
+   "0031"
+  ],
+  "demo": "gallery/demos/OrderTypeSelector.tsx",
+  "test": "crates/ely-ui/tests/ui/order_type_selector.rs",
   "aliasOf": null
  },
  {
@@ -5466,10 +5570,14 @@
   "name": "BracketOrderForm",
   "zh": "括号单表单",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/bracket_order_form.rs",
+  "dependencies": [
+   "0051",
+   "0121",
+   "0148"
+  ],
+  "demo": "gallery/demos/BracketOrderForm.tsx",
+  "test": "crates/ely-ui/tests/ui/bracket_order_form.rs",
   "aliasOf": null
  },
  {
@@ -5477,10 +5585,16 @@
   "name": "OptionStrategyBuilder",
   "zh": "期权策略构建器",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/option_strategy_builder.rs",
+  "dependencies": [
+   "0108",
+   "0141",
+   "0157",
+   "0170",
+   "0211"
+  ],
+  "demo": "gallery/demos/OptionStrategyBuilder.tsx",
+  "test": "crates/ely-ui/tests/ui/option_strategy_builder.rs",
   "aliasOf": null
  },
  {
@@ -5488,10 +5602,17 @@
   "name": "OrderConfirmSheet",
   "zh": "下单确认面板",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/order_confirm_sheet.rs",
+  "dependencies": [
+   "0001",
+   "0009",
+   "0098",
+   "0148",
+   "0183",
+   "0196"
+  ],
+  "demo": "gallery/demos/OrderConfirmSheet.tsx",
+  "test": "crates/ely-ui/tests/ui/order_confirm_sheet.rs",
   "aliasOf": null
  },
  {
@@ -5529,10 +5650,12 @@
   "name": "FillNotification",
   "zh": "成交通知",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/fill_notification.rs",
+  "dependencies": [
+   "0082"
+  ],
+  "demo": "gallery/demos/FillNotification.tsx",
+  "test": "crates/ely-ui/tests/ui/fill_notification.rs",
   "aliasOf": null
  },
  {
@@ -5540,10 +5663,15 @@
   "name": "TradeBlotter",
   "zh": "交易流水",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/trade_blotter.rs",
+  "dependencies": [
+   "0098",
+   "0132",
+   "0141",
+   "0157"
+  ],
+  "demo": "gallery/demos/TradeBlotter.tsx",
+  "test": "crates/ely-ui/tests/ui/trade_blotter.rs",
   "aliasOf": null
  },
  {
@@ -5551,10 +5679,18 @@
   "name": "AlgoOrderPanel",
   "zh": "算法单面板",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/algo_order_panel.rs",
+  "dependencies": [
+   "0003",
+   "0033",
+   "0051",
+   "0077",
+   "0098",
+   "0108",
+   "0202"
+  ],
+  "demo": "gallery/demos/AlgoOrderPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/algo_order_panel.rs",
   "aliasOf": null
  },
  {
@@ -5562,10 +5698,16 @@
   "name": "ConditionalOrderForm",
   "zh": "条件单表单",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/conditional_order_form.rs",
+  "dependencies": [
+   "0027",
+   "0033",
+   "0049",
+   "0098",
+   "0121"
+  ],
+  "demo": "gallery/demos/ConditionalOrderForm.tsx",
+  "test": "crates/ely-ui/tests/ui/conditional_order_form.rs",
   "aliasOf": null
  },
  {
@@ -5590,10 +5732,17 @@
   "name": "MarginEstimator",
   "zh": "保证金估算",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/margin_estimator.rs",
+  "dependencies": [
+   "0049",
+   "0098",
+   "0108",
+   "0148",
+   "0228",
+   "0303"
+  ],
+  "demo": "gallery/demos/MarginEstimator.tsx",
+  "test": "crates/ely-ui/tests/ui/margin_estimator.rs",
   "aliasOf": null
  },
  {
@@ -5601,10 +5750,16 @@
   "name": "FeeEstimator",
   "zh": "费用估算",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/fee_estimator.rs",
+  "dependencies": [
+   "0027",
+   "0049",
+   "0098",
+   "0108",
+   "0148"
+  ],
+  "demo": "gallery/demos/FeeEstimator.tsx",
+  "test": "crates/ely-ui/tests/ui/fee_estimator.rs",
   "aliasOf": null
  },
  {
@@ -5626,10 +5781,15 @@
   "name": "PaperTradingToggle",
   "zh": "模拟交易切换",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/paper_trading_toggle.rs",
+  "dependencies": [
+   "0047",
+   "0073",
+   "0098",
+   "0192"
+  ],
+  "demo": "gallery/demos/PaperTradingToggle.tsx",
+  "test": "crates/ely-ui/tests/ui/paper_trading_toggle.rs",
   "aliasOf": null
  },
  {
@@ -5637,10 +5797,15 @@
   "name": "OrderRejectAlert",
   "zh": "拒单提示",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/order_reject_alert.rs",
+  "dependencies": [
+   "0059",
+   "0063",
+   "0081",
+   "0098"
+  ],
+  "demo": "gallery/demos/OrderRejectAlert.tsx",
+  "test": "crates/ely-ui/tests/ui/order_reject_alert.rs",
   "aliasOf": null
  },
  {
@@ -5648,10 +5813,16 @@
   "name": "DcaPlanForm",
   "zh": "定投计划表单",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/dca_plan_form.rs",
+  "dependencies": [
+   "0033",
+   "0049",
+   "0121",
+   "0200",
+   "0213"
+  ],
+  "demo": "gallery/demos/DcaPlanForm.tsx",
+  "test": "crates/ely-ui/tests/ui/dca_plan_form.rs",
   "aliasOf": null
  },
  {
@@ -5659,10 +5830,14 @@
   "name": "PortfolioSummary",
   "zh": "组合概览",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/portfolio_summary.rs",
+  "dependencies": [
+   "0098",
+   "0156",
+   "0157"
+  ],
+  "demo": "gallery/demos/PortfolioSummary.tsx",
+  "test": "crates/ely-ui/tests/ui/portfolio_summary.rs",
   "aliasOf": null
  },
  {
@@ -5670,10 +5845,14 @@
   "name": "PositionsTable",
   "zh": "持仓表",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/positions_table.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/PositionsTable.tsx",
+  "test": "crates/ely-ui/tests/ui/positions_table.rs",
   "aliasOf": null
  },
  {
@@ -5681,10 +5860,14 @@
   "name": "AllocationDonut",
   "zh": "资产配置环图",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/allocation_donut.rs",
+  "dependencies": [
+   "0108",
+   "0215",
+   "0229"
+  ],
+  "demo": "gallery/demos/AllocationDonut.tsx",
+  "test": "crates/ely-ui/tests/ui/allocation_donut.rs",
   "aliasOf": null
  },
  {
@@ -5692,10 +5875,16 @@
   "name": "PnlCalendar",
   "zh": "盈亏日历",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/pnl_calendar.rs",
+  "dependencies": [
+   "0002",
+   "0072",
+   "0098",
+   "0108",
+   "0219"
+  ],
+  "demo": "gallery/demos/PnlCalendar.tsx",
+  "test": "crates/ely-ui/tests/ui/pnl_calendar.rs",
   "aliasOf": null
  },
  {
@@ -5703,10 +5892,16 @@
   "name": "EquityCurve",
   "zh": "净值曲线",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/equity_curve.rs",
+  "dependencies": [
+   "0033",
+   "0070",
+   "0098",
+   "0108",
+   "0211"
+  ],
+  "demo": "gallery/demos/EquityCurve.tsx",
+  "test": "crates/ely-ui/tests/ui/equity_curve.rs",
   "aliasOf": null
  },
  {
@@ -5714,10 +5909,16 @@
   "name": "HoldingDetailCard",
   "zh": "持仓详情卡",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/holding_detail_card.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0109",
+   "0148",
+   "0156"
+  ],
+  "demo": "gallery/demos/HoldingDetailCard.tsx",
+  "test": "crates/ely-ui/tests/ui/holding_detail_card.rs",
   "aliasOf": null
  },
  {
@@ -5725,10 +5926,15 @@
   "name": "CostBasisPanel",
   "zh": "成本价面板",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/cost_basis_panel.rs",
+  "dependencies": [
+   "0031",
+   "0051",
+   "0108",
+   "0148"
+  ],
+  "demo": "gallery/demos/CostBasisPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/cost_basis_panel.rs",
   "aliasOf": null
  },
  {
@@ -5736,10 +5942,14 @@
   "name": "DividendSchedule",
   "zh": "分红日程",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/dividend_schedule.rs",
+  "dependencies": [
+   "0108",
+   "0151",
+   "0210"
+  ],
+  "demo": "gallery/demos/DividendSchedule.tsx",
+  "test": "crates/ely-ui/tests/ui/dividend_schedule.rs",
   "aliasOf": null
  },
  {
@@ -5747,10 +5957,17 @@
   "name": "CashBalanceCard",
   "zh": "现金余额卡",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/cash_balance_card.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0070",
+   "0098",
+   "0109",
+   "0148"
+  ],
+  "demo": "gallery/demos/CashBalanceCard.tsx",
+  "test": "crates/ely-ui/tests/ui/cash_balance_card.rs",
   "aliasOf": null
  },
  {
@@ -5758,10 +5975,14 @@
   "name": "AssetClassBreakdown",
   "zh": "资产类别拆分",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/asset_class_breakdown.rs",
+  "dependencies": [
+   "0108",
+   "0148",
+   "0213"
+  ],
+  "demo": "gallery/demos/AssetClassBreakdown.tsx",
+  "test": "crates/ely-ui/tests/ui/asset_class_breakdown.rs",
   "aliasOf": null
  },
  {
@@ -5769,10 +5990,15 @@
   "name": "BenchmarkCompare",
   "zh": "基准对比",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/benchmark_compare.rs",
+  "dependencies": [
+   "0108",
+   "0157",
+   "0170",
+   "0211"
+  ],
+  "demo": "gallery/demos/BenchmarkCompare.tsx",
+  "test": "crates/ely-ui/tests/ui/benchmark_compare.rs",
   "aliasOf": null
  },
  {
@@ -5780,10 +6006,19 @@
   "name": "RebalancePanel",
   "zh": "再平衡面板",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/rebalance_panel.rs",
+  "dependencies": [
+   "0001",
+   "0051",
+   "0059",
+   "0072",
+   "0098",
+   "0108",
+   "0141",
+   "0196"
+  ],
+  "demo": "gallery/demos/RebalancePanel.tsx",
+  "test": "crates/ely-ui/tests/ui/rebalance_panel.rs",
   "aliasOf": null
  },
  {
@@ -5791,10 +6026,15 @@
   "name": "TaxLotTable",
   "zh": "税批次表",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/tax_lot_table.rs",
+  "dependencies": [
+   "0070",
+   "0073",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/TaxLotTable.tsx",
+  "test": "crates/ely-ui/tests/ui/tax_lot_table.rs",
   "aliasOf": null
  },
  {
@@ -5802,10 +6042,17 @@
   "name": "RealizedGainsReport",
   "zh": "已实现收益报表",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/realized_gains_report.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0098",
+   "0108",
+   "0157",
+   "0213"
+  ],
+  "demo": "gallery/demos/RealizedGainsReport.tsx",
+  "test": "crates/ely-ui/tests/ui/realized_gains_report.rs",
   "aliasOf": null
  },
  {
@@ -5813,10 +6060,15 @@
   "name": "MultiAccountSwitcher",
   "zh": "多账户切换",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/multi_account_switcher.rs",
+  "dependencies": [
+   "0072",
+   "0073",
+   "0098",
+   "0170"
+  ],
+  "demo": "gallery/demos/MultiAccountSwitcher.tsx",
+  "test": "crates/ely-ui/tests/ui/multi_account_switcher.rs",
   "aliasOf": null
  },
  {
@@ -5824,10 +6076,16 @@
   "name": "CurrencyExposure",
   "zh": "货币敞口",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/currency_exposure.rs",
+  "dependencies": [
+   "0078",
+   "0098",
+   "0108",
+   "0148",
+   "0213"
+  ],
+  "demo": "gallery/demos/CurrencyExposure.tsx",
+  "test": "crates/ely-ui/tests/ui/currency_exposure.rs",
   "aliasOf": null
  },
  {
@@ -5835,10 +6093,13 @@
   "name": "PerformanceAttribution",
   "zh": "业绩归因",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/performance_attribution.rs",
+  "dependencies": [
+   "0108",
+   "0145"
+  ],
+  "demo": "gallery/demos/PerformanceAttribution.tsx",
+  "test": "crates/ely-ui/tests/ui/performance_attribution.rs",
   "aliasOf": null
  },
  {
@@ -5846,10 +6107,16 @@
   "name": "DrawdownChart",
   "zh": "回撤图",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/drawdown_chart.rs",
+  "dependencies": [
+   "0070",
+   "0072",
+   "0098",
+   "0108",
+   "0211"
+  ],
+  "demo": "gallery/demos/DrawdownChart.tsx",
+  "test": "crates/ely-ui/tests/ui/drawdown_chart.rs",
   "aliasOf": null
  },
  {
@@ -5857,10 +6124,16 @@
   "name": "GoalProgressCard",
   "zh": "投资目标进度",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/goal_progress_card.rs",
+  "dependencies": [
+   "0001",
+   "0078",
+   "0098",
+   "0109",
+   "0148"
+  ],
+  "demo": "gallery/demos/GoalProgressCard.tsx",
+  "test": "crates/ely-ui/tests/ui/goal_progress_card.rs",
   "aliasOf": null
  },
  {
@@ -5868,10 +6141,15 @@
   "name": "CompanyProfileCard",
   "zh": "公司概况卡",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/company_profile_card.rs",
+  "dependencies": [
+   "0066",
+   "0068",
+   "0109",
+   "0148"
+  ],
+  "demo": "gallery/demos/CompanyProfileCard.tsx",
+  "test": "crates/ely-ui/tests/ui/company_profile_card.rs",
   "aliasOf": null
  },
  {
@@ -5879,10 +6157,15 @@
   "name": "FinancialStatements",
   "zh": "财务报表",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/financial_statements.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0141",
+   "0166"
+  ],
+  "demo": "gallery/demos/FinancialStatements.tsx",
+  "test": "crates/ely-ui/tests/ui/financial_statements.rs",
   "aliasOf": null
  },
  {
@@ -5890,10 +6173,14 @@
   "name": "EarningsCalendar",
   "zh": "财报日历",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/earnings_calendar.rs",
+  "dependencies": [
+   "0046",
+   "0098",
+   "0208"
+  ],
+  "demo": "gallery/demos/EarningsCalendar.tsx",
+  "test": "crates/ely-ui/tests/ui/earnings_calendar.rs",
   "aliasOf": null
  },
  {
@@ -5901,10 +6188,14 @@
   "name": "EarningsSurpriseChart",
   "zh": "财报超预期图",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/earnings_surprise_chart.rs",
+  "dependencies": [
+   "0108",
+   "0157",
+   "0217"
+  ],
+  "demo": "gallery/demos/EarningsSurpriseChart.tsx",
+  "test": "crates/ely-ui/tests/ui/earnings_surprise_chart.rs",
   "aliasOf": null
  },
  {
@@ -5912,10 +6203,15 @@
   "name": "AnalystRatingBar",
   "zh": "分析师评级条",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/analyst_rating_bar.rs",
+  "dependencies": [
+   "0059",
+   "0073",
+   "0098",
+   "0213"
+  ],
+  "demo": "gallery/demos/AnalystRatingBar.tsx",
+  "test": "crates/ely-ui/tests/ui/analyst_rating_bar.rs",
   "aliasOf": null
  },
  {
@@ -5923,10 +6219,14 @@
   "name": "PriceTargetRange",
   "zh": "目标价区间",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/price_target_range.rs",
+  "dependencies": [
+   "0051",
+   "0070",
+   "0098"
+  ],
+  "demo": "gallery/demos/PriceTargetRange.tsx",
+  "test": "crates/ely-ui/tests/ui/price_target_range.rs",
   "aliasOf": null
  },
  {
@@ -5934,10 +6234,14 @@
   "name": "ValuationMetrics",
   "zh": "估值指标",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/valuation_metrics.rs",
+  "dependencies": [
+   "0108",
+   "0148",
+   "0220"
+  ],
+  "demo": "gallery/demos/ValuationMetrics.tsx",
+  "test": "crates/ely-ui/tests/ui/valuation_metrics.rs",
   "aliasOf": null
  },
  {
@@ -5945,10 +6249,12 @@
   "name": "PeerComparisonTable",
   "zh": "同业对比表",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/peer_comparison_table.rs",
+  "dependencies": [
+   "0158"
+  ],
+  "demo": "gallery/demos/PeerComparisonTable.tsx",
+  "test": "crates/ely-ui/tests/ui/peer_comparison_table.rs",
   "aliasOf": null
  },
  {
@@ -5956,10 +6262,14 @@
   "name": "NewsFeedPanel",
   "zh": "资讯流面板",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/news_feed_panel.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0152"
+  ],
+  "demo": "gallery/demos/NewsFeedPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/news_feed_panel.rs",
   "aliasOf": null
  },
  {
@@ -5967,10 +6277,14 @@
   "name": "FilingsList",
   "zh": "公告列表",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/filings_list.rs",
+  "dependencies": [
+   "0034",
+   "0098",
+   "0247"
+  ],
+  "demo": "gallery/demos/FilingsList.tsx",
+  "test": "crates/ely-ui/tests/ui/filings_list.rs",
   "aliasOf": null
  },
  {
@@ -5978,10 +6292,15 @@
   "name": "InsiderTradesTable",
   "zh": "内部人交易表",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/insider_trades_table.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0157",
+   "0221"
+  ],
+  "demo": "gallery/demos/InsiderTradesTable.tsx",
+  "test": "crates/ely-ui/tests/ui/insider_trades_table.rs",
   "aliasOf": null
  },
  {
@@ -5989,10 +6308,14 @@
   "name": "InstitutionalHoldings",
   "zh": "机构持仓",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/institutional_holdings.rs",
+  "dependencies": [
+   "0108",
+   "0141",
+   "0215"
+  ],
+  "demo": "gallery/demos/InstitutionalHoldings.tsx",
+  "test": "crates/ely-ui/tests/ui/institutional_holdings.rs",
   "aliasOf": null
  },
  {
@@ -6000,10 +6323,14 @@
   "name": "StockScreener",
   "zh": "选股器",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/stock_screener.rs",
+  "dependencies": [
+   "0098",
+   "0135",
+   "0141"
+  ],
+  "demo": "gallery/demos/StockScreener.tsx",
+  "test": "crates/ely-ui/tests/ui/stock_screener.rs",
   "aliasOf": null
  },
  {
@@ -6011,10 +6338,15 @@
   "name": "BacktestReport",
   "zh": "回测报告",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/backtest_report.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0211",
+   "0219"
+  ],
+  "demo": "gallery/demos/BacktestReport.tsx",
+  "test": "crates/ely-ui/tests/ui/backtest_report.rs",
   "aliasOf": null
  },
  {
@@ -6022,10 +6354,13 @@
   "name": "CorrelationMatrix",
   "zh": "相关性矩阵",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/correlation_matrix.rs",
+  "dependencies": [
+   "0108",
+   "0219"
+  ],
+  "demo": "gallery/demos/CorrelationMatrix.tsx",
+  "test": "crates/ely-ui/tests/ui/correlation_matrix.rs",
   "aliasOf": null
  },
  {
@@ -6033,10 +6368,14 @@
   "name": "EconomicCalendar",
   "zh": "经济日历",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/economic_calendar.rs",
+  "dependencies": [
+   "0034",
+   "0098",
+   "0206"
+  ],
+  "demo": "gallery/demos/EconomicCalendar.tsx",
+  "test": "crates/ely-ui/tests/ui/economic_calendar.rs",
   "aliasOf": null
  },
  {
@@ -6044,10 +6383,16 @@
   "name": "YieldCurveChart",
   "zh": "收益率曲线",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/yield_curve_chart.rs",
+  "dependencies": [
+   "0073",
+   "0098",
+   "0108",
+   "0157",
+   "0211"
+  ],
+  "demo": "gallery/demos/YieldCurveChart.tsx",
+  "test": "crates/ely-ui/tests/ui/yield_curve_chart.rs",
   "aliasOf": null
  },
  {
@@ -6055,10 +6400,15 @@
   "name": "SentimentGauge",
   "zh": "情绪指标",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/sentiment_gauge.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0221",
+   "0324"
+  ],
+  "demo": "gallery/demos/SentimentGauge.tsx",
+  "test": "crates/ely-ui/tests/ui/sentiment_gauge.rs",
   "aliasOf": null
  },
  {
@@ -6066,10 +6416,16 @@
   "name": "ResearchNoteCard",
   "zh": "研报卡片",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/research_note_card.rs",
+  "dependencies": [
+   "0067",
+   "0073",
+   "0074",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/ResearchNoteCard.tsx",
+  "test": "crates/ely-ui/tests/ui/research_note_card.rs",
   "aliasOf": null
  },
  {
@@ -6077,10 +6433,16 @@
   "name": "RiskDashboardHeader",
   "zh": "风险总览头",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/risk_dashboard_header.rs",
+  "dependencies": [
+   "0060",
+   "0073",
+   "0085",
+   "0098",
+   "0157"
+  ],
+  "demo": "gallery/demos/RiskDashboardHeader.tsx",
+  "test": "crates/ely-ui/tests/ui/risk_dashboard_header.rs",
   "aliasOf": null
  },
  {
@@ -6088,10 +6450,16 @@
   "name": "VarPanel",
   "zh": "VaR 面板",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/var_panel.rs",
+  "dependencies": [
+   "0033",
+   "0070",
+   "0098",
+   "0108",
+   "0213"
+  ],
+  "demo": "gallery/demos/VarPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/var_panel.rs",
   "aliasOf": null
  },
  {
@@ -6099,10 +6467,15 @@
   "name": "ExposureLimitBar",
   "zh": "敞口限额条",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/exposure_limit_bar.rs",
+  "dependencies": [
+   "0077",
+   "0085",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/ExposureLimitBar.tsx",
+  "test": "crates/ely-ui/tests/ui/exposure_limit_bar.rs",
   "aliasOf": null
  },
  {
@@ -6110,10 +6483,15 @@
   "name": "MarginCallAlert",
   "zh": "追保警告",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/margin_call_alert.rs",
+  "dependencies": [
+   "0081",
+   "0098",
+   "0148",
+   "0210"
+  ],
+  "demo": "gallery/demos/MarginCallAlert.tsx",
+  "test": "crates/ely-ui/tests/ui/margin_call_alert.rs",
   "aliasOf": null
  },
  {
@@ -6121,10 +6499,14 @@
   "name": "StressTestTable",
   "zh": "压力测试表",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/stress_test_table.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0213"
+  ],
+  "demo": "gallery/demos/StressTestTable.tsx",
+  "test": "crates/ely-ui/tests/ui/stress_test_table.rs",
   "aliasOf": null
  },
  {
@@ -6132,10 +6514,14 @@
   "name": "GreeksPanel",
   "zh": "希腊值面板",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/greeks_panel.rs",
+  "dependencies": [
+   "0108",
+   "0211",
+   "0330"
+  ],
+  "demo": "gallery/demos/GreeksPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/greeks_panel.rs",
   "aliasOf": null
  },
  {
@@ -6143,10 +6529,14 @@
   "name": "ConcentrationWarning",
   "zh": "集中度预警",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/concentration_warning.rs",
+  "dependencies": [
+   "0098",
+   "0192",
+   "0225"
+  ],
+  "demo": "gallery/demos/ConcentrationWarning.tsx",
+  "test": "crates/ely-ui/tests/ui/concentration_warning.rs",
   "aliasOf": null
  },
  {
@@ -6154,10 +6544,15 @@
   "name": "KycStatusCard",
   "zh": "KYC 状态卡",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/kyc_status_card.rs",
+  "dependencies": [
+   "0001",
+   "0073",
+   "0109",
+   "0118"
+  ],
+  "demo": "gallery/demos/KycStatusCard.tsx",
+  "test": "crates/ely-ui/tests/ui/kyc_status_card.rs",
   "aliasOf": null
  },
  {
@@ -6165,10 +6560,15 @@
   "name": "SuitabilityQuiz",
   "zh": "适当性测评",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/suitability_quiz.rs",
+  "dependencies": [
+   "0001",
+   "0077",
+   "0098",
+   "0139"
+  ],
+  "demo": "gallery/demos/SuitabilityQuiz.tsx",
+  "test": "crates/ely-ui/tests/ui/suitability_quiz.rs",
   "aliasOf": null
  },
  {
@@ -6176,10 +6576,15 @@
   "name": "TradeSurveillanceList",
   "zh": "交易监控列表",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/trade_surveillance_list.rs",
+  "dependencies": [
+   "0034",
+   "0073",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/TradeSurveillanceList.tsx",
+  "test": "crates/ely-ui/tests/ui/trade_surveillance_list.rs",
   "aliasOf": null
  },
  {
@@ -6187,10 +6592,12 @@
   "name": "AuditTrailTable",
   "zh": "审计轨迹表",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/audit_trail_table.rs",
+  "dependencies": [
+   "0279"
+  ],
+  "demo": "gallery/demos/AuditTrailTable.tsx",
+  "test": "crates/ely-ui/tests/ui/audit_trail_table.rs",
   "aliasOf": null
  },
  {
@@ -6198,10 +6605,15 @@
   "name": "RestrictedListBadge",
   "zh": "限制名单标记",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/restricted_list_badge.rs",
+  "dependencies": [
+   "0073",
+   "0080",
+   "0090",
+   "0098"
+  ],
+  "demo": "gallery/demos/RestrictedListBadge.tsx",
+  "test": "crates/ely-ui/tests/ui/restricted_list_badge.rs",
   "aliasOf": null
  },
  {
@@ -6209,10 +6621,14 @@
   "name": "ComplianceAttestation",
   "zh": "合规声明",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/compliance_attestation.rs",
+  "dependencies": [
+   "0098",
+   "0138",
+   "0140"
+  ],
+  "demo": "gallery/demos/ComplianceAttestation.tsx",
+  "test": "crates/ely-ui/tests/ui/compliance_attestation.rs",
   "aliasOf": null
  },
  {
@@ -6220,10 +6636,18 @@
   "name": "RiskDisclosureSheet",
   "zh": "风险揭示书",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/risk_disclosure_sheet.rs",
+  "dependencies": [
+   "0001",
+   "0041",
+   "0059",
+   "0060",
+   "0098",
+   "0106",
+   "0108"
+  ],
+  "demo": "gallery/demos/RiskDisclosureSheet.tsx",
+  "test": "crates/ely-ui/tests/ui/risk_disclosure_sheet.rs",
   "aliasOf": null
  },
  {
@@ -6231,10 +6655,12 @@
   "name": "LimitBreachLog",
   "zh": "限额突破日志",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/limit_breach_log.rs",
+  "dependencies": [
+   "0161"
+  ],
+  "demo": "gallery/demos/LimitBreachLog.tsx",
+  "test": "crates/ely-ui/tests/ui/limit_breach_log.rs",
   "aliasOf": null
  },
  {
@@ -6242,10 +6668,16 @@
   "name": "CounterpartyRiskCard",
   "zh": "对手方风险卡",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/counterparty_risk_card.rs",
+  "dependencies": [
+   "0098",
+   "0109",
+   "0148",
+   "0221",
+   "0228"
+  ],
+  "demo": "gallery/demos/CounterpartyRiskCard.tsx",
+  "test": "crates/ely-ui/tests/ui/counterparty_risk_card.rs",
   "aliasOf": null
  },
  {
@@ -6253,10 +6685,15 @@
   "name": "LiquidityRiskPanel",
   "zh": "流动性风险面板",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/liquidity_risk_panel.rs",
+  "dependencies": [
+   "0078",
+   "0098",
+   "0108",
+   "0213"
+  ],
+  "demo": "gallery/demos/LiquidityRiskPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/liquidity_risk_panel.rs",
   "aliasOf": null
  },
  {
@@ -6264,10 +6701,15 @@
   "name": "ScenarioSimulator",
   "zh": "情景模拟器",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/scenario_simulator.rs",
+  "dependencies": [
+   "0051",
+   "0070",
+   "0108",
+   "0213"
+  ],
+  "demo": "gallery/demos/ScenarioSimulator.tsx",
+  "test": "crates/ely-ui/tests/ui/scenario_simulator.rs",
   "aliasOf": null
  },
  {
@@ -6275,10 +6717,18 @@
   "name": "KillSwitchPanel",
   "zh": "紧急停止交易面板",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/kill_switch_panel.rs",
+  "dependencies": [
+   "0001",
+   "0009",
+   "0043",
+   "0059",
+   "0085",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/KillSwitchPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/kill_switch_panel.rs",
   "aliasOf": null
  },
  {
@@ -6286,10 +6736,17 @@
   "name": "AccountOverviewHeader",
   "zh": "账户总览头",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/account_overview_header.rs",
+  "dependencies": [
+   "0002",
+   "0060",
+   "0073",
+   "0088",
+   "0098",
+   "0157"
+  ],
+  "demo": "gallery/demos/AccountOverviewHeader.tsx",
+  "test": "crates/ely-ui/tests/ui/account_overview_header.rs",
   "aliasOf": null
  },
  {
@@ -6297,10 +6754,16 @@
   "name": "FundTransferForm",
   "zh": "出入金表单",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/fund_transfer_form.rs",
+  "dependencies": [
+   "0027",
+   "0033",
+   "0049",
+   "0121",
+   "0148"
+  ],
+  "demo": "gallery/demos/FundTransferForm.tsx",
+  "test": "crates/ely-ui/tests/ui/fund_transfer_form.rs",
   "aliasOf": null
  },
  {
@@ -6308,21 +6771,32 @@
   "name": "DepositMethodPicker",
   "zh": "入金方式选择",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-finance/src/order_type_selector.rs",
+  "dependencies": [
+   "0031"
+  ],
+  "demo": "gallery/demos/OrderTypeSelector.tsx",
+  "test": "crates/ely-ui/tests/ui/order_type_selector.rs",
+  "aliasOf": {
+   "number": "0382",
+   "name": "OrderTypeSelector",
+   "variant": "deposit"
+  }
  },
  {
   "number": "0459",
   "name": "WithdrawalStatus",
   "zh": "出金状态",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/withdrawal_status.rs",
+  "dependencies": [
+   "0108",
+   "0118",
+   "0148",
+   "0197"
+  ],
+  "demo": "gallery/demos/WithdrawalStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/withdrawal_status.rs",
   "aliasOf": null
  },
  {
@@ -6330,10 +6804,16 @@
   "name": "PriceAlertForm",
   "zh": "价格提醒表单",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/price_alert_form.rs",
+  "dependencies": [
+   "0033",
+   "0034",
+   "0043",
+   "0049",
+   "0121"
+  ],
+  "demo": "gallery/demos/PriceAlertForm.tsx",
+  "test": "crates/ely-ui/tests/ui/price_alert_form.rs",
   "aliasOf": null
  },
  {
@@ -6341,10 +6821,12 @@
   "name": "AlertList",
   "zh": "提醒列表",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/alert_list.rs",
+  "dependencies": [
+   "0294"
+  ],
+  "demo": "gallery/demos/AlertList.tsx",
+  "test": "crates/ely-ui/tests/ui/alert_list.rs",
   "aliasOf": null
  },
  {
@@ -6352,10 +6834,14 @@
   "name": "StatementDownloadList",
   "zh": "对账单下载列表",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/statement_download_list.rs",
+  "dependencies": [
+   "0098",
+   "0204",
+   "0247"
+  ],
+  "demo": "gallery/demos/StatementDownloadList.tsx",
+  "test": "crates/ely-ui/tests/ui/statement_download_list.rs",
   "aliasOf": null
  },
  {
@@ -6363,10 +6849,16 @@
   "name": "TaxDocumentsList",
   "zh": "税表列表",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/tax_documents_list.rs",
+  "dependencies": [
+   "0033",
+   "0073",
+   "0098",
+   "0196",
+   "0247"
+  ],
+  "demo": "gallery/demos/TaxDocumentsList.tsx",
+  "test": "crates/ely-ui/tests/ui/tax_documents_list.rs",
   "aliasOf": null
  },
  {
@@ -6374,10 +6866,16 @@
   "name": "BeneficiaryForm",
   "zh": "受益人表单",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/beneficiary_form.rs",
+  "dependencies": [
+   "0013",
+   "0027",
+   "0049",
+   "0121",
+   "0200"
+  ],
+  "demo": "gallery/demos/BeneficiaryForm.tsx",
+  "test": "crates/ely-ui/tests/ui/beneficiary_form.rs",
   "aliasOf": null
  },
  {
@@ -6385,10 +6883,14 @@
   "name": "TradingPermissionsCard",
   "zh": "交易权限卡",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/trading_permissions_card.rs",
+  "dependencies": [
+   "0001",
+   "0042",
+   "0109"
+  ],
+  "demo": "gallery/demos/TradingPermissionsCard.tsx",
+  "test": "crates/ely-ui/tests/ui/trading_permissions_card.rs",
   "aliasOf": null
  },
  {
@@ -6396,10 +6898,15 @@
   "name": "SubscriptionTierCard",
   "zh": "行情订阅卡",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/subscription_tier_card.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0033",
+   "0108"
+  ],
+  "demo": "gallery/demos/SubscriptionTierCard.tsx",
+  "test": "crates/ely-ui/tests/ui/subscription_tier_card.rs",
   "aliasOf": null
  },
  {
@@ -6407,10 +6914,17 @@
   "name": "TwoFactorPrompt",
   "zh": "二次验证提示",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/two_factor_prompt.rs",
+  "dependencies": [
+   "0001",
+   "0020",
+   "0059",
+   "0098",
+   "0181",
+   "0210"
+  ],
+  "demo": "gallery/demos/TwoFactorPrompt.tsx",
+  "test": "crates/ely-ui/tests/ui/two_factor_prompt.rs",
   "aliasOf": null
  },
  {
@@ -6418,10 +6932,14 @@
   "name": "DeviceSessionsList",
   "zh": "登录设备列表",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/device_sessions_list.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0197"
+  ],
+  "demo": "gallery/demos/DeviceSessionsList.tsx",
+  "test": "crates/ely-ui/tests/ui/device_sessions_list.rs",
   "aliasOf": null
  },
  {
@@ -6429,10 +6947,14 @@
   "name": "MarketDataAgreement",
   "zh": "行情协议签署",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/market_data_agreement.rs",
+  "dependencies": [
+   "0031",
+   "0098",
+   "0140"
+  ],
+  "demo": "gallery/demos/MarketDataAgreement.tsx",
+  "test": "crates/ely-ui/tests/ui/market_data_agreement.rs",
   "aliasOf": null
  },
  {
@@ -6440,10 +6962,17 @@
   "name": "InviteRewardCard",
   "zh": "邀请奖励卡",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/invite_reward_card.rs",
+  "dependencies": [
+   "0001",
+   "0008",
+   "0094",
+   "0098",
+   "0109",
+   "0157"
+  ],
+  "demo": "gallery/demos/InviteRewardCard.tsx",
+  "test": "crates/ely-ui/tests/ui/invite_reward_card.rs",
   "aliasOf": null
  },
  {
@@ -6451,10 +6980,16 @@
   "name": "SupportTicketForm",
   "zh": "客服工单表单",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/support_ticket_form.rs",
+  "dependencies": [
+   "0013",
+   "0014",
+   "0027",
+   "0121",
+   "0245"
+  ],
+  "demo": "gallery/demos/SupportTicketForm.tsx",
+  "test": "crates/ely-ui/tests/ui/support_ticket_form.rs",
   "aliasOf": null
  },
  {
@@ -6462,10 +6997,16 @@
   "name": "NotificationPreferences",
   "zh": "通知偏好",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/notification_preferences.rs",
+  "dependencies": [
+   "0043",
+   "0059",
+   "0098",
+   "0108",
+   "0202"
+  ],
+  "demo": "gallery/demos/NotificationPreferences.tsx",
+  "test": "crates/ely-ui/tests/ui/notification_preferences.rs",
   "aliasOf": null
  },
  {
@@ -6473,10 +7014,16 @@
   "name": "LanguageRegionSettings",
   "zh": "语言地区设置",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/language_region_settings.rs",
+  "dependencies": [
+   "0027",
+   "0033",
+   "0108",
+   "0196",
+   "0209"
+  ],
+  "demo": "gallery/demos/LanguageRegionSettings.tsx",
+  "test": "crates/ely-ui/tests/ui/language_region_settings.rs",
   "aliasOf": null
  },
  {
@@ -6484,10 +7031,16 @@
   "name": "AccountClosureFlow",
   "zh": "销户流程",
   "domain": "金融交易",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-finance/src/account_closure_flow.rs",
+  "dependencies": [
+   "0009",
+   "0031",
+   "0098",
+   "0125",
+   "0196"
+  ],
+  "demo": "gallery/demos/AccountClosureFlow.tsx",
+  "test": "crates/ely-ui/tests/ui/account_closure_flow.rs",
   "aliasOf": null
  },
  {

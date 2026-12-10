@@ -1,0 +1,567 @@
+# 金融交易 · 研究分析 0418–0436
+
+[[component]]
+number = "0418"
+name = "CompanyProfileCard"
+doc = "a company at a glance: what it does, folded to three lines, its sector, size and headquarters listed and its site linked."
+props = [
+  "name: SharedString # The company.",
+  "symbol: SharedString # Its ticker.",
+  "about: SharedString # What it does.",
+  "facts: Vec<SharedString> # Sector, industry, employees, headquarters and founded.",
+  "site: SharedString # Its website.",
+  "variant: CompanyProfileCardVariant # Outline or rail card.",
+]
+variants = ["Outline # An outlined card.", "Rail # A card with a side rail."]
+tree = '''
+card().title(props.name).meta(props.symbol)
+  .variant(Prop::bind(move || match props.variant.get() { CompanyProfileCardVariant::Outline => CardVariant::Outline, CompanyProfileCardVariant::Rail => CardVariant::Rail }))
+  truncate().text(props.about).lines(3u32).more(copy::CP_MORE).less(copy::CP_LESS)
+  description_list().title(copy::CP_FACTS).terms(copy::CP_FACT_NAMES.split(" | ").map(SharedString::from).collect::<Vec<_>>()).details(props.facts).variant(DescriptionListVariant::Rows)
+  link().text(props.site).href(props.site).variant(LinkVariant::External)
+'''
+probe = 'company_profile_card().name("Apple").symbol("AAPL").about("Makes phones.").facts(vec!["TECHNOLOGY".into()]).site("apple.com")'
+checks = ["shows text:TECHNOLOGY", "shows text:APPLE.COM"]
+demo = '''
+<CompanyProfileCard name={sample.company} symbol={sample.symbol} about={sample.about} facts={sample.facts} site={sample.site} />
+<CompanyProfileCard name={sample.company} symbol={sample.symbol} about={sample.about} facts={sample.facts} site={sample.site} variant="rail" />
+'''
+
+[[component]]
+number = "0419"
+name = "FinancialStatements"
+doc = "income, balance sheet and cash flow by period: statement on folder tabs, annual or quarterly on a switch, line items in a ledger."
+props = [
+  "periods: Vec<SharedString> # Period labels, newest first.",
+  "statements: Vec<Vec<Vec<SharedString>>> # Per statement, its rows: line item, then one value per period.",
+  "value: u32 # The statement shown.",
+  "variant: FinancialStatementsVariant # Ledger or striped rows.",
+]
+variants = ["Ledger # Ruled ledger rows.", "Striped # Striped rows."]
+events = ["Statement(u32) index # Another statement was shown.", "Basis(u32) index # Annual or quarterly was chosen."]
+body = '''
+let statement = signal(0u32);
+effect(move || statement.set(props.value.get()));
+let basis = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  tabs().label(copy::FS_TITLE).tabs(split(copy::FS_STATEMENTS)).panels(split(copy::FS_PANELS)).current(Prop::bind(move || statement.get())).variant(TabsVariant::Folder)
+    .on_change(move |i: &u32| { statement.set(*i); cx.emit(FinancialStatementsEvent::Statement(*i)); })
+  segmented_control().label(copy::FS_BASIS).items(split(copy::FS_BASES)).value(Prop::bind(move || basis.get())).size(Size::Small)
+    .on_change(move |i: &u32| { basis.set(*i); cx.emit(FinancialStatementsEvent::Basis(*i)); })
+  data_table().label(copy::FS_TITLE).empty(copy::FS_EMPTY)
+    .columns(Prop::bind(move || std::iter::once(SharedString::from(copy::FS_ITEM)).chain(props.periods.get()).collect::<Vec<_>>()))
+    .rows(Prop::bind(move || props.statements.with(|s| s.get(statement.get() as usize).cloned().unwrap_or_default())))
+    .variant(Prop::bind(move || match props.variant.get() { FinancialStatementsVariant::Ledger => DataTableVariant::Ledger, FinancialStatementsVariant::Striped => DataTableVariant::Striped }))
+'''
+probe = 'financial_statements().periods(vec!["FY24".into()]).statements(vec![vec![vec!["REVENUE".into(), "391.0".into()]]]).on_basis(move |i: &u32| said.set(format!("basis {i}").into()))'
+checks = ["shows text:391.0", "press text:@^FS_BASES#1", "shows text:said:basis 1"]
+demo = '''
+<FinancialStatements periods={sample.periods} statements={sample.statements} />
+<FinancialStatements periods={sample.periods} statements={sample.statements} value={1} variant="striped" />
+'''
+
+[[component]]
+number = "0420"
+name = "EarningsCalendar"
+doc = "upcoming earnings on an agenda by day, before or after the bell on each, a chip keeping only the watchlist's."
+props = [
+  "reports: Vec<Vec<SharedString>> # Each report: its date (`2026-04-22`), from and to (`HH:MM`), company and timing.",
+  "watched: Vec<u32> # The reports on the watchlist.",
+  "variant: EarningsCalendarVariant # Ruled or compact agenda.",
+]
+variants = ["Ruled # A ruled agenda.", "Compact # A compact agenda."]
+events = ["Select(u32) index # A report was opened."]
+body = '''
+let mine = signal(false);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let shown = move || props.reports.with(|r| (0..r.len()).filter(|i| !mine.get() || props.watched.with(|w| w.contains(&(*i as u32)))).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  toggle_chip().label(copy::EA_MINE).pressed(Prop::bind(move || mine.get())).size(Size::Small).on_change(move |on: &bool| mine.set(*on))
+  agenda_view().label(copy::EA_TITLE).weekdays(split(copy::EA_WEEKDAYS)).months(split(copy::EA_MONTHS)).today(copy::EA_TODAY).empty(copy::EA_EMPTY)
+    .events(Prop::bind(move || { let at = shown(); props.reports.with(|r| at.iter().map(|i| r[*i].clone()).collect::<Vec<_>>()) }))
+    .variant(Prop::bind(move || match props.variant.get() { EarningsCalendarVariant::Ruled => AgendaViewVariant::Ruled, EarningsCalendarVariant::Compact => AgendaViewVariant::Compact }))
+    .on_select(move |i: &u32| if let Some(at) = shown().get(*i as usize) { cx.emit(EarningsCalendarEvent::Select(*at as u32)) })
+'''
+probe = 'earnings_calendar().reports(vec![vec!["2026-05-01".into(), "16:05".into(), "17:00".into(), "Apple".into(), "AMC".into()], vec!["2026-05-02".into(), "07:00".into(), "08:00".into(), "Nord".into(), "BMO".into()]]).watched(vec![1]).on_select(move |i: &u32| said.set(format!("report {i}").into()))'
+checks = ["shows text:APPLE", "press text:@^EA_MINE", "hides text:APPLE", "press text:NORD", "shows text:said:report 1"]
+demo = '''
+<EarningsCalendar reports={sample.earnings} watched={[0, 2]} />
+<EarningsCalendar reports={sample.earnings} watched={[1]} variant="compact" />
+'''
+
+[[component]]
+number = "0421"
+name = "EarningsSurpriseChart"
+doc = "reported against expected EPS per quarter as paired dots, beats and misses counted on a strip."
+props = [
+  "quarters: Vec<SharedString> # Quarter labels, oldest first.",
+  "estimates: Vec<f64> # Consensus EPS per quarter.",
+  "actuals: Vec<f64> # Reported EPS per quarter.",
+  "variant: EarningsSurpriseChartVariant # Dots or bubbles.",
+]
+variants = ["Scatter # Dots.", "Bubble # Bubbles sized by surprise."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let points = move || { let e = props.estimates.get(); let a = props.actuals.get();
+    e.iter().enumerate().map(|(i, v)| vec![0.0, i as f64, *v, 1.0]).chain(a.iter().enumerate().map(|(i, v)| vec![1.0, i as f64, *v, 1.0 + (v - e.get(i).copied().unwrap_or(*v)).abs() * 10.0])).collect::<Vec<_>>() };
+let beats = move || props.actuals.with(|a| a.iter().zip(props.estimates.get()).filter(|(x, e)| **x >= *e).count());
+'''
+tree = '''
+panel().title(copy::ES_TITLE).variant(PanelVariant::Ruled)
+  scatter_chart().label(copy::ES_TITLE).series(split(copy::ES_SERIES)).points(Prop::bind(points)).units(split(copy::ES_UNITS))
+    .variant(Prop::bind(move || match props.variant.get() { EarningsSurpriseChartVariant::Scatter => ScatterChartVariant::Scatter, EarningsSurpriseChartVariant::Bubble => ScatterChartVariant::Bubble }))
+  kpi_strip().label(copy::ES_RECORD).items(split(copy::ES_RECORD_NAMES))
+    .values(Prop::bind(move || { let n = props.actuals.with(Vec::len); vec![beats().to_string().into(), (n - beats()).to_string().into()] }))
+'''
+probe = 'earnings_surprise_chart().quarters(vec!["Q1".into(), "Q2".into()]).estimates(vec![1.0, 1.1]).actuals(vec![1.2, 1.0])'
+checks = ["shows label:@ES_TITLE"]
+demo = '''
+<EarningsSurpriseChart quarters={sample.quarters} estimates={[1.43, 1.50, 1.35, 2.10, 1.62, 1.58]} actuals={[1.52, 1.53, 1.40, 2.18, 1.65, 1.49]} />
+<EarningsSurpriseChart quarters={sample.quarters} estimates={[1.43, 1.50, 1.35, 2.10, 1.62, 1.58]} actuals={[1.52, 1.53, 1.40, 2.18, 1.65, 1.49]} variant="bubble" />
+'''
+
+[[component]]
+number = "0422"
+name = "AnalystRatingBar"
+doc = "analyst ratings as one stacked bar from strong buy to sell, the consensus on a badge and the count beside."
+props = [
+  "counts: Vec<f64> # Strong buy, buy, hold, sell and strong sell.",
+  "variant: AnalystRatingBarVariant # Stacked or grouped.",
+]
+variants = ["Stacked # One stacked bar.", "Grouped # Bars side by side."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let score = move || props.counts.with(|c| { let n: f64 = c.iter().sum(); if n > 0.0 { c.iter().enumerate().map(|(i, v)| i as f64 * v).sum::<f64>() / n } else { 2.0 } });
+let consensus = move || copy::AR_CONSENSUS.split(" | ").nth(score().round() as usize).unwrap_or_default().to_owned();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    badge().label(Prop::bind(move || SharedString::from(consensus()))).variant(BadgeVariant::Accent)
+    text().text(Prop::bind(move || SharedString::from(copy::AR_COUNT.replace("{n}", &props.counts.with(|c| c.iter().sum::<f64>()).to_string())))).variant(TextVariant::Muted)
+  bar_chart().label(copy::AR_TITLE).series(split(copy::AR_RATINGS)).categories(vec![SharedString::from(copy::AR_TITLE)]).unit(copy::AR_UNIT)
+    .values(Prop::bind(move || vec![props.counts.get()]))
+    .variant(Prop::bind(move || match props.variant.get() { AnalystRatingBarVariant::Stacked => BarChartVariant::Stacked, AnalystRatingBarVariant::Grouped => BarChartVariant::Grouped }))
+'''
+probe = 'analyst_rating_bar().counts(vec![10.0, 12.0, 6.0, 1.0, 1.0])'
+checks = ["shows label:@AR_TITLE"]
+demo = '''
+<AnalystRatingBar counts={[14, 11, 9, 2, 1]} />
+<AnalystRatingBar counts={[2, 5, 18, 6, 3]} variant="grouped" />
+'''
+
+[[component]]
+number = "0423"
+name = "PriceTargetRange"
+doc = "the analysts' low, mean and high targets on one rail with today's price riding it, the implied upside on a readout."
+props = [
+  "targets: Vec<f64> # Low, mean and high price target.",
+  "price: f64 # Today's price.",
+  "size: Size # The rail's size.",
+]
+body = '''
+let at = move |i: usize| props.targets.with(|t| t.get(i).copied().unwrap_or_default());
+let upside = move || if props.price.get() > 0.0 { 100.0 * (at(1) - props.price.get()) / props.price.get() } else { 0.0 };
+'''
+tree = '''
+stack().variant(StackVariant::Column).size(props.size)
+  number_display().label(copy::PR_UPSIDE).value(Prop::bind(upside)).decimals(1u32).unit(copy::PR_PERCENT).variant(NumberDisplayVariant::Delta).size(props.size)
+  slider().label(copy::PR_TITLE).thumbs(copy::PR_THUMBS.split(" | ").map(SharedString::from).collect::<Vec<_>>()).format(copy::PR_FORMAT).variant(SliderVariant::Steps).disabled(true).size(props.size)
+    .value(Prop::bind(move || vec![at(0), props.price.get(), at(1), at(2)]))
+    .range(Prop::bind(move || NumberRange::new(at(0).min(props.price.get()) * 0.95, at(2).max(props.price.get()) * 1.05, 0.01)))
+'''
+probe = 'price_target_range().targets(vec![150.0, 220.0, 260.0]).price(200.0)'
+checks = ["shows label:@PR_UPSIDE +10.0 @PR_PERCENT"]
+demo = '''
+<PriceTargetRange targets={[158, 221.5, 275]} price={189.34} />
+<PriceTargetRange targets={[158, 176, 205]} price={189.34} size="large" />
+'''
+
+[[component]]
+number = "0424"
+name = "ValuationMetrics"
+doc = "valuation multiples against the sector median on a radar, each multiple and its percentile listed."
+props = [
+  "company: Vec<f64> # P/E, forward P/E, P/B, P/S, EV/EBITDA and PEG, normalised 0 to 1.",
+  "sector: Vec<f64> # The sector median, normalised alike.",
+  "figures: Vec<SharedString> # The multiples, as the caller writes them.",
+  "variant: ValuationMetricsVariant # Filled or outlined radar.",
+]
+variants = ["Filled # Filled areas.", "Outline # Outlines."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::VM_TITLE).variant(PanelVariant::Ruled)
+  radar_chart().label(copy::VM_TITLE).axes(split(copy::VM_AXES)).series(split(copy::VM_SERIES))
+    .values(Prop::bind(move || vec![props.company.get(), props.sector.get()]))
+    .variant(Prop::bind(move || match props.variant.get() { ValuationMetricsVariant::Filled => RadarChartVariant::Filled, ValuationMetricsVariant::Outline => RadarChartVariant::Outline }))
+  description_list().title(copy::VM_MULTIPLES).terms(split(copy::VM_AXES)).details(props.figures).variant(DescriptionListVariant::Cells)
+'''
+probe = 'valuation_metrics().company(vec![0.5; 6]).sector(vec![0.4; 6]).figures(vec!["29.4x".into()])'
+checks = ["shows text:29.4x"]
+demo = '''
+<ValuationMetrics company={[0.72, 0.64, 0.9, 0.8, 0.7, 0.55]} sector={[0.5, 0.48, 0.42, 0.45, 0.5, 0.5]} figures={sample.multiples} />
+<ValuationMetrics company={[0.72, 0.64, 0.9, 0.8, 0.7, 0.55]} sector={[0.5, 0.48, 0.42, 0.45, 0.5, 0.5]} figures={sample.multiples} variant="outline" />
+'''
+
+[[component]]
+number = "0425"
+name = "PeerComparisonTable"
+doc = "a company beside its peers metric by metric, the subject column marked; a press focuses another peer."
+props = [
+  "peers: Vec<SharedString> # The subject first, then its peers.",
+  "values: Vec<Vec<SharedString>> # Per metric, one value per company.",
+  "value: u32 # The focused company.",
+  "variant: PeerComparisonTableVariant # Table or columns.",
+]
+variants = ["Table # A table.", "Columns # Side-by-side columns."]
+events = ["Select(u32) index # A peer was focused."]
+tree = '''
+comparison().label(copy::PC2_TITLE).products(props.peers).features(copy::PC2_METRICS.split(" | ").map(SharedString::from).collect::<Vec<_>>()).values(props.values).pick(props.value)
+  .recommended(copy::PC2_SUBJECT)
+  .variant(Prop::bind(move || match props.variant.get() { PeerComparisonTableVariant::Table => ComparisonVariant::Table, PeerComparisonTableVariant::Columns => ComparisonVariant::Columns }))
+  .on_select(move |i: &u32| cx.emit(PeerComparisonTableEvent::Select(*i)))
+'''
+probe = 'peer_comparison_table().peers(vec!["AAPL".into(), "MSFT".into()]).values(vec![vec!["29x".into(), "35x".into()]])'
+checks = ["shows text:MSFT", "shows text:35x"]
+demo = '''
+<PeerComparisonTable peers={sample.peers} values={sample.peer_values} />
+<PeerComparisonTable peers={sample.peers} values={sample.peer_values} value={2} variant="columns" />
+'''
+
+[[component]]
+number = "0426"
+name = "NewsFeedPanel"
+doc = "headlines streaming in by source and time, unread ones counted on the fresh bar; the scope between all and the watchlist."
+props = [
+  "sources: Vec<SharedString> # The source per headline.",
+  "headlines: Vec<SharedString> # Headlines, newest first.",
+  "times: Vec<SharedString> # When each was published.",
+  "unread: u32 # Headlines not yet revealed.",
+  "variant: NewsFeedPanelVariant # Stream or cards.",
+]
+variants = ["Stream # A ruled stream.", "Cards # One card per headline."]
+events = ["Scope(u32) index # All or watchlist was chosen.", "Reveal # The unread were revealed.", "More # Older headlines were asked for."]
+body = '''
+let scope = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::NF_SCOPE).items(copy::NF_SCOPES.split(" | ").map(SharedString::from).collect::<Vec<_>>()).value(Prop::bind(move || scope.get())).size(Size::Small)
+    .on_change(move |i: &u32| { scope.set(*i); cx.emit(NewsFeedPanelEvent::Scope(*i)); })
+  feed().label(copy::NF_TITLE).authors(props.sources).posts(props.headlines).times(props.times).more(copy::NF_MORE).fresh(copy::NF_FRESH).unread(props.unread)
+    .variant(Prop::bind(move || match props.variant.get() { NewsFeedPanelVariant::Stream => FeedVariant::Stream, NewsFeedPanelVariant::Cards => FeedVariant::Cards }))
+    .on_reveal(move || cx.emit(NewsFeedPanelEvent::Reveal))
+    .on_more(move || cx.emit(NewsFeedPanelEvent::More))
+'''
+probe = 'news_feed_panel().sources(vec!["WIRE".into()]).headlines(vec!["Chipmaker beats".into()]).times(vec!["2M".into()]).on_scope(move |i: &u32| said.set(format!("scope {i}").into()))'
+checks = ["shows text:Chipmaker beats", "press text:@^NF_SCOPES#1", "shows text:said:scope 1"]
+demo = '''
+<NewsFeedPanel sources={sample.news_sources} headlines={sample.headlines} times={sample.news_times} unread={3} />
+<NewsFeedPanel sources={sample.news_sources} headlines={sample.headlines} times={sample.news_times} variant="cards" />
+'''
+
+[[component]]
+number = "0427"
+name = "FilingsList"
+doc = "regulatory filings as documents with size and date, the form types filtered on chips; a press opens one."
+props = [
+  "filings: Vec<SharedString> # Form and title per filing.",
+  "sizes: Vec<f64> # Size per filing, in bytes.",
+  "dates: Vec<SharedString> # Filed date per filing.",
+  "variant: FilingsListVariant # Table or compact list.",
+]
+variants = ["Table # A table.", "Compact # A compact list."]
+events = ["Open(u32) index # A filing was opened.", "Forms(Vec<String>) forms # The form filter changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  chip_select().label(copy::FL_FORMS).items(split(copy::FL_FORM_TYPES)).size(Size::Small).on_change(move |f: &Vec<String>| cx.emit(FilingsListEvent::Forms(f.clone())))
+  file_list().label(copy::FL_TITLE).files(props.filings).sizes(props.sizes).modified(props.dates).labels(split(copy::FL_LABELS))
+    .variant(Prop::bind(move || match props.variant.get() { FilingsListVariant::Table => FileListVariant::Table, FilingsListVariant::Compact => FileListVariant::Compact }))
+    .on_open(move |i: &u32| cx.emit(FilingsListEvent::Open(*i)))
+'''
+probe = 'filings_list().filings(vec!["10-K ANNUAL REPORT".into()]).sizes(vec![2.0e6]).dates(vec!["2025-11-01".into()])'
+checks = ["shows text:10-K ANNUAL REPORT"]
+demo = '''
+<FilingsList filings={sample.filings} sizes={[4.2e6, 1.1e6, 3.8e5, 2.4e5]} dates={sample.filing_dates} />
+<FilingsList filings={sample.filings} sizes={[4.2e6, 1.1e6, 3.8e5, 2.4e5]} dates={sample.filing_dates} variant="compact" />
+'''
+
+[[component]]
+number = "0428"
+name = "InsiderTradesTable"
+doc = "insider buys and sells with role, shares and value, the net over six months on a sparkline and in a strip."
+props = [
+  "trades: Vec<Vec<SharedString>> # Date, insider, role, type, shares and value per trade.",
+  "net: Vec<f64> # Net insider shares per month.",
+  "totals: Vec<SharedString> # Buys, sells and net, as the caller writes them.",
+  "variant: InsiderTradesTableVariant # Ledger or striped rows.",
+  "size: Size # The row height.",
+]
+variants = ["Ledger # Ruled ledger rows.", "Striped # Striped rows."]
+events = ["Select(u32) index # A trade was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column).size(props.size)
+  stack().variant(StackVariant::Row).size(props.size)
+    kpi_strip().label(copy::IT_TOTALS).items(split(copy::IT_TOTAL_NAMES)).values(props.totals)
+    sparkline().label(copy::IT_NET).values(props.net).variant(SparklineVariant::Bars).size(props.size)
+  data_table().label(copy::IT_TITLE).columns(split(copy::IT_COLUMNS)).rows(props.trades).empty(copy::IT_EMPTY).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { InsiderTradesTableVariant::Ledger => DataTableVariant::Ledger, InsiderTradesTableVariant::Striped => DataTableVariant::Striped }))
+    .on_select(move |i: &u32| cx.emit(InsiderTradesTableEvent::Select(*i)))
+'''
+probe = 'insider_trades_table().trades(vec![vec!["05-02".into(), "J. DOE".into(), "CFO".into(), "SELL".into(), "10,000".into(), "1.9M".into()]])'
+checks = ["shows text:J. DOE"]
+demo = '''
+<InsiderTradesTable trades={sample.insiders} net={[-12, -4, 3, -20, 8, -2]} totals={sample.insider_totals} />
+<InsiderTradesTable trades={sample.insiders} net={[-12, -4, 3, -20, 8, -2]} totals={sample.insider_totals} variant="striped" size="small" />
+'''
+
+[[component]]
+number = "0429"
+name = "InstitutionalHoldings"
+doc = "who owns the stock: the top holders' shares on a pie, each holder's position and quarter change in a table."
+props = [
+  "holders: Vec<SharedString> # Holder names, largest first.",
+  "shares: Vec<f64> # Percent held per holder.",
+  "rows: Vec<Vec<SharedString>> # Holder, shares, value and change per holder.",
+  "variant: InstitutionalHoldingsVariant # Pie or donut.",
+]
+variants = ["Pie # A pie.", "Donut # A ring."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::IH_TITLE).variant(PanelVariant::Ruled)
+  pie_chart().label(copy::IH_TITLE).slices(props.holders).values(props.shares).unit(copy::IH_UNIT).total(copy::IH_TOTAL)
+    .variant(Prop::bind(move || match props.variant.get() { InstitutionalHoldingsVariant::Pie => PieChartVariant::Pie, InstitutionalHoldingsVariant::Donut => PieChartVariant::Donut }))
+  data_table().label(copy::IH_TABLE).columns(split(copy::IH_COLUMNS)).rows(props.rows).size(Size::Small).variant(DataTableVariant::Outline)
+'''
+probe = 'institutional_holdings().holders(vec!["VANGUARD".into()]).shares(vec![8.4]).rows(vec![vec!["VANGUARD".into(), "1.3B".into(), "$246B".into(), "+0.8%".into()]])'
+checks = ["shows text:$246B"]
+demo = '''
+<InstitutionalHoldings holders={sample.holders} shares={[8.4, 6.7, 3.9, 2.1, 1.8]} rows={sample.holder_rows} />
+<InstitutionalHoldings holders={sample.holders} shares={[8.4, 6.7, 3.9, 2.1, 1.8]} rows={sample.holder_rows} variant="donut" />
+'''
+
+[[component]]
+number = "0430"
+name = "StockScreener"
+doc = "stocks filtered by rules built from fields, comparisons and values, the matches below as they change."
+props = [
+  "results: Vec<Vec<SharedString>> # Symbol, name, price, market cap and P/E per match.",
+  "variant: StockScreenerVariant # Striped or outline rows.",
+  "size: Size # The row height.",
+]
+variants = ["Striped # Striped rows.", "Outline # Outlined rows."]
+events = ["Query(String) query # The rules changed; the query as the builder previews it.", "Select(u32) index # A match was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column).size(props.size)
+  query_builder().title(copy::SS_TITLE).fields(split(copy::SS_FIELDS)).operators(split(copy::SS_OPERATORS)).combinators(split(copy::SS_COMBINATORS))
+    .placeholder(copy::SS_VALUE).add(copy::SS_ADD).remove(copy::SS_REMOVE).preview(copy::SS_PREVIEW)
+    .on_change(move |q: &String| cx.emit(StockScreenerEvent::Query(q.clone())))
+  data_table().label(Prop::bind(move || SharedString::from(copy::SS_MATCHES.replace("{n}", &props.results.with(Vec::len).to_string()))))
+    .columns(split(copy::SS_COLUMNS)).rows(props.results).empty(copy::SS_EMPTY).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { StockScreenerVariant::Striped => DataTableVariant::Striped, StockScreenerVariant::Outline => DataTableVariant::Outline }))
+    .on_select(move |i: &u32| cx.emit(StockScreenerEvent::Select(*i)))
+'''
+probe = 'stock_screener().results(vec![vec!["NVDA".into(), "NVIDIA".into(), "912".into(), "2.2T".into(), "68".into()]])'
+checks = ["shows text:NVIDIA"]
+demo = '''
+<StockScreener results={sample.screener} />
+<StockScreener results={sample.screener} variant="outline" size="small" />
+'''
+
+[[component]]
+number = "0431"
+name = "BacktestReport"
+doc = "a strategy's backtest: headline statistics in a strip, equity against the benchmark and the monthly returns on a heat grid."
+props = [
+  "stats: Vec<SharedString> # CAGR, Sharpe, max drawdown, win rate and trades, as the caller writes them.",
+  "equity: Vec<Vec<f64>> # Strategy and benchmark equity.",
+  "ticks: Vec<SharedString> # Date labels.",
+  "years: Vec<SharedString> # Year labels for the grid.",
+  "monthly: Vec<Vec<f64>> # Per year, twelve monthly returns.",
+  "variant: BacktestReportVariant # Strip or ink statistics.",
+]
+variants = ["Strip # A ruled strip.", "Ink # An inverted strip."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::BT_STATS).items(split(copy::BT_STAT_NAMES)).values(props.stats)
+    .variant(Prop::bind(move || match props.variant.get() { BacktestReportVariant::Strip => KpiStripVariant::Strip, BacktestReportVariant::Ink => KpiStripVariant::Ink }))
+  line_chart().label(copy::BT_EQUITY).series(split(copy::BT_SERIES)).values(props.equity).ticks(props.ticks).unit(copy::BT_UNIT).variant(LineChartVariant::Line)
+  heatmap().label(copy::BT_MONTHLY).rows(props.years).columns(split(copy::BT_MONTHS)).values(props.monthly).legend(split(copy::BT_LEGEND)).variant(HeatmapVariant::Cells)
+'''
+probe = 'backtest_report().stats(vec!["14.2%".into(), "1.31".into()])'
+checks = ["shows text:14.2%", "shows label:@BT_MONTHLY"]
+demo = '''
+<BacktestReport stats={sample.backtest_stats} equity={[[100, 108, 104, 117, 126, 121, 139, 151], [100, 104, 103, 109, 114, 112, 120, 126]]} ticks={sample.backtest_ticks} years={sample.backtest_years} monthly={[[2.1, -1.2, 3.4, 0.8, -0.4, 1.9, 2.2, -2.8, 1.1, 3.0, 0.6, 1.4], [-0.9, 1.8, 2.6, -1.4, 0.3, 2.4, 1.0, 0.7, -1.9, 2.2, 1.5, 0.9]]} />
+<BacktestReport stats={sample.backtest_stats} equity={[[100, 108, 104, 117, 126, 121, 139, 151], [100, 104, 103, 109, 114, 112, 120, 126]]} ticks={sample.backtest_ticks} years={sample.backtest_years} monthly={[[2.1, -1.2, 3.4, 0.8, -0.4, 1.9, 2.2, -2.8, 1.1, 3.0, 0.6, 1.4]]} variant="ink" />
+'''
+
+[[component]]
+number = "0432"
+name = "CorrelationMatrix"
+doc = "pairwise correlations as a shaded matrix with its scale; a press on a cell names the pair."
+props = [
+  "assets: Vec<SharedString> # Asset names, rows and columns alike.",
+  "values: Vec<Vec<f64>> # Correlation per pair, -1 to 1.",
+  "variant: CorrelationMatrixVariant # Cells or dots.",
+]
+variants = ["Cells # Shaded cells.", "Dots # Sized dots."]
+events = ["Select(u32) index # A cell was picked, row-major."]
+tree = '''
+panel().title(copy::CM_TITLE).variant(PanelVariant::Inset)
+  heatmap().label(copy::CM_TITLE).rows(props.assets).columns(props.assets).values(props.values).legend(copy::CM_LEGEND.split(" | ").map(SharedString::from).collect::<Vec<_>>())
+    .variant(Prop::bind(move || match props.variant.get() { CorrelationMatrixVariant::Cells => HeatmapVariant::Cells, CorrelationMatrixVariant::Dots => HeatmapVariant::Dots }))
+    .on_select(move |i: &u32| cx.emit(CorrelationMatrixEvent::Select(*i)))
+'''
+probe = 'correlation_matrix().assets(vec!["SPY".into(), "TLT".into()]).values(vec![vec![1.0, -0.3], vec![-0.3, 1.0]])'
+checks = ["shows label:@CM_TITLE"]
+demo = '''
+<CorrelationMatrix assets={sample.assets} values={[[1, -0.32, 0.12, 0.78, 0.05], [-0.32, 1, 0.41, -0.18, 0.22], [0.12, 0.41, 1, 0.09, 0.6], [0.78, -0.18, 0.09, 1, 0.02], [0.05, 0.22, 0.6, 0.02, 1]]} />
+<CorrelationMatrix assets={sample.assets} values={[[1, -0.32, 0.12, 0.78, 0.05], [-0.32, 1, 0.41, -0.18, 0.22], [0.12, 0.41, 1, 0.09, 0.6], [0.78, -0.18, 0.09, 1, 0.02], [0.05, 0.22, 0.6, 0.02, 1]]} variant="dots" />
+'''
+
+[[component]]
+number = "0433"
+name = "EconomicCalendar"
+doc = "the week's macro releases placed by day and hour, impact levels filtered on chips."
+props = [
+  "start: SharedString # The week's first day, `YYYY-MM-DD`.",
+  "releases: Vec<Vec<SharedString>> # Day index, start, end and title per release.",
+  "variant: EconomicCalendarVariant # Week or day columns.",
+]
+variants = ["Week # Seven columns.", "Day # One day."]
+events = ["Impact(Vec<String>) levels # The impact filter changed.", "Select(u32) index # A release was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  chip_select().label(copy::EV_IMPACT).items(split(copy::EV_LEVELS)).variant(ChipSelectVariant::Accent).size(Size::Small)
+    .on_change(move |l: &Vec<String>| cx.emit(EconomicCalendarEvent::Impact(l.clone())))
+  week_view().label(copy::EV_TITLE).start(props.start).events(props.releases).weekdays(split(copy::EV_WEEKDAYS)).now(copy::EV_NOW)
+    .variant(Prop::bind(move || match props.variant.get() { EconomicCalendarVariant::Week => WeekViewVariant::Week, EconomicCalendarVariant::Day => WeekViewVariant::Day }))
+    .on_select(move |i: &u32| cx.emit(EconomicCalendarEvent::Select(*i)))
+'''
+probe = 'economic_calendar().start("2026-05-04").releases(vec![vec!["0".into(), "08:30".into(), "09:00".into(), "CPI".into()]])'
+checks = ["shows label:@EV_IMPACT"]
+demo = '''
+<EconomicCalendar start={sample.week_start} releases={sample.releases} />
+<EconomicCalendar start={sample.week_start} releases={sample.releases} variant="day" />
+'''
+
+[[component]]
+number = "0434"
+name = "YieldCurveChart"
+doc = "treasury yields across maturities today, a month and a year ago, the 2s10s and 3m10y spreads on a strip, inversion flagged."
+props = [
+  "maturities: Vec<SharedString> # Maturity labels, short to long.",
+  "curves: Vec<Vec<f64>> # Today, one month ago and one year ago.",
+  "variant: YieldCurveChartVariant # Line or area.",
+]
+variants = ["Line # Lines.", "Area # Today filled."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let today = move |m: &str| props.maturities.with(|ms| ms.iter().position(|x| x.as_str() == m)).and_then(|i| props.curves.with(|c| c.first().and_then(|t| t.get(i).copied()))).unwrap_or_default();
+let spread = move |a: &str, b: &str| (today(b) - today(a)) * 100.0;
+let inverted = move || spread(copy::YC_2Y, copy::YC_10Y) < 0.0;
+'''
+tree = '''
+panel().title(copy::YC_TITLE).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Row)
+    kpi_strip().label(copy::YC_SPREADS).items(split(copy::YC_SPREAD_NAMES))
+      .values(Prop::bind(move || vec![format!("{:+.0}", spread(copy::YC_2Y, copy::YC_10Y)).into(), format!("{:+.0}", spread(copy::YC_3M, copy::YC_10Y)).into()]))
+    badge().label(Prop::bind(move || SharedString::from(if inverted() { copy::YC_INVERTED } else { copy::YC_NORMAL }))).variant(Prop::bind(move || if inverted() { BadgeVariant::Live } else { BadgeVariant::Outline }))
+  line_chart().label(copy::YC_TITLE).series(split(copy::YC_SERIES)).values(props.curves).ticks(props.maturities).unit(copy::YC_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { YieldCurveChartVariant::Line => LineChartVariant::Line, YieldCurveChartVariant::Area => LineChartVariant::Area }))
+'''
+probe = 'yield_curve_chart().maturities(vec!["3M".into(), "2Y".into(), "10Y".into()]).curves(vec![vec![5.3, 4.8, 4.3]])'
+checks = ["shows text:-50"]
+demo = '''
+<YieldCurveChart maturities={sample.maturities} curves={[[5.31, 5.12, 4.81, 4.52, 4.38, 4.31, 4.33, 4.51], [5.28, 5.05, 4.70, 4.41, 4.29, 4.25, 4.30, 4.49], [5.45, 5.30, 4.95, 4.30, 4.02, 3.88, 3.81, 3.95]]} />
+<YieldCurveChart maturities={sample.maturities} curves={[[5.31, 5.12, 4.81, 4.52, 4.38, 4.31, 4.33, 4.51], [5.28, 5.05, 4.70, 4.41, 4.29, 4.25, 4.30, 4.49]]} variant="area" />
+'''
+
+[[component]]
+number = "0435"
+name = "SentimentGauge"
+doc = "market sentiment from extreme fear to extreme greed on a swinging needle, its reading named and its last month drawn beside."
+props = [
+  "value: f32 # The reading, 0 to 100.",
+  "history: Vec<f64> # Daily readings over the last month.",
+  "variant: SentimentGaugeVariant # Panel or ink gauge.",
+  "size: Size # The gauge's size.",
+]
+variants = ["Panel # A panel gauge.", "Ink # An inverted gauge."]
+body = '''
+let zone = move || copy::SG_ZONES.split(" | ").nth(((props.value.get() / 20.0).floor() as usize).min(4)).unwrap_or_default().to_owned();
+'''
+tree = '''
+stack().variant(StackVariant::Row).size(props.size)
+  analog_gauge().label(copy::SG_TITLE).value(props.value).min(0.0).max(100.0).labels(copy::SG_SCALE.split(" | ").map(SharedString::from).collect::<Vec<_>>()).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { SentimentGaugeVariant::Panel => AnalogGaugeVariant::Panel, SentimentGaugeVariant::Ink => AnalogGaugeVariant::Ink }))
+  stack().variant(StackVariant::Column).size(props.size)
+    heading().text(Prop::bind(move || SharedString::from(zone()))).variant(HeadingVariant::Title)
+    sparkline().label(copy::SG_HISTORY).values(props.history).size(props.size)
+'''
+probe = 'sentiment_gauge().value(72.0).history(vec![50.0, 60.0, 72.0])'
+checks = ["shows label:@SG_TITLE 72.0 @SG_SCALE#0", "shows text:@SG_ZONES#3"]
+demo = '''
+<SentimentGauge value={72} history={[44, 48, 51, 57, 55, 61, 66, 70, 72]} />
+<SentimentGauge value={18} history={[40, 36, 31, 28, 22, 19, 18]} variant="ink" size="small" />
+'''
+
+[[component]]
+number = "0436"
+name = "ResearchNoteCard"
+doc = "an analyst's note: rating and target on badges, the thesis quoted and folded, tagged topics, the full report one press away."
+props = [
+  "title: SharedString # The note's title.",
+  "byline: SharedString # Analyst and date.",
+  "rating: SharedString # The rating, as the house writes it.",
+  "target: SharedString # The price target.",
+  "thesis: SharedString # The thesis.",
+  "topics: Vec<SharedString> # Topic tags.",
+  "variant: ResearchNoteCardVariant # Outline or ink card.",
+]
+variants = ["Outline # An outlined card.", "Ink # An inverted card."]
+events = ["Read # The full report was asked for."]
+body = '''
+let tags = dynamic(move || props.topics.get().into_iter().map(|t| tag().label(t).variant(TagVariant::Outline).size(Size::Small)).collect::<Vec<_>>());
+'''
+tree = '''
+card().title(props.title).meta(props.byline).action(copy::RN_READ)
+  .variant(Prop::bind(move || match props.variant.get() { ResearchNoteCardVariant::Outline => CardVariant::Outline, ResearchNoteCardVariant::Ink => CardVariant::Ink }))
+  .on_action(move || cx.emit(ResearchNoteCardEvent::Read))
+  stack().variant(StackVariant::Row)
+    badge().label(props.rating).variant(BadgeVariant::Accent)
+    badge().label(Prop::bind(move || SharedString::from(copy::RN_TARGET.replace("{price}", &props.target.get())))).variant(BadgeVariant::Outline)
+  blockquote().text(props.thesis).cite(props.byline).variant(BlockquoteVariant::Rail)
+  stack().variant(StackVariant::Row)
+    .child(tags)
+'''
+probe = 'research_note_card().title("Services carry margins").rating("OVERWEIGHT").target("240").on_read(move || said.set("read".into()))'
+checks = ["shows text:OVERWEIGHT", "press text:@^RN_READ", "shows text:said:read"]
+demo = '''
+<ResearchNoteCard title={sample.note_title} byline={sample.note_byline} rating={sample.note_rating} target={sample.note_target} thesis={sample.note_thesis} topics={sample.note_topics} />
+<ResearchNoteCard title={sample.note_title} byline={sample.note_byline} rating={sample.note_rating} target={sample.note_target} thesis={sample.note_thesis} topics={sample.note_topics} variant="ink" />
+'''

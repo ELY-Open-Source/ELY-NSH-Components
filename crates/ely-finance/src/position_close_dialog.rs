@@ -40,8 +40,8 @@ pub enum PositionCloseDialogEvent {
 pub fn PositionCloseDialog(props: PositionCloseDialogProps, cx: Scope<PositionCloseDialogEvent>) -> impl IntoElement {
     let percent = signal(FULL);
     let closing = move || props.qty.get() * percent.get() / FULL;
-    let words = text().text(Prop::bind(move || copy::close_body(&closing().to_string(), &props.symbol.get()).into())).variant(TextVariant::Card);
-    let readout = text().text(Prop::bind(move || copy::close_percent(percent.get()).into())).variant(TextVariant::Card);
+    let words = text().text(Prop::bind(move || copy::CLOSE_BODY.replace("{qty}", &closing().to_string()).replace("{symbol}", &props.symbol.get()).into())).variant(TextVariant::Card);
+    let readout = text().text(Prop::bind(move || copy::CLOSE_PERCENT.replace("{percent}", &percent.get().to_string()).into())).variant(TextVariant::Card);
     let share = fader()
         .label(copy::CLOSE_SIZE)
         .value(Prop::bind(move || percent.get()))

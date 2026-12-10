@@ -25,6 +25,13 @@ pub struct NumberRange {
     pub step: f64,
 }
 
+impl NumberRange {
+    /// `min` to `max` in steps of `step`.
+    pub fn new(min: f64, max: f64, step: f64) -> Self {
+        Self { min, max, step }
+    }
+}
+
 impl Default for NumberRange {
     /// 0 to 100 in steps of 1.
     fn default() -> Self {
