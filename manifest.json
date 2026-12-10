@@ -4436,10 +4436,12 @@
   "name": "EndlessEncoder",
   "zh": "无限编码器",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/endless_encoder.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/EndlessEncoder.tsx",
+  "test": "crates/ely-ui/tests/ui/endless_encoder.rs",
   "aliasOf": null
  },
  {
@@ -4447,10 +4449,12 @@
   "name": "SteppedKnob",
   "zh": "档位旋钮",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/stepped_knob.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/SteppedKnob.tsx",
+  "test": "crates/ely-ui/tests/ui/stepped_knob.rs",
   "aliasOf": null
  },
  {
@@ -4458,10 +4462,12 @@
   "name": "DualKnob",
   "zh": "双层旋钮",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/dual_knob.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/DualKnob.tsx",
+  "test": "crates/ely-ui/tests/ui/dual_knob.rs",
   "aliasOf": null
  },
  {
@@ -4480,10 +4486,12 @@
   "name": "Crossfader",
   "zh": "交叉推子",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/crossfader.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/Crossfader.tsx",
+  "test": "crates/ely-ui/tests/ui/crossfader.rs",
   "aliasOf": null
  },
  {
@@ -4491,10 +4499,13 @@
   "name": "FaderBank",
   "zh": "推子组",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/fader_bank.rs",
+  "dependencies": [
+   "0059",
+   "0305"
+  ],
+  "demo": "gallery/demos/FaderBank.tsx",
+  "test": "crates/ely-ui/tests/ui/fader_bank.rs",
   "aliasOf": null
  },
  {
@@ -4502,10 +4513,12 @@
   "name": "JogWheel",
   "zh": "飞梭轮",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/jog_wheel.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/JogWheel.tsx",
+  "test": "crates/ely-ui/tests/ui/jog_wheel.rs",
   "aliasOf": null
  },
  {
@@ -4513,10 +4526,12 @@
   "name": "TouchStrip",
   "zh": "触控条",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/touch_strip.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/TouchStrip.tsx",
+  "test": "crates/ely-ui/tests/ui/touch_strip.rs",
   "aliasOf": null
  },
  {
@@ -4524,10 +4539,12 @@
   "name": "XYPad",
   "zh": "XY 控制板",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/xy_pad.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/XYPad.tsx",
+  "test": "crates/ely-ui/tests/ui/x_y_pad.rs",
   "aliasOf": null
  },
  {
@@ -4535,10 +4552,12 @@
   "name": "ToggleLever",
   "zh": "拨杆开关",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/toggle_lever.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/ToggleLever.tsx",
+  "test": "crates/ely-ui/tests/ui/toggle_lever.rs",
   "aliasOf": null
  },
  {
@@ -4546,10 +4565,13 @@
   "name": "PushEncoder",
   "zh": "按压编码器",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/push_encoder.rs",
+  "dependencies": [
+   "0059",
+   "0108"
+  ],
+  "demo": "gallery/demos/PushEncoder.tsx",
+  "test": "crates/ely-ui/tests/ui/push_encoder.rs",
   "aliasOf": null
  },
  {
@@ -4557,10 +4579,12 @@
   "name": "DrumPad",
   "zh": "打击垫",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/drum_pad.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/DrumPad.tsx",
+  "test": "crates/ely-ui/tests/ui/drum_pad.rs",
   "aliasOf": null
  },
  {
@@ -4568,10 +4592,13 @@
   "name": "PadGrid",
   "zh": "网格打击垫",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/pad_grid.rs",
+  "dependencies": [
+   "0059",
+   "0313"
+  ],
+  "demo": "gallery/demos/PadGrid.tsx",
+  "test": "crates/ely-ui/tests/ui/pad_grid.rs",
   "aliasOf": null
  },
  {
@@ -4579,10 +4606,10 @@
   "name": "TransportKey",
   "zh": "走带按键",
   "domain": "硬件控件",
-  "source": null,
+  "source": "crates/ely-base/src/styled/transport_key.rs",
   "dependencies": [],
-  "demo": null,
-  "test": null,
+  "demo": "gallery/demos/TransportKey.tsx",
+  "test": "crates/ely-ui/tests/ui/transport_key.rs",
   "aliasOf": null
  },
  {
@@ -4590,10 +4617,13 @@
   "name": "ShiftKey",
   "zh": "功能修饰键",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/shift_key.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/ShiftKey.tsx",
+  "test": "crates/ely-ui/tests/ui/shift_key.rs",
   "aliasOf": null
  },
  {

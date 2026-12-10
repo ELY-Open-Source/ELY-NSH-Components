@@ -53,6 +53,7 @@
 - A46 T34：通信组件只组合已有部件：ChatThread 由 MessageBubble 组成，读回时新消息计入 `{n} NEW` 胶囊，贴底时自动滚到底（`on_scroll` 判底，阈值 S6）；自己的消息末条读作 DELIVERED、其余 READ；Composer 走 `nsh_base::input` 多行，桌面回车发送、手机回车换行，超出 max 时拒发；ConversationList 的置顶/静音合为 `marks`（1 置顶、2 静音、3 兼有）以守 8 个 props；PresenceAvatars 名牌只随指针悬停（`nsh_base::button` 无焦点事件，键盘以焦点环示意）；ShareSheet 复用 Drawer（底部）、CopyButton、SegmentedControl，抽屉把手读关闭词；InviteDialog 复用 Dialog、TextField、Tag、SegmentedControl，回车或逗号成片，邮箱按“单个 @、点分域名、无空白”校验，标签顺序为字段名、占位、三角色、角色标题、发送、取消、无效、重复、移除；CallControls 结束键用 accent 底与 accent_foreground（无 destructive 前景 token），计时每 TICK 加一秒；VideoGrid 的说话人为单一 `speaker`，置顶键读“PIN/UNPIN + 姓名”；UserCard 把角色并入 labels、加 `presence` 以守 8 个 props；为过相似度，TypingIndicator 加写作者头像与笔形字形、MessageBubble 系统行加 Chat 字形、ActivityLog 行式加种类徽章；Icon 新增 14 个字形（Mic、MicOff、CameraOff、Screen、Hangup、Send、Smile、Pin、Mail、Chat、Link、Print、Reply、More）；无新 token。
 - A47 T35：WindowControls 的键是 `nsh_base::button`，内含 `window_control` 子视图，桌面由系统命中为窗口键（Windows 贴靠布局），按下仍回报事件；离开桌面只回报事件。WindowTitleBar 组合 `nsh_base::title_bar`（拖动窗口、避让系统窗口键），窗口失焦时字变灰。SplitPane 用 `h_resizable`/`v_resizable`，手机上竖排，每格头部是 ProgressBar Cells 显示占比。DockLayout 用 `nsh_base::dock::DockArea`：前两面板在左组、第三在右组、其余在底部 dock，窄屏由 DockArea 转为抽屉。TabbedDocument 当前标签常显关闭键（手机无悬停），未保存点在悬停或当前时让位给关闭键；加号重开最近关闭的文件。Inspector 字段按 `counts` 分节，提交在回车或失焦。TrayMenu 在桌面用 `set_tray` 写系统托盘（提示、读数、动作，末项为退出并标红），应用内同一菜单。KeyboardShortcutHelp 的按键格式 `CTRL+SHIFT+C`，按下带修饰键的已列快捷键时该行转为墨色 HOLD 时长。PreferencesWindow 行无选项为开关、有选项为分段控件，值为选项序号或 1/0；它只回报事件，主题跟随与减弱动效的真实开关由应用接入。
 - A48 T36：PullToRefresh 用滚动视图的 `pull_value` 与 `refresh_indicator`（高 S9）自画指示器，拉过标记即回报 Refresh；桌面聚焦时 Mod+R 或 F5 同样回报；`loading` 由应用清除，`updated` 填入同步时间。SwipeActions 用 `pan_values` 横拖：左拖过半停在导出与删除键，右拖过半停在置顶键，左拖超过两键再加 S9 即删除；底部便条撤销最近删除的一行；聚焦行左右键展开，Delete 删除。LargeTitleHeader 用 `scroll_value` 把大标题折叠到栏内小标题，不用原生导航栏。InfiniteScroll 用 `list` 回收行，可容 10 万行；仅在空闲、无错误、未结束时回报 More；`done` 加入状态标志表。PickerWheel 每列 `snap_interval` 为一行，静止时回报；方向键与读屏增减按行步进。KeyboardToolbar 在 iOS 是输入框的 `input_accessory_view`，随键盘移动；其他平台常显于字段下方。StickyHeader 用 `sticky_header_indices` 吸顶；行高固定，按滚动偏移点亮已吸顶段头的灯；右侧编号栏跳到段首。OnboardingPager 组合 `nsh_base::carousel` 分页；组件名由页码文案读出。
+- A49 T38：0301 Knob 与 0305 Fader 已在 T12 完成，T38 做其余 14 个。SteppedKnob、DualKnob、PushEncoder、Crossfader 复用 `behavior::dial::Dial` 的拖动、方向键与读屏增减；FaderBank 组合 `fader()`（−60 至 +6 dB，步长 0.5）。EndlessEncoder 无端点，竖拖每 S4 一格，按格回绕。JogWheel 横拖每 8 pt 一帧，scrub 模式一格十帧；放手按速度续转 SLOW 后吸附。TouchStrip 与 XYPad 按下即跳到触点；pitch 模式与未锁定的 XYPad 放手回中。ToggleLever 点按循环档位，拖动落最近档，落档带 S1 回弹。DrumPad 按下即触发，越近中线力度越大（1–127）；键盘与读屏触发力度 100；聚焦时数字键 1–9 触发对应垫。PadGrid 组合 `drum_pad()`，回报序号为 bank × 垫数 + 垫。TransportKey 聚焦时 P 播放或暂停、R 预备录音、L 锁定循环（Space/Enter 按下聚焦键）。ShiftKey 按住即上档，双击或键盘按下锁定；副功能键仅上档时可按。
 
 ## §0 准备
 
@@ -148,7 +149,8 @@
   - 完成：8 个组件文件、0 个别名，未改 Icon；`python tools/gate.py 0293-0300` 门禁通过（580 TSX/帧测场景）；Rust UI 测试 8 个新增全过；相似度 0 对 > 0.8；CI 状态标志加入 `done`；假设见 A48。
 - [x] T37 网站部署：通用
   - 完成：`nsh package --target web -o .nsh/site`（17.8 MB）后 `npx wrangler deploy`，版本 f88d881f-9e0f-4690-8fba-b4831c47b7fe；https://ely-nsh-ui.***REMOVED***.workers.dev 返回 200，app 包含 0293–0300 组件。
-- [ ] T38 硬件 · 物理控件
+- [x] T38 硬件 · 物理控件
+  - 完成：14 个组件文件（0301 Knob、0305 Fader 已在 T12）、0 个别名，未改 Icon；`python tools/gate.py 0301-0316` 门禁通过（608 TSX/帧测场景）；Rust UI 测试 14 个新增全过（共 325）；相似度 0 对 > 0.8；假设见 A49。
 - [ ] T39 硬件 · 显示器与仪表
 - [ ] T40 硬件 · 音序与节奏
 - [ ] T41 硬件 · 波形与信号
