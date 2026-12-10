@@ -4312,10 +4312,12 @@
   "name": "PullToRefresh",
   "zh": "下拉刷新",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/pull_to_refresh.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/PullToRefresh.tsx",
+  "test": "crates/ely-ui/tests/ui/pull_to_refresh.rs",
   "aliasOf": null
  },
  {
@@ -4323,10 +4325,14 @@
   "name": "SwipeActions",
   "zh": "滑动操作",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/swipe_actions.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/SwipeActions.tsx",
+  "test": "crates/ely-ui/tests/ui/swipe_actions.rs",
   "aliasOf": null
  },
  {
@@ -4334,10 +4340,13 @@
   "name": "LargeTitleHeader",
   "zh": "大标题头部",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/large_title_header.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/LargeTitleHeader.tsx",
+  "test": "crates/ely-ui/tests/ui/large_title_header.rs",
   "aliasOf": null
  },
  {
@@ -4345,10 +4354,14 @@
   "name": "InfiniteScroll",
   "zh": "无限滚动",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/infinite_scroll.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0146"
+  ],
+  "demo": "gallery/demos/InfiniteScroll.tsx",
+  "test": "crates/ely-ui/tests/ui/infinite_scroll.rs",
   "aliasOf": null
  },
  {
@@ -4356,10 +4369,12 @@
   "name": "PickerWheel",
   "zh": "滚轮选择器",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/picker_wheel.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/PickerWheel.tsx",
+  "test": "crates/ely-ui/tests/ui/picker_wheel.rs",
   "aliasOf": null
  },
  {
@@ -4367,10 +4382,14 @@
   "name": "KeyboardToolbar",
   "zh": "键盘工具栏",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/keyboard_toolbar.rs",
+  "dependencies": [
+   "0059",
+   "0062",
+   "0090"
+  ],
+  "demo": "gallery/demos/KeyboardToolbar.tsx",
+  "test": "crates/ely-ui/tests/ui/keyboard_toolbar.rs",
   "aliasOf": null
  },
  {
@@ -4378,10 +4397,13 @@
   "name": "StickyHeader",
   "zh": "吸顶头部",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/sticky_header.rs",
+  "dependencies": [
+   "0059",
+   "0146"
+  ],
+  "demo": "gallery/demos/StickyHeader.tsx",
+  "test": "crates/ely-ui/tests/ui/sticky_header.rs",
   "aliasOf": null
  },
  {
@@ -4389,10 +4411,13 @@
   "name": "OnboardingPager",
   "zh": "引导页",
   "domain": "通用",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/onboarding_pager.rs",
+  "dependencies": [
+   "0001",
+   "0059"
+  ],
+  "demo": "gallery/demos/OnboardingPager.tsx",
+  "test": "crates/ely-ui/tests/ui/onboarding_pager.rs",
   "aliasOf": null
  },
  {
