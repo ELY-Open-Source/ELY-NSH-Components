@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TerraformPlanDiff } from "ely/ui";
+import { TerraformPlanDiff } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1252 TerraformPlanDiff: a Terraform plan before apply: counts to add, change and destroy, a warning when anything is destroyed, the changed resources, the chosen one's diff, and a key held to apply. */

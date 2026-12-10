@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AlertTimeline } from "ely/ui";
+import { AlertTimeline } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1207 AlertTimeline: when alerts fire: totals for the period, each alert's firings per hour as a heat grid, and the latest firings on a ledger. */

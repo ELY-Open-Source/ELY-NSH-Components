@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { QuestionBank } from "ely/ui";
+import { QuestionBank } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0992 QuestionBank: a teacher's stock of questions: a search, chips for question type, the questions with their type and difficulty to tick, and a key that adds the ticked ones to a test. */

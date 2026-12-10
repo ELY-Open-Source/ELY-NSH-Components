@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { RedirectDeliveryForm } from "ely/ui";
+import { RedirectDeliveryForm } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0791 RedirectDeliveryForm: sending a parcel elsewhere: a new address, a locker, a neighbour or holding it at the depot, each opening the fields it needs, then redirected. */

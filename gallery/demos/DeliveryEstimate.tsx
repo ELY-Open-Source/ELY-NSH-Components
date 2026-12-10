@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DeliveryEstimate } from "ely/ui";
+import { DeliveryEstimate } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0596 DeliveryEstimate: a postcode field that, once checked, lists each delivery method beside the window it arrives in. */

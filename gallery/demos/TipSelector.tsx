@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TipSelector } from "ely/ui";
+import { TipSelector } from "ely/banking";
 
 /** 0547 TipSelector: a tip as a share of the bill or an amount typed in; the tip and the new total read out together. */
 export function Demo() {

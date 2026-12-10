@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { LotBatchTable } from "ely/ui";
+import { LotBatchTable } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0743 LotBatchTable: stock by lot: each SKU's lots folded under it with quantity, made and expiry dates; lots on hold counted on a badge. */

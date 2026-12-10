@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { QuantityStepper } from "ely/ui";
+import { QuantityStepper } from "ely/commerce";
 
 /** 0629 QuantityStepper: how many to buy, stepped between one and the per-order limit, a note lighting when the limit is reached. */
 export function Demo() {

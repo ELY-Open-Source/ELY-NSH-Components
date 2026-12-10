@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PackingSlip } from "ely/ui";
+import { PackingSlip } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0692 PackingSlip: the slip that goes in the box: the shop's stamp, the order's facts, the lines to pack as a table, the order number as bars, and a print key. */

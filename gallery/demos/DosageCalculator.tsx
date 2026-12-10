@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DosageCalculator } from "ely/ui";
+import { DosageCalculator } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0901 DosageCalculator: a weight-based dose: weight, dose per kilogram and the concentration in, the dose in milligrams and the volume in millilitres out, a warning above the maximum, and a key to use it. */

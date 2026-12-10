@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CompletionFunnel } from "ely/ui";
+import { CompletionFunnel } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1033 CompletionFunnel: how far learners get through a course: enrolled, started, halfway, finished and certified as a funnel, the completion rate, and where learners left, module by module. */

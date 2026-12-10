@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { LiquidityRiskPanel } from "ely/ui";
+import { LiquidityRiskPanel } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0453 LiquidityRiskPanel: how fast the book could be sold: value by days to liquidate as a histogram, the share sellable in a day on a ring. */

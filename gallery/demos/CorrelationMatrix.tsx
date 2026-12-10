@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CorrelationMatrix } from "ely/ui";
+import { CorrelationMatrix } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0432 CorrelationMatrix: pairwise correlations as a shaded matrix with its scale; a press on a cell names the pair. */

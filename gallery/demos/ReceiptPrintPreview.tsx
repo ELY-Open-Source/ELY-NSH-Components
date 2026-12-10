@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ReceiptPrintPreview } from "ely/ui";
+import { ReceiptPrintPreview } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0548 ReceiptPrintPreview: a till receipt as it will print: the shop's stamp, the items and total in a bracketed frame, a dotted tear line and the barcode, then print. */

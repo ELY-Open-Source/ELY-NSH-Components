@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SuitabilityQuiz } from "ely/ui";
+import { SuitabilityQuiz } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0445 SuitabilityQuiz: the suitability questionnaire one question at a time, progress along a cell bar, back and next stepping through. */

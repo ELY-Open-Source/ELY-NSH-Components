@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { MarketIndexStrip } from "ely/ui";
+import { MarketIndexStrip } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0364 MarketIndexStrip: the main indices in a strip with their sparklines, one region at a time on a segmented switch. */

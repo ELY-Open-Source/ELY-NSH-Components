@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { EducationArticleCard } from "ely/ui";
+import { EducationArticleCard } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0830 EducationArticleCard: a health article to read: its picture, title and summary, the topic and reading time above, a key to read it, and a chip to save it for later. */

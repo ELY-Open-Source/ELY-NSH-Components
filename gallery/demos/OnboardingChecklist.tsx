@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { OnboardingChecklist } from "ely/ui";
+import { OnboardingChecklist } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1057 OnboardingChecklist: the first things to do in a new account: a cell bar of how many are done over ticked tasks with a hint each, and a key to hide the list. */

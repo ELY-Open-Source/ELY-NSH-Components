@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ZoneUtilization } from "ely/ui";
+import { ZoneUtilization } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0740 ZoneUtilization: how full each zone is as stacked bars of used and free space, with the whole site's use on a gauge. */

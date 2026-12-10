@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ExchangeSelector } from "ely/ui";
+import { ExchangeSelector } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0653 ExchangeSelector: swapping an item for another colour or size: the new pick on swatches and segments, what it costs or saves against the old one, confirmed with a key. */

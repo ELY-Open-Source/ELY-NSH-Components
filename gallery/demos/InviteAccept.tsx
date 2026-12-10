@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { InviteAccept } from "ely/ui";
+import { InviteAccept } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1056 InviteAccept: an invitation to join: the workspace, who sent it and with what role, the people already there, and keys to join or decline. */

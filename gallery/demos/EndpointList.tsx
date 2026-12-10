@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { EndpointList } from "ely/ui";
+import { EndpointList } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1218 EndpointList: an API's endpoints under sticky tag bands: a find field over paths, each endpoint as its method and path, and a count of what matches. */

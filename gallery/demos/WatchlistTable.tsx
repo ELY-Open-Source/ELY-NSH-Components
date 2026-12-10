@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { WatchlistTable } from "ely/ui";
+import { WatchlistTable } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0362 WatchlistTable: watched instruments in a sortable table with a filter field; a press opens the instrument, the add key asks for another. */

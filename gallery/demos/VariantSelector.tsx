@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { VariantSelector } from "ely/ui";
+import { VariantSelector } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0593 VariantSelector: a product's colour as swatches and its size as chips, sold-out sizes greyed and unpressable, the pick spelled out under them. */

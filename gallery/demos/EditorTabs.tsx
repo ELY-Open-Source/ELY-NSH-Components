@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { EditorTabs } from "ely/ui";
+import { EditorTabs } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1254 EditorTabs: the files open in an editor: a tab per file with a dot on unsaved ones, the shown file's text, and a line counting unsaved files. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ClaimTracker } from "ely/ui";
+import { ClaimTracker } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0805 ClaimTracker: a claim's progress as stops from filed to paid, claimed, approved and paid amounts as readings, and the messages with the carrier listed. */

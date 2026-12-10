@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ReconciliationTable } from "ely/ui";
+import { ReconciliationTable } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0544 ReconciliationTable: the books against the bank: rows filtered by matched, unmatched or partial, the difference left in a window, matching run with a key. */

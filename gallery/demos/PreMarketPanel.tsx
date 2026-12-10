@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PreMarketPanel } from "ely/ui";
+import { PreMarketPanel } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0379 PreMarketPanel: extended-hours trading: the session picked on a switch, its price and change on a stat card and its volume beside. */

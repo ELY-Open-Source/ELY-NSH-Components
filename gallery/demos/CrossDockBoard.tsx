@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CrossDockBoard } from "ely/ui";
+import { CrossDockBoard } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0736 CrossDockBoard: goods passing straight through: flows from inbound to outbound doors drawn as bands, and the transfers in a table that opens each. */

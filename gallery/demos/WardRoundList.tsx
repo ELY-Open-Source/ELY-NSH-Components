@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { WardRoundList } from "ely/ui";
+import { WardRoundList } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0864 WardRoundList: the patients to see on a ward round, in bed order or sickest first, each ticked when seen with a line on what to look at, and how many are left. */

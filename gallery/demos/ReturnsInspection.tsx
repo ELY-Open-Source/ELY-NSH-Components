@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ReturnsInspection } from "ely/ui";
+import { ReturnsInspection } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0737 ReturnsInspection: inspecting a return: the item's photo, its condition and what happens to it picked from options, a note, and the verdict recorded. */

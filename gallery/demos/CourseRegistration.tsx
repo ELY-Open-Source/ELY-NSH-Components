@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CourseRegistration } from "ely/ui";
+import { CourseRegistration } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1012 CourseRegistration: picking next term's courses: the sections to tick with their times and seats left, the credits picked against the cap on a lamp bar, a warning when times clash, and a key to register. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AppointmentCard } from "ely/ui";
+import { AppointmentCard } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0841 AppointmentCard: a booked appointment: the doctor and place, the time, a countdown to it, and keys to reschedule, cancel or get directions. */

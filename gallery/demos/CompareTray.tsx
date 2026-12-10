@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CompareTray } from "ely/ui";
+import { CompareTray } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0626 CompareTray: the products picked to compare, docked as removable tags with a compare key that wakes at two and opens them side by side. */

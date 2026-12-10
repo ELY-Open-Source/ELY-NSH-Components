@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DrugInteractionAlert } from "ely/ui";
+import { DrugInteractionAlert } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0900 DrugInteractionAlert: two medicines that interact: the warning at its severity, how they interact, what it does and how to manage it, a reason picked to go ahead anyway, and keys to change the order or override. */

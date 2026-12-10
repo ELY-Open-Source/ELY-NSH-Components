@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AtmFinder } from "ely/ui";
+import { AtmFinder } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0586 AtmFinder: cash machines around you plotted by bearing and distance, narrowed to fee-free or deposit-taking, the nearest listed. */

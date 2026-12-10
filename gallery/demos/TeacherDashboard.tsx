@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TeacherDashboard } from "ely/ui";
+import { TeacherDashboard } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0988 TeacherDashboard: a teacher's day at a glance: classes, students, work to mark and the average on a strip, today's lessons on an agenda, and the students who need attention with the reason. */

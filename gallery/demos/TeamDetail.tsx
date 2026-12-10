@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TeamDetail } from "ely/ui";
+import { TeamDetail } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1088 TeamDetail: one team: its name and size, then tabs for the people with their presence, the projects it owns, and its settings with a key to leave. */

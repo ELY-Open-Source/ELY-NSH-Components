@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TemperatureLog } from "ely/ui";
+import { TemperatureLog } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0771 TemperatureLog: a reefer's temperature over the trip as a trace between its low and high limits, a lamp lit while it is out of range, and each excursion listed. */

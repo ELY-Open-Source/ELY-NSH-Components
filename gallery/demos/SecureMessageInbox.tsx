@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SecureMessageInbox } from "ely/ui";
+import { SecureMessageInbox } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0584 SecureMessageInbox: messages with the bank: threads with their last line, time and unread count, pinned ones first, a new message one key away. */

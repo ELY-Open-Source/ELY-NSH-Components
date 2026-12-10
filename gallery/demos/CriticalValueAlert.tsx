@@ -1,5 +1,6 @@
 import { signal, View } from "nsh";
-import { Button, CriticalValueAlert } from "ely/ui";
+import { CriticalValueAlert } from "ely/medical";
+import { Button } from "ely/ui";
 import { sample } from "../samples/medical";
 
 /** 0879 CriticalValueAlert: a critical lab value that must be acknowledged: the test and value large in a dialog that cannot be waved away, when it was reported, a hold to acknowledge, and a key to call the lab back. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ParentReport } from "ely/ui";
+import { ParentReport } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1039 ParentReport: a term report for a family: the student and term, the grade in each subject with effort, attendance on a gauge, the teacher's comment, and keys to download it or confirm it was read. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { BalanceHeader } from "ely/ui";
+import { BalanceHeader } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0475 BalanceHeader: the account's balance as a large figure that hides behind a mask on a press, what is available to spend under it. */

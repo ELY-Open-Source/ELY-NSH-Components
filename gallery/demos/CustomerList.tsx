@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CustomerList } from "ely/ui";
+import { CustomerList } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0694 CustomerList: the shop's customers as a table narrowed by segment tabs, each with orders, spend and last order; a row opens the customer. */

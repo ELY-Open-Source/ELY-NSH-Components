@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { YardMap } from "ely/ui";
+import { YardMap } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0770 YardMap: the yard's parking slots as a grid of cards, each with the trailer parked in it or free, a slot picked to move a trailer there. */

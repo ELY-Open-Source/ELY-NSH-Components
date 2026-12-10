@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { RateComparisonTable } from "ely/ui";
+import { RateComparisonTable } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0566 RateComparisonTable: lenders' rates side by side: each one's APR as a bar, then their rate, fees and terms in columns, the lowest APR marked. */

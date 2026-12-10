@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PreVisitQuestionnaire } from "ely/ui";
+import { PreVisitQuestionnaire } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0846 PreVisitQuestionnaire: questions to answer before a visit, one at a time with how far along, the answers kept as they go, and back, next and send keys. */

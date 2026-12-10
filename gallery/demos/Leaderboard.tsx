@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { Leaderboard } from "ely/ui";
+import { Leaderboard } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1030 Leaderboard: who earned the most points: a switch between this week, this month and all time, the ranks with names and points, and the learner's own rank shown even when off the list. */

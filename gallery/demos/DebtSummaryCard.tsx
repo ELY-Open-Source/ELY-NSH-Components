@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DebtSummaryCard } from "ely/ui";
+import { DebtSummaryCard } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0563 DebtSummaryCard: all debt together: the total with its change and trend, each kind's share as a donut, monthly payments and average rate in a strip. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { QuestionMatching } from "ely/ui";
+import { QuestionMatching } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0974 QuestionMatching: pairing two lists: each item on the left with a menu of the right-hand matches, a key that checks the pairs, and the count matched correctly. */

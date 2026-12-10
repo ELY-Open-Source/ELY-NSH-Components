@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { OrderTicket } from "ely/ui";
+import { OrderTicket } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0380 OrderTicket: an order in one sheet: side, type, quantity, limit price and time in force, the estimated cost against buying power before it is sent. */

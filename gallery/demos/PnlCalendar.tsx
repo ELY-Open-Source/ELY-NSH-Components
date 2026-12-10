@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PnlCalendar } from "ely/ui";
+import { PnlCalendar } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0402 PnlCalendar: daily P&L on a month grid shaded by gain and loss, the month stepped with the arrows and its total on a readout. */

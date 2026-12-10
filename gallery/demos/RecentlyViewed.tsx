@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { RecentlyViewed } from "ely/ui";
+import { RecentlyViewed } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0603 RecentlyViewed: the products looked at lately as a strip of thumbnails, newest first, cleared in one press to an empty note. */

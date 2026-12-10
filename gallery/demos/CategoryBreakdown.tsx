@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CategoryBreakdown } from "ely/ui";
+import { CategoryBreakdown } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0480 CategoryBreakdown: spending by category as a donut with the total in its hole, and a table of each category's amount and share. */

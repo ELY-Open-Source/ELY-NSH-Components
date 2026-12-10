@@ -8,10 +8,10 @@
 |---|---|---|
 | 无样式层 | `nsh_base` 组件；`nsh_base` 没有的行为放 `ely-base/src/behavior/` | 行为、状态、焦点、键盘、无障碍 |
 | 样式层 | `ely-base/src/styled/`、`crates/ely-<领域>` | 外观，只读 `tokens.rs` 与主题角色色 |
-| 导出 | `crates/ely-ui` | `#[native_module("ely/ui")]` 注册全部组件、`Themes` 模块与字体 |
+| 导出 | `crates/ely-ui`、`crates/ely-<领域>` | `ely-ui` 的 `#[native_module("ely/ui")]` 注册基础组件、`Themes` 模块与字体；每个领域 crate 的 `#[native_module("ely/<领域>")]` 注册本领域组件 |
 
 - 0001–0360 在 `ely-base`，组合层在 `ely-<领域>`，只依赖 `ely-base` 与 `nsh-core`（宏与 prelude），不依赖 `nsh-base`，布局用 `ely-base` 的布局原语（A6）。
-- 新组件在 `crates/ely-ui/src/lib.rs` 加一行 `register::<…>()`。nsh.json 的 `rust` 只列 `crates/ely-ui`；同一类型被两个集合注册会 panic（`docs/limits.md`）。
+- 基础组件在 `crates/ely-ui/src/lib.rs` 加一行 `register::<…>()`；领域组件由 `tools/compose.py` 写进该领域 `lib.rs` 的注册块。nsh.json 的 `rust` 列出 `crates/ely-ui` 与全部领域 crate；同一类型被两个集合注册会 panic（`docs/limits.md`）。领域注册放在一个块里：nsh 不拆分该集合，web 上整个领域是一个 gate（nsh 每个 runtime 最多 127 个按需 gate，`MAX_LAZY`）。
 - 构造函数名由 `#[component]` 按 snake case 生成：`HStack` → `h_stack()`。
 - 组件文件首行 `//! NNNN Name: …`，同文件一个 `#[component] pub fn Name`；`tools/source.py` 据此找组件。
 - 合并为 Variant 的组件：主组件 Variant 成员文档写 `/// Alias NNNN Name: …`，别名与 manifest 由 `tools/manifest.py` 生成（`docs/similarity.md`）。

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { GroupBuyCard } from "ely/ui";
+import { GroupBuyCard } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0673 GroupBuyCard: a group deal: the group price against the solo price, who has joined as avatars, how many more are needed, time left, and keys to join or invite. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PullRequestCard } from "ely/ui";
+import { PullRequestCard } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1166 PullRequestCard: a pull request at a glance: title, number and author, its state, the reviewers, the comment count, how many checks pass, and a key to open it. */

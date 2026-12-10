@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SpaceUtilization } from "ely/ui";
+import { SpaceUtilization } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0809 SpaceUtilization: where the building's space goes: each use as a tile sized by its square metres, and the share of storage space filled on a ring. */

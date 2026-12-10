@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PromoBanner } from "ely/ui";
+import { PromoBanner } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0668 PromoBanner: a promotion across the top: its message and key, the time left counted inline, closed for the visit with a cross. */

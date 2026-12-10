@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { IbanValidator } from "ely/ui";
+import { IbanValidator } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0502 IbanValidator: an IBAN checked as it is typed: a lamp for the mod-97 check, the country, check digits and bank code read out of it. */

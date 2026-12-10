@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SlowQueryList } from "ely/ui";
+import { SlowQueryList } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1230 SlowQueryList: the queries that cost the most: a sort by mean time or by calls, the queries with their mean and calls, and the chosen query's text. */

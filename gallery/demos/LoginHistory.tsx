@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { LoginHistory } from "ely/ui";
+import { LoginHistory } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0580 LoginHistory: sign-ins and security changes on a filtered log, earlier entries loaded on request, the account secured if one looks wrong. */

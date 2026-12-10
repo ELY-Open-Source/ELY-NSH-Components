@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DailyCheckIn } from "ely/ui";
+import { DailyCheckIn } from "ely/commerce";
 
 /** 0681 DailyCheckIn: a week of check-ins as seven lamps with each day's points, the streak counted, and a check-in key for today that latches once used. */
 export function Demo() {

@@ -1,5 +1,5 @@
 import { signal, Text, View } from "nsh";
-import { TradingHotkeyBar } from "ely/ui";
+import { TradingHotkeyBar } from "ely/finance";
 import { copy, fill } from "../copy";
 
 /** 0395 TradingHotkeyBar: four actions on F1–F4 and the last one fired. */

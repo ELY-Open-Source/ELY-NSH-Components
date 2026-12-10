@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { OrderRejectAlert } from "ely/ui";
+import { OrderRejectAlert } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0397 OrderRejectAlert: a rejected order as a danger alert with the broker's reason and code, editing the order one press away. */

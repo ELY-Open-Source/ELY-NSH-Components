@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SizeGuide } from "ely/ui";
+import { SizeGuide } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0594 SizeGuide: a size chart behind a key: a sheet with each size's measurements in a table, switched between centimetres and inches in place. */

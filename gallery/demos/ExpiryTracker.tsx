@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ExpiryTracker } from "ely/ui";
+import { ExpiryTracker } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0745 ExpiryTracker: stock nearing its expiry: units expiring per week as bars over a window picked on a segment, and the lots inside the window listed with their dates. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { LoyaltyPointsCard } from "ely/ui";
+import { LoyaltyPointsCard } from "ely/commerce";
 
 /** 0669 LoyaltyPointsCard: the points balance as a reading with its recent trace, a bar to the next reward and a key to redeem once there. */
 export function Demo() {

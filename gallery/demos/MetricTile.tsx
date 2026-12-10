@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { MetricTile } from "ely/ui";
+import { MetricTile } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1066 MetricTile: one figure on a dashboard: its reading, the change against the period before with a trace, and a key that pins how the figure is counted. */

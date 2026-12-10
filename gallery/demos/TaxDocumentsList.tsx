@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TaxDocumentsList } from "ely/ui";
+import { TaxDocumentsList } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0463 TaxDocumentsList: tax forms for the year picked, how many are ready on a badge and a note while corrected forms may still come. */

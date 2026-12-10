@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { FeatureRequestBoard } from "ely/ui";
+import { FeatureRequestBoard } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1158 FeatureRequestBoard: what customers ask the product to do: requests on a board from review to shipped, each with its votes, sorted by votes or age, and a box to post a new one. */

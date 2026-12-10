@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SkillTree } from "ely/ui";
+import { SkillTree } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1027 SkillTree: skills that unlock one another: the tree of skills with locked ones dimmed, the skill chosen with what it needs first and its progress, and a key to start it. */

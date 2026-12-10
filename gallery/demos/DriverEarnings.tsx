@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DriverEarnings } from "ely/ui";
+import { DriverEarnings } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0792 DriverEarnings: what a driver has earned: today's total with its trend, each day of the week as bars, the split into base, tips and bonus, and a key to cash out. */

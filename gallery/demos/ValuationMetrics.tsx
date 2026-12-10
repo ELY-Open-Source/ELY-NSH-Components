@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ValuationMetrics } from "ely/ui";
+import { ValuationMetrics } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0424 ValuationMetrics: valuation multiples against the sector median on a radar, each multiple and its percentile listed. */

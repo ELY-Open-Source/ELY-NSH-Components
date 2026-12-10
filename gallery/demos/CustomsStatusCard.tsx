@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CustomsStatusCard } from "ely/ui";
+import { CustomsStatusCard } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0711 CustomsStatusCard: a parcel through customs as stops, the declaration's facts, the hold reason when it is held, and the duty to pay with a working key. */

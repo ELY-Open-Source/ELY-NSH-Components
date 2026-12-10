@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PayLaterOffer } from "ely/ui";
+import { PayLaterOffer } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0535 PayLaterOffer: an offer to pay in four: four rings filling a quarter each with the date and amount under, chosen or read about. */

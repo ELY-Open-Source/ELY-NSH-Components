@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ShipmentCreateForm } from "ely/ui";
+import { ShipmentCreateForm } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0703 ShipmentCreateForm: a new shipment in sections: who sends it, who gets it, the parcel's weight in a unit that cycles and the service, created with one key. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AdmissionsPipeline } from "ely/ui";
+import { AdmissionsPipeline } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1009 AdmissionsPipeline: applicants on their way in: how many reached each stage as a funnel, a filter by stage, and the applicants at that stage with their programme and date. */

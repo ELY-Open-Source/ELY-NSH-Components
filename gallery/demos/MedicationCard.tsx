@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { MedicationCard } from "ely/ui";
+import { MedicationCard } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0894 MedicationCard: one medicine: its picture, name and strength, how to take it, the dose, times a day and tablets left on a strip, and keys to take it now or skip. */

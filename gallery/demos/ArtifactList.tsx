@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ArtifactList } from "ely/ui";
+import { ArtifactList } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1183 ArtifactList: what a run produced: the files with size and age, keys to download or delete each, how long they are kept, and a key to download them all. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { StudentIdCard } from "ely/ui";
+import { StudentIdCard } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1022 StudentIdCard: a student's ID on screen: the school, the photo, name and number, the programme and expiry, a lamp showing it is valid, the barcode for doors and loans, and a key to add it to a wallet. */

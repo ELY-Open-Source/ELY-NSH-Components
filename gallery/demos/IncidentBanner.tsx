@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { IncidentBanner } from "ely/ui";
+import { IncidentBanner } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1151 IncidentBanner: an outage in progress, across the top: what is affected, a lamp, how long ago it began, a key to the status page and a key to hide it. */

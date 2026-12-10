@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { IncomeVerificationUpload } from "ely/ui";
+import { IncomeVerificationUpload } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0554 IncomeVerificationUpload: proving income: the papers needed listed, files dropped onto a plate, each one's upload tracked with retry and cancel. */

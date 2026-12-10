@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { InvoiceAudit } from "ely/ui";
+import { InvoiceAudit } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0803 InvoiceAudit: an invoice checked against the contract: billed and contracted per charge with the difference, the overcharge totalled and called out, approved or disputed. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PriceRuleEditor } from "ely/ui";
+import { PriceRuleEditor } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0690 PriceRuleEditor: a price rule: which products it hits as a built query, the cut in percent, the dates it runs and a switch to turn it on; saved with a key. */

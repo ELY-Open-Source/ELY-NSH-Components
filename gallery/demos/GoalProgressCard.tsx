@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { GoalProgressCard } from "ely/ui";
+import { GoalProgressCard } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0417 GoalProgressCard: a savings goal: saved against target on a ring, the date it is on track for and the monthly amount that would close the gap. */

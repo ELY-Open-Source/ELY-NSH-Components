@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ScreenShareStage } from "ely/ui";
+import { ScreenShareStage } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0959 ScreenShareStage: what the presenter is sharing: the shared screen live, who is presenting, how many are watching, and keys to ask for control or stop the share. */

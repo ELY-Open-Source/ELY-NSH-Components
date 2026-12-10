@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TimeOnTask } from "ely/ui";
+import { TimeOnTask } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1032 TimeOnTask: where study time went: total, daily average and longest focus as figures, minutes each day split by subject as stacked bars, and the share by subject as a ring. */

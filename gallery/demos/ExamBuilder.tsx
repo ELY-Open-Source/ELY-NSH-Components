@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ExamBuilder } from "ely/ui";
+import { ExamBuilder } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0993 ExamBuilder: putting a test together: the bank on the left and the test on the right with keys to move questions across, the test's question count, points and minutes, and a key that publishes it. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DormAssignment } from "ely/ui";
+import { DormAssignment } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1021 DormAssignment: a student's room in residence: the hall, room and move-in date, the roommates and whether they are in, a photo of the room, the move-in steps to tick, and a key to ask for a change. */

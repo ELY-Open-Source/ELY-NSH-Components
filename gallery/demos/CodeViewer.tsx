@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CodeViewer } from "ely/ui";
+import { CodeViewer } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1161 CodeViewer: one file read-only: its path and line count over the code with marked lines on the rail, a copy key, and a status strip with the language, the lines and the marks. */

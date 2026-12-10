@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ScanToVerify } from "ely/ui";
+import { ScanToVerify } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0731 ScanToVerify: checking items by scanning them: the camera in scan mode, a lamp lit when the last code was expected, the count against what is due and the codes read so far. */

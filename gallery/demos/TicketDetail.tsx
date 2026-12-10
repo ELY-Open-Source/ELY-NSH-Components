@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TicketDetail } from "ely/ui";
+import { TicketDetail } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1146 TicketDetail: one ticket: its subject, a status menu, who asked and on what plan, and the conversation with a reply box and a key to resolve. */

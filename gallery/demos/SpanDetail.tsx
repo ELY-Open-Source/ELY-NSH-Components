@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SpanDetail } from "ely/ui";
+import { SpanDetail } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1202 SpanDetail: one span: its name with an ok or error badge and a key to copy its ID, its service, operation, start and duration, and its attributes as a JSON tree. */

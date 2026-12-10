@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CustomerHealthScore } from "ely/ui";
+import { CustomerHealthScore } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1153 CustomerHealthScore: how healthy one customer account is: a score on a gauge, the factors behind it each on a lamp bar, and the score's path over recent weeks. */

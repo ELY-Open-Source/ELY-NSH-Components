@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { MarginCallAlert } from "ely/ui";
+import { MarginCallAlert } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0440 MarginCallAlert: a margin call: what is owed and by when, counting down; deposit or reduce positions one press away. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { GradingQueue } from "ely/ui";
+import { GradingQueue } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0995 GradingQueue: the work waiting to be marked: tabs for to mark, marked and late with their counts, the submissions in the tab with who and when, the share marked, and a key to start on the next one. */

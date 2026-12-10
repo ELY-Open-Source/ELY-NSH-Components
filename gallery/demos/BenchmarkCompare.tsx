@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { BenchmarkCompare } from "ely/ui";
+import { BenchmarkCompare } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0409 BenchmarkCompare: the portfolio's return against a chosen benchmark on one chart, the excess return and tracking figures in a strip. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PerformanceAttribution } from "ely/ui";
+import { PerformanceAttribution } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0415 PerformanceAttribution: excess return taken apart: allocation, selection and interaction per sector as a pivot shaded by contribution. */

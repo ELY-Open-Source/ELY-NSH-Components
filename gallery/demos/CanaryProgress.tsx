@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CanaryProgress } from "ely/ui";
+import { CanaryProgress } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1191 CanaryProgress: a canary release under watch: the traffic steps with the one reached, the share on the canary now, its error rate beside the baseline's, and keys to promote or abort. */

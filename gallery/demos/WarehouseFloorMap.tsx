@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { WarehouseFloorMap } from "ely/ui";
+import { WarehouseFloorMap } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0722 WarehouseFloorMap: the warehouse floor as a heat grid of aisles by bays, each cell as full as its racks; a cell picked names its zone below. */

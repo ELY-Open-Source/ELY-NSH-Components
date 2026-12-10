@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TransferStatusTracker } from "ely/ui";
+import { TransferStatusTracker } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0509 TransferStatusTracker: a transfer on its way: its stop on a rail, a countdown to when it lands, a lamp while it moves and the reference to copy. */

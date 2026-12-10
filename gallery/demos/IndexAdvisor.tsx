@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { IndexAdvisor } from "ely/ui";
+import { IndexAdvisor } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1232 IndexAdvisor: indexes worth adding: how many suggestions and the time they would save, and a card per suggestion with the table and columns, why, the gain, the statement, and a key to create it. */

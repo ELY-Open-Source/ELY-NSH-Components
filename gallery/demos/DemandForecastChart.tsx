@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DemandForecastChart } from "ely/ui";
+import { DemandForecastChart } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0753 DemandForecastChart: past demand and the forecast ahead as traces over the weeks, the horizon picked on a segment, with the forecast's error and bias as readings. */

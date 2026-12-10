@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { WaitlistStatus } from "ely/ui";
+import { WaitlistStatus } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1013 WaitlistStatus: a place on a course waitlist: the course, the place in line in large digits, how the place moved over recent days, the seats freed so far, and a key to leave the list after a confirm. */

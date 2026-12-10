@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { StatementDownloadList } from "ely/ui";
+import { StatementDownloadList } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0462 StatementDownloadList: monthly statements for the month picked, each a file to open or download. */

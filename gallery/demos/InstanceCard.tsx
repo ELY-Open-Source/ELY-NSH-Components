@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { InstanceCard } from "ely/ui";
+import { InstanceCard } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1237 InstanceCard: one virtual machine on a card: its name, type and region, a lamp for its state, CPU, memory and disk readings, a CPU trace, and a split key to connect or act on it. */

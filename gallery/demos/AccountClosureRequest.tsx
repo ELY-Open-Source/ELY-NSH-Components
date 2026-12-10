@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AccountClosureRequest } from "ely/ui";
+import { AccountClosureRequest } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0588 AccountClosureRequest: closing a bank account: which one, why, where its balance goes, a warning of what stops, signed to request it. */

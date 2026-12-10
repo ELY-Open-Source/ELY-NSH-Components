@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { WeeklyReport } from "ely/ui";
+import { WeeklyReport } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1038 WeeklyReport: a learner's week in review: the week's dates, study time, lessons, quizzes and streak each with the change from last week, the study minutes by day, a line on the week's best moment, and a key to share it. */

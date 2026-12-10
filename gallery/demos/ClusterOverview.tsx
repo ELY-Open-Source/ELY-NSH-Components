@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ClusterOverview } from "ely/ui";
+import { ClusterOverview } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1238 ClusterOverview: a Kubernetes cluster at a glance: its version, node and pod counts, cluster CPU and memory on two gauges, and a grid of every node's CPU, memory and pod load. */

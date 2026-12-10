@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ExceptionAlert } from "ely/ui";
+import { ExceptionAlert } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0709 ExceptionAlert: a shipment gone wrong as an alert naming the kind of trouble, with the fixes to choose between and a key to apply one; dismissed, it folds away. */

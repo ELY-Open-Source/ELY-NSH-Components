@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { QuoteHeader } from "ely/ui";
+import { QuoteHeader } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0361 QuoteHeader: an instrument's last price ticking with its change, the intraday trend drawing in and the session's open, high, low and volume. */

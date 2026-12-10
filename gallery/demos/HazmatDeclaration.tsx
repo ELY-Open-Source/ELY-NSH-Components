@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { HazmatDeclaration } from "ely/ui";
+import { HazmatDeclaration } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0719 HazmatDeclaration: declaring dangerous goods: a switch says the parcel holds some, then the class, the UN number, the quantity and the packing checks appear; declared once all are ticked. */

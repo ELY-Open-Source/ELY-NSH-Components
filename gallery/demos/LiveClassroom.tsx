@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { LiveClassroom } from "ely/ui";
+import { LiveClassroom } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0950 LiveClassroom: a class in session: the teacher and students as video tiles, who is here on a roster, a key to raise a hand, and the call keys to mute, share or leave. */

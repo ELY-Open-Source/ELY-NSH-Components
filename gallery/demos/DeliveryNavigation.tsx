@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DeliveryNavigation } from "ely/ui";
+import { DeliveryNavigation } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0781 DeliveryNavigation: turn-by-turn to the next stop: the next turn scrolling on a dot display, the distance to it, the stop's address and window, and keys to call or mark arrival. */

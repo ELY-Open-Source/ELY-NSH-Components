@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AiTutorPanel } from "ely/ui";
+import { AiTutorPanel } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1044 AiTutorPanel: a tutor that answers questions about the lesson: the topic, the conversation, suggested questions to tap, a switch that keeps answers to hints, and a box to ask. */

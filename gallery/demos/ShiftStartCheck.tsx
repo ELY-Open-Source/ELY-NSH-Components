@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ShiftStartCheck } from "ely/ui";
+import { ShiftStartCheck } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0793 ShiftStartCheck: the checks before a shift: the items ticked under one parent box, a switch that says the driver is fit to drive, and the shift started by holding once all is ticked. */

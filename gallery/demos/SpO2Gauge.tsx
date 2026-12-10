@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SpO2Gauge } from "ely/ui";
+import { SpO2Gauge } from "ely/medical";
 
 /** 0918 SpO2Gauge: blood oxygen saturation on a dial with the pulse beside it, and a warning once it falls below the alarm level. */
 export function Demo() {

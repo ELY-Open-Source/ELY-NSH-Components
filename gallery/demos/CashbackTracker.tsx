@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CashbackTracker } from "ely/ui";
+import { CashbackTracker } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0523 CashbackTracker: cashback earned this year on a stat card with its months traced, and where it came from as tiles by category. */

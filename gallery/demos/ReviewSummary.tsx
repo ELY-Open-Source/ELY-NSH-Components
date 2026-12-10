@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ReviewSummary } from "ely/ui";
+import { ReviewSummary } from "ely/commerce";
 
 /** 0599 ReviewSummary: the average rating as a large figure over a bar for each star count, five down to one; a bar's key filters the reviews to that count. */
 export function Demo() {

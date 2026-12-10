@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { MedicationList } from "ely/ui";
+import { MedicationList } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0893 MedicationList: a patient's medicines, current or past with the count of each, each row swiped to pin, ask for a refill or stop it. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { WaybillCard } from "ely/ui";
+import { WaybillCard } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0704 WaybillCard: one waybill: its number as bars, the carrier, where it goes from and to on what service, its status lamp and a key to track it. */

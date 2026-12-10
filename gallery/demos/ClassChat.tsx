@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ClassChat } from "ely/ui";
+import { ClassChat } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0958 ClassChat: the class's chat: a switch between everyone and the teacher only, the messages with their times, who is typing, and a box to write and send. */

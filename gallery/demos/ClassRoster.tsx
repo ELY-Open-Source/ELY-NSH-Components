@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ClassRoster } from "ely/ui";
+import { ClassRoster } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0989 ClassRoster: the students in a class: the class and its size, a search by name or number, a table of each student with number, guardian and average, and a key to add one. */

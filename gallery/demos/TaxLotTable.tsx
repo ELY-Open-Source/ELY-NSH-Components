@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TaxLotTable } from "ely/ui";
+import { TaxLotTable } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0411 TaxLotTable: a holding's tax lots with acquired date, cost and gain, short or long term on a tag; lots to sell are ticked and summed. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TestResultsTable } from "ely/ui";
+import { TestResultsTable } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1184 TestResultsTable: a test run's results: a donut of passed, failed and skipped, a strip to show one result with its count, and the tests with suite, result and time. */

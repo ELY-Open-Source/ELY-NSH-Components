@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { KpiWallboard } from "ely/ui";
+import { KpiWallboard } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0814 KpiWallboard: the operation's numbers for a wall screen: a running clock, a grid of figures each with change and trend, and a status bar along the foot. */

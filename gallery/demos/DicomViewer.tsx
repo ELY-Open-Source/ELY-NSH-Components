@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DicomViewer } from "ely/ui";
+import { DicomViewer } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0880 DicomViewer: reading an imaging series: the slice on screen, a rail to step through the slices with the slice number, the tool in hand, and keys to invert and reset. */

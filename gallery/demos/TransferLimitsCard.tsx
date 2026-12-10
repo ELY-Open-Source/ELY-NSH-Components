@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TransferLimitsCard } from "ely/ui";
+import { TransferLimitsCard } from "ely/banking";
 
 /** 0508 TransferLimitsCard: how much of each transfer limit is used: today's on a gauge, each limit on its own bar, a higher limit one key away. */
 export function Demo() {

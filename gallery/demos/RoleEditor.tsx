@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { RoleEditor } from "ely/ui";
+import { RoleEditor } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1085 RoleEditor: one role's definition: its name edited in place, what it is for, and the permissions it grants ticked by area, saved with a key. */

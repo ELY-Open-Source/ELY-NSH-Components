@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { FunnelPanel } from "ely/ui";
+import { FunnelPanel } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1080 FunnelPanel: a conversion funnel on a panel: the stages narrowing with their counts, the overall rate in the header, and the rate from each stage to the next listed below, split by segment. */

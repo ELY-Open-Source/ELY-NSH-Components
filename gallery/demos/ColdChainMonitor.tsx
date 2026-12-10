@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ColdChainMonitor } from "ely/ui";
+import { ColdChainMonitor } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0778 ColdChainMonitor: every cold compartment's temperature on a gauge of its own, door and power state as lamps, the last hours as a trace, and an alert while any is out of range. */

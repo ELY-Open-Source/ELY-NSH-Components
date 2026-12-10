@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PhotoProofCapture } from "ely/ui";
+import { PhotoProofCapture } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0784 PhotoProofCapture: photos as proof of delivery: the camera, the shots taken so far in a strip that opens each, and a key to send them once there is one. */

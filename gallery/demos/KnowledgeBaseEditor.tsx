@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { KnowledgeBaseEditor } from "ely/ui";
+import { KnowledgeBaseEditor } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1149 KnowledgeBaseEditor: writing a help article: its title, the section it belongs in, the text in Markdown with a preview, its tags, and whether it is a draft or published. */

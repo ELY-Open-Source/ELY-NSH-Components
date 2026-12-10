@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { BadgeRibbon } from "ely/ui";
+import { BadgeRibbon } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0679 BadgeRibbon: a product photo framed with its ribbon set into the edge and its marks, new, sale or a cut, as badges in a row under it. */

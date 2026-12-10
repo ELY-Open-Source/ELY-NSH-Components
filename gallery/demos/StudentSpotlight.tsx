@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { StudentSpotlight } from "ely/ui";
+import { StudentSpotlight } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0967 StudentSpotlight: one student's good work shown to the class: the student with their figures, the piece of work, a line from it quoted, and the class's reactions. */

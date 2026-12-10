@@ -1,5 +1,6 @@
 import { signal, View } from "nsh";
-import { Button, UserProfileDrawer } from "ely/ui";
+import { UserProfileDrawer } from "ely/saas";
+import { Button } from "ely/ui";
 import { sample } from "../samples/saas";
 
 /** 1089 UserProfileDrawer: a member's profile in a side drawer: their card with presence, their email, role, join date and last activity, a role menu, and a key to deactivate. */

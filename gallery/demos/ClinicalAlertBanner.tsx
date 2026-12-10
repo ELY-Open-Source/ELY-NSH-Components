@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ClinicalAlertBanner } from "ely/ui";
+import { ClinicalAlertBanner } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0862 ClinicalAlertBanner: a clinical decision alert across the chart: what was found and why it matters at its severity, a key to review, and an override that asks once before it goes. */

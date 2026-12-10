@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TrackingTimeline } from "ely/ui";
+import { TrackingTimeline } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0706 TrackingTimeline: every scan of a parcel on a rail, newest last, each with its place; a chip narrows it to the exceptions. */

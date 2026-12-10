@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { NewsFeedPanel } from "ely/ui";
+import { NewsFeedPanel } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0426 NewsFeedPanel: headlines streaming in by source and time, unread ones counted on the fresh bar; the scope between all and the watchlist. */

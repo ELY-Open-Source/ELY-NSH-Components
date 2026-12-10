@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ParcelScanConfirm } from "ely/ui";
+import { ParcelScanConfirm } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0782 ParcelScanConfirm: confirming the parcel at the door: scanned by camera or typed after its prefix, the parcel named on a badge once it matches the stop, then confirmed. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SpendingSummary } from "ely/ui";
+import { SpendingSummary } from "ely/banking";
 
 /** 0479 SpendingSummary: what was spent this week, month or year against the budget, a bar of the budget used and a trace of the days. */
 export function Demo() {

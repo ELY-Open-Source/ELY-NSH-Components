@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { RateLimitPanel } from "ely/ui";
+import { RateLimitPanel } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1223 RateLimitPanel: how close a client is to its rate limit: requests used on a gauge, what is left, the limit, window and reset, and the request rate over time. */

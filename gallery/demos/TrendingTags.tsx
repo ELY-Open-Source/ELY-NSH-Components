@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TrendingTags } from "ely/ui";
+import { TrendingTags } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0619 TrendingTags: what shoppers search most right now as ranked tags, the rank on a badge and the rising ones lit; a tag runs its search. */

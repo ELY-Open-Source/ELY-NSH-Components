@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PaymentFailureRetry } from "ely/ui";
+import { PaymentFailureRetry } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0550 PaymentFailureRetry: a payment that failed: why in a red alert, what to try listed, retried with a busy key or paid another way; the error code under it. */

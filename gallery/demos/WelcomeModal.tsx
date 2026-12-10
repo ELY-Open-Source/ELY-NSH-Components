@@ -1,5 +1,6 @@
 import { signal, View } from "nsh";
-import { Button, WelcomeModal } from "ely/ui";
+import { WelcomeModal } from "ely/saas";
+import { Button } from "ely/ui";
 import { sample } from "../samples/saas";
 
 /** 1059 WelcomeModal: the first look after signing up: a dialog greeting the person by name over a picture, with a few first moves to pick from. */

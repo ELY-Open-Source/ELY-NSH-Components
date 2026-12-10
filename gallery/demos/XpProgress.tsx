@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { XpProgress } from "ely/ui";
+import { XpProgress } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1029 XpProgress: points toward the next level: the level reached, the points into it against what the next level needs on a lamp bar, and the latest points earned and what for. */

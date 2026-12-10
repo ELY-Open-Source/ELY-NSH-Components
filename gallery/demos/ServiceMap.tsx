@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ServiceMap } from "ely/ui";
+import { ServiceMap } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1203 ServiceMap: how services call each other: the calls as flows between services, and the services listed with their error rates. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { GeoDistribution } from "ely/ui";
+import { GeoDistribution } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1081 GeoDistribution: where users are: countries as tiles sized by their count, or the same as a ranked table, switched by a strip. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ApiKeyManager } from "ely/ui";
+import { ApiKeyManager } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1097 ApiKeyManager: API keys: a table of each key's name, prefix, scopes and last use, and a row to make another with its scopes, shown once in full with a warning to copy it. */

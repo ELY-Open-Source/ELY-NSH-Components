@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { InlineFeedback } from "ely/ui";
+import { InlineFeedback } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0996 InlineFeedback: suggested edits on a student's draft: the draft and the suggested version side by side or merged with the changes counted, the teacher's notes on it as a thread, and a box for a general comment. */

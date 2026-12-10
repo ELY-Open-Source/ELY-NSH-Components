@@ -1,5 +1,6 @@
 import { signal, Text, View } from "nsh";
-import { Button, PositionCloseDialog } from "ely/ui";
+import { Button } from "ely/ui";
+import { PositionCloseDialog } from "ely/finance";
 import { copy, fill } from "../copy";
 import { Section } from "../section";
 

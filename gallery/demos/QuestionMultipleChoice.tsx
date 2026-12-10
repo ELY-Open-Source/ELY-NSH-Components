@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { QuestionMultipleChoice } from "ely/ui";
+import { QuestionMultipleChoice } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0971 QuestionMultipleChoice: a question with one right answer: where it sits in the test, the question, the choices, a key that checks the pick, and whether it was right with the reason. */

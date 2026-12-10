@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SpendLimitConfig } from "ely/ui";
+import { SpendLimitConfig } from "ely/saas";
 
 /** 1117 SpendLimitConfig: a cap on monthly spend: a switch to turn it on, the cap dragged on a slider, what happens on reaching it, and this month's spend on a lamp bar against the cap. */
 export function Demo() {

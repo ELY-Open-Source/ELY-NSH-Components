@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { WaitTimeIndicator } from "ely/ui";
+import { WaitTimeIndicator } from "ely/medical";
 
 /** 0844 WaitTimeIndicator: how long the wait is: a meter of the expected minutes, how many are ahead, and how long ago the estimate was made. */
 export function Demo() {

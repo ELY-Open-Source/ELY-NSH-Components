@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CostExplorer } from "ely/ui";
+import { CostExplorer } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1247 CostExplorer: where cloud spend goes: a switch between periods, the total against the period before, spend per day stacked by service, and each service's share. */

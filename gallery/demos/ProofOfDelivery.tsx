@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ProofOfDelivery } from "ely/ui";
+import { ProofOfDelivery } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0710 ProofOfDelivery: the proof a parcel arrived: the doorstep photo, who signed and when and where, a code to check it by and a key to download it. */

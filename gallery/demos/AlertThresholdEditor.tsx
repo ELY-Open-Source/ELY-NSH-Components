@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AlertThresholdEditor } from "ely/ui";
+import { AlertThresholdEditor } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0927 AlertThresholdEditor: alert limits for monitored readings: a reading picked, its low and high limits dragged on a range slider, whether to notify the care team, and a key to save. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { GraphqlPlayground } from "ely/ui";
+import { GraphqlPlayground } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1221 GraphqlPlayground: trying GraphQL: a menu of saved operations, a run key that spins while it runs, the query in an editor, and the result as a JSON tree. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TopMoversList } from "ely/ui";
+import { TopMoversList } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0372 TopMoversList: the day's gainers, losers or most active as a ranked list, the board picked on a segmented switch. */

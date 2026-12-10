@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CardControlsList } from "ely/ui";
+import { CardControlsList } from "ely/banking";
 
 /** 0519 CardControlsList: where a card works: online, contactless, cash machines, abroad and magnetic stripe, each switched on its own line. */
 export function Demo() {

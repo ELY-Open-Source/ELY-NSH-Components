@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ConditionalOrderForm } from "ely/ui";
+import { ConditionalOrderForm } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0391 ConditionalOrderForm: an order held until a condition fires: the trigger, its comparison and threshold, then the order it sends, read back as one sentence. */

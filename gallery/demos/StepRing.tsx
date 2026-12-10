@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { StepRing } from "ely/ui";
+import { StepRing } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0913 StepRing: today's steps: a ring filling toward the goal, the count in digit cells, and distance, active minutes and floors on a strip. */

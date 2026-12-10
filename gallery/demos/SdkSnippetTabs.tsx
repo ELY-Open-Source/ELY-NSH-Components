@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SdkSnippetTabs } from "ely/ui";
+import { SdkSnippetTabs } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1222 SdkSnippetTabs: the same call in each SDK: a switch between languages, the install line, and that language's snippet with a copy key. */

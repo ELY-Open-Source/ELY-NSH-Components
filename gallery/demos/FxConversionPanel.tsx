@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { FxConversionPanel } from "ely/ui";
+import { FxConversionPanel } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0510 FxConversionPanel: converting between two currencies: each picked, swapped with one key, the amount converted live at the cross rate. */

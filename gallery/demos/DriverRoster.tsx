@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DriverRoster } from "ely/ui";
+import { DriverRoster } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0766 DriverRoster: the drivers on today's roster as faces with their status, and each one's shift, vehicle and hours left in a table that opens them. */

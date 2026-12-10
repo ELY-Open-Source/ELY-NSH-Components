@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DiscountManager } from "ely/ui";
+import { DiscountManager } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0696 DiscountManager: the shop's discount codes as rows: each code, how far through its use limit as a bar, a switch to turn it on or off, and a key for a new one. */

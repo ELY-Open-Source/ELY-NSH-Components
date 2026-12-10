@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ScenarioSimulator } from "ely/ui";
+import { ScenarioSimulator } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0454 ScenarioSimulator: shocks to equities, rates and currencies on sliders, the portfolio's P&L recomputed as they move and split by asset class. */

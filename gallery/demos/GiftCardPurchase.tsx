@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { GiftCardPurchase } from "ely/ui";
+import { GiftCardPurchase } from "ely/commerce";
 
 /** 0676 GiftCardPurchase: buying a gift card: the amount picked from presets or typed, who it is for, a note and the send date, the card drawn with the amount as you go. */
 export function Demo() {

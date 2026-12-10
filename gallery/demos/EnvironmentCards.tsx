@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { EnvironmentCards } from "ely/ui";
+import { EnvironmentCards } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1188 EnvironmentCards: each environment as a card: the version it runs and when it changed, a health lamp, its response times as a trace, and a key to deploy to it. */

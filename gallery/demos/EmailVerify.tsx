@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { EmailVerify } from "ely/ui";
+import { EmailVerify } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1053 EmailVerify: confirming an email: a plate saying where the code went, the code in cells, and keys to send it again or fix the address. */

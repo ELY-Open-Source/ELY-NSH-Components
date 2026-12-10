@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PromoCodeRedeem } from "ely/ui";
+import { PromoCodeRedeem } from "ely/saas";
 
 /** 1115 PromoCodeRedeem: redeeming a promo code: the code typed and applied, why it failed if it did, and the code in force as a tag that can be removed. */
 export function Demo() {

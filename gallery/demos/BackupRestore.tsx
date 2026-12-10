@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { BackupRestore } from "ely/ui";
+import { BackupRestore } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1233 BackupRestore: backups of a database: the schedule and a key to back up now, the backups on a rail with when and how big, and a confirm before restoring the chosen one. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PickupCodeCard } from "ely/ui";
+import { PickupCodeCard } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0662 PickupCodeCard: collecting in store: the pickup code as a QR and large digits, the store and its hours, and how long the order is held. */

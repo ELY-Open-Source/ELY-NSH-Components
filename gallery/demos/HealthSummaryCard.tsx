@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { HealthSummaryCard } from "ely/ui";
+import { HealthSummaryCard } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0818 HealthSummaryCard: a patient's latest vitals at a glance: each reading on a strip, the weight trend under it, and when it was last updated. */

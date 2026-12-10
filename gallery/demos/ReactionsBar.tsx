@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ReactionsBar } from "ely/ui";
+import { ReactionsBar } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0960 ReactionsBar: quick feedback during a lesson: emoji reactions with their counts, the learner's own lit, and a pace switch to tell the teacher it is too slow, right or too fast. */

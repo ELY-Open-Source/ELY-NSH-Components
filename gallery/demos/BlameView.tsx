@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { BlameView } from "ely/ui";
+import { BlameView } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1162 BlameView: who last touched each line: the file's lines under sticky commit bands, each band a commit with its author and age, and a tally of commits and lines. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CreditBalance } from "ely/ui";
+import { CreditBalance } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1113 CreditBalance: prepaid credit: the balance, its burn day by day as a trace, how many days it lasts at that rate, and an amount to top up with a buy key. */

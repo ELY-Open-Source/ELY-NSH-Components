@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { IntegrationsGallery } from "ely/ui";
+import { IntegrationsGallery } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1125 IntegrationsGallery: the apps a workspace can connect: a search, tabs by category with counts, and a grid of app cards marked connected or not. */

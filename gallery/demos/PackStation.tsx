@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PackStation } from "ely/ui";
+import { PackStation } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0730 PackStation: a packing bench: the order's items ticked into the box, the box size suggested on a segment, the scale's weight on a lit readout and the label printed. */

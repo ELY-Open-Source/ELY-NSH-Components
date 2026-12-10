@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { MeasurementTool } from "ely/ui";
+import { MeasurementTool } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0883 MeasurementTool: measuring on an image: two points set on a pad laid over it, which point the pad moves, the distance between them in millimetres, and a key to keep the measure. */

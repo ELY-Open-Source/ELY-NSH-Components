@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ImageSeriesStrip } from "ely/ui";
+import { ImageSeriesStrip } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0881 ImageSeriesStrip: the series in an imaging study as a carousel of key images with each series named, how many series there are, and the one in view picked. */

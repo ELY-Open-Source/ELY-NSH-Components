@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SampleDataPrompt } from "ely/ui";
+import { SampleDataPrompt } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1061 SampleDataPrompt: an empty account offered sample data: a plate saying why, the sample sets to choose with what each holds, and keys to load one or start blank. */

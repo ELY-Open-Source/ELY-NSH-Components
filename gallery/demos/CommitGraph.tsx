@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CommitGraph } from "ely/ui";
+import { CommitGraph } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1164 CommitGraph: how branches split and meet: each commit plotted by order and branch lane, colored by branch, over the list of messages tagged with their branch. */

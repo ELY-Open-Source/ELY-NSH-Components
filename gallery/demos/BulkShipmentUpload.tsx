@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { BulkShipmentUpload } from "ely/ui";
+import { BulkShipmentUpload } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0721 BulkShipmentUpload: many shipments from one sheet: dropped, uploading, its problems listed with a jump to each row, its first rows previewed, then created in one go. */

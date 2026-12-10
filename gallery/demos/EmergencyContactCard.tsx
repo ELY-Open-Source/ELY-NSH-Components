@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { EmergencyContactCard } from "ely/ui";
+import { EmergencyContactCard } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0832 EmergencyContactCard: who to call in an emergency: their photo, name and relation, their phone number, and keys to call, message or change them. */

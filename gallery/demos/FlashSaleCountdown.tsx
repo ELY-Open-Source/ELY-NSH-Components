@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { FlashSaleCountdown } from "ely/ui";
+import { FlashSaleCountdown } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0665 FlashSaleCountdown: a flash sale: segments counting down to its end, the deal price over the old one, a bar of how much has been claimed and a buy key. */

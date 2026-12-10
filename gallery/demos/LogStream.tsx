@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { LogStream } from "ely/ui";
+import { LogStream } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1200 LogStream: logs as they arrive: a live lamp, a switch between services, a count of lines, and the stream filtered by level and pinned to the newest line. */

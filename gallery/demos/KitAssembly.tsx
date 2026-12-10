@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { KitAssembly } from "ely/ui";
+import { KitAssembly } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0756 KitAssembly: building kits from parts: each part with how many a kit needs and how many are on hand, the most kits the parts allow, and how many to build. */

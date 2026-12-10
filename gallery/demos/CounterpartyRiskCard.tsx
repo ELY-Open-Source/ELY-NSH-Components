@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CounterpartyRiskCard } from "ely/ui";
+import { CounterpartyRiskCard } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0452 CounterpartyRiskCard: a counterparty: its credit on a gauge, exposure against limit and collateral listed, its CDS spread over a month. */

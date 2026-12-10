@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { GlucoseTrend } from "ely/ui";
+import { GlucoseTrend } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0916 GlucoseTrend: blood glucose from a sensor: the latest reading on an LCD with a lamp lit while it is in range, the day's readings against the target band, and the share of time in range. */

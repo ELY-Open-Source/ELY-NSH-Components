@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AccountSwitcher } from "ely/ui";
+import { AccountSwitcher } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0485 AccountSwitcher: the current account on a key; the key opens a card listing every account with its balance to switch to. */

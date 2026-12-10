@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ReorderPointCard } from "ely/ui";
+import { ReorderPointCard } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0746 ReorderPointCard: when to reorder a SKU: stock on hand with its trend, a gauge with the reorder point marked against the maximum, the planning figures, and a reorder key that lights below the point. */

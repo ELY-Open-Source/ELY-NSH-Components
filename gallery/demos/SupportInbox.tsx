@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SupportInbox } from "ely/ui";
+import { SupportInbox } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1145 SupportInbox: the tickets waiting on the team: queues by status with counts, and the queue's tickets as conversations with requester and priority, urgent ones pinned. */

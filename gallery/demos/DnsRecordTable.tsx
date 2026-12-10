@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DnsRecordTable } from "ely/ui";
+import { DnsRecordTable } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1243 DnsRecordTable: a zone's DNS records: the zone's name, the records as cells to edit in place, and a row to add a record by type, name and value. */

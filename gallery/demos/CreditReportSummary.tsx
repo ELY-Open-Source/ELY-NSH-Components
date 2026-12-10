@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CreditReportSummary } from "ely/ui";
+import { CreditReportSummary } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0556 CreditReportSummary: a credit report at a glance: accounts, utilisation, late payments and inquiries in a strip, the score's factors on a radar, the accounts in a table. */

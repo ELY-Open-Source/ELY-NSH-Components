@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { StaffDirectory } from "ely/ui";
+import { StaffDirectory } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1018 StaffDirectory: finding a member of staff: a search, a filter by department, the staff with role and room, and the one chosen on a card with keys to message or call. */

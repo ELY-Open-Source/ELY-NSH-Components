@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { LockerPickupCode } from "ely/ui";
+import { LockerPickupCode } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0787 LockerPickupCode: the code to open a parcel locker: big digits, the same as a QR code for the locker's reader, the locker named, the time left to collect, and a key to copy it. */

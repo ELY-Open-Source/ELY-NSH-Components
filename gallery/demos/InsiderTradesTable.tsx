@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { InsiderTradesTable } from "ely/ui";
+import { InsiderTradesTable } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0428 InsiderTradesTable: insider buys and sells with role, shares and value, the net over six months on a sparkline and in a strip. */

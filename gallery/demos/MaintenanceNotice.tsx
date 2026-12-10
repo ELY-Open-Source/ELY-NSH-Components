@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { MaintenanceNotice } from "ely/ui";
+import { MaintenanceNotice } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1152 MaintenanceNotice: planned downtime ahead: what will happen and when, the time left before it starts, the parts affected as tags, and a key to be told when it is over. */

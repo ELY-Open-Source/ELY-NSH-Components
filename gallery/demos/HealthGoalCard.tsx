@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { HealthGoalCard } from "ely/ui";
+import { HealthGoalCard } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0828 HealthGoalCard: a health goal and how far along it is: a ring filling toward the target, today's figure against it, the streak of days kept, and a key to log progress. */

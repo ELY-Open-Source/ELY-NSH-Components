@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ExtensionCard } from "ely/ui";
+import { ExtensionCard } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1271 ExtensionCard: one editor extension on a card: its name, publisher and version, what it does, its rating and installs, and a key to install or remove it. */

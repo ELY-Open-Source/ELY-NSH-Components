@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CarbonFootprintCard } from "ely/ui";
+import { CarbonFootprintCard } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0810 CarbonFootprintCard: the emissions from shipping: the total in tonnes of CO2e, the share by mode as a donut, per shipment with its trend, and how it was worked out. */

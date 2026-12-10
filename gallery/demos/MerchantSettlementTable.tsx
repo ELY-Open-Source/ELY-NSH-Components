@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { MerchantSettlementTable } from "ely/ui";
+import { MerchantSettlementTable } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0539 MerchantSettlementTable: a merchant's settlements: gross, fees and net in a strip, rows filtered by status, paged. */

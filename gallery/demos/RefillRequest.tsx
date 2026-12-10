@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { RefillRequest } from "ely/ui";
+import { RefillRequest } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0897 RefillRequest: asking for refills: the medicines ticked with refills left under each, the pharmacy picked, delivery or pickup switched, and a key to send once one is ticked. */

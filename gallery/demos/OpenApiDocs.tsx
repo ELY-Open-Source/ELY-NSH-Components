@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { OpenApiDocs } from "ely/ui";
+import { OpenApiDocs } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1220 OpenApiDocs: reference docs for an API: the endpoints grouped by tag in a side bar, and the chosen endpoint's method and path, summary and an example response. */

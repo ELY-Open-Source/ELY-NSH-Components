@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CartSummary } from "ely/ui";
+import { CartSummary } from "ely/commerce";
 
 /** 0630 CartSummary: what the cart comes to: subtotal, discount, shipping and tax as rows, the total large under them, a checkout key that works while it hands off. */
 export function Demo() {

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AnnotationMarker } from "ely/ui";
+import { AnnotationMarker } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1082 AnnotationMarker: notes pinned to a chart: the trace, the notes on a timeline under it at their points, and a row to pin another note to a point. */

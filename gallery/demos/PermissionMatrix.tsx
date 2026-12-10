@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PermissionMatrix } from "ely/ui";
+import { PermissionMatrix } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1086 PermissionMatrix: which role may do what: permissions down the side, roles across the top, and a tick box where each meets, all changed in place. */

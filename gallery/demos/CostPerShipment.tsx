@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CostPerShipment } from "ely/ui";
+import { CostPerShipment } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0799 CostPerShipment: what a shipment costs: the average now and its change, and each month's cost split into linehaul, fuel, handling and accessorials as stacked bars. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DoseSchedule } from "ely/ui";
+import { DoseSchedule } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0895 DoseSchedule: the day's doses as a grid: each medicine in a row against morning, midday, evening and night, the tablets in each cell shaded by count. */

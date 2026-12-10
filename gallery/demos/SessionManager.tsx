@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SessionManager } from "ely/ui";
+import { SessionManager } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1096 SessionManager: where an account is signed in: each device with its place and last activity, this one tagged, a revoke key that asks first, and a key to sign out everywhere else. */

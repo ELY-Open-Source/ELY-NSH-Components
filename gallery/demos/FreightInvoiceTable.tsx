@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { FreightInvoiceTable } from "ely/ui";
+import { FreightInvoiceTable } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0802 FreightInvoiceTable: carrier invoices a page at a time: invoice, carrier, amount, due and status, the total of the page shown, a row opening the invoice. */

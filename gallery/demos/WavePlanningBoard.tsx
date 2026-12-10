@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { WavePlanningBoard } from "ely/ui";
+import { WavePlanningBoard } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0729 WavePlanningBoard: picking waves planned on a bar chart of start and length, their orders on a board across the waves, the next wave released with a held key. */

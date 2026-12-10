@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { NursingTaskList } from "ely/ui";
+import { NursingTaskList } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0865 NursingTaskList: a nurse's tasks on a board of due, doing and done, each moved along as it goes, with the overdue count on a lamp. */

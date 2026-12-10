@@ -3,6 +3,16 @@
   "id": "dev.ely.nsh.gallery",
   "version": "0.1.0",
   "build": 1,
-  "rust": "crates/ely-ui",
+  "rust": [
+    "crates/ely-ui",
+    "crates/ely-banking",
+    "crates/ely-commerce",
+    "crates/ely-devtools",
+    "crates/ely-education",
+    "crates/ely-finance",
+    "crates/ely-logistics",
+    "crates/ely-medical",
+    "crates/ely-saas"
+  ],
   "theme": "themes/orthographic.json"
 }

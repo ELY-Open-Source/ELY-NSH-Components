@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ConsentFormSign } from "ely/ui";
+import { ConsentFormSign } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0833 ConsentFormSign: consent before a procedure: the terms read to the end and accepted, then signed on the glass, with the signature kept once there is ink. */

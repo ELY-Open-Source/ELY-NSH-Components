@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { MarketStatusBadge } from "ely/ui";
+import { MarketStatusBadge } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0378 MarketStatusBadge: the session's state on a lamp and badge with a countdown to the next open or close. */

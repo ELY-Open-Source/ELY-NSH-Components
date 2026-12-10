@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CardLimitsPanel } from "ely/ui";
+import { CardLimitsPanel } from "ely/banking";
 
 /** 0516 CardLimitsPanel: a card's spending, cash and online limits on sliders up to each ceiling, saved together. */
 export function Demo() {

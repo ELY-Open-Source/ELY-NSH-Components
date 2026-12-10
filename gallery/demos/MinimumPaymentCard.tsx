@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { MinimumPaymentCard } from "ely/ui";
+import { MinimumPaymentCard } from "ely/banking";
 
 /** 0525 MinimumPaymentCard: paying a card bill: the minimum, the full statement or another amount as cards, a countdown to the due date, then pay. */
 export function Demo() {

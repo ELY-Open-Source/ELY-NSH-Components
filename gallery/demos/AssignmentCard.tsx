@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AssignmentCard } from "ely/ui";
+import { AssignmentCard } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0969 AssignmentCard: one piece of homework: its title and course, the brief, points and kind as facts, its state on a tag, the time left to the deadline, and a key to open it. */

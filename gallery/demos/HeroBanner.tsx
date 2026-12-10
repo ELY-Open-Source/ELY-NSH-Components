@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { HeroBanner } from "ely/ui";
+import { HeroBanner } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0617 HeroBanner: the home page's lead: a campaign photo across the width with its headline, a line and a key over it, the campaigns paged by dots. */

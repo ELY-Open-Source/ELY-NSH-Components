@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { EquityCurve } from "ely/ui";
+import { EquityCurve } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0403 EquityCurve: account equity over time against its high-water mark, the period picked on a segmented switch and the return on a readout. */

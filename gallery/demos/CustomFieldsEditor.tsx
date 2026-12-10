@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CustomFieldsEditor } from "ely/ui";
+import { CustomFieldsEditor } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1133 CustomFieldsEditor: the extra fields a record carries: the fields in an editable table of name, type and help text, and a row to add one by name and type. */

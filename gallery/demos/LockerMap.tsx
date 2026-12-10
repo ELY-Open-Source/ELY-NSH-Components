@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { LockerMap } from "ely/ui";
+import { LockerMap } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0788 LockerMap: parcel lockers nearby plotted around you, each with its free compartments and distance to pick from, chosen with a key. */

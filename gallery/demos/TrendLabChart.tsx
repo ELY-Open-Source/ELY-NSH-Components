@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TrendLabChart } from "ely/ui";
+import { TrendLabChart } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0878 TrendLabChart: lab results over time as lines, one per test, shown over three months, a year or all, with the unit on the axis. */

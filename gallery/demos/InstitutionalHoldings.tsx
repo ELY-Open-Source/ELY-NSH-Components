@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { InstitutionalHoldings } from "ely/ui";
+import { InstitutionalHoldings } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0429 InstitutionalHoldings: who owns the stock: the top holders' shares on a pie, each holder's position and quarter change in a table. */

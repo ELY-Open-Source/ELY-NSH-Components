@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ProductSpecsTable } from "ely/ui";
+import { ProductSpecsTable } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0597 ProductSpecsTable: a product's specifications in groups chosen on a strip, each group's specs as term and value pairs. */

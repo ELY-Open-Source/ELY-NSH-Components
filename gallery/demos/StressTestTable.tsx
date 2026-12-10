@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { StressTestTable } from "ely/ui";
+import { StressTestTable } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0441 StressTestTable: historical and hypothetical shocks with their portfolio impact, the impacts ranked as bars beside the table. */

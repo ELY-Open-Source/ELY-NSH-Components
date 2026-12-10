@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AddressVerification } from "ely/ui";
+import { AddressVerification } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0573 AddressVerification: proving an address: the address typed in its fields, a recent bill or statement attached as proof. */

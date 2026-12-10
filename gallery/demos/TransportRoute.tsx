@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TransportRoute } from "ely/ui";
+import { TransportRoute } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1024 TransportRoute: a school bus route: the bus number in lit digits, the time to the student's stop, the stops in order with their times and where the bus is now, and a switch for an alert when it is near. */

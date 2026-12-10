@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AccountTypeChooser } from "ely/ui";
+import { AccountTypeChooser } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0575 AccountTypeChooser: choosing an account: the types on a segmented strip with their monthly fee, the chosen one's features listed, then continue. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { QueueNumber } from "ely/ui";
+import { QueueNumber } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0842 QueueNumber: a patient's place in the queue: their number large on segments, the number being served now, how many are ahead, and the room to go to. */

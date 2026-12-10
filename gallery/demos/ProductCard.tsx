@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ProductCard } from "ely/ui";
+import { ProductCard } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0589 ProductCard: a product as a card: its photo square, the name, the price with the old price struck beside it, the stars, and an add key. */

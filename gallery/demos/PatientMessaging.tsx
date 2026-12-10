@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PatientMessaging } from "ely/ui";
+import { PatientMessaging } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0834 PatientMessaging: messages with a care team: who is answering and whether they are in, the usual reply time, the thread, and a field to write and send. */

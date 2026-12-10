@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SavedViews } from "ely/ui";
+import { SavedViews } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1076 SavedViews: named filters kept for later: the saved views to switch between, each with its owner, and a name field to save what is on screen as another. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DebugToolbar } from "ely/ui";
+import { DebugToolbar } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1262 DebugToolbar: the debugger's keys: a lamp and line for where the program stopped, then continue or pause, step over, step into, step out, restart and stop. */

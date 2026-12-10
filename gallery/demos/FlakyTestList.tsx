@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { FlakyTestList } from "ely/ui";
+import { FlakyTestList } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1185 FlakyTestList: tests that pass and fail at random: their flake rates as bars, the tests with rate and last flake, and a confirm to quarantine the chosen one. */

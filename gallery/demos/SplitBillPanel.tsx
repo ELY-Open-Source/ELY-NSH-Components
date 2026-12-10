@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SplitBillPanel } from "ely/ui";
+import { SplitBillPanel } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0504 SplitBillPanel: a bill shared out: evenly, or by a slider per person in percent, each share read back in a table before the requests go. */

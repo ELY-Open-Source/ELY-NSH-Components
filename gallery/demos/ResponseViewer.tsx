@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ResponseViewer } from "ely/ui";
+import { ResponseViewer } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1217 ResponseViewer: what came back: the status code with its class, the time and size, and a switch between the body as a JSON tree and the headers. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TrustedDevicesList } from "ely/ui";
+import { TrustedDevicesList } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0583 TrustedDevicesList: the devices trusted to sign in, each with when it was last seen, this one tagged; a picked one removed after a confirm. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { FirewallRules } from "ely/ui";
+import { FirewallRules } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1251 FirewallRules: a firewall's rules: a switch between inbound and outbound, those rules as a table of port, source and action, and a row to add a rule. */

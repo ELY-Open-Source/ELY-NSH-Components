@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CrossSellRow } from "ely/ui";
+import { CrossSellRow } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0643 CrossSellRow: products often bought with what is in the cart, each a small thumbnail with its price and a plus key, a count of how many were added. */

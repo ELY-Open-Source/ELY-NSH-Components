@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { FollowUpScheduler } from "ely/ui";
+import { FollowUpScheduler } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0854 FollowUpScheduler: booking a follow-up: how soon, as one week to three months, the clinician's week with the open times, and a key to book the one picked. */

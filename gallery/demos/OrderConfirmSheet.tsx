@@ -1,5 +1,6 @@
 import { signal, View } from "nsh";
-import { Button, OrderConfirmSheet } from "ely/ui";
+import { OrderConfirmSheet } from "ely/finance";
+import { Button } from "ely/ui";
 import { sample } from "../samples/finance";
 
 /** 0385 OrderConfirmSheet: the order's terms on a bottom sheet for a last look; holding the send key sends it, cancel or a swipe down drops it. */

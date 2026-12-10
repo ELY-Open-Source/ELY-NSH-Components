@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CardRewardsPanel } from "ely/ui";
+import { CardRewardsPanel } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0522 CardRewardsPanel: reward points in a segment window, the bar to the next tier, the ways to spend them listed and one redeemed with a key. */

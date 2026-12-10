@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { IntegrationCard } from "ely/ui";
+import { IntegrationCard } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1126 IntegrationCard: one app to connect: its mark and name, what it does, what it may read and write, a lamp for whether it is connected, and a key to connect or one to disconnect after a confirm. */

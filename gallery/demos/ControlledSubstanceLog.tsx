@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ControlledSubstanceLog } from "ely/ui";
+import { ControlledSubstanceLog } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0907 ControlledSubstanceLog: the register for a controlled medicine: the running balance large, each entry with who, what, kind and when, filtered by kind, and a key to record a count. */

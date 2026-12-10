@@ -1,5 +1,6 @@
 import { signal, View } from "nsh";
-import { Button, OrderCancelDialog } from "ely/ui";
+import { OrderCancelDialog } from "ely/commerce";
+import { Button } from "ely/ui";
 import { sample } from "../samples/commerce";
 
 /** 0661 OrderCancelDialog: cancelling an order in a dialog: the reason picked, what happens to the payment, and a cancel that asks again in place before it goes. */

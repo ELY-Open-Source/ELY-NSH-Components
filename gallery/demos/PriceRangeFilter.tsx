@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PriceRangeFilter } from "ely/ui";
+import { PriceRangeFilter } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0612 PriceRangeFilter: a price range on a two-thumbed slider over the spread of prices, its ends typed in as amounts too, both kept in step. */

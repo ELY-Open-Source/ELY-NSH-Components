@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { JobLogViewer } from "ely/ui";
+import { JobLogViewer } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1180 JobLogViewer: one job's log: its steps down the side with their state, and the chosen step's output filtered by level and kept at the newest line. */

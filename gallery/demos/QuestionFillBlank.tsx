@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { QuestionFillBlank } from "ely/ui";
+import { QuestionFillBlank } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0973 QuestionFillBlank: a sentence with gaps: the text runs with a field in each gap, a key checks them, and each wrong gap shows its answer under it. */

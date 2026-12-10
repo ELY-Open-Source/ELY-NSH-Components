@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { NotificationSettings } from "ely/ui";
+import { NotificationSettings } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1124 NotificationSettings: which events notify by which channel: a channel picked at the top, the events ticked for it, and how often a digest gathers the rest. */

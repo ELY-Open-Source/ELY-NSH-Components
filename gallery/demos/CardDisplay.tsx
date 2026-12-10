@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CardDisplay } from "ely/ui";
+import { CardDisplay } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0513 CardDisplay: a bank card drawn flat at card proportions: the bank's mark and network, the masked number in a window, holder and expiry. */

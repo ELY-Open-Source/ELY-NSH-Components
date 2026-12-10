@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ShipmentTracker } from "ely/ui";
+import { ShipmentTracker } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0649 ShipmentTracker: a parcel's journey as stops from packed to delivered, the carrier and tracking number with a copy key, the expected day and a lamp while it moves. */

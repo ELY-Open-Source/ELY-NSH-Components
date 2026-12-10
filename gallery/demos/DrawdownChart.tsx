@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DrawdownChart } from "ely/ui";
+import { DrawdownChart } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0416 DrawdownChart: how far below its peak the account has been, as an area under zero, the worst drawdown and recovery time read out. */

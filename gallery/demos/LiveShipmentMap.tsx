@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { LiveShipmentMap } from "ely/ui";
+import { LiveShipmentMap } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0707 LiveShipmentMap: the parcel's route as dots on a plotted plane, the truck's position marked apart, with its speed and arrival on readouts beside it. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AuditTrailTable } from "ely/ui";
+import { AuditTrailTable } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0447 AuditTrailTable: every change to the account: who did what and when, filtered by kind, earlier entries loaded on demand. */

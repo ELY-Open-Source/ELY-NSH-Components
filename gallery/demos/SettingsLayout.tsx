@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SettingsLayout } from "ely/ui";
+import { SettingsLayout } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1121 SettingsLayout: the frame around every settings page: a sidebar of pages grouped by area, the open page's title and area over its pane, and a filter that narrows the pages. */

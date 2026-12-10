@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { BillingStatement } from "ely/ui";
+import { BillingStatement } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0826 BillingStatement: a medical bill: each service with what was charged, what insurance paid and what the patient owes, the balance due large, and a key to pay it. */

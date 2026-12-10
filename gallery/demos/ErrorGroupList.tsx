@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ErrorGroupList } from "ely/ui";
+import { ErrorGroupList } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1204 ErrorGroupList: errors grouped by cause: a find field, and a card per group with its message, how many events and users it hit, its trend, a key to open it and a key to resolve it. */

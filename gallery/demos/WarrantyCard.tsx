@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { WarrantyCard } from "ely/ui";
+import { WarrantyCard } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0660 WarrantyCard: a product's warranty: its serial in a window, a ring of how much of the cover has run, when it ends, and a key to make a claim. */

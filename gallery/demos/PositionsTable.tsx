@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PositionsTable } from "ely/ui";
+import { PositionsTable } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0400 PositionsTable: open positions with cost, market value and unrealised P&L, a segmented switch between all, long and short. */

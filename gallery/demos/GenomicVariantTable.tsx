@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { GenomicVariantTable } from "ely/ui";
+import { GenomicVariantTable } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0890 GenomicVariantTable: the variants found in a genetic test: gene, change, zygosity and classification in rows, found by gene, narrowed by class from pathogenic to benign. */

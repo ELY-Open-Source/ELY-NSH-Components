@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ReleaseNotes } from "ely/ui";
+import { ReleaseNotes } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1176 ReleaseNotes: what a release holds: a menu of versions, the release date and change count, the changes under sticky feature, fix and breaking bands, and the files to download. */

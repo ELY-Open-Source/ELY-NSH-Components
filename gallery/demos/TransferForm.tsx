@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TransferForm } from "ely/ui";
+import { TransferForm } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0494 TransferForm: sending money: the account it leaves, the payee, the amount checked against what is available, a note and when it goes. */

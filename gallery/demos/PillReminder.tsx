@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PillReminder } from "ely/ui";
+import { PillReminder } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0896 PillReminder: a dose that is due: the medicine, the dose time on segments, a lamp lit while it is due, a key to mark it taken and keys to snooze. */

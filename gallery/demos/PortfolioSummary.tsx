@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PortfolioSummary } from "ely/ui";
+import { PortfolioSummary } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0399 PortfolioSummary: the portfolio's value with its day change and trend on a stat card, cash, invested and P&L in a strip beside. */

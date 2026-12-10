@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { IndicatorPanel } from "ely/ui";
+import { IndicatorPanel } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0370 IndicatorPanel: an oscillator under the price, the study picked from a menu and its period set on a knob. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { UomConverter } from "ely/ui";
+import { UomConverter } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0757 UomConverter: a quantity turned from one unit of measure to another, each unit's size in base units listed below. */

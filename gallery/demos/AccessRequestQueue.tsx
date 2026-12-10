@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AccessRequestQueue } from "ely/ui";
+import { AccessRequestQueue } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1091 AccessRequestQueue: requests for access waiting for an answer: who asked for what and why, the chosen request spelled out, a role to grant, and keys to approve or deny. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DeliveryWindowPicker } from "ely/ui";
+import { DeliveryWindowPicker } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0790 DeliveryWindowPicker: picking when to receive a parcel: day and time window on wheels, the fee for that window shown, chosen with a key. */

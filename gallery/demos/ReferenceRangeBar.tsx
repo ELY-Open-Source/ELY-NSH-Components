@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ReferenceRangeBar } from "ely/ui";
+import { ReferenceRangeBar } from "ely/medical";
 
 /** 0877 ReferenceRangeBar: where a result sits against its reference range: the range drawn as a band on a rail, the result as a marker on a rail of the same span, and the value with its unit. */
 export function Demo() {

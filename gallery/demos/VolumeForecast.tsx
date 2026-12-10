@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { VolumeForecast } from "ely/ui";
+import { VolumeForecast } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0811 VolumeForecast: shipment volume for the days ahead as bars, lifted or lowered by a growth assumption on a knob, with the total and the busiest day as readings. */

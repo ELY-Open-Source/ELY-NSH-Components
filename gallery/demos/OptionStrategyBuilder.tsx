@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { OptionStrategyBuilder } from "ely/ui";
+import { OptionStrategyBuilder } from "ely/finance";
 
 /** 0384 OptionStrategyBuilder: option legs from a strategy preset, the payoff at expiry drawn across prices and the maximum profit, loss and breakeven read off it. */
 export function Demo() {

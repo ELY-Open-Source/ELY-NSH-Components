@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ExamNavigator } from "ely/ui";
+import { ExamNavigator } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0979 ExamNavigator: every question in a test as numbered cells: answered, flagged and open counted on a strip, the current one marked, a flag key for it, and previous and next keys. */

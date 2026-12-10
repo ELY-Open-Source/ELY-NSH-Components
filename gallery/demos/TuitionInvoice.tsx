@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TuitionInvoice } from "ely/ui";
+import { TuitionInvoice } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1010 TuitionInvoice: a term's fees: who and which term it is for and its number, each charge and discount, the balance, the plan's instalments on a step line, and keys to pay or download. */

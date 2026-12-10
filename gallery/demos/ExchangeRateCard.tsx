@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ExchangeRateCard } from "ely/ui";
+import { ExchangeRateCard } from "ely/banking";
 
 /** 0491 ExchangeRateCard: a currency pair's rate in a window with its recent trace; an amount typed in shows what it buys at that rate. */
 export function Demo() {

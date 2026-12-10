@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { BehaviorTracker } from "ely/ui";
+import { BehaviorTracker } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1003 BehaviorTracker: logging conduct in class: the student picked, keys for the praised and the flagged behaviours, the points this week as bars, and the log of what was recorded and when. */

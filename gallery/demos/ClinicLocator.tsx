@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ClinicLocator } from "ely/ui";
+import { ClinicLocator } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0851 ClinicLocator: clinics near the patient: each plotted by how far east and north it lies, open now or all of them, and the list with distance and hours. */

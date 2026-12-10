@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { LoanStatusTimeline } from "ely/ui";
+import { LoanStatusTimeline } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0561 LoanStatusTimeline: a loan application's progress: its stage stamped, each stage dated on a rail, the loan officer's card to message or call. */

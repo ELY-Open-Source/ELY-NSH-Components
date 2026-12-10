@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TransferTemplateList } from "ely/ui";
+import { TransferTemplateList } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0512 TransferTemplateList: saved transfers as cards, payee and amount on each, used with a press; a new template one key below. */

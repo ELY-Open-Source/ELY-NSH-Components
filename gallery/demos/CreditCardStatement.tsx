@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CreditCardStatement } from "ely/ui";
+import { CreditCardStatement } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0524 CreditCardStatement: a credit card statement: balance, minimum due, due date and limit in a strip, the period's charges in a table, paid with one key. */

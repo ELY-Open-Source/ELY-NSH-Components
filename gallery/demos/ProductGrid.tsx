@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ProductGrid } from "ely/ui";
+import { ProductGrid } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0590 ProductGrid: products as photo tiles with name and price that fold to as many columns as the width holds; a tile opens its product. */

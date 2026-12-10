@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { WorkflowAutomation } from "ely/ui";
+import { WorkflowAutomation } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1134 WorkflowAutomation: a rule that acts on its own: when it fires, the conditions that must hold, the steps it then takes in order, and a switch to run it. */

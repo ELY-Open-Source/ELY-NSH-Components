@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ContainerLogs } from "ely/ui";
+import { ContainerLogs } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1241 ContainerLogs: a pod's container logs: a pick of container, a key to copy what shows, and that container's lines with level filters and follow. */

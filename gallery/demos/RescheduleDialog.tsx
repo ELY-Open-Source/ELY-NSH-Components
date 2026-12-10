@@ -1,5 +1,6 @@
 import { signal, View } from "nsh";
-import { Button, RescheduleDialog } from "ely/ui";
+import { RescheduleDialog } from "ely/medical";
+import { Button } from "ely/ui";
 import { sample } from "../samples/medical";
 
 /** 0848 RescheduleDialog: moving an appointment in a dialog: the current time shown, a new date and time picked, and keys to move it or keep it. */

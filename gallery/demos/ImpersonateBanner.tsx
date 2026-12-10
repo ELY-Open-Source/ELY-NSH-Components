@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ImpersonateBanner } from "ely/ui";
+import { ImpersonateBanner } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1098 ImpersonateBanner: a support agent signed in as a customer: a banner naming who is being viewed, the time left before the session ends, and a key to go back. */

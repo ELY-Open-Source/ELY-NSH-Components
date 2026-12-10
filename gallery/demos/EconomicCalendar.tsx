@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { EconomicCalendar } from "ely/ui";
+import { EconomicCalendar } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0433 EconomicCalendar: the week's macro releases placed by day and hour, impact levels filtered on chips. */

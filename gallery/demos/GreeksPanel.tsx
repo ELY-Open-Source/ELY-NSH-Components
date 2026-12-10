@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { GreeksPanel } from "ely/ui";
+import { GreeksPanel } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0442 GreeksPanel: the book's option greeks on a parameter readout, the one picked drawn against the underlying's price. */

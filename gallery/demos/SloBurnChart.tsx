@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SloBurnChart } from "ely/ui";
+import { SloBurnChart } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1211 SloBurnChart: how fast an objective spends its error budget: the budget left on a meter, the burn rate against the target, a warning while it burns too fast, and the budget left day by day. */

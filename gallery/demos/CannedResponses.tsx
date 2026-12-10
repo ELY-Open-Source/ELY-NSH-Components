@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CannedResponses } from "ely/ui";
+import { CannedResponses } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1148 CannedResponses: saved replies an agent drops into a ticket: the replies by folder, a search, the chosen reply's text, and a key to insert it. */

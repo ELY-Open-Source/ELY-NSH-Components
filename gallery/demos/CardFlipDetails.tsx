@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CardFlipDetails } from "ely/ui";
+import { CardFlipDetails } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0514 CardFlipDetails: a card's face turned to its back by a held key: the full number, expiry and security code, copyable, hidden again with one press. */

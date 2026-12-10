@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TenantSwitcher } from "ely/ui";
+import { TenantSwitcher } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1157 TenantSwitcher: moving between the organizations a user belongs to: the current one's mark, name and role, a pane of the others with a search, and a key to create a new one. */

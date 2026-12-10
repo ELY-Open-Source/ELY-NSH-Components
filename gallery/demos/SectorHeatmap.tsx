@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SectorHeatmap } from "ely/ui";
+import { SectorHeatmap } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0371 SectorHeatmap: sectors as tiles sized by weight and shaded by the day's move, the scale on a legend. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { RefundSummary } from "ely/ui";
+import { RefundSummary } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0654 RefundSummary: what comes back for a return: the items, shipping and any restocking fee as rows, the refund large, where it lands and how far along it is. */

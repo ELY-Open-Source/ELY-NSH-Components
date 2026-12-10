@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ConflictResolver } from "ely/ui";
+import { ConflictResolver } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1171 ConflictResolver: one merge conflict: our side and theirs side by side, a choice to keep ours, theirs or both, the result in an editor that takes hand edits, and a key to mark it resolved. */

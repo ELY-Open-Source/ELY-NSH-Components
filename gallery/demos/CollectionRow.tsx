@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CollectionRow } from "ely/ui";
+import { CollectionRow } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0618 CollectionRow: a themed collection as a row of product cards that scrolls sideways, its name and a view-all link above. */

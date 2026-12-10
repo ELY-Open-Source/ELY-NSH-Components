@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { RouteProgressBar } from "ely/ui";
+import { RouteProgressBar } from "ely/logistics";
 
 /** 0796 RouteProgressBar: how far through the route: one lamp per stop lit as each is done, stops done and left, and the time back at the depot. */
 export function Demo() {

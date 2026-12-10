@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { HealthTrendsDashboard } from "ely/ui";
+import { HealthTrendsDashboard } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0928 HealthTrendsDashboard: health trends at a glance: the period picked, goals met this period against the last on a radar, and each tracked reading as a small trace in a grid. */

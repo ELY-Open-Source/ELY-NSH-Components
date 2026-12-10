@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SafetyStockConfig } from "ely/ui";
+import { SafetyStockConfig } from "ely/logistics";
 
 /** 0752 SafetyStockConfig: setting safety stock: the service level on a slider, lead time and demand spread in fields, the safety stock and reorder point worked out as they move, saved with a key. */
 export function Demo() {

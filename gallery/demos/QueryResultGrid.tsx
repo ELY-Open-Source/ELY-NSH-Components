@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { QueryResultGrid } from "ely/ui";
+import { QueryResultGrid } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1225 QueryResultGrid: the rows a query returned: how many and how fast, a key to copy them as CSV, the rows a page at a time, and the pages. */

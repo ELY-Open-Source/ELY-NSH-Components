@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ShippingMethodPicker } from "ely/ui";
+import { ShippingMethodPicker } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0636 ShippingMethodPicker: how to ship, picked from rows with when each arrives and what it costs, and a countdown to the cut-off for next-day. */

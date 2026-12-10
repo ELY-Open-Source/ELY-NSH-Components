@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { BrandingSettings } from "ely/ui";
+import { BrandingSettings } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1123 BrandingSettings: a workspace's look: the logo uploaded in a frame, the accent color picked, and a card that previews the name with that color's code. */

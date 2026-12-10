@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AllocationDonut } from "ely/ui";
+import { AllocationDonut } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0401 AllocationDonut: holdings by weight as a donut, the total in the middle and a legend that hides slices. */

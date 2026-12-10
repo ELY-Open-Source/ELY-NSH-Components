@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { GitPanel } from "ely/ui";
+import { GitPanel } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1261 GitPanel: source control in an editor: the branch, the changed files with their status to tick for staging, a commit message, and a split key to commit or commit and push. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { QuestionMath } from "ely/ui";
+import { QuestionMath } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0977 QuestionMath: a worked maths answer: the problem, a formula field with the usual functions, the value it works out to, and a key that checks it against the answer within a tolerance. */

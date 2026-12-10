@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { QuestionOrdering } from "ely/ui";
+import { QuestionOrdering } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0975 QuestionOrdering: putting steps in order: the steps in their current order, each with keys to move it up or down, a key that checks the order, and the count in the right place. */

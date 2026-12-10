@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ForgotPassword } from "ely/ui";
+import { ForgotPassword } from "ely/saas";
 
 /** 1049 ForgotPassword: asking for a reset link: the email it goes to, a send key that turns to send-again once used, and a link back to sign in. */
 export function Demo() {

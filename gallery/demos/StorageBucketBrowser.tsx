@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { StorageBucketBrowser } from "ely/ui";
+import { StorageBucketBrowser } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1246 StorageBucketBrowser: an object storage bucket: a pick of bucket, how full it is on a lamp bar, an upload key, and the bucket's folders and objects to browse. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { KillSwitchPanel } from "ely/ui";
+import { KillSwitchPanel } from "ely/finance";
 
 /** 0455 KillSwitchPanel: the emergency stop: held through to halt all trading and pull working orders, the halted state lit until trading resumes. */
 export function Demo() {

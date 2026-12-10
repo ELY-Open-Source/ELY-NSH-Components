@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DataExportPanel } from "ely/ui";
+import { DataExportPanel } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1132 DataExportPanel: taking a workspace's data out: the sets ticked, a format and a date span, an export key, and the exports in progress with their share done. */

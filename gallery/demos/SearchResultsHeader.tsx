@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SearchResultsHeader } from "ely/ui";
+import { SearchResultsHeader } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0610 SearchResultsHeader: the head of the results: what was searched and how many came back, the sort, a grid or list switch, and the filters in force as removable chips. */

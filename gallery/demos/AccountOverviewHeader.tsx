@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AccountOverviewHeader } from "ely/ui";
+import { AccountOverviewHeader } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0456 AccountOverviewHeader: the account holder with tier and account number, equity, cash, buying power and the day's P&L in a strip, settings one press away. */

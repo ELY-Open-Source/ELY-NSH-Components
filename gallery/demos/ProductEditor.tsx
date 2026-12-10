@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ProductEditor } from "ely/ui";
+import { ProductEditor } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0687 ProductEditor: editing a product in sections: the name and description, the photo uploaded into a frame, the price, and its tags; saved as one. */

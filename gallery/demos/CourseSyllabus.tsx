@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CourseSyllabus } from "ely/ui";
+import { CourseSyllabus } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0933 CourseSyllabus: a course's plan, week by week: the totals on a strip, then each week with its lessons and due work nested under it in an outline table. */

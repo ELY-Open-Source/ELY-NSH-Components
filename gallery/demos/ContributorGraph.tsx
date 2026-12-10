@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ContributorGraph } from "ely/ui";
+import { ContributorGraph } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1175 ContributorGraph: who commits and when: a switch for how many top contributors to show, their weekly commits as traces, and their avatars as a key to the full list. */

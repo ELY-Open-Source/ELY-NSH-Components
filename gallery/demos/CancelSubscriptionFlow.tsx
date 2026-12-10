@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CancelSubscriptionFlow } from "ely/ui";
+import { CancelSubscriptionFlow } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1107 CancelSubscriptionFlow: cancelling a subscription in steps: why, an offer to stay, then a note to the team and a key held down to cancel at the period's end. */

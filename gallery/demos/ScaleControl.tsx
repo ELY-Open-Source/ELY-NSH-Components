@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ScaleControl } from "ely/ui";
+import { ScaleControl } from "ely/devtools";
 
 /** 1242 ScaleControl: scaling a service by hand: the replicas running on a seven-segment readout, keys to step the target down or up, the target on a slider between the bounds, and an apply key that spins while it scales. */
 export function Demo() {

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SetupWizard } from "ely/ui";
+import { SetupWizard } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1060 SetupWizard: setting up a new account in steps: the person's name and role, teammates to invite by email, the tools to connect, then a summary before finishing. */

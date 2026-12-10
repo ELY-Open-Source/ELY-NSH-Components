@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TranscriptView } from "ely/ui";
+import { TranscriptView } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1014 TranscriptView: a student's academic record: the terms as tabs, the courses taken that term with credits and grades, the term and overall grade point average with credits earned, and a key to download it. */

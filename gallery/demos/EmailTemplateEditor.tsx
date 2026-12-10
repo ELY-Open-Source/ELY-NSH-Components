@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { EmailTemplateEditor } from "ely/ui";
+import { EmailTemplateEditor } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1135 EmailTemplateEditor: the emails a workspace sends: a template picked from a menu, its subject and body edited, the placeholders it can use each with a copy key, and keys to send a test or save. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { FilingsList } from "ely/ui";
+import { FilingsList } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0427 FilingsList: regulatory filings as documents with size and date, the form types filtered on chips; a press opens one. */

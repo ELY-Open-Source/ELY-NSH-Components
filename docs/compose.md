@@ -2,17 +2,17 @@
 
 0361–2640 由 `tools/compose.py` 从 `compose/<领域>/*.toml` 生成。领域目录名即 crate 名：`compose/finance/` → `crates/ely-finance`。
 生成物不手改；改描述后运行 `python tools/compose.py`，`tools/gate.py` 与 `tools/ci.py` 运行 `--check`，生成物过期即失败。
+新领域先手写三处：`crates/ely-<领域>/Cargo.toml`（照抄已有领域）、根 `Cargo.toml` 的 members 与 workspace 依赖、`crates/ely-ui/Cargo.toml` 的 dev-dependencies（UI 测试用），并把 crate 目录加进 `nsh.json` 的 `rust`。
 
 ## 生成物
 
 | 文件 | 来源 |
 |---|---|
 | `crates/ely-<领域>/src/<snake>.rs` | 每个主组件（非别名） |
-| `crates/ely-<领域>/src/lib.rs` | `mod copy;`、手写模块（`hand`）与生成模块，各模块 `pub` 项再导出 |
+| `crates/ely-<领域>/src/lib.rs` | `mod copy;`、手写模块（`hand`）与生成模块，各模块 `pub` 项再导出；`#[native_module("ely/<领域>")]` 在一个块里注册全部组件 |
 | `crates/ely-<领域>/src/copy.rs` | `[copy]`：writer 文案，原样 |
-| `crates/ely-ui/src/lib.rs` | 该 crate 的 `.register::<…>()` 整块替换（须已有一行，且连成一块） |
 | `crates/ely-ui/tests/ui/<snake>.rs`、`main.rs` | `probe` 与 `checks` |
-| `gallery/demos/<Name>.tsx` | `demo` |
+| `gallery/demos/<Name>.tsx` | `demo`；组件按所在集合从 `ely/ui` 或 `ely/<领域>` 导入 |
 | `gallery/samples/<领域>.ts` | `[sample]`：writer 写的示例数据，原样 |
 | `perf/<snake>.test.ts` | 挂载与主题切换帧测 |
 

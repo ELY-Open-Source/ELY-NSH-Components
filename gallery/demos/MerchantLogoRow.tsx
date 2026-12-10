@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { MerchantLogoRow } from "ely/ui";
+import { MerchantLogoRow } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0531 MerchantLogoRow: the merchants paid most, each mark over its name in a row that wraps; one opens its spending. */

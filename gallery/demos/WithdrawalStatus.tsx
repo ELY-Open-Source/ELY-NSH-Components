@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { WithdrawalStatus } from "ely/ui";
+import { WithdrawalStatus } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0459 WithdrawalStatus: a withdrawal along its stops from requested to arrived, its terms listed; it can be cancelled until approved. */

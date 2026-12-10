@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { StoreSettingsPanel } from "ely/ui";
+import { StoreSettingsPanel } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0702 StoreSettingsPanel: the shop's settings in sections: its name edited in place and its currency, taxes shown in prices, and which emails it sends; saved as one. */

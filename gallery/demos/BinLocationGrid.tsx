@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { BinLocationGrid } from "ely/ui";
+import { BinLocationGrid } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0723 BinLocationGrid: the bins of one aisle as a grid of keys, the aisle chosen on a strip; a bin pressed latches and shows what it holds. */

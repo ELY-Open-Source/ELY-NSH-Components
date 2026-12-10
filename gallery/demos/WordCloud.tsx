@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { WordCloud } from "ely/ui";
+import { WordCloud } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0963 WordCloud: the words a class answers with: the prompt, each word as a tile sized by how many gave it, and a field to add one's own word. */

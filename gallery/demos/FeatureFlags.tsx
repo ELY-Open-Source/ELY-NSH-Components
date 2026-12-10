@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { FeatureFlags } from "ely/ui";
+import { FeatureFlags } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1139 FeatureFlags: switches for features under test: an environment picked, a search, and each flag's switch with what it does and the share of users it reaches. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { LaneProfitability } from "ely/ui";
+import { LaneProfitability } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0816 LaneProfitability: which lanes make money: each lane plotted by volume against margin, and the lanes in a table sorted by the key picked from a menu. */

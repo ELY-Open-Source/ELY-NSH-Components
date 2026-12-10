@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TaxResidencyForm } from "ely/ui";
+import { TaxResidencyForm } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0574 TaxResidencyForm: a tax residency declaration: citizen of the US or not, every country of residence with its tax number, signed to certify. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { UsageQuotaBar } from "ely/ui";
+import { UsageQuotaBar } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1069 UsageQuotaBar: how much of a plan is used: a bar per resource with its use against the limit, and a banner that warns once any passes four fifths with a key to upgrade. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { WaitingRoomScreen } from "ely/ui";
+import { WaitingRoomScreen } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0847 WaitingRoomScreen: the screen in a waiting room: the numbers just called scrolling on a dot display with their rooms, and the queue as a table of number, room and state. */

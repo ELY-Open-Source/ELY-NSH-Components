@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { FinancialStatements } from "ely/ui";
+import { FinancialStatements } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0419 FinancialStatements: income, balance sheet and cash flow by period: statement on folder tabs, annual or quarterly on a switch, line items in a ledger. */

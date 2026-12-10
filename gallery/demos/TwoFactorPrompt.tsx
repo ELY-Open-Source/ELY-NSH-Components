@@ -1,5 +1,6 @@
 import { signal, View } from "nsh";
-import { Button, TwoFactorPrompt } from "ely/ui";
+import { TwoFactorPrompt } from "ely/finance";
+import { Button } from "ely/ui";
 import { sample } from "../samples/finance";
 
 /** 0467 TwoFactorPrompt: a one-time code asked for in a dialog, six cells filling as it is typed; a new code can be sent once the timer runs out. */

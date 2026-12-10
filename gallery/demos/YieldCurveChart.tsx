@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { YieldCurveChart } from "ely/ui";
+import { YieldCurveChart } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0434 YieldCurveChart: treasury yields across maturities today, a month and a year ago, the 2s10s and 3m10y spreads on a strip, inversion flagged. */

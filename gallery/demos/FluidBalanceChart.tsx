@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { FluidBalanceChart } from "ely/ui";
+import { FluidBalanceChart } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0867 FluidBalanceChart: a patient's fluid balance: intake and output by hour as bars, the totals in and out, and the net balance signed. */

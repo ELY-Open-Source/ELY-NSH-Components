@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { InviteRewardCard } from "ely/ui";
+import { InviteRewardCard } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0470 InviteRewardCard: a referral: the invite code as a QR and a copy key, friends joined and rewards earned in a strip, sharing one press away. */

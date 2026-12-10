@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DeviceSessionsList } from "ely/ui";
+import { DeviceSessionsList } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0468 DeviceSessionsList: devices signed in to the account with where and when each was last seen, every other one signed out after a confirm. */

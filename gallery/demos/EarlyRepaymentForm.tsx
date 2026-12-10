@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { EarlyRepaymentForm } from "ely/ui";
+import { EarlyRepaymentForm } from "ely/banking";
 
 /** 0558 EarlyRepaymentForm: paying a loan off early: an extra sum on a slider, a shorter term or a smaller payment as cards, the interest saved worked out, any penalty noted. */
 export function Demo() {

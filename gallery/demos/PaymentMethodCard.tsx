@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PaymentMethodCard } from "ely/ui";
+import { PaymentMethodCard } from "ely/saas";
 
 /** 1108 PaymentMethodCard: the card on file: its brand, last four digits and expiry tagged default, a key to replace it with a new card form, and a key to remove it. */
 export function Demo() {

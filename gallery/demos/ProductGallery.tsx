@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ProductGallery } from "ely/ui";
+import { ProductGallery } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0591 ProductGallery: a product's photos as one large frame that slides between shots, the shots as a strip under it, a press opening the shot full screen. */

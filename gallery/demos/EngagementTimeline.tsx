@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { EngagementTimeline } from "ely/ui";
+import { EngagementTimeline } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1041 EngagementTimeline: how active learners were over a term: daily active learners as a line, the term's milestones on a rail with their dates, and the milestone chosen marked on both. */

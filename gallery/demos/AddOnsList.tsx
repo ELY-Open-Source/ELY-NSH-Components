@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AddOnsList } from "ely/ui";
+import { AddOnsList } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1119 AddOnsList: extras that can be added to a plan: cards with what each does and its monthly price, ticked when on, the monthly total of the ticked ones, and a key to apply. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { BarcodeScanSearch } from "ely/ui";
+import { BarcodeScanSearch } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0625 BarcodeScanSearch: find a product by its barcode: scanned with the camera or typed, the code drawn back as bars, then searched. */

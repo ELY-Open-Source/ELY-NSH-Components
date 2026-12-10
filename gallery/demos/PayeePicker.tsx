@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PayeePicker } from "ely/ui";
+import { PayeePicker } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0495 PayeePicker: saved payees with their bank under each name, found by typing; a new payee one key below. */

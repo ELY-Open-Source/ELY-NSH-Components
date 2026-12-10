@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TradeSurveillanceList } from "ely/ui";
+import { TradeSurveillanceList } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0446 TradeSurveillanceList: trades flagged by surveillance rules, the rules filtered on chips and the open alerts counted on a badge. */

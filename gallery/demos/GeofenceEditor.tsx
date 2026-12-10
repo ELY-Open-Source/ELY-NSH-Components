@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { GeofenceEditor } from "ely/ui";
+import { GeofenceEditor } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0777 GeofenceEditor: drawing a geofence: its centre placed on a pad, its radius on a slider, a name, and which crossings raise an alert, saved with a key. */

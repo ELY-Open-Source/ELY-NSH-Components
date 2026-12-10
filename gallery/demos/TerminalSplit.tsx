@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TerminalSplit } from "ely/ui";
+import { TerminalSplit } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1267 TerminalSplit: two terminals side by side or stacked: a switch between the two layouts, and each terminal under its title. */

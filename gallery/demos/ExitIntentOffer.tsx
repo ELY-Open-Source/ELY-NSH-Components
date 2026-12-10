@@ -1,5 +1,6 @@
 import { signal, View } from "nsh";
-import { Button, ExitIntentOffer } from "ely/ui";
+import { ExitIntentOffer } from "ely/commerce";
+import { Button } from "ely/ui";
 import { sample } from "../samples/commerce";
 
 /** 0683 ExitIntentOffer: an offer as the shopper turns to leave: a dialog with the cut, the code to copy, an email box to save it and a no-thanks key. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SuspiciousTxnConfirm } from "ely/ui";
+import { SuspiciousTxnConfirm } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0582 SuspiciousTxnConfirm: a held payment to approve: the question large, its details listed, a countdown before it is blocked, a held yes and a plain no. */

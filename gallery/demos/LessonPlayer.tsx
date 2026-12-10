@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { LessonPlayer } from "ely/ui";
+import { LessonPlayer } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0934 LessonPlayer: a video lesson: the player with its captions, a speed control under it, the transcript that follows the playhead, and a key that marks the lesson done. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ClassTimer } from "ely/ui";
+import { ClassTimer } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0961 ClassTimer: a timer for an activity: what it is for, the time left in large keycaps, keys for common lengths that start it, and a key to stop it early. */

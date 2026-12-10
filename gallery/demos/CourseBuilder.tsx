@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CourseBuilder } from "ely/ui";
+import { CourseBuilder } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1005 CourseBuilder: laying out a course: its modules in order with their item counts, the items in the module chosen, a menu to add a lesson, quiz or assignment to it, and a switch that publishes the course. */

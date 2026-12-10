@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { LaborProductivity } from "ely/ui";
+import { LaborProductivity } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0808 LaborProductivity: units per hour per zone as box plots of every worker's rate, and the top workers in a table. */

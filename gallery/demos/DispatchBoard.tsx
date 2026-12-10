@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DispatchBoard } from "ely/ui";
+import { DispatchBoard } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0760 DispatchBoard: loads on a board from unassigned to delivered, moved between columns by key, with a status bar counting each column. */

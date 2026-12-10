@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { OrderCard } from "ely/ui";
+import { OrderCard } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0647 OrderCard: one order as a card: number, date and total, its products as a row of thumbnails, the status on a badge and a split key for track, return or buy again. */

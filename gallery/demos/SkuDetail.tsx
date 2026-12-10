@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SkuDetail } from "ely/ui";
+import { SkuDetail } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0742 SkuDetail: one SKU on a page: its photo and attributes, on hand, allocated and available as readings, and the last thirty days of stock as a trace. */

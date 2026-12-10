@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TripTimeline } from "ely/ui";
+import { TripTimeline } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0767 TripTimeline: one trip's stops as steps with planned and actual times, the distance driven on a bar, a stop picked to jump to it. */

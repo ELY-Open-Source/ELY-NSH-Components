@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { MembersTable } from "ely/ui";
+import { MembersTable } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1083 MembersTable: the people in a workspace: a search and a role filter over a table of name, email, role and last activity, with a key to invite more. */

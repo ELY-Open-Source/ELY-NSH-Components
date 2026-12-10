@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CreditUtilizationBar } from "ely/ui";
+import { CreditUtilizationBar } from "ely/banking";
 
 /** 0527 CreditUtilizationBar: how much of the credit limit is in use as a scanned bar, a lamp past the advised line, used, limit and left in a strip. */
 export function Demo() {

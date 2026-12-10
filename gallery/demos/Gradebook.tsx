@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { Gradebook } from "ely/ui";
+import { Gradebook } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0990 Gradebook: every mark for a class: students down, assignments across, each mark editable in place, and each student's average and the class average worked out as marks change. */

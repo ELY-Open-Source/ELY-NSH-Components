@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { MarginEstimator } from "ely/ui";
+import { MarginEstimator } from "ely/finance";
 
 /** 0393 MarginEstimator: the margin an order would take: quantity, price and leverage in, the account's margin use on a gauge and the requirements listed. */
 export function Demo() {

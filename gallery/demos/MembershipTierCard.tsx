@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { MembershipTierCard } from "ely/ui";
+import { MembershipTierCard } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0670 MembershipTierCard: the member's tier among the tiers as stops, a ring of how near the next one is, and the perks the current tier holds. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { RecentActivity } from "ely/ui";
+import { RecentActivity } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1070 RecentActivity: what happened lately in an account: who did what and when, filtered by kind, with a link to the full log. */

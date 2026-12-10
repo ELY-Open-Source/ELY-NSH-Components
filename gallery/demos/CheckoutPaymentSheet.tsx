@@ -1,5 +1,6 @@
 import { signal, View } from "nsh";
-import { Button, CheckoutPaymentSheet } from "ely/ui";
+import { CheckoutPaymentSheet } from "ely/banking";
+import { Button } from "ely/ui";
 import { sample } from "../samples/banking";
 
 /** 0532 CheckoutPaymentSheet: the checkout sheet: the order's subtotal, tax and total, the method picked as cards, paid with a key that shows it is working. */

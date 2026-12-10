@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SimilarProducts } from "ely/ui";
+import { SimilarProducts } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0604 SimilarProducts: products like this one as a grid of cards with their prices, and a link to see the whole range. */

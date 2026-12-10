@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { VisitReminder } from "ely/ui";
+import { VisitReminder } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0850 VisitReminder: a reminder of a coming visit: what and when, what to bring, keys to confirm or reschedule, and a switch for an earlier reminder. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PricingTable } from "ely/ui";
+import { PricingTable } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1102 PricingTable: the plans for sale side by side: monthly or yearly prices, a card per plan with what it is for, its features and a choose key, the best one tagged. */

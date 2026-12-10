@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { HoldingDetailCard } from "ely/ui";
+import { HoldingDetailCard } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0404 HoldingDetailCard: one holding: its value and return on a stat card, the position's terms listed and close or add one press away. */

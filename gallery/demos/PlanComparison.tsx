@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PlanComparison } from "ely/ui";
+import { PlanComparison } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1103 PlanComparison: every feature of every plan: features grouped under their areas in an outline table, a cell per plan, with views that narrow it to one area. */

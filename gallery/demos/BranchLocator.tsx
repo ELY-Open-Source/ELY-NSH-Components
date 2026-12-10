@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { BranchLocator } from "ely/ui";
+import { BranchLocator } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0585 BranchLocator: finding a branch: searched by name or area, filtered by service, listed with distance, the picked one's address and hours shown with directions. */

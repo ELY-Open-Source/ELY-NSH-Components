@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { StockAgingChart } from "ely/ui";
+import { StockAgingChart } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0751 StockAgingChart: how long stock has sat: each warehouse's units split into age bands as bars, with the units past ninety days as a number. */

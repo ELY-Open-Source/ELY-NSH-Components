@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { BundleBuilder } from "ely/ui";
+import { BundleBuilder } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0675 BundleBuilder: build-your-own set: pick a fixed number of products as chips, a counter of how many are in, the set price, and an add key that wakes when the set is full. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { LearningPath } from "ely/ui";
+import { LearningPath } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0949 LearningPath: a track of courses toward a goal: the goal and how far along it is, then each course in order on a rail with its length, the one being taken marked, and its state when opened. */

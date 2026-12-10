@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { LearningGoals } from "ely/ui";
+import { LearningGoals } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1037 LearningGoals: goals a learner sets: the share met on a ring, the goals to tick as they are met with their target dates, and a field to add a new one. */

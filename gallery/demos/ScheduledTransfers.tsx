@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ScheduledTransfers } from "ely/ui";
+import { ScheduledTransfers } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0499 ScheduledTransfers: scheduled transfers on a calendar: a picked day lists what leaves on it; one is opened by its row. */

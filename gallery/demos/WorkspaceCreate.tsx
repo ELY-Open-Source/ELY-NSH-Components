@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { WorkspaceCreate } from "ely/ui";
+import { WorkspaceCreate } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1054 WorkspaceCreate: a new workspace: its name, the web address made from it and editable, and the team's size picked from cards. */

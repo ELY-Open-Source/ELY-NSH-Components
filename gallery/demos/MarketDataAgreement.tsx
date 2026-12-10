@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { MarketDataAgreement } from "ely/ui";
+import { MarketDataAgreement } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0469 MarketDataAgreement: the exchange data agreement: professional status declared, the terms accepted with the required ones gating it. */

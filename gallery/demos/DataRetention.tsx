@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DataRetention } from "ely/ui";
+import { DataRetention } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1137 DataRetention: how long each kind of record is kept: a kind picked, its days dragged on a slider, the policy for every kind in a list, and a warning that older records are deleted for good. */

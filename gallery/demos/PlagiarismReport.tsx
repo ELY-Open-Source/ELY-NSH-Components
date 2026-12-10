@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PlagiarismReport } from "ely/ui";
+import { PlagiarismReport } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0985 PlagiarismReport: how much of a piece matches other sources: the overall match on a meter, the sources with their share as bars, and the text with the matched passage marked when a source is chosen. */

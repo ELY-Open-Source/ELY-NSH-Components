@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { RecurringTransferForm } from "ely/ui";
+import { RecurringTransferForm } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0500 RecurringTransferForm: a standing order: the payee and amount, how often as cards, the first date and how many times it runs. */

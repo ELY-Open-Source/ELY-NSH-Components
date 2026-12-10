@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { VarPanel } from "ely/ui";
+import { VarPanel } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0438 VarPanel: value at risk at a chosen confidence and horizon read off the P&L distribution, the cut drawn as the histogram's tail. */

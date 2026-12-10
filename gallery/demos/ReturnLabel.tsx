@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ReturnLabel } from "ely/ui";
+import { ReturnLabel } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0652 ReturnLabel: the label to send a return back: a code to show at the drop-off, the return address, a print key and how long is left to send it. */

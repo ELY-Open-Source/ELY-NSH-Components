@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { BreakoutRooms } from "ely/ui";
+import { BreakoutRooms } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0955 BreakoutRooms: splitting the class into rooms: each room a column with its students as cards that can be moved between rooms, the time the rooms run for, and keys to shuffle and open them. */

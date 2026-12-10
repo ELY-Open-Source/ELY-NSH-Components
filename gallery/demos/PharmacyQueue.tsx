@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PharmacyQueue } from "ely/ui";
+import { PharmacyQueue } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0903 PharmacyQueue: prescriptions moving through a pharmacy: received, filling, checking and ready as columns, each moved along, with how many wait and the average wait on a strip. */

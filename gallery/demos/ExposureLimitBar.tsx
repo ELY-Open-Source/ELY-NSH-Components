@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ExposureLimitBar } from "ely/ui";
+import { ExposureLimitBar } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0439 ExposureLimitBar: each limit as a cell bar filling toward its cap, the lamp lighting where usage crosses the warning line. */

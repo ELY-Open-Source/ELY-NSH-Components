@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PutawayTask } from "ely/ui";
+import { PutawayTask } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0726 PutawayTask: one putaway: what to move and how many from where, the target bin as bars, and a field the bin is scanned into; the right bin unlocks done. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { OrderTypeSelector } from "ely/ui";
+import { OrderTypeSelector } from "ely/finance";
 
 /** 0382 OrderTypeSelector: order types as cards with what each does; the arrows move the choice. */
 export function Demo() {

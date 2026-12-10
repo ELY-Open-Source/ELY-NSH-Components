@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TradeBlotter } from "ely/ui";
+import { TradeBlotter } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0389 TradeBlotter: the day's executions in a ledger with removable filters, the count, volume and notional totalled above. */

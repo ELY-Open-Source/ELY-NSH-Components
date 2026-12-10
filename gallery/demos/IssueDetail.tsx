@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { IssueDetail } from "ely/ui";
+import { IssueDetail } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1173 IssueDetail: one issue: its title and number with an open or closed badge, who it is assigned to, its labels and milestone, the report, the discussion, and a key to close or reopen it. */

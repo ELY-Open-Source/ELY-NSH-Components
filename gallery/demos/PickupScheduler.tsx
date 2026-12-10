@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PickupScheduler } from "ely/ui";
+import { PickupScheduler } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0717 PickupScheduler: booking a courier to collect: the day on a calendar, a time window, instructions for the driver, booked with one key. */

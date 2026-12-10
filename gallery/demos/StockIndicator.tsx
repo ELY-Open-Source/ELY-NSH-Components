@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { StockIndicator } from "ely/ui";
+import { StockIndicator } from "ely/commerce";
 
 /** 0595 StockIndicator: how much is left as a lit bar out of a full shelf, with a note that turns to low stock under a threshold and sold out at none. */
 export function Demo() {

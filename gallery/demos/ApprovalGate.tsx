@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ApprovalGate } from "ely/ui";
+import { ApprovalGate } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1189 ApprovalGate: a deploy waiting for sign-off: what goes where and who asked, the approvers, a ring of approvals against those required, a comment, and keys to approve or reject. */

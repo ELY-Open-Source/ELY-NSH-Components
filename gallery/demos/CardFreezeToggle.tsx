@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CardFreezeToggle } from "ely/ui";
+import { CardFreezeToggle } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0515 CardFreezeToggle: freezing a card on a rocker: a lamp while it is frozen and a note of what a frozen card still does. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PipelineRunList } from "ely/ui";
+import { PipelineRunList } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1179 PipelineRunList: recent pipeline runs: a filter by result, the run durations as a trace, and a table of runs with branch, result and duration. */

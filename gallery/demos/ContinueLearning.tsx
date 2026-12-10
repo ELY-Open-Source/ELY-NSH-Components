@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ContinueLearning } from "ely/ui";
+import { ContinueLearning } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0937 ContinueLearning: where the learner left off: the lesson's frame with its length, the course it belongs to, how much of it is watched, and a key that picks up from there. */

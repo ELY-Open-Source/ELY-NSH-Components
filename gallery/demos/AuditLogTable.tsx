@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AuditLogTable } from "ely/ui";
+import { AuditLogTable } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1095 AuditLogTable: the audit trail: active filters as tags over a table of who did what to which item and when, paged, with a key to export. */

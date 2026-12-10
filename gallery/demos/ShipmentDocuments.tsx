@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ShipmentDocuments } from "ely/ui";
+import { ShipmentDocuments } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0714 ShipmentDocuments: the papers that travel with a shipment as a file list that opens each, a drop plate to add more and a key to download them all. */

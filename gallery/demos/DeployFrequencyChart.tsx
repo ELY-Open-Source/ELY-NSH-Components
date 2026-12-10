@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DeployFrequencyChart } from "ely/ui";
+import { DeployFrequencyChart } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1196 DeployFrequencyChart: how often each environment ships: the deploys per day on average with the change from the previous period, and the weekly deploys per environment as bars. */

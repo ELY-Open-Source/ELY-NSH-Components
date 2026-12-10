@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { VehicleCard } from "ely/ui";
+import { VehicleCard } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0765 VehicleCard: one vehicle: plate and model, its state as a dot, fuel on a needle, odometer and service figures, and its log opened by a key. */

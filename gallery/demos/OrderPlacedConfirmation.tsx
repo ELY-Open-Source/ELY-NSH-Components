@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { OrderPlacedConfirmation } from "ely/ui";
+import { OrderPlacedConfirmation } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0644 OrderPlacedConfirmation: the order is in: a check, the order number in a window with a copy key, when it arrives and where the receipt went, then track or keep shopping. */

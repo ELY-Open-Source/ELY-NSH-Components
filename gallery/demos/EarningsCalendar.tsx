@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { EarningsCalendar } from "ely/ui";
+import { EarningsCalendar } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0420 EarningsCalendar: upcoming earnings on an agenda by day, before or after the bell on each, a chip keeping only the watchlist's. */

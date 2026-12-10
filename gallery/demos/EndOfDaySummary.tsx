@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { EndOfDaySummary } from "ely/ui";
+import { EndOfDaySummary } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0797 EndOfDaySummary: the day closed out: delivered, failed, kilometres and hours as readings, the outcomes as a donut, parcels going back to the depot listed, the shift ended by holding. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DeviceSyncStatus } from "ely/ui";
+import { DeviceSyncStatus } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0925 DeviceSyncStatus: paired health devices: one picked, its battery, signal, sync lamp and last sync shown, and a key to sync it now. */

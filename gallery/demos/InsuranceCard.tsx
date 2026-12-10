@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { InsuranceCard } from "ely/ui";
+import { InsuranceCard } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0825 InsuranceCard: a health insurance card on screen: the insurer, the member, their member and group numbers, the member number as a barcode for the desk, and a key to copy it. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CustomerContactBar } from "ely/ui";
+import { CustomerContactBar } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0789 CustomerContactBar: reaching the recipient from the road: their face and name, when they were last reached, and keys to call, text or ask the depot to. */

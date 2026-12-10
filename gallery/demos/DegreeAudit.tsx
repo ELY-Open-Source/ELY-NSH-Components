@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DegreeAudit } from "ely/ui";
+import { DegreeAudit } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1015 DegreeAudit: how close a student is to graduating: the share of credits done on a ring, each requirement with its credits done against needed as a bar, and the courses still to take. */

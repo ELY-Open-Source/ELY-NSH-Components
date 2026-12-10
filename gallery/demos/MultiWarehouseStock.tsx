@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { MultiWarehouseStock } from "ely/ui";
+import { MultiWarehouseStock } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0754 MultiWarehouseStock: one SKU list across every warehouse as a cross table with totals; a cell picked names its SKU and warehouse below. */

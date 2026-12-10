@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TraceWaterfall } from "ely/ui";
+import { TraceWaterfall } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1201 TraceWaterfall: one request traced end to end: counts of spans and services with the total time, each span as a bar from its start, and the chosen span's service, start and duration. */

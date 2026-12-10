@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { NetWorthCard } from "ely/ui";
+import { NetWorthCard } from "ely/banking";
 
 /** 0484 NetWorthCard: net worth with its change and trend, assets and liabilities beside it, and how much of the assets the debts take. */
 export function Demo() {

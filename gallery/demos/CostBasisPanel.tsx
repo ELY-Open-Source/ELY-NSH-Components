@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CostBasisPanel } from "ely/ui";
+import { CostBasisPanel } from "ely/finance";
 
 /** 0405 CostBasisPanel: average cost against the last price on one slider rail, the method picked and the per-share and total basis listed. */
 export function Demo() {

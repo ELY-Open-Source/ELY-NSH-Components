@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { InviteMembersDialog } from "ely/ui";
+import { InviteMembersDialog } from "ely/saas";
 
 /** 1084 InviteMembersDialog: inviting people by email with a role each, and a note of how many paid seats are left before the invites go out. */
 export function Demo() {

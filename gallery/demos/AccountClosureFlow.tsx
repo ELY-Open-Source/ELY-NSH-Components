@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AccountClosureFlow } from "ely/ui";
+import { AccountClosureFlow } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0474 AccountClosureFlow: closing the account in three steps: why, where the assets go, then a held confirm; each step's fields swap in place. */

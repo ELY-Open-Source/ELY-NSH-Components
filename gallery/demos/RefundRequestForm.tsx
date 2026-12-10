@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { RefundRequestForm } from "ely/ui";
+import { RefundRequestForm } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0541 RefundRequestForm: asking for a refund: the items ticked, the reason, where the money goes back to as cards, and a note. */

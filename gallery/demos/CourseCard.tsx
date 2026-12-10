@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CourseCard } from "ely/ui";
+import { CourseCard } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0931 CourseCard: one course on a shelf: its cover, title and summary, who teaches it and how long it runs, its level on a tag, how far the learner has got, and a key to enrol or continue. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TelehealthRoom } from "ely/ui";
+import { TelehealthRoom } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0845 TelehealthRoom: a video visit: the clinician and patient tiles with who is speaking and who is muted, the call keys docked under them, and the elapsed time. */

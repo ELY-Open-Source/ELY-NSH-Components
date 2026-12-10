@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ReviewList } from "ely/ui";
+import { ReviewList } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0600 ReviewList: reviews as cards, each with its author, date, text and stars on a lamp bar, sorted newest, highest or lowest on a strip, more loaded at the foot. */

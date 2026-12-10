@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PronunciationPractice } from "ely/ui";
+import { PronunciationPractice } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0944 PronunciationPractice: saying a phrase aloud: the phrase and how it sounds, the learner's last take as a waveform, a key held to record, and the match score on a lamp bar. */

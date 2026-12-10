@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SampleTracking } from "ely/ui";
+import { SampleTracking } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0891 SampleTracking: where a sample is: its accession, the stage from collected to resulted, and each scan on a rail with time and place. */

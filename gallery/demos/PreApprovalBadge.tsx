@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PreApprovalBadge } from "ely/ui";
+import { PreApprovalBadge } from "ely/banking";
 
 /** 0567 PreApprovalBadge: a pre-approval stamp: how much it covers in a window, a countdown to when it lapses, what it means behind a hint key. */
 export function Demo() {

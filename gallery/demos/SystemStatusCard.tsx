@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SystemStatusCard } from "ely/ui";
+import { SystemStatusCard } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1073 SystemStatusCard: whether the product's services are up: a lamp and state word per service, the uptime trace, and a link to the public status page. */

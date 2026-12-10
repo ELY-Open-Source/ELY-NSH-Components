@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { UsageBreakdown } from "ely/ui";
+import { UsageBreakdown } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1112 UsageBreakdown: what this period's bill is made of: a pie of each product's share and a table of the lines with their amounts; choosing a line marks its slice. */

@@ -4,12 +4,12 @@
 
 - NSH v0.9.0（钉死；2026-12-09 按用户要求由 v0.4.0 升级，A25），文档与源码以 tag v0.9.0 为准（`.ref/nsh`，不入库）。nsh crate 一律 `git = "https://github.com/longbridge/nsh", tag = "v0.9.0"`，不用 crates.io（0.4.0 时其 nsh-platform-ios 缺文件，见 `docs/environment.md`）。
 - Rust stable ≥ 1.100（`rust-toolchain.toml`），cargo 用 https://huacnlee.github.io/cargo/。
-- Cargo workspace：`crates/ely-base`（0001–0360；`behavior/` 无样式层，基于 `nsh_base`；`styled/` 样式层，只读 `tokens.rs`）；`crates/ely-<domain>`（0361–2640，只依赖 `ely-base`）；门面 crate `crates/ely-ui` 注册全部组件，导出入口 `ely/ui`。
+- Cargo workspace：`crates/ely-base`（0001–0360；`behavior/` 无样式层，基于 `nsh_base`；`styled/` 样式层，只读 `tokens.rs`）；`crates/ely-<domain>`（0361–2640，只依赖 `ely-base`）；`crates/ely-ui` 注册基础组件、`Themes` 与字体，导出 `ely/ui`；每个领域 crate 自带 `#[native_module("ely/<domain>")]`，导出 `ely/<domain>`（nsh.json `rust` 列出全部 crate）。web 上每个领域集合是一个按需加载的 side module（A62）。
 - ely-base 第三方依赖：`qrcode`（0094 QrCode 编码，关默认特性）、`barcoders`（0095 Barcode 的 Code 128 编码，仅 `std`）、`serde_json`（0160 JsonViewer，`preserve_order`）、`chrono`（0199–0210 日期时间，与 nsh-base 同版本；非 wasm 开 `clock` 取本地时区，web 经 nsh.js `local_offset`）；均为纯 Rust，六 target 可编译。
 - 环境与各机操作见 `docs/environment.md`；Android 测试用只连模拟器的 adb server（`ANDROID_ADB_SERVER_PORT=5039`）。
 - 根目录是 NSH mixed app：gallery 与网站同一份代码，`nsh package --target web -o .nsh/site` 后 `npx wrangler deploy`（Workers 静态资源，`wrangler.jsonc`）。快照见 `docs/snapshots.md`。
 - CI：`tools/ci.py` 跑 PRD §14 十项与 §9 lint，GitHub Actions（`.github/workflows/ci.yml`）在 ubuntu 上跑工具测试、token/对比度校验、`cargo test --workspace` 与 `tools/ci.py`。
-- 生成物：`tools/manifest.py` 由组件源码生成 `manifest.json`、`gallery/pages.ts`、`ely/aliases.tsx`；`tools/scan`（Rust/syn）读组件渲染树，`tools/similarity.py` 算结构相似度；`tools/gate.py NNNN-NNNN` 为每批门禁。
+- 生成物：`tools/manifest.py` 由组件源码生成 `manifest.json`、`gallery/pages.ts`（每页 `import()` 自己的 demo）、`ely/aliases*.tsx`（按主组件所在集合分文件）；`tools/scan`（Rust/syn）读组件渲染树，`tools/similarity.py` 算结构相似度；`tools/gate.py NNNN-NNNN` 为每批门禁。
 - 组合组件：0361–2640 写成 `compose/<领域>/*.toml`，`tools/compose.py` 生成 `crates/ely-<领域>`、测试、demo、帧测与注册（`docs/compose.md`）；`--check` 比对生成物，入门禁。
 - 帧测：`tools/perf.py` 跑 `perf/<snake>.test.ts` 场景，结果合入 `perf/results/<device>.json`（docs/perf.md）。全部组件完成后统一帧测与 review（用户 2026-12-09 指示），每批只实现、过门禁、提交。
 - 风格源：`style/tokens.json`（每条带来源图片）→ `tools/tokens` 生成 `tokens.rs` 与 `themes/*.json`（cssVars）。

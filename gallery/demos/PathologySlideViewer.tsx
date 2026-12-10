@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PathologySlideViewer } from "ely/ui";
+import { PathologySlideViewer } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0886 PathologySlideViewer: a pathology slide under two stains: a divider wiped across to compare the stains, the magnification picked from five to forty times, and the case and stain named. */

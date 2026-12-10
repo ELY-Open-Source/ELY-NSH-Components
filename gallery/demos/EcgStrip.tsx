@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { EcgStrip } from "ely/ui";
+import { EcgStrip } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0887 EcgStrip: an ECG on a scope: the trace sweeping at the heart rate, the rate large on segments, the PR, QRS and QT intervals, and the lead picked. */

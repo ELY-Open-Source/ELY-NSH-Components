@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { MfaChallenge } from "ely/ui";
+import { MfaChallenge } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1052 MfaChallenge: the second step of signing in: the method picked, its code typed into cells, a timer before another code can be sent, and a tick to trust this device. */

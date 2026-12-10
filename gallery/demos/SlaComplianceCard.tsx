@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SlaComplianceCard } from "ely/ui";
+import { SlaComplianceCard } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0806 SlaComplianceCard: how a customer's service levels are being met: overall compliance on a ring, a lamp lit while any is breached, each SLA's target and actual, and the recent trend. */

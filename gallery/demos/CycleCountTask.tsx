@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CycleCountTask } from "ely/ui";
+import { CycleCountTask } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0732 CycleCountTask: a blind count of one bin: the bin and item, the count entered without the system's figure, then the variance and a reason once submitted. */

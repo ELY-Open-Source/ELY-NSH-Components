@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { QuizBuzzer } from "ely/ui";
+import { QuizBuzzer } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0954 QuizBuzzer: first to answer: the question, one big buzzer key, the place the learner buzzed in on a digit window, and who buzzed in and when, in order. */

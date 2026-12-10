@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CoverageReport } from "ely/ui";
+import { CoverageReport } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1186 CoverageReport: how much code the tests reach: the total on a gauge, the change against the base branch, and the folders and files with their lines and coverage. */

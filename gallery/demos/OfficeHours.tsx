@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { OfficeHours } from "ely/ui";
+import { OfficeHours } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1004 OfficeHours: a teacher's open hours: the week with the slots and who booked them, a switch to take bookings, and the meeting link with a key to copy it. */

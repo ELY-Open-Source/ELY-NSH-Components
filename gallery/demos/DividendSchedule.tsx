@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DividendSchedule } from "ely/ui";
+import { DividendSchedule } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0406 DividendSchedule: upcoming dividends on a timeline by pay date, the next one counted down and the year's income totalled. */

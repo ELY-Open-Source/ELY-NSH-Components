@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { StatementViewer } from "ely/ui";
+import { StatementViewer } from "ely/banking";
 
 /** 0486 StatementViewer: a month's statement: the month picked above, its pages read in place, the file downloaded with one key. */
 export function Demo() {

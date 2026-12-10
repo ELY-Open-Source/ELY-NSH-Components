@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ReferralInvite } from "ely/ui";
+import { ReferralInvite } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0671 ReferralInvite: inviting friends: what both sides get, the invite code in a window with a copy key, the friends who joined counted, and a share sheet for the link. */

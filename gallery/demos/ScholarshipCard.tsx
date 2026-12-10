@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ScholarshipCard } from "ely/ui";
+import { ScholarshipCard } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1011 ScholarshipCard: one scholarship to apply for: its name and sponsor, the award in large figures, who can apply, the time left to the deadline, and a key to apply. */

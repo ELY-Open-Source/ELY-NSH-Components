@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { BacktestReport } from "ely/ui";
+import { BacktestReport } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0431 BacktestReport: a strategy's backtest: headline statistics in a strip, equity against the benchmark and the monthly returns on a heat grid. */

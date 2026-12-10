@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { OrderBookLadder } from "ely/ui";
+import { OrderBookLadder } from "ely/finance";
 
 /** 0365 OrderBookLadder: bids and asks on a price ladder around the spread, the book's imbalance on an LED bar; a press picks a price. */
 export function Demo() {

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CouponCenter } from "ely/ui";
+import { CouponCenter } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0667 CouponCenter: every coupon on offer, filtered by kind on a strip, as cards that fold to the width; a card's key claims it and turns to claimed. */

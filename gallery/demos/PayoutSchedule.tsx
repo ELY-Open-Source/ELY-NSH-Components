@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PayoutSchedule } from "ely/ui";
+import { PayoutSchedule } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0540 PayoutSchedule: when a merchant is paid out: daily, weekly or monthly, a countdown to the next payout and the coming ones on a rail. */

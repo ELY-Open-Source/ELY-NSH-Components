@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SeatUsage } from "ely/ui";
+import { SeatUsage } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1090 SeatUsage: how many paid seats are taken: a gauge of seats in use against the total, the counts of assigned, pending and free seats, and the pending invites. */

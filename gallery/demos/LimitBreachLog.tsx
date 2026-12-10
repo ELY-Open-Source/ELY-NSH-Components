@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { LimitBreachLog } from "ely/ui";
+import { LimitBreachLog } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0451 LimitBreachLog: limit breaches as a following log, filtered by severity, paused when scrolled back. */

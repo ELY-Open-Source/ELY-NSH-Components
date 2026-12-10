@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { OrderDetail } from "ely/ui";
+import { OrderDetail } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0648 OrderDetail: everything about one order: its facts as pairs, its lines as a table, and what has happened to it as a timeline; a help key at the foot. */

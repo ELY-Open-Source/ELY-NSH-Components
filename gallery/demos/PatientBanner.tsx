@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PatientBanner } from "ely/ui";
+import { PatientBanner } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0855 PatientBanner: the strip that names the patient on every clinical screen: photo, name, age, sex, birth date and record number, each allergy as a lamp-red tag, and flags like code status. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { UsageMeter } from "ely/ui";
+import { UsageMeter } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1111 UsageMeter: one metered charge: the amount used on a segment readout, a lamp bar of how much of the included amount is gone, the overage rate, and the bill this period projects to. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { StatusPage } from "ely/ui";
+import { StatusPage } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1150 StatusPage: the service's health in public: one line for the whole, each part with its status lamp, a grid of uptime per day, and the past incidents in order. */

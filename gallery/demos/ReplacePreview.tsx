@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ReplacePreview } from "ely/ui";
+import { ReplacePreview } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1260 ReplacePreview: replace across a file before doing it: find and replace fields, the file before and after the replace as a diff, and a key to replace all. */

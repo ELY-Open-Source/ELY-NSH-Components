@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ChargebackCase } from "ely/ui";
+import { ChargebackCase } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0543 ChargebackCase: a chargeback against a merchant: its status and a countdown to the reply deadline, what happened on a ledger, the evidence filed, a reply sent. */

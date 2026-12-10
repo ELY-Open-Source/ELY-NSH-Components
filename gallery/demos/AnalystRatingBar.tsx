@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AnalystRatingBar } from "ely/ui";
+import { AnalystRatingBar } from "ely/finance";
 
 /** 0422 AnalystRatingBar: analyst ratings as one stacked bar from strong buy to sell, the consensus on a badge and the count beside. */
 export function Demo() {

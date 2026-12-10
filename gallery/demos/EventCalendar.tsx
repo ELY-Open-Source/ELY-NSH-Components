@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { EventCalendar } from "ely/ui";
+import { EventCalendar } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1019 EventCalendar: what is on at school: the month with a day to pick, chips for the kinds of event, and the events from that day on as an agenda. */

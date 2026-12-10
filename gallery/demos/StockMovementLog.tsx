@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { StockMovementLog } from "ely/ui";
+import { StockMovementLog } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0755 StockMovementLog: every movement of stock in time order: receipts, picks and adjustments counted as readings above, who did what below, filtered by kind, with earlier entries loaded on request. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SavedCardSelector } from "ely/ui";
+import { SavedCardSelector } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0534 SavedCardSelector: a saved card picked from a menu, the chosen card's masked number in a window with its expiry tag. */

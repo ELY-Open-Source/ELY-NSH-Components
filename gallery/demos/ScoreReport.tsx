@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ScoreReport } from "ely/ui";
+import { ScoreReport } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0982 ScoreReport: a test's result: the score on a gauge, the marks, time taken and rank as figures, the score by topic on a radar, and a key to go over the answers. */

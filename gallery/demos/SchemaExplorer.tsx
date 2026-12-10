@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SchemaExplorer } from "ely/ui";
+import { SchemaExplorer } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1219 SchemaExplorer: the types in a schema: the types down the side, and the chosen type's fields as a table of name, type and note. */

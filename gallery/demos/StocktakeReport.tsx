@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { StocktakeReport } from "ely/ui";
+import { StocktakeReport } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0759 StocktakeReport: the result of a full count: counted, variance and value adrift as readings, accuracy on a ring, the biggest variances in a table, and approval held to post. */

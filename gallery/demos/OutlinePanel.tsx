@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { OutlinePanel } from "ely/ui";
+import { OutlinePanel } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1258 OutlinePanel: the symbols in a file: chips to keep some kinds, and the symbols in file order with their kind and line. */

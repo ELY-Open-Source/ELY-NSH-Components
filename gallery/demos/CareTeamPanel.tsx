@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CareTeamPanel } from "ely/ui";
+import { CareTeamPanel } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0873 CareTeamPanel: the people caring for a patient: their faces with who is in, each with their role, and a key to message the whole team. */

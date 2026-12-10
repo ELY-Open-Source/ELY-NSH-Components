@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ServiceChatEntry } from "ely/ui";
+import { ServiceChatEntry } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0659 ServiceChatEntry: the way into a chat with the shop: a key with a lamp for whether anyone is on, the wait, and a popover of topics to start from. */

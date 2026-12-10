@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CryptoTicker } from "ely/ui";
+import { CryptoTicker } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0377 CryptoTicker: a coin's price with its 24-hour change and sparkline on a stat card, the trading pair on a badge and the feed lamp. */

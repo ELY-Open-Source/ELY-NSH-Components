@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CustomerBillingStatement } from "ely/ui";
+import { CustomerBillingStatement } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0813 CustomerBillingStatement: a customer's statement for the month: account, period and due date, every charge line, the total due big, and a key to download it. */

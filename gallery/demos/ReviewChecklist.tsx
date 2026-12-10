@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ReviewChecklist } from "ely/ui";
+import { ReviewChecklist } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1169 ReviewChecklist: a reviewer's checklist: a ring of how much is ticked, the points to check with a hint each, a note, and keys to approve once all are ticked or to ask for changes. */

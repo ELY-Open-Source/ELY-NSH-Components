@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { RateCompareTable } from "ely/ui";
+import { RateCompareTable } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0716 RateCompareTable: carriers' rates side by side: price, transit days and cover per carrier in columns, the best value tagged; the carrier pressed is named under the table and booked with a key. */

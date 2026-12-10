@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { KlinePanel } from "ely/ui";
+import { KlinePanel } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0369 KlinePanel: candles over volume bars, the interval on a segmented switch and the legend toggling series. */

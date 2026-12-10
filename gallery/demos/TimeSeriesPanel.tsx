@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TimeSeriesPanel } from "ely/ui";
+import { TimeSeriesPanel } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1198 TimeSeriesPanel: a dashboard panel: a title with the latest reading, a legend that hides and shows series, a menu to edit, copy or remove the panel, and the traces. */

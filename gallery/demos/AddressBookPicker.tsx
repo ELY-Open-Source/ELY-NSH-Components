@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AddressBookPicker } from "ely/ui";
+import { AddressBookPicker } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0635 AddressBookPicker: the saved addresses as cards to pick one, the default marked, with keys to add another or edit the one picked. */

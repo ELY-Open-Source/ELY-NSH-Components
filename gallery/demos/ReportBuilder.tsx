@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ReportBuilder } from "ely/ui";
+import { ReportBuilder } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1077 ReportBuilder: building a report: the field to group by, the figures to show as chips, the rules rows must meet, and a bar preview beside them. */

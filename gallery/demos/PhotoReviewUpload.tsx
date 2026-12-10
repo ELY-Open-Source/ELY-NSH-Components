@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PhotoReviewUpload } from "ely/ui";
+import { PhotoReviewUpload } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0658 PhotoReviewUpload: photos added to a review: dropped or browsed into a plate, each upload shown with its share sent, a failed one retried. */

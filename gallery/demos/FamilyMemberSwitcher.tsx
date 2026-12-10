@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { FamilyMemberSwitcher } from "ely/ui";
+import { FamilyMemberSwitcher } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0819 FamilyMemberSwitcher: whose records are open: the family members on the account with how each is related, the one in view marked, and their faces in a row. */

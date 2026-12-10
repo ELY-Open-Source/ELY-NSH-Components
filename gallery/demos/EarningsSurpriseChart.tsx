@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { EarningsSurpriseChart } from "ely/ui";
+import { EarningsSurpriseChart } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0421 EarningsSurpriseChart: reported against expected EPS per quarter as paired dots, beats and misses counted on a strip. */

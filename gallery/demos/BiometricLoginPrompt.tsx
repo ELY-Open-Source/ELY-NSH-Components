@@ -1,5 +1,6 @@
 import { signal, View } from "nsh";
-import { BiometricLoginPrompt, Button } from "ely/ui";
+import { BiometricLoginPrompt } from "ely/banking";
+import { Button } from "ely/ui";
 import { sample } from "../samples/banking";
 
 /** 0577 BiometricLoginPrompt: signing in by face or fingerprint: a dialog with a spinner while it looks, a note once it fails, a passcode or cancel instead. */

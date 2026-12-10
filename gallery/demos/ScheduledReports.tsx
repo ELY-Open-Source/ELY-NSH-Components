@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ScheduledReports } from "ely/ui";
+import { ScheduledReports } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1078 ScheduledReports: reports sent on a schedule: a table of each with its cadence, recipients and next run, and a row of fields to schedule another. */

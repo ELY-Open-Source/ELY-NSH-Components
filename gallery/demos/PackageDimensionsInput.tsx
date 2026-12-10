@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PackageDimensionsInput } from "ely/ui";
+import { PackageDimensionsInput } from "ely/logistics";
 
 /** 0718 PackageDimensionsInput: a parcel's length, width, height and weight in fields that share a unit, with the dimensional weight worked out beside them. */
 export function Demo() {

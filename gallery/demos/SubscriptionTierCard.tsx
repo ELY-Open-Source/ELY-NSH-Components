@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SubscriptionTierCard } from "ely/ui";
+import { SubscriptionTierCard } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0466 SubscriptionTierCard: market data plans: monthly or yearly billing, each tier with its price and what it includes, the chosen one subscribed. */

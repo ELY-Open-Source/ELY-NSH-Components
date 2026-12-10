@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TenderBoard } from "ely/ui";
+import { TenderBoard } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0769 TenderBoard: loads tendered to carriers in a table; the picked tender's time to answer counting down, accepted or declined from a key pair. */

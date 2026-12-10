@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { MultiAccountSwitcher } from "ely/ui";
+import { MultiAccountSwitcher } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0413 MultiAccountSwitcher: accounts in a menu with their type and value, the current one on the trigger; switching slides the figures over. */

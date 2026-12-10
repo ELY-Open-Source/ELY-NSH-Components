@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { FreightQuoteForm } from "ely/ui";
+import { FreightQuoteForm } from "ely/logistics";
 
 /** 0715 FreightQuoteForm: asking for a freight price: origin and destination, the mode on a segment, the weight, and the quote shown big once it comes back. */
 export function Demo() {

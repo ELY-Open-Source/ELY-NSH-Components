@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SentimentGauge } from "ely/ui";
+import { SentimentGauge } from "ely/finance";
 
 /** 0435 SentimentGauge: market sentiment from extreme fear to extreme greed on a swinging needle, its reading named and its last month drawn beside. */
 export function Demo() {

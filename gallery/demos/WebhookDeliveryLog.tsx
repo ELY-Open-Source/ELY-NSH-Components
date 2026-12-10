@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { WebhookDeliveryLog } from "ely/ui";
+import { WebhookDeliveryLog } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1129 WebhookDeliveryLog: what was sent to one endpoint: deliveries filtered by outcome with time, event, response code and duration, and the chosen one's payload as a tree with a key to send it again. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { WeightTrend } from "ely/ui";
+import { WeightTrend } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0917 WeightTrend: body weight over weeks: the latest weight and the change since the first week, the trend against the goal, and today's weight logged. */

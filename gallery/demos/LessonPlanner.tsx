@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { LessonPlanner } from "ely/ui";
+import { LessonPlanner } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0991 LessonPlanner: planning one lesson: its title and date, the objective, the steps in order with room to add and reorder them, the materials as tags, and a key that saves the plan. */

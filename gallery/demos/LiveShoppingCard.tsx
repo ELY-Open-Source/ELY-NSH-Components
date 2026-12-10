@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { LiveShoppingCard } from "ely/ui";
+import { LiveShoppingCard } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0623 LiveShoppingCard: a live shopping stream: the muted video with its live mark and watcher count, the product being shown pinned under it with a buy key. */

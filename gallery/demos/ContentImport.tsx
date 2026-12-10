@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ContentImport } from "ely/ui";
+import { ContentImport } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1006 ContentImport: bringing in course material from elsewhere: where it comes from, a drop area for packages, each file's upload progress, any problems found in it, and a key that imports it. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { InteractiveSimulation } from "ely/ui";
+import { InteractiveSimulation } from "ely/education";
 
 /** 0946 InteractiveSimulation: a thrown ball to experiment with: sliders for launch angle and speed, the path it takes drawn as it changes, and its range, height and flight time read out. */
 export function Demo() {

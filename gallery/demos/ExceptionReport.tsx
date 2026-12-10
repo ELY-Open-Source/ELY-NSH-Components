@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ExceptionReport } from "ely/ui";
+import { ExceptionReport } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0801 ExceptionReport: a period's shipment exceptions: their causes as a funnel from most to least, the active filters as removable tags, and each exception in a table. */

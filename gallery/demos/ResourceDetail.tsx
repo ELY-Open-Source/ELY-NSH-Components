@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ResourceDetail } from "ely/ui";
+import { ResourceDetail } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1236 ResourceDetail: one cloud resource: its name and state, a split key for its actions, and a switch between its facts and its recent activity on a rail. */

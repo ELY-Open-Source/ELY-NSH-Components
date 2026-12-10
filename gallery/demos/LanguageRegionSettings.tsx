@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { LanguageRegionSettings } from "ely/ui";
+import { LanguageRegionSettings } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0473 LanguageRegionSettings: language, region, time zone and number and date formats, a live sample below showing how figures will read. */

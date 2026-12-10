@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { LoadPlanner } from "ely/ui";
+import { LoadPlanner } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0761 LoadPlanner: filling a truck: orders ticked onto it, its weight and volume against capacity as lamp bars, an overload called out before loading. */

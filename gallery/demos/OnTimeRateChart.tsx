@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { OnTimeRateChart } from "ely/ui";
+import { OnTimeRateChart } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0798 OnTimeRateChart: on-time delivery per carrier week by week as traces, carriers hidden or shown from the legend, with this week's overall rate on a gauge. */

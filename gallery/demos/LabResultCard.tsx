@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { LabResultCard } from "ely/ui";
+import { LabResultCard } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0822 LabResultCard: one lab result: the value and unit large, flagged low, in range or high against the reference range shown beside it, and the last results as a trend. */

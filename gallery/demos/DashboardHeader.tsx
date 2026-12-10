@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DashboardHeader } from "ely/ui";
+import { DashboardHeader } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1064 DashboardHeader: the top of a dashboard: the trail to it, its title, when its data last refreshed, and a share key with more actions behind a chevron. */

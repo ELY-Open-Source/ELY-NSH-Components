@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PlanPickerOnboarding } from "ely/ui";
+import { PlanPickerOnboarding } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1062 PlanPickerOnboarding: choosing a plan while signing up: monthly or yearly billing, the plans side by side feature by feature with one marked best, and a way to stay free. */

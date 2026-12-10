@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { Product360Viewer } from "ely/ui";
+import { Product360Viewer } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0605 Product360Viewer: a product turned on an endless dial: each detent shows the next frame of the spin, the angle read out beside it. */

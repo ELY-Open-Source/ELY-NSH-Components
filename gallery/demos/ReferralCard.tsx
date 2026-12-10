@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ReferralCard } from "ely/ui";
+import { ReferralCard } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0849 ReferralCard: a referral to a specialist: the specialty and clinic, why, until when it is valid, how far it has got from referred to seen, and a key to book. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ConnectionManager } from "ely/ui";
+import { ConnectionManager } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1231 ConnectionManager: saved database connections: each with its lamp, host and a connect key, then fields for a new one with a key that tests and saves it. */

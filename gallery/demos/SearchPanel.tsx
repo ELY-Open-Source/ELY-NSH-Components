@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SearchPanel } from "ely/ui";
+import { SearchPanel } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1259 SearchPanel: searching a workspace: the query, a match case chip, a count of matches and files, and each matching line under its file with the match marked. */

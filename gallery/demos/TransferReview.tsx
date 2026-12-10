@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TransferReview } from "ely/ui";
+import { TransferReview } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0497 TransferReview: the last look before money leaves: the amount large, every term listed, a warning that it cannot be recalled, a held key to send. */

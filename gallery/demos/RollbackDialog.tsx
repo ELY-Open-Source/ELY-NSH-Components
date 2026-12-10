@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { RollbackDialog } from "ely/ui";
+import { RollbackDialog } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1190 RollbackDialog: rolling back a release: a key that opens a dialog with the version live now, the earlier versions to pick from with their dates, a warning, and a hold-to-confirm key. */

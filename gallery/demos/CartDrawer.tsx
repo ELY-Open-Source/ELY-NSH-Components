@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CartDrawer } from "ely/ui";
+import { CartDrawer } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0627 CartDrawer: the cart pulled out from the edge: its lines with quantity and amount, each removable, the subtotal and a checkout key at the foot; a counted key opens it. */

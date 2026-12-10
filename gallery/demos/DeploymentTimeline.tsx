@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DeploymentTimeline } from "ely/ui";
+import { DeploymentTimeline } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1187 DeploymentTimeline: what went where and when: a switch between environments, that environment's deploys on a rail with the live one tagged, and the chosen deploy's version, author and duration. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PickPathMap } from "ely/ui";
+import { PickPathMap } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0728 PickPathMap: the shortest walk through a pick: the stops plotted on the floor, the stops in walking order, and the stops, metres and minutes as readings. */

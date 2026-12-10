@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CreditScoreGauge } from "ely/ui";
+import { CreditScoreGauge } from "ely/banking";
 
 /** 0555 CreditScoreGauge: a credit score on a gauge from 300 to 850, its band stamped under it and the score's recent months traced. */
 export function Demo() {

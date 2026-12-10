@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DateRangeBar } from "ely/ui";
+import { DateRangeBar } from "ely/saas";
 
 /** 1065 DateRangeBar: the period a dashboard covers: preset ranges in a segmented strip, a custom range on a calendar, and a switch to compare with the period before. */
 export function Demo() {

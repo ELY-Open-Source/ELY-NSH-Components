@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DoctorCard } from "ely/ui";
+import { DoctorCard } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0836 DoctorCard: a doctor to book: their photo, name and specialty, figures like rating and years in practice, whether they take patients now, their patient score as lit steps, and a key to book. */

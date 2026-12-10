@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PriceDropAlert } from "ely/ui";
+import { PriceDropAlert } from "ely/commerce";
 
 /** 0674 PriceDropAlert: watching a price: its history as a trace, the price now, a target price typed in, and a switch to be told when it drops to it. */
 export function Demo() {

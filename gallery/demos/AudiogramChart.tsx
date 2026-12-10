@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AudiogramChart } from "ely/ui";
+import { AudiogramChart } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0888 AudiogramChart: a hearing test: each ear's threshold in decibels across the test frequencies as lines, each ear's average loss, and the hearing band that average falls in. */

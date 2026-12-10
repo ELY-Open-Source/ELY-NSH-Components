@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { MedAdherenceChart } from "ely/ui";
+import { MedAdherenceChart } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0909 MedAdherenceChart: how well medicines have been taken: each week's days shaded by the share of doses taken, the share for the period on a ring, and the streak of full days. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { VariantMatrixEditor } from "ely/ui";
+import { VariantMatrixEditor } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0688 VariantMatrixEditor: every colour and size pair of a product as rows of an editable sheet, its SKU, price and stock typed in place. */

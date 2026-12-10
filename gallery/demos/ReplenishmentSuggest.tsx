@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ReplenishmentSuggest } from "ely/ui";
+import { ReplenishmentSuggest } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0747 ReplenishmentSuggest: suggested restocks, each with its supplier and a quantity that can be changed before ordering; lines set to zero drop out, the order's cost totalled and placed with one key. */

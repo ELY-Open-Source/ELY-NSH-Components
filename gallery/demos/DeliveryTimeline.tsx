@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DeliveryTimeline } from "ely/ui";
+import { DeliveryTimeline } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0650 DeliveryTimeline: every scan of a parcel as a timeline, newest marked now; a scan opens to show where it happened. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CategoryTiles } from "ely/ui";
+import { CategoryTiles } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0615 CategoryTiles: the departments as a grid of captioned photo tiles under a heading; a tile opens its department. */

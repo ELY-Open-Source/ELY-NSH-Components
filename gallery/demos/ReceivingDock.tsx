@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ReceivingDock } from "ely/ui";
+import { ReceivingDock } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0724 ReceivingDock: the receiving dock: a lamp per door lit while a truck is at it, and the trucks due as a table; one picked is sent to a free door. */

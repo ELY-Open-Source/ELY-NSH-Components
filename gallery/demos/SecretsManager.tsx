@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SecretsManager } from "ely/ui";
+import { SecretsManager } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1192 SecretsManager: the secrets a pipeline can read: their names with when each changed, fields to add or replace one with a hidden value, and a confirm to delete the chosen one. */

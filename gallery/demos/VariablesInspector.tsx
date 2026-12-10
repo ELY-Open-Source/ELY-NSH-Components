@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { VariablesInspector } from "ely/ui";
+import { VariablesInspector } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1264 VariablesInspector: the variables in the paused frame: the frame's name, and the locals and globals as sections of name and value, each value editable in place. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { UptimeBars } from "ely/ui";
+import { UptimeBars } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1212 UptimeBars: uptime per service: a switch between the last 30, 60 and 90 days, and each service's daily uptime as bars with its average. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { MonthlyCashflow } from "ely/ui";
+import { MonthlyCashflow } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0481 MonthlyCashflow: money in against money out by month as bars, the period's totals and net in a strip above. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ResearchNoteCard } from "ely/ui";
+import { ResearchNoteCard } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0436 ResearchNoteCard: an analyst's note: rating and target on badges, the thesis quoted and folded, tagged topics, the full report one press away. */

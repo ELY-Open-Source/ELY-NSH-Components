@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SalesOverviewChart } from "ely/ui";
+import { SalesOverviewChart } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0685 SalesOverviewChart: sales against the period before as two traces over a range picked on a segment, each trace hidden or shown from the legend. */

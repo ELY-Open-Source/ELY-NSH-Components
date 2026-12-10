@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SearchSuggestions } from "ely/ui";
+import { SearchSuggestions } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0609 SearchSuggestions: suggestions under the search field as you type, each with its department; a row searches it, its arrow copies it up into the field. */

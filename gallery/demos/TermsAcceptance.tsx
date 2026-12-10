@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TermsAcceptance } from "ely/ui";
+import { TermsAcceptance } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0576 TermsAcceptance: the account's terms read to the end before they can be accepted, marketing consent kept separate, the full PDF one link away. */

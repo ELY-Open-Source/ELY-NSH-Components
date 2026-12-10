@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SurgeryScheduleBoard } from "ely/ui";
+import { SurgeryScheduleBoard } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0872 SurgeryScheduleBoard: the operating theatre's day: each case as a bar from its start hour for its length, the current hour marked, theatres picked one at a time, and a case opening its detail. */

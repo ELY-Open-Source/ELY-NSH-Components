@@ -1,5 +1,6 @@
 import { signal, View } from "nsh";
-import { Button, DeactivateUserDialog } from "ely/ui";
+import { DeactivateUserDialog } from "ely/saas";
+import { Button } from "ely/ui";
 import { sample } from "../samples/saas";
 
 /** 1099 DeactivateUserDialog: deactivating a member: what it does, who receives their work, a tick to confirm, and a key held down to carry it out. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AssetClassBreakdown } from "ely/ui";
+import { AssetClassBreakdown } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0408 AssetClassBreakdown: the portfolio by asset class as stacked bars against the target mix, each class's drift listed. */

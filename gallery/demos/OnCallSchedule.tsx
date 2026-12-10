@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { OnCallSchedule } from "ely/ui";
+import { OnCallSchedule } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1208 OnCallSchedule: who is on call: the person on call now with their rotation, shifts this week and keys to message or page them, over the week's shifts. */

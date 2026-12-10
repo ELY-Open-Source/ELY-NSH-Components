@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { WebhookManager } from "ely/ui";
+import { WebhookManager } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1128 WebhookManager: where a workspace sends events: endpoints in a table with how many events each takes and whether it is delivering, and a form to add one by address and events. */

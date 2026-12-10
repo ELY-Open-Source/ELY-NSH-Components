@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { RebalancePanel } from "ely/ui";
+import { RebalancePanel } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0410 RebalancePanel: targets set per holding on percent sliders, the trades that would get there listed and run on one key. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ScimProvisioning } from "ely/ui";
+import { ScimProvisioning } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1092 ScimProvisioning: automatic user sync from an identity provider: a switch to turn it on, the endpoint and token to paste into the provider, and the latest sync lines. */

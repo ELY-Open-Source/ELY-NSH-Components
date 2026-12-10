@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AccountCardStack } from "ely/ui";
+import { AccountCardStack } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0476 AccountCardStack: the accounts as a deck of cards, the chosen one inked on top; the others open with their key or by the dots. */

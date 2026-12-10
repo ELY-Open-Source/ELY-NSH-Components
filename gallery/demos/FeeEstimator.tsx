@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { FeeEstimator } from "ely/ui";
+import { FeeEstimator } from "ely/finance";
 
 /** 0394 FeeEstimator: what a trade costs on a market: commission, exchange fee and stamp tax itemised and totalled as the notional changes. */
 export function Demo() {

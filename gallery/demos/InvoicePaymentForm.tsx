@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { InvoicePaymentForm } from "ely/ui";
+import { InvoicePaymentForm } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0536 InvoicePaymentForm: paying an invoice: its number, issuer and due date listed, the amount due or part of it, the account and the day it is paid. */

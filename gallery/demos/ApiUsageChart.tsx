@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ApiUsageChart } from "ely/ui";
+import { ApiUsageChart } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1130 ApiUsageChart: calls to a workspace's API over time: totals and the error share on a strip, calls per day traced by outcome, and the share of the rate limit used. */

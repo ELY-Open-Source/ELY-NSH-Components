@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TradingPermissionsCard } from "ely/ui";
+import { TradingPermissionsCard } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0465 TradingPermissionsCard: what the account may trade: each permission ticked with its status, new ones requested in one go. */

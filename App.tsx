@@ -1,4 +1,4 @@
-import { computed, mount, Scroll, signal, Storage, Text, View, windowSize } from "nsh";
+import { computed, mount, Scroll, signal, Storage, Text, View, windowSize, type JSX } from "nsh";
 import { Button, Themes } from "ely/ui";
 import { copy, fill } from "./gallery/copy";
 import { pages } from "./gallery/pages";
@@ -66,13 +66,21 @@ function ThemeSwitcher() {
 
 function App() {
   const selected = signal(0);
-  const show = (i: number) => {
+  const demo = signal<{ Demo: () => JSX.Element } | null>(null);
+  const open = (i: number) => {
     selected.set(i);
+    demo.set(null);
+    pages[i].load().then((loaded) => {
+      if (selected() === i) demo.set(loaded);
+    });
+  };
+  const show = (i: number) => {
+    open(i);
     return Storage.setItem(PAGE, pages[i].number);
   };
   Storage.getItem(PAGE).then((number) => {
     const i = pages.findIndex((page) => page.number === number);
-    if (i >= 0) selected.set(i);
+    open(i >= 0 ? i : 0);
   });
   const wide = computed(() => windowSize().width >= WIDE);
   const list = (
@@ -107,8 +115,8 @@ function App() {
               {pages[selected()].number} {pages[selected()].name}
             </Text>
             {(() => {
-              const Demo = pages[selected()].Demo;
-              return <Demo />;
+              const loaded = demo();
+              return loaded ? <loaded.Demo /> : null;
             })()}
           </View>
         </Scroll>

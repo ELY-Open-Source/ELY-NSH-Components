@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { StopSequenceList } from "ely/ui";
+import { StopSequenceList } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0780 StopSequenceList: the order of the day's stops, each a slot moved up or down or removed, with the next stop named above. */

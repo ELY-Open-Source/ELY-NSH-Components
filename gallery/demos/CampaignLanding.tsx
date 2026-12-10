@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CampaignLanding } from "ely/ui";
+import { CampaignLanding } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0678 CampaignLanding: the top of a campaign page: a bled photo, the campaign's headline and line, the time left, its offers as a strip of readings and the key to shop it. */

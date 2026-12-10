@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SignInCard } from "ely/ui";
+import { SignInCard } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1045 SignInCard: signing in to a product: its mark, the id and password with keep-signed-in and a forgotten-password link, and a way to create an account instead. */

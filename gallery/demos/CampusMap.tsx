@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CampusMap } from "ely/ui";
+import { CampusMap } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1016 CampusMap: finding a place on campus: the campus plan, a search over places, chips for buildings, food, sport and services, the places that match, and the one chosen with its hours and directions. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ChannelSyncStatus } from "ely/ui";
+import { ChannelSyncStatus } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0699 ChannelSyncStatus: each sales channel with a lamp for its sync state, when it last synced, and a key to sync it now; a failed one names its error. */

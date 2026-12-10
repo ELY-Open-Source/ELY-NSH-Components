@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ReviewModeration } from "ely/ui";
+import { ReviewModeration } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0697 ReviewModeration: reviews waiting for a decision, the flagged ones first when asked, each with its author, stars and text and keys to publish or reject it. */

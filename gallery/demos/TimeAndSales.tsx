@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TimeAndSales } from "ely/ui";
+import { TimeAndSales } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0367 TimeAndSales: prints as they cross, newest on top, buyer or seller initiated; a chip keeps only block-size prints. */

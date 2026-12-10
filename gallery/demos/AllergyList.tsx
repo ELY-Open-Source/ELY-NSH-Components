@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AllergyList } from "ely/ui";
+import { AllergyList } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0824 AllergyList: what a patient reacts to: each allergen with its reaction and a severity word, a warning while any is severe, and a key to add one. */

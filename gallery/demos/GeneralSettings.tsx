@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { GeneralSettings } from "ely/ui";
+import { GeneralSettings } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1122 GeneralSettings: a workspace's basics: its name, the address it lives at, its time zone and its language, saved with a key. */

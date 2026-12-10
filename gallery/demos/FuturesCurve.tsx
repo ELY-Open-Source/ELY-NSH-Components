@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { FuturesCurve } from "ely/ui";
+import { FuturesCurve } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0374 FuturesCurve: settlement prices across contract months as a term structure, contango or backwardation named on a badge. */

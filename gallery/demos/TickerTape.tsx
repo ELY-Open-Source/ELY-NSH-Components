@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TickerTape } from "ely/ui";
+import { TickerTape } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0363 TickerTape: quotes marching across a dot-matrix tape, a live lamp beside it; the arrows step to the next quote. */

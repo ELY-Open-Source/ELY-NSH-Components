@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CashOnDeliveryPanel } from "ely/ui";
+import { CashOnDeliveryPanel } from "ely/logistics";
 
 /** 0786 CashOnDeliveryPanel: collecting payment at the door: the amount due, cash or card picked, cash tendered and the change worked out, collected once enough is given. */
 export function Demo() {

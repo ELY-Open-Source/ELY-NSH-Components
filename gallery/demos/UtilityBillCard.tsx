@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { UtilityBillCard } from "ely/ui";
+import { UtilityBillCard } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0538 UtilityBillCard: a utility bill: the provider and due date on a card, use over recent months as bars, autopay switched on the card, paid with its key. */

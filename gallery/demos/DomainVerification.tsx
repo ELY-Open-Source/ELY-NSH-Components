@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DomainVerification } from "ely/ui";
+import { DomainVerification } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1094 DomainVerification: proving a company owns its email domain: the domain, the TXT record to add at its DNS host with a copy key, the check's state, and a key to check now. */

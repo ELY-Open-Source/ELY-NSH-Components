@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CurrentPlanCard } from "ely/ui";
+import { CurrentPlanCard } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1104 CurrentPlanCard: the plan an account is on: its name and price, when it renews, what of it is in use, and keys to change or cancel it. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TransactionDetail } from "ely/ui";
+import { TransactionDetail } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0478 TransactionDetail: one transaction: the merchant's mark and the signed amount, its terms listed, the reference copyable, split or dispute one press away. */

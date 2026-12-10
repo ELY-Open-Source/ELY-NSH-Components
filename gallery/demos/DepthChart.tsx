@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DepthChart } from "ely/ui";
+import { DepthChart } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0366 DepthChart: cumulative bid and ask depth as two areas meeting at the mid price, the mid on a readout. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CommandHistory } from "ely/ui";
+import { CommandHistory } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1268 CommandHistory: commands run before: a find field, the commands as a table of command, exit code, time taken and when, and keys to copy or run again the chosen one. */

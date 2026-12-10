@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { QrReceiveCode } from "ely/ui";
+import { QrReceiveCode } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0505 QrReceiveCode: a code to be paid by: the account in a QR code that takes the typed amount along, its link copyable and shareable. */

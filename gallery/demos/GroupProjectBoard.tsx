@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { GroupProjectBoard } from "ely/ui";
+import { GroupProjectBoard } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0966 GroupProjectBoard: a group's project tasks: the team, how much is done, and the tasks in to do, doing and done columns that move as work goes on, with a key under each column to add one. */

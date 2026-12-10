@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { InstallmentPlanPicker } from "ely/ui";
+import { InstallmentPlanPicker } from "ely/banking";
 
 /** 0526 InstallmentPlanPicker: a purchase turned into instalments: each plan's monthly payment, fee and total side by side, the cheapest marked, one picked. */
 export function Demo() {

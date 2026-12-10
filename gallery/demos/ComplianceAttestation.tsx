@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ComplianceAttestation } from "ely/ui";
+import { ComplianceAttestation } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0449 ComplianceAttestation: the periodic attestation: each policy acknowledged, required ones gating the signature, the signer signing below. */

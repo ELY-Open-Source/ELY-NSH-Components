@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { EncounterTimeline } from "ely/ui";
+import { EncounterTimeline } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0856 EncounterTimeline: a patient's encounters on a rail, oldest first, narrowed to visits, admissions or notes, each opening to its detail, with the current stay marked. */

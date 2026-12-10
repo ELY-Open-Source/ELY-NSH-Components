@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { HosCompliance } from "ely/ui";
+import { HosCompliance } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0773 HosCompliance: a driver's hours of service: driving, duty and weekly hours left as lamp bars, the time to the next required break counting down, a violation called out. */

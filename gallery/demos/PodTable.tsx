@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PodTable } from "ely/ui";
+import { PodTable } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1239 PodTable: the pods in a cluster: a switch between namespaces, counts by phase, the pods as a table of name, phase, restarts and age, and a confirm to delete the chosen pod. */

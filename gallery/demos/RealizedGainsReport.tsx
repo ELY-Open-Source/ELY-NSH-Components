@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { RealizedGainsReport } from "ely/ui";
+import { RealizedGainsReport } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0412 RealizedGainsReport: the year's realised gains split short and long term on a stacked bar per month, the totals and the CSV export. */

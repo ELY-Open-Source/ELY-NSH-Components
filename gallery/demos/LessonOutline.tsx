@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { LessonOutline } from "ely/ui";
+import { LessonOutline } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0935 LessonOutline: the lessons in a module down the side: each with its length, the ones done ticked, the one in progress marked, and a ring with how much of the module is finished. */

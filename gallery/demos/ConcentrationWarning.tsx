@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ConcentrationWarning } from "ely/ui";
+import { ConcentrationWarning } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0443 ConcentrationWarning: a concentration breach: the warning banner, the heaviest positions as tiles and the cap against the largest weight. */

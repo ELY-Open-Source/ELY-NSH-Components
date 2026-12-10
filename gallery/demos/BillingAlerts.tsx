@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { BillingAlerts } from "ely/ui";
+import { BillingAlerts } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1118 BillingAlerts: warnings about spend: the shares of the budget that trigger one as chips, where they are sent, and who receives them. */

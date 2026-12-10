@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { DoctorSearch } from "ely/ui";
+import { DoctorSearch } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0837 DoctorSearch: finding a doctor: a search by name, specialty or clinic with recent searches, specialties as chips to narrow by, and the doctors that match with their line. */

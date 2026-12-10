@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { GroupMapping } from "ely/ui";
+import { GroupMapping } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1100 GroupMapping: identity provider groups matched to roles: a row per group with the role it grants, and a row to map another group. */

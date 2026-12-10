@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { MigrationList } from "ely/ui";
+import { MigrationList } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1228 MigrationList: the schema's migrations: how many are pending, keys to run them or roll back the last, and every migration with its version, name, when it ran and its state. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PeerReview } from "ely/ui";
+import { PeerReview } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0965 PeerReview: reviewing a classmate's work: the piece and its author, a score for each criterion on a row of steps, a comment box, and a key that sends the review once every criterion is scored. */

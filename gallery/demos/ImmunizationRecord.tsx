@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ImmunizationRecord } from "ely/ui";
+import { ImmunizationRecord } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0823 ImmunizationRecord: the vaccines a person has had on a rail with dates and doses, a code that carries the record for a check-in desk, and a key to share it. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { QuickTradeBar } from "ely/ui";
+import { QuickTradeBar } from "ely/finance";
 
 /** 0381 QuickTradeBar: one-hold trading: the bid and ask on two hold keys either side of the quantity; holding fires at that price. */
 export function Demo() {

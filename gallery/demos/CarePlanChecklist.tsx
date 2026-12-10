@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CarePlanChecklist } from "ely/ui";
+import { CarePlanChecklist } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0829 CarePlanChecklist: the steps of a care plan to tick off, each with a line of how, and a bar showing how much of the plan is done. */

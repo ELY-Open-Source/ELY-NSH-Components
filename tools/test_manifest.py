@@ -72,17 +72,17 @@ class ManifestTest(unittest.TestCase):
         twice = found() + [source.parse(source.CRATES / "ely-base/src/styled/other.rs", BUTTON)]
         self.assertTrue(any("重复" in f for f in manifest.check_catalog(twice, CATALOG)))
 
-    def test_alias_module(self):
-        text = manifest.alias_module(manifest.manifest(CATALOG, found()))
+    def test_alias_modules(self):
+        modules = manifest.alias_modules(manifest.manifest(CATALOG, found()))
+        text = modules[manifest.ROOT / "ely" / "aliases.tsx"]
         self.assertIn('import { Button, type ButtonProps } from "ely/ui";', text)
         self.assertIn('export const IconButton = (props: Omit<ButtonProps, "variant">) => <Button {...props} '
                       'variant="iconOnly" />;', text)
-        self.assertIsNone(manifest.alias_module(manifest.manifest(CATALOG, found(BUTTON.replace("Alias", "A")))))
+        self.assertEqual(manifest.alias_modules(manifest.manifest(CATALOG, found(BUTTON.replace("Alias", "A")))), {})
 
     def test_pages_list_aliases_with_their_main_demo(self):
         text = manifest.pages(manifest.manifest(CATALOG, found()))
-        self.assertIn('import { Demo as D0 } from "./demos/Button";', text)
-        self.assertIn('{ number: "0002", name: "IconButton", Demo: D0 },', text)
+        self.assertIn('{ number: "0002", name: "IconButton", load: () => import("./demos/Button") },', text)
         self.assertNotIn("UnbuiltSample", text)
 
     def test_gate_batch_coverage(self):

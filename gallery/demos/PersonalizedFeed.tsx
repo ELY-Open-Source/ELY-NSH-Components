@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PersonalizedFeed } from "ely/ui";
+import { PersonalizedFeed } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0624 PersonalizedFeed: products picked for this shopper, tabbed for you, new and deals, each with why it was picked, loading more at the foot. */

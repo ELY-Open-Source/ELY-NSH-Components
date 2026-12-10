@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { BillPayList } from "ely/ui";
+import { BillPayList } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0537 BillPayList: bills ticked off as cards with due dates and amounts, the ticked total read out, all paid with one key. */

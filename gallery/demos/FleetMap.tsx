@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { FleetMap } from "ely/ui";
+import { FleetMap } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0764 FleetMap: the fleet on a plotted plane coloured by state, a strip that narrows to moving, idle or stopped with counts, and the vehicles in that state listed. */

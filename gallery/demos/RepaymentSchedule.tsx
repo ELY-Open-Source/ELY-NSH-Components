@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { RepaymentSchedule } from "ely/ui";
+import { RepaymentSchedule } from "ely/banking";
 
 /** 0557 RepaymentSchedule: every payment of a loan as an outline: each year's totals, opened to its months with principal, interest and the balance left. */
 export function Demo() {

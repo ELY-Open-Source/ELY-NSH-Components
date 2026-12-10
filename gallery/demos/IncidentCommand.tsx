@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { IncidentCommand } from "ely/ui";
+import { IncidentCommand } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1209 IncidentCommand: the room for a live incident: its title and severity, who holds the commander, comms and ops roles, the task checklist, the running log of updates, and a hold key to resolve it. */

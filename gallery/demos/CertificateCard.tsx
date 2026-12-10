@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CertificateCard } from "ely/ui";
+import { CertificateCard } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 0948 CertificateCard: proof a course was finished: the school's mark, the learner's name and the course, the date and certificate number, a code that checks it online, and keys to download or share it. */

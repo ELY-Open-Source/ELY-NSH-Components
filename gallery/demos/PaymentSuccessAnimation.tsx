@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PaymentSuccessAnimation } from "ely/ui";
+import { PaymentSuccessAnimation } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0549 PaymentSuccessAnimation: a payment gone through: a ring that sweeps full as it appears, the amount large, who was paid and when, then done. */

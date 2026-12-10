@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ReviewComment } from "ely/ui";
+import { ReviewComment } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1168 ReviewComment: a review thread pinned to code: the commented lines with the range marked, then the thread under them with reply and resolve. */

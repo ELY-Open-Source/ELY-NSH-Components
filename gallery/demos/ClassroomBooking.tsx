@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ClassroomBooking } from "ely/ui";
+import { ClassroomBooking } from "ely/education";
 import { sample } from "../samples/education";
 
 /** 1017 ClassroomBooking: booking a room: the room from a menu, the day on a calendar, the period, the number of people, the equipment needed, and a key that books it once a room and day are set. */

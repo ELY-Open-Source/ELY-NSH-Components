@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TaskQueue } from "ely/ui";
+import { TaskQueue } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0733 TaskQueue: the floor's open tasks as a table narrowed by kind on a strip, each with its zone and due time; the next one taken with a key. */

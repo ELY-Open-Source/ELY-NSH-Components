@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TrialCountdown } from "ely/ui";
+import { TrialCountdown } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1114 TrialCountdown: a free trial running out: the time left in keycaps, a ring of how much of the trial is used, and a card urging an upgrade before it ends. */

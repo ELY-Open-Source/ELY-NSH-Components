@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { NotificationPreferences } from "ely/ui";
+import { NotificationPreferences } from "ely/finance";
 
 /** 0472 NotificationPreferences: which events reach which channels: a switch row per event and channel, quiet hours set at the foot. */
 export function Demo() {

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { LoanOfferCard } from "ely/ui";
+import { LoanOfferCard } from "ely/banking";
 import { sample } from "../samples/banking";
 
 /** 0552 LoanOfferCard: a loan offer: the rate in a segment window, a pre-approved stamp, amount, term and monthly payment listed, taken with the card's key. */

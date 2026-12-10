@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { MfaSetup } from "ely/ui";
+import { MfaSetup } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1051 MfaSetup: turning on two-step sign-in: a QR code and the secret to type by hand, the first six-digit code to prove the app works, then recovery codes to keep. */

@@ -1,5 +1,6 @@
 import { signal, View } from "nsh";
-import { Button, UpgradeDialog } from "ely/ui";
+import { UpgradeDialog } from "ely/saas";
+import { Button } from "ely/ui";
 import { sample } from "../samples/saas";
 
 /** 1105 UpgradeDialog: moving to a bigger plan: the plans to pick as cards with their prices, what is charged today and from the next bill, and a key to confirm. */

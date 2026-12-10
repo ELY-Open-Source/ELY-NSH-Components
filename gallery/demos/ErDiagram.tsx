@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ErDiagram } from "ely/ui";
+import { ErDiagram } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1227 ErDiagram: a database's shape: each table as a card listing its columns and types, and the foreign keys between them. */

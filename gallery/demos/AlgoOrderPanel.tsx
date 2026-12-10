@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AlgoOrderPanel } from "ely/ui";
+import { AlgoOrderPanel } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0390 AlgoOrderPanel: a working algorithm: strategy, participation and window set, its fill progress scanning across and start or pause on one key. */

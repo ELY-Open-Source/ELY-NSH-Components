@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CompanyProfileCard } from "ely/ui";
+import { CompanyProfileCard } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0418 CompanyProfileCard: a company at a glance: what it does, folded to three lines, its sector, size and headquarters listed and its site linked. */

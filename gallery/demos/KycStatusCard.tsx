@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { KycStatusCard } from "ely/ui";
+import { KycStatusCard } from "ely/finance";
 
 /** 0444 KycStatusCard: identity verification as numbered stops, the state on a badge and the next step one press away. */
 export function Demo() {

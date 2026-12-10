@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { StepDurationBar } from "ely/ui";
+import { StepDurationBar } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1181 StepDurationBar: where a job's time went: the total as a stat, and each step as a bar laid end to end on a seconds scale. */

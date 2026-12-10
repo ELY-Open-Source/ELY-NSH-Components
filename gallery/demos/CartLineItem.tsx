@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CartLineItem } from "ely/ui";
+import { CartLineItem } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0628 CartLineItem: one line of the cart: the product's thumbnail, name and options, the quantity stepped in place, the line amount kept in step and a remove key. */

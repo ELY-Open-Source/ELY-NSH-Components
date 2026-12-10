@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AdminConsole } from "ely/ui";
+import { AdminConsole } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1156 AdminConsole: the staff's view of any customer: an account found by name, its owner and plan on a card with figures, a menu of support actions, and the log of what staff did. */

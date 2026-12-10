@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { StoreDashboard } from "ely/ui";
+import { StoreDashboard } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0684 StoreDashboard: the shop at a glance: today's readings as a strip, sales over the week as a trace, and what needs seeing to as notices that open. */

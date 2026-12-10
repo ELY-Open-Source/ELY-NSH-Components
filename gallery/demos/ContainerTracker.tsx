@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { ContainerTracker } from "ely/ui";
+import { ContainerTracker } from "ely/logistics";
 import { sample } from "../samples/logistics";
 
 /** 0712 ContainerTracker: a sea container: its number on a lit readout, the vessel, the ports of its voyage on a rail with the leg it is on, and the seal number. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { VitalsFlowsheet } from "ely/ui";
+import { VitalsFlowsheet } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0858 VitalsFlowsheet: a vitals flowsheet: each vital in a row against the charting times in columns, and the row picked drawn as a trend under the sheet. */

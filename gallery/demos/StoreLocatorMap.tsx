@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { StoreLocatorMap } from "ely/ui";
+import { StoreLocatorMap } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0622 StoreLocatorMap: stores plotted by their offset from you with a table of name, distance and hours beside; a row sets the store and shows its details. */

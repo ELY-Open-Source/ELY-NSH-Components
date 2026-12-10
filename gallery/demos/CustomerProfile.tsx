@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { CustomerProfile } from "ely/ui";
+import { CustomerProfile } from "ely/commerce";
 import { sample } from "../samples/commerce";
 
 /** 0695 CustomerProfile: one customer: their card with orders and spend, the tags the shop gave them, and what they have done as a filterable log. */

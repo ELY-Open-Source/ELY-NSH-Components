@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { PrescriptionView } from "ely/ui";
+import { PrescriptionView } from "ely/medical";
 import { sample } from "../samples/medical";
 
 /** 0898 PrescriptionView: a prescription as issued: prescriber, date, medicine, directions, quantity and refills set out, its code for the pharmacy to scan, and a key to send it to a pharmacy. */

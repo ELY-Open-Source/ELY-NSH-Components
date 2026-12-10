@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { TopEntitiesTable } from "ely/ui";
+import { TopEntitiesTable } from "ely/saas";
 import { sample } from "../samples/saas";
 
 /** 1071 TopEntitiesTable: the leaders by one figure: ranked rows with each value and its share of the whole, cut to the top five, ten or all from a menu, and the same leaders as bars, on a panel headed by the total. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { SqlEditor } from "ely/ui";
+import { SqlEditor } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1224 SqlEditor: writing SQL: the connection in use, a menu of recent queries, a run key, the query in an editor, and a status strip with the connection and line count. */

@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { FundTransferForm } from "ely/ui";
+import { FundTransferForm } from "ely/finance";
 import { sample } from "../samples/finance";
 
 /** 0457 FundTransferForm: moving money in or out: direction, bank account and amount, when it lands and what it costs listed before it is sent. */

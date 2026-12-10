@@ -1,5 +1,5 @@
 import { View } from "nsh";
-import { AiChatSidebar } from "ely/ui";
+import { AiChatSidebar } from "ely/devtools";
 import { sample } from "../samples/devtools";
 
 /** 1270 AiChatSidebar: an AI assistant beside the code: the conversation, chips for the files to share as context, and a box to write and send. */

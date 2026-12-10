@@ -1,5 +1,6 @@
 import { signal, View } from "nsh";
-import { Button, FillNotification } from "ely/ui";
+import { FillNotification } from "ely/finance";
+import { Button } from "ely/ui";
 import { sample } from "../samples/finance";
 
 /** 0388 FillNotification: a fill announced as a toast with its price and size, the order one press away. */
