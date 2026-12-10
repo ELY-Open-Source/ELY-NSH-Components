@@ -5116,10 +5116,13 @@
   "name": "DevicePanel",
   "zh": "设备面板",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/device_panel.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/DevicePanel.tsx",
+  "test": "crates/ely-ui/tests/ui/device_panel.rs",
   "aliasOf": null
  },
  {
@@ -5127,10 +5130,12 @@
   "name": "ModuleRack",
   "zh": "模块机架",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/module_rack.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/ModuleRack.tsx",
+  "test": "crates/ely-ui/tests/ui/module_rack.rs",
   "aliasOf": null
  },
  {
@@ -5138,10 +5143,12 @@
   "name": "PatchCable",
   "zh": "跳线",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/patch_cable.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/PatchCable.tsx",
+  "test": "crates/ely-ui/tests/ui/patch_cable.rs",
   "aliasOf": null
  },
  {
@@ -5149,10 +5156,13 @@
   "name": "PatchBay",
   "zh": "跳线盘",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/patch_bay.rs",
+  "dependencies": [
+   "0002",
+   "0059"
+  ],
+  "demo": "gallery/demos/PatchBay.tsx",
+  "test": "crates/ely-ui/tests/ui/patch_bay.rs",
   "aliasOf": null
  },
  {
@@ -5160,10 +5170,13 @@
   "name": "GridLabelStrip",
   "zh": "网格标签条",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/grid_label_strip.rs",
+  "dependencies": [
+   "0002",
+   "0059"
+  ],
+  "demo": "gallery/demos/GridLabelStrip.tsx",
+  "test": "crates/ely-ui/tests/ui/grid_label_strip.rs",
   "aliasOf": null
  },
  {
@@ -5171,10 +5184,12 @@
   "name": "SilkscreenLabel",
   "zh": "丝印标签",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/silkscreen_label.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/SilkscreenLabel.tsx",
+  "test": "crates/ely-ui/tests/ui/silkscreen_label.rs",
   "aliasOf": null
  },
  {
@@ -5182,10 +5197,12 @@
   "name": "PageIndicatorLeds",
   "zh": "页码指示灯",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/page_indicator_leds.rs",
+  "dependencies": [
+   "0002"
+  ],
+  "demo": "gallery/demos/PageIndicatorLeds.tsx",
+  "test": "crates/ely-ui/tests/ui/page_indicator_leds.rs",
   "aliasOf": null
  },
  {
@@ -5193,10 +5210,13 @@
   "name": "ModeSelector",
   "zh": "模式选择器",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/mode_selector.rs",
+  "dependencies": [
+   "0001",
+   "0059"
+  ],
+  "demo": "gallery/demos/ModeSelector.tsx",
+  "test": "crates/ely-ui/tests/ui/mode_selector.rs",
   "aliasOf": null
  },
  {
