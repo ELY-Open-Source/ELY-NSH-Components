@@ -1,0 +1,655 @@
+# SaaS 后台 · 认证与入驻 1045–1063
+
+[[component]]
+number = "1045"
+name = "SignInCard"
+doc = "signing in to a product: its mark, the id and password with keep-signed-in and a forgotten-password link, and a way to create an account instead."
+props = [
+  "brand: SharedString # The product's mark.",
+  "error: SharedString # Why the last attempt failed; empty shows none.",
+  "loading: bool # Signing in: the key spins and the fields wait.",
+  "variant: SignInCardVariant # A card or bare fields.",
+]
+variants = ["Card # A framed card.", "Bare # Fields on the page."]
+events = ["Submit(String, String, bool) id, password, keep # Signing in was asked for.", "Forgot # The forgotten-password link was pressed.", "Join # Creating an account was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Center)
+  logo().mark(props.brand).label(props.brand).variant(LogoVariant::Mark).size(Size::Small)
+  login_form().title(copy::SI_TITLE).labels(split(copy::SI_FIELDS)).submit(copy::SI_SUBMIT).error(props.error).loading(props.loading)
+    .variant(Prop::bind(move || match props.variant.get() { SignInCardVariant::Card => LoginFormVariant::Card, SignInCardVariant::Bare => LoginFormVariant::Bare }))
+    .on_submit(move |e: &LoginFormEvent| if let LoginFormEvent::Submit(id, pass, keep) = e { cx.emit(SignInCardEvent::Submit(id.clone(), pass.clone(), *keep)) })
+    .on_forgot(move || cx.emit(SignInCardEvent::Forgot))
+  stack().variant(StackVariant::Row)
+    text().text(copy::SI_NEW).variant(TextVariant::Muted)
+    link().text(copy::SI_JOIN).on_press(move || cx.emit(SignInCardEvent::Join))
+'''
+probe = 'sign_in_card().brand("ACME").on_join(move || said.set("join".into()))'
+checks = ["press text:@SI_JOIN", "shows text:said:join"]
+demo = '''
+<SignInCard brand={sample.brand} error="" loading={false} />
+<SignInCard brand={sample.brand} error={sample.sign_in_error} loading={false} variant="bare" />
+'''
+
+[[component]]
+number = "1046"
+name = "SsoButtons"
+doc = "single sign-on: a key per identity provider, then a work email that finds the company's own SAML connection."
+props = [
+  "providers: Vec<SharedString> # The identity providers offered.",
+  "variant: SsoButtonsVariant # Outlined or solid keys.",
+  "size: Size # The keys' height.",
+]
+variants = ["Outline # Outlined keys.", "Primary # Solid keys."]
+events = ["Provider(u32) provider # A provider's key was pressed.", "Domain(String) email # The work email was sent to find its connection."]
+body = '''
+let email = signal(String::new());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  button_group().label(copy::SB_LABEL).items(props.providers).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { SsoButtonsVariant::Outline => ButtonGroupVariant::Outline, SsoButtonsVariant::Primary => ButtonGroupVariant::Primary }))
+    .on_press(move |i: &u32| cx.emit(SsoButtonsEvent::Provider(*i)))
+  divider().label(copy::SB_OR).variant(DividerVariant::Rule)
+  text_field().label(copy::SB_WORK).placeholder(copy::SB_WORK_HINT).variant(TextFieldVariant::Email).size(props.size)
+    .on_change(move |v: &String| email.set(v.clone()))
+    .on_submit(move |v: &String| cx.emit(SsoButtonsEvent::Domain(v.clone())))
+  button().label(copy::SB_CONTINUE).variant(ButtonVariant::Quiet).size(props.size).on_press(move || cx.emit(SsoButtonsEvent::Domain(email.get())))
+'''
+probe = 'sso_buttons().providers(vec!["Google".into(), "GitHub".into()]).on_provider(move |i: &u32| said.set(format!("sso {i}").into()))'
+checks = ["press text:GITHUB", "shows text:said:sso 1"]
+demo = '''
+<SsoButtons providers={sample.providers} />
+<SsoButtons providers={sample.providers} variant="primary" size="large" />
+'''
+
+[[component]]
+number = "1047"
+name = "MagicLinkForm"
+doc = "a password-free sign-in: the email to send a one-time link to, a status line that turns to check-your-inbox once sent, and a way back to the password."
+props = [
+  "email: SharedString # The email to start with.",
+  "loading: bool # Sending: the key spins.",
+  "variant: MagicLinkFormVariant # A sheet or bare form.",
+  "size: Size # The field's height.",
+]
+variants = ["Sheet # A sheet with a header rule.", "Bare # Fields only."]
+events = ["Send(String) email # The link was asked for.", "Password # Signing in with a password was asked for."]
+body = '''
+let typed = signal(None::<String>);
+let sent = signal(false);
+let email = move || typed.get().unwrap_or_else(|| props.email.get().to_string());
+'''
+tree = '''
+form().title(copy::ML_TITLE).submit(copy::ML_SEND).loading(props.loading)
+  .message(Prop::bind(move || SharedString::from(if sent.get() { copy::ML_SENT } else { copy::ML_NOTE })))
+  .variant(Prop::bind(move || match props.variant.get() { MagicLinkFormVariant::Sheet => FormVariant::Sheet, MagicLinkFormVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || { sent.set(true); cx.emit(MagicLinkFormEvent::Send(email())) })
+  text_field().label(copy::ML_EMAIL).placeholder(copy::ML_PLACEHOLDER).value(props.email).variant(TextFieldVariant::Email).size(props.size).on_change(move |v: &String| typed.set(Some(v.clone())))
+  link().text(copy::ML_PASSWORD).on_press(move || cx.emit(MagicLinkFormEvent::Password))
+'''
+probe = 'magic_link_form().email("ana@nord.io").on_send(move |v: &String| said.set(format!("send {v}").into()))'
+checks = ["press text:@^ML_SEND", "shows text:said:send ana@nord.io", "shows text:@ML_SENT"]
+demo = '''
+<MagicLinkForm email="" loading={false} />
+<MagicLinkForm email={sample.email} loading={false} variant="bare" size="large" />
+'''
+
+[[component]]
+number = "1048"
+name = "SignUpCard"
+doc = "creating an account: what the trial includes on an ink panel beside the name, email and password with a strength meter, and a way to sign in instead."
+props = [
+  "brand: SharedString # The product's name.",
+  "perks: Vec<SharedString> # What the trial includes.",
+  "variant: SignUpCardVariant # A card or bare fields.",
+]
+variants = ["Card # A framed card.", "Bare # Fields on the page."]
+events = ["Submit(String, String, String) name, email, password # Every field is valid and the account was asked for.", "SignIn # Signing in instead was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  panel().title(props.brand).meta(copy::SU_TRIAL).variant(PanelVariant::Ink)
+    list().label(copy::SU_PERKS).items(props.perks).empty(copy::SU_NONE).variant(ListVariant::Index).size(Size::Small)
+  stack().variant(StackVariant::Column)
+    signup_form().title(copy::SU_TITLE).labels(split(copy::SU_FIELDS)).strength(split(copy::SU_STRENGTH)).strength_label(copy::SU_STRENGTH_LABEL).errors(split(copy::SU_ERRORS)).submit(copy::SU_SUBMIT)
+      .variant(Prop::bind(move || match props.variant.get() { SignUpCardVariant::Card => SignupFormVariant::Card, SignUpCardVariant::Bare => SignupFormVariant::Bare }))
+      .on_submit(move |e: &SignupFormEvent| { let SignupFormEvent::Submit(name, email, pass) = e; cx.emit(SignUpCardEvent::Submit(name.clone(), email.clone(), pass.clone())) })
+    link().text(copy::SU_SIGN_IN).on_press(move || cx.emit(SignUpCardEvent::SignIn))
+'''
+probe = 'sign_up_card().brand("ACME").perks(vec!["SSO included".into()]).on_sign_in(move || said.set("sign in".into()))'
+checks = ["shows text:SSO INCLUDED", "press text:@SU_SIGN_IN", "shows text:said:sign in"]
+demo = '''
+<SignUpCard brand={sample.brand} perks={sample.perks} />
+<SignUpCard brand={sample.brand} perks={sample.perks} variant="bare" />
+'''
+
+[[component]]
+number = "1049"
+name = "ForgotPassword"
+doc = "asking for a reset link: the email it goes to, a send key that turns to send-again once used, and a link back to sign in."
+props = [
+  "loading: bool # Sending: the key spins.",
+  "variant: ForgotPasswordVariant # A solid or outlined key.",
+  "size: Size # The field and key height.",
+]
+variants = ["Primary # A solid key.", "Outline # An outlined key."]
+events = ["Send(String) email # The reset link was asked for.", "Back # Going back to sign in was asked for."]
+body = '''
+let email = signal(String::new());
+let sent = signal(false);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::FP_TITLE).variant(HeadingVariant::Title)
+  text().text(Prop::bind(move || SharedString::from(if sent.get() { copy::FP_SENT } else { copy::FP_BODY }))).variant(TextVariant::Muted)
+  text_field().label(copy::FP_EMAIL).placeholder(copy::FP_PLACEHOLDER).variant(TextFieldVariant::Email).size(props.size).on_change(move |v: &String| email.set(v.clone()))
+  loading_button().label(Prop::bind(move || SharedString::from(if sent.get() { copy::FP_AGAIN } else { copy::FP_SEND }))).loading(props.loading).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { ForgotPasswordVariant::Primary => LoadingButtonVariant::Primary, ForgotPasswordVariant::Outline => LoadingButtonVariant::Outline }))
+    .on_press(move || { sent.set(true); cx.emit(ForgotPasswordEvent::Send(email.get())) })
+  link().text(copy::FP_BACK).on_press(move || cx.emit(ForgotPasswordEvent::Back))
+'''
+probe = 'forgot_password().on_back(move || said.set("back".into()))'
+checks = ["press text:@^FP_SEND", "shows text:@FP_SENT", "press text:@FP_BACK", "shows text:said:back"]
+demo = '''
+<ForgotPassword loading={false} />
+<ForgotPassword loading={false} variant="outline" size="large" />
+'''
+
+[[component]]
+number = "1050"
+name = "ResetPassword"
+doc = "choosing a new password: typed twice, each rule on a list that reads met or missing as it is typed, and a save key that waits for every rule."
+props = [
+  "min: u32 # The fewest characters allowed.",
+  "variant: ResetPasswordVariant # Plain or numbered rules.",
+  "size: Size # The fields' height.",
+]
+variants = ["Rows # Plain rules.", "Index # Numbered rules."]
+events = ["Reset(String) password # The new password was saved."]
+body = '''
+let pass = signal(String::new());
+let again = signal(String::new());
+let met = move || { let p = pass.get(); vec![p.chars().count() as u32 >= props.min.get(), p.chars().any(|c| c.is_ascii_digit()), p.chars().any(|c| c.is_uppercase()), !p.is_empty() && p == again.get()] };
+let rules = move || copy::RP_RULE_NAMES.split(" | ").map(|r| SharedString::from(r.replace("{n}", &props.min.get().to_string()))).collect::<Vec<_>>();
+let states = move || met().into_iter().map(|m| SharedString::from(if m { copy::RP_MET } else { copy::RP_MISSING })).collect::<Vec<_>>();
+let differ = move || !again.get().is_empty() && again.get() != pass.get();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::RP_TITLE).variant(HeadingVariant::Section)
+  password_field().label(copy::RP_NEW).hint(copy::RP_HINT).reveal(copy::RP_REVEAL).variant(PasswordFieldVariant::New).size(props.size).on_change(move |v: &String| pass.set(v.clone()))
+  password_field().label(copy::RP_AGAIN).reveal(copy::RP_REVEAL).variant(PasswordFieldVariant::New).size(props.size)
+    .invalid(Prop::bind(differ)).hint(Prop::bind(move || SharedString::from(if differ() { copy::RP_DIFFER } else { "" })))
+    .on_change(move |v: &String| again.set(v.clone()))
+  list().label(copy::RP_RULES).items(Prop::bind(rules)).descriptions(Prop::bind(states)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ResetPasswordVariant::Rows => ListVariant::Rows, ResetPasswordVariant::Index => ListVariant::Index }))
+  button().label(copy::RP_SAVE).variant(ButtonVariant::Primary).disabled(Prop::bind(move || !met().into_iter().all(|m| m))).on_press(move || cx.emit(ResetPasswordEvent::Reset(pass.get())))
+'''
+probe = 'reset_password().min(8)'
+checks = ["shows text:@RP_MISSING", "shows text:@^RP_SAVE"]
+demo = '''
+<ResetPassword min={8} />
+<ResetPassword min={12} variant="index" size="large" />
+'''
+
+[[component]]
+number = "1051"
+name = "MfaSetup"
+doc = "turning on two-step sign-in: a QR code and the secret to type by hand, the first six-digit code to prove the app works, then recovery codes to keep."
+props = [
+  "account: SharedString # The account the authenticator names.",
+  "secret: SharedString # The shared secret, in base32.",
+  "codes: Vec<SharedString> # The recovery codes.",
+  "variant: MfaSetupVariant # Stops or numbered steps.",
+  "size: Size # The code cells' size.",
+]
+variants = ["Stops # Stops on a rail.", "Numbered # Numbered steps."]
+events = ["Verify(String) code # The first code was typed in full.", "Done # Setup was finished."]
+body = '''
+let step = signal(0u32);
+let typed = signal(String::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let fields = dynamic(move || match step.get() {
+    0 => stack().variant(StackVariant::Column)
+        .child(qr_code().value(SharedString::from(format!("otpauth://totp/{}?secret={}", props.account.get(), props.secret.get()))).label(copy::MF_QR).caption(copy::MF_SCAN).variant(QrCodeVariant::Ink))
+        .child(text().text(copy::MF_MANUAL).variant(TextVariant::Muted))
+        .child(stack().variant(StackVariant::Row).child(code().text(props.secret.get()).variant(CodeVariant::Ink)).child(copy_button().value(props.secret.get()).label(copy::MF_COPY).size(Size::Small)))
+        .into_element(),
+    1 => otp_input().label(copy::MF_CODE).length(6).variant(OtpInputVariant::Code).size(props.size).value(typed.get())
+        .on_change(move |v: &String| typed.set(v.clone())).on_complete(move |v: &String| cx.emit(MfaSetupEvent::Verify(v.clone()))).into_element(),
+    _ => stack().variant(StackVariant::Column)
+        .child(callout().title(copy::MF_SAVE).body(copy::MF_SAVE_BODY).variant(CalloutVariant::Warning))
+        .child(code_block().code(SharedString::from(props.codes.get().join("\n"))).title(copy::MF_CODES).copy(copy::MF_COPY_ALL))
+        .into_element(),
+});
+'''
+tree = '''
+form_wizard().steps(split(copy::MF_STEPS)).value(Prop::bind(move || step.get())).next(copy::MF_NEXT).back(copy::MF_BACK).finish(copy::MF_FINISH).step_label(copy::MF_STEP)
+  .variant(Prop::bind(move || match props.variant.get() { MfaSetupVariant::Stops => FormWizardVariant::Stops, MfaSetupVariant::Numbered => FormWizardVariant::Numbered }))
+  .on_change(move |i: &u32| step.set(*i))
+  .on_finish(move || cx.emit(MfaSetupEvent::Done))
+  fields
+'''
+probe = 'scroll().h(px(700.0)).child(mfa_setup().account("ana@nord.io").secret("JBSWY3DP").codes(vec!["a1b2-c3d4".into()]))'
+checks = ["shows text:JBSWY3DP", "press text:@^MF_NEXT", "shows text:@^MF_CODE"]
+demo = '''
+<MfaSetup account={sample.email} secret={sample.mfa_secret} codes={sample.recovery_codes} />
+<MfaSetup account={sample.email} secret={sample.mfa_secret} codes={sample.recovery_codes} variant="numbered" size="large" />
+'''
+
+[[component]]
+number = "1052"
+name = "MfaChallenge"
+doc = "the second step of signing in: the method picked, its code typed into cells, a timer before another code can be sent, and a tick to trust this device."
+props = [
+  "methods: Vec<SharedString> # The ways to get a code; the last takes an eight-character recovery code.",
+  "invalid: bool # The last code was rejected.",
+  "resend: f64 # When another code may be sent, in milliseconds since the Unix epoch.",
+  "variant: MfaChallengeVariant # Digit cells or PIN dots.",
+  "size: Size # The cells' size.",
+]
+variants = ["Code # Digit cells.", "Pin # PIN dots."]
+events = ["Verify(u32, String, bool) method, code, trust # A code was typed in full.", "Resend # Another code was asked for."]
+body = '''
+let method = signal(0u32);
+let trust = signal(false);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let recovery = move || props.methods.with(|m| m.len() > 1 && method.get() as usize == m.len() - 1);
+'''
+tree = '''
+stack().variant(StackVariant::Center)
+  heading().text(copy::MC_TITLE).variant(HeadingVariant::Title)
+  segmented_control().label(copy::MC_METHOD).items(props.methods).value(Prop::bind(move || method.get())).size(Size::Small).on_change(move |i: &u32| method.set(*i))
+  otp_input().label(Prop::bind(move || SharedString::from(if recovery() { copy::MC_RECOVERY } else { copy::MC_CODE }))).length(Prop::bind(move || if recovery() { 8 } else { 6 })).invalid(props.invalid).size(props.size)
+    .variant(Prop::bind(move || if recovery() { OtpInputVariant::Letters } else { match props.variant.get() { MfaChallengeVariant::Code => OtpInputVariant::Code, MfaChallengeVariant::Pin => OtpInputVariant::Pin } }))
+    .on_complete(move |v: &String| cx.emit(MfaChallengeEvent::Verify(method.get(), v.clone(), trust.get())))
+  checkbox().label(copy::MC_TRUST).size(Size::Small).on_change(move |v: &bool| trust.set(*v))
+  countdown().label(copy::MC_WAIT).target(props.resend).units(split(copy::MC_UNITS)).done(copy::MC_READY).variant(CountdownVariant::Inline).size(Size::Small)
+  button().label(copy::MC_RESEND).variant(ButtonVariant::Link).on_press(move || cx.emit(MfaChallengeEvent::Resend))
+'''
+probe = 'scroll().h(px(700.0)).child(mfa_challenge().methods(vec!["App".into(), "SMS".into(), "Recovery".into()]).on_resend(move || said.set("resend".into())))'
+checks = ["press text:RECOVERY", "shows text:@^MC_RECOVERY", "press text:@^MC_RESEND", "shows text:said:resend"]
+demo = '''
+<MfaChallenge methods={sample.mfa_methods} invalid={false} resend={Date.now() + 30000} />
+<MfaChallenge methods={sample.mfa_methods} invalid={true} resend={0} variant="pin" size="large" />
+'''
+
+[[component]]
+number = "1053"
+name = "EmailVerify"
+doc = "confirming an email: a plate saying where the code went, the code in cells, and keys to send it again or fix the address."
+props = [
+  "email: SharedString # Where the code went.",
+  "invalid: bool # The last code was rejected.",
+  "variant: EmailVerifyVariant # A plate or an inline note.",
+]
+variants = ["Plate # A plate.", "Inline # An inline note."]
+events = ["Code(String) code # The code was typed in full.", "Resend # Sending the code again was asked for.", "Edit # Fixing the address was asked for."]
+body = '''
+let sent = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Center)
+  empty_state().title(copy::EV_TITLE).body(Prop::bind(move || SharedString::from(copy::EV_BODY.replace("{email}", &props.email.get()))))
+    .variant(Prop::bind(move || match props.variant.get() { EmailVerifyVariant::Plate => EmptyStateVariant::Plate, EmailVerifyVariant::Inline => EmptyStateVariant::Inline }))
+  otp_input().label(copy::EV_CODE).length(6).invalid(props.invalid).variant(OtpInputVariant::Code).on_complete(move |v: &String| cx.emit(EmailVerifyEvent::Code(v.clone())))
+  text().text(Prop::bind(move || SharedString::from(if sent.get() > 0 { copy::EV_AGAIN } else { copy::EV_SPAM }))).variant(TextVariant::Muted)
+  stack().variant(StackVariant::Row)
+    button().label(copy::EV_RESEND).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || { sent.update(|n| *n += 1); cx.emit(EmailVerifyEvent::Resend) })
+    link().text(copy::EV_EDIT).on_press(move || cx.emit(EmailVerifyEvent::Edit))
+'''
+probe = 'email_verify().email("ana@nord.io").on_resend(move || said.set("resend".into()))'
+checks = ["shows text:@EV_SPAM", "press text:@^EV_RESEND", "shows text:said:resend", "shows text:@EV_AGAIN"]
+demo = '''
+<EmailVerify email={sample.email} invalid={false} />
+<EmailVerify email={sample.email} invalid={true} variant="inline" />
+'''
+
+[[component]]
+number = "1054"
+name = "WorkspaceCreate"
+doc = "a new workspace: its name, the web address made from it and editable, and the team's size picked from cards."
+props = [
+  "domain: SharedString # The address's fixed tail, such as .acme.app.",
+  "sizes: Vec<SharedString> # The team sizes to pick from.",
+  "variant: WorkspaceCreateVariant # A sheet or bare form.",
+  "size: Size # The fields' height.",
+]
+variants = ["Sheet # A sheet with a header rule.", "Bare # Fields only."]
+events = ["Create(String, String, u32) name, slug, team # The workspace was asked for."]
+body = '''
+let name = signal(String::new());
+let edited = signal(None::<String>);
+let team = signal(0u32);
+let slug = move || edited.get().unwrap_or_else(|| name.get().to_lowercase().split(|c: char| !c.is_ascii_alphanumeric()).filter(|w| !w.is_empty()).collect::<Vec<_>>().join("-"));
+'''
+tree = '''
+form().title(copy::WC_TITLE).submit(copy::WC_CREATE).message(copy::WC_NOTE)
+  .variant(Prop::bind(move || match props.variant.get() { WorkspaceCreateVariant::Sheet => FormVariant::Sheet, WorkspaceCreateVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(WorkspaceCreateEvent::Create(name.get(), slug(), team.get())))
+  text_field().label(copy::WC_NAME).placeholder(copy::WC_NAME_HINT).size(props.size).on_change(move |v: &String| name.set(v.clone()))
+  input_affix().label(copy::WC_URL).value(Prop::bind(move || SharedString::from(slug()))).suffix(props.domain).hint(copy::WC_URL_HINT).size(props.size).on_change(move |v: &String| edited.set(Some(v.clone())))
+  radio_group().label(copy::WC_TEAM).items(props.sizes).value(Prop::bind(move || team.get())).variant(RadioGroupVariant::Card).size(Size::Small).on_change(move |i: &u32| team.set(*i))
+'''
+probe = 'scroll().h(px(700.0)).child(workspace_create().domain(".acme.app").sizes(vec!["Just me".into(), "2–10".into()]).on_create(move |e: &ely_saas::WorkspaceCreateEvent| { let ely_saas::WorkspaceCreateEvent::Create(_, _, t) = e; said.set(format!("team {t}").into()) }))'
+checks = ["press text:2–10", "press text:@^WC_CREATE", "shows text:said:team 1"]
+demo = '''
+<WorkspaceCreate domain={sample.domain} sizes={sample.team_sizes} />
+<WorkspaceCreate domain={sample.domain} sizes={sample.team_sizes} variant="bare" size="large" />
+'''
+
+[[component]]
+number = "1055"
+name = "WorkspacePicker"
+doc = "choosing a workspace: a search over the workspaces this account belongs to as cards with their plan and members, and a key to create another."
+props = [
+  "names: Vec<SharedString> # The workspaces.",
+  "details: Vec<SharedString> # Each workspace's plan and member count.",
+  "variant: WorkspacePickerVariant # An even grid or masonry.",
+]
+variants = ["Grid # An even grid.", "Masonry # Masonry."]
+events = ["Open(u32) workspace # A workspace was chosen.", "Create # Creating a workspace was asked for."]
+body = '''
+let query = signal(String::new());
+let keep = move || { let q = query.get().to_lowercase(); props.names.with(|n| n.iter().enumerate().filter(|(_, x)| x.to_lowercase().contains(&q)).map(|(i, _)| i).collect::<Vec<_>>()) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::WP_SEARCH).placeholder(copy::WP_FIND).clear(copy::WP_CLEAR).size(Size::Small).on_change(move |v: &String| query.set(v.clone()))
+  card_grid().label(copy::WP_LABEL)
+    .titles(Prop::bind(move || props.names.with(|n| keep().into_iter().filter_map(|i| n.get(i).cloned()).collect::<Vec<_>>())))
+    .meta(Prop::bind(move || props.details.with(|d| keep().into_iter().map(|i| d.get(i).cloned().unwrap_or_default()).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { WorkspacePickerVariant::Grid => CardGridVariant::Grid, WorkspacePickerVariant::Masonry => CardGridVariant::Masonry }))
+    .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(WorkspacePickerEvent::Open(*at as u32)) } })
+  button().label(copy::WP_NEW).variant(ButtonVariant::Outline).on_press(move || cx.emit(WorkspacePickerEvent::Create))
+'''
+probe = 'workspace_picker().names(vec!["Nord".into(), "Fjord".into()]).details(vec!["Pro".into(), "Free".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into()))'
+checks = ["press text:FJORD", "shows text:said:open 1"]
+demo = '''
+<WorkspacePicker names={sample.workspaces} details={sample.workspace_details} />
+<WorkspacePicker names={sample.workspaces} details={sample.workspace_details} variant="masonry" />
+'''
+
+[[component]]
+number = "1056"
+name = "InviteAccept"
+doc = "an invitation to join: the workspace, who sent it and with what role, the people already there, and keys to join or decline."
+props = [
+  "workspace: SharedString # The workspace.",
+  "inviter: SharedString # Who sent the invitation.",
+  "role: SharedString # The role it grants.",
+  "members: Vec<SharedString> # The people already there.",
+  "variant: InviteAcceptVariant # Outlined, ink or railed card.",
+]
+variants = ["Outline # An outlined card.", "Ink # An ink card.", "Rail # A card with a rail."]
+events = ["Accept # The invitation was accepted.", "Decline # The invitation was declined."]
+tree = '''
+card().title(props.workspace).meta(props.role).action(copy::IA_ACCEPT)
+  .body(Prop::bind(move || SharedString::from(copy::IA_BODY.replace("{name}", &props.inviter.get()).replace("{role}", &props.role.get()))))
+  .variant(Prop::bind(move || match props.variant.get() { InviteAcceptVariant::Outline => CardVariant::Outline, InviteAcceptVariant::Ink => CardVariant::Ink, InviteAcceptVariant::Rail => CardVariant::Rail }))
+  .on_action(move || cx.emit(InviteAcceptEvent::Accept))
+  avatar_group().names(props.members).label(copy::IA_MEMBERS).max(5).overflow(copy::IA_OVERFLOW).more(copy::IA_MORE).size(Size::Small)
+  button().label(copy::IA_DECLINE).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(InviteAcceptEvent::Decline))
+'''
+probe = 'invite_accept().workspace("Nord").inviter("Ana").role("Editor").members(vec!["Ana Berg".into()]).on_decline(move || said.set("decline".into()))'
+checks = ["press text:@^IA_DECLINE", "shows text:said:decline"]
+demo = '''
+<InviteAccept workspace={sample.workspaces[0]} inviter={sample.people[0]} role={sample.roles[1]} members={sample.people} />
+<InviteAccept workspace={sample.workspaces[1]} inviter={sample.people[2]} role={sample.roles[2]} members={sample.people} variant="rail" />
+'''
+
+[[component]]
+number = "1057"
+name = "OnboardingChecklist"
+doc = "the first things to do in a new account: a cell bar of how many are done over ticked tasks with a hint each, and a key to hide the list."
+props = [
+  "tasks: Vec<SharedString> # The tasks.",
+  "hints: Vec<SharedString> # A line under each task.",
+  "done: Vec<u32> # The tasks done to start with.",
+  "variant: OnboardingChecklistVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Change(Vec<u32>) done # The tasks done changed.", "Hide # Hiding the list was asked for."]
+body = '''
+let ticked = signal(None::<Vec<u32>>);
+let done = move || ticked.get().unwrap_or_else(|| props.done.get());
+let total = move || props.tasks.with(|t| t.len());
+'''
+tree = '''
+panel().title(copy::OC_TITLE).variant(PanelVariant::Ruled)
+  .meta(Prop::bind(move || SharedString::from(copy::OC_COUNT.replace("{n}", &done().len().to_string()).replace("{total}", &total().to_string()))))
+  progress_bar().label(copy::OC_PROGRESS).format(copy::OC_FORMAT).variant(ProgressBarVariant::Cells).size(Size::Small)
+    .value(Prop::bind(move || if total() > 0 { done().len() as f64 / total() as f64 * 100.0 } else { 0.0 }))
+  checkbox_group().label(copy::OC_TASKS).items(props.tasks).hints(props.hints)
+    .value(Prop::bind(move || props.tasks.with(|t| done().into_iter().filter_map(|i| t.get(i as usize).cloned()).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { OnboardingChecklistVariant::List => CheckboxGroupVariant::List, OnboardingChecklistVariant::Card => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| { let picked = props.tasks.with(|t| t.iter().enumerate().filter(|(_, x)| v.iter().any(|s| s.as_str() == x.as_ref())).map(|(i, _)| i as u32).collect::<Vec<_>>()); ticked.set(Some(picked.clone())); cx.emit(OnboardingChecklistEvent::Change(picked)) })
+  button().label(copy::OC_HIDE).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(OnboardingChecklistEvent::Hide))
+'''
+probe = 'scroll().h(px(700.0)).child(onboarding_checklist().tasks(vec!["Invite team".into(), "Connect Slack".into()]).done(vec![0]).on_change(move |v: &Vec<u32>| said.set(format!("done {v:?}").into())))'
+checks = ["press label:Connect Slack", "shows text:said:done [0, 1]"]
+demo = '''
+<OnboardingChecklist tasks={sample.setup_tasks} hints={sample.setup_hints} done={[0, 1]} />
+<OnboardingChecklist tasks={sample.setup_tasks} hints={sample.setup_hints} done={[0]} variant="card" />
+'''
+
+[[component]]
+number = "1058"
+name = "ProductTourStep"
+doc = "one stop of a product tour: a bubble pointing at a control with what it does, dots for the stops, and keys to go back, on or finish."
+props = [
+  "targets: Vec<SharedString> # The controls the stops point at.",
+  "titles: Vec<SharedString> # Each stop's title.",
+  "bodies: Vec<SharedString> # Each stop's explanation.",
+  "variant: ProductTourStepVariant # A card or ink bubble.",
+]
+variants = ["Card # A card bubble.", "Ink # An ink bubble."]
+events = ["Step(u32) stop # The tour moved to a stop.", "Finish # The last stop was passed."]
+body = '''
+let at = signal(0u32);
+let total = move || props.targets.with(|t| t.len() as u32);
+let pick = move |v: &Prop<Vec<SharedString>>| v.with(|x| x.get(at.get() as usize).cloned().unwrap_or_default());
+let go = move |i: u32| { if i >= total() { cx.emit(ProductTourStepEvent::Finish) } else { at.set(i); cx.emit(ProductTourStepEvent::Step(i)) } };
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  coachmark().target(Prop::bind(move || pick(&props.targets))).title(Prop::bind(move || pick(&props.titles))).body(Prop::bind(move || pick(&props.bodies))).dismiss(copy::PT_GOT)
+    .variant(Prop::bind(move || match props.variant.get() { ProductTourStepVariant::Card => CoachmarkVariant::Card, ProductTourStepVariant::Ink => CoachmarkVariant::Ink }))
+    .on_dismiss(move || go(at.get() + 1))
+  stack().variant(StackVariant::Row)
+    page_dots().total(Prop::bind(total)).value(Prop::bind(move || at.get())).label(copy::PT_PLACE).item_label(copy::PT_DOT).size(Size::Small).on_change(move |i: &u32| go(*i))
+    button_group().label(copy::PT_MOVE).items(split(copy::PT_KEYS)).size(Size::Small).on_press(move |i: &u32| if *i == 0 { go(at.get().saturating_sub(1)) } else { go(at.get() + 1) })
+'''
+probe = 'product_tour_step().targets(vec!["Search".into(), "Inbox".into()]).titles(vec!["Find".into(), "Read".into()]).bodies(vec!["Look up".into(), "Mail".into()]).on_step(move |i: &u32| said.set(format!("step {i}").into()))'
+checks = ["press text:@^PT_KEYS#1", "shows text:said:step 1"]
+demo = '''
+<ProductTourStep targets={sample.tour_targets} titles={sample.tour_titles} bodies={sample.tour_bodies} />
+<ProductTourStep targets={sample.tour_targets} titles={sample.tour_titles} bodies={sample.tour_bodies} variant="ink" />
+'''
+
+[[component]]
+number = "1059"
+name = "WelcomeModal"
+doc = "the first look after signing up: a dialog greeting the person by name over a picture, with a few first moves to pick from."
+props = [
+  "open: bool # Shown while true.",
+  "name: SharedString # The person's first name.",
+  "src: SharedString # The picture.",
+  "variant: WelcomeModalVariant # A framed or bleeding picture.",
+]
+variants = ["Frame # A framed picture.", "Bleed # A picture to the edges."]
+events = ["Pick(u32) choice # A first move was picked.", "Close # The dialog was closed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+dialog().open(props.open).title(Prop::bind(move || SharedString::from(copy::WM_TITLE.replace("{name}", &props.name.get())))).variant(DialogVariant::Outline).on_close(move || cx.emit(WelcomeModalEvent::Close))
+  image().src(props.src).alt(copy::WM_ALT).ratio(1.78)
+    .variant(Prop::bind(move || match props.variant.get() { WelcomeModalVariant::Frame => ImageVariant::Frame, WelcomeModalVariant::Bleed => ImageVariant::Bleed }))
+  text().text(copy::WM_BODY)
+  button_group().label(copy::WM_FIRST).items(split(copy::WM_MOVES)).variant(ButtonGroupVariant::Outline).on_press(move |i: &u32| cx.emit(WelcomeModalEvent::Pick(*i)))
+'''
+probe = 'welcome_modal().open(true).name("Ana").on_pick(move |i: &u32| said.set(format!("pick {i}").into()))'
+checks = ["press text:@^WM_MOVES#1", "shows text:said:pick 1"]
+demo = '''
+const open = signal(false);
+return (
+  <View class="gap-4">
+    <Button label={sample.open_welcome} onPress={() => open.set(true)} />
+    <WelcomeModal open={open()} name={sample.first_name} src={sample.photos[0]} onClose={() => open.set(false)} onPick={() => open.set(false)} />
+  </View>
+);
+'''
+
+[[component]]
+number = "1060"
+name = "SetupWizard"
+doc = "setting up a new account in steps: the person's name and role, teammates to invite by email, the tools to connect, then a summary before finishing."
+props = [
+  "roles: Vec<SharedString> # The job roles to choose from.",
+  "integrations: Vec<SharedString> # The tools that can be connected.",
+  "variant: SetupWizardVariant # Stops or numbered steps.",
+  "size: Size # The fields' size.",
+]
+variants = ["Stops # Stops on a rail.", "Numbered # Numbered steps."]
+events = ["Finish(String, Vec<String>, Vec<String>) name, invites, tools # Setup was finished."]
+body = '''
+let step = signal(0u32);
+let name = signal(String::new());
+let role = signal(None::<SharedString>);
+let invites = signal(Vec::<SharedString>::new());
+let tools = signal(Vec::<SharedString>::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let fields = dynamic(move || match step.get() {
+    0 => stack().variant(StackVariant::Column)
+        .child(text_field().label(copy::SW_NAME).value(name.get()).size(props.size).on_change(move |v: &String| name.set(v.clone())))
+        .child(select().label(copy::SW_ROLE).items(props.roles.get().into_iter().map(|r| SelectItem::new(r.clone(), r)).collect::<Vec<_>>()).value(role.get()).placeholder(copy::SW_PICK).size(props.size).on_change(move |v: &String| role.set(Some(v.clone().into()))))
+        .into_element(),
+    1 => tag_input().label(copy::SW_INVITE).tags(invites.get()).add(copy::SW_ADD).placeholder(copy::SW_EMAILS).remove(copy::SW_REMOVE).size(props.size)
+        .on_add(move |v: &String| invites.update(|t| t.push(v.clone().into()))).on_remove(move |i: &u32| invites.update(|t| { if (*i as usize) < t.len() { t.remove(*i as usize); } })).into_element(),
+    2 => chip_select().label(copy::SW_TOOLS).items(props.integrations.get()).value(tools.get()).size(props.size).on_change(move |v: &Vec<String>| tools.set(v.iter().map(|s| SharedString::from(s.clone())).collect())).into_element(),
+    _ => description_list().title(copy::SW_SUMMARY).terms(split(copy::SW_TERMS))
+        .details(vec![SharedString::from(name.get()), role.get().unwrap_or_default(), SharedString::from(invites.get().len().to_string()), SharedString::from(tools.get().len().to_string())]).variant(DescriptionListVariant::Rows).into_element(),
+});
+'''
+tree = '''
+form_wizard().steps(split(copy::SW_STEPS)).value(Prop::bind(move || step.get())).next(copy::SW_NEXT).back(copy::SW_BACK).finish(copy::SW_FINISH).step_label(copy::SW_STEP)
+  .variant(Prop::bind(move || match props.variant.get() { SetupWizardVariant::Stops => FormWizardVariant::Stops, SetupWizardVariant::Numbered => FormWizardVariant::Numbered }))
+  .on_change(move |i: &u32| step.set(*i))
+  .on_finish(move || cx.emit(SetupWizardEvent::Finish(name.get(), invites.get().iter().map(|s| s.to_string()).collect(), tools.get().iter().map(|s| s.to_string()).collect())))
+  fields
+'''
+probe = 'scroll().h(px(700.0)).child(setup_wizard().roles(vec!["Engineer".into()]).integrations(vec!["Slack".into()]))'
+checks = ["shows text:@^SW_NAME", "press text:@^SW_NEXT", "shows text:@^SW_INVITE"]
+demo = '''
+<SetupWizard roles={sample.job_roles} integrations={sample.integrations} />
+<SetupWizard roles={sample.job_roles} integrations={sample.integrations} variant="numbered" size="large" />
+'''
+
+[[component]]
+number = "1061"
+name = "SampleDataPrompt"
+doc = "an empty account offered sample data: a plate saying why, the sample sets to choose with what each holds, and keys to load one or start blank."
+props = [
+  "sets: Vec<SharedString> # The sample sets.",
+  "hints: Vec<SharedString> # What each set holds.",
+  "loading: bool # Loading: the key spins.",
+  "variant: SampleDataPromptVariant # A plate or an inline note.",
+]
+variants = ["Plate # A plate.", "Inline # An inline note."]
+events = ["Load(u32) set # A sample set was asked for.", "Blank # Starting blank was asked for."]
+body = '''
+let pick = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  empty_state().title(copy::SD_TITLE).body(copy::SD_BODY)
+    .variant(Prop::bind(move || match props.variant.get() { SampleDataPromptVariant::Plate => EmptyStateVariant::Plate, SampleDataPromptVariant::Inline => EmptyStateVariant::Inline }))
+  radio_group().label(copy::SD_SETS).items(props.sets).hints(props.hints).value(Prop::bind(move || pick.get())).variant(RadioGroupVariant::List).size(Size::Small).on_change(move |i: &u32| pick.set(*i))
+  stack().variant(StackVariant::Row)
+    loading_button().label(copy::SD_LOAD).loading(props.loading).variant(LoadingButtonVariant::Primary).on_press(move || cx.emit(SampleDataPromptEvent::Load(pick.get())))
+    button().label(copy::SD_BLANK).variant(ButtonVariant::Quiet).on_press(move || cx.emit(SampleDataPromptEvent::Blank))
+'''
+probe = 'scroll().h(px(700.0)).child(sample_data_prompt().sets(vec!["CRM".into(), "Support".into()]).on_load(move |i: &u32| said.set(format!("load {i}").into())))'
+checks = ["press text:SUPPORT", "press text:@^SD_LOAD", "shows text:said:load 1"]
+demo = '''
+<SampleDataPrompt sets={sample.sample_sets} hints={sample.sample_hints} loading={false} />
+<SampleDataPrompt sets={sample.sample_sets} hints={sample.sample_hints} loading={false} variant="inline" />
+'''
+
+[[component]]
+number = "1062"
+name = "PlanPickerOnboarding"
+doc = "choosing a plan while signing up: monthly or yearly billing, the plans side by side feature by feature with one marked best, and a way to stay free."
+props = [
+  "plans: Vec<SharedString> # The plans.",
+  "features: Vec<SharedString> # The features compared, one row each.",
+  "values: Vec<Vec<SharedString>> # The cells: one row per feature, one text per plan.",
+  "best: u32 # The plan marked best.",
+  "variant: PlanPickerOnboardingVariant # A table or columns.",
+]
+variants = ["Table # A table.", "Columns # Columns."]
+events = ["Pick(u32, u32) plan, cycle # A plan was picked with monthly (0) or yearly (1) billing.", "Free # Staying on the free plan was asked for."]
+body = '''
+let cycle = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::PP_CYCLE).items(split(copy::PP_CYCLES)).value(Prop::bind(move || cycle.get())).size(Size::Small).on_change(move |i: &u32| cycle.set(*i))
+  comparison().label(copy::PP_LABEL).products(props.plans).features(props.features).values(props.values).recommended(copy::PP_BEST).pick(props.best)
+    .variant(Prop::bind(move || match props.variant.get() { PlanPickerOnboardingVariant::Table => ComparisonVariant::Table, PlanPickerOnboardingVariant::Columns => ComparisonVariant::Columns }))
+    .on_select(move |i: &u32| cx.emit(PlanPickerOnboardingEvent::Pick(*i, cycle.get())))
+  button().label(copy::PP_FREE).variant(ButtonVariant::Link).on_press(move || cx.emit(PlanPickerOnboardingEvent::Free))
+'''
+probe = 'scroll().h(px(700.0)).child(plan_picker_onboarding().plans(vec!["Free".into(), "Pro".into()]).features(vec!["Seats".into()]).values(vec![vec!["1".into(), "10".into()]]).on_free(move || said.set("free".into())))'
+checks = ["press text:@^PP_FREE", "shows text:said:free"]
+demo = '''
+<PlanPickerOnboarding plans={sample.plans} features={sample.plan_features} values={sample.plan_values} best={1} />
+<PlanPickerOnboarding plans={sample.plans} features={sample.plan_features} values={sample.plan_values} best={2} variant="columns" />
+'''
+
+[[component]]
+number = "1063"
+name = "SessionExpired"
+doc = "a session that timed out: a dialog over the work saying so, the password to carry on as the same person, and a key to sign out instead."
+props = [
+  "open: bool # Shown while true.",
+  "email: SharedString # Who was signed in.",
+  "error: SharedString # Why the last password failed; empty shows none.",
+  "loading: bool # Signing in: the key spins.",
+  "variant: SessionExpiredVariant # An outlined or alarm panel.",
+]
+variants = ["Outline # An outlined panel.", "Destructive # An alarm panel."]
+events = ["Resume(String) password # Signing in again was asked for.", "SignOut # Signing out was asked for."]
+body = '''
+let pass = signal(String::new());
+'''
+tree = '''
+dialog().open(props.open).title(copy::SE_TITLE)
+  .variant(Prop::bind(move || match props.variant.get() { SessionExpiredVariant::Outline => DialogVariant::Outline, SessionExpiredVariant::Destructive => DialogVariant::Destructive }))
+  .on_close(move || cx.emit(SessionExpiredEvent::SignOut))
+  text().text(Prop::bind(move || SharedString::from(copy::SE_BODY.replace("{email}", &props.email.get()))))
+  password_field().label(copy::SE_PASSWORD).reveal(copy::SE_REVEAL).variant(PasswordFieldVariant::Current).hint(props.error).invalid(Prop::bind(move || !props.error.get().is_empty()))
+    .on_change(move |v: &String| pass.set(v.clone())).on_submit(move |v: &String| cx.emit(SessionExpiredEvent::Resume(v.clone())))
+  stack().variant(StackVariant::Row)
+    loading_button().label(copy::SE_RESUME).loading(props.loading).variant(LoadingButtonVariant::Primary).on_press(move || cx.emit(SessionExpiredEvent::Resume(pass.get())))
+    button().label(copy::SE_SIGN_OUT).variant(ButtonVariant::Quiet).on_press(move || cx.emit(SessionExpiredEvent::SignOut))
+'''
+probe = 'session_expired().open(true).email("ana@nord.io").on_sign_out(move || said.set("out".into()))'
+checks = ["press text:@^SE_SIGN_OUT", "shows text:said:out"]
+demo = '''
+const open = signal(false);
+return (
+  <View class="gap-4">
+    <Button label={sample.open_session} onPress={() => open.set(true)} />
+    <SessionExpired open={open()} email={sample.email} error="" loading={false} onSignOut={() => open.set(false)} onResume={() => open.set(false)} />
+  </View>
+);
+'''

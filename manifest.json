@@ -16537,10 +16537,16 @@
   "name": "SignInCard",
   "zh": "登录卡",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/sign_in_card.rs",
+  "dependencies": [
+   "0059",
+   "0066",
+   "0091",
+   "0098",
+   "0128"
+  ],
+  "demo": "gallery/demos/SignInCard.tsx",
+  "test": "crates/ely-ui/tests/ui/sign_in_card.rs",
   "aliasOf": null
  },
  {
@@ -16548,10 +16554,16 @@
   "name": "SsoButtons",
   "zh": "SSO 登录按钮",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/sso_buttons.rs",
+  "dependencies": [
+   "0001",
+   "0004",
+   "0013",
+   "0098",
+   "0103"
+  ],
+  "demo": "gallery/demos/SsoButtons.tsx",
+  "test": "crates/ely-ui/tests/ui/sso_buttons.rs",
   "aliasOf": null
  },
  {
@@ -16559,10 +16571,14 @@
   "name": "MagicLinkForm",
   "zh": "魔法链接登录",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/magic_link_form.rs",
+  "dependencies": [
+   "0013",
+   "0066",
+   "0121"
+  ],
+  "demo": "gallery/demos/MagicLinkForm.tsx",
+  "test": "crates/ely-ui/tests/ui/magic_link_form.rs",
   "aliasOf": null
  },
  {
@@ -16570,10 +16586,16 @@
   "name": "SignUpCard",
   "zh": "注册卡",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/sign_up_card.rs",
+  "dependencies": [
+   "0066",
+   "0098",
+   "0108",
+   "0129",
+   "0146"
+  ],
+  "demo": "gallery/demos/SignUpCard.tsx",
+  "test": "crates/ely-ui/tests/ui/sign_up_card.rs",
   "aliasOf": null
  },
  {
@@ -16581,10 +16603,17 @@
   "name": "ForgotPassword",
   "zh": "忘记密码",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/forgot_password.rs",
+  "dependencies": [
+   "0010",
+   "0013",
+   "0059",
+   "0060",
+   "0066",
+   "0098"
+  ],
+  "demo": "gallery/demos/ForgotPassword.tsx",
+  "test": "crates/ely-ui/tests/ui/forgot_password.rs",
   "aliasOf": null
  },
  {
@@ -16592,10 +16621,16 @@
   "name": "ResetPassword",
   "zh": "重置密码",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/reset_password.rs",
+  "dependencies": [
+   "0001",
+   "0015",
+   "0060",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/ResetPassword.tsx",
+  "test": "crates/ely-ui/tests/ui/reset_password.rs",
   "aliasOf": null
  },
  {
@@ -16603,10 +16638,20 @@
   "name": "MfaSetup",
   "zh": "多因素设置",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/mfa_setup.rs",
+  "dependencies": [
+   "0008",
+   "0020",
+   "0059",
+   "0063",
+   "0064",
+   "0094",
+   "0098",
+   "0125",
+   "0196"
+  ],
+  "demo": "gallery/demos/MfaSetup.tsx",
+  "test": "crates/ely-ui/tests/ui/mfa_setup.rs",
   "aliasOf": null
  },
  {
@@ -16614,10 +16659,18 @@
   "name": "MfaChallenge",
   "zh": "多因素验证",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/mfa_challenge.rs",
+  "dependencies": [
+   "0001",
+   "0020",
+   "0033",
+   "0041",
+   "0060",
+   "0098",
+   "0210"
+  ],
+  "demo": "gallery/demos/MfaChallenge.tsx",
+  "test": "crates/ely-ui/tests/ui/mfa_challenge.rs",
   "aliasOf": null
  },
  {
@@ -16625,10 +16678,17 @@
   "name": "EmailVerify",
   "zh": "邮箱验证",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/email_verify.rs",
+  "dependencies": [
+   "0001",
+   "0020",
+   "0059",
+   "0066",
+   "0083",
+   "0098"
+  ],
+  "demo": "gallery/demos/EmailVerify.tsx",
+  "test": "crates/ely-ui/tests/ui/email_verify.rs",
   "aliasOf": null
  },
  {
@@ -16636,10 +16696,15 @@
   "name": "WorkspaceCreate",
   "zh": "创建工作区",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/workspace_create.rs",
+  "dependencies": [
+   "0013",
+   "0023",
+   "0031",
+   "0121"
+  ],
+  "demo": "gallery/demos/WorkspaceCreate.tsx",
+  "test": "crates/ely-ui/tests/ui/workspace_create.rs",
   "aliasOf": null
  },
  {
@@ -16647,10 +16712,15 @@
   "name": "WorkspacePicker",
   "zh": "工作区选择",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/workspace_picker.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0098",
+   "0154"
+  ],
+  "demo": "gallery/demos/WorkspacePicker.tsx",
+  "test": "crates/ely-ui/tests/ui/workspace_picker.rs",
   "aliasOf": null
  },
  {
@@ -16658,10 +16728,14 @@
   "name": "InviteAccept",
   "zh": "接受邀请",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/invite_accept.rs",
+  "dependencies": [
+   "0001",
+   "0089",
+   "0109"
+  ],
+  "demo": "gallery/demos/InviteAccept.tsx",
+  "test": "crates/ely-ui/tests/ui/invite_accept.rs",
   "aliasOf": null
  },
  {
@@ -16669,10 +16743,15 @@
   "name": "OnboardingChecklist",
   "zh": "入驻清单",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/onboarding_checklist.rs",
+  "dependencies": [
+   "0001",
+   "0042",
+   "0077",
+   "0108"
+  ],
+  "demo": "gallery/demos/OnboardingChecklist.tsx",
+  "test": "crates/ely-ui/tests/ui/onboarding_checklist.rs",
   "aliasOf": null
  },
  {
@@ -16680,10 +16759,15 @@
   "name": "ProductTourStep",
   "zh": "产品导览步骤",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/product_tour_step.rs",
+  "dependencies": [
+   "0004",
+   "0098",
+   "0119",
+   "0194"
+  ],
+  "demo": "gallery/demos/ProductTourStep.tsx",
+  "test": "crates/ely-ui/tests/ui/product_tour_step.rs",
   "aliasOf": null
  },
  {
@@ -16691,10 +16775,15 @@
   "name": "WelcomeModal",
   "zh": "欢迎弹窗",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/welcome_modal.rs",
+  "dependencies": [
+   "0004",
+   "0059",
+   "0087",
+   "0181"
+  ],
+  "demo": "gallery/demos/WelcomeModal.tsx",
+  "test": "crates/ely-ui/tests/ui/welcome_modal.rs",
   "aliasOf": null
  },
  {
@@ -16702,10 +16791,18 @@
   "name": "SetupWizard",
   "zh": "配置向导",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/setup_wizard.rs",
+  "dependencies": [
+   "0013",
+   "0025",
+   "0027",
+   "0034",
+   "0098",
+   "0125",
+   "0148"
+  ],
+  "demo": "gallery/demos/SetupWizard.tsx",
+  "test": "crates/ely-ui/tests/ui/setup_wizard.rs",
   "aliasOf": null
  },
  {
@@ -16713,10 +16810,16 @@
   "name": "SampleDataPrompt",
   "zh": "示例数据提示",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/sample_data_prompt.rs",
+  "dependencies": [
+   "0001",
+   "0010",
+   "0031",
+   "0083",
+   "0098"
+  ],
+  "demo": "gallery/demos/SampleDataPrompt.tsx",
+  "test": "crates/ely-ui/tests/ui/sample_data_prompt.rs",
   "aliasOf": null
  },
  {
@@ -16724,10 +16827,15 @@
   "name": "PlanPickerOnboarding",
   "zh": "入驻选套餐",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/plan_picker_onboarding.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0098",
+   "0158"
+  ],
+  "demo": "gallery/demos/PlanPickerOnboarding.tsx",
+  "test": "crates/ely-ui/tests/ui/plan_picker_onboarding.rs",
   "aliasOf": null
  },
  {
@@ -16735,10 +16843,17 @@
   "name": "SessionExpired",
   "zh": "会话过期",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/session_expired.rs",
+  "dependencies": [
+   "0001",
+   "0010",
+   "0015",
+   "0059",
+   "0098",
+   "0181"
+  ],
+  "demo": "gallery/demos/SessionExpired.tsx",
+  "test": "crates/ely-ui/tests/ui/session_expired.rs",
   "aliasOf": null
  },
  {
@@ -16746,10 +16861,16 @@
   "name": "DashboardHeader",
   "zh": "看板头部",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/dashboard_header.rs",
+  "dependencies": [
+   "0005",
+   "0059",
+   "0060",
+   "0098",
+   "0111"
+  ],
+  "demo": "gallery/demos/DashboardHeader.tsx",
+  "test": "crates/ely-ui/tests/ui/dashboard_header.rs",
   "aliasOf": null
  },
  {
@@ -16757,10 +16878,15 @@
   "name": "DateRangeBar",
   "zh": "日期范围栏",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/date_range_bar.rs",
+  "dependencies": [
+   "0033",
+   "0043",
+   "0098",
+   "0200"
+  ],
+  "demo": "gallery/demos/DateRangeBar.tsx",
+  "test": "crates/ely-ui/tests/ui/date_range_bar.rs",
   "aliasOf": null
  },
  {
@@ -16768,10 +16894,14 @@
   "name": "MetricTile",
   "zh": "指标块",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/metric_tile.rs",
+  "dependencies": [
+   "0080",
+   "0098",
+   "0156"
+  ],
+  "demo": "gallery/demos/MetricTile.tsx",
+  "test": "crates/ely-ui/tests/ui/metric_tile.rs",
   "aliasOf": null
  },
  {
@@ -16779,10 +16909,14 @@
   "name": "MetricTileRow",
   "zh": "指标块行",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/metric_tile_row.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0156"
+  ],
+  "demo": "gallery/demos/MetricTileRow.tsx",
+  "test": "crates/ely-ui/tests/ui/metric_tile_row.rs",
   "aliasOf": null
  },
  {
@@ -16790,10 +16924,15 @@
   "name": "TrendPanel",
   "zh": "趋势面板",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/trend_panel.rs",
+  "dependencies": [
+   "0033",
+   "0108",
+   "0211",
+   "0229"
+  ],
+  "demo": "gallery/demos/TrendPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/trend_panel.rs",
   "aliasOf": null
  },
  {
@@ -16801,10 +16940,15 @@
   "name": "UsageQuotaBar",
   "zh": "用量配额条",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/usage_quota_bar.rs",
+  "dependencies": [
+   "0059",
+   "0077",
+   "0098",
+   "0192"
+  ],
+  "demo": "gallery/demos/UsageQuotaBar.tsx",
+  "test": "crates/ely-ui/tests/ui/usage_quota_bar.rs",
   "aliasOf": null
  },
  {
@@ -16812,10 +16956,14 @@
   "name": "RecentActivity",
   "zh": "最近动态",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/recent_activity.rs",
+  "dependencies": [
+   "0066",
+   "0098",
+   "0279"
+  ],
+  "demo": "gallery/demos/RecentActivity.tsx",
+  "test": "crates/ely-ui/tests/ui/recent_activity.rs",
   "aliasOf": null
  },
  {
@@ -16823,10 +16971,15 @@
   "name": "TopEntitiesTable",
   "zh": "排行表",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/top_entities_table.rs",
+  "dependencies": [
+   "0108",
+   "0141",
+   "0170",
+   "0213"
+  ],
+  "demo": "gallery/demos/TopEntitiesTable.tsx",
+  "test": "crates/ely-ui/tests/ui/top_entities_table.rs",
   "aliasOf": null
  },
  {
@@ -16834,10 +16987,13 @@
   "name": "GettingStartedCard",
   "zh": "快速开始卡",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/getting_started_card.rs",
+  "dependencies": [
+   "0109",
+   "0172"
+  ],
+  "demo": "gallery/demos/GettingStartedCard.tsx",
+  "test": "crates/ely-ui/tests/ui/getting_started_card.rs",
   "aliasOf": null
  },
  {
@@ -16845,10 +17001,17 @@
   "name": "SystemStatusCard",
   "zh": "系统状态卡",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/system_status_card.rs",
+  "dependencies": [
+   "0059",
+   "0066",
+   "0075",
+   "0098",
+   "0108",
+   "0221"
+  ],
+  "demo": "gallery/demos/SystemStatusCard.tsx",
+  "test": "crates/ely-ui/tests/ui/system_status_card.rs",
   "aliasOf": null
  },
  {
@@ -16856,10 +17019,16 @@
   "name": "WidgetGrid",
   "zh": "小部件网格",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/widget_grid.rs",
+  "dependencies": [
+   "0002",
+   "0003",
+   "0098",
+   "0108",
+   "0221"
+  ],
+  "demo": "gallery/demos/WidgetGrid.tsx",
+  "test": "crates/ely-ui/tests/ui/widget_grid.rs",
   "aliasOf": null
  },
  {
@@ -16867,10 +17036,14 @@
   "name": "WidgetLibrary",
   "zh": "小部件库",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/widget_library.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0176"
+  ],
+  "demo": "gallery/demos/WidgetLibrary.tsx",
+  "test": "crates/ely-ui/tests/ui/widget_library.rs",
   "aliasOf": null
  },
  {
@@ -16878,10 +17051,15 @@
   "name": "SavedViews",
   "zh": "已保存视图",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/saved_views.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0035",
+   "0098"
+  ],
+  "demo": "gallery/demos/SavedViews.tsx",
+  "test": "crates/ely-ui/tests/ui/saved_views.rs",
   "aliasOf": null
  },
  {
@@ -16889,10 +17067,17 @@
   "name": "ReportBuilder",
   "zh": "报表构建器",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/report_builder.rs",
+  "dependencies": [
+   "0001",
+   "0027",
+   "0034",
+   "0098",
+   "0135",
+   "0213"
+  ],
+  "demo": "gallery/demos/ReportBuilder.tsx",
+  "test": "crates/ely-ui/tests/ui/report_builder.rs",
   "aliasOf": null
  },
  {
@@ -16900,10 +17085,17 @@
   "name": "ScheduledReports",
   "zh": "定时报表",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/scheduled_reports.rs",
+  "dependencies": [
+   "0001",
+   "0025",
+   "0033",
+   "0098",
+   "0141",
+   "0202"
+  ],
+  "demo": "gallery/demos/ScheduledReports.tsx",
+  "test": "crates/ely-ui/tests/ui/scheduled_reports.rs",
   "aliasOf": null
  },
  {
@@ -16911,10 +17103,15 @@
   "name": "CohortTable",
   "zh": "留存表",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/cohort_table.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0157",
+   "0219"
+  ],
+  "demo": "gallery/demos/CohortTable.tsx",
+  "test": "crates/ely-ui/tests/ui/cohort_table.rs",
   "aliasOf": null
  },
  {
@@ -16922,10 +17119,15 @@
   "name": "FunnelPanel",
   "zh": "漏斗面板",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/funnel_panel.rs",
+  "dependencies": [
+   "0033",
+   "0108",
+   "0148",
+   "0227"
+  ],
+  "demo": "gallery/demos/FunnelPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/funnel_panel.rs",
   "aliasOf": null
  },
  {
@@ -16933,10 +17135,15 @@
   "name": "GeoDistribution",
   "zh": "地域分布",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/geo_distribution.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0141",
+   "0225"
+  ],
+  "demo": "gallery/demos/GeoDistribution.tsx",
+  "test": "crates/ely-ui/tests/ui/geo_distribution.rs",
   "aliasOf": null
  },
  {
@@ -16944,10 +17151,17 @@
   "name": "AnnotationMarker",
   "zh": "图表注释",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/annotation_marker.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0027",
+   "0098",
+   "0151",
+   "0211"
+  ],
+  "demo": "gallery/demos/AnnotationMarker.tsx",
+  "test": "crates/ely-ui/tests/ui/annotation_marker.rs",
   "aliasOf": null
  },
  {
@@ -16955,10 +17169,16 @@
   "name": "MembersTable",
   "zh": "成员表",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/members_table.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0033",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/MembersTable.tsx",
+  "test": "crates/ely-ui/tests/ui/members_table.rs",
   "aliasOf": null
  },
  {
@@ -16966,10 +17186,13 @@
   "name": "InviteMembersDialog",
   "zh": "邀请成员",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/invite_members_dialog.rs",
+  "dependencies": [
+   "0098",
+   "0278"
+  ],
+  "demo": "gallery/demos/InviteMembersDialog.tsx",
+  "test": "crates/ely-ui/tests/ui/invite_members_dialog.rs",
   "aliasOf": null
  },
  {
@@ -16977,10 +17200,16 @@
   "name": "RoleEditor",
   "zh": "角色编辑",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/role_editor.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0024",
+   "0042",
+   "0098"
+  ],
+  "demo": "gallery/demos/RoleEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/role_editor.rs",
   "aliasOf": null
  },
  {
@@ -16988,10 +17217,16 @@
   "name": "PermissionMatrix",
   "zh": "权限矩阵",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/permission_matrix.rs",
+  "dependencies": [
+   "0041",
+   "0059",
+   "0098",
+   "0108",
+   "0358"
+  ],
+  "demo": "gallery/demos/PermissionMatrix.tsx",
+  "test": "crates/ely-ui/tests/ui/permission_matrix.rs",
   "aliasOf": null
  },
  {
@@ -16999,10 +17234,15 @@
   "name": "TeamList",
   "zh": "团队列表",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/team_list.rs",
+  "dependencies": [
+   "0002",
+   "0016",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/TeamList.tsx",
+  "test": "crates/ely-ui/tests/ui/team_list.rs",
   "aliasOf": null
  },
  {
@@ -17010,10 +17250,19 @@
   "name": "TeamDetail",
   "zh": "团队详情",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/team_detail.rs",
+  "dependencies": [
+   "0043",
+   "0060",
+   "0073",
+   "0098",
+   "0146",
+   "0166",
+   "0197",
+   "0276"
+  ],
+  "demo": "gallery/demos/TeamDetail.tsx",
+  "test": "crates/ely-ui/tests/ui/team_detail.rs",
   "aliasOf": null
  },
  {
@@ -17021,10 +17270,18 @@
   "name": "UserProfileDrawer",
   "zh": "用户资料抽屉",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/user_profile_drawer.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0075",
+   "0088",
+   "0148",
+   "0170",
+   "0183"
+  ],
+  "demo": "gallery/demos/UserProfileDrawer.tsx",
+  "test": "crates/ely-ui/tests/ui/user_profile_drawer.rs",
   "aliasOf": null
  },
  {
@@ -17032,10 +17289,16 @@
   "name": "SeatUsage",
   "zh": "席位用量",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/seat_usage.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0146",
+   "0157",
+   "0228"
+  ],
+  "demo": "gallery/demos/SeatUsage.tsx",
+  "test": "crates/ely-ui/tests/ui/seat_usage.rs",
   "aliasOf": null
  },
  {
@@ -17043,10 +17306,16 @@
   "name": "AccessRequestQueue",
   "zh": "权限申请队列",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/access_request_queue.rs",
+  "dependencies": [
+   "0004",
+   "0031",
+   "0098",
+   "0196",
+   "0272"
+  ],
+  "demo": "gallery/demos/AccessRequestQueue.tsx",
+  "test": "crates/ely-ui/tests/ui/access_request_queue.rs",
   "aliasOf": null
  },
  {
@@ -17054,10 +17323,18 @@
   "name": "ScimProvisioning",
   "zh": "SCIM 同步",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/scim_provisioning.rs",
+  "dependencies": [
+   "0008",
+   "0015",
+   "0043",
+   "0064",
+   "0098",
+   "0161",
+   "0197"
+  ],
+  "demo": "gallery/demos/ScimProvisioning.tsx",
+  "test": "crates/ely-ui/tests/ui/scim_provisioning.rs",
   "aliasOf": null
  },
  {
@@ -17065,10 +17342,17 @@
   "name": "SsoConfiguration",
   "zh": "SSO 配置",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/sso_configuration.rs",
+  "dependencies": [
+   "0013",
+   "0014",
+   "0023",
+   "0027",
+   "0043",
+   "0121"
+  ],
+  "demo": "gallery/demos/SsoConfiguration.tsx",
+  "test": "crates/ely-ui/tests/ui/sso_configuration.rs",
   "aliasOf": null
  },
  {
@@ -17076,10 +17360,18 @@
   "name": "DomainVerification",
   "zh": "域名验证",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/domain_verification.rs",
+  "dependencies": [
+   "0010",
+   "0059",
+   "0060",
+   "0064",
+   "0073",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/DomainVerification.tsx",
+  "test": "crates/ely-ui/tests/ui/domain_verification.rs",
   "aliasOf": null
  },
  {
@@ -17087,10 +17379,16 @@
   "name": "AuditLogTable",
   "zh": "审计日志表",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/audit_log_table.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0112",
+   "0132",
+   "0141"
+  ],
+  "demo": "gallery/demos/AuditLogTable.tsx",
+  "test": "crates/ely-ui/tests/ui/audit_log_table.rs",
   "aliasOf": null
  },
  {
@@ -17098,10 +17396,15 @@
   "name": "SessionManager",
   "zh": "会话管理",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/session_manager.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0146",
+   "0197"
+  ],
+  "demo": "gallery/demos/SessionManager.tsx",
+  "test": "crates/ely-ui/tests/ui/session_manager.rs",
   "aliasOf": null
  },
  {
@@ -17109,10 +17412,19 @@
   "name": "ApiKeyManager",
   "zh": "API 密钥管理",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/api_key_manager.rs",
+  "dependencies": [
+   "0001",
+   "0008",
+   "0013",
+   "0034",
+   "0063",
+   "0098",
+   "0141",
+   "0196"
+  ],
+  "demo": "gallery/demos/ApiKeyManager.tsx",
+  "test": "crates/ely-ui/tests/ui/api_key_manager.rs",
   "aliasOf": null
  },
  {
@@ -17120,10 +17432,14 @@
   "name": "ImpersonateBanner",
   "zh": "代登录横幅",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/impersonate_banner.rs",
+  "dependencies": [
+   "0098",
+   "0192",
+   "0210"
+  ],
+  "demo": "gallery/demos/ImpersonateBanner.tsx",
+  "test": "crates/ely-ui/tests/ui/impersonate_banner.rs",
   "aliasOf": null
  },
  {
@@ -17131,10 +17447,16 @@
   "name": "DeactivateUserDialog",
   "zh": "停用用户",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/deactivate_user_dialog.rs",
+  "dependencies": [
+   "0009",
+   "0029",
+   "0041",
+   "0059",
+   "0181"
+  ],
+  "demo": "gallery/demos/DeactivateUserDialog.tsx",
+  "test": "crates/ely-ui/tests/ui/deactivate_user_dialog.rs",
   "aliasOf": null
  },
  {
@@ -17142,10 +17464,18 @@
   "name": "GroupMapping",
   "zh": "组映射",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/group_mapping.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0027",
+   "0063",
+   "0090",
+   "0098",
+   "0123"
+  ],
+  "demo": "gallery/demos/GroupMapping.tsx",
+  "test": "crates/ely-ui/tests/ui/group_mapping.rs",
   "aliasOf": null
  },
  {
@@ -17153,10 +17483,16 @@
   "name": "OwnershipTransfer",
   "zh": "所有权转移",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/ownership_transfer.rs",
+  "dependencies": [
+   "0009",
+   "0013",
+   "0031",
+   "0108",
+   "0196"
+  ],
+  "demo": "gallery/demos/OwnershipTransfer.tsx",
+  "test": "crates/ely-ui/tests/ui/ownership_transfer.rs",
   "aliasOf": null
  },
  {
@@ -17164,10 +17500,16 @@
   "name": "PricingTable",
   "zh": "价格表",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/pricing_table.rs",
+  "dependencies": [
+   "0033",
+   "0073",
+   "0098",
+   "0109",
+   "0146"
+  ],
+  "demo": "gallery/demos/PricingTable.tsx",
+  "test": "crates/ely-ui/tests/ui/pricing_table.rs",
   "aliasOf": null
  },
  {
@@ -17175,10 +17517,14 @@
   "name": "PlanComparison",
   "zh": "套餐对比",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/plan_comparison.rs",
+  "dependencies": [
+   "0098",
+   "0144",
+   "0176"
+  ],
+  "demo": "gallery/demos/PlanComparison.tsx",
+  "test": "crates/ely-ui/tests/ui/plan_comparison.rs",
   "aliasOf": null
  },
  {
@@ -17186,10 +17532,14 @@
   "name": "CurrentPlanCard",
   "zh": "当前套餐卡",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/current_plan_card.rs",
+  "dependencies": [
+   "0001",
+   "0109",
+   "0157"
+  ],
+  "demo": "gallery/demos/CurrentPlanCard.tsx",
+  "test": "crates/ely-ui/tests/ui/current_plan_card.rs",
   "aliasOf": null
  },
  {
@@ -17197,10 +17547,15 @@
   "name": "UpgradeDialog",
   "zh": "升级对话框",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/upgrade_dialog.rs",
+  "dependencies": [
+   "0010",
+   "0031",
+   "0148",
+   "0181"
+  ],
+  "demo": "gallery/demos/UpgradeDialog.tsx",
+  "test": "crates/ely-ui/tests/ui/upgrade_dialog.rs",
   "aliasOf": null
  },
  {
@@ -17208,10 +17563,17 @@
   "name": "DowngradeFlow",
   "zh": "降级流程",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/downgrade_flow.rs",
+  "dependencies": [
+   "0031",
+   "0041",
+   "0098",
+   "0125",
+   "0146",
+   "0196"
+  ],
+  "demo": "gallery/demos/DowngradeFlow.tsx",
+  "test": "crates/ely-ui/tests/ui/downgrade_flow.rs",
   "aliasOf": null
  },
  {
@@ -17219,10 +17581,18 @@
   "name": "CancelSubscriptionFlow",
   "zh": "退订流程",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/cancel_subscription_flow.rs",
+  "dependencies": [
+   "0009",
+   "0014",
+   "0031",
+   "0059",
+   "0098",
+   "0109",
+   "0125"
+  ],
+  "demo": "gallery/demos/CancelSubscriptionFlow.tsx",
+  "test": "crates/ely-ui/tests/ui/cancel_subscription_flow.rs",
   "aliasOf": null
  },
  {
@@ -17230,10 +17600,18 @@
   "name": "PaymentMethodCard",
   "zh": "支付方式卡",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/payment_method_card.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0072",
+   "0073",
+   "0098",
+   "0130",
+   "0358"
+  ],
+  "demo": "gallery/demos/PaymentMethodCard.tsx",
+  "test": "crates/ely-ui/tests/ui/payment_method_card.rs",
   "aliasOf": null
  },
  {
@@ -17241,10 +17619,14 @@
   "name": "BillingAddressForm",
   "zh": "账单地址",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/billing_address_form.rs",
+  "dependencies": [
+   "0013",
+   "0121",
+   "0127"
+  ],
+  "demo": "gallery/demos/BillingAddressForm.tsx",
+  "test": "crates/ely-ui/tests/ui/billing_address_form.rs",
   "aliasOf": null
  },
  {
@@ -17252,10 +17634,15 @@
   "name": "InvoiceTable",
   "zh": "发票表",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/invoice_table.rs",
+  "dependencies": [
+   "0033",
+   "0070",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/InvoiceTable.tsx",
+  "test": "crates/ely-ui/tests/ui/invoice_table.rs",
   "aliasOf": null
  },
  {
@@ -17263,10 +17650,15 @@
   "name": "UsageMeter",
   "zh": "计量用量",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/usage_meter.rs",
+  "dependencies": [
+   "0108",
+   "0148",
+   "0317",
+   "0322"
+  ],
+  "demo": "gallery/demos/UsageMeter.tsx",
+  "test": "crates/ely-ui/tests/ui/usage_meter.rs",
   "aliasOf": null
  },
  {
@@ -17274,10 +17666,14 @@
   "name": "UsageBreakdown",
   "zh": "用量拆分",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/usage_breakdown.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0215"
+  ],
+  "demo": "gallery/demos/UsageBreakdown.tsx",
+  "test": "crates/ely-ui/tests/ui/usage_breakdown.rs",
   "aliasOf": null
  },
  {
@@ -17285,10 +17681,17 @@
   "name": "CreditBalance",
   "zh": "额度余额",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/credit_balance.rs",
+  "dependencies": [
+   "0001",
+   "0049",
+   "0059",
+   "0070",
+   "0098",
+   "0221"
+  ],
+  "demo": "gallery/demos/CreditBalance.tsx",
+  "test": "crates/ely-ui/tests/ui/credit_balance.rs",
   "aliasOf": null
  },
  {
@@ -17296,10 +17699,15 @@
   "name": "TrialCountdown",
   "zh": "试用倒计时",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/trial_countdown.rs",
+  "dependencies": [
+   "0078",
+   "0098",
+   "0109",
+   "0210"
+  ],
+  "demo": "gallery/demos/TrialCountdown.tsx",
+  "test": "crates/ely-ui/tests/ui/trial_countdown.rs",
   "aliasOf": null
  },
  {
@@ -17307,10 +17715,16 @@
   "name": "PromoCodeRedeem",
   "zh": "兑换码",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/promo_code_redeem.rs",
+  "dependencies": [
+   "0010",
+   "0023",
+   "0074",
+   "0081",
+   "0098"
+  ],
+  "demo": "gallery/demos/PromoCodeRedeem.tsx",
+  "test": "crates/ely-ui/tests/ui/promo_code_redeem.rs",
   "aliasOf": null
  },
  {
@@ -17318,10 +17732,15 @@
   "name": "TaxIdForm",
   "zh": "税号表单",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/tax_id_form.rs",
+  "dependencies": [
+   "0022",
+   "0027",
+   "0041",
+   "0121"
+  ],
+  "demo": "gallery/demos/TaxIdForm.tsx",
+  "test": "crates/ely-ui/tests/ui/tax_id_form.rs",
   "aliasOf": null
  },
  {
@@ -17329,10 +17748,17 @@
   "name": "SpendLimitConfig",
   "zh": "消费上限",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/spend_limit_config.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0043",
+   "0051",
+   "0098",
+   "0322"
+  ],
+  "demo": "gallery/demos/SpendLimitConfig.tsx",
+  "test": "crates/ely-ui/tests/ui/spend_limit_config.rs",
   "aliasOf": null
  },
  {
@@ -17340,10 +17766,17 @@
   "name": "BillingAlerts",
   "zh": "账单提醒",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/billing_alerts.rs",
+  "dependencies": [
+   "0001",
+   "0025",
+   "0034",
+   "0042",
+   "0059",
+   "0098"
+  ],
+  "demo": "gallery/demos/BillingAlerts.tsx",
+  "test": "crates/ely-ui/tests/ui/billing_alerts.rs",
   "aliasOf": null
  },
  {
@@ -17351,10 +17784,15 @@
   "name": "AddOnsList",
   "zh": "附加组件列表",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/add_ons_list.rs",
+  "dependencies": [
+   "0001",
+   "0042",
+   "0098",
+   "0156"
+  ],
+  "demo": "gallery/demos/AddOnsList.tsx",
+  "test": "crates/ely-ui/tests/ui/add_ons_list.rs",
   "aliasOf": null
  },
  {
@@ -17362,10 +17800,15 @@
   "name": "SeatAdjust",
   "zh": "席位调整",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/seat_adjust.rs",
+  "dependencies": [
+   "0001",
+   "0049",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/SeatAdjust.tsx",
+  "test": "crates/ely-ui/tests/ui/seat_adjust.rs",
   "aliasOf": null
  },
  {
@@ -17373,10 +17816,16 @@
   "name": "SettingsLayout",
   "zh": "设置页布局",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/settings_layout.rs",
+  "dependencies": [
+   "0016",
+   "0059",
+   "0098",
+   "0108",
+   "0164"
+  ],
+  "demo": "gallery/demos/SettingsLayout.tsx",
+  "test": "crates/ely-ui/tests/ui/settings_layout.rs",
   "aliasOf": null
  },
  {
@@ -17384,10 +17833,16 @@
   "name": "GeneralSettings",
   "zh": "通用设置",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/general_settings.rs",
+  "dependencies": [
+   "0013",
+   "0023",
+   "0033",
+   "0121",
+   "0209"
+  ],
+  "demo": "gallery/demos/GeneralSettings.tsx",
+  "test": "crates/ely-ui/tests/ui/general_settings.rs",
   "aliasOf": null
  },
  {
@@ -17395,10 +17850,16 @@
   "name": "BrandingSettings",
   "zh": "品牌设置",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/branding_settings.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0109",
+   "0253",
+   "0260"
+  ],
+  "demo": "gallery/demos/BrandingSettings.tsx",
+  "test": "crates/ely-ui/tests/ui/branding_settings.rs",
   "aliasOf": null
  },
  {
@@ -17406,10 +17867,15 @@
   "name": "NotificationSettings",
   "zh": "通知设置",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/notification_settings.rs",
+  "dependencies": [
+   "0031",
+   "0042",
+   "0098",
+   "0176"
+  ],
+  "demo": "gallery/demos/NotificationSettings.tsx",
+  "test": "crates/ely-ui/tests/ui/notification_settings.rs",
   "aliasOf": null
  },
  {
@@ -17417,10 +17883,15 @@
   "name": "IntegrationsGallery",
   "zh": "集成市场",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/integrations_gallery.rs",
+  "dependencies": [
+   "0016",
+   "0098",
+   "0154",
+   "0176"
+  ],
+  "demo": "gallery/demos/IntegrationsGallery.tsx",
+  "test": "crates/ely-ui/tests/ui/integrations_gallery.rs",
   "aliasOf": null
  },
  {
@@ -17428,10 +17899,18 @@
   "name": "IntegrationCard",
   "zh": "集成卡",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/integration_card.rs",
+  "dependencies": [
+   "0001",
+   "0085",
+   "0088",
+   "0098",
+   "0109",
+   "0146",
+   "0197"
+  ],
+  "demo": "gallery/demos/IntegrationCard.tsx",
+  "test": "crates/ely-ui/tests/ui/integration_card.rs",
   "aliasOf": null
  },
  {
@@ -17439,10 +17918,19 @@
   "name": "OAuthConnectFlow",
   "zh": "OAuth 连接流程",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/o_auth_connect_flow.rs",
+  "dependencies": [
+   "0001",
+   "0042",
+   "0059",
+   "0076",
+   "0081",
+   "0098",
+   "0118",
+   "0196"
+  ],
+  "demo": "gallery/demos/OAuthConnectFlow.tsx",
+  "test": "crates/ely-ui/tests/ui/o_auth_connect_flow.rs",
   "aliasOf": null
  },
  {
@@ -17450,10 +17938,17 @@
   "name": "WebhookManager",
   "zh": "Webhook 管理",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/webhook_manager.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0034",
+   "0098",
+   "0124",
+   "0141"
+  ],
+  "demo": "gallery/demos/WebhookManager.tsx",
+  "test": "crates/ely-ui/tests/ui/webhook_manager.rs",
   "aliasOf": null
  },
  {
@@ -17461,10 +17956,16 @@
   "name": "WebhookDeliveryLog",
   "zh": "Webhook 投递日志",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/webhook_delivery_log.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0098",
+   "0141",
+   "0160"
+  ],
+  "demo": "gallery/demos/WebhookDeliveryLog.tsx",
+  "test": "crates/ely-ui/tests/ui/webhook_delivery_log.rs",
   "aliasOf": null
  },
  {
@@ -17472,10 +17973,15 @@
   "name": "ApiUsageChart",
   "zh": "API 用量图",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/api_usage_chart.rs",
+  "dependencies": [
+   "0077",
+   "0108",
+   "0157",
+   "0211"
+  ],
+  "demo": "gallery/demos/ApiUsageChart.tsx",
+  "test": "crates/ely-ui/tests/ui/api_usage_chart.rs",
   "aliasOf": null
  },
  {
@@ -17483,10 +17989,18 @@
   "name": "DataImportWizard",
   "zh": "数据导入向导",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/data_import_wizard.rs",
+  "dependencies": [
+   "0059",
+   "0098",
+   "0125",
+   "0146",
+   "0157",
+   "0170",
+   "0246"
+  ],
+  "demo": "gallery/demos/DataImportWizard.tsx",
+  "test": "crates/ely-ui/tests/ui/data_import_wizard.rs",
   "aliasOf": null
  },
  {
@@ -17494,10 +18008,17 @@
   "name": "DataExportPanel",
   "zh": "数据导出",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/data_export_panel.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0042",
+   "0098",
+   "0200",
+   "0249"
+  ],
+  "demo": "gallery/demos/DataExportPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/data_export_panel.rs",
   "aliasOf": null
  },
  {
@@ -17505,10 +18026,16 @@
   "name": "CustomFieldsEditor",
   "zh": "自定义字段",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/custom_fields_editor.rs",
+  "dependencies": [
+   "0002",
+   "0013",
+   "0098",
+   "0143",
+   "0170"
+  ],
+  "demo": "gallery/demos/CustomFieldsEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/custom_fields_editor.rs",
   "aliasOf": null
  },
  {
@@ -17516,10 +18043,17 @@
   "name": "WorkflowAutomation",
   "zh": "自动化规则",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/workflow_automation.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0043",
+   "0098",
+   "0135",
+   "0137"
+  ],
+  "demo": "gallery/demos/WorkflowAutomation.tsx",
+  "test": "crates/ely-ui/tests/ui/workflow_automation.rs",
   "aliasOf": null
  },
  {
@@ -17527,10 +18061,17 @@
   "name": "EmailTemplateEditor",
   "zh": "邮件模板编辑",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/email_template_editor.rs",
+  "dependencies": [
+   "0001",
+   "0008",
+   "0013",
+   "0098",
+   "0170",
+   "0255"
+  ],
+  "demo": "gallery/demos/EmailTemplateEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/email_template_editor.rs",
   "aliasOf": null
  },
  {
@@ -17538,10 +18079,17 @@
   "name": "LocalizationSettings",
   "zh": "本地化设置",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/localization_settings.rs",
+  "dependencies": [
+   "0027",
+   "0030",
+   "0031",
+   "0033",
+   "0059",
+   "0121"
+  ],
+  "demo": "gallery/demos/LocalizationSettings.tsx",
+  "test": "crates/ely-ui/tests/ui/localization_settings.rs",
   "aliasOf": null
  },
  {
@@ -17549,10 +18097,17 @@
   "name": "DataRetention",
   "zh": "数据保留",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/data_retention.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0051",
+   "0098",
+   "0148",
+   "0196"
+  ],
+  "demo": "gallery/demos/DataRetention.tsx",
+  "test": "crates/ely-ui/tests/ui/data_retention.rs",
   "aliasOf": null
  },
  {
@@ -17560,10 +18115,18 @@
   "name": "DangerZone",
   "zh": "危险操作区",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/danger_zone.rs",
+  "dependencies": [
+   "0009",
+   "0013",
+   "0059",
+   "0103",
+   "0108",
+   "0196",
+   "0197"
+  ],
+  "demo": "gallery/demos/DangerZone.tsx",
+  "test": "crates/ely-ui/tests/ui/danger_zone.rs",
   "aliasOf": null
  },
  {
@@ -17571,10 +18134,16 @@
   "name": "FeatureFlags",
   "zh": "功能开关",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/feature_flags.rs",
+  "dependencies": [
+   "0016",
+   "0033",
+   "0043",
+   "0073",
+   "0098"
+  ],
+  "demo": "gallery/demos/FeatureFlags.tsx",
+  "test": "crates/ely-ui/tests/ui/feature_flags.rs",
   "aliasOf": null
  },
  {
@@ -17582,10 +18151,15 @@
   "name": "HelpCenterWidget",
   "zh": "帮助中心小窗",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/help_center_widget.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0146",
+   "0186"
+  ],
+  "demo": "gallery/demos/HelpCenterWidget.tsx",
+  "test": "crates/ely-ui/tests/ui/help_center_widget.rs",
   "aliasOf": null
  },
  {
@@ -17593,10 +18167,15 @@
   "name": "ChangelogFeed",
   "zh": "更新日志",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/changelog_feed.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0098",
+   "0152"
+  ],
+  "demo": "gallery/demos/ChangelogFeed.tsx",
+  "test": "crates/ely-ui/tests/ui/changelog_feed.rs",
   "aliasOf": null
  },
  {
@@ -17604,10 +18183,16 @@
   "name": "WhatsNewPopover",
   "zh": "新功能提示",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/whats_new_popover.rs",
+  "dependencies": [
+   "0066",
+   "0084",
+   "0098",
+   "0146",
+   "0186"
+  ],
+  "demo": "gallery/demos/WhatsNewPopover.tsx",
+  "test": "crates/ely-ui/tests/ui/whats_new_popover.rs",
   "aliasOf": null
  },
  {
@@ -17615,10 +18200,19 @@
   "name": "FeedbackWidget",
   "zh": "反馈小窗",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/feedback_widget.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0034",
+   "0041",
+   "0054",
+   "0098",
+   "0108",
+   "0196"
+  ],
+  "demo": "gallery/demos/FeedbackWidget.tsx",
+  "test": "crates/ely-ui/tests/ui/feedback_widget.rs",
   "aliasOf": null
  },
  {
@@ -17626,10 +18220,16 @@
   "name": "NpsSurvey",
   "zh": "NPS 调查",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/nps_survey.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0098",
+   "0139",
+   "0156"
+  ],
+  "demo": "gallery/demos/NpsSurvey.tsx",
+  "test": "crates/ely-ui/tests/ui/nps_survey.rs",
   "aliasOf": null
  },
  {
@@ -17637,10 +18237,14 @@
   "name": "SupportInbox",
   "zh": "客服收件箱",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/support_inbox.rs",
+  "dependencies": [
+   "0098",
+   "0176",
+   "0272"
+  ],
+  "demo": "gallery/demos/SupportInbox.tsx",
+  "test": "crates/ely-ui/tests/ui/support_inbox.rs",
   "aliasOf": null
  },
  {
@@ -17648,10 +18252,16 @@
   "name": "TicketDetail",
   "zh": "工单详情",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/ticket_detail.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0148",
+   "0170",
+   "0274"
+  ],
+  "demo": "gallery/demos/TicketDetail.tsx",
+  "test": "crates/ely-ui/tests/ui/ticket_detail.rs",
   "aliasOf": null
  },
  {
@@ -17659,10 +18269,15 @@
   "name": "TicketStatusBadge",
   "zh": "工单状态",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/ticket_status_badge.rs",
+  "dependencies": [
+   "0073",
+   "0075",
+   "0098",
+   "0210"
+  ],
+  "demo": "gallery/demos/TicketStatusBadge.tsx",
+  "test": "crates/ely-ui/tests/ui/ticket_status_badge.rs",
   "aliasOf": null
  },
  {
@@ -17670,10 +18285,15 @@
   "name": "CannedResponses",
   "zh": "快捷回复",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/canned_responses.rs",
+  "dependencies": [
+   "0016",
+   "0035",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/CannedResponses.tsx",
+  "test": "crates/ely-ui/tests/ui/canned_responses.rs",
   "aliasOf": null
  },
  {
@@ -17681,10 +18301,18 @@
   "name": "KnowledgeBaseEditor",
   "zh": "知识库编辑",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/knowledge_base_editor.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0025",
+   "0033",
+   "0098",
+   "0170",
+   "0256"
+  ],
+  "demo": "gallery/demos/KnowledgeBaseEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/knowledge_base_editor.rs",
   "aliasOf": null
  },
  {
@@ -17692,10 +18320,17 @@
   "name": "StatusPage",
   "zh": "状态页",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/status_page.rs",
+  "dependencies": [
+   "0059",
+   "0075",
+   "0098",
+   "0151",
+   "0196",
+   "0219"
+  ],
+  "demo": "gallery/demos/StatusPage.tsx",
+  "test": "crates/ely-ui/tests/ui/status_page.rs",
   "aliasOf": null
  },
  {
@@ -17703,10 +18338,15 @@
   "name": "IncidentBanner",
   "zh": "故障横幅",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/incident_banner.rs",
+  "dependencies": [
+   "0071",
+   "0085",
+   "0098",
+   "0192"
+  ],
+  "demo": "gallery/demos/IncidentBanner.tsx",
+  "test": "crates/ely-ui/tests/ui/incident_banner.rs",
   "aliasOf": null
  },
  {
@@ -17714,10 +18354,15 @@
   "name": "MaintenanceNotice",
   "zh": "维护公告",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/maintenance_notice.rs",
+  "dependencies": [
+   "0074",
+   "0098",
+   "0109",
+   "0210"
+  ],
+  "demo": "gallery/demos/MaintenanceNotice.tsx",
+  "test": "crates/ely-ui/tests/ui/maintenance_notice.rs",
   "aliasOf": null
  },
  {
@@ -17725,10 +18370,16 @@
   "name": "CustomerHealthScore",
   "zh": "客户健康分",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/customer_health_score.rs",
+  "dependencies": [
+   "0098",
+   "0108",
+   "0221",
+   "0228",
+   "0322"
+  ],
+  "demo": "gallery/demos/CustomerHealthScore.tsx",
+  "test": "crates/ely-ui/tests/ui/customer_health_score.rs",
   "aliasOf": null
  },
  {
@@ -17736,10 +18387,15 @@
   "name": "AccountTimeline",
   "zh": "客户时间线",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/account_timeline.rs",
+  "dependencies": [
+   "0034",
+   "0098",
+   "0151",
+   "0157"
+  ],
+  "demo": "gallery/demos/AccountTimeline.tsx",
+  "test": "crates/ely-ui/tests/ui/account_timeline.rs",
   "aliasOf": null
  },
  {
@@ -17747,10 +18403,15 @@
   "name": "ChurnRiskList",
   "zh": "流失风险列表",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/churn_risk_list.rs",
+  "dependencies": [
+   "0051",
+   "0070",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/ChurnRiskList.tsx",
+  "test": "crates/ely-ui/tests/ui/churn_risk_list.rs",
   "aliasOf": null
  },
  {
@@ -17758,10 +18419,16 @@
   "name": "AdminConsole",
   "zh": "管理控制台",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/admin_console.rs",
+  "dependencies": [
+   "0029",
+   "0098",
+   "0161",
+   "0167",
+   "0282"
+  ],
+  "demo": "gallery/demos/AdminConsole.tsx",
+  "test": "crates/ely-ui/tests/ui/admin_console.rs",
   "aliasOf": null
  },
  {
@@ -17769,10 +18436,18 @@
   "name": "TenantSwitcher",
   "zh": "租户切换",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/tenant_switcher.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0035",
+   "0073",
+   "0088",
+   "0098",
+   "0186"
+  ],
+  "demo": "gallery/demos/TenantSwitcher.tsx",
+  "test": "crates/ely-ui/tests/ui/tenant_switcher.rs",
   "aliasOf": null
  },
  {
@@ -17780,10 +18455,16 @@
   "name": "FeatureRequestBoard",
   "zh": "需求投票板",
   "domain": "SaaS 后台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-saas/src/feature_request_board.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0033",
+   "0098",
+   "0153"
+  ],
+  "demo": "gallery/demos/FeatureRequestBoard.tsx",
+  "test": "crates/ely-ui/tests/ui/feature_request_board.rs",
   "aliasOf": null
  },
  {

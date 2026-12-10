@@ -1,0 +1,679 @@
+# SaaS 后台 · 计费订阅 1102–1120
+
+[[component]]
+number = "1102"
+name = "PricingTable"
+doc = "the plans for sale side by side: monthly or yearly prices, a card per plan with what it is for, its features and a choose key, the best one tagged."
+props = [
+  "plans: Vec<SharedString> # The plans.",
+  "monthly: Vec<f64> # Each plan's monthly price.",
+  "yearly: Vec<f64> # Each plan's price per month when paid yearly.",
+  "currency: SharedString # The currency code.",
+  "summaries: Vec<SharedString> # Who each plan is for.",
+  "features: Vec<Vec<SharedString>> # Each plan's features.",
+  "best: u32 # The plan tagged best.",
+  "variant: PricingTableVariant # Outlined, ink or railed cards.",
+]
+variants = ["Outline # Outlined cards.", "Ink # Ink cards.", "Rail # Cards with a rail."]
+events = ["Choose(u32, u32) plan, cycle # A plan was chosen with monthly (0) or yearly (1) billing."]
+body = '''
+let cycle = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let cards = dynamic(move || stack().variant(StackVariant::Row).children(props.plans.get().into_iter().enumerate().map(|(i, plan)| {
+    let price = if cycle.get() == 0 { props.monthly.with(|m| m.get(i).copied().unwrap_or(0.0)) } else { props.yearly.with(|y| y.get(i).copied().unwrap_or(0.0)) };
+    card().title(plan).body(props.summaries.with(|s| s.get(i).cloned().unwrap_or_default())).action(copy::PR_CHOOSE)
+        .meta(SharedString::from(copy::PR_PRICE.replace("{price}", &format!("{price:.0}")).replace("{currency}", &props.currency.get())))
+        .variant(match props.variant.get() { PricingTableVariant::Outline => CardVariant::Outline, PricingTableVariant::Ink => CardVariant::Ink, PricingTableVariant::Rail => CardVariant::Rail })
+        .on_action(move || cx.emit(PricingTableEvent::Choose(i as u32, cycle.get())))
+        .children((i as u32 == props.best.get()).then(|| badge().label(copy::PR_BEST).variant(BadgeVariant::Accent).size(Size::Small)))
+        .child(list().label(copy::PR_FEATURES).items(props.features.with(|f| f.get(i).cloned().unwrap_or_default())).size(Size::Small)) })).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::PR_CYCLE).items(split(copy::PR_CYCLES)).value(Prop::bind(move || cycle.get())).size(Size::Small).on_change(move |i: &u32| cycle.set(*i))
+  cards
+'''
+probe = 'scroll().h(px(900.0)).child(pricing_table().plans(vec!["Team".into(), "Business".into()]).monthly(vec![12.0, 30.0]).yearly(vec![10.0, 25.0]).currency("USD").on_choose(move |e: &ely_saas::PricingTableEvent| { let ely_saas::PricingTableEvent::Choose(p, c) = e; said.set(format!("choose {p} {c}").into()) }))'
+checks = ["press text:@^PR_CYCLES#1", "press text:@^PR_CHOOSE >> nth=1", "shows text:said:choose 1 1"]
+demo = '''
+<PricingTable plans={sample.plans} monthly={sample.plan_monthly} yearly={sample.plan_yearly} currency="USD" summaries={sample.plan_summaries} features={sample.plan_feature_lists} best={1} />
+<PricingTable plans={sample.plans} monthly={sample.plan_monthly} yearly={sample.plan_yearly} currency="USD" summaries={sample.plan_summaries} features={sample.plan_feature_lists} best={2} variant="ink" />
+'''
+
+[[component]]
+number = "1103"
+name = "PlanComparison"
+doc = "every feature of every plan: features grouped under their areas in an outline table, a cell per plan, with views that narrow it to one area."
+props = [
+  "plans: Vec<SharedString> # The plans, one column each.",
+  "areas: Vec<SharedString> # The feature areas.",
+  "features: Vec<SharedString> # The features.",
+  "members: Vec<u32> # The area each feature belongs to.",
+  "values: Vec<Vec<SharedString>> # The cells: one row per feature, one text per plan.",
+  "variant: PlanComparisonVariant # A ruled or outlined table.",
+]
+variants = ["Table # A ruled table.", "Outline # An outlined table."]
+events = ["Select(u32) feature # A feature's row was chosen."]
+body = '''
+let area = signal(0u32);
+let shown = move |a: usize| area.get() == 0 || area.get() as usize == a + 1;
+let layout = move || { let mut rows = Vec::new(); let mut depths = Vec::new(); let mut map = Vec::new();
+    props.areas.with(|areas| for (a, name) in areas.iter().enumerate() { if !shown(a) { continue } rows.push(vec![name.clone()]); depths.push(0u32); map.push(None);
+        props.features.with(|f| props.members.with(|m| for (i, feat) in f.iter().enumerate() { if m.get(i).copied() == Some(a as u32) { let mut row = vec![feat.clone()]; row.extend(props.values.with(|v| v.get(i).cloned().unwrap_or_default())); rows.push(row); depths.push(1); map.push(Some(i as u32)) } })) });
+    (rows, depths, map) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_nav().label(copy::PC_AREAS).current(Prop::bind(move || area.get())).size(Size::Small).on_change(move |i: &u32| area.set(*i))
+    .items(Prop::bind(move || { let mut v = vec![SharedString::from(copy::PC_ALL)]; v.extend(props.areas.get()); v }))
+    .counts(Prop::bind(move || { let m = props.members.get(); let mut v = vec![SharedString::from(m.len().to_string())]; v.extend(props.areas.with(|a| (0..a.len()).map(|i| SharedString::from(m.iter().filter(|x| **x as usize == i).count().to_string())).collect::<Vec<_>>())); v }))
+  tree_table().label(copy::PC_LABEL).columns(Prop::bind(move || { let mut c = vec![SharedString::from(copy::PC_FEATURE)]; c.extend(props.plans.get()); c }))
+    .rows(Prop::bind(move || layout().0)).depths(Prop::bind(move || layout().1))
+    .variant(Prop::bind(move || match props.variant.get() { PlanComparisonVariant::Table => TreeTableVariant::Table, PlanComparisonVariant::Outline => TreeTableVariant::Outline }))
+    .on_select(move |i: &u32| { if let Some(Some(f)) = layout().2.get(*i as usize) { cx.emit(PlanComparisonEvent::Select(*f)) } })
+'''
+probe = 'scroll().h(px(700.0)).child(plan_comparison().plans(vec!["Free".into(), "Pro".into()]).areas(vec!["Security".into()]).features(vec!["SSO".into()]).members(vec![0]).values(vec![vec!["–".into(), "Yes".into()]]).on_select(move |i: &u32| said.set(format!("feature {i}").into())))'
+checks = ["shows text:SECURITY", "press text:SSO", "shows text:said:feature 0"]
+demo = '''
+<PlanComparison plans={sample.plans} areas={sample.plan_areas} features={sample.plan_features} members={sample.feature_areas} values={sample.plan_values} />
+<PlanComparison plans={sample.plans} areas={sample.plan_areas} features={sample.plan_features} members={sample.feature_areas} values={sample.plan_values} variant="outline" />
+'''
+
+[[component]]
+number = "1104"
+name = "CurrentPlanCard"
+doc = "the plan an account is on: its name and price, when it renews, what of it is in use, and keys to change or cancel it."
+props = [
+  "plan: SharedString # The plan.",
+  "price: SharedString # Its price per cycle.",
+  "renews: SharedString # When it renews.",
+  "items: Vec<SharedString> # What is metered.",
+  "values: Vec<SharedString> # How much of each is used against its limit.",
+  "variant: CurrentPlanCardVariant # Outlined, ink or railed card.",
+]
+variants = ["Outline # Outlined.", "Ink # Ink.", "Rail # A rail."]
+events = ["Change # Changing plan was asked for.", "Cancel # Cancelling was asked for."]
+tree = '''
+card().title(props.plan).meta(props.price).action(copy::CP_CHANGE)
+  .body(Prop::bind(move || SharedString::from(copy::CP_RENEWS.replace("{date}", &props.renews.get()))))
+  .variant(Prop::bind(move || match props.variant.get() { CurrentPlanCardVariant::Outline => CardVariant::Outline, CurrentPlanCardVariant::Ink => CardVariant::Ink, CurrentPlanCardVariant::Rail => CardVariant::Rail }))
+  .on_action(move || cx.emit(CurrentPlanCardEvent::Change))
+  kpi_strip().label(copy::CP_USAGE).items(props.items).values(props.values)
+  button().label(copy::CP_CANCEL).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(CurrentPlanCardEvent::Cancel))
+'''
+probe = 'current_plan_card().plan("Team").price("USD 120 / mo").renews("1 Jan").items(vec!["Seats".into()]).values(vec!["8 / 10".into()]).on_cancel(move || said.set("cancel".into()))'
+checks = ["shows text:8 / 10", "press text:@^CP_CANCEL", "shows text:said:cancel"]
+demo = '''
+<CurrentPlanCard plan={sample.plans[1]} price={sample.plan_price} renews={sample.renew_date} items={sample.usage_items} values={sample.usage_values} />
+<CurrentPlanCard plan={sample.plans[2]} price={sample.plan_price} renews={sample.renew_date} items={sample.usage_items} values={sample.usage_values} variant="rail" />
+'''
+
+[[component]]
+number = "1105"
+name = "UpgradeDialog"
+doc = "moving to a bigger plan: the plans to pick as cards with their prices, what is charged today and from the next bill, and a key to confirm."
+props = [
+  "open: bool # Shown while true.",
+  "plans: Vec<SharedString> # The plans above the current one.",
+  "prices: Vec<SharedString> # Each plan's price per cycle.",
+  "today: Vec<SharedString> # What each plan charges today, prorated.",
+  "loading: bool # Upgrading: the key spins.",
+  "variant: UpgradeDialogVariant # An outlined or alarm panel.",
+]
+variants = ["Outline # An outlined panel.", "Destructive # An alarm panel."]
+events = ["Upgrade(u32) plan # The upgrade was confirmed.", "Close # The dialog was closed."]
+body = '''
+let pick = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+dialog().open(props.open).title(copy::UD_TITLE)
+  .variant(Prop::bind(move || match props.variant.get() { UpgradeDialogVariant::Outline => DialogVariant::Outline, UpgradeDialogVariant::Destructive => DialogVariant::Destructive }))
+  .on_close(move || cx.emit(UpgradeDialogEvent::Close))
+  radio_group().label(copy::UD_PLAN).items(props.plans).meta(props.prices).value(Prop::bind(move || pick.get())).variant(RadioGroupVariant::Card).size(Size::Small).on_change(move |i: &u32| pick.set(*i))
+  description_list().title(copy::UD_CHARGES).terms(split(copy::UD_TERMS)).variant(DescriptionListVariant::Rows)
+    .details(Prop::bind(move || vec![props.today.with(|t| t.get(pick.get() as usize).cloned().unwrap_or_default()), props.prices.with(|p| p.get(pick.get() as usize).cloned().unwrap_or_default())]))
+  loading_button().label(copy::UD_CONFIRM).loading(props.loading).variant(LoadingButtonVariant::Primary).on_press(move || cx.emit(UpgradeDialogEvent::Upgrade(pick.get())))
+'''
+probe = 'upgrade_dialog().open(true).plans(vec!["Business".into(), "Enterprise".into()]).prices(vec!["USD 30".into(), "USD 60".into()]).today(vec!["USD 12.40".into(), "USD 31.00".into()]).on_upgrade(move |i: &u32| said.set(format!("up {i}").into()))'
+checks = ["press text:ENTERPRISE", "shows text:USD 31.00", "press text:@^UD_CONFIRM", "shows text:said:up 1"]
+demo = '''
+const open = signal(false);
+return (
+  <View class="gap-4">
+    <Button label={sample.open_upgrade} onPress={() => open.set(true)} />
+    <UpgradeDialog open={open()} plans={sample.upgrade_plans} prices={sample.upgrade_prices} today={sample.upgrade_today} loading={false} onClose={() => open.set(false)} onUpgrade={() => open.set(false)} />
+  </View>
+);
+'''
+
+[[component]]
+number = "1106"
+name = "DowngradeFlow"
+doc = "moving to a smaller plan in steps: the plan to move to, what will stop working, then a tick to accept before it takes effect at the period's end."
+props = [
+  "plans: Vec<SharedString> # The plans below the current one.",
+  "losses: Vec<SharedString> # What stops working on the smaller plan.",
+  "ends: SharedString # When the change takes effect.",
+  "variant: DowngradeFlowVariant # Stops or numbered steps.",
+]
+variants = ["Stops # Stops on a rail.", "Numbered # Numbered steps."]
+events = ["Downgrade(u32) plan # The downgrade was confirmed."]
+body = '''
+let step = signal(0u32);
+let pick = signal(0u32);
+let agreed = signal(false);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let fields = dynamic(move || match step.get() {
+    0 => radio_group().label(copy::DF_PLAN).items(props.plans.get()).value(pick.get()).size(Size::Small).on_change(move |i: &u32| pick.set(*i)).into_element(),
+    1 => stack().variant(StackVariant::Column)
+        .child(callout().title(copy::DF_LOSE).body(SharedString::from(copy::DF_LOSE_BODY.replace("{date}", &props.ends.get()))).variant(CalloutVariant::Warning))
+        .child(list().label(copy::DF_LOSSES).items(props.losses.get()).size(Size::Small))
+        .into_element(),
+    _ => checkbox().label(copy::DF_AGREE).hint(SharedString::from(copy::DF_AGREE_HINT.replace("{date}", &props.ends.get()))).checked(agreed.get()).on_change(move |v: &bool| agreed.set(*v)).into_element(),
+});
+'''
+tree = '''
+form_wizard().steps(split(copy::DF_STEPS)).value(Prop::bind(move || step.get())).next(copy::DF_NEXT).back(copy::DF_BACK).finish(copy::DF_FINISH).step_label(copy::DF_STEP)
+  .variant(Prop::bind(move || match props.variant.get() { DowngradeFlowVariant::Stops => FormWizardVariant::Stops, DowngradeFlowVariant::Numbered => FormWizardVariant::Numbered }))
+  .on_change(move |i: &u32| step.set(*i))
+  .on_finish(move || { if agreed.get() { cx.emit(DowngradeFlowEvent::Downgrade(pick.get())) } })
+  fields
+'''
+probe = 'scroll().h(px(700.0)).child(downgrade_flow().plans(vec!["Free".into()]).losses(vec!["SSO".into()]).ends("1 Jan"))'
+checks = ["shows text:FREE", "press text:@^DF_NEXT", "shows text:SSO"]
+demo = '''
+<DowngradeFlow plans={sample.lower_plans} losses={sample.plan_losses} ends={sample.renew_date} />
+<DowngradeFlow plans={sample.lower_plans} losses={sample.plan_losses} ends={sample.renew_date} variant="numbered" />
+'''
+
+[[component]]
+number = "1107"
+name = "CancelSubscriptionFlow"
+doc = "cancelling a subscription in steps: why, an offer to stay, then a note to the team and a key held down to cancel at the period's end."
+props = [
+  "reasons: Vec<SharedString> # The reasons to pick from.",
+  "offer: SharedString # The offer to stay.",
+  "ends: SharedString # When access ends.",
+  "variant: CancelSubscriptionFlowVariant # Stops or numbered steps.",
+]
+variants = ["Stops # Stops on a rail.", "Numbered # Numbered steps."]
+events = ["Stay # The offer was taken.", "Cancel(u32, String) reason, note # Cancelling was confirmed."]
+body = '''
+let step = signal(0u32);
+let reason = signal(0u32);
+let note = signal(String::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let fields = dynamic(move || match step.get() {
+    0 => radio_group().label(copy::CS_WHY).items(props.reasons.get()).value(reason.get()).variant(RadioGroupVariant::List).size(Size::Small).on_change(move |i: &u32| reason.set(*i)).into_element(),
+    1 => card().title(copy::CS_OFFER).body(props.offer.get()).action(copy::CS_STAY).variant(CardVariant::Ink).on_action(move || cx.emit(CancelSubscriptionFlowEvent::Stay)).into_element(),
+    _ => stack().variant(StackVariant::Column)
+        .child(text_area().label(copy::CS_NOTE).placeholder(copy::CS_NOTE_HINT).max(500).value(note.get()).on_change(move |v: &String| note.set(v.clone())))
+        .child(text().text(SharedString::from(copy::CS_ENDS.replace("{date}", &props.ends.get()))).variant(TextVariant::Muted))
+        .child(hold_button().label(copy::CS_HOLD).variant(HoldButtonVariant::Erase).on_confirm(move || cx.emit(CancelSubscriptionFlowEvent::Cancel(reason.get(), note.get()))))
+        .into_element(),
+});
+'''
+tree = '''
+form_wizard().steps(split(copy::CS_STEPS)).value(Prop::bind(move || step.get())).next(copy::CS_NEXT).back(copy::CS_BACK).finish(copy::CS_FINISH).step_label(copy::CS_STEP)
+  .variant(Prop::bind(move || match props.variant.get() { CancelSubscriptionFlowVariant::Stops => FormWizardVariant::Stops, CancelSubscriptionFlowVariant::Numbered => FormWizardVariant::Numbered }))
+  .on_change(move |i: &u32| step.set(*i))
+  fields
+'''
+probe = 'scroll().h(px(700.0)).child(cancel_subscription_flow().reasons(vec!["Too expensive".into()]).offer("Half price for 3 months").ends("1 Jan").on_stay(move || said.set("stay".into())))'
+checks = ["press text:@^CS_NEXT", "press text:@^CS_STAY", "shows text:said:stay"]
+demo = '''
+<CancelSubscriptionFlow reasons={sample.cancel_reasons} offer={sample.retention_offer} ends={sample.renew_date} />
+<CancelSubscriptionFlow reasons={sample.cancel_reasons} offer={sample.retention_offer} ends={sample.renew_date} variant="numbered" />
+'''
+
+[[component]]
+number = "1108"
+name = "PaymentMethodCard"
+doc = "the card on file: its brand, last four digits and expiry tagged default, a key to replace it with a new card form, and a key to remove it."
+props = [
+  "brand: SharedString # The card's brand.",
+  "last4: SharedString # Its last four digits.",
+  "expiry: SharedString # Its expiry, MM/YY.",
+  "variant: PaymentMethodCardVariant # A card or plain fields when replacing.",
+]
+variants = ["Card # A card.", "Fields # Plain fields."]
+events = ["Replace(String, String, String, String) number, expiry, code, holder # A new card was entered.", "Remove # Removing the card was asked for."]
+body = '''
+let editing = signal(false);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let form = dynamic(move || if editing.get() {
+    payment_card_form().title(copy::PY_NEW).labels(split(copy::PY_FIELDS)).errors(split(copy::PY_ERRORS)).submit(copy::PY_SAVE)
+        .variant(match props.variant.get() { PaymentMethodCardVariant::Card => PaymentCardFormVariant::Card, PaymentMethodCardVariant::Fields => PaymentCardFormVariant::Fields })
+        .on_submit(move |e: &PaymentCardFormEvent| { let PaymentCardFormEvent::Submit(n, x, c, h) = e; editing.set(false); cx.emit(PaymentMethodCardEvent::Replace(n.clone(), x.clone(), c.clone(), h.clone())) }).into_element()
+} else { stack().variant(StackVariant::Column).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    silkscreen_label().text(props.brand).variant(SilkscreenLabelVariant::Boxed)
+    mono_readout().label(copy::PY_NUMBER).value(Prop::bind(move || SharedString::from(format!("•••• {}", props.last4.get())))).variant(MonoReadoutVariant::Frame).size(Size::Small)
+    badge().label(copy::PY_DEFAULT).variant(BadgeVariant::Outline).size(Size::Small)
+  text().text(Prop::bind(move || SharedString::from(copy::PY_EXPIRES.replace("{date}", &props.expiry.get())))).variant(TextVariant::Muted)
+  stack().variant(StackVariant::Row)
+    button().label(copy::PY_REPLACE).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || editing.set(!editing.get()))
+    button().label(copy::PY_REMOVE).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(PaymentMethodCardEvent::Remove))
+  form
+'''
+probe = 'scroll().h(px(700.0)).child(payment_method_card().brand("VISA").last4("4242").expiry("08/28").on_remove(move || said.set("remove".into())))'
+checks = ["shows text:/4242/", "press text:@^PY_REPLACE", "shows text:@^PY_NEW", "press text:@^PY_REMOVE", "shows text:said:remove"]
+demo = '''
+<PaymentMethodCard brand="VISA" last4="4242" expiry="08/28" />
+<PaymentMethodCard brand="MASTERCARD" last4="4444" expiry="11/27" variant="fields" />
+'''
+
+[[component]]
+number = "1109"
+name = "BillingAddressForm"
+doc = "where invoices are addressed: the company name, the address in its fields, and the email invoices go to, saved with a key."
+props = [
+  "countries: Vec<SharedString> # The countries to choose from.",
+  "value: Vec<SharedString> # The address to start with: street, city, region, postal code, country.",
+  "variant: BillingAddressFormVariant # Fields in a grid or a column.",
+]
+variants = ["Grid # A grid.", "Column # A column."]
+events = ["Save(String, Vec<String>, String) company, address, email # The address was saved."]
+body = '''
+let company = signal(String::new());
+let address = signal(None::<Vec<String>>);
+let email = signal(String::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+form().title(copy::BA_TITLE).submit(copy::BA_SAVE).variant(FormVariant::Bare)
+  .on_submit(move || cx.emit(BillingAddressFormEvent::Save(company.get(), address.get().unwrap_or_else(|| props.value.get().iter().map(|s| s.to_string()).collect()), email.get())))
+  text_field().label(copy::BA_COMPANY).size(Size::Small).on_change(move |v: &String| company.set(v.clone()))
+  address_form().title(copy::BA_ADDRESS).labels(split(copy::BA_FIELDS)).countries(props.countries).error(copy::BA_POSTAL).value(props.value)
+    .variant(Prop::bind(move || match props.variant.get() { BillingAddressFormVariant::Grid => AddressFormVariant::Grid, BillingAddressFormVariant::Column => AddressFormVariant::Column }))
+    .on_change(move |v: &Vec<String>| address.set(Some(v.clone())))
+  text_field().label(copy::BA_EMAIL).hint(copy::BA_EMAIL_HINT).variant(TextFieldVariant::Email).size(Size::Small).on_change(move |v: &String| email.set(v.clone()))
+'''
+probe = 'scroll().h(px(900.0)).child(billing_address_form().value(vec!["Strandkaien 3".into()]).on_save(move |_e: &ely_saas::BillingAddressFormEvent| said.set("save".into())))'
+checks = ["press text:@^BA_SAVE", "shows text:said:save"]
+demo = '''
+<BillingAddressForm countries={sample.countries} value={sample.address} />
+<BillingAddressForm countries={sample.countries} value={[]} variant="column" />
+'''
+
+[[component]]
+number = "1110"
+name = "InvoiceTable"
+doc = "past and open invoices: the amount still owed on top, a status filter, and a table of number, date, amount and status; choosing a row downloads it."
+props = [
+  "numbers: Vec<SharedString> # The invoice numbers.",
+  "dates: Vec<SharedString> # Each invoice's date.",
+  "amounts: Vec<f64> # Each invoice's amount.",
+  "statuses: Vec<u32> # Each invoice's status: 0 paid, 1 open, 2 overdue.",
+  "currency: SharedString # The currency code.",
+  "variant: InvoiceTableVariant # Outlined, striped or ledger table.",
+]
+variants = ["Outline # Outlined.", "Striped # Striped.", "Ledger # A ledger."]
+events = ["Download(u32) invoice # An invoice was asked for."]
+body = '''
+let status = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let keep = move || props.statuses.with(|s| s.iter().enumerate().filter(|(_, x)| status.get() == 0 || **x + 1 == status.get()).map(|(i, _)| i).collect::<Vec<_>>());
+let owed = move || props.amounts.with(|a| props.statuses.with(|s| a.iter().zip(s.iter()).filter(|(_, x)| **x > 0).map(|(v, _)| *v).sum::<f64>()));
+let rows = move || keep().into_iter().map(|i| vec![props.numbers.with(|n| n.get(i).cloned().unwrap_or_default()), props.dates.with(|d| d.get(i).cloned().unwrap_or_default()),
+    SharedString::from(format!("{:.2} {}", props.amounts.with(|a| a.get(i).copied().unwrap_or(0.0)), props.currency.get())),
+    SharedString::from(copy::IT_STATUSES.split(" | ").nth(props.statuses.with(|s| s.get(i).copied().unwrap_or(0)) as usize + 1).unwrap_or_default())]).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  number_display().label(copy::IT_OWED).value(Prop::bind(owed)).decimals(2).unit(props.currency).variant(NumberDisplayVariant::Plain)
+  segmented_control().label(copy::IT_FILTER).items(split(copy::IT_STATUSES)).value(Prop::bind(move || status.get())).size(Size::Small).on_change(move |i: &u32| status.set(*i))
+  data_table().label(copy::IT_LABEL).columns(split(copy::IT_COLUMNS)).rows(Prop::bind(rows)).empty(copy::IT_EMPTY).sort(copy::IT_SORT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { InvoiceTableVariant::Outline => DataTableVariant::Outline, InvoiceTableVariant::Striped => DataTableVariant::Striped, InvoiceTableVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(InvoiceTableEvent::Download(*at as u32)) } })
+'''
+probe = 'scroll().h(px(700.0)).child(invoice_table().numbers(vec!["INV-001".into(), "INV-002".into()]).amounts(vec![120.0, 80.0]).statuses(vec![0, 2]).currency("USD").on_download(move |i: &u32| said.set(format!("get {i}").into())))'
+checks = ["shows text:/80\\.00/", "press text:@^IT_STATUSES#3", "press text:INV-002", "shows text:said:get 1"]
+demo = '''
+<InvoiceTable numbers={sample.invoice_numbers} dates={sample.invoice_dates} amounts={sample.invoice_amounts} statuses={sample.invoice_statuses} currency="USD" />
+<InvoiceTable numbers={sample.invoice_numbers} dates={sample.invoice_dates} amounts={sample.invoice_amounts} statuses={sample.invoice_statuses} currency="USD" variant="ledger" />
+'''
+
+[[component]]
+number = "1111"
+name = "UsageMeter"
+doc = "one metered charge: the amount used on a segment readout, a lamp bar of how much of the included amount is gone, the overage rate, and the bill this period projects to."
+props = [
+  "label: SharedString # What is metered.",
+  "used: f64 # How much is used this period.",
+  "included: f64 # How much the plan includes.",
+  "unit: SharedString # The unit counted.",
+  "rate: f64 # The price of each unit past the included amount.",
+  "currency: SharedString # The currency code.",
+  "variant: UsageMeterVariant # LED or LCD readout.",
+]
+variants = ["Led # LED digits.", "Lcd # LCD digits."]
+tree = '''
+panel().title(props.label).meta(Prop::bind(move || SharedString::from(copy::UM_INCLUDED.replace("{n}", &format!("{:.0}", props.included.get())).replace("{unit}", &props.unit.get())))).variant(PanelVariant::Ruled)
+  segment_display().label(copy::UM_USED).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.used.get())))).unit(props.unit).places(7)
+    .variant(Prop::bind(move || match props.variant.get() { UsageMeterVariant::Led => SegmentDisplayVariant::Led, UsageMeterVariant::Lcd => SegmentDisplayVariant::Lcd }))
+  led_bar().label(copy::UM_SHARE).readout(copy::UM_READOUT).segments(20).variant(LedBarVariant::Block)
+    .value(Prop::bind(move || if props.included.get() > 0.0 { (props.used.get() / props.included.get()).min(1.0) as f32 } else { 1.0 }))
+  description_list().title(copy::UM_COST).terms(Prop::bind(move || copy::UM_TERMS.split(" | ").map(SharedString::from).collect::<Vec<_>>())).variant(DescriptionListVariant::Rows)
+    .details(Prop::bind(move || { let over = (props.used.get() - props.included.get()).max(0.0); vec![SharedString::from(format!("{over:.0} {}", props.unit.get())), SharedString::from(format!("{:.4} {}", props.rate.get(), props.currency.get())), SharedString::from(format!("{:.2} {}", over * props.rate.get(), props.currency.get()))] }))
+'''
+probe = 'usage_meter().label("API calls").used(120000.0).included(100000.0).unit("calls").rate(0.001).currency("USD")'
+checks = ["shows text:/20\\.00 USD/"]
+demo = '''
+<UsageMeter label={sample.meters[0]} used={84210} included={100000} unit={sample.meter_units[0]} rate={0.001} currency="USD" />
+<UsageMeter label={sample.meters[1]} used={1260} included={1000} unit={sample.meter_units[1]} rate={0.02} currency="USD" variant="lcd" />
+'''
+
+[[component]]
+number = "1112"
+name = "UsageBreakdown"
+doc = "what this period's bill is made of: a pie of each product's share and a table of the lines with their amounts; choosing a line marks its slice."
+props = [
+  "items: Vec<SharedString> # The billed products.",
+  "values: Vec<f64> # Each product's amount.",
+  "currency: SharedString # The currency code.",
+  "variant: UsageBreakdownVariant # A pie or a donut.",
+]
+variants = ["Donut # A donut.", "Pie # A pie."]
+events = ["Select(u32) item # A line was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rows = move || { let total: f64 = props.values.with(|v| v.iter().sum()); props.items.with(|n| n.iter().enumerate().map(|(i, x)| { let v = props.values.with(|a| a.get(i).copied().unwrap_or(0.0)); vec![x.clone(), SharedString::from(format!("{v:.2} {}", props.currency.get())), SharedString::from(format!("{:.0}%", if total > 0.0 { v / total * 100.0 } else { 0.0 }))] }).collect::<Vec<_>>()) };
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  pie_chart().label(copy::UB_CHART).slices(props.items).values(props.values).unit(props.currency).total(copy::UB_TOTAL)
+    .variant(Prop::bind(move || match props.variant.get() { UsageBreakdownVariant::Donut => PieChartVariant::Donut, UsageBreakdownVariant::Pie => PieChartVariant::Pie }))
+  data_table().label(copy::UB_LABEL).columns(split(copy::UB_COLUMNS)).rows(Prop::bind(rows)).empty(copy::UB_EMPTY).sort(copy::UB_SORT).variant(DataTableVariant::Ledger).size(Size::Small)
+    .on_select(move |i: &u32| cx.emit(UsageBreakdownEvent::Select(*i)))
+'''
+probe = 'usage_breakdown().items(vec!["Seats".into(), "Storage".into()]).values(vec![300.0, 100.0]).currency("USD").on_select(move |i: &u32| said.set(format!("line {i}").into()))'
+checks = ["shows text:25%", "press text:Storage", "shows text:said:line 1"]
+demo = '''
+<UsageBreakdown items={sample.bill_items} values={sample.bill_values} currency="USD" />
+<UsageBreakdown items={sample.bill_items} values={sample.bill_values} currency="USD" variant="pie" />
+'''
+
+[[component]]
+number = "1113"
+name = "CreditBalance"
+doc = "prepaid credit: the balance, its burn day by day as a trace, how many days it lasts at that rate, and an amount to top up with a buy key."
+props = [
+  "balance: f64 # The credit left.",
+  "currency: SharedString # The currency code.",
+  "burn: Vec<f64> # Credit used per day, oldest first.",
+  "variant: CreditBalanceVariant # A plain or signed readout.",
+]
+variants = ["Plain # Plain.", "Delta # Signed against yesterday."]
+events = ["Buy(f64) amount # Topping up was asked for."]
+body = '''
+let amount = signal(100.0f64);
+let daily = move || props.burn.with(|b| if b.is_empty() { 0.0 } else { b.iter().sum::<f64>() / b.len() as f64 });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  number_display().label(copy::CB_BALANCE).value(props.balance).decimals(2).unit(props.currency)
+    .variant(Prop::bind(move || match props.variant.get() { CreditBalanceVariant::Plain => NumberDisplayVariant::Plain, CreditBalanceVariant::Delta => NumberDisplayVariant::Delta }))
+  sparkline().label(copy::CB_BURN).values(props.burn).unit(props.currency).variant(SparklineVariant::Bars).size(Size::Small)
+  text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(if daily() > 0.0 { copy::CB_LASTS.replace("{n}", &format!("{:.0}", props.balance.get() / daily())) } else { copy::CB_IDLE.to_string() })))
+  stack().variant(StackVariant::Row)
+    number_field().label(copy::CB_AMOUNT).value(Prop::bind(move || amount.get())).range(NumberRange::new(10.0, 10000.0, 10.0)).units(Prop::bind(move || vec![props.currency.get()])).variant(NumberFieldVariant::Currency).size(Size::Small)
+      .on_change(move |v: &f64| amount.set(*v))
+    button().label(copy::CB_BUY).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(CreditBalanceEvent::Buy(amount.get())))
+'''
+probe = 'scroll().h(px(700.0)).child(credit_balance().balance(300.0).currency("USD").burn(vec![10.0, 20.0]).on_buy(move |v: &f64| said.set(format!("buy {v}").into())))'
+checks = ["shows text:/[^0-9]20 days/", "press text:@^CB_BUY", "shows text:said:buy 100"]
+demo = '''
+<CreditBalance balance={482.5} currency="USD" burn={sample.burn} />
+<CreditBalance balance={36} currency="USD" burn={sample.burn} variant="delta" />
+'''
+
+[[component]]
+number = "1114"
+name = "TrialCountdown"
+doc = "a free trial running out: the time left in keycaps, a ring of how much of the trial is used, and a card urging an upgrade before it ends."
+props = [
+  "starts: f64 # When the trial began, in milliseconds since the Unix epoch.",
+  "ends: f64 # When it ends, in milliseconds since the Unix epoch.",
+  "plan: SharedString # The plan being tried.",
+  "variant: TrialCountdownVariant # Keycaps or one line.",
+]
+variants = ["Segments # Keycaps.", "Inline # One line."]
+events = ["Upgrade # Upgrading was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let used = move || { let span = (props.ends.get() - props.starts.get()).max(1.0); ((nsh_core::time::unix_ms() - props.starts.get()) / span * 100.0).clamp(0.0, 100.0) };
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  progress_ring().label(copy::TC_USED).value(Prop::bind(used)).format(copy::TC_FORMAT).variant(ProgressRingVariant::Ticks).size(Size::Small)
+  stack().variant(StackVariant::Column)
+    countdown().label(copy::TC_LEFT).target(props.ends).units(split(copy::TC_UNITS)).done(copy::TC_OVER)
+      .variant(Prop::bind(move || match props.variant.get() { TrialCountdownVariant::Segments => CountdownVariant::Segments, TrialCountdownVariant::Inline => CountdownVariant::Inline }))
+    card().title(Prop::bind(move || SharedString::from(copy::TC_TITLE.replace("{plan}", &props.plan.get())))).body(copy::TC_BODY).action(copy::TC_UPGRADE).variant(CardVariant::Rail)
+      .on_action(move || cx.emit(TrialCountdownEvent::Upgrade))
+'''
+probe = 'trial_countdown().starts(0.0).ends(1.0).plan("Business").on_upgrade(move || said.set("upgrade".into()))'
+checks = ["shows text:@^TC_OVER", "press text:@^TC_UPGRADE", "shows text:said:upgrade"]
+demo = '''
+<TrialCountdown starts={Date.now() - 864000000} ends={Date.now() + 345600000} plan={sample.plans[2]} />
+<TrialCountdown starts={Date.now() - 1123200000} ends={Date.now() + 86400000} plan={sample.plans[1]} variant="inline" />
+'''
+
+[[component]]
+number = "1115"
+name = "PromoCodeRedeem"
+doc = "redeeming a promo code: the code typed and applied, why it failed if it did, and the code in force as a tag that can be removed."
+props = [
+  "applied: SharedString # The code in force; empty shows none.",
+  "error: SharedString # Why the last code failed; empty shows none.",
+  "loading: bool # Checking: the key spins.",
+  "variant: PromoCodeRedeemVariant # Outlined, ink or railed tag.",
+]
+variants = ["Outline # An outlined tag.", "Ink # An ink tag.", "Rail # A tag with a rail."]
+events = ["Apply(String) code # A code was applied.", "Remove # The code in force was removed."]
+body = '''
+let code = signal(String::new());
+let tag = dynamic(move || if props.applied.get().is_empty() { stack().variant(StackVariant::Row).into_element() } else {
+    tag().label(props.applied.get()).remove(copy::PO_REMOVE).size(Size::Small)
+        .variant(match props.variant.get() { PromoCodeRedeemVariant::Outline => TagVariant::Outline, PromoCodeRedeemVariant::Ink => TagVariant::Ink, PromoCodeRedeemVariant::Rail => TagVariant::Rail })
+        .on_remove(move || cx.emit(PromoCodeRedeemEvent::Remove)).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    input_affix().label(copy::PO_CODE).placeholder(copy::PO_HINT).prefix("#").size(Size::Small).on_change(move |v: &String| code.set(v.to_uppercase())).on_submit(move |v: &String| cx.emit(PromoCodeRedeemEvent::Apply(v.to_uppercase())))
+    loading_button().label(copy::PO_APPLY).loading(props.loading).variant(LoadingButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(PromoCodeRedeemEvent::Apply(code.get())))
+  alert().title(copy::PO_FAILED).body(props.error).variant(AlertVariant::Danger)
+  tag
+'''
+probe = 'promo_code_redeem().applied("WINTER20").error("Expired 1 Dec").on_remove(move || said.set("remove".into()))'
+checks = ["shows text:Expired 1 Dec", "press label:/WINTER20$/", "shows text:said:remove"]
+demo = '''
+<PromoCodeRedeem applied="" error="" loading={false} />
+<PromoCodeRedeem applied="WINTER20" error="" loading={false} variant="ink" />
+'''
+
+[[component]]
+number = "1116"
+name = "TaxIdForm"
+doc = "the business tax number on invoices: the country, the number in that country's format, and a tick for reverse charge when it applies."
+props = [
+  "countries: Vec<SharedString> # The countries.",
+  "masks: Vec<SharedString> # Each country's tax number pattern, # for a digit.",
+  "variant: TaxIdFormVariant # A sheet or bare form.",
+  "size: Size # The fields' height.",
+]
+variants = ["Sheet # A sheet with a header rule.", "Bare # Fields only."]
+events = ["Save(u32, String, bool) country, number, reverse # The tax number was saved."]
+body = '''
+let country = signal(None::<SharedString>);
+let number = signal(String::new());
+let reverse = signal(false);
+let at = move || country.get().and_then(|c| c.parse::<usize>().ok()).unwrap_or(0);
+'''
+tree = '''
+form().title(copy::TX_TITLE).submit(copy::TX_SAVE).message(copy::TX_NOTE)
+  .variant(Prop::bind(move || match props.variant.get() { TaxIdFormVariant::Sheet => FormVariant::Sheet, TaxIdFormVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(TaxIdFormEvent::Save(at() as u32, number.get(), reverse.get())))
+  select().label(copy::TX_COUNTRY).items(Prop::bind(move || props.countries.get().into_iter().enumerate().map(|(i, c)| SelectItem::new(i.to_string(), c)).collect::<Vec<_>>())).value(Prop::bind(move || country.get())).placeholder(copy::TX_PICK).size(props.size)
+    .on_change(move |v: &String| country.set(Some(v.clone().into())))
+  masked_input().label(copy::TX_NUMBER).mask(Prop::bind(move || props.masks.with(|m| m.get(at()).cloned().unwrap_or_default()))).hint(Prop::bind(move || props.masks.with(|m| m.get(at()).cloned().unwrap_or_default()))).size(props.size)
+    .on_change(move |v: &String| number.set(v.clone()))
+  checkbox().label(copy::TX_REVERSE).hint(copy::TX_REVERSE_HINT).size(Size::Small).on_change(move |v: &bool| reverse.set(*v))
+'''
+probe = 'scroll().h(px(700.0)).child(tax_id_form().countries(vec!["Norway".into()]).masks(vec!["NO#########MVA".into()]).on_save(move |_e: &ely_saas::TaxIdFormEvent| said.set("save".into())))'
+checks = ["shows text:NO#########MVA", "press text:@^TX_SAVE", "shows text:said:save"]
+demo = '''
+<TaxIdForm countries={sample.countries} masks={sample.tax_masks} />
+<TaxIdForm countries={sample.countries} masks={sample.tax_masks} variant="bare" size="large" />
+'''
+
+[[component]]
+number = "1117"
+name = "SpendLimitConfig"
+doc = "a cap on monthly spend: a switch to turn it on, the cap dragged on a slider, what happens on reaching it, and this month's spend on a lamp bar against the cap."
+props = [
+  "spent: f64 # Spent so far this month.",
+  "max: f64 # The highest cap allowed.",
+  "currency: SharedString # The currency code.",
+  "variant: SpendLimitConfigVariant # A bar or stepped slider.",
+]
+variants = ["Bar # A bar.", "Steps # Steps."]
+events = ["Save(bool, f64, u32) on, cap, action # The limit was saved: notify only (0) or pause usage (1)."]
+body = '''
+let on = signal(true);
+let cap = signal(1000.0f64);
+let action = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  switch().label(copy::SL_ON).on(copy::SL_YES).off(copy::SL_NO).checked(Prop::bind(move || on.get())).on_change(move |v: &bool| on.set(*v))
+  slider().label(copy::SL_CAP).value(Prop::bind(move || vec![cap.get()])).range(Prop::bind(move || NumberRange::new(0.0, props.max.get(), 50.0))).format(Prop::bind(move || SharedString::from(format!("{{value}} {}", props.currency.get()))))
+    .disabled(Prop::bind(move || !on.get()))
+    .variant(Prop::bind(move || match props.variant.get() { SpendLimitConfigVariant::Bar => SliderVariant::Bar, SpendLimitConfigVariant::Steps => SliderVariant::Steps }))
+    .on_change(move |v: &Vec<f64>| { if let Some(x) = v.first() { cap.set(*x) } })
+  radio_group().label(copy::SL_AT_CAP).items(split(copy::SL_ACTIONS)).value(Prop::bind(move || action.get())).size(Size::Small).on_change(move |i: &u32| action.set(*i))
+  led_bar().label(copy::SL_SPENT).readout(copy::SL_READOUT).segments(16).variant(LedBarVariant::Dot)
+    .value(Prop::bind(move || if cap.get() > 0.0 { (props.spent.get() / cap.get()).min(1.0) as f32 } else { 1.0 }))
+  button().label(copy::SL_SAVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(SpendLimitConfigEvent::Save(on.get(), cap.get(), action.get())))
+'''
+probe = 'scroll().h(px(700.0)).child(spend_limit_config().spent(250.0).max(5000.0).currency("USD").on_save(move |e: &ely_saas::SpendLimitConfigEvent| { let ely_saas::SpendLimitConfigEvent::Save(_, _, a) = e; said.set(format!("save {a}").into()) }))'
+checks = ["press text:@^SL_ACTIONS#1", "press text:@^SL_SAVE", "shows text:said:save 1"]
+demo = '''
+<SpendLimitConfig spent={642} max={5000} currency="USD" />
+<SpendLimitConfig spent={2210} max={5000} currency="USD" variant="steps" />
+'''
+
+[[component]]
+number = "1118"
+name = "BillingAlerts"
+doc = "warnings about spend: the shares of the budget that trigger one as chips, where they are sent, and who receives them."
+props = [
+  "budget: f64 # The monthly budget.",
+  "currency: SharedString # The currency code.",
+  "channels: Vec<SharedString> # Where alerts can go.",
+  "variant: BillingAlertsVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Save(Vec<String>, Vec<String>, Vec<String>) thresholds, channels, recipients # The alerts were saved."]
+body = '''
+let marks = signal(copy::BL_MARKS.split(" | ").take(3).map(String::from).collect::<Vec<_>>());
+let via = signal(Vec::<String>::new());
+let people = signal(Vec::<SharedString>::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  text().text(Prop::bind(move || SharedString::from(copy::BL_BUDGET.replace("{amount}", &format!("{:.0} {}", props.budget.get(), props.currency.get()))))).variant(TextVariant::Muted)
+  chip_select().label(copy::BL_AT).items(split(copy::BL_MARKS)).value(Prop::bind(move || marks.get().into_iter().map(SharedString::from).collect::<Vec<_>>())).variant(ChipSelectVariant::Accent).size(Size::Small).on_change(move |v: &Vec<String>| marks.set(v.clone()))
+  checkbox_group().label(copy::BL_VIA).items(props.channels).value(Prop::bind(move || via.get().into_iter().map(SharedString::from).collect::<Vec<_>>())).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { BillingAlertsVariant::List => CheckboxGroupVariant::List, BillingAlertsVariant::Card => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| via.set(v.clone()))
+  tag_input().label(copy::BL_TO).tags(Prop::bind(move || people.get())).add(copy::BL_ADD).placeholder(copy::BL_EMAIL).remove(copy::BL_REMOVE).size(Size::Small)
+    .on_add(move |v: &String| people.update(|p| p.push(v.clone().into()))).on_remove(move |i: &u32| people.update(|p| { if (*i as usize) < p.len() { p.remove(*i as usize); } }))
+  button().label(copy::BL_SAVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(BillingAlertsEvent::Save(marks.get(), via.get(), people.get().iter().map(|s| s.to_string()).collect())))
+'''
+probe = 'scroll().h(px(900.0)).child(billing_alerts().budget(2000.0).currency("USD").channels(vec!["Email".into(), "Slack".into()]).on_save(move |e: &ely_saas::BillingAlertsEvent| { let ely_saas::BillingAlertsEvent::Save(_, c, _) = e; said.set(format!("via {c:?}").into()) }))'
+checks = ["press label:Slack", "press text:@^BL_SAVE", "shows text:said:via [\"Slack\"]"]
+demo = '''
+<BillingAlerts budget={2000} currency="USD" channels={sample.alert_channels} />
+<BillingAlerts budget={500} currency="USD" channels={sample.alert_channels} variant="card" />
+'''
+
+[[component]]
+number = "1119"
+name = "AddOnsList"
+doc = "extras that can be added to a plan: cards with what each does and its monthly price, ticked when on, the monthly total of the ticked ones, and a key to apply."
+props = [
+  "names: Vec<SharedString> # The add-ons.",
+  "hints: Vec<SharedString> # What each does.",
+  "prices: Vec<f64> # Each one's monthly price.",
+  "active: Vec<u32> # The add-ons on to start with.",
+  "currency: SharedString # The currency code.",
+  "variant: AddOnsListVariant # Cards or a list.",
+]
+variants = ["Card # Cards.", "List # A list."]
+events = ["Apply(Vec<u32>) active # The add-ons on were applied."]
+body = '''
+let ticked = signal(None::<Vec<u32>>);
+let on = move || ticked.get().unwrap_or_else(|| props.active.get());
+let total = move || props.prices.with(|p| on().into_iter().filter_map(|i| p.get(i as usize).copied()).sum::<f64>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  checkbox_group().label(copy::AO_LABEL).items(props.names).hints(props.hints)
+    .meta(Prop::bind(move || props.prices.with(|p| p.iter().map(|x| SharedString::from(copy::AO_PRICE.replace("{price}", &format!("{x:.0}")).replace("{currency}", &props.currency.get()))).collect::<Vec<_>>())))
+    .value(Prop::bind(move || props.names.with(|n| on().into_iter().filter_map(|i| n.get(i as usize).cloned()).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { AddOnsListVariant::Card => CheckboxGroupVariant::Card, AddOnsListVariant::List => CheckboxGroupVariant::List }))
+    .on_change(move |v: &Vec<String>| ticked.set(Some(props.names.with(|n| n.iter().enumerate().filter(|(_, x)| v.iter().any(|s| s.as_str() == x.as_ref())).map(|(i, _)| i as u32).collect()))))
+  stat_card().label(copy::AO_TOTAL).value(Prop::bind(move || SharedString::from(format!("{:.0} {}", total(), props.currency.get())))).period(copy::AO_MONTHLY).up(copy::AO_UP).down(copy::AO_DOWN)
+  button().label(copy::AO_APPLY).variant(ButtonVariant::Primary).on_press(move || cx.emit(AddOnsListEvent::Apply(on())))
+'''
+probe = 'scroll().h(px(900.0)).child(add_ons_list().names(vec!["Audit log".into(), "Extra storage".into()]).prices(vec![20.0, 15.0]).active(vec![0]).currency("USD").on_apply(move |v: &Vec<u32>| said.set(format!("on {v:?}").into())))'
+checks = ["shows text:20 USD", "press label:Extra storage", "shows text:35 USD", "press text:@^AO_APPLY", "shows text:said:on [0, 1]"]
+demo = '''
+<AddOnsList names={sample.addons} hints={sample.addon_hints} prices={sample.addon_prices} active={[0]} currency="USD" />
+<AddOnsList names={sample.addons} hints={sample.addon_hints} prices={sample.addon_prices} active={[1, 2]} currency="USD" variant="list" />
+'''
+
+[[component]]
+number = "1120"
+name = "SeatAdjust"
+doc = "changing how many seats are paid for: the count stepped up or down above those in use, the price per seat, the new monthly total, and what is charged or credited now."
+props = [
+  "seats: u32 # Seats paid for now.",
+  "used: u32 # Seats in use, the lowest allowed.",
+  "price: f64 # The price per seat per month.",
+  "currency: SharedString # The currency code.",
+  "variant: SeatAdjustVariant # A stepper or spin box.",
+]
+variants = ["Stepper # A stepper.", "Spin # A spin box."]
+events = ["Change(u32) seats # The new count was confirmed."]
+body = '''
+let count = signal(None::<u32>);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let now = move || count.get().unwrap_or_else(|| props.seats.get());
+let money = move |v: f64| SharedString::from(format!("{v:.2} {}", props.currency.get()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  number_field().label(copy::SA_SEATS).hint(Prop::bind(move || SharedString::from(copy::SA_MIN.replace("{n}", &props.used.get().to_string()))))
+    .value(Prop::bind(move || now() as f64)).range(Prop::bind(move || NumberRange::new(props.used.get() as f64, 10000.0, 1.0)))
+    .variant(Prop::bind(move || match props.variant.get() { SeatAdjustVariant::Stepper => NumberFieldVariant::Stepper, SeatAdjustVariant::Spin => NumberFieldVariant::Spin }))
+    .on_change(move |v: &f64| count.set(Some(*v as u32)))
+  description_list().title(copy::SA_COST).terms(split(copy::SA_TERMS)).variant(DescriptionListVariant::Rows)
+    .details(Prop::bind(move || vec![money(props.price.get()), money(now() as f64 * props.price.get()), money((now() as f64 - props.seats.get() as f64) * props.price.get() / 2.0)]))
+  button().label(copy::SA_CONFIRM).variant(ButtonVariant::Primary).disabled(Prop::bind(move || now() == props.seats.get())).on_press(move || cx.emit(SeatAdjustEvent::Change(now())))
+'''
+probe = 'seat_adjust().seats(10).used(8).price(12.0).currency("USD")'
+checks = ["shows text:120.00 USD", "shows text:12.00 USD"]
+demo = '''
+<SeatAdjust seats={25} used={18} price={12} currency="USD" />
+<SeatAdjust seats={10} used={10} price={30} currency="USD" variant="spin" />
+'''

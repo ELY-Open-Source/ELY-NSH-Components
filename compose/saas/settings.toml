@@ -1,0 +1,734 @@
+# SaaS 后台 · 设置集成 1121–1139
+
+[[component]]
+number = "1121"
+name = "SettingsLayout"
+doc = "the frame around every settings page: a sidebar of pages grouped by area, the open page's title and area over its pane, and a filter that narrows the pages."
+props = [
+  "sections: Vec<SharedString> # The areas.",
+  "items: Vec<SharedString> # The pages.",
+  "members: Vec<u32> # The area each page sits in.",
+  "hints: Vec<SharedString> # What each page holds.",
+  "footer: SharedString # A line at the foot of the sidebar.",
+  "variant: SettingsLayoutVariant # A panel or ink sidebar.",
+]
+variants = ["Panel # A panel sidebar.", "Ink # An ink sidebar."]
+events = ["Navigate(u32) page # A page was opened."]
+body = '''
+let current = signal(0u32);
+let query = signal(String::new());
+let keep = move || props.items.with(|it| it.iter().enumerate().filter(|(_, x)| x.to_lowercase().contains(&query.get().to_lowercase())).map(|(i, _)| i).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  stack().variant(StackVariant::Column)
+    search_field().label(copy::ST_FIND).placeholder(copy::ST_FIND_HINT).clear(copy::ST_CLEAR).size(Size::Small).on_change(move |v: &String| query.set(v.clone()))
+    side_bar().label(copy::ST_LABEL).sections(props.sections).footer(props.footer).toggle(Prop::bind(move || copy::ST_TOGGLE.split(" | ").map(SharedString::from).collect::<Vec<_>>()))
+      .items(Prop::bind(move || props.items.with(|it| keep().into_iter().map(|i| it[i].clone()).collect::<Vec<_>>())))
+      .members(Prop::bind(move || props.members.with(|m| keep().into_iter().map(|i| m.get(i).copied().unwrap_or(0)).collect::<Vec<_>>())))
+      .current(Prop::bind(move || keep().iter().position(|i| *i as u32 == current.get()).unwrap_or(u32::MAX as usize) as u32))
+      .variant(Prop::bind(move || match props.variant.get() { SettingsLayoutVariant::Panel => SideBarVariant::Panel, SettingsLayoutVariant::Ink => SideBarVariant::Ink }))
+      .on_navigate(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { current.set(*at as u32); cx.emit(SettingsLayoutEvent::Navigate(*at as u32)) } })
+  panel().variant(PanelVariant::Ruled)
+    .title(Prop::bind(move || props.items.with(|it| it.get(current.get() as usize).cloned().unwrap_or_default())))
+    .meta(Prop::bind(move || props.sections.with(|s| s.get(props.members.with(|m| m.get(current.get() as usize).copied().unwrap_or(0)) as usize).cloned().unwrap_or_default())))
+    text().variant(TextVariant::Muted).text(Prop::bind(move || props.hints.with(|h| h.get(current.get() as usize).cloned().unwrap_or_default())))
+'''
+probe = 'settings_layout().sections(vec!["Workspace".into(), "Account".into()]).items(vec!["General".into(), "Billing".into(), "Profile".into()]).members(vec![0, 0, 1]).hints(vec!["Name".into(), "Plan and invoices".into(), "You".into()]).on_navigate(move |i: &u32| said.set(format!("page {i}").into()))'
+checks = ["press text:/^billing$/i", "shows text:Plan and invoices", "shows text:said:page 1"]
+demo = '''
+<SettingsLayout sections={sample.settings_areas} items={sample.settings_pages} members={sample.settings_members} hints={sample.settings_hints} footer={sample.settings_footer} />
+<SettingsLayout sections={sample.settings_areas} items={sample.settings_pages} members={sample.settings_members} hints={sample.settings_hints} footer={sample.settings_footer} variant="ink" />
+'''
+
+[[component]]
+number = "1122"
+name = "GeneralSettings"
+doc = "a workspace's basics: its name, the address it lives at, its time zone and its language, saved with a key."
+props = [
+  "name: SharedString # The workspace name.",
+  "slug: SharedString # The address slug.",
+  "domain: SharedString # The host the slug hangs off.",
+  "zones: Vec<Vec<SharedString>> # The time zones: a name and its UTC offset.",
+  "zone: SharedString # The time zone in force.",
+  "languages: Vec<SharedString> # The languages.",
+  "variant: GeneralSettingsVariant # A sheet or bare form.",
+]
+variants = ["Sheet # A sheet.", "Bare # Fields only."]
+events = ["Save(String, String, String, u32) name, slug, zone, language # The settings were saved."]
+body = '''
+let name = signal(None::<String>);
+let slug = signal(None::<String>);
+let zone = signal(None::<String>);
+let lang = signal(0u32);
+'''
+tree = '''
+form().title(copy::GN_TITLE).submit(copy::GN_SAVE)
+  .variant(Prop::bind(move || match props.variant.get() { GeneralSettingsVariant::Sheet => FormVariant::Sheet, GeneralSettingsVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(GeneralSettingsEvent::Save(name.get().unwrap_or_else(|| props.name.get().to_string()), slug.get().unwrap_or_else(|| props.slug.get().to_string()), zone.get().unwrap_or_else(|| props.zone.get().to_string()), lang.get())))
+  text_field().label(copy::GN_NAME).value(props.name).size(Size::Small).on_change(move |v: &String| name.set(Some(v.clone())))
+  input_affix().label(copy::GN_ADDRESS).value(props.slug).prefix(Prop::bind(move || SharedString::from(format!("{}/", props.domain.get())))).hint(copy::GN_ADDRESS_HINT).size(Size::Small).on_change(move |v: &String| slug.set(Some(v.clone())))
+  timezone_picker().label(copy::GN_ZONE).zones(props.zones).value(Prop::bind(move || Some(zone.get().map(SharedString::from).unwrap_or_else(|| props.zone.get())))).placeholder(copy::GN_ZONE_HINT).size(Size::Small)
+    .on_change(move |v: &String| zone.set(Some(v.clone())))
+  segmented_control().label(copy::GN_LANGUAGE).items(props.languages).value(Prop::bind(move || lang.get())).size(Size::Small).on_change(move |i: &u32| lang.set(*i))
+'''
+probe = 'scroll().h(px(900.0)).child(general_settings().name("Acme").slug("acme").domain("app.example.com").languages(vec!["English".into(), "Norsk".into()]).zone("Europe/Oslo").on_save(move |e: &ely_saas::GeneralSettingsEvent| { let ely_saas::GeneralSettingsEvent::Save(n, s, _, l) = e; said.set(format!("save {n} {s} {l}").into()) }))'
+checks = ["press text:NORSK", "press text:@^GN_SAVE", "shows text:said:save Acme acme 1"]
+demo = '''
+<GeneralSettings name={sample.workspace} slug={sample.workspace_slug} domain="app.example.com" zones={sample.zones} zone={sample.zones[0][0]} languages={sample.languages} />
+<GeneralSettings name={sample.workspace} slug={sample.workspace_slug} domain="app.example.com" zones={sample.zones} zone={sample.zones[1][0]} languages={sample.languages} variant="bare" />
+'''
+
+[[component]]
+number = "1123"
+name = "BrandingSettings"
+doc = "a workspace's look: the logo uploaded in a frame, the accent color picked, and a card that previews the name with that color's code."
+props = [
+  "name: SharedString # The workspace name shown in the preview.",
+  "logo: SharedString # The logo; empty leaves the frame empty.",
+  "progress: Option<f64> # The logo's upload share, 0 to 1; none when nothing uploads.",
+  "color: SharedString # The accent color.",
+  "variant: BrandingSettingsVariant # A full or compact picker.",
+]
+variants = ["Panel # A full picker.", "Compact # A compact picker."]
+events = ["Upload # Choosing a logo was asked for.", "Remove # The logo was removed.", "Save(String) color # The accent was saved."]
+body = '''
+let color = signal(None::<String>);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let now = move || color.get().unwrap_or_else(|| props.color.get().to_string());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    image_uploader().label(copy::BR_LOGO).src(props.logo).progress(props.progress).labels(split(copy::BR_LOGO_WORDS)).variant(ImageUploaderVariant::Square)
+      .on_choose(move || cx.emit(BrandingSettingsEvent::Upload)).on_remove(move || cx.emit(BrandingSettingsEvent::Remove))
+    color_picker().label(copy::BR_ACCENT).value(props.color).labels(split(copy::BR_COLOR_WORDS))
+      .variant(Prop::bind(move || match props.variant.get() { BrandingSettingsVariant::Panel => ColorPickerVariant::Panel, BrandingSettingsVariant::Compact => ColorPickerVariant::Compact }))
+      .on_change(move |v: &String| color.set(Some(v.clone())))
+  card().title(props.name).body(copy::BR_PREVIEW).meta(Prop::bind(move || SharedString::from(now()))).variant(CardVariant::Rail)
+  button().label(copy::BR_SAVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(BrandingSettingsEvent::Save(now())))
+'''
+probe = 'scroll().h(px(1000.0)).child(branding_settings().name("Acme").color("#ff5a1f").on_save(move |v: &String| said.set(format!("save {v}").into())))'
+checks = ["shows text:#ff5a1f", "press text:@^BR_SAVE", "shows text:said:save #ff5a1f"]
+demo = '''
+<BrandingSettings name={sample.workspace} logo="asset:/gallery/assets/panel.png" color="#ff5a1f" />
+<BrandingSettings name={sample.workspace} logo="" color="#1f6fff" variant="compact" />
+'''
+
+[[component]]
+number = "1124"
+name = "NotificationSettings"
+doc = "which events notify by which channel: a channel picked at the top, the events ticked for it, and how often a digest gathers the rest."
+props = [
+  "channels: Vec<SharedString> # The channels.",
+  "events: Vec<SharedString> # The events that can notify.",
+  "hints: Vec<SharedString> # What each event is.",
+  "on: Vec<Vec<u32>> # The events on for each channel.",
+  "variant: NotificationSettingsVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Change(u32, Vec<u32>) channel, events # A channel's events changed.", "Digest(u32) every # The digest moved: 0 off, 1 daily, 2 weekly."]
+body = '''
+let channel = signal(0u32);
+let picked = signal(None::<Vec<Vec<u32>>>);
+let digest = signal(1u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let all = move || picked.get().unwrap_or_else(|| props.on.get());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_nav().label(copy::NS_CHANNELS).items(props.channels).current(Prop::bind(move || channel.get())).size(Size::Small).on_change(move |i: &u32| channel.set(*i))
+    .counts(Prop::bind(move || all().iter().map(|v| SharedString::from(v.len().to_string())).collect::<Vec<_>>()))
+  checkbox_group().label(copy::NS_EVENTS).items(props.events).hints(props.hints).size(Size::Small)
+    .value(Prop::bind(move || props.events.with(|e| all().get(channel.get() as usize).cloned().unwrap_or_default().into_iter().filter_map(|i| e.get(i as usize).cloned()).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { NotificationSettingsVariant::List => CheckboxGroupVariant::List, NotificationSettingsVariant::Card => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| { let ids: Vec<u32> = props.events.with(|e| e.iter().enumerate().filter(|(_, x)| v.iter().any(|s| s.as_str() == x.as_ref())).map(|(i, _)| i as u32).collect()); let mut a = all(); let c = channel.get() as usize; if a.len() <= c { a.resize(c + 1, Vec::new()) } a[c] = ids.clone(); picked.set(Some(a)); cx.emit(NotificationSettingsEvent::Change(channel.get(), ids)) })
+  radio_group().label(copy::NS_DIGEST).items(split(copy::NS_DIGESTS)).value(Prop::bind(move || digest.get())).size(Size::Small).on_change(move |i: &u32| { digest.set(*i); cx.emit(NotificationSettingsEvent::Digest(*i)) })
+'''
+probe = 'scroll().h(px(900.0)).child(notification_settings().channels(vec!["Email".into(), "Slack".into()]).events(vec!["Invoice paid".into(), "Seat added".into()]).on(vec![vec![0], vec![]]).on_change(move |e: &ely_saas::NotificationSettingsEvent| { if let ely_saas::NotificationSettingsEvent::Change(c, v) = e { said.set(format!("ch {c} {v:?}").into()) } }))'
+checks = ["press text:SLACK", "press label:Seat added", "shows text:said:ch 1 [1]"]
+demo = '''
+<NotificationSettings channels={sample.alert_channels} events={sample.notify_events} hints={sample.notify_hints} on={sample.notify_on} />
+<NotificationSettings channels={sample.alert_channels} events={sample.notify_events} hints={sample.notify_hints} on={sample.notify_on} variant="card" />
+'''
+
+[[component]]
+number = "1125"
+name = "IntegrationsGallery"
+doc = "the apps a workspace can connect: a search, tabs by category with counts, and a grid of app cards marked connected or not."
+props = [
+  "names: Vec<SharedString> # The apps.",
+  "categories: Vec<SharedString> # The categories.",
+  "members: Vec<u32> # Each app's category.",
+  "connected: Vec<u32> # The apps already connected.",
+  "variant: IntegrationsGalleryVariant # An even grid or masonry.",
+]
+variants = ["Grid # An even grid.", "Masonry # Masonry."]
+events = ["Open(u32) app # An app was opened."]
+body = '''
+let tab = signal(0u32);
+let query = signal(String::new());
+let keep = move || props.names.with(|n| props.members.with(|m| n.iter().enumerate().filter(|(i, x)| (tab.get() == 0 || m.get(*i).copied() == Some(tab.get() - 1)) && x.to_lowercase().contains(&query.get().to_lowercase())).map(|(i, _)| i).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::IG_FIND).placeholder(copy::IG_FIND_HINT).clear(copy::IG_CLEAR).size(Size::Small).on_change(move |v: &String| query.set(v.clone()))
+  segmented_nav().label(copy::IG_TABS).current(Prop::bind(move || tab.get())).variant(SegmentedNavVariant::Open).size(Size::Small).on_change(move |i: &u32| tab.set(*i))
+    .items(Prop::bind(move || { let mut v = vec![SharedString::from(copy::IG_ALL)]; v.extend(props.categories.get()); v }))
+    .counts(Prop::bind(move || { let m = props.members.get(); let mut v = vec![SharedString::from(m.len().to_string())]; v.extend(props.categories.with(|c| (0..c.len()).map(|i| SharedString::from(m.iter().filter(|x| **x as usize == i).count().to_string())).collect::<Vec<_>>())); v }))
+  card_grid().label(copy::IG_LABEL)
+    .titles(Prop::bind(move || props.names.with(|n| keep().into_iter().map(|i| n[i].clone()).collect::<Vec<_>>())))
+    .meta(Prop::bind(move || props.connected.with(|c| keep().into_iter().map(|i| SharedString::from(if c.contains(&(i as u32)) { copy::IG_ON } else { copy::IG_OFF })).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { IntegrationsGalleryVariant::Grid => CardGridVariant::Grid, IntegrationsGalleryVariant::Masonry => CardGridVariant::Masonry }))
+    .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(IntegrationsGalleryEvent::Open(*at as u32)) } })
+'''
+probe = 'scroll().h(px(900.0)).child(integrations_gallery().names(vec!["Slack".into(), "Stripe".into()]).categories(vec!["Chat".into(), "Payments".into()]).members(vec![0, 1]).connected(vec![1]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:/^payments/i", "press text:/^stripe$/i", "shows text:said:open 1"]
+demo = '''
+<IntegrationsGallery names={sample.apps} categories={sample.app_categories} members={sample.app_members} connected={[0, 3]} />
+<IntegrationsGallery names={sample.apps} categories={sample.app_categories} members={sample.app_members} connected={[1]} variant="masonry" />
+'''
+
+[[component]]
+number = "1126"
+name = "IntegrationCard"
+doc = "one app to connect: its mark and name, what it does, what it may read and write, a lamp for whether it is connected, and a key to connect or one to disconnect after a confirm."
+props = [
+  "name: SharedString # The app.",
+  "summary: SharedString # What it does.",
+  "logo: SharedString # Its mark.",
+  "scopes: Vec<SharedString> # What it may read and write.",
+  "connected: bool # Connected now.",
+  "variant: IntegrationCardVariant # Outlined, ink or railed card.",
+]
+variants = ["Outline # Outlined.", "Ink # Ink.", "Rail # A rail."]
+events = ["Connect # Connecting was asked for.", "Disconnect # Disconnecting was confirmed."]
+body = '''
+let action = dynamic(move || if props.connected.get() {
+    inline_confirm().action(copy::IC_DISCONNECT).prompt(SharedString::from(copy::IC_SURE.replace("{name}", &props.name.get()))).confirm(copy::IC_YES).cancel(copy::IC_NO).done(copy::IC_DONE).size(Size::Small)
+        .on_confirm(move || cx.emit(IntegrationCardEvent::Disconnect)).into_element()
+} else { button().label(copy::IC_CONNECT).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(IntegrationCardEvent::Connect)).into_element() });
+'''
+tree = '''
+card().title(props.name).body(props.summary)
+  .variant(Prop::bind(move || match props.variant.get() { IntegrationCardVariant::Outline => CardVariant::Outline, IntegrationCardVariant::Ink => CardVariant::Ink, IntegrationCardVariant::Rail => CardVariant::Rail }))
+  stack().variant(StackVariant::Row)
+    avatar().name(props.name).src(props.logo).variant(AvatarVariant::Square).size(Size::Small)
+    led_indicator().label(copy::IC_STATE).lit(props.connected).on(copy::IC_ON).off(copy::IC_OFF).variant(LedIndicatorVariant::Signal).size(Size::Small)
+  list().label(copy::IC_SCOPES).items(props.scopes).variant(ListVariant::Index).size(Size::Small)
+  action
+'''
+probe = 'integration_card().name("Slack").summary("Post alerts").scopes(vec!["Read channels".into()]).connected(false).on_connect(move || said.set("connect".into()))'
+checks = ["shows text:/read channels/i", "press text:@^IC_CONNECT", "shows text:said:connect"]
+demo = '''
+<IntegrationCard name={sample.apps[0]} summary={sample.app_summaries[0]} logo="asset:/gallery/assets/panel.png" scopes={sample.app_scopes} connected={true} />
+<IntegrationCard name={sample.apps[1]} summary={sample.app_summaries[1]} logo="" scopes={sample.app_scopes} connected={false} variant="rail" />
+'''
+
+[[component]]
+number = "1127"
+name = "OAuthConnectFlow"
+doc = "granting an app access: the scopes it asks for ticked by the user, a wait while the provider answers, then connected or the reason it failed with a retry."
+props = [
+  "app: SharedString # The app asking.",
+  "scopes: Vec<SharedString> # The scopes it asks for.",
+  "stage: u32 # Where the flow is: 0 review, 1 waiting, 2 connected, 3 failed.",
+  "error: SharedString # Why it failed.",
+  "variant: OAuthConnectFlowVariant # Stops or numbered steps.",
+]
+variants = ["Stops # Stops.", "Numbered # Numbered."]
+events = ["Authorize(Vec<String>) scopes # The ticked scopes were granted.", "Retry # Trying again was asked for.", "Cancel # The flow was left."]
+body = '''
+let ticked = signal(None::<Vec<String>>);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let granted = move || ticked.get().unwrap_or_else(|| props.scopes.get().iter().map(|s| s.to_string()).collect());
+let pane = dynamic(move || match props.stage.get() {
+    0 => stack().variant(StackVariant::Column)
+        .child(checkbox_group().label(SharedString::from(copy::OA_ASKS.replace("{app}", &props.app.get()))).items(props.scopes.get()).value(granted().into_iter().map(SharedString::from).collect::<Vec<_>>()).size(Size::Small).on_change(move |v: &Vec<String>| ticked.set(Some(v.clone()))))
+        .child(stack().variant(StackVariant::Row)
+            .child(button().label(copy::OA_CANCEL).variant(ButtonVariant::Quiet).on_press(move || cx.emit(OAuthConnectFlowEvent::Cancel)))
+            .child(button().label(copy::OA_ALLOW).variant(ButtonVariant::Primary).on_press(move || cx.emit(OAuthConnectFlowEvent::Authorize(granted())))))
+        .into_element(),
+    1 => stack().variant(StackVariant::Row).child(spinner().label(copy::OA_WAIT).variant(SpinnerVariant::Dots)).child(text().text(copy::OA_WAIT_BODY).variant(TextVariant::Muted)).into_element(),
+    2 => callout().title(copy::OA_DONE).body(SharedString::from(copy::OA_DONE_BODY.replace("{app}", &props.app.get()))).variant(CalloutVariant::Note).into_element(),
+    _ => alert().title(copy::OA_FAILED).body(props.error.get()).action(copy::OA_RETRY).variant(AlertVariant::Danger).on_action(move || cx.emit(OAuthConnectFlowEvent::Retry)).into_element(),
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  step_indicator().items(split(copy::OA_STEPS)).value(Prop::bind(move || props.stage.get().min(2))).step_label(copy::OA_STEP).complete(copy::OA_COMPLETE).current(copy::OA_CURRENT).upcoming(copy::OA_UPCOMING).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { OAuthConnectFlowVariant::Stops => StepIndicatorVariant::Stops, OAuthConnectFlowVariant::Numbered => StepIndicatorVariant::Numbered }))
+  pane
+'''
+probe = 'o_auth_connect_flow().app("Slack").scopes(vec!["Read channels".into(), "Post messages".into()]).stage(0).on_authorize(move |v: &Vec<String>| said.set(format!("grant {}", v.len()).into()))'
+checks = ["press label:Read channels", "press text:@^OA_ALLOW", "shows text:said:grant 1"]
+demo = '''
+<OAuthConnectFlow app={sample.apps[0]} scopes={sample.app_scopes} stage={0} error="" />
+<OAuthConnectFlow app={sample.apps[1]} scopes={sample.app_scopes} stage={3} error={sample.oauth_error} variant="numbered" />
+'''
+
+[[component]]
+number = "1128"
+name = "WebhookManager"
+doc = "where a workspace sends events: endpoints in a table with how many events each takes and whether it is delivering, and a form to add one by address and events."
+props = [
+  "urls: Vec<SharedString> # The endpoints.",
+  "events: Vec<Vec<SharedString>> # The events each endpoint takes.",
+  "states: Vec<u32> # Each endpoint's state: 0 delivering, 1 failing, 2 paused.",
+  "kinds: Vec<SharedString> # Every event that can be sent.",
+  "variant: WebhookManagerVariant # Outlined, striped or ledger table.",
+]
+variants = ["Outline # Outlined.", "Striped # Striped.", "Ledger # A ledger."]
+events = ["Add(String, Vec<String>) url, events # An endpoint was added.", "Open(u32) endpoint # An endpoint was opened."]
+body = '''
+let url = signal(String::new());
+let picked = signal(Vec::<String>::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rows = move || props.urls.with(|u| u.iter().enumerate().map(|(i, x)| vec![x.clone(), SharedString::from(props.events.with(|e| e.get(i).map(|v| v.len()).unwrap_or(0)).to_string()),
+    SharedString::from(copy::WH_STATES.split(" | ").nth(props.states.with(|s| s.get(i).copied().unwrap_or(0)) as usize).unwrap_or_default())]).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  data_table().label(copy::WH_LABEL).columns(split(copy::WH_COLUMNS)).rows(Prop::bind(rows)).empty(copy::WH_EMPTY).sort(copy::WH_SORT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { WebhookManagerVariant::Outline => DataTableVariant::Outline, WebhookManagerVariant::Striped => DataTableVariant::Striped, WebhookManagerVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(WebhookManagerEvent::Open(*i)))
+  form_section().title(copy::WH_NEW).description(copy::WH_NEW_HINT).expanded(true).expand(copy::WH_EXPAND).collapse(copy::WH_COLLAPSE).variant(FormSectionVariant::Card)
+    text_field().label(copy::WH_URL).placeholder(copy::WH_URL_HINT).variant(TextFieldVariant::Url).size(Size::Small).on_change(move |v: &String| url.set(v.clone()))
+    chip_select().label(copy::WH_EVENTS).items(props.kinds).value(Prop::bind(move || picked.get().into_iter().map(SharedString::from).collect::<Vec<_>>())).size(Size::Small).on_change(move |v: &Vec<String>| picked.set(v.clone()))
+    button().label(copy::WH_ADD).variant(ButtonVariant::Primary).size(Size::Small).disabled(Prop::bind(move || url.get().is_empty() || picked.get().is_empty())).on_press(move || cx.emit(WebhookManagerEvent::Add(url.get(), picked.get())))
+'''
+probe = 'scroll().h(px(900.0)).child(webhook_manager().urls(vec!["https://a.io/hook".into()]).events(vec![vec!["invoice.paid".into()]]).states(vec![1]).kinds(vec!["invoice.paid".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:https://a.io/hook", "shows text:said:open 0"]
+demo = '''
+<WebhookManager urls={sample.hook_urls} events={sample.hook_events} states={sample.hook_states} kinds={sample.hook_kinds} />
+<WebhookManager urls={sample.hook_urls} events={sample.hook_events} states={sample.hook_states} kinds={sample.hook_kinds} variant="ledger" />
+'''
+
+[[component]]
+number = "1129"
+name = "WebhookDeliveryLog"
+doc = "what was sent to one endpoint: deliveries filtered by outcome with time, event, response code and duration, and the chosen one's payload as a tree with a key to send it again."
+props = [
+  "times: Vec<SharedString> # When each delivery went.",
+  "events: Vec<SharedString> # Each delivery's event.",
+  "codes: Vec<u32> # Each response code; 0 when none came.",
+  "durations: Vec<f64> # Each round trip in milliseconds.",
+  "payloads: Vec<SharedString> # Each payload as JSON.",
+  "variant: WebhookDeliveryLogVariant # The payload as a tree or text.",
+]
+variants = ["Tree # A tree.", "Text # Text."]
+events = ["Redeliver(u32) delivery # Sending a delivery again was asked for."]
+body = '''
+let outcome = signal(0u32);
+let chosen = signal(0usize);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let keep = move || props.codes.with(|c| c.iter().enumerate().filter(|(_, x)| match outcome.get() { 1 => (200..300).contains(*x), 2 => !(200..300).contains(*x), _ => true }).map(|(i, _)| i).collect::<Vec<_>>());
+let rows = move || keep().into_iter().map(|i| vec![props.times.with(|t| t.get(i).cloned().unwrap_or_default()), props.events.with(|e| e.get(i).cloned().unwrap_or_default()),
+    SharedString::from(props.codes.with(|c| match c.get(i).copied().unwrap_or(0) { 0 => String::from("—"), x => x.to_string() })), SharedString::from(format!("{:.0} ms", props.durations.with(|d| d.get(i).copied().unwrap_or(0.0))))]).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::WD_FILTER).items(split(copy::WD_OUTCOMES)).value(Prop::bind(move || outcome.get())).size(Size::Small).on_change(move |i: &u32| outcome.set(*i))
+  data_table().label(copy::WD_LABEL).columns(split(copy::WD_COLUMNS)).rows(Prop::bind(rows)).empty(copy::WD_EMPTY).sort(copy::WD_SORT).variant(DataTableVariant::Striped).size(Size::Small)
+    .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { chosen.set(*at) } })
+  json_viewer().label(copy::WD_PAYLOAD).source(Prop::bind(move || props.payloads.with(|p| p.get(chosen.get()).cloned().unwrap_or_default()))).expand(copy::WD_EXPAND).collapse(copy::WD_COLLAPSE).copy(copy::WD_COPY).copied(copy::WD_COPIED)
+    .variant(Prop::bind(move || match props.variant.get() { WebhookDeliveryLogVariant::Tree => JsonViewerVariant::Tree, WebhookDeliveryLogVariant::Text => JsonViewerVariant::Text }))
+  button().label(copy::WD_RESEND).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(WebhookDeliveryLogEvent::Redeliver(chosen.get() as u32)))
+'''
+probe = 'scroll().h(px(1000.0)).child(webhook_delivery_log().times(vec!["10:02".into(), "10:05".into()]).events(vec!["invoice.paid".into(), "seat.added".into()]).codes(vec![200, 500]).durations(vec![120.0, 3000.0]).payloads(vec!["{}".into(), "{}".into()]).on_redeliver(move |i: &u32| said.set(format!("again {i}").into())))'
+checks = ["press text:@^WD_OUTCOMES#2", "press text:seat.added", "press text:@^WD_RESEND", "shows text:said:again 1"]
+demo = '''
+<WebhookDeliveryLog times={sample.hook_times} events={sample.hook_log_events} codes={sample.hook_codes} durations={sample.hook_durations} payloads={sample.hook_payloads} />
+<WebhookDeliveryLog times={sample.hook_times} events={sample.hook_log_events} codes={sample.hook_codes} durations={sample.hook_durations} payloads={sample.hook_payloads} variant="text" />
+'''
+
+[[component]]
+number = "1130"
+name = "ApiUsageChart"
+doc = "calls to a workspace's API over time: totals and the error share on a strip, calls per day traced by outcome, and the share of the rate limit used."
+props = [
+  "ticks: Vec<SharedString> # The days.",
+  "ok: Vec<f64> # Successful calls per day.",
+  "client: Vec<f64> # Calls refused as the caller's fault per day.",
+  "server: Vec<f64> # Calls that failed on the server per day.",
+  "limit: f64 # The calls allowed per day.",
+  "variant: ApiUsageChartVariant # Lines or areas.",
+]
+variants = ["Line # Lines.", "Area # Areas."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let sum = |v: &Vec<f64>| v.iter().sum::<f64>();
+let totals = move || { let (a, b, c) = (props.ok.with(sum), props.client.with(sum), props.server.with(sum)); let all = a + b + c;
+    vec![SharedString::from(format!("{all:.0}")), SharedString::from(format!("{:.1}%", if all > 0.0 { (b + c) / all * 100.0 } else { 0.0 })), SharedString::from(format!("{c:.0}"))] };
+let peak = move || { let n = props.ok.with(|v| v.len()); (0..n).map(|i| props.ok.with(|v| v[i]) + props.client.with(|v| v.get(i).copied().unwrap_or(0.0)) + props.server.with(|v| v.get(i).copied().unwrap_or(0.0))).fold(0.0, f64::max) };
+'''
+tree = '''
+panel().title(copy::AU_TITLE).meta(copy::AU_META).variant(PanelVariant::Ink)
+  kpi_strip().label(copy::AU_TOTALS).items(split(copy::AU_ITEMS)).values(Prop::bind(totals)).variant(KpiStripVariant::Ink)
+  line_chart().label(copy::AU_CHART).series(split(copy::AU_SERIES)).ticks(props.ticks).unit(copy::AU_UNIT)
+    .values(Prop::bind(move || vec![props.ok.get(), props.client.get(), props.server.get()]))
+    .variant(Prop::bind(move || match props.variant.get() { ApiUsageChartVariant::Line => LineChartVariant::Line, ApiUsageChartVariant::Area => LineChartVariant::Area }))
+  progress_bar().label(copy::AU_LIMIT).format(copy::AU_LIMIT_FORMAT).variant(ProgressBarVariant::Cells).size(Size::Small)
+    .value(Prop::bind(move || if props.limit.get() > 0.0 { (peak() / props.limit.get() * 100.0).min(100.0) } else { 0.0 }))
+'''
+probe = 'api_usage_chart().ticks(vec!["Mon".into(), "Tue".into()]).ok(vec![90.0, 80.0]).client(vec![5.0, 15.0]).server(vec![5.0, 5.0]).limit(1000.0)'
+checks = ["shows text:200", "shows text:15.0%"]
+demo = '''
+<ApiUsageChart ticks={sample.days} ok={sample.api_ok} client={sample.api_client} server={sample.api_server} limit={50000} />
+<ApiUsageChart ticks={sample.days} ok={sample.api_ok} client={sample.api_client} server={sample.api_server} limit={40000} variant="area" />
+'''
+
+[[component]]
+number = "1131"
+name = "DataImportWizard"
+doc = "bringing records in from a file in steps: the file dropped, each of its columns matched to a field, then a count of rows to import and the rows that will be skipped and why."
+props = [
+  "file: SharedString # The file taken; empty before one is dropped.",
+  "columns: Vec<SharedString> # The file's columns.",
+  "fields: Vec<SharedString> # The fields a column can fill.",
+  "rows: u32 # The rows in the file.",
+  "skipped: Vec<SharedString> # The rows that will be skipped, each with why.",
+  "variant: DataImportWizardVariant # Stops or numbered steps.",
+]
+variants = ["Stops # Stops.", "Numbered # Numbered."]
+events = ["Drop(Vec<String>) files # Files were dropped.", "Import(Vec<u32>) mapping # Importing was confirmed: the field each column fills."]
+body = '''
+let step = signal(0u32);
+let mapping = signal(Vec::<u32>::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let map = move || { let n = props.columns.with(|c| c.len()); let mut m = mapping.get(); m.resize(n, 0); m };
+let pane = dynamic(move || match step.get() {
+    0 => stack().variant(StackVariant::Column)
+        .child(dropzone().label(copy::DI_FILE).labels(split(copy::DI_DROP_WORDS)).accept(vec![SharedString::from("csv"), SharedString::from("xlsx")]).variant(DropzoneVariant::Plate)
+            .on_drop(move |v: &Vec<SharedString>| cx.emit(DataImportWizardEvent::Drop(v.iter().map(|s| s.to_string()).collect()))))
+        .child(text().text(props.file.get()).variant(TextVariant::Muted))
+        .into_element(),
+    1 => stack().variant(StackVariant::Column).children(props.columns.get().into_iter().enumerate().map(|(i, col)| {
+        dropdown_menu().label(col).trigger(copy::DI_PICK).items(props.fields.get()).value(map()[i]).checked(copy::DI_CHECKED).size(Size::Small)
+            .on_change(move |f: &u32| { let mut m = map(); m[i] = *f; mapping.set(m) }) })).into_element(),
+    _ => stack().variant(StackVariant::Column)
+        .child(kpi_strip().label(copy::DI_SUMMARY).items(split(copy::DI_COUNTS)).values(vec![SharedString::from(props.rows.get().saturating_sub(props.skipped.with(|s| s.len()) as u32).to_string()), SharedString::from(props.skipped.with(|s| s.len()).to_string())]))
+        .child(list().label(copy::DI_SKIPPED).items(props.skipped.get()).empty(copy::DI_NONE).size(Size::Small))
+        .into_element(),
+});
+'''
+tree = '''
+form_wizard().steps(split(copy::DI_STEPS)).value(Prop::bind(move || step.get())).next(copy::DI_NEXT).back(copy::DI_BACK).finish(copy::DI_FINISH).step_label(copy::DI_STEP)
+  .variant(Prop::bind(move || match props.variant.get() { DataImportWizardVariant::Stops => FormWizardVariant::Stops, DataImportWizardVariant::Numbered => FormWizardVariant::Numbered }))
+  .on_change(move |i: &u32| step.set(*i))
+  .on_finish(move || cx.emit(DataImportWizardEvent::Import(map())))
+  pane
+'''
+probe = 'scroll().h(px(900.0)).child(data_import_wizard().file("people.csv").columns(vec!["Email".into()]).fields(vec!["Email".into(), "Name".into()]).rows(10).skipped(vec!["Row 4: no email".into()]))'
+checks = ["shows text:people.csv", "press text:@^DI_NEXT", "shows text:EMAIL"]
+demo = '''
+<DataImportWizard file={sample.import_file} columns={sample.import_columns} fields={sample.import_fields} rows={1284} skipped={sample.import_skipped} />
+<DataImportWizard file="" columns={sample.import_columns} fields={sample.import_fields} rows={0} skipped={[]} variant="numbered" />
+'''
+
+[[component]]
+number = "1132"
+name = "DataExportPanel"
+doc = "taking a workspace's data out: the sets ticked, a format and a date span, an export key, and the exports in progress with their share done."
+props = [
+  "sets: Vec<SharedString> # The data sets.",
+  "files: Vec<SharedString> # The exports under way or done.",
+  "progress: Vec<f64> # Each export's share done, 0 to 1.",
+  "states: Vec<u32> # Each export's state: 0 queued, 1 running, 2 done, 3 failed.",
+  "variant: DataExportPanelVariant # Exports stacked or summed up.",
+]
+variants = ["Stack # Stacked.", "Summary # Summed up."]
+events = ["Export(Vec<String>, u32, String) sets, format, span # An export was started.", "Cancel(u32) export # An export was stopped."]
+body = '''
+let sets = signal(Vec::<String>::new());
+let format = signal(0u32);
+let span = signal(String::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  checkbox_group().label(copy::DE_SETS).items(props.sets).value(Prop::bind(move || sets.get().into_iter().map(SharedString::from).collect::<Vec<_>>())).size(Size::Small).on_change(move |v: &Vec<String>| sets.set(v.clone()))
+  stack().variant(StackVariant::Row)
+    segmented_control().label(copy::DE_FORMAT).items(split(copy::DE_FORMATS)).value(Prop::bind(move || format.get())).size(Size::Small).on_change(move |i: &u32| format.set(*i))
+    date_picker().label(copy::DE_SPAN).keys(split(copy::DE_KEYS)).weekdays(split(copy::DE_WEEKDAYS)).months(split(copy::DE_MONTHS)).variant(DatePickerVariant::Range).size(Size::Small).on_change(move |v: &String| span.set(v.clone()))
+  button().label(copy::DE_EXPORT).variant(ButtonVariant::Primary).disabled(Prop::bind(move || sets.get().is_empty())).on_press(move || cx.emit(DataExportPanelEvent::Export(sets.get(), format.get(), span.get())))
+  upload_progress().label(copy::DE_RUNS).files(props.files).progress(props.progress).states(props.states).labels(split(copy::DE_RUN_WORDS))
+    .rates(Prop::bind(move || vec![0.0; props.files.with(|f| f.len())])).etas(Prop::bind(move || vec![0.0; props.files.with(|f| f.len())]))
+    .variant(Prop::bind(move || match props.variant.get() { DataExportPanelVariant::Stack => UploadProgressVariant::Stack, DataExportPanelVariant::Summary => UploadProgressVariant::Summary }))
+    .on_cancel(move |i: &u32| cx.emit(DataExportPanelEvent::Cancel(*i)))
+'''
+probe = 'scroll().h(px(1000.0)).child(data_export_panel().sets(vec!["Members".into(), "Invoices".into()]).on_export(move |e: &ely_saas::DataExportPanelEvent| { if let ely_saas::DataExportPanelEvent::Export(s, f, _) = e { said.set(format!("export {s:?} {f}").into()) } }))'
+checks = ["press label:Invoices", "press text:@^DE_FORMATS#1", "press text:@^DE_EXPORT", "shows text:said:export [\"Invoices\"] 1"]
+demo = '''
+<DataExportPanel sets={sample.export_sets} files={sample.export_files} progress={[1, 0.42, 0]} states={[2, 1, 0]} />
+<DataExportPanel sets={sample.export_sets} files={sample.export_files} progress={[1, 0.42, 0]} states={[2, 1, 3]} variant="summary" />
+'''
+
+[[component]]
+number = "1133"
+name = "CustomFieldsEditor"
+doc = "the extra fields a record carries: the fields in an editable table of name, type and help text, and a row to add one by name and type."
+props = [
+  "names: Vec<SharedString> # The fields.",
+  "kinds: Vec<u32> # Each field's type, an index in `types`.",
+  "helps: Vec<SharedString> # Each field's help text.",
+  "types: Vec<SharedString> # The types a field can be.",
+  "variant: CustomFieldsEditorVariant # A grid or sheet.",
+]
+variants = ["Grid # A grid.", "Sheet # A sheet."]
+events = ["Add(String, u32) name, kind # A field was added.", "Change(u32, u32, String) field, column, text # A cell was edited."]
+body = '''
+let name = signal(String::new());
+let kind = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rows = move || props.names.with(|n| n.iter().enumerate().map(|(i, x)| vec![x.clone(), props.types.with(|t| t.get(props.kinds.with(|k| k.get(i).copied().unwrap_or(0)) as usize).cloned().unwrap_or_default()), props.helps.with(|h| h.get(i).cloned().unwrap_or_default())]).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  editable_table().label(copy::CF_LABEL).columns(split(copy::CF_COLUMNS)).rows(Prop::bind(rows)).edit(copy::CF_EDIT).invalid(copy::CF_INVALID)
+    .variant(Prop::bind(move || match props.variant.get() { CustomFieldsEditorVariant::Grid => EditableTableVariant::Grid, CustomFieldsEditorVariant::Sheet => EditableTableVariant::Sheet }))
+    .on_change(move |e: &EditableTableEvent| { let EditableTableEvent::Change(r, c, t) = e; cx.emit(CustomFieldsEditorEvent::Change(*r, *c, t.clone())) })
+  stack().variant(StackVariant::Row)
+    text_field().label(copy::CF_NAME).placeholder(copy::CF_NAME_HINT).size(Size::Small).on_change(move |v: &String| name.set(v.clone()))
+    dropdown_menu().label(copy::CF_TYPE).trigger(copy::CF_TYPE).items(props.types).value(Prop::bind(move || kind.get())).checked(copy::CF_CHECKED).size(Size::Small).on_change(move |i: &u32| kind.set(*i))
+    icon_button().glyph(IconGlyph::Plus).label(copy::CF_ADD).variant(IconButtonVariant::Primary).size(Size::Small).disabled(Prop::bind(move || name.get().trim().is_empty())).on_press(move || cx.emit(CustomFieldsEditorEvent::Add(name.get(), kind.get())))
+'''
+probe = 'scroll().h(px(700.0)).child(custom_fields_editor().names(vec!["Region".into()]).kinds(vec![1]).helps(vec!["Sales area".into()]).types(vec!["Text".into(), "Choice".into()]))'
+checks = ["shows text:REGION", "shows text:Choice"]
+demo = '''
+<CustomFieldsEditor names={sample.field_names} kinds={sample.field_kinds} helps={sample.field_helps} types={sample.field_types} />
+<CustomFieldsEditor names={sample.field_names} kinds={sample.field_kinds} helps={sample.field_helps} types={sample.field_types} variant="sheet" />
+'''
+
+[[component]]
+number = "1134"
+name = "WorkflowAutomation"
+doc = "a rule that acts on its own: when it fires, the conditions that must hold, the steps it then takes in order, and a switch to run it."
+props = [
+  "triggers: Vec<SharedString> # What can start it.",
+  "fields: Vec<SharedString> # The fields a condition can test.",
+  "operators: Vec<SharedString> # The tests a condition can use.",
+  "steps: Vec<SharedString> # The steps to start with.",
+  "variant: WorkflowAutomationVariant # Steps as slots or rows.",
+]
+variants = ["Slots # Slots.", "Rows # Rows."]
+events = ["Save(u32, String, Vec<String>, bool) trigger, conditions, steps, on # The rule was saved."]
+body = '''
+let trigger = signal(0u32);
+let query = signal(String::new());
+let steps = signal(None::<Vec<String>>);
+let on = signal(true);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  radio_group().label(copy::WA_WHEN).items(props.triggers).value(Prop::bind(move || trigger.get())).variant(RadioGroupVariant::Card).size(Size::Small).on_change(move |i: &u32| trigger.set(*i))
+  query_builder().title(copy::WA_IF).fields(props.fields).operators(props.operators).placeholder(copy::WA_VALUE).combinators(split(copy::WA_JOINS)).add(copy::WA_ADD_RULE).remove(copy::WA_REMOVE_RULE).preview(copy::WA_PREVIEW)
+    .on_change(move |v: &String| query.set(v.clone()))
+  dynamic_field_list().title(copy::WA_THEN).item_label(copy::WA_STEP).items(props.steps).max(8).add(copy::WA_ADD_STEP).limit(copy::WA_LIMIT).actions(split(copy::WA_STEP_KEYS))
+    .variant(Prop::bind(move || match props.variant.get() { WorkflowAutomationVariant::Slots => DynamicFieldListVariant::Slots, WorkflowAutomationVariant::Rows => DynamicFieldListVariant::Rows }))
+    .on_change(move |v: &Vec<String>| steps.set(Some(v.clone())))
+  stack().variant(StackVariant::Row)
+    switch().label(copy::WA_ON).on(copy::WA_RUNS).off(copy::WA_STOPPED).checked(Prop::bind(move || on.get())).on_change(move |v: &bool| on.set(*v))
+    button().label(copy::WA_SAVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(WorkflowAutomationEvent::Save(trigger.get(), query.get(), steps.get().unwrap_or_else(|| props.steps.get().iter().map(|s| s.to_string()).collect()), on.get())))
+'''
+probe = 'scroll().h(px(1200.0)).child(workflow_automation().triggers(vec!["Invoice overdue".into(), "Seat added".into()]).fields(vec!["Plan".into()]).operators(vec!["is".into()]).steps(vec!["Email owner".into()]).on_save(move |e: &ely_saas::WorkflowAutomationEvent| { let ely_saas::WorkflowAutomationEvent::Save(t, _, s, _) = e; said.set(format!("save {t} {}", s.len()).into()) }))'
+checks = ["press text:SEAT ADDED", "press text:@^WA_SAVE", "shows text:said:save 1 1"]
+demo = '''
+<WorkflowAutomation triggers={sample.triggers} fields={sample.rule_fields} operators={sample.rule_operators} steps={sample.rule_steps} />
+<WorkflowAutomation triggers={sample.triggers} fields={sample.rule_fields} operators={sample.rule_operators} steps={[]} variant="rows" />
+'''
+
+[[component]]
+number = "1135"
+name = "EmailTemplateEditor"
+doc = "the emails a workspace sends: a template picked from a menu, its subject and body edited, the placeholders it can use each with a copy key, and keys to send a test or save."
+props = [
+  "templates: Vec<SharedString> # The templates.",
+  "subjects: Vec<SharedString> # Each template's subject.",
+  "bodies: Vec<SharedString> # Each template's body.",
+  "placeholders: Vec<SharedString> # The placeholders a template can use.",
+  "variant: EmailTemplateEditorVariant # A docked or floating toolbar.",
+]
+variants = ["Docked # Docked.", "Floating # Floating."]
+events = ["Save(u32, String, String) template, subject, body # The template was saved.", "Test(u32) template # A test send was asked for."]
+body = '''
+let pick = signal(0u32);
+let subject = signal(None::<String>);
+let text = signal(None::<String>);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = move |v: &Vec<SharedString>| v.get(pick.get() as usize).cloned().unwrap_or_default();
+let editor = dynamic(move || { let _ = pick.get(); stack().variant(StackVariant::Column)
+    .child(text_field().label(copy::ET_SUBJECT).value(props.subjects.with(at)).size(Size::Small).on_change(move |v: &String| subject.set(Some(v.clone()))))
+    .child(rich_text_editor().label(copy::ET_BODY).value(props.bodies.with(at)).placeholder(copy::ET_BODY_HINT).tools(split(copy::ET_TOOLS)).names(split(copy::ET_TOOL_NAMES)).count(copy::ET_COUNT)
+        .variant(match props.variant.get() { EmailTemplateEditorVariant::Docked => RichTextEditorVariant::Docked, EmailTemplateEditorVariant::Floating => RichTextEditorVariant::Floating })
+        .on_change(move |v: &String| text.set(Some(v.clone()))))
+    .into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  dropdown_menu().label(copy::ET_TEMPLATE).trigger(copy::ET_TEMPLATE).items(props.templates).value(Prop::bind(move || pick.get())).checked(copy::ET_CHECKED).on_change(move |i: &u32| { subject.set(None); text.set(None); pick.set(*i) })
+  editor
+  stack().variant(StackVariant::Row)
+    .children(props.placeholders.get().into_iter().map(|p| copy_button().value(p.clone()).label(SharedString::from(copy::ET_COPY.replace("{name}", &p))).variant(CopyButtonVariant::Quiet).size(Size::Small)))
+  stack().variant(StackVariant::Row)
+    button().label(copy::ET_TEST).variant(ButtonVariant::Outline).on_press(move || cx.emit(EmailTemplateEditorEvent::Test(pick.get())))
+    button().label(copy::ET_SAVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(EmailTemplateEditorEvent::Save(pick.get(), subject.get().unwrap_or_else(|| props.subjects.with(at).to_string()), text.get().unwrap_or_else(|| props.bodies.with(at).to_string()))))
+'''
+probe = 'scroll().h(px(1200.0)).child(email_template_editor().templates(vec!["Welcome".into()]).subjects(vec!["Hi there".into()]).bodies(vec!["Glad you joined".into()]).on_save(move |e: &ely_saas::EmailTemplateEditorEvent| { if let ely_saas::EmailTemplateEditorEvent::Save(_, s, _) = e { said.set(format!("save {s}").into()) } }))'
+checks = ["press text:@^ET_SAVE", "shows text:said:save Hi there"]
+demo = '''
+<EmailTemplateEditor templates={sample.email_templates} subjects={sample.email_subjects} bodies={sample.email_bodies} placeholders={sample.email_placeholders} />
+<EmailTemplateEditor templates={sample.email_templates} subjects={sample.email_subjects} bodies={sample.email_bodies} placeholders={sample.email_placeholders} variant="floating" />
+'''
+
+[[component]]
+number = "1136"
+name = "LocalizationSettings"
+doc = "how a workspace speaks and writes figures: the default language, the others offered, how dates and numbers read, and the first day of the week, with a sample line in the chosen formats."
+props = [
+  "languages: Vec<SharedString> # The languages.",
+  "dates: Vec<SharedString> # Today written in each date format.",
+  "numbers: Vec<SharedString> # A figure written in each number format.",
+  "variant: LocalizationSettingsVariant # Outlined or quiet fields.",
+  "size: Size # The fields' height.",
+]
+variants = ["Outline # Outlined.", "Quiet # Quiet."]
+events = ["Save(u32, Vec<String>, u32, u32, u32) language, offered, date, number, week # The settings were saved."]
+body = '''
+let lang = signal(None::<SharedString>);
+let offered = signal(Vec::<String>::new());
+let date = signal(0u32);
+let number = signal(0u32);
+let week = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let items = move || props.languages.get().into_iter().enumerate().map(|(i, l)| SelectItem::new(i.to_string(), l)).collect::<Vec<_>>();
+'''
+tree = '''
+form().title(copy::LO_TITLE).submit(copy::LO_SAVE).variant(FormVariant::Bare)
+  .on_submit(move || cx.emit(LocalizationSettingsEvent::Save(lang.get().and_then(|v| v.parse().ok()).unwrap_or(0), offered.get(), date.get(), number.get(), week.get())))
+  select().label(copy::LO_DEFAULT).items(Prop::bind(items)).value(Prop::bind(move || lang.get())).placeholder(copy::LO_PICK).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { LocalizationSettingsVariant::Outline => SelectVariant::Outline, LocalizationSettingsVariant::Quiet => SelectVariant::Quiet }))
+    .on_change(move |v: &String| lang.set(Some(v.clone().into())))
+  multi_select().label(copy::LO_OFFERED).items(Prop::bind(items)).value(Prop::bind(move || offered.get().into_iter().map(SharedString::from).collect::<Vec<_>>())).placeholder(copy::LO_PICK).remove(copy::LO_REMOVE).clear(copy::LO_CLEAR).size(props.size)
+    .on_change(move |v: &Vec<String>| offered.set(v.clone()))
+  radio_group().label(copy::LO_DATE).items(props.dates).value(Prop::bind(move || date.get())).size(Size::Small).on_change(move |i: &u32| date.set(*i))
+  segmented_control().label(copy::LO_NUMBER).items(props.numbers).value(Prop::bind(move || number.get())).size(Size::Small).on_change(move |i: &u32| number.set(*i))
+  segmented_control().label(copy::LO_WEEK).items(split(copy::LO_DAYS)).value(Prop::bind(move || week.get())).size(Size::Small).on_change(move |i: &u32| week.set(*i))
+  text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::LO_SAMPLE.replace("{date}", &props.dates.with(|d| d.get(date.get() as usize).cloned().unwrap_or_default())).replace("{number}", &props.numbers.with(|n| n.get(number.get() as usize).cloned().unwrap_or_default())))))
+'''
+probe = 'scroll().h(px(1200.0)).child(localization_settings().languages(vec!["English".into()]).dates(vec!["2026-12-10".into(), "10.12.2026".into()]).numbers(vec!["1,234.5".into()]).on_save(move |e: &ely_saas::LocalizationSettingsEvent| { let ely_saas::LocalizationSettingsEvent::Save(_, _, d, _, _) = e; said.set(format!("date {d}").into()) }))'
+checks = ["press text:10.12.2026", "shows text:/10.12.2026 · 1,234.5$/", "press text:@^LO_SAVE", "shows text:said:date 1"]
+demo = '''
+<LocalizationSettings languages={sample.languages} dates={sample.date_formats} numbers={sample.number_formats} />
+<LocalizationSettings languages={sample.languages} dates={sample.date_formats} numbers={sample.number_formats} variant="quiet" size="large" />
+'''
+
+[[component]]
+number = "1137"
+name = "DataRetention"
+doc = "how long each kind of record is kept: a kind picked, its days dragged on a slider, the policy for every kind in a list, and a warning that older records are deleted for good."
+props = [
+  "kinds: Vec<SharedString> # The kinds of record.",
+  "days: Vec<f64> # The days each kind is kept.",
+  "max: f64 # The most days allowed.",
+  "variant: DataRetentionVariant # A bar or stepped slider.",
+]
+variants = ["Bar # A bar.", "Steps # Steps."]
+events = ["Save(Vec<f64>) days # The policy was saved."]
+body = '''
+let kind = signal(0u32);
+let days = signal(None::<Vec<f64>>);
+let all = move || days.get().unwrap_or_else(|| props.days.get());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::DT_KIND).items(props.kinds).value(Prop::bind(move || kind.get())).size(Size::Small).on_change(move |i: &u32| kind.set(*i))
+  slider().label(copy::DT_KEEP).format(copy::DT_FORMAT).range(Prop::bind(move || NumberRange::new(1.0, props.max.get(), 1.0)))
+    .value(Prop::bind(move || vec![all().get(kind.get() as usize).copied().unwrap_or(1.0)]))
+    .variant(Prop::bind(move || match props.variant.get() { DataRetentionVariant::Bar => SliderVariant::Bar, DataRetentionVariant::Steps => SliderVariant::Steps }))
+    .on_change(move |v: &Vec<f64>| { if let Some(x) = v.first() { let mut a = all(); if let Some(d) = a.get_mut(kind.get() as usize) { *d = *x } days.set(Some(a)) } })
+  description_list().title(copy::DT_POLICY).terms(props.kinds).variant(DescriptionListVariant::Cells)
+    .details(Prop::bind(move || all().into_iter().map(|d| SharedString::from(copy::DT_DAYS.replace("{n}", &format!("{d:.0}")))).collect::<Vec<_>>()))
+  callout().title(copy::DT_WARN).body(copy::DT_WARN_BODY).variant(CalloutVariant::Warning)
+  button().label(copy::DT_SAVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(DataRetentionEvent::Save(all())))
+'''
+probe = 'scroll().h(px(1000.0)).child(data_retention().kinds(vec!["Logs".into(), "Files".into()]).days(vec![30.0, 365.0]).max(730.0).on_save(move |v: &Vec<f64>| said.set(format!("save {v:?}").into())))'
+checks = ["press text:@^DT_SAVE", "shows text:said:save [30.0, 365.0]"]
+demo = '''
+<DataRetention kinds={sample.retention_kinds} days={sample.retention_days} max={730} />
+<DataRetention kinds={sample.retention_kinds} days={sample.retention_days} max={730} variant="steps" />
+'''
+
+[[component]]
+number = "1138"
+name = "DangerZone"
+doc = "the actions that cannot be undone, fenced apart: archive the workspace after a confirm, and delete it by typing its name and holding a key."
+props = [
+  "workspace: SharedString # The workspace's name, typed to delete it.",
+  "variant: DangerZoneVariant # An alarm or plain confirm.",
+]
+variants = ["Danger # Alarm.", "Plain # Plain."]
+events = ["Archive # Archiving was confirmed.", "Delete # Deleting was confirmed."]
+body = '''
+let typed = signal(String::new());
+'''
+tree = '''
+panel().title(copy::DZ_TITLE).meta(copy::DZ_META).variant(PanelVariant::Ruled)
+  callout().title(copy::DZ_WARN).body(copy::DZ_WARN_BODY).variant(CalloutVariant::Warning)
+  text().text(copy::DZ_ARCHIVE_BODY).variant(TextVariant::Muted)
+  inline_confirm().action(copy::DZ_ARCHIVE).prompt(copy::DZ_ARCHIVE_ASK).confirm(copy::DZ_YES).cancel(copy::DZ_NO).done(copy::DZ_ARCHIVED).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { DangerZoneVariant::Danger => InlineConfirmVariant::Danger, DangerZoneVariant::Plain => InlineConfirmVariant::Plain }))
+    .on_confirm(move || cx.emit(DangerZoneEvent::Archive))
+  divider().variant(DividerVariant::Heavy)
+  text_field().label(Prop::bind(move || SharedString::from(copy::DZ_TYPE.replace("{name}", &props.workspace.get())))).size(Size::Small).on_change(move |v: &String| typed.set(v.clone()))
+  hold_button().label(copy::DZ_DELETE).variant(HoldButtonVariant::Erase).disabled(Prop::bind(move || typed.get() != props.workspace.get().as_ref())).on_confirm(move || cx.emit(DangerZoneEvent::Delete))
+'''
+probe = 'scroll().h(px(900.0)).child(danger_zone().workspace("acme").on_archive(move || said.set("archive".into())))'
+checks = ["press text:@^DZ_ARCHIVE", "press text:@^DZ_YES", "shows text:said:archive"]
+demo = '''
+<DangerZone workspace={sample.workspace_slug} />
+<DangerZone workspace={sample.workspace_slug} variant="plain" />
+'''
+
+[[component]]
+number = "1139"
+name = "FeatureFlags"
+doc = "switches for features under test: an environment picked, a search, and each flag's switch with what it does and the share of users it reaches."
+props = [
+  "flags: Vec<SharedString> # The flags.",
+  "hints: Vec<SharedString> # What each flag turns on.",
+  "envs: Vec<SharedString> # The environments.",
+  "on: Vec<Vec<u32>> # The flags on in each environment.",
+  "rollout: Vec<f64> # The share of users each flag reaches, 0 to 100.",
+  "variant: FeatureFlagsVariant # Filled or dot switches.",
+]
+variants = ["Fill # Filled.", "Dot # A dot."]
+events = ["Toggle(u32, u32, bool) env, flag, on # A flag was switched."]
+body = '''
+let env = signal(0u32);
+let query = signal(String::new());
+let state = signal(None::<Vec<Vec<u32>>>);
+let all = move || state.get().unwrap_or_else(|| props.on.get());
+let rows = dynamic(move || { let lit = all().get(env.get() as usize).cloned().unwrap_or_default(); let q = query.get().to_lowercase();
+    stack().variant(StackVariant::Column).children(props.flags.get().into_iter().enumerate().filter(|(_, f)| f.to_lowercase().contains(&q)).map(|(i, f)| {
+        let share = props.rollout.with(|r| r.get(i).copied().unwrap_or(0.0));
+        stack().variant(StackVariant::Row)
+            .child(switch().label(f).hint(props.hints.with(|h| h.get(i).cloned().unwrap_or_default())).on(copy::FF_ON).off(copy::FF_OFF).checked(lit.contains(&(i as u32))).size(Size::Small)
+                .variant(match props.variant.get() { FeatureFlagsVariant::Fill => SwitchVariant::Fill, FeatureFlagsVariant::Dot => SwitchVariant::Dot })
+                .on_change(move |v: &bool| { let mut a = all(); let e = env.get() as usize; if a.len() <= e { a.resize(e + 1, Vec::new()) } a[e].retain(|x| *x != i as u32); if *v { a[e].push(i as u32) } state.set(Some(a)); cx.emit(FeatureFlagsEvent::Toggle(env.get(), i as u32, *v)) }))
+            .child(badge().label(SharedString::from(copy::FF_REACH.replace("{n}", &format!("{share:.0}")))).variant(BadgeVariant::Outline).size(Size::Small)) })).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    segmented_control().label(copy::FF_ENV).items(props.envs).value(Prop::bind(move || env.get())).size(Size::Small).on_change(move |i: &u32| env.set(*i))
+    search_field().label(copy::FF_FIND).placeholder(copy::FF_FIND_HINT).clear(copy::FF_CLEAR).size(Size::Small).on_change(move |v: &String| query.set(v.clone()))
+  rows
+'''
+probe = 'scroll().h(px(900.0)).child(feature_flags().flags(vec!["New editor".into()]).envs(vec!["Prod".into(), "Staging".into()]).on(vec![vec![], vec![0]]).rollout(vec![25.0]).on_toggle(move |e: &ely_saas::FeatureFlagsEvent| { let ely_saas::FeatureFlagsEvent::Toggle(n, f, v) = e; said.set(format!("flag {n} {f} {v}").into()) }))'
+checks = ["press label:New editor", "shows text:said:flag 0 0 true"]
+demo = '''
+<FeatureFlags flags={sample.flags} hints={sample.flag_hints} envs={sample.envs} on={sample.flags_on} rollout={sample.flag_rollout} />
+<FeatureFlags flags={sample.flags} hints={sample.flag_hints} envs={sample.envs} on={sample.flags_on} rollout={sample.flag_rollout} variant="dot" />
+'''

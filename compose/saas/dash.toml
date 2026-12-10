@@ -1,0 +1,657 @@
+# SaaS 后台 · 仪表盘 1064–1082
+
+[[component]]
+number = "1064"
+name = "DashboardHeader"
+doc = "the top of a dashboard: the trail to it, its title, when its data last refreshed, and a share key with more actions behind a chevron."
+props = [
+  "title: SharedString # The dashboard's name.",
+  "path: Vec<SharedString> # The levels above it, root first.",
+  "updated: SharedString # When its data last refreshed.",
+  "variant: DashboardHeaderVariant # Slashes or arrows in the trail.",
+]
+variants = ["Slash # Slashes.", "Arrow # Arrows."]
+events = ["Navigate(u32) level # A level above was pressed.", "Share # Sharing was asked for.", "Action(u32) action # Another action was chosen: duplicate, export, delete."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  breadcrumb().items(Prop::bind(move || { let mut p = props.path.get(); p.push(props.title.get()); p })).label(copy::DH_PATH).expand(copy::DH_EXPAND)
+    .variant(Prop::bind(move || match props.variant.get() { DashboardHeaderVariant::Slash => BreadcrumbVariant::Slash, DashboardHeaderVariant::Arrow => BreadcrumbVariant::Arrow }))
+    .on_navigate(move |i: &u32| cx.emit(DashboardHeaderEvent::Navigate(*i)))
+  stack().variant(StackVariant::Row)
+    heading().text(props.title).variant(HeadingVariant::Title)
+    split_button().label(copy::DH_SHARE).items(split(copy::DH_ACTIONS)).more(copy::DH_MORE).variant(SplitButtonVariant::Outline).size(Size::Small)
+      .on_press(move || cx.emit(DashboardHeaderEvent::Share)).on_select(move |i: &u32| cx.emit(DashboardHeaderEvent::Action(*i)))
+  text().text(Prop::bind(move || SharedString::from(copy::DH_UPDATED.replace("{time}", &props.updated.get())))).variant(TextVariant::Muted)
+'''
+probe = 'dashboard_header().title("Revenue").path(vec!["Home".into(), "Reports".into()]).updated("09:40").on_share(move || said.set("share".into()))'
+checks = ["press text:@^DH_SHARE", "shows text:said:share"]
+demo = '''
+<DashboardHeader title={sample.dashboards[0]} path={sample.dash_path} updated="09:40" />
+<DashboardHeader title={sample.dashboards[1]} path={sample.dash_path} updated="08:15" variant="arrow" />
+'''
+
+[[component]]
+number = "1065"
+name = "DateRangeBar"
+doc = "the period a dashboard covers: preset ranges in a segmented strip, a custom range on a calendar, and a switch to compare with the period before."
+props = [
+  "value: SharedString # The custom range to start with, start/end.",
+  "variant: DateRangeBarVariant # Outlined or solid presets.",
+  "size: Size # The strip's height.",
+]
+variants = ["Outline # Outlined presets.", "Solid # Solid presets."]
+events = ["Preset(u32) preset # A preset range was chosen.", "Range(String) range # A custom range was chosen, start/end.", "Compare(bool) on # Comparing with the period before was turned on or off."]
+body = '''
+let preset = signal(1u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  segmented_control().label(copy::DR_PERIOD).items(split(copy::DR_PRESETS)).value(Prop::bind(move || preset.get())).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { DateRangeBarVariant::Outline => SegmentedControlVariant::Outline, DateRangeBarVariant::Solid => SegmentedControlVariant::Solid }))
+    .on_change(move |i: &u32| { preset.set(*i); cx.emit(DateRangeBarEvent::Preset(*i)) })
+  date_picker().label(copy::DR_RANGE).value(props.value).keys(split(copy::DR_KEYS)).weekdays(split(copy::DR_WEEKDAYS)).months(split(copy::DR_MONTHS)).variant(DatePickerVariant::Range).size(props.size)
+    .on_change(move |v: &String| cx.emit(DateRangeBarEvent::Range(v.clone())))
+  switch().label(copy::DR_COMPARE).on(copy::DR_ON).off(copy::DR_OFF).size(Size::Small).on_change(move |v: &bool| cx.emit(DateRangeBarEvent::Compare(*v)))
+'''
+probe = 'date_range_bar().value("2026-12-01/2026-12-07").on_preset(move |i: &u32| said.set(format!("preset {i}").into()))'
+checks = ["press text:@^DR_PRESETS#2", "shows text:said:preset 2"]
+demo = '''
+<DateRangeBar value="2026-12-01/2026-12-07" />
+<DateRangeBar value="2026-11-01/2026-11-30" variant="solid" size="large" />
+'''
+
+[[component]]
+number = "1066"
+name = "MetricTile"
+doc = "one figure on a dashboard: its reading, the change against the period before with a trace, and a key that pins how the figure is counted."
+props = [
+  "label: SharedString # What the figure is.",
+  "value: SharedString # The reading with its unit.",
+  "delta: SharedString # The change, signed; empty shows none.",
+  "period: SharedString # What the change is measured against.",
+  "trend: Vec<f32> # Recent values, oldest first.",
+  "note: SharedString # How the figure is counted.",
+  "variant: MetricTileVariant # A plate or ink tile.",
+]
+variants = ["Plate # A plate.", "Ink # An ink tile."]
+tree = '''
+stack().variant(StackVariant::Column)
+  stat_card().label(props.label).value(props.value).delta(props.delta).up(copy::MT_UP).down(copy::MT_DOWN).period(props.period).trend(props.trend)
+    .variant(Prop::bind(move || match props.variant.get() { MetricTileVariant::Plate => StatCardVariant::Plate, MetricTileVariant::Ink => StatCardVariant::Ink }))
+  tooltip().label(copy::MT_ABOUT).text(props.note).size(Size::Small)
+'''
+probe = 'metric_tile().label("MRR").value("48.2k").delta("+4.2%").period("vs last month").trend(vec![1.0, 2.0]).note("Monthly recurring revenue")'
+checks = ["shows text:/48\\.2/i", "press text:@^MT_ABOUT", "shows text:Monthly recurring revenue"]
+demo = '''
+<MetricTile label={sample.metrics[0]} value={sample.metric_values[0]} delta="+4.2%" period={sample.vs_last} trend={sample.trend} note={sample.metric_notes[0]} />
+<MetricTile label={sample.metrics[1]} value={sample.metric_values[1]} delta="-0.8%" period={sample.vs_last} trend={sample.trend} note={sample.metric_notes[1]} variant="ink" />
+'''
+
+[[component]]
+number = "1067"
+name = "MetricTileRow"
+doc = "a dashboard's headline figures in a row of tiles with their changes and traces, over a strip that picks the period they cover."
+props = [
+  "labels: Vec<SharedString> # What each figure is.",
+  "values: Vec<SharedString> # Each reading with its unit.",
+  "deltas: Vec<SharedString> # Each change, signed.",
+  "trends: Vec<Vec<f32>> # Each figure's recent values.",
+  "variant: MetricTileRowVariant # Plate or ink tiles.",
+]
+variants = ["Plate # Plates.", "Ink # Ink tiles."]
+events = ["Period(u32) period # Another period was chosen."]
+body = '''
+let period = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let tiles = dynamic(move || stack().variant(StackVariant::Grid).columns(4).children(props.labels.get().into_iter().enumerate().map(|(i, label)| stat_card().label(label)
+    .value(props.values.with(|v| v.get(i).cloned().unwrap_or_default())).delta(props.deltas.with(|d| d.get(i).cloned().unwrap_or_default()))
+    .trend(props.trends.with(|t| t.get(i).cloned().unwrap_or_default())).up(copy::MR_UP).down(copy::MR_DOWN)
+    .period(copy::MR_PERIODS.split(" | ").nth(period.get() as usize).unwrap_or_default())
+    .variant(match props.variant.get() { MetricTileRowVariant::Plate => StatCardVariant::Plate, MetricTileRowVariant::Ink => StatCardVariant::Ink }))).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::MR_PERIOD).items(split(copy::MR_PERIODS)).value(Prop::bind(move || period.get())).size(Size::Small)
+    .on_change(move |i: &u32| { period.set(*i); cx.emit(MetricTileRowEvent::Period(*i)) })
+  tiles
+'''
+probe = 'metric_tile_row().labels(vec!["MRR".into(), "Churn".into()]).values(vec!["48k".into(), "2.1%".into()]).on_period(move |i: &u32| said.set(format!("period {i}").into()))'
+checks = ["press text:@^MR_PERIODS#1", "shows text:said:period 1"]
+demo = '''
+<MetricTileRow labels={sample.metrics} values={sample.metric_values} deltas={sample.metric_deltas} trends={sample.metric_trends} />
+<MetricTileRow labels={sample.metrics} values={sample.metric_values} deltas={sample.metric_deltas} trends={sample.metric_trends} variant="ink" />
+'''
+
+[[component]]
+number = "1068"
+name = "TrendPanel"
+doc = "a figure over time on a panel: the grain picked by day, week or month, a legend whose keys hide or show each series, and the lines or areas."
+props = [
+  "series: Vec<SharedString> # The series names.",
+  "values: Vec<Vec<f64>> # Each series' values.",
+  "ticks: Vec<SharedString> # The points along the bottom.",
+  "unit: SharedString # The unit after each value.",
+  "variant: TrendPanelVariant # Lines or areas.",
+]
+variants = ["Line # Lines.", "Area # Areas."]
+events = ["Grain(u32) grain # Another grain was chosen."]
+body = '''
+let grain = signal(0u32);
+let hidden = signal(Vec::<u32>::new());
+let shown = move || props.series.with(|s| (0..s.len() as u32).filter(|i| !hidden.get().contains(i)).collect::<Vec<_>>());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::TP_TITLE).meta(props.unit).variant(PanelVariant::Ruled)
+  segmented_control().label(copy::TP_GRAIN).items(split(copy::TP_GRAINS)).value(Prop::bind(move || grain.get())).size(Size::Small)
+    .on_change(move |i: &u32| { grain.set(*i); cx.emit(TrendPanelEvent::Grain(*i)) })
+  chart_legend().label(copy::TP_LEGEND).items(props.series).hidden(copy::TP_HIDDEN)
+    .on_toggle(move |e: &ChartLegendEvent| { let ChartLegendEvent::Toggle(i, on) = e; hidden.update(|h| { h.retain(|x| x != i); if !*on { h.push(*i) } }) })
+  line_chart().label(copy::TP_CHART).ticks(props.ticks).unit(props.unit)
+    .series(Prop::bind(move || props.series.with(|s| shown().into_iter().filter_map(|i| s.get(i as usize).cloned()).collect::<Vec<_>>())))
+    .values(Prop::bind(move || props.values.with(|v| shown().into_iter().filter_map(|i| v.get(i as usize).cloned()).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { TrendPanelVariant::Line => LineChartVariant::Line, TrendPanelVariant::Area => LineChartVariant::Area }))
+'''
+probe = 'trend_panel().series(vec!["Signups".into()]).values(vec![vec![1.0, 2.0]]).ticks(vec!["Mon".into(), "Tue".into()]).on_grain(move |i: &u32| said.set(format!("grain {i}").into()))'
+checks = ["press text:@^TP_GRAINS#1", "shows text:said:grain 1"]
+demo = '''
+<TrendPanel series={sample.trend_series} values={sample.trend_values} ticks={sample.days} unit="" />
+<TrendPanel series={sample.trend_series} values={sample.trend_values} ticks={sample.days} unit="" variant="area" />
+'''
+
+[[component]]
+number = "1069"
+name = "UsageQuotaBar"
+doc = "how much of a plan is used: a bar per resource with its use against the limit, and a banner that warns once any passes four fifths with a key to upgrade."
+props = [
+  "resources: Vec<SharedString> # The metered resources.",
+  "used: Vec<f64> # How much of each is used.",
+  "limits: Vec<f64> # Each resource's limit.",
+  "units: Vec<SharedString> # Each resource's unit.",
+  "variant: UsageQuotaBarVariant # Filled, cell or scan bars.",
+]
+variants = ["Fill # Filled bars.", "Cells # Cell bars.", "Scan # Scan bars."]
+events = ["Upgrade # Upgrading was asked for."]
+body = '''
+let share = move |i: usize| { let u = props.used.with(|v| v.get(i).copied().unwrap_or(0.0)); let l = props.limits.with(|v| v.get(i).copied().unwrap_or(0.0)); if l > 0.0 { (u / l * 100.0).min(100.0) } else { 0.0 } };
+let near = move || props.resources.with(|r| (0..r.len()).any(|i| share(i) >= 80.0));
+let bars = dynamic(move || stack().variant(StackVariant::Column).children(props.resources.get().into_iter().enumerate().map(|(i, name)| stack().variant(StackVariant::Column)
+    .child(progress_bar().label(name).value(share(i)).format(copy::UQ_FORMAT).size(Size::Small)
+        .variant(match props.variant.get() { UsageQuotaBarVariant::Fill => ProgressBarVariant::Fill, UsageQuotaBarVariant::Cells => ProgressBarVariant::Cells, UsageQuotaBarVariant::Scan => ProgressBarVariant::Scan }))
+    .child(text().variant(TextVariant::Muted).text(SharedString::from(copy::UQ_OF.replace("{used}", &format!("{}", props.used.with(|v| v.get(i).copied().unwrap_or(0.0)))).replace("{limit}", &format!("{}", props.limits.with(|v| v.get(i).copied().unwrap_or(0.0)))).replace("{unit}", &props.units.with(|v| v.get(i).cloned().unwrap_or_default())))))))
+    .into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  bars
+  banner().message(Prop::bind(move || SharedString::from(if near() { copy::UQ_NEAR } else { copy::UQ_FINE }))).action(copy::UQ_UPGRADE)
+    .variant(Prop::bind(move || if near() { BannerVariant::Warning } else { BannerVariant::Info }))
+    .on_action(move || cx.emit(UsageQuotaBarEvent::Upgrade))
+'''
+probe = 'usage_quota_bar().resources(vec!["Seats".into()]).used(vec![9.0]).limits(vec![10.0]).units(vec!["seats".into()]).on_upgrade(move || said.set("upgrade".into()))'
+checks = ["shows text:@UQ_NEAR", "press text:@^UQ_UPGRADE", "shows text:said:upgrade"]
+demo = '''
+<UsageQuotaBar resources={sample.resources} used={sample.resource_used} limits={sample.resource_limits} units={sample.resource_units} />
+<UsageQuotaBar resources={sample.resources} used={sample.resource_used} limits={sample.resource_limits} units={sample.resource_units} variant="cells" />
+'''
+
+[[component]]
+number = "1070"
+name = "RecentActivity"
+doc = "what happened lately in an account: who did what and when, filtered by kind, with a link to the full log."
+props = [
+  "actors: Vec<SharedString> # Who did each thing.",
+  "actions: Vec<SharedString> # What each did.",
+  "kinds: Vec<u32> # Each entry's kind: 0 change, 1 access, 2 billing.",
+  "times: Vec<SharedString> # When each happened.",
+  "variant: RecentActivityVariant # A ledger or plain lines.",
+]
+variants = ["Ledger # A ledger.", "Lines # Plain lines."]
+events = ["Earlier # Older entries were asked for.", "All # The full log was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let words = move || props.kinds.with(|k| k.iter().map(|i| SharedString::from(copy::RA_WORDS.split(" | ").nth(*i as usize + 1).unwrap_or_default())).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  activity_log().label(copy::RA_TITLE).actors(props.actors).actions(props.actions).kinds(Prop::bind(words)).times(props.times).labels(split(copy::RA_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { RecentActivityVariant::Ledger => ActivityLogVariant::Ledger, RecentActivityVariant::Lines => ActivityLogVariant::Lines }))
+    .on_earlier(move || cx.emit(RecentActivityEvent::Earlier))
+  link().text(copy::RA_ALL).on_press(move || cx.emit(RecentActivityEvent::All))
+'''
+probe = 'recent_activity().actors(vec!["Ana".into()]).actions(vec!["created a report".into()]).kinds(vec![0]).times(vec!["2m".into()]).on_all(move || said.set("all".into()))'
+checks = ["press text:@RA_ALL", "shows text:said:all"]
+demo = '''
+<RecentActivity actors={sample.people} actions={sample.activity_actions} kinds={sample.activity_kinds} times={sample.activity_times} />
+<RecentActivity actors={sample.people} actions={sample.activity_actions} kinds={sample.activity_kinds} times={sample.activity_times} variant="lines" />
+'''
+
+[[component]]
+number = "1071"
+name = "TopEntitiesTable"
+doc = "the leaders by one figure: ranked rows with each value and its share of the whole, cut to the top five, ten or all from a menu, and the same leaders as bars, on a panel headed by the total."
+props = [
+  "names: Vec<SharedString> # The entities.",
+  "values: Vec<f64> # Each entity's value.",
+  "unit: SharedString # The unit after each value.",
+  "variant: TopEntitiesTableVariant # Outlined, striped or ledger table.",
+]
+variants = ["Outline # Outlined.", "Striped # Striped.", "Ledger # A ledger."]
+events = ["Open(u32) entity # An entity's row was chosen."]
+body = '''
+let cut = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let order = move || { let v = props.values.get(); let mut o = (0..v.len()).collect::<Vec<_>>(); o.sort_by(|a, b| v[*b].total_cmp(&v[*a])); o.truncate(match cut.get() { 0 => 5, 1 => 10, _ => usize::MAX }); o };
+let rows = move || { let total: f64 = props.values.with(|v| v.iter().sum()); order().into_iter().enumerate().map(|(r, i)| { let v = props.values.with(|x| x[i]); vec![SharedString::from((r + 1).to_string()), props.names.with(|n| n.get(i).cloned().unwrap_or_default()), SharedString::from(format!("{v:.0} {}", props.unit.get())), SharedString::from(format!("{:.1}%", if total > 0.0 { v / total * 100.0 } else { 0.0 }))] }).collect::<Vec<_>>() };
+'''
+tree = '''
+panel().title(copy::TE_TITLE).meta(Prop::bind(move || SharedString::from(format!("{:.0} {}", props.values.with(|v| v.iter().sum::<f64>()), props.unit.get())))).variant(PanelVariant::Inset)
+  dropdown_menu().label(copy::TE_CUT).trigger(copy::TE_SHOW).items(split(copy::TE_CUTS)).value(Prop::bind(move || cut.get())).checked(copy::TE_CHECKED).size(Size::Small).on_change(move |i: &u32| cut.set(*i))
+  data_table().label(copy::TE_LABEL).columns(split(copy::TE_COLUMNS)).rows(Prop::bind(rows)).empty(copy::TE_EMPTY).sort(copy::TE_SORT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { TopEntitiesTableVariant::Outline => DataTableVariant::Outline, TopEntitiesTableVariant::Striped => DataTableVariant::Striped, TopEntitiesTableVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| { if let Some(at) = order().get(*i as usize) { cx.emit(TopEntitiesTableEvent::Open(*at as u32)) } })
+  bar_chart().label(copy::TE_CHART).unit(props.unit).variant(BarChartVariant::Grouped)
+    .series(Prop::bind(move || vec![props.unit.get()]))
+    .categories(Prop::bind(move || props.names.with(|n| order().into_iter().filter_map(|i| n.get(i).cloned()).collect::<Vec<_>>())))
+    .values(Prop::bind(move || vec![props.values.with(|v| order().into_iter().map(|i| v[i]).collect::<Vec<_>>())]))
+'''
+probe = 'top_entities_table().names(vec!["Acme".into(), "Nord".into()]).values(vec![10.0, 30.0]).unit("USD").on_open(move |i: &u32| said.set(format!("open {i}").into()))'
+checks = ["shows text:75.0%", "press text:1", "shows text:said:open 1"]
+demo = '''
+<TopEntitiesTable names={sample.accounts} values={sample.account_values} unit="USD" />
+<TopEntitiesTable names={sample.accounts} values={sample.account_values} unit="USD" variant="ledger" />
+'''
+
+[[component]]
+number = "1072"
+name = "GettingStartedCard"
+doc = "a card of first steps on a dashboard: the steps with what each does, the finished ones checked, and a key to put the card away."
+props = [
+  "steps: Vec<SharedString> # The steps.",
+  "descriptions: Vec<SharedString> # What each step does.",
+  "current: u32 # The step the account is on.",
+  "variant: GettingStartedCardVariant # Steps down or across.",
+]
+variants = ["Column # Steps down.", "Row # Steps across."]
+events = ["Go(u32) step # A finished step was opened again.", "Dismiss # The card was put away."]
+tree = '''
+card().title(copy::GS_TITLE).body(copy::GS_BODY).action(copy::GS_DISMISS).variant(CardVariant::Rail).on_action(move || cx.emit(GettingStartedCardEvent::Dismiss))
+  steps_nav().label(copy::GS_LABEL).steps(props.steps).descriptions(props.descriptions).current(props.current).step(copy::GS_STEP).done(copy::GS_DONE)
+    .variant(Prop::bind(move || match props.variant.get() { GettingStartedCardVariant::Column => StepsNavVariant::Column, GettingStartedCardVariant::Row => StepsNavVariant::Row }))
+    .on_change(move |i: &u32| cx.emit(GettingStartedCardEvent::Go(*i)))
+'''
+probe = 'getting_started_card().steps(vec!["Install".into(), "Invite".into()]).current(1).on_dismiss(move || said.set("dismiss".into()))'
+checks = ["press text:@^GS_DISMISS", "shows text:said:dismiss"]
+demo = '''
+<GettingStartedCard steps={sample.start_steps} descriptions={sample.start_details} current={2} />
+<GettingStartedCard steps={sample.start_steps} descriptions={sample.start_details} current={1} variant="row" />
+'''
+
+[[component]]
+number = "1073"
+name = "SystemStatusCard"
+doc = "whether the product's services are up: a lamp and state word per service, the uptime trace, and a link to the public status page."
+props = [
+  "services: Vec<SharedString> # The services.",
+  "states: Vec<u32> # Each service's state: 0 operational, 1 degraded, 2 outage, 3 maintenance.",
+  "uptime: Vec<f64> # Daily uptime percent, oldest first.",
+  "variant: SystemStatusCardVariant # A ruled or ink panel.",
+]
+variants = ["Ruled # A ruled panel.", "Ink # An ink panel."]
+events = ["Open # The status page was asked for."]
+body = '''
+let word = |s: u32| copy::SS_STATES.split(" | ").nth(s as usize).unwrap_or_default();
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.services.get().into_iter().enumerate().map(|(i, name)| { let s = props.states.with(|v| v.get(i).copied().unwrap_or(0)); stack().variant(StackVariant::Row)
+    .child(status_dot().label(word(s)).size(Size::Small).variant(match s { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline }))
+    .child(text().text(name)).child(text().text(word(s)).variant(TextVariant::Muted)) })).into_element());
+'''
+tree = '''
+panel().title(copy::SS_TITLE)
+  .meta(Prop::bind(move || SharedString::from(if props.states.with(|s| s.iter().all(|x| *x == 0)) { copy::SS_ALL_UP } else { copy::SS_ISSUES })))
+  .variant(Prop::bind(move || match props.variant.get() { SystemStatusCardVariant::Ruled => PanelVariant::Ruled, SystemStatusCardVariant::Ink => PanelVariant::Ink }))
+  rows
+  sparkline().label(copy::SS_UPTIME).values(props.uptime).unit("%").size(Size::Small)
+  link().text(copy::SS_OPEN).on_press(move || cx.emit(SystemStatusCardEvent::Open))
+'''
+probe = 'system_status_card().services(vec!["API".into()]).states(vec![1]).uptime(vec![99.9, 99.5]).on_open(move || said.set("open".into()))'
+checks = ["shows text:API", "press text:@SS_OPEN", "shows text:said:open"]
+demo = '''
+<SystemStatusCard services={sample.services} states={sample.service_states} uptime={sample.uptime} />
+<SystemStatusCard services={sample.services} states={[0, 0, 0, 0]} uptime={sample.uptime} variant="ink" />
+'''
+
+[[component]]
+number = "1074"
+name = "WidgetGrid"
+doc = "a dashboard's widgets in a grid, each a panel with its figure and trace; an edit key turns on remove keys on every panel."
+props = [
+  "titles: Vec<SharedString> # The widgets.",
+  "readings: Vec<SharedString> # Each widget's current reading.",
+  "values: Vec<Vec<f64>> # Each widget's recent values.",
+  "variant: WidgetGridVariant # Ruled, ink or inset panels.",
+]
+variants = ["Ruled # Ruled panels.", "Ink # Ink panels.", "Inset # Inset panels."]
+events = ["Edit(bool) on # Editing was turned on or off.", "Remove(u32) widget # A widget was removed."]
+body = '''
+let editing = signal(false);
+let gone = signal(Vec::<u32>::new());
+let grid = dynamic(move || stack().variant(StackVariant::Grid).columns(2).children(props.titles.get().into_iter().enumerate().filter(|(i, _)| !gone.get().contains(&(*i as u32))).map(|(i, title)| panel().title(title.clone())
+    .meta(props.readings.with(|r| r.get(i).cloned().unwrap_or_default()))
+    .variant(match props.variant.get() { WidgetGridVariant::Ruled => PanelVariant::Ruled, WidgetGridVariant::Ink => PanelVariant::Ink, WidgetGridVariant::Inset => PanelVariant::Inset })
+    .child(sparkline().label(title.clone()).values(props.values.with(|v| v.get(i).cloned().unwrap_or_default())).size(Size::Small))
+    .children(editing.get().then(|| icon_button().glyph(IconGlyph::Close).label(SharedString::from(copy::WG_REMOVE.replace("{name}", &title))).variant(IconButtonVariant::Quiet).size(Size::Small)
+        .on_press(move || { gone.update(|g| g.push(i as u32)); cx.emit(WidgetGridEvent::Remove(i as u32)) }))))).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  toggle_button().label(copy::WG_EDIT).pressed(Prop::bind(move || editing.get())).size(Size::Small).on_change(move |v: &bool| { editing.set(*v); cx.emit(WidgetGridEvent::Edit(*v)) })
+  grid
+'''
+probe = 'widget_grid().titles(vec!["MRR".into(), "Churn".into()]).readings(vec!["48k".into(), "2%".into()]).values(vec![vec![1.0, 2.0], vec![3.0, 1.0]]).on_edit(move |v: &bool| said.set(format!("edit {v}").into()))'
+checks = ["press text:@^WG_EDIT", "shows text:said:edit true"]
+demo = '''
+<WidgetGrid titles={sample.metrics} readings={sample.metric_values} values={sample.widget_values} />
+<WidgetGrid titles={sample.metrics} readings={sample.metric_values} values={sample.widget_values} variant="inset" />
+'''
+
+[[component]]
+number = "1075"
+name = "WidgetLibrary"
+doc = "the widgets that can be added to a dashboard: views by kind with how many of each, and a list of widgets with what each shows; choosing one adds it."
+props = [
+  "names: Vec<SharedString> # The widgets.",
+  "descriptions: Vec<SharedString> # What each widget shows.",
+  "kinds: Vec<u32> # Each widget's kind: 0 chart, 1 table, 2 text.",
+  "variant: WidgetLibraryVariant # Plain or numbered rows.",
+]
+variants = ["Rows # Plain rows.", "Index # Numbered rows."]
+events = ["Add(u32) widget # A widget was chosen to add."]
+body = '''
+let view = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let keep = move || props.kinds.with(|k| k.iter().enumerate().filter(|(_, x)| view.get() == 0 || **x + 1 == view.get()).map(|(i, _)| i).collect::<Vec<_>>());
+let counts = move || props.kinds.with(|k| (0..4u32).map(|v| SharedString::from(k.iter().filter(|x| v == 0 || **x + 1 == v).count().to_string())).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_nav().label(copy::WL_KINDS_LABEL).items(split(copy::WL_KINDS)).counts(Prop::bind(counts)).current(Prop::bind(move || view.get())).size(Size::Small).on_change(move |i: &u32| view.set(*i))
+  list().label(copy::WL_LABEL).empty(copy::WL_EMPTY)
+    .items(Prop::bind(move || props.names.with(|n| keep().into_iter().filter_map(|i| n.get(i).cloned()).collect::<Vec<_>>())))
+    .descriptions(Prop::bind(move || props.descriptions.with(|d| keep().into_iter().map(|i| d.get(i).cloned().unwrap_or_default()).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { WidgetLibraryVariant::Rows => ListVariant::Rows, WidgetLibraryVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(WidgetLibraryEvent::Add(*at as u32)) } })
+'''
+probe = 'widget_library().names(vec!["Line chart".into(), "Funnel".into()]).kinds(vec![0, 0]).on_add(move |i: &u32| said.set(format!("add {i}").into()))'
+checks = ["press text:FUNNEL", "shows text:said:add 1"]
+demo = '''
+<WidgetLibrary names={sample.widgets} descriptions={sample.widget_details} kinds={sample.widget_kinds} />
+<WidgetLibrary names={sample.widgets} descriptions={sample.widget_details} kinds={sample.widget_kinds} variant="index" />
+'''
+
+[[component]]
+number = "1076"
+name = "SavedViews"
+doc = "named filters kept for later: the saved views to switch between, each with its owner, and a name field to save what is on screen as another."
+props = [
+  "names: Vec<SharedString> # The saved views.",
+  "owners: Vec<SharedString> # Who saved each.",
+  "current: u32 # The view on show.",
+  "variant: SavedViewsVariant # An outlined or quiet list.",
+]
+variants = ["Outline # An outlined list.", "Quiet # A quiet list."]
+events = ["Open(u32) view # A view was chosen.", "Save(String) name # The screen was saved as a view."]
+body = '''
+let name = signal(String::new());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  list_box().label(copy::SV_LABEL)
+    .items(Prop::bind(move || props.names.with(|n| props.owners.with(|o| n.iter().enumerate().map(|(i, x)| SelectItem::new(i.to_string(), SharedString::from(format!("{x} · {}", o.get(i).cloned().unwrap_or_default())))).collect::<Vec<_>>()))))
+    .value(Prop::bind(move || Some(SharedString::from(props.current.get().to_string()))))
+    .variant(Prop::bind(move || match props.variant.get() { SavedViewsVariant::Outline => ListBoxVariant::Outline, SavedViewsVariant::Quiet => ListBoxVariant::Quiet }))
+    .on_change(move |v: &String| { if let Ok(i) = v.parse() { cx.emit(SavedViewsEvent::Open(i)) } })
+  stack().variant(StackVariant::Row)
+    text_field().label(copy::SV_NAME).placeholder(copy::SV_NAME_HINT).size(Size::Small).on_change(move |v: &String| name.set(v.clone()))
+    button().label(copy::SV_SAVE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(SavedViewsEvent::Save(name.get())))
+'''
+probe = 'saved_views().names(vec!["Q4 pipeline".into(), "Churned".into()]).owners(vec!["Ana".into(), "Ben".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into()))'
+checks = ["press text:CHURNED · BEN", "shows text:said:open 1"]
+demo = '''
+<SavedViews names={sample.views} owners={sample.view_owners} current={0} />
+<SavedViews names={sample.views} owners={sample.view_owners} current={1} variant="quiet" />
+'''
+
+[[component]]
+number = "1077"
+name = "ReportBuilder"
+doc = "building a report: the field to group by, the figures to show as chips, the rules rows must meet, and a bar preview beside them."
+props = [
+  "fields: Vec<SharedString> # The fields to group and filter by.",
+  "metrics: Vec<SharedString> # The figures that can be shown.",
+  "ticks: Vec<SharedString> # The preview's groups.",
+  "values: Vec<Vec<f64>> # The preview: each figure's value per group.",
+  "variant: ReportBuilderVariant # Grouped or stacked bars.",
+]
+variants = ["Grouped # Grouped bars.", "Stacked # Stacked bars."]
+events = ["Save(u32, Vec<String>, String) group, figures, rules # The report was saved."]
+body = '''
+let group = signal(None::<SharedString>);
+let picked = signal(Vec::<String>::new());
+let rules = signal(String::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let shown = move || props.metrics.with(|m| m.iter().enumerate().filter(|(_, x)| picked.get().iter().any(|p| p.as_str() == x.as_ref())).map(|(i, _)| i).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  stack().variant(StackVariant::Column)
+    select().label(copy::RB_GROUP).items(Prop::bind(move || props.fields.get().into_iter().enumerate().map(|(i, f)| SelectItem::new(i.to_string(), f)).collect::<Vec<_>>())).value(Prop::bind(move || group.get())).placeholder(copy::RB_PICK).size(Size::Small)
+      .on_change(move |v: &String| group.set(Some(v.clone().into())))
+    chip_select().label(copy::RB_METRICS).items(props.metrics).value(Prop::bind(move || picked.get().into_iter().map(SharedString::from).collect::<Vec<_>>())).size(Size::Small).on_change(move |v: &Vec<String>| picked.set(v.clone()))
+    query_builder().title(copy::RB_RULES).fields(props.fields).operators(split(copy::RB_OPERATORS)).placeholder(copy::RB_VALUE).combinators(split(copy::RB_JOINS)).add(copy::RB_ADD).remove(copy::RB_REMOVE).preview(copy::RB_QUERY)
+      .on_change(move |v: &String| rules.set(v.clone()))
+    button().label(copy::RB_SAVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(ReportBuilderEvent::Save(group.get().and_then(|g| g.parse().ok()).unwrap_or(0), picked.get(), rules.get())))
+  bar_chart().label(copy::RB_PREVIEW).categories(props.ticks)
+    .series(Prop::bind(move || props.metrics.with(|m| shown().into_iter().filter_map(|i| m.get(i).cloned()).collect::<Vec<_>>())))
+    .values(Prop::bind(move || props.values.with(|v| shown().into_iter().filter_map(|i| v.get(i).cloned()).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { ReportBuilderVariant::Grouped => BarChartVariant::Grouped, ReportBuilderVariant::Stacked => BarChartVariant::Stacked }))
+'''
+probe = 'scroll().h(px(700.0)).child(report_builder().fields(vec!["Plan".into()]).metrics(vec!["MRR".into(), "Seats".into()]).on_save(move |_e: &ely_saas::ReportBuilderEvent| said.set("save".into())))'
+checks = ["press text:@^RB_SAVE", "shows text:said:save"]
+demo = '''
+<ReportBuilder fields={sample.report_fields} metrics={sample.metrics} ticks={sample.plans} values={sample.report_values} />
+<ReportBuilder fields={sample.report_fields} metrics={sample.metrics} ticks={sample.plans} values={sample.report_values} variant="stacked" />
+'''
+
+[[component]]
+number = "1078"
+name = "ScheduledReports"
+doc = "reports sent on a schedule: a table of each with its cadence, recipients and next run, and a row of fields to schedule another."
+props = [
+  "names: Vec<SharedString> # The scheduled reports.",
+  "cadences: Vec<u32> # Each one's cadence: 0 daily, 1 weekly, 2 monthly.",
+  "recipients: Vec<u32> # How many people get each.",
+  "next: Vec<SharedString> # When each runs next.",
+  "variant: ScheduledReportsVariant # Outlined, striped or ledger table.",
+]
+variants = ["Outline # Outlined.", "Striped # Striped.", "Ledger # A ledger."]
+events = ["Open(u32) report # A report's row was chosen.", "Schedule(u32, Vec<String>, String) cadence, emails, time # Another schedule was asked for."]
+body = '''
+let cadence = signal(1u32);
+let emails = signal(Vec::<SharedString>::new());
+let at = signal(String::from("09:00"));
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rows = move || props.names.with(|n| n.iter().enumerate().map(|(i, name)| vec![name.clone(),
+    SharedString::from(copy::SR_CADENCES.split(" | ").nth(props.cadences.with(|c| c.get(i).copied().unwrap_or(0)) as usize).unwrap_or_default()),
+    SharedString::from(props.recipients.with(|r| r.get(i).copied().unwrap_or(0)).to_string()),
+    props.next.with(|x| x.get(i).cloned().unwrap_or_default())]).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  data_table().label(copy::SR_LABEL).columns(split(copy::SR_COLUMNS)).rows(Prop::bind(rows)).empty(copy::SR_EMPTY).sort(copy::SR_SORT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ScheduledReportsVariant::Outline => DataTableVariant::Outline, ScheduledReportsVariant::Striped => DataTableVariant::Striped, ScheduledReportsVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(ScheduledReportsEvent::Open(*i)))
+  stack().variant(StackVariant::Row)
+    segmented_control().label(copy::SR_EVERY).items(split(copy::SR_CADENCES)).value(Prop::bind(move || cadence.get())).size(Size::Small).on_change(move |i: &u32| cadence.set(*i))
+    time_picker().label(copy::SR_AT).value(Prop::bind(move || SharedString::from(at.get()))).size(Size::Small).on_change(move |v: &String| at.set(v.clone()))
+  tag_input().label(copy::SR_TO).tags(Prop::bind(move || emails.get())).add(copy::SR_ADD).placeholder(copy::SR_EMAIL).remove(copy::SR_REMOVE).size(Size::Small)
+    .on_add(move |v: &String| emails.update(|e| e.push(v.clone().into()))).on_remove(move |i: &u32| emails.update(|e| { if (*i as usize) < e.len() { e.remove(*i as usize); } }))
+  button().label(copy::SR_SCHEDULE).variant(ButtonVariant::Primary).size(Size::Small)
+    .on_press(move || cx.emit(ScheduledReportsEvent::Schedule(cadence.get(), emails.get().iter().map(|s| s.to_string()).collect(), at.get())))
+'''
+probe = 'scroll().h(px(700.0)).child(scheduled_reports().names(vec!["Weekly revenue".into()]).cadences(vec![1]).recipients(vec![3]).next(vec!["Mon 09:00".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:Weekly revenue", "shows text:said:open 0"]
+demo = '''
+<ScheduledReports names={sample.reports} cadences={sample.report_cadences} recipients={sample.report_recipients} next={sample.report_next} />
+<ScheduledReports names={sample.reports} cadences={sample.report_cadences} recipients={sample.report_recipients} next={sample.report_next} variant="striped" />
+'''
+
+[[component]]
+number = "1079"
+name = "CohortTable"
+doc = "retention by cohort: the share of each signup cohort still active period by period as shaded cells, measured by users or revenue, with the average after the first period."
+props = [
+  "cohorts: Vec<SharedString> # The signup cohorts.",
+  "periods: Vec<SharedString> # The periods after signup.",
+  "users: Vec<Vec<f64>> # Each cohort's share of users still active per period.",
+  "revenue: Vec<Vec<f64>> # Each cohort's share of revenue kept per period.",
+  "variant: CohortTableVariant # Filled cells or dots.",
+]
+variants = ["Cells # Filled cells.", "Dots # Dots."]
+events = ["Metric(u32) metric # Users (0) or revenue (1) was chosen.", "Select(u32) cohort # A cohort was chosen."]
+body = '''
+let metric = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let grid = move || if metric.get() == 0 { props.users.get() } else { props.revenue.get() };
+let mean = move || { let g = grid(); let v = g.iter().filter_map(|r| r.get(1).copied()).collect::<Vec<_>>(); if v.is_empty() { 0.0 } else { v.iter().sum::<f64>() / v.len() as f64 } };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    segmented_control().label(copy::CT_METRIC).items(split(copy::CT_METRICS)).value(Prop::bind(move || metric.get())).size(Size::Small).on_change(move |i: &u32| { metric.set(*i); cx.emit(CohortTableEvent::Metric(*i)) })
+    kpi_strip().label(copy::CT_SUMMARY).items(split(copy::CT_ITEMS)).values(Prop::bind(move || vec![SharedString::from(props.cohorts.with(|c| c.len()).to_string()), SharedString::from(format!("{:.1}%", mean()))]))
+  heatmap().label(copy::CT_LABEL).rows(props.cohorts).columns(props.periods).values(Prop::bind(grid)).legend(split(copy::CT_LEGEND))
+    .variant(Prop::bind(move || match props.variant.get() { CohortTableVariant::Cells => HeatmapVariant::Cells, CohortTableVariant::Dots => HeatmapVariant::Dots }))
+    .on_select(move |i: &u32| cx.emit(CohortTableEvent::Select(*i)))
+'''
+probe = 'cohort_table().cohorts(vec!["Jan".into()]).periods(vec!["M0".into(), "M1".into()]).users(vec![vec![100.0, 42.0]]).revenue(vec![vec![100.0, 61.0]]).on_metric(move |i: &u32| said.set(format!("metric {i}").into()))'
+checks = ["shows text:42.0%", "press text:@^CT_METRICS#1", "shows text:said:metric 1", "shows text:61.0%"]
+demo = '''
+<CohortTable cohorts={sample.cohorts} periods={sample.cohort_periods} users={sample.cohort_users} revenue={sample.cohort_revenue} />
+<CohortTable cohorts={sample.cohorts} periods={sample.cohort_periods} users={sample.cohort_users} revenue={sample.cohort_revenue} variant="dots" />
+'''
+
+[[component]]
+number = "1080"
+name = "FunnelPanel"
+doc = "a conversion funnel on a panel: the stages narrowing with their counts, the overall rate in the header, and the rate from each stage to the next listed below, split by segment."
+props = [
+  "stages: Vec<SharedString> # The stages, first to last.",
+  "values: Vec<f64> # How many reached each stage.",
+  "unit: SharedString # What is counted.",
+  "variant: FunnelPanelVariant # A centered funnel or steps.",
+]
+variants = ["Centered # A centered funnel.", "Steps # Steps."]
+events = ["Segment(u32) segment # Another segment was chosen."]
+body = '''
+let segment = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rate = |a: f64, b: f64| SharedString::from(format!("{:.1}%", if a > 0.0 { b / a * 100.0 } else { 0.0 }));
+'''
+tree = '''
+panel().title(copy::FN_TITLE).variant(PanelVariant::Ruled)
+  .meta(Prop::bind(move || props.values.with(|v| rate(v.first().copied().unwrap_or(0.0), v.last().copied().unwrap_or(0.0)))))
+  segmented_control().label(copy::FN_SEGMENT).items(split(copy::FN_SEGMENTS)).value(Prop::bind(move || segment.get())).size(Size::Small)
+    .on_change(move |i: &u32| { segment.set(*i); cx.emit(FunnelPanelEvent::Segment(*i)) })
+  funnel_chart().label(copy::FN_CHART).stages(props.stages).values(props.values).unit(props.unit)
+    .variant(Prop::bind(move || match props.variant.get() { FunnelPanelVariant::Centered => FunnelChartVariant::Centered, FunnelPanelVariant::Steps => FunnelChartVariant::Steps }))
+  description_list().title(copy::FN_STEPS).variant(DescriptionListVariant::Rows)
+    .terms(Prop::bind(move || props.stages.with(|s| s.iter().skip(1).cloned().collect::<Vec<_>>())))
+    .details(Prop::bind(move || props.values.with(|v| v.windows(2).map(|w| rate(w[0], w[1])).collect::<Vec<_>>())))
+'''
+probe = 'funnel_panel().stages(vec!["Visit".into(), "Sign up".into()]).values(vec![200.0, 50.0]).unit("people").on_segment(move |i: &u32| said.set(format!("segment {i}").into()))'
+checks = ["shows text:25.0%", "press text:@^FN_SEGMENTS#1", "shows text:said:segment 1"]
+demo = '''
+<FunnelPanel stages={sample.funnel_stages} values={sample.funnel_values} unit={sample.funnel_unit} />
+<FunnelPanel stages={sample.funnel_stages} values={sample.funnel_values} unit={sample.funnel_unit} variant="steps" />
+'''
+
+[[component]]
+number = "1081"
+name = "GeoDistribution"
+doc = "where users are: countries as tiles sized by their count, or the same as a ranked table, switched by a strip."
+props = [
+  "regions: Vec<SharedString> # The countries or regions.",
+  "values: Vec<f64> # Each one's count.",
+  "unit: SharedString # What is counted.",
+  "variant: GeoDistributionVariant # Filled or outlined tiles.",
+]
+variants = ["Tiles # Filled tiles.", "Outline # Outlined tiles."]
+events = ["Select(u32) region # A region's row was chosen."]
+body = '''
+let view = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let order = move || { let v = props.values.get(); let mut o = (0..v.len()).collect::<Vec<_>>(); o.sort_by(|a, b| v[*b].total_cmp(&v[*a])); o };
+let body = dynamic(move || if view.get() == 0 {
+    treemap().label(copy::GD_LABEL).items(props.regions.get()).values(props.values.get()).unit(props.unit.get())
+        .variant(match props.variant.get() { GeoDistributionVariant::Tiles => TreemapVariant::Tiles, GeoDistributionVariant::Outline => TreemapVariant::Outline }).into_element()
+} else {
+    data_table().label(copy::GD_LABEL).columns(split(copy::GD_COLUMNS)).empty(copy::GD_EMPTY).sort(copy::GD_SORT).size(Size::Small)
+        .rows(order().into_iter().map(|i| vec![props.regions.with(|r| r.get(i).cloned().unwrap_or_default()), SharedString::from(format!("{:.0} {}", props.values.with(|v| v[i]), props.unit.get()))]).collect::<Vec<_>>())
+        .on_select(move |i: &u32| { if let Some(at) = order().get(*i as usize) { cx.emit(GeoDistributionEvent::Select(*at as u32)) } }).into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::GD_VIEW).items(split(copy::GD_VIEWS)).value(Prop::bind(move || view.get())).size(Size::Small).on_change(move |i: &u32| view.set(*i))
+  body
+'''
+probe = 'geo_distribution().regions(vec!["Norway".into(), "Japan".into()]).values(vec![40.0, 90.0]).unit("users").on_select(move |i: &u32| said.set(format!("region {i}").into()))'
+checks = ["press text:@^GD_VIEWS#1", "press text:Japan", "shows text:said:region 1"]
+demo = '''
+<GeoDistribution regions={sample.regions} values={sample.region_values} unit={sample.funnel_unit} />
+<GeoDistribution regions={sample.regions} values={sample.region_values} unit={sample.funnel_unit} variant="outline" />
+'''
+
+[[component]]
+number = "1082"
+name = "AnnotationMarker"
+doc = "notes pinned to a chart: the trace, the notes on a timeline under it at their points, and a row to pin another note to a point."
+props = [
+  "series: Vec<SharedString> # The series names.",
+  "values: Vec<Vec<f64>> # Each series' values.",
+  "ticks: Vec<SharedString> # The points along the bottom.",
+  "notes: Vec<SharedString> # The notes.",
+  "at: Vec<u32> # The point each note is pinned to.",
+  "variant: AnnotationMarkerVariant # A rail or ledger timeline.",
+]
+variants = ["Rail # A rail.", "Ledger # A ledger."]
+events = ["Select(u32) note # A note was chosen.", "Add(u32, String) point, note # A note was pinned."]
+body = '''
+let point = signal(None::<SharedString>);
+let note = signal(String::new());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  line_chart().label(copy::AM_CHART).series(props.series).values(props.values).ticks(props.ticks)
+  timeline().label(copy::AM_NOTES).events(props.notes).now(copy::AM_LATEST)
+    .times(Prop::bind(move || props.at.with(|a| props.ticks.with(|t| a.iter().map(|i| t.get(*i as usize).cloned().unwrap_or_default()).collect::<Vec<_>>()))))
+    .current(Prop::bind(move || props.notes.with(|n| n.len().saturating_sub(1) as u32)))
+    .variant(Prop::bind(move || match props.variant.get() { AnnotationMarkerVariant::Rail => TimelineVariant::Rail, AnnotationMarkerVariant::Ledger => TimelineVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(AnnotationMarkerEvent::Select(*i)))
+  stack().variant(StackVariant::Row)
+    select().label(copy::AM_POINT).items(Prop::bind(move || props.ticks.get().into_iter().enumerate().map(|(i, t)| SelectItem::new(i.to_string(), t)).collect::<Vec<_>>())).value(Prop::bind(move || point.get())).placeholder(copy::AM_PICK).size(Size::Small)
+      .on_change(move |v: &String| point.set(Some(v.clone().into())))
+    text_field().label(copy::AM_NOTE).placeholder(copy::AM_NOTE_HINT).size(Size::Small).on_change(move |v: &String| note.set(v.clone()))
+    button().label(copy::AM_ADD).variant(ButtonVariant::Primary).size(Size::Small)
+      .on_press(move || cx.emit(AnnotationMarkerEvent::Add(point.get().and_then(|p| p.parse().ok()).unwrap_or(0), note.get())))
+'''
+probe = 'scroll().h(px(700.0)).child(annotation_marker().series(vec!["MRR".into()]).values(vec![vec![1.0, 2.0]]).ticks(vec!["Mon".into(), "Tue".into()]).notes(vec!["Launch".into()]).at(vec![1]).on_select(move |i: &u32| said.set(format!("note {i}").into())))'
+checks = ["press text:LAUNCH", "shows text:said:note 0"]
+demo = '''
+<AnnotationMarker series={sample.trend_series} values={sample.trend_values} ticks={sample.days} notes={sample.notes} at={sample.note_at} />
+<AnnotationMarker series={sample.trend_series} values={sample.trend_values} ticks={sample.days} notes={sample.notes} at={sample.note_at} variant="ledger" />
+'''

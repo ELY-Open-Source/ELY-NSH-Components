@@ -1,0 +1,680 @@
+# SaaS 后台 · 用户与权限 1083–1101
+
+[[component]]
+number = "1083"
+name = "MembersTable"
+doc = "the people in a workspace: a search and a role filter over a table of name, email, role and last activity, with a key to invite more."
+props = [
+  "names: Vec<SharedString> # The members.",
+  "emails: Vec<SharedString> # Each member's email.",
+  "roles: Vec<u32> # Each member's role: 0 owner, 1 admin, 2 member, 3 guest.",
+  "active: Vec<SharedString> # When each was last active.",
+  "variant: MembersTableVariant # Outlined, striped or ledger table.",
+]
+variants = ["Outline # Outlined.", "Striped # Striped.", "Ledger # A ledger."]
+events = ["Open(u32) member # A member's row was chosen.", "Invite # Inviting people was asked for."]
+body = '''
+let query = signal(String::new());
+let role = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let keep = move || { let q = query.get().to_lowercase(); props.names.with(|n| n.iter().enumerate().filter(|(i, x)| (x.to_lowercase().contains(&q) || props.emails.with(|e| e.get(*i).is_some_and(|m| m.to_lowercase().contains(&q)))) && (role.get() == 0 || props.roles.with(|r| r.get(*i).copied()) == Some(role.get() - 1))).map(|(i, _)| i).collect::<Vec<_>>()) };
+let rows = move || keep().into_iter().map(|i| vec![props.names.with(|n| n[i].clone()), props.emails.with(|e| e.get(i).cloned().unwrap_or_default()),
+    SharedString::from(copy::MB_ROLES.split(" | ").nth(props.roles.with(|r| r.get(i).copied().unwrap_or(2)) as usize + 1).unwrap_or_default()), props.active.with(|a| a.get(i).cloned().unwrap_or_default())]).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    search_field().label(copy::MB_SEARCH).placeholder(copy::MB_FIND).clear(copy::MB_CLEAR).size(Size::Small).on_change(move |v: &String| query.set(v.clone()))
+    segmented_control().label(copy::MB_ROLE).items(split(copy::MB_ROLES)).value(Prop::bind(move || role.get())).size(Size::Small).on_change(move |i: &u32| role.set(*i))
+    button().label(copy::MB_INVITE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(MembersTableEvent::Invite))
+  data_table().label(copy::MB_LABEL).columns(split(copy::MB_COLUMNS)).rows(Prop::bind(rows)).empty(copy::MB_EMPTY).sort(copy::MB_SORT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { MembersTableVariant::Outline => DataTableVariant::Outline, MembersTableVariant::Striped => DataTableVariant::Striped, MembersTableVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(MembersTableEvent::Open(*at as u32)) } })
+'''
+probe = 'scroll().h(px(700.0)).child(members_table().names(vec!["Ana Berg".into(), "Ben Lund".into()]).emails(vec!["ana@nord.io".into(), "ben@nord.io".into()]).roles(vec![0, 3]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:@^MB_ROLES#4", "press text:Ben Lund", "shows text:said:open 1"]
+demo = '''
+<MembersTable names={sample.people} emails={sample.emails} roles={sample.member_roles} active={sample.last_active} />
+<MembersTable names={sample.people} emails={sample.emails} roles={sample.member_roles} active={sample.last_active} variant="striped" />
+'''
+
+[[component]]
+number = "1084"
+name = "InviteMembersDialog"
+doc = "inviting people by email with a role each, and a note of how many paid seats are left before the invites go out."
+props = [
+  "open: bool # Shown while true.",
+  "seats: u32 # Paid seats still free.",
+  "variant: InviteMembersDialogVariant # A dialog or inline panel.",
+]
+variants = ["Dialog # A dialog.", "Inline # An inline panel."]
+events = ["Send(String, u32) emails, role # The invites were sent.", "Cancel # The dialog was closed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  invite_dialog().title(copy::IM_TITLE).open(props.open).labels(split(copy::IM_WORDS))
+    .body(Prop::bind(move || SharedString::from(copy::IM_BODY.replace("{n}", &props.seats.get().to_string()))))
+    .variant(Prop::bind(move || match props.variant.get() { InviteMembersDialogVariant::Dialog => InviteDialogVariant::Dialog, InviteMembersDialogVariant::Inline => InviteDialogVariant::Inline }))
+    .on_send(move |e: &InviteDialogEvent| if let InviteDialogEvent::Send(emails, role) = e { cx.emit(InviteMembersDialogEvent::Send(emails.clone(), *role)) })
+    .on_cancel(move || cx.emit(InviteMembersDialogEvent::Cancel))
+'''
+probe = 'invite_members_dialog().open(true).seats(3).variant(ely_saas::InviteMembersDialogVariant::Inline).on_cancel(move || said.set("cancel".into()))'
+checks = ["shows text:@^IM_WORDS#5"]
+demo = '''
+<InviteMembersDialog open={false} seats={4} variant="inline" />
+<InviteMembersDialog open={false} seats={0} variant="inline" />
+'''
+
+[[component]]
+number = "1085"
+name = "RoleEditor"
+doc = "one role's definition: its name edited in place, what it is for, and the permissions it grants ticked by area, saved with a key."
+props = [
+  "name: SharedString # The role's name.",
+  "permissions: Vec<SharedString> # Every permission.",
+  "areas: Vec<SharedString> # The area each permission belongs to.",
+  "granted: Vec<u32> # The permissions it grants.",
+  "variant: RoleEditorVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Save(String, String, Vec<u32>) name, purpose, granted # The role was saved."]
+body = '''
+let name = signal(None::<String>);
+let purpose = signal(String::new());
+let ticked = signal(None::<Vec<u32>>);
+let granted = move || ticked.get().unwrap_or_else(|| props.granted.get());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  inline_edit().value(props.name).label(copy::RE_NAME).placeholder(copy::RE_NAME_HINT).variant(InlineEditVariant::Title).on_commit(move |v: &String| name.set(Some(v.clone())))
+  text_area().label(copy::RE_PURPOSE).placeholder(copy::RE_PURPOSE_HINT).max(160).on_change(move |v: &String| purpose.set(v.clone()))
+  checkbox_group().label(copy::RE_GRANTS).items(props.permissions).hints(props.areas).size(Size::Small)
+    .value(Prop::bind(move || props.permissions.with(|p| granted().into_iter().filter_map(|i| p.get(i as usize).cloned()).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { RoleEditorVariant::List => CheckboxGroupVariant::List, RoleEditorVariant::Card => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| ticked.set(Some(props.permissions.with(|p| p.iter().enumerate().filter(|(_, x)| v.iter().any(|s| s.as_str() == x.as_ref())).map(|(i, _)| i as u32).collect()))))
+  button().label(copy::RE_SAVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(RoleEditorEvent::Save(name.get().unwrap_or_else(|| props.name.get().to_string()), purpose.get(), granted())))
+'''
+probe = 'scroll().h(px(700.0)).child(role_editor().name("Editor").permissions(vec!["Edit pages".into(), "Delete pages".into()]).granted(vec![0]).on_save(move |e: &ely_saas::RoleEditorEvent| { let ely_saas::RoleEditorEvent::Save(n, _, g) = e; said.set(format!("{n} {g:?}").into()) }))'
+checks = ["press label:Delete pages", "press text:@^RE_SAVE", "shows text:said:Editor [0, 1]"]
+demo = '''
+<RoleEditor name={sample.roles[1]} permissions={sample.permissions} areas={sample.permission_areas} granted={[0, 1, 3]} />
+<RoleEditor name={sample.roles[2]} permissions={sample.permissions} areas={sample.permission_areas} granted={[0]} variant="card" />
+'''
+
+[[component]]
+number = "1086"
+name = "PermissionMatrix"
+doc = "which role may do what: permissions down the side, roles across the top, and a tick box where each meets, all changed in place."
+props = [
+  "roles: Vec<SharedString> # The roles, one column each.",
+  "permissions: Vec<SharedString> # The permissions, one row each.",
+  "grants: Vec<Vec<u32>> # The roles each permission is granted to.",
+  "variant: PermissionMatrixVariant # Plain rows or ruled rows.",
+]
+variants = ["Plain # Plain rows.", "Ruled # Ruled rows."]
+events = ["Toggle(u32, u32, bool) permission, role, granted # A box was ticked or cleared."]
+body = '''
+let changed = signal(Vec::<(u32, u32, bool)>::new());
+let has = move |p: u32, r: u32| changed.get().iter().rev().find(|(a, b, _)| *a == p && *b == r).map(|(_, _, on)| *on).unwrap_or_else(|| props.grants.with(|g| g.get(p as usize).is_some_and(|x| x.contains(&r))));
+let grid = dynamic(move || stack().variant(StackVariant::Column)
+    .child(stack().variant(StackVariant::Row).child(silkscreen_label().text(copy::PM_CORNER).variant(SilkscreenLabelVariant::Rule)).children(props.roles.get().into_iter().map(|r| silkscreen_label().text(r).variant(SilkscreenLabelVariant::Boxed))))
+    .children(props.permissions.get().into_iter().enumerate().map(|(p, name)| stack().variant(StackVariant::Row)
+        .child(text().text(name.clone()).variant(match props.variant.get() { PermissionMatrixVariant::Plain => TextVariant::Body, PermissionMatrixVariant::Ruled => TextVariant::Card }))
+        .children(props.roles.get().into_iter().enumerate().map(move |(r, role)| checkbox().label(SharedString::from(copy::PM_CELL.replace("{permission}", &name).replace("{role}", &role))).checked(has(p as u32, r as u32)).size(Size::Small)
+            .on_change(move |v: &bool| { changed.update(|c| c.push((p as u32, r as u32, *v))); cx.emit(PermissionMatrixEvent::Toggle(p as u32, r as u32, *v)) })))))
+    .into_element());
+'''
+tree = '''
+panel().title(copy::PM_TITLE).variant(PanelVariant::Ruled)
+  grid
+'''
+probe = 'permission_matrix().roles(vec!["Admin".into(), "Member".into()]).permissions(vec!["Billing".into()]).grants(vec![vec![0]]).on_toggle(move |e: &ely_saas::PermissionMatrixEvent| { let ely_saas::PermissionMatrixEvent::Toggle(p, r, on) = e; said.set(format!("{p} {r} {on}").into()) })'
+checks = ["shows text:Billing", "press text:BILLING FOR MEMBER", "shows text:said:0 1 true"]
+demo = '''
+<PermissionMatrix roles={sample.roles} permissions={sample.permissions} grants={sample.grants} />
+<PermissionMatrix roles={sample.roles} permissions={sample.permissions} grants={sample.grants} variant="ruled" />
+'''
+
+[[component]]
+number = "1087"
+name = "TeamList"
+doc = "the teams in a workspace: a search over teams listed with their member count and lead, and a key to start a new team."
+props = [
+  "teams: Vec<SharedString> # The teams.",
+  "sizes: Vec<u32> # How many people each has.",
+  "leads: Vec<SharedString> # Who leads each.",
+  "variant: TeamListVariant # Plain or numbered rows.",
+]
+variants = ["Rows # Plain rows.", "Index # Numbered rows."]
+events = ["Open(u32) team # A team was chosen.", "Create # A new team was asked for."]
+body = '''
+let query = signal(String::new());
+let keep = move || { let q = query.get().to_lowercase(); props.teams.with(|t| t.iter().enumerate().filter(|(_, x)| x.to_lowercase().contains(&q)).map(|(i, _)| i).collect::<Vec<_>>()) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    search_field().label(copy::TL_SEARCH).placeholder(copy::TL_FIND).clear(copy::TL_CLEAR).size(Size::Small).on_change(move |v: &String| query.set(v.clone()))
+    icon_button().glyph(IconGlyph::Plus).label(copy::TL_NEW).variant(IconButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(TeamListEvent::Create))
+  list().label(copy::TL_LABEL).empty(copy::TL_EMPTY).size(Size::Small)
+    .items(Prop::bind(move || props.teams.with(|t| keep().into_iter().filter_map(|i| t.get(i).cloned()).collect::<Vec<_>>())))
+    .descriptions(Prop::bind(move || keep().into_iter().map(|i| SharedString::from(copy::TL_DETAIL.replace("{n}", &props.sizes.with(|s| s.get(i).copied().unwrap_or(0)).to_string()).replace("{lead}", &props.leads.with(|l| l.get(i).cloned().unwrap_or_default())))).collect::<Vec<_>>()))
+    .variant(Prop::bind(move || match props.variant.get() { TeamListVariant::Rows => ListVariant::Rows, TeamListVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(TeamListEvent::Open(*at as u32)) } })
+'''
+probe = 'team_list().teams(vec!["Design".into(), "Growth".into()]).sizes(vec![4, 7]).leads(vec!["Ana".into(), "Ben".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into()))'
+checks = ["press text:GROWTH", "shows text:said:open 1"]
+demo = '''
+<TeamList teams={sample.teams} sizes={sample.team_counts} leads={sample.people} />
+<TeamList teams={sample.teams} sizes={sample.team_counts} leads={sample.people} variant="index" />
+'''
+
+[[component]]
+number = "1088"
+name = "TeamDetail"
+doc = "one team: its name and size, then tabs for the people with their presence, the projects it owns, and its settings with a key to leave."
+props = [
+  "name: SharedString # The team.",
+  "members: Vec<SharedString> # Its people.",
+  "statuses: Vec<u32> # Each person's presence: 0 online, 1 away, 2 busy, 3 offline.",
+  "projects: Vec<SharedString> # The projects it owns.",
+  "variant: TeamDetailVariant # Underlined or folder tabs.",
+]
+variants = ["Underline # Underlined tabs.", "Folder # Folder tabs."]
+events = ["Tab(u32) tab # Another tab was chosen.", "Leave # Leaving the team was asked for."]
+body = '''
+let tab = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let pane = dynamic(move || match tab.get() {
+    0 => presence_avatars().label(copy::TD_PEOPLE).names(props.members.get()).statuses(props.statuses.get()).labels(split(copy::TD_PRESENCE)).max(12).variant(PresenceAvatarsVariant::Roster).into_element(),
+    1 => list().label(copy::TD_PROJECTS).items(props.projects.get()).empty(copy::TD_NO_PROJECTS).size(Size::Small).into_element(),
+    _ => stack().variant(StackVariant::Column)
+        .child(switch().label(copy::TD_PRIVATE).hint(copy::TD_PRIVATE_HINT).on(copy::TD_ON).off(copy::TD_OFF).size(Size::Small))
+        .child(inline_confirm().action(copy::TD_LEAVE).prompt(copy::TD_SURE).confirm(copy::TD_YES).cancel(copy::TD_NO).done(copy::TD_LEFT).on_confirm(move || cx.emit(TeamDetailEvent::Leave)))
+        .into_element(),
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(props.name).variant(HeadingVariant::Title)
+    badge().label(Prop::bind(move || SharedString::from(copy::TD_COUNT.replace("{n}", &props.members.with(|m| m.len()).to_string())))).variant(BadgeVariant::Outline).size(Size::Small)
+  tabs().label(copy::TD_LABEL).tabs(split(copy::TD_TABS)).current(Prop::bind(move || tab.get()))
+    .variant(Prop::bind(move || match props.variant.get() { TeamDetailVariant::Underline => TabsVariant::Underline, TeamDetailVariant::Folder => TabsVariant::Folder }))
+    .on_change(move |i: &u32| { tab.set(*i); cx.emit(TeamDetailEvent::Tab(*i)) })
+  pane
+'''
+probe = 'scroll().h(px(700.0)).child(team_detail().name("Design").members(vec!["Ana".into()]).projects(vec!["Website".into()]).on_tab(move |i: &u32| said.set(format!("tab {i}").into())))'
+checks = ["press text:@^TD_TABS#1", "shows text:said:tab 1", "shows text:WEBSITE"]
+demo = '''
+<TeamDetail name={sample.teams[0]} members={sample.people} statuses={sample.presence} projects={sample.projects} />
+<TeamDetail name={sample.teams[1]} members={sample.people} statuses={sample.presence} projects={sample.projects} variant="folder" />
+'''
+
+[[component]]
+number = "1089"
+name = "UserProfileDrawer"
+doc = "a member's profile in a side drawer: their card with presence, their email, role, join date and last activity, a role menu, and a key to deactivate."
+props = [
+  "open: bool # Shown while true.",
+  "name: SharedString # The member.",
+  "src: SharedString # Their photo; empty shows initials.",
+  "facts: Vec<SharedString> # Their email, team, joined date and last activity.",
+  "role: u32 # Their role: 0 owner, 1 admin, 2 member, 3 guest.",
+  "presence: u32 # Their presence: 0 online, 1 away, 2 busy, 3 offline.",
+  "variant: UserProfileDrawerVariant # From the right, left or bottom.",
+]
+variants = ["Right # From the right.", "Left # From the left.", "Bottom # From the bottom."]
+events = ["Role(u32) role # Another role was chosen.", "Deactivate # Deactivating was asked for.", "Close # The drawer was closed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+drawer().open(props.open).title(copy::UP_TITLE).close(copy::UP_CLOSE).grabber(copy::UP_GRAB)
+  .variant(Prop::bind(move || match props.variant.get() { UserProfileDrawerVariant::Right => DrawerVariant::Right, UserProfileDrawerVariant::Left => DrawerVariant::Left, UserProfileDrawerVariant::Bottom => DrawerVariant::Bottom }))
+  .on_close(move || cx.emit(UserProfileDrawerEvent::Close))
+  avatar().name(props.name).src(props.src).variant(AvatarVariant::Square).size(Size::Large)
+  heading().text(props.name).variant(HeadingVariant::Section)
+  status_dot().label(Prop::bind(move || SharedString::from(copy::UP_PRESENCE.split(" | ").nth(props.presence.get() as usize).unwrap_or_default())))
+    .variant(Prop::bind(move || match props.presence.get() { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline }))
+  description_list().title(copy::UP_DETAILS).terms(split(copy::UP_TERMS)).details(props.facts).variant(DescriptionListVariant::Rows)
+  dropdown_menu().label(copy::UP_ROLE).trigger(copy::UP_CHANGE).items(split(copy::UP_ROLES)).value(props.role).checked(copy::UP_CHECKED).size(Size::Small)
+    .on_change(move |i: &u32| cx.emit(UserProfileDrawerEvent::Role(*i)))
+  button().label(copy::UP_DEACTIVATE).variant(ButtonVariant::Outline).on_press(move || cx.emit(UserProfileDrawerEvent::Deactivate))
+'''
+probe = 'user_profile_drawer().open(true).name("Ana Berg").facts(vec!["ana@nord.io".into()]).on_deactivate(move || said.set("deactivate".into()))'
+checks = ["shows text:ana@nord.io", "press text:@^UP_DEACTIVATE", "shows text:said:deactivate"]
+demo = '''
+const open = signal(false);
+return (
+  <View class="gap-4">
+    <Button label={sample.open_profile} onPress={() => open.set(true)} />
+    <UserProfileDrawer open={open()} name={sample.people[0]} src="" facts={sample.profile_facts} role={1} presence={0} onClose={() => open.set(false)} />
+  </View>
+);
+'''
+
+[[component]]
+number = "1090"
+name = "SeatUsage"
+doc = "how many paid seats are taken: a gauge of seats in use against the total, the counts of assigned, pending and free seats, and the pending invites."
+props = [
+  "used: u32 # Seats assigned.",
+  "total: u32 # Seats paid for.",
+  "pending: Vec<SharedString> # Invites not yet accepted, each holding a seat.",
+  "variant: SeatUsageVariant # An arc or a meter.",
+]
+variants = ["Arc # An arc.", "Meter # A meter."]
+events = ["Buy # More seats were asked for.", "Revoke(u32) invite # A pending invite was chosen to revoke."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let held = move || props.used.get() + props.pending.with(|p| p.len() as u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  gauge_chart().label(copy::SQ_GAUGE).value(Prop::bind(move || held() as f64)).max(Prop::bind(move || props.total.get() as f64)).unit(copy::SQ_UNIT).marks(split(copy::SQ_MARKS))
+    .variant(Prop::bind(move || match props.variant.get() { SeatUsageVariant::Arc => GaugeChartVariant::Arc, SeatUsageVariant::Meter => GaugeChartVariant::Meter }))
+  kpi_strip().label(copy::SQ_COUNTS).items(split(copy::SQ_ITEMS))
+    .values(Prop::bind(move || vec![SharedString::from(props.used.get().to_string()), SharedString::from(props.pending.with(|p| p.len()).to_string()), SharedString::from(props.total.get().saturating_sub(held()).to_string())]))
+  list().label(copy::SQ_PENDING).items(props.pending).empty(copy::SQ_NONE).size(Size::Small).on_select(move |i: &u32| cx.emit(SeatUsageEvent::Revoke(*i)))
+  button().label(copy::SQ_BUY).variant(ButtonVariant::Primary).on_press(move || cx.emit(SeatUsageEvent::Buy))
+'''
+probe = 'scroll().h(px(700.0)).child(seat_usage().used(8).total(10).pending(vec!["ola@nord.io".into()]).on_buy(move || said.set("buy".into())))'
+checks = ["shows text:1", "press text:@^SQ_BUY", "shows text:said:buy"]
+demo = '''
+<SeatUsage used={18} total={25} pending={sample.emails} />
+<SeatUsage used={24} total={25} pending={[]} variant="meter" />
+'''
+
+[[component]]
+number = "1091"
+name = "AccessRequestQueue"
+doc = "requests for access waiting for an answer: who asked for what and why, the chosen request spelled out, a role to grant, and keys to approve or deny."
+props = [
+  "people: Vec<SharedString> # Who asked.",
+  "resources: Vec<SharedString> # What each asked for.",
+  "reasons: Vec<SharedString> # Why each asked.",
+  "times: Vec<SharedString> # When each asked.",
+  "variant: AccessRequestQueueVariant # Rows or dense rows.",
+]
+variants = ["Rows # Rows.", "Dense # Dense rows."]
+events = ["Approve(u32, u32) request, role # A request was approved with a role.", "Deny(u32) request # A request was denied."]
+body = '''
+let at = signal(0u32);
+let role = signal(2u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let pick = move |v: Vec<SharedString>| v.get(at.get() as usize).cloned().unwrap_or_default();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  conversation_list().label(copy::AR_LABEL).names(props.people).previews(props.resources).times(props.times).unread(Vec::<u32>::new()).marks(Vec::<u32>::new()).labels(split(copy::AR_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { AccessRequestQueueVariant::Rows => ConversationListVariant::Rows, AccessRequestQueueVariant::Dense => ConversationListVariant::Dense }))
+    .on_select(move |i: &u32| at.set(*i))
+  stack().variant(StackVariant::Column)
+    callout().title(Prop::bind(move || pick(props.resources.get()))).body(Prop::bind(move || pick(props.reasons.get()))).variant(CalloutVariant::Note)
+    radio_group().label(copy::AR_GRANT).items(split(copy::AR_ROLES)).value(Prop::bind(move || role.get())).size(Size::Small).on_change(move |i: &u32| role.set(*i))
+    button_group().label(copy::AR_ANSWER).items(split(copy::AR_KEYS)).size(Size::Small)
+      .on_press(move |i: &u32| cx.emit(if *i == 0 { AccessRequestQueueEvent::Approve(at.get(), role.get()) } else { AccessRequestQueueEvent::Deny(at.get()) }))
+'''
+probe = 'scroll().h(px(700.0)).child(access_request_queue().people(vec!["Ana".into(), "Ben".into()]).resources(vec!["Billing".into(), "Analytics".into()]).reasons(vec!["Invoices".into(), "Q4 review".into()]).times(vec!["1h".into(), "2h".into()]).on_deny(move |i: &u32| said.set(format!("deny {i}").into())))'
+checks = ["press text:BEN", "shows text:Q4 review", "press text:@^AR_KEYS#1", "shows text:said:deny 1"]
+demo = '''
+<AccessRequestQueue people={sample.people} resources={sample.request_resources} reasons={sample.request_reasons} times={sample.activity_times} />
+<AccessRequestQueue people={sample.people} resources={sample.request_resources} reasons={sample.request_reasons} times={sample.activity_times} variant="dense" />
+'''
+
+[[component]]
+number = "1092"
+name = "ScimProvisioning"
+doc = "automatic user sync from an identity provider: a switch to turn it on, the endpoint and token to paste into the provider, and the latest sync lines."
+props = [
+  "endpoint: SharedString # The SCIM base URL.",
+  "token: SharedString # The bearer token.",
+  "lines: Vec<SharedString> # The latest sync lines, oldest first, each LEVEL: message.",
+  "variant: ScimProvisioningVariant # A console or bare log.",
+]
+variants = ["Console # A console.", "Bare # A bare log."]
+events = ["Enable(bool) on # Syncing was turned on or off.", "Rotate # A new token was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  switch().label(copy::SC_ENABLE).hint(copy::SC_HINT).on(copy::SC_ON).off(copy::SC_OFF).on_change(move |v: &bool| cx.emit(ScimProvisioningEvent::Enable(*v)))
+  code_block().code(props.endpoint).title(copy::SC_ENDPOINT).copy(copy::SC_COPY)
+  stack().variant(StackVariant::Row)
+    password_field().label(copy::SC_TOKEN).value(props.token).reveal(copy::SC_REVEAL).size(Size::Small)
+    copy_button().value(props.token).label(copy::SC_COPY_TOKEN).size(Size::Small)
+    inline_confirm().action(copy::SC_ROTATE).prompt(copy::SC_ROTATE_SURE).confirm(copy::SC_YES).cancel(copy::SC_NO).done(copy::SC_ROTATED).size(Size::Small).on_confirm(move || cx.emit(ScimProvisioningEvent::Rotate))
+  log_viewer().label(copy::SC_LOG).lines(props.lines).placeholder(copy::SC_FILTER).levels(split(copy::SC_LEVELS)).follow(copy::SC_FOLLOW).paused(copy::SC_PAUSED)
+    .variant(Prop::bind(move || match props.variant.get() { ScimProvisioningVariant::Console => LogViewerVariant::Console, ScimProvisioningVariant::Bare => LogViewerVariant::Bare }))
+'''
+probe = 'scroll().h(px(700.0)).child(scim_provisioning().endpoint("https://api.nord.io/scim/v2").token("tok").lines(vec!["INFO: synced 4 users".into()]).on_rotate(move || said.set("rotate".into())))'
+checks = ["press text:@^SC_ROTATE", "press text:@^SC_YES", "shows text:said:rotate"]
+demo = '''
+<ScimProvisioning endpoint={sample.scim_url} token={sample.token} lines={sample.sync_lines} />
+<ScimProvisioning endpoint={sample.scim_url} token={sample.token} lines={sample.sync_lines} variant="bare" />
+'''
+
+[[component]]
+number = "1093"
+name = "SsoConfiguration"
+doc = "connecting a SAML identity provider: the provider, its sign-in URL and issuer, the signing certificate pasted in, the callback URL to give it, and a switch to require SSO."
+props = [
+  "providers: Vec<SharedString> # The identity providers known.",
+  "callback: SharedString # The URL the provider sends people back to.",
+  "variant: SsoConfigurationVariant # A sheet or bare form.",
+  "size: Size # The fields' height.",
+]
+variants = ["Sheet # A sheet with a header rule.", "Bare # Fields only."]
+events = ["Save(u32, String, String, String, bool) provider, url, issuer, certificate, enforce # The connection was saved.", "Test # A test sign-in was asked for."]
+body = '''
+let provider = signal(None::<SharedString>);
+let url = signal(String::new());
+let issuer = signal(String::new());
+let cert = signal(String::new());
+let enforce = signal(false);
+'''
+tree = '''
+form().title(copy::SO_TITLE).submit(copy::SO_SAVE).reset(copy::SO_TEST)
+  .variant(Prop::bind(move || match props.variant.get() { SsoConfigurationVariant::Sheet => FormVariant::Sheet, SsoConfigurationVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(SsoConfigurationEvent::Save(provider.get().and_then(|p| p.parse().ok()).unwrap_or(0), url.get(), issuer.get(), cert.get(), enforce.get())))
+  .on_reset(move || cx.emit(SsoConfigurationEvent::Test))
+  select().label(copy::SO_PROVIDER).items(Prop::bind(move || props.providers.get().into_iter().enumerate().map(|(i, p)| SelectItem::new(i.to_string(), p)).collect::<Vec<_>>())).value(Prop::bind(move || provider.get())).placeholder(copy::SO_PICK).size(props.size)
+    .on_change(move |v: &String| provider.set(Some(v.clone().into())))
+  text_field().label(copy::SO_URL).placeholder(copy::SO_URL_HINT).variant(TextFieldVariant::Url).size(props.size).on_change(move |v: &String| url.set(v.clone()))
+  text_field().label(copy::SO_ISSUER).size(props.size).on_change(move |v: &String| issuer.set(v.clone()))
+  text_area().label(copy::SO_CERT).placeholder(copy::SO_CERT_HINT).on_change(move |v: &String| cert.set(v.clone()))
+  input_affix().label(copy::SO_CALLBACK).value(props.callback).hint(copy::SO_CALLBACK_HINT).size(props.size).disabled(true)
+  switch().label(copy::SO_ENFORCE).hint(copy::SO_ENFORCE_HINT).on(copy::SO_ON).off(copy::SO_OFF).on_change(move |v: &bool| enforce.set(*v))
+'''
+probe = 'scroll().h(px(900.0)).child(sso_configuration().providers(vec!["Okta".into()]).callback("https://nord.io/sso/acs").on_test(move || said.set("test".into())))'
+checks = ["press text:@^SO_TEST", "shows text:said:test"]
+demo = '''
+<SsoConfiguration providers={sample.providers} callback={sample.callback_url} />
+<SsoConfiguration providers={sample.providers} callback={sample.callback_url} variant="bare" size="large" />
+'''
+
+[[component]]
+number = "1094"
+name = "DomainVerification"
+doc = "proving a company owns its email domain: the domain, the TXT record to add at its DNS host with a copy key, the check's state, and a key to check now."
+props = [
+  "domain: SharedString # The domain.",
+  "record: SharedString # The TXT value to add.",
+  "state: u32 # 0 not checked, 1 checking, 2 verified, 3 not found.",
+  "variant: DomainVerificationVariant # A panel or bare record.",
+]
+variants = ["Panel # A panel.", "Bare # A bare record."]
+events = ["Check # A check was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(props.domain).variant(HeadingVariant::Section)
+    badge().label(Prop::bind(move || SharedString::from(copy::DV_STATES.split(" | ").nth(props.state.get() as usize).unwrap_or_default())))
+      .variant(Prop::bind(move || match props.state.get() { 2 => BadgeVariant::Accent, 3 => BadgeVariant::Live, _ => BadgeVariant::Outline })).size(Size::Small)
+  description_list().title(copy::DV_RECORD).terms(split(copy::DV_TERMS)).details(Prop::bind(move || vec![SharedString::from("TXT"), SharedString::from("@"), props.record.get()])).variant(DescriptionListVariant::Cells)
+  code_block().code(props.record).title(copy::DV_VALUE).copy(copy::DV_COPY)
+    .variant(Prop::bind(move || match props.variant.get() { DomainVerificationVariant::Panel => CodeBlockVariant::Panel, DomainVerificationVariant::Bare => CodeBlockVariant::Bare }))
+  text().text(copy::DV_WAIT).variant(TextVariant::Muted)
+  loading_button().label(copy::DV_CHECK).loading(Prop::bind(move || props.state.get() == 1)).variant(LoadingButtonVariant::Primary).on_press(move || cx.emit(DomainVerificationEvent::Check))
+'''
+probe = 'domain_verification().domain("nord.io").record("ely-verify=8f2c").state(3).on_check(move || said.set("check".into()))'
+checks = ["shows text:ely-verify=8f2c", "press text:@^DV_CHECK", "shows text:said:check"]
+demo = '''
+<DomainVerification domain={sample.domain_name} record={sample.txt_record} state={0} />
+<DomainVerification domain={sample.domain_name} record={sample.txt_record} state={2} variant="bare" />
+'''
+
+[[component]]
+number = "1095"
+name = "AuditLogTable"
+doc = "the audit trail: active filters as tags over a table of who did what to which item and when, paged, with a key to export."
+props = [
+  "actors: Vec<SharedString> # Who acted.",
+  "actions: Vec<SharedString> # What each did.",
+  "targets: Vec<SharedString> # What each acted on.",
+  "times: Vec<SharedString> # When each happened.",
+  "filters: Vec<SharedString> # The filters in force.",
+  "pages: u32 # How many pages there are.",
+  "variant: AuditLogTableVariant # Outlined, striped or ledger table.",
+]
+variants = ["Outline # Outlined.", "Striped # Striped.", "Ledger # A ledger."]
+events = ["Open(u32) entry # An entry's row was chosen.", "Page(u32) page # Another page was asked for.", "Filter # Adding a filter was asked for.", "Unfilter(u32) filter # A filter was removed.", "Export # Exporting was asked for."]
+body = '''
+let page = signal(1u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rows = move || props.actors.with(|a| a.iter().enumerate().map(|(i, who)| vec![props.times.with(|t| t.get(i).cloned().unwrap_or_default()), who.clone(), props.actions.with(|x| x.get(i).cloned().unwrap_or_default()), props.targets.with(|x| x.get(i).cloned().unwrap_or_default())]).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    filter_bar().label(copy::AL_FILTERS).filters(props.filters).add(copy::AL_ADD).clear(copy::AL_CLEAR).remove(copy::AL_REMOVE).count(copy::AL_COUNT).results(Prop::bind(move || props.actors.with(|a| a.len() as u32)))
+      .on_add(move || cx.emit(AuditLogTableEvent::Filter)).on_remove(move |i: &u32| cx.emit(AuditLogTableEvent::Unfilter(*i)))
+    button().label(copy::AL_EXPORT).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(AuditLogTableEvent::Export))
+  data_table().label(copy::AL_LABEL).columns(split(copy::AL_COLUMNS)).rows(Prop::bind(rows)).empty(copy::AL_EMPTY).sort(copy::AL_SORT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { AuditLogTableVariant::Outline => DataTableVariant::Outline, AuditLogTableVariant::Striped => DataTableVariant::Striped, AuditLogTableVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(AuditLogTableEvent::Open(*i)))
+  pagination().page(Prop::bind(move || page.get())).total(props.pages).label(copy::AL_PAGES).previous(copy::AL_PREVIOUS).next(copy::AL_NEXT).page_label(copy::AL_PAGE).ellipsis(copy::AL_MORE)
+    .on_change(move |p: &u32| { page.set(*p); cx.emit(AuditLogTableEvent::Page(*p)) })
+'''
+probe = 'scroll().h(px(700.0)).child(audit_log_table().actors(vec!["Ana".into()]).actions(vec!["changed role".into()]).targets(vec!["Ben".into()]).times(vec!["09:40".into()]).pages(3).on_page(move |p: &u32| said.set(format!("page {p}").into())))'
+checks = ["press label:@AL_NEXT", "shows text:said:page 2"]
+demo = '''
+<AuditLogTable actors={sample.people} actions={sample.audit_actions} targets={sample.audit_targets} times={sample.activity_times} filters={sample.audit_filters} pages={12} />
+<AuditLogTable actors={sample.people} actions={sample.audit_actions} targets={sample.audit_targets} times={sample.activity_times} filters={[]} pages={3} variant="ledger" />
+'''
+
+[[component]]
+number = "1096"
+name = "SessionManager"
+doc = "where an account is signed in: each device with its place and last activity, this one tagged, a revoke key that asks first, and a key to sign out everywhere else."
+props = [
+  "devices: Vec<SharedString> # The signed-in devices.",
+  "places: Vec<SharedString> # Where each signed in from.",
+  "times: Vec<SharedString> # When each was last active.",
+  "current: u32 # This device.",
+  "variant: SessionManagerVariant # Plain or numbered rows.",
+]
+variants = ["Rows # Plain rows.", "Index # Numbered rows."]
+events = ["Revoke(u32) session # A session was signed out.", "Others # Signing out every other session was asked for."]
+body = '''
+let at = signal(None::<u32>);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  list().label(copy::SM_LABEL).items(props.devices).empty(copy::SM_EMPTY).size(Size::Small)
+    .descriptions(Prop::bind(move || props.places.with(|p| p.iter().enumerate().map(|(i, place)| SharedString::from(if i as u32 == props.current.get() { copy::SM_THIS.replace("{place}", place) } else { copy::SM_SEEN.replace("{place}", place).replace("{time}", &props.times.with(|t| t.get(i).cloned().unwrap_or_default())) })).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { SessionManagerVariant::Rows => ListVariant::Rows, SessionManagerVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| at.set(Some(*i)))
+  inline_confirm().action(Prop::bind(move || SharedString::from(copy::SM_REVOKE.replace("{device}", &at.get().and_then(|i| props.devices.with(|d| d.get(i as usize).cloned())).unwrap_or_default()))))
+    .prompt(copy::SM_SURE).confirm(copy::SM_YES).cancel(copy::SM_NO).done(copy::SM_DONE).variant(InlineConfirmVariant::Danger)
+    .on_confirm(move || { if let Some(i) = at.get() { cx.emit(SessionManagerEvent::Revoke(i)) } })
+  button().label(copy::SM_OTHERS).variant(ButtonVariant::Outline).on_press(move || cx.emit(SessionManagerEvent::Others))
+'''
+probe = 'scroll().h(px(700.0)).child(session_manager().devices(vec!["MacBook".into(), "iPhone".into()]).places(vec!["Oslo".into(), "Bergen".into()]).times(vec!["now".into(), "2d".into()]).on_revoke(move |i: &u32| said.set(format!("revoke {i}").into())))'
+checks = ["press text:IPHONE", "press text:REVOKE IPHONE", "press text:@^SM_YES", "shows text:said:revoke 1"]
+demo = '''
+<SessionManager devices={sample.devices} places={sample.places} times={sample.activity_times} current={0} />
+<SessionManager devices={sample.devices} places={sample.places} times={sample.activity_times} current={1} variant="index" />
+'''
+
+[[component]]
+number = "1097"
+name = "ApiKeyManager"
+doc = "API keys: a table of each key's name, prefix, scopes and last use, and a row to make another with its scopes, shown once in full with a warning to copy it."
+props = [
+  "names: Vec<SharedString> # The keys.",
+  "prefixes: Vec<SharedString> # The first characters of each key.",
+  "scopes: Vec<SharedString> # Each key's scopes, joined.",
+  "used: Vec<SharedString> # When each was last used.",
+  "fresh: SharedString # The key just made, in full; empty shows none.",
+  "variant: ApiKeyManagerVariant # Outlined, striped or ledger table.",
+]
+variants = ["Outline # Outlined.", "Striped # Striped.", "Ledger # A ledger."]
+events = ["Create(String, Vec<String>) name, scopes # A key was asked for.", "Open(u32) key # A key's row was chosen."]
+body = '''
+let name = signal(String::new());
+let picked = signal(Vec::<String>::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rows = move || props.names.with(|n| n.iter().enumerate().map(|(i, x)| vec![x.clone(), props.prefixes.with(|p| p.get(i).cloned().unwrap_or_default()), props.scopes.with(|s| s.get(i).cloned().unwrap_or_default()), props.used.with(|u| u.get(i).cloned().unwrap_or_default())]).collect::<Vec<_>>());
+let shown = dynamic(move || if props.fresh.get().is_empty() { stack().variant(StackVariant::Column).into_element() } else { stack().variant(StackVariant::Column)
+    .child(callout().title(copy::AK_ONCE).body(copy::AK_ONCE_BODY).variant(CalloutVariant::Warning))
+    .child(stack().variant(StackVariant::Row).child(code().text(props.fresh.get()).variant(CodeVariant::Ink)).child(copy_button().value(props.fresh.get()).label(copy::AK_COPY).size(Size::Small))).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  data_table().label(copy::AK_LABEL).columns(split(copy::AK_COLUMNS)).rows(Prop::bind(rows)).empty(copy::AK_EMPTY).sort(copy::AK_SORT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ApiKeyManagerVariant::Outline => DataTableVariant::Outline, ApiKeyManagerVariant::Striped => DataTableVariant::Striped, ApiKeyManagerVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(ApiKeyManagerEvent::Open(*i)))
+  text_field().label(copy::AK_NAME).placeholder(copy::AK_NAME_HINT).size(Size::Small).on_change(move |v: &String| name.set(v.clone()))
+  chip_select().label(copy::AK_SCOPES).items(split(copy::AK_SCOPE_NAMES)).value(Prop::bind(move || picked.get().into_iter().map(SharedString::from).collect::<Vec<_>>())).variant(ChipSelectVariant::Outline).size(Size::Small).on_change(move |v: &Vec<String>| picked.set(v.clone()))
+  button().label(copy::AK_CREATE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ApiKeyManagerEvent::Create(name.get(), picked.get())))
+  shown
+'''
+probe = 'scroll().h(px(900.0)).child(api_key_manager().names(vec!["CI".into()]).prefixes(vec!["ely_live_8f".into()]).fresh("ely_live_8f2c91").on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["shows text:ely_live_8f2c91", "press text:CI", "shows text:said:open 0"]
+demo = '''
+<ApiKeyManager names={sample.api_keys} prefixes={sample.key_prefixes} scopes={sample.key_scopes} used={sample.activity_times} fresh="" />
+<ApiKeyManager names={sample.api_keys} prefixes={sample.key_prefixes} scopes={sample.key_scopes} used={sample.activity_times} fresh={sample.token} variant="striped" />
+'''
+
+[[component]]
+number = "1098"
+name = "ImpersonateBanner"
+doc = "a support agent signed in as a customer: a banner naming who is being viewed, the time left before the session ends, and a key to go back."
+props = [
+  "name: SharedString # Who is being viewed.",
+  "until: f64 # When the session ends, in milliseconds since the Unix epoch.",
+  "variant: ImpersonateBannerVariant # An info or warning banner.",
+]
+variants = ["Warning # A warning banner.", "Info # An info banner."]
+events = ["Exit # Going back to one's own account was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  banner().message(Prop::bind(move || SharedString::from(copy::IB_MESSAGE.replace("{name}", &props.name.get())))).action(copy::IB_EXIT)
+    .variant(Prop::bind(move || match props.variant.get() { ImpersonateBannerVariant::Warning => BannerVariant::Warning, ImpersonateBannerVariant::Info => BannerVariant::Info }))
+    .on_action(move || cx.emit(ImpersonateBannerEvent::Exit))
+  countdown().label(copy::IB_LEFT).target(props.until).units(split(copy::IB_UNITS)).done(copy::IB_OVER).variant(CountdownVariant::Inline).size(Size::Small)
+'''
+probe = 'impersonate_banner().name("Ana Berg").until(0.0).on_exit(move || said.set("exit".into()))'
+checks = ["press text:@^IB_EXIT", "shows text:said:exit"]
+demo = '''
+<ImpersonateBanner name={sample.people[0]} until={Date.now() + 1800000} />
+<ImpersonateBanner name={sample.people[1]} until={Date.now() + 600000} variant="info" />
+'''
+
+[[component]]
+number = "1099"
+name = "DeactivateUserDialog"
+doc = "deactivating a member: what it does, who receives their work, a tick to confirm, and a key held down to carry it out."
+props = [
+  "open: bool # Shown while true.",
+  "name: SharedString # The member.",
+  "people: Vec<SharedString> # Who can receive their work.",
+  "variant: DeactivateUserDialogVariant # An erase or emergency hold key.",
+]
+variants = ["Erase # An erase key.", "Emergency # An emergency key."]
+events = ["Deactivate(u32) heir # The member was deactivated and their work given to someone.", "Cancel # The dialog was closed."]
+body = '''
+let heir = signal(None::<SharedString>);
+let sure = signal(false);
+'''
+tree = '''
+dialog().open(props.open).title(Prop::bind(move || SharedString::from(copy::DU_TITLE.replace("{name}", &props.name.get())))).variant(DialogVariant::Destructive).on_close(move || cx.emit(DeactivateUserDialogEvent::Cancel))
+  text().text(copy::DU_BODY)
+  combobox().label(copy::DU_HEIR).items(Prop::bind(move || props.people.get().into_iter().enumerate().map(|(i, p)| SelectItem::new(i.to_string(), p)).collect::<Vec<_>>())).value(Prop::bind(move || heir.get())).placeholder(copy::DU_PICK).empty(copy::DU_NONE).size(Size::Small)
+    .on_change(move |v: &String| heir.set(Some(v.clone().into())))
+  checkbox().label(copy::DU_SURE).size(Size::Small).on_change(move |v: &bool| sure.set(*v))
+  hold_button().label(copy::DU_HOLD).disabled(Prop::bind(move || !sure.get() || heir.get().is_none()))
+    .variant(Prop::bind(move || match props.variant.get() { DeactivateUserDialogVariant::Erase => HoldButtonVariant::Erase, DeactivateUserDialogVariant::Emergency => HoldButtonVariant::Emergency }))
+    .on_confirm(move || cx.emit(DeactivateUserDialogEvent::Deactivate(heir.get().and_then(|h| h.parse().ok()).unwrap_or(0))))
+'''
+probe = 'deactivate_user_dialog().open(true).name("Ben Lund").people(vec!["Ana Berg".into()]).on_cancel(move || said.set("cancel".into()))'
+checks = ["shows text:@DU_BODY", "shows text:@^DU_HOLD"]
+demo = '''
+const open = signal(false);
+return (
+  <View class="gap-4">
+    <Button label={sample.open_deactivate} onPress={() => open.set(true)} />
+    <DeactivateUserDialog open={open()} name={sample.people[1]} people={sample.people} onCancel={() => open.set(false)} onDeactivate={() => open.set(false)} />
+  </View>
+);
+'''
+
+[[component]]
+number = "1100"
+name = "GroupMapping"
+doc = "identity provider groups matched to roles: a row per group with the role it grants, and a row to map another group."
+props = [
+  "groups: Vec<SharedString> # The provider's groups.",
+  "roles: Vec<SharedString> # The roles that can be granted.",
+  "mapped: Vec<u32> # The role each group grants.",
+  "variant: GroupMappingVariant # A framed or railed set.",
+]
+variants = ["Frame # A frame.", "Rail # A rail."]
+events = ["Map(u32, u32) group, role # A group's role changed.", "Add(String, u32) group, role # Another group was mapped."]
+body = '''
+let fresh = signal(String::new());
+let fresh_role = signal(None::<SharedString>);
+let items = move || props.roles.get().into_iter().enumerate().map(|(i, r)| SelectItem::new(i.to_string(), r)).collect::<Vec<_>>();
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.groups.get().into_iter().enumerate().map(|(g, name)| stack().variant(StackVariant::Row)
+    .child(code().text(name.clone()).variant(CodeVariant::Muted)).child(icon().glyph(IconGlyph::ArrowRight).variant(IconVariant::Muted).size(Size::Small))
+    .child(select().label(SharedString::from(copy::GM_ROLE_FOR.replace("{group}", &name))).items(items()).value(props.mapped.with(|m| m.get(g).map(|r| SharedString::from(r.to_string())))).placeholder(copy::GM_PICK).size(Size::Small)
+        .on_change(move |v: &String| { if let Ok(r) = v.parse() { cx.emit(GroupMappingEvent::Map(g as u32, r)) } })))).into_element());
+'''
+tree = '''
+field_set().legend(copy::GM_TITLE).note(copy::GM_NOTE)
+  .variant(Prop::bind(move || match props.variant.get() { GroupMappingVariant::Frame => FieldSetVariant::Frame, GroupMappingVariant::Rail => FieldSetVariant::Rail }))
+  rows
+  stack().variant(StackVariant::Row)
+    text_field().label(copy::GM_GROUP).placeholder(copy::GM_GROUP_HINT).size(Size::Small).on_change(move |v: &String| fresh.set(v.clone()))
+    select().label(copy::GM_ROLE).items(Prop::bind(items)).value(Prop::bind(move || fresh_role.get())).placeholder(copy::GM_PICK).size(Size::Small).on_change(move |v: &String| fresh_role.set(Some(v.clone().into())))
+    button().label(copy::GM_ADD).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(GroupMappingEvent::Add(fresh.get(), fresh_role.get().and_then(|r| r.parse().ok()).unwrap_or(0))))
+'''
+probe = 'scroll().h(px(700.0)).child(group_mapping().groups(vec!["eng-all".into()]).roles(vec!["Admin".into(), "Member".into()]).mapped(vec![1]).on_add(move |e: &ely_saas::GroupMappingEvent| { if let ely_saas::GroupMappingEvent::Add(_, r) = e { said.set(format!("add {r}").into()) } }))'
+checks = ["shows text:eng-all", "press text:@^GM_ADD", "shows text:said:add 0"]
+demo = '''
+<GroupMapping groups={sample.idp_groups} roles={sample.roles} mapped={sample.group_roles} />
+<GroupMapping groups={sample.idp_groups} roles={sample.roles} mapped={sample.group_roles} variant="rail" />
+'''
+
+[[component]]
+number = "1101"
+name = "OwnershipTransfer"
+doc = "handing a workspace to a new owner: the person chosen, a warning of what changes, the workspace's name typed to confirm, and a key held to transfer."
+props = [
+  "workspace: SharedString # The workspace.",
+  "people: Vec<SharedString> # The admins who can take it over.",
+  "variant: OwnershipTransferVariant # A confirm or emergency hold key.",
+]
+variants = ["Confirm # A confirm key.", "Emergency # An emergency key."]
+events = ["Transfer(u32) owner # Ownership was handed over."]
+body = '''
+let owner = signal(0u32);
+let typed = signal(String::new());
+'''
+tree = '''
+panel().title(copy::OT_TITLE).meta(props.workspace).variant(PanelVariant::Ruled)
+  radio_group().label(copy::OT_TO).items(props.people).value(Prop::bind(move || owner.get())).size(Size::Small).on_change(move |i: &u32| owner.set(*i))
+  callout().title(copy::OT_WARN).body(copy::OT_WARN_BODY).variant(CalloutVariant::Warning)
+  text_field().label(Prop::bind(move || SharedString::from(copy::OT_TYPE.replace("{name}", &props.workspace.get())))).size(Size::Small)
+    .invalid(Prop::bind(move || !typed.get().is_empty() && typed.get() != props.workspace.get().as_ref())).on_change(move |v: &String| typed.set(v.clone()))
+  hold_button().label(copy::OT_HOLD).disabled(Prop::bind(move || typed.get() != props.workspace.get().as_ref()))
+    .variant(Prop::bind(move || match props.variant.get() { OwnershipTransferVariant::Confirm => HoldButtonVariant::Confirm, OwnershipTransferVariant::Emergency => HoldButtonVariant::Emergency }))
+    .on_confirm(move || cx.emit(OwnershipTransferEvent::Transfer(owner.get())))
+'''
+probe = 'scroll().h(px(700.0)).child(ownership_transfer().workspace("Nord").people(vec!["Ana".into(), "Ben".into()]))'
+checks = ["shows text:@OT_WARN_BODY", "press text:BEN", "shows text:@^OT_HOLD"]
+demo = '''
+<OwnershipTransfer workspace={sample.workspaces[0]} people={sample.people} />
+<OwnershipTransfer workspace={sample.workspaces[1]} people={sample.people} variant="emergency" />
+'''
