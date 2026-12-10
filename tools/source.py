@@ -24,6 +24,7 @@ LEXEMES = {
     ".rs": re.compile(r"""r(#*)"[\s\S]*?"\1|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\\n])'|(?P<comment>//[^\n]*|/\*[\s\S]*?\*/)"""),
     ".tsx": re.compile(r"""\"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`|(?P<comment>//[^\n]*|/\*[\s\S]*?\*/)"""),
 }
+SNAKE = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
 HANDLER = re.compile(r"\.on_(?:press|long_press|key\w*|pointer_\w+|mouse_\w+|drag\w*|change|scroll)\(|(?<![\w.:])on_key\(")
 
 
@@ -38,7 +39,7 @@ class Component:
 
 
 def snake(name):
-    return re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
+    return SNAKE.sub("_", name).lower()
 
 
 def lex(text, suffix=".rs", strings=True):

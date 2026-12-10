@@ -1,0 +1,594 @@
+# 工业控制 · 安全与报警 2261–2279
+
+[[component]]
+number = "2261"
+name = "AlarmList"
+doc = "the alarm list: chips to filter by priority, each alarm's time, tag, message, priority and state in a table, and the active and unacknowledged counts below."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each alarm: time, tag, message, priority, state.",
+  "counts: Vec<SharedString> # Active and unacknowledged counts.",
+  "variant: AlarmListVariant # Outline, striped or ledger.",
+]
+variants = ["Outline # An outline table.", "Striped # A striped table.", "Ledger # A ledger."]
+events = ["Open(u32) alarm # An alarm was opened.", "Filter(Vec<String>) priorities # The filter changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  chip_select().label(copy::AL_FILTER).items(split(copy::AL_PRIORITIES)).size(Size::Small).on_change(move |v: &Vec<String>| cx.emit(AlarmListEvent::Filter(v.clone())))
+  data_table().label(copy::AL_TITLE).columns(split(copy::AL_COLUMNS)).rows(props.rows).empty(copy::AL_EMPTY).sort(copy::AL_SORT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { AlarmListVariant::Outline => DataTableVariant::Outline, AlarmListVariant::Striped => DataTableVariant::Striped, AlarmListVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(AlarmListEvent::Open(*i)))
+  status_bar().label(copy::AL_COUNTS).items(split(copy::AL_COUNT_NAMES)).values(props.counts).variant(StatusBarVariant::Bar)
+'''
+probe = 'scroll().h(px(1600.0)).child(alarm_list().rows(vec![vec!["10:42".into(), "TI-201".into(), "High temperature".into(), "High".into(), "Active".into()]]).counts(vec!["3".into(), "1".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:TI-201", "shows text:said:open 0"]
+demo = '''
+<AlarmList rows={sample.alarms} counts={sample.alarm_counts} />
+<AlarmList rows={sample.alarms} counts={sample.alarm_counts} variant="ledger" />
+'''
+
+[[component]]
+number = "2262"
+name = "AlarmBanner"
+doc = "the alarm banner across the top: a lamp lit while alarms stand, the newest alarm's message, how many stand, and keys to acknowledge or silence."
+props = [
+  "message: SharedString # The newest alarm.",
+  "count: u32 # Alarms standing.",
+  "variant: AlarmBannerVariant # Info or warning.",
+]
+variants = ["Warning # Warning.", "Info # Info."]
+events = ["Acknowledge # The alarm was acknowledged.", "Silence # The horn was silenced."]
+tree = '''
+stack().variant(StackVariant::Row)
+  led_indicator().label(copy::AN_LAMP).lit(Prop::bind(move || props.count.get() > 0)).on(copy::AN_STANDING).off(copy::AN_CLEAR).variant(LedIndicatorVariant::Accent)
+  banner().message(Prop::bind(move || SharedString::from(copy::AN_MESSAGE.replace("{n}", &props.count.get().to_string()).replace("{message}", &props.message.get())))).action(copy::AN_ACK).dismiss(copy::AN_SILENCE)
+    .variant(Prop::bind(move || match props.variant.get() { AlarmBannerVariant::Warning => BannerVariant::Warning, AlarmBannerVariant::Info => BannerVariant::Info }))
+    .on_action(move || cx.emit(AlarmBannerEvent::Acknowledge)).on_dismiss(move || cx.emit(AlarmBannerEvent::Silence))
+'''
+probe = 'scroll().h(px(1600.0)).child(alarm_banner().message("TI-201 high temperature").count(3).on_acknowledge(move || said.set("ack".into())))'
+checks = ["shows text:/TI-201 high temperature/", "press text:@^AN_ACK", "shows text:said:ack"]
+demo = '''
+<AlarmBanner message={sample.alarm_message} count={3} />
+<AlarmBanner message={sample.alarm_message} count={0} variant="info" />
+'''
+
+[[component]]
+number = "2263"
+name = "AlarmAcknowledge"
+doc = "acknowledging alarms: how many wait, each alarm with when it came in to tick, a comment, and a key held to acknowledge the ticked ones."
+props = [
+  "alarms: Vec<SharedString> # Each unacknowledged alarm.",
+  "times: Vec<SharedString> # When each came in.",
+  "variant: AlarmAcknowledgeVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Acknowledge(Vec<String>, String) alarms, comment # The ticked alarms were acknowledged."]
+body = '''
+let picked = signal(Vec::<String>::new());
+let note = signal(String::new());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::AK_TITLE).variant(HeadingVariant::Section)
+    .index(Prop::bind(move || SharedString::from(copy::AK_WAITING.replace("{n}", &props.alarms.with(|a| a.len()).to_string()))))
+  checkbox_group().label(copy::AK_ALARMS).items(props.alarms).hints(props.times).value(Prop::bind(move || picked.get().into_iter().map(SharedString::from).collect::<Vec<_>>()))
+    .variant(Prop::bind(move || match props.variant.get() { AlarmAcknowledgeVariant::List => CheckboxGroupVariant::List, AlarmAcknowledgeVariant::Card => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| picked.set(v.clone()))
+  text_field().label(copy::AK_COMMENT).placeholder(copy::AK_COMMENT_HINT).value(Prop::bind(move || SharedString::from(note.get()))).on_change(move |v: &String| note.set(v.clone()))
+  hold_button().label(copy::AK_HOLD).variant(HoldButtonVariant::Confirm).disabled(Prop::bind(move || picked.with(|p| p.is_empty()))).on_confirm(move || cx.emit(AlarmAcknowledgeEvent::Acknowledge(picked.get_untracked(), note.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(alarm_acknowledge().alarms(vec!["TI-201 High".into(), "PT-114 Low".into()]).times(vec!["10:42".into(), "10:44".into()]))'
+checks = ["shows text:/2/", "press label:PT-114 Low"]
+demo = '''
+<AlarmAcknowledge alarms={sample.unacked} times={sample.unacked_times} />
+<AlarmAcknowledge alarms={sample.unacked} times={sample.unacked_times} variant="card" />
+'''
+
+[[component]]
+number = "2264"
+name = "AlarmPriorityBadge"
+doc = "an alarm's priority as a badge: the priority named with how many stand at it, a lamp lit while any are unacknowledged, and what the priority asks of the operator."
+props = [
+  "priority: u32 # 0 urgent, 1 high, 2 medium, 3 low.",
+  "count: u32 # Alarms at this priority.",
+  "lit: bool # Whether any are unacknowledged.",
+  "variant: AlarmPriorityBadgeVariant # Ink, accent, outline or live.",
+]
+variants = ["Ink # Ink.", "Accent # Accent.", "Outline # Outline.", "Live # Live."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let pick = move |s: &'static str| split(s).get(props.priority.get() as usize).cloned().unwrap_or_default();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  led_indicator().label(Prop::bind(move || pick(copy::AP_NAMES))).lit(props.lit).on(copy::AP_UNACKED).off(copy::AP_ACKED).variant(LedIndicatorVariant::Accent).size(Size::Small)
+  badge().label(Prop::bind(move || SharedString::from(format!("{} {}", pick(copy::AP_NAMES), props.count.get())))).announce(copy::AP_ANNOUNCE)
+    .variant(Prop::bind(move || match props.variant.get() { AlarmPriorityBadgeVariant::Ink => BadgeVariant::Ink, AlarmPriorityBadgeVariant::Accent => BadgeVariant::Accent, AlarmPriorityBadgeVariant::Outline => BadgeVariant::Outline, AlarmPriorityBadgeVariant::Live => BadgeVariant::Live }))
+  caption().variant(CaptionVariant::Note).text(Prop::bind(move || pick(copy::AP_RESPONSES)))
+'''
+probe = 'scroll().h(px(1600.0)).child(alarm_priority_badge().priority(1).count(4).lit(true))'
+checks = ["shows text:@AP_RESPONSES#1", "shows label:/@AP_NAMES#1 @AP_UNACKED/"]
+demo = '''
+<AlarmPriorityBadge priority={0} count={1} lit variant="accent" />
+<AlarmPriorityBadge priority={2} count={6} />
+'''
+
+[[component]]
+number = "2265"
+name = "AlarmShelving"
+doc = "shelving a nuisance alarm: the alarm, how long to shelve it, why, and a key to shelve it, or the time it returns and a key to unshelve."
+props = [
+  "tag: SharedString # The alarm's tag.",
+  "message: SharedString # The alarm's message.",
+  "until: SharedString # When it returns, empty when not shelved.",
+  "variant: AlarmShelvingVariant # Outline or solid choices.",
+]
+variants = ["Outline # Outline choices.", "Solid # Solid choices."]
+events = ["Shelve(u32, String) duration, reason # The alarm was shelved.", "Unshelve # The alarm was put back."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let span = signal(0u32);
+let why = signal(String::new());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  label().text(props.tag).note(props.message)
+  dynamic(move || if props.until.with(|u| u.is_empty()) {
+    stack().variant(StackVariant::Column)
+      .child(segmented_control().label(copy::AS_FOR).items(split(copy::AS_SPANS)).value(Prop::bind(move || span.get())).size(Size::Small)
+        .variant(match props.variant.get() { AlarmShelvingVariant::Outline => SegmentedControlVariant::Outline, AlarmShelvingVariant::Solid => SegmentedControlVariant::Solid })
+        .on_change(move |i: &u32| span.set(*i)))
+      .child(text_area().label(copy::AS_WHY).placeholder(copy::AS_WHY_HINT).value(Prop::bind(move || SharedString::from(why.get()))).on_change(move |v: &String| why.set(v.clone())))
+      .child(button().label(copy::AS_SHELVE).variant(ButtonVariant::Primary).disabled(Prop::bind(move || why.with(|w| w.trim().is_empty())))
+        .on_press(move || cx.emit(AlarmShelvingEvent::Shelve(span.get_untracked(), why.get_untracked())))).into_element()
+  } else {
+    stack().variant(StackVariant::Row)
+      .child(caption().text(SharedString::from(copy::AS_UNTIL.replace("{time}", &props.until.get()))).variant(CaptionVariant::Note))
+      .child(button().label(copy::AS_UNSHELVE).variant(ButtonVariant::Outline).on_press(move || cx.emit(AlarmShelvingEvent::Unshelve))).into_element()
+  })
+'''
+probe = 'scroll().h(px(1600.0)).child(alarm_shelving().tag("LS-12").message("Level switch chatter").until("14:30").on_unshelve(move || said.set("back".into())))'
+checks = ["shows text:/14:30/", "press text:@^AS_UNSHELVE", "shows text:said:back"]
+demo = '''
+<AlarmShelving tag="LS-12" message={sample.shelve_message} until="" />
+<AlarmShelving tag="LS-14" message={sample.shelve_message} until="14:30" variant="solid" />
+'''
+
+[[component]]
+number = "2266"
+name = "AlarmFloodView"
+doc = "an alarm flood: alarms per ten minutes as bars against the flood threshold, a lamp while in flood, and the tags raising the most."
+props = [
+  "ticks: Vec<SharedString> # Each ten-minute slot.",
+  "rates: Vec<f64> # Alarms in each slot.",
+  "threshold: f64 # Alarms per slot that make a flood.",
+  "sources: Vec<SharedString> # The tags raising the most.",
+  "counts: Vec<SharedString> # How many each raised.",
+  "variant: AlarmFloodViewVariant # Histogram or grouped bars.",
+]
+variants = ["Histogram # A histogram.", "Grouped # Grouped bars."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  led_indicator().label(copy::AF_FLOOD).lit(Prop::bind(move || props.rates.with(|r| r.last().copied().unwrap_or(0.0)) >= props.threshold.get())).on(copy::AF_ON).off(copy::AF_OFF).variant(LedIndicatorVariant::Accent)
+  bar_chart().label(copy::AF_TITLE).series(split(copy::AF_SERIES)).categories(props.ticks).unit(copy::AF_UNIT)
+    .values(Prop::bind(move || vec![props.rates.get(), vec![props.threshold.get(); props.rates.with(|r| r.len())]]))
+    .variant(Prop::bind(move || match props.variant.get() { AlarmFloodViewVariant::Histogram => BarChartVariant::Histogram, AlarmFloodViewVariant::Grouped => BarChartVariant::Grouped }))
+  list().label(copy::AF_SOURCES).items(props.sources).descriptions(props.counts).empty(copy::AF_EMPTY).size(Size::Small).variant(ListVariant::Index)
+'''
+probe = 'scroll().h(px(1600.0)).child(alarm_flood_view().ticks(vec!["10:00".into(), "10:10".into()]).rates(vec![4.0, 22.0]).threshold(10.0).sources(vec!["LS-12".into()]).counts(vec!["9".into()]))'
+checks = ["shows label:/@AF_FLOOD @AF_ON/", "shows text:LS-12"]
+demo = '''
+<AlarmFloodView ticks={sample.slots} rates={[3, 5, 4, 18, 26, 14]} threshold={10} sources={sample.flood_sources} counts={sample.flood_counts} />
+<AlarmFloodView ticks={sample.slots} rates={[2, 3, 4, 3, 5, 4]} threshold={10} sources={sample.flood_sources} counts={sample.flood_counts} variant="grouped" />
+'''
+
+[[component]]
+number = "2267"
+name = "EventJournal"
+doc = "the event journal: a search over it, and each event line coloured by level, following the newest until paused."
+props = [
+  "lines: Vec<SharedString> # Each event line, newest last.",
+  "variant: EventJournalVariant # A console or bare.",
+]
+variants = ["Console # A console.", "Bare # Bare."]
+events = ["Search(String) query # A search was run."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::EJ_SEARCH).placeholder(copy::EJ_HINT).clear(copy::EJ_CLEAR).size(Size::Small).on_submit(move |v: &String| cx.emit(EventJournalEvent::Search(v.clone())))
+  log_viewer().label(copy::EJ_TITLE).lines(props.lines).placeholder(copy::EJ_EMPTY).levels(split(copy::EJ_LEVELS)).follow(copy::EJ_FOLLOW).paused(copy::EJ_PAUSED)
+    .variant(Prop::bind(move || match props.variant.get() { EventJournalVariant::Console => LogViewerVariant::Console, EventJournalVariant::Bare => LogViewerVariant::Bare }))
+'''
+probe = 'scroll().h(px(1600.0)).child(event_journal().lines(vec!["10:42 WARN TI-201 high".into()]).on_search(move |v: &String| said.set(format!("find {v}").into())))'
+checks = ["shows text:/TI-201 high/"]
+demo = '''
+<EventJournal lines={sample.journal} />
+<EventJournal lines={sample.journal} variant="bare" />
+'''
+
+[[component]]
+number = "2268"
+name = "SafetyPermit"
+doc = "a permit to work: the permit number and the work, the hazards controlled to tick, until when it holds, the issuer's signature, and a key to issue it."
+props = [
+  "number: SharedString # The permit number.",
+  "work: SharedString # The work allowed.",
+  "hazards: Vec<SharedString> # Each hazard control.",
+  "variant: SafetyPermitVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Issue(Vec<String>) controls # The permit was issued."]
+body = '''
+let ticked = signal(Vec::<String>::new());
+let signed = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.work).index(props.number).variant(HeadingVariant::Section)
+  checkbox_group().label(copy::SF_CONTROLS).items(props.hazards).value(Prop::bind(move || ticked.get().into_iter().map(SharedString::from).collect::<Vec<_>>()))
+    .variant(Prop::bind(move || match props.variant.get() { SafetyPermitVariant::List => CheckboxGroupVariant::List, SafetyPermitVariant::Card => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| ticked.set(v.clone()))
+  date_picker().label(copy::SF_UNTIL).variant(DatePickerVariant::Time).size(Size::Small)
+  signature_pad().label(copy::SF_ISSUER).prompt(copy::SF_SIGN).clear(copy::SF_CLEAR).undo(copy::SF_UNDO).signed(copy::SF_SIGNED).baseline(copy::SF_BASELINE).on_change(move |n: &u32| signed.set(*n))
+  button().label(copy::SF_ISSUE).variant(ButtonVariant::Primary).disabled(Prop::bind(move || signed.get() == 0 || ticked.with(|t| t.len()) < props.hazards.with(|h| h.len())))
+    .on_press(move || cx.emit(SafetyPermitEvent::Issue(ticked.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(safety_permit().number("PTW-1188").work("Hot work on L-12").hazards(vec!["Fire watch posted".into()]))'
+checks = ["shows text:/PTW-1188/i", "shows text:/^Hot work on L\\-12$/i"]
+demo = '''
+<SafetyPermit number="PTW-1188" work="Hot work on line L-12" hazards={sample.hazard_controls} />
+<SafetyPermit number="PTW-1189" work="Tank T-204 entry" hazards={sample.hazard_controls} variant="card" />
+'''
+
+[[component]]
+number = "2269"
+name = "GasDetection"
+doc = "gas detectors in an area: each gas's level as a meter with alarm zones, the readings with units, and a lamp when any is in alarm."
+props = [
+  "area: SharedString # The area.",
+  "gases: Vec<SharedString> # Each gas.",
+  "levels: Vec<f32> # Each gas's level as a share of its alarm range, 0 to 1.",
+  "readings: Vec<SharedString> # Each gas's reading with its unit.",
+  "variant: GasDetectionVariant # Zones or mono.",
+]
+variants = ["Zones # Zones.", "Mono # Mono."]
+events = ["Reset # The peaks were reset."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(props.area).variant(HeadingVariant::Section)
+    led_indicator().label(copy::GD_ALARM).lit(Prop::bind(move || props.levels.with(|l| l.iter().any(|v| *v >= 0.5)))).on(copy::GD_ON).off(copy::GD_OFF).variant(LedIndicatorVariant::Accent)
+  peak_meter().label(copy::GD_TITLE).channels(props.gases).values(props.levels).labels(split(copy::GD_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { GasDetectionVariant::Zones => PeakMeterVariant::Zones, GasDetectionVariant::Mono => PeakMeterVariant::Mono }))
+    .on_reset(move || cx.emit(GasDetectionEvent::Reset))
+  kpi_strip().label(copy::GD_READINGS).items(props.gases).values(props.readings)
+'''
+probe = 'scroll().h(px(1600.0)).child(gas_detection().area("Tank farm").gases(vec!["H2S".into()]).levels(vec![0.6]).readings(vec!["6 ppm".into()]))'
+checks = ["shows text:/^6 ppm$/i", "shows label:/@GD_ALARM @GD_ON/i"]
+demo = '''
+<GasDetection area="Tank farm" gases={sample.gases} levels={[0.08, 0.12, 0.05, 0.2]} readings={sample.gas_readings} />
+<GasDetection area="Compressor house" gases={sample.gases} levels={[0.62, 0.1, 0.04, 0.35]} readings={sample.gas_readings} variant="mono" />
+'''
+
+[[component]]
+number = "2270"
+name = "PpeCheck"
+doc = "the gear check at a zone's door: the zone, each piece of protective equipment to mark as worn, a lamp once all are on, and a key to enter."
+props = [
+  "zone: SharedString # The zone.",
+  "items: Vec<SharedString> # Each piece the zone needs.",
+  "variant: PpeCheckVariant # Accent or ink chips.",
+]
+variants = ["Accent # Accent chips.", "Ink # Ink chips."]
+events = ["Enter # Entry was asked for."]
+body = '''
+let worn = signal(Vec::<u32>::new());
+let ready = move || worn.with(|w| w.len()) >= props.items.with(|i| i.len());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.zone).variant(HeadingVariant::Section)
+  dynamic(move || stack().variant(StackVariant::Row).children(props.items.get().into_iter().enumerate().map(move |(i, n)| { let k = i as u32;
+    toggle_chip().label(n).pressed(Prop::bind(move || worn.with(|w| w.contains(&k))))
+      .variant(match props.variant.get() { PpeCheckVariant::Accent => ToggleChipVariant::Accent, PpeCheckVariant::Ink => ToggleChipVariant::Ink })
+      .on_change(move |on: &bool| worn.update(|w| { w.retain(|x| *x != k); if *on { w.push(k) } })).into_element() }).collect::<Vec<_>>()))
+  led_indicator().label(copy::PP_READY).lit(Prop::bind(ready)).on(copy::PP_ALL_ON).off(copy::PP_MISSING).variant(LedIndicatorVariant::Signal)
+  button().label(copy::PP_ENTER).variant(ButtonVariant::Primary).disabled(Prop::bind(move || !ready())).on_press(move || cx.emit(PpeCheckEvent::Enter))
+'''
+probe = 'scroll().h(px(1600.0)).child(ppe_check().zone("Paint shop").items(vec!["Respirator".into()]).on_enter(move || said.set("enter".into())))'
+checks = ["press text:RESPIRATOR", "press text:@^PP_ENTER", "shows text:said:enter"]
+demo = '''
+<PpeCheck zone="Paint shop" items={sample.ppe} />
+<PpeCheck zone="Foundry" items={sample.ppe} variant="ink" />
+'''
+
+[[component]]
+number = "2271"
+name = "IncidentInvestigation"
+doc = "investigating an incident: what happened, when, where and who was there, the chain of whys to fill in, and the root cause found."
+props = [
+  "title: SharedString # The incident.",
+  "facts: Vec<SharedString> # When, where and who.",
+  "whys: Vec<SharedString> # The whys so far.",
+  "variant: IncidentInvestigationVariant # Slots or rows.",
+]
+variants = ["Slots # Slots.", "Rows # Rows."]
+events = ["Whys(Vec<String>) whys # The whys changed.", "Cause(String) cause # The root cause changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  description_list().title(props.title).terms(split(copy::II_TERMS)).details(props.facts).variant(DescriptionListVariant::Rows)
+  dynamic_field_list().title(copy::II_WHYS).item_label(copy::II_WHY).items(props.whys).max(5u32).add(copy::II_ADD).limit(copy::II_LIMIT).actions(split(copy::II_ACTIONS))
+    .variant(Prop::bind(move || match props.variant.get() { IncidentInvestigationVariant::Slots => DynamicFieldListVariant::Slots, IncidentInvestigationVariant::Rows => DynamicFieldListVariant::Rows }))
+    .on_change(move |v: &Vec<String>| cx.emit(IncidentInvestigationEvent::Whys(v.clone())))
+  text_area().label(copy::II_CAUSE).placeholder(copy::II_CAUSE_HINT).on_change(move |v: &String| cx.emit(IncidentInvestigationEvent::Cause(v.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(incident_investigation().title("Hand cut at press 4").facts(vec!["Apr 2, 09:14".into(), "Press 4".into(), "R. Ortiz".into()]).whys(vec!["Guard removed".into()]))'
+checks = ["shows text:/^Press 4$/i", "shows text:@^II_TERMS#1"]
+demo = '''
+<IncidentInvestigation title="Hand cut at press 4" facts={sample.incident_facts} whys={sample.whys} />
+<IncidentInvestigation title="Forklift near collision" facts={sample.incident_facts} whys={sample.whys} variant="rows" />
+'''
+
+[[component]]
+number = "2272"
+name = "NearMissReport"
+doc = "reporting a near miss fast: what kind, what happened, where, whether to stay anonymous, and a key to send it."
+props = [
+  "site: SharedString # The site.",
+  "variant: NearMissReportVariant # A sheet or bare.",
+]
+variants = ["Sheet # A sheet.", "Bare # Bare."]
+events = ["Send(u32, String, String) kind, text, place # The report was sent."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let kind = signal(0u32);
+let text = signal(String::new());
+let place = signal(String::new());
+'''
+tree = '''
+form().title(Prop::bind(move || SharedString::from(copy::NM_TITLE.replace("{site}", &props.site.get())))).submit(copy::NM_SEND).reset(copy::NM_CLEAR)
+  .variant(Prop::bind(move || match props.variant.get() { NearMissReportVariant::Sheet => FormVariant::Sheet, NearMissReportVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(NearMissReportEvent::Send(kind.get_untracked(), text.get_untracked(), place.get_untracked())))
+  .on_reset(move || { kind.set(0); text.set(String::new()); place.set(String::new()) })
+  segmented_control().label(copy::NM_KIND).items(split(copy::NM_KINDS)).value(Prop::bind(move || kind.get())).on_change(move |i: &u32| kind.set(*i))
+  text_area().label(copy::NM_WHAT).placeholder(copy::NM_WHAT_HINT).value(Prop::bind(move || SharedString::from(text.get()))).on_change(move |v: &String| text.set(v.clone()))
+  text_field().label(copy::NM_WHERE).placeholder(copy::NM_WHERE_HINT).value(Prop::bind(move || SharedString::from(place.get()))).on_change(move |v: &String| place.set(v.clone()))
+  switch().label(copy::NM_ANON).hint(copy::NM_ANON_HINT).on(copy::NM_YES).off(copy::NM_NO).variant(SwitchVariant::Dot)
+'''
+probe = 'scroll().h(px(1600.0)).child(near_miss_report().site("North site").on_send(move |e: &NearMissReportEvent| { let NearMissReportEvent::Send(k, _, _) = e; said.set(format!("send {k}").into()) }))'
+checks = ["shows text:/North site/i", "press text:@^NM_KINDS#2", "press text:@^NM_SEND", "shows text:said:send 2"]
+demo = '''
+<NearMissReport site="North site" />
+<NearMissReport site="Harbour depot" variant="bare" />
+'''
+
+[[component]]
+number = "2273"
+name = "EvacuationMap"
+doc = "the evacuation map: the floor plan with routes, how many are inside, out and unaccounted, and each exit with its distance."
+props = [
+  "plan: SharedString # The floor plan picture.",
+  "figures: Vec<SharedString> # Inside, out and unaccounted.",
+  "exits: Vec<SharedString> # Each exit.",
+  "distances: Vec<SharedString> # The walk to each exit.",
+  "variant: EvacuationMapVariant # A frame or bleed.",
+]
+variants = ["Frame # A frame.", "Bleed # Bleed."]
+events = ["Route(u32) exit # An exit's route was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  image().src(props.plan).alt(copy::EM_PLAN).fallback(copy::EM_NO_PLAN).ratio(1.4)
+    .variant(Prop::bind(move || match props.variant.get() { EvacuationMapVariant::Frame => ImageVariant::Frame, EvacuationMapVariant::Bleed => ImageVariant::Bleed }))
+  kpi_strip().label(copy::EM_HEADCOUNT).items(split(copy::EM_TERMS)).values(props.figures).variant(KpiStripVariant::Ink)
+  list().label(copy::EM_EXITS).items(props.exits).descriptions(props.distances).empty(copy::EM_EMPTY).size(Size::Small).on_select(move |i: &u32| cx.emit(EvacuationMapEvent::Route(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(evacuation_map().figures(vec!["12".into(), "140".into(), "3".into()]).exits(vec!["Gate A".into()]).distances(vec!["40 m".into()]).on_route(move |i: &u32| said.set(format!("route {i}").into())))'
+checks = ["press text:/^Gate A$/i", "shows text:said:route 0"]
+demo = '''
+<EvacuationMap plan="asset:/gallery/assets/panel.png" figures={sample.evac_figures} exits={sample.exits} distances={sample.exit_distances} />
+<EvacuationMap plan="asset:/gallery/assets/panel.png" figures={sample.evac_figures} exits={sample.exits} distances={sample.exit_distances} variant="bleed" />
+'''
+
+[[component]]
+number = "2274"
+name = "MusterStatus"
+doc = "the muster roll call: the share accounted for on a ring, the total, safe and missing counts, and each missing person to mark found."
+props = [
+  "total: u32 # People on site.",
+  "safe: u32 # People at muster points.",
+  "missing: Vec<SharedString> # Each person not yet found.",
+  "variant: MusterStatusVariant # Ticks or segments.",
+]
+variants = ["Ticks # Ticks.", "Segments # Segments."]
+events = ["Found(u32) person # A person was marked found."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    progress_ring().label(copy::MU_ACCOUNTED).format(copy::MU_PERCENT).size(Size::Large)
+      .value(Prop::bind(move || { let t = props.total.get(); if t == 0 { 0.0 } else { props.safe.get() as f64 / t as f64 * 100.0 } }))
+      .variant(Prop::bind(move || match props.variant.get() { MusterStatusVariant::Ticks => ProgressRingVariant::Ticks, MusterStatusVariant::Segments => ProgressRingVariant::Segments }))
+    kpi_strip().label(copy::MU_COUNTS).items(split(copy::MU_TERMS))
+      .values(Prop::bind(move || vec![SharedString::from(props.total.get().to_string()), SharedString::from(props.safe.get().to_string()), SharedString::from(props.missing.with(|m| m.len()).to_string())]))
+  list().label(copy::MU_MISSING).items(props.missing).empty(copy::MU_ALL_FOUND).size(Size::Small).on_select(move |i: &u32| cx.emit(MusterStatusEvent::Found(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(muster_status().total(150).safe(147).missing(vec!["J. Park".into()]).on_found(move |i: &u32| said.set(format!("found {i}").into())))'
+checks = ["press text:/^J\\. Park$/i", "shows text:said:found 0"]
+demo = '''
+<MusterStatus total={152} safe={146} missing={sample.missing_people} />
+<MusterStatus total={88} safe={88} missing={[]} variant="segments" />
+'''
+
+[[component]]
+number = "2275"
+name = "SafetyKpiBoard"
+doc = "the safety board: days without a lost-time injury on big wheels, the recordable and lost-time rates with near misses, and the trend of incidents."
+props = [
+  "days: u32 # Days without a lost-time injury.",
+  "figures: Vec<SharedString> # Recordable rate, lost-time rate and near misses.",
+  "trend: Vec<f64> # Incidents per month, oldest first.",
+  "variant: SafetyKpiBoardVariant # Cells or ink wheels.",
+]
+variants = ["Cells # Cells.", "Ink # Ink."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  counter().label(copy::SK_DAYS).value(props.days).places(4u32).size(Size::Large)
+    .variant(Prop::bind(move || match props.variant.get() { SafetyKpiBoardVariant::Cells => CounterVariant::Cells, SafetyKpiBoardVariant::Ink => CounterVariant::Ink }))
+  kpi_strip().label(copy::SK_RATES).items(split(copy::SK_TERMS)).values(props.figures)
+  sparkline().label(copy::SK_TREND).values(props.trend).variant(SparklineVariant::Bars)
+'''
+probe = 'scroll().h(px(1600.0)).child(safety_kpi_board().days(214).figures(vec!["0.8".into(), "0.2".into(), "41".into()]).trend(vec![2.0, 1.0, 0.0]))'
+checks = ["shows label:/@SK_DAYS/", "shows text:41"]
+demo = '''
+<SafetyKpiBoard days={214} figures={sample.safety_figures} trend={[3, 2, 2, 1, 0, 1, 0]} />
+<SafetyKpiBoard days={38} figures={sample.safety_figures} trend={[1, 0, 2, 3, 1, 2, 1]} variant="ink" />
+'''
+
+[[component]]
+number = "2276"
+name = "SisStatus"
+doc = "the safety instrumented system: each safety function with its state — healthy, bypassed or tripped — when its proof test falls due, and how many stand bypassed."
+props = [
+  "functions: Vec<SharedString> # Each safety function.",
+  "states: Vec<u32> # Each one's state: 0 healthy, 1 bypassed, 2 tripped.",
+  "due: Vec<SharedString> # When each proof test falls due.",
+  "variant: SisStatusVariant # Ink or accent count.",
+]
+variants = ["Ink # An ink count.", "Accent # An accent count."]
+events = ["Open(u32) function # A function was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(copy::SS_TITLE).variant(HeadingVariant::Section)
+    badge().label(Prop::bind(move || SharedString::from(props.states.with(|s| s.iter().filter(|v| **v == 1).count()).to_string()))).announce(copy::SS_BYPASSED).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { SisStatusVariant::Ink => BadgeVariant::Ink, SisStatusVariant::Accent => BadgeVariant::Accent }))
+  dynamic(move || stack().variant(StackVariant::Column).children(props.functions.get().into_iter().enumerate().map(move |(i, f)| { let s = props.states.with(|v| v.get(i).copied().unwrap_or(0));
+    stack().variant(StackVariant::Row)
+      .child(status_dot().label(split(copy::SS_STATES).get(s as usize).cloned().unwrap_or_default()).variant(match s { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, _ => StatusDotVariant::Busy }))
+      .child(label().text(f).note(SharedString::from(copy::SS_DUE.replace("{date}", &props.due.with(|d| d.get(i).cloned().unwrap_or_default())))))
+      .child(icon_button().glyph(IconGlyph::ArrowRight).label(copy::SS_OPEN).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(SisStatusEvent::Open(i as u32)))).into_element() }).collect::<Vec<_>>()))
+'''
+probe = 'scroll().h(px(1600.0)).child(sis_status().functions(vec!["SIF-01 High pressure trip".into()]).states(vec![1]).due(vec!["Jun 2".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["shows text:/^SIF\\-01 High pressure trip$/i", "press label:@SS_OPEN", "shows text:said:open 0"]
+demo = '''
+<SisStatus functions={sample.sifs} states={[0, 0, 1, 0, 2]} due={sample.sif_due} />
+<SisStatus functions={sample.sifs} states={[0, 0, 0, 0, 0]} due={sample.sif_due} variant="accent" />
+'''
+
+[[component]]
+number = "2277"
+name = "FireSystemPanel"
+doc = "the fire alarm panel: the latest events on its display, each zone lit when in fire, and the panel keys to silence, reset or evacuate."
+props = [
+  "zones: Vec<SharedString> # Each detection zone.",
+  "fire: Vec<u32> # The zones in fire.",
+  "events: Vec<SharedString> # The latest events, two lines.",
+  "variant: FireSystemPanelVariant # Backlit or reflective display.",
+]
+variants = ["Backlit # A backlit display.", "Reflective # A reflective display."]
+events = ["Key(u32) key # 0 silence, 1 reset, 2 evacuate."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  lcd_readout().label(copy::FS_DISPLAY).lines(props.events).labels(split(copy::FS_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { FireSystemPanelVariant::Backlit => LcdReadoutVariant::Backlit, FireSystemPanelVariant::Reflective => LcdReadoutVariant::Reflective }))
+  dynamic(move || stack().variant(StackVariant::Grid).columns(4).children(props.zones.get().into_iter().enumerate().map(move |(i, z)|
+    led_indicator().label(z).lit(props.fire.with(|f| f.contains(&(i as u32)))).on(copy::FS_FIRE).off(copy::FS_NORMAL).variant(LedIndicatorVariant::Accent).size(Size::Small).into_element()).collect::<Vec<_>>()))
+  button_group().label(copy::FS_KEYS).items(split(copy::FS_KEY_NAMES)).on_press(move |i: &u32| cx.emit(FireSystemPanelEvent::Key(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(fire_system_panel().zones(vec!["Z1 Store".into(), "Z2 Office".into()]).fire(vec![0]).events(vec!["FIRE Z1".into(), "10:42".into()]).on_key(move |i: &u32| said.set(format!("key {i}").into())))'
+checks = ["shows label:/Z1 Store @FS_FIRE/", "press text:@^FS_KEY_NAMES#0", "shows text:said:key 0"]
+demo = '''
+<FireSystemPanel zones={sample.fire_zones} fire={[]} events={sample.fire_quiet} />
+<FireSystemPanel zones={sample.fire_zones} fire={[2]} events={sample.fire_events} variant="reflective" />
+'''
+
+[[component]]
+number = "2278"
+name = "AccessZoneControl"
+doc = "access to restricted zones: each zone with who is inside, the chosen zone's door lock to switch, and whether it is locked now."
+props = [
+  "zones: Vec<SharedString> # Each zone.",
+  "occupancy: Vec<SharedString> # Who is inside each.",
+  "locked: Vec<u32> # The zones locked now.",
+  "variant: AccessZoneControlVariant # Fill or dot switch.",
+]
+variants = ["Fill # A fill switch.", "Dot # A dot switch."]
+events = ["Lock(u32, bool) zone, locked # A zone was locked or opened."]
+body = '''
+let at = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  list().label(copy::AZ_ZONES).items(props.zones).descriptions(props.occupancy).empty(copy::AZ_EMPTY).variant(ListVariant::Rows).on_select(move |i: &u32| at.set(*i))
+  switch().label(Prop::bind(move || SharedString::from(copy::AZ_LOCK.replace("{zone}", &props.zones.with(|z| z.get(at.get() as usize).cloned().unwrap_or_default())))))
+    .hint(copy::AZ_HINT).on(copy::AZ_LOCKED).off(copy::AZ_OPEN).checked(Prop::bind(move || props.locked.with(|l| l.contains(&at.get()))))
+    .variant(Prop::bind(move || match props.variant.get() { AccessZoneControlVariant::Fill => SwitchVariant::Fill, AccessZoneControlVariant::Dot => SwitchVariant::Dot }))
+    .on_change(move |v: &bool| cx.emit(AccessZoneControlEvent::Lock(at.get_untracked(), *v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(access_zone_control().zones(vec!["Server room".into(), "Lab".into()]).occupancy(vec!["2 inside".into(), "Empty".into()]).locked(vec![0]).on_lock(move |e: &AccessZoneControlEvent| { let AccessZoneControlEvent::Lock(z, v) = e; said.set(format!("lock {z} {v}").into()) }))'
+checks = ["press text:/^Lab$/i", "press label:/Lab/i >> nth=1", "shows text:said:lock 1 true"]
+demo = '''
+<AccessZoneControl zones={sample.access_zones} occupancy={sample.zone_occupancy} locked={[0, 3]} />
+<AccessZoneControl zones={sample.access_zones} occupancy={sample.zone_occupancy} locked={[]} variant="dot" />
+'''
+
+[[component]]
+number = "2279"
+name = "SafetyTraining"
+doc = "safety training for a person: each course with how far through and when it is due, how many are overdue, and a course to start."
+props = [
+  "person: SharedString # Whose training.",
+  "courses: Vec<SharedString> # Each course.",
+  "progress: Vec<f64> # Each course done, 0 to 100 percent.",
+  "due: Vec<SharedString> # When each is due.",
+  "overdue: u32 # Courses past due.",
+  "variant: SafetyTrainingVariant # Fill or cells.",
+]
+variants = ["Fill # Fill bars.", "Cells # Cell bars."]
+events = ["Start(u32) course # A course was started."]
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(props.person).variant(HeadingVariant::Section)
+    badge().label(Prop::bind(move || SharedString::from(props.overdue.get().to_string()))).announce(copy::ST_OVERDUE).size(Size::Small)
+      .variant(Prop::bind(move || if props.overdue.get() > 0 { BadgeVariant::Accent } else { BadgeVariant::Outline }))
+  dynamic(move || stack().variant(StackVariant::Column).children(props.courses.get().into_iter().enumerate().map(move |(i, c)| { let k = i as u32;
+    stack().variant(StackVariant::Row)
+      .child(progress_bar().label(c).value(props.progress.with(|p| p.get(i).copied().unwrap_or(0.0))).format(copy::ST_PERCENT).size(Size::Small)
+        .variant(match props.variant.get() { SafetyTrainingVariant::Fill => ProgressBarVariant::Fill, SafetyTrainingVariant::Cells => ProgressBarVariant::Cells }))
+      .child(caption().text(SharedString::from(copy::ST_DUE.replace("{date}", &props.due.with(|d| d.get(i).cloned().unwrap_or_default())))).variant(CaptionVariant::Note))
+      .child(button().label(copy::ST_START).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(SafetyTrainingEvent::Start(k)))).into_element() }).collect::<Vec<_>>()))
+'''
+probe = 'scroll().h(px(1600.0)).child(safety_training().person("R. Ortiz").courses(vec!["Lockout".into()]).progress(vec![40.0]).due(vec!["May 1".into()]).overdue(1).on_start(move |i: &u32| said.set(format!("start {i}").into())))'
+checks = ["shows label:/Lockout/", "press text:@^ST_START", "shows text:said:start 0"]
+demo = '''
+<SafetyTraining person="R. Ortiz" courses={sample.courses} progress={[100, 60, 0, 100, 20]} due={sample.course_due} overdue={1} />
+<SafetyTraining person="M. Chen" courses={sample.courses} progress={[100, 100, 80, 100, 100]} due={sample.course_due} overdue={0} variant="cells" />
+'''

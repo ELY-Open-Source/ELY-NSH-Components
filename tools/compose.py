@@ -9,6 +9,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+from source import snake
+
 ROOT = Path(__file__).resolve().parent.parent
 COMPOSE = ROOT / "compose"
 CRATES = ROOT / "crates"
@@ -18,11 +20,6 @@ PERF = ROOT / "perf"
 CATALOG = ROOT / "catalog" / "catalog.json"
 FIELDS = {"number", "name", "doc", "alias_of", "variant", "items", "props", "variants", "events", "body", "tree", "probe", "checks", "demo"}
 STEP = re.compile(r"^(press|key|shows|hides|wait) (.+)$")
-SNAKE = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
-
-
-def snake(name):
-    return SNAKE.sub("_", name).lower()
 
 
 def exports():

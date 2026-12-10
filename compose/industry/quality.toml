@@ -1,0 +1,592 @@
+# 工业控制 · 质量管理 2242–2260
+
+[[component]]
+number = "2242"
+name = "SpcChart"
+doc = "a control chart: subgroup means over time with the upper, centre and lower control lines, and a lamp when a point falls outside them."
+props = [
+  "means: Vec<f64> # Each subgroup's mean.",
+  "ticks: Vec<SharedString> # Each subgroup's time.",
+  "limits: Vec<f64> # Upper control limit, centre line, lower control limit.",
+  "unit: SharedString # The unit.",
+  "variant: SpcChartVariant # Lines or areas.",
+]
+variants = ["Line # Lines.", "Area # Areas."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let lim = move |i: usize| props.limits.with(|l| l.get(i).copied().unwrap_or(0.0));
+let out = move || props.means.with(|m| m.iter().filter(|v| **v > lim(0) || **v < lim(2)).count());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    led_indicator().label(copy::SX_CONTROL).lit(Prop::bind(move || out() > 0)).on(copy::SX_OUT).off(copy::SX_IN).variant(LedIndicatorVariant::Accent)
+    caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::SX_POINTS.replace("{n}", &out().to_string()))))
+  line_chart().label(copy::SX_TITLE).series(split(copy::SX_SERIES)).ticks(props.ticks).unit(props.unit)
+    .values(Prop::bind(move || { let n = props.means.with(|m| m.len()); vec![props.means.get(), vec![lim(0); n], vec![lim(1); n], vec![lim(2); n]] }))
+    .variant(Prop::bind(move || match props.variant.get() { SpcChartVariant::Line => LineChartVariant::Line, SpcChartVariant::Area => LineChartVariant::Area }))
+'''
+probe = 'scroll().h(px(1600.0)).child(spc_chart().means(vec![10.0, 10.2, 11.4]).ticks(vec!["1".into(), "2".into(), "3".into()]).limits(vec![11.0, 10.0, 9.0]).unit("mm"))'
+checks = ["shows label:/@SX_CONTROL @SX_OUT/"]
+demo = '''
+<SpcChart means={[25.01, 24.98, 25.03, 25.0, 24.97, 25.06, 25.02, 24.99]} ticks={sample.subgroups} limits={[25.05, 25.0, 24.95]} unit="mm" />
+<SpcChart means={[25.0, 25.01, 24.99, 25.02, 25.0, 24.98, 25.01, 25.0]} ticks={sample.subgroups} limits={[25.05, 25.0, 24.95]} unit="mm" variant="area" />
+'''
+
+[[component]]
+number = "2243"
+name = "CpkCard"
+doc = "process capability for one characteristic: Cpk and Ppk on segments, whether it is capable, and the limits, mean and spread behind them."
+props = [
+  "name: SharedString # The characteristic.",
+  "cpk: f64 # Cpk.",
+  "ppk: f64 # Ppk.",
+  "figures: Vec<SharedString> # Upper limit, lower limit, mean and sigma.",
+  "variant: CpkCardVariant # LED or LCD digits.",
+]
+variants = ["Led # LED digits.", "Lcd # LCD digits."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let seg = move || match props.variant.get() { CpkCardVariant::Led => SegmentDisplayVariant::Led, CpkCardVariant::Lcd => SegmentDisplayVariant::Lcd };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(props.name).variant(HeadingVariant::Section)
+    tag().label(Prop::bind(move || SharedString::from(if props.cpk.get() >= 1.33 { copy::CK_CAPABLE } else { copy::CK_NOT }))).size(Size::Small)
+      .variant(Prop::bind(move || if props.cpk.get() >= 1.33 { TagVariant::Outline } else { TagVariant::Ink }))
+  stack().variant(StackVariant::Row)
+    segment_display().label(copy::CK_CPK).value(Prop::bind(move || SharedString::from(format!("{:.2}", props.cpk.get())))).places(4u32).variant(Prop::bind(seg))
+    segment_display().label(copy::CK_PPK).value(Prop::bind(move || SharedString::from(format!("{:.2}", props.ppk.get())))).places(4u32).variant(Prop::bind(seg))
+  description_list().title(copy::CK_BASIS).terms(split(copy::CK_TERMS)).details(props.figures).variant(DescriptionListVariant::Cells)
+'''
+probe = 'scroll().h(px(1600.0)).child(cpk_card().name("Bore Ø").cpk(1.12).ppk(1.04).figures(vec!["25.05".into(), "24.95".into(), "25.01".into(), "0.012".into()]))'
+checks = ["shows label:/@CK_CPK 1\\.12/", "shows text:@^CK_NOT"]
+demo = '''
+<CpkCard name="Bore Ø 25 mm" cpk={1.67} ppk={1.52} figures={sample.cpk_figures} />
+<CpkCard name="Flange flatness" cpk={1.08} ppk={0.97} figures={sample.cpk_figures} variant="lcd" />
+'''
+
+[[component]]
+number = "2244"
+name = "DefectPareto"
+doc = "which defects matter most: defect counts as tiles sized by share, and each defect's count, share and running share in a table."
+props = [
+  "defects: Vec<SharedString> # Each defect, most first.",
+  "counts: Vec<f64> # Each defect's count.",
+  "variant: DefectParetoVariant # Tiles or outlines.",
+]
+variants = ["Tiles # Tiles.", "Outline # Outlines."]
+events = ["Open(u32) defect # A defect was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  treemap().label(copy::DF_TITLE).items(props.defects).values(props.counts).unit(copy::DF_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { DefectParetoVariant::Tiles => TreemapVariant::Tiles, DefectParetoVariant::Outline => TreemapVariant::Outline }))
+  data_table().label(copy::DF_TABLE).columns(split(copy::DF_COLUMNS)).empty(copy::DF_EMPTY).sort(copy::DF_SORT).size(Size::Small)
+    .rows(Prop::bind(move || { let total = props.counts.with(|c| c.iter().sum::<f64>()).max(1.0); let mut run = 0.0;
+      props.defects.with(|d| d.iter().enumerate().map(|(i, n)| { let c = props.counts.with(|v| v.get(i).copied().unwrap_or(0.0)); run += c;
+        vec![n.clone(), SharedString::from(format!("{c:.0}")), SharedString::from(format!("{:.0}%", c / total * 100.0)), SharedString::from(format!("{:.0}%", run / total * 100.0))] }).collect::<Vec<_>>()) }))
+    .on_select(move |i: &u32| cx.emit(DefectParetoEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(defect_pareto().defects(vec!["Scratch".into(), "Dent".into()]).counts(vec![60.0, 40.0]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["shows text:/^60%$/i", "press text:Dent", "shows text:said:open 1"]
+demo = '''
+<DefectPareto defects={sample.defects} counts={[124, 81, 47, 30, 18, 9]} />
+<DefectPareto defects={sample.defects} counts={[96, 74, 52, 21, 12, 6]} variant="outline" />
+'''
+
+[[component]]
+number = "2245"
+name = "InspectionForm"
+doc = "an inspection to record: each characteristic with its nominal and tolerance and a cell for the measured value, how many are in tolerance, and a key to submit."
+props = [
+  "part: SharedString # The part inspected.",
+  "rows: Vec<Vec<SharedString>> # Each characteristic: name, nominal, tolerance, measured.",
+  "variant: InspectionFormVariant # A grid or a sheet.",
+]
+variants = ["Grid # A grid.", "Sheet # A sheet."]
+events = ["Record(u32, String) row, value # A measurement was entered.", "Submit # The inspection was submitted."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let ok = move || props.rows.with(|r| r.iter().filter(|c| { let n = |i: usize| c.get(i).and_then(|v| v.trim().parse::<f64>().ok()); match (n(1), n(2), n(3)) { (Some(a), Some(t), Some(m)) => (m - a).abs() <= t, _ => false } }).count());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.part).variant(HeadingVariant::Section)
+    .index(Prop::bind(move || SharedString::from(copy::IF_OK.replace("{n}", &ok().to_string()).replace("{total}", &props.rows.with(|r| r.len()).to_string()))))
+  editable_table().label(copy::IF_TITLE).columns(split(copy::IF_COLUMNS)).rows(props.rows).edit(copy::IF_EDIT).invalid(copy::IF_INVALID)
+    .variant(Prop::bind(move || match props.variant.get() { InspectionFormVariant::Grid => EditableTableVariant::Grid, InspectionFormVariant::Sheet => EditableTableVariant::Sheet }))
+    .on_change(move |e: &EditableTableEvent| { let EditableTableEvent::Change(r, _, v) = e; cx.emit(InspectionFormEvent::Record(*r, v.clone())) })
+  button().label(copy::IF_SUBMIT).variant(ButtonVariant::Primary).on_press(move || cx.emit(InspectionFormEvent::Submit))
+'''
+probe = 'scroll().h(px(1600.0)).child(inspection_form().part("Bracket B-12").rows(vec![vec!["Length".into(), "120".into(), "0.2".into(), "120.1".into()]]).on_submit(move || said.set("submit".into())))'
+checks = ["shows text:/1/", "press text:@^IF_SUBMIT", "shows text:said:submit"]
+demo = '''
+<InspectionForm part="Bracket B-12" rows={sample.inspection_rows} />
+<InspectionForm part="Housing H-4" rows={sample.inspection_rows} variant="sheet" />
+'''
+
+[[component]]
+number = "2246"
+name = "SamplingPlan"
+doc = "an acceptance sampling plan: the lot size, the inspection level and AQL to choose, and the sample size with the accept and reject numbers they give."
+props = [
+  "lot: u32 # The lot size.",
+  "sample: u32 # The sample size.",
+  "accept: u32 # Accept with this many defects or fewer.",
+  "reject: u32 # Reject with this many defects or more.",
+  "level: u32 # The inspection level.",
+  "aql: u32 # The AQL chosen.",
+  "variant: SamplingPlanVariant # Strip or ink figures.",
+]
+variants = ["Strip # A strip.", "Ink # Ink."]
+events = ["Level(u32) level # The level changed.", "Aql(u32) aql # The AQL changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::SA_TITLE).index(Prop::bind(move || SharedString::from(copy::SA_LOT.replace("{n}", &props.lot.get().to_string())))).variant(HeadingVariant::Section)
+  segmented_control().label(copy::SA_LEVEL).items(split(copy::SA_LEVELS)).value(props.level).size(Size::Small).on_change(move |i: &u32| cx.emit(SamplingPlanEvent::Level(*i)))
+  dropdown_menu().label(copy::SA_AQL).trigger(copy::SA_AQL).items(split(copy::SA_AQLS)).value(props.aql).checked(copy::SA_CHECKED).variant(DropdownMenuVariant::Field)
+    .on_change(move |i: &u32| cx.emit(SamplingPlanEvent::Aql(*i)))
+  kpi_strip().label(copy::SA_PLAN).items(split(copy::SA_TERMS))
+    .values(Prop::bind(move || vec![SharedString::from(props.sample.get().to_string()), SharedString::from(props.accept.get().to_string()), SharedString::from(props.reject.get().to_string())]))
+    .variant(Prop::bind(move || match props.variant.get() { SamplingPlanVariant::Strip => KpiStripVariant::Strip, SamplingPlanVariant::Ink => KpiStripVariant::Ink }))
+'''
+probe = 'scroll().h(px(1600.0)).child(sampling_plan().lot(1200).sample(80).accept(2).reject(3).level(1).on_level(move |i: &u32| said.set(format!("level {i}").into())))'
+checks = ["shows text:/1200/", "press text:@^SA_LEVELS#2", "shows text:said:level 2"]
+demo = '''
+<SamplingPlan lot={1200} sample={80} accept={2} reject={3} level={1} aql={3} />
+<SamplingPlan lot={300} sample={50} accept={1} reject={2} level={2} aql={2} variant="ink" />
+'''
+
+[[component]]
+number = "2247"
+name = "NonconformanceReport"
+doc = "a nonconformance to raise: what is wrong, how severe, what to do with the parts, evidence files, and a key to raise it."
+props = [
+  "part: SharedString # The part.",
+  "number: SharedString # The report number.",
+  "variant: NonconformanceReportVariant # A sheet or bare.",
+]
+variants = ["Sheet # A sheet.", "Bare # Bare."]
+events = ["Raise(String, u32, u32) text, severity, disposition # The report was raised."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let text = signal(String::new());
+let severity = signal(0u32);
+let disposition = signal(0u32);
+'''
+tree = '''
+form().title(Prop::bind(move || SharedString::from(copy::NC_TITLE.replace("{n}", &props.number.get()).replace("{part}", &props.part.get())))).submit(copy::NC_RAISE).reset(copy::NC_CLEAR)
+  .variant(Prop::bind(move || match props.variant.get() { NonconformanceReportVariant::Sheet => FormVariant::Sheet, NonconformanceReportVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(NonconformanceReportEvent::Raise(text.get_untracked(), severity.get_untracked(), disposition.get_untracked())))
+  .on_reset(move || { text.set(String::new()); severity.set(0); disposition.set(0) })
+  text_area().label(copy::NC_WHAT).placeholder(copy::NC_WHAT_HINT).value(Prop::bind(move || SharedString::from(text.get()))).on_change(move |v: &String| text.set(v.clone()))
+  segmented_control().label(copy::NC_SEVERITY).items(split(copy::NC_SEVERITIES)).value(Prop::bind(move || severity.get())).on_change(move |i: &u32| severity.set(*i))
+  radio_group().label(copy::NC_DISPOSITION).items(split(copy::NC_DISPOSITIONS)).value(Prop::bind(move || disposition.get())).on_change(move |i: &u32| disposition.set(*i))
+  file_upload().label(copy::NC_EVIDENCE).labels(split(copy::NC_FILE_WORDS)).limit(10_485_760.0).variant(FileUploadVariant::Compact)
+'''
+probe = 'scroll().h(px(1600.0)).child(nonconformance_report().part("Bracket B-12").number("NCR-310").on_raise(move |e: &NonconformanceReportEvent| { let NonconformanceReportEvent::Raise(_, s, d) = e; said.set(format!("raise {s} {d}").into()) }))'
+checks = ["shows text:/NCR-310/i", "press text:@^NC_SEVERITIES#1", "press text:@^NC_DISPOSITIONS#2", "press text:@^NC_RAISE", "shows text:said:raise 1 2"]
+demo = '''
+<NonconformanceReport part="Bracket B-12" number="NCR-310" />
+<NonconformanceReport part="Housing H-4" number="NCR-311" variant="bare" />
+'''
+
+[[component]]
+number = "2248"
+name = "CapaTracker"
+doc = "corrective and preventive actions: open, overdue and closed as tabs with counts, and each action's number, problem, owner and due date in a table."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each action: number, problem, owner, due.",
+  "counts: Vec<SharedString> # Open, overdue and closed counts.",
+  "view: u32 # The tab shown.",
+  "variant: CapaTrackerVariant # A strip or open tabs.",
+]
+variants = ["Strip # A strip.", "Open # Open tabs."]
+events = ["View(u32) view # The tab changed.", "Open(u32) action # An action was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::CA_TITLE).variant(HeadingVariant::Section)
+  segmented_nav().label(copy::CA_VIEWS).items(split(copy::CA_VIEW_NAMES)).counts(props.counts).current(props.view)
+    .variant(Prop::bind(move || match props.variant.get() { CapaTrackerVariant::Strip => SegmentedNavVariant::Strip, CapaTrackerVariant::Open => SegmentedNavVariant::Open }))
+    .on_change(move |i: &u32| cx.emit(CapaTrackerEvent::View(*i)))
+  data_table().label(copy::CA_TITLE).columns(split(copy::CA_COLUMNS)).rows(props.rows).empty(copy::CA_EMPTY).sort(copy::CA_SORT).size(Size::Small)
+    .on_select(move |i: &u32| cx.emit(CapaTrackerEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(capa_tracker().rows(vec![vec!["CAPA-88".into(), "Burr on edge".into(), "M. Chen".into(), "Apr 30".into()]]).counts(vec!["4".into(), "1".into(), "12".into()]).on_view(move |i: &u32| said.set(format!("view {i}").into())))'
+checks = ["shows text:Burr on edge", "press text:/@^CA_VIEW_NAMES#1/", "shows text:said:view 1"]
+demo = '''
+<CapaTracker rows={sample.capas} counts={sample.capa_counts} view={0} />
+<CapaTracker rows={sample.capas} counts={sample.capa_counts} view={1} variant="open" />
+'''
+
+[[component]]
+number = "2249"
+name = "GaugeRnR"
+doc = "a gauge study: the share of variation from the gauge on a readout with its verdict, where the variation comes from as a ring, and the distinct categories it can tell apart."
+props = [
+  "gauge: SharedString # The gauge studied.",
+  "grr: f64 # Gauge variation, percent of total.",
+  "sources: Vec<f64> # Repeatability, reproducibility and part variation.",
+  "categories: u32 # Distinct categories.",
+  "variant: GaugeRnRVariant # A pie or a donut.",
+]
+variants = ["Pie # A pie.", "Donut # A donut."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let verdict = move || { let g = props.grr.get(); SharedString::from(if g < 10.0 { copy::GR_GOOD } else if g <= 30.0 { copy::GR_MAYBE } else { copy::GR_BAD }) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(props.gauge).variant(HeadingVariant::Section)
+    tag().label(Prop::bind(verdict)).size(Size::Small).variant(Prop::bind(move || if props.grr.get() < 10.0 { TagVariant::Outline } else { TagVariant::Ink }))
+  stack().variant(StackVariant::Row)
+    number_display().label(copy::GR_GRR).value(props.grr).decimals(1u32).unit(copy::GR_PERCENT).variant(NumberDisplayVariant::Plain)
+    mono_readout().label(copy::GR_NDC).value(Prop::bind(move || SharedString::from(props.categories.get().to_string()))).places(2u32).size(Size::Small)
+  pie_chart().label(copy::GR_SOURCES).slices(split(copy::GR_SOURCE_NAMES)).values(props.sources).unit(copy::GR_PERCENT).total(copy::GR_TOTAL)
+    .variant(Prop::bind(move || match props.variant.get() { GaugeRnRVariant::Pie => PieChartVariant::Pie, GaugeRnRVariant::Donut => PieChartVariant::Donut }))
+'''
+probe = 'scroll().h(px(1600.0)).child(gauge_rn_r().gauge("CMM-2").grr(18.4).sources(vec![12.0, 6.4, 81.6]).categories(7))'
+checks = ["shows text:@^GR_MAYBE", "shows label:/@GR_NDC 7/"]
+demo = '''
+<GaugeRnR gauge="CMM-2 Bore probe" grr={8.6} sources={[6.1, 2.5, 91.4]} categories={14} />
+<GaugeRnR gauge="Caliper C-17" grr={24.2} sources={[16.0, 8.2, 75.8]} categories={5} variant="donut" />
+'''
+
+[[component]]
+number = "2250"
+name = "FirstArticle"
+doc = "first article inspection: the part and drawing, each characteristic's result against its specification, a signature to approve, and keys to approve or reject."
+props = [
+  "part: SharedString # The part.",
+  "drawing: SharedString # The drawing and revision.",
+  "rows: Vec<Vec<SharedString>> # Each characteristic: number, specification, result, verdict.",
+  "variant: FirstArticleVariant # A line or a grid to sign on.",
+]
+variants = ["Line # A signing line.", "Grid # A signing grid."]
+events = ["Approve # The article was approved.", "Reject # The article was rejected."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let signed = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.part).index(props.drawing).variant(HeadingVariant::Section)
+  data_table().label(copy::FA_TITLE).columns(split(copy::FA_COLUMNS)).rows(props.rows).empty(copy::FA_EMPTY).sort(copy::FA_SORT).size(Size::Small).variant(DataTableVariant::Ledger)
+  signature_pad().label(copy::FA_SIGN).prompt(copy::FA_SIGN_HINT).clear(copy::FA_SIGN_CLEAR).undo(copy::FA_SIGN_UNDO).signed(copy::FA_SIGNED).baseline(copy::FA_BASELINE)
+    .variant(Prop::bind(move || match props.variant.get() { FirstArticleVariant::Line => SignaturePadVariant::Line, FirstArticleVariant::Grid => SignaturePadVariant::Grid }))
+    .on_change(move |n: &u32| signed.set(*n))
+  stack().variant(StackVariant::Row)
+    button().label(copy::FA_REJECT).variant(ButtonVariant::Outline).on_press(move || cx.emit(FirstArticleEvent::Reject))
+    button().label(copy::FA_APPROVE).variant(ButtonVariant::Primary).disabled(Prop::bind(move || signed.get() == 0)).on_press(move || cx.emit(FirstArticleEvent::Approve))
+'''
+probe = 'scroll().h(px(1600.0)).child(first_article().part("Bracket B-12").drawing("DWG-12 Rev C").rows(vec![vec!["1".into(), "120 ± 0.2".into(), "120.05".into(), "OK".into()]]).on_reject(move || said.set("reject".into())))'
+checks = ["shows text:120.05", "press text:@^FA_REJECT", "shows text:said:reject"]
+demo = '''
+<FirstArticle part="Bracket B-12" drawing="DWG-12 Rev C" rows={sample.fai_rows} />
+<FirstArticle part="Housing H-4" drawing="DWG-40 Rev A" rows={sample.fai_rows} variant="grid" />
+'''
+
+[[component]]
+number = "2251"
+name = "VisionInspection"
+doc = "a vision check: the golden image against the captured one to wipe between, the match score against the threshold, and a pass or fail lamp."
+props = [
+  "golden: SharedString # The golden image.",
+  "captured: SharedString # The captured image.",
+  "score: f64 # The match score, 0 to 100.",
+  "threshold: f64 # The pass threshold, 0 to 100.",
+  "variant: VisionInspectionVariant # A wipe or a fade.",
+]
+variants = ["Wipe # A wipe.", "Fade # A fade."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  image_compare().before(props.golden).after(props.captured).labels(split(copy::VI_SIDES)).value(0.5).ratio(1.5)
+    .variant(Prop::bind(move || match props.variant.get() { VisionInspectionVariant::Wipe => ImageCompareVariant::Wipe, VisionInspectionVariant::Fade => ImageCompareVariant::Fade }))
+  stack().variant(StackVariant::Row)
+    mono_readout().label(copy::VI_SCORE).value(Prop::bind(move || SharedString::from(format!("{:.1}", props.score.get())))).places(5u32)
+    caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::VI_THRESHOLD.replace("{n}", &format!("{:.0}", props.threshold.get())))))
+    led_indicator().label(copy::VI_RESULT).lit(Prop::bind(move || props.score.get() >= props.threshold.get())).on(copy::VI_PASS).off(copy::VI_FAIL).variant(LedIndicatorVariant::Signal)
+'''
+probe = 'scroll().h(px(1600.0)).child(vision_inspection().score(97.2).threshold(95.0))'
+checks = ["shows label:/@VI_SCORE 97\\.2/", "shows label:/@VI_RESULT @VI_PASS/"]
+demo = '''
+<VisionInspection golden="asset:/gallery/assets/take1.png" captured="asset:/gallery/assets/take2.png" score={97.2} threshold={95} />
+<VisionInspection golden="asset:/gallery/assets/take3.png" captured="asset:/gallery/assets/take4.png" score={88.4} threshold={95} variant="fade" />
+'''
+
+[[component]]
+number = "2252"
+name = "DefectImageGallery"
+doc = "photos of defects: chips to filter by defect kind, and the photos with captions to open."
+props = [
+  "images: Vec<SharedString> # Each photo.",
+  "captions: Vec<SharedString> # Each photo's caption.",
+  "kinds: Vec<SharedString> # The defect kinds to filter by.",
+  "variant: DefectImageGalleryVariant # A grid or a strip.",
+]
+variants = ["Grid # A grid.", "Strip # A strip."]
+events = ["Open(u32) image # A photo was opened.", "Filter(Vec<String>) kinds # The filter changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  chip_select().label(copy::DG_FILTER).items(props.kinds).size(Size::Small).on_change(move |v: &Vec<String>| cx.emit(DefectImageGalleryEvent::Filter(v.clone())))
+  image_gallery().label(copy::DG_TITLE).images(props.images).captions(props.captions).labels(split(copy::DG_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { DefectImageGalleryVariant::Grid => ImageGalleryVariant::Grid, DefectImageGalleryVariant::Strip => ImageGalleryVariant::Strip }))
+    .on_open(move |i: &u32| cx.emit(DefectImageGalleryEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(defect_image_gallery().images(vec!["asset:/gallery/assets/take1.png".into()]).captions(vec!["Scratch".into()]).kinds(vec!["Scratch".into(), "Dent".into()]).on_filter(move |v: &Vec<String>| said.set(format!("kinds {}", v.len()).into())))'
+checks = ["press text:DENT", "shows text:said:kinds 1"]
+demo = '''
+<DefectImageGallery images={sample.defect_images} captions={sample.defect_captions} kinds={sample.defects} />
+<DefectImageGallery images={sample.defect_images} captions={sample.defect_captions} kinds={sample.defects} variant="strip" />
+'''
+
+[[component]]
+number = "2253"
+name = "SupplierQuality"
+doc = "suppliers compared: each supplier's quality, delivery, cost and response on a radar, and the defect rate for each in parts per million."
+props = [
+  "suppliers: Vec<SharedString> # Each supplier.",
+  "scores: Vec<Vec<f64>> # Each supplier's score on each axis, 0 to 100.",
+  "ppm: Vec<SharedString> # Each supplier's defect rate.",
+  "variant: SupplierQualityVariant # Filled or outline.",
+]
+variants = ["Filled # Filled.", "Outline # Outline."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  radar_chart().label(copy::SQ_TITLE).axes(split(copy::SQ_AXES)).series(props.suppliers).values(props.scores)
+    .variant(Prop::bind(move || match props.variant.get() { SupplierQualityVariant::Filled => RadarChartVariant::Filled, SupplierQualityVariant::Outline => RadarChartVariant::Outline }))
+  kpi_strip().label(copy::SQ_PPM).items(props.suppliers).values(props.ppm)
+'''
+probe = 'scroll().h(px(1600.0)).child(supplier_quality().suppliers(vec!["Acme".into()]).scores(vec![vec![90.0, 80.0, 70.0, 85.0]]).ppm(vec!["120 ppm".into()]))'
+checks = ["shows text:/^120 ppm$/i"]
+demo = '''
+<SupplierQuality suppliers={sample.suppliers} scores={[[92, 85, 70, 88], [78, 94, 82, 71], [85, 72, 90, 80]]} ppm={sample.supplier_ppm} />
+<SupplierQuality suppliers={sample.suppliers} scores={[[88, 90, 74, 82], [80, 86, 88, 77], [70, 78, 92, 84]]} ppm={sample.supplier_ppm} variant="outline" />
+'''
+
+[[component]]
+number = "2254"
+name = "QualityHold"
+doc = "lots on quality hold: a warning with how many and why, each held lot to choose, and a key held to release the chosen lot."
+props = [
+  "lots: Vec<SharedString> # Each lot on hold.",
+  "reasons: Vec<SharedString> # Why each is held.",
+  "variant: QualityHoldVariant # Rows or an index.",
+]
+variants = ["Rows # Rows.", "Index # An index."]
+events = ["Release(u32) lot # A lot was released."]
+body = '''
+let at = signal(u32::MAX);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  alert().title(Prop::bind(move || SharedString::from(copy::QH_COUNT.replace("{n}", &props.lots.with(|l| l.len()).to_string())))).body(copy::QH_BODY).variant(AlertVariant::Warning)
+  list().label(copy::QH_LOTS).items(props.lots).descriptions(props.reasons).empty(copy::QH_EMPTY)
+    .variant(Prop::bind(move || match props.variant.get() { QualityHoldVariant::Rows => ListVariant::Rows, QualityHoldVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| at.set(*i))
+  hold_button().label(copy::QH_RELEASE).variant(HoldButtonVariant::Confirm).disabled(Prop::bind(move || at.get() == u32::MAX)).on_confirm(move || cx.emit(QualityHoldEvent::Release(at.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(quality_hold().lots(vec!["L-0420".into(), "L-0421".into()]).reasons(vec!["Hardness low".into(), "Pending lab".into()]))'
+checks = ["shows text:/2/", "shows text:Pending lab"]
+demo = '''
+<QualityHold lots={sample.held_lots} reasons={sample.hold_reasons} />
+<QualityHold lots={sample.held_lots} reasons={sample.hold_reasons} variant="index" />
+'''
+
+[[component]]
+number = "2255"
+name = "CertificateOfAnalysis"
+doc = "a certificate of analysis: the product and lot, each test with its specification and result, a code to verify it, and a key to download it."
+props = [
+  "product: SharedString # The product.",
+  "lot: SharedString # The lot.",
+  "rows: Vec<Vec<SharedString>> # Each test: test, method, specification, result.",
+  "code: SharedString # The verification link.",
+  "variant: CertificateOfAnalysisVariant # Ink or accent code.",
+]
+variants = ["Ink # An ink code.", "Accent # An accent code."]
+events = ["Download # The certificate was downloaded."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.product).index(Prop::bind(move || SharedString::from(copy::CF_LOT.replace("{lot}", &props.lot.get())))).variant(HeadingVariant::Title)
+  data_table().label(copy::CF_RESULTS).columns(split(copy::CF_COLUMNS)).rows(props.rows).empty(copy::CF_EMPTY).sort(copy::CF_SORT).size(Size::Small).variant(DataTableVariant::Striped)
+  stack().variant(StackVariant::Row)
+    qr_code().value(props.code).label(copy::CF_VERIFY).caption(copy::CF_SCAN).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { CertificateOfAnalysisVariant::Ink => QrCodeVariant::Ink, CertificateOfAnalysisVariant::Accent => QrCodeVariant::Accent }))
+    button().label(copy::CF_DOWNLOAD).variant(ButtonVariant::Outline).on_press(move || cx.emit(CertificateOfAnalysisEvent::Download))
+'''
+probe = 'scroll().h(px(1600.0)).child(certificate_of_analysis().product("Resin R-40").lot("L-0420").rows(vec![vec!["Viscosity".into(), "ASTM D2196".into(), "800-1200".into(), "1010".into()]]).code("https://coa.example/L-0420").on_download(move || said.set("download".into())))'
+checks = ["shows text:1010", "press text:@^CF_DOWNLOAD", "shows text:said:download"]
+demo = '''
+<CertificateOfAnalysis product="Resin R-40" lot="L-0420" rows={sample.coa_rows} code="https://coa.example/L-0420" />
+<CertificateOfAnalysis product="Resin R-40" lot="L-0421" rows={sample.coa_rows} code="https://coa.example/L-0421" variant="accent" />
+'''
+
+[[component]]
+number = "2256"
+name = "AuditChecklist"
+doc = "an audit to run: each clause with a finding to mark — conforms, minor, major or not applicable — and how far through the audit is."
+props = [
+  "clauses: Vec<SharedString> # Each clause.",
+  "variant: AuditChecklistVariant # Outline or solid marks.",
+]
+variants = ["Outline # Outline marks.", "Solid # Solid marks."]
+events = ["Mark(u32, u32) clause, finding # A clause was marked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let marks = signal(Vec::<u32>::new());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  progress_bar().label(copy::AU_PROGRESS).format(copy::AU_PERCENT).variant(ProgressBarVariant::Cells)
+    .value(Prop::bind(move || { let n = props.clauses.with(|c| c.len()); if n == 0 { 0.0 } else { marks.with(|m| m.len()) as f64 / n as f64 * 100.0 } }))
+  dynamic(move || stack().variant(StackVariant::Column).children(props.clauses.get().into_iter().enumerate().map(move |(i, c)| { let k = i as u32;
+    segmented_control().label(c).items(split(copy::AU_FINDINGS)).size(Size::Small).value(Prop::bind(move || marks.with(|m| m.get(i).copied().unwrap_or(u32::MAX))))
+      .variant(match props.variant.get() { AuditChecklistVariant::Outline => SegmentedControlVariant::Outline, AuditChecklistVariant::Solid => SegmentedControlVariant::Solid })
+      .on_change(move |f: &u32| { marks.update(|m| { if m.len() <= i { m.resize(i + 1, u32::MAX) } m[i] = *f }); cx.emit(AuditChecklistEvent::Mark(k, *f)) }).into_element() }).collect::<Vec<_>>()))
+'''
+probe = 'scroll().h(px(1600.0)).child(audit_checklist().clauses(vec!["7.1.5 Measuring resources".into()]).on_mark(move |e: &AuditChecklistEvent| { let AuditChecklistEvent::Mark(c, f) = e; said.set(format!("mark {c} {f}").into()) }))'
+checks = ["press text:@^AU_FINDINGS#1", "shows text:said:mark 0 1"]
+demo = '''
+<AuditChecklist clauses={sample.clauses} />
+<AuditChecklist clauses={sample.clauses} variant="solid" />
+'''
+
+[[component]]
+number = "2257"
+name = "FmeaTable"
+doc = "a failure mode and effects analysis: each failure mode with its effect, severity, occurrence and detection, the risk number worked out, and the highest risk named."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each mode: mode, effect, severity, occurrence, detection, risk formula.",
+  "variant: FmeaTableVariant # A grid or a ledger.",
+]
+variants = ["Grid # A grid.", "Ledger # A ledger."]
+events = ["Edit(u32, u32, String) row, column, text # A cell changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let top = move || props.rows.with(|r| r.iter().max_by_key(|c| (2..5).map(|i| c.get(i).and_then(|v| v.trim().parse::<u32>().ok()).unwrap_or(0)).product::<u32>()).map(|c| { let rpn = (2..5).map(|i| c.get(i).and_then(|v| v.trim().parse::<u32>().ok()).unwrap_or(0)).product::<u32>(); (c.first().cloned().unwrap_or_default(), rpn) }));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  spreadsheet_grid().label(copy::FM_TITLE).columns(split(copy::FM_COLUMNS)).rows(props.rows).labels(split(copy::FM_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { FmeaTableVariant::Grid => SpreadsheetGridVariant::Grid, FmeaTableVariant::Ledger => SpreadsheetGridVariant::Ledger }))
+    .on_edit(move |e: &SpreadsheetGridEvent| if let SpreadsheetGridEvent::Edit(r, c, t) = e { cx.emit(FmeaTableEvent::Edit(*r, *c, t.clone())) })
+  caption().variant(CaptionVariant::Note).text(Prop::bind(move || top().map(|(m, n)| SharedString::from(copy::FM_TOP.replace("{mode}", &m).replace("{n}", &n.to_string()))).unwrap_or_default()))
+'''
+probe = 'scroll().h(px(1600.0)).child(fmea_table().rows(vec![vec!["Seal leak".into(), "Fluid loss".into(), "8".into(), "3".into(), "4".into(), "=C1*D1*E1".into()]]))'
+checks = ["shows text:/96/"]
+demo = '''
+<FmeaTable rows={sample.fmea_rows} />
+<FmeaTable rows={sample.fmea_rows} variant="ledger" />
+'''
+
+[[component]]
+number = "2258"
+name = "ControlPlan"
+doc = "the control plan for a part: the phase to show, and each characteristic with its specification, how it is checked, how often, and what to do when it fails."
+props = [
+  "part: SharedString # The part.",
+  "rows: Vec<Vec<SharedString>> # Each characteristic: characteristic, specification, method, frequency, reaction.",
+  "phase: u32 # 0 prototype, 1 pre-launch, 2 production.",
+  "variant: ControlPlanVariant # Outline or ledger.",
+]
+variants = ["Outline # An outline table.", "Ledger # A ledger."]
+events = ["Phase(u32) phase # The phase changed.", "Open(u32) row # A row was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.part).variant(HeadingVariant::Section)
+  segmented_control().label(copy::CN_PHASE).items(split(copy::CN_PHASES)).value(props.phase).size(Size::Small).on_change(move |i: &u32| cx.emit(ControlPlanEvent::Phase(*i)))
+  data_table().label(copy::CN_TITLE).columns(split(copy::CN_COLUMNS)).rows(props.rows).empty(copy::CN_EMPTY).sort(copy::CN_SORT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ControlPlanVariant::Outline => DataTableVariant::Outline, ControlPlanVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(ControlPlanEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(control_plan().part("Bracket B-12").rows(vec![vec!["Length".into(), "120 ± 0.2".into(), "Caliper".into(), "1/50".into(), "Quarantine".into()]]).phase(2).on_phase(move |i: &u32| said.set(format!("phase {i}").into())))'
+checks = ["shows text:Quarantine", "press text:@^CN_PHASES#0", "shows text:said:phase 0"]
+demo = '''
+<ControlPlan part="Bracket B-12" rows={sample.control_rows} phase={2} />
+<ControlPlan part="Housing H-4" rows={sample.control_rows} phase={1} variant="ledger" />
+'''
+
+[[component]]
+number = "2259"
+name = "YieldChart"
+doc = "first-pass yield over time: the latest yield as a figure, the yield against the target as a chart, and how many periods fell short."
+props = [
+  "ticks: Vec<SharedString> # Each period.",
+  "yields: Vec<f64> # Each period's yield, percent.",
+  "target: f64 # The target, percent.",
+  "variant: YieldChartVariant # A line or an area.",
+]
+variants = ["Line # A line.", "Area # An area."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  number_display().label(copy::YC_LATEST).value(Prop::bind(move || props.yields.with(|y| y.last().copied().unwrap_or(0.0)))).decimals(1u32).unit(copy::YC_PERCENT).variant(NumberDisplayVariant::Delta)
+  line_chart().label(copy::YC_TITLE).series(split(copy::YC_SERIES)).ticks(props.ticks).unit(copy::YC_PERCENT)
+    .values(Prop::bind(move || vec![props.yields.get(), vec![props.target.get(); props.yields.with(|y| y.len())]]))
+    .variant(Prop::bind(move || match props.variant.get() { YieldChartVariant::Line => LineChartVariant::Line, YieldChartVariant::Area => LineChartVariant::Area }))
+  caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::YC_SHORT.replace("{n}", &props.yields.with(|y| y.iter().filter(|v| **v < props.target.get()).count()).to_string()))))
+'''
+probe = 'scroll().h(px(1600.0)).child(yield_chart().ticks(vec!["W1".into(), "W2".into()]).yields(vec![96.0, 98.5]).target(97.0))'
+checks = ["shows label:/@YC_LATEST/", "shows text:/1/"]
+demo = '''
+<YieldChart ticks={sample.weeks} yields={[96.2, 97.4, 95.8, 98.1, 98.6, 97.9]} target={97} />
+<YieldChart ticks={sample.weeks} yields={[93.5, 94.8, 96.0, 95.2, 96.7, 97.3]} target={97} variant="area" />
+'''
+
+[[component]]
+number = "2260"
+name = "CustomerComplaint"
+doc = "a customer complaint: who raised it about which product, what they reported, where its handling stands, and a key to respond."
+props = [
+  "customer: SharedString # The customer.",
+  "product: SharedString # The product.",
+  "text: SharedString # What they reported.",
+  "stage: u32 # 0 received, 1 contained, 2 analysed, 3 closed.",
+  "variant: CustomerComplaintVariant # Outline, ink or rail card.",
+]
+variants = ["Outline # An outline card.", "Ink # An ink card.", "Rail # A rail card."]
+events = ["Respond # A response was started."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+card().title(props.customer).body(props.text).meta(props.product).action(copy::CC_RESPOND)
+  .variant(Prop::bind(move || match props.variant.get() { CustomerComplaintVariant::Outline => CardVariant::Outline, CustomerComplaintVariant::Ink => CardVariant::Ink, CustomerComplaintVariant::Rail => CardVariant::Rail }))
+  .on_action(move || cx.emit(CustomerComplaintEvent::Respond))
+  step_indicator().items(split(copy::CC_STAGES)).value(props.stage).step_label(copy::CC_STEP).complete(copy::CC_COMPLETE).current(copy::CC_CURRENT).upcoming(copy::CC_UPCOMING).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(customer_complaint().customer("Nordtek AB").product("Pump PX-40").text("Seal weeps after 200 h").stage(1).on_respond(move || said.set("respond".into())))'
+checks = ["shows text:Seal weeps after 200 h", "press text:@^CC_RESPOND", "shows text:said:respond"]
+demo = '''
+<CustomerComplaint customer="Nordtek AB" product="Pump PX-40" text={sample.complaint} stage={1} />
+<CustomerComplaint customer="Hallmark Foods" product="Valve V-8" text={sample.complaint} stage={3} variant="rail" />
+'''

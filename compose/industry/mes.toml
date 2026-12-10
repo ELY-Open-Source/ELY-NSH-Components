@@ -1,0 +1,577 @@
+# 工业控制 · 生产执行 2223–2241
+
+[[component]]
+number = "2223"
+name = "ProductionSchedule"
+doc = "the production plan: units planned per line per day as a grid with totals, a cell to open, and the week shown."
+props = [
+  "lines: Vec<SharedString> # Each line.",
+  "days: Vec<SharedString> # Each day.",
+  "quantities: Vec<Vec<f64>> # Units planned per line per day.",
+  "week: SharedString # The week shown.",
+  "variant: ProductionScheduleVariant # Heat or plain.",
+]
+variants = ["Heat # Heat.", "Plain # Plain."]
+events = ["Open(u32) line # A line was opened."]
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::PR_TITLE).index(props.week).variant(HeadingVariant::Section)
+  pivot_table().label(copy::PR_TITLE).row_field(copy::PR_LINE).column_field(copy::PR_DAY).rows(props.lines).columns(props.days).values(props.quantities).total(copy::PR_TOTAL)
+    .variant(Prop::bind(move || match props.variant.get() { ProductionScheduleVariant::Heat => PivotTableVariant::Heat, ProductionScheduleVariant::Plain => PivotTableVariant::Plain }))
+    .on_select(move |i: &u32| cx.emit(ProductionScheduleEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(production_schedule().lines(vec!["Line 1".into()]).days(vec!["Mon".into()]).quantities(vec![vec![480.0]]).week("W 14"))'
+checks = ["shows text:/W 14/", "shows text:/480/"]
+demo = '''
+<ProductionSchedule lines={sample.lines} days={sample.days} quantities={[[480, 520, 500, 510, 460], [300, 320, 0, 340, 330], [620, 600, 640, 610, 580]]} week="W 14" />
+<ProductionSchedule lines={sample.lines} days={sample.days} quantities={[[460, 480, 470, 500, 420], [280, 300, 310, 0, 290], [600, 590, 610, 620, 560]]} week="W 15" variant="plain" />
+'''
+
+[[component]]
+number = "2224"
+name = "WorkOrderBoard"
+doc = "work orders on a board: released, running, held and done as columns, each order a card to move along."
+props = [
+  "cards: Vec<SharedString> # Each work order.",
+  "lanes: Vec<u32> # Each order's column.",
+  "variant: WorkOrderBoardVariant # A board or lanes.",
+]
+variants = ["Board # A board.", "Lanes # Lanes."]
+events = ["Move(u32, u32) order, column # An order moved to a column."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::WB_TITLE).variant(HeadingVariant::Section)
+  kanban().label(copy::WB_TITLE).columns(split(copy::WB_COLUMNS)).cards(props.cards).lanes(props.lanes).add(copy::WB_ADD).shift(copy::WB_SHIFT).empty(copy::WB_EMPTY)
+    .variant(Prop::bind(move || match props.variant.get() { WorkOrderBoardVariant::Board => KanbanVariant::Board, WorkOrderBoardVariant::Lanes => KanbanVariant::Lanes }))
+    .on_move(move |e: &KanbanEvent| if let KanbanEvent::Move(c, l) = e { cx.emit(WorkOrderBoardEvent::Move(*c, *l)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(work_order_board().cards(vec!["WO-881 Brackets".into()]).lanes(vec![0]))'
+checks = ["shows text:/WO-881/", "shows text:@^WB_COLUMNS#1"]
+demo = '''
+<WorkOrderBoard cards={sample.orders} lanes={[0, 0, 1, 1, 2, 3, 3]} />
+<WorkOrderBoard cards={sample.orders} lanes={[0, 1, 1, 2, 3, 3, 3]} variant="lanes" />
+'''
+
+[[component]]
+number = "2225"
+name = "ShiftReport"
+doc = "the end-of-shift report: the shift and its date, the shift's output, scrap and downtime, notes for the next shift, and a key to hand over."
+props = [
+  "shift: SharedString # The shift.",
+  "date: SharedString # The date.",
+  "figures: Vec<SharedString> # Output, scrap and downtime, with units.",
+  "notes: SharedString # Notes so far.",
+  "variant: ShiftReportVariant # Ruled, ink or inset panel.",
+]
+variants = ["Ruled # A ruled panel.", "Ink # An ink panel.", "Inset # An inset panel."]
+events = ["Handover(String) notes # The shift was handed over."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let text = signal(props.notes.get_untracked().to_string());
+'''
+tree = '''
+panel().title(props.shift).meta(props.date)
+  .variant(Prop::bind(move || match props.variant.get() { ShiftReportVariant::Ruled => PanelVariant::Ruled, ShiftReportVariant::Ink => PanelVariant::Ink, ShiftReportVariant::Inset => PanelVariant::Inset }))
+  kpi_strip().label(copy::SR_FIGURES).items(split(copy::SR_TERMS)).values(props.figures)
+  text_area().label(copy::SR_NOTES).placeholder(copy::SR_NOTES_HINT).value(Prop::bind(move || SharedString::from(text.get()))).variant(TextAreaVariant::Grow).on_change(move |v: &String| text.set(v.clone()))
+  button().label(copy::SR_HANDOVER).variant(ButtonVariant::Primary).on_press(move || cx.emit(ShiftReportEvent::Handover(text.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(shift_report().shift("Shift B").date("Apr 4").figures(vec!["1,204".into(), "18".into(), "42 min".into()]).notes("Die 7 worn").on_handover(move |t: &String| said.set(format!("hand {t}").into())))'
+checks = ["shows text:/^42 min$/i", "press text:@^SR_HANDOVER", "shows text:said:hand Die 7 worn"]
+demo = '''
+<ShiftReport shift="Shift B" date="Apr 4" figures={sample.shift_figures} notes={sample.shift_notes} />
+<ShiftReport shift="Shift C" date="Apr 4" figures={sample.shift_figures} notes="" variant="ink" />
+'''
+
+[[component]]
+number = "2226"
+name = "OutputCounter"
+doc = "parts made against the plan: the count on wheels, the share of the target on a ring, and the rate per hour."
+props = [
+  "count: u32 # Parts made.",
+  "target: u32 # Parts planned.",
+  "rate: f64 # Parts per hour.",
+  "variant: OutputCounterVariant # Cells or ink wheels.",
+]
+variants = ["Cells # Cells.", "Ink # Ink."]
+tree = '''
+stack().variant(StackVariant::Row)
+  counter().label(copy::OC_MADE).value(props.count).places(5u32).size(Size::Large)
+    .variant(Prop::bind(move || match props.variant.get() { OutputCounterVariant::Cells => CounterVariant::Cells, OutputCounterVariant::Ink => CounterVariant::Ink }))
+  progress_ring().label(copy::OC_PLAN).value(Prop::bind(move || { let t = props.target.get(); if t == 0 { 0.0 } else { (props.count.get() as f64 / t as f64 * 100.0).min(100.0) } })).format(copy::OC_PERCENT)
+  stack().variant(StackVariant::Column)
+    caption().variant(CaptionVariant::Figure).text(Prop::bind(move || SharedString::from(copy::OC_OF.replace("{n}", &props.target.get().to_string()))))
+    caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::OC_RATE.replace("{n}", &format!("{:.0}", props.rate.get())))))
+'''
+probe = 'scroll().h(px(1600.0)).child(output_counter().count(612).target(800).rate(76.0))'
+checks = ["shows label:/@OC_MADE/", "shows text:/800/", "shows text:/76/"]
+demo = '''
+<OutputCounter count={612} target={800} rate={76} />
+<OutputCounter count={1184} target={1100} rate={142} variant="ink" />
+'''
+
+[[component]]
+number = "2227"
+name = "CycleTimeChart"
+doc = "cycle times by station: each station's spread of cycle times as a box, the takt time on a readout, and how many stations run over it."
+props = [
+  "stations: Vec<SharedString> # Each station.",
+  "samples: Vec<Vec<f64>> # Each station's cycle times, in seconds.",
+  "takt: f64 # The takt time, in seconds.",
+  "variant: CycleTimeChartVariant # Boxes or points.",
+]
+variants = ["Box # Boxes.", "Points # Points."]
+body = '''
+let over = move || props.samples.with(|s| s.iter().filter(|v| !v.is_empty() && v.iter().sum::<f64>() / v.len() as f64 > props.takt.get()).count());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    mono_readout().label(copy::CT_TAKT).value(Prop::bind(move || SharedString::from(format!("{:.1}", props.takt.get())))).unit(copy::CT_SECONDS).places(5u32).variant(MonoReadoutVariant::Frame)
+    caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::CT_OVER.replace("{n}", &over().to_string()))))
+  box_plot().label(copy::CT_TITLE).groups(props.stations).values(props.samples).unit(copy::CT_SECONDS)
+    .variant(Prop::bind(move || match props.variant.get() { CycleTimeChartVariant::Box => BoxPlotVariant::Box, CycleTimeChartVariant::Points => BoxPlotVariant::Points }))
+'''
+probe = 'scroll().h(px(1600.0)).child(cycle_time_chart().stations(vec!["Weld".into(), "Paint".into()]).samples(vec![vec![50.0, 54.0], vec![62.0, 66.0]]).takt(58.0))'
+checks = ["shows label:/58\\.0/", "shows text:/1/"]
+demo = '''
+<CycleTimeChart stations={sample.stations} samples={[[52, 55, 54, 57, 53], [61, 63, 66, 60, 64], [48, 50, 47, 52, 49], [55, 57, 59, 56, 58]]} takt={58} />
+<CycleTimeChart stations={sample.stations} samples={[[50, 51, 53, 52, 54], [57, 58, 56, 59, 57], [44, 46, 45, 47, 48], [52, 55, 53, 54, 56]]} takt={58} variant="points" />
+'''
+
+[[component]]
+number = "2228"
+name = "TaktBoard"
+doc = "the takt board over the line: seconds left in this takt on big segments, the takt used as a bar, and plan against actual so far."
+props = [
+  "takt: u32 # The takt time, in seconds.",
+  "elapsed: u32 # Seconds into this takt.",
+  "plan: u32 # Units planned so far.",
+  "actual: u32 # Units made so far.",
+  "variant: TaktBoardVariant # LED or LCD digits.",
+]
+variants = ["Led # LED digits.", "Lcd # LCD digits."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segment_display().label(copy::TB_LEFT).value(Prop::bind(move || SharedString::from(props.takt.get().saturating_sub(props.elapsed.get()).to_string()))).unit(copy::TB_SECONDS).places(4u32).size(Size::Large)
+    .variant(Prop::bind(move || match props.variant.get() { TaktBoardVariant::Led => SegmentDisplayVariant::Led, TaktBoardVariant::Lcd => SegmentDisplayVariant::Lcd }))
+  led_bar().label(copy::TB_USED).value(Prop::bind(move || { let t = props.takt.get(); if t == 0 { 0.0 } else { (props.elapsed.get() as f32 / t as f32).min(1.0) } })).readout(copy::TB_READOUT).segments(30u32)
+  kpi_strip().label(copy::TB_SCORE).items(split(copy::TB_TERMS))
+    .values(Prop::bind(move || vec![SharedString::from(props.plan.get().to_string()), SharedString::from(props.actual.get().to_string()), SharedString::from(format!("{:+}", props.actual.get() as i64 - props.plan.get() as i64))]))
+    .variant(KpiStripVariant::Ink)
+'''
+probe = 'scroll().h(px(1600.0)).child(takt_board().takt(58).elapsed(40).plan(120).actual(116))'
+checks = ["shows label:/@TB_LEFT 18/", "shows text:-4"]
+demo = '''
+<TaktBoard takt={58} elapsed={31} plan={124} actual={121} />
+<TaktBoard takt={72} elapsed={66} plan={88} actual={91} variant="lcd" />
+'''
+
+[[component]]
+number = "2229"
+name = "OperatorLogin"
+doc = "signing on at a station: the station, operator number and PIN, the reason when it fails, and a badge scan instead."
+props = [
+  "station: SharedString # The station.",
+  "error: SharedString # Why the sign-on failed.",
+  "loading: bool # Whether it is checking.",
+  "variant: OperatorLoginVariant # A card or bare.",
+]
+variants = ["Card # A card.", "Bare # Bare."]
+events = ["Submit(String, String) operator, pin # The operator signed on.", "Scan # A badge scan was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  login_form().title(Prop::bind(move || SharedString::from(copy::OL_TITLE.replace("{station}", &props.station.get())))).labels(split(copy::OL_WORDS)).submit(copy::OL_SUBMIT).error(props.error).loading(props.loading)
+    .variant(Prop::bind(move || match props.variant.get() { OperatorLoginVariant::Card => LoginFormVariant::Card, OperatorLoginVariant::Bare => LoginFormVariant::Bare }))
+    .on_submit(move |e: &LoginFormEvent| if let LoginFormEvent::Submit(u, p, _) = e { cx.emit(OperatorLoginEvent::Submit(u.clone(), p.clone())) })
+  button().label(copy::OL_SCAN).variant(ButtonVariant::Outline).on_press(move || cx.emit(OperatorLoginEvent::Scan))
+'''
+probe = 'scroll().h(px(1600.0)).child(operator_login().station("Weld 2").error("Badge not found").on_scan(move || said.set("scan".into())))'
+checks = ["shows text:/Weld 2/i", "shows text:/^Badge not found$/i", "press text:@^OL_SCAN", "shows text:said:scan"]
+demo = '''
+<OperatorLogin station="Weld 2" />
+<OperatorLogin station="Inspect 1" error={sample.login_error} variant="bare" />
+'''
+
+[[component]]
+number = "2230"
+name = "WorkInstruction"
+doc = "work instructions at the station: the steps with the current one, the picture for this step, and a key to confirm it and go on."
+props = [
+  "steps: Vec<SharedString> # Each step.",
+  "details: Vec<SharedString> # What to do in each.",
+  "pictures: Vec<SharedString> # Each step's picture.",
+  "variant: WorkInstructionVariant # A column or a row.",
+]
+variants = ["Column # A column.", "Row # A row."]
+events = ["Step(u32) step # The step changed.", "Done # The last step was confirmed."]
+body = '''
+let at = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  steps_nav().label(copy::WI_TITLE).steps(props.steps).descriptions(props.details).current(Prop::bind(move || at.get())).step(copy::WI_STEP).done(copy::WI_DONE)
+    .variant(Prop::bind(move || match props.variant.get() { WorkInstructionVariant::Column => StepsNavVariant::Column, WorkInstructionVariant::Row => StepsNavVariant::Row }))
+    .on_change(move |i: &u32| { at.set(*i); cx.emit(WorkInstructionEvent::Step(*i)) })
+  image().src(Prop::bind(move || props.pictures.with(|p| p.get(at.get() as usize).cloned().unwrap_or_default()))).alt(Prop::bind(move || props.steps.with(|s| s.get(at.get() as usize).cloned().unwrap_or_default())))
+    .fallback(copy::WI_NO_PICTURE).ratio(1.6).variant(ImageVariant::Plate)
+  button().label(copy::WI_CONFIRM).variant(ButtonVariant::Primary)
+    .on_press(move || { let n = props.steps.with(|s| s.len()) as u32; if at.get_untracked() + 1 >= n { cx.emit(WorkInstructionEvent::Done) } else { at.update(|a| *a += 1); cx.emit(WorkInstructionEvent::Step(at.get_untracked())) } })
+'''
+probe = 'scroll().h(px(1600.0)).child(work_instruction().steps(vec!["Seat bracket".into(), "Torque bolts".into()]).details(vec!["".into(), "".into()]).on_step(move |i: &u32| said.set(format!("step {i}").into())))'
+checks = ["press text:@^WI_CONFIRM", "shows text:said:step 1"]
+demo = '''
+<WorkInstruction steps={sample.wi_steps} details={sample.wi_details} pictures={sample.wi_pictures} />
+<WorkInstruction steps={sample.wi_steps} details={sample.wi_details} pictures={sample.wi_pictures} variant="row" />
+'''
+
+[[component]]
+number = "2231"
+name = "BomViewer"
+doc = "a bill of materials: the product and its revision, the parts nested by assembly with quantity and unit, and how many lines it holds."
+props = [
+  "product: SharedString # The product.",
+  "revision: SharedString # The revision.",
+  "rows: Vec<Vec<SharedString>> # Each line: part, quantity, unit.",
+  "depths: Vec<u32> # Each line's depth.",
+  "variant: BomViewerVariant # A table or an outline.",
+]
+variants = ["Table # A table.", "Outline # An outline."]
+events = ["Open(u32) line # A line was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.product).index(props.revision).variant(HeadingVariant::Title)
+  tree_table().label(copy::BV_TITLE).columns(split(copy::BV_COLUMNS)).rows(props.rows).depths(props.depths)
+    .variant(Prop::bind(move || match props.variant.get() { BomViewerVariant::Table => TreeTableVariant::Table, BomViewerVariant::Outline => TreeTableVariant::Outline }))
+    .on_select(move |i: &u32| cx.emit(BomViewerEvent::Open(*i)))
+  caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::BV_LINES.replace("{n}", &props.rows.with(|r| r.len()).to_string()))))
+'''
+probe = 'scroll().h(px(1600.0)).child(bom_viewer().product("Pump PX-40").revision("Rev C").rows(vec![vec!["Housing".into(), "1".into(), "ea".into()]]).depths(vec![0]))'
+checks = ["shows text:/^Housing$/i", "shows text:/Rev C/i"]
+demo = '''
+<BomViewer product="Pump PX-40" revision="Rev C" rows={sample.bom} depths={[0, 1, 1, 2, 2, 1, 0, 1]} />
+<BomViewer product="Pump PX-40" revision="Rev D" rows={sample.bom} depths={[0, 1, 1, 2, 2, 1, 0, 1]} variant="outline" />
+'''
+
+[[component]]
+number = "2232"
+name = "MaterialConsumption"
+doc = "material used against the plan: planned and used per material as paired bars, and each material's planned, used and variance in a table."
+props = [
+  "materials: Vec<SharedString> # Each material.",
+  "planned: Vec<f64> # Each material's planned use.",
+  "used: Vec<f64> # Each material's actual use.",
+  "unit: SharedString # The unit.",
+  "variant: MaterialConsumptionVariant # Grouped or stacked bars.",
+]
+variants = ["Grouped # Grouped bars.", "Stacked # Stacked bars."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  bar_chart().label(copy::MC_TITLE).series(split(copy::MC_SERIES)).values(Prop::bind(move || vec![props.planned.get(), props.used.get()])).categories(props.materials).unit(props.unit)
+    .variant(Prop::bind(move || match props.variant.get() { MaterialConsumptionVariant::Grouped => BarChartVariant::Grouped, MaterialConsumptionVariant::Stacked => BarChartVariant::Stacked }))
+  data_table().label(copy::MC_TABLE).columns(split(copy::MC_COLUMNS)).empty(copy::MC_EMPTY).sort(copy::MC_SORT).size(Size::Small)
+    .rows(Prop::bind(move || props.materials.with(|m| m.iter().enumerate().map(|(i, n)| { let p = props.planned.with(|v| v.get(i).copied().unwrap_or(0.0)); let u = props.used.with(|v| v.get(i).copied().unwrap_or(0.0));
+      vec![n.clone(), SharedString::from(format!("{p:.1}")), SharedString::from(format!("{u:.1}")), SharedString::from(format!("{:+.1}", u - p))] }).collect::<Vec<_>>())))
+'''
+probe = 'scroll().h(px(1600.0)).child(material_consumption().materials(vec!["Steel".into()]).planned(vec![10.0]).used(vec![10.6]).unit("t"))'
+checks = ["shows text:Steel >> nth=1", "shows text:+0.6"]
+demo = '''
+<MaterialConsumption materials={sample.materials} planned={[12, 4.5, 820, 36]} used={[12.6, 4.4, 851, 35.1]} unit="t" />
+<MaterialConsumption materials={sample.materials} planned={[10, 4, 760, 30]} used={[9.7, 4.3, 790, 31.2]} unit="t" variant="stacked" />
+'''
+
+[[component]]
+number = "2233"
+name = "WipTracker"
+doc = "work in progress along the route: units at each operation as a narrowing funnel, and a count of lots waiting too long."
+props = [
+  "operations: Vec<SharedString> # Each operation, in route order.",
+  "units: Vec<f64> # Units at each operation.",
+  "aging: u32 # Lots waiting past their limit.",
+  "variant: WipTrackerVariant # Centered or steps.",
+]
+variants = ["Centered # Centered.", "Steps # Steps."]
+events = ["Open(u32) operation # An operation was opened."]
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(copy::WT_TITLE).variant(HeadingVariant::Section)
+    badge().label(Prop::bind(move || SharedString::from(props.aging.get().to_string()))).announce(copy::WT_AGING).size(Size::Small)
+      .variant(Prop::bind(move || if props.aging.get() > 0 { BadgeVariant::Accent } else { BadgeVariant::Outline }))
+  funnel_chart().label(copy::WT_TITLE).stages(props.operations).values(props.units).unit(copy::WT_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { WipTrackerVariant::Centered => FunnelChartVariant::Centered, WipTrackerVariant::Steps => FunnelChartVariant::Steps }))
+    .on_hover(move |i: &Option<u32>| if let Some(i) = i { cx.emit(WipTrackerEvent::Open(*i)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(wip_tracker().operations(vec!["Cut".into(), "Bend".into()]).units(vec![120.0, 80.0]).aging(3))'
+checks = ["shows label:/@WT_AGING/i", "shows text:/^Bend$/i"]
+demo = '''
+<WipTracker operations={sample.operations} units={[240, 186, 152, 120, 96]} aging={3} />
+<WipTracker operations={sample.operations} units={[180, 170, 150, 144, 140]} aging={0} variant="steps" />
+'''
+
+[[component]]
+number = "2234"
+name = "Traceability"
+doc = "tracing a unit: its serial to search, each process step it went through with when, and the material lots it was built from."
+props = [
+  "serial: SharedString # The unit's serial.",
+  "steps: Vec<SharedString> # Each step it went through.",
+  "times: Vec<SharedString> # When each step ran.",
+  "materials: Vec<SharedString> # Each material.",
+  "lots: Vec<SharedString> # Each material's lot.",
+  "variant: TraceabilityVariant # A rail or a ledger.",
+]
+variants = ["Rail # A rail.", "Ledger # A ledger."]
+events = ["Search(String) serial # A serial was searched."]
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::TC_SEARCH).value(props.serial).placeholder(copy::TC_HINT).clear(copy::TC_CLEAR).on_submit(move |v: &String| cx.emit(TraceabilityEvent::Search(v.clone())))
+  timeline().label(copy::TC_ROUTE).events(props.steps).times(props.times).now(copy::TC_LAST).current(Prop::bind(move || props.steps.with(|s| s.len().saturating_sub(1)) as u32))
+    .variant(Prop::bind(move || match props.variant.get() { TraceabilityVariant::Rail => TimelineVariant::Rail, TraceabilityVariant::Ledger => TimelineVariant::Ledger }))
+  description_list().title(copy::TC_LOTS).terms(props.materials).details(props.lots).variant(DescriptionListVariant::Rows)
+'''
+probe = 'scroll().h(px(1600.0)).child(traceability().serial("SN-0042").steps(vec!["Cut".into()]).times(vec!["08:02".into()]).materials(vec!["Steel coil".into()]).lots(vec!["L-7781".into()]).on_search(move |v: &String| said.set(format!("find {v}").into())))'
+checks = ["shows text:/^L\\-7781$/i", "shows text:/^Steel coil$/i"]
+demo = '''
+<Traceability serial="SN-24-004218" steps={sample.route} times={sample.route_times} materials={sample.trace_materials} lots={sample.trace_lots} />
+<Traceability serial="SN-24-004219" steps={sample.route} times={sample.route_times} materials={sample.trace_materials} lots={sample.trace_lots} variant="ledger" />
+'''
+
+[[component]]
+number = "2235"
+name = "LabelPrinting"
+doc = "a label to print: the product and lot, the code as a barcode, how many copies, and a key to print them."
+props = [
+  "product: SharedString # The product.",
+  "lot: SharedString # The lot.",
+  "code: SharedString # The code to print.",
+  "variant: LabelPrintingVariant # Ink or a plate.",
+]
+variants = ["Ink # Ink.", "Plate # A plate."]
+events = ["Print(f64) copies # The labels were printed."]
+body = '''
+let copies = signal(1.0f64);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(props.product).variant(HeadingVariant::Section)
+    tag().label(props.lot).variant(TagVariant::Outline).size(Size::Small)
+  barcode().value(props.code).label(Prop::bind(move || SharedString::from(copy::LP_CODE.replace("{code}", &props.code.get()))))
+    .variant(Prop::bind(move || match props.variant.get() { LabelPrintingVariant::Ink => BarcodeVariant::Ink, LabelPrintingVariant::Plate => BarcodeVariant::Plate }))
+  stack().variant(StackVariant::Row)
+    number_field().label(copy::LP_COPIES).value(Prop::bind(move || copies.get())).range(NumberRange::new(1.0, 999.0, 1.0)).variant(NumberFieldVariant::Stepper).size(Size::Small).on_change(move |v: &f64| copies.set(*v))
+    button().label(copy::LP_PRINT).variant(ButtonVariant::Primary).on_press(move || cx.emit(LabelPrintingEvent::Print(copies.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(label_printing().product("Bracket B-12").lot("L-0420").code("0420123456789").on_print(move |v: &f64| said.set(format!("print {v}").into())))'
+checks = ["shows text:@^LP_PRINT >> nth=0", "press text:@^LP_PRINT", "shows text:said:print 1"]
+demo = '''
+<LabelPrinting product="Bracket B-12" lot="L-0420" code="0420123456789" />
+<LabelPrinting product="Housing H-4" lot="L-0421" code="0421998877665" variant="plate" />
+'''
+
+[[component]]
+number = "2236"
+name = "ScrapReporting"
+doc = "logging scrap: the order, why it was scrapped, how many, a photo of it, and a key to report it."
+props = [
+  "order: SharedString # The work order.",
+  "reasons: Vec<SharedString> # Each scrap reason.",
+  "variant: ScrapReportingVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Report(u32, f64) reason, quantity # The scrap was reported."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let reason = signal(0u32);
+let qty = signal(1.0f64);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::SV_TITLE).index(props.order).variant(HeadingVariant::Section)
+  radio_group().label(copy::SV_REASON).items(props.reasons).value(Prop::bind(move || reason.get()))
+    .variant(Prop::bind(move || match props.variant.get() { ScrapReportingVariant::List => RadioGroupVariant::List, ScrapReportingVariant::Card => RadioGroupVariant::Card }))
+    .on_change(move |i: &u32| reason.set(*i))
+  number_field().label(copy::SV_QUANTITY).value(Prop::bind(move || qty.get())).range(NumberRange::new(1.0, 9_999.0, 1.0)).variant(NumberFieldVariant::Stepper).on_change(move |v: &f64| qty.set(*v))
+  image_uploader().label(copy::SV_PHOTO).labels(split(copy::SV_PHOTO_WORDS)).variant(ImageUploaderVariant::Wide)
+  button().label(copy::SV_REPORT).variant(ButtonVariant::Primary).on_press(move || cx.emit(ScrapReportingEvent::Report(reason.get_untracked(), qty.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(scrap_reporting().order("WO-881").reasons(vec!["Burr".into(), "Crack".into()]).on_report(move |e: &ScrapReportingEvent| { let ScrapReportingEvent::Report(r, q) = e; said.set(format!("scrap {r} {q}").into()) }))'
+checks = ["press text:/^Crack$/i", "press text:@^SV_REPORT", "shows text:said:scrap 1 1"]
+demo = '''
+<ScrapReporting order="WO-881" reasons={sample.scrap_reasons} />
+<ScrapReporting order="WO-882" reasons={sample.scrap_reasons} variant="card" />
+'''
+
+[[component]]
+number = "2237"
+name = "ChangeoverTimer"
+doc = "timing a changeover: minutes and seconds gone on segments against the target, the changeover steps with the current one, and keys to run, stop and go to the next step."
+props = [
+  "elapsed: u32 # Seconds gone.",
+  "target: u32 # The target, in seconds.",
+  "steps: Vec<SharedString> # Each changeover step.",
+  "step: u32 # The current step.",
+  "running: bool # Whether the clock runs.",
+  "variant: ChangeoverTimerVariant # LED or LCD digits.",
+]
+variants = ["Led # LED digits.", "Lcd # LCD digits."]
+events = ["Start # The clock was started.", "Stop # The clock was stopped.", "Next # The next step was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let clock = |s: u32| SharedString::from(format!("{}:{:02}", s / 60, s % 60));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    segment_display().label(copy::CO_GONE).value(Prop::bind(move || clock(props.elapsed.get()))).places(5u32).size(Size::Large)
+      .variant(Prop::bind(move || match props.variant.get() { ChangeoverTimerVariant::Led => SegmentDisplayVariant::Led, ChangeoverTimerVariant::Lcd => SegmentDisplayVariant::Lcd }))
+    caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::CO_TARGET.replace("{time}", &clock(props.target.get())))))
+  step_indicator().items(props.steps).value(props.step).step_label(copy::CO_STEP).complete(copy::CO_COMPLETE).current(copy::CO_CURRENT).upcoming(copy::CO_UPCOMING).size(Size::Small)
+  stack().variant(StackVariant::Row)
+    transport_key().labels(split(copy::CO_KEYS)).playing(props.running).size(Size::Small)
+      .on_play(move || cx.emit(ChangeoverTimerEvent::Start)).on_stop(move || cx.emit(ChangeoverTimerEvent::Stop))
+    button().label(copy::CO_NEXT).variant(ButtonVariant::Outline).on_press(move || cx.emit(ChangeoverTimerEvent::Next))
+'''
+probe = 'scroll().h(px(1600.0)).child(changeover_timer().elapsed(754).target(900).steps(vec!["Drain".into(), "Swap die".into()]).step(1).on_next(move || said.set("next".into())))'
+checks = ["shows label:/12:34/", "press text:@^CO_NEXT", "shows text:said:next"]
+demo = '''
+<ChangeoverTimer elapsed={754} target={900} steps={sample.smed_steps} step={2} running />
+<ChangeoverTimer elapsed={1032} target={900} steps={sample.smed_steps} step={4} variant="lcd" />
+'''
+
+[[component]]
+number = "2238"
+name = "AndonBoard"
+doc = "the andon board: a scrolling message line, and each station with its call state lit — fine, help, material or stop."
+props = [
+  "stations: Vec<SharedString> # Each station.",
+  "calls: Vec<u32> # Each station's call: 0 fine, 1 help, 2 material, 3 stop.",
+  "messages: Vec<SharedString> # The message line.",
+  "variant: AndonBoardVariant # Ink or paper message line.",
+]
+variants = ["Ink # An ink line.", "Paper # A paper line."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  dot_matrix_display().label(copy::AB_TITLE).messages(props.messages)
+    .variant(Prop::bind(move || match props.variant.get() { AndonBoardVariant::Ink => DotMatrixDisplayVariant::Ink, AndonBoardVariant::Paper => DotMatrixDisplayVariant::Paper }))
+  dynamic(move || stack().variant(StackVariant::Grid).columns(4).children(props.stations.get().into_iter().enumerate().map(move |(i, s)| { let c = props.calls.with(|c| c.get(i).copied().unwrap_or(0));
+    stack().variant(StackVariant::Column)
+      .child(status_dot().label(s).variant(match c { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Idle, _ => StatusDotVariant::Busy }))
+      .child(caption().text(split(copy::AB_CALLS).get(c as usize).cloned().unwrap_or_default()).variant(CaptionVariant::Note)).into_element() }).collect::<Vec<_>>()))
+'''
+probe = 'scroll().h(px(1600.0)).child(andon_board().stations(vec!["Weld 2".into()]).calls(vec![3]).messages(vec!["Line 3 stopped".into()]))'
+checks = ["shows label:Weld 2", "shows text:@AB_CALLS#3"]
+demo = '''
+<AndonBoard stations={sample.stations} calls={[0, 1, 0, 3]} messages={sample.andon_messages} />
+<AndonBoard stations={sample.stations} calls={[0, 0, 2, 0]} messages={sample.andon_messages} variant="paper" />
+'''
+
+[[component]]
+number = "2239"
+name = "CapacityPlanner"
+doc = "load against capacity: hours booked per week stacked by line, the capacity line, the overtime to add on a slider, and the weeks still over."
+props = [
+  "weeks: Vec<SharedString> # Each week.",
+  "lines: Vec<SharedString> # Each line.",
+  "loads: Vec<Vec<f64>> # Hours booked per line per week.",
+  "capacity: f64 # Hours available per week.",
+  "variant: CapacityPlannerVariant # Stacked or grouped bars.",
+]
+variants = ["Stacked # Stacked bars.", "Grouped # Grouped bars."]
+events = ["Overtime(f64) hours # Overtime was set."]
+body = '''
+let extra = signal(0.0f64);
+let over = move || { let cap = props.capacity.get() + extra.get(); props.weeks.with(|w| (0..w.len()).filter(|i| props.loads.with(|l| l.iter().map(|r| r.get(*i).copied().unwrap_or(0.0)).sum::<f64>()) > cap).count()) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  bar_chart().label(copy::CP_TITLE).series(props.lines).values(props.loads).categories(props.weeks).unit(copy::CP_HOURS)
+    .variant(Prop::bind(move || match props.variant.get() { CapacityPlannerVariant::Stacked => BarChartVariant::Stacked, CapacityPlannerVariant::Grouped => BarChartVariant::Grouped }))
+  slider().label(copy::CP_OVERTIME).range(NumberRange::new(0.0, 80.0, 4.0)).format(copy::CP_THUMB).value(Prop::bind(move || vec![extra.get()]))
+    .on_change(move |v: &Vec<f64>| if let Some(h) = v.first() { extra.set(*h); cx.emit(CapacityPlannerEvent::Overtime(*h)) })
+  caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::CP_OVER.replace("{n}", &over().to_string()).replace("{cap}", &format!("{:.0}", props.capacity.get() + extra.get())))))
+'''
+probe = 'scroll().h(px(1600.0)).child(capacity_planner().weeks(vec!["W14".into(), "W15".into()]).lines(vec!["Line 1".into()]).loads(vec![vec![90.0, 130.0]]).capacity(120.0))'
+checks = ["shows text:/120/"]
+demo = '''
+<CapacityPlanner weeks={sample.weeks} lines={sample.lines} loads={[[96, 104, 112, 88, 120, 92], [40, 48, 44, 52, 50, 46], [60, 72, 64, 70, 66, 58]]} capacity={200} />
+<CapacityPlanner weeks={sample.weeks} lines={sample.lines} loads={[[80, 92, 100, 96, 90, 84], [36, 40, 44, 42, 40, 38], [54, 60, 58, 62, 64, 56]]} capacity={200} variant="grouped" />
+'''
+
+[[component]]
+number = "2240"
+name = "KanbanCards"
+doc = "kanban cards for pull: each part's card with its bin quantity, how many bins stand empty, and a card to pull."
+props = [
+  "parts: Vec<SharedString> # Each part.",
+  "bins: Vec<SharedString> # Each card's bin and quantity.",
+  "empty: u32 # Bins standing empty.",
+  "variant: KanbanCardsVariant # A grid or masonry.",
+]
+variants = ["Grid # A grid.", "Masonry # Masonry."]
+events = ["Pull(u32) card # A card was pulled."]
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(copy::KC_TITLE).variant(HeadingVariant::Section)
+    indicator().label(copy::KC_EMPTY).count(props.empty).max(99u32).announce(copy::KC_EMPTY_COUNT).variant(IndicatorVariant::Count).size(Size::Small)
+  card_grid().label(copy::KC_TITLE).titles(props.parts).meta(props.bins)
+    .variant(Prop::bind(move || match props.variant.get() { KanbanCardsVariant::Grid => CardGridVariant::Grid, KanbanCardsVariant::Masonry => CardGridVariant::Masonry }))
+    .on_select(move |i: &u32| cx.emit(KanbanCardsEvent::Pull(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(kanban_cards().parts(vec!["M8 bolt".into(), "Gasket".into()]).bins(vec!["200 pcs".into(), "50 pcs".into()]).empty(2).on_pull(move |i: &u32| said.set(format!("pull {i}").into())))'
+checks = ["press text:/Gasket/i", "shows text:said:pull 1"]
+demo = '''
+<KanbanCards parts={sample.kanban_parts} bins={sample.kanban_bins} empty={2} />
+<KanbanCards parts={sample.kanban_parts} bins={sample.kanban_bins} empty={0} variant="masonry" />
+'''
+
+[[component]]
+number = "2241"
+name = "LineBalancing"
+doc = "balancing the line: each station's work content as a bar against the takt, the bottleneck named, and the balance efficiency."
+props = [
+  "stations: Vec<SharedString> # Each station.",
+  "loads: Vec<f64> # Each station's work content, in seconds.",
+  "takt: f64 # The takt time, in seconds.",
+  "variant: LineBalancingVariant # Blocks or dots.",
+]
+variants = ["Block # Blocks.", "Dot # Dots."]
+body = '''
+let eff = move || { let n = props.loads.with(|l| l.len()) as f64; let max = props.loads.with(|l| l.iter().cloned().fold(0.0, f64::max)); if n == 0.0 || max == 0.0 { 0.0 } else { props.loads.with(|l| l.iter().sum::<f64>()) / (n * max) * 100.0 } };
+let neck = move || props.loads.with(|l| l.iter().enumerate().max_by(|a, b| a.1.total_cmp(b.1)).map(|(i, _)| i)).and_then(|i| props.stations.with(|s| s.get(i).cloned())).unwrap_or_default();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    mono_readout().label(copy::LB_EFFICIENCY).value(Prop::bind(move || SharedString::from(format!("{:.0}", eff())))).unit(copy::LB_PERCENT).places(3u32)
+    label().text(copy::LB_NECK).note(Prop::bind(neck))
+  dynamic(move || stack().variant(StackVariant::Column).children(props.stations.get().into_iter().enumerate().map(move |(i, s)| { let v = props.loads.with(|l| l.get(i).copied().unwrap_or(0.0));
+    led_bar().label(s).value((v / props.takt.get().max(1.0)).min(1.0) as f32).readout(copy::LB_READOUT).segments(20u32).size(Size::Small)
+      .variant(match props.variant.get() { LineBalancingVariant::Block => LedBarVariant::Block, LineBalancingVariant::Dot => LedBarVariant::Dot }).into_element() }).collect::<Vec<_>>()))
+'''
+probe = 'scroll().h(px(1600.0)).child(line_balancing().stations(vec!["Weld".into(), "Paint".into()]).loads(vec![50.0, 100.0]).takt(100.0))'
+checks = ["shows label:/@LB_EFFICIENCY 75/i", "shows text:/^Paint$/i"]
+demo = '''
+<LineBalancing stations={sample.stations} loads={[52, 57, 44, 55]} takt={58} />
+<LineBalancing stations={sample.stations} loads={[38, 61, 49, 41]} takt={58} variant="dot" />
+'''

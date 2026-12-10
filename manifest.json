@@ -4544,7 +4544,7 @@
    "0059"
   ],
   "demo": "gallery/demos/XYPad.tsx",
-  "test": "crates/ely-ui/tests/ui/x_y_pad.rs",
+  "test": "crates/ely-ui/tests/ui/xy_pad.rs",
   "aliasOf": null
  },
  {
@@ -35152,10 +35152,14 @@
   "name": "ProcessMimic",
   "zh": "工艺流程图",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/process_mimic.rs",
+  "dependencies": [
+   "0098",
+   "0226",
+   "0285"
+  ],
+  "demo": "gallery/demos/ProcessMimic.tsx",
+  "test": "crates/ely-ui/tests/ui/process_mimic.rs",
   "aliasOf": null
  },
  {
@@ -35163,10 +35167,15 @@
   "name": "TankLevel",
   "zh": "储罐液位",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/tank_level.rs",
+  "dependencies": [
+   "0061",
+   "0085",
+   "0098",
+   "0322"
+  ],
+  "demo": "gallery/demos/TankLevel.tsx",
+  "test": "crates/ely-ui/tests/ui/tank_level.rs",
   "aliasOf": null
  },
  {
@@ -35174,10 +35183,16 @@
   "name": "PipeFlow",
   "zh": "管道流向",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/pipe_flow.rs",
+  "dependencies": [
+   "0033",
+   "0060",
+   "0072",
+   "0098",
+   "0221"
+  ],
+  "demo": "gallery/demos/PipeFlow.tsx",
+  "test": "crates/ely-ui/tests/ui/pipe_flow.rs",
   "aliasOf": null
  },
  {
@@ -35185,10 +35200,16 @@
   "name": "ValveControl",
   "zh": "阀门控制",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/valve_control.rs",
+  "dependencies": [
+   "0047",
+   "0051",
+   "0060",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/ValveControl.tsx",
+  "test": "crates/ely-ui/tests/ui/valve_control.rs",
   "aliasOf": null
  },
  {
@@ -35196,10 +35217,17 @@
   "name": "PumpControl",
   "zh": "泵控制",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/pump_control.rs",
+  "dependencies": [
+   "0048",
+   "0060",
+   "0072",
+   "0085",
+   "0098",
+   "0301"
+  ],
+  "demo": "gallery/demos/PumpControl.tsx",
+  "test": "crates/ely-ui/tests/ui/pump_control.rs",
   "aliasOf": null
  },
  {
@@ -35207,10 +35235,16 @@
   "name": "MotorStatus",
   "zh": "电机状态",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/motor_status.rs",
+  "dependencies": [
+   "0060",
+   "0075",
+   "0098",
+   "0157",
+   "0324"
+  ],
+  "demo": "gallery/demos/MotorStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/motor_status.rs",
   "aliasOf": null
  },
  {
@@ -35218,10 +35252,16 @@
   "name": "ConveyorView",
   "zh": "输送线视图",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/conveyor_view.rs",
+  "dependencies": [
+   "0060",
+   "0085",
+   "0086",
+   "0098",
+   "0315"
+  ],
+  "demo": "gallery/demos/ConveyorView.tsx",
+  "test": "crates/ely-ui/tests/ui/conveyor_view.rs",
   "aliasOf": null
  },
  {
@@ -35229,10 +35269,17 @@
   "name": "SetpointInput",
   "zh": "设定值输入",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/setpoint_input.rs",
+  "dependencies": [
+   "0001",
+   "0049",
+   "0060",
+   "0062",
+   "0072",
+   "0098"
+  ],
+  "demo": "gallery/demos/SetpointInput.tsx",
+  "test": "crates/ely-ui/tests/ui/setpoint_input.rs",
   "aliasOf": null
  },
  {
@@ -35240,10 +35287,18 @@
   "name": "PidFaceplate",
   "zh": "PID 面板",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/pid_faceplate.rs",
+  "dependencies": [
+   "0033",
+   "0051",
+   "0060",
+   "0098",
+   "0157",
+   "0322",
+   "0330"
+  ],
+  "demo": "gallery/demos/PidFaceplate.tsx",
+  "test": "crates/ely-ui/tests/ui/pid_faceplate.rs",
   "aliasOf": null
  },
  {
@@ -35251,10 +35306,15 @@
   "name": "TrendRecorder",
   "zh": "趋势记录",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/trend_recorder.rs",
+  "dependencies": [
+   "0003",
+   "0098",
+   "0211",
+   "0229"
+  ],
+  "demo": "gallery/demos/TrendRecorder.tsx",
+  "test": "crates/ely-ui/tests/ui/trend_recorder.rs",
   "aliasOf": null
  },
  {
@@ -35262,10 +35322,15 @@
   "name": "DigitalTwinView",
   "zh": "数字孪生视图",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/digital_twin_view.rs",
+  "dependencies": [
+   "0034",
+   "0087",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/DigitalTwinView.tsx",
+  "test": "crates/ely-ui/tests/ui/digital_twin_view.rs",
   "aliasOf": null
  },
  {
@@ -35273,10 +35338,15 @@
   "name": "LineOverview",
   "zh": "产线总览",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/line_overview.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0146",
+   "0157"
+  ],
+  "demo": "gallery/demos/LineOverview.tsx",
+  "test": "crates/ely-ui/tests/ui/line_overview.rs",
   "aliasOf": null
  },
  {
@@ -35284,10 +35354,16 @@
   "name": "StationCard",
   "zh": "工位卡",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/station_card.rs",
+  "dependencies": [
+   "0077",
+   "0085",
+   "0086",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/StationCard.tsx",
+  "test": "crates/ely-ui/tests/ui/station_card.rs",
   "aliasOf": null
  },
  {
@@ -35295,10 +35371,14 @@
   "name": "PlcTagTable",
   "zh": "PLC 点位表",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/plc_tag_table.rs",
+  "dependencies": [
+   "0016",
+   "0098",
+   "0143"
+  ],
+  "demo": "gallery/demos/PlcTagTable.tsx",
+  "test": "crates/ely-ui/tests/ui/plc_tag_table.rs",
   "aliasOf": null
  },
  {
@@ -35306,10 +35386,15 @@
   "name": "ManualAutoSwitch",
   "zh": "手自动切换",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/manual_auto_switch.rs",
+  "dependencies": [
+   "0062",
+   "0085",
+   "0098",
+   "0303"
+  ],
+  "demo": "gallery/demos/ManualAutoSwitch.tsx",
+  "test": "crates/ely-ui/tests/ui/manual_auto_switch.rs",
   "aliasOf": null
  },
  {
@@ -35317,10 +35402,16 @@
   "name": "EmergencyStopButton",
   "zh": "急停按钮",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/emergency_stop_button.rs",
+  "dependencies": [
+   "0001",
+   "0009",
+   "0060",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/EmergencyStopButton.tsx",
+  "test": "crates/ely-ui/tests/ui/emergency_stop_button.rs",
   "aliasOf": null
  },
  {
@@ -35328,10 +35419,15 @@
   "name": "InterlockStatus",
   "zh": "联锁状态",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/interlock_status.rs",
+  "dependencies": [
+   "0060",
+   "0062",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/InterlockStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/interlock_status.rs",
   "aliasOf": null
  },
  {
@@ -35339,10 +35435,16 @@
   "name": "BatchProgress",
   "zh": "批次进度",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/batch_progress.rs",
+  "dependencies": [
+   "0062",
+   "0072",
+   "0077",
+   "0098",
+   "0118"
+  ],
+  "demo": "gallery/demos/BatchProgress.tsx",
+  "test": "crates/ely-ui/tests/ui/batch_progress.rs",
   "aliasOf": null
  },
  {
@@ -35350,10 +35452,15 @@
   "name": "RecipeSelector",
   "zh": "配方选择",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/recipe_selector.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0146",
+   "0148"
+  ],
+  "demo": "gallery/demos/RecipeSelector.tsx",
+  "test": "crates/ely-ui/tests/ui/recipe_selector.rs",
   "aliasOf": null
  },
  {
@@ -35361,10 +35468,15 @@
   "name": "AssetRegistry",
   "zh": "资产台账",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/asset_registry.rs",
+  "dependencies": [
+   "0016",
+   "0060",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/AssetRegistry.tsx",
+  "test": "crates/ely-ui/tests/ui/asset_registry.rs",
   "aliasOf": null
  },
  {
@@ -35372,10 +35484,16 @@
   "name": "AssetDetail",
   "zh": "资产详情",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/asset_detail.rs",
+  "dependencies": [
+   "0004",
+   "0060",
+   "0087",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/AssetDetail.tsx",
+  "test": "crates/ely-ui/tests/ui/asset_detail.rs",
   "aliasOf": null
  },
  {
@@ -35383,10 +35501,15 @@
   "name": "OeeGauge",
   "zh": "OEE 仪表",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/oee_gauge.rs",
+  "dependencies": [
+   "0062",
+   "0077",
+   "0098",
+   "0228"
+  ],
+  "demo": "gallery/demos/OeeGauge.tsx",
+  "test": "crates/ely-ui/tests/ui/oee_gauge.rs",
   "aliasOf": null
  },
  {
@@ -35394,10 +35517,14 @@
   "name": "DowntimePareto",
   "zh": "停机柏拉图",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/downtime_pareto.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0213"
+  ],
+  "demo": "gallery/demos/DowntimePareto.tsx",
+  "test": "crates/ely-ui/tests/ui/downtime_pareto.rs",
   "aliasOf": null
  },
  {
@@ -35405,10 +35532,16 @@
   "name": "MaintenanceWorkOrder",
   "zh": "维修工单",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/maintenance_work_order.rs",
+  "dependencies": [
+   "0013",
+   "0014",
+   "0033",
+   "0121",
+   "0200"
+  ],
+  "demo": "gallery/demos/MaintenanceWorkOrder.tsx",
+  "test": "crates/ely-ui/tests/ui/maintenance_work_order.rs",
   "aliasOf": null
  },
  {
@@ -35416,10 +35549,14 @@
   "name": "PreventiveSchedule",
   "zh": "预防性维护计划",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/preventive_schedule.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0162"
+  ],
+  "demo": "gallery/demos/PreventiveSchedule.tsx",
+  "test": "crates/ely-ui/tests/ui/preventive_schedule.rs",
   "aliasOf": null
  },
  {
@@ -35427,10 +35564,17 @@
   "name": "SparePartsInventory",
   "zh": "备件库存",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/spare_parts_inventory.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0062",
+   "0073",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/SparePartsInventory.tsx",
+  "test": "crates/ely-ui/tests/ui/spare_parts_inventory.rs",
   "aliasOf": null
  },
  {
@@ -35438,10 +35582,16 @@
   "name": "VibrationSpectrum",
   "zh": "振动频谱",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/vibration_spectrum.rs",
+  "dependencies": [
+   "0060",
+   "0072",
+   "0085",
+   "0098",
+   "0345"
+  ],
+  "demo": "gallery/demos/VibrationSpectrum.tsx",
+  "test": "crates/ely-ui/tests/ui/vibration_spectrum.rs",
   "aliasOf": null
  },
  {
@@ -35449,10 +35599,15 @@
   "name": "ConditionMonitoring",
   "zh": "状态监测",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/condition_monitoring.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0196",
+   "0219"
+  ],
+  "demo": "gallery/demos/ConditionMonitoring.tsx",
+  "test": "crates/ely-ui/tests/ui/condition_monitoring.rs",
   "aliasOf": null
  },
  {
@@ -35460,10 +35615,17 @@
   "name": "RemainingUsefulLife",
   "zh": "剩余寿命",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/remaining_useful_life.rs",
+  "dependencies": [
+   "0060",
+   "0062",
+   "0078",
+   "0098",
+   "0221",
+   "0317"
+  ],
+  "demo": "gallery/demos/RemainingUsefulLife.tsx",
+  "test": "crates/ely-ui/tests/ui/remaining_useful_life.rs",
   "aliasOf": null
  },
  {
@@ -35471,10 +35633,15 @@
   "name": "TechnicianDispatch",
   "zh": "技师派工",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/technician_dispatch.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0098",
+   "0276"
+  ],
+  "demo": "gallery/demos/TechnicianDispatch.tsx",
+  "test": "crates/ely-ui/tests/ui/technician_dispatch.rs",
   "aliasOf": null
  },
  {
@@ -35482,10 +35649,16 @@
   "name": "ChecklistInspection",
   "zh": "点检表",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/checklist_inspection.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0042",
+   "0060",
+   "0098"
+  ],
+  "demo": "gallery/demos/ChecklistInspection.tsx",
+  "test": "crates/ely-ui/tests/ui/checklist_inspection.rs",
   "aliasOf": null
  },
  {
@@ -35493,10 +35666,17 @@
   "name": "LockoutTagout",
   "zh": "挂牌上锁",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/lockout_tagout.rs",
+  "dependencies": [
+   "0001",
+   "0009",
+   "0042",
+   "0060",
+   "0089",
+   "0098"
+  ],
+  "demo": "gallery/demos/LockoutTagout.tsx",
+  "test": "crates/ely-ui/tests/ui/lockout_tagout.rs",
   "aliasOf": null
  },
  {
@@ -35504,10 +35684,16 @@
   "name": "CalibrationRecord",
   "zh": "校准记录",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/calibration_record.rs",
+  "dependencies": [
+   "0060",
+   "0074",
+   "0098",
+   "0141",
+   "0148"
+  ],
+  "demo": "gallery/demos/CalibrationRecord.tsx",
+  "test": "crates/ely-ui/tests/ui/calibration_record.rs",
   "aliasOf": null
  },
  {
@@ -35515,10 +35701,12 @@
   "name": "AssetHierarchy",
   "zh": "资产层级",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/asset_hierarchy.rs",
+  "dependencies": [
+   "0144"
+  ],
+  "demo": "gallery/demos/AssetHierarchy.tsx",
+  "test": "crates/ely-ui/tests/ui/asset_hierarchy.rs",
   "aliasOf": null
  },
  {
@@ -35526,10 +35714,13 @@
   "name": "MtbfMttrCard",
   "zh": "MTBF/MTTR 卡",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/mtbf_mttr_card.rs",
+  "dependencies": [
+   "0098",
+   "0156"
+  ],
+  "demo": "gallery/demos/MtbfMttrCard.tsx",
+  "test": "crates/ely-ui/tests/ui/mtbf_mttr_card.rs",
   "aliasOf": null
  },
  {
@@ -35537,10 +35728,14 @@
   "name": "RepairHistory",
   "zh": "维修历史",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/repair_history.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0151"
+  ],
+  "demo": "gallery/demos/RepairHistory.tsx",
+  "test": "crates/ely-ui/tests/ui/repair_history.rs",
   "aliasOf": null
  },
  {
@@ -35548,10 +35743,17 @@
   "name": "MeterReading",
   "zh": "仪表读数",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/meter_reading.rs",
+  "dependencies": [
+   "0001",
+   "0049",
+   "0060",
+   "0062",
+   "0098",
+   "0317"
+  ],
+  "demo": "gallery/demos/MeterReading.tsx",
+  "test": "crates/ely-ui/tests/ui/meter_reading.rs",
   "aliasOf": null
  },
  {
@@ -35559,10 +35761,15 @@
   "name": "ArRemoteAssist",
   "zh": "AR 远程协助",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/ar_remote_assist.rs",
+  "dependencies": [
+   "0096",
+   "0098",
+   "0175",
+   "0280"
+  ],
+  "demo": "gallery/demos/ArRemoteAssist.tsx",
+  "test": "crates/ely-ui/tests/ui/ar_remote_assist.rs",
   "aliasOf": null
  },
  {
@@ -35570,10 +35777,14 @@
   "name": "ProductionSchedule",
   "zh": "生产排程",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/production_schedule.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0145"
+  ],
+  "demo": "gallery/demos/ProductionSchedule.tsx",
+  "test": "crates/ely-ui/tests/ui/production_schedule.rs",
   "aliasOf": null
  },
  {
@@ -35581,10 +35792,14 @@
   "name": "WorkOrderBoard",
   "zh": "工单看板",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/work_order_board.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0153"
+  ],
+  "demo": "gallery/demos/WorkOrderBoard.tsx",
+  "test": "crates/ely-ui/tests/ui/work_order_board.rs",
   "aliasOf": null
  },
  {
@@ -35592,10 +35807,15 @@
   "name": "ShiftReport",
   "zh": "班次报告",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/shift_report.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0108",
+   "0157"
+  ],
+  "demo": "gallery/demos/ShiftReport.tsx",
+  "test": "crates/ely-ui/tests/ui/shift_report.rs",
   "aliasOf": null
  },
  {
@@ -35603,10 +35823,15 @@
   "name": "OutputCounter",
   "zh": "产量计数",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/output_counter.rs",
+  "dependencies": [
+   "0062",
+   "0078",
+   "0086",
+   "0098"
+  ],
+  "demo": "gallery/demos/OutputCounter.tsx",
+  "test": "crates/ely-ui/tests/ui/output_counter.rs",
   "aliasOf": null
  },
  {
@@ -35614,10 +35839,15 @@
   "name": "CycleTimeChart",
   "zh": "节拍图",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/cycle_time_chart.rs",
+  "dependencies": [
+   "0062",
+   "0072",
+   "0098",
+   "0223"
+  ],
+  "demo": "gallery/demos/CycleTimeChart.tsx",
+  "test": "crates/ely-ui/tests/ui/cycle_time_chart.rs",
   "aliasOf": null
  },
  {
@@ -35625,10 +35855,15 @@
   "name": "TaktBoard",
   "zh": "节拍看板",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/takt_board.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0317",
+   "0322"
+  ],
+  "demo": "gallery/demos/TaktBoard.tsx",
+  "test": "crates/ely-ui/tests/ui/takt_board.rs",
   "aliasOf": null
  },
  {
@@ -35636,10 +35871,14 @@
   "name": "OperatorLogin",
   "zh": "操作员登录",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/operator_login.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0128"
+  ],
+  "demo": "gallery/demos/OperatorLogin.tsx",
+  "test": "crates/ely-ui/tests/ui/operator_login.rs",
   "aliasOf": null
  },
  {
@@ -35647,10 +35886,15 @@
   "name": "WorkInstruction",
   "zh": "作业指导",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/work_instruction.rs",
+  "dependencies": [
+   "0001",
+   "0087",
+   "0098",
+   "0172"
+  ],
+  "demo": "gallery/demos/WorkInstruction.tsx",
+  "test": "crates/ely-ui/tests/ui/work_instruction.rs",
   "aliasOf": null
  },
  {
@@ -35658,10 +35902,15 @@
   "name": "BomViewer",
   "zh": "BOM 查看",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/bom_viewer.rs",
+  "dependencies": [
+   "0060",
+   "0062",
+   "0098",
+   "0144"
+  ],
+  "demo": "gallery/demos/BomViewer.tsx",
+  "test": "crates/ely-ui/tests/ui/bom_viewer.rs",
   "aliasOf": null
  },
  {
@@ -35669,10 +35918,14 @@
   "name": "MaterialConsumption",
   "zh": "物料消耗",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/material_consumption.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0213"
+  ],
+  "demo": "gallery/demos/MaterialConsumption.tsx",
+  "test": "crates/ely-ui/tests/ui/material_consumption.rs",
   "aliasOf": null
  },
  {
@@ -35680,10 +35933,15 @@
   "name": "WipTracker",
   "zh": "在制品追踪",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/wip_tracker.rs",
+  "dependencies": [
+   "0060",
+   "0073",
+   "0098",
+   "0227"
+  ],
+  "demo": "gallery/demos/WipTracker.tsx",
+  "test": "crates/ely-ui/tests/ui/wip_tracker.rs",
   "aliasOf": null
  },
  {
@@ -35691,10 +35949,15 @@
   "name": "Traceability",
   "zh": "追溯",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/traceability.rs",
+  "dependencies": [
+   "0016",
+   "0098",
+   "0148",
+   "0151"
+  ],
+  "demo": "gallery/demos/Traceability.tsx",
+  "test": "crates/ely-ui/tests/ui/traceability.rs",
   "aliasOf": null
  },
  {
@@ -35702,10 +35965,17 @@
   "name": "LabelPrinting",
   "zh": "标签打印",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/label_printing.rs",
+  "dependencies": [
+   "0001",
+   "0049",
+   "0060",
+   "0074",
+   "0095",
+   "0098"
+  ],
+  "demo": "gallery/demos/LabelPrinting.tsx",
+  "test": "crates/ely-ui/tests/ui/label_printing.rs",
   "aliasOf": null
  },
  {
@@ -35713,10 +35983,17 @@
   "name": "ScrapReporting",
   "zh": "报废登记",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/scrap_reporting.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0049",
+   "0060",
+   "0098",
+   "0253"
+  ],
+  "demo": "gallery/demos/ScrapReporting.tsx",
+  "test": "crates/ely-ui/tests/ui/scrap_reporting.rs",
   "aliasOf": null
  },
  {
@@ -35724,10 +36001,17 @@
   "name": "ChangeoverTimer",
   "zh": "换型计时",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/changeover_timer.rs",
+  "dependencies": [
+   "0001",
+   "0062",
+   "0098",
+   "0118",
+   "0315",
+   "0317"
+  ],
+  "demo": "gallery/demos/ChangeoverTimer.tsx",
+  "test": "crates/ely-ui/tests/ui/changeover_timer.rs",
   "aliasOf": null
  },
  {
@@ -35735,10 +36019,15 @@
   "name": "AndonBoard",
   "zh": "安灯看板",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/andon_board.rs",
+  "dependencies": [
+   "0062",
+   "0075",
+   "0098",
+   "0318"
+  ],
+  "demo": "gallery/demos/AndonBoard.tsx",
+  "test": "crates/ely-ui/tests/ui/andon_board.rs",
   "aliasOf": null
  },
  {
@@ -35746,10 +36035,15 @@
   "name": "CapacityPlanner",
   "zh": "产能规划",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/capacity_planner.rs",
+  "dependencies": [
+   "0051",
+   "0062",
+   "0098",
+   "0213"
+  ],
+  "demo": "gallery/demos/CapacityPlanner.tsx",
+  "test": "crates/ely-ui/tests/ui/capacity_planner.rs",
   "aliasOf": null
  },
  {
@@ -35757,10 +36051,15 @@
   "name": "KanbanCards",
   "zh": "看板卡",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/kanban_cards.rs",
+  "dependencies": [
+   "0060",
+   "0084",
+   "0098",
+   "0154"
+  ],
+  "demo": "gallery/demos/KanbanCards.tsx",
+  "test": "crates/ely-ui/tests/ui/kanban_cards.rs",
   "aliasOf": null
  },
  {
@@ -35768,10 +36067,15 @@
   "name": "LineBalancing",
   "zh": "产线平衡",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/line_balancing.rs",
+  "dependencies": [
+   "0061",
+   "0072",
+   "0098",
+   "0322"
+  ],
+  "demo": "gallery/demos/LineBalancing.tsx",
+  "test": "crates/ely-ui/tests/ui/line_balancing.rs",
   "aliasOf": null
  },
  {
@@ -35779,10 +36083,15 @@
   "name": "SpcChart",
   "zh": "SPC 控制图",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/spc_chart.rs",
+  "dependencies": [
+   "0062",
+   "0085",
+   "0098",
+   "0211"
+  ],
+  "demo": "gallery/demos/SpcChart.tsx",
+  "test": "crates/ely-ui/tests/ui/spc_chart.rs",
   "aliasOf": null
  },
  {
@@ -35790,10 +36099,16 @@
   "name": "CpkCard",
   "zh": "CPK 卡",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/cpk_card.rs",
+  "dependencies": [
+   "0060",
+   "0074",
+   "0098",
+   "0148",
+   "0317"
+  ],
+  "demo": "gallery/demos/CpkCard.tsx",
+  "test": "crates/ely-ui/tests/ui/cpk_card.rs",
   "aliasOf": null
  },
  {
@@ -35801,10 +36116,14 @@
   "name": "DefectPareto",
   "zh": "缺陷柏拉图",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/defect_pareto.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0225"
+  ],
+  "demo": "gallery/demos/DefectPareto.tsx",
+  "test": "crates/ely-ui/tests/ui/defect_pareto.rs",
   "aliasOf": null
  },
  {
@@ -35812,10 +36131,15 @@
   "name": "InspectionForm",
   "zh": "检验表单",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/inspection_form.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0098",
+   "0143"
+  ],
+  "demo": "gallery/demos/InspectionForm.tsx",
+  "test": "crates/ely-ui/tests/ui/inspection_form.rs",
   "aliasOf": null
  },
  {
@@ -35823,10 +36147,16 @@
   "name": "SamplingPlan",
   "zh": "抽样方案",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/sampling_plan.rs",
+  "dependencies": [
+   "0033",
+   "0060",
+   "0098",
+   "0157",
+   "0170"
+  ],
+  "demo": "gallery/demos/SamplingPlan.tsx",
+  "test": "crates/ely-ui/tests/ui/sampling_plan.rs",
   "aliasOf": null
  },
  {
@@ -35834,10 +36164,16 @@
   "name": "NonconformanceReport",
   "zh": "不合格报告",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/nonconformance_report.rs",
+  "dependencies": [
+   "0014",
+   "0031",
+   "0033",
+   "0121",
+   "0245"
+  ],
+  "demo": "gallery/demos/NonconformanceReport.tsx",
+  "test": "crates/ely-ui/tests/ui/nonconformance_report.rs",
   "aliasOf": null
  },
  {
@@ -35845,10 +36181,15 @@
   "name": "CapaTracker",
   "zh": "纠正预防追踪",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/capa_tracker.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0141",
+   "0176"
+  ],
+  "demo": "gallery/demos/CapaTracker.tsx",
+  "test": "crates/ely-ui/tests/ui/capa_tracker.rs",
   "aliasOf": null
  },
  {
@@ -35856,10 +36197,17 @@
   "name": "GaugeRnR",
   "zh": "量具 R&R",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/gauge_rn_r.rs",
+  "dependencies": [
+   "0060",
+   "0070",
+   "0072",
+   "0074",
+   "0098",
+   "0215"
+  ],
+  "demo": "gallery/demos/GaugeRnR.tsx",
+  "test": "crates/ely-ui/tests/ui/gauge_rn_r.rs",
   "aliasOf": null
  },
  {
@@ -35867,10 +36215,16 @@
   "name": "FirstArticle",
   "zh": "首件检验",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/first_article.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0098",
+   "0138",
+   "0141"
+  ],
+  "demo": "gallery/demos/FirstArticle.tsx",
+  "test": "crates/ely-ui/tests/ui/first_article.rs",
   "aliasOf": null
  },
  {
@@ -35878,10 +36232,16 @@
   "name": "VisionInspection",
   "zh": "视觉检测",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/vision_inspection.rs",
+  "dependencies": [
+   "0062",
+   "0072",
+   "0085",
+   "0098",
+   "0238"
+  ],
+  "demo": "gallery/demos/VisionInspection.tsx",
+  "test": "crates/ely-ui/tests/ui/vision_inspection.rs",
   "aliasOf": null
  },
  {
@@ -35889,10 +36249,14 @@
   "name": "DefectImageGallery",
   "zh": "缺陷图库",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/defect_image_gallery.rs",
+  "dependencies": [
+   "0034",
+   "0098",
+   "0236"
+  ],
+  "demo": "gallery/demos/DefectImageGallery.tsx",
+  "test": "crates/ely-ui/tests/ui/defect_image_gallery.rs",
   "aliasOf": null
  },
  {
@@ -35900,10 +36264,14 @@
   "name": "SupplierQuality",
   "zh": "供应商质量",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/supplier_quality.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0220"
+  ],
+  "demo": "gallery/demos/SupplierQuality.tsx",
+  "test": "crates/ely-ui/tests/ui/supplier_quality.rs",
   "aliasOf": null
  },
  {
@@ -35911,10 +36279,15 @@
   "name": "QualityHold",
   "zh": "质量冻结",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/quality_hold.rs",
+  "dependencies": [
+   "0009",
+   "0081",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/QualityHold.tsx",
+  "test": "crates/ely-ui/tests/ui/quality_hold.rs",
   "aliasOf": null
  },
  {
@@ -35922,10 +36295,16 @@
   "name": "CertificateOfAnalysis",
   "zh": "分析证书",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/certificate_of_analysis.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0094",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/CertificateOfAnalysis.tsx",
+  "test": "crates/ely-ui/tests/ui/certificate_of_analysis.rs",
   "aliasOf": null
  },
  {
@@ -35933,10 +36312,14 @@
   "name": "AuditChecklist",
   "zh": "审核清单",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/audit_checklist.rs",
+  "dependencies": [
+   "0033",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/AuditChecklist.tsx",
+  "test": "crates/ely-ui/tests/ui/audit_checklist.rs",
   "aliasOf": null
  },
  {
@@ -35944,10 +36327,14 @@
   "name": "FmeaTable",
   "zh": "FMEA 表",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/fmea_table.rs",
+  "dependencies": [
+   "0062",
+   "0098",
+   "0267"
+  ],
+  "demo": "gallery/demos/FmeaTable.tsx",
+  "test": "crates/ely-ui/tests/ui/fmea_table.rs",
   "aliasOf": null
  },
  {
@@ -35955,10 +36342,15 @@
   "name": "ControlPlan",
   "zh": "控制计划",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/control_plan.rs",
+  "dependencies": [
+   "0033",
+   "0060",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/ControlPlan.tsx",
+  "test": "crates/ely-ui/tests/ui/control_plan.rs",
   "aliasOf": null
  },
  {
@@ -35966,10 +36358,15 @@
   "name": "YieldChart",
   "zh": "良率图",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/yield_chart.rs",
+  "dependencies": [
+   "0062",
+   "0070",
+   "0098",
+   "0211"
+  ],
+  "demo": "gallery/demos/YieldChart.tsx",
+  "test": "crates/ely-ui/tests/ui/yield_chart.rs",
   "aliasOf": null
  },
  {
@@ -35977,10 +36374,13 @@
   "name": "CustomerComplaint",
   "zh": "客诉",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/customer_complaint.rs",
+  "dependencies": [
+   "0109",
+   "0118"
+  ],
+  "demo": "gallery/demos/CustomerComplaint.tsx",
+  "test": "crates/ely-ui/tests/ui/customer_complaint.rs",
   "aliasOf": null
  },
  {
@@ -35988,10 +36388,15 @@
   "name": "AlarmList",
   "zh": "报警列表",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/alarm_list.rs",
+  "dependencies": [
+   "0034",
+   "0098",
+   "0141",
+   "0285"
+  ],
+  "demo": "gallery/demos/AlarmList.tsx",
+  "test": "crates/ely-ui/tests/ui/alarm_list.rs",
   "aliasOf": null
  },
  {
@@ -35999,10 +36404,14 @@
   "name": "AlarmBanner",
   "zh": "报警横幅",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/alarm_banner.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0192"
+  ],
+  "demo": "gallery/demos/AlarmBanner.tsx",
+  "test": "crates/ely-ui/tests/ui/alarm_banner.rs",
   "aliasOf": null
  },
  {
@@ -36010,10 +36419,16 @@
   "name": "AlarmAcknowledge",
   "zh": "报警确认",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/alarm_acknowledge.rs",
+  "dependencies": [
+   "0009",
+   "0013",
+   "0042",
+   "0060",
+   "0098"
+  ],
+  "demo": "gallery/demos/AlarmAcknowledge.tsx",
+  "test": "crates/ely-ui/tests/ui/alarm_acknowledge.rs",
   "aliasOf": null
  },
  {
@@ -36021,10 +36436,15 @@
   "name": "AlarmPriorityBadge",
   "zh": "报警优先级",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/alarm_priority_badge.rs",
+  "dependencies": [
+   "0062",
+   "0073",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/AlarmPriorityBadge.tsx",
+  "test": "crates/ely-ui/tests/ui/alarm_priority_badge.rs",
   "aliasOf": null
  },
  {
@@ -36032,10 +36452,17 @@
   "name": "AlarmShelving",
   "zh": "报警搁置",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/alarm_shelving.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0033",
+   "0061",
+   "0062",
+   "0098"
+  ],
+  "demo": "gallery/demos/AlarmShelving.tsx",
+  "test": "crates/ely-ui/tests/ui/alarm_shelving.rs",
   "aliasOf": null
  },
  {
@@ -36043,10 +36470,15 @@
   "name": "AlarmFloodView",
   "zh": "报警泛滥视图",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/alarm_flood_view.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0146",
+   "0213"
+  ],
+  "demo": "gallery/demos/AlarmFloodView.tsx",
+  "test": "crates/ely-ui/tests/ui/alarm_flood_view.rs",
   "aliasOf": null
  },
  {
@@ -36054,10 +36486,14 @@
   "name": "EventJournal",
   "zh": "事件日志",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/event_journal.rs",
+  "dependencies": [
+   "0016",
+   "0098",
+   "0161"
+  ],
+  "demo": "gallery/demos/EventJournal.tsx",
+  "test": "crates/ely-ui/tests/ui/event_journal.rs",
   "aliasOf": null
  },
  {
@@ -36065,10 +36501,17 @@
   "name": "SafetyPermit",
   "zh": "作业许可",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/safety_permit.rs",
+  "dependencies": [
+   "0001",
+   "0042",
+   "0060",
+   "0098",
+   "0138",
+   "0200"
+  ],
+  "demo": "gallery/demos/SafetyPermit.tsx",
+  "test": "crates/ely-ui/tests/ui/safety_permit.rs",
   "aliasOf": null
  },
  {
@@ -36076,10 +36519,16 @@
   "name": "GasDetection",
   "zh": "气体检测",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/gas_detection.rs",
+  "dependencies": [
+   "0060",
+   "0085",
+   "0098",
+   "0157",
+   "0321"
+  ],
+  "demo": "gallery/demos/GasDetection.tsx",
+  "test": "crates/ely-ui/tests/ui/gas_detection.rs",
   "aliasOf": null
  },
  {
@@ -36087,10 +36536,16 @@
   "name": "PpeCheck",
   "zh": "劳保检查",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/ppe_check.rs",
+  "dependencies": [
+   "0001",
+   "0046",
+   "0060",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/PpeCheck.tsx",
+  "test": "crates/ely-ui/tests/ui/ppe_check.rs",
   "aliasOf": null
  },
  {
@@ -36098,10 +36553,15 @@
   "name": "IncidentInvestigation",
   "zh": "事故调查",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/incident_investigation.rs",
+  "dependencies": [
+   "0014",
+   "0098",
+   "0137",
+   "0148"
+  ],
+  "demo": "gallery/demos/IncidentInvestigation.tsx",
+  "test": "crates/ely-ui/tests/ui/incident_investigation.rs",
   "aliasOf": null
  },
  {
@@ -36109,10 +36569,16 @@
   "name": "NearMissReport",
   "zh": "未遂事件上报",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/near_miss_report.rs",
+  "dependencies": [
+   "0013",
+   "0014",
+   "0033",
+   "0043",
+   "0121"
+  ],
+  "demo": "gallery/demos/NearMissReport.tsx",
+  "test": "crates/ely-ui/tests/ui/near_miss_report.rs",
   "aliasOf": null
  },
  {
@@ -36120,10 +36586,15 @@
   "name": "EvacuationMap",
   "zh": "疏散图",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/evacuation_map.rs",
+  "dependencies": [
+   "0087",
+   "0098",
+   "0146",
+   "0157"
+  ],
+  "demo": "gallery/demos/EvacuationMap.tsx",
+  "test": "crates/ely-ui/tests/ui/evacuation_map.rs",
   "aliasOf": null
  },
  {
@@ -36131,10 +36602,15 @@
   "name": "MusterStatus",
   "zh": "集合点名",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/muster_status.rs",
+  "dependencies": [
+   "0078",
+   "0098",
+   "0146",
+   "0157"
+  ],
+  "demo": "gallery/demos/MusterStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/muster_status.rs",
   "aliasOf": null
  },
  {
@@ -36142,10 +36618,15 @@
   "name": "SafetyKpiBoard",
   "zh": "安全指标板",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/safety_kpi_board.rs",
+  "dependencies": [
+   "0086",
+   "0098",
+   "0157",
+   "0221"
+  ],
+  "demo": "gallery/demos/SafetyKpiBoard.tsx",
+  "test": "crates/ely-ui/tests/ui/safety_kpi_board.rs",
   "aliasOf": null
  },
  {
@@ -36153,10 +36634,17 @@
   "name": "SisStatus",
   "zh": "安全仪表系统状态",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/sis_status.rs",
+  "dependencies": [
+   "0002",
+   "0060",
+   "0061",
+   "0073",
+   "0075",
+   "0098"
+  ],
+  "demo": "gallery/demos/SisStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/sis_status.rs",
   "aliasOf": null
  },
  {
@@ -36164,10 +36652,15 @@
   "name": "FireSystemPanel",
   "zh": "消防系统面板",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/fire_system_panel.rs",
+  "dependencies": [
+   "0004",
+   "0085",
+   "0098",
+   "0319"
+  ],
+  "demo": "gallery/demos/FireSystemPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/fire_system_panel.rs",
   "aliasOf": null
  },
  {
@@ -36175,10 +36668,14 @@
   "name": "AccessZoneControl",
   "zh": "区域门禁",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/access_zone_control.rs",
+  "dependencies": [
+   "0043",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/AccessZoneControl.tsx",
+  "test": "crates/ely-ui/tests/ui/access_zone_control.rs",
   "aliasOf": null
  },
  {
@@ -36186,10 +36683,17 @@
   "name": "SafetyTraining",
   "zh": "安全培训",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/safety_training.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0062",
+   "0073",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/SafetyTraining.tsx",
+  "test": "crates/ely-ui/tests/ui/safety_training.rs",
   "aliasOf": null
  },
  {
@@ -36197,10 +36701,15 @@
   "name": "SteamBalance",
   "zh": "蒸汽平衡",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/steam_balance.rs",
+  "dependencies": [
+   "0072",
+   "0098",
+   "0157",
+   "0226"
+  ],
+  "demo": "gallery/demos/SteamBalance.tsx",
+  "test": "crates/ely-ui/tests/ui/steam_balance.rs",
   "aliasOf": null
  },
  {
@@ -36208,10 +36717,16 @@
   "name": "CompressedAir",
   "zh": "压缩空气",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/compressed_air.rs",
+  "dependencies": [
+   "0075",
+   "0077",
+   "0098",
+   "0196",
+   "0324"
+  ],
+  "demo": "gallery/demos/CompressedAir.tsx",
+  "test": "crates/ely-ui/tests/ui/compressed_air.rs",
   "aliasOf": null
  },
  {
@@ -36219,10 +36734,15 @@
   "name": "ChillerPlant",
   "zh": "冷站",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/chiller_plant.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0228",
+   "0317"
+  ],
+  "demo": "gallery/demos/ChillerPlant.tsx",
+  "test": "crates/ely-ui/tests/ui/chiller_plant.rs",
   "aliasOf": null
  },
  {
@@ -36230,10 +36750,16 @@
   "name": "BoilerPanel",
   "zh": "锅炉面板",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/boiler_panel.rs",
+  "dependencies": [
+   "0070",
+   "0085",
+   "0098",
+   "0301",
+   "0322"
+  ],
+  "demo": "gallery/demos/BoilerPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/boiler_panel.rs",
   "aliasOf": null
  },
  {
@@ -36241,10 +36767,15 @@
   "name": "WaterTreatment",
   "zh": "水处理",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/water_treatment.rs",
+  "dependencies": [
+   "0098",
+   "0118",
+   "0148",
+   "0211"
+  ],
+  "demo": "gallery/demos/WaterTreatment.tsx",
+  "test": "crates/ely-ui/tests/ui/water_treatment.rs",
   "aliasOf": null
  },
  {
@@ -36252,10 +36783,16 @@
   "name": "EmissionsMonitor",
   "zh": "排放监测",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/emissions_monitor.rs",
+  "dependencies": [
+   "0060",
+   "0077",
+   "0098",
+   "0196",
+   "0211"
+  ],
+  "demo": "gallery/demos/EmissionsMonitor.tsx",
+  "test": "crates/ely-ui/tests/ui/emissions_monitor.rs",
   "aliasOf": null
  },
  {
@@ -36263,10 +36800,14 @@
   "name": "UtilityMeters",
   "zh": "能源计量",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/utility_meters.rs",
+  "dependencies": [
+   "0062",
+   "0098",
+   "0143"
+  ],
+  "demo": "gallery/demos/UtilityMeters.tsx",
+  "test": "crates/ely-ui/tests/ui/utility_meters.rs",
   "aliasOf": null
  },
  {
@@ -36274,10 +36815,15 @@
   "name": "EnergyPerUnit",
   "zh": "单位能耗",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/energy_per_unit.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0156",
+   "0213"
+  ],
+  "demo": "gallery/demos/EnergyPerUnit.tsx",
+  "test": "crates/ely-ui/tests/ui/energy_per_unit.rs",
   "aliasOf": null
  },
  {
@@ -36285,10 +36831,16 @@
   "name": "PeakShaving",
   "zh": "削峰",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/peak_shaving.rs",
+  "dependencies": [
+   "0051",
+   "0072",
+   "0085",
+   "0098",
+   "0211"
+  ],
+  "demo": "gallery/demos/PeakShaving.tsx",
+  "test": "crates/ely-ui/tests/ui/peak_shaving.rs",
   "aliasOf": null
  },
  {
@@ -36296,10 +36848,15 @@
   "name": "LoadProfile",
   "zh": "负荷曲线",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/load_profile.rs",
+  "dependencies": [
+   "0060",
+   "0062",
+   "0098",
+   "0219"
+  ],
+  "demo": "gallery/demos/LoadProfile.tsx",
+  "test": "crates/ely-ui/tests/ui/load_profile.rs",
   "aliasOf": null
  },
  {
@@ -36307,10 +36864,15 @@
   "name": "ProcessOptimizer",
   "zh": "工艺优化",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/process_optimizer.rs",
+  "dependencies": [
+   "0001",
+   "0062",
+   "0098",
+   "0158"
+  ],
+  "demo": "gallery/demos/ProcessOptimizer.tsx",
+  "test": "crates/ely-ui/tests/ui/process_optimizer.rs",
   "aliasOf": null
  },
  {
@@ -36318,10 +36880,14 @@
   "name": "AdvancedControl",
   "zh": "先进控制",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/advanced_control.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0330"
+  ],
+  "demo": "gallery/demos/AdvancedControl.tsx",
+  "test": "crates/ely-ui/tests/ui/advanced_control.rs",
   "aliasOf": null
  },
  {
@@ -36329,10 +36895,14 @@
   "name": "ModelPrediction",
   "zh": "模型预测",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/model_prediction.rs",
+  "dependencies": [
+   "0070",
+   "0098",
+   "0211"
+  ],
+  "demo": "gallery/demos/ModelPrediction.tsx",
+  "test": "crates/ely-ui/tests/ui/model_prediction.rs",
   "aliasOf": null
  },
  {
@@ -36340,10 +36910,15 @@
   "name": "SoftSensor",
   "zh": "软测量",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/soft_sensor.rs",
+  "dependencies": [
+   "0062",
+   "0072",
+   "0098",
+   "0217"
+  ],
+  "demo": "gallery/demos/SoftSensor.tsx",
+  "test": "crates/ely-ui/tests/ui/soft_sensor.rs",
   "aliasOf": null
  },
  {
@@ -36351,10 +36926,15 @@
   "name": "GoldenBatch",
   "zh": "黄金批次",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/golden_batch.rs",
+  "dependencies": [
+   "0060",
+   "0077",
+   "0098",
+   "0220"
+  ],
+  "demo": "gallery/demos/GoldenBatch.tsx",
+  "test": "crates/ely-ui/tests/ui/golden_batch.rs",
   "aliasOf": null
  },
  {
@@ -36362,10 +36942,16 @@
   "name": "ParameterDrift",
   "zh": "参数漂移",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/parameter_drift.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0073",
+   "0098",
+   "0221"
+  ],
+  "demo": "gallery/demos/ParameterDrift.tsx",
+  "test": "crates/ely-ui/tests/ui/parameter_drift.rs",
   "aliasOf": null
  },
  {
@@ -36373,10 +36959,15 @@
   "name": "LabSampleEntry",
   "zh": "化验录入",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/lab_sample_entry.rs",
+  "dependencies": [
+   "0013",
+   "0049",
+   "0121",
+   "0200"
+  ],
+  "demo": "gallery/demos/LabSampleEntry.tsx",
+  "test": "crates/ely-ui/tests/ui/lab_sample_entry.rs",
   "aliasOf": null
  },
  {
@@ -36384,10 +36975,16 @@
   "name": "ShiftLogbook",
   "zh": "交接班日志",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/shift_logbook.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0060",
+   "0098",
+   "0151"
+  ],
+  "demo": "gallery/demos/ShiftLogbook.tsx",
+  "test": "crates/ely-ui/tests/ui/shift_logbook.rs",
   "aliasOf": null
  },
  {
@@ -36395,10 +36992,14 @@
   "name": "OperatingEnvelope",
   "zh": "操作窗口",
   "domain": "工业控制",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-industry/src/operating_envelope.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/OperatingEnvelope.tsx",
+  "test": "crates/ely-ui/tests/ui/operating_envelope.rs",
   "aliasOf": null
  },
  {

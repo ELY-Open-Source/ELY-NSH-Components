@@ -21,6 +21,7 @@ ely-home.workspace = true
 ely-car.workspace = true
 ely-media.workspace = true
 ely-game.workspace = true
+ely-industry.workspace = true
 ely-social.workspace = true
 ely-travel.workspace = true
 ely-banking.workspace = true

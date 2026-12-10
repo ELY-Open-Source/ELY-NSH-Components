@@ -75,6 +75,8 @@
 - A68 T57：社交/IM 1843–1956 全部由 `compose/social/*.toml` 生成（ely-social crate），分 chat、feed、profile、community、call、privacy 六个文件，按 docs/compose.md 清单接入。copy 前缀在 crate 内唯一。`tools/ci.py` 的 STATE_FLAGS 增加 verified、private、muted 三个状态位；IncomingCall 的 kind、ScreenShareTile 的 role 用 u32 而非 bool。StoryViewer 改用 FullscreenModal（Overlay 是忙碌遮罩，会挡住其中按键）；SensitiveMediaBlur 的 Overlay 包在 AspectRatio 外，避免角标层挡住查看键；MessageGroup 消息用 Default 尺寸（Small 用大写标签字形）。BookmarkButton 改为 ToggleButton 加文件夹键和 ActionSheet，消除与 ReorderButton 的相似度。弹层 demo 由按钮打开（hold_message、story_open、block_open）。
 - A69 T58：内容/媒体 1957–2070 全部由 `compose/media/*.toml` 生成（ely-media crate），分 news、watch、podcast、creator、money、ops 六个文件，按 docs/compose.md 清单接入。copy 前缀在 crate 内唯一。`tools/ci.py` 的 STATE_FLAGS 增加 following、subscribed、autoplay、trim、boost 五个状态位。基础 Frame 的角标层与标尺层设 `pointer_events(None)`：装饰层盖在内容上方时会截住按压（AdSlot 的隐藏键）。StepsNav 只回报回到已完成步骤，ChapterList 的 check 从第 2 章回到第 1 章。QualitySelector 加所选档位与流量行，DraftList 加草稿数徽标，RevenueChart 加分项合计表，ChapterList 加进度格，消除与 OrderTypeSelector、ClassRoster、WaterUsage、MaintenanceSchedule 的相似度。
 - A70 T59：游戏 2071–2184 全部由 `compose/game/*.toml` 生成（ely-game crate），分 hud、menu、rpg、multi、store、editor 六个文件，按 docs/compose.md 清单接入。copy 前缀在 crate 内唯一（KR、PD、CD、CT、CY、CK、LX、LD、SR、SE、TM、SO）。`tools/ci.py` 的 STATE_FLAGS 增加 pinned、host、won、premium、alerts、locked 六个状态位。ManaBar、StaminaBar 是 HealthBar 的 Variant 别名。多字段事件逐字段命名，ModBrowser 的事件字段 mod 是关键字，改名 item。ConfirmQuit 改用 Dialog 加按键行，DifficultySelect 加显示所选难度的标题，消除与 WarningPopup、CarrierSelector 的相似度。SkillBar 冷却中的键不禁用（KeyCap 无 disabled），按下时不发事件，冷却秒数在键下显示。 CompassBar 一圈角度用常量 TURN，替代字面时长。SubtitleSettings 的字号档 prop 由 size（u32）改名 scale，避免与 Size 冲突。FpsCounter 演示用 budget 10 与 20，探针 budget 10。GraphicsSettings 帧率上限选项由 writer 重写为不含帧率数字的四档。
+- A71 T60：工业控制 2185–2298 全部由 `compose/industry/*.toml` 生成（ely-industry crate），分 hmi、ops、mes、quality、safety、energy 六个文件，按 docs/compose.md 清单接入。copy 前缀在 crate 内唯一：重名前缀改名 ScrapReporting→SV、SpcChart→SX、AlarmBanner→AN、CertificateOfAnalysis→CF。IconGlyph 无 ChevronRight，SisStatus 用 ArrowRight；ArRemoteAssist 标注工具图标取 Pen、Rect、Eraser。多参数事件的探针闭包收 `&XEvent` 再解构。CapaTracker、RepairHistory、WorkOrderBoard、LoadProfile、EnergyPerUnit、ConditionMonitoring 加 Section 标题，消除与既有组件的相似对。writer 计数说明（固定列表条数、示例条数、行形状）随 writer_t60 交付。门禁第 7 项把 XYPad 名转成 `x_y_pad`，而 NSH 构造函数是 `xy_pad`，OperatingEnvelope 被误报缺 role、键盘、44pt：`tools/source.py` 的 snake 改为按缩写分词，compose.py 复用它；XYPad 的单测和帧测文件改名 `xy_pad`。一次整库帧测中 DelayAction 报 bundle 加载 `nsh/test` 失败，单独重跑通过，整库门禁重跑复核。
+- A72 用户要求优先 AI/Agent：T63 提到 T61 之前执行，其余顺序不变。
 
 ## §0 准备
 
@@ -217,10 +219,11 @@
   - 完成：1957–2070 共 114 条，全部生成（ely-media）；`python tools/gate.py 1957-2070` 门禁通过（4105 TSX/帧测场景）；Rust UI 测试 2073 个全过；相似度 0 对 > 0.8；假设见 A69。DownloadEpisode 的文件大小 prop 改名 weight，名为 size 的 prop 须为 Prop<Size>（CI 第 9 项）。
 - [x] T59 游戏
   - 完成：2071–2184 共 114 条，全部生成（ely-game）；`python tools/gate.py 2071-2184` 门禁通过（4329 TSX/帧测场景）；Rust UI 测试 2185 个全过；相似度 0 对 > 0.8；假设见 A70。ConfirmQuit 改用 Dialog、DifficultySelect 加标题，消除相似对。
-- [ ] T60 工业控制
+- [x] T60 工业控制
+  - 完成：2185–2298 共 114 条，全部生成（ely-industry）；`python tools/gate.py 2185-2298` 门禁通过（4557 TSX/帧测场景）；Rust UI 测试 2299 个全过；相似度 0 对 > 0.8；假设见 A71。tools 的 snake 按缩写分词，XYPad 单测与帧测改名 xy_pad。
+- [ ] T63 AI/Agent 工作台（A72：用户要求优先）
 - [ ] T61 能源
 - [ ] T62 政务/城市
-- [ ] T63 AI/Agent 工作台
 
 ## §13 交付与 §14 验收
 
