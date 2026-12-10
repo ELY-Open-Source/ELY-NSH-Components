@@ -1,0 +1,623 @@
+# 音频制作 · 编曲 1273–1291
+
+[[component]]
+number = "1273"
+name = "ArrangementView"
+doc = "a song laid out in time: section blocks on each track, a loop brace over the bars, and the transport keys."
+props = [
+  "sections: Vec<SharedString> # The section names.",
+  "tracks: Vec<SharedString> # The track names, top to bottom.",
+  "blocks: Vec<u32> # The blocks as flat quads: section, track, first bar, length in bars.",
+  "bars: u32 # Bars on the ruler, 4 to 64.",
+  "variant: ArrangementViewVariant # Paper or ink blocks.",
+]
+variants = ["Paper # Paper blocks.", "Ink # Ink blocks."]
+events = ["Select(u32) block # A block was chosen.", "Loop(u32, u32) start, end # The loop moved: first bar and the bar after the last.", "Play(bool) running # The transport started or stopped."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let playing = signal(false);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::AV_TITLE).variant(HeadingVariant::Section)
+  loop_brace().label(copy::AV_LOOP).values(vec![0, 4]).total(Prop::bind(move || props.bars.get().clamp(4, 64))).labels(split(copy::AV_LOOP_WORDS)).size(Size::Small)
+    .on_change(move |e: &LoopBraceEvent| { let LoopBraceEvent::Change(a, b) = e; cx.emit(ArrangementViewEvent::Loop(*a, *b)) })
+  song_arranger().label(copy::AV_LABEL).sections(props.sections).tracks(props.tracks).values(props.blocks).labels(split(copy::AV_WORDS)).playing(Prop::bind(move || playing.get()))
+    .variant(Prop::bind(move || match props.variant.get() { ArrangementViewVariant::Paper => SongArrangerVariant::Paper, ArrangementViewVariant::Ink => SongArrangerVariant::Ink }))
+    .on_select(move |i: &u32| cx.emit(ArrangementViewEvent::Select(*i)))
+  transport_key().labels(split(copy::AV_KEYS)).playing(Prop::bind(move || playing.get())).variant(TransportKeyVariant::Strip).size(Size::Small)
+    .on_play(move || { playing.set(true); cx.emit(ArrangementViewEvent::Play(true)) })
+    .on_pause(move || { playing.set(false); cx.emit(ArrangementViewEvent::Play(false)) })
+    .on_stop(move || { playing.set(false); cx.emit(ArrangementViewEvent::Play(false)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(arrangement_view().sections(vec!["Intro".into(), "Verse".into()]).tracks(vec!["Drums".into(), "Bass".into()]).blocks(vec![0, 0, 0, 4, 1, 1, 4, 8]).bars(16).on_play(move |on: &bool| said.set(format!("play {on}").into())))'
+checks = ["press label:@AV_KEYS#0", "shows text:said:play true"]
+demo = '''
+<ArrangementView sections={sample.song_sections} tracks={sample.song_tracks} blocks={sample.song_blocks} bars={32} />
+<ArrangementView sections={sample.song_sections} tracks={sample.song_tracks} blocks={sample.song_blocks} bars={32} variant="ink" />
+'''
+
+[[component]]
+number = "1274"
+name = "TrackHeader"
+doc = "the head of a track: a lamp lit while it plays, its mute, solo and record keys, and a volume knob."
+props = [
+  "name: SharedString # The track name.",
+  "volume: f32 # The volume, 0 to 1.",
+  "held: Vec<u32> # The keys down: 0 mute, 1 solo, 2 record.",
+  "playing: bool # The track plays now.",
+  "variant: TrackHeaderVariant # Ink or accent keys.",
+]
+variants = ["Ink # Ink keys.", "Accent # Accent keys."]
+events = ["Key(u32, bool) key, on # A key was pressed: 0 mute, 1 solo, 2 record.", "Volume(f32) value # The volume moved."]
+body = '''
+let keys = dynamic(move || stack().variant(StackVariant::Row).children(copy::TH_KEYS.split(" | ").enumerate().map(move |(i, k)| { let i = i as u32;
+    toggle_button().label(k).pressed(props.held.with(|h| h.contains(&i))).size(Size::Small)
+        .variant(if i == 2 { ToggleButtonVariant::Accent } else { match props.variant.get() { TrackHeaderVariant::Ink => ToggleButtonVariant::Ink, TrackHeaderVariant::Accent => ToggleButtonVariant::Accent } })
+        .on_change(move |v: &bool| cx.emit(TrackHeaderEvent::Key(i, *v))) })).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  led_indicator().label(props.name).lit(props.playing).on(copy::TH_PLAYING).off(copy::TH_IDLE).variant(LedIndicatorVariant::Signal).size(Size::Small)
+  keys
+  knob().label(copy::TH_VOLUME).value(props.volume).min(0.0).max(1.0).step(0.01).size(Size::Small).on_change(move |v: &f32| cx.emit(TrackHeaderEvent::Volume(*v)))
+'''
+probe = 'scroll().h(px(1200.0)).child(track_header().name("Drums").volume(0.8).on_key(move |e: &ely_audio::TrackHeaderEvent| { if let ely_audio::TrackHeaderEvent::Key(k, on) = e { said.set(format!("key {k} {on}").into()) } }))'
+checks = ["shows text:DRUMS", "press text:@^TH_KEYS#1", "shows text:said:key 1 true"]
+demo = '''
+<TrackHeader name={sample.song_tracks[0]} volume={0.8} playing />
+<TrackHeader name={sample.song_tracks[1]} volume={0.6} held={[0, 2]} variant="accent" />
+'''
+
+[[component]]
+number = "1275"
+name = "TrackLane"
+doc = "one track's lane: its name, the audio drawn as a waveform with a playhead, and the clip's time readout."
+props = [
+  "name: SharedString # The track name.",
+  "peaks: Vec<f32> # The audio's peaks, 0 to 1.",
+  "duration: f32 # The length in seconds.",
+  "at: f32 # The playhead in seconds.",
+  "variant: TrackLaneVariant # Paper or ink wave.",
+]
+variants = ["Paper # A paper wave.", "Ink # An ink wave."]
+events = ["Seek(f32) seconds # The playhead moved.", "Select(f32, f32) start, end # A region was chosen, in seconds."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  silkscreen_label().text(props.name).variant(SilkscreenLabelVariant::Rule).size(Size::Small)
+  waveform().label(props.name).peaks(props.peaks).value(props.at).duration(props.duration).labels(split(copy::TL_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { TrackLaneVariant::Paper => WaveformVariant::Paper, TrackLaneVariant::Ink => WaveformVariant::Ink }))
+    .on_seek(move |s: &f32| cx.emit(TrackLaneEvent::Seek(*s)))
+    .on_select(move |e: &WaveformEvent| if let WaveformEvent::Select(a, b) = e { cx.emit(TrackLaneEvent::Select(*a, *b)) })
+'''
+probe = 'scroll().h(px(1200.0)).child(track_lane().name("Vocal").peaks(vec![0.2, 0.8, 0.5, 0.3]).duration(8.0))'
+checks = ["shows text:Vocal"]
+demo = '''
+<TrackLane name={sample.song_tracks[2]} peaks={sample.vocal_peaks} duration={24} at={6} />
+<TrackLane name={sample.song_tracks[2]} peaks={sample.vocal_peaks} duration={24} variant="ink" />
+'''
+
+[[component]]
+number = "1276"
+name = "ClipBlock"
+doc = "a clip on the timeline: its name and bars, a sketch of its level, and keys to duplicate, split or delete it."
+props = [
+  "name: SharedString # The clip name.",
+  "start: u32 # The first bar, from 1.",
+  "length: u32 # The length in bars.",
+  "levels: Vec<f64> # The level sketch, 0 to 1.",
+  "variant: ClipBlockVariant # Outline or ink card.",
+]
+variants = ["Outline # An outlined card.", "Ink # An ink card."]
+events = ["Act(u32) action # A key was pressed: 0 duplicate, 1 split, 2 delete."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let bars = move || SharedString::from(copy::CB_BARS.replace("{start}", &props.start.get().to_string()).replace("{end}", &(props.start.get() + props.length.get().max(1) - 1).to_string()));
+'''
+tree = '''
+card().title(props.name).meta(Prop::bind(bars)).variant(Prop::bind(move || match props.variant.get() { ClipBlockVariant::Outline => CardVariant::Outline, ClipBlockVariant::Ink => CardVariant::Ink }))
+  sparkline().label(copy::CB_LEVEL).values(props.levels).variant(SparklineVariant::Bars).size(Size::Small)
+  button_group().label(copy::CB_ACTIONS).items(split(copy::CB_KEYS)).size(Size::Small).on_press(move |i: &u32| cx.emit(ClipBlockEvent::Act(*i)))
+'''
+probe = 'scroll().h(px(1200.0)).child(clip_block().name("Hook").start(5).length(4).levels(vec![0.2, 0.9, 0.4]).on_act(move |i: &u32| said.set(format!("act {i}").into())))'
+checks = ["press text:@^CB_KEYS#1", "shows text:said:act 1"]
+demo = '''
+<ClipBlock name={sample.clip_names[0]} start={5} length={4} levels={sample.clip_levels} />
+<ClipBlock name={sample.clip_names[1]} start={9} length={8} levels={sample.clip_levels} variant="ink" />
+'''
+
+[[component]]
+number = "1277"
+name = "AutomationLane"
+doc = "a lane that moves one setting over time: the setting picker, read or write mode, and the curve to draw."
+props = [
+  "parameters: Vec<SharedString> # The settings that can move.",
+  "parameter: u32 # The setting shown.",
+  "points: Vec<f64> # The curve as x, y pairs from 0 to 1.",
+  "variant: AutomationLaneVariant # Grid or dot plot.",
+]
+variants = ["Grid # A gridded plot.", "Dots # A dotted plot."]
+events = ["Parameter(u32) index # Another setting was shown.", "Mode(u32) mode # The mode changed: 0 read, 1 write, 2 off.", "Change(Vec<f64>) points # The curve changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    dropdown_menu().label(copy::AL_PARAMETER).trigger(copy::AL_PICK).checked(copy::AL_CHECKED).items(props.parameters).value(props.parameter).size(Size::Small).on_change(move |i: &u32| cx.emit(AutomationLaneEvent::Parameter(*i)))
+    segmented_control().label(copy::AL_MODE).items(split(copy::AL_MODES)).size(Size::Small).on_change(move |i: &u32| cx.emit(AutomationLaneEvent::Mode(*i)))
+  curve_editor().label(copy::AL_CURVE).points(props.points).presets(split(copy::AL_PRESETS)).labels(split(copy::AL_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { AutomationLaneVariant::Grid => CurveEditorVariant::Grid, AutomationLaneVariant::Dots => CurveEditorVariant::Dots }))
+    .on_change(move |v: &Vec<f64>| cx.emit(AutomationLaneEvent::Change(v.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(automation_lane().parameters(vec!["Volume".into(), "Pan".into()]).points(vec![0.0, 0.2, 1.0, 0.8]).on_mode(move |i: &u32| said.set(format!("mode {i}").into())))'
+checks = ["press text:@^AL_MODES#1", "shows text:said:mode 1"]
+demo = '''
+<AutomationLane parameters={sample.automation_params} points={sample.automation_points} />
+<AutomationLane parameters={sample.automation_params} parameter={1} points={sample.automation_points} variant="dots" />
+'''
+
+[[component]]
+number = "1278"
+name = "MarkerRuler"
+doc = "named markers on the song's time ruler: the ruler with a tick per marker, the marker list, and a key to drop a marker at the playhead."
+props = [
+  "names: Vec<SharedString> # The marker names.",
+  "times: Vec<f64> # Each marker's time in seconds.",
+  "duration: f64 # The song length in seconds.",
+  "at: f64 # The playhead in seconds.",
+  "variant: MarkerRulerVariant # Rail or chapter ruler.",
+]
+variants = ["Chapters # Named chapters on the rail.", "Rail # A plain rail."]
+events = ["Seek(f64) seconds # The playhead moved.", "Jump(u32) marker # A marker was chosen.", "Add(f64) seconds # A marker was dropped at the playhead."]
+body = '''
+let head = signal(props.at.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  scrubber().label(copy::MR_RULER).value(Prop::bind(move || head.get())).duration(props.duration).marks(props.times).chapters(props.names).buffer_label(copy::MR_LOADED)
+    .variant(Prop::bind(move || match props.variant.get() { MarkerRulerVariant::Chapters => ScrubberVariant::Chapters, MarkerRulerVariant::Rail => ScrubberVariant::Rail }))
+    .on_seek(move |s: &f64| { head.set(*s); cx.emit(MarkerRulerEvent::Seek(*s)) })
+  list().label(copy::MR_LIST).items(props.names).empty(copy::MR_EMPTY).variant(ListVariant::Index).size(Size::Small)
+    .on_select(move |i: &u32| { if let Some(t) = props.times.with(|t| t.get(*i as usize).copied()) { head.set(t) } cx.emit(MarkerRulerEvent::Jump(*i)) })
+  button().label(copy::MR_ADD).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(MarkerRulerEvent::Add(head.get())))
+'''
+probe = 'scroll().h(px(1600.0)).child(marker_ruler().names(vec!["Intro".into(), "Drop".into()]).times(vec![0.0, 32.0]).duration(120.0).on_jump(move |i: &u32| said.set(format!("jump {i}").into())))'
+checks = ["press text:DROP", "shows text:said:jump 1"]
+demo = '''
+<MarkerRuler names={sample.marker_names} times={sample.marker_times} duration={210} at={40} />
+<MarkerRuler names={sample.marker_names} times={sample.marker_times} duration={210} variant="rail" />
+'''
+
+[[component]]
+number = "1279"
+name = "TimeRuler"
+doc = "the song's time ruler: a rail to move the playhead, the position as a big readout in bars or in minutes, and a key to switch."
+props = [
+  "at: f64 # The playhead in seconds.",
+  "duration: f64 # The song length in seconds.",
+  "tempo: f32 # Beats per minute; a bar is four beats.",
+  "variant: TimeRulerVariant # LED or LCD readout.",
+]
+variants = ["Led # An LED readout.", "Lcd # An LCD readout."]
+events = ["Seek(f64) seconds # The playhead moved.", "Format(u32) format # The readout changed: 0 bars, 1 minutes."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let head = signal(props.at.get_untracked());
+let format = signal(0u32);
+let readout = move || { let t = head.get(); if format.get() == 0 { let beats = t * props.tempo.get().max(1.0) as f64 / 60.0; format!("{:03}.{}", (beats / 4.0) as u32 + 1, (beats % 4.0) as u32 + 1) } else { format!("{:02}:{:04.1}", (t / 60.0) as u32, t % 60.0) } };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    segment_display().label(copy::TR_POSITION).value(Prop::bind(move || SharedString::from(readout()))).unit(Prop::bind(move || SharedString::from(copy::TR_UNITS.split(" | ").nth(format.get() as usize).unwrap_or_default()))).places(8).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { TimeRulerVariant::Led => SegmentDisplayVariant::Led, TimeRulerVariant::Lcd => SegmentDisplayVariant::Lcd }))
+    segmented_control().label(copy::TR_FORMAT).items(split(copy::TR_FORMATS)).value(Prop::bind(move || format.get())).size(Size::Small).on_change(move |i: &u32| { format.set(*i); cx.emit(TimeRulerEvent::Format(*i)) })
+  scrubber().label(copy::TR_RAIL).value(Prop::bind(move || head.get())).duration(props.duration).buffer_label(copy::TR_LOADED).variant(ScrubberVariant::Rail).on_seek(move |s: &f64| { head.set(*s); cx.emit(TimeRulerEvent::Seek(*s)) })
+'''
+probe = 'scroll().h(px(1200.0)).child(time_ruler().at(30.0).duration(120.0).tempo(120.0).on_format(move |i: &u32| said.set(format!("format {i}").into())))'
+checks = ["shows text:00:30", "press text:@^TR_FORMATS#1", "shows text:said:format 1"]
+demo = '''
+<TimeRuler at={42} duration={210} tempo={124} />
+<TimeRuler at={42} duration={210} tempo={124} variant="lcd" />
+'''
+
+[[component]]
+number = "1280"
+name = "TempoTrack"
+doc = "the song's tempo over time: the tempo now with a tap key, and a line of the tempo bar by bar."
+props = [
+  "tempos: Vec<f64> # The tempo at each bar.",
+  "tempo: f32 # The tempo now.",
+  "connected: bool # An outside clock drives the tempo.",
+  "variant: TempoTrackVariant # Line or area chart.",
+]
+variants = ["Line # A line.", "Area # A filled area."]
+events = ["Change(f32) tempo # Taps set a new tempo."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let ticks = move || props.tempos.with(|t| (1..=t.len()).map(|i| SharedString::from(i.to_string())).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  bpm_display().label(copy::TT_TEMPO).value(props.tempo).labels(split(copy::TT_WORDS)).connected(props.connected).variant(BpmDisplayVariant::Lcd).size(Size::Small)
+    .on_change(move |v: &f32| cx.emit(TempoTrackEvent::Change(*v)))
+  line_chart().label(copy::TT_CHART).series(vec![SharedString::from(copy::TT_SERIES)]).values(Prop::bind(move || vec![props.tempos.get()])).ticks(Prop::bind(ticks)).unit(copy::TT_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { TempoTrackVariant::Line => LineChartVariant::Line, TempoTrackVariant::Area => LineChartVariant::Area }))
+'''
+probe = 'scroll().h(px(1200.0)).child(tempo_track().tempos(vec![120.0, 124.0, 128.0]).tempo(124.0))'
+checks = ["shows text:/124/"]
+demo = '''
+<TempoTrack tempos={sample.bar_tempos} tempo={124} />
+<TempoTrack tempos={sample.bar_tempos} tempo={124} connected variant="area" />
+'''
+
+[[component]]
+number = "1281"
+name = "SignatureTrack"
+doc = "the time signatures through the song: a metronome set to the signature now, and a table of where each signature starts."
+props = [
+  "meters: Vec<SharedString> # The signatures, as beats/unit.",
+  "bars: Vec<u32> # The bar each change starts at, from 1.",
+  "changes: Vec<u32> # Each change's signature, an index into meters.",
+  "tempo: f32 # Beats per minute.",
+  "variant: SignatureTrackVariant # Panel or ink metronome.",
+]
+variants = ["Panel # A panel face.", "Ink # An ink face."]
+events = ["Meter(u32) index # Another signature was chosen.", "Play(bool) running # The click started or stopped.", "Select(u32) change # A change was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let meter = signal(props.changes.with_untracked(|c| c.first().copied().unwrap_or(0)));
+let rows = move || props.bars.with(|b| b.iter().zip(props.changes.get()).map(|(bar, c)| vec![SharedString::from(bar.to_string()), props.meters.with(|m| m.get(c as usize).cloned().unwrap_or_default())]).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  metronome().label(copy::SG_CLICK).value(props.tempo).meters(props.meters).meter(Prop::bind(move || meter.get())).labels(split(copy::SG_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { SignatureTrackVariant::Panel => MetronomeVariant::Panel, SignatureTrackVariant::Ink => MetronomeVariant::Ink }))
+    .on_meter(move |i: &u32| { meter.set(*i); cx.emit(SignatureTrackEvent::Meter(*i)) })
+    .on_play(move |v: &bool| cx.emit(SignatureTrackEvent::Play(*v)))
+  data_table().label(copy::SG_TABLE).columns(split(copy::SG_COLUMNS)).rows(Prop::bind(rows)).empty(copy::SG_EMPTY).size(Size::Small)
+    .on_select(move |i: &u32| { if let Some(c) = props.changes.with(|c| c.get(*i as usize).copied()) { meter.set(c) } cx.emit(SignatureTrackEvent::Select(*i)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(signature_track().meters(vec!["4/4".into(), "7/8".into()]).bars(vec![1, 17]).changes(vec![0, 1]).tempo(120.0).on_select(move |i: &u32| said.set(format!("change {i}").into())))'
+checks = ["press text:17", "shows text:said:change 1"]
+demo = '''
+<SignatureTrack meters={sample.meters} bars={sample.meter_bars} changes={sample.meter_changes} tempo={110} />
+<SignatureTrack meters={sample.meters} bars={sample.meter_bars} changes={sample.meter_changes} tempo={110} variant="ink" />
+'''
+
+[[component]]
+number = "1282"
+name = "LoopRegion"
+doc = "the loop over the song: a switch to loop, the brace to set its bars, its length, and keys to halve or double it."
+props = [
+  "start: u32 # The first bar from 0.",
+  "end: u32 # The bar after the last.",
+  "total: u32 # Bars on the ruler, 4 to 64.",
+  "checked: bool # Looping is on.",
+  "variant: LoopRegionVariant # Paper or ink brace.",
+]
+variants = ["Paper # A paper brace.", "Ink # An ink brace."]
+events = ["Change(u32, u32) start, end # The loop moved or resized.", "Toggle(bool) on # Looping was switched."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let span = signal((props.start.get_untracked(), props.end.get_untracked().max(props.start.get_untracked() + 1)));
+let resize = move |k: u32| { let (a, b) = span.get(); let n = b - a; let n = if k == 0 { (n / 2).max(1) } else { (n * 2).min(props.total.get().clamp(4, 64) - a) }; span.set((a, a + n)); cx.emit(LoopRegionEvent::Change(a, a + n)) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  switch().label(copy::LR_LOOP).on(copy::LR_ON).off(copy::LR_OFF).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(LoopRegionEvent::Toggle(*v)))
+  loop_brace().label(copy::LR_BRACE).values(Prop::bind(move || { let (a, b) = span.get(); vec![a, b] })).total(Prop::bind(move || props.total.get().clamp(4, 64))).labels(split(copy::LR_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { LoopRegionVariant::Paper => LoopBraceVariant::Paper, LoopRegionVariant::Ink => LoopBraceVariant::Ink }))
+    .on_change(move |e: &LoopBraceEvent| { let LoopBraceEvent::Change(a, b) = e; span.set((*a, *b)); cx.emit(LoopRegionEvent::Change(*a, *b)) })
+  button_group().label(copy::LR_RESIZE).items(split(copy::LR_KEYS)).size(Size::Small).on_press(move |k: &u32| resize(*k))
+'''
+probe = 'scroll().h(px(1200.0)).child(loop_region().start(4).end(12).total(32).on_change(move |e: &ely_audio::LoopRegionEvent| { if let ely_audio::LoopRegionEvent::Change(a, b) = e { said.set(format!("loop {a} {b}").into()) } }))'
+checks = ["press text:@^LR_KEYS#0", "shows text:said:loop 4 8"]
+demo = '''
+<LoopRegion start={8} end={16} total={32} checked />
+<LoopRegion start={0} end={4} total={16} variant="ink" />
+'''
+
+[[component]]
+number = "1283"
+name = "GridSnapControl"
+doc = "how edits snap to the grid: a stepped knob for the grid size, straight or triplet feel, and a switch to snap at all."
+props = [
+  "grids: Vec<SharedString> # The grid sizes, coarse to fine.",
+  "grid: u32 # The grid in use.",
+  "checked: bool # Snapping is on.",
+  "variant: GridSnapControlVariant # Outline or inverse knob.",
+]
+variants = ["Outline # An outlined knob.", "Inverse # An inverse knob."]
+events = ["Grid(u32) index # Another grid was chosen.", "Feel(u32) feel # The feel changed: 0 straight, 1 triplet, 2 dotted.", "Snap(bool) on # Snapping was switched."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  stepped_knob().label(copy::GS_GRID).positions(props.grids).value(props.grid).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { GridSnapControlVariant::Outline => SteppedKnobVariant::Outline, GridSnapControlVariant::Inverse => SteppedKnobVariant::Inverse }))
+    .on_change(move |i: &u32| cx.emit(GridSnapControlEvent::Grid(*i)))
+  stack().variant(StackVariant::Column)
+    segmented_control().label(copy::GS_FEEL).items(split(copy::GS_FEELS)).size(Size::Small).on_change(move |i: &u32| cx.emit(GridSnapControlEvent::Feel(*i)))
+    switch().label(copy::GS_SNAP).on(copy::GS_ON).off(copy::GS_OFF).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(GridSnapControlEvent::Snap(*v)))
+'''
+probe = 'scroll().h(px(1200.0)).child(grid_snap_control().grids(vec!["1/4".into(), "1/8".into()]).on_feel(move |i: &u32| said.set(format!("feel {i}").into())))'
+checks = ["press text:@^GS_FEELS#1", "shows text:said:feel 1"]
+demo = '''
+<GridSnapControl grids={sample.grid_sizes} grid={2} checked />
+<GridSnapControl grids={sample.grid_sizes} grid={1} variant="inverse" />
+'''
+
+[[component]]
+number = "1284"
+name = "ZoomControl"
+doc = "the timeline's zoom: out and in keys around a slider, the zoom as a percentage, and a key to fit the whole song."
+props = [
+  "value: f64 # The zoom in percent.",
+  "min: f64 # The widest view in percent.",
+  "max: f64 # The closest view in percent.",
+  "variant: ZoomControlVariant # Bar or stepped slider.",
+]
+variants = ["Bar # A bar slider.", "Steps # A stepped slider."]
+events = ["Change(f64) percent # The zoom changed.", "Fit # Fit was pressed."]
+body = '''
+let zoom = signal(props.value.get_untracked());
+let set = move |v: f64| { let v = v.clamp(props.min.get(), props.max.get()); zoom.set(v); cx.emit(ZoomControlEvent::Change(v)) };
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  icon_button().glyph(IconGlyph::Minus).label(copy::ZC_OUT).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || set(zoom.get() / 2.0))
+  slider().label(copy::ZC_ZOOM).format(copy::ZC_VALUE).value(Prop::bind(move || vec![zoom.get()])).range(Prop::bind(move || NumberRange::new(props.min.get(), props.max.get(), 1.0))).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ZoomControlVariant::Bar => SliderVariant::Bar, ZoomControlVariant::Steps => SliderVariant::Steps }))
+    .on_change(move |v: &Vec<f64>| set(v.first().copied().unwrap_or(100.0)))
+  icon_button().glyph(IconGlyph::Plus).label(copy::ZC_IN).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || set(zoom.get() * 2.0))
+  button().label(copy::ZC_FIT).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ZoomControlEvent::Fit))
+'''
+probe = 'scroll().h(px(1200.0)).child(zoom_control().value(100.0).min(25.0).max(800.0).on_change(move |v: &f64| said.set(format!("zoom {v}").into())))'
+checks = ["press label:@ZC_IN", "shows text:said:zoom 200"]
+demo = '''
+<ZoomControl value={100} min={25} max={800} />
+<ZoomControl value={200} min={25} max={800} variant="steps" />
+'''
+
+[[component]]
+number = "1285"
+name = "TransportBar"
+doc = "the transport across the top: play, stop and record keys, the tape position, the tempo with a tap key, and the click on or off."
+props = [
+  "playing: bool # The transport runs.",
+  "position: i32 # The tape count.",
+  "tempo: f32 # Beats per minute.",
+  "pressed: bool # The click is on.",
+  "variant: TransportBarVariant # Keys or strip.",
+]
+variants = ["Keys # Separate keys.", "Strip # One strip."]
+events = ["Play(bool) running # The transport started or stopped.", "Record(bool) armed # Record was armed or disarmed.", "Tempo(f32) tempo # Taps set a new tempo.", "Click(bool) on # The click was switched.", "Zero # The counter was zeroed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let running = signal(props.playing.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  transport_key().labels(split(copy::TB_KEYS)).playing(Prop::bind(move || running.get()))
+    .variant(Prop::bind(move || match props.variant.get() { TransportBarVariant::Keys => TransportKeyVariant::Keys, TransportBarVariant::Strip => TransportKeyVariant::Strip }))
+    .on_play(move || { running.set(true); cx.emit(TransportBarEvent::Play(true)) })
+    .on_pause(move || { running.set(false); cx.emit(TransportBarEvent::Play(false)) })
+    .on_stop(move || { running.set(false); cx.emit(TransportBarEvent::Play(false)) })
+    .on_record(move |v: &bool| cx.emit(TransportBarEvent::Record(*v)))
+  tape_counter().label(copy::TB_COUNTER).value(props.position).labels(split(copy::TB_COUNTER_WORDS)).variant(TapeCounterVariant::Drum).size(Size::Small).on_reset(move || cx.emit(TransportBarEvent::Zero))
+  bpm_display().label(copy::TB_TEMPO).value(props.tempo).labels(split(copy::TB_TEMPO_WORDS)).variant(BpmDisplayVariant::Led).size(Size::Small).on_change(move |v: &f32| cx.emit(TransportBarEvent::Tempo(*v)))
+  toggle_button().label(copy::TB_CLICK).pressed(props.pressed).variant(ToggleButtonVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(TransportBarEvent::Click(*v)))
+'''
+probe = 'scroll().h(px(1200.0)).child(transport_bar().position(128).tempo(120.0).on_click(move |v: &bool| said.set(format!("click {v}").into())))'
+checks = ["press text:@^TB_CLICK", "shows text:said:click true"]
+demo = '''
+<TransportBar position={1284} tempo={124} pressed />
+<TransportBar position={0} tempo={92} playing variant="strip" />
+'''
+
+[[component]]
+number = "1286"
+name = "RecordArmButton"
+doc = "arming a track to record: the arm key with its state word, a lamp lit while armed, and the input the track records from."
+props = [
+  "track: SharedString # The track name.",
+  "input: SharedString # The input it records from.",
+  "checked: bool # Armed.",
+  "variant: RecordArmButtonVariant # Accent or signal lamp.",
+]
+variants = ["Accent # An accent lamp.", "Signal # A signal lamp."]
+events = ["Arm(bool) on # The key was pressed."]
+body = '''
+let on = signal(props.checked.get_untracked());
+let input = move || SharedString::from(copy::RA_INPUT.replace("{input}", &props.input.get()));
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  power_toggle().label(Prop::bind(move || SharedString::from(copy::RA_ARM.replace("{track}", &props.track.get())))).on(copy::RA_ON).off(copy::RA_OFF).checked(Prop::bind(move || on.get())).size(Size::Small)
+    .on_change(move |v: &bool| { on.set(*v); cx.emit(RecordArmButtonEvent::Arm(*v)) })
+  led_indicator().label(props.track).lit(Prop::bind(move || on.get())).on(copy::RA_LIT).off(copy::RA_DARK).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { RecordArmButtonVariant::Accent => LedIndicatorVariant::Accent, RecordArmButtonVariant::Signal => LedIndicatorVariant::Signal }))
+  text().variant(TextVariant::Muted).text(Prop::bind(input))
+'''
+probe = 'scroll().h(px(1200.0)).child(record_arm_button().track("Vocal").input("In 1").on_arm(move |v: &bool| said.set(format!("arm {v}").into())))'
+checks = ["press label:/Vocal/", "shows text:said:arm true"]
+demo = '''
+<RecordArmButton track={sample.song_tracks[2]} input={sample.inputs[0]} checked />
+<RecordArmButton track={sample.song_tracks[1]} input={sample.inputs[1]} variant="signal" />
+'''
+
+[[component]]
+number = "1287"
+name = "SceneLauncher"
+doc = "the scene column of a session: a key per scene with its tempo and signature, a lamp on the scene playing, and a key to stop all."
+props = [
+  "scenes: Vec<SharedString> # The scene names, top to bottom.",
+  "tempos: Vec<f64> # Each scene's tempo.",
+  "meters: Vec<SharedString> # Each scene's signature.",
+  "playing: u32 # The scene playing, from 0.",
+  "variant: SceneLauncherVariant # Outline or primary keys.",
+]
+variants = ["Outline # Outlined keys.", "Primary # Filled keys."]
+events = ["Launch(u32) scene # A scene was launched.", "StopAll # Stop all was pressed."]
+body = '''
+let on = signal(Some(props.playing.get_untracked()));
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.scenes.get().into_iter().enumerate().map(move |(i, s)| { let i = i as u32;
+    stack().variant(StackVariant::Row)
+        .child(led_indicator().label(s.clone()).lit(on.get() == Some(i)).on(copy::SL_PLAYING).off(copy::SL_IDLE).variant(LedIndicatorVariant::Signal).size(Size::Small))
+        .child(button().label(s).size(Size::Small).variant(match props.variant.get() { SceneLauncherVariant::Outline => ButtonVariant::Outline, SceneLauncherVariant::Primary => ButtonVariant::Primary })
+            .on_press(move || { on.set(Some(i)); cx.emit(SceneLauncherEvent::Launch(i)) }))
+        .child(text().variant(TextVariant::Muted).text(SharedString::from(copy::SL_META.replace("{tempo}", &format!("{:.0}", props.tempos.with(|t| t.get(i as usize).copied().unwrap_or(0.0)))).replace("{meter}", &props.meters.with(|m| m.get(i as usize).cloned().unwrap_or_default()))))) })).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  rows
+  button().label(copy::SL_STOP).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || { on.set(None); cx.emit(SceneLauncherEvent::StopAll) })
+'''
+probe = 'scroll().h(px(1200.0)).child(scene_launcher().scenes(vec!["Intro".into(), "Chorus".into()]).tempos(vec![120.0, 128.0]).meters(vec!["4/4".into(), "4/4".into()]).on_launch(move |i: &u32| said.set(format!("scene {i}").into())))'
+checks = ["press text:CHORUS >> nth=1", "shows text:said:scene 1"]
+demo = '''
+<SceneLauncher scenes={sample.scene_names} tempos={sample.scene_tempos} meters={sample.scene_meters} playing={1} />
+<SceneLauncher scenes={sample.scene_names} tempos={sample.scene_tempos} meters={sample.scene_meters} variant="primary" />
+'''
+
+[[component]]
+number = "1288"
+name = "SessionGrid"
+doc = "a session of clips: totals for tracks, clips and tempo, then the grid of clip slots with a stop key under each track."
+props = [
+  "tracks: Vec<SharedString> # The track names, left to right.",
+  "clips: Vec<SharedString> # The clip names, track by track and scene by scene; empty is an empty slot.",
+  "tempo: f32 # Beats per minute.",
+  "variant: SessionGridVariant # Paper or ink slots.",
+]
+variants = ["Paper # Paper slots.", "Ink # Ink slots."]
+events = ["Launch(u32, u32) track, scene # A clip was launched.", "Stop(u32) track # A track was stopped."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let totals = move || vec![SharedString::from(props.tracks.with(|t| t.len()).to_string()), SharedString::from(props.clips.with(|c| c.iter().filter(|x| !x.is_empty()).count()).to_string()), SharedString::from(format!("{:.0}", props.tempo.get()))];
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::SN_TOTALS).items(split(copy::SN_TOTAL_NAMES)).values(Prop::bind(totals)).variant(KpiStripVariant::Strip)
+  clip_launcher().label(copy::SN_GRID).tracks(props.tracks).clips(props.clips).labels(split(copy::SN_WORDS)).tempo(props.tempo).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { SessionGridVariant::Paper => ClipLauncherVariant::Paper, SessionGridVariant::Ink => ClipLauncherVariant::Ink }))
+    .on_launch(move |e: &ClipLauncherEvent| if let ClipLauncherEvent::Launch(t, s) = e { cx.emit(SessionGridEvent::Launch(*t, *s)) })
+    .on_stop(move |t: &u32| cx.emit(SessionGridEvent::Stop(*t)))
+'''
+probe = 'scroll().h(px(1600.0)).child(session_grid().tracks(vec!["Drums".into(), "Bass".into()]).clips(vec!["Beat".into(), "".into(), "Sub".into(), "Walk".into()]).tempo(120.0))'
+checks = ["shows text:120"]
+demo = '''
+<SessionGrid tracks={sample.session_tracks} clips={sample.session_clips} tempo={124} />
+<SessionGrid tracks={sample.session_tracks} clips={sample.session_clips} tempo={124} variant="ink" />
+'''
+
+[[component]]
+number = "1289"
+name = "GroupTrack"
+doc = "a group of tracks under one head: the group name with mute and fold keys, then a fader per member track while unfolded."
+props = [
+  "name: SharedString # The group name.",
+  "members: Vec<SharedString> # The member tracks.",
+  "levels: Vec<f32> # Each member's level, 0 to 1.",
+  "expanded: bool # The members show.",
+  "variant: GroupTrackVariant # Strips or flush faders.",
+]
+variants = ["Strips # Separate strips.", "Flush # Flush faders."]
+events = ["Fold(bool) folded # The group was folded or unfolded.", "Mute(bool) on # The group was muted.", "Level(u32, f32) member, level # A member's fader moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let shut = signal(!props.expanded.get_untracked());
+let faders = dynamic(move || if shut.get() { text().variant(TextVariant::Muted).text(SharedString::from(copy::GT_HIDDEN.replace("{n}", &props.members.with(|m| m.len()).to_string()))).into_element() } else {
+    fader_bank().label(props.name.get()).channels(props.members.get()).values(props.levels.get()).labels(split(copy::GT_WORDS)).size(Size::Small)
+        .variant(match props.variant.get() { GroupTrackVariant::Strips => FaderBankVariant::Strips, GroupTrackVariant::Flush => FaderBankVariant::Flush })
+        .on_change(move |e: &FaderBankEvent| { let FaderBankEvent::Change(i, v) = e; cx.emit(GroupTrackEvent::Level(*i, *v)) }).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    toggle_button().label(Prop::bind(move || SharedString::from(copy::GT_FOLD.split(" | ").nth(shut.get() as usize).unwrap_or_default()))).pressed(Prop::bind(move || shut.get())).variant(ToggleButtonVariant::Ink).size(Size::Small)
+      .on_change(move |v: &bool| { shut.set(*v); cx.emit(GroupTrackEvent::Fold(*v)) })
+    heading().text(props.name).variant(HeadingVariant::Section)
+    toggle_button().label(copy::GT_MUTE).variant(ToggleButtonVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(GroupTrackEvent::Mute(*v)))
+  faders
+'''
+probe = 'scroll().h(px(1600.0)).child(group_track().name("Drums").members(vec!["Kick".into(), "Snare".into()]).levels(vec![0.8, 0.6]).expanded(true).on_fold(move |v: &bool| said.set(format!("fold {v}").into())))'
+checks = ["press text:@^GT_FOLD#0", "shows text:said:fold true", "shows text:/2/"]
+demo = '''
+<GroupTrack name={sample.group_name} members={sample.group_members} levels={sample.group_levels} expanded />
+<GroupTrack name={sample.group_name} members={sample.group_members} levels={sample.group_levels} variant="flush" />
+'''
+
+[[component]]
+number = "1290"
+name = "TakeLanes"
+doc = "the takes recorded over one passage: a key per take, the chosen take's waveform, a rating for it, and a key to keep it in the comp."
+props = [
+  "takes: Vec<SharedString> # The take names.",
+  "peaks: Vec<Vec<f32>> # Each take's peaks, 0 to 1.",
+  "duration: f32 # The passage length in seconds.",
+  "chosen: u32 # The take shown.",
+  "variant: TakeLanesVariant # Paper or ink wave.",
+]
+variants = ["Paper # A paper wave.", "Ink # An ink wave."]
+events = ["Choose(u32) take # Another take was shown.", "Rate(u32, u32) take, stars # A take was rated.", "Keep(u32) take # A take was kept in the comp."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(props.chosen.get_untracked());
+let wave = dynamic(move || { let k = at.get(); waveform().label(props.takes.with(|t| t.get(k as usize).cloned().unwrap_or_default())).peaks(props.peaks.with(|p| p.get(k as usize).cloned().unwrap_or_default())).duration(props.duration.get()).labels(split(copy::TK_WORDS)).size(Size::Small)
+    .variant(match props.variant.get() { TakeLanesVariant::Paper => WaveformVariant::Paper, TakeLanesVariant::Ink => WaveformVariant::Ink }).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::TK_TAKES).items(props.takes).value(Prop::bind(move || at.get())).size(Size::Small).on_change(move |i: &u32| { at.set(*i); cx.emit(TakeLanesEvent::Choose(*i)) })
+  wave
+  stack().variant(StackVariant::Row)
+    rating().label(copy::TK_RATING).total(5).step(copy::TK_STAR).format(copy::TK_STARS).size(Size::Small).on_change(move |n: &u32| cx.emit(TakeLanesEvent::Rate(at.get(), *n)))
+    button().label(copy::TK_KEEP).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(TakeLanesEvent::Keep(at.get())))
+'''
+probe = 'scroll().h(px(1600.0)).child(take_lanes().takes(vec!["Take 1".into(), "Take 2".into()]).peaks(vec![vec![0.2, 0.6], vec![0.5, 0.9]]).duration(8.0).on_keep(move |i: &u32| said.set(format!("keep {i}").into())))'
+checks = ["press text:TAKE 2", "press text:@^TK_KEEP", "shows text:said:keep 1"]
+demo = '''
+<TakeLanes takes={sample.take_names} peaks={sample.take_peaks} duration={12} chosen={1} />
+<TakeLanes takes={sample.take_names} peaks={sample.take_peaks} duration={12} variant="ink" />
+'''
+
+[[component]]
+number = "1291"
+name = "ProjectBrowser"
+doc = "the projects on disk: a search over them, the folders and project files, and the chosen project's tempo, length and last save."
+props = [
+  "path: Vec<SharedString> # The folders from the top down to the one shown.",
+  "folders: Vec<SharedString> # The folders in the one shown.",
+  "rows: Vec<Vec<SharedString>> # The projects: name, size in bytes, when it changed, kind.",
+  "details: Vec<Vec<SharedString>> # Each project's tempo, length and key.",
+  "variant: ProjectBrowserVariant # List or grid view.",
+]
+variants = ["List # A list.", "Grid # A grid."]
+events = ["Open(u32) project # A project was opened.", "Enter(u32) folder # A folder was opened.", "Search(String) query # The search changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let shown = signal(0u32);
+let facts = move || props.details.with(|d| d.get(shown.get() as usize).cloned().unwrap_or_default());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::PJ_SEARCH).placeholder(copy::PJ_SEARCH_HINT).clear(copy::PJ_CLEAR).size(Size::Small).on_change(move |q: &String| cx.emit(ProjectBrowserEvent::Search(q.clone())))
+  file_browser().label(copy::PJ_FILES).path(props.path).folders(props.folders).rows(props.rows).labels(split(copy::PJ_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { ProjectBrowserVariant::List => FileBrowserVariant::List, ProjectBrowserVariant::Grid => FileBrowserVariant::Grid }))
+    .on_open(move |i: &u32| { shown.set(*i); cx.emit(ProjectBrowserEvent::Open(*i)) })
+    .on_enter(move |i: &u32| cx.emit(ProjectBrowserEvent::Enter(*i)))
+  description_list().title(copy::PJ_DETAILS).terms(split(copy::PJ_TERMS)).details(Prop::bind(facts)).variant(DescriptionListVariant::Rows)
+'''
+probe = 'scroll().h(px(1600.0)).child(project_browser().path(vec!["Projects".into()]).rows(vec![vec!["Night Drive".into(), "2048".into(), "May 2".into(), "Project".into()]]).details(vec![vec!["124".into(), "3:40".into(), "A minor".into()]]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["shows text:/A minor/"]
+demo = '''
+<ProjectBrowser path={sample.project_path} folders={sample.project_folders} rows={sample.project_rows} details={sample.project_details} />
+<ProjectBrowser path={sample.project_path} folders={sample.project_folders} rows={sample.project_rows} details={sample.project_details} variant="grid" />
+'''

@@ -20367,10 +20367,16 @@
   "name": "ArrangementView",
   "zh": "编曲视图",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/arrangement_view.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0315",
+   "0341",
+   "0342"
+  ],
+  "demo": "gallery/demos/ArrangementView.tsx",
+  "test": "crates/ely-ui/tests/ui/arrangement_view.rs",
   "aliasOf": null
  },
  {
@@ -20378,10 +20384,15 @@
   "name": "TrackHeader",
   "zh": "轨道头",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/track_header.rs",
+  "dependencies": [
+   "0003",
+   "0085",
+   "0098",
+   "0301"
+  ],
+  "demo": "gallery/demos/TrackHeader.tsx",
+  "test": "crates/ely-ui/tests/ui/track_header.rs",
   "aliasOf": null
  },
  {
@@ -20389,10 +20400,14 @@
   "name": "TrackLane",
   "zh": "轨道道",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/track_lane.rs",
+  "dependencies": [
+   "0098",
+   "0343",
+   "0358"
+  ],
+  "demo": "gallery/demos/TrackLane.tsx",
+  "test": "crates/ely-ui/tests/ui/track_lane.rs",
   "aliasOf": null
  },
  {
@@ -20400,10 +20415,14 @@
   "name": "ClipBlock",
   "zh": "片段块",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/clip_block.rs",
+  "dependencies": [
+   "0004",
+   "0109",
+   "0221"
+  ],
+  "demo": "gallery/demos/ClipBlock.tsx",
+  "test": "crates/ely-ui/tests/ui/clip_block.rs",
   "aliasOf": null
  },
  {
@@ -20411,10 +20430,15 @@
   "name": "AutomationLane",
   "zh": "自动化曲线道",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/automation_lane.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0170",
+   "0261"
+  ],
+  "demo": "gallery/demos/AutomationLane.tsx",
+  "test": "crates/ely-ui/tests/ui/automation_lane.rs",
   "aliasOf": null
  },
  {
@@ -20422,10 +20446,15 @@
   "name": "MarkerRuler",
   "zh": "标记标尺",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/marker_ruler.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0146",
+   "0242"
+  ],
+  "demo": "gallery/demos/MarkerRuler.tsx",
+  "test": "crates/ely-ui/tests/ui/marker_ruler.rs",
   "aliasOf": null
  },
  {
@@ -20433,10 +20462,15 @@
   "name": "TimeRuler",
   "zh": "时间标尺",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/time_ruler.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0242",
+   "0317"
+  ],
+  "demo": "gallery/demos/TimeRuler.tsx",
+  "test": "crates/ely-ui/tests/ui/time_ruler.rs",
   "aliasOf": null
  },
  {
@@ -20444,10 +20478,14 @@
   "name": "TempoTrack",
   "zh": "速度轨",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/tempo_track.rs",
+  "dependencies": [
+   "0098",
+   "0211",
+   "0326"
+  ],
+  "demo": "gallery/demos/TempoTrack.tsx",
+  "test": "crates/ely-ui/tests/ui/tempo_track.rs",
   "aliasOf": null
  },
  {
@@ -20455,10 +20493,14 @@
   "name": "SignatureTrack",
   "zh": "拍号轨",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/signature_track.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0337"
+  ],
+  "demo": "gallery/demos/SignatureTrack.tsx",
+  "test": "crates/ely-ui/tests/ui/signature_track.rs",
   "aliasOf": null
  },
  {
@@ -20466,10 +20508,15 @@
   "name": "LoopRegion",
   "zh": "循环区",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/loop_region.rs",
+  "dependencies": [
+   "0004",
+   "0043",
+   "0098",
+   "0341"
+  ],
+  "demo": "gallery/demos/LoopRegion.tsx",
+  "test": "crates/ely-ui/tests/ui/loop_region.rs",
   "aliasOf": null
  },
  {
@@ -20477,10 +20524,15 @@
   "name": "GridSnapControl",
   "zh": "网格吸附",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/grid_snap_control.rs",
+  "dependencies": [
+   "0033",
+   "0043",
+   "0098",
+   "0303"
+  ],
+  "demo": "gallery/demos/GridSnapControl.tsx",
+  "test": "crates/ely-ui/tests/ui/grid_snap_control.rs",
   "aliasOf": null
  },
  {
@@ -20488,10 +20540,15 @@
   "name": "ZoomControl",
   "zh": "缩放控制",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/zoom_control.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0051",
+   "0098"
+  ],
+  "demo": "gallery/demos/ZoomControl.tsx",
+  "test": "crates/ely-ui/tests/ui/zoom_control.rs",
   "aliasOf": null
  },
  {
@@ -20499,10 +20556,16 @@
   "name": "TransportBar",
   "zh": "走带栏",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/transport_bar.rs",
+  "dependencies": [
+   "0003",
+   "0098",
+   "0315",
+   "0325",
+   "0326"
+  ],
+  "demo": "gallery/demos/TransportBar.tsx",
+  "test": "crates/ely-ui/tests/ui/transport_bar.rs",
   "aliasOf": null
  },
  {
@@ -20510,10 +20573,15 @@
   "name": "RecordArmButton",
   "zh": "录音预备",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/record_arm_button.rs",
+  "dependencies": [
+   "0048",
+   "0059",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/RecordArmButton.tsx",
+  "test": "crates/ely-ui/tests/ui/record_arm_button.rs",
   "aliasOf": null
  },
  {
@@ -20521,10 +20589,15 @@
   "name": "SceneLauncher",
   "zh": "场景启动",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/scene_launcher.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/SceneLauncher.tsx",
+  "test": "crates/ely-ui/tests/ui/scene_launcher.rs",
   "aliasOf": null
  },
  {
@@ -20532,10 +20605,14 @@
   "name": "SessionGrid",
   "zh": "Session 网格",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/session_grid.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0340"
+  ],
+  "demo": "gallery/demos/SessionGrid.tsx",
+  "test": "crates/ely-ui/tests/ui/session_grid.rs",
   "aliasOf": null
  },
  {
@@ -20543,10 +20620,16 @@
   "name": "GroupTrack",
   "zh": "编组轨",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/group_track.rs",
+  "dependencies": [
+   "0003",
+   "0059",
+   "0060",
+   "0098",
+   "0307"
+  ],
+  "demo": "gallery/demos/GroupTrack.tsx",
+  "test": "crates/ely-ui/tests/ui/group_track.rs",
   "aliasOf": null
  },
  {
@@ -20554,10 +20637,16 @@
   "name": "TakeLanes",
   "zh": "多次录音道",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/take_lanes.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0054",
+   "0098",
+   "0343"
+  ],
+  "demo": "gallery/demos/TakeLanes.tsx",
+  "test": "crates/ely-ui/tests/ui/take_lanes.rs",
   "aliasOf": null
  },
  {
@@ -20565,10 +20654,15 @@
   "name": "ProjectBrowser",
   "zh": "工程浏览",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/project_browser.rs",
+  "dependencies": [
+   "0016",
+   "0098",
+   "0148",
+   "0250"
+  ],
+  "demo": "gallery/demos/ProjectBrowser.tsx",
+  "test": "crates/ely-ui/tests/ui/project_browser.rs",
   "aliasOf": null
  },
  {
@@ -20576,10 +20670,15 @@
   "name": "MixerConsole",
   "zh": "调音台",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/mixer_console.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0307",
+   "0321"
+  ],
+  "demo": "gallery/demos/MixerConsole.tsx",
+  "test": "crates/ely-ui/tests/ui/mixer_console.rs",
   "aliasOf": null
  },
  {
@@ -20587,10 +20686,17 @@
   "name": "ChannelStrip",
   "zh": "通道条",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/channel_strip.rs",
+  "dependencies": [
+   "0003",
+   "0098",
+   "0301",
+   "0305",
+   "0321",
+   "0358"
+  ],
+  "demo": "gallery/demos/ChannelStrip.tsx",
+  "test": "crates/ely-ui/tests/ui/channel_strip.rs",
   "aliasOf": null
  },
  {
@@ -20598,10 +20704,15 @@
   "name": "PanKnob",
   "zh": "声像旋钮",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/pan_knob.rs",
+  "dependencies": [
+   "0001",
+   "0072",
+   "0098",
+   "0301"
+  ],
+  "demo": "gallery/demos/PanKnob.tsx",
+  "test": "crates/ely-ui/tests/ui/pan_knob.rs",
   "aliasOf": null
  },
  {
@@ -20609,10 +20720,16 @@
   "name": "SendKnobs",
   "zh": "发送旋钮组",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/send_knobs.rs",
+  "dependencies": [
+   "0033",
+   "0060",
+   "0098",
+   "0301",
+   "0358"
+  ],
+  "demo": "gallery/demos/SendKnobs.tsx",
+  "test": "crates/ely-ui/tests/ui/send_knobs.rs",
   "aliasOf": null
  },
  {
@@ -20620,10 +20737,16 @@
   "name": "InsertSlots",
   "zh": "插入效果槽",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/insert_slots.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0048",
+   "0060",
+   "0098"
+  ],
+  "demo": "gallery/demos/InsertSlots.tsx",
+  "test": "crates/ely-ui/tests/ui/insert_slots.rs",
   "aliasOf": null
  },
  {
@@ -20631,10 +20754,16 @@
   "name": "MuteSoloBar",
   "zh": "静音独奏栏",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/mute_solo_bar.rs",
+  "dependencies": [
+   "0001",
+   "0003",
+   "0059",
+   "0098",
+   "0358"
+  ],
+  "demo": "gallery/demos/MuteSoloBar.tsx",
+  "test": "crates/ely-ui/tests/ui/mute_solo_bar.rs",
   "aliasOf": null
  },
  {
@@ -20642,10 +20771,16 @@
   "name": "MasterBus",
   "zh": "总线",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/master_bus.rs",
+  "dependencies": [
+   "0048",
+   "0072",
+   "0098",
+   "0305",
+   "0320"
+  ],
+  "demo": "gallery/demos/MasterBus.tsx",
+  "test": "crates/ely-ui/tests/ui/master_bus.rs",
   "aliasOf": null
  },
  {
@@ -20653,10 +20788,15 @@
   "name": "AuxReturn",
   "zh": "辅助返回",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/aux_return.rs",
+  "dependencies": [
+   "0003",
+   "0108",
+   "0170",
+   "0304"
+  ],
+  "demo": "gallery/demos/AuxReturn.tsx",
+  "test": "crates/ely-ui/tests/ui/aux_return.rs",
   "aliasOf": null
  },
  {
@@ -20664,10 +20804,14 @@
   "name": "BusRouting",
   "zh": "总线路由",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/bus_routing.rs",
+  "dependencies": [
+   "0059",
+   "0098",
+   "0356"
+  ],
+  "demo": "gallery/demos/BusRouting.tsx",
+  "test": "crates/ely-ui/tests/ui/bus_routing.rs",
   "aliasOf": null
  },
  {
@@ -20675,10 +20819,17 @@
   "name": "LoudnessMeter",
   "zh": "响度表",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/loudness_meter.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0098",
+   "0157",
+   "0211",
+   "0322"
+  ],
+  "demo": "gallery/demos/LoudnessMeter.tsx",
+  "test": "crates/ely-ui/tests/ui/loudness_meter.rs",
   "aliasOf": null
  },
  {
@@ -20686,10 +20837,16 @@
   "name": "CorrelationMeter",
   "zh": "相关表",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/correlation_meter.rs",
+  "dependencies": [
+   "0059",
+   "0098",
+   "0196",
+   "0324",
+   "0350"
+  ],
+  "demo": "gallery/demos/CorrelationMeter.tsx",
+  "test": "crates/ely-ui/tests/ui/correlation_meter.rs",
   "aliasOf": null
  },
  {
@@ -20697,10 +20854,16 @@
   "name": "StereoWidthControl",
   "zh": "立体声宽度",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/stereo_width_control.rs",
+  "dependencies": [
+   "0003",
+   "0072",
+   "0098",
+   "0301",
+   "0322"
+  ],
+  "demo": "gallery/demos/StereoWidthControl.tsx",
+  "test": "crates/ely-ui/tests/ui/stereo_width_control.rs",
   "aliasOf": null
  },
  {
@@ -20708,10 +20871,16 @@
   "name": "GainStaging",
   "zh": "增益结构",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/gain_staging.rs",
+  "dependencies": [
+   "0059",
+   "0098",
+   "0141",
+   "0196",
+   "0321"
+  ],
+  "demo": "gallery/demos/GainStaging.tsx",
+  "test": "crates/ely-ui/tests/ui/gain_staging.rs",
   "aliasOf": null
  },
  {
@@ -20719,10 +20888,16 @@
   "name": "SidechainRouting",
   "zh": "侧链路由",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/sidechain_routing.rs",
+  "dependencies": [
+   "0003",
+   "0051",
+   "0108",
+   "0170",
+   "0322"
+  ],
+  "demo": "gallery/demos/SidechainRouting.tsx",
+  "test": "crates/ely-ui/tests/ui/sidechain_routing.rs",
   "aliasOf": null
  },
  {
@@ -20730,10 +20905,17 @@
   "name": "VcaGroup",
   "zh": "VCA 编组",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/vca_group.rs",
+  "dependencies": [
+   "0001",
+   "0072",
+   "0098",
+   "0148",
+   "0305",
+   "0358"
+  ],
+  "demo": "gallery/demos/VcaGroup.tsx",
+  "test": "crates/ely-ui/tests/ui/vca_group.rs",
   "aliasOf": null
  },
  {
@@ -20741,10 +20923,15 @@
   "name": "MixSnapshot",
   "zh": "混音快照",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/mix_snapshot.rs",
+  "dependencies": [
+   "0001",
+   "0003",
+   "0098",
+   "0151"
+  ],
+  "demo": "gallery/demos/MixSnapshot.tsx",
+  "test": "crates/ely-ui/tests/ui/mix_snapshot.rs",
   "aliasOf": null
  },
  {
@@ -20752,10 +20939,17 @@
   "name": "ReferenceTrack",
   "zh": "参考音轨",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/reference_track.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0059",
+   "0098",
+   "0170",
+   "0343"
+  ],
+  "demo": "gallery/demos/ReferenceTrack.tsx",
+  "test": "crates/ely-ui/tests/ui/reference_track.rs",
   "aliasOf": null
  },
  {
@@ -20763,10 +20957,15 @@
   "name": "HeadroomIndicator",
   "zh": "余量指示",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/headroom_indicator.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0317",
+   "0322"
+  ],
+  "demo": "gallery/demos/HeadroomIndicator.tsx",
+  "test": "crates/ely-ui/tests/ui/headroom_indicator.rs",
   "aliasOf": null
  },
  {
@@ -20774,10 +20973,14 @@
   "name": "ChannelEq",
   "zh": "通道均衡",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/channel_eq.rs",
+  "dependencies": [
+   "0098",
+   "0345",
+   "0349"
+  ],
+  "demo": "gallery/demos/ChannelEq.tsx",
+  "test": "crates/ely-ui/tests/ui/channel_eq.rs",
   "aliasOf": null
  },
  {
@@ -20785,10 +20988,16 @@
   "name": "SynthPanel",
   "zh": "合成器面板",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/synth_panel.rs",
+  "dependencies": [
+   "0098",
+   "0301",
+   "0319",
+   "0333",
+   "0358"
+  ],
+  "demo": "gallery/demos/SynthPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/synth_panel.rs",
   "aliasOf": null
  },
  {
@@ -20796,10 +21005,15 @@
   "name": "OscillatorSection",
   "zh": "振荡器区",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/oscillator_section.rs",
+  "dependencies": [
+   "0098",
+   "0304",
+   "0305",
+   "0360"
+  ],
+  "demo": "gallery/demos/OscillatorSection.tsx",
+  "test": "crates/ely-ui/tests/ui/oscillator_section.rs",
   "aliasOf": null
  },
  {
@@ -20807,10 +21021,15 @@
   "name": "FilterSection",
   "zh": "滤波器区",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/filter_section.rs",
+  "dependencies": [
+   "0043",
+   "0098",
+   "0301",
+   "0348"
+  ],
+  "demo": "gallery/demos/FilterSection.tsx",
+  "test": "crates/ely-ui/tests/ui/filter_section.rs",
   "aliasOf": null
  },
  {
@@ -20818,10 +21037,15 @@
   "name": "AmpEnvelope",
   "zh": "音量包络",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/amp_envelope.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0301",
+   "0346"
+  ],
+  "demo": "gallery/demos/AmpEnvelope.tsx",
+  "test": "crates/ely-ui/tests/ui/amp_envelope.rs",
   "aliasOf": null
  },
  {
@@ -20829,10 +21053,16 @@
   "name": "ModMatrix",
   "zh": "调制矩阵",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/mod_matrix.rs",
+  "dependencies": [
+   "0001",
+   "0051",
+   "0098",
+   "0141",
+   "0170"
+  ],
+  "demo": "gallery/demos/ModMatrix.tsx",
+  "test": "crates/ely-ui/tests/ui/mod_matrix.rs",
   "aliasOf": null
  },
  {
@@ -20840,10 +21070,15 @@
   "name": "LfoSection",
   "zh": "LFO 区",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/lfo_section.rs",
+  "dependencies": [
+   "0003",
+   "0098",
+   "0302",
+   "0347"
+  ],
+  "demo": "gallery/demos/LfoSection.tsx",
+  "test": "crates/ely-ui/tests/ui/lfo_section.rs",
   "aliasOf": null
  },
  {
@@ -20851,10 +21086,16 @@
   "name": "WavetableView",
   "zh": "波表视图",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/wavetable_view.rs",
+  "dependencies": [
+   "0051",
+   "0073",
+   "0098",
+   "0170",
+   "0221"
+  ],
+  "demo": "gallery/demos/WavetableView.tsx",
+  "test": "crates/ely-ui/tests/ui/wavetable_view.rs",
   "aliasOf": null
  },
  {
@@ -20862,10 +21103,16 @@
   "name": "PresetBrowser",
   "zh": "音色浏览",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/preset_browser.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0034",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/PresetBrowser.tsx",
+  "test": "crates/ely-ui/tests/ui/preset_browser.rs",
   "aliasOf": null
  },
  {
@@ -20873,10 +21120,15 @@
   "name": "MacroKnobs",
   "zh": "宏旋钮组",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/macro_knobs.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0301",
+   "0330"
+  ],
+  "demo": "gallery/demos/MacroKnobs.tsx",
+  "test": "crates/ely-ui/tests/ui/macro_knobs.rs",
   "aliasOf": null
  },
  {
@@ -20884,10 +21136,16 @@
   "name": "DrumMachine",
   "zh": "鼓机",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/drum_machine.rs",
+  "dependencies": [
+   "0003",
+   "0098",
+   "0326",
+   "0331",
+   "0334"
+  ],
+  "demo": "gallery/demos/DrumMachine.tsx",
+  "test": "crates/ely-ui/tests/ui/drum_machine.rs",
   "aliasOf": null
  },
  {
@@ -20895,10 +21153,15 @@
   "name": "DrumKitPads",
   "zh": "鼓组打击垫",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/drum_kit_pads.rs",
+  "dependencies": [
+   "0098",
+   "0170",
+   "0313",
+   "0328"
+  ],
+  "demo": "gallery/demos/DrumKitPads.tsx",
+  "test": "crates/ely-ui/tests/ui/drum_kit_pads.rs",
   "aliasOf": null
  },
  {
@@ -20906,10 +21169,14 @@
   "name": "SamplerZones",
   "zh": "采样分区",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/sampler_zones.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0333"
+  ],
+  "demo": "gallery/demos/SamplerZones.tsx",
+  "test": "crates/ely-ui/tests/ui/sampler_zones.rs",
   "aliasOf": null
  },
  {
@@ -20917,10 +21184,15 @@
   "name": "KeyZoneMap",
   "zh": "键区映射",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/key_zone_map.rs",
+  "dependencies": [
+   "0051",
+   "0060",
+   "0098",
+   "0333"
+  ],
+  "demo": "gallery/demos/KeyZoneMap.tsx",
+  "test": "crates/ely-ui/tests/ui/key_zone_map.rs",
   "aliasOf": null
  },
  {
@@ -20928,10 +21200,15 @@
   "name": "VelocityCurve",
   "zh": "力度曲线",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/velocity_curve.rs",
+  "dependencies": [
+   "0051",
+   "0072",
+   "0098",
+   "0261"
+  ],
+  "demo": "gallery/demos/VelocityCurve.tsx",
+  "test": "crates/ely-ui/tests/ui/velocity_curve.rs",
   "aliasOf": null
  },
  {
@@ -20939,10 +21216,15 @@
   "name": "ArpPattern",
   "zh": "琶音型",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/arp_pattern.rs",
+  "dependencies": [
+   "0059",
+   "0098",
+   "0333",
+   "0335"
+  ],
+  "demo": "gallery/demos/ArpPattern.tsx",
+  "test": "crates/ely-ui/tests/ui/arp_pattern.rs",
   "aliasOf": null
  },
  {
@@ -20950,10 +21232,16 @@
   "name": "ChordGenerator",
   "zh": "和弦生成",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/chord_generator.rs",
+  "dependencies": [
+   "0033",
+   "0059",
+   "0098",
+   "0170",
+   "0339"
+  ],
+  "demo": "gallery/demos/ChordGenerator.tsx",
+  "test": "crates/ely-ui/tests/ui/chord_generator.rs",
   "aliasOf": null
  },
  {
@@ -20961,10 +21249,15 @@
   "name": "ScaleSelector",
   "zh": "调式选择",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/scale_selector.rs",
+  "dependencies": [
+   "0035",
+   "0072",
+   "0098",
+   "0170"
+  ],
+  "demo": "gallery/demos/ScaleSelector.tsx",
+  "test": "crates/ely-ui/tests/ui/scale_selector.rs",
   "aliasOf": null
  },
  {
@@ -20972,10 +21265,15 @@
   "name": "MpeExpression",
   "zh": "MPE 表情",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/mpe_expression.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0309",
+   "0322"
+  ],
+  "demo": "gallery/demos/MpeExpression.tsx",
+  "test": "crates/ely-ui/tests/ui/mpe_expression.rs",
   "aliasOf": null
  },
  {
@@ -20983,10 +21281,16 @@
   "name": "VoiceCounter",
   "zh": "复音数显示",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/voice_counter.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0303",
+   "0317",
+   "0322"
+  ],
+  "demo": "gallery/demos/VoiceCounter.tsx",
+  "test": "crates/ely-ui/tests/ui/voice_counter.rs",
   "aliasOf": null
  },
  {
@@ -20994,10 +21298,16 @@
   "name": "RecorderPanel",
   "zh": "录音面板",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/recorder_panel.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0315",
+   "0321",
+   "0325"
+  ],
+  "demo": "gallery/demos/RecorderPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/recorder_panel.rs",
   "aliasOf": null
  },
  {
@@ -21005,10 +21315,15 @@
   "name": "InputSelector",
   "zh": "输入选择",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/input_selector.rs",
+  "dependencies": [
+   "0031",
+   "0033",
+   "0043",
+   "0098"
+  ],
+  "demo": "gallery/demos/InputSelector.tsx",
+  "test": "crates/ely-ui/tests/ui/input_selector.rs",
   "aliasOf": null
  },
  {
@@ -21016,10 +21331,15 @@
   "name": "InputMonitor",
   "zh": "输入监听",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/input_monitor.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0239",
+   "0321"
+  ],
+  "demo": "gallery/demos/InputMonitor.tsx",
+  "test": "crates/ely-ui/tests/ui/input_monitor.rs",
   "aliasOf": null
  },
  {
@@ -21027,10 +21347,16 @@
   "name": "LatencyIndicator",
   "zh": "延迟显示",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/latency_indicator.rs",
+  "dependencies": [
+   "0033",
+   "0059",
+   "0098",
+   "0157",
+   "0196"
+  ],
+  "demo": "gallery/demos/LatencyIndicator.tsx",
+  "test": "crates/ely-ui/tests/ui/latency_indicator.rs",
   "aliasOf": null
  },
  {
@@ -21038,10 +21364,15 @@
   "name": "CountInToggle",
   "zh": "预备拍开关",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/count_in_toggle.rs",
+  "dependencies": [
+   "0033",
+   "0048",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/CountInToggle.tsx",
+  "test": "crates/ely-ui/tests/ui/count_in_toggle.rs",
   "aliasOf": null
  },
  {
@@ -21049,10 +21380,16 @@
   "name": "PunchInOut",
   "zh": "穿插录音",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/punch_in_out.rs",
+  "dependencies": [
+   "0033",
+   "0051",
+   "0059",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/PunchInOut.tsx",
+  "test": "crates/ely-ui/tests/ui/punch_in_out.rs",
   "aliasOf": null
  },
  {
@@ -21060,10 +21397,16 @@
   "name": "SampleEditor",
   "zh": "采样编辑",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/sample_editor.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0148",
+   "0175",
+   "0343"
+  ],
+  "demo": "gallery/demos/SampleEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/sample_editor.rs",
   "aliasOf": null
  },
  {
@@ -21071,10 +21414,15 @@
   "name": "WaveformZoom",
   "zh": "波形缩放",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/waveform_zoom.rs",
+  "dependencies": [
+   "0033",
+   "0059",
+   "0098",
+   "0343"
+  ],
+  "demo": "gallery/demos/WaveformZoom.tsx",
+  "test": "crates/ely-ui/tests/ui/waveform_zoom.rs",
   "aliasOf": null
  },
  {
@@ -21082,10 +21430,14 @@
   "name": "ChopGrid",
   "zh": "切片网格",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/chop_grid.rs",
+  "dependencies": [
+   "0098",
+   "0313",
+   "0351"
+  ],
+  "demo": "gallery/demos/ChopGrid.tsx",
+  "test": "crates/ely-ui/tests/ui/chop_grid.rs",
   "aliasOf": null
  },
  {
@@ -21093,10 +21445,15 @@
   "name": "FadeHandles",
   "zh": "淡入淡出手柄",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/fade_handles.rs",
+  "dependencies": [
+   "0033",
+   "0051",
+   "0098",
+   "0343"
+  ],
+  "demo": "gallery/demos/FadeHandles.tsx",
+  "test": "crates/ely-ui/tests/ui/fade_handles.rs",
   "aliasOf": null
  },
  {
@@ -21104,10 +21461,15 @@
   "name": "TimeStretch",
   "zh": "时间伸缩",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/time_stretch.rs",
+  "dependencies": [
+   "0031",
+   "0072",
+   "0098",
+   "0301"
+  ],
+  "demo": "gallery/demos/TimeStretch.tsx",
+  "test": "crates/ely-ui/tests/ui/time_stretch.rs",
   "aliasOf": null
  },
  {
@@ -21115,10 +21477,15 @@
   "name": "PitchShift",
   "zh": "变调",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/pitch_shift.rs",
+  "dependencies": [
+   "0043",
+   "0098",
+   "0304",
+   "0317"
+  ],
+  "demo": "gallery/demos/PitchShift.tsx",
+  "test": "crates/ely-ui/tests/ui/pitch_shift.rs",
   "aliasOf": null
  },
  {
@@ -21126,10 +21493,17 @@
   "name": "NormalizeDialog",
   "zh": "标准化",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/normalize_dialog.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0051",
+   "0059",
+   "0098",
+   "0181"
+  ],
+  "demo": "gallery/demos/NormalizeDialog.tsx",
+  "test": "crates/ely-ui/tests/ui/normalize_dialog.rs",
   "aliasOf": null
  },
  {
@@ -21137,10 +21511,15 @@
   "name": "SampleBrowser",
   "zh": "采样浏览",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/sample_browser.rs",
+  "dependencies": [
+   "0004",
+   "0098",
+   "0146",
+   "0221"
+  ],
+  "demo": "gallery/demos/SampleBrowser.tsx",
+  "test": "crates/ely-ui/tests/ui/sample_browser.rs",
   "aliasOf": null
  },
  {
@@ -21148,10 +21527,16 @@
   "name": "TagFilter",
   "zh": "标签筛选",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/tag_filter.rs",
+  "dependencies": [
+   "0001",
+   "0025",
+   "0034",
+   "0059",
+   "0098"
+  ],
+  "demo": "gallery/demos/TagFilter.tsx",
+  "test": "crates/ely-ui/tests/ui/tag_filter.rs",
   "aliasOf": null
  },
  {
@@ -21159,10 +21544,16 @@
   "name": "ResampleButton",
   "zh": "重采样",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/resample_button.rs",
+  "dependencies": [
+   "0010",
+   "0033",
+   "0077",
+   "0098",
+   "0170"
+  ],
+  "demo": "gallery/demos/ResampleButton.tsx",
+  "test": "crates/ely-ui/tests/ui/resample_button.rs",
   "aliasOf": null
  },
  {
@@ -21170,10 +21561,15 @@
   "name": "TapeMachineView",
   "zh": "磁带机视图",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/tape_machine_view.rs",
+  "dependencies": [
+   "0098",
+   "0320",
+   "0325",
+   "0352"
+  ],
+  "demo": "gallery/demos/TapeMachineView.tsx",
+  "test": "crates/ely-ui/tests/ui/tape_machine_view.rs",
   "aliasOf": null
  },
  {
@@ -21181,10 +21577,16 @@
   "name": "FieldRecorderScreen",
   "zh": "外录机屏",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/field_recorder_screen.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0319",
+   "0321",
+   "0327"
+  ],
+  "demo": "gallery/demos/FieldRecorderScreen.tsx",
+  "test": "crates/ely-ui/tests/ui/field_recorder_screen.rs",
   "aliasOf": null
  },
  {
@@ -21192,10 +21594,16 @@
   "name": "TunerDisplay",
   "zh": "调音器",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/tuner_display.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0170",
+   "0317",
+   "0324"
+  ],
+  "demo": "gallery/demos/TunerDisplay.tsx",
+  "test": "crates/ely-ui/tests/ui/tuner_display.rs",
   "aliasOf": null
  },
  {
@@ -21203,10 +21611,15 @@
   "name": "EffectRack",
   "zh": "效果器架",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/effect_rack.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0098",
+   "0354"
+  ],
+  "demo": "gallery/demos/EffectRack.tsx",
+  "test": "crates/ely-ui/tests/ui/effect_rack.rs",
   "aliasOf": null
  },
  {
@@ -21214,10 +21627,16 @@
   "name": "ReverbPanel",
   "zh": "混响面板",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/reverb_panel.rs",
+  "dependencies": [
+   "0031",
+   "0051",
+   "0098",
+   "0301",
+   "0304"
+  ],
+  "demo": "gallery/demos/ReverbPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/reverb_panel.rs",
   "aliasOf": null
  },
  {
@@ -21225,10 +21644,16 @@
   "name": "DelayPanel",
   "zh": "延迟面板",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/delay_panel.rs",
+  "dependencies": [
+   "0003",
+   "0033",
+   "0098",
+   "0301",
+   "0336"
+  ],
+  "demo": "gallery/demos/DelayPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/delay_panel.rs",
   "aliasOf": null
  },
  {
@@ -21236,10 +21661,16 @@
   "name": "CompressorPanel",
   "zh": "压缩器面板",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/compressor_panel.rs",
+  "dependencies": [
+   "0098",
+   "0261",
+   "0301",
+   "0304",
+   "0322"
+  ],
+  "demo": "gallery/demos/CompressorPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/compressor_panel.rs",
   "aliasOf": null
  },
  {
@@ -21247,10 +21678,16 @@
   "name": "LimiterPanel",
   "zh": "限幅器面板",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/limiter_panel.rs",
+  "dependencies": [
+   "0043",
+   "0098",
+   "0305",
+   "0317",
+   "0321"
+  ],
+  "demo": "gallery/demos/LimiterPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/limiter_panel.rs",
   "aliasOf": null
  },
  {
@@ -21258,10 +21695,16 @@
   "name": "GatePanel",
   "zh": "门限器面板",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/gate_panel.rs",
+  "dependencies": [
+   "0051",
+   "0085",
+   "0098",
+   "0301",
+   "0344"
+  ],
+  "demo": "gallery/demos/GatePanel.tsx",
+  "test": "crates/ely-ui/tests/ui/gate_panel.rs",
   "aliasOf": null
  },
  {
@@ -21269,10 +21712,16 @@
   "name": "DeesserPanel",
   "zh": "齿音消除",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/deesser_panel.rs",
+  "dependencies": [
+   "0003",
+   "0051",
+   "0098",
+   "0301",
+   "0345"
+  ],
+  "demo": "gallery/demos/DeesserPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/deesser_panel.rs",
   "aliasOf": null
  },
  {
@@ -21280,10 +21729,16 @@
   "name": "SaturationPanel",
   "zh": "饱和面板",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/saturation_panel.rs",
+  "dependencies": [
+   "0031",
+   "0072",
+   "0098",
+   "0301",
+   "0344"
+  ],
+  "demo": "gallery/demos/SaturationPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/saturation_panel.rs",
   "aliasOf": null
  },
  {
@@ -21291,10 +21746,15 @@
   "name": "ChorusPanel",
   "zh": "合唱面板",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/chorus_panel.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0301",
+   "0347"
+  ],
+  "demo": "gallery/demos/ChorusPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/chorus_panel.rs",
   "aliasOf": null
  },
  {
@@ -21302,10 +21762,14 @@
   "name": "PhaserPanel",
   "zh": "移相面板",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/phaser_panel.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0323"
+  ],
+  "demo": "gallery/demos/PhaserPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/phaser_panel.rs",
   "aliasOf": null
  },
  {
@@ -21313,10 +21777,15 @@
   "name": "FlangerPanel",
   "zh": "镶边面板",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/flanger_panel.rs",
+  "dependencies": [
+   "0043",
+   "0098",
+   "0304",
+   "0344"
+  ],
+  "demo": "gallery/demos/FlangerPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/flanger_panel.rs",
   "aliasOf": null
  },
  {
@@ -21324,10 +21793,15 @@
   "name": "BitcrusherPanel",
   "zh": "降采样失真",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/bitcrusher_panel.rs",
+  "dependencies": [
+   "0051",
+   "0098",
+   "0301",
+   "0317"
+  ],
+  "demo": "gallery/demos/BitcrusherPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/bitcrusher_panel.rs",
   "aliasOf": null
  },
  {
@@ -21335,10 +21809,16 @@
   "name": "ParametricEq",
   "zh": "参数均衡",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/parametric_eq.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0148",
+   "0301",
+   "0349"
+  ],
+  "demo": "gallery/demos/ParametricEq.tsx",
+  "test": "crates/ely-ui/tests/ui/parametric_eq.rs",
   "aliasOf": null
  },
  {
@@ -21346,10 +21826,15 @@
   "name": "GraphicEq",
   "zh": "图示均衡",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/graphic_eq.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0170",
+   "0307"
+  ],
+  "demo": "gallery/demos/GraphicEq.tsx",
+  "test": "crates/ely-ui/tests/ui/graphic_eq.rs",
   "aliasOf": null
  },
  {
@@ -21357,10 +21842,15 @@
   "name": "MultibandCompressor",
   "zh": "多段压缩",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/multiband_compressor.rs",
+  "dependencies": [
+   "0051",
+   "0098",
+   "0307",
+   "0322"
+  ],
+  "demo": "gallery/demos/MultibandCompressor.tsx",
+  "test": "crates/ely-ui/tests/ui/multiband_compressor.rs",
   "aliasOf": null
  },
  {
@@ -21368,10 +21858,15 @@
   "name": "TransientShaper",
   "zh": "瞬态塑形",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/transient_shaper.rs",
+  "dependencies": [
+   "0059",
+   "0098",
+   "0301",
+   "0343"
+  ],
+  "demo": "gallery/demos/TransientShaper.tsx",
+  "test": "crates/ely-ui/tests/ui/transient_shaper.rs",
   "aliasOf": null
  },
  {
@@ -21379,10 +21874,14 @@
   "name": "DryWetKnob",
   "zh": "干湿比",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/dry_wet_knob.rs",
+  "dependencies": [
+   "0072",
+   "0098",
+   "0306"
+  ],
+  "demo": "gallery/demos/DryWetKnob.tsx",
+  "test": "crates/ely-ui/tests/ui/dry_wet_knob.rs",
   "aliasOf": null
  },
  {
@@ -21390,10 +21889,14 @@
   "name": "BypassToggle",
   "zh": "旁通开关",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/bypass_toggle.rs",
+  "dependencies": [
+   "0047",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/BypassToggle.tsx",
+  "test": "crates/ely-ui/tests/ui/bypass_toggle.rs",
   "aliasOf": null
  },
  {
@@ -21401,10 +21904,15 @@
   "name": "GainReductionMeter",
   "zh": "增益衰减表",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/gain_reduction_meter.rs",
+  "dependencies": [
+   "0001",
+   "0072",
+   "0098",
+   "0324"
+  ],
+  "demo": "gallery/demos/GainReductionMeter.tsx",
+  "test": "crates/ely-ui/tests/ui/gain_reduction_meter.rs",
   "aliasOf": null
  },
  {
@@ -21412,10 +21920,16 @@
   "name": "NowPlayingBar",
   "zh": "正在播放栏",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/now_playing_bar.rs",
+  "dependencies": [
+   "0059",
+   "0088",
+   "0098",
+   "0239",
+   "0243"
+  ],
+  "demo": "gallery/demos/NowPlayingBar.tsx",
+  "test": "crates/ely-ui/tests/ui/now_playing_bar.rs",
   "aliasOf": null
  },
  {
@@ -21423,10 +21937,15 @@
   "name": "FullscreenPlayer",
   "zh": "全屏播放器",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/fullscreen_player.rs",
+  "dependencies": [
+   "0060",
+   "0087",
+   "0098",
+   "0231"
+  ],
+  "demo": "gallery/demos/FullscreenPlayer.tsx",
+  "test": "crates/ely-ui/tests/ui/fullscreen_player.rs",
   "aliasOf": null
  },
  {
@@ -21434,10 +21953,14 @@
   "name": "LyricsView",
   "zh": "歌词视图",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/lyrics_view.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0106"
+  ],
+  "demo": "gallery/demos/LyricsView.tsx",
+  "test": "crates/ely-ui/tests/ui/lyrics_view.rs",
   "aliasOf": null
  },
  {
@@ -21445,10 +21968,15 @@
   "name": "QueueList",
   "zh": "播放队列",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/queue_list.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0098",
+   "0234"
+  ],
+  "demo": "gallery/demos/QueueList.tsx",
+  "test": "crates/ely-ui/tests/ui/queue_list.rs",
   "aliasOf": null
  },
  {
@@ -21456,10 +21984,13 @@
   "name": "AlbumCard",
   "zh": "专辑卡",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/album_card.rs",
+  "dependencies": [
+   "0087",
+   "0109"
+  ],
+  "demo": "gallery/demos/AlbumCard.tsx",
+  "test": "crates/ely-ui/tests/ui/album_card.rs",
   "aliasOf": null
  },
  {
@@ -21467,10 +21998,17 @@
   "name": "ArtistHeader",
   "zh": "艺人头",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/artist_header.rs",
+  "dependencies": [
+   "0001",
+   "0003",
+   "0059",
+   "0060",
+   "0088",
+   "0098"
+  ],
+  "demo": "gallery/demos/ArtistHeader.tsx",
+  "test": "crates/ely-ui/tests/ui/artist_header.rs",
   "aliasOf": null
  },
  {
@@ -21478,10 +22016,17 @@
   "name": "TrackRow",
   "zh": "曲目行",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/track_row.rs",
+  "dependencies": [
+   "0001",
+   "0003",
+   "0059",
+   "0085",
+   "0088",
+   "0098"
+  ],
+  "demo": "gallery/demos/TrackRow.tsx",
+  "test": "crates/ely-ui/tests/ui/track_row.rs",
   "aliasOf": null
  },
  {
@@ -21489,10 +22034,17 @@
   "name": "PlaylistHeader",
   "zh": "歌单头",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/playlist_header.rs",
+  "dependencies": [
+   "0004",
+   "0059",
+   "0060",
+   "0087",
+   "0098",
+   "0157"
+  ],
+  "demo": "gallery/demos/PlaylistHeader.tsx",
+  "test": "crates/ely-ui/tests/ui/playlist_header.rs",
   "aliasOf": null
  },
  {
@@ -21500,10 +22052,15 @@
   "name": "CrossfadeSetting",
   "zh": "无缝过渡",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/crossfade_setting.rs",
+  "dependencies": [
+   "0033",
+   "0043",
+   "0051",
+   "0098"
+  ],
+  "demo": "gallery/demos/CrossfadeSetting.tsx",
+  "test": "crates/ely-ui/tests/ui/crossfade_setting.rs",
   "aliasOf": null
  },
  {
@@ -21511,10 +22068,15 @@
   "name": "EqualizerPresets",
   "zh": "均衡预设",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/equalizer_presets.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0098",
+   "0221"
+  ],
+  "demo": "gallery/demos/EqualizerPresets.tsx",
+  "test": "crates/ely-ui/tests/ui/equalizer_presets.rs",
   "aliasOf": null
  },
  {
@@ -21522,10 +22084,16 @@
   "name": "OutputDevicePicker",
   "zh": "输出设备",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/output_device_picker.rs",
+  "dependencies": [
+   "0031",
+   "0059",
+   "0075",
+   "0098",
+   "0239"
+  ],
+  "demo": "gallery/demos/OutputDevicePicker.tsx",
+  "test": "crates/ely-ui/tests/ui/output_device_picker.rs",
   "aliasOf": null
  },
  {
@@ -21533,10 +22101,16 @@
   "name": "SleepTimer",
   "zh": "睡眠定时",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/sleep_timer.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0059",
+   "0078",
+   "0098"
+  ],
+  "demo": "gallery/demos/SleepTimer.tsx",
+  "test": "crates/ely-ui/tests/ui/sleep_timer.rs",
   "aliasOf": null
  },
  {
@@ -21544,10 +22118,17 @@
   "name": "ExportDialog",
   "zh": "导出对话框",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/export_dialog.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0031",
+   "0033",
+   "0098",
+   "0181"
+  ],
+  "demo": "gallery/demos/ExportDialog.tsx",
+  "test": "crates/ely-ui/tests/ui/export_dialog.rs",
   "aliasOf": null
  },
  {
@@ -21555,10 +22136,16 @@
   "name": "StemExport",
   "zh": "分轨导出",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/stem_export.rs",
+  "dependencies": [
+   "0010",
+   "0033",
+   "0042",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/StemExport.tsx",
+  "test": "crates/ely-ui/tests/ui/stem_export.rs",
   "aliasOf": null
  },
  {
@@ -21566,10 +22153,15 @@
   "name": "MasteringChain",
   "zh": "母带链",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/mastering_chain.rs",
+  "dependencies": [
+   "0003",
+   "0098",
+   "0157",
+   "0172"
+  ],
+  "demo": "gallery/demos/MasteringChain.tsx",
+  "test": "crates/ely-ui/tests/ui/mastering_chain.rs",
   "aliasOf": null
  },
  {
@@ -21577,10 +22169,14 @@
   "name": "MetadataEditor",
   "zh": "元数据编辑",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/metadata_editor.rs",
+  "dependencies": [
+   "0013",
+   "0033",
+   "0121"
+  ],
+  "demo": "gallery/demos/MetadataEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/metadata_editor.rs",
   "aliasOf": null
  },
  {
@@ -21588,10 +22184,14 @@
   "name": "CoverArtUpload",
   "zh": "封面上传",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/cover_art_upload.rs",
+  "dependencies": [
+   "0098",
+   "0148",
+   "0253"
+  ],
+  "demo": "gallery/demos/CoverArtUpload.tsx",
+  "test": "crates/ely-ui/tests/ui/cover_art_upload.rs",
   "aliasOf": null
  },
  {
@@ -21599,10 +22199,16 @@
   "name": "ReleaseScheduler",
   "zh": "发行排期",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/release_scheduler.rs",
+  "dependencies": [
+   "0001",
+   "0042",
+   "0098",
+   "0200",
+   "0210"
+  ],
+  "demo": "gallery/demos/ReleaseScheduler.tsx",
+  "test": "crates/ely-ui/tests/ui/release_scheduler.rs",
   "aliasOf": null
  },
  {
@@ -21610,10 +22216,15 @@
   "name": "StreamingStats",
   "zh": "播放数据",
   "domain": "音频/音乐制作",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-audio/src/streaming_stats.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0156",
+   "0211"
+  ],
+  "demo": "gallery/demos/StreamingStats.tsx",
+  "test": "crates/ely-ui/tests/ui/streaming_stats.rs",
   "aliasOf": null
  },
  {

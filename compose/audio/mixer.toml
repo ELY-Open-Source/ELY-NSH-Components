@@ -1,0 +1,623 @@
+# 音频制作 · 混音 1292–1310
+
+[[component]]
+number = "1292"
+name = "MixerConsole"
+doc = "the whole mix on one desk: a fader per channel and the main fader, with the channels' peak meters above."
+props = [
+  "channels: Vec<SharedString> # The channel names.",
+  "levels: Vec<f32> # Each fader's level in dB, then the main level.",
+  "peaks: Vec<f32> # Each channel's peak in dBFS, -60 to 0.",
+  "variant: MixerConsoleVariant # Strips or flush faders.",
+]
+variants = ["Strips # Separate strips.", "Flush # Flush faders."]
+events = ["Level(u32, f32) fader, level # A fader moved; the main fader comes after the channels.", "Reset # The peak holds were cleared."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::MX_TITLE).variant(HeadingVariant::Section)
+  peak_meter().label(copy::MX_PEAKS).channels(props.channels).values(props.peaks).labels(split(copy::MX_PEAK_WORDS)).variant(PeakMeterVariant::Zones).size(Size::Small).on_reset(move || cx.emit(MixerConsoleEvent::Reset))
+  fader_bank().label(copy::MX_FADERS).channels(props.channels).values(props.levels).labels(split(copy::MX_FADER_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { MixerConsoleVariant::Strips => FaderBankVariant::Strips, MixerConsoleVariant::Flush => FaderBankVariant::Flush }))
+    .on_change(move |e: &FaderBankEvent| { let FaderBankEvent::Change(i, v) = e; cx.emit(MixerConsoleEvent::Level(*i, *v)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(mixer_console().channels(vec!["Kick".into(), "Bass".into()]).levels(vec![-6.0, -3.0, 0.0]).peaks(vec![-12.0, -8.0]))'
+checks = ["shows text:/kick/i"]
+demo = '''
+<MixerConsole channels={sample.mix_channels} levels={sample.mix_levels} peaks={sample.mix_peaks} />
+<MixerConsole channels={sample.mix_channels} levels={sample.mix_levels} peaks={sample.mix_peaks} variant="flush" />
+'''
+
+[[component]]
+number = "1293"
+name = "ChannelStrip"
+doc = "one channel top to bottom: input gain and pan knobs, mute and solo keys, the fader beside its peak meter, and the channel name."
+props = [
+  "name: SharedString # The channel name.",
+  "gain: f32 # The input gain in dB, -24 to 24.",
+  "pan: f32 # The pan, -1 left to 1 right.",
+  "level: f32 # The fader level in dB, -60 to 6.",
+  "peak: f32 # The peak in dBFS, -60 to 0.",
+  "variant: ChannelStripVariant # Outline or accent fader.",
+]
+variants = ["Outline # An outlined fader.", "Accent # An accent fader."]
+events = ["Gain(f32) db # The gain moved.", "Pan(f32) pan # The pan moved.", "Level(f32) db # The fader moved.", "Mute(bool) on # Mute was pressed.", "Solo(bool) on # Solo was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  knob().label(copy::CS_GAIN).value(props.gain).min(-24.0).max(24.0).step(0.5).size(Size::Small).on_change(move |v: &f32| cx.emit(ChannelStripEvent::Gain(*v)))
+  knob().label(copy::CS_PAN).value(props.pan).min(-1.0).max(1.0).step(0.01).size(Size::Small).on_change(move |v: &f32| cx.emit(ChannelStripEvent::Pan(*v)))
+  stack().variant(StackVariant::Row)
+    toggle_button().label(copy::CS_MUTE).variant(ToggleButtonVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(ChannelStripEvent::Mute(*v)))
+    toggle_button().label(copy::CS_SOLO).variant(ToggleButtonVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(ChannelStripEvent::Solo(*v)))
+  stack().variant(StackVariant::Row)
+    fader().label(copy::CS_LEVEL).value(props.level).min(-60.0).max(6.0).step(0.5).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { ChannelStripVariant::Outline => FaderVariant::Outline, ChannelStripVariant::Accent => FaderVariant::Accent }))
+      .on_change(move |v: &f32| cx.emit(ChannelStripEvent::Level(*v)))
+    peak_meter().label(copy::CS_PEAK).channels(Prop::bind(move || vec![props.name.get()])).values(Prop::bind(move || vec![props.peak.get()])).labels(split(copy::CS_PEAK_WORDS)).variant(PeakMeterVariant::Mono).size(Size::Small)
+  silkscreen_label().text(props.name).variant(SilkscreenLabelVariant::Boxed).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(channel_strip().name("Bass").level(-6.0).peak(-10.0).on_solo(move |v: &bool| said.set(format!("solo {v}").into())))'
+checks = ["press text:@^CS_SOLO", "shows text:said:solo true"]
+demo = '''
+<ChannelStrip name={sample.mix_channels[1]} gain={3} pan={-0.2} level={-6} peak={-9} />
+<ChannelStrip name={sample.mix_channels[2]} gain={0} pan={0.3} level={-3} peak={-4} variant="accent" />
+'''
+
+[[component]]
+number = "1294"
+name = "PanKnob"
+doc = "where a sound sits left to right: the pan knob, the position as L, C or R with a number, and a key to center it."
+props = [
+  "name: SharedString # What the knob pans.",
+  "value: f32 # The pan, -1 left to 1 right.",
+  "variant: PanKnobVariant # Outline or inverse knob.",
+]
+variants = ["Outline # An outlined knob.", "Inverse # An inverse knob."]
+events = ["Change(f32) pan # The pan moved."]
+body = '''
+let pan = signal(props.value.get_untracked());
+let readout = move || { let p = (pan.get() * 100.0).round() as i32; let side = copy::PK_SIDES.split(" | ").nth(if p < 0 { 0 } else if p == 0 { 1 } else { 2 }).unwrap_or_default(); SharedString::from(if p == 0 { side.to_string() } else { format!("{side}{}", p.abs()) }) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  knob().label(props.name).value(Prop::bind(move || pan.get())).min(-1.0).max(1.0).step(0.01)
+    .variant(Prop::bind(move || match props.variant.get() { PanKnobVariant::Outline => KnobVariant::Outline, PanKnobVariant::Inverse => KnobVariant::Inverse }))
+    .on_change(move |v: &f32| { pan.set(*v); cx.emit(PanKnobEvent::Change(*v)) })
+  mono_readout().label(copy::PK_POSITION).value(Prop::bind(readout)).places(4).size(Size::Small)
+  button().label(copy::PK_CENTER).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || { pan.set(0.0); cx.emit(PanKnobEvent::Change(0.0)) })
+'''
+probe = 'scroll().h(px(1200.0)).child(pan_knob().name("Pan").value(-0.3).on_change(move |v: &f32| said.set(format!("pan {v}").into())))'
+checks = ["press text:@^PK_CENTER", "shows text:said:pan 0"]
+demo = '''
+<PanKnob name={sample.mix_channels[0]} value={-0.3} />
+<PanKnob name={sample.mix_channels[1]} value={0.45} variant="inverse" />
+'''
+
+[[component]]
+number = "1295"
+name = "SendKnobs"
+doc = "a channel's sends to the effect returns: a knob per send with its name, and whether each send taps before or after the fader."
+props = [
+  "sends: Vec<SharedString> # The return each send feeds.",
+  "levels: Vec<f32> # Each send's level, 0 to 1.",
+  "taps: Vec<u32> # Each send: 0 after the fader, 1 before.",
+  "variant: SendKnobsVariant # Outline or inverse knobs.",
+]
+variants = ["Outline # Outlined knobs.", "Inverse # Inverse knobs."]
+events = ["Change(u32, f32) send, level # A send moved.", "Tap(u32, u32) send, tap # A send's tap changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let knobs = dynamic(move || stack().variant(StackVariant::Row).children(props.sends.get().into_iter().enumerate().map(move |(i, s)| { let i = i as u32;
+    stack().variant(StackVariant::Column)
+        .child(knob().label(s.clone()).value(props.levels.with(|l| l.get(i as usize).copied().unwrap_or(0.0))).min(0.0).max(1.0).step(0.01).size(Size::Small)
+            .variant(match props.variant.get() { SendKnobsVariant::Outline => KnobVariant::Outline, SendKnobsVariant::Inverse => KnobVariant::Inverse })
+            .on_change(move |v: &f32| cx.emit(SendKnobsEvent::Change(i, *v))))
+        .child(silkscreen_label().text(s).variant(SilkscreenLabelVariant::Rule).size(Size::Small))
+        .child(segmented_control().label(copy::SK_TAP).items(split(copy::SK_TAPS)).value(props.taps.with(|t| t.get(i as usize).copied().unwrap_or(0))).size(Size::Small).on_change(move |k: &u32| cx.emit(SendKnobsEvent::Tap(i, *k)))) })).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::SK_TITLE).variant(HeadingVariant::Section)
+  knobs
+'''
+probe = 'scroll().h(px(1600.0)).child(send_knobs().sends(vec!["Verb".into(), "Echo".into()]).levels(vec![0.3, 0.1]).taps(vec![0, 1]).on_tap(move |e: &ely_audio::SendKnobsEvent| { if let ely_audio::SendKnobsEvent::Tap(i, k) = e { said.set(format!("tap {i} {k}").into()) } }))'
+checks = ["press text:@^SK_TAPS#1 >> nth=0", "shows text:said:tap 0 1"]
+demo = '''
+<SendKnobs sends={sample.send_names} levels={sample.send_levels} taps={[0, 0, 1]} />
+<SendKnobs sends={sample.send_names} levels={sample.send_levels} taps={[1, 0, 0]} variant="inverse" />
+'''
+
+[[component]]
+number = "1296"
+name = "InsertSlots"
+doc = "the effects inserted on a channel, in order: per slot a bypass key, the effect name or an empty slot to fill, and a key to remove it."
+props = [
+  "slots: Vec<SharedString> # The effect in each slot; empty is a free slot.",
+  "bypassed: Vec<u32> # The slots bypassed.",
+  "variant: InsertSlotsVariant # Outline or quiet keys.",
+]
+variants = ["Outline # Outlined keys.", "Quiet # Quiet keys."]
+events = ["Open(u32) slot # A slot was opened.", "Bypass(u32, bool) slot, on # A slot's bypass was pressed.", "Remove(u32) slot # A slot was cleared."]
+body = '''
+let off = signal(props.bypassed.get_untracked());
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.slots.get().into_iter().enumerate().map(move |(i, s)| { let i = i as u32; let empty = s.is_empty();
+    stack().variant(StackVariant::Row)
+        .child(power_toggle().label(SharedString::from(copy::IS_BYPASS.replace("{n}", &(i + 1).to_string()))).on(copy::IS_ACTIVE).off(copy::IS_BYPASSED).checked(!off.with(|b| b.contains(&i))).size(Size::Small).disabled(empty)
+            .on_change(move |v: &bool| { off.update(|b| if *v { b.retain(|x| *x != i) } else { b.push(i) }); cx.emit(InsertSlotsEvent::Bypass(i, !*v)) }))
+        .child(button().label(if empty { SharedString::from(copy::IS_EMPTY) } else { s }).size(Size::Small).variant(match props.variant.get() { InsertSlotsVariant::Outline => ButtonVariant::Outline, InsertSlotsVariant::Quiet => ButtonVariant::Quiet })
+            .on_press(move || cx.emit(InsertSlotsEvent::Open(i))))
+        .child(icon_button().glyph(IconGlyph::Close).label(SharedString::from(copy::IS_REMOVE.replace("{n}", &(i + 1).to_string()))).variant(IconButtonVariant::Quiet).size(Size::Small).disabled(empty)
+            .on_press(move || cx.emit(InsertSlotsEvent::Remove(i)))) })).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::IS_TITLE).variant(HeadingVariant::Section)
+  rows
+'''
+probe = 'scroll().h(px(1600.0)).child(insert_slots().slots(vec!["Comp".into(), "".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:@^IS_EMPTY", "shows text:said:open 1"]
+demo = '''
+<InsertSlots slots={sample.insert_names} bypassed={[1]} />
+<InsertSlots slots={sample.insert_names} variant="quiet" />
+'''
+
+[[component]]
+number = "1297"
+name = "MuteSoloBar"
+doc = "mute and solo for every channel in two rows of keys, with a count of what is muted and soloed and a key to clear both."
+props = [
+  "channels: Vec<SharedString> # The channel names.",
+  "muted: Vec<u32> # The channels muted.",
+  "soloed: Vec<u32> # The channels soloed.",
+  "variant: MuteSoloBarVariant # Ink or accent keys.",
+]
+variants = ["Ink # Ink keys.", "Accent # Accent keys."]
+events = ["Mute(u32, bool) channel, on # A mute key was pressed.", "Solo(u32, bool) channel, on # A solo key was pressed.", "Clear # Clear was pressed."]
+body = '''
+let mutes = signal(props.muted.get_untracked());
+let solos = signal(props.soloed.get_untracked());
+let flip = |set: Signal<Vec<u32>>, i: u32, on: bool| set.update(|s| if on { if !s.contains(&i) { s.push(i) } } else { s.retain(|x| *x != i) });
+let row = move |solo: bool| dynamic(move || stack().variant(StackVariant::Row).children(props.channels.get().into_iter().enumerate().map(move |(i, c)| { let i = i as u32; let set = if solo { solos } else { mutes };
+    toggle_button().label(c).pressed(set.with(|s| s.contains(&i))).size(Size::Small)
+        .variant(match props.variant.get() { MuteSoloBarVariant::Ink => ToggleButtonVariant::Ink, MuteSoloBarVariant::Accent => ToggleButtonVariant::Accent })
+        .on_change(move |v: &bool| { flip(set, i, *v); cx.emit(if solo { MuteSoloBarEvent::Solo(i, *v) } else { MuteSoloBarEvent::Mute(i, *v) }) }) })).into_element());
+let count = move || SharedString::from(copy::MS_COUNT.replace("{muted}", &mutes.with(|m| m.len()).to_string()).replace("{soloed}", &solos.with(|s| s.len()).to_string()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  silkscreen_label().text(copy::MS_MUTE).variant(SilkscreenLabelVariant::Arrow).size(Size::Small)
+  row(false)
+  silkscreen_label().text(copy::MS_SOLO).variant(SilkscreenLabelVariant::Arrow).size(Size::Small)
+  row(true)
+  stack().variant(StackVariant::Row)
+    text().variant(TextVariant::Muted).text(Prop::bind(count))
+    button().label(copy::MS_CLEAR).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || { mutes.set(vec![]); solos.set(vec![]); cx.emit(MuteSoloBarEvent::Clear) })
+'''
+probe = 'scroll().h(px(1600.0)).child(mute_solo_bar().channels(vec!["Kick".into(), "Bass".into()]).muted(vec![1]).on_clear(move || said.set("clear".into())))'
+checks = ["press text:@^MS_CLEAR", "shows text:said:clear"]
+demo = '''
+<MuteSoloBar channels={sample.mix_channels} muted={[2]} soloed={[0]} />
+<MuteSoloBar channels={sample.mix_channels} variant="accent" />
+'''
+
+[[component]]
+number = "1298"
+name = "MasterBus"
+doc = "the main output: left and right VU meters, the main fader, the limiter on or off, and the true peak so far."
+props = [
+  "levels: Vec<f32> # The left and right levels in VU, -20 to 3.",
+  "fader: f32 # The main fader in dB, -60 to 6.",
+  "peak: f32 # The true peak so far in dBTP.",
+  "checked: bool # The limiter is on.",
+  "variant: MasterBusVariant # Window or ink meters.",
+]
+variants = ["Window # Meter windows.", "Ink # Ink meters."]
+events = ["Level(f32) db # The fader moved.", "Limit(bool) on # The limiter was switched."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  vu_meter().label(copy::MB_METERS).channels(split(copy::MB_SIDES)).values(props.levels).readout(copy::MB_READOUT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { MasterBusVariant::Window => VuMeterVariant::Window, MasterBusVariant::Ink => VuMeterVariant::Ink }))
+  fader().label(copy::MB_FADER).value(props.fader).min(-60.0).max(6.0).step(0.5).variant(FaderVariant::Accent).size(Size::Small).on_change(move |v: &f32| cx.emit(MasterBusEvent::Level(*v)))
+  stack().variant(StackVariant::Column)
+    mono_readout().label(copy::MB_PEAK).value(Prop::bind(move || SharedString::from(format!("{:.1}", props.peak.get())))).unit(copy::MB_PEAK_UNIT).places(5).size(Size::Small)
+    power_toggle().label(copy::MB_LIMITER).on(copy::MB_ON).off(copy::MB_OFF).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(MasterBusEvent::Limit(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(master_bus().levels(vec![-3.0, -2.0]).fader(0.0).peak(-1.2).on_limit(move |v: &bool| said.set(format!("limit {v}").into())))'
+checks = ["shows text:-1.2", "press label:@MB_LIMITER", "shows text:said:limit true"]
+demo = '''
+<MasterBus levels={[-2, -1.5]} fader={0} peak={-0.8} checked />
+<MasterBus levels={[-6, -7]} fader={-3} peak={-3.4} variant="ink" />
+'''
+
+[[component]]
+number = "1299"
+name = "AuxReturn"
+doc = "an effect return channel: its name, the effect it runs, a double knob for level and pan, and a mute key."
+props = [
+  "name: SharedString # The return name.",
+  "effects: Vec<SharedString> # The effects it can run.",
+  "effect: u32 # The effect running.",
+  "level: f32 # The level, 0 to 1.",
+  "pan: f32 # The pan, 0 left to 1 right.",
+  "variant: AuxReturnVariant # Ruled or inset panel.",
+]
+variants = ["Ruled # A ruled panel.", "Inset # An inset panel."]
+events = ["Effect(u32) index # Another effect was chosen.", "Change(u32, f32) ring, value # A ring moved: 0 level, 1 pan.", "Mute(bool) on # Mute was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(props.name).meta(copy::AX_META).variant(Prop::bind(move || match props.variant.get() { AuxReturnVariant::Ruled => PanelVariant::Ruled, AuxReturnVariant::Inset => PanelVariant::Inset }))
+  dropdown_menu().label(copy::AX_EFFECT).trigger(copy::AX_PICK).checked(copy::AX_CHECKED).items(props.effects).value(props.effect).size(Size::Small).on_change(move |i: &u32| cx.emit(AuxReturnEvent::Effect(*i)))
+  dual_knob().labels(split(copy::AX_RINGS)).outer(props.level).inner(props.pan).size(Size::Small)
+    .on_change(move |e: &DualKnobEvent| { let DualKnobEvent::Change(k, v) = e; cx.emit(AuxReturnEvent::Change(*k, *v)) })
+  toggle_button().label(copy::AX_MUTE).variant(ToggleButtonVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(AuxReturnEvent::Mute(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(aux_return().name("Hall").effects(vec!["Plate".into(), "Hall".into()]).level(0.5).pan(0.5).on_mute(move |v: &bool| said.set(format!("mute {v}").into())))'
+checks = ["press text:@^AX_MUTE", "shows text:said:mute true"]
+demo = '''
+<AuxReturn name={sample.send_names[0]} effects={sample.reverb_types} effect={1} level={0.6} pan={0.5} />
+<AuxReturn name={sample.send_names[1]} effects={sample.reverb_types} level={0.4} pan={0.3} variant="inset" />
+'''
+
+[[component]]
+number = "1300"
+name = "BusRouting"
+doc = "which tracks feed which buses: a patch bay of track outputs to bus inputs, and a line counting the patches."
+props = [
+  "tracks: Vec<SharedString> # The track outputs.",
+  "buses: Vec<SharedString> # The bus inputs.",
+  "patches: Vec<u32> # The patches as flat track and bus pairs.",
+  "variant: BusRoutingVariant # Bone or ink bay.",
+]
+variants = ["Bone # A bone bay.", "Ink # An ink bay."]
+events = ["Patch(u32, u32) track, bus # A track was sent to a bus.", "Unpatch(u32) bus # A bus input was cleared.", "Clear # Every patch was cleared."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let pairs = signal(props.patches.with_untracked(|p| p.len() as u32 / 2));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  patch_bay().label(copy::BR_BAY).outputs(props.tracks).inputs(props.buses).values(props.patches).labels(split(copy::BR_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { BusRoutingVariant::Bone => PatchBayVariant::Bone, BusRoutingVariant::Ink => PatchBayVariant::Ink }))
+    .on_patch(move |e: &PatchBayEvent| if let PatchBayEvent::Patch(a, b) = e { pairs.update(|n| *n += 1); cx.emit(BusRoutingEvent::Patch(*a, *b)) })
+    .on_unpatch(move |i: &u32| { pairs.update(|n| *n = n.saturating_sub(1)); cx.emit(BusRoutingEvent::Unpatch(*i)) })
+    .on_clear(move || { pairs.set(0); cx.emit(BusRoutingEvent::Clear) })
+  text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::BR_COUNT.replace("{n}", &pairs.get().to_string()))))
+'''
+probe = 'scroll().h(px(1600.0)).child(bus_routing().tracks(vec!["Kick".into(), "Snare".into()]).buses(vec!["Drums".into()]).patches(vec![0, 0, 1, 0]))'
+checks = ["shows text:/2/"]
+demo = '''
+<BusRouting tracks={sample.mix_channels} buses={sample.bus_names} patches={sample.bus_patches} />
+<BusRouting tracks={sample.mix_channels} buses={sample.bus_names} patches={sample.bus_patches} variant="ink" />
+'''
+
+[[component]]
+number = "1301"
+name = "LoudnessMeter"
+doc = "loudness for delivery: integrated, short-term, range and true peak figures, the momentary level as a bar, the target to meet, and the short-term history."
+props = [
+  "momentary: f32 # The momentary loudness in LUFS, -60 to 0.",
+  "integrated: f32 # The integrated loudness in LUFS.",
+  "range: f32 # The loudness range in LU.",
+  "peak: f32 # The true peak in dBTP.",
+  "history: Vec<f64> # The short-term loudness over time in LUFS.",
+  "variant: LoudnessMeterVariant # Line or area history.",
+]
+variants = ["Line # A line.", "Area # A filled area."]
+events = ["Target(u32) target # Another delivery target was chosen.", "Reset # The figures were reset."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let figures = move || vec![SharedString::from(format!("{:.1}", props.integrated.get())), SharedString::from(format!("{:.1}", props.history.with(|h| h.last().copied().unwrap_or(-60.0)))), SharedString::from(format!("{:.1}", props.range.get())), SharedString::from(format!("{:.1}", props.peak.get()))];
+let ticks = move || props.history.with(|h| (1..=h.len()).map(|i| SharedString::from(i.to_string())).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::LM_FIGURES).items(split(copy::LM_NAMES)).values(Prop::bind(figures)).variant(KpiStripVariant::Ink)
+  led_bar().label(copy::LM_MOMENTARY).value(Prop::bind(move || ((props.momentary.get() + 60.0) / 60.0).clamp(0.0, 1.0))).readout(copy::LM_READOUT).segments(24).variant(LedBarVariant::Block).size(Size::Small)
+  segmented_control().label(copy::LM_TARGET).items(split(copy::LM_TARGETS)).size(Size::Small).on_change(move |i: &u32| cx.emit(LoudnessMeterEvent::Target(*i)))
+  line_chart().label(copy::LM_HISTORY).series(vec![SharedString::from(copy::LM_SHORT)]).values(Prop::bind(move || vec![props.history.get()])).ticks(Prop::bind(ticks)).unit(copy::LM_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { LoudnessMeterVariant::Line => LineChartVariant::Line, LoudnessMeterVariant::Area => LineChartVariant::Area }))
+  button().label(copy::LM_RESET).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(LoudnessMeterEvent::Reset))
+'''
+probe = 'scroll().h(px(1600.0)).child(loudness_meter().momentary(-12.0).integrated(-14.2).range(6.5).peak(-1.1).history(vec![-15.0, -13.5]).on_target(move |i: &u32| said.set(format!("target {i}").into())))'
+checks = ["shows text:-14.2", "press text:@^LM_TARGETS#1", "shows text:said:target 1"]
+demo = '''
+<LoudnessMeter momentary={-13} integrated={-14.1} range={6.2} peak={-1} history={sample.loudness_history} />
+<LoudnessMeter momentary={-22} integrated={-23.4} range={9.8} peak={-2.6} history={sample.loudness_history} variant="area" />
+'''
+
+[[component]]
+number = "1302"
+name = "CorrelationMeter"
+doc = "how the left and right channels agree: the scope of the stereo image, a needle from out of phase to mono, and a warning while out of phase."
+props = [
+  "value: f32 # The correlation, -1 out of phase to 1 mono.",
+  "level: f32 # The level, 0 to 1.",
+  "variant: CorrelationMeterVariant # Inverse or outline scope.",
+]
+variants = ["Inverse # An inverse scope.", "Outline # An outlined scope."]
+events = []
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let warn = dynamic(move || if props.value.get() < 0.0 { callout().title(copy::CO_WARN).body(copy::CO_WARN_BODY).variant(CalloutVariant::Warning).into_element() } else { text().variant(TextVariant::Muted).text(SharedString::from(copy::CO_OK)).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    goniometer().label(copy::CO_SCOPE).value(props.value).level(props.level).labels(split(copy::CO_WORDS)).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { CorrelationMeterVariant::Inverse => GoniometerVariant::Inverse, CorrelationMeterVariant::Outline => GoniometerVariant::Outline }))
+    analog_gauge().label(copy::CO_NEEDLE).value(props.value).min(-1.0).max(1.0).labels(split(copy::CO_SCALE)).variant(AnalogGaugeVariant::Panel).size(Size::Small)
+  warn
+'''
+probe = 'scroll().h(px(1600.0)).child(correlation_meter().value(-0.4).level(0.6))'
+checks = ["shows text:@^CO_WARN"]
+demo = '''
+<CorrelationMeter value={0.62} level={0.7} />
+<CorrelationMeter value={-0.3} level={0.5} variant="outline" />
+'''
+
+[[component]]
+number = "1303"
+name = "StereoWidthControl"
+doc = "how wide a sound spreads: a width knob from mono to double, the width as a figure, a key to check in mono, and the side level as LEDs."
+props = [
+  "width: f32 # The width in percent, 0 mono to 200.",
+  "side: f32 # The side level, 0 to 1.",
+  "variant: StereoWidthControlVariant # Outline or inverse knob.",
+]
+variants = ["Outline # An outlined knob.", "Inverse # An inverse knob."]
+events = ["Change(f32) percent # The width moved.", "Mono(bool) on # The mono check was switched."]
+body = '''
+let width = signal(props.width.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  knob().label(copy::SW_WIDTH).value(Prop::bind(move || width.get())).min(0.0).max(200.0).step(1.0)
+    .variant(Prop::bind(move || match props.variant.get() { StereoWidthControlVariant::Outline => KnobVariant::Outline, StereoWidthControlVariant::Inverse => KnobVariant::Inverse }))
+    .on_change(move |v: &f32| { width.set(*v); cx.emit(StereoWidthControlEvent::Change(*v)) })
+  mono_readout().label(copy::SW_READOUT).value(Prop::bind(move || SharedString::from(format!("{:.0}", width.get())))).unit(copy::SW_UNIT).places(4).size(Size::Small)
+  stack().variant(StackVariant::Column)
+    led_bar().label(copy::SW_SIDE).value(props.side).readout(copy::SW_SIDE_READOUT).segments(12).variant(LedBarVariant::Dot).size(Size::Small)
+    toggle_button().label(copy::SW_MONO).variant(ToggleButtonVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(StereoWidthControlEvent::Mono(*v)))
+'''
+probe = 'scroll().h(px(1200.0)).child(stereo_width_control().width(120.0).side(0.4).on_mono(move |v: &bool| said.set(format!("mono {v}").into())))'
+checks = ["press text:@^SW_MONO", "shows text:said:mono true"]
+demo = '''
+<StereoWidthControl width={120} side={0.45} />
+<StereoWidthControl width={60} side={0.2} variant="inverse" />
+'''
+
+[[component]]
+number = "1304"
+name = "GainStaging"
+doc = "the level at each stage of a channel: a table of stages with their in and out levels, a meter per stage, and a warning on any stage over the ceiling."
+props = [
+  "stages: Vec<SharedString> # The stages in signal order.",
+  "inputs: Vec<f32> # Each stage's input peak in dBFS.",
+  "outputs: Vec<f32> # Each stage's output peak in dBFS.",
+  "ceiling: f32 # The highest safe peak in dBFS.",
+  "variant: GainStagingVariant # Zones or mono meters.",
+]
+variants = ["Zones # Zoned meters.", "Mono # Mono meters."]
+events = ["Select(u32) stage # A stage was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rows = move || props.stages.with(|s| s.iter().enumerate().map(|(i, n)| vec![n.clone(), SharedString::from(format!("{:.1}", props.inputs.with(|v| v.get(i).copied().unwrap_or(-60.0)))), SharedString::from(format!("{:.1}", props.outputs.with(|v| v.get(i).copied().unwrap_or(-60.0))))]).collect::<Vec<_>>());
+let hot = dynamic(move || { let over = props.outputs.with(|o| o.iter().position(|v| *v > props.ceiling.get())); match over { Some(i) => callout().title(copy::GN_HOT).body(SharedString::from(copy::GN_HOT_BODY.replace("{stage}", &props.stages.with(|s| s.get(i).cloned().unwrap_or_default())))).variant(CalloutVariant::Warning).into_element(), None => text().variant(TextVariant::Muted).text(SharedString::from(copy::GN_CLEAN)).into_element() } });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  data_table().label(copy::GN_TABLE).columns(split(copy::GN_COLUMNS)).rows(Prop::bind(rows)).empty(copy::GN_EMPTY).size(Size::Small).on_select(move |i: &u32| cx.emit(GainStagingEvent::Select(*i)))
+  peak_meter().label(copy::GN_METERS).channels(props.stages).values(props.outputs).labels(split(copy::GN_METER_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { GainStagingVariant::Zones => PeakMeterVariant::Zones, GainStagingVariant::Mono => PeakMeterVariant::Mono }))
+  hot
+'''
+probe = 'scroll().h(px(1600.0)).child(gain_staging().stages(vec!["Input".into(), "EQ".into()]).inputs(vec![-18.0, -12.0]).outputs(vec![-12.0, -2.0]).ceiling(-6.0).on_select(move |i: &u32| said.set(format!("stage {i}").into())))'
+checks = ["shows text:@^GN_HOT", "press text:/^EQ$/i >> nth=0", "shows text:said:stage 1"]
+demo = '''
+<GainStaging stages={sample.stage_names} inputs={sample.stage_inputs} outputs={sample.stage_outputs} ceiling={-6} />
+<GainStaging stages={sample.stage_names} inputs={sample.stage_inputs} outputs={sample.stage_outputs} ceiling={-1} variant="mono" />
+'''
+
+[[component]]
+number = "1305"
+name = "SidechainRouting"
+doc = "what keys a compressor from another track: the source track, a filter on the key signal, the key's level, and a key to listen to it."
+props = [
+  "sources: Vec<SharedString> # The tracks that can key it.",
+  "source: u32 # The track keying it.",
+  "filter: f64 # The key's high-pass in Hz, 20 to 500.",
+  "level: f32 # The key level, 0 to 1.",
+  "variant: SidechainRoutingVariant # Ruled or ink panel.",
+]
+variants = ["Ruled # A ruled panel.", "Ink # An ink panel."]
+events = ["Source(u32) track # Another track keys it.", "Filter(f64) hz # The key filter moved.", "Listen(bool) on # Listening to the key was switched."]
+body = '''
+let cut = signal(props.filter.get_untracked());
+'''
+tree = '''
+panel().title(copy::SC_TITLE).meta(Prop::bind(move || props.sources.with(|s| s.get(props.source.get() as usize).cloned().unwrap_or_default()))).variant(Prop::bind(move || match props.variant.get() { SidechainRoutingVariant::Ruled => PanelVariant::Ruled, SidechainRoutingVariant::Ink => PanelVariant::Ink }))
+  dropdown_menu().label(copy::SC_SOURCE).trigger(copy::SC_PICK).checked(copy::SC_CHECKED).items(props.sources).value(props.source).size(Size::Small).on_change(move |i: &u32| cx.emit(SidechainRoutingEvent::Source(*i)))
+  slider().label(copy::SC_FILTER).format(copy::SC_FILTER_VALUE).value(Prop::bind(move || vec![cut.get()])).range(NumberRange::new(20.0, 500.0, 5.0)).variant(SliderVariant::Bar).size(Size::Small)
+    .on_change(move |v: &Vec<f64>| { let f = v.first().copied().unwrap_or(20.0); cut.set(f); cx.emit(SidechainRoutingEvent::Filter(f)) })
+  led_bar().label(copy::SC_LEVEL).value(props.level).readout(copy::SC_LEVEL_READOUT).segments(16).variant(LedBarVariant::Block).size(Size::Small)
+  toggle_button().label(copy::SC_LISTEN).variant(ToggleButtonVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(SidechainRoutingEvent::Listen(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(sidechain_routing().sources(vec!["Kick".into(), "Snare".into()]).filter(80.0).level(0.5).on_listen(move |v: &bool| said.set(format!("listen {v}").into())))'
+checks = ["press text:@^SC_LISTEN", "shows text:said:listen true"]
+demo = '''
+<SidechainRouting sources={sample.mix_channels} filter={100} level={0.7} />
+<SidechainRouting sources={sample.mix_channels} source={2} filter={60} level={0.4} variant="ink" />
+'''
+
+[[component]]
+number = "1306"
+name = "VcaGroup"
+doc = "a VCA that rides several faders at once: its name and fader, the member tracks with their own levels, and a key to spill them out."
+props = [
+  "name: SharedString # The VCA name.",
+  "members: Vec<SharedString> # The tracks it rides.",
+  "trims: Vec<SharedString> # Each member's own level, as shown.",
+  "level: f32 # The VCA level in dB, -60 to 6.",
+  "variant: VcaGroupVariant # Outline or accent fader.",
+]
+variants = ["Outline # An outlined fader.", "Accent # An accent fader."]
+events = ["Level(f32) db # The VCA fader moved.", "Spill # Spill was pressed."]
+body = '''
+let ride = signal(props.level.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  stack().variant(StackVariant::Column)
+    silkscreen_label().text(props.name).variant(SilkscreenLabelVariant::Bracket).size(Size::Small)
+    fader().label(props.name).value(Prop::bind(move || ride.get())).min(-60.0).max(6.0).step(0.5).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { VcaGroupVariant::Outline => FaderVariant::Outline, VcaGroupVariant::Accent => FaderVariant::Accent }))
+      .on_change(move |v: &f32| { ride.set(*v); cx.emit(VcaGroupEvent::Level(*v)) })
+    mono_readout().label(copy::VC_LEVEL).value(Prop::bind(move || SharedString::from(format!("{:+.1}", ride.get())))).unit(copy::VC_UNIT).places(5).size(Size::Small)
+  stack().variant(StackVariant::Column)
+    description_list().title(copy::VC_MEMBERS).terms(props.members).details(props.trims).variant(DescriptionListVariant::Cells)
+    button().label(copy::VC_SPILL).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(VcaGroupEvent::Spill))
+'''
+probe = 'scroll().h(px(1600.0)).child(vca_group().name("Drums").members(vec!["Kick".into(), "Snare".into()]).trims(vec!["-3.0 dB".into(), "-6.0 dB".into()]).level(-2.0).on_spill(move || said.set("spill".into())))'
+checks = ["shows text:-2.0", "press text:@^VC_SPILL", "shows text:said:spill"]
+demo = '''
+<VcaGroup name={sample.group_name} members={sample.group_members} trims={sample.group_trims} level={-2} />
+<VcaGroup name={sample.group_name} members={sample.group_members} trims={sample.group_trims} level={0} variant="accent" />
+'''
+
+[[component]]
+number = "1307"
+name = "MixSnapshot"
+doc = "saved states of the mix: the list of snapshots with when each was saved, keys to recall or save, and an A/B key to compare with the current mix."
+props = [
+  "names: Vec<SharedString> # The snapshot names.",
+  "times: Vec<SharedString> # When each was saved.",
+  "current: u32 # The snapshot recalled last.",
+  "variant: MixSnapshotVariant # Rail or ledger list.",
+]
+variants = ["Rail # A rail.", "Ledger # A ledger."]
+events = ["Recall(u32) snapshot # A snapshot was recalled.", "Save # Save was pressed.", "Compare(bool) on # A/B compare was switched."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(props.current.get_untracked());
+let details = move || props.names.with(|n| n.iter().map(|_| SharedString::default()).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  timeline().label(copy::SS_LIST).events(props.names).times(props.times).details(Prop::bind(details)).now(copy::SS_NOW).current(Prop::bind(move || at.get()))
+    .variant(Prop::bind(move || match props.variant.get() { MixSnapshotVariant::Rail => TimelineVariant::Rail, MixSnapshotVariant::Ledger => TimelineVariant::Ledger }))
+    .on_select(move |i: &u32| { at.set(*i); cx.emit(MixSnapshotEvent::Recall(*i)) })
+  stack().variant(StackVariant::Row)
+    button().label(copy::SS_SAVE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(MixSnapshotEvent::Save))
+    toggle_button().label(copy::SS_COMPARE).variant(ToggleButtonVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(MixSnapshotEvent::Compare(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(mix_snapshot().names(vec!["Rough".into(), "Vocal up".into()]).times(vec!["10:02".into(), "10:40".into()]).on_recall(move |i: &u32| said.set(format!("recall {i}").into())))'
+checks = ["press text:/vocal up/i", "shows text:said:recall 1"]
+demo = '''
+<MixSnapshot names={sample.snapshot_names} times={sample.snapshot_times} current={2} />
+<MixSnapshot names={sample.snapshot_names} times={sample.snapshot_times} variant="ledger" />
+'''
+
+[[component]]
+number = "1308"
+name = "ReferenceTrack"
+doc = "a finished song to compare the mix against: the reference picker, A/B keys for the mix and the reference, the reference's waveform, and the loudness gap with a key to match it."
+props = [
+  "references: Vec<SharedString> # The reference songs.",
+  "chosen: u32 # The reference loaded.",
+  "peaks: Vec<f32> # The reference's peaks, 0 to 1.",
+  "duration: f32 # The reference's length in seconds.",
+  "gap: f32 # The reference minus the mix, in LU.",
+  "variant: ReferenceTrackVariant # Paper or ink wave.",
+]
+variants = ["Paper # A paper wave.", "Ink # An ink wave."]
+events = ["Source(u32) reference # Another reference was loaded.", "Listen(u32) side # The A/B key changed: 0 mix, 1 reference.", "Match # Match loudness was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let gap = move || SharedString::from(copy::RT_GAP.replace("{n}", &format!("{:+.1}", props.gap.get())));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    dropdown_menu().label(copy::RT_REFERENCE).trigger(copy::RT_PICK).checked(copy::RT_CHECKED).items(props.references).value(props.chosen).size(Size::Small).on_change(move |i: &u32| cx.emit(ReferenceTrackEvent::Source(*i)))
+    segmented_control().label(copy::RT_LISTEN).items(split(copy::RT_SIDES)).size(Size::Small).on_change(move |i: &u32| cx.emit(ReferenceTrackEvent::Listen(*i)))
+  waveform().label(Prop::bind(move || props.references.with(|r| r.get(props.chosen.get() as usize).cloned().unwrap_or_default()))).peaks(props.peaks).duration(props.duration).labels(split(copy::RT_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ReferenceTrackVariant::Paper => WaveformVariant::Paper, ReferenceTrackVariant::Ink => WaveformVariant::Ink }))
+  stack().variant(StackVariant::Row)
+    text().variant(TextVariant::Body).text(Prop::bind(gap))
+    button().label(copy::RT_MATCH).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ReferenceTrackEvent::Match))
+'''
+probe = 'scroll().h(px(1600.0)).child(reference_track().references(vec!["Song A".into()]).peaks(vec![0.4, 0.9]).duration(180.0).gap(2.5).on_listen(move |i: &u32| said.set(format!("listen {i}").into())))'
+checks = ["shows text:/\\+2.5/", "press text:@^RT_SIDES#1 >> nth=1", "shows text:said:listen 1"]
+demo = '''
+<ReferenceTrack references={sample.reference_songs} peaks={sample.vocal_peaks} duration={214} gap={2.4} />
+<ReferenceTrack references={sample.reference_songs} chosen={1} peaks={sample.vocal_peaks} duration={198} gap={-1.2} variant="ink" />
+'''
+
+[[component]]
+number = "1309"
+name = "HeadroomIndicator"
+doc = "how much room is left before clipping: the peak as a bar of LEDs, the headroom left as a big figure, and a lamp lit once the peak passes the ceiling."
+props = [
+  "peak: f32 # The peak in dBFS, -60 to 0.",
+  "ceiling: f32 # The ceiling in dBFS.",
+  "variant: HeadroomIndicatorVariant # LED or LCD figure.",
+]
+variants = ["Led # An LED figure.", "Lcd # An LCD figure."]
+events = []
+body = '''
+let left = move || props.ceiling.get() - props.peak.get();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  led_bar().label(copy::HR_PEAK).value(Prop::bind(move || ((props.peak.get() + 60.0) / 60.0).clamp(0.0, 1.0))).readout(copy::HR_PEAK_READOUT).segments(20).variant(LedBarVariant::Block).size(Size::Small)
+  stack().variant(StackVariant::Row)
+    segment_display().label(copy::HR_LEFT).value(Prop::bind(move || SharedString::from(format!("{:.1}", left())))).unit(copy::HR_UNIT).places(5).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { HeadroomIndicatorVariant::Led => SegmentDisplayVariant::Led, HeadroomIndicatorVariant::Lcd => SegmentDisplayVariant::Lcd }))
+    led_indicator().label(copy::HR_OVER).lit(Prop::bind(move || left() < 0.0)).on(copy::HR_OVER_ON).off(copy::HR_OVER_OFF).variant(LedIndicatorVariant::Signal).size(Size::Small)
+'''
+probe = 'scroll().h(px(1200.0)).child(headroom_indicator().peak(-4.0).ceiling(-1.0))'
+checks = ["shows label:/3.0/"]
+demo = '''
+<HeadroomIndicator peak={-4.2} ceiling={-1} />
+<HeadroomIndicator peak={-0.4} ceiling={-1} variant="lcd" />
+'''
+
+[[component]]
+number = "1310"
+name = "ChannelEq"
+doc = "a channel's four-band equalizer: the curve with a node per band and a bypass key, and the spectrum it shapes below."
+props = [
+  "bands: Vec<SharedString> # The four band names, low shelf to high shelf.",
+  "values: Vec<f32> # Per band, its frequency as a share of the log axis and its gain from -1 to 1.",
+  "spectrum: Vec<f32> # The spectrum, 0 to 1, low to high.",
+  "variant: ChannelEqVariant # Inverse or outline screen.",
+]
+variants = ["Inverse # An inverse screen.", "Outline # An outlined screen."]
+events = ["Change(u32, f32, f32) band, hz, db # A band moved.", "Bypass(bool) on # Bypass was switched."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let screen = move || match props.variant.get() { ChannelEqVariant::Inverse => (EqCurveVariant::Inverse, SpectrumAnalyzerVariant::Inverse), ChannelEqVariant::Outline => (EqCurveVariant::Outline, SpectrumAnalyzerVariant::Outline) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  eq_curve().label(copy::CQ_CURVE).bands(props.bands).values(props.values).labels(split(copy::CQ_WORDS)).size(Size::Small).variant(Prop::bind(move || screen().0))
+    .on_change(move |e: &EqCurveEvent| if let EqCurveEvent::Change(b, f, g) = e { cx.emit(ChannelEqEvent::Change(*b, *f, *g)) })
+    .on_bypass(move |v: &bool| cx.emit(ChannelEqEvent::Bypass(*v)))
+  spectrum_analyzer().label(copy::CQ_SPECTRUM).values(props.spectrum).bands(split(copy::CQ_BANDS)).modes(split(copy::CQ_MODES)).labels(split(copy::CQ_SPECTRUM_WORDS)).size(Size::Small).variant(Prop::bind(move || screen().1))
+'''
+probe = 'scroll().h(px(1600.0)).child(channel_eq().bands(vec!["Low".into(), "Mid".into(), "High mid".into(), "High".into()]).values(vec![0.1, 0.0, 0.4, 0.2, 0.6, -0.1, 0.9, 0.3]).spectrum(vec![0.5, 0.6, 0.4]))'
+checks = ["shows text:/1K/i"]
+demo = '''
+<ChannelEq bands={sample.eq_bands} values={sample.eq_values} spectrum={sample.spectrum} />
+<ChannelEq bands={sample.eq_bands} values={sample.eq_values} spectrum={sample.spectrum} variant="outline" />
+'''

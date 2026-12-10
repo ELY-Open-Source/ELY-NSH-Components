@@ -1,0 +1,13 @@
+[package]
+name = "ely-audio"
+description = "ELY audio and music production components, composed of ely-base."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+nsh-core.workspace = true
+ely-base.workspace = true

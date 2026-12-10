@@ -58,7 +58,7 @@ pub fn DescriptionList(props: DescriptionListProps) -> impl IntoElement {
             .gap(space::S2)
             .py(space::S2)
             .px(move || if cells() { space::S3 } else { space::S0 })
-            .w(move || if cells() && wide.get() >= FOLD { Length::from(px((wide.get() - stroke::HAIRLINE.0) / 2.0)) } else { Length::from(px(wide.get())) })
+            .w(move || Length::from(relative(if cells() && wide.get() >= FOLD { 0.5 } else { 1.0 })))
             .border_b(stroke::HAIRLINE)
             .border_color(color::border)
             .style_when(cells, |s| s.flex_col().items_start())

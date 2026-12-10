@@ -1,0 +1,634 @@
+# 音频制作 · 播放与发行 1368–1386
+
+[[component]]
+number = "1368"
+name = "NowPlayingBar"
+doc = "the bar along the bottom while music plays: the cover, the track and artist, play and the playhead, and the volume."
+props = [
+  "cover: SharedString # The cover picture.",
+  "title: SharedString # The track.",
+  "artist: SharedString # The artist.",
+  "at: f64 # The playhead in seconds.",
+  "duration: f64 # The length in seconds.",
+  "playing: bool # It plays.",
+  "volume: f64 # The volume, 0 to 1.",
+  "variant: NowPlayingBarVariant # Bar or float controls.",
+]
+variants = ["Bar # A bar.", "Float # Floating keys."]
+events = ["Play(bool) on # Play or pause was pressed.", "Seek(f64) seconds # The playhead moved.", "Volume(f64) level # The volume moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  avatar().name(props.title).src(props.cover).variant(AvatarVariant::Square).size(Size::Small)
+  stack().variant(StackVariant::Column)
+    text().variant(TextVariant::Body).text(props.title)
+    text().variant(TextVariant::Muted).text(props.artist)
+  media_controls().label(copy::NP_CONTROLS).playing(props.playing).at(props.at).duration(props.duration).buffered(props.duration).labels(split(copy::NP_KEYS))
+    .variant(Prop::bind(move || match props.variant.get() { NowPlayingBarVariant::Bar => MediaControlsVariant::Bar, NowPlayingBarVariant::Float => MediaControlsVariant::Float }))
+    .on_play(move |v: &bool| cx.emit(NowPlayingBarEvent::Play(*v)))
+    .on_seek(move |s: &f64| cx.emit(NowPlayingBarEvent::Seek(*s)))
+  volume_control().label(copy::NP_VOLUME).value(props.volume).mute(copy::NP_MUTE).unmute(copy::NP_UNMUTE).size(Size::Small).on_change(move |v: &f64| cx.emit(NowPlayingBarEvent::Volume(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(now_playing_bar().title("Night Drive").artist("Halden").at(30.0).duration(200.0).volume(0.6))'
+checks = ["shows text:Night Drive", "shows text:Halden"]
+demo = '''
+<NowPlayingBar cover={sample.cover} title="Night Drive" artist="Halden" at={74} duration={212} playing volume={0.7} />
+<NowPlayingBar cover={sample.cover} title="Low Tide" artist="Mira Vos" at={12} duration={185} volume={0.4} variant="float" />
+'''
+
+[[component]]
+number = "1369"
+name = "FullscreenPlayer"
+doc = "the player filling the screen: the cover at full width, the track and artist, and the player with its wave and keys."
+props = [
+  "src: SharedString # The audio file or stream.",
+  "cover: SharedString # The cover picture.",
+  "title: SharedString # The track.",
+  "artist: SharedString # The artist.",
+  "peaks: Vec<f64> # The wave, one peak per bar, 0 to 1.",
+  "variant: FullscreenPlayerVariant # Deck or strip player.",
+]
+variants = ["Deck # A deck.", "Strip # A strip."]
+events = ["Play(bool) on # It started or paused.", "Previous # Previous was pressed.", "Next # Next was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  image().src(props.cover).alt(props.title).fallback(copy::FP_NO_COVER).ratio(1.0).variant(ImageVariant::Bleed)
+  heading().text(props.title).variant(HeadingVariant::Display)
+  audio_player().src(props.src).title(props.title).source(props.artist).peaks(props.peaks).labels(split(copy::FP_KEYS))
+    .variant(Prop::bind(move || match props.variant.get() { FullscreenPlayerVariant::Deck => AudioPlayerVariant::Deck, FullscreenPlayerVariant::Strip => AudioPlayerVariant::Strip }))
+    .on_play(move |v: &bool| cx.emit(FullscreenPlayerEvent::Play(*v)))
+    .on_previous(move || cx.emit(FullscreenPlayerEvent::Previous))
+    .on_next(move || cx.emit(FullscreenPlayerEvent::Next))
+'''
+probe = 'scroll().h(px(1600.0)).child(fullscreen_player().title("Night Drive").artist("Halden").peaks(vec![0.4, 0.9]))'
+checks = ["shows text:/NIGHT DRIVE/i"]
+demo = '''
+<FullscreenPlayer src={sample.take} cover={sample.cover} title="Night Drive" artist="Halden" peaks={sample.track_peaks} />
+<FullscreenPlayer src={sample.take} cover={sample.cover} title="Low Tide" artist="Mira Vos" peaks={sample.track_peaks} variant="strip" />
+'''
+
+[[component]]
+number = "1370"
+name = "LyricsView"
+doc = "a song's words in time: each line in turn, the line being sung marked, and a press on a line to jump there."
+props = [
+  "lines: Vec<SharedString> # The lines.",
+  "times: Vec<f64> # Each line's start in seconds.",
+  "at: f64 # The playhead in seconds.",
+  "variant: LyricsViewVariant # Rail or native scroll.",
+]
+variants = ["Rail # A rail.", "Native # The system's scroll bar."]
+events = ["Seek(f64) seconds # A line was pressed."]
+body = '''
+let now = move || { let t = props.at.get(); props.times.with(|ts| ts.iter().rposition(|s| *s <= t).unwrap_or(0)) };
+let lines = dynamic(move || { let k = now(); stack().variant(StackVariant::Column).children(props.lines.get().into_iter().enumerate().map(move |(i, l)| {
+    let start = props.times.with(|t| t.get(i).copied().unwrap_or(0.0));
+    button().label(l).variant(if i == k { ButtonVariant::Primary } else { ButtonVariant::Quiet }).size(Size::Small).on_press(move || cx.emit(LyricsViewEvent::Seek(start))) })).into_element() });
+'''
+tree = '''
+scroll_area().label(copy::LY_LABEL).size(Size::Large)
+  .variant(Prop::bind(move || match props.variant.get() { LyricsViewVariant::Rail => ScrollAreaVariant::Rail, LyricsViewVariant::Native => ScrollAreaVariant::Native }))
+  lines
+'''
+probe = 'scroll().h(px(1600.0)).child(lyrics_view().lines(vec!["First light".into(), "On the water".into()]).times(vec![0.0, 4.5]).at(1.0).on_seek(move |s: &f64| said.set(format!("seek {s}").into())))'
+checks = ["press text:ON THE WATER", "shows text:said:seek 4.5"]
+demo = '''
+<LyricsView lines={sample.lyrics} times={sample.lyric_times} at={9} />
+<LyricsView lines={sample.lyrics} times={sample.lyric_times} at={21} variant="native" />
+'''
+
+[[component]]
+number = "1371"
+name = "QueueList"
+doc = "what plays next: the queue with each track's length, the track playing marked, how many are left, and a key to clear the queue."
+props = [
+  "tracks: Vec<SharedString> # The tracks in order.",
+  "durations: Vec<SharedString> # Each track's length as m:ss.",
+  "current: u32 # The track playing.",
+  "playing: bool # It plays.",
+  "variant: QueueListVariant # Ruled or block rows.",
+]
+variants = ["Ruled # Ruled rows.", "Blocks # Block rows."]
+events = ["Select(u32) track # A track was chosen.", "Clear # Clear was pressed."]
+body = '''
+let left = move || SharedString::from(copy::QL_LEFT.replace("{n}", &props.tracks.with(|t| t.len()).saturating_sub(props.current.get() as usize + 1).to_string()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(copy::QL_TITLE).index(Prop::bind(left)).variant(HeadingVariant::Section)
+    button().label(copy::QL_CLEAR).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(QueueListEvent::Clear))
+  playlist().label(copy::QL_LIST).tracks(props.tracks).durations(props.durations).value(props.current).playing(props.playing).count(copy::QL_COUNT).current_label(copy::QL_NOW)
+    .variant(Prop::bind(move || match props.variant.get() { QueueListVariant::Ruled => PlaylistVariant::Ruled, QueueListVariant::Blocks => PlaylistVariant::Blocks }))
+    .on_select(move |i: &u32| cx.emit(QueueListEvent::Select(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(queue_list().tracks(vec!["A".into(), "B".into(), "C".into()]).durations(vec!["3:10".into(), "2:45".into(), "4:02".into()]).on_clear(move || said.set("clear".into())))'
+checks = ["press text:@^QL_CLEAR", "shows text:said:clear"]
+demo = '''
+<QueueList tracks={sample.queue_tracks} durations={sample.queue_times} current={1} playing />
+<QueueList tracks={sample.queue_tracks} durations={sample.queue_times} variant="blocks" />
+'''
+
+[[component]]
+number = "1372"
+name = "AlbumCard"
+doc = "an album as a card: the cover, the title, the artist, the year and track count, and a key to play it."
+props = [
+  "cover: SharedString # The cover picture.",
+  "title: SharedString # The album.",
+  "artist: SharedString # The artist.",
+  "year: u32 # The release year.",
+  "tracks: u32 # The track count.",
+  "variant: AlbumCardVariant # Outline or ink card.",
+]
+variants = ["Outline # An outlined card.", "Ink # An ink card."]
+events = ["Play # Play was pressed."]
+body = '''
+let meta = move || SharedString::from(copy::AC_META.replace("{year}", &props.year.get().to_string()).replace("{n}", &props.tracks.get().to_string()));
+'''
+tree = '''
+card().title(props.title).body(props.artist).meta(Prop::bind(meta)).action(copy::AC_PLAY)
+  .variant(Prop::bind(move || match props.variant.get() { AlbumCardVariant::Outline => CardVariant::Outline, AlbumCardVariant::Ink => CardVariant::Ink }))
+  .on_action(move || cx.emit(AlbumCardEvent::Play))
+  image().src(props.cover).alt(props.title).fallback(copy::AC_NO_COVER).ratio(1.0).variant(ImageVariant::Plate)
+'''
+probe = 'scroll().h(px(1600.0)).child(album_card().title("Tidal").artist("Mira Vos").year(2024).tracks(11).on_play(move || said.set("play".into())))'
+checks = ["press text:@^AC_PLAY", "shows text:said:play"]
+demo = '''
+<AlbumCard cover={sample.cover} title="Tidal" artist="Mira Vos" year={2024} tracks={11} />
+<AlbumCard cover={sample.cover} title="North Roads" artist="Halden" year={2021} tracks={9} variant="ink" />
+'''
+
+[[component]]
+number = "1373"
+name = "ArtistHeader"
+doc = "the top of an artist's page: the photo, the name in large type, monthly listeners, and keys to play and follow."
+props = [
+  "name: SharedString # The artist.",
+  "photo: SharedString # The artist's photo.",
+  "listeners: u32 # Monthly listeners.",
+  "pressed: bool # You follow them.",
+  "variant: ArtistHeaderVariant # Round or square photo.",
+]
+variants = ["Round # A round photo.", "Square # A square photo."]
+events = ["Play # Play was pressed.", "Follow(bool) on # Follow was switched."]
+body = '''
+let heard = move || SharedString::from(copy::AH_LISTENERS.replace("{n}", &props.listeners.get().to_string()));
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  avatar().name(props.name).src(props.photo).size(Size::Large)
+    .variant(Prop::bind(move || match props.variant.get() { ArtistHeaderVariant::Round => AvatarVariant::Round, ArtistHeaderVariant::Square => AvatarVariant::Square }))
+  stack().variant(StackVariant::Column)
+    heading().text(props.name).variant(HeadingVariant::Display)
+    text().variant(TextVariant::Muted).text(Prop::bind(heard))
+    stack().variant(StackVariant::Row)
+      button().label(copy::AH_PLAY).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ArtistHeaderEvent::Play))
+      toggle_button().label(copy::AH_FOLLOW).pressed(props.pressed).variant(ToggleButtonVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(ArtistHeaderEvent::Follow(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(artist_header().name("Halden").listeners(48210).on_follow(move |v: &bool| said.set(format!("follow {v}").into())))'
+checks = ["shows text:/48210/", "press text:@^AH_FOLLOW", "shows text:said:follow true"]
+demo = '''
+<ArtistHeader name="Halden" photo={sample.cover} listeners={48210} />
+<ArtistHeader name="Mira Vos" photo={sample.cover} listeners={1203400} pressed variant="square" />
+'''
+
+[[component]]
+number = "1374"
+name = "TrackRow"
+doc = "one track in a list: its number, cover, title and artist, a lamp while it plays, its length, and a key to like it."
+props = [
+  "index: u32 # The track number.",
+  "cover: SharedString # The cover picture.",
+  "title: SharedString # The track.",
+  "artist: SharedString # The artist.",
+  "duration: SharedString # The length as m:ss.",
+  "playing: bool # It plays.",
+  "pressed: bool # You like it.",
+  "variant: TrackRowVariant # Square or round cover.",
+]
+variants = ["Square # A square cover.", "Round # A round cover."]
+events = ["Play # The track was pressed.", "Like(bool) on # Like was switched."]
+body = ""
+tree = '''
+stack().variant(StackVariant::Row)
+  text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(props.index.get().to_string())))
+  avatar().name(props.title).src(props.cover).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { TrackRowVariant::Square => AvatarVariant::Square, TrackRowVariant::Round => AvatarVariant::Round }))
+  stack().variant(StackVariant::Column)
+    button().label(props.title).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(TrackRowEvent::Play))
+    text().variant(TextVariant::Muted).text(props.artist)
+  led_indicator().label(copy::TW_NOW).lit(props.playing).on(copy::TW_ON).off(copy::TW_OFF).variant(LedIndicatorVariant::Accent).size(Size::Small)
+  text().variant(TextVariant::Muted).text(props.duration)
+  toggle_button().label(copy::TW_LIKE).pressed(props.pressed).variant(ToggleButtonVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(TrackRowEvent::Like(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(track_row().index(3).title("Night Drive").artist("Halden").duration("3:32").on_play(move || said.set("play".into())))'
+checks = ["press text:NIGHT DRIVE", "shows text:said:play"]
+demo = '''
+<TrackRow index={3} cover={sample.cover} title="Night Drive" artist="Halden" duration="3:32" playing pressed />
+<TrackRow index={4} cover={sample.cover} title="Low Tide" artist="Mira Vos" duration="3:05" variant="round" />
+'''
+
+[[component]]
+number = "1375"
+name = "PlaylistHeader"
+doc = "the top of a playlist: the cover, the name, who made it and what it is for, its track count, length and saves, and keys to play or shuffle."
+props = [
+  "cover: SharedString # The cover picture.",
+  "name: SharedString # The playlist.",
+  "about: SharedString # Who made it and what it is for.",
+  "facts: Vec<SharedString> # The track count, length and saves, as shown.",
+  "variant: PlaylistHeaderVariant # Frame or plate cover.",
+]
+variants = ["Frame # A framed cover.", "Plate # A plate cover."]
+events = ["Action(u32) key # A key was pressed: 0 play, 1 shuffle."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  image().src(props.cover).alt(props.name).fallback(copy::PL_NO_COVER).ratio(1.0)
+    .variant(Prop::bind(move || match props.variant.get() { PlaylistHeaderVariant::Frame => ImageVariant::Frame, PlaylistHeaderVariant::Plate => ImageVariant::Plate }))
+  stack().variant(StackVariant::Column)
+    heading().text(props.name).variant(HeadingVariant::Title)
+    text().variant(TextVariant::Body).text(props.about)
+    kpi_strip().label(copy::PL_FACTS).items(split(copy::PL_TERMS)).values(props.facts).variant(KpiStripVariant::Strip)
+    button_group().label(copy::PL_KEYS_LABEL).items(split(copy::PL_KEYS)).variant(ButtonGroupVariant::Primary).size(Size::Small).on_press(move |k: &u32| cx.emit(PlaylistHeaderEvent::Action(*k)))
+'''
+probe = 'scroll().h(px(1600.0)).child(playlist_header().name("Late Shift").about("By Ana").facts(vec!["24".into(), "1 h 32 min".into(), "312".into()]).on_action(move |k: &u32| said.set(format!("key {k}").into())))'
+checks = ["press text:@^PL_KEYS#1", "shows text:said:key 1"]
+demo = '''
+<PlaylistHeader cover={sample.cover} name="Late Shift" about={sample.playlist_about} facts={sample.playlist_facts} />
+<PlaylistHeader cover={sample.cover} name="Sunday Slow" about={sample.playlist_about} facts={sample.playlist_facts} variant="plate" />
+'''
+
+[[component]]
+number = "1376"
+name = "CrossfadeSetting"
+doc = "blending one track into the next: a switch to turn it on, the blend length in seconds, and the blend curve."
+props = [
+  "checked: bool # Crossfade is on.",
+  "seconds: f64 # The blend length, 0 to 12.",
+  "curve: u32 # The curve: 0 equal power, 1 linear.",
+  "variant: CrossfadeSettingVariant # Bar or step slider.",
+]
+variants = ["Bar # A bar slider.", "Steps # A step slider."]
+events = ["Enable(bool) on # Crossfade was switched.", "Seconds(f64) seconds # The length moved.", "Curve(u32) curve # Another curve was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let on = signal(props.checked.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  switch().label(copy::XF_LABEL).hint(copy::XF_HINT).on(copy::XF_ON).off(copy::XF_OFF).checked(Prop::bind(move || on.get())).on_change(move |v: &bool| { on.set(*v); cx.emit(CrossfadeSettingEvent::Enable(*v)) })
+  slider().label(copy::XF_LENGTH).format(copy::XF_SECONDS).value(Prop::bind(move || vec![props.seconds.get()])).range(NumberRange::new(0.0, 12.0, 1.0)).disabled(Prop::bind(move || !on.get())).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { CrossfadeSettingVariant::Bar => SliderVariant::Bar, CrossfadeSettingVariant::Steps => SliderVariant::Steps }))
+    .on_change(move |v: &Vec<f64>| cx.emit(CrossfadeSettingEvent::Seconds(v.first().copied().unwrap_or(0.0))))
+  segmented_control().label(copy::XF_CURVE).items(split(copy::XF_CURVES)).value(props.curve).disabled(Prop::bind(move || !on.get())).size(Size::Small).on_change(move |i: &u32| cx.emit(CrossfadeSettingEvent::Curve(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(crossfade_setting().seconds(6.0).on_enable(move |v: &bool| said.set(format!("on {v}").into())))'
+checks = ["press label:@XF_LABEL", "shows text:said:on true"]
+demo = '''
+<CrossfadeSetting checked seconds={6} />
+<CrossfadeSetting seconds={3} curve={1} variant="steps" />
+'''
+
+[[component]]
+number = "1377"
+name = "EqualizerPresets"
+doc = "listening presets for the equalizer: the presets to pick from, the chosen preset's curve as bars, and a key to save your own."
+props = [
+  "presets: Vec<SharedString> # The presets.",
+  "curves: Vec<Vec<f64>> # Each preset's gain per band, in dB.",
+  "value: u32 # The preset in use.",
+  "variant: EqualizerPresetsVariant # List or card presets.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Choose(u32) preset # A preset was chosen.", "Save # Save was pressed."]
+body = '''
+let at = signal(props.value.get_untracked());
+let curve = dynamic(move || { let k = at.get() as usize; sparkline().label(props.presets.with(|p| p.get(k).cloned().unwrap_or_default())).values(props.curves.with(|c| c.get(k).cloned().unwrap_or_default())).unit(copy::EP_DB).variant(SparklineVariant::Bars).size(Size::Large).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  radio_group().label(copy::EP_LABEL).items(props.presets).value(Prop::bind(move || at.get())).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { EqualizerPresetsVariant::List => RadioGroupVariant::List, EqualizerPresetsVariant::Card => RadioGroupVariant::Card }))
+    .on_change(move |i: &u32| { at.set(*i); cx.emit(EqualizerPresetsEvent::Choose(*i)) })
+  curve
+  button().label(copy::EP_SAVE).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(EqualizerPresetsEvent::Save))
+'''
+probe = 'scroll().h(px(1600.0)).child(equalizer_presets().presets(vec!["Flat".into(), "Bass".into()]).curves(vec![vec![0.0, 0.0], vec![6.0, 0.0]]).on_choose(move |i: &u32| said.set(format!("preset {i}").into())))'
+checks = ["press text:BASS", "shows text:said:preset 1"]
+demo = '''
+<EqualizerPresets presets={sample.eq_presets} curves={sample.preset_curves} value={1} />
+<EqualizerPresets presets={sample.eq_presets} curves={sample.preset_curves} variant="card" />
+'''
+
+[[component]]
+number = "1378"
+name = "OutputDevicePicker"
+doc = "where the sound comes out: the devices with their kind, a dot for the one connected, and that device's volume."
+props = [
+  "devices: Vec<SharedString> # The output devices.",
+  "kinds: Vec<SharedString> # Each device's kind.",
+  "value: u32 # The device in use.",
+  "volume: f64 # The device's volume, 0 to 1.",
+  "variant: OutputDevicePickerVariant # Bar or meter volume.",
+]
+variants = ["Bar # A bar.", "Meter # A meter."]
+events = ["Choose(u32) device # Another device was chosen.", "Volume(f64) level # The volume moved."]
+body = '''
+let at = signal(props.value.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    status_dot().label(Prop::bind(move || props.devices.with(|d| d.get(at.get() as usize).cloned().unwrap_or_default()))).variant(StatusDotVariant::Online).size(Size::Small)
+    text().variant(TextVariant::Muted).text(copy::OD_CONNECTED)
+  radio_group().label(copy::OD_LABEL).items(props.devices).hints(props.kinds).value(Prop::bind(move || at.get())).variant(RadioGroupVariant::List).size(Size::Small)
+    .on_change(move |i: &u32| { at.set(*i); cx.emit(OutputDevicePickerEvent::Choose(*i)) })
+  volume_control().label(copy::OD_VOLUME).value(props.volume).mute(copy::OD_MUTE).unmute(copy::OD_UNMUTE)
+    .variant(Prop::bind(move || match props.variant.get() { OutputDevicePickerVariant::Bar => VolumeControlVariant::Bar, OutputDevicePickerVariant::Meter => VolumeControlVariant::Meter }))
+    .on_change(move |v: &f64| cx.emit(OutputDevicePickerEvent::Volume(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(output_device_picker().devices(vec!["Speakers".into(), "Studio Monitors".into()]).kinds(vec!["Built in".into(), "USB".into()]).volume(0.5).on_choose(move |i: &u32| said.set(format!("device {i}").into())))'
+checks = ["press text:STUDIO MONITORS", "shows text:said:device 1"]
+demo = '''
+<OutputDevicePicker devices={sample.output_devices} kinds={sample.output_kinds} value={1} volume={0.6} />
+<OutputDevicePicker devices={sample.output_devices} kinds={sample.output_kinds} volume={0.3} variant="meter" />
+'''
+
+[[component]]
+number = "1379"
+name = "SleepTimer"
+doc = "stopping playback after a while: the times to pick, a ring for the time left, the minutes left, and a key to cancel."
+props = [
+  "left: f64 # The minutes left; 0 when no timer runs.",
+  "total: f64 # The minutes the timer was set for.",
+  "variant: SleepTimerVariant # Tick or segment ring.",
+]
+variants = ["Ticks # A tick ring.", "Segments # A segment ring."]
+events = ["Set(u32) minutes # A time was chosen.", "Cancel # Cancel was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let share = move || if props.total.get() > 0.0 { props.left.get() / props.total.get() } else { 0.0 };
+const MINUTES: [u32; 4] = [15, 30, 45, 60];
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::ST_PICK).items(split(copy::ST_TIMES)).size(Size::Small).on_change(move |i: &u32| cx.emit(SleepTimerEvent::Set(MINUTES.get(*i as usize).copied().unwrap_or(0))))
+  stack().variant(StackVariant::Row)
+    progress_ring().label(copy::ST_RING).value(Prop::bind(share)).format(copy::ST_PERCENT).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { SleepTimerVariant::Ticks => ProgressRingVariant::Ticks, SleepTimerVariant::Segments => ProgressRingVariant::Segments }))
+    text().variant(TextVariant::Body).text(Prop::bind(move || SharedString::from(copy::ST_LEFT.replace("{n}", &format!("{:.0}", props.left.get())))))
+  button().label(copy::ST_CANCEL).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(SleepTimerEvent::Cancel))
+'''
+probe = 'scroll().h(px(1600.0)).child(sleep_timer().left(12.0).total(30.0).on_set(move |m: &u32| said.set(format!("set {m}").into())))'
+checks = ["shows text:/12/", "press text:@^ST_TIMES#2", "shows text:said:set 45"]
+demo = '''
+<SleepTimer left={12} total={30} />
+<SleepTimer left={44} total={60} variant="segments" />
+'''
+
+[[component]]
+number = "1380"
+name = "ExportDialog"
+doc = "a dialog to bounce the song to a file: the file name, the format, the bit depth, and export and cancel keys."
+props = [
+  "open: bool # Shown.",
+  "name: SharedString # The file name to start from.",
+  "formats: Vec<SharedString> # The file formats.",
+  "depths: Vec<SharedString> # The bit depths.",
+  "variant: ExportDialogVariant # List or card formats.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Export(String, u32, u32) name, format, depth # Export was pressed.", "Cancel # The dialog was closed."]
+body = '''
+let file = signal(props.name.get_untracked().to_string());
+let format = signal(0u32);
+let depth = signal(0u32);
+'''
+tree = '''
+dialog().open(props.open).title(copy::EX_TITLE).size(Size::Small).on_close(move || cx.emit(ExportDialogEvent::Cancel))
+  text_field().label(copy::EX_NAME).value(props.name).placeholder(copy::EX_NAME_HINT).size(Size::Small).on_change(move |v: &String| file.set(v.clone()))
+  radio_group().label(copy::EX_FORMAT).items(props.formats).value(Prop::bind(move || format.get())).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ExportDialogVariant::List => RadioGroupVariant::List, ExportDialogVariant::Card => RadioGroupVariant::Card }))
+    .on_change(move |i: &u32| format.set(*i))
+  segmented_control().label(copy::EX_DEPTH).items(props.depths).value(Prop::bind(move || depth.get())).size(Size::Small).on_change(move |i: &u32| depth.set(*i))
+  stack().variant(StackVariant::Row)
+    button().label(copy::EX_CANCEL).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(ExportDialogEvent::Cancel))
+    button().label(copy::EX_GO).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ExportDialogEvent::Export(file.get(), format.get(), depth.get())))
+'''
+probe = 'export_dialog().open(true).name("night-drive").formats(vec!["WAV".into(), "FLAC".into()]).depths(vec!["16 bit".into(), "24 bit".into()]).on_export(move |e: &ely_audio::ExportDialogEvent| { if let ely_audio::ExportDialogEvent::Export(n, f, d) = e { said.set(format!("export {n} {f} {d}").into()) } })'
+checks = ["press text:FLAC", "press text:@^EX_GO", "shows text:said:export night-drive 1 0"]
+demo = '''
+const open = signal(false);
+return (
+  <View class="gap-4">
+    <Button label={sample.export_open} onPress={() => open.set(true)} />
+    <ExportDialog open={open()} name="night-drive-master" formats={sample.export_formats} depths={sample.bit_depths} onExport={() => open.set(false)} onCancel={() => open.set(false)} />
+  </View>
+);
+'''
+
+[[component]]
+number = "1381"
+name = "StemExport"
+doc = "exporting each part of the song as its own file: the stems to include, the format, the progress, and the export key."
+props = [
+  "stems: Vec<SharedString> # The stems.",
+  "chosen: Vec<SharedString> # The stems to export.",
+  "formats: Vec<SharedString> # The file formats.",
+  "progress: f64 # The export so far, 0 to 1.",
+  "loading: bool # An export runs.",
+  "variant: StemExportVariant # List or card stems.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Change(Vec<String>) stems # The stems chosen changed.", "Export(u32) format # Export was pressed."]
+body = '''
+let format = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  checkbox_group().label(copy::SX_STEMS).items(props.stems).value(props.chosen).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { StemExportVariant::List => CheckboxGroupVariant::List, StemExportVariant::Card => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| cx.emit(StemExportEvent::Change(v.clone())))
+  segmented_control().label(copy::SX_FORMAT).items(props.formats).value(Prop::bind(move || format.get())).size(Size::Small).on_change(move |i: &u32| format.set(*i))
+  progress_bar().label(copy::SX_PROGRESS).value(props.progress).format(copy::SX_PERCENT).variant(ProgressBarVariant::Cells).size(Size::Small)
+  loading_button().label(copy::SX_GO).loading(props.loading).variant(LoadingButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(StemExportEvent::Export(format.get())))
+'''
+probe = 'scroll().h(px(1600.0)).child(stem_export().stems(vec!["Drums".into(), "Bass".into()]).chosen(vec!["Drums".into()]).formats(vec!["WAV".into(), "FLAC".into()]).on_export(move |f: &u32| said.set(format!("export {f}").into())))'
+checks = ["press text:FLAC", "press text:@^SX_GO", "shows text:said:export 1"]
+demo = '''
+<StemExport stems={sample.stems} chosen={sample.stems} formats={sample.export_formats} progress={0} />
+<StemExport stems={sample.stems} chosen={sample.stems_chosen} formats={sample.export_formats} progress={0.6} loading variant="card" />
+'''
+
+[[component]]
+number = "1382"
+name = "MasteringChain"
+doc = "the final steps on the master: the chain from EQ to limiter with what each does, the loudness readings, and a key to compare with the unmastered mix."
+props = [
+  "stages: Vec<SharedString> # The chain's stages in order.",
+  "notes: Vec<SharedString> # What each stage does.",
+  "current: u32 # The stage open.",
+  "readings: Vec<SharedString> # Integrated loudness, true peak and range, as shown.",
+  "pressed: bool # Comparing with the unmastered mix.",
+  "variant: MasteringChainVariant # Column or row chain.",
+]
+variants = ["Column # A column.", "Row # A row."]
+events = ["Stage(u32) stage # A stage was opened.", "Compare(bool) on # Compare was switched."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  steps_nav().label(copy::MG_CHAIN).steps(props.stages).descriptions(props.notes).current(props.current).step(copy::MG_STEP).done(copy::MG_DONE)
+    .variant(Prop::bind(move || match props.variant.get() { MasteringChainVariant::Column => StepsNavVariant::Column, MasteringChainVariant::Row => StepsNavVariant::Row }))
+    .on_change(move |i: &u32| cx.emit(MasteringChainEvent::Stage(*i)))
+  kpi_strip().label(copy::MG_LOUDNESS).items(split(copy::MG_TERMS)).values(props.readings).variant(KpiStripVariant::Ink)
+  toggle_button().label(copy::MG_COMPARE).pressed(props.pressed).variant(ToggleButtonVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(MasteringChainEvent::Compare(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(mastering_chain().stages(vec!["EQ".into(), "Limiter".into()]).notes(vec!["Tone".into(), "Level".into()]).current(1).readings(vec!["-14 LUFS".into(), "-1 dBTP".into(), "6 LU".into()]).on_compare(move |v: &bool| said.set(format!("ab {v}").into())))'
+checks = ["shows text:-14 LUFS", "press text:@^MG_COMPARE", "shows text:said:ab true"]
+demo = '''
+<MasteringChain stages={sample.master_stages} notes={sample.master_notes} current={2} readings={sample.master_readings} />
+<MasteringChain stages={sample.master_stages} notes={sample.master_notes} current={3} readings={sample.master_readings} pressed variant="row" />
+'''
+
+[[component]]
+number = "1383"
+name = "MetadataEditor"
+doc = "a track's tags as a form: title, artist, album, ISRC code, the genre, and a key to save them."
+props = [
+  "values: Vec<SharedString> # The title, artist, album and ISRC.",
+  "genres: Vec<SharedString> # The genres.",
+  "genre: u32 # The genre set.",
+  "invalid: bool # The last save failed.",
+  "variant: MetadataEditorVariant # Sheet or bare form.",
+]
+variants = ["Sheet # A sheet.", "Bare # No frame."]
+events = ["Save(Vec<String>, u32) values, genre # Save was pressed."]
+body = '''
+let fields = signal(props.values.get_untracked().iter().map(|s| s.to_string()).collect::<Vec<_>>());
+let genre = signal(props.genre.get_untracked());
+let edit = move |i: usize, v: String| fields.update(|f| { if f.len() <= i { f.resize(i + 1, String::new()) } f[i] = v });
+let start = move |i: usize| props.values.with(|v| v.get(i).cloned().unwrap_or_default());
+'''
+tree = '''
+form().title(copy::MD_TITLE).submit(copy::MD_SAVE).message(Prop::bind(move || SharedString::from(if props.invalid.get() { copy::MD_FAILED } else { copy::MD_NOTE }))).invalid(props.invalid)
+  .variant(Prop::bind(move || match props.variant.get() { MetadataEditorVariant::Sheet => FormVariant::Sheet, MetadataEditorVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(MetadataEditorEvent::Save(fields.get(), genre.get())))
+  text_field().label(copy::MD_TRACK).value(Prop::bind(move || start(0))).size(Size::Small).on_change(move |v: &String| edit(0, v.clone()))
+  text_field().label(copy::MD_ARTIST).value(Prop::bind(move || start(1))).size(Size::Small).on_change(move |v: &String| edit(1, v.clone()))
+  text_field().label(copy::MD_ALBUM).value(Prop::bind(move || start(2))).size(Size::Small).on_change(move |v: &String| edit(2, v.clone()))
+  text_field().label(copy::MD_ISRC).value(Prop::bind(move || start(3))).size(Size::Small).on_change(move |v: &String| edit(3, v.clone()))
+  segmented_control().label(copy::MD_GENRE).items(props.genres).value(Prop::bind(move || genre.get())).size(Size::Small).on_change(move |i: &u32| genre.set(*i))
+'''
+probe = 'scroll().h(px(1600.0)).child(metadata_editor().values(vec!["Night Drive".into(), "Halden".into()]).genres(vec!["Pop".into(), "Ambient".into()]).on_save(move |e: &ely_audio::MetadataEditorEvent| { let ely_audio::MetadataEditorEvent::Save(v, g) = e; said.set(format!("save {} {g}", v.len()).into()) }))'
+checks = ["press text:AMBIENT", "press text:@^MD_SAVE", "shows text:said:save 2 1"]
+demo = '''
+<MetadataEditor values={sample.track_tags} genres={sample.genres} genre={2} />
+<MetadataEditor values={sample.track_tags} genres={sample.genres} invalid variant="bare" />
+'''
+
+[[component]]
+number = "1384"
+name = "CoverArtUpload"
+doc = "a release's cover art: the picture frame to upload or replace it, the upload progress, and the size and format stores ask for."
+props = [
+  "src: SharedString # The cover; empty when none.",
+  "progress: Option<f64> # The share uploaded, 0 to 1; none when nothing uploads.",
+  "specs: Vec<SharedString> # The size, format and colour space asked for.",
+  "variant: CoverArtUploadVariant # Square or wide frame.",
+]
+variants = ["Square # A square frame.", "Wide # A wide frame."]
+events = ["Choose # Upload or replace was pressed.", "Remove # Remove was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  image_uploader().label(copy::CA_LABEL).src(props.src).progress(props.progress).labels(split(copy::CA_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { CoverArtUploadVariant::Square => ImageUploaderVariant::Square, CoverArtUploadVariant::Wide => ImageUploaderVariant::Wide }))
+    .on_choose(move || cx.emit(CoverArtUploadEvent::Choose))
+    .on_remove(move || cx.emit(CoverArtUploadEvent::Remove))
+  description_list().title(copy::CA_SPECS).terms(split(copy::CA_TERMS)).details(props.specs).variant(DescriptionListVariant::Rows)
+'''
+probe = 'scroll().h(px(1600.0)).child(cover_art_upload().specs(vec!["3000 × 3000 px".into(), "JPG or PNG".into(), "RGB".into()]))'
+checks = ["shows text:3000 × 3000 px"]
+demo = '''
+<CoverArtUpload src={sample.cover} specs={sample.cover_specs} />
+<CoverArtUpload src="" progress={0.4} specs={sample.cover_specs} variant="wide" />
+'''
+
+[[component]]
+number = "1385"
+name = "ReleaseScheduler"
+doc = "planning a release: the release date, the stores to send it to, a countdown to the day, and a key to schedule it."
+props = [
+  "date: SharedString # The release date, 2026-12-09.",
+  "stores: Vec<SharedString> # The stores.",
+  "chosen: Vec<SharedString> # The stores chosen.",
+  "target: f64 # The release moment in ms since the Unix epoch.",
+  "variant: ReleaseSchedulerVariant # Segment or inline countdown.",
+]
+variants = ["Segments # Segments.", "Inline # One line."]
+events = ["Date(String) date # The date changed.", "Stores(Vec<String>) stores # The stores chosen changed.", "Schedule # Schedule was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  date_picker().label(copy::RL_DATE).value(props.date).keys(split(copy::RL_KEYS)).weekdays(split(copy::RL_WEEKDAYS)).months(split(copy::RL_MONTHS)).variant(DatePickerVariant::Single).size(Size::Small)
+    .on_change(move |v: &String| cx.emit(ReleaseSchedulerEvent::Date(v.clone())))
+  checkbox_group().label(copy::RL_STORES).items(props.stores).value(props.chosen).variant(CheckboxGroupVariant::List).size(Size::Small)
+    .on_change(move |v: &Vec<String>| cx.emit(ReleaseSchedulerEvent::Stores(v.clone())))
+  countdown().label(copy::RL_COUNTDOWN).target(props.target).units(split(copy::RL_UNITS)).done(copy::RL_OUT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ReleaseSchedulerVariant::Segments => CountdownVariant::Segments, ReleaseSchedulerVariant::Inline => CountdownVariant::Inline }))
+  button().label(copy::RL_GO).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ReleaseSchedulerEvent::Schedule))
+'''
+probe = 'scroll().h(px(1600.0)).child(release_scheduler().date("2026-12-18").stores(vec!["Spotify".into(), "Bandcamp".into()]).on_schedule(move || said.set("schedule".into())))'
+checks = ["press text:@^RL_GO", "shows text:said:schedule"]
+demo = '''
+<ReleaseScheduler date="2027-01-15" stores={sample.stores} chosen={sample.stores} target={sample.release_at} />
+<ReleaseScheduler date="2027-02-02" stores={sample.stores} chosen={sample.stores_chosen} target={sample.release_at} variant="inline" />
+'''
+
+[[component]]
+number = "1386"
+name = "StreamingStats"
+doc = "how a release streams: the total with its change and trend, streams per day as a line, and the top countries as a table."
+props = [
+  "total: SharedString # The streams, as shown.",
+  "delta: SharedString # The change, signed.",
+  "trend: Vec<f32> # Recent weekly totals, oldest first.",
+  "days: Vec<SharedString> # The day names along the axis.",
+  "daily: Vec<f64> # Streams per day.",
+  "countries: Vec<Vec<SharedString>> # Rows: country, streams, share.",
+  "variant: StreamingStatsVariant # Plate or ink card.",
+]
+variants = ["Plate # A plate.", "Ink # Ink."]
+events = ["Select(u32) country # A country row was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stat_card().label(copy::SR_TOTAL).value(props.total).delta(props.delta).up(copy::SR_UP).down(copy::SR_DOWN).period(copy::SR_PERIOD).trend(props.trend)
+    .variant(Prop::bind(move || match props.variant.get() { StreamingStatsVariant::Plate => StatCardVariant::Plate, StreamingStatsVariant::Ink => StatCardVariant::Ink }))
+  line_chart().label(copy::SR_DAILY).series(split(copy::SR_SERIES)).values(Prop::bind(move || vec![props.daily.get()])).ticks(props.days).unit(copy::SR_UNIT).variant(LineChartVariant::Area)
+  data_table().columns(split(copy::SR_COLUMNS)).rows(props.countries).label(copy::SR_TABLE).empty(copy::SR_EMPTY).sort(copy::SR_SORT).variant(DataTableVariant::Ledger).size(Size::Small)
+    .on_select(move |i: &u32| cx.emit(StreamingStatsEvent::Select(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(streaming_stats().total("184K").delta("+12%").days(vec!["Mon".into(), "Tue".into()]).daily(vec![4100.0, 5200.0]).countries(vec![vec!["Norway".into(), "41K".into(), "22%".into()]]).on_select(move |i: &u32| said.set(format!("row {i}").into())))'
+checks = ["shows text:184K", "press text:Norway", "shows text:said:row 0"]
+demo = '''
+<StreamingStats total="184K" delta="+12%" trend={sample.weekly_streams} days={sample.week_days} daily={sample.daily_streams} countries={sample.top_countries} />
+<StreamingStats total="2.1M" delta="-3%" trend={sample.weekly_streams} days={sample.week_days} daily={sample.daily_streams} countries={sample.top_countries} variant="ink" />
+'''

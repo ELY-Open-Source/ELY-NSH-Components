@@ -67,6 +67,7 @@
 - A60 T50：SaaS 后台 1045–1158 全部由 `compose/saas/*.toml` 生成（ely-saas crate）。同一 crate 内文案前缀必须唯一：PromoCodeRedeem 用 PO、PaymentMethodCard 用 PY、SeatUsage 用 SQ。含占位的文案（CB_LASTS、PO_REMOVE、LO_SAMPLE、CH_READOUT、FR_CARD、PM_CELL、SM_REVOKE）在 checks 里写渲染后的字面量或 `/…/` 正则；正则不用 ``，生成的 Rust 字符串会报未知转义，改用 `[^0-9]`。NpsSurvey 原有多个根节点，包进一个 stack。EmailTemplateEditor 的 copy_button 用 `CopyButtonVariant::Quiet`（无 Inline）。相似度 1.00 的两对改结构：TopEntitiesTable 改为 panel + 切换范围的 dropdown_menu + data_table + 分组 bar_chart；SupportInbox 改为 conversation_list（主题、更新时间、“请求人 · 优先级”预览，优先级 ≥ 2 未读、= 3 标记）；复核 0 对 > 0.8。OA_COMPLETE、OA_CURRENT、OA_UPCOMING 是填进 OA_STEP `{state}` 的值，本身不含占位。
 - A61 T51：开发者工具 1159–1272 全部由 `compose/devtools/*.toml` 生成（ely-devtools crate），分 repo、ci、observe、api、cloud、ide 六个文件。事件参数名避开 Rust 关键字（SchemaExplorer 用 `index`）。terminal_view 在 lines 变化时不换行，TerminalTabs 的控制台放进 `dynamic` 按标签重建。`nth` 计数所有同文本视图（含不可按的），FlameGraph、ServiceMap 取 nth=2，TestResultsTable 的筛选段取 nth=1。FirewallRules 的示例 CIDR 避开 FW_SOURCE_HINT 的占位文本。CY_COMPLETE、CY_CURRENT、CY_UPCOMING 是填进 CY_STEP `{state}` 的值；GT_MORE_ITEMS 2 项；含占位的文案（GU_TOGGLE、XC_INSTALLS、DF_PER_DAY、RV_VALUES）在 checks 里写渲染后的字面量或正则。状态布尔 props 用 STATE_FLAGS 里的名字：BreakpointList checked、ConnectionManager loading、DebugToolbar halted、ExtensionCard done、LoadBalancerConfig loading、MergeBox invalid、RepoHeader checked、ScaleControl loading。ProfilerTimeline 的 demo 与 probe 用 10 ms 工作预算，不写帧率常量。
 - A62 部署：T51 后 web 主模块 26.2 MB，超过 Cloudflare Workers 单个静态资源 25 MiB 上限，`wrangler deploy` 失败。NSH 只把 TSX 懒加载 chunk 独用的 gate 拆成 side module，且每个 runtime 最多 127 个按需 gate（`crates/nsh-cli/src/web/prune/split.rs` `MAX_LAZY`）。改为：每个领域 crate 自带 `#[native_module("ely/<领域>")]`，在一个块里注册本领域组件（nsh 不拆分，整个领域一个 gate）；`ely-ui` 只注册基础组件、`Themes` 与字体；nsh.json `rust` 列出全部 crate（NSH `docs/dev/rust-modules.md`）；`gallery/pages.ts` 每页 `import()` 自己的 demo；领域 demo 从 `ely/<领域>` 导入；别名模块按主组件所在集合分文件（`ely/aliases-finance.tsx`）。结果：主模块 16.1 MB，每个领域一个约 1.1 MB 的 side module，打开该领域第一页时加载。备选方案（Worker 下发预压缩 wasm）未取：主模块随组件数线性增长，2640 个时约 50 MB。
+- A63 T52：音频与音乐制作 1273–1386 全部由 `compose/audio/*.toml` 生成（ely-audio crate），分 arrange、mixer、instrument、record、effects、player 六个文件；新领域照 docs/compose.md 清单接入（Cargo members 与 workspace 依赖、ely-ui dev-dependency、nsh.json rust）。DescriptionList Cells 的格宽原先按列表 on_layout 宽度写像素，放在行布局里时宽度互相反馈，VcaGroup 永不稳定；改为父宽的 `relative(0.5)`/`relative(1.0)`。TransientShaper 的波形时长改为 `duration` prop，不写死。事件参数名避开 Rust 关键字（FilterSection `kind`、MacroKnobs `index`）。checks 按渲染文字：大写的分段、列表项、按钮用大写字面量或 `@^KEY`；LED 与分段屏读 label；ReferenceTrack 的“Reference”同时是下拉触发键，分段用 `nth=1`。ExportDialog 与 NormalizeDialog 的 demo 原先直接 open，模态挡住画廊主题键，perf 测试失败；改为按钮打开（同 OrderCancelDialog），按钮名用 writer 已给的标题原文（`export_open`、`normalize_open`）。
 
 ## §0 准备
 
@@ -193,7 +194,8 @@
   - 完成：1045–1158 共 114 条，全部生成（ely-saas）；`python tools/gate.py 1045-1158` 门禁通过（2281 TSX/帧测场景）；Rust UI 测试 1161 个全过；相似度 0 对 > 0.8；假设见 A60。
 - [x] T51 开发者工具
   - 完成：1159–1272 共 114 条，全部生成（ely-devtools）；`python tools/gate.py 1159-1272` 门禁通过（2509 TSX/帧测场景）；Rust UI 测试 1275 个全过；相似度 0 对 > 0.8；假设见 A61。
-- [ ] T52 音频/音乐制作
+- [x] T52 音频/音乐制作
+  - 完成：1273–1386 共 114 条，全部生成（ely-audio）；`python tools/gate.py 1273-1386` 门禁通过（2737 TSX/帧测场景）；Rust UI 测试 1389 个全过；相似度 0 对 > 0.8；假设见 A63。
 - [ ] T53 视频/影像
 - [ ] T54 智能家居
 - [ ] T55 汽车/车机

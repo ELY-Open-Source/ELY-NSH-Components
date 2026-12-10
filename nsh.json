@@ -5,6 +5,7 @@
   "build": 1,
   "rust": [
     "crates/ely-ui",
+    "crates/ely-audio",
     "crates/ely-banking",
     "crates/ely-commerce",
     "crates/ely-devtools",

@@ -1,0 +1,627 @@
+# 音频制作 · 效果器 1349–1367
+
+[[component]]
+number = "1349"
+name = "EffectRack"
+doc = "a rack of effects in order: the rack with each effect's width and the space left, and a key to add an effect."
+props = [
+  "effects: Vec<SharedString> # The effects, left to right.",
+  "widths: Vec<u32> # Each effect's width in HP.",
+  "total: u32 # The rack's width in HP.",
+  "variant: EffectRackVariant # Bone or ink rack.",
+]
+variants = ["Bone # A bone rack.", "Ink # An ink rack."]
+events = ["Move(u32, u32) from, to # An effect moved to another slot.", "Add # Add was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::ER_TITLE).index(Prop::bind(move || SharedString::from(props.effects.with(|e| e.len()).to_string()))).variant(HeadingVariant::Section)
+  module_rack().label(copy::ER_RACK).modules(props.effects).values(props.widths).total(props.total).labels(split(copy::ER_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { EffectRackVariant::Bone => ModuleRackVariant::Bone, EffectRackVariant::Ink => ModuleRackVariant::Ink }))
+    .on_move(move |e: &ModuleRackEvent| { let ModuleRackEvent::Move(a, b) = e; cx.emit(EffectRackEvent::Move(*a, *b)) })
+  button().label(copy::ER_ADD).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(EffectRackEvent::Add))
+'''
+probe = 'scroll().h(px(1600.0)).child(effect_rack().effects(vec!["Comp".into(), "Verb".into()]).widths(vec![8, 12]).total(84).on_add(move || said.set("add".into())))'
+checks = ["press text:@^ER_ADD", "shows text:said:add"]
+demo = '''
+<EffectRack effects={sample.rack_effects} widths={sample.rack_widths} total={84} />
+<EffectRack effects={sample.rack_effects} widths={sample.rack_widths} total={104} variant="ink" />
+'''
+
+[[component]]
+number = "1350"
+name = "ReverbPanel"
+doc = "a reverb: the kind of room as cards, room size and decay on a double knob, the pre-delay, and the mix."
+props = [
+  "rooms: Vec<SharedString> # The room kinds.",
+  "room: u32 # The room in use.",
+  "space: f32 # The room size, 0 to 1.",
+  "decay: f32 # The decay, 0 to 1.",
+  "predelay: f64 # The pre-delay in ms, 0 to 250.",
+  "mix: f32 # The mix, 0 dry to 1 wet.",
+  "variant: ReverbPanelVariant # List or card rooms.",
+]
+variants = ["Card # Room cards.", "List # A room list."]
+events = ["Room(u32) room # Another room was chosen.", "Change(u32, f32) ring, value # A ring moved: 0 size, 1 decay.", "Predelay(f64) ms # The pre-delay moved.", "Mix(f32) mix # The mix moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let pre = signal(props.predelay.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  radio_group().label(copy::RV_ROOM).items(props.rooms).value(props.room).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ReverbPanelVariant::Card => RadioGroupVariant::Card, ReverbPanelVariant::List => RadioGroupVariant::List }))
+    .on_change(move |i: &u32| cx.emit(ReverbPanelEvent::Room(*i)))
+  stack().variant(StackVariant::Row)
+    dual_knob().labels(split(copy::RV_RINGS)).outer(props.space).inner(props.decay).size(Size::Small).on_change(move |e: &DualKnobEvent| { let DualKnobEvent::Change(k, v) = e; cx.emit(ReverbPanelEvent::Change(*k, *v)) })
+    knob().label(copy::RV_MIX).value(props.mix).min(0.0).max(1.0).step(0.01).size(Size::Small).on_change(move |v: &f32| cx.emit(ReverbPanelEvent::Mix(*v)))
+  slider().label(copy::RV_PREDELAY).format(copy::RV_MS).value(Prop::bind(move || vec![pre.get()])).range(NumberRange::new(0.0, 250.0, 1.0)).variant(SliderVariant::Bar).size(Size::Small)
+    .on_change(move |v: &Vec<f64>| { let x = v.first().copied().unwrap_or(0.0); pre.set(x); cx.emit(ReverbPanelEvent::Predelay(x)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(reverb_panel().rooms(vec!["Plate".into(), "Hall".into()]).space(0.5).decay(0.4).predelay(20.0).mix(0.3).on_room(move |i: &u32| said.set(format!("room {i}").into())))'
+checks = ["press text:/hall/i", "shows text:said:room 1"]
+demo = '''
+<ReverbPanel rooms={sample.reverb_types} room={1} space={0.6} decay={0.5} predelay={24} mix={0.25} />
+<ReverbPanel rooms={sample.reverb_types} space={0.3} decay={0.8} predelay={60} mix={0.4} variant="list" />
+'''
+
+[[component]]
+number = "1351"
+name = "DelayPanel"
+doc = "an echo: the note length synced to the song or a tapped tempo, the feedback, ping-pong between sides, and the mix."
+props = [
+  "notes: Vec<SharedString> # The note lengths.",
+  "note: u32 # The length in use.",
+  "tempo: f32 # The tempo it syncs to.",
+  "feedback: f32 # The feedback, 0 to 1.",
+  "mix: f32 # The mix, 0 to 1.",
+  "variant: DelayPanelVariant # Rubber or ink tap pad.",
+]
+variants = ["Rubber # A rubber pad.", "Ink # An ink pad."]
+events = ["Note(u32) length # Another length was chosen.", "Tempo(f32) bpm # Taps set a new tempo.", "Change(u32, f32) control, value # A knob moved: 0 feedback, 1 mix.", "PingPong(bool) on # Ping-pong was switched."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::DL_NOTE).items(props.notes).value(props.note).size(Size::Small).on_change(move |i: &u32| cx.emit(DelayPanelEvent::Note(*i)))
+  stack().variant(StackVariant::Row)
+    tempo_tap().label(copy::DL_TAP).value(props.tempo).labels(split(copy::DL_TAP_WORDS)).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { DelayPanelVariant::Rubber => TempoTapVariant::Rubber, DelayPanelVariant::Ink => TempoTapVariant::Ink }))
+      .on_change(move |v: &f32| cx.emit(DelayPanelEvent::Tempo(*v)))
+    stack().variant(StackVariant::Column)
+      knob().label(copy::DL_FEEDBACK).value(props.feedback).min(0.0).max(1.0).step(0.01).size(Size::Small).on_change(move |v: &f32| cx.emit(DelayPanelEvent::Change(0, *v)))
+      knob().label(copy::DL_MIX).value(props.mix).min(0.0).max(1.0).step(0.01).size(Size::Small).on_change(move |v: &f32| cx.emit(DelayPanelEvent::Change(1, *v)))
+  toggle_button().label(copy::DL_PINGPONG).variant(ToggleButtonVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(DelayPanelEvent::PingPong(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(delay_panel().notes(vec!["1/4".into(), "1/8".into()]).tempo(120.0).feedback(0.4).mix(0.3).on_ping_pong(move |v: &bool| said.set(format!("pp {v}").into())))'
+checks = ["press text:@^DL_PINGPONG", "shows text:said:pp true"]
+demo = '''
+<DelayPanel notes={sample.delay_notes} note={2} tempo={124} feedback={0.45} mix={0.3} />
+<DelayPanel notes={sample.delay_notes} tempo={90} feedback={0.7} mix={0.5} variant="ink" />
+'''
+
+[[component]]
+number = "1352"
+name = "CompressorPanel"
+doc = "a compressor: the in to out curve with its knee, threshold and ratio knobs, attack and release on a double knob, and the gain it takes off."
+props = [
+  "points: Vec<f64> # The transfer curve as x, y pairs, 0 to 1.",
+  "threshold: f32 # The threshold in dB, -60 to 0.",
+  "ratio: f32 # The ratio, 1 to 20.",
+  "times: Vec<f32> # Attack and release, 0 to 1 of their range.",
+  "reduction: f32 # The gain taken off, 0 to 1 of 24 dB.",
+  "variant: CompressorPanelVariant # Grid or dot plot.",
+]
+variants = ["Grid # A grid plot.", "Dots # A dot plot."]
+events = ["Curve(Vec<f64>) points # The curve was drawn.", "Change(u32, f32) control, value # A knob moved: 0 threshold, 1 ratio, 2 attack, 3 release."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let time = move |i: usize| props.times.with(|t| t.get(i).copied().unwrap_or(0.0));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  curve_editor().label(copy::CP_CURVE).points(props.points).presets(split(copy::CP_PRESETS)).labels(split(copy::CP_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { CompressorPanelVariant::Grid => CurveEditorVariant::Grid, CompressorPanelVariant::Dots => CurveEditorVariant::Dots }))
+    .on_change(move |p: &Vec<f64>| cx.emit(CompressorPanelEvent::Curve(p.clone())))
+  stack().variant(StackVariant::Row)
+    knob().label(copy::CP_THRESHOLD).value(props.threshold).min(-60.0).max(0.0).step(0.5).size(Size::Small).on_change(move |v: &f32| cx.emit(CompressorPanelEvent::Change(0, *v)))
+    knob().label(copy::CP_RATIO).value(props.ratio).min(1.0).max(20.0).step(0.1).size(Size::Small).on_change(move |v: &f32| cx.emit(CompressorPanelEvent::Change(1, *v)))
+    dual_knob().labels(split(copy::CP_TIMES)).outer(Prop::bind(move || time(0))).inner(Prop::bind(move || time(1))).size(Size::Small)
+      .on_change(move |e: &DualKnobEvent| { let DualKnobEvent::Change(k, v) = e; cx.emit(CompressorPanelEvent::Change(2 + *k, *v)) })
+  led_bar().label(copy::CP_GR).value(props.reduction).readout(copy::CP_GR_READOUT).segments(12).variant(LedBarVariant::Block).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(compressor_panel().points(vec![0.0, 0.0, 0.6, 0.6, 1.0, 0.75]).threshold(-18.0).ratio(4.0).times(vec![0.2, 0.5]).reduction(0.25))'
+checks = ["shows label:@CP_THRESHOLD"]
+demo = '''
+<CompressorPanel points={[0, 0, 0.6, 0.6, 1, 0.75]} threshold={-18} ratio={4} times={[0.2, 0.5]} reduction={0.25} />
+<CompressorPanel points={[0, 0, 0.4, 0.4, 1, 0.5]} threshold={-30} ratio={10} times={[0.05, 0.3]} reduction={0.6} variant="dots" />
+'''
+
+[[component]]
+number = "1353"
+name = "LimiterPanel"
+doc = "a limiter: the output ceiling on a fader and as a big figure, the input and output peaks, and true-peak detection."
+props = [
+  "ceiling: f32 # The ceiling in dBFS, -12 to 0.",
+  "levels: Vec<f32> # The input and output peaks in dBFS.",
+  "checked: bool # True-peak detection is on.",
+  "variant: LimiterPanelVariant # LED or LCD figure.",
+]
+variants = ["Led # An LED figure.", "Lcd # An LCD figure."]
+events = ["Ceiling(f32) dbfs # The ceiling moved.", "TruePeak(bool) on # True peak was switched."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let top = signal(props.ceiling.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  fader().label(copy::LI_CEILING).value(Prop::bind(move || top.get())).min(-12.0).max(0.0).step(0.1).size(Size::Small).on_change(move |v: &f32| { top.set(*v); cx.emit(LimiterPanelEvent::Ceiling(*v)) })
+  stack().variant(StackVariant::Column)
+    segment_display().label(copy::LI_FIGURE).value(Prop::bind(move || SharedString::from(format!("{:.1}", top.get())))).unit(copy::LI_UNIT).places(5).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { LimiterPanelVariant::Led => SegmentDisplayVariant::Led, LimiterPanelVariant::Lcd => SegmentDisplayVariant::Lcd }))
+    peak_meter().label(copy::LI_PEAKS).channels(split(copy::LI_SIDES)).values(props.levels).labels(split(copy::LI_PEAK_WORDS)).variant(PeakMeterVariant::Zones).size(Size::Small)
+    switch().label(copy::LI_TRUE_PEAK).hint(copy::LI_TRUE_PEAK_HINT).on(copy::LI_ON).off(copy::LI_OFF).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(LimiterPanelEvent::TruePeak(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(limiter_panel().ceiling(-1.0).levels(vec![-3.0, -1.0]).on_true_peak(move |v: &bool| said.set(format!("tp {v}").into())))'
+checks = ["shows label:/-1.0/", "press label:@LI_TRUE_PEAK", "shows text:said:tp true"]
+demo = '''
+<LimiterPanel ceiling={-1} levels={[-2.4, -1]} checked />
+<LimiterPanel ceiling={-0.3} levels={[0.8, -0.3]} variant="lcd" />
+'''
+
+[[component]]
+number = "1354"
+name = "GatePanel"
+doc = "a noise gate: the signal on a scope, the threshold that opens it, a lamp lit while it is open, and how far it closes."
+props = [
+  "samples: Vec<f32> # One period of the signal, -1 to 1.",
+  "threshold: f64 # The threshold in dB, -80 to 0.",
+  "open: bool # The gate is open.",
+  "range: f32 # How far it closes in dB, 0 to 80.",
+  "variant: GatePanelVariant # Inverse or outline scope.",
+]
+variants = ["Inverse # An inverse scope.", "Outline # An outlined scope."]
+events = ["Threshold(f64) db # The threshold moved.", "Range(f32) db # The range moved."]
+body = ""
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    oscilloscope().label(copy::GA_SCOPE).samples(props.samples).rate(0.0).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { GatePanelVariant::Inverse => OscilloscopeVariant::Inverse, GatePanelVariant::Outline => OscilloscopeVariant::Outline }))
+    led_indicator().label(copy::GA_STATE).lit(props.open).on(copy::GA_OPEN).off(copy::GA_SHUT).variant(LedIndicatorVariant::Signal).size(Size::Small)
+  slider().label(copy::GA_THRESHOLD).format(copy::GA_DB).value(Prop::bind(move || vec![props.threshold.get()])).range(NumberRange::new(-80.0, 0.0, 0.5)).variant(SliderVariant::Bar).size(Size::Small)
+    .on_change(move |v: &Vec<f64>| cx.emit(GatePanelEvent::Threshold(v.first().copied().unwrap_or(0.0))))
+  knob().label(copy::GA_RANGE).value(props.range).min(0.0).max(80.0).step(1.0).size(Size::Small).on_change(move |v: &f32| cx.emit(GatePanelEvent::Range(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(gate_panel().samples(vec![0.0, 0.5, -0.5]).threshold(-40.0).open(true).range(40.0))'
+checks = ["shows label:@GA_STATE @GA_OPEN"]
+demo = '''
+<GatePanel samples={sample.kick_wave} threshold={-38} open range={40} />
+<GatePanel samples={sample.kick_wave} threshold={-52} range={18} variant="outline" />
+'''
+
+[[component]]
+number = "1355"
+name = "DeesserPanel"
+doc = "a de-esser: the spectrum where the hiss sits, the frequency it listens at, how much it cuts, and a key to hear only what it cuts."
+props = [
+  "spectrum: Vec<f32> # The spectrum, 0 to 1, low to high.",
+  "frequency: f64 # The listen frequency in Hz, 2000 to 12000.",
+  "amount: f32 # The cut, 0 to 1.",
+  "pressed: bool # Listening to the cut only.",
+  "variant: DeesserPanelVariant # Inverse or outline screen.",
+]
+variants = ["Inverse # An inverse screen.", "Outline # An outlined screen."]
+events = ["Frequency(f64) hz # The frequency moved.", "Amount(f32) amount # The amount moved.", "Listen(bool) on # Listen was switched."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  spectrum_analyzer().label(copy::DE_SPECTRUM).values(props.spectrum).bands(split(copy::DE_BANDS)).modes(split(copy::DE_MODES)).labels(split(copy::DE_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { DeesserPanelVariant::Inverse => SpectrumAnalyzerVariant::Inverse, DeesserPanelVariant::Outline => SpectrumAnalyzerVariant::Outline }))
+  slider().label(copy::DE_FREQUENCY).format(copy::DE_HZ).value(Prop::bind(move || vec![props.frequency.get()])).range(NumberRange::new(2000.0, 12000.0, 50.0)).variant(SliderVariant::Bar).size(Size::Small)
+    .on_change(move |v: &Vec<f64>| cx.emit(DeesserPanelEvent::Frequency(v.first().copied().unwrap_or(6000.0))))
+  stack().variant(StackVariant::Row)
+    knob().label(copy::DE_AMOUNT).value(props.amount).min(0.0).max(1.0).step(0.01).size(Size::Small).on_change(move |v: &f32| cx.emit(DeesserPanelEvent::Amount(*v)))
+    toggle_button().label(copy::DE_LISTEN).pressed(props.pressed).variant(ToggleButtonVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(DeesserPanelEvent::Listen(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(deesser_panel().spectrum(vec![0.2, 0.4, 0.8]).frequency(6500.0).amount(0.4).on_listen(move |v: &bool| said.set(format!("listen {v}").into())))'
+checks = ["press text:@^DE_LISTEN", "shows text:said:listen true"]
+demo = '''
+<DeesserPanel spectrum={sample.vocal_spectrum} frequency={6500} amount={0.4} />
+<DeesserPanel spectrum={sample.vocal_spectrum} frequency={8200} amount={0.7} pressed variant="outline" />
+'''
+
+[[component]]
+number = "1356"
+name = "SaturationPanel"
+doc = "saturation: the kind of warmth as a list, the drive on a knob and as a figure, and the wave's shape once it is driven."
+props = [
+  "kinds: Vec<SharedString> # The saturation kinds.",
+  "kind: u32 # The kind in use.",
+  "drive: f32 # The drive in dB, 0 to 24.",
+  "samples: Vec<f32> # One period of the driven wave, -1 to 1.",
+  "variant: SaturationPanelVariant # LCD or frame figure.",
+]
+variants = ["Lcd # An LCD figure.", "Frame # A framed figure."]
+events = ["Kind(u32) kind # Another kind was chosen.", "Drive(f32) db # The drive moved."]
+body = '''
+let drive = signal(props.drive.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  radio_group().label(copy::SA_KIND).items(props.kinds).value(props.kind).variant(RadioGroupVariant::List).size(Size::Small).on_change(move |i: &u32| cx.emit(SaturationPanelEvent::Kind(*i)))
+  stack().variant(StackVariant::Column)
+    knob().label(copy::SA_DRIVE).value(Prop::bind(move || drive.get())).min(0.0).max(24.0).step(0.1).on_change(move |v: &f32| { drive.set(*v); cx.emit(SaturationPanelEvent::Drive(*v)) })
+    mono_readout().label(copy::SA_FIGURE).value(Prop::bind(move || SharedString::from(format!("{:.1}", drive.get())))).unit(copy::SA_UNIT).places(4).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { SaturationPanelVariant::Lcd => MonoReadoutVariant::Lcd, SaturationPanelVariant::Frame => MonoReadoutVariant::Frame }))
+  oscilloscope().label(copy::SA_SHAPE).samples(props.samples).rate(0.0).variant(OscilloscopeVariant::Outline).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(saturation_panel().kinds(vec!["Tape".into(), "Tube".into()]).drive(6.0).samples(vec![0.0, 0.9, -0.9]).on_kind(move |i: &u32| said.set(format!("kind {i}").into())))'
+checks = ["shows text:6.0", "press text:/tube/i", "shows text:said:kind 1"]
+demo = '''
+<SaturationPanel kinds={sample.saturation_kinds} drive={6} samples={sample.soft_clip} />
+<SaturationPanel kinds={sample.saturation_kinds} kind={2} drive={18} samples={sample.hard_clip} variant="frame" />
+'''
+
+[[component]]
+number = "1357"
+name = "ChorusPanel"
+doc = "a chorus: the wobble's shape, rate and depth, the number of voices, and the mix."
+props = [
+  "shape: u32 # The wobble shape.",
+  "motion: Vec<f32> # The rate in Hz and the depth, 0 to 1.",
+  "voices: u32 # The voice count chosen.",
+  "mix: f32 # The mix, 0 to 1.",
+  "variant: ChorusPanelVariant # Inverse or outline screen.",
+]
+variants = ["Inverse # An inverse screen.", "Outline # An outlined screen."]
+events = ["Shape(u32) shape # Another shape was chosen.", "Rate(f32) hz # The rate moved.", "Depth(f32) depth # The depth moved.", "Voices(u32) voices # Another voice count was chosen.", "Mix(f32) mix # The mix moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  lfo_shape().label(copy::CR_LFO).shapes(split(copy::CR_SHAPES)).value(props.shape).values(props.motion).labels(split(copy::CR_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ChorusPanelVariant::Inverse => LfoShapeVariant::Inverse, ChorusPanelVariant::Outline => LfoShapeVariant::Outline }))
+    .on_shape(move |i: &u32| cx.emit(ChorusPanelEvent::Shape(*i)))
+    .on_rate(move |v: &f32| cx.emit(ChorusPanelEvent::Rate(*v)))
+    .on_depth(move |v: &f32| cx.emit(ChorusPanelEvent::Depth(*v)))
+  stack().variant(StackVariant::Row)
+    segmented_control().label(copy::CR_VOICES).items(split(copy::CR_VOICE_COUNTS)).value(props.voices).size(Size::Small).on_change(move |i: &u32| cx.emit(ChorusPanelEvent::Voices(*i)))
+    knob().label(copy::CR_MIX).value(props.mix).min(0.0).max(1.0).step(0.01).size(Size::Small).on_change(move |v: &f32| cx.emit(ChorusPanelEvent::Mix(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(chorus_panel().motion(vec![0.8, 0.4]).mix(0.5).on_voices(move |i: &u32| said.set(format!("voices {i}").into())))'
+checks = ["press text:@^CR_VOICE_COUNTS#1", "shows text:said:voices 1"]
+demo = '''
+<ChorusPanel motion={[0.8, 0.4]} mix={0.35} />
+<ChorusPanel shape={1} motion={[2.4, 0.7]} voices={2} mix={0.5} variant="outline" />
+'''
+
+[[component]]
+number = "1358"
+name = "PhaserPanel"
+doc = "a phaser: rate and depth on one pad, the number of stages, and the feedback as a ring of lamps."
+props = [
+  "motion: Vec<f32> # The rate and the depth, 0 to 1.",
+  "stages: u32 # The stage count chosen.",
+  "feedback: f32 # The feedback, 0 to 1.",
+  "variant: PhaserPanelVariant # Grid or scope pad.",
+]
+variants = ["Grid # A grid pad.", "Scope # A scope pad."]
+events = ["Change(f32, f32) rate, depth # The puck settled.", "Stages(u32) stages # Another stage count was chosen.", "Feedback(f32) feedback # The feedback moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  xy_pad().label(copy::PH_PAD).labels(split(copy::PH_WORDS)).value(props.motion).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { PhaserPanelVariant::Grid => XYPadVariant::Grid, PhaserPanelVariant::Scope => XYPadVariant::Scope }))
+    .on_change(move |e: &XYPadEvent| { let XYPadEvent::Change(x, y) = e; cx.emit(PhaserPanelEvent::Change(*x, *y)) })
+  stack().variant(StackVariant::Column)
+    segmented_control().label(copy::PH_STAGES).items(split(copy::PH_STAGE_COUNTS)).value(props.stages).size(Size::Small).on_change(move |i: &u32| cx.emit(PhaserPanelEvent::Stages(*i)))
+    led_ring().label(copy::PH_FEEDBACK).modes(split(copy::PH_MODES)).value(props.feedback).mode(1).readout(copy::PH_READOUT).variant(LedRingVariant::Signal).size(Size::Small)
+      .on_change(move |v: &f32| cx.emit(PhaserPanelEvent::Feedback(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(phaser_panel().motion(vec![0.3, 0.6]).feedback(0.5).on_stages(move |i: &u32| said.set(format!("stages {i}").into())))'
+checks = ["press text:@^PH_STAGE_COUNTS#2", "shows text:said:stages 2"]
+demo = '''
+<PhaserPanel motion={[0.3, 0.6]} stages={1} feedback={0.5} />
+<PhaserPanel motion={[0.7, 0.9]} stages={3} feedback={0.8} variant="scope" />
+'''
+
+[[component]]
+number = "1359"
+name = "FlangerPanel"
+doc = "a flanger: the sweep on a moving scope, delay and feedback on a double knob, and flipping the feedback negative."
+props = [
+  "samples: Vec<f32> # One period of the sweep, -1 to 1.",
+  "rate: f32 # Sweeps per second.",
+  "delay: f32 # The delay, 0 to 1 of 10 ms.",
+  "feedback: f32 # The feedback, 0 to 1.",
+  "checked: bool # The feedback is negative.",
+  "variant: FlangerPanelVariant # Outline or inverse knob.",
+]
+variants = ["Outline # An outlined knob.", "Inverse # An inverse knob."]
+events = ["Change(u32, f32) ring, value # A ring moved: 0 delay, 1 feedback.", "Negative(bool) on # Negative was switched."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  oscilloscope().label(copy::FL_SWEEP).samples(props.samples).rate(props.rate).variant(OscilloscopeVariant::Inverse).size(Size::Small)
+  stack().variant(StackVariant::Row)
+    dual_knob().labels(split(copy::FL_RINGS)).outer(props.delay).inner(props.feedback).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { FlangerPanelVariant::Outline => DualKnobVariant::Outline, FlangerPanelVariant::Inverse => DualKnobVariant::Inverse }))
+      .on_change(move |e: &DualKnobEvent| { let DualKnobEvent::Change(k, v) = e; cx.emit(FlangerPanelEvent::Change(*k, *v)) })
+    switch().label(copy::FL_NEGATIVE).hint(copy::FL_NEGATIVE_HINT).on(copy::FL_ON).off(copy::FL_OFF).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(FlangerPanelEvent::Negative(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(flanger_panel().samples(vec![0.0, 1.0, 0.0, -1.0]).rate(0.0).delay(0.3).feedback(0.6).on_negative(move |v: &bool| said.set(format!("neg {v}").into())))'
+checks = ["press label:@FL_NEGATIVE", "shows text:said:neg true"]
+demo = '''
+<FlangerPanel samples={sample.sweep_wave} rate={0.25} delay={0.3} feedback={0.6} />
+<FlangerPanel samples={sample.sweep_wave} rate={0.5} delay={0.6} feedback={0.8} checked variant="inverse" />
+'''
+
+[[component]]
+number = "1360"
+name = "BitcrusherPanel"
+doc = "a bitcrusher: the bit depth and the sample rate it drops to on step sliders, both as a figure, and the mix."
+props = [
+  "bits: f64 # The bit depth, 1 to 16.",
+  "rate: f64 # The sample rate in kHz, 1 to 48.",
+  "mix: f32 # The mix, 0 to 1.",
+  "variant: BitcrusherPanelVariant # LED or LCD figure.",
+]
+variants = ["Led # An LED figure.", "Lcd # An LCD figure."]
+events = ["Change(u32, f64) control, value # A slider moved: 0 bits, 1 kHz.", "Mix(f32) mix # The mix moved."]
+body = '''
+let crush = signal((props.bits.get_untracked(), props.rate.get_untracked()));
+let figure = move || { let (b, r) = crush.get(); SharedString::from(format!("{b:.0}-{r:.0}")) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segment_display().label(copy::BC_FIGURE).value(Prop::bind(figure)).unit(copy::BC_UNIT).places(5)
+    .variant(Prop::bind(move || match props.variant.get() { BitcrusherPanelVariant::Led => SegmentDisplayVariant::Led, BitcrusherPanelVariant::Lcd => SegmentDisplayVariant::Lcd }))
+  slider().label(copy::BC_BITS).format(copy::BC_BITS_VALUE).value(Prop::bind(move || vec![crush.get().0])).range(NumberRange::new(1.0, 16.0, 1.0)).variant(SliderVariant::Steps).size(Size::Small)
+    .on_change(move |v: &Vec<f64>| { let x = v.first().copied().unwrap_or(16.0); crush.update(|c| c.0 = x); cx.emit(BitcrusherPanelEvent::Change(0, x)) })
+  slider().label(copy::BC_RATE).format(copy::BC_KHZ).value(Prop::bind(move || vec![crush.get().1])).range(NumberRange::new(1.0, 48.0, 1.0)).variant(SliderVariant::Steps).size(Size::Small)
+    .on_change(move |v: &Vec<f64>| { let x = v.first().copied().unwrap_or(48.0); crush.update(|c| c.1 = x); cx.emit(BitcrusherPanelEvent::Change(1, x)) })
+  knob().label(copy::BC_MIX).value(props.mix).min(0.0).max(1.0).step(0.01).size(Size::Small).on_change(move |v: &f32| cx.emit(BitcrusherPanelEvent::Mix(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(bitcrusher_panel().bits(8.0).rate(12.0).mix(0.5))'
+checks = ["shows label:/8-12/"]
+demo = '''
+<BitcrusherPanel bits={8} rate={12} mix={0.5} />
+<BitcrusherPanel bits={4} rate={6} mix={0.8} variant="lcd" />
+'''
+
+[[component]]
+number = "1361"
+name = "ParametricEq"
+doc = "a parametric equalizer worked one band at a time: the curve, the band picked, its width on a knob, and its frequency, gain and width as a list."
+props = [
+  "bands: Vec<SharedString> # The four band names, low shelf to high shelf.",
+  "values: Vec<f32> # Per band, its frequency as a share of the log axis and its gain from -1 to 1.",
+  "widths: Vec<f32> # Each band's Q, 0.1 to 10.",
+  "variant: ParametricEqVariant # Rows or cells list.",
+]
+variants = ["Rows # A row list.", "Cells # A cell list."]
+events = ["Change(u32, f32, f32) band, hz, db # A band moved.", "Width(u32, f32) band, q # A band's Q moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let band = signal(0u32);
+let last = signal((0u32, 1000.0f32, 0.0f32));
+let q = move || props.widths.with(|w| w.get(band.get() as usize).copied().unwrap_or(1.0));
+let facts = move || { let (b, f, g) = last.get(); let shown = b == band.get(); vec![SharedString::from(if shown { format!("{f:.0}") } else { "—".into() }), SharedString::from(if shown { format!("{g:+.1}") } else { "—".into() }), SharedString::from(format!("{:.2}", q()))] };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  eq_curve().label(copy::PE_CURVE).bands(props.bands).values(props.values).labels(split(copy::PE_WORDS)).variant(EqCurveVariant::Outline).size(Size::Small)
+    .on_change(move |e: &EqCurveEvent| if let EqCurveEvent::Change(b, f, g) = e { band.set(*b); last.set((*b, *f, *g)); cx.emit(ParametricEqEvent::Change(*b, *f, *g)) })
+  stack().variant(StackVariant::Row)
+    segmented_control().label(copy::PE_BAND).items(props.bands).value(Prop::bind(move || band.get())).size(Size::Small).on_change(move |i: &u32| band.set(*i))
+    knob().label(copy::PE_Q).value(Prop::bind(q)).min(0.1).max(10.0).step(0.05).size(Size::Small).on_change(move |v: &f32| cx.emit(ParametricEqEvent::Width(band.get(), *v)))
+  description_list().title(copy::PE_FACTS).terms(split(copy::PE_TERMS)).details(Prop::bind(facts))
+    .variant(Prop::bind(move || match props.variant.get() { ParametricEqVariant::Rows => DescriptionListVariant::Rows, ParametricEqVariant::Cells => DescriptionListVariant::Cells }))
+'''
+probe = 'scroll().h(px(1600.0)).child(parametric_eq().bands(vec!["Low".into(), "Mid".into(), "High mid".into(), "High".into()]).values(vec![0.1, 0.0, 0.4, 0.2, 0.6, -0.1, 0.9, 0.3]).widths(vec![0.7, 1.4, 2.5, 0.7]))'
+checks = ["press text:HIGH MID", "shows text:2.50"]
+demo = '''
+<ParametricEq bands={sample.eq_bands} values={sample.eq_values} widths={[0.7, 1.4, 2.5, 0.7]} />
+<ParametricEq bands={sample.eq_bands} values={sample.eq_values} widths={[0.5, 4, 1, 0.5]} variant="cells" />
+'''
+
+[[component]]
+number = "1362"
+name = "GraphicEq"
+doc = "a graphic equalizer: a fader per fixed band, a preset to load, and a key to flatten every band."
+props = [
+  "bands: Vec<SharedString> # The band names, low to high.",
+  "gains: Vec<f32> # Each band's gain, 0 to 1 of ±12 dB.",
+  "presets: Vec<SharedString> # The presets.",
+  "variant: GraphicEqVariant # Strips or flush faders.",
+]
+variants = ["Strips # Strips.", "Flush # Flush faders."]
+events = ["Change(u32, f32) band, gain # A band moved.", "Preset(u32) preset # A preset was chosen.", "Flat # Flat was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let gains = signal(props.gains.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    dropdown_menu().label(copy::GE_PRESET).trigger(copy::GE_PICK).checked(copy::GE_CHECKED).items(props.presets).size(Size::Small).on_change(move |i: &u32| cx.emit(GraphicEqEvent::Preset(*i)))
+    button().label(copy::GE_FLAT).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || { gains.update(|g| g.iter_mut().for_each(|x| *x = 0.5)); cx.emit(GraphicEqEvent::Flat) })
+  fader_bank().label(copy::GE_BANK).channels(props.bands).labels(split(copy::GE_WORDS)).values(Prop::bind(move || gains.get())).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { GraphicEqVariant::Strips => FaderBankVariant::Strips, GraphicEqVariant::Flush => FaderBankVariant::Flush }))
+    .on_change(move |e: &FaderBankEvent| { let FaderBankEvent::Change(b, v) = e; gains.update(|g| if let Some(x) = g.get_mut(*b as usize) { *x = *v }); cx.emit(GraphicEqEvent::Change(*b, *v)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(graphic_eq().bands(vec!["63".into(), "1K".into()]).gains(vec![0.7, 0.4]).presets(vec!["Rock".into()]).on_flat(move || said.set("flat".into())))'
+checks = ["press text:@^GE_FLAT", "shows text:said:flat"]
+demo = '''
+<GraphicEq bands={sample.geq_bands} gains={sample.geq_gains} presets={sample.eq_presets} />
+<GraphicEq bands={sample.geq_bands} gains={sample.geq_gains} presets={sample.eq_presets} variant="flush" />
+'''
+
+[[component]]
+number = "1363"
+name = "MultibandCompressor"
+doc = "a compressor split into bands: the two crossover points, a threshold fader per band, and the gain each band takes off."
+props = [
+  "crossovers: Vec<f64> # The two crossover points in Hz.",
+  "thresholds: Vec<f32> # Each band's threshold, 0 to 1 of -60 to 0 dB.",
+  "reductions: Vec<f32> # Each band's gain taken off, 0 to 1.",
+  "variant: MultibandCompressorVariant # Block or dot lamps.",
+]
+variants = ["Block # Block lamps.", "Dot # Dot lamps."]
+events = ["Crossover(Vec<f64>) hz # A crossover moved.", "Threshold(u32, f32) band, value # A band's threshold moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let lamps = dynamic(move || stack().variant(StackVariant::Row).children(copy::MC_BANDS.split(" | ").enumerate().map(move |(i, n)|
+    led_bar().label(n).value(props.reductions.with(|r| r.get(i).copied().unwrap_or(0.0))).readout(copy::MC_READOUT).segments(10).size(Size::Small)
+        .variant(match props.variant.get() { MultibandCompressorVariant::Block => LedBarVariant::Block, MultibandCompressorVariant::Dot => LedBarVariant::Dot }))).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  slider().label(copy::MC_SPLIT).format(copy::MC_HZ).thumbs(split(copy::MC_THUMBS)).value(props.crossovers).range(NumberRange::new(40.0, 16000.0, 10.0)).variant(SliderVariant::Range).size(Size::Small)
+    .on_change(move |v: &Vec<f64>| cx.emit(MultibandCompressorEvent::Crossover(v.clone())))
+  fader_bank().label(copy::MC_THRESHOLDS).channels(split(copy::MC_BANDS)).labels(split(copy::MC_WORDS)).values(props.thresholds).variant(FaderBankVariant::Strips).size(Size::Small)
+    .on_change(move |e: &FaderBankEvent| { let FaderBankEvent::Change(b, v) = e; cx.emit(MultibandCompressorEvent::Threshold(*b, *v)) })
+  lamps
+'''
+probe = 'scroll().h(px(1600.0)).child(multiband_compressor().crossovers(vec![200.0, 3000.0]).thresholds(vec![0.6, 0.5, 0.7]).reductions(vec![0.2, 0.5, 0.1]))'
+checks = ["shows text:@^MC_SPLIT"]
+demo = '''
+<MultibandCompressor crossovers={[180, 2800]} thresholds={[0.6, 0.5, 0.7]} reductions={[0.3, 0.15, 0.4]} />
+<MultibandCompressor crossovers={[120, 5000]} thresholds={[0.4, 0.7, 0.5]} reductions={[0.6, 0.1, 0.2]} variant="dot" />
+'''
+
+[[component]]
+number = "1364"
+name = "TransientShaper"
+doc = "a transient shaper: the hit's wave, knobs to push or soften its attack and its tail, and the change in words."
+props = [
+  "peaks: Vec<f32> # The hit's peaks, 0 to 1.",
+  "duration: f32 # The hit's length in seconds.",
+  "attack: f32 # The attack change, -100 to 100 percent.",
+  "sustain: f32 # The tail change, -100 to 100 percent.",
+  "variant: TransientShaperVariant # Paper or ink wave.",
+]
+variants = ["Paper # A paper wave.", "Ink # An ink wave."]
+events = ["Change(u32, f32) control, percent # A knob moved: 0 attack, 1 sustain."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let shape = signal((props.attack.get_untracked(), props.sustain.get_untracked()));
+let words = move || { let (a, s) = shape.get(); SharedString::from(copy::TX_SUMMARY.replace("{attack}", &format!("{a:+.0}")).replace("{sustain}", &format!("{s:+.0}"))) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  waveform().label(copy::TX_WAVE).peaks(props.peaks).duration(props.duration).labels(split(copy::TX_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { TransientShaperVariant::Paper => WaveformVariant::Paper, TransientShaperVariant::Ink => WaveformVariant::Ink }))
+  stack().variant(StackVariant::Row)
+    knob().label(copy::TX_ATTACK).value(Prop::bind(move || shape.get().0)).min(-100.0).max(100.0).step(1.0).on_change(move |v: &f32| { shape.update(|s| s.0 = *v); cx.emit(TransientShaperEvent::Change(0, *v)) })
+    knob().label(copy::TX_SUSTAIN).value(Prop::bind(move || shape.get().1)).min(-100.0).max(100.0).step(1.0).on_change(move |v: &f32| { shape.update(|s| s.1 = *v); cx.emit(TransientShaperEvent::Change(1, *v)) })
+  text().variant(TextVariant::Muted).text(Prop::bind(words))
+'''
+probe = 'scroll().h(px(1600.0)).child(transient_shaper().peaks(vec![1.0, 0.4, 0.1]).duration(0.5).attack(30.0).sustain(-20.0))'
+checks = ["shows text:/\\+30/"]
+demo = '''
+<TransientShaper peaks={sample.snare_peaks} duration={0.6} attack={30} sustain={-20} />
+<TransientShaper peaks={sample.snare_peaks} duration={0.6} attack={-40} sustain={50} variant="ink" />
+'''
+
+[[component]]
+number = "1365"
+name = "DryWetKnob"
+doc = "the balance between the untouched and the processed sound: a fader from dry to wet with a smooth or sharp curve, and the two shares as figures."
+props = [
+  "mix: f32 # The wet share, 0 to 1.",
+  "curve: u32 # The curve: 0 smooth, 1 sharp.",
+  "variant: DryWetKnobVariant # Slot or plate fader.",
+]
+variants = ["Slot # A slot.", "Plate # A plate."]
+events = ["Change(f32) mix # The mix moved.", "Curve(u32) curve # Another curve was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let wet = signal(props.mix.get_untracked());
+let share = move |w: bool| SharedString::from(format!("{:.0}", if w { wet.get() * 100.0 } else { (1.0 - wet.get()) * 100.0 }));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  crossfader().label(copy::DW_FADER).labels(split(copy::DW_SIDES)).curves(split(copy::DW_CURVES)).value(Prop::bind(move || wet.get() * 2.0 - 1.0)).curve(props.curve)
+    .variant(Prop::bind(move || match props.variant.get() { DryWetKnobVariant::Slot => CrossfaderVariant::Slot, DryWetKnobVariant::Plate => CrossfaderVariant::Plate }))
+    .on_change(move |v: &f32| { wet.set((v + 1.0) / 2.0); cx.emit(DryWetKnobEvent::Change((v + 1.0) / 2.0)) })
+    .on_curve(move |i: &u32| cx.emit(DryWetKnobEvent::Curve(*i)))
+  stack().variant(StackVariant::Row)
+    mono_readout().label(copy::DW_DRY).value(Prop::bind(move || share(false))).unit(copy::DW_UNIT).places(3).variant(MonoReadoutVariant::Frame).size(Size::Small)
+    mono_readout().label(copy::DW_WET).value(Prop::bind(move || share(true))).unit(copy::DW_UNIT).places(3).variant(MonoReadoutVariant::Frame).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(dry_wet_knob().mix(0.25))'
+checks = ["shows text:75", "shows text:25"]
+demo = '''
+<DryWetKnob mix={0.3} />
+<DryWetKnob mix={0.75} curve={1} variant="plate" />
+'''
+
+[[component]]
+number = "1366"
+name = "BypassToggle"
+doc = "turning an effect off without removing it: a rocker with the effect's name, and a lamp lit while the effect is in."
+props = [
+  "name: SharedString # The effect's name.",
+  "checked: bool # The effect is in.",
+  "variant: BypassToggleVariant # Accent or ink rocker.",
+]
+variants = ["Accent # An accent rocker.", "Ink # An ink rocker."]
+events = ["Change(bool) active # The effect was switched in or out."]
+body = '''
+let active = signal(props.checked.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  rocker_switch().label(props.name).on(copy::BY_IN).off(copy::BY_OUT).checked(Prop::bind(move || active.get())).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { BypassToggleVariant::Accent => RockerSwitchVariant::Accent, BypassToggleVariant::Ink => RockerSwitchVariant::Ink }))
+    .on_change(move |v: &bool| { active.set(*v); cx.emit(BypassToggleEvent::Change(*v)) })
+  led_indicator().label(copy::BY_LAMP).lit(Prop::bind(move || active.get())).on(copy::BY_LIT).off(copy::BY_DARK).variant(LedIndicatorVariant::Accent).size(Size::Small)
+'''
+probe = 'bypass_toggle().name("Reverb").checked(true).on_change(move |v: &bool| said.set(format!("in {v}").into()))'
+checks = ["shows label:@BY_LAMP @BY_LIT", "press label:Reverb", "shows text:said:in false"]
+demo = '''
+<BypassToggle name="Reverb" checked />
+<BypassToggle name="Delay" variant="ink" />
+'''
+
+[[component]]
+number = "1367"
+name = "GainReductionMeter"
+doc = "how much gain a dynamics effect takes off: a needle from 0 to -20 dB, the most it took as a figure, and a key to clear that hold."
+props = [
+  "value: f32 # The gain taken off now in dB, 0 to 20.",
+  "hold: f32 # The most taken off since clear in dB.",
+  "variant: GainReductionMeterVariant # Panel or ink face.",
+]
+variants = ["Panel # A panel face.", "Ink # An ink face."]
+events = ["Reset # The hold was cleared."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let most = signal(props.hold.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  analog_gauge().label(copy::GR_NEEDLE).value(Prop::bind(move || -props.value.get())).min(-20.0).max(0.0).labels(split(copy::GR_SCALE)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { GainReductionMeterVariant::Panel => AnalogGaugeVariant::Panel, GainReductionMeterVariant::Ink => AnalogGaugeVariant::Ink }))
+  stack().variant(StackVariant::Column)
+    mono_readout().label(copy::GR_HOLD).value(Prop::bind(move || SharedString::from(format!("{:.1}", -most.get())))).unit(copy::GR_UNIT).places(5).variant(MonoReadoutVariant::Lcd).size(Size::Small)
+    button().label(copy::GR_CLEAR).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || { most.set(0.0); cx.emit(GainReductionMeterEvent::Reset) })
+'''
+probe = 'gain_reduction_meter().value(3.0).hold(6.5).on_reset(move || said.set("reset".into()))'
+checks = ["shows text:-6.5", "press text:@^GR_CLEAR", "shows text:said:reset"]
+demo = '''
+<GainReductionMeter value={3} hold={6.5} />
+<GainReductionMeter value={9} hold={12} variant="ink" />
+'''
