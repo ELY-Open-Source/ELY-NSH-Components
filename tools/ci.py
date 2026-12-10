@@ -24,7 +24,7 @@ SHOWN = 10
 STATE_FLAGS = {"disabled", "checked", "selected", "open", "expanded", "pressed", "loading", "required", "read_only", "charging",
                "invalid", "indeterminate", "lit", "current", "playing", "connected", "done", "running", "live", "halted",
                "breached", "frozen", "saved", "verified", "private", "muted", "following", "subscribed", "autoplay",
-               "trim", "boost"}
+               "trim", "boost", "pinned", "host", "won", "premium", "alerts", "locked"}
 NOT_YET = {
     10: "未实现：Omarchy 主题跟随在 T13–T14",
 }

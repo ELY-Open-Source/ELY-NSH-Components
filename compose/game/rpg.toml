@@ -1,0 +1,704 @@
+# 游戏 · 角色与物品 2109–2127
+
+[[component]]
+number = "2109"
+name = "InventoryGrid"
+doc = "the bag as a grid of slots: each item's picture with how many there are, the slots used of the bag's room, and a sort order."
+props = [
+  "names: Vec<SharedString> # The items.",
+  "icons: Vec<SharedString> # Each item's picture.",
+  "counts: Vec<u32> # How many of each.",
+  "room: u32 # How many slots the bag has.",
+  "variant: InventoryGridVariant # Framed or film slots.",
+]
+variants = ["Frame # Framed slots.", "Film # Film slots."]
+events = ["Pick(u32) item # An item was picked.", "Sort(u32) order # The sort order changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let picked = signal(u32::MAX);
+let grid = dynamic(move || stack().variant(StackVariant::Grid).columns(5).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let n32 = i as u32;
+  let c = props.counts.with(|c| c.get(i).copied().unwrap_or(1));
+  thumbnail().src(props.icons.with(|s| s.get(i).cloned().unwrap_or_default())).label(n).selected(picked.get() == n32).announce(copy::IG_ANNOUNCE).size(Size::Small)
+    .duration(if c > 1 { SharedString::from(copy::IG_COUNT.replace("{n}", &c.to_string())) } else { SharedString::default() })
+    .variant(match props.variant.get() { InventoryGridVariant::Frame => ThumbnailVariant::Frame, InventoryGridVariant::Film => ThumbnailVariant::Film })
+    .on_press(move || { picked.set(n32); cx.emit(InventoryGridEvent::Pick(n32)) }).into_element()
+}).collect::<Vec<_>>()).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    label().text(copy::IG_TITLE).note(Prop::bind(move || SharedString::from(copy::IG_ROOM.replace("{n}", &props.names.with(|n| n.len()).to_string()).replace("{max}", &props.room.get().to_string()))))
+    dropdown_menu().label(copy::IG_SORT).trigger(copy::IG_SORT).items(split(copy::IG_ORDERS)).checked(copy::IG_CHECKED).variant(DropdownMenuVariant::Quiet)
+      .on_change(move |i: &u32| cx.emit(InventoryGridEvent::Sort(*i)))
+  grid
+'''
+probe = 'scroll().h(px(1600.0)).child(inventory_grid().names(vec!["Rope".into(), "Torch".into()]).counts(vec![1, 3]).room(20).on_pick(move |i: &u32| said.set(format!("pick {i}").into())))'
+checks = ["press text:TORCH", "shows text:said:pick 1"]
+demo = '''
+<InventoryGrid names={sample.items} icons={sample.item_icons} counts={[1, 12, 3, 1, 40, 2, 1]} room={30} />
+<InventoryGrid names={sample.items} icons={sample.item_icons} counts={[1, 12, 3, 1, 40, 2, 1]} room={10} variant="film" />
+'''
+
+[[component]]
+number = "2110"
+name = "ItemSlot"
+doc = "one slot: the item's picture in a frame, its stack count, its rarity, and an empty slot waiting to be filled."
+props = [
+  "name: SharedString # The item; empty for an empty slot.",
+  "icon: SharedString # Its picture.",
+  "count: u32 # How many are stacked.",
+  "rarity: u32 # Its rarity: 0 common to 4 legendary.",
+  "variant: ItemSlotVariant # Bracket or ruler frame.",
+]
+variants = ["Bracket # A bracket frame.", "Ruler # A ruler frame."]
+events = ["Use # The item was used."]
+body = '''
+let tier = move || SharedString::from(copy::IS_TIERS.split(" | ").nth(props.rarity.get() as usize).unwrap_or_default());
+let inside = dynamic(move || if props.name.with(|n| n.is_empty()) {
+  empty_state().title(copy::IS_EMPTY).body(copy::IS_EMPTY_HINT).variant(EmptyStateVariant::Inline).into_element()
+} else {
+  stack().variant(StackVariant::Column)
+    .child(image().src(props.icon.get()).alt(props.name.get()).fallback(copy::IS_NO_ICON).ratio(1.0).variant(ImageVariant::Plate))
+    .child(stack().variant(StackVariant::Row)
+      .child(label().text(props.name.get()).note(SharedString::from(copy::IS_COUNT.replace("{n}", &props.count.get().to_string()))))
+      .child(button().label(copy::IS_USE).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ItemSlotEvent::Use))))
+    .into_element()
+});
+'''
+tree = '''
+frame().tag(Prop::bind(tier))
+  .variant(Prop::bind(move || match props.variant.get() { ItemSlotVariant::Bracket => FrameVariant::Bracket, ItemSlotVariant::Ruler => FrameVariant::Ruler }))
+  inside
+'''
+probe = 'scroll().h(px(1600.0)).child(view().child(item_slot().name("Torch").count(3).on_use(move || said.set("use".into()))).child(item_slot()))'
+checks = ["press text:@^IS_USE", "shows text:said:use", "shows text:@^IS_EMPTY"]
+demo = '''
+<ItemSlot name={sample.items[0]} icon={sample.item_icons[0]} count={1} rarity={3} />
+<ItemSlot name={sample.items[4]} icon={sample.item_icons[4]} count={40} rarity={0} variant="ruler" />
+<ItemSlot />
+'''
+
+[[component]]
+number = "2111"
+name = "ItemTooltip"
+doc = "an item's details on hover: its name, rarity and kind, what the lore says, and its stats as readouts."
+props = [
+  "name: SharedString # The item.",
+  "kind: SharedString # Its kind and rarity.",
+  "lore: SharedString # What the lore says.",
+  "stats: Vec<SharedString> # Its stat values.",
+  "names: Vec<SharedString> # The stat names.",
+  "variant: ItemTooltipVariant # A card or compact.",
+]
+variants = ["Card # A card.", "Compact # Compact."]
+events = ["Open # The item was opened."]
+tree = '''
+hover_card().trigger(props.name).title(props.name).subtitle(props.kind).body(props.lore).values(props.stats).labels(props.names)
+  .variant(Prop::bind(move || match props.variant.get() { ItemTooltipVariant::Card => HoverCardVariant::Card, ItemTooltipVariant::Compact => HoverCardVariant::Compact }))
+  .on_press(move || cx.emit(ItemTooltipEvent::Open))
+'''
+probe = 'scroll().h(px(1600.0)).child(item_tooltip().name("Ashblade").kind("Rare sword").on_open(move || said.set("open".into())))'
+checks = ["press text:ASHBLADE", "shows text:said:open"]
+demo = '''
+<ItemTooltip name={sample.items[0]} kind={sample.item_kinds[0]} lore={sample.item_lore[0]} stats={sample.item_stats} names={sample.stat_names} />
+<ItemTooltip name={sample.items[2]} kind={sample.item_kinds[1]} lore={sample.item_lore[1]} stats={sample.item_stats} names={sample.stat_names} variant="compact" />
+'''
+
+[[component]]
+number = "2112"
+name = "EquipmentPaperdoll"
+doc = "what the character wears: a slot for head, chest, hands, legs, feet, weapon, off hand and ring around the portrait, and the gear score they add up to."
+props = [
+  "portrait: SharedString # The character's portrait.",
+  "worn: Vec<SharedString> # The item in each slot; empty for none.",
+  "icons: Vec<SharedString> # Each worn item's picture.",
+  "score: f64 # The gear score.",
+  "variant: EquipmentPaperdollVariant # Framed or film slots.",
+]
+variants = ["Frame # Framed slots.", "Film # Film slots."]
+events = ["Slot(u32) slot # A slot was pressed."]
+body = '''
+let slots = move |from: usize, to: usize| dynamic(move || stack().variant(StackVariant::Column).children(copy::EP_SLOTS.split(" | ").enumerate().skip(from).take(to - from).map(move |(i, s)| { let n = i as u32;
+  let item = props.worn.with(|w| w.get(i).cloned().unwrap_or_default());
+  thumbnail().src(props.icons.with(|c| c.get(i).cloned().unwrap_or_default())).label(if item.is_empty() { SharedString::from(s) } else { item }).duration(SharedString::from(s)).announce(copy::EP_ANNOUNCE).size(Size::Small)
+    .variant(match props.variant.get() { EquipmentPaperdollVariant::Frame => ThumbnailVariant::Frame, EquipmentPaperdollVariant::Film => ThumbnailVariant::Film })
+    .on_press(move || cx.emit(EquipmentPaperdollEvent::Slot(n))).into_element()
+}).collect::<Vec<_>>()).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  number_display().label(copy::EP_SCORE).value(props.score).decimals(0u32).variant(NumberDisplayVariant::Plain).size(Size::Large)
+  stack().variant(StackVariant::Row)
+    slots(0, 4)
+    image().src(props.portrait).alt(copy::EP_PORTRAIT).fallback(copy::EP_NO_PORTRAIT).ratio(0.5).variant(ImageVariant::Frame)
+    slots(4, 8)
+'''
+probe = 'scroll().h(px(1600.0)).child(equipment_paperdoll().score(412.0).on_slot(move |i: &u32| said.set(format!("slot {i}").into())))'
+checks = ["press text:@^EP_SLOTS#5", "shows text:said:slot 5"]
+demo = '''
+<EquipmentPaperdoll portrait={sample.portrait} worn={sample.worn} icons={sample.item_icons} score={486} />
+<EquipmentPaperdoll portrait={sample.portrait} worn={sample.worn} icons={sample.item_icons} score={212} variant="film" />
+'''
+
+[[component]]
+number = "2113"
+name = "RarityFrame"
+doc = "an item's picture inside a drafting frame tagged with its rarity, the rarest ones marked with a vermilion badge."
+props = [
+  "src: SharedString # The picture.",
+  "name: SharedString # The item.",
+  "rarity: u32 # Its rarity: 0 common to 4 legendary.",
+  "variant: RarityFrameVariant # Bracket or ruler frame.",
+]
+variants = ["Bracket # A bracket frame.", "Ruler # A ruler frame."]
+body = '''
+let tier = move || SharedString::from(copy::RF_TIERS.split(" | ").nth(props.rarity.get() as usize).unwrap_or_default());
+'''
+tree = '''
+frame().tag(Prop::bind(tier))
+  .variant(Prop::bind(move || match props.variant.get() { RarityFrameVariant::Bracket => FrameVariant::Bracket, RarityFrameVariant::Ruler => FrameVariant::Ruler }))
+  image().src(props.src).alt(props.name).fallback(copy::RF_NO_ICON).ratio(1.0).variant(ImageVariant::Bleed)
+  stack().variant(StackVariant::Row)
+    caption().text(props.name).variant(CaptionVariant::Figure)
+    badge().label(Prop::bind(tier)).size(Size::Small).variant(Prop::bind(move || if props.rarity.get() >= 3 { BadgeVariant::Accent } else { BadgeVariant::Outline }))
+'''
+probe = 'scroll().h(px(1600.0)).child(rarity_frame().name("Ashblade").rarity(4))'
+checks = ["shows text:@^RF_TIERS#4", "shows text:Ashblade"]
+demo = '''
+<RarityFrame src={sample.item_icons[0]} name={sample.items[0]} rarity={4} />
+<RarityFrame src={sample.item_icons[1]} name={sample.items[1]} rarity={1} variant="ruler" />
+'''
+
+[[component]]
+number = "2114"
+name = "StackCount"
+doc = "a stack of one item: how many on counter cells out of the most a stack holds, and a stepper to split some off."
+props = [
+  "count: u32 # How many are stacked.",
+  "max: u32 # The most a stack holds.",
+  "variant: StackCountVariant # Cells or ink digits.",
+]
+variants = ["Cells # Cells.", "Ink # Ink digits."]
+events = ["Split(u32) count # Some were split off."]
+body = '''
+let take = signal(1.0f64);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    counter().label(copy::SC_LABEL).value(props.count).places(3u32)
+      .variant(Prop::bind(move || match props.variant.get() { StackCountVariant::Cells => CounterVariant::Cells, StackCountVariant::Ink => CounterVariant::Ink }))
+    caption().text(Prop::bind(move || SharedString::from(copy::SC_OF.replace("{max}", &props.max.get().to_string())))).variant(CaptionVariant::Note)
+  stack().variant(StackVariant::Row)
+    number_field().label(copy::SC_SPLIT_COUNT).value(Prop::bind(move || take.get())).variant(NumberFieldVariant::Stepper).size(Size::Small)
+      .range(Prop::bind(move || NumberRange::new(1.0, (props.count.get().max(2) - 1) as f64, 1.0))).on_change(move |v: &f64| { take.set(*v) })
+    button().label(copy::SC_SPLIT).variant(ButtonVariant::Outline).size(Size::Small).disabled(Prop::bind(move || props.count.get() < 2))
+      .on_press(move || cx.emit(StackCountEvent::Split(take.get_untracked() as u32)))
+'''
+probe = 'scroll().h(px(1600.0)).child(stack_count().count(12).max(20).on_split(move |n: &u32| said.set(format!("split {n}").into())))'
+checks = ["press text:@^SC_SPLIT", "shows text:said:split 1"]
+demo = '''
+<StackCount count={18} max={20} />
+<StackCount count={240} max={999} variant="ink" />
+'''
+
+[[component]]
+number = "2115"
+name = "CraftingPanel"
+doc = "crafting: the recipes to pick from, what the chosen one needs against what is held, how many to make, and a craft key held back until everything is there."
+props = [
+  "recipes: Vec<SharedString> # The recipes.",
+  "materials: Vec<SharedString> # What the chosen recipe needs.",
+  "have: Vec<u32> # How many of each are held.",
+  "need: Vec<u32> # How many of each one needs.",
+  "variant: CraftingPanelVariant # Fill or cell bars.",
+]
+variants = ["Fill # Fill bars.", "Cells # Cell bars."]
+events = ["Recipe(u32) recipe # A recipe was picked.", "Craft(u32) count # The craft key was pressed with a count."]
+body = '''
+let qty = signal(1.0f64);
+let short = move |i: usize, q: u32| props.have.with(|h| h.get(i).copied().unwrap_or(0)) < props.need.with(|n| n.get(i).copied().unwrap_or(0)) * q;
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.materials.get().into_iter().enumerate().map(move |(i, m)| {
+  let (h, n) = (props.have.with(|h| h.get(i).copied().unwrap_or(0)), props.need.with(|n| n.get(i).copied().unwrap_or(0)) * qty.get() as u32);
+  progress_bar().label(SharedString::from(copy::CP_NEEDS.replace("{item}", &m).replace("{have}", &h.to_string()).replace("{need}", &n.to_string())))
+    .value(if n == 0 { 100.0 } else { (h as f64 / n as f64 * 100.0).min(100.0) }).size(Size::Small)
+    .variant(match props.variant.get() { CraftingPanelVariant::Fill => ProgressBarVariant::Fill, CraftingPanelVariant::Cells => ProgressBarVariant::Cells }).into_element()
+}).collect::<Vec<_>>()).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  list().label(copy::CP_RECIPES).items(props.recipes).variant(ListVariant::Rows).size(Size::Small).on_select(move |i: &u32| cx.emit(CraftingPanelEvent::Recipe(*i)))
+  rows
+  stack().variant(StackVariant::Row)
+    number_field().label(copy::CP_QTY).value(Prop::bind(move || qty.get())).range(NumberRange::new(1.0, 99.0, 1.0)).variant(NumberFieldVariant::Stepper).size(Size::Small)
+      .on_change(move |v: &f64| { qty.set(*v) })
+    button().label(copy::CP_CRAFT).variant(ButtonVariant::Primary)
+      .disabled(Prop::bind(move || { let q = qty.get() as u32; props.materials.with(|m| (0..m.len()).any(|i| short(i, q))) }))
+      .on_press(move || cx.emit(CraftingPanelEvent::Craft(qty.get_untracked() as u32)))
+'''
+probe = 'scroll().h(px(1600.0)).child(crafting_panel().materials(vec!["Iron".into()]).have(vec![4]).need(vec![2]).on_craft(move |n: &u32| said.set(format!("craft {n}").into())))'
+checks = ["press text:@^CP_CRAFT", "shows text:said:craft 1"]
+demo = '''
+<CraftingPanel recipes={sample.recipes} materials={sample.materials} have={[6, 2, 9]} need={[2, 1, 3]} />
+<CraftingPanel recipes={sample.recipes} materials={sample.materials} have={[1, 0, 9]} need={[2, 1, 3]} variant="cells" />
+'''
+
+[[component]]
+number = "2116"
+name = "LootWindow"
+doc = "what a fallen foe or chest dropped: the items with their rarity to tick, a key to take the ticked ones and one to take everything."
+props = [
+  "source: SharedString # What dropped them.",
+  "items: Vec<SharedString> # The items.",
+  "tiers: Vec<SharedString> # Each item's rarity.",
+  "variant: LootWindowVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Take(Vec<String>) items # The ticked items were taken.", "TakeAll # Everything was taken."]
+body = '''
+let ticked = signal(Vec::<String>::new());
+'''
+tree = '''
+panel().title(props.source).variant(PanelVariant::Ruled)
+  .meta(Prop::bind(move || SharedString::from(copy::LW_COUNT.replace("{n}", &props.items.with(|i| i.len()).to_string()))))
+  checkbox_group().label(copy::LW_TITLE).items(props.items).meta(props.tiers).value(Prop::bind(move || ticked.get().into_iter().map(SharedString::from).collect::<Vec<_>>()))
+    .variant(Prop::bind(move || match props.variant.get() { LootWindowVariant::List => CheckboxGroupVariant::List, LootWindowVariant::Card => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| ticked.set(v.clone()))
+  stack().variant(StackVariant::Row)
+    button().label(copy::LW_TAKE).variant(ButtonVariant::Outline).disabled(Prop::bind(move || ticked.with(|t| t.is_empty()))).on_press(move || cx.emit(LootWindowEvent::Take(ticked.get_untracked())))
+    button().label(copy::LW_TAKE_ALL).variant(ButtonVariant::Primary).on_press(move || cx.emit(LootWindowEvent::TakeAll))
+'''
+probe = 'scroll().h(px(1600.0)).child(loot_window().source("Chest").items(vec!["Rope".into()]).on_take_all(move || said.set("all".into())))'
+checks = ["press text:@^LW_TAKE_ALL", "shows text:said:all"]
+demo = '''
+<LootWindow source={sample.loot_sources[0]} items={sample.loot} tiers={sample.loot_tiers} />
+<LootWindow source={sample.loot_sources[1]} items={sample.loot} tiers={sample.loot_tiers} variant="card" />
+'''
+
+[[component]]
+number = "2117"
+name = "CharacterSheet"
+doc = "a character at a glance: portrait, name, class and level, the six attributes on a radar, and the stats they lead to."
+props = [
+  "name: SharedString # The character.",
+  "portrait: SharedString # Their portrait.",
+  "job: SharedString # Their class.",
+  "level: u32 # Their level.",
+  "attributes: Vec<f64> # The six attributes.",
+  "stats: Vec<SharedString> # The derived stats' values.",
+  "variant: CharacterSheetVariant # Filled or outlined radar.",
+]
+variants = ["Filled # A filled radar.", "Outline # An outlined radar."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    avatar().name(props.name).src(props.portrait).variant(AvatarVariant::Square).size(Size::Large)
+    heading().text(props.name).variant(HeadingVariant::Title)
+      .index(Prop::bind(move || SharedString::from(copy::CS_CLASS.replace("{class}", &props.job.get()).replace("{n}", &props.level.get().to_string()))))
+  radar_chart().label(copy::CS_ATTRIBUTES).axes(split(copy::CS_AXES)).series(Prop::bind(move || vec![props.name.get()])).values(Prop::bind(move || vec![props.attributes.get()]))
+    .variant(Prop::bind(move || match props.variant.get() { CharacterSheetVariant::Filled => RadarChartVariant::Filled, CharacterSheetVariant::Outline => RadarChartVariant::Outline }))
+  description_list().title(copy::CS_STATS).terms(split(copy::CS_STAT_NAMES)).details(props.stats).variant(DescriptionListVariant::Cells)
+'''
+probe = 'scroll().h(px(1600.0)).child(character_sheet().name("Mira").job("Ranger").level(12))'
+checks = ["shows text:/RANGER/", "shows label:@CS_ATTRIBUTES"]
+demo = '''
+<CharacterSheet name={sample.heroes[0]} portrait={sample.portrait} job={sample.classes[0]} level={24} attributes={[14, 9, 12, 16, 8, 11]} stats={sample.derived} />
+<CharacterSheet name={sample.heroes[1]} portrait={sample.portrait} job={sample.classes[1]} level={7} attributes={[8, 15, 10, 9, 14, 12]} stats={sample.derived} variant="outline" />
+'''
+
+[[component]]
+number = "2118"
+name = "StatAllocation"
+doc = "spending points on attributes: the points left, each attribute with keys to add or take back a point, and keys to confirm or start over."
+props = [
+  "base: Vec<u32> # Each attribute before spending.",
+  "points: u32 # Points to spend.",
+  "variant: StatAllocationVariant # Cells or ink digits.",
+]
+variants = ["Cells # Cells.", "Ink # Ink digits."]
+events = ["Confirm(Vec<u32>) values # The spend was confirmed."]
+body = '''
+let added = signal(Vec::<u32>::new());
+let spent = move || added.with(|a| a.iter().sum::<u32>());
+let bump = move |i: usize, d: i32| added.update(|a| { if a.len() <= i { a.resize(i + 1, 0) } if d > 0 && a.iter().sum::<u32>() < props.points.get_untracked() { a[i] += 1 } else if d < 0 && a[i] > 0 { a[i] -= 1 } });
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(copy::SA_NAMES.split(" | ").enumerate().map(move |(i, n)| {
+  stack().variant(StackVariant::Row)
+    .child(label().text(SharedString::from(n)))
+    .child(icon_button().glyph(IconGlyph::Minus).label(SharedString::from(copy::SA_LESS.replace("{name}", n))).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || bump(i, -1)))
+    .child(counter().label(SharedString::from(n)).places(2u32).value(Prop::bind(move || props.base.with(|b| b.get(i).copied().unwrap_or(0)) + added.with(|a| a.get(i).copied().unwrap_or(0))))
+      .variant(match props.variant.get() { StatAllocationVariant::Cells => CounterVariant::Cells, StatAllocationVariant::Ink => CounterVariant::Ink }))
+    .child(icon_button().glyph(IconGlyph::Plus).label(SharedString::from(copy::SA_MORE.replace("{name}", n))).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || bump(i, 1)))
+    .into_element()
+}).collect::<Vec<_>>()).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::SA_TITLE).variant(HeadingVariant::Section)
+    .index(Prop::bind(move || SharedString::from(copy::SA_LEFT.replace("{n}", &(props.points.get().saturating_sub(spent())).to_string()))))
+  rows
+  stack().variant(StackVariant::Row)
+    button().label(copy::SA_RESET).variant(ButtonVariant::Quiet).on_press(move || added.set(Vec::new()))
+    button().label(copy::SA_CONFIRM).variant(ButtonVariant::Primary).disabled(Prop::bind(move || spent() == 0))
+      .on_press(move || cx.emit(StatAllocationEvent::Confirm(props.base.with(|b| (0..b.len().max(6)).map(|i| b.get(i).copied().unwrap_or(0) + added.with(|a| a.get(i).copied().unwrap_or(0))).collect()))))
+'''
+probe = 'scroll().h(px(1600.0)).child(stat_allocation().base(vec![5, 5, 5, 5, 5, 5]).points(3).on_confirm(move |v: &Vec<u32>| said.set(format!("set {v:?}").into())))'
+checks = ["press label:/^Increase STR$/", "press text:@^SA_CONFIRM", "shows text:said:set [6, 5, 5, 5, 5, 5]"]
+demo = '''
+<StatAllocation base={[10, 8, 12, 9, 11, 7]} points={5} />
+<StatAllocation base={[4, 6, 5, 7, 3, 5]} points={2} variant="ink" />
+'''
+
+[[component]]
+number = "2119"
+name = "TalentTree"
+doc = "talents in tiers: each tier opens once enough points are spent in the ones above, each talent a key to learn it, and the points spent shown on a bar."
+props = [
+  "talents: Vec<SharedString> # The talents, three per tier, top tier first.",
+  "learned: Vec<u32> # The talents learned.",
+  "points: u32 # Points still to spend.",
+  "variant: TalentTreeVariant # Ink or accent keys.",
+]
+variants = ["Ink # Ink keys.", "Accent # Accent keys."]
+events = ["Learn(u32) talent # A talent was learned."]
+body = '''
+let tiers = dynamic(move || stack().variant(StackVariant::Column).children(props.talents.get().chunks(3).enumerate().map(|(t, row)| {
+  let open = props.learned.with(|l| l.len()) >= t * 2;
+  stack().variant(StackVariant::Row)
+    .child(caption().text(SharedString::from(copy::TT_TIER.replace("{n}", &(t + 1).to_string()))).variant(CaptionVariant::Figure))
+    .children(row.iter().enumerate().map(|(k, name)| { let n = (t * 3 + k) as u32;
+      toggle_button().label(name.clone()).size(Size::Small).pressed(props.learned.with(|l| l.contains(&n))).disabled(!open || (props.points.get() == 0 && !props.learned.with(|l| l.contains(&n))))
+        .variant(match props.variant.get() { TalentTreeVariant::Ink => ToggleButtonVariant::Ink, TalentTreeVariant::Accent => ToggleButtonVariant::Accent })
+        .on_change(move |v: &bool| if *v { cx.emit(TalentTreeEvent::Learn(n)) }).into_element()
+    }).collect::<Vec<_>>())
+    .into_element()
+}).collect::<Vec<_>>()).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  led_bar().label(copy::TT_SPENT).segments(12u32).readout(copy::TT_READOUT)
+    .value(Prop::bind(move || { let l = props.learned.with(|l| l.len()) as f32; let all = l + props.points.get() as f32; if all == 0.0 { 0.0 } else { l / all } }))
+  caption().text(Prop::bind(move || SharedString::from(copy::TT_POINTS.replace("{n}", &props.points.get().to_string())))).variant(CaptionVariant::Note)
+  tiers
+'''
+probe = 'scroll().h(px(1600.0)).child(talent_tree().talents(vec!["Grit".into(), "Haste".into(), "Ward".into()]).points(2).on_learn(move |i: &u32| said.set(format!("learn {i}").into())))'
+checks = ["press text:HASTE", "shows text:said:learn 1"]
+demo = '''
+<TalentTree talents={sample.talents} learned={[0, 4]} points={3} />
+<TalentTree talents={sample.talents} learned={[1, 2, 3, 5]} points={1} variant="accent" />
+'''
+
+[[component]]
+number = "2120"
+name = "CharacterCreator"
+doc = "making a character: their name, a body type, height and build on sliders, an armor dye, and a key to roll a random look."
+props = [
+  "name: SharedString # The character's name.",
+  "body: u32 # The body type.",
+  "height: f64 # Height, 0 to 100.",
+  "build: f64 # Build, 0 to 100.",
+  "dye: u32 # The armor dye.",
+  "variant: CharacterCreatorVariant # A strip or grid of dyes.",
+]
+variants = ["Strip # A strip of dyes.", "Grid # A grid of dyes."]
+events = ["Name(String) name # The name changed.", "Random # A random look was asked for.", "Done # The character was finished."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+form().title(copy::CC_TITLE)
+  avatar().name(Prop::bind(move || if props.name.with(|n| n.is_empty()) { SharedString::from(copy::CC_UNNAMED) } else { props.name.get() })).variant(AvatarVariant::Ink).size(Size::Large)
+  text_field().label(copy::CC_NAME).value(props.name).placeholder(copy::CC_NAME_HINT).on_change(move |v: &String| cx.emit(CharacterCreatorEvent::Name(v.clone())))
+  segmented_control().label(copy::CC_BODY).items(split(copy::CC_BODIES)).value(props.body)
+  slider().label(copy::CC_HEIGHT).range(NumberRange::new(0.0, 100.0, 1.0)).format(copy::CC_VALUE).value(Prop::bind(move || vec![props.height.get()]))
+  slider().label(copy::CC_BUILD).range(NumberRange::new(0.0, 100.0, 1.0)).format(copy::CC_VALUE).value(Prop::bind(move || vec![props.build.get()]))
+  color_swatch_picker().label(copy::CC_DYE).names(split(copy::CC_DYES)).value(props.dye)
+    .variant(Prop::bind(move || match props.variant.get() { CharacterCreatorVariant::Strip => ColorSwatchPickerVariant::Strip, CharacterCreatorVariant::Grid => ColorSwatchPickerVariant::Grid }))
+  stack().variant(StackVariant::Row)
+    button().label(copy::CC_RANDOM).variant(ButtonVariant::Outline).on_press(move || cx.emit(CharacterCreatorEvent::Random))
+    button().label(copy::CC_DONE).variant(ButtonVariant::Primary).on_press(move || cx.emit(CharacterCreatorEvent::Done))
+'''
+probe = 'scroll().h(px(1600.0)).child(character_creator().name("Mira").on_random(move || said.set("random".into())))'
+checks = ["press text:@^CC_RANDOM", "shows text:said:random"]
+demo = '''
+<CharacterCreator name={sample.heroes[0]} body={1} height={62} build={40} dye={2} />
+<CharacterCreator height={30} build={80} dye={5} variant="grid" />
+'''
+
+[[component]]
+number = "2121"
+name = "SkinSelector"
+doc = "skins for a hero: each one's picture to swipe through, its name and rarity, owned or its price, and a key to wear or buy it."
+props = [
+  "pictures: Vec<SharedString> # Each skin's picture.",
+  "names: Vec<SharedString> # The skins.",
+  "prices: Vec<SharedString> # Each skin's price; empty when owned.",
+  "worn: u32 # The skin worn.",
+  "variant: SkinSelectorVariant # Full or peeking slides.",
+]
+variants = ["Full # Full slides.", "Peek # Peeking slides."]
+events = ["Wear(u32) skin # An owned skin was worn.", "Buy(u32) skin # A skin was bought."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(props.worn.get_untracked());
+let price = move || props.prices.with(|p| p.get(at.get() as usize).cloned().unwrap_or_default());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  carousel().label(copy::SN_TITLE).images(props.pictures).captions(props.names).value(Prop::bind(move || at.get())).labels(split(copy::SN_KEYS))
+    .variant(Prop::bind(move || match props.variant.get() { SkinSelectorVariant::Full => CarouselVariant::Full, SkinSelectorVariant::Peek => CarouselVariant::Peek }))
+    .on_change(move |i: &u32| at.set(*i))
+  stack().variant(StackVariant::Row)
+    label().text(Prop::bind(move || props.names.with(|n| n.get(at.get() as usize).cloned().unwrap_or_default())))
+      .note(Prop::bind(move || if at.get() == props.worn.get() { SharedString::from(copy::SN_WORN) } else if price().is_empty() { SharedString::from(copy::SN_OWNED) } else { price() }))
+    button().variant(ButtonVariant::Primary)
+      .label(Prop::bind(move || SharedString::from(if price().is_empty() { copy::SN_WEAR } else { copy::SN_BUY })))
+      .on_press(move || { let i = at.get_untracked(); if price().is_empty() { cx.emit(SkinSelectorEvent::Wear(i)) } else { cx.emit(SkinSelectorEvent::Buy(i)) } })
+'''
+probe = 'scroll().h(px(1600.0)).child(skin_selector().names(vec!["Ash".into(), "Frost".into()]).prices(vec!["".into(), "900".into()]).on_wear(move |i: &u32| said.set(format!("wear {i}").into())))'
+checks = ["press text:@^SN_WEAR", "shows text:said:wear 0"]
+demo = '''
+<SkinSelector pictures={sample.shots} names={sample.skins} prices={sample.skin_prices} worn={0} />
+<SkinSelector pictures={sample.shots} names={sample.skins} prices={sample.skin_prices} worn={1} variant="peek" />
+'''
+
+[[component]]
+number = "2122"
+name = "QuestLog"
+doc = "the quest log: main, side and finished quests with their counts, the quests in the chosen group, the chosen one's account, and a key to track it."
+props = [
+  "groups: Vec<u32> # Each quest's group: 0 main, 1 side, 2 finished.",
+  "quests: Vec<SharedString> # The quests.",
+  "accounts: Vec<SharedString> # What each quest asks.",
+  "variant: QuestLogVariant # A strip or open tabs.",
+]
+variants = ["Strip # A strip.", "Open # Open tabs."]
+events = ["Track(u32) quest # A quest was tracked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let group = signal(0u32);
+let chosen = signal(u32::MAX);
+let shown = move || props.groups.with(|g| g.iter().enumerate().filter(|(_, x)| **x == group.get()).map(|(i, _)| i as u32).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_nav().label(copy::QL_TITLE).items(split(copy::QL_GROUPS)).current(Prop::bind(move || group.get()))
+    .counts(Prop::bind(move || (0..3u32).map(|k| SharedString::from(props.groups.with(|g| g.iter().filter(|x| **x == k).count()).to_string())).collect::<Vec<_>>()))
+    .variant(Prop::bind(move || match props.variant.get() { QuestLogVariant::Strip => SegmentedNavVariant::Strip, QuestLogVariant::Open => SegmentedNavVariant::Open }))
+    .on_change(move |i: &u32| { group.set(*i); chosen.set(u32::MAX) })
+  list().label(copy::QL_TITLE).empty(copy::QL_EMPTY).variant(ListVariant::Rows)
+    .items(Prop::bind(move || shown().into_iter().map(|i| props.quests.with(|q| q.get(i as usize).cloned().unwrap_or_default())).collect::<Vec<_>>()))
+    .on_select(move |k: &u32| chosen.set(shown().get(*k as usize).copied().unwrap_or(u32::MAX)))
+  text().text(Prop::bind(move || props.accounts.with(|a| a.get(chosen.get() as usize).cloned().unwrap_or_default()))).variant(TextVariant::Muted)
+  button().label(copy::QL_TRACK).variant(ButtonVariant::Outline).disabled(Prop::bind(move || chosen.get() == u32::MAX)).on_press(move || cx.emit(QuestLogEvent::Track(chosen.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(quest_log().groups(vec![0, 1]).quests(vec!["Gate".into(), "Well".into()]).accounts(vec!["Open it.".into(), "Fix it.".into()]).on_track(move |i: &u32| said.set(format!("track {i}").into())))'
+checks = ["press text:@^QL_GROUPS#1", "press text:WELL", "press text:@^QL_TRACK", "shows text:said:track 1"]
+demo = '''
+<QuestLog groups={sample.quest_groups} quests={sample.quests} accounts={sample.quest_accounts} />
+<QuestLog groups={sample.quest_groups} quests={sample.quests} accounts={sample.quest_accounts} variant="open" />
+'''
+
+[[component]]
+number = "2123"
+name = "Codex"
+doc = "the codex: a search, the categories to filter by, the entries found with the undiscovered ones hidden, and the chosen entry's picture and text."
+props = [
+  "entries: Vec<SharedString> # The entries.",
+  "kinds: Vec<u32> # Each entry's category.",
+  "texts: Vec<SharedString> # Each entry's text.",
+  "found: Vec<u32> # The entries discovered.",
+  "picture: SharedString # The chosen entry's picture.",
+  "variant: CodexVariant # Outline or quiet search.",
+]
+variants = ["Outline # Outline search.", "Quiet # Quiet search."]
+events = ["Open(u32) entry # An entry was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let query = signal(String::new());
+let kinds = signal(Vec::<String>::new());
+let chosen = signal(u32::MAX);
+let shown = move || props.entries.with(|e| e.iter().enumerate().filter(|(i, n)| {
+  let k = props.kinds.with(|k| k.get(*i).copied().unwrap_or(0)) as usize;
+  (kinds.with(|f| f.is_empty()) || kinds.with(|f| copy::CX_KINDS.split(" | ").nth(k).is_some_and(|a| f.iter().any(|x| x == a))))
+    && (query.with(|q| q.is_empty()) || n.to_lowercase().contains(&query.get().to_lowercase()))
+}).map(|(i, _)| i as u32).collect::<Vec<_>>());
+let name = move |i: u32| if props.found.with(|f| f.contains(&i)) { props.entries.with(|e| e.get(i as usize).cloned().unwrap_or_default()) } else { SharedString::from(copy::CX_UNKNOWN) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::CX_SEARCH).placeholder(copy::CX_HINT).clear(copy::CX_CLEAR).on_change(move |v: &String| query.set(v.clone()))
+    .variant(Prop::bind(move || match props.variant.get() { CodexVariant::Outline => SearchFieldVariant::Outline, CodexVariant::Quiet => SearchFieldVariant::Quiet }))
+  chip_select().label(copy::CX_FILTER).items(split(copy::CX_KINDS)).size(Size::Small).on_change(move |v: &Vec<String>| kinds.set(v.clone()))
+  list().label(copy::CX_TITLE).empty(copy::CX_EMPTY).variant(ListVariant::Rows).items(Prop::bind(move || shown().into_iter().map(name).collect::<Vec<_>>()))
+    .on_select(move |k: &u32| { let i = shown().get(*k as usize).copied().unwrap_or(u32::MAX); if props.found.with(|f| f.contains(&i)) { chosen.set(i); cx.emit(CodexEvent::Open(i)) } })
+  card().title(Prop::bind(move || if chosen.get() == u32::MAX { SharedString::default() } else { name(chosen.get()) })).variant(CardVariant::Rail)
+    .body(Prop::bind(move || props.texts.with(|t| t.get(chosen.get() as usize).cloned().unwrap_or_default())))
+    image().src(props.picture).alt(copy::CX_PICTURE).fallback(copy::CX_NO_PICTURE).ratio(1.6).variant(ImageVariant::Plate)
+'''
+probe = 'scroll().h(px(1600.0)).child(codex().entries(vec!["Wyrm".into(), "Lich".into()]).found(vec![1]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:LICH", "shows text:said:open 1", "shows text:@^CX_UNKNOWN"]
+demo = '''
+<Codex entries={sample.codex} kinds={[0, 0, 1, 2, 1, 2]} texts={sample.codex_texts} found={[0, 2, 3]} picture={sample.art} />
+<Codex entries={sample.codex} kinds={[0, 0, 1, 2, 1, 2]} texts={sample.codex_texts} found={[0, 1, 2, 3, 4]} variant="quiet" />
+'''
+
+[[component]]
+number = "2124"
+name = "AchievementList"
+doc = "achievements: a filter for all, earned and still to earn, each one with how far along it is and how rare it is among players."
+props = [
+  "names: Vec<SharedString> # The achievements.",
+  "goals: Vec<SharedString> # What each asks.",
+  "progress: Vec<f64> # How far along each is, 0 to 100.",
+  "rarity: Vec<f64> # The share of players with each, 0 to 100.",
+  "variant: AchievementListVariant # Fill or cell bars.",
+]
+variants = ["Fill # Fill bars.", "Cells # Cell bars."]
+events = ["Filter(u32) filter # The filter changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let filter = signal(0u32);
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.names.get().into_iter().enumerate().filter_map(move |(i, n)| {
+  let p = props.progress.with(|p| p.get(i).copied().unwrap_or(0.0));
+  let earned = p >= 100.0;
+  if (filter.get() == 1 && !earned) || (filter.get() == 2 && earned) { return None; }
+  Some(stack().variant(StackVariant::Column)
+    .child(label().text(n).note(props.goals.with(|g| g.get(i).cloned().unwrap_or_default())))
+    .child(progress_bar().size(Size::Small).value(p)
+      .label(SharedString::from(copy::AL_RARE.replace("{n}", &format!("{:.1}", props.rarity.with(|r| r.get(i).copied().unwrap_or(0.0))))))
+      .format(if earned { copy::AL_EARNED } else { copy::AL_PERCENT })
+      .variant(match props.variant.get() { AchievementListVariant::Fill => ProgressBarVariant::Fill, AchievementListVariant::Cells => ProgressBarVariant::Cells }))
+    .into_element())
+}).collect::<Vec<_>>()).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::AL_TITLE).items(split(copy::AL_FILTERS)).value(Prop::bind(move || filter.get())).size(Size::Small)
+    .on_change(move |i: &u32| { filter.set(*i); cx.emit(AchievementListEvent::Filter(*i)) })
+  rows
+'''
+probe = 'scroll().h(px(1600.0)).child(achievement_list().names(vec!["First blood".into(), "Pacifist".into()]).progress(vec![100.0, 20.0]).on_filter(move |i: &u32| said.set(format!("filter {i}").into())))'
+checks = ["press text:@^AL_FILTERS#2", "shows text:said:filter 2", "hides text:First blood"]
+demo = '''
+<AchievementList names={sample.achievements} goals={sample.achievement_goals} progress={[100, 64, 100, 12]} rarity={[48.2, 9.5, 2.1, 0.8]} />
+<AchievementList names={sample.achievements} goals={sample.achievement_goals} progress={[100, 30, 80, 0]} rarity={[48.2, 9.5, 2.1, 0.8]} variant="cells" />
+'''
+
+[[component]]
+number = "2125"
+name = "MapScreen"
+doc = "the world map: the map itself, the layers to show such as quests, traders and fast travel, the places to travel to, and a key to travel there."
+props = [
+  "map: SharedString # The map picture.",
+  "region: SharedString # The region shown.",
+  "places: Vec<SharedString> # The places to travel to.",
+  "distances: Vec<SharedString> # How far each is.",
+  "variant: MapScreenVariant # A plate or frame.",
+]
+variants = ["Plate # A plate.", "Frame # A frame."]
+events = ["Travel(u32) place # Travel was asked for.", "Layers(Vec<String>) layers # The layers changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(u32::MAX);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.region).variant(HeadingVariant::Title)
+  image().src(props.map).alt(props.region).fallback(copy::MP_NO_MAP).ratio(1.4)
+    .variant(Prop::bind(move || match props.variant.get() { MapScreenVariant::Plate => ImageVariant::Plate, MapScreenVariant::Frame => ImageVariant::Frame }))
+  chip_select().label(copy::MP_LAYERS).items(split(copy::MP_LAYER_NAMES)).size(Size::Small).on_change(move |v: &Vec<String>| cx.emit(MapScreenEvent::Layers(v.clone())))
+  list().label(copy::MP_PLACES).items(props.places).descriptions(props.distances).variant(ListVariant::Index).size(Size::Small).on_select(move |i: &u32| at.set(*i))
+  button().label(copy::MP_TRAVEL).variant(ButtonVariant::Primary).disabled(Prop::bind(move || at.get() == u32::MAX)).on_press(move || cx.emit(MapScreenEvent::Travel(at.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(map_screen().region("Vale").places(vec!["Mill".into(), "Ford".into()]).on_travel(move |i: &u32| said.set(format!("go {i}").into())))'
+checks = ["press text:FORD", "press text:@^MP_TRAVEL >> nth=1", "shows text:said:go 1"]
+demo = '''
+<MapScreen map={sample.art} region={sample.areas[0]} places={sample.travel_points} distances={sample.travel_distances} />
+<MapScreen map={sample.art} region={sample.areas[1]} places={sample.travel_points} distances={sample.travel_distances} variant="frame" />
+'''
+
+[[component]]
+number = "2126"
+name = "ShopKeeper"
+doc = "a trader: buy or sell, the goods with their price and stock, the coin held, how many to deal, and the deal key held back when the coin falls short."
+props = [
+  "trader: SharedString # The trader.",
+  "rows: Vec<Vec<SharedString>> # Each good: name, price, stock.",
+  "prices: Vec<f64> # Each good's price.",
+  "coin: f64 # The coin held.",
+  "variant: ShopKeeperVariant # Striped or ledger rows.",
+]
+variants = ["Striped # Striped.", "Ledger # A ledger."]
+events = ["Deal(u32, u32, u32) side, good, count # A deal: buy 0 or sell 1, the good, and how many."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let mode = signal(0u32);
+let pick = signal(u32::MAX);
+let qty = signal(1.0f64);
+let cost = move || props.prices.with(|p| p.get(pick.get() as usize).copied().unwrap_or(0.0)) * qty.get();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(props.trader).variant(HeadingVariant::Section)
+    number_display().label(copy::SO_COIN).value(props.coin).decimals(0u32).variant(NumberDisplayVariant::Plain)
+  segmented_control().label(copy::SO_MODE).items(split(copy::SO_MODES)).value(Prop::bind(move || mode.get())).on_change(move |i: &u32| mode.set(*i))
+  data_table().label(copy::SO_GOODS).columns(split(copy::SO_COLUMNS)).rows(props.rows).empty(copy::SO_EMPTY).sort(copy::SO_SORT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ShopKeeperVariant::Striped => DataTableVariant::Striped, ShopKeeperVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| pick.set(*i))
+  stack().variant(StackVariant::Row)
+    number_field().label(copy::SO_QTY).value(Prop::bind(move || qty.get())).range(NumberRange::new(1.0, 99.0, 1.0)).variant(NumberFieldVariant::Stepper).size(Size::Small)
+      .on_change(move |v: &f64| { qty.set(*v) })
+    caption().text(Prop::bind(move || SharedString::from(copy::SO_COST.replace("{n}", &format!("{:.0}", cost()))))).variant(CaptionVariant::Note)
+    button().label(copy::SO_DEAL).variant(ButtonVariant::Primary)
+      .disabled(Prop::bind(move || pick.get() == u32::MAX || (mode.get() == 0 && cost() > props.coin.get())))
+      .on_press(move || cx.emit(ShopKeeperEvent::Deal(mode.get_untracked(), pick.get_untracked(), qty.get_untracked() as u32)))
+'''
+probe = 'scroll().h(px(1600.0)).child(shop_keeper().trader("Oda").rows(vec![vec!["Rope".into(), "5".into(), "9".into()]]).prices(vec![5.0]).coin(50.0).on_deal(move |e: &ShopKeeperEvent| if let ShopKeeperEvent::Deal(m, g, n) = e { said.set(format!("deal {m} {g} {n}").into()) }))'
+checks = ["press text:Rope", "press text:@^SO_DEAL", "shows text:said:deal 0 0 1"]
+demo = '''
+<ShopKeeper trader={sample.traders[0]} rows={sample.goods} prices={[12, 40, 250, 6]} coin={320} />
+<ShopKeeper trader={sample.traders[1]} rows={sample.goods} prices={[12, 40, 250, 6]} coin={20} variant="ledger" />
+'''
+
+[[component]]
+number = "2127"
+name = "CompanionPanel"
+doc = "the companions along: each one's portrait and role, how much they trust the player, and what they are told to do: follow, hold or attack."
+props = [
+  "names: Vec<SharedString> # The companions.",
+  "roles: Vec<SharedString> # Each one's role.",
+  "trust: Vec<f64> # How much each trusts the player, 0 to 100.",
+  "orders: Vec<u32> # Each one's order.",
+  "variant: CompanionPanelVariant # Outline or solid orders.",
+]
+variants = ["Outline # Outline orders.", "Solid # Solid orders."]
+events = ["Order(u32, u32) companion, order # A companion was given an order."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let k = i as u32;
+  stack().variant(StackVariant::Row)
+    .child(avatar().name(n.clone()).variant(AvatarVariant::Round))
+    .child(stack().variant(StackVariant::Column)
+      .child(label().text(n.clone()).note(props.roles.with(|r| r.get(i).cloned().unwrap_or_default())))
+      .child(progress_bar().label(SharedString::from(copy::CN_TRUST.replace("{name}", &n))).value(props.trust.with(|t| t.get(i).copied().unwrap_or(0.0))).variant(ProgressBarVariant::Cells).size(Size::Small)))
+    .child(segmented_control().label(SharedString::from(copy::CN_ORDER.replace("{name}", &n))).items(split(copy::CN_ORDERS)).value(props.orders.with(|o| o.get(i).copied().unwrap_or(0))).size(Size::Small)
+      .variant(match props.variant.get() { CompanionPanelVariant::Outline => SegmentedControlVariant::Outline, CompanionPanelVariant::Solid => SegmentedControlVariant::Solid })
+      .on_change(move |o: &u32| cx.emit(CompanionPanelEvent::Order(k, *o))))
+    .into_element()
+}).collect::<Vec<_>>()).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::CN_TITLE).variant(HeadingVariant::Section)
+  rows
+'''
+probe = 'scroll().h(px(1600.0)).child(companion_panel().names(vec!["Oda".into()]).on_order(move |e: &CompanionPanelEvent| if let CompanionPanelEvent::Order(i, o) = e { said.set(format!("order {i} {o}").into()) }))'
+checks = ["press text:@^CN_ORDERS#2", "shows text:said:order 0 2"]
+demo = '''
+<CompanionPanel names={sample.companions} roles={sample.companion_roles} trust={[82, 40, 65]} orders={[0, 1, 2]} />
+<CompanionPanel names={sample.companions} roles={sample.companion_roles} trust={[20, 90, 55]} orders={[2, 0, 0]} variant="solid" />
+'''

@@ -1,0 +1,662 @@
+# 游戏 · 多人联机 2128–2146
+
+[[component]]
+number = "2128"
+name = "LobbyScreen"
+doc = "the lobby before a match: who is in it and how many are ready, the mode and map, a ready key for everyone and a start key for the host."
+props = [
+  "players: Vec<SharedString> # Who is in the lobby.",
+  "ready: u32 # How many are ready.",
+  "mode: u32 # The game mode.",
+  "maps: Vec<SharedString> # The maps.",
+  "map: u32 # The chosen map.",
+  "host: bool # Whether this player is the host.",
+  "variant: LobbyScreenVariant # A stack or row of faces.",
+]
+variants = ["Stack # A stack of faces.", "Row # A row of faces."]
+events = ["Ready(bool) ready # The ready key was toggled.", "Mode(u32) mode # The mode changed.", "Start # The host started the match."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::LB_TITLE).variant(PanelVariant::Ruled)
+  .meta(Prop::bind(move || SharedString::from(copy::LB_READY.replace("{n}", &props.ready.get().to_string()).replace("{total}", &props.players.with(|p| p.len()).to_string()))))
+  avatar_group().names(props.players).label(copy::LB_PLAYERS).max(8u32).overflow(copy::LB_MORE).more(copy::LB_SHOW_ALL)
+    .variant(Prop::bind(move || match props.variant.get() { LobbyScreenVariant::Stack => AvatarGroupVariant::Stack, LobbyScreenVariant::Row => AvatarGroupVariant::Row }))
+  segmented_control().label(copy::LB_MODE).items(split(copy::LB_MODES)).value(props.mode).on_change(move |i: &u32| cx.emit(LobbyScreenEvent::Mode(*i)))
+  dropdown_menu().label(copy::LB_MAP).trigger(Prop::bind(move || props.maps.with(|m| m.get(props.map.get() as usize).cloned().unwrap_or_default()))).items(props.maps).value(props.map).checked(copy::LB_CHECKED).variant(DropdownMenuVariant::Field)
+  stack().variant(StackVariant::Row)
+    toggle_button().label(copy::LB_READY_KEY).variant(ToggleButtonVariant::Accent).on_change(move |v: &bool| cx.emit(LobbyScreenEvent::Ready(*v)))
+    button().label(copy::LB_START).variant(ButtonVariant::Primary).disabled(Prop::bind(move || !props.host.get())).on_press(move || cx.emit(LobbyScreenEvent::Start))
+'''
+probe = 'scroll().h(px(1600.0)).child(lobby_screen().players(vec!["Ana".into(), "Bo".into()]).ready(1).host(true).on_start(move || said.set("start".into())))'
+checks = ["press text:@^LB_START", "shows text:said:start"]
+demo = '''
+<LobbyScreen players={sample.players} ready={3} maps={sample.maps} map={1} host />
+<LobbyScreen players={sample.players} ready={1} mode={2} maps={sample.maps} variant="row" />
+'''
+
+[[component]]
+number = "2129"
+name = "PartyPanel"
+doc = "the party: each member's face, presence and role, the leader marked, and keys to invite someone or leave."
+props = [
+  "members: Vec<SharedString> # The members, leader first.",
+  "roles: Vec<SharedString> # Each member's role.",
+  "statuses: Vec<u32> # Each member's presence: 0 online, 1 idle, 2 busy, 3 offline.",
+  "room: u32 # How many the party holds.",
+  "variant: PartyPanelVariant # Outline or ink tags.",
+]
+variants = ["Outline # Outline tags.", "Ink # Ink tags."]
+events = ["Invite # The invite key was pressed.", "Leave # The leave key was pressed."]
+body = '''
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.members.get().into_iter().enumerate().map(move |(i, m)| {
+  let dot = match props.statuses.with(|s| s.get(i).copied().unwrap_or(0)) { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline };
+  let row = stack().variant(StackVariant::Row)
+    .child(avatar().name(m.clone()).variant(AvatarVariant::Round).size(Size::Small))
+    .child(label().text(m).note(props.roles.with(|r| r.get(i).cloned().unwrap_or_default())))
+    .child(status_dot().label(SharedString::from(copy::PP_STATUS.split(" | ").nth(dot as usize).unwrap_or_default())).variant(dot).size(Size::Small));
+  if i == 0 { row.child(tag().label(copy::PP_LEADER).size(Size::Small).variant(match props.variant.get() { PartyPanelVariant::Outline => TagVariant::Outline, PartyPanelVariant::Ink => TagVariant::Ink })).into_element() } else { row.into_element() }
+}).collect::<Vec<_>>()).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::PP_TITLE).variant(HeadingVariant::Section)
+    .index(Prop::bind(move || SharedString::from(copy::PP_COUNT.replace("{n}", &props.members.with(|m| m.len()).to_string()).replace("{max}", &props.room.get().to_string()))))
+  rows
+  stack().variant(StackVariant::Row)
+    button().label(copy::PP_INVITE).variant(ButtonVariant::Primary).size(Size::Small).disabled(Prop::bind(move || props.members.with(|m| m.len() as u32) >= props.room.get())).on_press(move || cx.emit(PartyPanelEvent::Invite))
+    button().label(copy::PP_LEAVE).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(PartyPanelEvent::Leave))
+'''
+probe = 'scroll().h(px(1600.0)).child(party_panel().members(vec!["Ana".into(), "Bo".into()]).room(4).on_invite(move || said.set("invite".into())))'
+checks = ["shows text:@^PP_LEADER", "press text:@^PP_INVITE", "shows text:said:invite"]
+demo = '''
+<PartyPanel members={sample.players.slice(0, 3)} roles={sample.party_roles} statuses={[0, 1, 0]} room={4} />
+<PartyPanel members={sample.players.slice(0, 4)} roles={sample.party_roles} statuses={[0, 2, 3, 0]} room={4} variant="ink" />
+'''
+
+[[component]]
+number = "2130"
+name = "FriendsListGame"
+doc = "friends in the game's own list: a search, everyone online with what they are playing, a key to join those in a match and to invite the rest, and the offline ones below."
+props = [
+  "names: Vec<SharedString> # The friends.",
+  "playing: Vec<SharedString> # What each is doing; empty for offline.",
+  "joinable: Vec<u32> # The friends in a match that can be joined.",
+  "variant: FriendsListGameVariant # Outline or quiet search.",
+]
+variants = ["Outline # Outline search.", "Quiet # Quiet search."]
+events = ["Join(u32) friend # A friend's match was joined.", "Invite(u32) friend # A friend was invited."]
+body = '''
+let query = signal(String::new());
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.names.get().into_iter().enumerate().filter(|(_, n)| query.with(|q| q.is_empty() || n.to_lowercase().contains(&q.to_lowercase()))).map(move |(i, n)| { let k = i as u32;
+  let doing = props.playing.with(|p| p.get(i).cloned().unwrap_or_default());
+  let join = props.joinable.with(|j| j.contains(&k));
+  stack().variant(StackVariant::Row)
+    .child(status_dot().label(SharedString::from(if doing.is_empty() { copy::FG_OFFLINE } else { copy::FG_ONLINE })).variant(if doing.is_empty() { StatusDotVariant::Offline } else { StatusDotVariant::Online }).size(Size::Small))
+    .child(label().text(n.clone()).note(if doing.is_empty() { SharedString::from(copy::FG_OFFLINE) } else { doing.clone() }))
+    .child(button().label(if join { copy::FG_JOIN } else { copy::FG_INVITE }).variant(if join { ButtonVariant::Primary } else { ButtonVariant::Outline }).size(Size::Small).disabled(doing.is_empty())
+      .on_press(move || if join { cx.emit(FriendsListGameEvent::Join(k)) } else { cx.emit(FriendsListGameEvent::Invite(k)) }))
+    .into_element()
+}).collect::<Vec<_>>()).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::FG_SEARCH).placeholder(copy::FG_HINT).clear(copy::FG_CLEAR).size(Size::Small).on_change(move |v: &String| query.set(v.clone()))
+    .variant(Prop::bind(move || match props.variant.get() { FriendsListGameVariant::Outline => SearchFieldVariant::Outline, FriendsListGameVariant::Quiet => SearchFieldVariant::Quiet }))
+  caption().variant(CaptionVariant::Note)
+    .text(Prop::bind(move || SharedString::from(copy::FG_COUNT.replace("{n}", &props.playing.with(|p| p.iter().filter(|x| !x.is_empty()).count()).to_string()))))
+  rows
+'''
+probe = 'scroll().h(px(1600.0)).child(friends_list_game().names(vec!["Ana".into(), "Bo".into()]).playing(vec!["Ranked".into(), "Menu".into()]).joinable(vec![0]).on_join(move |i: &u32| said.set(format!("join {i}").into())))'
+checks = ["press text:@^FG_JOIN", "shows text:said:join 0"]
+demo = '''
+<FriendsListGame names={sample.friends} playing={sample.friend_activity} joinable={[0, 2]} />
+<FriendsListGame names={sample.friends} playing={sample.friend_activity} joinable={[1]} variant="quiet" />
+'''
+
+[[component]]
+number = "2131"
+name = "MatchmakingStatus"
+doc = "searching for a match: a turning mark, the time searched, the usual wait, the mode and region, and a key to stop searching."
+props = [
+  "searched: u32 # Seconds searched.",
+  "usual: SharedString # The usual wait.",
+  "mode: SharedString # The mode searched for.",
+  "region: SharedString # The region.",
+  "variant: MatchmakingStatusVariant # Blocks, bars or dots.",
+]
+variants = ["Blocks # Blocks.", "Bars # Bars.", "Dots # Dots."]
+events = ["Cancel # The search was stopped."]
+tree = '''
+card().title(copy::MS_TITLE).variant(CardVariant::Outline)
+  .meta(Prop::bind(move || SharedString::from(copy::MS_WHERE.replace("{mode}", &props.mode.get()).replace("{region}", &props.region.get()))))
+  stack().variant(StackVariant::Row)
+    spinner().label(copy::MS_SEARCHING).size(Size::Large)
+      .variant(Prop::bind(move || match props.variant.get() { MatchmakingStatusVariant::Blocks => SpinnerVariant::Blocks, MatchmakingStatusVariant::Bars => SpinnerVariant::Bars, MatchmakingStatusVariant::Dots => SpinnerVariant::Dots }))
+    segment_display().label(copy::MS_ELAPSED).places(5u32).variant(SegmentDisplayVariant::Lcd)
+      .value(Prop::bind(move || { let s = props.searched.get(); SharedString::from(format!("{}:{:02}", s / 60, s % 60)) }))
+  caption().text(Prop::bind(move || SharedString::from(copy::MS_USUAL.replace("{time}", &props.usual.get())))).variant(CaptionVariant::Note)
+  button().label(copy::MS_CANCEL).variant(ButtonVariant::Outline).on_press(move || cx.emit(MatchmakingStatusEvent::Cancel))
+'''
+probe = 'scroll().h(px(1600.0)).child(matchmaking_status().searched(75).mode("Duo").region("EU").on_cancel(move || said.set("cancel".into())))'
+checks = ["shows label:/1:15/", "press text:@^MS_CANCEL", "shows text:said:cancel"]
+demo = '''
+<MatchmakingStatus searched={42} usual="1:30" mode={sample.modes[0]} region={sample.regions[0]} />
+<MatchmakingStatus searched={185} usual="2:10" mode={sample.modes[1]} region={sample.regions[1]} variant="dots" />
+'''
+
+[[component]]
+number = "2132"
+name = "ReadyCheck"
+doc = "a match is found: a ring running out the seconds to answer, how many have accepted as lamps, and keys to accept or decline."
+props = [
+  "left: f64 # Seconds left to answer.",
+  "total: f64 # Seconds given.",
+  "accepted: u32 # Players who accepted.",
+  "players: u32 # Players in the match.",
+  "variant: ReadyCheckVariant # Signal or accent lamps.",
+]
+variants = ["Signal # Signal lamps.", "Accent # Accent lamps."]
+events = ["Accept # Accepted.", "Decline # Declined."]
+tree = '''
+panel().title(copy::RC_TITLE).variant(PanelVariant::Ink)
+  progress_ring().label(copy::RC_LEFT).size(Size::Large)
+    .value(Prop::bind(move || { let t = props.total.get(); if t <= 0.0 { 0.0 } else { (props.left.get() / t * 100.0).clamp(0.0, 100.0) } }))
+    .format(Prop::bind(move || SharedString::from(copy::RC_SECONDS.replace("{s}", &format!("{:.0}", props.left.get().ceil())))))
+  page_indicator_leds().label(copy::RC_ACCEPTED).total(props.players).value(Prop::bind(move || props.accepted.get().saturating_sub(1)))
+    .variant(Prop::bind(move || match props.variant.get() { ReadyCheckVariant::Signal => PageIndicatorLedsVariant::Signal, ReadyCheckVariant::Accent => PageIndicatorLedsVariant::Accent }))
+  stack().variant(StackVariant::Row)
+    button().label(copy::RC_DECLINE).variant(ButtonVariant::Outline).on_press(move || cx.emit(ReadyCheckEvent::Decline))
+    button().label(copy::RC_ACCEPT).variant(ButtonVariant::Primary).size(Size::Large).on_press(move || cx.emit(ReadyCheckEvent::Accept))
+'''
+probe = 'scroll().h(px(1600.0)).child(ready_check().left(8.0).total(10.0).accepted(3).players(10).on_accept(move || said.set("accept".into())))'
+checks = ["press text:@^RC_ACCEPT", "shows text:said:accept"]
+demo = '''
+<ReadyCheck left={7} total={10} accepted={6} players={10} />
+<ReadyCheck left={2} total={10} accepted={9} players={10} variant="accent" />
+'''
+
+[[component]]
+number = "2133"
+name = "TeamSelect"
+doc = "picking a side: the two teams side by side with their players and room left, a key to join each, and a key to balance the teams."
+props = [
+  "teams: Vec<SharedString> # The two teams.",
+  "rosters: Vec<Vec<SharedString>> # Each team's players.",
+  "room: u32 # How many a team holds.",
+  "mine: u32 # The team this player is on.",
+  "variant: TeamSelectVariant # Ruled or ink panels.",
+]
+variants = ["Ruled # Ruled panels.", "Ink # Ink panels."]
+events = ["Join(u32) team # A team was joined.", "Balance # Balance was asked for."]
+body = '''
+let side = move |t: usize| { let t32 = t as u32;
+  let roster = props.rosters.with(|r| r.get(t).cloned().unwrap_or_default());
+  let full = roster.len() as u32 >= props.room.get();
+  panel().title(props.teams.with(|n| n.get(t).cloned().unwrap_or_default())).meta(SharedString::from(copy::TM_ROOM.replace("{n}", &roster.len().to_string()).replace("{max}", &props.room.get().to_string())))
+    .variant(match props.variant.get() { TeamSelectVariant::Ruled => PanelVariant::Ruled, TeamSelectVariant::Ink => PanelVariant::Ink })
+    .child(list().label(copy::TM_PLAYERS).items(roster).empty(copy::TM_EMPTY).variant(ListVariant::Rows).size(Size::Small))
+    .child(button().label(if props.mine.get() == t32 { copy::TM_HERE } else { copy::TM_JOIN }).variant(ButtonVariant::Outline).size(Size::Small).disabled(full || props.mine.get() == t32)
+      .on_press(move || cx.emit(TeamSelectEvent::Join(t32))))
+    .into_element()
+};
+let sides = dynamic(move || stack().variant(StackVariant::Row).child(side(0)).child(side(1)).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  sides
+  button().label(copy::TM_BALANCE).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(TeamSelectEvent::Balance))
+'''
+probe = 'scroll().h(px(1600.0)).child(team_select().teams(vec!["Red".into(), "Blue".into()]).rosters(vec![vec!["Ana".into()], vec![]]).room(5).on_join(move |i: &u32| said.set(format!("join {i}").into())))'
+checks = ["press text:@^TM_JOIN", "shows text:said:join 1"]
+demo = '''
+<TeamSelect teams={sample.teams} rosters={sample.rosters} room={5} />
+<TeamSelect teams={sample.teams} rosters={sample.rosters} room={5} mine={1} variant="ink" />
+'''
+
+[[component]]
+number = "2134"
+name = "HeroSelect"
+doc = "choosing a hero: the heroes as cards with their role, the ones teammates took held back, the seconds left, and a key to lock the choice in."
+props = [
+  "heroes: Vec<SharedString> # The heroes.",
+  "roles: Vec<SharedString> # Each hero's role.",
+  "taken: Vec<u32> # Heroes teammates took.",
+  "left: u32 # Seconds left to choose.",
+  "variant: HeroSelectVariant # A grid or masonry.",
+]
+variants = ["Grid # A grid.", "Masonry # Masonry."]
+events = ["Pick(u32) hero # A hero was picked.", "Lock(u32) hero # The pick was locked in."]
+body = '''
+let at = signal(u32::MAX);
+let name = move |i: u32| props.heroes.with(|h| h.get(i as usize).cloned().unwrap_or_default());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(copy::HS_TITLE).variant(HeadingVariant::Section)
+    segment_display().label(copy::HS_LEFT).value(Prop::bind(move || SharedString::from(props.left.get().to_string()))).places(2u32).variant(SegmentDisplayVariant::Led)
+  card_grid().label(copy::HS_TITLE).titles(props.heroes)
+    .meta(Prop::bind(move || props.roles.with(|r| r.iter().enumerate().map(|(i, x)| if props.taken.with(|t| t.contains(&(i as u32))) { SharedString::from(copy::HS_TAKEN) } else { x.clone() }).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { HeroSelectVariant::Grid => CardGridVariant::Grid, HeroSelectVariant::Masonry => CardGridVariant::Masonry }))
+    .on_select(move |i: &u32| if !props.taken.with(|t| t.contains(i)) { at.set(*i); cx.emit(HeroSelectEvent::Pick(*i)) })
+  button().variant(ButtonVariant::Primary).size(Size::Large).disabled(Prop::bind(move || at.get() == u32::MAX))
+    .label(Prop::bind(move || SharedString::from(if at.get() == u32::MAX { copy::HS_CHOOSE.to_string() } else { copy::HS_LOCK.replace("{hero}", &name(at.get())) })))
+    .on_press(move || cx.emit(HeroSelectEvent::Lock(at.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(hero_select().heroes(vec!["Vex".into(), "Oru".into()]).left(20).on_pick(move |i: &u32| said.set(format!("pick {i}").into())))'
+checks = ["press text:/Oru/i", "shows text:said:pick 1"]
+demo = '''
+<HeroSelect heroes={sample.heroes} roles={sample.hero_roles} taken={[1]} left={24} />
+<HeroSelect heroes={sample.heroes} roles={sample.hero_roles} taken={[0, 3]} left={6} variant="masonry" />
+'''
+
+[[component]]
+number = "2135"
+name = "LoadoutSelect"
+doc = "the gear to take in: a tab for each slot, the choices for that slot as cards with what they do, the chosen one's damage, range and handling compared on bars, and an equip key."
+props = [
+  "choices: Vec<Vec<SharedString>> # Each slot's choices.",
+  "notes: Vec<Vec<SharedString>> # What each choice does.",
+  "stats: Vec<Vec<Vec<f64>>> # Each choice's damage, range and handling, 0 to 100.",
+  "variant: LoadoutSelectVariant # Underline or folder tabs.",
+]
+variants = ["Underline # Underline tabs.", "Folder # Folder tabs."]
+events = ["Equip(u32, u32) slot, choice # A choice was equipped in a slot."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let slot = signal(0u32);
+let pick = signal(0u32);
+let bars = dynamic(move || stack().variant(StackVariant::Column).children(copy::LO_STATS.split(" | ").enumerate().map(|(k, n)| {
+  let v = props.stats.with(|s| s.get(slot.get() as usize).and_then(|c| c.get(pick.get() as usize)).and_then(|x| x.get(k)).copied().unwrap_or(0.0));
+  progress_bar().label(SharedString::from(n)).value(v).format(copy::LO_VALUE).variant(ProgressBarVariant::Cells).size(Size::Small).into_element()
+}).collect::<Vec<_>>()).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  tabs().label(copy::LO_TITLE).tabs(split(copy::LO_SLOTS)).panels(split(copy::LO_SLOT_HINTS)).current(Prop::bind(move || slot.get()))
+    .variant(Prop::bind(move || match props.variant.get() { LoadoutSelectVariant::Underline => TabsVariant::Underline, LoadoutSelectVariant::Folder => TabsVariant::Folder }))
+    .on_change(move |i: &u32| { slot.set(*i); pick.set(0) })
+  radio_group().label(copy::LO_CHOICE).size(Size::Small).variant(RadioGroupVariant::Card).value(Prop::bind(move || pick.get()))
+    .items(Prop::bind(move || props.choices.with(|c| c.get(slot.get() as usize).cloned().unwrap_or_default())))
+    .hints(Prop::bind(move || props.notes.with(|c| c.get(slot.get() as usize).cloned().unwrap_or_default())))
+    .on_change(move |i: &u32| pick.set(*i))
+  bars
+  button().label(copy::LO_EQUIP).variant(ButtonVariant::Primary).on_press(move || cx.emit(LoadoutSelectEvent::Equip(slot.get_untracked(), pick.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(loadout_select().choices(vec![vec!["Bow".into(), "Spear".into()]]).on_equip(move |e: &LoadoutSelectEvent| if let LoadoutSelectEvent::Equip(s, c) = e { said.set(format!("equip {s} {c}").into()) }))'
+checks = ["press text:@^LO_EQUIP", "shows text:said:equip 0 0"]
+demo = '''
+<LoadoutSelect choices={sample.loadout} notes={sample.loadout_notes} stats={sample.loadout_stats} />
+<LoadoutSelect choices={sample.loadout} notes={sample.loadout_notes} stats={sample.loadout_stats} variant="folder" />
+'''
+
+[[component]]
+number = "2136"
+name = "ServerBrowser"
+doc = "finding a server: a search, filters such as not full and low ping, the servers with map, players and ping, and keys to refresh and join."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each server: name, map, players, ping.",
+  "variant: ServerBrowserVariant # Striped or ledger rows.",
+]
+variants = ["Striped # Striped.", "Ledger # A ledger."]
+events = ["Join(u32) server # A server was joined.", "Refresh # Refresh was pressed.", "Filter(Vec<String>) filters # The filters changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let query = signal(String::new());
+let at = signal(u32::MAX);
+let shown = move || props.rows.with(|r| r.iter().filter(|row| query.with(|q| q.is_empty() || row.first().is_some_and(|n| n.to_lowercase().contains(&q.to_lowercase())))).cloned().collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    search_field().label(copy::SV_SEARCH).placeholder(copy::SV_HINT).clear(copy::SV_CLEAR).size(Size::Small).on_change(move |v: &String| query.set(v.clone()))
+    icon_button().glyph(IconGlyph::Turn).label(copy::SV_REFRESH).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ServerBrowserEvent::Refresh))
+  chip_select().label(copy::SV_FILTERS).items(split(copy::SV_FILTER_NAMES)).size(Size::Small).on_change(move |v: &Vec<String>| cx.emit(ServerBrowserEvent::Filter(v.clone())))
+  data_table().label(copy::SV_TITLE).columns(split(copy::SV_COLUMNS)).rows(Prop::bind(shown)).empty(copy::SV_EMPTY).sort(copy::SV_SORT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ServerBrowserVariant::Striped => DataTableVariant::Striped, ServerBrowserVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| at.set(*i))
+  button().label(copy::SV_JOIN).variant(ButtonVariant::Primary).disabled(Prop::bind(move || at.get() == u32::MAX)).on_press(move || cx.emit(ServerBrowserEvent::Join(at.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(server_browser().rows(vec![vec!["Dock EU".into(), "Dock".into(), "8/16".into(), "24".into()]]).on_refresh(move || said.set("refresh".into())))'
+checks = ["press label:@SV_REFRESH", "shows text:said:refresh"]
+demo = '''
+<ServerBrowser rows={sample.servers} />
+<ServerBrowser rows={sample.servers} variant="ledger" />
+'''
+
+[[component]]
+number = "2137"
+name = "PingIndicator"
+doc = "the connection: bars for its quality, the round trip in milliseconds, and the packets being lost."
+props = [
+  "ms: u32 # The round trip, in milliseconds.",
+  "loss: f64 # Packets lost, in percent.",
+  "variant: PingIndicatorVariant # Signal or ink bars.",
+]
+variants = ["Signal # Signal bars.", "Ink # Ink bars."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let bars = move || match props.ms.get() { 0..=40 => 4, 41..=80 => 3, 81..=150 => 2, _ => 1 };
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  signal_bars().label(copy::PI_LABEL).value(Prop::bind(bars)).total(4u32).labels(split(copy::PI_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { PingIndicatorVariant::Signal => SignalBarsVariant::Signal, PingIndicatorVariant::Ink => SignalBarsVariant::Ink }))
+  mono_readout().label(copy::PI_PING).value(Prop::bind(move || SharedString::from(props.ms.get().to_string()))).unit(copy::PI_MS).places(3u32).size(Size::Small)
+  caption().text(Prop::bind(move || SharedString::from(copy::PI_LOSS.replace("{n}", &format!("{:.1}", props.loss.get()))))).variant(CaptionVariant::Note)
+'''
+probe = 'scroll().h(px(1600.0)).child(ping_indicator().ms(32).loss(0.5))'
+checks = ["shows text:32", "shows label:/@PI_LABEL/"]
+demo = '''
+<PingIndicator ms={28} loss={0} />
+<PingIndicator ms={164} loss={3.2} variant="ink" />
+'''
+
+[[component]]
+number = "2138"
+name = "VoiceChatIndicator"
+doc = "voice chat: who is talking now, the player's own mic with a mute key, and the push-to-talk key."
+props = [
+  "talking: Vec<SharedString> # Who is talking.",
+  "channel: SharedString # The voice channel.",
+  "keys: Vec<SharedString> # The push-to-talk key.",
+  "muted: bool # Whether the player's mic is muted.",
+  "variant: VoiceChatIndicatorVariant # Dots or a bar.",
+]
+variants = ["Dots # Dots.", "Bar # A bar."]
+events = ["Mute(bool) muted # The mic was muted or unmuted."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let off = signal(props.muted.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  label().text(props.channel).note(Prop::bind(move || SharedString::from(copy::VC_COUNT.replace("{n}", &props.talking.with(|t| t.len()).to_string()))))
+  typing_indicator().names(props.talking).labels(split(copy::VC_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { VoiceChatIndicatorVariant::Dots => TypingIndicatorVariant::Dots, VoiceChatIndicatorVariant::Bar => TypingIndicatorVariant::Bar }))
+  kbd().keys(props.keys).action(copy::VC_PUSH).size(Size::Small)
+  icon_button().label(Prop::bind(move || SharedString::from(if off.get() { copy::VC_UNMUTE } else { copy::VC_MUTE }))).variant(IconButtonVariant::Outline).size(Size::Small)
+    .glyph(Prop::bind(move || if off.get() { IconGlyph::MicOff } else { IconGlyph::Mic }))
+    .on_press(move || { off.set(!off.get_untracked()); cx.emit(VoiceChatIndicatorEvent::Mute(off.get_untracked())) })
+'''
+probe = 'scroll().h(px(1600.0)).child(voice_chat_indicator().talking(vec!["Ana".into()]).channel("Team").on_mute(move |v: &bool| said.set(format!("mute {v}").into())))'
+checks = ["press label:@VC_MUTE", "shows text:said:mute true"]
+demo = '''
+<VoiceChatIndicator talking={sample.players.slice(0, 2)} channel={sample.voice_channels[0]} keys={["V"]} />
+<VoiceChatIndicator talking={sample.players.slice(1, 2)} channel={sample.voice_channels[1]} keys={["Caps"]} muted variant="bar" />
+'''
+
+[[component]]
+number = "2139"
+name = "TextChatGame"
+doc = "chat in a match: all, team and party channels, the messages with system lines for game events, and a line to write in."
+props = [
+  "authors: Vec<SharedString> # Each message's author; empty for a game event.",
+  "messages: Vec<SharedString> # The messages.",
+  "times: Vec<SharedString> # Each message's time.",
+  "me: SharedString # The player.",
+  "variant: TextChatGameVariant # A log or bubbles.",
+]
+variants = ["Log # A log.", "Bubbles # Bubbles."]
+events = ["Send(u32, String) channel, message # A message was sent to a channel."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let channel = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::TC_CHANNEL).items(split(copy::TC_CHANNELS)).value(Prop::bind(move || channel.get())).size(Size::Small).on_change(move |i: &u32| channel.set(*i))
+  chat_thread().label(copy::TC_TITLE).authors(props.authors).messages(props.messages).times(props.times).me(props.me).labels(split(copy::TC_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { TextChatGameVariant::Log => ChatThreadVariant::Log, TextChatGameVariant::Bubbles => ChatThreadVariant::Bubbles }))
+  composer().label(copy::TC_FIELD).placeholder(Prop::bind(move || SharedString::from(copy::TC_HINT.replace("{channel}", copy::TC_CHANNELS.split(" | ").nth(channel.get() as usize).unwrap_or_default())))).max(120u32).labels(split(copy::TC_KEYS)).variant(ComposerVariant::Bar)
+    .on_send(move |t: &String| { cx.emit(TextChatGameEvent::Send(channel.get_untracked(), t.clone())) })
+'''
+probe = 'scroll().h(px(1600.0)).child(text_chat_game().authors(vec!["Ana".into(), "".into()]).messages(vec!["gg".into(), "Round 2".into()]).me("Ana"))'
+checks = ["shows text:gg", "shows text:Round 2"]
+demo = '''
+<TextChatGame authors={sample.chat_authors} messages={sample.chat_messages} times={sample.chat_times} me={sample.players[0]} />
+<TextChatGame authors={sample.chat_authors} messages={sample.chat_messages} times={sample.chat_times} me={sample.players[0]} variant="bubbles" />
+'''
+
+[[component]]
+number = "2140"
+name = "PostMatchSummary"
+doc = "after the match: won or lost with the final score, the player's numbers in a strip, their damage round by round, experience gained, and keys to play again or leave."
+props = [
+  "won: bool # Whether the player's side won.",
+  "score: SharedString # The final score.",
+  "numbers: Vec<SharedString> # Kills, deaths, assists and damage.",
+  "rounds: Vec<SharedString> # The rounds.",
+  "damage: Vec<f64> # Damage dealt in each round.",
+  "xp: f64 # Experience toward the next level, 0 to 100.",
+  "variant: PostMatchSummaryVariant # Bars or a line.",
+]
+variants = ["Bars # Bars.", "Line # A line."]
+events = ["Again # Play again was pressed.", "Leave # Leave was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let chart = dynamic(move || match props.variant.get() {
+  PostMatchSummaryVariant::Bars => bar_chart().label(copy::PS_DAMAGE).series(vec![SharedString::from(copy::PS_DAMAGE)]).values(vec![props.damage.get()]).categories(props.rounds.get()).variant(BarChartVariant::Grouped).into_element(),
+  PostMatchSummaryVariant::Line => line_chart().label(copy::PS_DAMAGE).series(vec![SharedString::from(copy::PS_DAMAGE)]).values(vec![props.damage.get()]).ticks(props.rounds.get()).variant(LineChartVariant::Area).into_element(),
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(Prop::bind(move || SharedString::from(if props.won.get() { copy::PS_WON } else { copy::PS_LOST }))).index(props.score).variant(HeadingVariant::Display)
+  kpi_strip().label(copy::PS_NUMBERS).items(split(copy::PS_TERMS)).values(props.numbers)
+  chart
+  progress_bar().label(copy::PS_XP).value(props.xp).format(copy::PS_PERCENT)
+  stack().variant(StackVariant::Row)
+    button().label(copy::PS_LEAVE).variant(ButtonVariant::Outline).on_press(move || cx.emit(PostMatchSummaryEvent::Leave))
+    button().label(copy::PS_AGAIN).variant(ButtonVariant::Primary).on_press(move || cx.emit(PostMatchSummaryEvent::Again))
+'''
+probe = 'scroll().h(px(1600.0)).child(post_match_summary().won(true).score("13–9").on_again(move || said.set("again".into())))'
+checks = ["shows text:/@PS_WON/i", "press text:@^PS_AGAIN", "shows text:said:again"]
+demo = '''
+<PostMatchSummary won score="13–9" numbers={["21", "11", "6", "3 840"]} rounds={sample.round_names} damage={[180, 240, 90, 310, 220]} xp={64} />
+<PostMatchSummary score="7–13" numbers={["9", "14", "4", "1 920"]} rounds={sample.round_names} damage={[60, 140, 90, 40, 110]} xp={22} variant="line" />
+'''
+
+[[component]]
+number = "2141"
+name = "MvpCard"
+doc = "the player of the match: their face, name and hero, the number that earned it, an MVP badge, and a key to commend them."
+props = [
+  "name: SharedString # The player.",
+  "hero: SharedString # The hero they played.",
+  "feat: SharedString # What the number counts.",
+  "value: f64 # The number.",
+  "variant: MvpCardVariant # Outline or ink card.",
+]
+variants = ["Outline # Outline.", "Ink # Ink."]
+events = ["Commend # The commend key was pressed."]
+body = '''
+let done = signal(false);
+'''
+tree = '''
+card().variant(Prop::bind(move || match props.variant.get() { MvpCardVariant::Outline => CardVariant::Outline, MvpCardVariant::Ink => CardVariant::Ink }))
+  stack().variant(StackVariant::Row)
+    avatar().name(props.name).variant(AvatarVariant::Ink).size(Size::Large)
+    heading().text(props.name).index(props.hero).variant(HeadingVariant::Title)
+    badge().label(copy::MV_BADGE).variant(BadgeVariant::Accent)
+  number_display().label(props.feat).value(props.value).decimals(0u32).variant(NumberDisplayVariant::Plain).size(Size::Large)
+  button().variant(ButtonVariant::Outline).size(Size::Small).disabled(Prop::bind(move || done.get()))
+    .label(Prop::bind(move || SharedString::from(if done.get() { copy::MV_COMMENDED } else { copy::MV_COMMEND })))
+    .on_press(move || { done.set(true); cx.emit(MvpCardEvent::Commend) })
+'''
+probe = 'scroll().h(px(1600.0)).child(mvp_card().name("Ana").hero("Vex").feat("Damage").value(4210.0).on_commend(move || said.set("commend".into())))'
+checks = ["press text:@^MV_COMMEND", "shows text:said:commend", "shows text:@^MV_COMMENDED"]
+demo = '''
+<MvpCard name={sample.players[0]} hero={sample.heroes[0]} feat={sample.feats[0]} value={4210} />
+<MvpCard name={sample.players[2]} hero={sample.heroes[2]} feat={sample.feats[1]} value={14} variant="ink" />
+'''
+
+[[component]]
+number = "2142"
+name = "RankBadge"
+doc = "a competitive rank as a stamp: the tier's mark, the tier and division, and the division's steps lit."
+props = [
+  "tier: u32 # The tier: 0 iron to 6 master.",
+  "division: u32 # The division in the tier, 1 to 4.",
+  "variant: RankBadgeVariant # A stamp or a mark.",
+  "size: Size # The badge's size.",
+]
+variants = ["Stamp # A stamp.", "Mark # A mark."]
+body = '''
+let name = move || SharedString::from(copy::RB_TIERS.split(" | ").nth(props.tier.get() as usize).unwrap_or_default());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  logo().mark(Prop::bind(name)).label(Prop::bind(move || SharedString::from(copy::RB_SAYS.replace("{tier}", &name()).replace("{n}", &props.division.get().to_string())))).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { RankBadgeVariant::Stamp => LogoVariant::Stamp, RankBadgeVariant::Mark => LogoVariant::Mark }))
+  silkscreen_label().text(Prop::bind(move || SharedString::from(copy::RB_DIVISION.replace("{n}", &props.division.get().to_string())))).variant(SilkscreenLabelVariant::Boxed).size(Size::Small)
+  rating().label(copy::RB_STEPS).total(4u32).value(Prop::bind(move || 5 - props.division.get().clamp(1, 4))).step(copy::RB_STEP).disabled(true).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(rank_badge().tier(3).division(2))'
+checks = ["shows label:/@RB_TIERS#3/"]
+demo = '''
+<RankBadge tier={4} division={2} />
+<RankBadge tier={1} division={4} variant="mark" size="small" />
+<RankBadge tier={6} division={1} size="large" />
+'''
+
+[[component]]
+number = "2143"
+name = "RankProgress"
+doc = "climbing the ranks: points toward the next division on a bar, the points from the last match, and the recent wins and losses as tags."
+props = [
+  "points: f64 # Points in the division, 0 to 100.",
+  "change: f64 # Points from the last match.",
+  "next: SharedString # The next division.",
+  "results: Vec<u32> # Recent results, newest first: 1 win, 0 loss.",
+  "variant: RankProgressVariant # Fill or cells.",
+]
+variants = ["Fill # A fill.", "Cells # Cells."]
+body = '''
+let history = dynamic(move || stack().variant(StackVariant::Row).children(props.results.get().into_iter().map(|r| {
+  tag().label(if r == 1 { copy::RP_WIN } else { copy::RP_LOSS }).size(Size::Small).variant(if r == 1 { TagVariant::Ink } else { TagVariant::Outline }).into_element()
+}).collect::<Vec<_>>()).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  progress_bar().label(Prop::bind(move || SharedString::from(copy::RP_TO.replace("{rank}", &props.next.get())))).value(props.points).format(copy::RP_POINTS)
+    .variant(Prop::bind(move || match props.variant.get() { RankProgressVariant::Fill => ProgressBarVariant::Fill, RankProgressVariant::Cells => ProgressBarVariant::Cells }))
+  number_display().label(copy::RP_CHANGE).value(props.change).decimals(0u32).variant(NumberDisplayVariant::Delta)
+  caption().text(copy::RP_RECENT).variant(CaptionVariant::Figure)
+  history
+'''
+probe = 'scroll().h(px(1600.0)).child(rank_progress().points(60.0).change(18.0).next("Gold II").results(vec![1, 0]))'
+checks = ["shows label:/Gold II/", "shows text:@^RP_WIN"]
+demo = '''
+<RankProgress points={72} change={21} next={sample.divisions[0]} results={[1, 1, 0, 1, 0]} />
+<RankProgress points={8} change={-17} next={sample.divisions[1]} results={[0, 0, 1]} variant="cells" />
+'''
+
+[[component]]
+number = "2144"
+name = "SeasonPass"
+doc = "the season: its name and the time left, the pass level with experience toward the next, this week's challenges with their progress, and a key to get the premium pass."
+props = [
+  "season: SharedString # The season's name.",
+  "ends: f64 # When it ends, in milliseconds since the Unix epoch.",
+  "level: u32 # The pass level.",
+  "xp: f64 # Experience toward the next level, 0 to 100.",
+  "challenges: Vec<SharedString> # This week's challenges.",
+  "progress: Vec<SharedString> # How far each challenge is.",
+  "premium: bool # Whether the premium pass is owned.",
+  "variant: SeasonPassVariant # Segments or inline time.",
+]
+variants = ["Segments # Segments.", "Inline # Inline."]
+events = ["Upgrade # The premium key was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(props.season).variant(PanelVariant::Ruled)
+  .meta(Prop::bind(move || SharedString::from(copy::SP_LEVEL.replace("{n}", &props.level.get().to_string()))))
+  countdown().label(copy::SP_ENDS).target(props.ends).units(split(copy::SP_UNITS)).done(copy::SP_OVER).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { SeasonPassVariant::Segments => CountdownVariant::Segments, SeasonPassVariant::Inline => CountdownVariant::Inline }))
+  progress_bar().label(copy::SP_XP).value(props.xp).format(copy::SP_PERCENT)
+  list().label(copy::SP_CHALLENGES).items(props.challenges).descriptions(props.progress).empty(copy::SP_NONE).variant(ListVariant::Rows).size(Size::Small)
+  button().variant(ButtonVariant::Accent).disabled(props.premium)
+    .label(Prop::bind(move || SharedString::from(if props.premium.get() { copy::SP_OWNED } else { copy::SP_UPGRADE })))
+    .on_press(move || cx.emit(SeasonPassEvent::Upgrade))
+'''
+probe = 'scroll().h(px(1600.0)).child(season_pass().season("Ember").level(14).on_upgrade(move || said.set("upgrade".into())))'
+checks = ["press text:@^SP_UPGRADE", "shows text:said:upgrade"]
+demo = '''
+<SeasonPass season={sample.seasons[0]} ends={Date.now() + 1000 * 60 * 60 * 24 * 18} level={34} xp={46} challenges={sample.challenges} progress={sample.challenge_progress} />
+<SeasonPass season={sample.seasons[1]} ends={Date.now() + 1000 * 60 * 60 * 30} level={92} xp={80} challenges={sample.challenges} progress={sample.challenge_progress} premium variant="inline" />
+'''
+
+[[component]]
+number = "2145"
+name = "ClanPanel"
+doc = "a clan: its mark and tag, its creed, members online of all, the roster by rank, and keys to invite or leave."
+props = [
+  "name: SharedString # The clan.",
+  "tag: SharedString # Its short tag.",
+  "creed: SharedString # What it stands for.",
+  "rows: Vec<Vec<SharedString>> # Each member: name, rank, last seen.",
+  "online: u32 # Members online.",
+  "variant: ClanPanelVariant # Striped or ledger roster.",
+]
+variants = ["Striped # Striped.", "Ledger # A ledger."]
+events = ["Invite # Invite was pressed.", "Leave # Leave was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    logo().mark(props.tag).label(props.name).variant(LogoVariant::Stamp).size(Size::Small)
+    heading().text(props.name).variant(HeadingVariant::Title)
+      .index(Prop::bind(move || SharedString::from(copy::CL_ONLINE.replace("{n}", &props.online.get().to_string()).replace("{total}", &props.rows.with(|r| r.len()).to_string()))))
+  truncate().text(props.creed).lines(2u32).more(copy::CL_MORE).less(copy::CL_LESS)
+  data_table().label(copy::CL_ROSTER).columns(split(copy::CL_COLUMNS)).rows(props.rows).empty(copy::CL_EMPTY).sort(copy::CL_SORT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ClanPanelVariant::Striped => DataTableVariant::Striped, ClanPanelVariant::Ledger => DataTableVariant::Ledger }))
+  stack().variant(StackVariant::Row)
+    button().label(copy::CL_INVITE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ClanPanelEvent::Invite))
+    button().label(copy::CL_LEAVE).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(ClanPanelEvent::Leave))
+'''
+probe = 'scroll().h(px(1600.0)).child(clan_panel().name("Iron Fen").tag("FEN").online(3).on_leave(move || said.set("leave".into())))'
+checks = ["press text:@^CL_LEAVE", "shows text:said:leave"]
+demo = '''
+<ClanPanel name={sample.clans[0]} tag="FEN" creed={sample.creeds[0]} rows={sample.clan_rows} online={4} />
+<ClanPanel name={sample.clans[1]} tag="ASH" creed={sample.creeds[1]} rows={sample.clan_rows} online={1} variant="ledger" />
+'''
+
+[[component]]
+number = "2146"
+name = "SpectatorControls"
+doc = "watching a match: the player followed, the camera mode, the replay's transport with its rail, and the playback speed."
+props = [
+  "players: Vec<SharedString> # The players to follow.",
+  "at: f64 # The replay's playhead, in seconds.",
+  "length: f64 # The replay's length, in seconds.",
+  "speed: f64 # The playback speed.",
+  "variant: SpectatorControlsVariant # A bar or floating transport.",
+]
+variants = ["Bar # A bar.", "Float # Floating."]
+events = ["Follow(u32) player # A player was followed.", "Camera(u32) mode # The camera mode changed.", "Seek(f64) seconds # The replay was moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  dropdown_menu().label(copy::SE_FOLLOW).trigger(copy::SE_FOLLOW).items(props.players).checked(copy::SE_CHECKED).variant(DropdownMenuVariant::Field)
+    .on_change(move |i: &u32| cx.emit(SpectatorControlsEvent::Follow(*i)))
+  segmented_control().label(copy::SE_CAMERA).items(split(copy::SE_CAMERAS)).size(Size::Small).on_change(move |i: &u32| cx.emit(SpectatorControlsEvent::Camera(*i)))
+  media_controls().label(copy::SE_REPLAY).at(props.at).duration(props.length).buffered(props.length).labels(split(copy::SE_KEYS))
+    .variant(Prop::bind(move || match props.variant.get() { SpectatorControlsVariant::Bar => MediaControlsVariant::Bar, SpectatorControlsVariant::Float => MediaControlsVariant::Float }))
+    .on_seek(move |v: &f64| cx.emit(SpectatorControlsEvent::Seek(*v)))
+  playback_speed().label(copy::SE_SPEED).value(props.speed).normal(copy::SE_NORMAL).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(spectator_controls().players(vec!["Ana".into()]).length(600.0).speed(1.0).on_camera(move |i: &u32| said.set(format!("camera {i}").into())))'
+checks = ["press text:@^SE_CAMERAS#2", "shows text:said:camera 2"]
+demo = '''
+<SpectatorControls players={sample.players} at={312} length={1840} speed={1} />
+<SpectatorControls players={sample.players} at={90} length={1840} speed={2} variant="float" />
+'''

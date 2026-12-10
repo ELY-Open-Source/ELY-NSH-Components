@@ -1,0 +1,617 @@
+# 游戏 · 菜单与流程 2090–2108
+
+[[component]]
+number = "2090"
+name = "TitleScreen"
+doc = "the first screen: the key art, the game's wordmark with its tagline, a press-start key, and the build in the corner."
+props = [
+  "art: SharedString # The key art.",
+  "title: SharedString # The game's name.",
+  "tagline: SharedString # Its line.",
+  "build: SharedString # The build shown in the corner.",
+  "variant: TitleScreenVariant # Art behind or above.",
+]
+variants = ["Bleed # The art edge to edge.", "Plate # The art on a plate."]
+events = ["Start # Start was pressed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  image().src(props.art).alt(props.title).fallback(copy::TS_NO_ART).ratio(1.78)
+    .variant(Prop::bind(move || match props.variant.get() { TitleScreenVariant::Bleed => ImageVariant::Bleed, TitleScreenVariant::Plate => ImageVariant::Plate }))
+  logo().mark(props.title).tagline(props.tagline).label(props.title).variant(LogoVariant::Lockup).size(Size::Large)
+  button().label(copy::TS_START).variant(ButtonVariant::Primary).size(Size::Large).on_press(move || cx.emit(TitleScreenEvent::Start))
+  caption().text(Prop::bind(move || SharedString::from(copy::TS_BUILD.replace("{build}", &props.build.get())))).variant(CaptionVariant::Note)
+'''
+probe = 'scroll().h(px(1600.0)).child(title_screen().title("RIFT").build("1.0.2").on_start(move || said.set("start".into())))'
+checks = ["press text:@^TS_START", "shows text:said:start"]
+demo = '''
+<TitleScreen art={sample.art} title={sample.game} tagline={sample.game_tagline} build="1.4.0" />
+<TitleScreen art={sample.art} title={sample.game} tagline={sample.game_tagline} build="1.4.0" variant="plate" />
+'''
+
+[[component]]
+number = "2091"
+name = "MainMenu"
+doc = "the main menu: continue, new game, load, settings, credits and quit as a column of keys, continue only with a save, and the key hints under them."
+props = [
+  "saved: bool # Whether there is a save to continue.",
+  "last: SharedString # Where the last save stands.",
+  "variant: MainMenuVariant # Outline or quiet keys.",
+]
+variants = ["Outline # Outline keys.", "Quiet # Quiet keys."]
+events = ["Pick(u32) entry # An entry was pressed: 0 continue to 5 quit."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let entries = dynamic(move || stack().variant(StackVariant::Column).children(split(copy::MN_ITEMS).into_iter().enumerate().map(move |(i, n)| { let i = i as u32;
+  button().label(n).size(Size::Large).disabled(i == 0 && !props.saved.get())
+    .variant(match (i, props.variant.get()) { (0, _) => ButtonVariant::Primary, (_, MainMenuVariant::Outline) => ButtonVariant::Outline, (_, MainMenuVariant::Quiet) => ButtonVariant::Quiet })
+    .on_press(move || cx.emit(MainMenuEvent::Pick(i))).into_element()
+}).collect::<Vec<_>>()).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  caption().text(Prop::bind(move || SharedString::from(if props.saved.get() { copy::MN_LAST.replace("{place}", &props.last.get()) } else { copy::MN_NO_SAVE.to_string() }))).variant(CaptionVariant::Note)
+  entries
+  stack().variant(StackVariant::Row)
+    kbd().keys(split(copy::MN_SELECT_KEYS)).action(copy::MN_SELECT).size(Size::Small)
+    kbd().keys(split(copy::MN_BACK_KEYS)).action(copy::MN_BACK).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(main_menu().saved(true).on_pick(move |i: &u32| said.set(format!("pick {i}").into())))'
+checks = ["press text:@^MN_ITEMS#3", "shows text:said:pick 3"]
+demo = '''
+<MainMenu saved last={sample.places[0]} />
+<MainMenu variant="quiet" />
+'''
+
+[[component]]
+number = "2092"
+name = "PauseMenu"
+doc = "the game paused: a dialog with the time played, resume, settings, restart from checkpoint and quit to the menu."
+props = [
+  "open: bool # Whether it shows.",
+  "played: SharedString # Time played this session.",
+  "variant: PauseMenuVariant # Keys or a list.",
+]
+variants = ["Keys # A column of keys.", "List # A list."]
+events = ["Pick(u32) entry # An entry was chosen: 0 resume to 3 quit.", "Close # It was closed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let entries = dynamic(move || match props.variant.get() {
+  PauseMenuVariant::Keys => stack().variant(StackVariant::Column).children(split(copy::PM_ITEMS).into_iter().enumerate().map(move |(i, n)| { let i = i as u32;
+    button().label(n).size(Size::Large).variant(if i == 0 { ButtonVariant::Primary } else { ButtonVariant::Outline }).on_press(move || cx.emit(PauseMenuEvent::Pick(i))).into_element()
+  }).collect::<Vec<_>>()).into_element(),
+  PauseMenuVariant::List => list().label(copy::PM_TITLE).items(split(copy::PM_ITEMS)).variant(ListVariant::Rows).on_select(move |i: &u32| cx.emit(PauseMenuEvent::Pick(*i))).into_element(),
+});
+'''
+tree = '''
+dialog().title(copy::PM_TITLE).open(props.open).variant(DialogVariant::Outline).on_close(move || cx.emit(PauseMenuEvent::Close))
+  caption().text(Prop::bind(move || SharedString::from(copy::PM_PLAYED.replace("{time}", &props.played.get())))).variant(CaptionVariant::Note)
+  entries
+'''
+probe = 'scroll().h(px(1600.0)).child(pause_menu().open(true).played("1:20").on_pick(move |i: &u32| said.set(format!("pick {i}").into())))'
+checks = ["press text:@^PM_ITEMS#0", "shows text:said:pick 0"]
+demo = '''
+const open = signal(false);
+return (<View class="gap-4"><Button label={sample.pause_open} onPress={() => open.set(true)} /> <PauseMenu open={open()} played="2:41:09" onPick={() => open.set(false)} onClose={() => open.set(false)} /></View>);
+'''
+
+[[component]]
+number = "2093"
+name = "SaveSlots"
+doc = "the save slots: each with its shot, the place, time played and when it was saved, a load key and a delete that asks first; empty slots offer a new game."
+props = [
+  "shots: Vec<SharedString> # Each slot's screenshot; empty for an empty slot.",
+  "places: Vec<SharedString> # Where each save stands.",
+  "played: Vec<SharedString> # Time played in each.",
+  "saved: Vec<SharedString> # When each was saved.",
+  "variant: SaveSlotsVariant # Framed or film shots.",
+]
+variants = ["Frame # Framed shots.", "Film # Film shots."]
+events = ["Load(u32) slot # A slot was loaded.", "Delete(u32) slot # A slot was deleted.", "New(u32) slot # A new game was started in an empty slot."]
+body = '''
+let at = |v: Prop<Vec<SharedString>>, i: usize| v.with(|l| l.get(i).cloned().unwrap_or_default());
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.shots.get().into_iter().enumerate().map(move |(i, shot)| { let n = i as u32;
+  let slot = SharedString::from(copy::SS_SLOT.replace("{n}", &(i + 1).to_string()));
+  if shot.is_empty() {
+    stack().variant(StackVariant::Row)
+      .child(label().text(slot).note(copy::SS_EMPTY))
+      .child(button().label(copy::SS_NEW).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(SaveSlotsEvent::New(n)))).into_element()
+  } else {
+    stack().variant(StackVariant::Row)
+      .child(thumbnail().src(shot).label(slot.clone()).duration(at(props.played, i)).announce(copy::SS_ANNOUNCE).size(Size::Small)
+        .variant(match props.variant.get() { SaveSlotsVariant::Frame => ThumbnailVariant::Frame, SaveSlotsVariant::Film => ThumbnailVariant::Film }))
+      .child(label().text(at(props.places, i)).note(SharedString::from(copy::SS_SAVED.replace("{time}", &at(props.saved, i)))))
+      .child(button().label(copy::SS_LOAD).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(SaveSlotsEvent::Load(n))))
+      .child(inline_confirm().action(copy::SS_DELETE).prompt(copy::SS_SURE).confirm(copy::SS_YES).cancel(copy::SS_NO).done(copy::SS_GONE).size(Size::Small).on_confirm(move || cx.emit(SaveSlotsEvent::Delete(n)))).into_element()
+  }
+}).collect::<Vec<_>>()).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::SS_TITLE).variant(HeadingVariant::Section)
+  rows
+'''
+probe = 'scroll().h(px(1600.0)).child(save_slots().shots(vec!["a.png".into(), "".into()]).places(vec!["Dock".into()]).on_new(move |i: &u32| said.set(format!("new {i}").into())))'
+checks = ["press text:@^SS_NEW", "shows text:said:new 1"]
+demo = '''
+<SaveSlots shots={[sample.shots[0], sample.shots[1], ""]} places={sample.places} played={sample.play_times} saved={sample.save_times} />
+<SaveSlots shots={[sample.shots[2], ""]} places={sample.places} played={sample.play_times} saved={sample.save_times} variant="film" />
+'''
+
+[[component]]
+number = "2094"
+name = "LoadingScreen"
+doc = "a level loading: the area's art, its name and chapter, a bar of how far it has loaded, and a line about what lies ahead."
+props = [
+  "art: SharedString # The area's art.",
+  "area: SharedString # The area's name.",
+  "chapter: SharedString # The chapter.",
+  "value: f64 # How far it has loaded, 0 to 100.",
+  "note: SharedString # What lies ahead.",
+  "variant: LoadingScreenVariant # A fill or scanning cells.",
+]
+variants = ["Fill # A fill.", "Scan # Scanning cells, the end unknown."]
+tree = '''
+stack().variant(StackVariant::Column)
+  image().src(props.art).alt(props.area).fallback(copy::LS_NO_ART).ratio(2.4).variant(ImageVariant::Bleed)
+  heading().text(props.area).index(props.chapter).variant(HeadingVariant::Display)
+  text().text(props.note).variant(TextVariant::Muted)
+  progress_bar().label(copy::LS_LOADING).value(props.value).format(copy::LS_PERCENT)
+    .variant(Prop::bind(move || match props.variant.get() { LoadingScreenVariant::Fill => ProgressBarVariant::Fill, LoadingScreenVariant::Scan => ProgressBarVariant::Scan }))
+'''
+probe = 'scroll().h(px(1600.0)).child(loading_screen().area("Harbor").value(40.0))'
+checks = ["shows text:/HARBOR/i", "shows label:@LS_LOADING"]
+demo = '''
+<LoadingScreen art={sample.art} area={sample.areas[0]} chapter={sample.chapters[0]} value={64} note={sample.area_notes[0]} />
+<LoadingScreen art={sample.art} area={sample.areas[1]} chapter={sample.chapters[1]} note={sample.area_notes[1]} variant="scan" />
+'''
+
+[[component]]
+number = "2095"
+name = "LoadingTips"
+doc = "tips shown while loading: the tip, its place in the run, dots to pick one, and a key for the next, a spinner turning beside them."
+props = [
+  "tips: Vec<SharedString> # The tips.",
+  "value: u32 # The tip shown.",
+  "variant: LoadingTipsVariant # Dots or bars.",
+]
+variants = ["Dots # Dots.", "Bars # Bars."]
+events = ["Change(u32) tip # Another tip was shown."]
+body = '''
+let at = signal(props.value.get_untracked());
+let total = move || props.tips.with(|t| t.len() as u32).max(1);
+let go = move |i: u32| { at.set(i % total()); cx.emit(LoadingTipsEvent::Change(at.get_untracked())) };
+'''
+tree = '''
+panel().title(copy::LT_TITLE).variant(PanelVariant::Inset)
+  .meta(Prop::bind(move || SharedString::from(copy::LT_PLACE.replace("{n}", &(at.get() + 1).to_string()).replace("{total}", &total().to_string()))))
+  text().text(Prop::bind(move || props.tips.with(|t| t.get(at.get() as usize).cloned().unwrap_or_default()))).variant(TextVariant::Body)
+  stack().variant(StackVariant::Row)
+    spinner().label(copy::LT_LOADING).variant(SpinnerVariant::Blocks).size(Size::Small)
+    page_dots().label(copy::LT_TITLE).item_label(copy::LT_DOT).total(Prop::bind(total)).value(Prop::bind(move || at.get())).on_change(move |i: &u32| go(*i))
+      .variant(Prop::bind(move || match props.variant.get() { LoadingTipsVariant::Dots => PageDotsVariant::Dots, LoadingTipsVariant::Bars => PageDotsVariant::Bars }))
+    button().label(copy::LT_NEXT).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || go(at.get_untracked() + 1))
+'''
+probe = 'scroll().h(px(1600.0)).child(loading_tips().tips(vec!["Duck.".into(), "Roll.".into()]).on_change(move |i: &u32| said.set(format!("tip {i}").into())))'
+checks = ["press text:@^LT_NEXT", "shows text:said:tip 1", "shows text:Roll."]
+demo = '''
+<LoadingTips tips={sample.tips} />
+<LoadingTips tips={sample.tips} value={2} variant="bars" />
+'''
+
+[[component]]
+number = "2096"
+name = "GraphicsSettings"
+doc = "graphics settings: a quality preset, render scale and field of view on sliders, the effects to turn on, a frame cap, and an apply key."
+props = [
+  "preset: u32 # The preset: 0 low to 3 ultra.",
+  "scale: f64 # Render scale, 50 to 100 percent.",
+  "fov: f64 # Field of view, in degrees.",
+  "effects: Vec<SharedString> # The effects turned on.",
+  "variant: GraphicsSettingsVariant # Outline or solid keys.",
+]
+variants = ["Outline # Outline keys.", "Solid # Solid keys."]
+events = ["Apply # The apply key was pressed.", "Preset(u32) preset # The preset changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+form().title(copy::GS_TITLE)
+  segmented_control().label(copy::GS_PRESET).items(split(copy::GS_PRESETS)).value(props.preset)
+    .variant(Prop::bind(move || match props.variant.get() { GraphicsSettingsVariant::Outline => SegmentedControlVariant::Outline, GraphicsSettingsVariant::Solid => SegmentedControlVariant::Solid }))
+    .on_change(move |i: &u32| cx.emit(GraphicsSettingsEvent::Preset(*i)))
+  slider().label(copy::GS_SCALE).range(NumberRange::new(50.0, 100.0, 1.0)).format(copy::GS_PERCENT).value(Prop::bind(move || vec![props.scale.get()]))
+  slider().label(copy::GS_FOV).range(NumberRange::new(60.0, 120.0, 1.0)).format(copy::GS_DEGREES).value(Prop::bind(move || vec![props.fov.get()]))
+  chip_select().label(copy::GS_EFFECTS).items(split(copy::GS_EFFECT_NAMES)).value(props.effects)
+  dropdown_menu().label(copy::GS_CAP).trigger(copy::GS_CAP).items(split(copy::GS_CAPS)).checked(copy::GS_CHECKED).variant(DropdownMenuVariant::Field)
+  button().label(copy::GS_APPLY).variant(ButtonVariant::Primary).on_press(move || cx.emit(GraphicsSettingsEvent::Apply))
+'''
+probe = 'scroll().h(px(1600.0)).child(graphics_settings().preset(2).scale(80.0).fov(90.0).on_apply(move || said.set("apply".into())))'
+checks = ["press text:@^GS_APPLY", "shows text:said:apply"]
+demo = '''
+<GraphicsSettings preset={2} scale={85} fov={90} effects={sample.effects_on} />
+<GraphicsSettings preset={0} scale={60} fov={75} variant="solid" />
+'''
+
+[[component]]
+number = "2097"
+name = "GameAudioSettings"
+doc = "the game's volumes: music, effects, voice and interface on faders with the master beside them, the output device, and a key to play a test sound."
+props = [
+  "levels: Vec<f32> # Music, effects, voice and interface in dB, then master.",
+  "device: u32 # The output device.",
+  "devices: Vec<SharedString> # The output devices.",
+  "variant: GameAudioSettingsVariant # Strips or flush faders.",
+]
+variants = ["Strips # Strips.", "Flush # Flush."]
+events = ["Change(u32, f32) channel, level # A level moved: its channel and dB.", "Test # The test key was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  fader_bank().label(copy::GA_TITLE).channels(split(copy::GA_CHANNELS)).labels(split(copy::GA_MAIN)).values(props.levels)
+    .variant(Prop::bind(move || match props.variant.get() { GameAudioSettingsVariant::Strips => FaderBankVariant::Strips, GameAudioSettingsVariant::Flush => FaderBankVariant::Flush }))
+    .on_change(move |e: &FaderBankEvent| { let FaderBankEvent::Change(c, v) = e; cx.emit(GameAudioSettingsEvent::Change(*c, *v)) })
+  stack().variant(StackVariant::Row)
+    dropdown_menu().label(copy::GA_DEVICE).trigger(Prop::bind(move || props.devices.with(|d| d.get(props.device.get() as usize).cloned().unwrap_or_default()))).items(props.devices).value(props.device).checked(copy::GA_CHECKED).variant(DropdownMenuVariant::Field)
+    button().label(copy::GA_TEST).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(GameAudioSettingsEvent::Test))
+'''
+probe = 'scroll().h(px(1600.0)).child(game_audio_settings().levels(vec![-6.0, -3.0, 0.0, -12.0, 0.0]).on_test(move || said.set("test".into())))'
+checks = ["press text:@^GA_TEST", "shows text:said:test"]
+demo = '''
+<GameAudioSettings levels={[-8, -4, 0, -14, -2]} devices={sample.audio_devices} />
+<GameAudioSettings levels={[-20, -6, -2, -30, -6]} devices={sample.audio_devices} device={1} variant="flush" />
+'''
+
+[[component]]
+number = "2098"
+name = "ControlsRebind"
+doc = "the actions and their keys: each action with its key cap, a press on a cap to listen for a new key, a warning where two actions share one, and a key to restore defaults."
+props = [
+  "actions: Vec<SharedString> # The actions.",
+  "keys: Vec<SharedString> # The key bound to each.",
+  "variant: ControlsRebindVariant # Outline or solid caps.",
+]
+variants = ["Outline # Outline caps.", "Solid # Solid caps."]
+events = ["Listen(u32) action # A cap was pressed to bind a new key.", "Reset # Defaults were restored."]
+body = '''
+let listening = signal(u32::MAX);
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.actions.get().into_iter().enumerate().map(move |(i, a)| { let n = i as u32;
+  let k = props.keys.with(|k| k.get(i).cloned().unwrap_or_default());
+  let clash = props.keys.with(|all| all.iter().filter(|x| **x == k).count() > 1);
+  stack().variant(StackVariant::Row)
+    .child(label().text(a).note(if clash { SharedString::from(copy::KR_CLASH) } else { SharedString::default() }))
+    .child(key_cap().label(k).size(Size::Small)
+      .variant(match props.variant.get() { ControlsRebindVariant::Outline => KeyCapVariant::Outline, ControlsRebindVariant::Solid => KeyCapVariant::Primary })
+      .on_press(move || { listening.set(n); cx.emit(ControlsRebindEvent::Listen(n)) }))
+    .into_element()
+}).collect::<Vec<_>>()).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::KR_TITLE).variant(HeadingVariant::Section)
+  caption().variant(CaptionVariant::Note)
+    .text(Prop::bind(move || SharedString::from(match props.actions.with(|a| a.get(listening.get() as usize).cloned()) { Some(a) => copy::KR_LISTEN.replace("{action}", &a), None => String::new() })))
+  rows
+  button().label(copy::KR_RESET).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || { listening.set(u32::MAX); cx.emit(ControlsRebindEvent::Reset) })
+'''
+probe = 'scroll().h(px(1600.0)).child(controls_rebind().actions(vec!["Jump".into(), "Crouch".into()]).keys(vec!["Space".into(), "C".into()]).on_listen(move |i: &u32| said.set(format!("listen {i}").into())))'
+checks = ["press text:C", "shows text:said:listen 1"]
+demo = '''
+<ControlsRebind actions={sample.bind_actions} keys={sample.bind_keys} />
+<ControlsRebind actions={sample.bind_actions} keys={sample.bind_keys} variant="solid" />
+'''
+
+[[component]]
+number = "2099"
+name = "ControllerLayout"
+doc = "what each controller button does under the chosen scheme, the schemes to pick from, and the stick sensitivity."
+props = [
+  "schemes: Vec<SharedString> # The control schemes.",
+  "actions: Vec<Vec<SharedString>> # Each scheme's action per button.",
+  "value: u32 # The chosen scheme.",
+  "sensitivity: f64 # Stick sensitivity, 1 to 10.",
+  "variant: ControllerLayoutVariant # Rows or cells.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+events = ["Scheme(u32) scheme # The scheme changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(props.value.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::PD_SCHEME).items(props.schemes).value(Prop::bind(move || at.get())).on_change(move |i: &u32| { at.set(*i); cx.emit(ControllerLayoutEvent::Scheme(*i)) })
+  description_list().title(copy::PD_TITLE).terms(split(copy::PD_BUTTONS)).details(Prop::bind(move || props.actions.with(|a| a.get(at.get() as usize).cloned().unwrap_or_default())))
+    .variant(Prop::bind(move || match props.variant.get() { ControllerLayoutVariant::Rows => DescriptionListVariant::Rows, ControllerLayoutVariant::Cells => DescriptionListVariant::Cells }))
+  slider().label(copy::PD_SENSITIVITY).range(NumberRange::new(1.0, 10.0, 1.0)).format(copy::PD_LEVEL).value(Prop::bind(move || vec![props.sensitivity.get()])).variant(SliderVariant::Steps)
+'''
+probe = 'scroll().h(px(1600.0)).child(controller_layout().schemes(vec!["Default".into(), "Swap".into()]).actions(vec![vec!["Jump".into()], vec!["Dodge".into()]]).on_scheme(move |i: &u32| said.set(format!("scheme {i}").into())))'
+checks = ["press text:SWAP", "shows text:said:scheme 1", "shows text:Dodge"]
+demo = '''
+<ControllerLayout schemes={sample.schemes} actions={sample.scheme_actions} sensitivity={6} />
+<ControllerLayout schemes={sample.schemes} actions={sample.scheme_actions} value={1} sensitivity={3} variant="cells" />
+'''
+
+[[component]]
+number = "2100"
+name = "SubtitleSettings"
+doc = "subtitle settings: subtitles on or off, the text size, the backing's opacity, speaker names, and a live preview line."
+props = [
+  "scale: u32 # The text size: 0 small to 3 largest.",
+  "backing: f64 # The backing's opacity, 0 to 100.",
+  "options: Vec<SharedString> # The options turned on.",
+  "sample: SharedString # The preview line.",
+  "variant: SubtitleSettingsVariant # An overlay or transcript preview.",
+]
+variants = ["Overlay # An overlay preview.", "Transcript # A transcript preview."]
+events = ["Scale(u32) scale # The text size changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  subtitle_track().label(copy::SU_PREVIEW).off(copy::SU_OFF).tracks(split(copy::SU_TRACKS)).value(1u32).times(vec![0.0]).at(0.0)
+    .cues(Prop::bind(move || vec![props.sample.get()]))
+    .variant(Prop::bind(move || match props.variant.get() { SubtitleSettingsVariant::Overlay => SubtitleTrackVariant::Overlay, SubtitleSettingsVariant::Transcript => SubtitleTrackVariant::Transcript }))
+  segmented_control().label(copy::SU_SIZE).items(split(copy::SU_SIZES)).value(props.scale).on_change(move |i: &u32| cx.emit(SubtitleSettingsEvent::Scale(*i)))
+  slider().label(copy::SU_BACKING).range(NumberRange::new(0.0, 100.0, 1.0)).format(copy::SU_PERCENT).value(Prop::bind(move || vec![props.backing.get()]))
+  checkbox_group().label(copy::SU_OPTIONS).items(split(copy::SU_OPTION_NAMES)).value(props.options)
+'''
+probe = 'scroll().h(px(1600.0)).child(subtitle_settings().sample("Hold the line.").on_scale(move |i: &u32| said.set(format!("size {i}").into())))'
+checks = ["press text:@^SU_SIZES#2", "shows text:said:size 2"]
+demo = '''
+<SubtitleSettings scale={1} backing={60} options={sample.subtitle_on} sample={sample.lines[0]} />
+<SubtitleSettings scale={3} backing={90} sample={sample.lines[1]} variant="transcript" />
+'''
+
+[[component]]
+number = "2101"
+name = "AccessibilityGame"
+doc = "play your way: a colour filter, aim assist strength, game speed, and the helps to turn on, such as holding instead of mashing and less camera shake."
+props = [
+  "filter: u32 # The colour filter: 0 off.",
+  "assist: f64 # Aim assist strength, 0 to 100.",
+  "speed: f64 # Game speed, 50 to 100 percent.",
+  "helps: Vec<SharedString> # The helps turned on.",
+  "variant: AccessibilityGameVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Filter(u32) filter # The colour filter changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+form().title(copy::AG_TITLE)
+  radio_group().label(copy::AG_FILTER).items(split(copy::AG_FILTERS)).value(props.filter).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { AccessibilityGameVariant::List => RadioGroupVariant::List, AccessibilityGameVariant::Card => RadioGroupVariant::Card }))
+    .on_change(move |i: &u32| cx.emit(AccessibilityGameEvent::Filter(*i)))
+  slider().label(copy::AG_ASSIST).range(NumberRange::new(0.0, 100.0, 1.0)).format(copy::AG_PERCENT).value(Prop::bind(move || vec![props.assist.get()]))
+  slider().label(copy::AG_SPEED).range(NumberRange::new(50.0, 100.0, 1.0)).format(copy::AG_PERCENT).value(Prop::bind(move || vec![props.speed.get()])).variant(SliderVariant::Steps)
+  checkbox_group().label(copy::AG_HELPS).items(split(copy::AG_HELP_NAMES)).hints(split(copy::AG_HELP_HINTS)).value(props.helps)
+    .variant(Prop::bind(move || match props.variant.get() { AccessibilityGameVariant::List => CheckboxGroupVariant::List, AccessibilityGameVariant::Card => CheckboxGroupVariant::Card }))
+'''
+probe = 'scroll().h(px(1600.0)).child(accessibility_game().on_filter(move |i: &u32| said.set(format!("filter {i}").into())))'
+checks = ["press text:@^AG_FILTERS#1", "shows text:said:filter 1"]
+demo = '''
+<AccessibilityGame filter={0} assist={40} speed={100} helps={sample.helps_on} />
+<AccessibilityGame filter={2} assist={80} speed={70} variant="card" />
+'''
+
+[[component]]
+number = "2102"
+name = "DifficultySelect"
+doc = "choosing how hard the game is: each level as a card with what it changes, the challenge shown as rising bars, and a key to start."
+props = [
+  "value: u32 # The chosen level.",
+  "variant: DifficultySelectVariant # Cards or a list.",
+]
+variants = ["Card # Cards.", "List # A list."]
+events = ["Change(u32) level # The level changed.", "Confirm(u32) level # The level was confirmed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(props.value.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::DS_TITLE).variant(HeadingVariant::Section)
+    .index(Prop::bind(move || split(copy::DS_LEVELS).get(at.get() as usize).cloned().unwrap_or_default()))
+  radio_group().label(copy::DS_TITLE).items(split(copy::DS_LEVELS)).hints(split(copy::DS_HINTS)).value(Prop::bind(move || at.get()))
+    .variant(Prop::bind(move || match props.variant.get() { DifficultySelectVariant::Card => RadioGroupVariant::Card, DifficultySelectVariant::List => RadioGroupVariant::List }))
+    .on_change(move |i: &u32| { at.set(*i); cx.emit(DifficultySelectEvent::Change(*i)) })
+  rating().label(copy::DS_CHALLENGE).total(4u32).value(Prop::bind(move || at.get() + 1)).step(copy::DS_STEP).format(copy::DS_OF).variant(RatingVariant::Bars).disabled(true)
+  button().label(copy::DS_START).variant(ButtonVariant::Primary).on_press(move || cx.emit(DifficultySelectEvent::Confirm(at.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(difficulty_select().value(1).on_confirm(move |i: &u32| said.set(format!("start {i}").into())))'
+checks = ["press text:@^DS_START", "shows text:said:start 1"]
+demo = '''
+<DifficultySelect value={1} />
+<DifficultySelect value={3} variant="list" />
+'''
+
+[[component]]
+number = "2103"
+name = "ChapterSelect"
+doc = "the chapters to replay as shots in a grid, the locked ones held back, the collectibles found in each, and how far the story is."
+props = [
+  "names: Vec<SharedString> # The chapters.",
+  "shots: Vec<SharedString> # Each chapter's shot.",
+  "found: Vec<SharedString> # The collectibles found in each.",
+  "unlocked: u32 # How many are open.",
+  "variant: ChapterSelectVariant # Framed or film shots.",
+]
+variants = ["Frame # Framed shots.", "Film # Film shots."]
+events = ["Pick(u32) chapter # An open chapter was picked."]
+body = '''
+let grid = dynamic(move || stack().variant(StackVariant::Grid).columns(3).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let n32 = i as u32;
+  let open = n32 < props.unlocked.get();
+  stack().variant(StackVariant::Column)
+    .child(thumbnail().src(if open { props.shots.with(|s| s.get(i).cloned().unwrap_or_default()) } else { SharedString::default() }).label(if open { n } else { SharedString::from(copy::CT_LOCKED) })
+      .duration(SharedString::from(copy::CT_NUMBER.replace("{n}", &(i + 1).to_string()))).announce(copy::CT_ANNOUNCE).size(Size::Small)
+      .variant(match props.variant.get() { ChapterSelectVariant::Frame => ThumbnailVariant::Frame, ChapterSelectVariant::Film => ThumbnailVariant::Film })
+      .on_press(move || if open { cx.emit(ChapterSelectEvent::Pick(n32)) }))
+    .child(caption().text(props.found.with(|f| f.get(i).cloned().unwrap_or_default())).variant(CaptionVariant::Note))
+    .into_element()
+}).collect::<Vec<_>>()).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  progress_bar().label(copy::CT_STORY).format(copy::CT_PERCENT).variant(ProgressBarVariant::Cells).size(Size::Small)
+    .value(Prop::bind(move || props.names.with(|n| if n.is_empty() { 0.0 } else { props.unlocked.get() as f64 * 100.0 / n.len() as f64 })))
+  grid
+'''
+probe = 'scroll().h(px(1600.0)).child(chapter_select().names(vec!["Dawn".into(), "Dusk".into()]).unlocked(2).on_pick(move |i: &u32| said.set(format!("pick {i}").into())))'
+checks = ["press text:DUSK", "shows text:said:pick 1"]
+demo = '''
+<ChapterSelect names={sample.chapters} shots={sample.shots} found={sample.chapter_found} unlocked={3} />
+<ChapterSelect names={sample.chapters} shots={sample.shots} found={sample.chapter_found} unlocked={5} variant="film" />
+'''
+
+[[component]]
+number = "2104"
+name = "CreditsRoll"
+doc = "the credits: the studio's mark, each department with its people, rolling up the screen, with a key to skip."
+props = [
+  "studio: SharedString # The studio.",
+  "roles: Vec<SharedString> # Each credit's role.",
+  "people: Vec<SharedString> # Who held each role.",
+  "variant: CreditsRollVariant # Rows or cells.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+events = ["Skip # Skip was pressed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  logo().mark(props.studio).label(props.studio).variant(LogoVariant::Mark)
+  scroll_area().label(copy::CD_TITLE)
+    description_list().title(copy::CD_TITLE).terms(props.roles).details(props.people)
+      .variant(Prop::bind(move || match props.variant.get() { CreditsRollVariant::Rows => DescriptionListVariant::Rows, CreditsRollVariant::Cells => DescriptionListVariant::Cells }))
+  button().label(copy::CD_SKIP).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(CreditsRollEvent::Skip))
+'''
+probe = 'scroll().h(px(1600.0)).child(credits_roll().studio("ELY").roles(vec!["Art".into()]).people(vec!["Mara".into()]).on_skip(move || said.set("skip".into())))'
+checks = ["press text:@^CD_SKIP", "shows text:said:skip"]
+demo = '''
+<CreditsRoll studio={sample.studio} roles={sample.credit_roles} people={sample.credit_people} />
+<CreditsRoll studio={sample.studio} roles={sample.credit_roles} people={sample.credit_people} variant="cells" />
+'''
+
+[[component]]
+number = "2105"
+name = "GameOverScreen"
+doc = "the run has ended: the defeat in large type, how long the player lasted with the foes beaten and score, and keys to retry, load the last save or quit."
+props = [
+  "open: bool # Whether it shows.",
+  "lasted: SharedString # How long the run lasted.",
+  "beaten: u32 # Foes beaten.",
+  "score: u32 # The score.",
+  "variant: GameOverScreenVariant # A card or ink screen.",
+]
+variants = ["Card # A card.", "Ink # Ink."]
+events = ["Retry # Retry was pressed.", "Load # Load last save was pressed.", "Quit # Quit was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+fullscreen_modal().open(props.open).title(copy::GO_TITLE).close(copy::GO_QUIT).action(copy::GO_RETRY)
+  .variant(Prop::bind(move || match props.variant.get() { GameOverScreenVariant::Card => FullscreenModalVariant::Card, GameOverScreenVariant::Ink => FullscreenModalVariant::Ink }))
+  .on_action(move || cx.emit(GameOverScreenEvent::Retry)).on_close(move || cx.emit(GameOverScreenEvent::Quit))
+  heading().text(copy::GO_HEADLINE).variant(HeadingVariant::Display)
+  kpi_strip().label(copy::GO_STATS).items(split(copy::GO_TERMS))
+    .values(Prop::bind(move || vec![props.lasted.get(), SharedString::from(props.beaten.get().to_string()), SharedString::from(props.score.get().to_string())]))
+  button().label(copy::GO_LOAD).variant(ButtonVariant::Outline).on_press(move || cx.emit(GameOverScreenEvent::Load))
+'''
+probe = 'scroll().h(px(1600.0)).child(game_over_screen().open(true).lasted("12:04").score(4200).on_load(move || said.set("load".into())))'
+checks = ["press text:@^GO_LOAD", "shows text:said:load"]
+demo = '''
+const open = signal(false);
+return (<View class="gap-4"><Button label={sample.game_over_open} onPress={() => open.set(true)} /> <GameOverScreen open={open()} lasted="18:42" beaten={37} score={12840} onRetry={() => open.set(false)} onQuit={() => open.set(false)} onLoad={() => open.set(false)} /></View>);
+'''
+
+[[component]]
+number = "2106"
+name = "VictoryScreen"
+doc = "the level won: the rank earned as lit pads, the experience gained filling toward the next level, the rewards picked up, and a key to go on."
+props = [
+  "rank: u32 # The rank earned, 1 to 5.",
+  "xp: f64 # Experience toward the next level, 0 to 100.",
+  "gained: u32 # Experience gained.",
+  "rewards: Vec<SharedString> # The rewards picked up.",
+  "variant: VictoryScreenVariant # Pads or bars.",
+]
+variants = ["Pads # Pads.", "Bars # Bars."]
+events = ["Continue # Continue was pressed."]
+tree = '''
+panel().title(copy::VS_TITLE).variant(PanelVariant::Ink)
+  heading().text(copy::VS_HEADLINE).variant(HeadingVariant::Display)
+  rating().label(copy::VS_RANK).total(5u32).value(props.rank).step(copy::VS_STEP).format(copy::VS_OF).disabled(true)
+    .variant(Prop::bind(move || match props.variant.get() { VictoryScreenVariant::Pads => RatingVariant::Pads, VictoryScreenVariant::Bars => RatingVariant::Bars }))
+  progress_bar().label(Prop::bind(move || SharedString::from(copy::VS_XP.replace("{n}", &props.gained.get().to_string())))).value(props.xp).format(copy::VS_PERCENT)
+  list().label(copy::VS_REWARDS).items(props.rewards).empty(copy::VS_NONE).variant(ListVariant::Index).size(Size::Small)
+  button().label(copy::VS_CONTINUE).variant(ButtonVariant::Primary).on_press(move || cx.emit(VictoryScreenEvent::Continue))
+'''
+probe = 'scroll().h(px(1600.0)).child(victory_screen().rank(4).xp(60.0).gained(320).on_continue(move || said.set("go".into())))'
+checks = ["press text:@^VS_CONTINUE", "shows text:said:go"]
+demo = '''
+<VictoryScreen rank={4} xp={72} gained={1450} rewards={sample.rewards} />
+<VictoryScreen rank={2} xp={15} gained={300} variant="bars" />
+'''
+
+[[component]]
+number = "2107"
+name = "ConfirmQuit"
+doc = "asking before quitting: what will be lost since the last save, a key to quit anyway and one to stay."
+props = [
+  "open: bool # Whether it shows.",
+  "since: SharedString # How long since the last save.",
+  "variant: ConfirmQuitVariant # A plain or danger dialog.",
+]
+variants = ["Confirm # A plain dialog.", "Danger # A danger dialog."]
+events = ["Quit # Quit was confirmed.", "Stay # The player stayed."]
+tree = '''
+dialog().open(props.open).title(copy::CQ_TITLE).size(Size::Small).on_close(move || cx.emit(ConfirmQuitEvent::Stay))
+  .variant(Prop::bind(move || match props.variant.get() { ConfirmQuitVariant::Confirm => DialogVariant::Outline, ConfirmQuitVariant::Danger => DialogVariant::Destructive }))
+  caption().variant(CaptionVariant::Note)
+    .text(Prop::bind(move || SharedString::from(if props.since.with(|s| s.is_empty()) { copy::CQ_SAVED.to_string() } else { copy::CQ_BODY.replace("{time}", &props.since.get()) })))
+  stack().variant(StackVariant::Row)
+    button().label(copy::CQ_STAY).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(ConfirmQuitEvent::Stay))
+    button().label(copy::CQ_QUIT).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ConfirmQuitEvent::Quit))
+'''
+probe = 'scroll().h(px(1600.0)).child(confirm_quit().open(true).since("12 min").on_stay(move || said.set("stay".into())))'
+checks = ["press text:@^CQ_STAY", "shows text:said:stay"]
+demo = '''
+const open = signal(false);
+return (<View class="gap-4"><Button label={sample.quit_open} onPress={() => open.set(true)} /> <ConfirmQuit open={open()} since="14 min" variant="danger" onQuit={() => open.set(false)} onStay={() => open.set(false)} /></View>);
+'''
+
+[[component]]
+number = "2108"
+name = "PhotoMode"
+doc = "photo mode: the frame as it will be taken, field of view, exposure and focus on sliders, a filter, a grid to frame by, and the capture key."
+props = [
+  "frame: SharedString # The current frame.",
+  "fov: f64 # Field of view, in degrees.",
+  "exposure: f64 # Exposure, -2 to 2.",
+  "focus: f64 # Focus distance, in metres.",
+  "filter: u32 # The filter.",
+  "variant: PhotoModeVariant # Monitor or bare frame.",
+]
+variants = ["Monitor # A monitor frame.", "Bare # A bare frame."]
+events = ["Capture # The capture key was pressed.", "Filter(u32) filter # The filter changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  video_frame().src(props.frame).title(copy::PH_TITLE).timecode(Prop::bind(move || SharedString::from(copy::PH_FOV.replace("{n}", &format!("{:.0}", props.fov.get())))))
+    .variant(Prop::bind(move || match props.variant.get() { PhotoModeVariant::Monitor => VideoFrameVariant::Monitor, PhotoModeVariant::Bare => VideoFrameVariant::Bare }))
+  slider().label(copy::PH_FOV_LABEL).range(NumberRange::new(20.0, 110.0, 1.0)).format(copy::PH_DEGREES).value(Prop::bind(move || vec![props.fov.get()]))
+  slider().label(copy::PH_EXPOSURE).range(NumberRange::new(-2.0, 2.0, 0.1)).format(copy::PH_EV).value(Prop::bind(move || vec![props.exposure.get()]))
+  slider().label(copy::PH_FOCUS).range(NumberRange::new(0.5, 50.0, 1.0)).format(copy::PH_METRES).value(Prop::bind(move || vec![props.focus.get()]))
+  segmented_control().label(copy::PH_FILTER).items(split(copy::PH_FILTERS)).value(props.filter).on_change(move |i: &u32| cx.emit(PhotoModeEvent::Filter(*i)))
+  icon_button().glyph(IconGlyph::Camera).label(copy::PH_CAPTURE).variant(IconButtonVariant::Primary).size(Size::Large).on_press(move || cx.emit(PhotoModeEvent::Capture))
+'''
+probe = 'scroll().h(px(1600.0)).child(photo_mode().fov(60.0).on_capture(move || said.set("snap".into())))'
+checks = ["press label:@PH_CAPTURE", "shows text:said:snap"]
+demo = '''
+<PhotoMode frame={sample.frame} fov={60} exposure={0.3} focus={4} />
+<PhotoMode frame={sample.frame} fov={35} exposure={-0.7} focus={12} filter={2} variant="bare" />
+'''

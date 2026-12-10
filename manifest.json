@@ -33229,10 +33229,15 @@
   "name": "HealthBar",
   "zh": "血条",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/health_bar.rs",
+  "dependencies": [
+   "0061",
+   "0062",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/HealthBar.tsx",
+  "test": "crates/ely-ui/tests/ui/health_bar.rs",
   "aliasOf": null
  },
  {
@@ -33240,32 +33245,56 @@
   "name": "ManaBar",
   "zh": "蓝条",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-game/src/health_bar.rs",
+  "dependencies": [
+   "0061",
+   "0062",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/HealthBar.tsx",
+  "test": "crates/ely-ui/tests/ui/health_bar.rs",
+  "aliasOf": {
+   "number": "2071",
+   "name": "HealthBar",
+   "variant": "mana"
+  }
  },
  {
   "number": "2073",
   "name": "StaminaBar",
   "zh": "体力条",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
-  "aliasOf": null
+  "source": "crates/ely-game/src/health_bar.rs",
+  "dependencies": [
+   "0061",
+   "0062",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/HealthBar.tsx",
+  "test": "crates/ely-ui/tests/ui/health_bar.rs",
+  "aliasOf": {
+   "number": "2071",
+   "name": "HealthBar",
+   "variant": "stamina"
+  }
  },
  {
   "number": "2074",
   "name": "AmmoCounter",
   "zh": "弹药计数",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/ammo_counter.rs",
+  "dependencies": [
+   "0002",
+   "0062",
+   "0098",
+   "0317",
+   "0322"
+  ],
+  "demo": "gallery/demos/AmmoCounter.tsx",
+  "test": "crates/ely-ui/tests/ui/ammo_counter.rs",
   "aliasOf": null
  },
  {
@@ -33273,10 +33302,13 @@
   "name": "Crosshair",
   "zh": "准星",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/crosshair.rs",
+  "dependencies": [
+   "0051",
+   "0098"
+  ],
+  "demo": "gallery/demos/Crosshair.tsx",
+  "test": "crates/ely-ui/tests/ui/crosshair.rs",
   "aliasOf": null
  },
  {
@@ -33284,10 +33316,15 @@
   "name": "GameMinimap",
   "zh": "小地图",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/game_minimap.rs",
+  "dependencies": [
+   "0002",
+   "0062",
+   "0098",
+   "0217"
+  ],
+  "demo": "gallery/demos/GameMinimap.tsx",
+  "test": "crates/ely-ui/tests/ui/game_minimap.rs",
   "aliasOf": null
  },
  {
@@ -33295,10 +33332,15 @@
   "name": "CompassBar",
   "zh": "罗盘条",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/compass_bar.rs",
+  "dependencies": [
+   "0060",
+   "0072",
+   "0098",
+   "0242"
+  ],
+  "demo": "gallery/demos/CompassBar.tsx",
+  "test": "crates/ely-ui/tests/ui/compass_bar.rs",
   "aliasOf": null
  },
  {
@@ -33306,10 +33348,15 @@
   "name": "ObjectiveTracker",
   "zh": "任务追踪",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/objective_tracker.rs",
+  "dependencies": [
+   "0003",
+   "0060",
+   "0108",
+   "0118"
+  ],
+  "demo": "gallery/demos/ObjectiveTracker.tsx",
+  "test": "crates/ely-ui/tests/ui/objective_tracker.rs",
   "aliasOf": null
  },
  {
@@ -33317,10 +33364,15 @@
   "name": "DamageNumbers",
   "zh": "伤害数字",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/damage_numbers.rs",
+  "dependencies": [
+   "0070",
+   "0073",
+   "0098",
+   "0221"
+  ],
+  "demo": "gallery/demos/DamageNumbers.tsx",
+  "test": "crates/ely-ui/tests/ui/damage_numbers.rs",
   "aliasOf": null
  },
  {
@@ -33328,10 +33380,14 @@
   "name": "HitIndicator",
   "zh": "受击方向",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/hit_indicator.rs",
+  "dependencies": [
+   "0062",
+   "0098",
+   "0220"
+  ],
+  "demo": "gallery/demos/HitIndicator.tsx",
+  "test": "crates/ely-ui/tests/ui/hit_indicator.rs",
   "aliasOf": null
  },
  {
@@ -33339,10 +33395,15 @@
   "name": "SkillBar",
   "zh": "技能栏",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/skill_bar.rs",
+  "dependencies": [
+   "0011",
+   "0062",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/SkillBar.tsx",
+  "test": "crates/ely-ui/tests/ui/skill_bar.rs",
   "aliasOf": null
  },
  {
@@ -33350,10 +33411,12 @@
   "name": "CooldownRing",
   "zh": "冷却环",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/cooldown_ring.rs",
+  "dependencies": [
+   "0078"
+  ],
+  "demo": "gallery/demos/CooldownRing.tsx",
+  "test": "crates/ely-ui/tests/ui/cooldown_ring.rs",
   "aliasOf": null
  },
  {
@@ -33361,10 +33424,15 @@
   "name": "BuffIcons",
   "zh": "状态图标",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/buff_icons.rs",
+  "dependencies": [
+   "0061",
+   "0062",
+   "0080",
+   "0098"
+  ],
+  "demo": "gallery/demos/BuffIcons.tsx",
+  "test": "crates/ely-ui/tests/ui/buff_icons.rs",
   "aliasOf": null
  },
  {
@@ -33372,10 +33440,15 @@
   "name": "BossHealthBar",
   "zh": "Boss 血条",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/boss_health_bar.rs",
+  "dependencies": [
+   "0060",
+   "0073",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/BossHealthBar.tsx",
+  "test": "crates/ely-ui/tests/ui/boss_health_bar.rs",
   "aliasOf": null
  },
  {
@@ -33383,10 +33456,14 @@
   "name": "KillFeed",
   "zh": "击杀信息",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/kill_feed.rs",
+  "dependencies": [
+   "0098",
+   "0270",
+   "0358"
+  ],
+  "demo": "gallery/demos/KillFeed.tsx",
+  "test": "crates/ely-ui/tests/ui/kill_feed.rs",
   "aliasOf": null
  },
  {
@@ -33394,10 +33471,14 @@
   "name": "Scoreboard",
   "zh": "记分板",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/scoreboard.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0157"
+  ],
+  "demo": "gallery/demos/Scoreboard.tsx",
+  "test": "crates/ely-ui/tests/ui/scoreboard.rs",
   "aliasOf": null
  },
  {
@@ -33405,10 +33486,14 @@
   "name": "RoundTimer",
   "zh": "回合计时",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/round_timer.rs",
+  "dependencies": [
+   "0062",
+   "0098",
+   "0317"
+  ],
+  "demo": "gallery/demos/RoundTimer.tsx",
+  "test": "crates/ely-ui/tests/ui/round_timer.rs",
   "aliasOf": null
  },
  {
@@ -33416,10 +33501,15 @@
   "name": "InteractPrompt",
   "zh": "交互提示",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/interact_prompt.rs",
+  "dependencies": [
+   "0001",
+   "0009",
+   "0065",
+   "0098"
+  ],
+  "demo": "gallery/demos/InteractPrompt.tsx",
+  "test": "crates/ely-ui/tests/ui/interact_prompt.rs",
   "aliasOf": null
  },
  {
@@ -33427,10 +33517,18 @@
   "name": "DialogueBox",
   "zh": "剧情对话框",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/dialogue_box.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0060",
+   "0088",
+   "0098",
+   "0109",
+   "0146"
+  ],
+  "demo": "gallery/demos/DialogueBox.tsx",
+  "test": "crates/ely-ui/tests/ui/dialogue_box.rs",
   "aliasOf": null
  },
  {
@@ -33438,10 +33536,16 @@
   "name": "TitleScreen",
   "zh": "标题画面",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/title_screen.rs",
+  "dependencies": [
+   "0001",
+   "0062",
+   "0087",
+   "0091",
+   "0098"
+  ],
+  "demo": "gallery/demos/TitleScreen.tsx",
+  "test": "crates/ely-ui/tests/ui/title_screen.rs",
   "aliasOf": null
  },
  {
@@ -33449,10 +33553,15 @@
   "name": "MainMenu",
   "zh": "主菜单",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/main_menu.rs",
+  "dependencies": [
+   "0001",
+   "0062",
+   "0065",
+   "0098"
+  ],
+  "demo": "gallery/demos/MainMenu.tsx",
+  "test": "crates/ely-ui/tests/ui/main_menu.rs",
   "aliasOf": null
  },
  {
@@ -33460,10 +33569,16 @@
   "name": "PauseMenu",
   "zh": "暂停菜单",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/pause_menu.rs",
+  "dependencies": [
+   "0001",
+   "0062",
+   "0098",
+   "0146",
+   "0181"
+  ],
+  "demo": "gallery/demos/PauseMenu.tsx",
+  "test": "crates/ely-ui/tests/ui/pause_menu.rs",
   "aliasOf": null
  },
  {
@@ -33471,10 +33586,17 @@
   "name": "SaveSlots",
   "zh": "存档槽",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/save_slots.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0061",
+   "0093",
+   "0098",
+   "0197"
+  ],
+  "demo": "gallery/demos/SaveSlots.tsx",
+  "test": "crates/ely-ui/tests/ui/save_slots.rs",
   "aliasOf": null
  },
  {
@@ -33482,10 +33604,16 @@
   "name": "LoadingScreen",
   "zh": "加载画面",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/loading_screen.rs",
+  "dependencies": [
+   "0059",
+   "0060",
+   "0077",
+   "0087",
+   "0098"
+  ],
+  "demo": "gallery/demos/LoadingScreen.tsx",
+  "test": "crates/ely-ui/tests/ui/loading_screen.rs",
   "aliasOf": null
  },
  {
@@ -33493,10 +33621,17 @@
   "name": "LoadingTips",
   "zh": "加载提示",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/loading_tips.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0076",
+   "0098",
+   "0108",
+   "0119"
+  ],
+  "demo": "gallery/demos/LoadingTips.tsx",
+  "test": "crates/ely-ui/tests/ui/loading_tips.rs",
   "aliasOf": null
  },
  {
@@ -33504,10 +33639,17 @@
   "name": "GraphicsSettings",
   "zh": "画质设置",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/graphics_settings.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0034",
+   "0051",
+   "0121",
+   "0170"
+  ],
+  "demo": "gallery/demos/GraphicsSettings.tsx",
+  "test": "crates/ely-ui/tests/ui/graphics_settings.rs",
   "aliasOf": null
  },
  {
@@ -33515,10 +33657,15 @@
   "name": "GameAudioSettings",
   "zh": "游戏音量设置",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/game_audio_settings.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0170",
+   "0307"
+  ],
+  "demo": "gallery/demos/GameAudioSettings.tsx",
+  "test": "crates/ely-ui/tests/ui/game_audio_settings.rs",
   "aliasOf": null
  },
  {
@@ -33526,10 +33673,17 @@
   "name": "ControlsRebind",
   "zh": "按键重映射",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/controls_rebind.rs",
+  "dependencies": [
+   "0001",
+   "0011",
+   "0060",
+   "0061",
+   "0062",
+   "0098"
+  ],
+  "demo": "gallery/demos/ControlsRebind.tsx",
+  "test": "crates/ely-ui/tests/ui/controls_rebind.rs",
   "aliasOf": null
  },
  {
@@ -33537,10 +33691,15 @@
   "name": "ControllerLayout",
   "zh": "手柄布局",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/controller_layout.rs",
+  "dependencies": [
+   "0033",
+   "0051",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/ControllerLayout.tsx",
+  "test": "crates/ely-ui/tests/ui/controller_layout.rs",
   "aliasOf": null
  },
  {
@@ -33548,10 +33707,16 @@
   "name": "SubtitleSettings",
   "zh": "字幕设置",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/subtitle_settings.rs",
+  "dependencies": [
+   "0033",
+   "0042",
+   "0051",
+   "0098",
+   "0241"
+  ],
+  "demo": "gallery/demos/SubtitleSettings.tsx",
+  "test": "crates/ely-ui/tests/ui/subtitle_settings.rs",
   "aliasOf": null
  },
  {
@@ -33559,10 +33724,15 @@
   "name": "AccessibilityGame",
   "zh": "游戏辅助功能",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/accessibility_game.rs",
+  "dependencies": [
+   "0031",
+   "0042",
+   "0051",
+   "0121"
+  ],
+  "demo": "gallery/demos/AccessibilityGame.tsx",
+  "test": "crates/ely-ui/tests/ui/accessibility_game.rs",
   "aliasOf": null
  },
  {
@@ -33570,10 +33740,16 @@
   "name": "DifficultySelect",
   "zh": "难度选择",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/difficulty_select.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0054",
+   "0060",
+   "0098"
+  ],
+  "demo": "gallery/demos/DifficultySelect.tsx",
+  "test": "crates/ely-ui/tests/ui/difficulty_select.rs",
   "aliasOf": null
  },
  {
@@ -33581,10 +33757,15 @@
   "name": "ChapterSelect",
   "zh": "章节选择",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/chapter_select.rs",
+  "dependencies": [
+   "0062",
+   "0077",
+   "0093",
+   "0098"
+  ],
+  "demo": "gallery/demos/ChapterSelect.tsx",
+  "test": "crates/ely-ui/tests/ui/chapter_select.rs",
   "aliasOf": null
  },
  {
@@ -33592,10 +33773,16 @@
   "name": "CreditsRoll",
   "zh": "制作人员名单",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/credits_roll.rs",
+  "dependencies": [
+   "0001",
+   "0091",
+   "0098",
+   "0106",
+   "0148"
+  ],
+  "demo": "gallery/demos/CreditsRoll.tsx",
+  "test": "crates/ely-ui/tests/ui/credits_roll.rs",
   "aliasOf": null
  },
  {
@@ -33603,10 +33790,15 @@
   "name": "GameOverScreen",
   "zh": "游戏结束",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/game_over_screen.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0157",
+   "0189"
+  ],
+  "demo": "gallery/demos/GameOverScreen.tsx",
+  "test": "crates/ely-ui/tests/ui/game_over_screen.rs",
   "aliasOf": null
  },
  {
@@ -33614,10 +33806,17 @@
   "name": "VictoryScreen",
   "zh": "胜利画面",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/victory_screen.rs",
+  "dependencies": [
+   "0001",
+   "0054",
+   "0060",
+   "0077",
+   "0108",
+   "0146"
+  ],
+  "demo": "gallery/demos/VictoryScreen.tsx",
+  "test": "crates/ely-ui/tests/ui/victory_screen.rs",
   "aliasOf": null
  },
  {
@@ -33625,10 +33824,15 @@
   "name": "ConfirmQuit",
   "zh": "退出确认",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/confirm_quit.rs",
+  "dependencies": [
+   "0001",
+   "0062",
+   "0098",
+   "0181"
+  ],
+  "demo": "gallery/demos/ConfirmQuit.tsx",
+  "test": "crates/ely-ui/tests/ui/confirm_quit.rs",
   "aliasOf": null
  },
  {
@@ -33636,10 +33840,16 @@
   "name": "PhotoMode",
   "zh": "拍照模式",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/photo_mode.rs",
+  "dependencies": [
+   "0002",
+   "0033",
+   "0051",
+   "0096",
+   "0098"
+  ],
+  "demo": "gallery/demos/PhotoMode.tsx",
+  "test": "crates/ely-ui/tests/ui/photo_mode.rs",
   "aliasOf": null
  },
  {
@@ -33647,10 +33857,15 @@
   "name": "InventoryGrid",
   "zh": "背包网格",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/inventory_grid.rs",
+  "dependencies": [
+   "0061",
+   "0093",
+   "0098",
+   "0170"
+  ],
+  "demo": "gallery/demos/InventoryGrid.tsx",
+  "test": "crates/ely-ui/tests/ui/inventory_grid.rs",
   "aliasOf": null
  },
  {
@@ -33658,10 +33873,17 @@
   "name": "ItemSlot",
   "zh": "物品槽",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/item_slot.rs",
+  "dependencies": [
+   "0001",
+   "0061",
+   "0083",
+   "0087",
+   "0098",
+   "0110"
+  ],
+  "demo": "gallery/demos/ItemSlot.tsx",
+  "test": "crates/ely-ui/tests/ui/item_slot.rs",
   "aliasOf": null
  },
  {
@@ -33669,10 +33891,12 @@
   "name": "ItemTooltip",
   "zh": "物品详情",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/item_tooltip.rs",
+  "dependencies": [
+   "0187"
+  ],
+  "demo": "gallery/demos/ItemTooltip.tsx",
+  "test": "crates/ely-ui/tests/ui/item_tooltip.rs",
   "aliasOf": null
  },
  {
@@ -33680,10 +33904,15 @@
   "name": "EquipmentPaperdoll",
   "zh": "装备人形",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/equipment_paperdoll.rs",
+  "dependencies": [
+   "0070",
+   "0087",
+   "0093",
+   "0098"
+  ],
+  "demo": "gallery/demos/EquipmentPaperdoll.tsx",
+  "test": "crates/ely-ui/tests/ui/equipment_paperdoll.rs",
   "aliasOf": null
  },
  {
@@ -33691,10 +33920,16 @@
   "name": "RarityFrame",
   "zh": "稀有度边框",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/rarity_frame.rs",
+  "dependencies": [
+   "0062",
+   "0073",
+   "0087",
+   "0098",
+   "0110"
+  ],
+  "demo": "gallery/demos/RarityFrame.tsx",
+  "test": "crates/ely-ui/tests/ui/rarity_frame.rs",
   "aliasOf": null
  },
  {
@@ -33702,10 +33937,16 @@
   "name": "StackCount",
   "zh": "堆叠数量",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/stack_count.rs",
+  "dependencies": [
+   "0001",
+   "0049",
+   "0062",
+   "0086",
+   "0098"
+  ],
+  "demo": "gallery/demos/StackCount.tsx",
+  "test": "crates/ely-ui/tests/ui/stack_count.rs",
   "aliasOf": null
  },
  {
@@ -33713,10 +33954,16 @@
   "name": "CraftingPanel",
   "zh": "合成面板",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/crafting_panel.rs",
+  "dependencies": [
+   "0001",
+   "0049",
+   "0077",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/CraftingPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/crafting_panel.rs",
   "aliasOf": null
  },
  {
@@ -33724,10 +33971,15 @@
   "name": "LootWindow",
   "zh": "拾取窗口",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/loot_window.rs",
+  "dependencies": [
+   "0001",
+   "0042",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/LootWindow.tsx",
+  "test": "crates/ely-ui/tests/ui/loot_window.rs",
   "aliasOf": null
  },
  {
@@ -33735,10 +33987,16 @@
   "name": "CharacterSheet",
   "zh": "角色属性",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/character_sheet.rs",
+  "dependencies": [
+   "0060",
+   "0088",
+   "0098",
+   "0148",
+   "0220"
+  ],
+  "demo": "gallery/demos/CharacterSheet.tsx",
+  "test": "crates/ely-ui/tests/ui/character_sheet.rs",
   "aliasOf": null
  },
  {
@@ -33746,10 +34004,17 @@
   "name": "StatAllocation",
   "zh": "属性加点",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/stat_allocation.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0060",
+   "0061",
+   "0086",
+   "0098"
+  ],
+  "demo": "gallery/demos/StatAllocation.tsx",
+  "test": "crates/ely-ui/tests/ui/stat_allocation.rs",
   "aliasOf": null
  },
  {
@@ -33757,10 +34022,15 @@
   "name": "TalentTree",
   "zh": "天赋树",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/talent_tree.rs",
+  "dependencies": [
+   "0003",
+   "0062",
+   "0098",
+   "0322"
+  ],
+  "demo": "gallery/demos/TalentTree.tsx",
+  "test": "crates/ely-ui/tests/ui/talent_tree.rs",
   "aliasOf": null
  },
  {
@@ -33768,10 +34038,19 @@
   "name": "CharacterCreator",
   "zh": "捏脸",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/character_creator.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0033",
+   "0039",
+   "0051",
+   "0088",
+   "0098",
+   "0121"
+  ],
+  "demo": "gallery/demos/CharacterCreator.tsx",
+  "test": "crates/ely-ui/tests/ui/character_creator.rs",
   "aliasOf": null
  },
  {
@@ -33779,10 +34058,15 @@
   "name": "SkinSelector",
   "zh": "皮肤选择",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/skin_selector.rs",
+  "dependencies": [
+   "0001",
+   "0061",
+   "0098",
+   "0235"
+  ],
+  "demo": "gallery/demos/SkinSelector.tsx",
+  "test": "crates/ely-ui/tests/ui/skin_selector.rs",
   "aliasOf": null
  },
  {
@@ -33790,10 +34074,16 @@
   "name": "QuestLog",
   "zh": "任务日志",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/quest_log.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0098",
+   "0146",
+   "0176"
+  ],
+  "demo": "gallery/demos/QuestLog.tsx",
+  "test": "crates/ely-ui/tests/ui/quest_log.rs",
   "aliasOf": null
  },
  {
@@ -33801,10 +34091,17 @@
   "name": "Codex",
   "zh": "图鉴",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/codex.rs",
+  "dependencies": [
+   "0016",
+   "0034",
+   "0087",
+   "0098",
+   "0109",
+   "0146"
+  ],
+  "demo": "gallery/demos/Codex.tsx",
+  "test": "crates/ely-ui/tests/ui/codex.rs",
   "aliasOf": null
  },
  {
@@ -33812,10 +34109,15 @@
   "name": "AchievementList",
   "zh": "成就列表",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/achievement_list.rs",
+  "dependencies": [
+   "0033",
+   "0061",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/AchievementList.tsx",
+  "test": "crates/ely-ui/tests/ui/achievement_list.rs",
   "aliasOf": null
  },
  {
@@ -33823,10 +34125,17 @@
   "name": "MapScreen",
   "zh": "大地图",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/map_screen.rs",
+  "dependencies": [
+   "0001",
+   "0034",
+   "0060",
+   "0087",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/MapScreen.tsx",
+  "test": "crates/ely-ui/tests/ui/map_screen.rs",
   "aliasOf": null
  },
  {
@@ -33834,10 +34143,19 @@
   "name": "ShopKeeper",
   "zh": "商人界面",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/shop_keeper.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0049",
+   "0060",
+   "0062",
+   "0070",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/ShopKeeper.tsx",
+  "test": "crates/ely-ui/tests/ui/shop_keeper.rs",
   "aliasOf": null
  },
  {
@@ -33845,10 +34163,17 @@
   "name": "CompanionPanel",
   "zh": "伙伴面板",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/companion_panel.rs",
+  "dependencies": [
+   "0033",
+   "0060",
+   "0061",
+   "0077",
+   "0088",
+   "0098"
+  ],
+  "demo": "gallery/demos/CompanionPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/companion_panel.rs",
   "aliasOf": null
  },
  {
@@ -33856,10 +34181,18 @@
   "name": "LobbyScreen",
   "zh": "大厅",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/lobby_screen.rs",
+  "dependencies": [
+   "0001",
+   "0003",
+   "0033",
+   "0089",
+   "0098",
+   "0108",
+   "0170"
+  ],
+  "demo": "gallery/demos/LobbyScreen.tsx",
+  "test": "crates/ely-ui/tests/ui/lobby_screen.rs",
   "aliasOf": null
  },
  {
@@ -33867,10 +34200,18 @@
   "name": "PartyPanel",
   "zh": "队伍面板",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/party_panel.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0061",
+   "0074",
+   "0075",
+   "0088",
+   "0098"
+  ],
+  "demo": "gallery/demos/PartyPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/party_panel.rs",
   "aliasOf": null
  },
  {
@@ -33878,10 +34219,17 @@
   "name": "FriendsListGame",
   "zh": "游戏好友",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/friends_list_game.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0061",
+   "0062",
+   "0075",
+   "0098"
+  ],
+  "demo": "gallery/demos/FriendsListGame.tsx",
+  "test": "crates/ely-ui/tests/ui/friends_list_game.rs",
   "aliasOf": null
  },
  {
@@ -33889,10 +34237,17 @@
   "name": "MatchmakingStatus",
   "zh": "匹配状态",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/matchmaking_status.rs",
+  "dependencies": [
+   "0001",
+   "0062",
+   "0076",
+   "0098",
+   "0109",
+   "0317"
+  ],
+  "demo": "gallery/demos/MatchmakingStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/matchmaking_status.rs",
   "aliasOf": null
  },
  {
@@ -33900,10 +34255,16 @@
   "name": "ReadyCheck",
   "zh": "准备确认",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/ready_check.rs",
+  "dependencies": [
+   "0001",
+   "0078",
+   "0098",
+   "0108",
+   "0359"
+  ],
+  "demo": "gallery/demos/ReadyCheck.tsx",
+  "test": "crates/ely-ui/tests/ui/ready_check.rs",
   "aliasOf": null
  },
  {
@@ -33911,10 +34272,15 @@
   "name": "TeamSelect",
   "zh": "选边",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/team_select.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0108",
+   "0146"
+  ],
+  "demo": "gallery/demos/TeamSelect.tsx",
+  "test": "crates/ely-ui/tests/ui/team_select.rs",
   "aliasOf": null
  },
  {
@@ -33922,10 +34288,16 @@
   "name": "HeroSelect",
   "zh": "英雄选择",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/hero_select.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0098",
+   "0154",
+   "0317"
+  ],
+  "demo": "gallery/demos/HeroSelect.tsx",
+  "test": "crates/ely-ui/tests/ui/hero_select.rs",
   "aliasOf": null
  },
  {
@@ -33933,10 +34305,16 @@
   "name": "LoadoutSelect",
   "zh": "配装选择",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/loadout_select.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0077",
+   "0098",
+   "0166"
+  ],
+  "demo": "gallery/demos/LoadoutSelect.tsx",
+  "test": "crates/ely-ui/tests/ui/loadout_select.rs",
   "aliasOf": null
  },
  {
@@ -33944,10 +34322,17 @@
   "name": "ServerBrowser",
   "zh": "服务器列表",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/server_browser.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0016",
+   "0034",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/ServerBrowser.tsx",
+  "test": "crates/ely-ui/tests/ui/server_browser.rs",
   "aliasOf": null
  },
  {
@@ -33955,10 +34340,15 @@
   "name": "PingIndicator",
   "zh": "延迟指示",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/ping_indicator.rs",
+  "dependencies": [
+   "0062",
+   "0072",
+   "0098",
+   "0328"
+  ],
+  "demo": "gallery/demos/PingIndicator.tsx",
+  "test": "crates/ely-ui/tests/ui/ping_indicator.rs",
   "aliasOf": null
  },
  {
@@ -33966,10 +34356,16 @@
   "name": "VoiceChatIndicator",
   "zh": "语音状态",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/voice_chat_indicator.rs",
+  "dependencies": [
+   "0002",
+   "0061",
+   "0065",
+   "0098",
+   "0273"
+  ],
+  "demo": "gallery/demos/VoiceChatIndicator.tsx",
+  "test": "crates/ely-ui/tests/ui/voice_chat_indicator.rs",
   "aliasOf": null
  },
  {
@@ -33977,10 +34373,15 @@
   "name": "TextChatGame",
   "zh": "游戏聊天",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/text_chat_game.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0269",
+   "0271"
+  ],
+  "demo": "gallery/demos/TextChatGame.tsx",
+  "test": "crates/ely-ui/tests/ui/text_chat_game.rs",
   "aliasOf": null
  },
  {
@@ -33988,10 +34389,18 @@
   "name": "PostMatchSummary",
   "zh": "赛后结算",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/post_match_summary.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0077",
+   "0098",
+   "0157",
+   "0211",
+   "0213"
+  ],
+  "demo": "gallery/demos/PostMatchSummary.tsx",
+  "test": "crates/ely-ui/tests/ui/post_match_summary.rs",
   "aliasOf": null
  },
  {
@@ -33999,10 +34408,18 @@
   "name": "MvpCard",
   "zh": "MVP 卡",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/mvp_card.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0070",
+   "0073",
+   "0088",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/MvpCard.tsx",
+  "test": "crates/ely-ui/tests/ui/mvp_card.rs",
   "aliasOf": null
  },
  {
@@ -34010,10 +34427,15 @@
   "name": "RankBadge",
   "zh": "段位徽章",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/rank_badge.rs",
+  "dependencies": [
+   "0054",
+   "0091",
+   "0098",
+   "0358"
+  ],
+  "demo": "gallery/demos/RankBadge.tsx",
+  "test": "crates/ely-ui/tests/ui/rank_badge.rs",
   "aliasOf": null
  },
  {
@@ -34021,10 +34443,16 @@
   "name": "RankProgress",
   "zh": "段位进度",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/rank_progress.rs",
+  "dependencies": [
+   "0062",
+   "0070",
+   "0074",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/RankProgress.tsx",
+  "test": "crates/ely-ui/tests/ui/rank_progress.rs",
   "aliasOf": null
  },
  {
@@ -34032,10 +34460,16 @@
   "name": "SeasonPass",
   "zh": "赛季通行证",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/season_pass.rs",
+  "dependencies": [
+   "0001",
+   "0077",
+   "0108",
+   "0146",
+   "0210"
+  ],
+  "demo": "gallery/demos/SeasonPass.tsx",
+  "test": "crates/ely-ui/tests/ui/season_pass.rs",
   "aliasOf": null
  },
  {
@@ -34043,10 +34477,17 @@
   "name": "ClanPanel",
   "zh": "公会面板",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/clan_panel.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0068",
+   "0091",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/ClanPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/clan_panel.rs",
   "aliasOf": null
  },
  {
@@ -34054,10 +34495,16 @@
   "name": "SpectatorControls",
   "zh": "观战控制",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/spectator_controls.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0170",
+   "0240",
+   "0243"
+  ],
+  "demo": "gallery/demos/SpectatorControls.tsx",
+  "test": "crates/ely-ui/tests/ui/spectator_controls.rs",
   "aliasOf": null
  },
  {
@@ -34065,10 +34512,17 @@
   "name": "StoreFront",
   "zh": "商城首页",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/store_front.rs",
+  "dependencies": [
+   "0060",
+   "0070",
+   "0098",
+   "0154",
+   "0176",
+   "0235"
+  ],
+  "demo": "gallery/demos/StoreFront.tsx",
+  "test": "crates/ely-ui/tests/ui/store_front.rs",
   "aliasOf": null
  },
  {
@@ -34076,10 +34530,19 @@
   "name": "FeaturedBundle",
   "zh": "精选礼包",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/featured_bundle.rs",
+  "dependencies": [
+   "0001",
+   "0062",
+   "0070",
+   "0074",
+   "0087",
+   "0098",
+   "0109",
+   "0146"
+  ],
+  "demo": "gallery/demos/FeaturedBundle.tsx",
+  "test": "crates/ely-ui/tests/ui/featured_bundle.rs",
   "aliasOf": null
  },
  {
@@ -34087,10 +34550,15 @@
   "name": "CurrencyBalance",
   "zh": "货币余额",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/currency_balance.rs",
+  "dependencies": [
+   "0002",
+   "0072",
+   "0098",
+   "0358"
+  ],
+  "demo": "gallery/demos/CurrencyBalance.tsx",
+  "test": "crates/ely-ui/tests/ui/currency_balance.rs",
   "aliasOf": null
  },
  {
@@ -34098,10 +34566,16 @@
   "name": "CurrencyPacks",
   "zh": "充值档位",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/currency_packs.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0073",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/CurrencyPacks.tsx",
+  "test": "crates/ely-ui/tests/ui/currency_packs.rs",
   "aliasOf": null
  },
  {
@@ -34109,10 +34583,17 @@
   "name": "PurchaseConfirm",
   "zh": "购买确认",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/purchase_confirm.rs",
+  "dependencies": [
+   "0001",
+   "0093",
+   "0098",
+   "0148",
+   "0181",
+   "0196"
+  ],
+  "demo": "gallery/demos/PurchaseConfirm.tsx",
+  "test": "crates/ely-ui/tests/ui/purchase_confirm.rs",
   "aliasOf": null
  },
  {
@@ -34120,10 +34601,16 @@
   "name": "LootboxOpen",
   "zh": "开箱动画",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/lootbox_open.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0087",
+   "0098",
+   "0110"
+  ],
+  "demo": "gallery/demos/LootboxOpen.tsx",
+  "test": "crates/ely-ui/tests/ui/lootbox_open.rs",
   "aliasOf": null
  },
  {
@@ -34131,10 +34618,17 @@
   "name": "GachaBanner",
   "zh": "卡池横幅",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/gacha_banner.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0074",
+   "0087",
+   "0098",
+   "0210"
+  ],
+  "demo": "gallery/demos/GachaBanner.tsx",
+  "test": "crates/ely-ui/tests/ui/gacha_banner.rs",
   "aliasOf": null
  },
  {
@@ -34142,10 +34636,17 @@
   "name": "GachaResults",
   "zh": "抽卡结果",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/gacha_results.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0062",
+   "0087",
+   "0098",
+   "0110"
+  ],
+  "demo": "gallery/demos/GachaResults.tsx",
+  "test": "crates/ely-ui/tests/ui/gacha_results.rs",
   "aliasOf": null
  },
  {
@@ -34153,10 +34654,15 @@
   "name": "PityCounter",
   "zh": "保底计数",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/pity_counter.rs",
+  "dependencies": [
+   "0062",
+   "0098",
+   "0322",
+   "0324"
+  ],
+  "demo": "gallery/demos/PityCounter.tsx",
+  "test": "crates/ely-ui/tests/ui/pity_counter.rs",
   "aliasOf": null
  },
  {
@@ -34164,10 +34670,15 @@
   "name": "DailyRewards",
   "zh": "每日奖励",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/daily_rewards.rs",
+  "dependencies": [
+   "0011",
+   "0060",
+   "0062",
+   "0098"
+  ],
+  "demo": "gallery/demos/DailyRewards.tsx",
+  "test": "crates/ely-ui/tests/ui/daily_rewards.rs",
   "aliasOf": null
  },
  {
@@ -34175,10 +34686,16 @@
   "name": "BattlePassTrack",
   "zh": "通行证奖励轨",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/battle_pass_track.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0106",
+   "0109",
+   "0118"
+  ],
+  "demo": "gallery/demos/BattlePassTrack.tsx",
+  "test": "crates/ely-ui/tests/ui/battle_pass_track.rs",
   "aliasOf": null
  },
  {
@@ -34186,10 +34703,17 @@
   "name": "LimitedOffer",
   "zh": "限时礼包",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/limited_offer.rs",
+  "dependencies": [
+   "0001",
+   "0062",
+   "0077",
+   "0098",
+   "0196",
+   "0210"
+  ],
+  "demo": "gallery/demos/LimitedOffer.tsx",
+  "test": "crates/ely-ui/tests/ui/limited_offer.rs",
   "aliasOf": null
  },
  {
@@ -34197,10 +34721,17 @@
   "name": "ItemPreview3D",
   "zh": "物品 3D 预览",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/item_preview3_d.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0051",
+   "0087",
+   "0098",
+   "0301"
+  ],
+  "demo": "gallery/demos/ItemPreview3D.tsx",
+  "test": "crates/ely-ui/tests/ui/item_preview3_d.rs",
   "aliasOf": null
  },
  {
@@ -34208,10 +34739,18 @@
   "name": "WishlistGame",
   "zh": "愿望单",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/wishlist_game.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0043",
+   "0060",
+   "0061",
+   "0074",
+   "0098"
+  ],
+  "demo": "gallery/demos/WishlistGame.tsx",
+  "test": "crates/ely-ui/tests/ui/wishlist_game.rs",
   "aliasOf": null
  },
  {
@@ -34219,10 +34758,18 @@
   "name": "TradeWindow",
   "zh": "交易窗口",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/trade_window.rs",
+  "dependencies": [
+   "0003",
+   "0049",
+   "0062",
+   "0085",
+   "0098",
+   "0108",
+   "0146"
+  ],
+  "demo": "gallery/demos/TradeWindow.tsx",
+  "test": "crates/ely-ui/tests/ui/trade_window.rs",
   "aliasOf": null
  },
  {
@@ -34230,10 +34777,16 @@
   "name": "AuctionHouse",
   "zh": "拍卖行",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/auction_house.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0049",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/AuctionHouse.tsx",
+  "test": "crates/ely-ui/tests/ui/auction_house.rs",
   "aliasOf": null
  },
  {
@@ -34241,10 +34794,17 @@
   "name": "RefundEligibility",
   "zh": "退款资格",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/refund_eligibility.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0060",
+   "0098",
+   "0148",
+   "0196"
+  ],
+  "demo": "gallery/demos/RefundEligibility.tsx",
+  "test": "crates/ely-ui/tests/ui/refund_eligibility.rs",
   "aliasOf": null
  },
  {
@@ -34252,10 +34812,17 @@
   "name": "ParentalSpendLimit",
   "zh": "消费限制",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/parental_spend_limit.rs",
+  "dependencies": [
+   "0001",
+   "0020",
+   "0041",
+   "0049",
+   "0077",
+   "0121"
+  ],
+  "demo": "gallery/demos/ParentalSpendLimit.tsx",
+  "test": "crates/ely-ui/tests/ui/parental_spend_limit.rs",
   "aliasOf": null
  },
  {
@@ -34263,10 +34830,15 @@
   "name": "PriceTag",
   "zh": "价签",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/price_tag.rs",
+  "dependencies": [
+   "0062",
+   "0070",
+   "0074",
+   "0098"
+  ],
+  "demo": "gallery/demos/PriceTag.tsx",
+  "test": "crates/ely-ui/tests/ui/price_tag.rs",
   "aliasOf": null
  },
  {
@@ -34274,10 +34846,15 @@
   "name": "LevelEditorCanvas",
   "zh": "关卡编辑画布",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/level_editor_canvas.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0170",
+   "0265"
+  ],
+  "demo": "gallery/demos/LevelEditorCanvas.tsx",
+  "test": "crates/ely-ui/tests/ui/level_editor_canvas.rs",
   "aliasOf": null
  },
  {
@@ -34285,10 +34862,14 @@
   "name": "TilePalette",
   "zh": "图块调色板",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/tile_palette.rs",
+  "dependencies": [
+   "0061",
+   "0098",
+   "0314"
+  ],
+  "demo": "gallery/demos/TilePalette.tsx",
+  "test": "crates/ely-ui/tests/ui/tile_palette.rs",
   "aliasOf": null
  },
  {
@@ -34296,10 +34877,16 @@
   "name": "SpritePreview",
   "zh": "精灵预览",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/sprite_preview.rs",
+  "dependencies": [
+   "0049",
+   "0051",
+   "0087",
+   "0098",
+   "0315"
+  ],
+  "demo": "gallery/demos/SpritePreview.tsx",
+  "test": "crates/ely-ui/tests/ui/sprite_preview.rs",
   "aliasOf": null
  },
  {
@@ -34307,10 +34894,14 @@
   "name": "AnimationTimeline",
   "zh": "动画时间线",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/animation_timeline.rs",
+  "dependencies": [
+   "0098",
+   "0162",
+   "0315"
+  ],
+  "demo": "gallery/demos/AnimationTimeline.tsx",
+  "test": "crates/ely-ui/tests/ui/animation_timeline.rs",
   "aliasOf": null
  },
  {
@@ -34318,10 +34909,15 @@
   "name": "SceneHierarchy",
   "zh": "场景层级",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/scene_hierarchy.rs",
+  "dependencies": [
+   "0002",
+   "0060",
+   "0098",
+   "0144"
+  ],
+  "demo": "gallery/demos/SceneHierarchy.tsx",
+  "test": "crates/ely-ui/tests/ui/scene_hierarchy.rs",
   "aliasOf": null
  },
  {
@@ -34329,10 +34925,14 @@
   "name": "EntityInspector",
   "zh": "实体检查器",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/entity_inspector.rs",
+  "dependencies": [
+   "0061",
+   "0098",
+   "0289"
+  ],
+  "demo": "gallery/demos/EntityInspector.tsx",
+  "test": "crates/ely-ui/tests/ui/entity_inspector.rs",
   "aliasOf": null
  },
  {
@@ -34340,10 +34940,14 @@
   "name": "PrefabBrowser",
   "zh": "预制体浏览",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/prefab_browser.rs",
+  "dependencies": [
+   "0016",
+   "0098",
+   "0250"
+  ],
+  "demo": "gallery/demos/PrefabBrowser.tsx",
+  "test": "crates/ely-ui/tests/ui/prefab_browser.rs",
   "aliasOf": null
  },
  {
@@ -34351,10 +34955,16 @@
   "name": "DialogueTreeEditor",
   "zh": "对话树编辑",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/dialogue_tree_editor.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0062",
+   "0098",
+   "0266"
+  ],
+  "demo": "gallery/demos/DialogueTreeEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/dialogue_tree_editor.rs",
   "aliasOf": null
  },
  {
@@ -34362,10 +34972,15 @@
   "name": "QuestFlowEditor",
   "zh": "任务流程编辑",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/quest_flow_editor.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0143",
+   "0151"
+  ],
+  "demo": "gallery/demos/QuestFlowEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/quest_flow_editor.rs",
   "aliasOf": null
  },
  {
@@ -34373,10 +34988,15 @@
   "name": "LootTableEditor",
   "zh": "掉落表编辑",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/loot_table_editor.rs",
+  "dependencies": [
+   "0062",
+   "0098",
+   "0143",
+   "0215"
+  ],
+  "demo": "gallery/demos/LootTableEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/loot_table_editor.rs",
   "aliasOf": null
  },
  {
@@ -34384,10 +35004,14 @@
   "name": "BalanceSpreadsheet",
   "zh": "数值平衡表",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/balance_spreadsheet.rs",
+  "dependencies": [
+   "0098",
+   "0211",
+   "0267"
+  ],
+  "demo": "gallery/demos/BalanceSpreadsheet.tsx",
+  "test": "crates/ely-ui/tests/ui/balance_spreadsheet.rs",
   "aliasOf": null
  },
  {
@@ -34395,10 +35019,16 @@
   "name": "PlaytestRecorder",
   "zh": "试玩录制",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/playtest_recorder.rs",
+  "dependencies": [
+   "0001",
+   "0003",
+   "0096",
+   "0098",
+   "0151"
+  ],
+  "demo": "gallery/demos/PlaytestRecorder.tsx",
+  "test": "crates/ely-ui/tests/ui/playtest_recorder.rs",
   "aliasOf": null
  },
  {
@@ -34406,10 +35036,14 @@
   "name": "DebugConsole",
   "zh": "调试控制台",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/debug_console.rs",
+  "dependencies": [
+   "0065",
+   "0098",
+   "0268"
+  ],
+  "demo": "gallery/demos/DebugConsole.tsx",
+  "test": "crates/ely-ui/tests/ui/debug_console.rs",
   "aliasOf": null
  },
  {
@@ -34417,10 +35051,15 @@
   "name": "FpsCounter",
   "zh": "帧率计数",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/fps_counter.rs",
+  "dependencies": [
+   "0062",
+   "0098",
+   "0221",
+   "0317"
+  ],
+  "demo": "gallery/demos/FpsCounter.tsx",
+  "test": "crates/ely-ui/tests/ui/fps_counter.rs",
   "aliasOf": null
  },
  {
@@ -34428,10 +35067,15 @@
   "name": "ProfilerOverlay",
   "zh": "性能浮层",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/profiler_overlay.rs",
+  "dependencies": [
+   "0003",
+   "0098",
+   "0157",
+   "0225"
+  ],
+  "demo": "gallery/demos/ProfilerOverlay.tsx",
+  "test": "crates/ely-ui/tests/ui/profiler_overlay.rs",
   "aliasOf": null
  },
  {
@@ -34439,10 +35083,15 @@
   "name": "BuildTargetPicker",
   "zh": "构建平台选择",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/build_target_picker.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0042",
+   "0098"
+  ],
+  "demo": "gallery/demos/BuildTargetPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/build_target_picker.rs",
   "aliasOf": null
  },
  {
@@ -34450,10 +35099,16 @@
   "name": "LocalizationTable",
   "zh": "本地化表",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/localization_table.rs",
+  "dependencies": [
+   "0034",
+   "0060",
+   "0073",
+   "0098",
+   "0143"
+  ],
+  "demo": "gallery/demos/LocalizationTable.tsx",
+  "test": "crates/ely-ui/tests/ui/localization_table.rs",
   "aliasOf": null
  },
  {
@@ -34461,10 +35116,16 @@
   "name": "ModBrowser",
   "zh": "模组浏览",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/mod_browser.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0098",
+   "0154",
+   "0170"
+  ],
+  "demo": "gallery/demos/ModBrowser.tsx",
+  "test": "crates/ely-ui/tests/ui/mod_browser.rs",
   "aliasOf": null
  },
  {
@@ -34472,10 +35133,18 @@
   "name": "WorkshopUpload",
   "zh": "创意工坊上传",
   "domain": "游戏",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-game/src/workshop_upload.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0014",
+   "0025",
+   "0031",
+   "0121",
+   "0245"
+  ],
+  "demo": "gallery/demos/WorkshopUpload.tsx",
+  "test": "crates/ely-ui/tests/ui/workshop_upload.rs",
   "aliasOf": null
  },
  {

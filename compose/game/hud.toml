@@ -1,0 +1,525 @@
+# 游戏 · HUD 2071–2089
+
+[[component]]
+number = "2071"
+name = "HealthBar"
+doc = "a vital bar: what it measures with the amount left out of the most, the bar filling to it, and a warning once it runs low."
+props = [
+  "value: f64 # What is left.",
+  "max: f64 # The most it holds.",
+  "variant: HealthBarVariant # Health, mana or stamina.",
+  "size: Size # The bar's height.",
+]
+variants = ["Health # Health: a solid fill.", "Mana # Mana: lit cells.", "Stamina # Stamina: lit cells."]
+body = '''
+let name = move || SharedString::from(match props.variant.get() { HealthBarVariant::Health => copy::HB_HEALTH, HealthBarVariant::Mana => copy::HB_MANA, HealthBarVariant::Stamina => copy::HB_STAMINA });
+let share = move || { let m = props.max.get(); if m <= 0.0 { 0.0 } else { (props.value.get() / m * 100.0).clamp(0.0, 100.0) } };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  label().text(Prop::bind(name))
+    .note(Prop::bind(move || SharedString::from(copy::HB_READOUT.replace("{value}", &format!("{:.0}", props.value.get())).replace("{max}", &format!("{:.0}", props.max.get())))))
+  progress_bar().label(Prop::bind(name)).value(Prop::bind(share)).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { HealthBarVariant::Health => ProgressBarVariant::Fill, HealthBarVariant::Mana | HealthBarVariant::Stamina => ProgressBarVariant::Cells }))
+  caption().text(Prop::bind(move || SharedString::from(if share() < 25.0 { copy::HB_LOW } else { "" }))).variant(CaptionVariant::Note)
+'''
+probe = 'scroll().h(px(1600.0)).child(view().child(health_bar().value(20.0).max(100.0)).child(health_bar().value(80.0).max(100.0).variant(HealthBarVariant::Mana)))'
+checks = ["shows label:@HB_HEALTH", "shows label:@HB_MANA", "shows text:@HB_LOW"]
+demo = '''
+<HealthBar value={84} max={120} />
+<HealthBar value={40} max={90} variant="mana" />
+<HealthBar value={18} max={100} variant="stamina" size="large" />
+'''
+
+[[component]]
+number = "2072"
+name = "ManaBar"
+doc = "the mana bar: what is left of the most, in lit cells."
+alias_of = "HealthBar"
+variant = "Mana"
+
+[[component]]
+number = "2073"
+name = "StaminaBar"
+doc = "the stamina bar: what is left of the most, in lit cells."
+alias_of = "HealthBar"
+variant = "Stamina"
+
+[[component]]
+number = "2074"
+name = "AmmoCounter"
+doc = "rounds in the magazine on a segment readout, the rounds held in reserve, the magazine as LEDs, and a reload key."
+props = [
+  "loaded: u32 # Rounds in the magazine.",
+  "capacity: u32 # What the magazine holds.",
+  "reserve: u32 # Rounds held back.",
+  "variant: AmmoCounterVariant # LED or LCD digits.",
+]
+variants = ["Led # LED digits.", "Lcd # LCD digits."]
+events = ["Reload # The reload key was pressed."]
+tree = '''
+stack().variant(StackVariant::Row)
+  segment_display().label(copy::AM_LOADED).value(Prop::bind(move || SharedString::from(props.loaded.get().to_string()))).places(3u32).size(Size::Large)
+    .variant(Prop::bind(move || match props.variant.get() { AmmoCounterVariant::Led => SegmentDisplayVariant::Led, AmmoCounterVariant::Lcd => SegmentDisplayVariant::Lcd }))
+  stack().variant(StackVariant::Column)
+    caption().text(Prop::bind(move || SharedString::from(copy::AM_RESERVE.replace("{n}", &props.reserve.get().to_string())))).variant(CaptionVariant::Note)
+    led_bar().label(copy::AM_MAG).segments(Prop::bind(move || props.capacity.get().clamp(4, 32)))
+      .value(Prop::bind(move || { let c = props.capacity.get(); if c == 0 { 0.0 } else { props.loaded.get() as f32 / c as f32 } }))
+    icon_button().glyph(IconGlyph::Turn).label(copy::AM_RELOAD).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(AmmoCounterEvent::Reload))
+'''
+probe = 'scroll().h(px(1600.0)).child(ammo_counter().loaded(7).capacity(30).reserve(90).on_reload(move || said.set("reload".into())))'
+checks = ["shows text:/^90 /", "press label:@AM_RELOAD", "shows text:said:reload"]
+demo = '''
+<AmmoCounter loaded={24} capacity={30} reserve={120} />
+<AmmoCounter loaded={3} capacity={8} reserve={16} variant="lcd" />
+'''
+
+[[component]]
+number = "2075"
+name = "Crosshair"
+doc = "the aim mark as a scope field with crosshairs through the point aimed at, and how far shots spread around it."
+props = [
+  "spread: f64 # How far shots spread, 0 to 100.",
+  "variant: CrosshairVariant # A scope or grid field.",
+]
+variants = ["Scope # A scope.", "Grid # A grid."]
+events = ["Aim(f32, f32) x, y # The point aimed at moved.", "Spread(f64) spread # The spread changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  xy_pad().label(copy::CH_LABEL).labels(split(copy::CH_AXES)).value(vec![0.5, 0.5])
+    .variant(Prop::bind(move || match props.variant.get() { CrosshairVariant::Scope => XYPadVariant::Scope, CrosshairVariant::Grid => XYPadVariant::Grid }))
+    .on_change(move |e: &XYPadEvent| { let XYPadEvent::Change(x, y) = e; cx.emit(CrosshairEvent::Aim(*x, *y)) })
+  slider().label(copy::CH_SPREAD).range(NumberRange::new(0.0, 100.0, 1.0)).format(copy::CH_PERCENT).value(Prop::bind(move || vec![props.spread.get()]))
+    .on_change(move |v: &Vec<f64>| cx.emit(CrosshairEvent::Spread(v.first().copied().unwrap_or(0.0))))
+'''
+probe = 'scroll().h(px(1600.0)).child(crosshair().spread(20.0))'
+checks = ["shows label:@CH_LABEL", "shows label:@CH_SPREAD"]
+demo = '''
+<Crosshair spread={18} />
+<Crosshair spread={55} variant="grid" />
+'''
+
+[[component]]
+number = "2076"
+name = "GameMinimap"
+doc = "the map around the player: allies, foes and goals as points on a grid, with keys to zoom in and out."
+props = [
+  "points: Vec<Vec<f64>> # Each mark: its kind (0 allies, 1 foes, 2 goals), x, y and size.",
+  "zoom: u32 # The zoom step, 1 to 4.",
+  "variant: GameMinimapVariant # Points or bubbles.",
+]
+variants = ["Points # Points.", "Bubbles # Bubbles sized by weight."]
+events = ["Zoom(u32) step # The zoom changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let zoom = signal(props.zoom.get_untracked().clamp(1, 4));
+let step = move |d: i32| { zoom.set((zoom.get_untracked() as i32 + d).clamp(1, 4) as u32); cx.emit(GameMinimapEvent::Zoom(zoom.get_untracked())) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  scatter_chart().label(copy::MM_LABEL).series(split(copy::MM_KINDS)).points(props.points).units(split(copy::MM_UNITS))
+    .variant(Prop::bind(move || match props.variant.get() { GameMinimapVariant::Points => ScatterChartVariant::Scatter, GameMinimapVariant::Bubbles => ScatterChartVariant::Bubble }))
+  stack().variant(StackVariant::Row)
+    icon_button().glyph(IconGlyph::Minus).label(copy::MM_OUT).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || step(-1))
+    caption().text(Prop::bind(move || SharedString::from(copy::MM_ZOOM.replace("{n}", &zoom.get().to_string())))).variant(CaptionVariant::Note)
+    icon_button().glyph(IconGlyph::Plus).label(copy::MM_IN).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || step(1))
+'''
+probe = 'scroll().h(px(1600.0)).child(game_minimap().zoom(1).on_zoom(move |z: &u32| said.set(format!("zoom {z}").into())))'
+checks = ["press label:@MM_IN", "shows text:said:zoom 2"]
+demo = '''
+<GameMinimap points={sample.map_points} zoom={2} />
+<GameMinimap points={sample.map_points} zoom={1} variant="bubbles" />
+'''
+
+[[component]]
+number = "2077"
+name = "CompassBar"
+doc = "the heading as a strip from 0 to 360 with goals marked on it, the point of the compass, and the bearing in degrees."
+props = [
+  "heading: f64 # Where the player faces, in degrees.",
+  "bearings: Vec<f64> # Each goal's bearing, in degrees.",
+  "goals: Vec<SharedString> # Each goal's name.",
+  "variant: CompassBarVariant # A rail or named stops.",
+]
+variants = ["Rail # A rail.", "Stops # Named stops."]
+events = ["Turn(f64) heading # The heading was dragged."]
+body = '''
+const TURN: f64 = 360.0;
+let point = move || { let i = ((props.heading.get().rem_euclid(TURN) + 22.5) / 45.0) as usize % 8; copy::CB_POINTS.split(" | ").nth(i).unwrap_or_default() };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(Prop::bind(move || SharedString::from(point()))).variant(HeadingVariant::Section)
+    mono_readout().label(copy::CB_BEARING).value(Prop::bind(move || SharedString::from(format!("{:03.0}", props.heading.get().rem_euclid(TURN))))).unit(copy::CB_DEGREES).places(3u32).size(Size::Small)
+  scrubber().label(copy::CB_LABEL).value(props.heading).duration(TURN).marks(props.bearings).chapters(props.goals)
+    .variant(Prop::bind(move || match props.variant.get() { CompassBarVariant::Rail => ScrubberVariant::Rail, CompassBarVariant::Stops => ScrubberVariant::Chapters }))
+    .on_seek(move |v: &f64| cx.emit(CompassBarEvent::Turn(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(compass_bar().heading(92.0))'
+checks = ["shows text:092", "shows label:@CB_LABEL"]
+demo = '''
+<CompassBar heading={92} bearings={[40, 140, 300]} goals={sample.goals} />
+<CompassBar heading={315} bearings={[40, 140, 300]} goals={sample.goals} variant="stops" />
+'''
+
+[[component]]
+number = "2078"
+name = "ObjectiveTracker"
+doc = "the quest being tracked: its name, its steps on a track with the done ones filled, how many are done, and a key to pin it."
+props = [
+  "quest: SharedString # The quest's name.",
+  "steps: Vec<SharedString> # Its steps, in order.",
+  "done: u32 # How many are done.",
+  "pinned: bool # Whether it stays on screen.",
+  "variant: ObjectiveTrackerVariant # Stops or numbered.",
+]
+variants = ["Stops # Stops.", "Numbered # Numbered."]
+events = ["Pin(bool) pinned # The pin was toggled."]
+tree = '''
+panel().title(copy::OT_TITLE).variant(PanelVariant::Ruled)
+  .meta(Prop::bind(move || SharedString::from(copy::OT_COUNT.replace("{n}", &props.done.get().to_string()).replace("{total}", &props.steps.with(|s| s.len()).to_string()))))
+  heading().text(props.quest).variant(HeadingVariant::Section)
+  step_indicator().items(props.steps).value(props.done).step_label(copy::OT_STEP).complete(copy::OT_DONE).current(copy::OT_NOW).upcoming(copy::OT_NEXT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ObjectiveTrackerVariant::Stops => StepIndicatorVariant::Stops, ObjectiveTrackerVariant::Numbered => StepIndicatorVariant::Numbered }))
+  toggle_button().label(copy::OT_PIN).pressed(props.pinned).size(Size::Small).on_change(move |v: &bool| cx.emit(ObjectiveTrackerEvent::Pin(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(objective_tracker().quest("Gate").steps(vec!["Key".into(), "Door".into()]).on_pin(move |v: &bool| said.set(format!("pin {v}").into())))'
+checks = ["press text:@^OT_PIN", "shows text:said:pin true"]
+demo = '''
+<ObjectiveTracker quest={sample.quests[0]} steps={sample.quest_steps} done={1} pinned />
+<ObjectiveTracker quest={sample.quests[1]} steps={sample.quest_steps} done={3} variant="numbered" />
+'''
+
+[[component]]
+number = "2079"
+name = "DamageNumbers"
+doc = "the hits just dealt as numbers, critical ones marked in vermilion, the run of hits as bars, and the total."
+props = [
+  "hits: Vec<f64> # The damage of each recent hit, oldest first.",
+  "crits: Vec<u32> # Which hits were critical.",
+  "variant: DamageNumbersVariant # Bars or a line.",
+]
+variants = ["Bars # Bars.", "Line # A line."]
+body = '''
+let marks = dynamic(move || stack().variant(StackVariant::Row).children(props.hits.get().into_iter().enumerate().map(move |(i, v)| {
+  let crit = props.crits.with(|c| c.contains(&(i as u32)));
+  badge().label(SharedString::from(format!("{v:.0}"))).announce(if crit { copy::DN_CRIT } else { "" }).size(Size::Small)
+    .variant(if crit { BadgeVariant::Accent } else { BadgeVariant::Ink }).into_element()
+}).collect::<Vec<_>>()).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  marks
+  stack().variant(StackVariant::Row)
+    number_display().label(copy::DN_TOTAL).value(Prop::bind(move || props.hits.with(|h| h.iter().sum::<f64>()))).decimals(0u32).variant(NumberDisplayVariant::Plain)
+    sparkline().label(copy::DN_TREND).values(props.hits)
+      .variant(Prop::bind(move || match props.variant.get() { DamageNumbersVariant::Bars => SparklineVariant::Bars, DamageNumbersVariant::Line => SparklineVariant::Line }))
+'''
+probe = 'scroll().h(px(1600.0)).child(damage_numbers().hits(vec![12.0, 30.0]).crits(vec![1]))'
+checks = ["shows text:30", "shows label:/@DN_TOTAL/"]
+demo = '''
+<DamageNumbers hits={[42, 38, 120, 44, 41]} crits={[2]} />
+<DamageNumbers hits={[9, 11, 10, 33]} crits={[3]} variant="line" />
+'''
+
+[[component]]
+number = "2080"
+name = "HitIndicator"
+doc = "where the last hits came from: a ring of eight sectors lit by how hard each side was hit, and the hardest side named."
+props = [
+  "sides: Vec<f64> # The hurt from each side, clockwise from ahead, 0 to 1.",
+  "variant: HitIndicatorVariant # Filled or outlined.",
+]
+variants = ["Filled # Filled.", "Outline # Outlined."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let worst = move || props.sides.with(|s| s.iter().enumerate().max_by(|a, b| a.1.total_cmp(b.1)).filter(|(_, v)| **v > 0.0).map(|(i, _)| i));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  radar_chart().label(copy::HI_LABEL).axes(split(copy::HI_SIDES)).series(vec![SharedString::from(copy::HI_SERIES)])
+    .values(Prop::bind(move || vec![props.sides.with(|s| (0..8).map(|i| s.get(i).copied().unwrap_or(0.0)).collect::<Vec<_>>())]))
+    .variant(Prop::bind(move || match props.variant.get() { HitIndicatorVariant::Filled => RadarChartVariant::Filled, HitIndicatorVariant::Outline => RadarChartVariant::Outline }))
+  caption().variant(CaptionVariant::Note)
+    .text(Prop::bind(move || SharedString::from(match worst() { Some(i) => copy::HI_FROM.replace("{side}", copy::HI_SIDES.split(" | ").nth(i).unwrap_or_default()), None => copy::HI_CLEAR.to_string() })))
+'''
+probe = 'scroll().h(px(1600.0)).child(hit_indicator().sides(vec![0.0, 0.0, 0.9]))'
+checks = ["shows label:@HI_LABEL", "shows text:/@HI_SIDES#2/i"]
+demo = '''
+<HitIndicator sides={[0, 0.2, 0.9, 0.4, 0, 0, 0, 0]} />
+<HitIndicator sides={[0.7, 0, 0, 0, 0, 0, 0.3, 0.5]} variant="outline" />
+'''
+
+[[component]]
+number = "2081"
+name = "SkillBar"
+doc = "the skills on number keys: each key with its skill, the key to press, and the ones cooling down dimmed with seconds left."
+props = [
+  "skills: Vec<SharedString> # The skills, in slot order.",
+  "cooldowns: Vec<f64> # Seconds left before each is ready; 0 is ready.",
+  "variant: SkillBarVariant # Outline or solid keys.",
+]
+variants = ["Outline # Outline keys.", "Solid # Solid keys."]
+events = ["Cast(u32) slot # A ready skill was pressed."]
+body = '''
+let keys = dynamic(move || stack().variant(StackVariant::Row).children(props.skills.get().into_iter().enumerate().map(move |(i, s)| { let i = i as u32;
+  let wait = props.cooldowns.with(|c| c.get(i as usize).copied().unwrap_or(0.0));
+  stack().variant(StackVariant::Column)
+    .child(key_cap().label(s).size(Size::Large)
+      .variant(match props.variant.get() { SkillBarVariant::Outline => KeyCapVariant::Outline, SkillBarVariant::Solid => KeyCapVariant::Primary })
+      .on_press(move || if wait <= 0.0 { cx.emit(SkillBarEvent::Cast(i)) }))
+    .child(caption().text(if wait > 0.0 { SharedString::from(copy::SK_WAIT.replace("{s}", &format!("{wait:.0}"))) } else { SharedString::from((i + 1).to_string()) }).variant(CaptionVariant::Note))
+    .into_element()
+}).collect::<Vec<_>>()).into_element());
+'''
+tree = '''
+panel().title(copy::SK_TITLE).variant(PanelVariant::Inset)
+  keys
+'''
+probe = 'scroll().h(px(1600.0)).child(skill_bar().skills(vec!["Dash".into(), "Ward".into()]).cooldowns(vec![4.0, 0.0]).on_cast(move |i: &u32| said.set(format!("cast {i}").into())))'
+checks = ["press text:WARD", "shows text:said:cast 1"]
+demo = '''
+<SkillBar skills={sample.skills} cooldowns={[0, 6, 0, 22]} />
+<SkillBar skills={sample.skills} cooldowns={[3, 0, 0, 0]} variant="solid" />
+'''
+
+[[component]]
+number = "2082"
+name = "CooldownRing"
+doc = "one ability recharging: a ring sweeping back to full, the seconds left in its middle, and its name under it."
+props = [
+  "name: SharedString # The ability.",
+  "left: f64 # Seconds left.",
+  "total: f64 # The full cooldown, in seconds.",
+  "variant: CooldownRingVariant # Ticks or segments.",
+  "size: Size # The ring's size.",
+]
+variants = ["Ticks # Ticks.", "Segments # Segments."]
+tree = '''
+progress_ring().label(props.name).size(props.size)
+  .value(Prop::bind(move || { let t = props.total.get(); if t <= 0.0 { 100.0 } else { ((1.0 - props.left.get() / t) * 100.0).clamp(0.0, 100.0) } }))
+  .format(Prop::bind(move || SharedString::from(if props.left.get() <= 0.0 { copy::CR_READY.to_string() } else { copy::CR_LEFT.replace("{s}", &format!("{:.0}", props.left.get().ceil())) })))
+  .variant(Prop::bind(move || match props.variant.get() { CooldownRingVariant::Ticks => ProgressRingVariant::Ticks, CooldownRingVariant::Segments => ProgressRingVariant::Segments }))
+'''
+probe = 'scroll().h(px(1600.0)).child(view().child(cooldown_ring().name("Dash").left(0.0).total(8.0)).child(cooldown_ring().name("Ward").left(3.0).total(8.0)))'
+checks = ["shows text:DASH", "shows text:@^CR_READY"]
+demo = '''
+<CooldownRing name={sample.skills[0]} left={0} total={8} />
+<CooldownRing name={sample.skills[1]} left={5} total={12} variant="segments" size="large" />
+'''
+
+[[component]]
+number = "2083"
+name = "BuffIcons"
+doc = "the effects on the player as keys, each with what it does on hover and the seconds it lasts, the harmful ones marked."
+props = [
+  "names: Vec<SharedString> # The effects.",
+  "effects: Vec<SharedString> # What each does.",
+  "seconds: Vec<f64> # Seconds each lasts.",
+  "harmful: Vec<u32> # Which effects are harmful.",
+  "variant: BuffIconsVariant # Ink or outlined hints.",
+]
+variants = ["Ink # Ink hints.", "Outline # Outlined hints."]
+body = '''
+let rows = dynamic(move || stack().variant(StackVariant::Row).children(props.names.get().into_iter().enumerate().map(move |(i, n)| {
+  let bad = props.harmful.with(|h| h.contains(&(i as u32)));
+  let s = props.seconds.with(|s| s.get(i).copied().unwrap_or(0.0));
+  stack().variant(StackVariant::Column)
+    .child(tooltip().label(n).text(props.effects.with(|e| e.get(i).cloned().unwrap_or_default())).size(Size::Small)
+      .variant(match props.variant.get() { BuffIconsVariant::Ink => TooltipVariant::Ink, BuffIconsVariant::Outline => TooltipVariant::Outline }))
+    .child(caption().text(SharedString::from(if bad { copy::BI_HARMFUL } else { copy::BI_SECONDS }.replace("{s}", &format!("{s:.0}")))).variant(CaptionVariant::Note))
+    .into_element()
+}).collect::<Vec<_>>()).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  label().text(copy::BI_TITLE).note(Prop::bind(move || SharedString::from(copy::BI_COUNT.replace("{n}", &props.names.with(|n| n.len()).to_string()))))
+  rows
+'''
+probe = 'scroll().h(px(1600.0)).child(buff_icons().names(vec!["Haste".into()]).seconds(vec![12.0]))'
+checks = ["shows text:HASTE", "shows text:@^BI_TITLE", "shows text:/^12/"]
+demo = '''
+<BuffIcons names={sample.buffs} effects={sample.buff_effects} seconds={[30, 12, 8]} harmful={[2]} />
+<BuffIcons names={sample.buffs} effects={sample.buff_effects} seconds={[5, 40, 3]} harmful={[1]} variant="outline" />
+'''
+
+[[component]]
+number = "2084"
+name = "BossHealthBar"
+doc = "a boss fight's bar across the screen: the boss's name and title, its health in cells broken at each phase, and the phase reached."
+props = [
+  "boss: SharedString # The boss's name.",
+  "title: SharedString # Its title.",
+  "value: f64 # Health left, 0 to 100.",
+  "phases: u32 # How many phases the fight has.",
+  "variant: BossHealthBarVariant # Cells or a fill.",
+]
+variants = ["Cells # Cells.", "Fill # A fill."]
+body = '''
+let phase = move || { let n = props.phases.get().max(1); (((100.0 - props.value.get().clamp(0.0, 100.0)) / 100.0 * n as f64) as u32).min(n - 1) + 1 };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(props.boss).index(props.title).variant(HeadingVariant::Title)
+    badge().variant(BadgeVariant::Live).size(Size::Small)
+      .label(Prop::bind(move || SharedString::from(copy::BB_PHASE.replace("{n}", &phase().to_string()).replace("{total}", &props.phases.get().max(1).to_string()))))
+  progress_bar().label(props.boss).value(props.value).format(copy::BB_PERCENT).size(Size::Large)
+    .variant(Prop::bind(move || match props.variant.get() { BossHealthBarVariant::Cells => ProgressBarVariant::Cells, BossHealthBarVariant::Fill => ProgressBarVariant::Fill }))
+'''
+probe = 'scroll().h(px(1600.0)).child(boss_health_bar().boss("Warden").value(40.0).phases(3))'
+checks = ["shows label:Warden", "shows text:/2/"]
+demo = '''
+<BossHealthBar boss={sample.bosses[0]} title={sample.boss_titles[0]} value={72} phases={3} />
+<BossHealthBar boss={sample.bosses[1]} title={sample.boss_titles[1]} value={18} phases={2} variant="fill" />
+'''
+
+[[component]]
+number = "2085"
+name = "KillFeed"
+doc = "who took down whom, newest on top, each line with the two players, the weapon, and the player's own lines marked."
+props = [
+  "lines: Vec<Vec<SharedString>> # Each line: who, whom and with what.",
+  "me: SharedString # The player's name.",
+  "variant: KillFeedVariant # A log or bubbles.",
+]
+variants = ["Log # A log.", "Bubbles # Bubbles."]
+body = '''
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.lines.get().into_iter().map(move |l| {
+  let at = |i: usize| l.get(i).cloned().unwrap_or_default();
+  let mine = props.me.with(|m| !m.is_empty() && (at(0) == *m || at(1) == *m));
+  message_bubble().size(Size::Small)
+    .text(SharedString::from(copy::KF_LINE.replace("{who}", &at(0)).replace("{whom}", &at(1)).replace("{with}", &at(2))))
+    .variant(match (mine, props.variant.get()) { (true, _) => MessageBubbleVariant::Outgoing, (false, KillFeedVariant::Log) => MessageBubbleVariant::System, (false, KillFeedVariant::Bubbles) => MessageBubbleVariant::Incoming })
+    .into_element()
+}).collect::<Vec<_>>()).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  silkscreen_label().text(copy::KF_TITLE).variant(SilkscreenLabelVariant::Rule).size(Size::Small)
+  rows
+'''
+probe = 'scroll().h(px(1600.0)).child(kill_feed().lines(vec![vec!["Ana".into(), "Bo".into(), "Bow".into()]]))'
+checks = ["shows text:/ANA/", "shows text:/BOW/"]
+demo = '''
+<KillFeed lines={sample.kills} me={sample.players[0]} />
+<KillFeed lines={sample.kills} me={sample.players[2]} variant="bubbles" />
+'''
+
+[[component]]
+number = "2086"
+name = "Scoreboard"
+doc = "the match table: both teams' scores up top, then every player's kills, deaths, assists and score, sorted by a column, the player's row picked out."
+props = [
+  "teams: Vec<SharedString> # The two teams.",
+  "scores: Vec<u32> # Each team's score.",
+  "rows: Vec<Vec<SharedString>> # Each player: name, team, kills, deaths, assists, score.",
+  "variant: ScoreboardVariant # Striped or ledger rows.",
+]
+variants = ["Striped # Striped.", "Ledger # A ledger."]
+events = ["Pick(u32) row # A player was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let side = move |i: usize| props.teams.with(|t| t.get(i).cloned().unwrap_or_default());
+let pts = move |i: usize| props.scores.with(|s| s.get(i).copied().unwrap_or(0));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::SB_TITLE).items(Prop::bind(move || vec![side(0), side(1)])).values(Prop::bind(move || vec![SharedString::from(pts(0).to_string()), SharedString::from(pts(1).to_string())]))
+  data_table().label(copy::SB_TITLE).columns(split(copy::SB_COLUMNS)).rows(props.rows).empty(copy::SB_EMPTY).sort(copy::SB_SORT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ScoreboardVariant::Striped => DataTableVariant::Striped, ScoreboardVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(ScoreboardEvent::Pick(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(scoreboard().teams(vec!["Red".into(), "Blue".into()]).scores(vec![12, 9]))'
+checks = ["shows text:12", "shows text:@^SB_COLUMNS#2"]
+demo = '''
+<Scoreboard teams={sample.teams} scores={[14, 11]} rows={sample.score_rows} />
+<Scoreboard teams={sample.teams} scores={[3, 5]} rows={sample.score_rows} variant="ledger" />
+'''
+
+[[component]]
+number = "2087"
+name = "RoundTimer"
+doc = "the round's clock on a segment readout, the round of the best of, and a warning in the last ten seconds."
+props = [
+  "seconds: u32 # Seconds left.",
+  "round: u32 # The round, from 1.",
+  "rounds: u32 # How many rounds there are.",
+  "variant: RoundTimerVariant # LED or LCD digits.",
+]
+variants = ["Led # LED digits.", "Lcd # LCD digits."]
+tree = '''
+stack().variant(StackVariant::Column)
+  caption().variant(CaptionVariant::Figure)
+    .text(Prop::bind(move || SharedString::from(copy::RT_ROUND.replace("{n}", &props.round.get().to_string()).replace("{total}", &props.rounds.get().to_string()))))
+  segment_display().label(copy::RT_LABEL).places(5u32).size(Size::Large)
+    .value(Prop::bind(move || { let s = props.seconds.get(); SharedString::from(format!("{}:{:02}", s / 60, s % 60)) }))
+    .variant(Prop::bind(move || match props.variant.get() { RoundTimerVariant::Led => SegmentDisplayVariant::Led, RoundTimerVariant::Lcd => SegmentDisplayVariant::Lcd }))
+  caption().text(Prop::bind(move || SharedString::from(if props.seconds.get() <= 10 { copy::RT_HURRY } else { "" }))).variant(CaptionVariant::Note)
+'''
+probe = 'scroll().h(px(1600.0)).child(round_timer().seconds(8).round(2).rounds(5))'
+checks = ["shows label:/0:08/", "shows text:@RT_HURRY"]
+demo = '''
+<RoundTimer seconds={95} round={3} rounds={7} />
+<RoundTimer seconds={9} round={7} rounds={7} variant="lcd" />
+'''
+
+[[component]]
+number = "2088"
+name = "InteractPrompt"
+doc = "what the player can do with the thing in front of them: the key or button to press, the action, and a ring that fills while it is held."
+props = [
+  "keys: Vec<SharedString> # The key or keys to press.",
+  "action: SharedString # What it does.",
+  "variant: InteractPromptVariant # Tap or hold.",
+]
+variants = ["Tap # A tap.", "Hold # A hold."]
+events = ["Act # The action was taken."]
+tree = '''
+stack().variant(StackVariant::Row)
+  kbd().keys(props.keys).action(props.action).variant(KbdVariant::Ink)
+  dynamic(move || match props.variant.get() {
+    InteractPromptVariant::Tap => button().label(props.action.get()).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(InteractPromptEvent::Act)).into_element(),
+    InteractPromptVariant::Hold => hold_button().label(props.action.get()).variant(HoldButtonVariant::Confirm).size(Size::Small).on_confirm(move || cx.emit(InteractPromptEvent::Act)).into_element(),
+  })
+'''
+probe = 'scroll().h(px(1600.0)).child(interact_prompt().keys(vec!["E".into()]).action("Open").on_act(move || said.set("act".into())))'
+checks = ["press text:OPEN", "shows text:said:act"]
+demo = '''
+<InteractPrompt keys={["E"]} action={sample.actions[0]} />
+<InteractPrompt keys={["F"]} action={sample.actions[1]} variant="hold" />
+'''
+
+[[component]]
+number = "2089"
+name = "DialogueBox"
+doc = "a character speaking: their portrait and name, the line typed out, the replies to choose from, and a key to skip ahead."
+props = [
+  "speaker: SharedString # Who speaks.",
+  "portrait: SharedString # Their portrait.",
+  "line: SharedString # What they say.",
+  "replies: Vec<SharedString> # What the player can answer.",
+  "variant: DialogueBoxVariant # A card or an ink panel.",
+]
+variants = ["Card # A card.", "Ink # An ink panel."]
+events = ["Reply(u32) reply # A reply was chosen.", "Skip # The skip key was pressed."]
+tree = '''
+card().variant(Prop::bind(move || match props.variant.get() { DialogueBoxVariant::Card => CardVariant::Outline, DialogueBoxVariant::Ink => CardVariant::Ink }))
+  stack().variant(StackVariant::Row)
+    avatar().name(props.speaker).src(props.portrait).variant(AvatarVariant::Square).size(Size::Large)
+    stack().variant(StackVariant::Column)
+      heading().text(props.speaker).variant(HeadingVariant::Section)
+      text().text(props.line).variant(TextVariant::Body)
+  list().label(copy::DB_REPLIES).items(props.replies).variant(ListVariant::Index).on_select(move |i: &u32| cx.emit(DialogueBoxEvent::Reply(*i)))
+  button().label(copy::DB_SKIP).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(DialogueBoxEvent::Skip))
+'''
+probe = 'scroll().h(px(1600.0)).child(dialogue_box().speaker("Mira").line("Hold the gate.").replies(vec!["Yes".into(), "No".into()]).on_reply(move |i: &u32| said.set(format!("reply {i}").into())))'
+checks = ["press text:NO", "shows text:said:reply 1"]
+demo = '''
+<DialogueBox speaker={sample.speakers[0]} portrait={sample.portrait} line={sample.lines[0]} replies={sample.replies} />
+<DialogueBox speaker={sample.speakers[1]} portrait={sample.portrait} line={sample.lines[1]} replies={sample.replies} variant="ink" />
+'''

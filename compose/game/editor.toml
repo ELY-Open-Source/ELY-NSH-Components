@@ -1,0 +1,605 @@
+# 游戏 · 开发工具 2166–2184
+
+[[component]]
+number = "2166"
+name = "LevelEditorCanvas"
+doc = "laying out a level: the board to draw on with select, brush, line, box, ellipse, label and eraser, the layers to draw on, and the grid's snap."
+props = [
+  "layers: Vec<SharedString> # The layers.",
+  "layer: u32 # The layer drawn on.",
+  "snap: u32 # The snap step: 0 off.",
+  "variant: LevelEditorCanvasVariant # Dots or ruled board.",
+]
+variants = ["Dots # A dotted board.", "Ruled # A ruled board."]
+events = ["Layer(u32) layer # The layer changed.", "Snap(u32) snap # The snap changed.", "Tool(u32) tool # The tool changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    dropdown_menu().label(copy::LE_LAYER).trigger(Prop::bind(move || props.layers.with(|l| l.get(props.layer.get() as usize).cloned().unwrap_or_default()))).items(props.layers).value(props.layer).checked(copy::LE_CHECKED).variant(DropdownMenuVariant::Field)
+      .on_change(move |i: &u32| cx.emit(LevelEditorCanvasEvent::Layer(*i)))
+    segmented_control().label(copy::LE_SNAP).items(split(copy::LE_SNAPS)).value(props.snap).size(Size::Small).on_change(move |i: &u32| cx.emit(LevelEditorCanvasEvent::Snap(*i)))
+  whiteboard_canvas().label(copy::LE_BOARD).tools(split(copy::LE_TOOLS)).names(split(copy::LE_TOOL_NAMES)).labels(split(copy::LE_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { LevelEditorCanvasVariant::Dots => WhiteboardCanvasVariant::Dots, LevelEditorCanvasVariant::Ruled => WhiteboardCanvasVariant::Ruled }))
+    .on_change(move |i: &u32| cx.emit(LevelEditorCanvasEvent::Tool(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(level_editor_canvas().layers(vec!["Ground".into(), "Props".into()]).on_snap(move |i: &u32| said.set(format!("snap {i}").into())))'
+checks = ["press text:@^LE_SNAPS#2", "shows text:said:snap 2"]
+demo = '''
+<LevelEditorCanvas layers={sample.layers} layer={0} snap={1} />
+<LevelEditorCanvas layers={sample.layers} layer={2} snap={0} variant="ruled" />
+'''
+
+[[component]]
+number = "2167"
+name = "TilePalette"
+doc = "the tiles to paint with: sixteen tiles of the chosen tileset on pads, the tilesets as banks, and the tile in hand named."
+props = [
+  "tiles: Vec<SharedString> # The sixteen tiles of a set.",
+  "sets: Vec<SharedString> # The tilesets.",
+  "variant: TilePaletteVariant # Rubber or ink pads.",
+]
+variants = ["Rubber # Rubber pads.", "Ink # Ink pads."]
+events = ["Pick(u32, u32) tile, set # A tile was picked: its index and set."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let hand = signal(u32::MAX);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  label().text(copy::TP_TITLE)
+    .note(Prop::bind(move || SharedString::from(match props.tiles.with(|t| t.get(hand.get() as usize).cloned()) { Some(t) => copy::TP_HAND.replace("{tile}", &t), None => copy::TP_NONE.to_string() })))
+  pad_grid().label(copy::TP_TITLE).pads(props.tiles).banks(props.sets).labels(split(copy::TP_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { TilePaletteVariant::Rubber => PadGridVariant::Rubber, TilePaletteVariant::Ink => PadGridVariant::Ink }))
+    .on_hit(move |e: &PadGridEvent| if let PadGridEvent::Hit(i, _) = e { hand.set(*i); cx.emit(TilePaletteEvent::Pick(*i, 0)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(tile_palette().tiles(vec!["Grass".into(), "Sand".into()]).sets(vec!["Field".into()]))'
+checks = ["shows text:@^TP_NONE", "shows text:@^TP_TITLE"]
+demo = '''
+<TilePalette tiles={sample.tiles} sets={sample.tilesets} />
+<TilePalette tiles={sample.tiles} sets={sample.tilesets} variant="ink" />
+'''
+
+[[component]]
+number = "2168"
+name = "SpritePreview"
+doc = "a sprite's animation: the current frame, the frame number on a slider, play and stop keys, the frame rate, and the previous frame ghosted behind."
+props = [
+  "frames: Vec<SharedString> # The frames' pictures.",
+  "fps: f64 # Frames per second.",
+  "playing: bool # Whether it plays.",
+  "variant: SpritePreviewVariant # A plate or frame.",
+]
+variants = ["Plate # A plate.", "Frame # A frame."]
+events = ["Frame(u32) frame # The frame shown changed.", "Fps(f64) fps # The frame rate changed.", "Play(bool) playing # Play or stop was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(0u32);
+let last = move || props.frames.with(|f| f.len().max(1) - 1) as f64;
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  image().src(Prop::bind(move || props.frames.with(|f| f.get(at.get() as usize).cloned().unwrap_or_default()))).alt(copy::SR_FRAME).fallback(copy::SR_NO_FRAME).ratio(1.0)
+    .variant(Prop::bind(move || match props.variant.get() { SpritePreviewVariant::Plate => ImageVariant::Plate, SpritePreviewVariant::Frame => ImageVariant::Frame }))
+  slider().label(copy::SR_FRAME).range(Prop::bind(move || NumberRange::new(0.0, last(), 1.0))).format(copy::SR_FRAME_NUMBER).variant(SliderVariant::Steps).value(Prop::bind(move || vec![at.get() as f64]))
+    .on_change(move |v: &Vec<f64>| { let f = v.first().copied().unwrap_or(0.0) as u32; at.set(f); cx.emit(SpritePreviewEvent::Frame(f)) })
+  stack().variant(StackVariant::Row)
+    transport_key().labels(split(copy::SR_KEYS)).playing(props.playing).size(Size::Small)
+      .on_play(move || cx.emit(SpritePreviewEvent::Play(true))).on_stop(move || cx.emit(SpritePreviewEvent::Play(false)))
+    number_field().label(copy::SR_FPS).value(props.fps).range(NumberRange::new(1.0, 60.0, 1.0)).variant(NumberFieldVariant::Stepper).size(Size::Small)
+      .on_change(move |v: &f64| { cx.emit(SpritePreviewEvent::Fps(*v)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(sprite_preview().frames(vec!["a.png".into(), "b.png".into()]).fps(12.0).on_play(move |v: &bool| said.set(format!("play {v}").into())))'
+checks = ["press label:@SR_KEYS#0", "shows text:said:play true"]
+demo = '''
+<SpritePreview frames={sample.sprite_frames} fps={12} />
+<SpritePreview frames={sample.sprite_frames} fps={8} playing variant="frame" />
+'''
+
+[[component]]
+number = "2169"
+name = "AnimationTimeline"
+doc = "a clip's tracks on a frame scale: each track's keyed span as a bar, the playhead as a rule, and transport keys to play the clip."
+props = [
+  "tracks: Vec<SharedString> # The animated tracks.",
+  "starts: Vec<u32> # Each track's first keyed frame, from 1.",
+  "lengths: Vec<u32> # How many frames each spans.",
+  "playhead: u32 # The frame the playhead stands on.",
+  "playing: bool # Whether it plays.",
+  "variant: AnimationTimelineVariant # Bars or ruled lanes.",
+]
+variants = ["Bars # Bars.", "Ruled # Ruled lanes."]
+events = ["Track(u32) track # A track was picked.", "Play(bool) playing # Play or stop was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  transport_key().labels(split(copy::AT_KEYS)).playing(props.playing).size(Size::Small).variant(TransportKeyVariant::Strip)
+    .on_play(move || cx.emit(AnimationTimelineEvent::Play(true))).on_stop(move || cx.emit(AnimationTimelineEvent::Play(false)))
+  gantt_chart().label(copy::AT_TITLE).tasks(props.tracks).starts(props.starts).durations(props.lengths).today(props.playhead).marks(split(copy::AT_MARKS)).bar(copy::AT_BAR)
+    .variant(Prop::bind(move || match props.variant.get() { AnimationTimelineVariant::Bars => GanttChartVariant::Bars, AnimationTimelineVariant::Ruled => GanttChartVariant::Ruled }))
+    .on_select(move |i: &u32| cx.emit(AnimationTimelineEvent::Track(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(animation_timeline().tracks(vec!["Arm".into()]).starts(vec![1]).lengths(vec![12]).playhead(4).on_play(move |v: &bool| said.set(format!("play {v}").into())))'
+checks = ["press label:@AT_KEYS#0", "shows text:said:play true"]
+demo = '''
+<AnimationTimeline tracks={sample.anim_tracks} starts={[1, 4, 8, 2]} lengths={[24, 10, 16, 30]} playhead={12} />
+<AnimationTimeline tracks={sample.anim_tracks} starts={[1, 4, 8, 2]} lengths={[24, 10, 16, 30]} playhead={20} playing variant="ruled" />
+'''
+
+[[component]]
+number = "2170"
+name = "SceneHierarchy"
+doc = "the scene's objects as an outline: each with its kind and whether it shows, children folded under parents, a filter, and a key to add an object."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each object: name, kind, shown.",
+  "depths: Vec<u32> # Each object's depth.",
+  "variant: SceneHierarchyVariant # A table or outline.",
+]
+variants = ["Table # A table.", "Outline # An outline."]
+events = ["Pick(u32) object # An object was picked.", "Add # Add was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(copy::SH_TITLE).variant(HeadingVariant::Section)
+      .index(Prop::bind(move || SharedString::from(copy::SH_COUNT.replace("{n}", &props.rows.with(|r| r.len()).to_string()))))
+    icon_button().glyph(IconGlyph::Plus).label(copy::SH_ADD).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(SceneHierarchyEvent::Add))
+  tree_table().label(copy::SH_TITLE).columns(split(copy::SH_COLUMNS)).rows(props.rows).depths(props.depths)
+    .variant(Prop::bind(move || match props.variant.get() { SceneHierarchyVariant::Table => TreeTableVariant::Table, SceneHierarchyVariant::Outline => TreeTableVariant::Outline }))
+    .on_select(move |i: &u32| cx.emit(SceneHierarchyEvent::Pick(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(scene_hierarchy().rows(vec![vec!["World".into(), "Root".into(), "Yes".into()]]).depths(vec![0]).on_add(move || said.set("add".into())))'
+checks = ["press label:@SH_ADD", "shows text:said:add"]
+demo = '''
+<SceneHierarchy rows={sample.scene_rows} depths={[0, 1, 2, 2, 1, 1]} />
+<SceneHierarchy rows={sample.scene_rows} depths={[0, 1, 2, 2, 1, 1]} variant="outline" />
+'''
+
+[[component]]
+number = "2171"
+name = "EntityInspector"
+doc = "the selected object's components in folding sections, transform, renderer, collider and script, each field edited in place."
+props = [
+  "entity: SharedString # The selected object.",
+  "counts: Vec<u32> # How many fields each section holds.",
+  "fields: Vec<SharedString> # The field names.",
+  "values: Vec<SharedString> # The field values.",
+  "variant: EntityInspectorVariant # A panel or flush.",
+]
+variants = ["Panel # A panel.", "Flush # Flush."]
+events = ["Change(u32, String) field, value # A field changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  label().text(props.entity).note(copy::EI_SELECTED)
+  inspector().label(copy::EI_TITLE).sections(split(copy::EI_SECTIONS)).counts(props.counts).fields(props.fields).values(props.values).empty(copy::EI_EMPTY)
+    .variant(Prop::bind(move || match props.variant.get() { EntityInspectorVariant::Panel => InspectorVariant::Panel, EntityInspectorVariant::Flush => InspectorVariant::Flush }))
+    .on_change(move |e: &InspectorEvent| { let InspectorEvent::Change(i, v) = e; cx.emit(EntityInspectorEvent::Change(*i, v.to_string())) })
+'''
+probe = 'scroll().h(px(1600.0)).child(entity_inspector().entity("Crate").counts(vec![1]).fields(vec!["X".into()]).values(vec!["4".into()]))'
+checks = ["shows text:@^EI_SECTIONS#0", "shows text:CRATE"]
+demo = '''
+<EntityInspector entity={sample.entities[0]} counts={[3, 2, 2, 1]} fields={sample.inspector_fields} values={sample.inspector_values} />
+<EntityInspector entity={sample.entities[1]} counts={[3, 2, 2, 1]} fields={sample.inspector_fields} values={sample.inspector_values} variant="flush" />
+'''
+
+[[component]]
+number = "2172"
+name = "PrefabBrowser"
+doc = "the prefabs on disk: the folder's path, its folders and prefabs as a list or grid, and a search to narrow them."
+props = [
+  "path: Vec<SharedString> # The folders down to the one shown.",
+  "folders: Vec<SharedString> # The folders in it.",
+  "rows: Vec<Vec<SharedString>> # The prefabs: name, size in bytes, when it changed, kind.",
+  "variant: PrefabBrowserVariant # A list or grid.",
+]
+variants = ["List # A list.", "Grid # A grid."]
+events = ["Open(u32) prefab # A prefab was opened.", "Enter(u32) folder # A folder was entered.", "Search(String) query # A search was run."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::PB_SEARCH).placeholder(copy::PB_HINT).clear(copy::PB_CLEAR).size(Size::Small).on_submit(move |v: &String| cx.emit(PrefabBrowserEvent::Search(v.clone())))
+  file_browser().label(copy::PB_TITLE).path(props.path).folders(props.folders).rows(props.rows).labels(split(copy::PB_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { PrefabBrowserVariant::List => FileBrowserVariant::List, PrefabBrowserVariant::Grid => FileBrowserVariant::Grid }))
+    .on_open(move |i: &u32| cx.emit(PrefabBrowserEvent::Open(*i))).on_enter(move |i: &u32| cx.emit(PrefabBrowserEvent::Enter(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(prefab_browser().path(vec!["Assets".into()]).folders(vec!["Props".into()]).on_enter(move |i: &u32| said.set(format!("enter {i}").into())))'
+checks = ["press text:/Props/i", "shows text:said:enter 0"]
+demo = '''
+<PrefabBrowser path={sample.prefab_path} folders={sample.prefab_folders} rows={sample.prefabs} />
+<PrefabBrowser path={sample.prefab_path} folders={sample.prefab_folders} rows={sample.prefabs} variant="grid" />
+'''
+
+[[component]]
+number = "2173"
+name = "DialogueTreeEditor"
+doc = "writing branching dialogue: lines, choices, conditions and ends as nodes on a board, patched from one to the next, with the node count and a check for dead ends."
+props = [
+  "conversation: SharedString # The conversation edited.",
+  "nodes: u32 # How many nodes it holds.",
+  "dead: u32 # Nodes that lead nowhere.",
+  "variant: DialogueTreeEditorVariant # Board or blueprint.",
+]
+variants = ["Board # A board.", "Blueprint # A blueprint."]
+events = ["Connect(u32, u32) from, to # Two nodes were patched: from and to.", "Check # The check key was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(props.conversation).variant(HeadingVariant::Section)
+      .index(Prop::bind(move || SharedString::from(copy::DT_NODES.replace("{n}", &props.nodes.get().to_string()))))
+    button().label(copy::DT_CHECK).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(DialogueTreeEditorEvent::Check))
+  caption().variant(CaptionVariant::Note)
+    .text(Prop::bind(move || SharedString::from(if props.dead.get() == 0 { copy::DT_CLEAN.to_string() } else { copy::DT_DEAD.replace("{n}", &props.dead.get().to_string()) })))
+  node_editor().label(copy::DT_BOARD).nodes(split(copy::DT_KINDS)).ports(split(copy::DT_PORTS)).labels(split(copy::DT_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { DialogueTreeEditorVariant::Board => NodeEditorVariant::Board, DialogueTreeEditorVariant::Blueprint => NodeEditorVariant::Blueprint }))
+    .on_connect(move |e: &NodeEditorEvent| if let NodeEditorEvent::Connect(a, _, b, _) = e { cx.emit(DialogueTreeEditorEvent::Connect(*a, *b)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(dialogue_tree_editor().conversation("Gate").nodes(12).dead(2).on_check(move || said.set("check".into())))'
+checks = ["press text:@^DT_CHECK", "shows text:said:check"]
+demo = '''
+<DialogueTreeEditor conversation={sample.conversations[0]} nodes={24} dead={0} />
+<DialogueTreeEditor conversation={sample.conversations[1]} nodes={9} dead={2} variant="blueprint" />
+'''
+
+[[component]]
+number = "2174"
+name = "QuestFlowEditor"
+doc = "a quest's flow: its stages along a rail, the objectives of each with their reward edited in place, and keys to add a stage or test the quest."
+props = [
+  "stages: Vec<SharedString> # The quest's stages.",
+  "notes: Vec<SharedString> # What happens at each stage.",
+  "rows: Vec<Vec<SharedString>> # Each objective: name, stage, reward.",
+  "current: u32 # The stage being edited.",
+  "variant: QuestFlowEditorVariant # A grid or sheet.",
+]
+variants = ["Grid # A grid.", "Sheet # A sheet."]
+events = ["Stage(u32) stage # A stage was picked.", "Edit(u32, u32, String) row, column, text # An objective cell changed.", "Test # Test was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  timeline().label(copy::QF_STAGES).events(props.stages).details(props.notes).times(Prop::bind(move || props.stages.with(|s| (1..=s.len()).map(|n| SharedString::from(copy::QF_STAGE.replace("{n}", &n.to_string()))).collect::<Vec<_>>())))
+    .current(props.current).now(copy::QF_EDITING).variant(TimelineVariant::Ledger).on_select(move |i: &u32| cx.emit(QuestFlowEditorEvent::Stage(*i)))
+  editable_table().label(copy::QF_OBJECTIVES).columns(split(copy::QF_COLUMNS)).rows(props.rows).edit(copy::QF_EDIT).invalid(copy::QF_INVALID)
+    .variant(Prop::bind(move || match props.variant.get() { QuestFlowEditorVariant::Grid => EditableTableVariant::Grid, QuestFlowEditorVariant::Sheet => EditableTableVariant::Sheet }))
+    .on_change(move |e: &EditableTableEvent| { let EditableTableEvent::Change(r, c, v) = e; cx.emit(QuestFlowEditorEvent::Edit(*r, *c, v.clone())) })
+  button().label(copy::QF_TEST).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(QuestFlowEditorEvent::Test))
+'''
+probe = 'scroll().h(px(1600.0)).child(quest_flow_editor().stages(vec!["Find".into(), "Return".into()]).on_test(move || said.set("test".into())))'
+checks = ["press text:@^QF_TEST", "shows text:said:test"]
+demo = '''
+<QuestFlowEditor stages={sample.quest_steps} notes={sample.stage_notes} rows={sample.objectives} current={1} />
+<QuestFlowEditor stages={sample.quest_steps} notes={sample.stage_notes} rows={sample.objectives} current={0} variant="sheet" />
+'''
+
+[[component]]
+number = "2175"
+name = "LootTableEditor"
+doc = "what a foe drops: each item's weight and amounts edited in a table, the chance of each drawn as a donut, and the rolls it takes on average to see the rarest."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each drop: item, weight, least, most.",
+  "variant: LootTableEditorVariant # A donut or pie.",
+]
+variants = ["Donut # A donut.", "Pie # A pie."]
+events = ["Edit(u32, u32, String) row, column, text # A cell changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let table = signal(props.rows.get_untracked());
+let weights = move || table.with(|r| r.iter().map(|row| row.get(1).and_then(|w| w.parse::<f64>().ok()).unwrap_or(0.0)).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  editable_table().label(copy::LD_TITLE).columns(split(copy::LD_COLUMNS)).rows(props.rows).edit(copy::LD_EDIT).invalid(copy::LD_INVALID).variant(EditableTableVariant::Sheet)
+    .on_change(move |e: &EditableTableEvent| { let EditableTableEvent::Change(r, c, v) = e; table.update(|t| if let Some(cell) = t.get_mut(*r as usize).and_then(|row| row.get_mut(*c as usize)) { *cell = SharedString::from(v.clone()) }); cx.emit(LootTableEditorEvent::Edit(*r, *c, v.clone())) })
+  pie_chart().label(copy::LD_CHANCE).unit(copy::LD_UNIT).total(copy::LD_TOTAL)
+    .slices(Prop::bind(move || table.with(|r| r.iter().map(|row| row.first().cloned().unwrap_or_default()).collect::<Vec<_>>()))).values(Prop::bind(weights))
+    .variant(Prop::bind(move || match props.variant.get() { LootTableEditorVariant::Donut => PieChartVariant::Donut, LootTableEditorVariant::Pie => PieChartVariant::Pie }))
+  caption().variant(CaptionVariant::Note)
+    .text(Prop::bind(move || { let w = weights(); let sum: f64 = w.iter().sum(); let low = w.iter().copied().filter(|x| *x > 0.0).fold(f64::INFINITY, f64::min); SharedString::from(if low.is_finite() { copy::LD_ROLLS.replace("{n}", &format!("{:.0}", sum / low)) } else { String::new() }) }))
+'''
+probe = 'scroll().h(px(1600.0)).child(loot_table_editor().rows(vec![vec!["Ore".into(), "90".into(), "1".into(), "3".into()], vec!["Gem".into(), "10".into(), "1".into(), "1".into()]]))'
+checks = ["shows text:/10/", "shows label:@LD_CHANCE"]
+demo = '''
+<LootTableEditor rows={sample.loot_rows} />
+<LootTableEditor rows={sample.loot_rows} variant="pie" />
+'''
+
+[[component]]
+number = "2176"
+name = "BalanceSpreadsheet"
+doc = "tuning the numbers: a sheet of levels and their values with live formulas, and the curve of the chosen column drawn beside it."
+props = [
+  "columns: Vec<SharedString> # The columns' captions.",
+  "rows: Vec<Vec<SharedString>> # The cells, by row.",
+  "curve: Vec<f64> # The curve drawn.",
+  "variant: BalanceSpreadsheetVariant # A grid or ledger.",
+]
+variants = ["Grid # A grid.", "Ledger # A ledger."]
+events = ["Edit(u32, u32, String) row, column, text # A cell changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  spreadsheet_grid().label(copy::BS_TITLE).columns(props.columns).rows(props.rows).labels(split(copy::BS_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { BalanceSpreadsheetVariant::Grid => SpreadsheetGridVariant::Grid, BalanceSpreadsheetVariant::Ledger => SpreadsheetGridVariant::Ledger }))
+    .on_edit(move |e: &SpreadsheetGridEvent| if let SpreadsheetGridEvent::Edit(r, c, v) = e { cx.emit(BalanceSpreadsheetEvent::Edit(*r, *c, v.clone())) })
+  line_chart().label(copy::BS_CURVE).series(vec![SharedString::from(copy::BS_CURVE)]).values(Prop::bind(move || vec![props.curve.get()]))
+    .ticks(Prop::bind(move || props.curve.with(|c| (1..=c.len()).map(|n| SharedString::from(n.to_string())).collect::<Vec<_>>()))).variant(LineChartVariant::Line)
+'''
+probe = 'scroll().h(px(1600.0)).child(balance_spreadsheet().columns(vec!["XP".into()]).rows(vec![vec!["100".into()], vec!["=A1*2".into()]]).curve(vec![100.0, 200.0]))'
+checks = ["shows text:200", "shows label:@BS_CURVE"]
+demo = '''
+<BalanceSpreadsheet columns={sample.balance_columns} rows={sample.balance_rows} curve={[100, 240, 420, 680, 1020, 1460]} />
+<BalanceSpreadsheet columns={sample.balance_columns} rows={sample.balance_rows} curve={[10, 14, 19, 25, 32, 40]} variant="ledger" />
+'''
+
+[[component]]
+number = "2177"
+name = "PlaytestRecorder"
+doc = "recording a playtest: the game feed with a live tag, the recording time, a record key, a key to drop a marker, and the markers dropped so far."
+props = [
+  "feed: SharedString # The game's video feed.",
+  "tester: SharedString # Who is playing.",
+  "marks: Vec<SharedString> # The markers dropped.",
+  "times: Vec<SharedString> # When each was dropped.",
+  "variant: PlaytestRecorderVariant # Monitor or bare feed.",
+]
+variants = ["Monitor # A monitor.", "Bare # Bare."]
+events = ["Record(bool) recording # Recording started or stopped.", "Mark # A marker was dropped."]
+body = '''
+let on = signal(false);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  video_frame().src(props.feed).title(props.tester).live(Prop::bind(move || SharedString::from(if on.get() { copy::PR_REC } else { "" }))).paused(copy::PR_PAUSED).play(copy::PR_PLAY).pause(copy::PR_PAUSE)
+    .variant(Prop::bind(move || match props.variant.get() { PlaytestRecorderVariant::Monitor => VideoFrameVariant::Monitor, PlaytestRecorderVariant::Bare => VideoFrameVariant::Bare }))
+  stack().variant(StackVariant::Row)
+    toggle_button().label(copy::PR_RECORD).variant(ToggleButtonVariant::Accent).pressed(Prop::bind(move || on.get())).on_change(move |v: &bool| { on.set(*v); cx.emit(PlaytestRecorderEvent::Record(*v)) })
+    button().label(copy::PR_MARK).variant(ButtonVariant::Outline).disabled(Prop::bind(move || !on.get())).on_press(move || cx.emit(PlaytestRecorderEvent::Mark))
+  timeline().label(copy::PR_MARKS).events(props.marks).times(props.times).now(copy::PR_NOW).variant(TimelineVariant::Rail)
+'''
+probe = 'scroll().h(px(1600.0)).child(playtest_recorder().tester("Ana").on_mark(move || said.set("mark".into())))'
+checks = ["press text:@^PR_RECORD", "press text:@^PR_MARK", "shows text:said:mark"]
+demo = '''
+<PlaytestRecorder feed={sample.video} tester={sample.players[0]} marks={sample.playtest_marks} times={sample.playtest_times} />
+<PlaytestRecorder feed={sample.video} tester={sample.players[1]} variant="bare" />
+'''
+
+[[component]]
+number = "2178"
+name = "DebugConsole"
+doc = "the in-game console: the log so far, a prompt to type commands such as spawn and teleport, and the commands it knows."
+props = [
+  "lines: Vec<SharedString> # The output so far.",
+  "commands: Vec<SharedString> # The commands it knows.",
+  "connected: bool # Whether the game is attached.",
+  "variant: DebugConsoleVariant # A panel or bare.",
+  "size: Size # The console's height.",
+]
+variants = ["Panel # A panel.", "Bare # Bare."]
+events = ["Run(String) command # A command was run.", "Clear # The console was cleared."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  terminal_view().label(copy::DC_TITLE).prompt(copy::DC_PROMPT).lines(props.lines).connected(props.connected).labels(split(copy::DC_WORDS)).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { DebugConsoleVariant::Panel => TerminalViewVariant::Panel, DebugConsoleVariant::Bare => TerminalViewVariant::Bare }))
+    .on_command(move |v: &String| cx.emit(DebugConsoleEvent::Run(v.clone()))).on_clear(move || cx.emit(DebugConsoleEvent::Clear))
+  kbd().keys(props.commands).action(copy::DC_KNOWN).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(debug_console().lines(vec!["boot ok".into()]).connected(true).on_clear(move || said.set("clear".into())))'
+checks = ["shows text:boot ok", "press label:@DC_WORDS#0", "shows text:said:clear"]
+demo = '''
+<DebugConsole lines={sample.console_lines} commands={sample.console_commands} connected />
+<DebugConsole lines={sample.console_lines} commands={sample.console_commands} variant="bare" size="small" />
+'''
+
+[[component]]
+number = "2179"
+name = "FpsCounter"
+doc = "how fast the game runs: frames per second on a segment readout, each frame's time as bars against the budget, and the slowest frames in milliseconds."
+props = [
+  "fps: f64 # Frames per second now.",
+  "times: Vec<f64> # Recent frame times, in milliseconds.",
+  "budget: f64 # The frame budget, in milliseconds.",
+  "variant: FpsCounterVariant # LED or LCD digits.",
+]
+variants = ["Led # LED digits.", "Lcd # LCD digits."]
+body = '''
+let p95 = move || props.times.with(|t| { let mut s = t.clone(); s.sort_by(|a, b| a.total_cmp(b)); s.get(((s.len() as f64 * 0.95) as usize).min(s.len().saturating_sub(1))).copied().unwrap_or(0.0) });
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  segment_display().label(copy::FC_FPS).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.fps.get())))).unit(copy::FC_UNIT).places(3u32)
+    .variant(Prop::bind(move || match props.variant.get() { FpsCounterVariant::Led => SegmentDisplayVariant::Led, FpsCounterVariant::Lcd => SegmentDisplayVariant::Lcd }))
+  stack().variant(StackVariant::Column)
+    sparkline().label(copy::FC_TIMES).values(props.times).unit(copy::FC_MS).variant(SparklineVariant::Bars).size(Size::Small)
+    caption().variant(CaptionVariant::Note)
+      .text(Prop::bind(move || SharedString::from(copy::FC_P95.replace("{n}", &format!("{:.2}", p95())).replace("{budget}", &format!("{:.2}", props.budget.get())))))
+'''
+probe = 'scroll().h(px(1600.0)).child(fps_counter().fps(118.0).times(vec![6.0, 7.5, 8.0]).budget(10.0))'
+checks = ["shows label:/118/", "shows text:/10\\.00/"]
+demo = '''
+<FpsCounter fps={112} times={[6.1, 6.4, 7.0, 6.8, 7.9, 6.2, 6.6, 8.1, 6.9, 7.2]} budget={10} />
+<FpsCounter fps={58} times={[15.2, 16.9, 17.4, 16.1, 18.8]} budget={20} variant="lcd" />
+'''
+
+[[component]]
+number = "2180"
+name = "ProfilerOverlay"
+doc = "where the frame goes: the main numbers in a strip, each system's share of the frame as tiles, and a key to hold the capture still."
+props = [
+  "systems: Vec<SharedString> # The systems measured.",
+  "ms: Vec<f64> # Each system's time this frame, in milliseconds.",
+  "readings: Vec<SharedString> # CPU, GPU, draw calls and memory.",
+  "variant: ProfilerOverlayVariant # Tiles or outlined tiles.",
+]
+variants = ["Tiles # Tiles.", "Outline # Outlined tiles."]
+events = ["Hold(bool) held # The capture was held or let run."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::PO_TITLE).items(split(copy::PO_TERMS)).values(props.readings).variant(KpiStripVariant::Ink)
+  treemap().label(copy::PO_SYSTEMS).items(props.systems).values(props.ms).unit(copy::PO_MS)
+    .variant(Prop::bind(move || match props.variant.get() { ProfilerOverlayVariant::Tiles => TreemapVariant::Tiles, ProfilerOverlayVariant::Outline => TreemapVariant::Outline }))
+  toggle_button().label(copy::PO_HOLD).size(Size::Small).on_change(move |v: &bool| cx.emit(ProfilerOverlayEvent::Hold(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(profiler_overlay().systems(vec!["Physics".into()]).ms(vec![1.2]).on_hold(move |v: &bool| said.set(format!("hold {v}").into())))'
+checks = ["press text:@^PO_HOLD", "shows text:said:hold true"]
+demo = '''
+<ProfilerOverlay systems={sample.systems} ms={[1.8, 2.4, 0.9, 1.1, 0.6]} readings={["4.1 ms", "5.2 ms", "1 284", "1.9 GB"]} />
+<ProfilerOverlay systems={sample.systems} ms={[3.8, 4.4, 1.9, 2.1, 1.6]} readings={["9.8 ms", "11.0 ms", "3 902", "3.4 GB"]} variant="outline" />
+'''
+
+[[component]]
+number = "2181"
+name = "BuildTargetPicker"
+doc = "building the game: the platforms to build for with what each needs, debug or release, and a build key that names how many targets it will make."
+props = [
+  "targets: Vec<SharedString> # The platforms ticked.",
+  "config: u32 # 0 debug, 1 release.",
+  "variant: BuildTargetPickerVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Build(Vec<String>, u32) platforms, configuration # A build was started: the platforms and the configuration."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let picked = signal(props.targets.get_untracked().into_iter().map(|s| s.to_string()).collect::<Vec<_>>());
+let config = signal(props.config.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  checkbox_group().label(copy::BT_TARGETS).items(split(copy::BT_PLATFORMS)).hints(split(copy::BT_NEEDS)).value(props.targets)
+    .variant(Prop::bind(move || match props.variant.get() { BuildTargetPickerVariant::List => CheckboxGroupVariant::List, BuildTargetPickerVariant::Card => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| picked.set(v.clone()))
+  segmented_control().label(copy::BT_CONFIG).items(split(copy::BT_CONFIGS)).value(Prop::bind(move || config.get())).size(Size::Small).on_change(move |i: &u32| config.set(*i))
+  button().variant(ButtonVariant::Primary).disabled(Prop::bind(move || picked.with(|p| p.is_empty())))
+    .label(Prop::bind(move || SharedString::from(copy::BT_BUILD.replace("{n}", &picked.with(|p| p.len()).to_string()))))
+    .on_press(move || cx.emit(BuildTargetPickerEvent::Build(picked.get_untracked(), config.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(build_target_picker().on_build(move |e: &BuildTargetPickerEvent| if let BuildTargetPickerEvent::Build(p, c) = e { said.set(format!("build {} {c}", p.len()).into()) }))'
+checks = ["press text:@^BT_PLATFORMS#5", "press text:/1/", "shows text:said:build 1 0"]
+demo = '''
+<BuildTargetPicker targets={sample.targets_on} config={1} />
+<BuildTargetPicker config={0} variant="card" />
+'''
+
+[[component]]
+number = "2182"
+name = "LocalizationTable"
+doc = "the game's text in every language: each key's line per language in a table edited in place, the languages to show, and how many lines are still missing."
+props = [
+  "languages: Vec<SharedString> # The languages.",
+  "rows: Vec<Vec<SharedString>> # Each key: the key, then its line per language; empty is missing.",
+  "variant: LocalizationTableVariant # A grid or sheet.",
+]
+variants = ["Grid # A grid.", "Sheet # A sheet."]
+events = ["Edit(u32, u32, String) row, column, text # A line was changed.", "Show(Vec<String>) languages # The languages shown changed."]
+body = '''
+let missing = move || props.rows.with(|r| r.iter().map(|row| row.iter().skip(1).filter(|c| c.is_empty()).count()).sum::<usize>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(copy::LZ_TITLE).variant(HeadingVariant::Section)
+    badge().label(Prop::bind(move || SharedString::from(missing().to_string()))).announce(copy::LZ_MISSING).size(Size::Small)
+      .variant(Prop::bind(move || if missing() > 0 { BadgeVariant::Accent } else { BadgeVariant::Outline }))
+  chip_select().label(copy::LZ_SHOW).items(props.languages).value(props.languages).size(Size::Small).on_change(move |v: &Vec<String>| cx.emit(LocalizationTableEvent::Show(v.clone())))
+  editable_table().label(copy::LZ_TITLE).rows(props.rows).edit(copy::LZ_EDIT).invalid(copy::LZ_INVALID)
+    .columns(Prop::bind(move || std::iter::once(SharedString::from(copy::LZ_KEY)).chain(props.languages.get()).collect::<Vec<_>>()))
+    .variant(Prop::bind(move || match props.variant.get() { LocalizationTableVariant::Grid => EditableTableVariant::Grid, LocalizationTableVariant::Sheet => EditableTableVariant::Sheet }))
+    .on_change(move |e: &EditableTableEvent| { let EditableTableEvent::Change(r, c, v) = e; cx.emit(LocalizationTableEvent::Edit(*r, *c, v.clone())) })
+'''
+probe = 'scroll().h(px(1600.0)).child(localization_table().languages(vec!["EN".into(), "DE".into()]).rows(vec![vec!["start".into(), "Start".into(), "".into()]]))'
+checks = ["shows text:START", "shows label:/@LZ_MISSING/"]
+demo = '''
+<LocalizationTable languages={sample.languages} rows={sample.loc_rows} />
+<LocalizationTable languages={sample.languages} rows={sample.loc_rows} variant="sheet" />
+'''
+
+[[component]]
+number = "2183"
+name = "ModBrowser"
+doc = "mods made by players: a search, the sort, the mods as cards with author and downloads, and a key to subscribe to the chosen one."
+props = [
+  "mods: Vec<SharedString> # The mods.",
+  "meta: Vec<SharedString> # Each mod's author and downloads.",
+  "variant: ModBrowserVariant # A grid or masonry.",
+]
+variants = ["Grid # A grid.", "Masonry # Masonry."]
+events = ["Subscribe(u32) item # A mod was subscribed to.", "Sort(u32) order # The sort changed.", "Search(String) query # A search was run."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(u32::MAX);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    search_field().label(copy::MB_SEARCH).placeholder(copy::MB_HINT).clear(copy::MB_CLEAR).size(Size::Small).on_submit(move |v: &String| cx.emit(ModBrowserEvent::Search(v.clone())))
+    dropdown_menu().label(copy::MB_SORT).trigger(copy::MB_SORT).items(split(copy::MB_ORDERS)).checked(copy::MB_CHECKED).variant(DropdownMenuVariant::Quiet)
+      .on_change(move |i: &u32| cx.emit(ModBrowserEvent::Sort(*i)))
+  card_grid().label(copy::MB_TITLE).titles(props.mods).meta(props.meta)
+    .variant(Prop::bind(move || match props.variant.get() { ModBrowserVariant::Grid => CardGridVariant::Grid, ModBrowserVariant::Masonry => CardGridVariant::Masonry }))
+    .on_select(move |i: &u32| at.set(*i))
+  button().variant(ButtonVariant::Primary).disabled(Prop::bind(move || at.get() == u32::MAX))
+    .label(Prop::bind(move || SharedString::from(match props.mods.with(|m| m.get(at.get() as usize).cloned()) { Some(m) => copy::MB_SUBSCRIBE.replace("{name}", &m), None => copy::MB_PICK.to_string() })))
+    .on_press(move || cx.emit(ModBrowserEvent::Subscribe(at.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(mod_browser().mods(vec!["Hi-res".into(), "Maps+".into()]).on_subscribe(move |i: &u32| said.set(format!("sub {i}").into())))'
+checks = ["press text:/Maps\\+/i", "press text:/Maps\\+/i >> nth=1", "shows text:said:sub 1"]
+demo = '''
+<ModBrowser mods={sample.mods} meta={sample.mod_meta} />
+<ModBrowser mods={sample.mods} meta={sample.mod_meta} variant="masonry" />
+'''
+
+[[component]]
+number = "2184"
+name = "WorkshopUpload"
+doc = "sharing a creation: its title, what it is, tags, who can see it, the files to upload with their sizes, and an upload key held back until it has a title and files."
+props = [
+  "files: Vec<SharedString> # The chosen files.",
+  "sizes: Vec<f64> # Each file's size, in bytes.",
+  "variant: WorkshopUploadVariant # A sheet or bare form.",
+]
+variants = ["Sheet # A sheet.", "Bare # Bare."]
+events = ["Choose # Choose files was pressed.", "Upload(String, u32) title, visibility # The upload was sent: its title and who can see it."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let title = signal(String::new());
+let seen = signal(0u32);
+'''
+tree = '''
+form().title(copy::WU_TITLE)
+  .variant(Prop::bind(move || match props.variant.get() { WorkshopUploadVariant::Sheet => FormVariant::Sheet, WorkshopUploadVariant::Bare => FormVariant::Bare }))
+  text_field().label(copy::WU_NAME).placeholder(copy::WU_NAME_HINT).on_change(move |v: &String| title.set(v.clone()))
+  text_area().label(copy::WU_ABOUT).placeholder(copy::WU_ABOUT_HINT)
+  tag_input().label(copy::WU_TAGS).add(copy::WU_ADD_TAG).placeholder(copy::WU_TAG_HINT).remove(copy::WU_REMOVE_TAG).size(Size::Small)
+  radio_group().label(copy::WU_SEEN).items(split(copy::WU_SEEN_BY)).value(Prop::bind(move || seen.get())).size(Size::Small).on_change(move |i: &u32| seen.set(*i))
+  file_upload().label(copy::WU_FILES).files(props.files).sizes(props.sizes).limit(500_000_000.0).labels(split(copy::WU_FILE_WORDS)).on_choose(move || cx.emit(WorkshopUploadEvent::Choose))
+  button().label(copy::WU_UPLOAD).variant(ButtonVariant::Primary).disabled(Prop::bind(move || title.with(|t| t.is_empty()) || props.files.with(|f| f.is_empty())))
+    .on_press(move || cx.emit(WorkshopUploadEvent::Upload(title.get_untracked(), seen.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(workshop_upload().on_choose(move || said.set("choose".into())))'
+checks = ["press text:@^WU_FILE_WORDS#0", "shows text:said:choose"]
+demo = '''
+<WorkshopUpload files={sample.upload_files} sizes={[48000000, 1200000]} />
+<WorkshopUpload variant="bare" />
+'''

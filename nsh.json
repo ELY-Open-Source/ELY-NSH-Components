@@ -10,6 +10,7 @@
     "crates/ely-home",
     "crates/ely-car",
     "crates/ely-media",
+    "crates/ely-game",
     "crates/ely-social",
     "crates/ely-travel",
     "crates/ely-banking",
