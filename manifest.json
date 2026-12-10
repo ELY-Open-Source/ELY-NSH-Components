@@ -4813,10 +4813,12 @@
   "name": "StepSequencer",
   "zh": "步进音序器",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/step_sequencer.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/StepSequencer.tsx",
+  "test": "crates/ely-ui/tests/ui/step_sequencer.rs",
   "aliasOf": null
  },
  {
@@ -4824,10 +4826,12 @@
   "name": "PianoRoll",
   "zh": "钢琴卷帘",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/piano_roll.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/PianoRoll.tsx",
+  "test": "crates/ely-ui/tests/ui/piano_roll.rs",
   "aliasOf": null
  },
  {
@@ -4835,10 +4839,13 @@
   "name": "Keyboard",
   "zh": "琴键键盘",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/keyboard.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/Keyboard.tsx",
+  "test": "crates/ely-ui/tests/ui/keyboard.rs",
   "aliasOf": null
  },
  {
@@ -4846,10 +4853,12 @@
   "name": "PatternGrid",
   "zh": "乐句网格",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/pattern_grid.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/PatternGrid.tsx",
+  "test": "crates/ely-ui/tests/ui/pattern_grid.rs",
   "aliasOf": null
  },
  {
@@ -4857,10 +4866,15 @@
   "name": "ArpeggiatorPanel",
   "zh": "琶音器面板",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/arpeggiator_panel.rs",
+  "dependencies": [
+   "0033",
+   "0059",
+   "0301",
+   "0303"
+  ],
+  "demo": "gallery/demos/ArpeggiatorPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/arpeggiator_panel.rs",
   "aliasOf": null
  },
  {
@@ -4868,10 +4882,13 @@
   "name": "TempoTap",
   "zh": "敲击测速",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/tempo_tap.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/TempoTap.tsx",
+  "test": "crates/ely-ui/tests/ui/tempo_tap.rs",
   "aliasOf": null
  },
  {
@@ -4879,10 +4896,12 @@
   "name": "Metronome",
   "zh": "节拍器",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/metronome.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/Metronome.tsx",
+  "test": "crates/ely-ui/tests/ui/metronome.rs",
   "aliasOf": null
  },
  {
@@ -4890,10 +4909,13 @@
   "name": "SwingControl",
   "zh": "律动摇摆控制",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/swing_control.rs",
+  "dependencies": [
+   "0033",
+   "0059"
+  ],
+  "demo": "gallery/demos/SwingControl.tsx",
+  "test": "crates/ely-ui/tests/ui/swing_control.rs",
   "aliasOf": null
  },
  {
@@ -4901,10 +4923,12 @@
   "name": "ChordPad",
   "zh": "和弦板",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/chord_pad.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/ChordPad.tsx",
+  "test": "crates/ely-ui/tests/ui/chord_pad.rs",
   "aliasOf": null
  },
  {
@@ -4912,10 +4936,13 @@
   "name": "ClipLauncher",
   "zh": "片段启动器",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/clip_launcher.rs",
+  "dependencies": [
+   "0059",
+   "0090"
+  ],
+  "demo": "gallery/demos/ClipLauncher.tsx",
+  "test": "crates/ely-ui/tests/ui/clip_launcher.rs",
   "aliasOf": null
  },
  {
@@ -4923,10 +4950,12 @@
   "name": "LoopBrace",
   "zh": "循环区间",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/loop_brace.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/LoopBrace.tsx",
+  "test": "crates/ely-ui/tests/ui/loop_brace.rs",
   "aliasOf": null
  },
  {
@@ -4934,10 +4963,12 @@
   "name": "SongArranger",
   "zh": "编曲轨道",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/song_arranger.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/SongArranger.tsx",
+  "test": "crates/ely-ui/tests/ui/song_arranger.rs",
   "aliasOf": null
  },
  {
