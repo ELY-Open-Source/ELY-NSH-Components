@@ -1,4 +1,4 @@
-//! 1816 ListsCollection: the user's lists of places as cards with their counts, and a key to start a new list. (compose cb896dfb)
+//! 1816 ListsCollection: the user's lists of places as cards with their counts, and a key to start a new list. (compose 0170bce4)
 
 use ely_base::{ButtonVariant, CardGridVariant, HeadingVariant, Size, StackVariant, button, card_grid, heading, stack};
 use nsh_core::prelude::*;

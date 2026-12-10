@@ -1,4 +1,4 @@
-//! 1787 FlightResultCard: one flight found: leave and land times, the airline, the airports in order, the stops on a badge, the price, and a key to pick it. (compose cb896dfb)
+//! 1787 FlightResultCard: one flight found: leave and land times, the airline, the airports in order, the stops on a badge, the price, and a key to pick it. (compose 0170bce4)
 
 use ely_base::{BadgeVariant, BreadcrumbVariant, CardVariant, StackVariant, badge, breadcrumb, card, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1803 TravelerDetails: a traveller's details as on the passport: names, date of birth and passport number, a summary of what to fix, and a key to save. (compose cb896dfb)
+//! 1803 TravelerDetails: a traveller's details as on the passport: names, date of birth and passport number, a summary of what to fix, and a key to save. (compose 0170bce4)
 
 use ely_base::{DatePickerVariant, FormVariant, SpacerVariant, StackVariant, ValidationSummaryVariant, date_picker, form, masked_input, spacer, stack, text_field, validation_summary};
 use nsh_core::prelude::*;

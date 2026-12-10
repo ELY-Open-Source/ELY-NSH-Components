@@ -1,0 +1,621 @@
+# 社交/IM · 个人资料 1881–1899
+
+[[component]]
+number = "1881"
+name = "ProfileHeader"
+doc = "the top of a profile: the cover picture, the avatar set large, the name and handle, a verified stamp, and follow and message keys."
+props = [
+  "name: SharedString # The person's name.",
+  "handle: SharedString # Their handle.",
+  "src: SharedString # Their photo; empty shows initials.",
+  "cover: SharedString # The cover picture.",
+  "verified: bool # Their identity is confirmed.",
+  "variant: ProfileHeaderVariant # A bleeding or plated cover.",
+]
+variants = ["Bleed # A bleeding cover.", "Plate # A plated cover."]
+events = ["Follow # The follow key was pressed.", "Message # The message key was pressed."]
+body = '''
+let stamp = dynamic(move || if props.verified.get() { badge().label(copy::PH_VERIFIED).announce(copy::PH_VERIFIED_SAY).variant(BadgeVariant::Accent).size(Size::Small).into_element() } else { caption().text(copy::PH_UNVERIFIED).variant(CaptionVariant::Note).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  image().src(props.cover).alt(copy::PH_COVER).fallback(copy::PH_NO_COVER).ratio(3.0)
+    .variant(Prop::bind(move || match props.variant.get() { ProfileHeaderVariant::Bleed => ImageVariant::Bleed, ProfileHeaderVariant::Plate => ImageVariant::Plate }))
+  stack().variant(StackVariant::Row)
+    avatar().name(props.name).src(props.src).variant(AvatarVariant::Square).size(Size::Large)
+    stack().variant(StackVariant::Column)
+      heading().text(props.name).variant(HeadingVariant::Title)
+      caption().text(props.handle).variant(CaptionVariant::Note)
+      stamp
+    button().label(copy::PH_FOLLOW).variant(ButtonVariant::Primary).on_press(move || cx.emit(ProfileHeaderEvent::Follow))
+    icon_button().glyph(IconGlyph::Chat).label(copy::PH_MESSAGE).variant(IconButtonVariant::Outline).on_press(move || cx.emit(ProfileHeaderEvent::Message))
+'''
+probe = 'scroll().h(px(1600.0)).child(profile_header().name("Mara Quinn").handle("@mara").on_message(move || said.set("message".into())))'
+checks = ["press label:@PH_MESSAGE", "shows text:said:message"]
+demo = '''
+<ProfileHeader name={sample.people[0]} handle={sample.handles[0]} src={sample.avatar} cover={sample.photo} verified={true} />
+<ProfileHeader name={sample.people[1]} handle={sample.handles[1]} cover="" verified={false} variant="plate" />
+'''
+
+[[component]]
+number = "1882"
+name = "ProfileStats"
+doc = "a profile's figures side by side: posts, followers and following, each rolling like an odometer, each a key to its list."
+props = [
+  "values: Vec<f64> # Posts, followers and following.",
+  "variant: ProfileStatsVariant # Plain or signed figures.",
+]
+variants = ["Plain # Plain figures.", "Delta # Signed figures."]
+events = ["Open(u32) figure # A figure's list was opened: 0 posts, 1 followers, 2 following."]
+body = '''
+let cells = dynamic(move || stack().variant(StackVariant::Row).children(copy::PS_ITEMS.split(" | ").enumerate().map(move |(i, k)| stack().variant(StackVariant::Column)
+  .child(number_display().value(props.values.with(|v| v.get(i).copied().unwrap_or(0.0))).decimals(0u32).size(Size::Large)
+    .variant(match props.variant.get() { ProfileStatsVariant::Plain => NumberDisplayVariant::Plain, ProfileStatsVariant::Delta => NumberDisplayVariant::Delta }))
+  .child(button().label(SharedString::from(k)).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(ProfileStatsEvent::Open(i as u32)))))).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  divider().variant(DividerVariant::Rule)
+  cells
+  divider().variant(DividerVariant::Rule)
+'''
+probe = 'scroll().h(px(1600.0)).child(profile_stats().values(vec![12.0, 340.0, 180.0]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:@^PS_ITEMS#1", "shows text:said:open 1"]
+demo = '''
+<ProfileStats values={[128, 4210, 312]} />
+<ProfileStats values={[12, 38, 90]} variant="delta" />
+'''
+
+[[component]]
+number = "1883"
+name = "FollowButton"
+doc = "a follow key: follow, or requested for a private account; once following it asks before it unfollows."
+props = [
+  "state: u32 # 0 not following, 1 following, 2 requested.",
+  "private: bool # The account approves followers.",
+  "variant: FollowButtonVariant # A primary or accent key.",
+  "size: Size # The key height.",
+]
+variants = ["Primary # A primary key.", "Accent # An accent key."]
+events = ["Change(u32) state # The follow changed: 0 not following, 1 following, 2 requested."]
+body = '''
+let state = signal(props.state.get_untracked());
+let set = move |s: u32| { state.set(s); cx.emit(FollowButtonEvent::Change(s)) };
+let key = dynamic(move || match state.get() {
+  1 => inline_confirm().action(copy::FB_FOLLOWING).prompt(copy::FB_ASK).confirm(copy::FB_UNFOLLOW).cancel(copy::FB_KEEP).done(copy::FB_DONE).variant(InlineConfirmVariant::Plain).size(props.size.get())
+    .on_confirm(move || set(0)).into_element(),
+  s => button().label(SharedString::from(if s == 2 { copy::FB_REQUESTED } else { copy::FB_FOLLOW })).size(props.size.get())
+    .variant(if s == 2 { ButtonVariant::Outline } else { match props.variant.get() { FollowButtonVariant::Primary => ButtonVariant::Primary, FollowButtonVariant::Accent => ButtonVariant::Accent } })
+    .on_press(move || set(if s == 2 { 0 } else if props.private.get_untracked() { 2 } else { 1 })).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  key
+'''
+probe = 'scroll().h(px(1600.0)).child(follow_button().private(true).on_change(move |s: &u32| said.set(format!("state {s}").into())))'
+checks = ["press text:@^FB_FOLLOW", "shows text:said:state 2"]
+demo = '''
+<FollowButton state={0} private={false} />
+<FollowButton state={1} private={false} variant="accent" size="large" />
+'''
+
+[[component]]
+number = "1884"
+name = "BioSection"
+doc = "the about part of a profile: the bio folded to three lines, pronouns as tags, the place and join date, and the website as an outside link."
+props = [
+  "bio: SharedString # The bio.",
+  "pronouns: Vec<SharedString> # The pronouns.",
+  "details: Vec<SharedString> # The place and the join date.",
+  "website: SharedString # The website; empty shows none.",
+  "variant: BioSectionVariant # Rows or cells.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+events = ["Open # The website was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let tags = dynamic(move || stack().variant(StackVariant::Row).children(props.pronouns.get().into_iter().map(|p| tag().label(p).variant(TagVariant::Outline).size(Size::Small))).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  truncate().text(props.bio).lines(3u32).more(copy::BS_MORE).less(copy::BS_LESS)
+  tags
+  description_list().title(copy::BS_TITLE).terms(split(copy::BS_TERMS)).details(props.details)
+    .variant(Prop::bind(move || match props.variant.get() { BioSectionVariant::Rows => DescriptionListVariant::Rows, BioSectionVariant::Cells => DescriptionListVariant::Cells }))
+  link().text(props.website).href(props.website).variant(LinkVariant::External).on_press(move || cx.emit(BioSectionEvent::Open))
+'''
+probe = 'scroll().h(px(1600.0)).child(bio_section().bio("Maps and tea").website("mara.example").on_open(move || said.set("open".into())))'
+checks = ["press text:/mara\\.example/i", "shows text:said:open"]
+demo = '''
+<BioSection bio={sample.bio} pronouns={sample.pronouns} details={sample.bio_details} website={sample.website} />
+<BioSection bio={sample.bio} pronouns={[]} details={sample.bio_details} website={sample.website} variant="cells" />
+'''
+
+[[component]]
+number = "1885"
+name = "ProfileTabs"
+doc = "the sections of a profile as tabs, each with its count, the current one marked, and the arrow keys stepping them."
+props = [
+  "tabs: Vec<SharedString> # The sections.",
+  "counts: Vec<u32> # Each section's count.",
+  "current: u32 # The section shown.",
+  "variant: ProfileTabsVariant # Underlined, folder or block tabs.",
+]
+variants = ["Underline # Underlined tabs.", "Folder # Folder tabs.", "Block # Block tabs."]
+events = ["Change(u32) tab # Another section was chosen."]
+body = '''
+let at = signal(props.current.get_untracked());
+let row = dynamic(move || stack().variant(StackVariant::Row).children(props.tabs.get().into_iter().enumerate().map(move |(i, t)| { let i = i as u32;
+  tab().label(SharedString::from(format!("{t} {}", props.counts.with(|c| c.get(i as usize).copied().unwrap_or(0))))).selected(at.get() == i)
+    .variant(match props.variant.get() { ProfileTabsVariant::Underline => TabVariant::Underline, ProfileTabsVariant::Folder => TabVariant::Folder, ProfileTabsVariant::Block => TabVariant::Block })
+    .on_press(move || { at.set(i); cx.emit(ProfileTabsEvent::Change(i)) }) })).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  row
+  divider().variant(DividerVariant::Heavy)
+'''
+probe = 'scroll().h(px(1600.0)).child(profile_tabs().tabs(vec!["Posts".into(), "Likes".into()]).counts(vec![4, 9]).on_change(move |i: &u32| said.set(format!("tab {i}").into())))'
+checks = ["press text:LIKES 9", "shows text:said:tab 1"]
+demo = '''
+<ProfileTabs tabs={sample.profile_tabs} counts={[128, 34, 902]} current={0} />
+<ProfileTabs tabs={sample.profile_tabs} counts={[128, 34, 902]} current={1} variant="block" />
+'''
+
+[[component]]
+number = "1886"
+name = "PhotoGrid"
+doc = "a profile's photos as numbered plates under their count; a press opens one full screen, and a key loads the rest."
+props = [
+  "images: Vec<SharedString> # The photos.",
+  "captions: Vec<SharedString> # Each photo's caption.",
+  "total: u32 # How many photos there are.",
+  "variant: PhotoGridVariant # A grid or a strip.",
+]
+variants = ["Grid # A grid.", "Strip # A strip."]
+events = ["Open(u32) photo # A photo was opened.", "More # More photos were asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().variant(PanelVariant::Inset)
+  .title(Prop::bind(move || SharedString::from(copy::PG_COUNT.replace("{n}", &props.total.get().to_string()))))
+  .meta(Prop::bind(move || SharedString::from(copy::PG_SHOWN.replace("{n}", &props.images.with(|i| i.len()).to_string()))))
+  stack().variant(StackVariant::Column)
+    image_gallery().label(copy::PG_LABEL).images(props.images).captions(props.captions).labels(split(copy::PG_WORDS))
+      .variant(Prop::bind(move || match props.variant.get() { PhotoGridVariant::Grid => ImageGalleryVariant::Grid, PhotoGridVariant::Strip => ImageGalleryVariant::Strip }))
+      .on_open(move |i: &u32| cx.emit(PhotoGridEvent::Open(*i)))
+    button().label(copy::PG_MORE).variant(ButtonVariant::Outline).on_press(move || cx.emit(PhotoGridEvent::More))
+'''
+probe = 'scroll().h(px(1600.0)).child(photo_grid().images(vec!["a.png".into()]).captions(vec!["One".into()]).total(30).on_more(move || said.set("more".into())))'
+checks = ["press text:@^PG_MORE", "shows text:said:more"]
+demo = '''
+<PhotoGrid images={sample.photos} captions={sample.photo_captions} total={86} />
+<PhotoGrid images={sample.photos} captions={sample.photo_captions} total={6} variant="strip" />
+'''
+
+[[component]]
+number = "1887"
+name = "HighlightsRow"
+doc = "saved story highlights along a profile: each cover with its name, a vermilion reticle on the one chosen, and a new key at the end."
+props = [
+  "names: Vec<SharedString> # Each highlight's name.",
+  "covers: Vec<SharedString> # Each highlight's cover.",
+  "variant: HighlightsRowVariant # Framed or film covers.",
+]
+variants = ["Frame # Framed covers.", "Film # Film covers."]
+events = ["Open(u32) highlight # A highlight was opened.", "Add # The new key was pressed."]
+body = '''
+let chosen = signal(u32::MAX);
+let covers = dynamic(move || stack().variant(StackVariant::Row).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let i = i as u32;
+  thumbnail().src(props.covers.with(|c| c.get(i as usize).cloned().unwrap_or_default())).label(n.clone()).selected(chosen.get() == i).announce(SharedString::from(copy::HR_OPEN.replace("{name}", &n))).size(Size::Small)
+    .variant(match props.variant.get() { HighlightsRowVariant::Frame => ThumbnailVariant::Frame, HighlightsRowVariant::Film => ThumbnailVariant::Film })
+    .on_press(move || { chosen.set(i); cx.emit(HighlightsRowEvent::Open(i)) }) })).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  covers
+  icon_button().glyph(IconGlyph::Plus).label(copy::HR_NEW).variant(IconButtonVariant::Outline).on_press(move || cx.emit(HighlightsRowEvent::Add))
+'''
+probe = 'scroll().h(px(1600.0)).child(highlights_row().names(vec!["Trips".into()]).covers(vec!["a.png".into()]).on_add(move || said.set("add".into())))'
+checks = ["press label:@HR_NEW", "shows text:said:add"]
+demo = '''
+<HighlightsRow names={sample.highlights} covers={sample.photos} />
+<HighlightsRow names={sample.highlights} covers={sample.photos} variant="film" />
+'''
+
+[[component]]
+number = "1888"
+name = "MutualFriends"
+doc = "the friends two people share: a sentence naming the first few with the rest counted, their avatars, and a key that opens the full list in a drawer."
+props = [
+  "names: Vec<SharedString> # The shared friends.",
+  "variant: MutualFriendsVariant # Stacked or in a row.",
+]
+variants = ["Stack # Stacked avatars.", "Row # Avatars in a row."]
+events = ["Open # The full list was opened."]
+body = '''
+let open = signal(false);
+let sentence = move || props.names.with(|n| match n.len() { 0 => SharedString::from(copy::MF_NONE), 1 => SharedString::from(copy::MF_ONE.replace("{a}", &n[0])), _ => SharedString::from(copy::MF_MANY.replace("{a}", &n[0]).replace("{b}", &n[1]).replace("{n}", &(n.len() - 2).to_string())) });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  highlight().text(Prop::bind(sentence)).query(Prop::bind(move || props.names.with(|n| n.first().cloned().unwrap_or_default()))).variant(HighlightVariant::Underline)
+  avatar_group().names(props.names).label(copy::MF_LABEL).max(5u32).overflow(copy::MF_OVERFLOW).more(copy::MF_MORE).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { MutualFriendsVariant::Stack => AvatarGroupVariant::Stack, MutualFriendsVariant::Row => AvatarGroupVariant::Row }))
+  button().label(copy::MF_ALL).variant(ButtonVariant::Link).size(Size::Small).on_press(move || { open.set(true); cx.emit(MutualFriendsEvent::Open) })
+  drawer().open(open).title(copy::MF_TITLE).close(copy::MF_CLOSE).grabber(copy::MF_GRABBER).variant(DrawerVariant::Bottom).on_close(move || open.set(false))
+    list().label(copy::MF_TITLE).items(props.names).empty(copy::MF_NONE).variant(ListVariant::Rows)
+'''
+probe = 'scroll().h(px(1600.0)).child(mutual_friends().names(vec!["Theo".into(), "Ines".into(), "Ola".into()]).on_open(move || said.set("open".into())))'
+checks = ["press text:@^MF_ALL", "shows text:said:open"]
+demo = '''
+<MutualFriends names={sample.people} />
+<MutualFriends names={[sample.people[0]]} variant="row" />
+'''
+
+[[component]]
+number = "1889"
+name = "EditProfileForm"
+doc = "the form that edits a profile: name, handle, a bio with its count, and a website, with save and reset keys."
+props = [
+  "name: SharedString # The name as it stands.",
+  "handle: SharedString # The handle as it stands.",
+  "bio: SharedString # The bio as it stands.",
+  "website: SharedString # The website as it stands.",
+  "variant: EditProfileFormVariant # A sheet or bare.",
+]
+variants = ["Sheet # A sheet.", "Bare # Bare."]
+events = ["Save(Vec<String>) fields # The form was saved: name, handle, bio, website."]
+body = '''
+let name = signal(props.name.get_untracked());
+let handle = signal(props.handle.get_untracked());
+let bio = signal(props.bio.get_untracked());
+let site = signal(props.website.get_untracked());
+'''
+tree = '''
+form().title(copy::EP_TITLE).submit(copy::EP_SAVE).reset(copy::EP_RESET)
+  .invalid(Prop::bind(move || name.with(|n| n.trim().is_empty())))
+  .message(Prop::bind(move || SharedString::from(if name.with(|n| n.trim().is_empty()) { copy::EP_NEED_NAME } else { "" })))
+  .variant(Prop::bind(move || match props.variant.get() { EditProfileFormVariant::Sheet => FormVariant::Sheet, EditProfileFormVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(EditProfileFormEvent::Save(vec![name.get_untracked().to_string(), handle.get_untracked().to_string(), bio.get_untracked().to_string(), site.get_untracked().to_string()])))
+  .on_reset(move || { name.set(props.name.get_untracked()); handle.set(props.handle.get_untracked()); bio.set(props.bio.get_untracked()); site.set(props.website.get_untracked()) })
+  text_field().label(copy::EP_NAME).value(name).on_change(move |v: &String| name.set(v.clone().into()))
+  text_field().label(copy::EP_HANDLE).hint(copy::EP_HANDLE_HINT).value(handle).on_change(move |v: &String| handle.set(v.clone().into()))
+  text_area().label(copy::EP_BIO).value(bio).max(160u32).variant(TextAreaVariant::Grow).on_change(move |v: &String| bio.set(v.clone().into()))
+  text_field().label(copy::EP_WEBSITE).value(site).variant(TextFieldVariant::Url).on_change(move |v: &String| site.set(v.clone().into()))
+'''
+probe = 'scroll().h(px(1600.0)).child(edit_profile_form().name("Mara").handle("mara").on_save(move |v: &Vec<String>| said.set(format!("save {}", v[0]).into())))'
+checks = ["press text:@^EP_SAVE", "shows text:said:save Mara"]
+demo = '''
+<EditProfileForm name={sample.people[0]} handle={sample.handles[0]} bio={sample.bio} website={sample.website} />
+<EditProfileForm name="" handle={sample.handles[1]} bio="" website="" variant="bare" />
+'''
+
+[[component]]
+number = "1890"
+name = "AvatarEditor"
+doc = "where a profile photo is set: the crop frame over the picture, the avatar it makes in both shapes, and choose, remove and save keys."
+props = [
+  "src: SharedString # The picture.",
+  "name: SharedString # Whose avatar it is, for the initials.",
+  "variant: AvatarEditorVariant # Thirds or a plain frame.",
+]
+variants = ["Thirds # Thirds over the frame.", "Plain # A plain frame."]
+events = ["Save(Vec<f64>) frame # The crop was saved: left, top, width, height.", "Choose # Another picture was asked for.", "Remove # The photo was removed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let frame = signal(vec![0.0, 0.0, 1.0, 1.0]);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  image_cropper().src(props.src).label(copy::AE_ASPECT).aspects(split(copy::AE_ASPECTS)).labels(split(copy::AE_WORDS)).value(frame)
+    .variant(Prop::bind(move || match props.variant.get() { AvatarEditorVariant::Thirds => ImageCropperVariant::Thirds, AvatarEditorVariant::Plain => ImageCropperVariant::Plain }))
+    .on_change(move |v: &Vec<f64>| frame.set(v.clone()))
+  stack().variant(StackVariant::Row)
+    avatar().name(props.name).src(props.src).variant(AvatarVariant::Round).size(Size::Large)
+    avatar().name(props.name).src(props.src).variant(AvatarVariant::Square)
+  stack().variant(StackVariant::Row)
+    button().label(copy::AE_CHOOSE).variant(ButtonVariant::Outline).on_press(move || cx.emit(AvatarEditorEvent::Choose))
+    button().label(copy::AE_REMOVE).variant(ButtonVariant::Quiet).on_press(move || cx.emit(AvatarEditorEvent::Remove))
+    button().label(copy::AE_SAVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(AvatarEditorEvent::Save(frame.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(avatar_editor().name("Mara").on_choose(move || said.set("choose".into())))'
+checks = ["press text:@^AE_CHOOSE", "shows text:said:choose"]
+demo = '''
+<AvatarEditor src={sample.avatar} name={sample.people[0]} />
+<AvatarEditor src={sample.avatar} name={sample.people[0]} variant="plain" />
+'''
+
+[[component]]
+number = "1891"
+name = "VerifiedBadge"
+doc = "a verified mark beside a name: the tick and its kind, with a hint that says who confirmed it and when."
+props = [
+  "kind: u32 # What was confirmed: 0 a person, 1 a business, 2 a public body.",
+  "since: SharedString # When it was confirmed.",
+  "variant: VerifiedBadgeVariant # An ink or hairline hint.",
+  "size: Size # The mark's size.",
+]
+variants = ["Ink # An ink hint.", "Outline # A hairline hint."]
+tree = '''
+stack().variant(StackVariant::Row)
+  icon().glyph(IconGlyph::Check).label(copy::VB_SAY).variant(IconVariant::Accent).size(props.size)
+  tooltip().size(props.size)
+    .label(Prop::bind(move || SharedString::from(copy::VB_KINDS.split(" | ").nth(props.kind.get().min(2) as usize).unwrap_or_default())))
+    .text(Prop::bind(move || SharedString::from(copy::VB_HINT.replace("{date}", &props.since.get()))))
+    .variant(Prop::bind(move || match props.variant.get() { VerifiedBadgeVariant::Ink => TooltipVariant::Ink, VerifiedBadgeVariant::Outline => TooltipVariant::Outline }))
+'''
+probe = 'scroll().h(px(1600.0)).child(verified_badge().kind(1).since("March 2025"))'
+checks = ["shows text:@^VB_KINDS#1"]
+demo = '''
+<VerifiedBadge kind={0} since={sample.verified_since} />
+<VerifiedBadge kind={2} since={sample.verified_since} variant="outline" size="large" />
+'''
+
+[[component]]
+number = "1892"
+name = "StatusSetter"
+doc = "where a status is set: an emoji key, the status line, when it clears, your presence, and set and clear keys."
+props = [
+  "status: SharedString # The status as it stands.",
+  "presence: u32 # 0 online, 1 away, 2 busy, 3 invisible.",
+  "variant: StatusSetterVariant # Presence as a list or as cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Set(String) status # The status was set.", "Presence(u32) presence # The presence changed.", "Clear # The status was cleared."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let line = signal(props.status.get_untracked());
+let emoji = signal(SharedString::from(copy::SS_DEFAULT_EMOJI));
+let picking = signal(false);
+let picker = dynamic(move || if picking.get() { emoji_picker().label(copy::SS_PICK).placeholder(copy::SS_FIND).groups(split(copy::SS_GROUPS)).labels(split(copy::SS_PICK_WORDS)).variant(EmojiPickerVariant::Compact)
+  .on_select(move |v: &String| { emoji.set(v.clone().into()); picking.set(false) }).into_element() } else { caption().text(copy::SS_EMOJI_HINT).variant(CaptionVariant::Note).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    button().label(emoji).variant(ButtonVariant::Outline).on_press(move || picking.update(|p| *p = !*p))
+    text_field().label(copy::SS_LABEL).placeholder(copy::SS_HINT).value(line).on_change(move |v: &String| line.set(v.clone().into()))
+  picker
+  segmented_control().label(copy::SS_CLEARS).items(split(copy::SS_AFTER)).value(0u32).size(Size::Small).variant(SegmentedControlVariant::Outline)
+  radio_group().label(copy::SS_PRESENCE).items(split(copy::SS_STATES)).value(props.presence)
+    .variant(Prop::bind(move || match props.variant.get() { StatusSetterVariant::List => RadioGroupVariant::List, StatusSetterVariant::Card => RadioGroupVariant::Card }))
+    .on_change(move |i: &u32| cx.emit(StatusSetterEvent::Presence(*i)))
+  stack().variant(StackVariant::Row)
+    button().label(copy::SS_CLEAR).variant(ButtonVariant::Quiet).on_press(move || { line.set(SharedString::default()); cx.emit(StatusSetterEvent::Clear) })
+    button().label(copy::SS_SET).variant(ButtonVariant::Primary).on_press(move || cx.emit(StatusSetterEvent::Set(format!("{} {}", emoji.get_untracked(), line.get_untracked()))))
+'''
+probe = 'scroll().h(px(1600.0)).child(status_setter().status("Heads down").on_clear(move || said.set("clear".into())))'
+checks = ["press text:@^SS_CLEAR", "shows text:said:clear"]
+demo = '''
+<StatusSetter status={sample.status_line} presence={0} />
+<StatusSetter status="" presence={2} variant="card" />
+'''
+
+[[component]]
+number = "1893"
+name = "ProfileQrCard"
+doc = "a card to be scanned: the profile's QR code printing in, the avatar, name and handle, the link with its copy key, and a share key."
+props = [
+  "name: SharedString # The person's name.",
+  "handle: SharedString # Their handle.",
+  "url: SharedString # The profile's link.",
+  "variant: ProfileQrCardVariant # An ink or accent code.",
+]
+variants = ["Ink # An ink code.", "Accent # An accent code."]
+events = ["Share # The share key was pressed."]
+tree = '''
+panel().title(copy::PQ_TITLE).variant(PanelVariant::Ink)
+  stack().variant(StackVariant::Column)
+    qr_code().value(props.url).label(copy::PQ_SAY).caption(copy::PQ_SCAN)
+      .variant(Prop::bind(move || match props.variant.get() { ProfileQrCardVariant::Ink => QrCodeVariant::Ink, ProfileQrCardVariant::Accent => QrCodeVariant::Accent }))
+    stack().variant(StackVariant::Row)
+      avatar().name(props.name).variant(AvatarVariant::Ink).size(Size::Small)
+      label().text(props.name).note(props.handle)
+    stack().variant(StackVariant::Row)
+      code().text(props.url).variant(CodeVariant::Ink)
+      copy_button().value(props.url).label(copy::PQ_COPY).variant(CopyButtonVariant::Outline).size(Size::Small)
+    button().label(copy::PQ_SHARE).variant(ButtonVariant::Primary).on_press(move || cx.emit(ProfileQrCardEvent::Share))
+'''
+probe = 'scroll().h(px(1600.0)).child(profile_qr_card().name("Mara").url("ely.to/mara").on_share(move || said.set("share".into())))'
+checks = ["press text:@^PQ_SHARE", "shows text:said:share"]
+demo = '''
+<ProfileQrCard name={sample.people[0]} handle={sample.handles[0]} url={sample.profile_url} />
+<ProfileQrCard name={sample.people[1]} handle={sample.handles[1]} url={sample.profile_url} variant="accent" />
+'''
+
+[[component]]
+number = "1894"
+name = "LinkInBio"
+doc = "the links on a profile, one key each with its site under it, numbered down the column, and an add key for the owner."
+props = [
+  "titles: Vec<SharedString> # Each link's title.",
+  "urls: Vec<SharedString> # Each link's address.",
+  "variant: LinkInBioVariant # Outline or primary keys.",
+]
+variants = ["Outline # Outline keys.", "Primary # Primary keys."]
+events = ["Open(u32) link # A link was opened.", "Add # The add key was pressed."]
+body = '''
+let keys = dynamic(move || stack().variant(StackVariant::Column).children(props.titles.get().into_iter().enumerate().map(move |(i, t)| stack().variant(StackVariant::Row)
+  .child(code().text(SharedString::from(format!("{:02}", i + 1))).variant(CodeVariant::Muted))
+  .child(stack().variant(StackVariant::Column)
+    .child(button().label(t).variant(match props.variant.get() { LinkInBioVariant::Outline => ButtonVariant::Outline, LinkInBioVariant::Primary => ButtonVariant::Primary }).on_press(move || cx.emit(LinkInBioEvent::Open(i as u32))))
+    .child(caption().text(props.urls.with(|u| u.get(i).cloned().unwrap_or_default())).variant(CaptionVariant::Note))))).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::LI_TITLE).variant(HeadingVariant::Section)
+  keys
+  button().label(copy::LI_ADD).variant(ButtonVariant::Quiet).on_press(move || cx.emit(LinkInBioEvent::Add))
+'''
+probe = 'scroll().h(px(1600.0)).child(link_in_bio().titles(vec!["Shop".into(), "Blog".into()]).urls(vec!["a.example".into(), "b.example".into()]).on_open(move |i: &u32| said.set(format!("link {i}").into())))'
+checks = ["press text:BLOG", "shows text:said:link 1"]
+demo = '''
+<LinkInBio titles={sample.link_titles} urls={sample.link_urls} />
+<LinkInBio titles={sample.link_titles} urls={sample.link_urls} variant="primary" />
+'''
+
+[[component]]
+number = "1895"
+name = "ProfileVisitors"
+doc = "who has looked at a profile: this week's visits with their change and trace, then the recent visitors with when they came."
+props = [
+  "visits: SharedString # Visits this week.",
+  "delta: SharedString # The change on last week, signed.",
+  "trend: Vec<f32> # Visits per day, oldest first.",
+  "names: Vec<SharedString> # The recent visitors.",
+  "times: Vec<SharedString> # When each came.",
+  "variant: ProfileVisitorsVariant # A plate or ink figure.",
+]
+variants = ["Plate # A plate figure.", "Ink # An ink figure."]
+events = ["Select(u32) visitor # A visitor was opened."]
+tree = '''
+stack().variant(StackVariant::Column)
+  stat_card().label(copy::PV_VISITS).value(props.visits).delta(props.delta).up(copy::PV_UP).down(copy::PV_DOWN).period(copy::PV_PERIOD).trend(props.trend)
+    .variant(Prop::bind(move || match props.variant.get() { ProfileVisitorsVariant::Plate => StatCardVariant::Plate, ProfileVisitorsVariant::Ink => StatCardVariant::Ink }))
+  list().label(copy::PV_RECENT).items(props.names).descriptions(props.times).empty(copy::PV_EMPTY).variant(ListVariant::Rows)
+    .on_select(move |i: &u32| cx.emit(ProfileVisitorsEvent::Select(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(profile_visitors().visits("48").names(vec!["Theo".into()]).times(vec!["2 h".into()]).on_select(move |i: &u32| said.set(format!("visitor {i}").into())))'
+checks = ["press text:THEO", "shows text:said:visitor 0"]
+demo = '''
+<ProfileVisitors visits="48" delta="+12%" trend={[3, 5, 4, 9, 7, 11, 9]} names={sample.people} times={sample.comment_times} />
+<ProfileVisitors visits="7" delta="-30%" trend={[2, 1, 1, 0, 1, 2, 0]} names={[]} times={[]} variant="ink" />
+'''
+
+[[component]]
+number = "1896"
+name = "FollowersList"
+doc = "the people who follow you: a search line, then each follower's avatar, name and handle with a follow-back or remove key."
+props = [
+  "names: Vec<SharedString> # The followers.",
+  "handles: Vec<SharedString> # Each follower's handle.",
+  "following: Vec<u32> # The indexes of those you follow back.",
+  "variant: FollowersListVariant # Round or square avatars.",
+]
+variants = ["Round # Round avatars.", "Square # Square avatars."]
+events = ["Follow(u32) follower # A follower was followed back.", "Remove(u32) follower # A follower was removed."]
+body = '''
+let query = signal(SharedString::default());
+let rows = dynamic(move || { let q = query.get().to_lowercase(); stack().variant(StackVariant::Column).children(props.names.get().into_iter().enumerate().filter(move |(_, n)| n.to_lowercase().contains(&q)).map(move |(i, n)| { let i = i as u32;
+  let back = props.following.with(|f| f.contains(&i));
+  stack().variant(StackVariant::Row)
+    .child(avatar().name(n.clone()).size(Size::Small).variant(match props.variant.get() { FollowersListVariant::Round => AvatarVariant::Round, FollowersListVariant::Square => AvatarVariant::Square }))
+    .child(label().text(n).note(props.handles.with(|h| h.get(i as usize).cloned().unwrap_or_default())))
+    .child(if back { button().label(copy::FL_REMOVE).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(FollowersListEvent::Remove(i))) } else { button().label(copy::FL_BACK).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(FollowersListEvent::Follow(i))) }) })).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::FL_SEARCH).placeholder(copy::FL_FIND).clear(copy::FL_CLEAR).variant(SearchFieldVariant::Outline)
+    .on_change(move |v: &String| query.set(v.clone().into()))
+  rows
+'''
+probe = 'scroll().h(px(1600.0)).child(followers_list().names(vec!["Theo".into()]).handles(vec!["@theo".into()]).on_follow(move |i: &u32| said.set(format!("follow {i}").into())))'
+checks = ["press text:@^FL_BACK", "shows text:said:follow 0"]
+demo = '''
+<FollowersList names={sample.people} handles={sample.handles} following={[0, 2]} />
+<FollowersList names={sample.people} handles={sample.handles} following={[]} variant="square" />
+'''
+
+[[component]]
+number = "1897"
+name = "FriendRequests"
+doc = "the friend requests waiting: their count lit on the heading, then each person with their mutual friends and accept and decline keys."
+props = [
+  "names: Vec<SharedString> # Who asked.",
+  "mutual: Vec<u32> # How many friends each shares with you.",
+  "variant: FriendRequestsVariant # Cards or plain rows.",
+]
+variants = ["Card # Cards.", "Plain # Plain rows."]
+events = ["Accept(u32) request # A request was accepted.", "Decline(u32) request # A request was declined."]
+body = '''
+let cards = dynamic(move || stack().variant(StackVariant::Column).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let i = i as u32;
+  card().title(n.clone()).body(SharedString::from(copy::FR_MUTUAL.replace("{n}", &props.mutual.with(|m| m.get(i as usize).copied().unwrap_or(0)).to_string())))
+    .variant(match props.variant.get() { FriendRequestsVariant::Card => CardVariant::Outline, FriendRequestsVariant::Plain => CardVariant::Rail })
+    .child(stack().variant(StackVariant::Row)
+      .child(avatar().name(n).variant(AvatarVariant::Square).size(Size::Small))
+      .child(button().label(copy::FR_ACCEPT).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(FriendRequestsEvent::Accept(i))))
+      .child(button().label(copy::FR_DECLINE).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(FriendRequestsEvent::Decline(i))))) })).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(copy::FR_TITLE).variant(HeadingVariant::Section)
+    indicator().label(copy::FR_COUNT).count(Prop::bind(move || props.names.with(|n| n.len() as u32))).max(99u32).announce(copy::FR_SAY).variant(IndicatorVariant::Count)
+  cards
+'''
+probe = 'scroll().h(px(1600.0)).child(friend_requests().names(vec!["Ola".into()]).mutual(vec![3]).on_decline(move |i: &u32| said.set(format!("decline {i}").into())))'
+checks = ["press text:@^FR_DECLINE", "shows text:said:decline 0"]
+demo = '''
+<FriendRequests names={sample.people} mutual={[4, 0, 12, 1]} />
+<FriendRequests names={sample.people} mutual={[1, 2, 0, 7]} variant="plain" />
+'''
+
+[[component]]
+number = "1898"
+name = "SuggestedUsers"
+doc = "people you may know, in a row of plates: each avatar, name and why they are suggested, a follow key and a key that drops them."
+props = [
+  "names: Vec<SharedString> # The people suggested.",
+  "reasons: Vec<SharedString> # Why each is suggested.",
+  "variant: SuggestedUsersVariant # Square or ink avatars.",
+]
+variants = ["Square # Square avatars.", "Ink # Ink avatars."]
+events = ["Follow(u32) person # A person was followed.", "Dismiss(u32) person # A person was dropped.", "All # The see-all key was pressed."]
+body = '''
+let gone = signal(Vec::<u32>::new());
+let plates = dynamic(move || stack().variant(StackVariant::Row).children(props.names.get().into_iter().enumerate().filter(move |(i, _)| !gone.with(|g| g.contains(&(*i as u32)))).map(move |(i, n)| { let i = i as u32;
+  stack().variant(StackVariant::Column)
+    .child(icon_button().glyph(IconGlyph::Close).label(SharedString::from(copy::SU_DROP.replace("{name}", &n))).variant(IconButtonVariant::Close).size(Size::Small).on_press(move || { gone.update(|g| g.push(i)); cx.emit(SuggestedUsersEvent::Dismiss(i)) }))
+    .child(avatar().name(n.clone()).size(Size::Large).variant(match props.variant.get() { SuggestedUsersVariant::Square => AvatarVariant::Square, SuggestedUsersVariant::Ink => AvatarVariant::Ink }))
+    .child(heading().text(n).variant(HeadingVariant::Section))
+    .child(caption().text(props.reasons.with(|r| r.get(i as usize).cloned().unwrap_or_default())).variant(CaptionVariant::Note))
+    .child(button().label(copy::SU_FOLLOW).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(SuggestedUsersEvent::Follow(i)))) })).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(copy::SU_TITLE).variant(HeadingVariant::Section)
+    button().label(copy::SU_ALL).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(SuggestedUsersEvent::All))
+  plates
+'''
+probe = 'scroll().h(px(1600.0)).child(suggested_users().names(vec!["Ola".into()]).reasons(vec!["Follows Theo".into()]).on_follow(move |i: &u32| said.set(format!("follow {i}").into())))'
+checks = ["press text:@^SU_FOLLOW", "shows text:said:follow 0"]
+demo = '''
+<SuggestedUsers names={sample.people} reasons={sample.suggest_reasons} />
+<SuggestedUsers names={sample.people} reasons={sample.suggest_reasons} variant="ink" />
+'''
+
+[[component]]
+number = "1899"
+name = "BlockedUsers"
+doc = "the people you have blocked, each with an unblock key that asks first, and an empty plate when there are none."
+props = [
+  "names: Vec<SharedString> # The people blocked.",
+  "dates: Vec<SharedString> # When each was blocked.",
+  "variant: BlockedUsersVariant # Danger or plain unblock keys.",
+]
+variants = ["Danger # Danger keys.", "Plain # Plain keys."]
+events = ["Unblock(u32) person # A person was unblocked."]
+body = '''
+let rows = dynamic(move || if props.names.with(|n| n.is_empty()) { empty_state().title(copy::BU_EMPTY).body(copy::BU_EMPTY_BODY).variant(EmptyStateVariant::Inline).into_element() } else {
+  stack().variant(StackVariant::Column).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let i = i as u32;
+    stack().variant(StackVariant::Row)
+      .child(avatar().name(n.clone()).variant(AvatarVariant::Ink).size(Size::Small))
+      .child(label().text(n.clone()).note(props.dates.with(|d| d.get(i as usize).cloned().unwrap_or_default())))
+      .child(inline_confirm().action(copy::BU_UNBLOCK).prompt(SharedString::from(copy::BU_ASK.replace("{name}", &n))).confirm(copy::BU_CONFIRM).cancel(copy::BU_CANCEL).done(copy::BU_DONE).size(Size::Small)
+        .variant(match props.variant.get() { BlockedUsersVariant::Danger => InlineConfirmVariant::Danger, BlockedUsersVariant::Plain => InlineConfirmVariant::Plain })
+        .on_confirm(move || cx.emit(BlockedUsersEvent::Unblock(i)))) })).into_element() });
+'''
+tree = '''
+panel().title(copy::BU_TITLE).variant(PanelVariant::Ruled)
+  .meta(Prop::bind(move || SharedString::from(copy::BU_COUNT.replace("{n}", &props.names.with(|n| n.len()).to_string()))))
+  rows
+'''
+probe = 'scroll().h(px(1600.0)).child(blocked_users().names(vec!["Spam Bot".into()]).dates(vec!["1 May".into()]).on_unblock(move |i: &u32| said.set(format!("unblock {i}").into())))'
+checks = ["press text:@^BU_UNBLOCK", "press text:@^BU_CONFIRM", "shows text:said:unblock 0"]
+demo = '''
+<BlockedUsers names={sample.blocked} dates={sample.blocked_dates} />
+<BlockedUsers names={[]} dates={[]} variant="plain" />
+'''

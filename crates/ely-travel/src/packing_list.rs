@@ -1,4 +1,4 @@
-//! 1831 PackingList: what to pack: a ring of how much is packed, the items to tick, and a field to add one. (compose cb896dfb)
+//! 1831 PackingList: what to pack: a ring of how much is packed, the items to tick, and a field to add one. (compose 0170bce4)
 
 use ely_base::{CheckboxGroupVariant, ProgressRingVariant, StackVariant, checkbox_group, progress_ring, stack, text_field};
 use nsh_core::prelude::*;

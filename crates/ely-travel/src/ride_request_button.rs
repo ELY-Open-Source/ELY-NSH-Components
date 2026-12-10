@@ -1,4 +1,4 @@
-//! 1733 RideRequestButton: the key that calls a ride, with the fare on it; it shows dots while the request goes out, beside a key to cancel. (compose cb896dfb)
+//! 1733 RideRequestButton: the key that calls a ride, with the fare on it; it shows dots while the request goes out, beside a key to cancel. (compose 0170bce4)
 
 use ely_base::{IconButtonVariant, IconGlyph, LoadingButtonVariant, Size, StackVariant, icon_button, loading_button, stack};
 use nsh_core::prelude::*;

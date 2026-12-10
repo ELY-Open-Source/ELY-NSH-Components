@@ -23,7 +23,7 @@ MAX_PROPS = 8
 SHOWN = 10
 STATE_FLAGS = {"disabled", "checked", "selected", "open", "expanded", "pressed", "loading", "required", "read_only", "charging",
                "invalid", "indeterminate", "lit", "current", "playing", "connected", "done", "running", "live", "halted",
-               "breached", "frozen", "saved"}
+               "breached", "frozen", "saved", "verified", "private", "muted"}
 NOT_YET = {
     10: "未实现：Omarchy 主题跟随在 T13–T14",
 }

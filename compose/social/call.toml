@@ -1,0 +1,619 @@
+# 社交/IM · 通话语音 1919–1937
+
+[[component]]
+number = "1919"
+name = "IncomingCall"
+doc = "a call coming in: the caller's avatar set large, their name, voice or video, a ringing mark, and decline, reply-by-message and accept keys."
+props = [
+  "name: SharedString # Who is calling.",
+  "src: SharedString # Their photo; empty shows initials.",
+  "kind: u32 # 0 a voice call, 1 a video call.",
+  "variant: IncomingCallVariant # A round or square avatar.",
+]
+variants = ["Round # A round avatar.", "Square # A square avatar."]
+events = ["Accept # The call was accepted.", "Decline # The call was declined.", "Message # A message was sent instead."]
+tree = '''
+stack().variant(StackVariant::Column)
+  avatar().name(props.name).src(props.src).size(Size::Large)
+    .variant(Prop::bind(move || match props.variant.get() { IncomingCallVariant::Round => AvatarVariant::Round, IncomingCallVariant::Square => AvatarVariant::Square }))
+  heading().text(props.name).variant(HeadingVariant::Display)
+  caption().variant(CaptionVariant::Figure).text(Prop::bind(move || SharedString::from(if props.kind.get() == 1 { copy::IC_VIDEO } else { copy::IC_VOICE })))
+  spinner().label(copy::IC_RINGING).variant(SpinnerVariant::Dots)
+  stack().variant(StackVariant::Row)
+    icon_button().glyph(IconGlyph::Hangup).label(copy::IC_DECLINE).variant(IconButtonVariant::Accent).size(Size::Large).on_press(move || cx.emit(IncomingCallEvent::Decline))
+    icon_button().glyph(IconGlyph::Chat).label(copy::IC_MESSAGE).variant(IconButtonVariant::Quiet).on_press(move || cx.emit(IncomingCallEvent::Message))
+    icon_button().glyph(IconGlyph::Mic).label(copy::IC_ACCEPT).variant(IconButtonVariant::Primary).size(Size::Large).on_press(move || cx.emit(IncomingCallEvent::Accept))
+'''
+probe = 'scroll().h(px(1600.0)).child(incoming_call().name("Mara").on_accept(move || said.set("accept".into())))'
+checks = ["press label:@IC_ACCEPT", "shows text:said:accept"]
+demo = '''
+<IncomingCall name={sample.people[0]} src={sample.avatar} kind={1} />
+<IncomingCall name={sample.people[1]} kind={0} variant="square" />
+'''
+
+[[component]]
+number = "1920"
+name = "OutgoingCall"
+doc = "a call going out: who is called, stops for calling, ringing and connected, and the call keys with the red end key."
+props = [
+  "name: SharedString # Who is called.",
+  "src: SharedString # Their photo; empty shows initials.",
+  "stage: u32 # 0 calling, 1 ringing, 2 connected.",
+  "variant: OutgoingCallVariant # Docked or floating keys.",
+]
+variants = ["Dock # Docked keys.", "Floating # Floating keys."]
+events = ["Mute(bool) muted # The microphone was muted or opened.", "End # The call was ended."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  avatar().name(props.name).src(props.src).variant(AvatarVariant::Ink).size(Size::Large)
+  heading().text(props.name).variant(HeadingVariant::Title)
+  step_indicator().items(split(copy::OC_STAGES)).value(props.stage).step_label(copy::OC_STEP).complete(copy::OC_DONE).current(copy::OC_NOW).upcoming(copy::OC_NEXT).variant(StepIndicatorVariant::Stops)
+  call_controls().label(copy::OC_LABEL).labels(split(copy::OC_KEYS))
+    .variant(Prop::bind(move || match props.variant.get() { OutgoingCallVariant::Dock => CallControlsVariant::Dock, OutgoingCallVariant::Floating => CallControlsVariant::Floating }))
+    .on_mute(move |v: &bool| cx.emit(OutgoingCallEvent::Mute(*v)))
+    .on_end(move || cx.emit(OutgoingCallEvent::End))
+'''
+probe = 'scroll().h(px(1600.0)).child(outgoing_call().name("Theo").on_end(move || said.set("end".into())))'
+checks = ["press label:@OC_KEYS#6", "shows text:said:end"]
+demo = '''
+<OutgoingCall name={sample.people[1]} src={sample.avatar} stage={1} />
+<OutgoingCall name={sample.people[2]} stage={0} variant="floating" />
+'''
+
+[[component]]
+number = "1921"
+name = "ActiveCallBar"
+doc = "the bar that holds a call while you look elsewhere: a live lamp, who you are with and for how long, a press that returns to the call, and an end key."
+props = [
+  "name: SharedString # Who the call is with.",
+  "seconds: u32 # How long the call has run.",
+  "variant: ActiveCallBarVariant # A primary or accent bar.",
+]
+variants = ["Primary # A primary bar.", "Accent # An accent bar."]
+events = ["Return # The call was brought back.", "End # The call was ended."]
+tree = '''
+stack().variant(StackVariant::Row)
+  led_indicator().label(copy::AC_LIVE).lit(true).on(copy::AC_ON).off(copy::AC_OFF).variant(LedIndicatorVariant::Signal).size(Size::Small)
+  button().size(Size::Small)
+    .label(Prop::bind(move || SharedString::from(copy::AC_RETURN.replace("{name}", &props.name.get()))))
+    .variant(Prop::bind(move || match props.variant.get() { ActiveCallBarVariant::Primary => ButtonVariant::Primary, ActiveCallBarVariant::Accent => ButtonVariant::Accent }))
+    .on_press(move || cx.emit(ActiveCallBarEvent::Return))
+  code().variant(CodeVariant::Ink).text(Prop::bind(move || { let s = props.seconds.get(); SharedString::from(format!("{:02}:{:02}", s / 60, s % 60)) }))
+  icon_button().glyph(IconGlyph::Hangup).label(copy::AC_END).variant(IconButtonVariant::Accent).size(Size::Small).on_press(move || cx.emit(ActiveCallBarEvent::End))
+'''
+probe = 'scroll().h(px(1600.0)).child(active_call_bar().name("Mara").seconds(192).on_end(move || said.set("end".into())))'
+checks = ["shows text:03:12", "press label:@AC_END", "shows text:said:end"]
+demo = '''
+<ActiveCallBar name={sample.people[0]} seconds={192} />
+<ActiveCallBar name={sample.group_name} seconds={3725} variant="accent" />
+'''
+
+[[component]]
+number = "1922"
+name = "CallTimer"
+doc = "how long a call has run, in segment digits beside a lamp that lights once the call connects."
+props = [
+  "seconds: u32 # How long the call has run.",
+  "connected: bool # The call is connected.",
+  "variant: CallTimerVariant # LED or LCD digits.",
+  "size: Size # The digit size.",
+]
+variants = ["Led # LED digits.", "Lcd # LCD digits."]
+tree = '''
+stack().variant(StackVariant::Row)
+  led_indicator().label(copy::TI_LINK).lit(props.connected).on(copy::TI_ON).off(copy::TI_OFF).variant(LedIndicatorVariant::Accent).size(props.size)
+  segment_display().label(copy::TI_LABEL).size(props.size)
+    .value(Prop::bind(move || { let s = props.seconds.get(); SharedString::from(if s >= 3600 { format!("{}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60) } else { format!("{:02}:{:02}", s / 60, s % 60) }) }))
+    .variant(Prop::bind(move || match props.variant.get() { CallTimerVariant::Led => SegmentDisplayVariant::Led, CallTimerVariant::Lcd => SegmentDisplayVariant::Lcd }))
+'''
+probe = 'scroll().h(px(1600.0)).child(call_timer().seconds(75).connected(true))'
+checks = ["shows label:/01:15/"]
+demo = '''
+<CallTimer seconds={75} connected={true} />
+<CallTimer seconds={3725} connected={false} variant="lcd" size="large" />
+'''
+
+[[component]]
+number = "1923"
+name = "MuteButton"
+doc = "the microphone key: it crosses the mic out when muted, and while open a row of lamps shows your voice level."
+props = [
+  "muted: bool # The microphone is muted.",
+  "level: f32 # Your voice level, 0 to 1.",
+  "variant: MuteButtonVariant # An outline or primary key.",
+  "size: Size # The key side.",
+]
+variants = ["Outline # An outline key.", "Primary # A primary key."]
+events = ["Change(bool) muted # The mute changed."]
+body = '''
+let muted = signal(props.muted.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  icon_button().size(props.size)
+    .glyph(Prop::bind(move || if muted.get() { IconGlyph::MicOff } else { IconGlyph::Mic }))
+    .label(Prop::bind(move || SharedString::from(if muted.get() { copy::MU_UNMUTE } else { copy::MU_MUTE })))
+    .variant(Prop::bind(move || match props.variant.get() { MuteButtonVariant::Outline => IconButtonVariant::Outline, MuteButtonVariant::Primary => IconButtonVariant::Primary }))
+    .on_press(move || { muted.update(|m| *m = !*m); cx.emit(MuteButtonEvent::Change(muted.get_untracked())) })
+  led_bar().label(copy::MU_LEVEL).readout(copy::MU_READ).segments(8u32).variant(LedBarVariant::Dot).size(Size::Small)
+    .value(Prop::bind(move || if muted.get() { 0.0 } else { props.level.get() }))
+  caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(if muted.get() { copy::MU_IS_MUTED } else { copy::MU_IS_OPEN })))
+'''
+probe = 'scroll().h(px(1600.0)).child(mute_button().level(0.4).on_change(move |v: &bool| said.set(format!("muted {v}").into())))'
+checks = ["press label:@MU_MUTE", "shows text:said:muted true"]
+demo = '''
+<MuteButton muted={false} level={0.55} />
+<MuteButton muted={true} level={0.55} variant="primary" size="large" />
+'''
+
+[[component]]
+number = "1924"
+name = "SpeakerToggle"
+doc = "where the call is heard: earpiece, speaker or headset as segments, and the call volume beneath."
+props = [
+  "route: u32 # 0 earpiece, 1 speaker, 2 headset.",
+  "volume: f64 # The call volume, 0 to 1.",
+  "variant: SpeakerToggleVariant # Outline or solid segments.",
+]
+variants = ["Outline # Outline segments.", "Solid # Solid segments."]
+events = ["Route(u32) route # The route changed.", "Volume(f64) volume # The volume changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  icon().glyph(IconGlyph::Volume).variant(IconVariant::Muted)
+  segmented_control().label(copy::SK_ROUTE).items(split(copy::SK_ROUTES)).value(props.route)
+    .variant(Prop::bind(move || match props.variant.get() { SpeakerToggleVariant::Outline => SegmentedControlVariant::Outline, SpeakerToggleVariant::Solid => SegmentedControlVariant::Solid }))
+    .on_change(move |i: &u32| cx.emit(SpeakerToggleEvent::Route(*i)))
+  volume_control().label(copy::SK_VOLUME).value(props.volume).mute(copy::SK_MUTE).unmute(copy::SK_UNMUTE).variant(VolumeControlVariant::Bar)
+    .on_change(move |v: &f64| cx.emit(SpeakerToggleEvent::Volume(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(speaker_toggle().volume(0.5).on_route(move |i: &u32| said.set(format!("route {i}").into())))'
+checks = ["press text:@^SK_ROUTES#1", "shows text:said:route 1"]
+demo = '''
+<SpeakerToggle route={0} volume={0.6} />
+<SpeakerToggle route={1} volume={0.9} variant="solid" />
+'''
+
+[[component]]
+number = "1925"
+name = "VideoToggle"
+doc = "the camera key beside your own picture: the camera crossed out when off and the preview stood down to a paused tag."
+props = [
+  "checked: bool # The camera is on.",
+  "src: SharedString # Your camera's stream.",
+  "variant: VideoToggleVariant # A monitor or bare preview.",
+]
+variants = ["Monitor # A monitor preview.", "Bare # A bare preview."]
+events = ["Change(bool) on # The camera was turned on or off."]
+body = '''
+let on = signal(props.checked.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  icon_button().variant(IconButtonVariant::Outline)
+    .glyph(Prop::bind(move || if on.get() { IconGlyph::Camera } else { IconGlyph::CameraOff }))
+    .label(Prop::bind(move || SharedString::from(if on.get() { copy::VT_OFF } else { copy::VT_ON })))
+    .on_press(move || { on.update(|o| *o = !*o); cx.emit(VideoToggleEvent::Change(on.get_untracked())) })
+  video_frame().title(copy::VT_YOU).timecode(copy::VT_TIME).live(copy::VT_LIVE).paused(copy::VT_PAUSED).play(copy::VT_PLAY).pause(copy::VT_PAUSE)
+    .src(Prop::bind(move || if on.get() { props.src.get() } else { SharedString::default() }))
+    .variant(Prop::bind(move || match props.variant.get() { VideoToggleVariant::Monitor => VideoFrameVariant::Monitor, VideoToggleVariant::Bare => VideoFrameVariant::Bare }))
+'''
+probe = 'scroll().h(px(1600.0)).child(video_toggle().checked(true).on_change(move |v: &bool| said.set(format!("camera {v}").into())))'
+checks = ["press label:@VT_OFF", "shows text:said:camera false"]
+demo = '''
+<VideoToggle checked={true} src={sample.video} />
+<VideoToggle checked={false} src={sample.video} variant="bare" />
+'''
+
+[[component]]
+number = "1926"
+name = "CameraFlip"
+doc = "the key that turns the camera round: the preview at its ratio, which camera is in use, and the turn key."
+props = [
+  "src: SharedString # The camera's picture.",
+  "facing: u32 # 0 the front camera, 1 the back camera.",
+  "variant: CameraFlipVariant # A framed or plain preview.",
+]
+variants = ["Frame # A framed preview.", "Plain # A plain preview."]
+events = ["Flip(u32) facing # The camera turned: 0 front, 1 back."]
+body = '''
+let facing = signal(props.facing.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  aspect_ratio().ratio(0.75).label(copy::CF_PREVIEW)
+    .variant(Prop::bind(move || match props.variant.get() { CameraFlipVariant::Frame => AspectRatioVariant::Frame, CameraFlipVariant::Plain => AspectRatioVariant::Plain }))
+    image().src(props.src).alt(copy::CF_PREVIEW).fallback(copy::CF_NONE).ratio(0.75).variant(ImageVariant::Bleed)
+  stack().variant(StackVariant::Row)
+    caption().variant(CaptionVariant::Figure).text(Prop::bind(move || SharedString::from(copy::CF_SIDES.split(" | ").nth(facing.get().min(1) as usize).unwrap_or_default())))
+    icon_button().glyph(IconGlyph::Turn).label(copy::CF_FLIP).variant(IconButtonVariant::Floating)
+      .on_press(move || { facing.update(|f| *f = 1 - (*f).min(1)); cx.emit(CameraFlipEvent::Flip(facing.get_untracked())) })
+'''
+probe = 'scroll().h(px(1600.0)).child(camera_flip().on_flip(move |i: &u32| said.set(format!("flip {i}").into())))'
+checks = ["press label:@CF_FLIP", "shows text:said:flip 1"]
+demo = '''
+<CameraFlip src={sample.photo} facing={0} />
+<CameraFlip src={sample.photo} facing={1} variant="plain" />
+'''
+
+[[component]]
+number = "1927"
+name = "GroupCallGrid"
+doc = "a group call: the people as tiles with the speaker framed in vermilion, a count of those in the call, and the call keys under them."
+props = [
+  "names: Vec<SharedString> # The people in the call.",
+  "sources: Vec<SharedString> # Each person's video; empty shows their avatar.",
+  "muted: Vec<u32> # The indexes of the muted people.",
+  "speaker: u32 # The index of the person speaking.",
+  "variant: GroupCallGridVariant # A grid or a spotlight.",
+]
+variants = ["Grid # A grid.", "Spotlight # A spotlight."]
+events = ["Pin(u32) person # A tile was pinned or unpinned.", "End # The call was ended."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  caption().variant(CaptionVariant::Figure).text(Prop::bind(move || SharedString::from(copy::GC_COUNT.replace("{n}", &props.names.with(|n| n.len()).to_string()))))
+  video_grid().label(copy::GC_LABEL).names(props.names).sources(props.sources).muted(props.muted).speaker(props.speaker).labels(split(copy::GC_WORDS)).max(9u32)
+    .variant(Prop::bind(move || match props.variant.get() { GroupCallGridVariant::Grid => VideoGridVariant::Grid, GroupCallGridVariant::Spotlight => VideoGridVariant::Spotlight }))
+    .on_pin(move |e: &VideoGridEvent| { let VideoGridEvent::Pin(i, _) = e; cx.emit(GroupCallGridEvent::Pin(*i)) })
+  call_controls().label(copy::GC_KEYS_LABEL).labels(split(copy::GC_KEYS)).variant(CallControlsVariant::Dock)
+    .on_end(move || cx.emit(GroupCallGridEvent::End))
+'''
+probe = 'scroll().h(px(1600.0)).child(group_call_grid().names(vec!["Mara".into(), "Theo".into()]).on_end(move || said.set("end".into())))'
+checks = ["press label:@GC_KEYS#6", "shows text:said:end"]
+demo = '''
+<GroupCallGrid names={sample.people} sources={["", "", "", ""]} muted={[1]} speaker={0} />
+<GroupCallGrid names={sample.people} sources={["", "", "", ""]} muted={[0, 3]} speaker={2} variant="spotlight" />
+'''
+
+[[component]]
+number = "1928"
+name = "ActiveSpeakerHighlight"
+doc = "the tile of whoever speaks: a frame tagged speaking that closes round their avatar, their name, and their voice level on a lamp bar."
+props = [
+  "name: SharedString # Who it is.",
+  "src: SharedString # Their photo; empty shows initials.",
+  "level: f32 # Their voice level, 0 to 1.",
+  "live: bool # They are speaking now.",
+  "variant: ActiveSpeakerHighlightVariant # A bracket or ruler frame.",
+]
+variants = ["Bracket # A bracket frame.", "Ruler # A ruler frame."]
+tree = '''
+frame()
+  .tag(Prop::bind(move || SharedString::from(if props.live.get() { copy::AS_SPEAKING } else { copy::AS_QUIET })))
+  .variant(Prop::bind(move || match props.variant.get() { ActiveSpeakerHighlightVariant::Bracket => FrameVariant::Bracket, ActiveSpeakerHighlightVariant::Ruler => FrameVariant::Ruler }))
+  stack().variant(StackVariant::Column)
+    avatar().name(props.name).src(props.src).variant(AvatarVariant::Square).size(Size::Large)
+    label().text(props.name)
+    led_bar().label(copy::AS_LEVEL).readout(copy::AS_READ).segments(10u32).variant(LedBarVariant::Block).size(Size::Small)
+      .value(Prop::bind(move || if props.live.get() { props.level.get() } else { 0.0 }))
+'''
+probe = 'scroll().h(px(1600.0)).child(active_speaker_highlight().name("Ines").live(true).level(0.6))'
+checks = ["shows text:@^AS_SPEAKING"]
+demo = '''
+<ActiveSpeakerHighlight name={sample.people[2]} src={sample.avatar} level={0.7} live={true} />
+<ActiveSpeakerHighlight name={sample.people[3]} level={0.7} live={false} variant="ruler" />
+'''
+
+[[component]]
+number = "1929"
+name = "ScreenShareTile"
+doc = "a screen being shared: the screen in a monitor bezel with a live tag, who presents it, and stop and full-screen keys."
+props = [
+  "name: SharedString # Who is presenting.",
+  "src: SharedString # The shared screen's stream.",
+  "role: u32 # 0 you watch, 1 you present.",
+  "variant: ScreenShareTileVariant # A monitor or bare tile.",
+]
+variants = ["Monitor # A monitor.", "Bare # Bare."]
+events = ["Stop # Sharing was stopped.", "Expand # The tile went full screen."]
+body = '''
+let stop = dynamic(move || if props.role.get() == 1 { button().label(copy::ST_STOP).variant(ButtonVariant::Accent).size(Size::Small).on_press(move || cx.emit(ScreenShareTileEvent::Stop)).into_element() } else { badge().label(copy::ST_VIEWING).variant(BadgeVariant::Outline).size(Size::Small).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  video_frame().src(props.src).timecode(copy::ST_TIME).live(copy::ST_LIVE).paused(copy::ST_PAUSED).play(copy::ST_PLAY).pause(copy::ST_PAUSE)
+    .title(Prop::bind(move || SharedString::from(copy::ST_BY.replace("{name}", &props.name.get()))))
+    .variant(Prop::bind(move || match props.variant.get() { ScreenShareTileVariant::Monitor => VideoFrameVariant::Monitor, ScreenShareTileVariant::Bare => VideoFrameVariant::Bare }))
+  stack().variant(StackVariant::Row)
+    icon().glyph(IconGlyph::Screen).variant(IconVariant::Accent).size(Size::Small)
+    stop
+    icon_button().glyph(IconGlyph::Expand).label(copy::ST_EXPAND).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(ScreenShareTileEvent::Expand))
+'''
+probe = 'scroll().h(px(1600.0)).child(screen_share_tile().name("Theo").on_expand(move || said.set("expand".into())))'
+checks = ["press label:@ST_EXPAND", "shows text:said:expand"]
+demo = '''
+<ScreenShareTile name={sample.people[1]} src={sample.video} role={0} />
+<ScreenShareTile name={sample.me} src={sample.video} role={1} variant="bare" />
+'''
+
+[[component]]
+number = "1930"
+name = "CallParticipants"
+doc = "who is in a call: each person with their microphone state and a mute key, then mute-all and invite keys for the host."
+props = [
+  "names: Vec<SharedString> # The people in the call.",
+  "muted: Vec<u32> # The indexes of the muted people.",
+  "variant: CallParticipantsVariant # Round or square avatars.",
+]
+variants = ["Round # Round avatars.", "Square # Square avatars."]
+events = ["Mute(u32) person # A person was muted.", "MuteAll # Everyone was muted.", "Invite # The invite key was pressed."]
+body = '''
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let i = i as u32;
+  let off = props.muted.with(|m| m.contains(&i));
+  stack().variant(StackVariant::Row)
+    .child(avatar().name(n.clone()).size(Size::Small).variant(match props.variant.get() { CallParticipantsVariant::Round => AvatarVariant::Round, CallParticipantsVariant::Square => AvatarVariant::Square }))
+    .child(text().text(n).variant(TextVariant::Body))
+    .child(icon().glyph(if off { IconGlyph::MicOff } else { IconGlyph::Mic }).label(SharedString::from(if off { copy::CP_MUTED } else { copy::CP_OPEN })).variant(IconVariant::Muted).size(Size::Small))
+    .child(button().label(copy::CP_MUTE).variant(ButtonVariant::Quiet).size(Size::Small).disabled(off).on_press(move || cx.emit(CallParticipantsEvent::Mute(i)))) })).into_element());
+'''
+tree = '''
+panel().variant(PanelVariant::Ruled)
+  .title(Prop::bind(move || SharedString::from(copy::CP_TITLE.replace("{n}", &props.names.with(|n| n.len()).to_string()))))
+  stack().variant(StackVariant::Column)
+    rows
+    stack().variant(StackVariant::Row)
+      button().label(copy::CP_MUTE_ALL).variant(ButtonVariant::Outline).on_press(move || cx.emit(CallParticipantsEvent::MuteAll))
+      button().label(copy::CP_INVITE).variant(ButtonVariant::Primary).on_press(move || cx.emit(CallParticipantsEvent::Invite))
+'''
+probe = 'scroll().h(px(1600.0)).child(call_participants().names(vec!["Theo".into()]).on_mute_all(move || said.set("all".into())))'
+checks = ["press text:@^CP_MUTE_ALL", "shows text:said:all"]
+demo = '''
+<CallParticipants names={sample.people} muted={[1, 3]} />
+<CallParticipants names={sample.people} muted={[]} variant="square" />
+'''
+
+[[component]]
+number = "1931"
+name = "CallQuality"
+doc = "how well a call is carried: signal bars with a verdict, and on request the round trip, packet loss and bitrate."
+props = [
+  "bars: u32 # Signal bars lit, 0 to 4.",
+  "figures: Vec<SharedString> # Round trip, packet loss and bitrate, as shown.",
+  "variant: CallQualityVariant # Signal or ink bars.",
+]
+variants = ["Signal # Signal bars.", "Ink # Ink bars."]
+events = ["Details(bool) open # The figures were shown or hidden."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let open = signal(false);
+let figures = dynamic(move || if open.get() { description_list().title(copy::CQ_FIGURES).terms(split(copy::CQ_TERMS)).details(props.figures.get()).variant(DescriptionListVariant::Cells).into_element() } else { caption().text(copy::CQ_HIDDEN).variant(CaptionVariant::Note).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    signal_bars().label(copy::CQ_LABEL).value(props.bars).total(4u32).labels(split(copy::CQ_WORDS))
+      .variant(Prop::bind(move || match props.variant.get() { CallQualityVariant::Signal => SignalBarsVariant::Signal, CallQualityVariant::Ink => SignalBarsVariant::Ink }))
+    badge().size(Size::Small).variant(BadgeVariant::Outline).label(Prop::bind(move || SharedString::from(copy::CQ_VERDICTS.split(" | ").nth(match props.bars.get() { 0..=1 => 0, 2 => 1, _ => 2 }).unwrap_or_default())))
+  button().variant(ButtonVariant::Link).size(Size::Small)
+    .label(Prop::bind(move || SharedString::from(if open.get() { copy::CQ_HIDE } else { copy::CQ_SHOW })))
+    .on_press(move || { open.update(|o| *o = !*o); cx.emit(CallQualityEvent::Details(open.get_untracked())) })
+  figures
+'''
+probe = 'scroll().h(px(1600.0)).child(call_quality().bars(3).figures(vec!["42 ms".into(), "0.4%".into(), "1.2 Mb/s".into()]).on_details(move |v: &bool| said.set(format!("details {v}").into())))'
+checks = ["press text:@^CQ_SHOW", "shows text:said:details true"]
+demo = '''
+<CallQuality bars={4} figures={sample.call_figures} />
+<CallQuality bars={1} figures={sample.call_figures} variant="ink" />
+'''
+
+[[component]]
+number = "1932"
+name = "VoiceRoom"
+doc = "a live audio room: its topic, the speakers on stage with their status, the listeners counted, and raise-hand and leave keys."
+props = [
+  "topic: SharedString # What the room is about.",
+  "speakers: Vec<SharedString> # Who is on stage.",
+  "statuses: Vec<u32> # Each speaker's status: 0 speaking, 1 away, 2 muted, 3 offline.",
+  "listeners: u32 # How many are listening.",
+  "variant: VoiceRoomVariant # A stage roster or stack.",
+]
+variants = ["Roster # A roster.", "Stack # A stack."]
+events = ["Raise(bool) raised # The hand was raised or lowered.", "Leave # The room was left."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let raised = signal(false);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  badge().label(copy::VR_LIVE).variant(BadgeVariant::Live).size(Size::Small)
+  heading().text(props.topic).variant(HeadingVariant::Title)
+  presence_avatars().label(copy::VR_STAGE).names(props.speakers).statuses(props.statuses).labels(split(copy::VR_WORDS)).max(8u32).size(Size::Large)
+    .variant(Prop::bind(move || match props.variant.get() { VoiceRoomVariant::Roster => PresenceAvatarsVariant::Roster, VoiceRoomVariant::Stack => PresenceAvatarsVariant::Stack }))
+  counter().label(copy::VR_LISTENING).value(props.listeners).places(5u32).variant(CounterVariant::Ink).size(Size::Small)
+  stack().variant(StackVariant::Row)
+    toggle_button().pressed(raised).variant(ToggleButtonVariant::Accent)
+      .label(Prop::bind(move || SharedString::from(if raised.get() { copy::VR_LOWER } else { copy::VR_RAISE })))
+      .on_change(move |v: &bool| { raised.set(*v); cx.emit(VoiceRoomEvent::Raise(*v)) })
+    button().label(copy::VR_LEAVE).variant(ButtonVariant::Outline).on_press(move || cx.emit(VoiceRoomEvent::Leave))
+'''
+probe = 'scroll().h(px(1600.0)).child(voice_room().topic("Synths").speakers(vec!["Ines".into()]).on_leave(move || said.set("leave".into())))'
+checks = ["press text:@^VR_LEAVE", "shows text:said:leave"]
+demo = '''
+<VoiceRoom topic={sample.room_topic} speakers={sample.people} statuses={[0, 2, 1, 0]} listeners={318} />
+<VoiceRoom topic={sample.room_topic} speakers={sample.people} statuses={[2, 0, 0, 3]} listeners={12} variant="stack" />
+'''
+
+[[component]]
+number = "1933"
+name = "HandRaiseQueue"
+doc = "the raised hands waiting, in the order raised: each person's place, name and how long they have waited, an invite-to-speak and a lower key, and lower-all."
+props = [
+  "names: Vec<SharedString> # Who raised a hand, first first.",
+  "waits: Vec<SharedString> # How long each has waited.",
+  "variant: HandRaiseQueueVariant # Primary or accent invite keys.",
+]
+variants = ["Primary # Primary keys.", "Accent # Accent keys."]
+events = ["Invite(u32) person # A person was invited to speak.", "Lower(u32) person # A hand was lowered.", "LowerAll # Every hand was lowered."]
+body = '''
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let i = i as u32;
+  stack().variant(StackVariant::Row)
+    .child(counter().label(n.clone()).value(i + 1).places(2u32).variant(CounterVariant::Cells).size(Size::Small))
+    .child(label().text(n).note(props.waits.with(|w| w.get(i as usize).cloned().unwrap_or_default())))
+    .child(button().label(copy::HQ_INVITE).size(Size::Small).variant(match props.variant.get() { HandRaiseQueueVariant::Primary => ButtonVariant::Primary, HandRaiseQueueVariant::Accent => ButtonVariant::Accent }).on_press(move || cx.emit(HandRaiseQueueEvent::Invite(i))))
+    .child(button().label(copy::HQ_LOWER).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(HandRaiseQueueEvent::Lower(i)))) })).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().variant(HeadingVariant::Section).text(Prop::bind(move || SharedString::from(copy::HQ_TITLE.replace("{n}", &props.names.with(|n| n.len()).to_string()))))
+    button().label(copy::HQ_LOWER_ALL).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(HandRaiseQueueEvent::LowerAll))
+  rows
+'''
+probe = 'scroll().h(px(1600.0)).child(hand_raise_queue().names(vec!["Ola".into()]).waits(vec!["1 min".into()]).on_invite(move |i: &u32| said.set(format!("invite {i}").into())))'
+checks = ["press text:@^HQ_INVITE", "shows text:said:invite 0"]
+demo = '''
+<HandRaiseQueue names={sample.people} waits={sample.waits} />
+<HandRaiseQueue names={sample.people} waits={sample.waits} variant="accent" />
+'''
+
+[[component]]
+number = "1934"
+name = "CallHistory"
+doc = "past calls: all or missed only, each with an in, out or missed mark, the name, when and how long, and a call-back key."
+props = [
+  "names: Vec<SharedString> # Who each call was with.",
+  "kinds: Vec<u32> # Each call's kind: 0 in, 1 out, 2 missed.",
+  "times: Vec<SharedString> # When and how long, as shown.",
+  "variant: CallHistoryVariant # Outline or quiet call-back keys.",
+]
+variants = ["Outline # Outline keys.", "Quiet # Quiet keys."]
+events = ["Call(u32) call # A call back was made."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let missed = signal(0u32);
+let rows = dynamic(move || { let only = missed.get() == 1; stack().variant(StackVariant::Column).children(props.names.get().into_iter().enumerate().filter(move |(i, _)| !only || props.kinds.with(|k| k.get(*i).copied() == Some(2))).map(move |(i, n)| { let i = i as u32;
+  let kind = props.kinds.with(|k| k.get(i as usize).copied().unwrap_or(0)).min(2);
+  stack().variant(StackVariant::Row)
+    .child(icon().glyph([IconGlyph::ArrowRight, IconGlyph::ArrowUpRight, IconGlyph::Alert][kind as usize]).label(SharedString::from(copy::CY_KINDS.split(" | ").nth(kind as usize).unwrap_or_default())).variant(if kind == 2 { IconVariant::Accent } else { IconVariant::Muted }).size(Size::Small))
+    .child(label().text(n).note(props.times.with(|t| t.get(i as usize).cloned().unwrap_or_default())))
+    .child(icon_button().glyph(IconGlyph::Mic).label(copy::CY_CALL).size(Size::Small).variant(match props.variant.get() { CallHistoryVariant::Outline => IconButtonVariant::Outline, CallHistoryVariant::Quiet => IconButtonVariant::Quiet }).on_press(move || cx.emit(CallHistoryEvent::Call(i)))) })).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::CY_SHOW).items(split(copy::CY_FILTERS)).value(missed).size(Size::Small).variant(SegmentedControlVariant::Solid)
+    .on_change(move |i: &u32| missed.set(*i))
+  rows
+'''
+probe = 'scroll().h(px(1600.0)).child(call_history().names(vec!["Mara".into()]).kinds(vec![2]).times(vec!["Tue".into()]).on_call(move |i: &u32| said.set(format!("call {i}").into())))'
+checks = ["press label:@CY_CALL", "shows text:said:call 0"]
+demo = '''
+<CallHistory names={sample.people} kinds={[0, 2, 1, 2]} times={sample.call_times} />
+<CallHistory names={sample.people} kinds={[1, 1, 0, 2]} times={sample.call_times} variant="quiet" />
+'''
+
+[[component]]
+number = "1935"
+name = "Voicemail"
+doc = "voicemail: the messages left, the chosen one on a deck with its waveform, its transcript folded to three lines, and call-back and delete keys."
+props = [
+  "names: Vec<SharedString> # Who left each message.",
+  "times: Vec<SharedString> # When each was left.",
+  "src: SharedString # The chosen message's audio.",
+  "peaks: Vec<f64> # The chosen message's waveform.",
+  "transcript: SharedString # The chosen message's transcript.",
+  "variant: VoicemailVariant # A deck or a strip.",
+]
+variants = ["Deck # A deck.", "Strip # A strip."]
+events = ["Select(u32) message # A message was chosen.", "Call # The call-back key was pressed.", "Delete # The message was deleted."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  list().label(copy::VO_LABEL).items(props.names).descriptions(props.times).empty(copy::VO_EMPTY).variant(ListVariant::Rows).size(Size::Small)
+    .on_select(move |i: &u32| { at.set(*i); cx.emit(VoicemailEvent::Select(*i)) })
+  audio_player().src(props.src).peaks(props.peaks).labels(split(copy::VO_WORDS))
+    .title(Prop::bind(move || props.names.with(|n| n.get(at.get() as usize).cloned().unwrap_or_default())))
+    .source(Prop::bind(move || props.times.with(|t| t.get(at.get() as usize).cloned().unwrap_or_default())))
+    .variant(Prop::bind(move || match props.variant.get() { VoicemailVariant::Deck => AudioPlayerVariant::Deck, VoicemailVariant::Strip => AudioPlayerVariant::Strip }))
+  truncate().text(props.transcript).lines(3u32).more(copy::VO_MORE).less(copy::VO_LESS)
+  stack().variant(StackVariant::Row)
+    button().label(copy::VO_CALL).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(VoicemailEvent::Call))
+    button().label(copy::VO_DELETE).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(VoicemailEvent::Delete))
+'''
+probe = 'scroll().h(px(1600.0)).child(voicemail().names(vec!["Theo".into()]).times(vec!["Mon".into()]).on_delete(move || said.set("delete".into())))'
+checks = ["press text:@^VO_DELETE", "shows text:said:delete"]
+demo = '''
+<Voicemail names={sample.people} times={sample.call_times} src={sample.audio} peaks={sample.voice_peaks} transcript={sample.transcript} />
+<Voicemail names={sample.people} times={sample.call_times} src={sample.audio} peaks={sample.voice_peaks} transcript={sample.transcript} variant="strip" />
+'''
+
+[[component]]
+number = "1936"
+name = "NoiseSuppression"
+doc = "the noise filter on your microphone: a switch, how hard it works, and lamps for the noise taken out."
+props = [
+  "checked: bool # The filter is on.",
+  "level: u32 # 0 low, 1 high, 2 automatic.",
+  "removed: f32 # How much noise it takes out now, 0 to 1.",
+  "variant: NoiseSuppressionVariant # A filled or dot switch.",
+]
+variants = ["Fill # A filled switch.", "Dot # A dot switch."]
+events = ["Change(bool) on # The filter was turned on or off.", "Level(u32) level # How hard it works changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let on = signal(props.checked.get_untracked());
+'''
+tree = '''
+field_set().legend(copy::NS_TITLE).note(copy::NS_NOTE).variant(FieldSetVariant::Rail)
+  stack().variant(StackVariant::Column)
+    switch().label(copy::NS_LABEL).hint(copy::NS_HINT).on(copy::NS_ON).off(copy::NS_OFF).checked(on)
+      .variant(Prop::bind(move || match props.variant.get() { NoiseSuppressionVariant::Fill => SwitchVariant::Fill, NoiseSuppressionVariant::Dot => SwitchVariant::Dot }))
+      .on_change(move |v: &bool| { on.set(*v); cx.emit(NoiseSuppressionEvent::Change(*v)) })
+    radio_group().label(copy::NS_LEVEL).items(split(copy::NS_LEVELS)).value(props.level).disabled(Prop::bind(move || !on.get())).variant(RadioGroupVariant::List).size(Size::Small)
+      .on_change(move |i: &u32| cx.emit(NoiseSuppressionEvent::Level(*i)))
+    led_bar().label(copy::NS_REMOVED).readout(copy::NS_READ).segments(12u32).variant(LedBarVariant::Block).size(Size::Small)
+      .value(Prop::bind(move || if on.get() { props.removed.get() } else { 0.0 }))
+'''
+probe = 'scroll().h(px(1600.0)).child(noise_suppression().checked(false).on_change(move |v: &bool| said.set(format!("filter {v}").into())))'
+checks = ["press label:@NS_LABEL", "shows text:said:filter true"]
+demo = '''
+<NoiseSuppression checked={true} level={2} removed={0.45} />
+<NoiseSuppression checked={false} level={0} removed={0.45} variant="dot" />
+'''
+
+[[component]]
+number = "1937"
+name = "CallMinimized"
+doc = "a call shrunk to a floating window: the other side's picture or avatar, the time, and mute, expand and end keys."
+props = [
+  "name: SharedString # Who the call is with.",
+  "src: SharedString # Their video; empty shows their avatar.",
+  "seconds: u32 # How long the call has run.",
+  "variant: CallMinimizedVariant # Floating or outline keys.",
+]
+variants = ["Floating # Floating keys.", "Outline # Outline keys."]
+events = ["Mute(bool) muted # The microphone was muted or opened.", "Expand # The call was brought back full size.", "End # The call was ended."]
+body = '''
+let muted = signal(false);
+let look = move || match props.variant.get() { CallMinimizedVariant::Floating => IconButtonVariant::Floating, CallMinimizedVariant::Outline => IconButtonVariant::Outline };
+let face = dynamic(move || if props.src.with(|s| s.is_empty()) { avatar().name(props.name.get()).variant(AvatarVariant::Ink).size(Size::Large).into_element() } else { thumbnail().src(props.src.get()).label(props.name.get()).announce(SharedString::from(copy::CX_RETURN.replace("{name}", &props.name.get()))).variant(ThumbnailVariant::Frame)
+  .on_press(move || cx.emit(CallMinimizedEvent::Expand)).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  face
+  code().variant(CodeVariant::Ink).text(Prop::bind(move || { let s = props.seconds.get(); SharedString::from(format!("{:02}:{:02}", s / 60, s % 60)) }))
+  stack().variant(StackVariant::Row)
+    icon_button().size(Size::Small).variant(Prop::bind(look))
+      .glyph(Prop::bind(move || if muted.get() { IconGlyph::MicOff } else { IconGlyph::Mic }))
+      .label(Prop::bind(move || SharedString::from(if muted.get() { copy::CX_UNMUTE } else { copy::CX_MUTE })))
+      .on_press(move || { muted.update(|m| *m = !*m); cx.emit(CallMinimizedEvent::Mute(muted.get_untracked())) })
+    icon_button().glyph(IconGlyph::Maximize).label(copy::CX_EXPAND).size(Size::Small).variant(Prop::bind(look)).on_press(move || cx.emit(CallMinimizedEvent::Expand))
+    icon_button().glyph(IconGlyph::Hangup).label(copy::CX_END).variant(IconButtonVariant::Accent).size(Size::Small).on_press(move || cx.emit(CallMinimizedEvent::End))
+'''
+probe = 'scroll().h(px(1600.0)).child(call_minimized().name("Mara").seconds(61).on_expand(move || said.set("expand".into())))'
+checks = ["press label:@CX_EXPAND", "shows text:said:expand"]
+demo = '''
+<CallMinimized name={sample.people[0]} src="" seconds={61} />
+<CallMinimized name={sample.people[1]} src={sample.video} seconds={1342} variant="outline" />
+'''

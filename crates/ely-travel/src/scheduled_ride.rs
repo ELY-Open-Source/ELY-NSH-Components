@@ -1,4 +1,4 @@
-//! 1744 ScheduledRide: booking a ride for later: the day, the pickup time, a line on how early to book, and a key to schedule it. (compose cb896dfb)
+//! 1744 ScheduledRide: booking a ride for later: the day, the pickup time, a line on how early to book, and a key to schedule it. (compose 0170bce4)
 
 use ely_base::{ButtonVariant, DatePickerVariant, FieldSetVariant, TimePickerVariant, button, date_picker, field_set, time_picker};
 use nsh_core::prelude::*;

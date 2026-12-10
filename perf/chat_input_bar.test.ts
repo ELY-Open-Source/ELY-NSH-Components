@@ -1,0 +1,13 @@
+import { open, test } from "nsh/test";
+import { measure } from "./measure";
+
+test("1857 ChatInputBar: mounts and switches themes", async () => {
+  const app = await open("../App.tsx");
+  await measure(app, "1857 ChatInputBar mount and theme", async () => {
+    for (const theme of ["AMBER", "VOLT", "AMBER", "VOLT"]) {
+      await app.press("1857 CHATINPUTBAR");
+      await app.press(theme);
+      await app.wait(200);
+    }
+  });
+}, 60_000);

@@ -1,4 +1,4 @@
-//! 1773 ParkingZones: where to leave a bike: each zone near the user by the hour as cells darker where more spaces are free, and a line on parking only inside a zone. (compose cb896dfb)
+//! 1773 ParkingZones: where to leave a bike: each zone near the user by the hour as cells darker where more spaces are free, and a line on parking only inside a zone. (compose 0170bce4)
 
 use ely_base::{CalloutVariant, HeatmapVariant, StackVariant, callout, heatmap, stack};
 use nsh_core::prelude::*;

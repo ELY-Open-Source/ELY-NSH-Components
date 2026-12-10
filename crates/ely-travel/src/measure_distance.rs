@@ -1,4 +1,4 @@
-//! 1819 MeasureDistance: measuring on the map: the points dropped in order, the distance and area they make, and keys to undo the last or clear. (compose cb896dfb)
+//! 1819 MeasureDistance: measuring on the map: the points dropped in order, the distance and area they make, and keys to undo the last or clear. (compose 0170bce4)
 
 use ely_base::{ButtonGroupVariant, FrameVariant, KpiStripVariant, ListVariant, Size, StackVariant, button_group, frame, kpi_strip, list, stack};
 use nsh_core::prelude::*;

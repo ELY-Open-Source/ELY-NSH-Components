@@ -1,0 +1,631 @@
+# 社交/IM · 隐私与安全 1938–1956
+
+[[component]]
+number = "1938"
+name = "PrivacySettings"
+doc = "privacy by category: a rail of account, messages and profile beside switch and audience rows, with a reset."
+props = [
+  "values: Vec<u32> # Each row's value: a switch's 1 for on, or the chosen audience.",
+  "variant: PrivacySettingsVariant # A window or plain.",
+]
+variants = ["Window # A window.", "Plain # Plain."]
+events = ["Change(Vec<u32>) values # A row changed; every row's value follows.", "Reset # The settings were reset."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let values = signal(props.values.get_untracked());
+'''
+tree = '''
+preferences_window().labels(split(copy::PY_WORDS)).categories(split(copy::PY_CATEGORIES)).members(vec![0, 1, 1, 2, 2]).rows(split(copy::PY_ROWS)).hints(split(copy::PY_HINTS))
+  .choices(vec![Vec::new(), split(copy::PY_AUDIENCES), split(copy::PY_AUDIENCES), split(copy::PY_AUDIENCES), Vec::new()]).values(values)
+  .variant(Prop::bind(move || match props.variant.get() { PrivacySettingsVariant::Window => PreferencesWindowVariant::Window, PrivacySettingsVariant::Plain => PreferencesWindowVariant::Plain }))
+  .on_change(move |e: &PreferencesWindowEvent| { if let PreferencesWindowEvent::Change(row, v) = e { values.update(|all| { if all.len() < 5 { all.resize(5, 0) } all[*row as usize] = *v }); cx.emit(PrivacySettingsEvent::Change(values.get_untracked())) } })
+  .on_reset(move || cx.emit(PrivacySettingsEvent::Reset))
+'''
+probe = 'scroll().h(px(1600.0)).child(privacy_settings().values(vec![0, 0, 1, 1, 1]).on_reset(move || said.set("reset".into())))'
+checks = ["press text:@^PY_WORDS#1", "shows text:said:reset"]
+demo = '''
+<PrivacySettings values={[1, 1, 0, 1, 1]} />
+<PrivacySettings values={[0, 0, 0, 2, 0]} variant="plain" />
+'''
+
+[[component]]
+number = "1939"
+name = "WhoCanSee"
+doc = "who may see something: public, friends, close friends, only you or chosen people, and the chosen people as tags when it is them."
+props = [
+  "value: u32 # 0 public, 1 friends, 2 close friends, 3 only you, 4 chosen people.",
+  "people: Vec<SharedString> # The chosen people.",
+  "variant: WhoCanSeeVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Change(u32) audience # The audience changed.", "Add(String) person # A person was chosen.", "Remove(u32) person # A person was taken off."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(props.value.get_untracked());
+let chosen = dynamic(move || if at.get() == 4 { tag_input().label(copy::WC_PEOPLE).tags(props.people.get()).add(copy::WC_ADD).placeholder(copy::WC_FIND).remove(copy::WC_REMOVE).variant(TagInputVariant::Outline)
+  .on_add(move |v: &String| cx.emit(WhoCanSeeEvent::Add(v.clone()))).on_remove(move |i: &u32| cx.emit(WhoCanSeeEvent::Remove(*i))).into_element() } else { caption().text(copy::WC_NOTE).variant(CaptionVariant::Note).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  radio_group().label(copy::WC_LABEL).items(split(copy::WC_AUDIENCES)).hints(split(copy::WC_HINTS)).value(at)
+    .variant(Prop::bind(move || match props.variant.get() { WhoCanSeeVariant::List => RadioGroupVariant::List, WhoCanSeeVariant::Card => RadioGroupVariant::Card }))
+    .on_change(move |i: &u32| { at.set(*i); cx.emit(WhoCanSeeEvent::Change(*i)) })
+  chosen
+'''
+probe = 'scroll().h(px(1600.0)).child(who_can_see().on_change(move |i: &u32| said.set(format!("audience {i}").into())))'
+checks = ["press text:@^WC_AUDIENCES#3", "shows text:said:audience 3"]
+demo = '''
+<WhoCanSee value={1} people={[]} />
+<WhoCanSee value={4} people={sample.people} variant="card" />
+'''
+
+[[component]]
+number = "1940"
+name = "DisappearingMessages"
+doc = "messages that delete themselves: a switch, a drum to pick how long they last, and a note of what the timer covers."
+props = [
+  "checked: bool # Messages disappear.",
+  "span: u32 # How long they last: 0 1 hour, 1 1 day, 2 7 days, 3 90 days.",
+  "variant: DisappearingMessagesVariant # A drum or flat picker.",
+]
+variants = ["Drum # A drum.", "Flat # Flat."]
+events = ["Change(bool) on # The timer was turned on or off.", "Span(u32) span # How long they last changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let on = signal(props.checked.get_untracked());
+'''
+tree = '''
+panel().title(copy::DM_TITLE).meta(copy::DM_META).variant(PanelVariant::Inset)
+  stack().variant(StackVariant::Column)
+    power_toggle().label(copy::DM_LABEL).on(copy::DM_ON).off(copy::DM_OFF).checked(on)
+      .on_change(move |v: &bool| { on.set(*v); cx.emit(DisappearingMessagesEvent::Change(*v)) })
+    picker_wheel().label(copy::DM_SPAN).names(split(copy::DM_COLUMN)).columns(vec![split(copy::DM_SPANS)]).values(Prop::bind(move || vec![props.span.get()]))
+      .variant(Prop::bind(move || match props.variant.get() { DisappearingMessagesVariant::Drum => PickerWheelVariant::Drum, DisappearingMessagesVariant::Flat => PickerWheelVariant::Flat }))
+      .on_change(move |e: &PickerWheelEvent| { let PickerWheelEvent::Change(_, v) = e; cx.emit(DisappearingMessagesEvent::Span(*v)) })
+    callout().title(copy::DM_NOTE_TITLE).body(copy::DM_NOTE).variant(CalloutVariant::Note)
+'''
+probe = 'scroll().h(px(1600.0)).child(disappearing_messages().on_change(move |v: &bool| said.set(format!("timer {v}").into())))'
+checks = ["press label:@DM_LABEL", "shows text:said:timer true"]
+demo = '''
+<DisappearingMessages checked={true} span={1} />
+<DisappearingMessages checked={false} span={2} variant="flat" />
+'''
+
+[[component]]
+number = "1941"
+name = "EncryptionBadge"
+doc = "how a chat is protected: a lamp lit for end-to-end, the stamp saying which, and a link to read what it means."
+props = [
+  "kind: u32 # 0 end-to-end encrypted, 1 encrypted in transit only.",
+  "variant: EncryptionBadgeVariant # An ink or outline stamp.",
+  "size: Size # The stamp size.",
+]
+variants = ["Ink # An ink stamp.", "Outline # An outline stamp."]
+events = ["Learn # The read-more link was pressed."]
+tree = '''
+stack().variant(StackVariant::Row)
+  led_indicator().label(copy::EB_LABEL).lit(Prop::bind(move || props.kind.get() == 0)).on(copy::EB_E2E_ON).off(copy::EB_E2E_OFF).variant(LedIndicatorVariant::Signal).size(props.size)
+  badge().size(props.size)
+    .label(Prop::bind(move || SharedString::from(copy::EB_KINDS.split(" | ").nth(props.kind.get().min(1) as usize).unwrap_or_default())))
+    .variant(Prop::bind(move || match props.variant.get() { EncryptionBadgeVariant::Ink => BadgeVariant::Ink, EncryptionBadgeVariant::Outline => BadgeVariant::Outline }))
+  link().text(copy::EB_LEARN).href(copy::EB_URL).variant(LinkVariant::Inline).on_press(move || cx.emit(EncryptionBadgeEvent::Learn))
+'''
+probe = 'scroll().h(px(1600.0)).child(encryption_badge().on_learn(move || said.set("learn".into())))'
+checks = ["press text:@EB_LEARN", "shows text:said:learn"]
+demo = '''
+<EncryptionBadge kind={0} />
+<EncryptionBadge kind={1} variant="outline" size="large" />
+'''
+
+[[component]]
+number = "1942"
+name = "SafetyNumber"
+doc = "the safety number two people compare: a code to scan, the sixty digits in twelve groups of five, a verified switch and a scan key."
+props = [
+  "name: SharedString # Who the number is shared with.",
+  "number: SharedString # The sixty digits.",
+  "verified: bool # It has been checked.",
+  "variant: SafetyNumberVariant # An ink or accent code.",
+]
+variants = ["Ink # An ink code.", "Accent # An accent code."]
+events = ["Verify(bool) verified # It was marked checked or not.", "Scan # The scan key was pressed."]
+body = '''
+let groups = dynamic(move || stack().variant(StackVariant::Grid).columns(4u16).children(props.number.with(|n| n.chars().filter(|c| c.is_ascii_digit()).collect::<Vec<_>>().chunks(5).map(|g| g.iter().collect::<String>()).collect::<Vec<_>>()).into_iter().map(|g| code().text(SharedString::from(g)).variant(CodeVariant::Ink))).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  caption().variant(CaptionVariant::Figure).text(Prop::bind(move || SharedString::from(copy::SN_WITH.replace("{name}", &props.name.get()))))
+  qr_code().value(props.number).label(copy::SN_SAY).caption(copy::SN_SCAN_HINT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { SafetyNumberVariant::Ink => QrCodeVariant::Ink, SafetyNumberVariant::Accent => QrCodeVariant::Accent }))
+  groups
+  switch().label(copy::SN_VERIFIED).hint(copy::SN_VERIFIED_HINT).on(copy::SN_YES).off(copy::SN_NO).checked(props.verified).variant(SwitchVariant::Fill)
+    .on_change(move |v: &bool| cx.emit(SafetyNumberEvent::Verify(*v)))
+  button().label(copy::SN_SCAN).variant(ButtonVariant::Outline).on_press(move || cx.emit(SafetyNumberEvent::Scan))
+'''
+probe = 'scroll().h(px(1600.0)).child(safety_number().name("Theo").number("12345 67890 11111 22222").on_scan(move || said.set("scan".into())))'
+checks = ["shows text:67890", "press text:@^SN_SCAN", "shows text:said:scan"]
+demo = '''
+<SafetyNumber name={sample.people[1]} number={sample.safety_number} verified={false} />
+<SafetyNumber name={sample.people[2]} number={sample.safety_number} verified={true} variant="accent" />
+'''
+
+[[component]]
+number = "1943"
+name = "ReportUserFlow"
+doc = "reporting a person in steps: why, what happened, whether to block them too, then send; the step track above and back and next below."
+props = [
+  "name: SharedString # Who is reported.",
+  "variant: ReportUserFlowVariant # Stops or numbered steps.",
+]
+variants = ["Stops # Stops.", "Numbered # Numbered steps."]
+events = ["Submit(u32) reason # The report was sent with its reason.", "Block(bool) block # Blocking was chosen or not."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let step = signal(0u32);
+let reason = signal(0u32);
+let fields = dynamic(move || match step.get() {
+  0 => radio_group().label(SharedString::from(copy::RF_WHY.replace("{name}", &props.name.get()))).items(split(copy::RF_REASONS)).value(reason.get()).variant(RadioGroupVariant::List).on_change(move |i: &u32| reason.set(*i)).into_element(),
+  1 => text_area().label(copy::RF_WHAT).placeholder(copy::RF_WHAT_HINT).max(500u32).variant(TextAreaVariant::Grow).into_element(),
+  _ => checkbox().label(SharedString::from(copy::RF_BLOCK.replace("{name}", &props.name.get()))).hint(copy::RF_BLOCK_HINT).on_change(move |v: &bool| cx.emit(ReportUserFlowEvent::Block(*v))).into_element() });
+'''
+tree = '''
+form_wizard().steps(split(copy::RF_STEPS)).value(step).next(copy::RF_NEXT).back(copy::RF_BACK).finish(copy::RF_SEND).step_label(copy::RF_STEP)
+  .variant(Prop::bind(move || match props.variant.get() { ReportUserFlowVariant::Stops => FormWizardVariant::Stops, ReportUserFlowVariant::Numbered => FormWizardVariant::Numbered }))
+  .on_change(move |i: &u32| step.set(*i))
+  .on_finish(move || cx.emit(ReportUserFlowEvent::Submit(reason.get_untracked())))
+  fields
+'''
+probe = 'scroll().h(px(1600.0)).child(report_user_flow().name("spammer42").on_submit(move |i: &u32| said.set(format!("report {i}").into())))'
+checks = ["press text:@^RF_REASONS#2", "press text:@^RF_NEXT", "press text:@^RF_NEXT", "press text:@^RF_SEND", "shows text:said:report 2"]
+demo = '''
+<ReportUserFlow name={sample.blocked[0]} />
+<ReportUserFlow name={sample.people[3]} variant="numbered" />
+'''
+
+[[component]]
+number = "1944"
+name = "BlockConfirm"
+doc = "the question before blocking: what blocking does, a box to report them too, and cancel and block keys."
+props = [
+  "open: bool # Shown while true.",
+  "name: SharedString # Who would be blocked.",
+  "variant: BlockConfirmVariant # An outline or destructive dialog.",
+]
+variants = ["Destructive # A destructive dialog.", "Outline # An outline dialog."]
+events = ["Block(bool) report # They were blocked; true when reported too.", "Cancel # The question was dismissed."]
+body = '''
+let report = signal(false);
+'''
+tree = '''
+dialog().open(props.open).size(Size::Small)
+  .title(Prop::bind(move || SharedString::from(copy::BK_TITLE.replace("{name}", &props.name.get()))))
+  .variant(Prop::bind(move || match props.variant.get() { BlockConfirmVariant::Destructive => DialogVariant::Destructive, BlockConfirmVariant::Outline => DialogVariant::Outline }))
+  .on_close(move || cx.emit(BlockConfirmEvent::Cancel))
+  stack().variant(StackVariant::Column)
+    text().text(copy::BK_BODY).variant(TextVariant::Body)
+    checkbox().label(copy::BK_REPORT).checked(report).on_change(move |v: &bool| report.set(*v))
+    stack().variant(StackVariant::Row)
+      button().label(copy::BK_CANCEL).variant(ButtonVariant::Quiet).on_press(move || cx.emit(BlockConfirmEvent::Cancel))
+      button().label(copy::BK_BLOCK).variant(ButtonVariant::Accent).on_press(move || cx.emit(BlockConfirmEvent::Block(report.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(block_confirm().open(true).name("spammer42").on_block(move |v: &bool| said.set(format!("block {v}").into())))'
+checks = ["press text:@^BK_BLOCK", "shows text:said:block false"]
+demo = '''
+const open = signal(false);
+return (<View class="gap-4"><Button label={sample.block_open} onPress={() => open.set(true)} /> <BlockConfirm open={open()} name={sample.blocked[0]} onCancel={() => open.set(false)} onBlock={() => open.set(false)} /></View>);
+'''
+
+[[component]]
+number = "1945"
+name = "MuteOptions"
+doc = "quieting a chat: for how long, what to quiet among messages, calls and mentions, and the mute key."
+props = [
+  "name: SharedString # The chat being quieted.",
+  "variant: MuteOptionsVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Mute(u32) span # The chat was muted: 0 8 hours, 1 1 week, 2 always.", "Kinds(Vec<String>) kinds # What to quiet changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let span = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().variant(HeadingVariant::Section).text(Prop::bind(move || SharedString::from(copy::MO_TITLE.replace("{name}", &props.name.get()))))
+  radio_group().label(copy::MO_SPAN).items(split(copy::MO_SPANS)).value(span).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { MuteOptionsVariant::List => RadioGroupVariant::List, MuteOptionsVariant::Card => RadioGroupVariant::Card }))
+    .on_change(move |i: &u32| span.set(*i))
+  checkbox_group().label(copy::MO_WHAT).items(split(copy::MO_KINDS)).value(split(copy::MO_KINDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { MuteOptionsVariant::List => CheckboxGroupVariant::List, MuteOptionsVariant::Card => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| cx.emit(MuteOptionsEvent::Kinds(v.clone())))
+  button().label(copy::MO_MUTE).variant(ButtonVariant::Primary).on_press(move || cx.emit(MuteOptionsEvent::Mute(span.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(mute_options().name("Climbing club").on_mute(move |i: &u32| said.set(format!("mute {i}").into())))'
+checks = ["press text:@^MO_SPANS#1", "press text:@^MO_MUTE", "shows text:said:mute 1"]
+demo = '''
+<MuteOptions name={sample.group_name} />
+<MuteOptions name={sample.chat_names[0]} variant="card" />
+'''
+
+[[component]]
+number = "1946"
+name = "ContentFilter"
+doc = "what to keep out of view: muted words as tags, topics to hide as chips, and how strict the filter is in steps."
+props = [
+  "words: Vec<SharedString> # The muted words.",
+  "topics: Vec<SharedString> # The topics that can be hidden.",
+  "strict: f64 # How strict the filter is, 0 to 2.",
+  "variant: ContentFilterVariant # Outline or accent chips.",
+]
+variants = ["Outline # Outline chips.", "Accent # Accent chips."]
+events = ["Add(String) word # A word was muted.", "Remove(u32) word # A word was unmuted.", "Topics(Vec<String>) topics # The hidden topics changed.", "Strict(f64) strict # The strictness changed."]
+body = '''
+let hidden = signal(Vec::<String>::new());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  tag_input().label(copy::CO_WORDS).tags(props.words).add(copy::CO_ADD).placeholder(copy::CO_HINT).remove(copy::CO_REMOVE).variant(TagInputVariant::Ink)
+    .on_add(move |v: &String| cx.emit(ContentFilterEvent::Add(v.clone())))
+    .on_remove(move |i: &u32| cx.emit(ContentFilterEvent::Remove(*i)))
+  chip_select().label(copy::CO_TOPICS).items(props.topics).value(Prop::bind(move || hidden.get().into_iter().map(SharedString::from).collect::<Vec<_>>()))
+    .variant(Prop::bind(move || match props.variant.get() { ContentFilterVariant::Outline => ChipSelectVariant::Outline, ContentFilterVariant::Accent => ChipSelectVariant::Accent }))
+    .on_change(move |v: &Vec<String>| { hidden.set(v.clone()); cx.emit(ContentFilterEvent::Topics(v.clone())) })
+  slider().label(copy::CO_STRICT).format(copy::CO_LEVELS).value(Prop::bind(move || vec![props.strict.get()])).range(NumberRange::new(0.0, 2.0, 1.0)).variant(SliderVariant::Steps)
+    .on_change(move |v: &Vec<f64>| cx.emit(ContentFilterEvent::Strict(v.first().copied().unwrap_or(0.0))))
+'''
+probe = 'scroll().h(px(1600.0)).child(content_filter().topics(vec!["Politics".into(), "Sport".into()]).on_topics(move |v: &Vec<String>| said.set(format!("hide {}", v.join(",")).into())))'
+checks = ["press text:SPORT", "shows text:said:hide Sport"]
+demo = '''
+<ContentFilter words={sample.muted_words} topics={sample.filter_topics} strict={1} />
+<ContentFilter words={[]} topics={sample.filter_topics} strict={2} variant="accent" />
+'''
+
+[[component]]
+number = "1947"
+name = "SensitiveMediaBlur"
+doc = "a picture that may upset, laid under a hatched veil with why it is hidden and a view key; a switch shows such pictures always."
+props = [
+  "src: SharedString # The picture.",
+  "reason: SharedString # Why it is hidden.",
+  "variant: SensitiveMediaBlurVariant # A hatched or dim veil.",
+]
+variants = ["Hatch # A hatched veil.", "Dim # A dim veil."]
+events = ["View # The picture was shown.", "Always(bool) always # Such pictures are shown always or not."]
+body = '''
+let veiled = signal(true);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  overlay().open(veiled).message(copy::BL_TITLE).detail(props.reason).dismiss(copy::BL_VIEW)
+    .variant(Prop::bind(move || match props.variant.get() { SensitiveMediaBlurVariant::Hatch => OverlayVariant::Hatch, SensitiveMediaBlurVariant::Dim => OverlayVariant::Dim }))
+    .on_dismiss(move || { veiled.set(false); cx.emit(SensitiveMediaBlurEvent::View) })
+    aspect_ratio().ratio(1.5).label(copy::BL_LABEL).variant(AspectRatioVariant::Frame)
+      image().src(props.src).alt(copy::BL_ALT).fallback(copy::BL_MISSING).ratio(1.5).variant(ImageVariant::Bleed)
+  stack().variant(StackVariant::Row)
+    icon().glyph(IconGlyph::EyeOff).variant(IconVariant::Muted).size(Size::Small)
+    switch().label(copy::BL_ALWAYS).on(copy::BL_ON).off(copy::BL_OFF).variant(SwitchVariant::Dot).size(Size::Small)
+      .on_change(move |v: &bool| { if *v { veiled.set(false) } cx.emit(SensitiveMediaBlurEvent::Always(*v)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(sensitive_media_blur().reason("Graphic content").on_view(move || said.set("view".into())))'
+checks = ["press text:@^BL_VIEW", "shows text:said:view"]
+demo = '''
+<SensitiveMediaBlur src={sample.photo} reason={sample.warning_reason} />
+<SensitiveMediaBlur src={sample.photo} reason={sample.warning_reason} variant="dim" />
+'''
+
+[[component]]
+number = "1948"
+name = "ScreenTimeLimit"
+doc = "time spent in the app: the last week's minutes as bars, today's share of the limit on a ring, the daily limit, and a reminder switch."
+props = [
+  "minutes: Vec<f64> # Minutes used each day, Monday first.",
+  "today: f64 # Minutes used today.",
+  "limit: f64 # The daily limit in minutes.",
+  "variant: ScreenTimeLimitVariant # Ticked or segmented ring.",
+]
+variants = ["Ticks # A ticked ring.", "Segments # A segmented ring."]
+events = ["Limit(f64) minutes # The daily limit changed.", "Remind(bool) on # Reminders were turned on or off."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let limit = signal(props.limit.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  bar_chart().label(copy::TL_WEEK).series(split(copy::TL_SERIES)).categories(split(copy::TL_DAYS)).unit(copy::TL_UNIT).variant(BarChartVariant::Grouped)
+    .values(Prop::bind(move || vec![props.minutes.get()]))
+  stack().variant(StackVariant::Row)
+    progress_ring().label(copy::TL_TODAY).format(copy::TL_SHARE)
+      .value(Prop::bind(move || (props.today.get() / limit.get().max(1.0)).clamp(0.0, 1.0)))
+      .variant(Prop::bind(move || match props.variant.get() { ScreenTimeLimitVariant::Ticks => ProgressRingVariant::Ticks, ScreenTimeLimitVariant::Segments => ProgressRingVariant::Segments }))
+    number_field().label(copy::TL_LIMIT).value(limit).range(NumberRange::new(15.0, 600.0, 15.0)).units(split(copy::TL_UNITS)).variant(NumberFieldVariant::Stepper)
+      .on_change(move |v: &f64| { limit.set(*v); cx.emit(ScreenTimeLimitEvent::Limit(*v)) })
+  switch().label(copy::TL_REMIND).hint(copy::TL_REMIND_HINT).on(copy::TL_ON).off(copy::TL_OFF).checked(true).variant(SwitchVariant::Fill)
+    .on_change(move |v: &bool| cx.emit(ScreenTimeLimitEvent::Remind(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(screen_time_limit().today(30.0).limit(60.0).on_remind(move |v: &bool| said.set(format!("remind {v}").into())))'
+checks = ["press label:@TL_REMIND", "shows text:said:remind false"]
+demo = '''
+<ScreenTimeLimit minutes={[42, 65, 38, 90, 71, 120, 55]} today={48} limit={60} />
+<ScreenTimeLimit minutes={[12, 8, 20, 15, 9, 30, 11]} today={11} limit={30} variant="segments" />
+'''
+
+[[component]]
+number = "1949"
+name = "DataDownload"
+doc = "a copy of your data: what to include, the file format, the request key, then the file being prepared and a download key once it is ready."
+props = [
+  "state: u32 # 0 not asked, 1 being prepared, 2 ready.",
+  "progress: f64 # How far it is prepared, 0 to 1.",
+  "variant: DataDownloadVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Request(Vec<String>) parts # A copy was asked for, of these parts.", "Download # The ready copy was downloaded."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let parts = signal(copy::DD_PARTS.split(" | ").map(String::from).collect::<Vec<_>>());
+let stage = dynamic(move || match props.state.get() {
+  0 => button().label(copy::DD_REQUEST).variant(ButtonVariant::Primary).on_press(move || cx.emit(DataDownloadEvent::Request(parts.get_untracked()))).into_element(),
+  1 => progress_bar().label(copy::DD_PREPARING).value(props.progress.get()).format(copy::DD_SHARE).variant(ProgressBarVariant::Scan).into_element(),
+  _ => button().label(copy::DD_DOWNLOAD).variant(ButtonVariant::Accent).on_press(move || cx.emit(DataDownloadEvent::Download)).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  checkbox_group().label(copy::DD_WHAT).items(split(copy::DD_PARTS)).value(Prop::bind(move || parts.get().into_iter().map(SharedString::from).collect::<Vec<_>>()))
+    .variant(Prop::bind(move || match props.variant.get() { DataDownloadVariant::List => CheckboxGroupVariant::List, DataDownloadVariant::Card => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| parts.set(v.clone()))
+  segmented_control().label(copy::DD_FORMAT).items(split(copy::DD_FORMATS)).value(0u32).size(Size::Small).variant(SegmentedControlVariant::Outline)
+  stage
+  caption().text(copy::DD_NOTE).variant(CaptionVariant::Note)
+'''
+probe = 'scroll().h(px(1600.0)).child(data_download().state(2).on_download(move || said.set("download".into())))'
+checks = ["press text:@^DD_DOWNLOAD", "shows text:said:download"]
+demo = '''
+<DataDownload state={0} progress={0} />
+<DataDownload state={1} progress={0.35} variant="card" />
+'''
+
+[[component]]
+number = "1950"
+name = "LinkedAccounts"
+doc = "other accounts tied to this one: each service with the account linked or a connect key, and a disconnect key that asks first."
+props = [
+  "services: Vec<SharedString> # The services.",
+  "handles: Vec<SharedString> # Each service's linked account; empty when not linked.",
+  "variant: LinkedAccountsVariant # Ruled or ink panel.",
+]
+variants = ["Ruled # A ruled panel.", "Ink # An ink panel."]
+events = ["Connect(u32) service # A service was linked.", "Disconnect(u32) service # A service was unlinked."]
+body = '''
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.services.get().into_iter().enumerate().map(move |(i, s)| { let i = i as u32;
+  let handle = props.handles.with(|h| h.get(i as usize).cloned().unwrap_or_default());
+  stack().variant(StackVariant::Row)
+    .child(logo().mark(SharedString::from(s.chars().take(2).collect::<String>().to_uppercase())).label(s.clone()).variant(LogoVariant::Stamp).size(Size::Small))
+    .child(label().text(s.clone()).note(if handle.is_empty() { SharedString::from(copy::LA_NOT_LINKED) } else { handle.clone() }))
+    .child(if handle.is_empty() { button().label(copy::LA_CONNECT).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(LinkedAccountsEvent::Connect(i))).into_element() } else {
+      inline_confirm().action(copy::LA_DISCONNECT).prompt(SharedString::from(copy::LA_ASK.replace("{service}", &s))).confirm(copy::LA_YES).cancel(copy::LA_CANCEL).done(copy::LA_DONE).variant(InlineConfirmVariant::Plain).size(Size::Small)
+        .on_confirm(move || cx.emit(LinkedAccountsEvent::Disconnect(i))).into_element() }) })).into_element());
+'''
+tree = '''
+panel().title(copy::LA_TITLE).meta(copy::LA_META)
+  .variant(Prop::bind(move || match props.variant.get() { LinkedAccountsVariant::Ruled => PanelVariant::Ruled, LinkedAccountsVariant::Ink => PanelVariant::Ink }))
+  rows
+'''
+probe = 'scroll().h(px(1600.0)).child(linked_accounts().services(vec!["Mail".into()]).handles(vec!["".into()]).on_connect(move |i: &u32| said.set(format!("connect {i}").into())))'
+checks = ["press text:@^LA_CONNECT", "shows text:said:connect 0"]
+demo = '''
+<LinkedAccounts services={sample.services} handles={sample.service_handles} />
+<LinkedAccounts services={sample.services} handles={["", "", ""]} variant="ink" />
+'''
+
+[[component]]
+number = "1951"
+name = "ContactSync"
+doc = "your address book in the app: a sync switch, when it last ran, how many contacts are here, a sync-now key and a remove that asks first."
+props = [
+  "checked: bool # Contacts sync.",
+  "last: f64 # When it last ran, in milliseconds since the Unix epoch.",
+  "figures: Vec<SharedString> # Contacts uploaded and contacts found here.",
+  "variant: ContactSyncVariant # A strip or ink figures.",
+]
+variants = ["Strip # Figures on a strip.", "Ink # Figures in ink."]
+events = ["Change(bool) on # Syncing was turned on or off.", "Sync # A sync was run.", "Remove # The uploaded contacts were removed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  switch().label(copy::CS_LABEL).hint(copy::CS_HINT).on(copy::CS_ON).off(copy::CS_OFF).checked(props.checked).variant(SwitchVariant::Fill)
+    .on_change(move |v: &bool| cx.emit(ContactSyncEvent::Change(*v)))
+  stack().variant(StackVariant::Row)
+    caption().text(copy::CS_LAST).variant(CaptionVariant::Note)
+    relative_time().time(props.last).label(copy::CS_LAST).units(split(copy::CS_UNITS)).variant(RelativeTimeVariant::Inline)
+  kpi_strip().label(copy::CS_FIGURES).items(split(copy::CS_ITEMS)).values(props.figures)
+    .variant(Prop::bind(move || match props.variant.get() { ContactSyncVariant::Strip => KpiStripVariant::Strip, ContactSyncVariant::Ink => KpiStripVariant::Ink }))
+  stack().variant(StackVariant::Row)
+    button().label(copy::CS_SYNC).variant(ButtonVariant::Outline).on_press(move || cx.emit(ContactSyncEvent::Sync))
+    inline_confirm().action(copy::CS_REMOVE).prompt(copy::CS_ASK).confirm(copy::CS_YES).cancel(copy::CS_CANCEL).done(copy::CS_DONE).variant(InlineConfirmVariant::Danger)
+      .on_confirm(move || cx.emit(ContactSyncEvent::Remove))
+'''
+probe = 'scroll().h(px(1600.0)).child(contact_sync().checked(true).on_sync(move || said.set("sync".into())))'
+checks = ["press text:@^CS_SYNC", "shows text:said:sync"]
+demo = '''
+<ContactSync checked={true} last={Date.now() - 3600000} figures={["412", "38"]} />
+<ContactSync checked={false} last={Date.now() - 86400000 * 9} figures={["0", "0"]} variant="ink" />
+'''
+
+[[component]]
+number = "1952"
+name = "LocationSharingSettings"
+doc = "when the app may know where you are, whether it is exact, and the people you share a live location with until a set time, each with a stop key."
+props = [
+  "mode: u32 # 0 never, 1 while using the app, 2 always.",
+  "people: Vec<SharedString> # Who sees your live location.",
+  "until: Vec<SharedString> # Until when each sees it.",
+  "variant: LocationSharingSettingsVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Mode(u32) mode # When the app may know changed.", "Precise(bool) precise # Exact location was turned on or off.", "Stop(u32) person # Sharing with a person stopped."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let shares = dynamic(move || if props.people.with(|p| p.is_empty()) { caption().text(copy::LS_NOBODY).variant(CaptionVariant::Note).into_element() } else {
+  stack().variant(StackVariant::Column).children(props.people.get().into_iter().enumerate().map(move |(i, n)| stack().variant(StackVariant::Row)
+    .child(avatar().name(n.clone()).variant(AvatarVariant::Round).size(Size::Small))
+    .child(label().text(n).note(SharedString::from(copy::LS_UNTIL.replace("{time}", &props.until.with(|u| u.get(i).cloned().unwrap_or_default())))))
+    .child(button().label(copy::LS_STOP).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(LocationSharingSettingsEvent::Stop(i as u32)))))).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  radio_group().label(copy::LS_MODE).items(split(copy::LS_MODES)).hints(split(copy::LS_MODE_HINTS)).value(props.mode)
+    .variant(Prop::bind(move || match props.variant.get() { LocationSharingSettingsVariant::List => RadioGroupVariant::List, LocationSharingSettingsVariant::Card => RadioGroupVariant::Card }))
+    .on_change(move |i: &u32| cx.emit(LocationSharingSettingsEvent::Mode(*i)))
+  switch().label(copy::LS_PRECISE).hint(copy::LS_PRECISE_HINT).on(copy::LS_ON).off(copy::LS_OFF).checked(true).variant(SwitchVariant::Dot)
+    .on_change(move |v: &bool| cx.emit(LocationSharingSettingsEvent::Precise(*v)))
+  heading().text(copy::LS_LIVE).variant(HeadingVariant::Section)
+  shares
+'''
+probe = 'scroll().h(px(1600.0)).child(location_sharing_settings().people(vec!["Theo".into()]).until(vec!["18:00".into()]).on_stop(move |i: &u32| said.set(format!("stop {i}").into())))'
+checks = ["press text:@^LS_STOP", "shows text:said:stop 0"]
+demo = '''
+<LocationSharingSettings mode={1} people={sample.people} until={sample.share_until} />
+<LocationSharingSettings mode={0} people={[]} until={[]} variant="card" />
+'''
+
+[[component]]
+number = "1953"
+name = "ReadReceiptToggle"
+doc = "whether others see that you have read their messages: a switch over a sample of two messages showing the ticks it gives, and what you give up."
+props = [
+  "checked: bool # Read receipts are sent.",
+  "variant: ReadReceiptToggleVariant # A filled or dot switch.",
+]
+variants = ["Fill # A filled switch.", "Dot # A dot switch."]
+events = ["Change(bool) on # Read receipts were turned on or off."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let on = signal(props.checked.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  switch().label(copy::RT_LABEL).on(copy::RT_ON).off(copy::RT_OFF).checked(on)
+    .variant(Prop::bind(move || match props.variant.get() { ReadReceiptToggleVariant::Fill => SwitchVariant::Fill, ReadReceiptToggleVariant::Dot => SwitchVariant::Dot }))
+    .on_change(move |v: &bool| { on.set(*v); cx.emit(ReadReceiptToggleEvent::Change(*v)) })
+  message_bubble().text(copy::RT_SAMPLE_IN).author(copy::RT_SAMPLE_WHO).variant(MessageBubbleVariant::Incoming).size(Size::Small)
+  message_bubble().text(copy::RT_SAMPLE_OUT).statuses(split(copy::RT_STATUSES)).status(Prop::bind(move || if on.get() { 3 } else { 2 })).variant(MessageBubbleVariant::Outgoing).size(Size::Small)
+  caption().text(copy::RT_NOTE).variant(CaptionVariant::Note)
+'''
+probe = 'scroll().h(px(1600.0)).child(read_receipt_toggle().checked(true).on_change(move |v: &bool| said.set(format!("receipts {v}").into())))'
+checks = ["press label:@RT_LABEL", "shows text:said:receipts false"]
+demo = '''
+<ReadReceiptToggle checked={true} />
+<ReadReceiptToggle checked={false} variant="dot" />
+'''
+
+[[component]]
+number = "1954"
+name = "OnlineStatusToggle"
+doc = "whether others see you online: a switch, who may see it, and a preview of the lamp and last-seen line they get."
+props = [
+  "checked: bool # Your online status is shown.",
+  "audience: u32 # 0 everyone, 1 contacts, 2 nobody.",
+  "variant: OnlineStatusToggleVariant # Outline or solid segments.",
+]
+variants = ["Outline # Outline segments.", "Solid # Solid segments."]
+events = ["Change(bool) on # The status was shown or hidden.", "Audience(u32) audience # Who may see it changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let on = signal(props.checked.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  power_toggle().label(copy::OS_LABEL).on(copy::OS_ON).off(copy::OS_OFF).checked(on)
+    .on_change(move |v: &bool| { on.set(*v); cx.emit(OnlineStatusToggleEvent::Change(*v)) })
+  segmented_control().label(copy::OS_WHO).items(split(copy::OS_AUDIENCES)).value(props.audience).disabled(Prop::bind(move || !on.get())).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { OnlineStatusToggleVariant::Outline => SegmentedControlVariant::Outline, OnlineStatusToggleVariant::Solid => SegmentedControlVariant::Solid }))
+    .on_change(move |i: &u32| cx.emit(OnlineStatusToggleEvent::Audience(*i)))
+  stack().variant(StackVariant::Row)
+    caption().text(copy::OS_PREVIEW).variant(CaptionVariant::Figure)
+    status_dot().size(Size::Small)
+      .label(Prop::bind(move || SharedString::from(if on.get() { copy::OS_ONLINE } else { copy::OS_HIDDEN })))
+      .variant(Prop::bind(move || if on.get() { StatusDotVariant::Online } else { StatusDotVariant::Offline }))
+'''
+probe = 'scroll().h(px(1600.0)).child(online_status_toggle().checked(true).on_audience(move |i: &u32| said.set(format!("who {i}").into())))'
+checks = ["press text:@^OS_AUDIENCES#2", "shows text:said:who 2"]
+demo = '''
+<OnlineStatusToggle checked={true} audience={1} />
+<OnlineStatusToggle checked={false} audience={0} variant="solid" />
+'''
+
+[[component]]
+number = "1955"
+name = "TwoStepVerify"
+doc = "turning on two-step sign-in: the method, the code to scan with its key written out, the six digits to confirm, then the backup codes."
+props = [
+  "secret: SharedString # The key the authenticator app is set up with.",
+  "codes: Vec<SharedString> # The backup codes.",
+  "invalid: bool # The digits entered were wrong.",
+  "variant: TwoStepVerifyVariant # Code or pin digits.",
+]
+variants = ["Code # Code digits.", "Pin # Pin digits."]
+events = ["Method(u32) method # The method changed: 0 authenticator app, 1 text message, 2 security key.", "Verify(String) code # Digits were entered to confirm."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let step = signal(0u32);
+let fields = dynamic(move || match step.get() {
+  0 => radio_group().label(copy::TS_METHOD).items(split(copy::TS_METHODS)).hints(split(copy::TS_METHOD_HINTS)).value(0u32).variant(RadioGroupVariant::Card).on_change(move |i: &u32| cx.emit(TwoStepVerifyEvent::Method(*i))).into_element(),
+  1 => stack().variant(StackVariant::Column)
+    .child(qr_code().value(props.secret.get()).label(copy::TS_QR).caption(copy::TS_QR_HINT).variant(QrCodeVariant::Ink))
+    .child(code().text(props.secret.get()).variant(CodeVariant::Ink))
+    .child(otp_input().label(copy::TS_ENTER).length(6u32).invalid(props.invalid.get())
+      .variant(match props.variant.get() { TwoStepVerifyVariant::Code => OtpInputVariant::Code, TwoStepVerifyVariant::Pin => OtpInputVariant::Pin })
+      .on_complete(move |v: &String| cx.emit(TwoStepVerifyEvent::Verify(v.clone())))).into_element(),
+  _ => code_block().title(copy::TS_BACKUP).copy(copy::TS_COPY).code(props.codes.with(|c| SharedString::from(c.join("\n")))).variant(CodeBlockVariant::Panel).into_element() });
+'''
+tree = '''
+form_wizard().steps(split(copy::TS_STEPS)).value(step).next(copy::TS_NEXT).back(copy::TS_BACK).finish(copy::TS_DONE).step_label(copy::TS_STEP).variant(FormWizardVariant::Numbered)
+  .on_change(move |i: &u32| step.set(*i))
+  fields
+'''
+probe = 'scroll().h(px(1600.0)).child(two_step_verify().secret("JBSWY3DPEHPK3PXP").on_method(move |i: &u32| said.set(format!("method {i}").into())))'
+checks = ["press text:@^TS_METHODS#1", "shows text:said:method 1"]
+demo = '''
+<TwoStepVerify secret={sample.totp_secret} codes={sample.backup_codes} invalid={false} />
+<TwoStepVerify secret={sample.totp_secret} codes={sample.backup_codes} invalid={true} variant="pin" />
+'''
+
+[[component]]
+number = "1956"
+name = "ActiveSessions"
+doc = "where you are signed in: each device with its place and last use, this one stamped, a sign-out key for each and a held key that signs out all the others."
+props = [
+  "devices: Vec<SharedString> # The devices signed in.",
+  "places: Vec<SharedString> # Where each is.",
+  "times: Vec<SharedString> # When each was last used.",
+  "current: u32 # This device's index.",
+  "variant: ActiveSessionsVariant # A ledger or striped table.",
+]
+variants = ["Ledger # A ledger.", "Striped # Stripes."]
+events = ["SignOut(u32) device # A device was signed out.", "SignOutAll # Every other device was signed out."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let chosen = signal(None::<u32>);
+let act = dynamic(move || match chosen.get() {
+  Some(i) if i != props.current.get() => button().label(SharedString::from(copy::AX_OUT.replace("{device}", &props.devices.with(|d| d.get(i as usize).cloned().unwrap_or_default())))).variant(ButtonVariant::Outline).size(Size::Small)
+    .on_press(move || { chosen.set(None); cx.emit(ActiveSessionsEvent::SignOut(i)) }).into_element(),
+  Some(_) => badge().label(copy::AX_THIS).variant(BadgeVariant::Accent).size(Size::Small).into_element(),
+  None => caption().text(copy::AX_PICK).variant(CaptionVariant::Note).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  data_table().label(copy::AX_LABEL).columns(split(copy::AX_COLUMNS)).empty(copy::AX_EMPTY).sort(copy::AX_SORT)
+    .rows(Prop::bind(move || props.devices.with(|d| d.iter().enumerate().map(|(i, n)| vec![if i as u32 == props.current.get() { SharedString::from(copy::AX_MARK.replace("{device}", n)) } else { n.clone() }, props.places.with(|p| p.get(i).cloned().unwrap_or_default()), props.times.with(|t| t.get(i).cloned().unwrap_or_default())]).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { ActiveSessionsVariant::Ledger => DataTableVariant::Ledger, ActiveSessionsVariant::Striped => DataTableVariant::Striped }))
+    .on_select(move |i: &u32| chosen.set(Some(*i)))
+  act
+  hold_button().label(copy::AX_ALL).variant(HoldButtonVariant::Erase).on_confirm(move || cx.emit(ActiveSessionsEvent::SignOutAll))
+'''
+probe = 'scroll().h(px(1600.0)).child(active_sessions().devices(vec!["Laptop".into()]).places(vec!["Oslo".into()]).times(vec!["Now".into()]))'
+checks = ["shows text:Oslo", "shows text:@AX_PICK"]
+demo = '''
+<ActiveSessions devices={sample.devices} places={sample.device_places} times={sample.device_times} current={0} />
+<ActiveSessions devices={sample.devices} places={sample.device_places} times={sample.device_times} current={2} variant="striped" />
+'''

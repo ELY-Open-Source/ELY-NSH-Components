@@ -1,4 +1,4 @@
-//! 1749 DeparturesBoard: a station's departure board: the next departures scrolling on a dot matrix over a table of line, destination, due time and platform. (compose cb896dfb)
+//! 1749 DeparturesBoard: a station's departure board: the next departures scrolling on a dot matrix over a table of line, destination, due time and platform. (compose 0170bce4)
 
 use ely_base::{BadgeVariant, DataTableVariant, DotMatrixDisplayVariant, HeadingVariant, StackVariant, badge, data_table, dot_matrix_display, heading, stack};
 use nsh_core::prelude::*;

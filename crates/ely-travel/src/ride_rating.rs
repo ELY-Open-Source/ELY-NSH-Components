@@ -1,4 +1,4 @@
-//! 1741 RideRating: rating the ride: five pads to light, chips for what went well, a note, and a key to send. (compose cb896dfb)
+//! 1741 RideRating: rating the ride: five pads to light, chips for what went well, a note, and a key to send. (compose 0170bce4)
 
 use ely_base::{ChipSelectVariant, FormVariant, RatingVariant, Size, TextAreaVariant, chip_select, form, rating, text_area};
 use nsh_core::prelude::*;

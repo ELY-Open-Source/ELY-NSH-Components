@@ -1,4 +1,4 @@
-//! 1748 TransitRouteCard: one way to get there by transit: the leave and arrive times, the lines to ride as tags in order, the walk, the fare, and a key to take it. (compose cb896dfb)
+//! 1748 TransitRouteCard: one way to get there by transit: the leave and arrive times, the lines to ride as tags in order, the walk, the fare, and a key to take it. (compose 0170bce4)
 
 use ely_base::{CaptionVariant, CardVariant, Size, StackVariant, TagVariant, caption, card, stack, tag};
 use nsh_core::prelude::*;

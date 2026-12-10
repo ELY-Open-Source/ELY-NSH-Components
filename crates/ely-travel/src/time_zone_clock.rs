@@ -1,4 +1,4 @@
-//! 1833 TimeZoneClock: home and away: two running clocks, the zone where the trip goes picked from a list, and the hours between them. (compose cb896dfb)
+//! 1833 TimeZoneClock: home and away: two running clocks, the zone where the trip goes picked from a list, and the hours between them. (compose 0170bce4)
 
 use ely_base::{ClockDisplayVariant, StackVariant, TextVariant, TimezonePickerVariant, clock_display, stack, text, timezone_picker};
 use nsh_core::prelude::*;

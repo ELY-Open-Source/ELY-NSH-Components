@@ -1,4 +1,4 @@
-//! 1808 CompassControl: which way the map faces: the heading lit on a ring of lamps, north up or heading up, and a key to turn north up again. (compose cb896dfb)
+//! 1808 CompassControl: which way the map faces: the heading lit on a ring of lamps, north up or heading up, and a key to turn north up again. (compose 0170bce4)
 
 use ely_base::{ButtonVariant, LedRingVariant, SegmentedControlVariant, Size, StackVariant, button, led_ring, segmented_control, stack};
 use nsh_core::prelude::*;

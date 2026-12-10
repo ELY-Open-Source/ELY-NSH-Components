@@ -1,4 +1,4 @@
-//! 1757 TicketPurchase: buying tickets: the kinds with their prices, how many, and a pay key that spins while it pays. (compose cb896dfb)
+//! 1757 TicketPurchase: buying tickets: the kinds with their prices, how many, and a pay key that spins while it pays. (compose 0170bce4)
 
 use ely_base::{FormVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, form, number_field, radio_group};
 use nsh_core::prelude::*;

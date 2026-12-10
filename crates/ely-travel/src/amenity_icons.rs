@@ -1,4 +1,4 @@
-//! 1796 AmenityIcons: what a place has: each amenity with a glyph, lit if it has it and muted if not, in a grid or a list. (compose cb896dfb)
+//! 1796 AmenityIcons: what a place has: each amenity with a glyph, lit if it has it and muted if not, in a grid or a list. (compose 0170bce4)
 
 use ely_base::{CaptionVariant, HeadingVariant, IconGlyph, IconVariant, StackVariant, TextVariant, caption, heading, icon, stack, text};
 use nsh_core::prelude::*;

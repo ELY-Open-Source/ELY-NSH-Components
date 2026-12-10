@@ -1,4 +1,4 @@
-//! 1782 DamageReport: reporting damage: the parts hit as chips, how bad it is, photos attached, a line on what happened, and a key to send. (compose cb896dfb)
+//! 1782 DamageReport: reporting damage: the parts hit as chips, how bad it is, photos attached, a line on what happened, and a key to send. (compose 0170bce4)
 
 use ely_base::{AttachmentBarVariant, ChipSelectVariant, FormVariant, SegmentedControlVariant, TextAreaVariant, attachment_bar, chip_select, form, segmented_control, text_area};
 use nsh_core::prelude::*;

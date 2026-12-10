@@ -29399,10 +29399,15 @@
   "name": "ChatList",
   "zh": "会话列表",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/chat_list.rs",
+  "dependencies": [
+   "0002",
+   "0060",
+   "0098",
+   "0272"
+  ],
+  "demo": "gallery/demos/ChatList.tsx",
+  "test": "crates/ely-ui/tests/ui/chat_list.rs",
   "aliasOf": null
  },
  {
@@ -29410,10 +29415,17 @@
   "name": "ChatHeader",
   "zh": "会话头",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/chat_header.rs",
+  "dependencies": [
+   "0002",
+   "0060",
+   "0075",
+   "0088",
+   "0098",
+   "0175"
+  ],
+  "demo": "gallery/demos/ChatHeader.tsx",
+  "test": "crates/ely-ui/tests/ui/chat_header.rs",
   "aliasOf": null
  },
  {
@@ -29421,10 +29433,15 @@
   "name": "MessageGroup",
   "zh": "消息组",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/message_group.rs",
+  "dependencies": [
+   "0061",
+   "0088",
+   "0098",
+   "0270"
+  ],
+  "demo": "gallery/demos/MessageGroup.tsx",
+  "test": "crates/ely-ui/tests/ui/message_group.rs",
   "aliasOf": null
  },
  {
@@ -29432,10 +29449,15 @@
   "name": "TextMessage",
   "zh": "文本消息",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/text_message.rs",
+  "dependencies": [
+   "0008",
+   "0068",
+   "0098",
+   "0270"
+  ],
+  "demo": "gallery/demos/TextMessage.tsx",
+  "test": "crates/ely-ui/tests/ui/text_message.rs",
   "aliasOf": null
  },
  {
@@ -29443,10 +29465,16 @@
   "name": "ImageMessage",
   "zh": "图片消息",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/image_message.rs",
+  "dependencies": [
+   "0001",
+   "0062",
+   "0087",
+   "0098",
+   "0188"
+  ],
+  "demo": "gallery/demos/ImageMessage.tsx",
+  "test": "crates/ely-ui/tests/ui/image_message.rs",
   "aliasOf": null
  },
  {
@@ -29454,10 +29482,16 @@
   "name": "VoiceMessage",
   "zh": "语音消息",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/voice_message.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0063",
+   "0098",
+   "0343"
+  ],
+  "demo": "gallery/demos/VoiceMessage.tsx",
+  "test": "crates/ely-ui/tests/ui/voice_message.rs",
   "aliasOf": null
  },
  {
@@ -29465,10 +29499,16 @@
   "name": "VideoMessage",
   "zh": "视频消息",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/video_message.rs",
+  "dependencies": [
+   "0059",
+   "0093",
+   "0098",
+   "0181",
+   "0232"
+  ],
+  "demo": "gallery/demos/VideoMessage.tsx",
+  "test": "crates/ely-ui/tests/ui/video_message.rs",
   "aliasOf": null
  },
  {
@@ -29476,10 +29516,15 @@
   "name": "FileMessage",
   "zh": "文件消息",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/file_message.rs",
+  "dependencies": [
+   "0077",
+   "0098",
+   "0102",
+   "0248"
+  ],
+  "demo": "gallery/demos/FileMessage.tsx",
+  "test": "crates/ely-ui/tests/ui/file_message.rs",
   "aliasOf": null
  },
  {
@@ -29487,10 +29532,20 @@
   "name": "LocationMessage",
   "zh": "位置消息",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/location_message.rs",
+  "dependencies": [
+   "0001",
+   "0008",
+   "0059",
+   "0060",
+   "0073",
+   "0087",
+   "0092",
+   "0098",
+   "0102"
+  ],
+  "demo": "gallery/demos/LocationMessage.tsx",
+  "test": "crates/ely-ui/tests/ui/location_message.rs",
   "aliasOf": null
  },
  {
@@ -29498,10 +29553,15 @@
   "name": "ReplyQuote",
   "zh": "引用回复",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/reply_quote.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0067",
+   "0098"
+  ],
+  "demo": "gallery/demos/ReplyQuote.tsx",
+  "test": "crates/ely-ui/tests/ui/reply_quote.rs",
   "aliasOf": null
  },
  {
@@ -29509,10 +29569,19 @@
   "name": "ForwardedMessage",
   "zh": "转发消息",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/forwarded_message.rs",
+  "dependencies": [
+   "0059",
+   "0061",
+   "0062",
+   "0073",
+   "0090",
+   "0098",
+   "0102",
+   "0110"
+  ],
+  "demo": "gallery/demos/ForwardedMessage.tsx",
+  "test": "crates/ely-ui/tests/ui/forwarded_message.rs",
   "aliasOf": null
  },
  {
@@ -29520,10 +29589,17 @@
   "name": "ReadReceipts",
   "zh": "已读回执",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/read_receipts.rs",
+  "dependencies": [
+   "0062",
+   "0089",
+   "0090",
+   "0098",
+   "0102",
+   "0148"
+  ],
+  "demo": "gallery/demos/ReadReceipts.tsx",
+  "test": "crates/ely-ui/tests/ui/read_receipts.rs",
   "aliasOf": null
  },
  {
@@ -29531,10 +29607,15 @@
   "name": "MessageReactions",
   "zh": "消息回应",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/message_reactions.rs",
+  "dependencies": [
+   "0098",
+   "0102",
+   "0259",
+   "0275"
+  ],
+  "demo": "gallery/demos/MessageReactions.tsx",
+  "test": "crates/ely-ui/tests/ui/message_reactions.rs",
   "aliasOf": null
  },
  {
@@ -29542,10 +29623,15 @@
   "name": "MessageActionsMenu",
   "zh": "消息操作菜单",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/message_actions_menu.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0102",
+   "0185"
+  ],
+  "demo": "gallery/demos/MessageActionsMenu.tsx",
+  "test": "crates/ely-ui/tests/ui/message_actions_menu.rs",
   "aliasOf": null
  },
  {
@@ -29553,10 +29639,15 @@
   "name": "ChatInputBar",
   "zh": "聊天输入栏",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/chat_input_bar.rs",
+  "dependencies": [
+   "0009",
+   "0098",
+   "0271",
+   "0273"
+  ],
+  "demo": "gallery/demos/ChatInputBar.tsx",
+  "test": "crates/ely-ui/tests/ui/chat_input_bar.rs",
   "aliasOf": null
  },
  {
@@ -29564,10 +29655,15 @@
   "name": "StickerPicker",
   "zh": "贴纸选择",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/sticker_picker.rs",
+  "dependencies": [
+   "0016",
+   "0098",
+   "0176",
+   "0236"
+  ],
+  "demo": "gallery/demos/StickerPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/sticker_picker.rs",
   "aliasOf": null
  },
  {
@@ -29575,10 +29671,16 @@
   "name": "GifPicker",
   "zh": "GIF 选择",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/gif_picker.rs",
+  "dependencies": [
+   "0016",
+   "0034",
+   "0062",
+   "0098",
+   "0154"
+  ],
+  "demo": "gallery/demos/GifPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/gif_picker.rs",
   "aliasOf": null
  },
  {
@@ -29586,10 +29688,17 @@
   "name": "PinnedMessage",
   "zh": "置顶消息",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/pinned_message.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0061",
+   "0090",
+   "0098",
+   "0103"
+  ],
+  "demo": "gallery/demos/PinnedMessage.tsx",
+  "test": "crates/ely-ui/tests/ui/pinned_message.rs",
   "aliasOf": null
  },
  {
@@ -29597,10 +29706,15 @@
   "name": "UnreadDivider",
   "zh": "未读分隔",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/unread_divider.rs",
+  "dependencies": [
+   "0001",
+   "0084",
+   "0098",
+   "0103"
+  ],
+  "demo": "gallery/demos/UnreadDivider.tsx",
+  "test": "crates/ely-ui/tests/ui/unread_divider.rs",
   "aliasOf": null
  },
  {
@@ -29608,10 +29722,18 @@
   "name": "PostCard",
   "zh": "帖子卡",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/post_card.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0062",
+   "0068",
+   "0088",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/PostCard.tsx",
+  "test": "crates/ely-ui/tests/ui/post_card.rs",
   "aliasOf": null
  },
  {
@@ -29619,10 +29741,17 @@
   "name": "PostComposer",
   "zh": "发帖框",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/post_composer.rs",
+  "dependencies": [
+   "0014",
+   "0033",
+   "0088",
+   "0098",
+   "0121",
+   "0175"
+  ],
+  "demo": "gallery/demos/PostComposer.tsx",
+  "test": "crates/ely-ui/tests/ui/post_composer.rs",
   "aliasOf": null
  },
  {
@@ -29630,10 +29759,16 @@
   "name": "MediaPost",
   "zh": "图文帖",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/media_post.rs",
+  "dependencies": [
+   "0059",
+   "0061",
+   "0088",
+   "0098",
+   "0235"
+  ],
+  "demo": "gallery/demos/MediaPost.tsx",
+  "test": "crates/ely-ui/tests/ui/media_post.rs",
   "aliasOf": null
  },
  {
@@ -29641,10 +29776,16 @@
   "name": "PollPost",
   "zh": "投票帖",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/poll_post.rs",
+  "dependencies": [
+   "0031",
+   "0060",
+   "0062",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/PollPost.tsx",
+  "test": "crates/ely-ui/tests/ui/poll_post.rs",
   "aliasOf": null
  },
  {
@@ -29652,10 +29793,17 @@
   "name": "LinkPreviewCard",
   "zh": "链接预览卡",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/link_preview_card.rs",
+  "dependencies": [
+   "0060",
+   "0062",
+   "0066",
+   "0068",
+   "0087",
+   "0098"
+  ],
+  "demo": "gallery/demos/LinkPreviewCard.tsx",
+  "test": "crates/ely-ui/tests/ui/link_preview_card.rs",
   "aliasOf": null
  },
  {
@@ -29663,10 +29811,16 @@
   "name": "RepostCard",
   "zh": "转发卡",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/repost_card.rs",
+  "dependencies": [
+   "0059",
+   "0062",
+   "0090",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/RepostCard.tsx",
+  "test": "crates/ely-ui/tests/ui/repost_card.rs",
   "aliasOf": null
  },
  {
@@ -29674,10 +29828,15 @@
   "name": "CommentList",
   "zh": "评论列表",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/comment_list.rs",
+  "dependencies": [
+   "0033",
+   "0060",
+   "0098",
+   "0296"
+  ],
+  "demo": "gallery/demos/CommentList.tsx",
+  "test": "crates/ely-ui/tests/ui/comment_list.rs",
   "aliasOf": null
  },
  {
@@ -29685,10 +29844,18 @@
   "name": "CommentItem",
   "zh": "评论项",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/comment_item.rs",
+  "dependencies": [
+   "0001",
+   "0003",
+   "0059",
+   "0061",
+   "0062",
+   "0088",
+   "0098"
+  ],
+  "demo": "gallery/demos/CommentItem.tsx",
+  "test": "crates/ely-ui/tests/ui/comment_item.rs",
   "aliasOf": null
  },
  {
@@ -29696,10 +29863,14 @@
   "name": "LikeButton",
   "zh": "点赞按钮",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/like_button.rs",
+  "dependencies": [
+   "0046",
+   "0086",
+   "0098"
+  ],
+  "demo": "gallery/demos/LikeButton.tsx",
+  "test": "crates/ely-ui/tests/ui/like_button.rs",
   "aliasOf": null
  },
  {
@@ -29707,10 +29878,14 @@
   "name": "ShareButton",
   "zh": "分享按钮",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/share_button.rs",
+  "dependencies": [
+   "0002",
+   "0098",
+   "0277"
+  ],
+  "demo": "gallery/demos/ShareButton.tsx",
+  "test": "crates/ely-ui/tests/ui/share_button.rs",
   "aliasOf": null
  },
  {
@@ -29718,10 +29893,17 @@
   "name": "StoriesBar",
   "zh": "快拍栏",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/stories_bar.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0062",
+   "0085",
+   "0088",
+   "0098"
+  ],
+  "demo": "gallery/demos/StoriesBar.tsx",
+  "test": "crates/ely-ui/tests/ui/stories_bar.rs",
   "aliasOf": null
  },
  {
@@ -29729,10 +29911,18 @@
   "name": "StoryViewer",
   "zh": "快拍查看",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/story_viewer.rs",
+  "dependencies": [
+   "0002",
+   "0059",
+   "0087",
+   "0098",
+   "0189",
+   "0271",
+   "0322"
+  ],
+  "demo": "gallery/demos/StoryViewer.tsx",
+  "test": "crates/ely-ui/tests/ui/story_viewer.rs",
   "aliasOf": null
  },
  {
@@ -29740,10 +29930,19 @@
   "name": "ReelsPlayer",
   "zh": "短视频播放",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/reels_player.rs",
+  "dependencies": [
+   "0002",
+   "0059",
+   "0061",
+   "0062",
+   "0063",
+   "0092",
+   "0098",
+   "0232"
+  ],
+  "demo": "gallery/demos/ReelsPlayer.tsx",
+  "test": "crates/ely-ui/tests/ui/reels_player.rs",
   "aliasOf": null
  },
  {
@@ -29751,10 +29950,17 @@
   "name": "HashtagHeader",
   "zh": "话题头",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/hashtag_header.rs",
+  "dependencies": [
+   "0001",
+   "0003",
+   "0060",
+   "0062",
+   "0098",
+   "0157"
+  ],
+  "demo": "gallery/demos/HashtagHeader.tsx",
+  "test": "crates/ely-ui/tests/ui/hashtag_header.rs",
   "aliasOf": null
  },
  {
@@ -29762,10 +29968,15 @@
   "name": "TrendingTopics",
   "zh": "热门话题",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/trending_topics.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0108",
+   "0146"
+  ],
+  "demo": "gallery/demos/TrendingTopics.tsx",
+  "test": "crates/ely-ui/tests/ui/trending_topics.rs",
   "aliasOf": null
  },
  {
@@ -29773,10 +29984,14 @@
   "name": "FeedTabs",
   "zh": "信息流标签",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/feed_tabs.rs",
+  "dependencies": [
+   "0002",
+   "0098",
+   "0176"
+  ],
+  "demo": "gallery/demos/FeedTabs.tsx",
+  "test": "crates/ely-ui/tests/ui/feed_tabs.rs",
   "aliasOf": null
  },
  {
@@ -29784,10 +29999,15 @@
   "name": "NewPostsPill",
   "zh": "新帖提示",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/new_posts_pill.rs",
+  "dependencies": [
+   "0001",
+   "0089",
+   "0090",
+   "0098"
+  ],
+  "demo": "gallery/demos/NewPostsPill.tsx",
+  "test": "crates/ely-ui/tests/ui/new_posts_pill.rs",
   "aliasOf": null
  },
  {
@@ -29795,10 +30015,16 @@
   "name": "ContentWarning",
   "zh": "内容警告",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/content_warning.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0062",
+   "0098",
+   "0198"
+  ],
+  "demo": "gallery/demos/ContentWarning.tsx",
+  "test": "crates/ely-ui/tests/ui/content_warning.rs",
   "aliasOf": null
  },
  {
@@ -29806,10 +30032,16 @@
   "name": "BookmarkButton",
   "zh": "收藏按钮",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/bookmark_button.rs",
+  "dependencies": [
+   "0002",
+   "0003",
+   "0082",
+   "0098",
+   "0185"
+  ],
+  "demo": "gallery/demos/BookmarkButton.tsx",
+  "test": "crates/ely-ui/tests/ui/bookmark_button.rs",
   "aliasOf": null
  },
  {
@@ -29817,10 +30049,19 @@
   "name": "ProfileHeader",
   "zh": "资料头",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/profile_header.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0060",
+   "0062",
+   "0073",
+   "0087",
+   "0088",
+   "0098"
+  ],
+  "demo": "gallery/demos/ProfileHeader.tsx",
+  "test": "crates/ely-ui/tests/ui/profile_header.rs",
   "aliasOf": null
  },
  {
@@ -29828,10 +30069,15 @@
   "name": "ProfileStats",
   "zh": "资料统计",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/profile_stats.rs",
+  "dependencies": [
+   "0001",
+   "0070",
+   "0098",
+   "0103"
+  ],
+  "demo": "gallery/demos/ProfileStats.tsx",
+  "test": "crates/ely-ui/tests/ui/profile_stats.rs",
   "aliasOf": null
  },
  {
@@ -29839,10 +30085,14 @@
   "name": "FollowButton",
   "zh": "关注按钮",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/follow_button.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0197"
+  ],
+  "demo": "gallery/demos/FollowButton.tsx",
+  "test": "crates/ely-ui/tests/ui/follow_button.rs",
   "aliasOf": null
  },
  {
@@ -29850,10 +30100,16 @@
   "name": "BioSection",
   "zh": "简介区",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/bio_section.rs",
+  "dependencies": [
+   "0066",
+   "0068",
+   "0074",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/BioSection.tsx",
+  "test": "crates/ely-ui/tests/ui/bio_section.rs",
   "aliasOf": null
  },
  {
@@ -29861,10 +30117,14 @@
   "name": "ProfileTabs",
   "zh": "资料标签",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/profile_tabs.rs",
+  "dependencies": [
+   "0098",
+   "0103",
+   "0113"
+  ],
+  "demo": "gallery/demos/ProfileTabs.tsx",
+  "test": "crates/ely-ui/tests/ui/profile_tabs.rs",
   "aliasOf": null
  },
  {
@@ -29872,10 +30132,15 @@
   "name": "PhotoGrid",
   "zh": "照片网格",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/photo_grid.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0108",
+   "0236"
+  ],
+  "demo": "gallery/demos/PhotoGrid.tsx",
+  "test": "crates/ely-ui/tests/ui/photo_grid.rs",
   "aliasOf": null
  },
  {
@@ -29883,10 +30148,14 @@
   "name": "HighlightsRow",
   "zh": "精选快拍",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/highlights_row.rs",
+  "dependencies": [
+   "0002",
+   "0093",
+   "0098"
+  ],
+  "demo": "gallery/demos/HighlightsRow.tsx",
+  "test": "crates/ely-ui/tests/ui/highlights_row.rs",
   "aliasOf": null
  },
  {
@@ -29894,10 +30163,17 @@
   "name": "MutualFriends",
   "zh": "共同好友",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/mutual_friends.rs",
+  "dependencies": [
+   "0001",
+   "0069",
+   "0089",
+   "0098",
+   "0146",
+   "0183"
+  ],
+  "demo": "gallery/demos/MutualFriends.tsx",
+  "test": "crates/ely-ui/tests/ui/mutual_friends.rs",
   "aliasOf": null
  },
  {
@@ -29905,10 +30181,14 @@
   "name": "EditProfileForm",
   "zh": "编辑资料",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/edit_profile_form.rs",
+  "dependencies": [
+   "0013",
+   "0014",
+   "0121"
+  ],
+  "demo": "gallery/demos/EditProfileForm.tsx",
+  "test": "crates/ely-ui/tests/ui/edit_profile_form.rs",
   "aliasOf": null
  },
  {
@@ -29916,10 +30196,15 @@
   "name": "AvatarEditor",
   "zh": "头像编辑",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/avatar_editor.rs",
+  "dependencies": [
+   "0001",
+   "0088",
+   "0098",
+   "0237"
+  ],
+  "demo": "gallery/demos/AvatarEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/avatar_editor.rs",
   "aliasOf": null
  },
  {
@@ -29927,10 +30212,14 @@
   "name": "VerifiedBadge",
   "zh": "认证标记",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/verified_badge.rs",
+  "dependencies": [
+   "0080",
+   "0090",
+   "0098"
+  ],
+  "demo": "gallery/demos/VerifiedBadge.tsx",
+  "test": "crates/ely-ui/tests/ui/verified_badge.rs",
   "aliasOf": null
  },
  {
@@ -29938,10 +30227,18 @@
   "name": "StatusSetter",
   "zh": "状态设置",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/status_setter.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0031",
+   "0033",
+   "0062",
+   "0098",
+   "0259"
+  ],
+  "demo": "gallery/demos/StatusSetter.tsx",
+  "test": "crates/ely-ui/tests/ui/status_setter.rs",
   "aliasOf": null
  },
  {
@@ -29949,10 +30246,19 @@
   "name": "ProfileQrCard",
   "zh": "资料二维码",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/profile_qr_card.rs",
+  "dependencies": [
+   "0001",
+   "0008",
+   "0061",
+   "0063",
+   "0088",
+   "0094",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/ProfileQrCard.tsx",
+  "test": "crates/ely-ui/tests/ui/profile_qr_card.rs",
   "aliasOf": null
  },
  {
@@ -29960,10 +30266,16 @@
   "name": "LinkInBio",
   "zh": "主页链接",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/link_in_bio.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0062",
+   "0063",
+   "0098"
+  ],
+  "demo": "gallery/demos/LinkInBio.tsx",
+  "test": "crates/ely-ui/tests/ui/link_in_bio.rs",
   "aliasOf": null
  },
  {
@@ -29971,10 +30283,14 @@
   "name": "ProfileVisitors",
   "zh": "访客记录",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/profile_visitors.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0156"
+  ],
+  "demo": "gallery/demos/ProfileVisitors.tsx",
+  "test": "crates/ely-ui/tests/ui/profile_visitors.rs",
   "aliasOf": null
  },
  {
@@ -29982,10 +30298,16 @@
   "name": "FollowersList",
   "zh": "粉丝列表",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/followers_list.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0061",
+   "0088",
+   "0098"
+  ],
+  "demo": "gallery/demos/FollowersList.tsx",
+  "test": "crates/ely-ui/tests/ui/followers_list.rs",
   "aliasOf": null
  },
  {
@@ -29993,10 +30315,17 @@
   "name": "FriendRequests",
   "zh": "好友请求",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/friend_requests.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0084",
+   "0088",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/FriendRequests.tsx",
+  "test": "crates/ely-ui/tests/ui/friend_requests.rs",
   "aliasOf": null
  },
  {
@@ -30004,10 +30333,17 @@
   "name": "SuggestedUsers",
   "zh": "推荐用户",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/suggested_users.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0060",
+   "0062",
+   "0088",
+   "0098"
+  ],
+  "demo": "gallery/demos/SuggestedUsers.tsx",
+  "test": "crates/ely-ui/tests/ui/suggested_users.rs",
   "aliasOf": null
  },
  {
@@ -30015,10 +30351,17 @@
   "name": "BlockedUsers",
   "zh": "黑名单",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/blocked_users.rs",
+  "dependencies": [
+   "0061",
+   "0083",
+   "0088",
+   "0098",
+   "0108",
+   "0197"
+  ],
+  "demo": "gallery/demos/BlockedUsers.tsx",
+  "test": "crates/ely-ui/tests/ui/blocked_users.rs",
   "aliasOf": null
  },
  {
@@ -30026,10 +30369,19 @@
   "name": "GroupHeader",
   "zh": "群组头",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/group_header.rs",
+  "dependencies": [
+   "0001",
+   "0003",
+   "0060",
+   "0062",
+   "0073",
+   "0087",
+   "0098",
+   "0276"
+  ],
+  "demo": "gallery/demos/GroupHeader.tsx",
+  "test": "crates/ely-ui/tests/ui/group_header.rs",
   "aliasOf": null
  },
  {
@@ -30037,10 +30389,14 @@
   "name": "GroupMembers",
   "zh": "群成员",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/group_members.rs",
+  "dependencies": [
+   "0062",
+   "0098",
+   "0299"
+  ],
+  "demo": "gallery/demos/GroupMembers.tsx",
+  "test": "crates/ely-ui/tests/ui/group_members.rs",
   "aliasOf": null
  },
  {
@@ -30048,10 +30404,17 @@
   "name": "GroupSettings",
   "zh": "群设置",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/group_settings.rs",
+  "dependencies": [
+   "0009",
+   "0013",
+   "0031",
+   "0042",
+   "0098",
+   "0196"
+  ],
+  "demo": "gallery/demos/GroupSettings.tsx",
+  "test": "crates/ely-ui/tests/ui/group_settings.rs",
   "aliasOf": null
  },
  {
@@ -30059,10 +30422,14 @@
   "name": "ChannelList",
   "zh": "频道列表",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/channel_list.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0164"
+  ],
+  "demo": "gallery/demos/ChannelList.tsx",
+  "test": "crates/ely-ui/tests/ui/channel_list.rs",
   "aliasOf": null
  },
  {
@@ -30070,10 +30437,17 @@
   "name": "ChannelHeader",
   "zh": "频道头",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/channel_header.rs",
+  "dependencies": [
+   "0060",
+   "0062",
+   "0068",
+   "0098",
+   "0103",
+   "0175"
+  ],
+  "demo": "gallery/demos/ChannelHeader.tsx",
+  "test": "crates/ely-ui/tests/ui/channel_header.rs",
   "aliasOf": null
  },
  {
@@ -30081,10 +30455,18 @@
   "name": "ThreadView",
   "zh": "话题串视图",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/thread_view.rs",
+  "dependencies": [
+   "0002",
+   "0060",
+   "0098",
+   "0103",
+   "0258",
+   "0269",
+   "0270"
+  ],
+  "demo": "gallery/demos/ThreadView.tsx",
+  "test": "crates/ely-ui/tests/ui/thread_view.rs",
   "aliasOf": null
  },
  {
@@ -30092,10 +30474,15 @@
   "name": "RoleBadges",
   "zh": "角色徽章",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/role_badges.rs",
+  "dependencies": [
+   "0005",
+   "0061",
+   "0074",
+   "0098"
+  ],
+  "demo": "gallery/demos/RoleBadges.tsx",
+  "test": "crates/ely-ui/tests/ui/role_badges.rs",
   "aliasOf": null
  },
  {
@@ -30103,10 +30490,17 @@
   "name": "ModeratorTools",
   "zh": "管理工具",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/moderator_tools.rs",
+  "dependencies": [
+   "0001",
+   "0009",
+   "0033",
+   "0098",
+   "0108",
+   "0197"
+  ],
+  "demo": "gallery/demos/ModeratorTools.tsx",
+  "test": "crates/ely-ui/tests/ui/moderator_tools.rs",
   "aliasOf": null
  },
  {
@@ -30114,10 +30508,15 @@
   "name": "ReportQueue",
   "zh": "举报队列",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/report_queue.rs",
+  "dependencies": [
+   "0001",
+   "0062",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/ReportQueue.tsx",
+  "test": "crates/ely-ui/tests/ui/report_queue.rs",
   "aliasOf": null
  },
  {
@@ -30125,10 +30524,17 @@
   "name": "EventCard",
   "zh": "活动卡",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/event_card.rs",
+  "dependencies": [
+   "0001",
+   "0089",
+   "0098",
+   "0109",
+   "0148",
+   "0317"
+  ],
+  "demo": "gallery/demos/EventCard.tsx",
+  "test": "crates/ely-ui/tests/ui/event_card.rs",
   "aliasOf": null
  },
  {
@@ -30136,10 +30542,16 @@
   "name": "EventRsvp",
   "zh": "活动报名",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/event_rsvp.rs",
+  "dependencies": [
+   "0014",
+   "0033",
+   "0049",
+   "0062",
+   "0121"
+  ],
+  "demo": "gallery/demos/EventRsvp.tsx",
+  "test": "crates/ely-ui/tests/ui/event_rsvp.rs",
   "aliasOf": null
  },
  {
@@ -30147,10 +30559,14 @@
   "name": "CommunityRules",
   "zh": "社区规则",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/community_rules.rs",
+  "dependencies": [
+   "0062",
+   "0098",
+   "0140"
+  ],
+  "demo": "gallery/demos/CommunityRules.tsx",
+  "test": "crates/ely-ui/tests/ui/community_rules.rs",
   "aliasOf": null
  },
  {
@@ -30158,10 +30574,16 @@
   "name": "JoinRequest",
   "zh": "入群申请",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/join_request.rs",
+  "dependencies": [
+   "0001",
+   "0061",
+   "0088",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/JoinRequest.tsx",
+  "test": "crates/ely-ui/tests/ui/join_request.rs",
   "aliasOf": null
  },
  {
@@ -30169,10 +30591,19 @@
   "name": "InviteLink",
   "zh": "邀请链接",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/invite_link.rs",
+  "dependencies": [
+   "0008",
+   "0033",
+   "0049",
+   "0062",
+   "0063",
+   "0098",
+   "0110",
+   "0197"
+  ],
+  "demo": "gallery/demos/InviteLink.tsx",
+  "test": "crates/ely-ui/tests/ui/invite_link.rs",
   "aliasOf": null
  },
  {
@@ -30180,10 +30611,15 @@
   "name": "AnnouncementPin",
   "zh": "公告置顶",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/announcement_pin.rs",
+  "dependencies": [
+   "0062",
+   "0090",
+   "0098",
+   "0192"
+  ],
+  "demo": "gallery/demos/AnnouncementPin.tsx",
+  "test": "crates/ely-ui/tests/ui/announcement_pin.rs",
   "aliasOf": null
  },
  {
@@ -30191,10 +30627,14 @@
   "name": "ServerSidebar",
   "zh": "服务器侧栏",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/server_sidebar.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0173"
+  ],
+  "demo": "gallery/demos/ServerSidebar.tsx",
+  "test": "crates/ely-ui/tests/ui/server_sidebar.rs",
   "aliasOf": null
  },
  {
@@ -30202,10 +30642,16 @@
   "name": "VoiceChannelList",
   "zh": "语音频道列表",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/voice_channel_list.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0085",
+   "0098",
+   "0276"
+  ],
+  "demo": "gallery/demos/VoiceChannelList.tsx",
+  "test": "crates/ely-ui/tests/ui/voice_channel_list.rs",
   "aliasOf": null
  },
  {
@@ -30213,10 +30659,16 @@
   "name": "MemberSearch",
   "zh": "成员搜索",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/member_search.rs",
+  "dependencies": [
+   "0016",
+   "0034",
+   "0062",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/MemberSearch.tsx",
+  "test": "crates/ely-ui/tests/ui/member_search.rs",
   "aliasOf": null
  },
  {
@@ -30224,10 +30676,16 @@
   "name": "SlowModeIndicator",
   "zh": "慢速模式",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/slow_mode_indicator.rs",
+  "dependencies": [
+   "0062",
+   "0078",
+   "0080",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/SlowModeIndicator.tsx",
+  "test": "crates/ely-ui/tests/ui/slow_mode_indicator.rs",
   "aliasOf": null
  },
  {
@@ -30235,10 +30693,17 @@
   "name": "IncomingCall",
   "zh": "来电",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/incoming_call.rs",
+  "dependencies": [
+   "0002",
+   "0060",
+   "0062",
+   "0076",
+   "0088",
+   "0098"
+  ],
+  "demo": "gallery/demos/IncomingCall.tsx",
+  "test": "crates/ely-ui/tests/ui/incoming_call.rs",
   "aliasOf": null
  },
  {
@@ -30246,10 +30711,16 @@
   "name": "OutgoingCall",
   "zh": "去电",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/outgoing_call.rs",
+  "dependencies": [
+   "0060",
+   "0088",
+   "0098",
+   "0118",
+   "0280"
+  ],
+  "demo": "gallery/demos/OutgoingCall.tsx",
+  "test": "crates/ely-ui/tests/ui/outgoing_call.rs",
   "aliasOf": null
  },
  {
@@ -30257,10 +30728,16 @@
   "name": "ActiveCallBar",
   "zh": "通话中栏",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/active_call_bar.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0063",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/ActiveCallBar.tsx",
+  "test": "crates/ely-ui/tests/ui/active_call_bar.rs",
   "aliasOf": null
  },
  {
@@ -30268,10 +30745,14 @@
   "name": "CallTimer",
   "zh": "通话计时",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/call_timer.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0317"
+  ],
+  "demo": "gallery/demos/CallTimer.tsx",
+  "test": "crates/ely-ui/tests/ui/call_timer.rs",
   "aliasOf": null
  },
  {
@@ -30279,10 +30760,15 @@
   "name": "MuteButton",
   "zh": "静音按钮",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/mute_button.rs",
+  "dependencies": [
+   "0002",
+   "0062",
+   "0098",
+   "0322"
+  ],
+  "demo": "gallery/demos/MuteButton.tsx",
+  "test": "crates/ely-ui/tests/ui/mute_button.rs",
   "aliasOf": null
  },
  {
@@ -30290,10 +30776,15 @@
   "name": "SpeakerToggle",
   "zh": "扬声器切换",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/speaker_toggle.rs",
+  "dependencies": [
+   "0033",
+   "0090",
+   "0098",
+   "0239"
+  ],
+  "demo": "gallery/demos/SpeakerToggle.tsx",
+  "test": "crates/ely-ui/tests/ui/speaker_toggle.rs",
   "aliasOf": null
  },
  {
@@ -30301,10 +30792,14 @@
   "name": "VideoToggle",
   "zh": "视频开关",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/video_toggle.rs",
+  "dependencies": [
+   "0002",
+   "0096",
+   "0098"
+  ],
+  "demo": "gallery/demos/VideoToggle.tsx",
+  "test": "crates/ely-ui/tests/ui/video_toggle.rs",
   "aliasOf": null
  },
  {
@@ -30312,10 +30807,16 @@
   "name": "CameraFlip",
   "zh": "摄像头翻转",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/camera_flip.rs",
+  "dependencies": [
+   "0002",
+   "0062",
+   "0087",
+   "0092",
+   "0098"
+  ],
+  "demo": "gallery/demos/CameraFlip.tsx",
+  "test": "crates/ely-ui/tests/ui/camera_flip.rs",
   "aliasOf": null
  },
  {
@@ -30323,10 +30824,15 @@
   "name": "GroupCallGrid",
   "zh": "群通话宫格",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/group_call_grid.rs",
+  "dependencies": [
+   "0062",
+   "0098",
+   "0280",
+   "0281"
+  ],
+  "demo": "gallery/demos/GroupCallGrid.tsx",
+  "test": "crates/ely-ui/tests/ui/group_call_grid.rs",
   "aliasOf": null
  },
  {
@@ -30334,10 +30840,16 @@
   "name": "ActiveSpeakerHighlight",
   "zh": "发言人高亮",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/active_speaker_highlight.rs",
+  "dependencies": [
+   "0061",
+   "0088",
+   "0098",
+   "0110",
+   "0322"
+  ],
+  "demo": "gallery/demos/ActiveSpeakerHighlight.tsx",
+  "test": "crates/ely-ui/tests/ui/active_speaker_highlight.rs",
   "aliasOf": null
  },
  {
@@ -30345,10 +30857,17 @@
   "name": "ScreenShareTile",
   "zh": "共享屏幕块",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/screen_share_tile.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0073",
+   "0090",
+   "0096",
+   "0098"
+  ],
+  "demo": "gallery/demos/ScreenShareTile.tsx",
+  "test": "crates/ely-ui/tests/ui/screen_share_tile.rs",
   "aliasOf": null
  },
  {
@@ -30356,10 +30875,17 @@
   "name": "CallParticipants",
   "zh": "通话成员",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/call_participants.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0088",
+   "0090",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/CallParticipants.tsx",
+  "test": "crates/ely-ui/tests/ui/call_participants.rs",
   "aliasOf": null
  },
  {
@@ -30367,10 +30893,17 @@
   "name": "CallQuality",
   "zh": "通话质量",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/call_quality.rs",
+  "dependencies": [
+   "0001",
+   "0062",
+   "0073",
+   "0098",
+   "0148",
+   "0328"
+  ],
+  "demo": "gallery/demos/CallQuality.tsx",
+  "test": "crates/ely-ui/tests/ui/call_quality.rs",
   "aliasOf": null
  },
  {
@@ -30378,10 +30911,18 @@
   "name": "VoiceRoom",
   "zh": "语音房",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/voice_room.rs",
+  "dependencies": [
+   "0001",
+   "0003",
+   "0060",
+   "0073",
+   "0086",
+   "0098",
+   "0276"
+  ],
+  "demo": "gallery/demos/VoiceRoom.tsx",
+  "test": "crates/ely-ui/tests/ui/voice_room.rs",
   "aliasOf": null
  },
  {
@@ -30389,10 +30930,16 @@
   "name": "HandRaiseQueue",
   "zh": "举手队列",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/hand_raise_queue.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0061",
+   "0086",
+   "0098"
+  ],
+  "demo": "gallery/demos/HandRaiseQueue.tsx",
+  "test": "crates/ely-ui/tests/ui/hand_raise_queue.rs",
   "aliasOf": null
  },
  {
@@ -30400,10 +30947,16 @@
   "name": "CallHistory",
   "zh": "通话记录",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/call_history.rs",
+  "dependencies": [
+   "0002",
+   "0033",
+   "0061",
+   "0090",
+   "0098"
+  ],
+  "demo": "gallery/demos/CallHistory.tsx",
+  "test": "crates/ely-ui/tests/ui/call_history.rs",
   "aliasOf": null
  },
  {
@@ -30411,10 +30964,16 @@
   "name": "Voicemail",
   "zh": "语音信箱",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/voicemail.rs",
+  "dependencies": [
+   "0001",
+   "0068",
+   "0098",
+   "0146",
+   "0231"
+  ],
+  "demo": "gallery/demos/Voicemail.tsx",
+  "test": "crates/ely-ui/tests/ui/voicemail.rs",
   "aliasOf": null
  },
  {
@@ -30422,10 +30981,16 @@
   "name": "NoiseSuppression",
   "zh": "降噪开关",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/noise_suppression.rs",
+  "dependencies": [
+   "0031",
+   "0043",
+   "0098",
+   "0123",
+   "0322"
+  ],
+  "demo": "gallery/demos/NoiseSuppression.tsx",
+  "test": "crates/ely-ui/tests/ui/noise_suppression.rs",
   "aliasOf": null
  },
  {
@@ -30433,10 +30998,16 @@
   "name": "CallMinimized",
   "zh": "通话悬浮窗",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/call_minimized.rs",
+  "dependencies": [
+   "0002",
+   "0063",
+   "0088",
+   "0093",
+   "0098"
+  ],
+  "demo": "gallery/demos/CallMinimized.tsx",
+  "test": "crates/ely-ui/tests/ui/call_minimized.rs",
   "aliasOf": null
  },
  {
@@ -30444,10 +31015,12 @@
   "name": "PrivacySettings",
   "zh": "隐私设置",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/privacy_settings.rs",
+  "dependencies": [
+   "0292"
+  ],
+  "demo": "gallery/demos/PrivacySettings.tsx",
+  "test": "crates/ely-ui/tests/ui/privacy_settings.rs",
   "aliasOf": null
  },
  {
@@ -30455,10 +31028,15 @@
   "name": "WhoCanSee",
   "zh": "可见范围",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/who_can_see.rs",
+  "dependencies": [
+   "0025",
+   "0031",
+   "0062",
+   "0098"
+  ],
+  "demo": "gallery/demos/WhoCanSee.tsx",
+  "test": "crates/ely-ui/tests/ui/who_can_see.rs",
   "aliasOf": null
  },
  {
@@ -30466,10 +31044,16 @@
   "name": "DisappearingMessages",
   "zh": "阅后即焚",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/disappearing_messages.rs",
+  "dependencies": [
+   "0048",
+   "0098",
+   "0108",
+   "0196",
+   "0297"
+  ],
+  "demo": "gallery/demos/DisappearingMessages.tsx",
+  "test": "crates/ely-ui/tests/ui/disappearing_messages.rs",
   "aliasOf": null
  },
  {
@@ -30477,10 +31061,15 @@
   "name": "EncryptionBadge",
   "zh": "加密标识",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/encryption_badge.rs",
+  "dependencies": [
+   "0066",
+   "0073",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/EncryptionBadge.tsx",
+  "test": "crates/ely-ui/tests/ui/encryption_badge.rs",
   "aliasOf": null
  },
  {
@@ -30488,10 +31077,17 @@
   "name": "SafetyNumber",
   "zh": "安全码",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/safety_number.rs",
+  "dependencies": [
+   "0001",
+   "0043",
+   "0062",
+   "0063",
+   "0094",
+   "0098"
+  ],
+  "demo": "gallery/demos/SafetyNumber.tsx",
+  "test": "crates/ely-ui/tests/ui/safety_number.rs",
   "aliasOf": null
  },
  {
@@ -30499,10 +31095,15 @@
   "name": "ReportUserFlow",
   "zh": "举报用户流程",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/report_user_flow.rs",
+  "dependencies": [
+   "0014",
+   "0031",
+   "0041",
+   "0125"
+  ],
+  "demo": "gallery/demos/ReportUserFlow.tsx",
+  "test": "crates/ely-ui/tests/ui/report_user_flow.rs",
   "aliasOf": null
  },
  {
@@ -30510,10 +31111,16 @@
   "name": "BlockConfirm",
   "zh": "拉黑确认",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/block_confirm.rs",
+  "dependencies": [
+   "0001",
+   "0041",
+   "0059",
+   "0098",
+   "0181"
+  ],
+  "demo": "gallery/demos/BlockConfirm.tsx",
+  "test": "crates/ely-ui/tests/ui/block_confirm.rs",
   "aliasOf": null
  },
  {
@@ -30521,10 +31128,16 @@
   "name": "MuteOptions",
   "zh": "免打扰选项",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/mute_options.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0042",
+   "0060",
+   "0098"
+  ],
+  "demo": "gallery/demos/MuteOptions.tsx",
+  "test": "crates/ely-ui/tests/ui/mute_options.rs",
   "aliasOf": null
  },
  {
@@ -30532,10 +31145,15 @@
   "name": "ContentFilter",
   "zh": "内容过滤",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/content_filter.rs",
+  "dependencies": [
+   "0025",
+   "0034",
+   "0051",
+   "0098"
+  ],
+  "demo": "gallery/demos/ContentFilter.tsx",
+  "test": "crates/ely-ui/tests/ui/content_filter.rs",
   "aliasOf": null
  },
  {
@@ -30543,10 +31161,17 @@
   "name": "SensitiveMediaBlur",
   "zh": "敏感图片模糊",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/sensitive_media_blur.rs",
+  "dependencies": [
+   "0043",
+   "0087",
+   "0090",
+   "0092",
+   "0098",
+   "0198"
+  ],
+  "demo": "gallery/demos/SensitiveMediaBlur.tsx",
+  "test": "crates/ely-ui/tests/ui/sensitive_media_blur.rs",
   "aliasOf": null
  },
  {
@@ -30554,10 +31179,16 @@
   "name": "ScreenTimeLimit",
   "zh": "使用时长",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/screen_time_limit.rs",
+  "dependencies": [
+   "0043",
+   "0049",
+   "0078",
+   "0098",
+   "0213"
+  ],
+  "demo": "gallery/demos/ScreenTimeLimit.tsx",
+  "test": "crates/ely-ui/tests/ui/screen_time_limit.rs",
   "aliasOf": null
  },
  {
@@ -30565,10 +31196,17 @@
   "name": "DataDownload",
   "zh": "数据下载",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/data_download.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0042",
+   "0062",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/DataDownload.tsx",
+  "test": "crates/ely-ui/tests/ui/data_download.rs",
   "aliasOf": null
  },
  {
@@ -30576,10 +31214,17 @@
   "name": "LinkedAccounts",
   "zh": "关联账号",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/linked_accounts.rs",
+  "dependencies": [
+   "0001",
+   "0061",
+   "0091",
+   "0098",
+   "0108",
+   "0197"
+  ],
+  "demo": "gallery/demos/LinkedAccounts.tsx",
+  "test": "crates/ely-ui/tests/ui/linked_accounts.rs",
   "aliasOf": null
  },
  {
@@ -30587,10 +31232,18 @@
   "name": "ContactSync",
   "zh": "通讯录同步",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/contact_sync.rs",
+  "dependencies": [
+   "0001",
+   "0043",
+   "0062",
+   "0071",
+   "0098",
+   "0157",
+   "0197"
+  ],
+  "demo": "gallery/demos/ContactSync.tsx",
+  "test": "crates/ely-ui/tests/ui/contact_sync.rs",
   "aliasOf": null
  },
  {
@@ -30598,10 +31251,19 @@
   "name": "LocationSharingSettings",
   "zh": "位置共享设置",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/location_sharing_settings.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0043",
+   "0060",
+   "0061",
+   "0062",
+   "0088",
+   "0098"
+  ],
+  "demo": "gallery/demos/LocationSharingSettings.tsx",
+  "test": "crates/ely-ui/tests/ui/location_sharing_settings.rs",
   "aliasOf": null
  },
  {
@@ -30609,10 +31271,15 @@
   "name": "ReadReceiptToggle",
   "zh": "已读回执开关",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/read_receipt_toggle.rs",
+  "dependencies": [
+   "0043",
+   "0062",
+   "0098",
+   "0270"
+  ],
+  "demo": "gallery/demos/ReadReceiptToggle.tsx",
+  "test": "crates/ely-ui/tests/ui/read_receipt_toggle.rs",
   "aliasOf": null
  },
  {
@@ -30620,10 +31287,16 @@
   "name": "OnlineStatusToggle",
   "zh": "在线状态开关",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/online_status_toggle.rs",
+  "dependencies": [
+   "0033",
+   "0048",
+   "0062",
+   "0075",
+   "0098"
+  ],
+  "demo": "gallery/demos/OnlineStatusToggle.tsx",
+  "test": "crates/ely-ui/tests/ui/online_status_toggle.rs",
   "aliasOf": null
  },
  {
@@ -30631,10 +31304,18 @@
   "name": "TwoStepVerify",
   "zh": "两步验证",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/two_step_verify.rs",
+  "dependencies": [
+   "0020",
+   "0031",
+   "0063",
+   "0064",
+   "0094",
+   "0098",
+   "0125"
+  ],
+  "demo": "gallery/demos/TwoStepVerify.tsx",
+  "test": "crates/ely-ui/tests/ui/two_step_verify.rs",
   "aliasOf": null
  },
  {
@@ -30642,10 +31323,17 @@
   "name": "ActiveSessions",
   "zh": "活跃会话",
   "domain": "社交/IM",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-social/src/active_sessions.rs",
+  "dependencies": [
+   "0001",
+   "0009",
+   "0062",
+   "0073",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/ActiveSessions.tsx",
+  "test": "crates/ely-ui/tests/ui/active_sessions.rs",
   "aliasOf": null
  },
  {

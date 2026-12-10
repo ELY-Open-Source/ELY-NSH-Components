@@ -1,0 +1,641 @@
+# 社交/IM · 群组社区 1900–1918
+
+[[component]]
+number = "1900"
+name = "GroupHeader"
+doc = "the top of a group: its cover, name, public or private stamp, who is here now with the member count, and join and invite keys."
+props = [
+  "name: SharedString # The group's name.",
+  "cover: SharedString # Its cover picture.",
+  "members: Vec<SharedString> # The members shown.",
+  "statuses: Vec<u32> # Each shown member's status: 0 online, 1 away, 2 busy, 3 offline.",
+  "total: u32 # How many members it has.",
+  "private: bool # Members must be approved.",
+  "variant: GroupHeaderVariant # Stacked avatars or a roster.",
+]
+variants = ["Stack # Stacked avatars.", "Roster # A roster."]
+events = ["Join(bool) joined # The join changed.", "Invite # The invite key was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let joined = signal(false);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  image().src(props.cover).alt(copy::GH_COVER).fallback(copy::GH_NO_COVER).ratio(2.5).variant(ImageVariant::Bleed)
+  stack().variant(StackVariant::Row)
+    heading().text(props.name).variant(HeadingVariant::Title)
+    badge().variant(BadgeVariant::Outline).size(Size::Small).label(Prop::bind(move || SharedString::from(if props.private.get() { copy::GH_PRIVATE } else { copy::GH_PUBLIC })))
+  stack().variant(StackVariant::Row)
+    presence_avatars().label(copy::GH_HERE).names(props.members).statuses(props.statuses).labels(split(copy::GH_WORDS)).max(5u32).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { GroupHeaderVariant::Stack => PresenceAvatarsVariant::Stack, GroupHeaderVariant::Roster => PresenceAvatarsVariant::Roster }))
+    caption().text(Prop::bind(move || SharedString::from(copy::GH_TOTAL.replace("{n}", &props.total.get().to_string())))).variant(CaptionVariant::Note)
+  stack().variant(StackVariant::Row)
+    toggle_button().pressed(joined).variant(ToggleButtonVariant::Ink)
+      .label(Prop::bind(move || SharedString::from(if joined.get() { copy::GH_JOINED } else { copy::GH_JOIN })))
+      .on_change(move |v: &bool| { joined.set(*v); cx.emit(GroupHeaderEvent::Join(*v)) })
+    button().label(copy::GH_INVITE).variant(ButtonVariant::Outline).on_press(move || cx.emit(GroupHeaderEvent::Invite))
+'''
+probe = 'scroll().h(px(1600.0)).child(group_header().name("Night Runners").total(240).on_invite(move || said.set("invite".into())))'
+checks = ["press text:@^GH_INVITE", "shows text:said:invite"]
+demo = '''
+<GroupHeader name={sample.group_name} cover={sample.photo} members={sample.people} statuses={[0, 1, 0, 2]} total={1240} private={false} />
+<GroupHeader name={sample.group_name} cover="" members={sample.people} statuses={[3, 0, 1, 0]} total={38} private={true} variant="roster" />
+'''
+
+[[component]]
+number = "1901"
+name = "GroupMembers"
+doc = "a group's members by role: admins, moderators and members as sections whose heads pin while their rows pass under."
+props = [
+  "names: Vec<SharedString> # The members.",
+  "roles: Vec<u32> # Each member's role: 0 admin, 1 moderator, 2 member.",
+  "variant: GroupMembersVariant # Banded or ruled heads.",
+]
+variants = ["Band # Banded heads.", "Rule # Ruled heads."]
+events = ["Select(u32) member # A member was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let order = move || props.names.with(|n| { let mut ix: Vec<u32> = (0..n.len() as u32).collect(); ix.sort_by_key(|i| props.roles.with(|r| r.get(*i as usize).copied().unwrap_or(2).min(2))); ix });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  sticky_header().label(copy::GM_LABEL).sections(split(copy::GM_ROLES))
+    .counts(Prop::bind(move || (0..3u32).map(|k| props.roles.with(|r| (0..props.names.with(|n| n.len())).filter(|i| r.get(*i).copied().unwrap_or(2).min(2) == k).count() as u32)).collect::<Vec<_>>()))
+    .rows(Prop::bind(move || order().into_iter().map(|i| props.names.with(|n| n[i as usize].clone())).collect::<Vec<_>>()))
+    .variant(Prop::bind(move || match props.variant.get() { GroupMembersVariant::Band => StickyHeaderVariant::Band, GroupMembersVariant::Rule => StickyHeaderVariant::Rule }))
+    .on_select(move |k: &u32| if let Some(i) = order().get(*k as usize) { cx.emit(GroupMembersEvent::Select(*i)) })
+  caption().text(Prop::bind(move || SharedString::from(copy::GM_TOTAL.replace("{n}", &props.names.with(|n| n.len()).to_string())))).variant(CaptionVariant::Note)
+'''
+probe = 'scroll().h(px(1600.0)).child(group_members().names(vec!["Ola".into(), "Ines".into()]).roles(vec![2, 0]).on_select(move |i: &u32| said.set(format!("member {i}").into())))'
+checks = ["press text:Ines", "shows text:said:member 1"]
+demo = '''
+<GroupMembers names={sample.people} roles={[2, 0, 1, 2]} />
+<GroupMembers names={sample.people} roles={[0, 2, 2, 1]} variant="rule" />
+'''
+
+[[component]]
+number = "1902"
+name = "GroupSettings"
+doc = "a group's settings: its name, who can find and join it, what members may do, and a delete key held down to confirm."
+props = [
+  "name: SharedString # The group's name.",
+  "privacy: u32 # 0 public, 1 private, 2 hidden.",
+  "rules: Vec<SharedString> # The member permissions that are on.",
+  "variant: GroupSettingsVariant # Choices as a list or as cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Rename(String) name # The name was changed.", "Privacy(u32) privacy # The privacy changed.", "Rules(Vec<String>) rules # The member permissions changed.", "Delete # The group was deleted."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let look_r = move || match props.variant.get() { GroupSettingsVariant::List => RadioGroupVariant::List, GroupSettingsVariant::Card => RadioGroupVariant::Card };
+let look_c = move || match props.variant.get() { GroupSettingsVariant::List => CheckboxGroupVariant::List, GroupSettingsVariant::Card => CheckboxGroupVariant::Card };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  text_field().label(copy::GS_NAME).value(props.name).on_submit(move |v: &String| cx.emit(GroupSettingsEvent::Rename(v.clone())))
+  radio_group().label(copy::GS_PRIVACY).items(split(copy::GS_PRIVACIES)).hints(split(copy::GS_PRIVACY_HINTS)).value(props.privacy).variant(Prop::bind(look_r))
+    .on_change(move |i: &u32| cx.emit(GroupSettingsEvent::Privacy(*i)))
+  checkbox_group().label(copy::GS_RULES).items(split(copy::GS_RULE_ITEMS)).value(Prop::bind(move || props.rules.get())).variant(Prop::bind(look_c))
+    .on_change(move |v: &Vec<String>| cx.emit(GroupSettingsEvent::Rules(v.clone())))
+  callout().title(copy::GS_DANGER).body(copy::GS_DANGER_BODY).variant(CalloutVariant::Warning)
+  hold_button().label(copy::GS_DELETE).variant(HoldButtonVariant::Erase).on_confirm(move || cx.emit(GroupSettingsEvent::Delete))
+'''
+probe = 'scroll().h(px(1600.0)).child(group_settings().name("Night Runners").on_privacy(move |i: &u32| said.set(format!("privacy {i}").into())))'
+checks = ["press text:@^GS_PRIVACIES#2", "shows text:said:privacy 2"]
+demo = '''
+<GroupSettings name={sample.group_name} privacy={0} rules={[sample.rule_items[0]]} />
+<GroupSettings name={sample.group_name} privacy={1} rules={sample.rule_items} variant="card" />
+'''
+
+[[component]]
+number = "1903"
+name = "ChannelList"
+doc = "a server's channels in folding categories down the side, the open one marked, the unread count at the foot and a key to make a channel."
+props = [
+  "categories: Vec<SharedString> # The category names.",
+  "channels: Vec<SharedString> # The channels.",
+  "members: Vec<u32> # Each channel's category, an index in `categories`.",
+  "current: u32 # The channel open.",
+  "unread: u32 # Unread messages across the channels.",
+  "variant: ChannelListVariant # A panel or ink side.",
+]
+variants = ["Panel # A panel.", "Ink # Ink."]
+events = ["Open(u32) channel # A channel was opened.", "Create # The new-channel key was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  side_bar().label(copy::CN_LABEL).sections(props.categories).members(props.members).current(props.current).toggle(split(copy::CN_FOLD))
+    .items(Prop::bind(move || props.channels.with(|c| c.iter().map(|c| SharedString::from(format!("# {c}"))).collect::<Vec<_>>())))
+    .footer(Prop::bind(move || SharedString::from(copy::CN_UNREAD.replace("{n}", &props.unread.get().to_string()))))
+    .variant(Prop::bind(move || match props.variant.get() { ChannelListVariant::Panel => SideBarVariant::Panel, ChannelListVariant::Ink => SideBarVariant::Ink }))
+    .on_navigate(move |i: &u32| cx.emit(ChannelListEvent::Open(*i)))
+  button().label(copy::CN_NEW).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(ChannelListEvent::Create))
+'''
+probe = 'scroll().h(px(1600.0)).child(channel_list().categories(vec!["Text".into()]).channels(vec!["general".into()]).members(vec![0]).on_create(move || said.set("create".into())))'
+checks = ["press text:@^CN_NEW", "shows text:said:create"]
+demo = '''
+<ChannelList categories={sample.channel_groups} channels={sample.channels} members={[0, 0, 0, 1, 1]} current={0} unread={12} />
+<ChannelList categories={sample.channel_groups} channels={sample.channels} members={[0, 0, 0, 1, 1]} current={3} unread={0} variant="ink" />
+'''
+
+[[component]]
+number = "1904"
+name = "ChannelHeader"
+doc = "the top of a channel: its hash name, the topic folded to one line beside a rule, the member count, and threads, pins, members and search keys."
+props = [
+  "name: SharedString # The channel's name.",
+  "topic: SharedString # What it is for.",
+  "members: u32 # How many can see it.",
+  "variant: ChannelHeaderVariant # A bar or keys.",
+]
+variants = ["Bar # A bar.", "Keys # Keys."]
+events = ["Tool(u32) tool # A key was pressed: 0 threads, 1 pins, 2 members, 3 search."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  heading().text(Prop::bind(move || SharedString::from(format!("# {}", props.name.get())))).variant(HeadingVariant::Section)
+  divider().variant(DividerVariant::Vertical)
+  stack().variant(StackVariant::Column)
+    truncate().text(props.topic).lines(1u32).more(copy::CR_MORE).less(copy::CR_LESS)
+    caption().text(Prop::bind(move || SharedString::from(copy::CR_MEMBERS.replace("{n}", &props.members.get().to_string())))).variant(CaptionVariant::Note)
+  toolbar().label(copy::CR_TOOLS_LABEL).tools(split(copy::CR_TOOLS)).glyphs(vec![IconGlyph::Chat, IconGlyph::Pin, IconGlyph::Grid, IconGlyph::Search]).groups(split(copy::CR_GROUPS)).members(vec![0, 0, 1, 1]).more(copy::CR_MORE_TOOLS).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ChannelHeaderVariant::Bar => ToolbarVariant::Bar, ChannelHeaderVariant::Keys => ToolbarVariant::Keys }))
+    .on_use(move |i: &u32| cx.emit(ChannelHeaderEvent::Tool(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(channel_header().name("general").topic("Say hi").members(40).on_tool(move |i: &u32| said.set(format!("tool {i}").into())))'
+checks = ["press label:@CR_TOOLS#3", "shows text:said:tool 3"]
+demo = '''
+<ChannelHeader name={sample.channels[0]} topic={sample.channel_topic} members={1240} />
+<ChannelHeader name={sample.channels[3]} topic={sample.channel_topic} members={38} variant="keys" />
+'''
+
+[[component]]
+number = "1905"
+name = "ThreadView"
+doc = "a thread opened from a message: the first message on its own, the reply count on a rule, the replies, and a reply line."
+props = [
+  "author: SharedString # Who started the thread.",
+  "root: SharedString # The first message.",
+  "authors: Vec<SharedString> # Each reply's author.",
+  "replies: Vec<SharedString> # The replies, oldest first.",
+  "times: Vec<SharedString> # Each reply's time.",
+  "me: SharedString # Whose replies are this side's own.",
+  "variant: ThreadViewVariant # Bubbles or a log.",
+]
+variants = ["Bubbles # Bubbles.", "Log # A log."]
+events = ["Reply(String) text # A reply was sent.", "Close # The thread closed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(copy::TV_TITLE).variant(HeadingVariant::Section)
+    icon_button().glyph(IconGlyph::Close).label(copy::TV_CLOSE).variant(IconButtonVariant::Close).size(Size::Small).on_press(move || cx.emit(ThreadViewEvent::Close))
+  message_bubble().text(props.root).author(props.author).variant(MessageBubbleVariant::Incoming)
+  divider().variant(DividerVariant::Rule).label(Prop::bind(move || SharedString::from(copy::TV_COUNT.replace("{n}", &props.replies.with(|r| r.len()).to_string()))))
+  chat_thread().label(copy::TV_LABEL).authors(props.authors).messages(props.replies).times(props.times).me(props.me).labels(split(copy::TV_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ThreadViewVariant::Bubbles => ChatThreadVariant::Bubbles, ThreadViewVariant::Log => ChatThreadVariant::Log }))
+  mention_input().label(copy::TV_REPLY).placeholder(copy::TV_REPLY_HINT).people(props.authors).labels(split(copy::TV_MENTION)).variant(MentionInputVariant::Composer)
+    .on_submit(move |v: &String| cx.emit(ThreadViewEvent::Reply(v.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(thread_view().author("Ines").root("Kit list?").replies(vec!["Rope".into()]).authors(vec!["Theo".into()]).times(vec!["10:01".into()]).on_close(move || said.set("close".into())))'
+checks = ["press label:@TV_CLOSE", "shows text:said:close"]
+demo = '''
+<ThreadView author={sample.people[2]} root={sample.short_message} authors={sample.people} replies={sample.comments} times={sample.comment_times} me={sample.people[1]} />
+<ThreadView author={sample.people[0]} root={sample.long_message} authors={sample.people} replies={sample.comments} times={sample.comment_times} me={sample.people[0]} variant="log" />
+'''
+
+[[component]]
+number = "1906"
+name = "RoleBadges"
+doc = "the roles a member holds as tags, each removable by those allowed, with a key that adds one from the roles not yet held."
+props = [
+  "roles: Vec<SharedString> # The roles held.",
+  "options: Vec<SharedString> # The roles that can be added.",
+  "variant: RoleBadgesVariant # Outline, ink or rail tags.",
+  "size: Size # The tag height.",
+]
+variants = ["Outline # Outline tags.", "Ink # Ink tags.", "Rail # Rail tags."]
+events = ["Remove(u32) role # A role was removed.", "Add(u32) role # A role was added, an index in `options`."]
+body = '''
+let tags = dynamic(move || stack().variant(StackVariant::Row).children(props.roles.get().into_iter().enumerate().map(move |(i, r)|
+  tag().label(r.clone()).remove(SharedString::from(copy::RB_REMOVE.replace("{role}", &r))).size(props.size.get())
+    .variant(match props.variant.get() { RoleBadgesVariant::Outline => TagVariant::Outline, RoleBadgesVariant::Ink => TagVariant::Ink, RoleBadgesVariant::Rail => TagVariant::Rail })
+    .on_remove(move || cx.emit(RoleBadgesEvent::Remove(i as u32))))).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  label().text(copy::RB_LABEL)
+  tags
+  split_button().label(copy::RB_ADD).items(props.options).more(copy::RB_MORE).variant(SplitButtonVariant::Outline).size(Size::Small)
+    .on_select(move |i: &u32| cx.emit(RoleBadgesEvent::Add(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(role_badges().roles(vec!["Admin".into()]).on_remove(move |i: &u32| said.set(format!("remove {i}").into())))'
+checks = ["press label:/^Remove /i", "shows text:said:remove 0"]
+demo = '''
+<RoleBadges roles={sample.roles} options={sample.role_options} />
+<RoleBadges roles={sample.roles} options={sample.role_options} variant="ink" size="large" />
+'''
+
+[[component]]
+number = "1907"
+name = "ModeratorTools"
+doc = "what a moderator can do to one member: warn, time out for a chosen span, kick after a question, and ban by holding the key."
+props = [
+  "member: SharedString # The member acted on.",
+  "variant: ModeratorToolsVariant # Ruled or inset panel.",
+]
+variants = ["Ruled # A ruled panel.", "Inset # An inset panel."]
+events = ["Warn # The member was warned.", "Timeout(u32) span # The member was timed out: 0 10 minutes, 1 1 hour, 2 1 day, 3 1 week.", "Kick # The member was kicked.", "Ban # The member was banned."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let span = signal(0u32);
+'''
+tree = '''
+panel().meta(copy::MT_META)
+  .title(Prop::bind(move || SharedString::from(copy::MT_TITLE.replace("{name}", &props.member.get()))))
+  .variant(Prop::bind(move || match props.variant.get() { ModeratorToolsVariant::Ruled => PanelVariant::Ruled, ModeratorToolsVariant::Inset => PanelVariant::Inset }))
+  stack().variant(StackVariant::Column)
+    button().label(copy::MT_WARN).variant(ButtonVariant::Outline).on_press(move || cx.emit(ModeratorToolsEvent::Warn))
+    stack().variant(StackVariant::Row)
+      segmented_control().label(copy::MT_SPAN).items(split(copy::MT_SPANS)).value(span).size(Size::Small).variant(SegmentedControlVariant::Outline)
+        .on_change(move |i: &u32| span.set(*i))
+      button().label(copy::MT_TIMEOUT).variant(ButtonVariant::Accent).size(Size::Small).on_press(move || cx.emit(ModeratorToolsEvent::Timeout(span.get_untracked())))
+    inline_confirm().action(copy::MT_KICK).prompt(copy::MT_KICK_ASK).confirm(copy::MT_KICK_YES).cancel(copy::MT_CANCEL).done(copy::MT_KICKED).variant(InlineConfirmVariant::Danger)
+      .on_confirm(move || cx.emit(ModeratorToolsEvent::Kick))
+    hold_button().label(copy::MT_BAN).variant(HoldButtonVariant::Emergency).on_confirm(move || cx.emit(ModeratorToolsEvent::Ban))
+'''
+probe = 'scroll().h(px(1600.0)).child(moderator_tools().member("spammer42").on_timeout(move |i: &u32| said.set(format!("timeout {i}").into())))'
+checks = ["press text:@^MT_TIMEOUT", "shows text:said:timeout 0"]
+demo = '''
+<ModeratorTools member={sample.people[3]} />
+<ModeratorTools member={sample.blocked[0]} variant="inset" />
+'''
+
+[[component]]
+number = "1908"
+name = "ReportQueue"
+doc = "the reports waiting for a moderator: open or closed ones in a table of what, why, who reported it and when, and keep and remove keys for the row chosen."
+props = [
+  "items: Vec<SharedString> # What was reported.",
+  "reasons: Vec<SharedString> # Why each was reported.",
+  "reporters: Vec<SharedString> # Who reported each.",
+  "times: Vec<SharedString> # When each was reported.",
+  "variant: ReportQueueVariant # An outline, striped or ledger table.",
+]
+variants = ["Ledger # A ledger.", "Striped # Stripes.", "Outline # An outline."]
+events = ["Keep(u32) report # The reported item was kept.", "Remove(u32) report # The reported item was removed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let picked = signal(None::<u32>);
+let verdict = dynamic(move || match picked.get() {
+  Some(i) => stack().variant(StackVariant::Row)
+    .child(caption().text(SharedString::from(copy::RX_PICKED.replace("{item}", &props.items.with(|t| t.get(i as usize).cloned().unwrap_or_default())))).variant(CaptionVariant::Note))
+    .child(button().label(copy::RX_KEEP).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || { picked.set(None); cx.emit(ReportQueueEvent::Keep(i)) }))
+    .child(button().label(copy::RX_REMOVE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || { picked.set(None); cx.emit(ReportQueueEvent::Remove(i)) })).into_element(),
+  None => caption().text(copy::RX_PICK).variant(CaptionVariant::Note).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  data_table().label(copy::RX_LABEL).columns(split(copy::RX_COLUMNS)).empty(copy::RX_EMPTY).sort(copy::RX_SORT).size(Size::Small)
+    .rows(Prop::bind(move || props.items.with(|it| it.iter().enumerate().map(|(i, t)| vec![t.clone(), props.reasons.with(|r| r.get(i).cloned().unwrap_or_default()), props.reporters.with(|r| r.get(i).cloned().unwrap_or_default()), props.times.with(|r| r.get(i).cloned().unwrap_or_default())]).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { ReportQueueVariant::Ledger => DataTableVariant::Ledger, ReportQueueVariant::Striped => DataTableVariant::Striped, ReportQueueVariant::Outline => DataTableVariant::Outline }))
+    .on_select(move |i: &u32| picked.set(Some(*i)))
+  verdict
+'''
+probe = 'scroll().h(px(1600.0)).child(report_queue().items(vec!["Post 12".into()]).reasons(vec!["Spam".into()]).reporters(vec!["Ola".into()]).times(vec!["1 h".into()]))'
+checks = ["shows text:Post 12", "shows text:@RX_PICK"]
+demo = '''
+<ReportQueue items={sample.report_items} reasons={sample.report_reasons} reporters={sample.people} times={sample.comment_times} />
+<ReportQueue items={sample.report_items} reasons={sample.report_reasons} reporters={sample.people} times={sample.comment_times} variant="striped" />
+'''
+
+[[component]]
+number = "1909"
+name = "EventCard"
+doc = "an event at a glance: its date stamped large, title, time and place, who is going, and keys to open it and reply."
+props = [
+  "title: SharedString # The event's name.",
+  "date: SharedString # Its date, as stamped: month and day.",
+  "time: SharedString # When it runs.",
+  "place: SharedString # Where it is.",
+  "going: Vec<SharedString> # Who is going.",
+  "variant: EventCardVariant # An outline or ink card.",
+]
+variants = ["Outline # An outline card.", "Ink # An ink card."]
+events = ["Open # The event was opened.", "Rsvp # The reply key was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+card().title(props.title).action(copy::EC_OPEN)
+  .meta(Prop::bind(move || SharedString::from(copy::EC_GOING.replace("{n}", &props.going.with(|g| g.len()).to_string()))))
+  .variant(Prop::bind(move || match props.variant.get() { EventCardVariant::Outline => CardVariant::Outline, EventCardVariant::Ink => CardVariant::Ink }))
+  .on_action(move || cx.emit(EventCardEvent::Open))
+  stack().variant(StackVariant::Row)
+    segment_display().label(copy::EC_DATE).value(props.date).variant(SegmentDisplayVariant::Lcd)
+    stack().variant(StackVariant::Column)
+      description_list().terms(split(copy::EC_TERMS)).details(Prop::bind(move || vec![props.time.get(), props.place.get()])).variant(DescriptionListVariant::Rows)
+      avatar_group().names(props.going).label(copy::EC_WHO).max(4u32).overflow(copy::EC_OVERFLOW).more(copy::EC_MORE).variant(AvatarGroupVariant::Stack).size(Size::Small)
+    button().label(copy::EC_RSVP).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(EventCardEvent::Rsvp))
+'''
+probe = 'scroll().h(px(1600.0)).child(event_card().title("Night ride").date("DEC 12").on_rsvp(move || said.set("rsvp".into())))'
+checks = ["press text:@^EC_RSVP", "shows text:said:rsvp"]
+demo = '''
+<EventCard title={sample.event_title} date={sample.event_date} time={sample.event_time} place={sample.place} going={sample.people} />
+<EventCard title={sample.event_title} date={sample.event_date} time={sample.event_time} place={sample.place} going={[]} variant="ink" />
+'''
+
+[[component]]
+number = "1910"
+name = "EventRsvp"
+doc = "the reply to an event: going, maybe or not going, how many guests you bring, a note to the host, and the send key."
+props = [
+  "title: SharedString # The event replied to.",
+  "answer: u32 # The answer as it stands: 0 going, 1 maybe, 2 not going.",
+  "guests: u32 # The most guests one may bring; 0 hides the count.",
+  "variant: EventRsvpVariant # A sheet or bare form.",
+]
+variants = ["Sheet # A sheet.", "Bare # Bare."]
+events = ["Send(u32) answer # The reply was sent: 0 going, 1 maybe, 2 not going.", "Guests(f64) guests # The guest count changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let answer = signal(props.answer.get_untracked());
+let bring = dynamic(move || if props.guests.get() > 0 && answer.get() == 0 { number_field().label(copy::ER_GUESTS).value(0.0).range(NumberRange::new(0.0, props.guests.get() as f64, 1.0)).units(split(copy::ER_PEOPLE)).variant(NumberFieldVariant::Stepper)
+  .on_change(move |v: &f64| cx.emit(EventRsvpEvent::Guests(*v))).into_element() } else { caption().text(copy::ER_NO_GUESTS).variant(CaptionVariant::Note).into_element() });
+'''
+tree = '''
+form().title(props.title).submit(copy::ER_SEND).reset(copy::ER_RESET)
+  .variant(Prop::bind(move || match props.variant.get() { EventRsvpVariant::Sheet => FormVariant::Sheet, EventRsvpVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(EventRsvpEvent::Send(answer.get_untracked())))
+  .on_reset(move || answer.set(props.answer.get_untracked()))
+  segmented_control().label(copy::ER_ANSWER).items(split(copy::ER_ANSWERS)).value(answer).variant(SegmentedControlVariant::Solid)
+    .on_change(move |i: &u32| answer.set(*i))
+  bring
+  text_area().label(copy::ER_NOTE).placeholder(copy::ER_NOTE_HINT).max(200u32).variant(TextAreaVariant::Fixed)
+'''
+probe = 'scroll().h(px(1600.0)).child(event_rsvp().title("Night ride").on_send(move |i: &u32| said.set(format!("send {i}").into())))'
+checks = ["press text:@^ER_ANSWERS#1", "press text:@^ER_SEND", "shows text:said:send 1"]
+demo = '''
+<EventRsvp title={sample.event_title} answer={0} guests={3} />
+<EventRsvp title={sample.event_title} answer={1} guests={0} variant="bare" />
+'''
+
+[[component]]
+number = "1911"
+name = "CommunityRules"
+doc = "a community's rules to read before joining, in a scroll box with a read gauge; agree wakes once they are read to the end."
+props = [
+  "rules: Vec<SharedString> # The rules, one paragraph each.",
+  "variant: CommunityRulesVariant # A sheet or ink.",
+]
+variants = ["Sheet # A sheet.", "Ink # Ink."]
+events = ["Agree # The rules were agreed to.", "Decline # The rules were declined."]
+tree = '''
+stack().variant(StackVariant::Column)
+  caption().text(Prop::bind(move || SharedString::from(copy::RU_COUNT.replace("{n}", &props.rules.with(|r| r.len()).to_string())))).variant(CaptionVariant::Figure)
+  consent_form().title(copy::RU_TITLE).required(copy::RU_REQUIRED).accept(copy::RU_AGREE).decline(copy::RU_DECLINE).hint(copy::RU_HINT)
+    .terms(Prop::bind(move || props.rules.with(|r| r.iter().enumerate().map(|(i, t)| SharedString::from(format!("{}. {t}", i + 1))).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { CommunityRulesVariant::Sheet => ConsentFormVariant::Sheet, CommunityRulesVariant::Ink => ConsentFormVariant::Ink }))
+    .on_accept(move |_: &bool| cx.emit(CommunityRulesEvent::Agree))
+    .on_decline(move || cx.emit(CommunityRulesEvent::Decline))
+'''
+probe = 'scroll().h(px(1600.0)).child(community_rules().rules(vec!["Be kind.".into()]).on_decline(move || said.set("decline".into())))'
+checks = ["press text:@^RU_DECLINE", "shows text:said:decline"]
+demo = '''
+<CommunityRules rules={sample.rules} />
+<CommunityRules rules={sample.rules} variant="ink" />
+'''
+
+[[component]]
+number = "1912"
+name = "JoinRequest"
+doc = "one request to join a group: the person and how long they have had an account, their answers to the entry questions, and approve and decline keys."
+props = [
+  "name: SharedString # Who asked.",
+  "since: SharedString # How long they have had an account.",
+  "questions: Vec<SharedString> # The entry questions.",
+  "answers: Vec<SharedString> # Their answers.",
+  "variant: JoinRequestVariant # Rows or cells.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+events = ["Approve # The request was approved.", "Decline # The request was declined."]
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    avatar().name(props.name).variant(AvatarVariant::Square)
+    label().text(props.name).note(Prop::bind(move || SharedString::from(copy::JR_SINCE.replace("{time}", &props.since.get()))))
+  description_list().title(copy::JR_ANSWERS).terms(props.questions).details(props.answers)
+    .variant(Prop::bind(move || match props.variant.get() { JoinRequestVariant::Rows => DescriptionListVariant::Rows, JoinRequestVariant::Cells => DescriptionListVariant::Cells }))
+  stack().variant(StackVariant::Row)
+    button().label(copy::JR_DECLINE).variant(ButtonVariant::Outline).on_press(move || cx.emit(JoinRequestEvent::Decline))
+    button().label(copy::JR_APPROVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(JoinRequestEvent::Approve))
+'''
+probe = 'scroll().h(px(1600.0)).child(join_request().name("Ola").since("3 years").on_approve(move || said.set("approve".into())))'
+checks = ["press text:@^JR_APPROVE", "shows text:said:approve"]
+demo = '''
+<JoinRequest name={sample.people[3]} since="3 years" questions={sample.join_questions} answers={sample.join_answers} />
+<JoinRequest name={sample.people[2]} since="2 weeks" questions={sample.join_questions} answers={sample.join_answers} variant="cells" />
+'''
+
+[[component]]
+number = "1913"
+name = "InviteLink"
+doc = "a group's invite link: the link with its copy key, how long it lasts, how many times it may be used, and a reset that asks first."
+props = [
+  "link: SharedString # The invite link.",
+  "uses: u32 # How many times it has been used.",
+  "variant: InviteLinkVariant # A framed or ruled link.",
+]
+variants = ["Bracket # A bracketed link.", "Ruler # A ruled link."]
+events = ["Expiry(u32) span # How long it lasts changed: 0 1 day, 1 7 days, 2 never.", "Limit(f64) uses # The use limit changed; 0 is none.", "Reset # A new link was made."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+frame().tag(copy::IL_TAG)
+  .variant(Prop::bind(move || match props.variant.get() { InviteLinkVariant::Bracket => FrameVariant::Bracket, InviteLinkVariant::Ruler => FrameVariant::Ruler }))
+  stack().variant(StackVariant::Column)
+    stack().variant(StackVariant::Row)
+      code().text(props.link).variant(CodeVariant::Ink)
+      copy_button().value(props.link).label(copy::IL_COPY).variant(CopyButtonVariant::Outline)
+    caption().text(Prop::bind(move || SharedString::from(copy::IL_USED.replace("{n}", &props.uses.get().to_string())))).variant(CaptionVariant::Note)
+    segmented_control().label(copy::IL_EXPIRES).items(split(copy::IL_SPANS)).value(1u32).size(Size::Small).variant(SegmentedControlVariant::Outline)
+      .on_change(move |i: &u32| cx.emit(InviteLinkEvent::Expiry(*i)))
+    number_field().label(copy::IL_LIMIT).hint(copy::IL_LIMIT_HINT).value(0.0).range(NumberRange::new(0.0, 1000.0, 1.0)).units(split(copy::IL_UNITS)).variant(NumberFieldVariant::Spin).size(Size::Small)
+      .on_change(move |v: &f64| cx.emit(InviteLinkEvent::Limit(*v)))
+    inline_confirm().action(copy::IL_RESET).prompt(copy::IL_RESET_ASK).confirm(copy::IL_RESET_YES).cancel(copy::IL_CANCEL).done(copy::IL_RESET_DONE).variant(InlineConfirmVariant::Danger).size(Size::Small)
+      .on_confirm(move || cx.emit(InviteLinkEvent::Reset))
+'''
+probe = 'scroll().h(px(1600.0)).child(invite_link().link("ely.to/j/4KQ2").uses(3).on_expiry(move |i: &u32| said.set(format!("expiry {i}").into())))'
+checks = ["press text:@^IL_SPANS#2", "shows text:said:expiry 2"]
+demo = '''
+<InviteLink link={sample.invite_url} uses={12} />
+<InviteLink link={sample.invite_url} uses={0} variant="ruler" />
+'''
+
+[[component]]
+number = "1914"
+name = "AnnouncementPin"
+doc = "an announcement pinned over a group: who pinned it and when, the notice on its banner, a key to read it in full and one to dismiss it."
+props = [
+  "message: SharedString # The announcement.",
+  "author: SharedString # Who pinned it.",
+  "time: SharedString # When it was pinned.",
+  "variant: AnnouncementPinVariant # An info or warning banner.",
+]
+variants = ["Info # An info banner.", "Warning # A warning banner."]
+events = ["Open # The announcement was opened.", "Dismiss # The banner was dismissed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    icon().glyph(IconGlyph::Pin).variant(IconVariant::Accent).size(Size::Small)
+    caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::AP_BY.replace("{name}", &props.author.get()).replace("{time}", &props.time.get()))))
+  banner().message(props.message).action(copy::AP_READ).dismiss(copy::AP_DISMISS)
+    .variant(Prop::bind(move || match props.variant.get() { AnnouncementPinVariant::Info => BannerVariant::Info, AnnouncementPinVariant::Warning => BannerVariant::Warning }))
+    .on_action(move || cx.emit(AnnouncementPinEvent::Open))
+    .on_dismiss(move || cx.emit(AnnouncementPinEvent::Dismiss))
+'''
+probe = 'scroll().h(px(1600.0)).child(announcement_pin().message("Ride moved to 7pm").author("Ines").on_open(move || said.set("open".into())))'
+checks = ["press text:/@AP_READ/i", "shows text:said:open"]
+demo = '''
+<AnnouncementPin message={sample.announcement} author={sample.people[2]} time="Mon" />
+<AnnouncementPin message={sample.announcement} author={sample.people[0]} time="2 h" variant="warning" />
+'''
+
+[[component]]
+number = "1915"
+name = "ServerSidebar"
+doc = "the rail of servers down the far edge: home on top, each server's mark with its unread lamp, the one open marked, and an add key."
+props = [
+  "servers: Vec<SharedString> # The servers.",
+  "unread: Vec<u32> # The indexes of servers with unread messages.",
+  "current: u32 # The server open.",
+  "variant: ServerSidebarVariant # A rail or an expanded rail.",
+]
+variants = ["Rail # A rail.", "Expanded # An expanded rail."]
+events = ["Change(u32) server # Another server was opened.", "Add # The add key was pressed."]
+body = '''
+let lamps = dynamic(move || stack().variant(StackVariant::Column).children(props.servers.get().into_iter().enumerate().map(move |(i, s)|
+  led_indicator().label(s).lit(props.unread.with(|u| u.contains(&(i as u32)))).on(copy::SD_UNREAD).off(copy::SD_READ).variant(LedIndicatorVariant::Accent).size(Size::Small))).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  navigation_rail().label(copy::SD_LABEL).items(props.servers).current(props.current).action(copy::SD_ADD).menu(copy::SD_MENU)
+    .glyphs(Prop::bind(move || props.servers.with(|s| vec![IconGlyph::Grid; s.len()])))
+    .variant(Prop::bind(move || match props.variant.get() { ServerSidebarVariant::Rail => NavigationRailVariant::Rail, ServerSidebarVariant::Expanded => NavigationRailVariant::Expanded }))
+    .on_change(move |i: &u32| cx.emit(ServerSidebarEvent::Change(*i)))
+    .on_action(move || cx.emit(ServerSidebarEvent::Add))
+  lamps
+'''
+probe = 'scroll().h(px(1600.0)).child(server_sidebar().servers(vec!["Home".into(), "Runners".into()]).variant(ServerSidebarVariant::Expanded).on_change(move |i: &u32| said.set(format!("server {i}").into())))'
+checks = ["press text:/Runners/i >> nth=0", "shows text:said:server 1"]
+demo = '''
+<ServerSidebar servers={sample.servers} unread={[1, 3]} current={0} />
+<ServerSidebar servers={sample.servers} unread={[2]} current={1} variant="expanded" />
+'''
+
+[[component]]
+number = "1916"
+name = "VoiceChannelList"
+doc = "a server's voice rooms: each with who is in it, a lamp on the one you are in, and join and leave keys."
+props = [
+  "rooms: Vec<SharedString> # The voice rooms.",
+  "people: Vec<SharedString> # Who is in a room.",
+  "places: Vec<u32> # Each person's room, an index in `rooms`.",
+  "current: u32 # The room you are in; past the end is none.",
+  "variant: VoiceChannelListVariant # Stacked or roster avatars.",
+]
+variants = ["Stack # Stacked avatars.", "Roster # A roster."]
+events = ["Join(u32) room # A room was joined.", "Leave # The room was left."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rooms = dynamic(move || stack().variant(StackVariant::Column).children(props.rooms.get().into_iter().enumerate().map(move |(i, r)| { let i = i as u32;
+  let inside = props.people.with(|p| p.iter().enumerate().filter(|(k, _)| props.places.with(|pl| pl.get(*k).copied()) == Some(i)).map(|(_, n)| n.clone()).collect::<Vec<_>>());
+  let here = props.current.get() == i;
+  stack().variant(StackVariant::Column)
+    .child(stack().variant(StackVariant::Row)
+      .child(led_indicator().label(r.clone()).lit(here).on(copy::VC_IN).off(copy::VC_OUT).variant(LedIndicatorVariant::Signal).size(Size::Small))
+      .child(if here { button().label(copy::VC_LEAVE).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(VoiceChannelListEvent::Leave)) } else { button().label(copy::VC_JOIN).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(VoiceChannelListEvent::Join(i))) }))
+    .child(presence_avatars().label(r).statuses(vec![0; inside.len()]).names(inside).labels(split(copy::VC_WORDS)).max(6u32).size(Size::Small)
+      .variant(match props.variant.get() { VoiceChannelListVariant::Stack => PresenceAvatarsVariant::Stack, VoiceChannelListVariant::Roster => PresenceAvatarsVariant::Roster })) })).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::VC_TITLE).variant(HeadingVariant::Section)
+  rooms
+'''
+probe = 'scroll().h(px(1600.0)).child(voice_channel_list().rooms(vec!["Lounge".into()]).current(9).on_join(move |i: &u32| said.set(format!("join {i}").into())))'
+checks = ["press text:@^VC_JOIN", "shows text:said:join 0"]
+demo = '''
+<VoiceChannelList rooms={sample.voice_rooms} people={sample.people} places={[0, 0, 1, 2]} current={0} />
+<VoiceChannelList rooms={sample.voice_rooms} people={sample.people} places={[1, 1, 1, 0]} current={9} variant="roster" />
+'''
+
+[[component]]
+number = "1917"
+name = "MemberSearch"
+doc = "finding a member: a search line, role chips to narrow it, the count found, and the matches with their roles."
+props = [
+  "names: Vec<SharedString> # The members.",
+  "roles: Vec<SharedString> # Each member's role.",
+  "variant: MemberSearchVariant # Plain or ranked rows.",
+]
+variants = ["Rows # Plain rows.", "Index # Ranked rows."]
+events = ["Select(u32) member # A member was opened."]
+body = '''
+let query = signal(SharedString::default());
+let picked = signal(Vec::<String>::new());
+let found = move || { let q = query.get().to_lowercase(); props.names.with(|n| n.iter().enumerate().filter(|(i, m)| m.to_lowercase().contains(&q) && picked.with(|p| p.is_empty() || props.roles.with(|r| r.get(*i).is_some_and(|r| p.contains(&r.to_string()))))).map(|(i, _)| i).collect::<Vec<_>>()) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::MS_SEARCH).placeholder(copy::MS_FIND).clear(copy::MS_CLEAR).variant(SearchFieldVariant::Outline)
+    .on_change(move |v: &String| query.set(v.clone().into()))
+  chip_select().label(copy::MS_ROLES).value(Prop::bind(move || picked.get().into_iter().map(SharedString::from).collect::<Vec<_>>())).variant(ChipSelectVariant::Accent).size(Size::Small)
+    .items(Prop::bind(move || props.roles.with(|r| { let mut u: Vec<SharedString> = Vec::new(); for x in r { if !u.contains(x) { u.push(x.clone()) } } u })))
+    .on_change(move |v: &Vec<String>| picked.set(v.clone()))
+  caption().text(Prop::bind(move || SharedString::from(copy::MS_FOUND.replace("{n}", &found().len().to_string())))).variant(CaptionVariant::Note)
+  list().label(copy::MS_LABEL).empty(copy::MS_NONE)
+    .items(Prop::bind(move || found().into_iter().map(|i| props.names.with(|n| n[i].clone())).collect::<Vec<_>>()))
+    .descriptions(Prop::bind(move || found().into_iter().map(|i| props.roles.with(|r| r.get(i).cloned().unwrap_or_default())).collect::<Vec<_>>()))
+    .variant(Prop::bind(move || match props.variant.get() { MemberSearchVariant::Rows => ListVariant::Rows, MemberSearchVariant::Index => ListVariant::Index }))
+    .on_select(move |k: &u32| if let Some(i) = found().get(*k as usize) { cx.emit(MemberSearchEvent::Select(*i as u32)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(member_search().names(vec!["Ola".into(), "Ines".into()]).roles(vec!["Member".into(), "Admin".into()]).on_select(move |i: &u32| said.set(format!("member {i}").into())))'
+checks = ["press text:INES", "shows text:said:member 1"]
+demo = '''
+<MemberSearch names={sample.people} roles={sample.member_roles} />
+<MemberSearch names={sample.people} roles={sample.member_roles} variant="index" />
+'''
+
+[[component]]
+number = "1918"
+name = "SlowModeIndicator"
+doc = "slow mode in a channel: its lamp, how often one may post, a ring that drains until the next message is allowed, and a key that says why."
+props = [
+  "interval: u32 # Seconds between messages.",
+  "remaining: f64 # Seconds until the next message is allowed.",
+  "variant: SlowModeIndicatorVariant # Ticked or segmented ring.",
+]
+variants = ["Ticks # A ticked ring.", "Segments # A segmented ring."]
+tree = '''
+stack().variant(StackVariant::Row)
+  led_indicator().label(copy::SM_LABEL).lit(Prop::bind(move || props.remaining.get() > 0.0)).on(copy::SM_WAIT).off(copy::SM_READY).variant(LedIndicatorVariant::Signal).size(Size::Small)
+  caption().text(Prop::bind(move || SharedString::from(copy::SM_RATE.replace("{n}", &props.interval.get().to_string())))).variant(CaptionVariant::Note)
+  progress_ring().label(copy::SM_NEXT).format(copy::SM_LEFT).size(Size::Small)
+    .value(Prop::bind(move || (props.remaining.get() / props.interval.get().max(1) as f64).clamp(0.0, 1.0)))
+    .variant(Prop::bind(move || match props.variant.get() { SlowModeIndicatorVariant::Ticks => ProgressRingVariant::Ticks, SlowModeIndicatorVariant::Segments => ProgressRingVariant::Segments }))
+  tooltip().label(copy::SM_WHY).text(copy::SM_WHY_TEXT).variant(TooltipVariant::Outline).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(slow_mode_indicator().interval(30).remaining(12.0))'
+checks = ["shows text:/30/"]
+demo = '''
+<SlowModeIndicator interval={30} remaining={12} />
+<SlowModeIndicator interval={120} remaining={0} variant="segments" />
+'''

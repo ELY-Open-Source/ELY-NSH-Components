@@ -1,4 +1,4 @@
-//! 1794 HotelCard: one hotel: its photos to swipe, the name, area and price a night, its stars, and a key to see the rooms. (compose cb896dfb)
+//! 1794 HotelCard: one hotel: its photos to swipe, the name, area and price a night, its stars, and a key to see the rooms. (compose 0170bce4)
 
 use ely_base::{CardVariant, CarouselVariant, RatingVariant, Size, card, carousel, rating};
 use nsh_core::prelude::*;

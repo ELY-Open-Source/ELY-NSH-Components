@@ -1,4 +1,4 @@
-//! 1778 VehicleCheckPhotos: photos of the car before driving: the sides to shoot as steps, the photos taken so far, and a key to add the next. (compose cb896dfb)
+//! 1778 VehicleCheckPhotos: photos of the car before driving: the sides to shoot as steps, the photos taken so far, and a key to add the next. (compose 0170bce4)
 
 use ely_base::{ButtonVariant, ImageGalleryVariant, StackVariant, StepIndicatorVariant, button, image_gallery, stack, step_indicator};
 use nsh_core::prelude::*;
