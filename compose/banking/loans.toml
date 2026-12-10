@@ -1,0 +1,705 @@
+# 银行支付 · 贷款信贷 0551–0569
+
+[[component]]
+number = "0551"
+name = "LoanCalculator"
+doc = "a loan worked out as it is set: amount and term on sliders, the rate typed, the monthly payment large and the split of principal and interest as a donut."
+props = [
+  "amount: f64 # The amount to start with.",
+  "term: f64 # The term to start with, in months.",
+  "rate: f64 # The yearly rate to start with, in percent.",
+  "currency: SharedString # The currency code.",
+  "variant: LoanCalculatorVariant # Donut or pie split.",
+]
+variants = ["Donut # A ring with the total inside.", "Pie # A full pie."]
+events = ["Apply(f64, u32, f64) amount, term, rate # Applying with these terms was asked for."]
+body = '''
+let amount = signal(0.0f64);
+let term = signal(0.0f64);
+let rate = signal(0.0f64);
+effect(move || { amount.set(props.amount.get()); term.set(props.term.get()); rate.set(props.rate.get()); });
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let monthly = move || { let (p, n, r) = (amount.get(), term.get().max(1.0), rate.get() / 1200.0); if r > 0.0 { p * r / (1.0 - (1.0 + r).powf(-n)) } else { p / n } };
+'''
+tree = '''
+panel().title(copy::LC_TITLE).variant(PanelVariant::Ruled)
+  slider().label(copy::LC_AMOUNT).format(copy::LC_AMOUNT_VALUE).value(Prop::bind(move || vec![amount.get()])).range(NumberRange::new(1000.0, 500000.0, 1000.0)).variant(SliderVariant::Bar)
+    .on_change(move |v: &Vec<f64>| if let Some(x) = v.first() { amount.set(*x) })
+  slider().label(copy::LC_TERM).format(copy::LC_TERM_VALUE).value(Prop::bind(move || vec![term.get()])).range(NumberRange::new(6.0, 360.0, 6.0)).variant(SliderVariant::Steps)
+    .on_change(move |v: &Vec<f64>| if let Some(x) = v.first() { term.set(*x) })
+  number_field().label(copy::LC_RATE).value(Prop::bind(move || rate.get())).range(NumberRange::new(0.0, 40.0, 0.01)).variant(NumberFieldVariant::Percent)
+    .on_change(move |v: &f64| rate.set(*v))
+  number_display().label(copy::LC_MONTHLY).value(Prop::bind(monthly)).decimals(2).unit(props.currency).size(Size::Large)
+  pie_chart().label(copy::LC_SPLIT).slices(split(copy::LC_PARTS)).unit(props.currency).total(copy::LC_TOTAL)
+    .values(Prop::bind(move || vec![amount.get(), (monthly() * term.get() - amount.get()).max(0.0)]))
+    .variant(Prop::bind(move || match props.variant.get() { LoanCalculatorVariant::Donut => PieChartVariant::Donut, LoanCalculatorVariant::Pie => PieChartVariant::Pie }))
+  button().label(copy::LC_APPLY).variant(ButtonVariant::Primary).on_press(move || cx.emit(LoanCalculatorEvent::Apply(amount.get(), term.get() as u32, rate.get())))
+'''
+probe = 'loan_calculator().amount(1200.0).term(12.0).rate(0.0).currency("USD")'
+checks = ["shows label:@LC_MONTHLY 100.00 USD"]
+demo = '''
+<LoanCalculator amount={25000} term={60} rate={7.9} currency="USD" />
+<LoanCalculator amount={320000} term={360} rate={6.15} currency="USD" variant="pie" />
+'''
+
+[[component]]
+number = "0552"
+name = "LoanOfferCard"
+doc = "a loan offer: the rate in a segment window, a pre-approved stamp, amount, term and monthly payment listed, taken with the card's key."
+props = [
+  "apr: SharedString # The yearly rate, as the caller writes it.",
+  "terms: Vec<SharedString> # Amount, term, monthly payment and fees, as the caller writes them.",
+  "lender: SharedString # Who offers it.",
+  "variant: LoanOfferCardVariant # Outlined or ink card.",
+]
+variants = ["Outline # An outlined card.", "Ink # An inverted card."]
+events = ["Accept # The offer was taken.", "Details # The full terms were asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+card().title(props.lender).meta(copy::LO_OFFER).action(copy::LO_ACCEPT)
+  .variant(Prop::bind(move || match props.variant.get() { LoanOfferCardVariant::Outline => CardVariant::Outline, LoanOfferCardVariant::Ink => CardVariant::Ink }))
+  .on_action(move || cx.emit(LoanOfferCardEvent::Accept))
+  stack().variant(StackVariant::Row)
+    segment_display().label(copy::LO_APR).value(props.apr).unit(copy::LO_APR_UNIT).places(5).variant(SegmentDisplayVariant::Lcd)
+    badge().label(copy::LO_STAMP).variant(BadgeVariant::Accent)
+  description_list().title(copy::LO_TERMS).terms(split(copy::LO_TERM_NAMES)).details(props.terms).variant(DescriptionListVariant::Cells)
+  link().text(copy::LO_DETAILS).variant(LinkVariant::Inline).on_press(move || cx.emit(LoanOfferCardEvent::Details))
+'''
+probe = 'loan_offer_card().apr("6.49").lender("NORD BANK").on_accept(move || said.set("accept".into()))'
+checks = ["shows text:NORD BANK", "press text:@^LO_ACCEPT", "shows text:said:accept"]
+demo = '''
+<LoanOfferCard apr="6.49" lender={sample.bank} terms={sample.offer_terms} />
+<LoanOfferCard apr="8.10" lender={sample.bank} terms={sample.offer_terms} variant="ink" />
+'''
+
+[[component]]
+number = "0553"
+name = "LoanApplicationWizard"
+doc = "applying for a loan in four steps: what it is for, how much and how long, income and work, then a review of the answers and consent."
+props = [
+  "variant: LoanApplicationWizardVariant # Stops or numbered steps.",
+  "size: Size # The fields' size.",
+]
+variants = ["Stops # Stops on a rail.", "Numbered # Numbered steps."]
+events = ["Submit(u32, f64, u32, f64, u32) purpose, amount, term, income, work # The application was sent."]
+body = '''
+let step = signal(0u32);
+let purpose = signal(0u32);
+let amount = signal(10000.0f64);
+let term = signal(1u32);
+let income = signal(0.0f64);
+let work = signal(Option::<SharedString>::None);
+let agreed = signal(false);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let nth = |s: &'static str, i: u32| SharedString::from(s.split(" | ").nth(i as usize).unwrap_or_default());
+let work_at = move || work.with(|w| w.as_ref().and_then(|v| v.parse::<u32>().ok()).unwrap_or_default());
+let works = copy::LA_WORKS.split(" | ").enumerate().map(|(i, w)| SelectItem::new(i.to_string(), w)).collect::<Vec<_>>();
+let fields = dynamic(move || match step.get() {
+    0 => radio_group().label(copy::LA_PURPOSE).items(split(copy::LA_PURPOSES)).hints(split(copy::LA_PURPOSE_HINTS)).value(purpose.get()).variant(RadioGroupVariant::Card).size(props.size)
+        .on_change(move |i: &u32| purpose.set(*i)).into_element(),
+    1 => stack().variant(StackVariant::Column)
+        .child(number_field().label(copy::LA_AMOUNT).value(amount.get()).range(NumberRange::new(500.0, 1e6, 100.0)).variant(NumberFieldVariant::Currency).size(props.size).on_change(move |v: &f64| amount.set(*v)))
+        .child(segmented_control().label(copy::LA_TERM).items(split(copy::LA_TERMS)).value(term.get()).size(props.size).on_change(move |i: &u32| term.set(*i)))
+        .into_element(),
+    2 => stack().variant(StackVariant::Column)
+        .child(number_field().label(copy::LA_INCOME).value(income.get()).range(NumberRange::new(0.0, 1e7, 100.0)).variant(NumberFieldVariant::Currency).size(props.size).on_change(move |v: &f64| income.set(*v)))
+        .child(select().label(copy::LA_WORK).items(works.clone()).value(work.get()).placeholder(copy::LA_WORK_PICK).size(props.size).on_change(move |v: &String| work.set(Some(v.clone().into()))))
+        .into_element(),
+    _ => stack().variant(StackVariant::Column)
+        .child(description_list().title(copy::LA_REVIEW).terms(split(copy::LA_REVIEW_NAMES)).variant(DescriptionListVariant::Rows)
+            .details(vec![nth(copy::LA_PURPOSES, purpose.get()), format!("{:.2}", amount.get()).into(), nth(copy::LA_TERMS, term.get()), format!("{:.2}", income.get()).into(), nth(copy::LA_WORKS, work_at())]))
+        .child(checkbox().label(copy::LA_CONSENT).hint(copy::LA_CONSENT_HINT).checked(agreed.get()).on_change(move |v: &bool| agreed.set(*v)))
+        .into_element(),
+});
+'''
+tree = '''
+form_wizard().steps(split(copy::LA_STEPS)).value(Prop::bind(move || step.get())).next(copy::LA_NEXT).back(copy::LA_BACK).finish(copy::LA_SUBMIT).step_label(copy::LA_STEP)
+  .variant(Prop::bind(move || match props.variant.get() { LoanApplicationWizardVariant::Stops => FormWizardVariant::Stops, LoanApplicationWizardVariant::Numbered => FormWizardVariant::Numbered }))
+  .on_change(move |i: &u32| step.set(*i))
+  .on_finish(move || if agreed.get() { cx.emit(LoanApplicationWizardEvent::Submit(purpose.get(), amount.get(), term.get(), income.get(), work_at())) })
+  fields
+'''
+probe = 'scroll().h(px(600.0)).child(loan_application_wizard())'
+checks = ["shows text:@^LA_PURPOSE", "press text:@^LA_NEXT", "shows text:@^LA_AMOUNT"]
+demo = '''
+<LoanApplicationWizard />
+<LoanApplicationWizard variant="numbered" size="small" />
+'''
+
+[[component]]
+number = "0554"
+name = "IncomeVerificationUpload"
+doc = "proving income: the papers needed listed, files dropped onto a plate, each one's upload tracked with retry and cancel."
+props = [
+  "files: Vec<SharedString> # The files sent so far.",
+  "progress: Vec<f64> # Each file's share sent, 0 to 1.",
+  "states: Vec<u32> # Each file's state: 0 queued, 1 uploading, 2 done, 3 failed.",
+  "variant: IncomeVerificationUploadVariant # A plate or a strip.",
+]
+variants = ["Plate # A drop plate.", "Strip # A drop strip."]
+events = ["Drop(Vec<SharedString>) files # Files were dropped.", "Retry(u32) index # A failed file was retried.", "Cancel(u32) index # An upload was cancelled."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  list().label(copy::IU_NEEDED).items(split(copy::IU_PAPERS)).descriptions(split(copy::IU_PAPER_HINTS)).variant(ListVariant::Index).size(Size::Small)
+  dropzone().label(copy::IU_DROP).labels(split(copy::IU_DROP_WORDS)).accept(vec!["pdf".into(), "jpg".into(), "png".into()])
+    .variant(Prop::bind(move || match props.variant.get() { IncomeVerificationUploadVariant::Plate => DropzoneVariant::Plate, IncomeVerificationUploadVariant::Strip => DropzoneVariant::Strip }))
+    .on_drop(move |f: &Vec<SharedString>| cx.emit(IncomeVerificationUploadEvent::Drop(f.clone())))
+  upload_progress().label(copy::IU_QUEUE).files(props.files).progress(props.progress).states(props.states).labels(split(copy::IU_UPLOAD_WORDS)).variant(UploadProgressVariant::Stack)
+    .on_retry(move |i: &u32| cx.emit(IncomeVerificationUploadEvent::Retry(*i)))
+    .on_cancel(move |i: &u32| cx.emit(IncomeVerificationUploadEvent::Cancel(*i)))
+'''
+probe = 'scroll().h(px(600.0)).child(income_verification_upload().files(vec!["paystub.pdf".into()]).progress(vec![1.0]).states(vec![2]))'
+checks = ["shows text:PAYSTUB.PDF"]
+demo = '''
+<IncomeVerificationUpload files={sample.income_files} progress={[1, 0.46, 0]} states={[2, 1, 3]} />
+<IncomeVerificationUpload files={sample.income_files} progress={[1, 0.46, 0]} states={[2, 1, 3]} variant="strip" />
+'''
+
+[[component]]
+number = "0555"
+name = "CreditScoreGauge"
+doc = "a credit score on a gauge from 300 to 850, its band stamped under it and the score's recent months traced."
+props = [
+  "score: f64 # The score, 300 to 850.",
+  "history: Vec<f64> # The score over recent months, oldest first.",
+  "variant: CreditScoreGaugeVariant # Arc or meter gauge.",
+  "size: Size # The gauge's size.",
+]
+variants = ["Arc # An arc gauge.", "Meter # A meter gauge."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let band = move || { let s = props.score.get(); let i = [580.0, 670.0, 740.0, 800.0].iter().filter(|b| s >= **b).count(); SharedString::from(copy::SCO_BANDS.split(" | ").nth(i).unwrap_or_default()) };
+'''
+tree = '''
+stack().variant(StackVariant::Center)
+  gauge_chart().label(copy::SCO_TITLE).value(Prop::bind(move || props.score.get() - 300.0)).max(550.0).unit(copy::SCO_UNIT).marks(split(copy::SCO_ENDS)).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { CreditScoreGaugeVariant::Arc => GaugeChartVariant::Arc, CreditScoreGaugeVariant::Meter => GaugeChartVariant::Meter }))
+  mono_readout().label(copy::SCO_SCORE).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.score.get())))).places(3).variant(MonoReadoutVariant::Lcd)
+  badge().label(Prop::bind(band)).variant(BadgeVariant::Ink)
+  sparkline().label(copy::SCO_HISTORY).values(props.history).variant(SparklineVariant::Bars)
+'''
+probe = 'credit_score_gauge().score(752.0).history(vec![731.0, 752.0])'
+checks = ["shows text:752"]
+demo = '''
+<CreditScoreGauge score={752} history={[712, 718, 726, 731, 744, 752]} />
+<CreditScoreGauge score={641} history={[655, 650, 646, 641]} variant="meter" size="large" />
+'''
+
+[[component]]
+number = "0556"
+name = "CreditReportSummary"
+doc = "a credit report at a glance: accounts, utilisation, late payments and inquiries in a strip, the score's factors on a radar, the accounts in a table."
+props = [
+  "figures: Vec<SharedString> # Open accounts, utilisation, late payments and hard inquiries, as the caller writes them.",
+  "factors: Vec<f64> # Each factor's standing, 0 to 100.",
+  "accounts: Vec<Vec<SharedString>> # Lender, type, balance and status per account.",
+  "variant: CreditReportSummaryVariant # Filled or outlined radar.",
+]
+variants = ["Filled # A filled radar.", "Outline # An outlined radar."]
+events = ["Select(u32) index # An account was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::CR_TITLE).variant(PanelVariant::Ruled)
+  kpi_strip().label(copy::CR_FIGURES).items(split(copy::CR_FIGURE_NAMES)).values(props.figures).variant(KpiStripVariant::Strip)
+  radar_chart().label(copy::CR_FACTORS).axes(split(copy::CR_AXES)).series(split(copy::CR_SERIES)).values(Prop::bind(move || vec![props.factors.get()]))
+    .variant(Prop::bind(move || match props.variant.get() { CreditReportSummaryVariant::Filled => RadarChartVariant::Filled, CreditReportSummaryVariant::Outline => RadarChartVariant::Outline }))
+  data_table().label(copy::CR_ACCOUNTS).columns(split(copy::CR_COLUMNS)).rows(props.accounts).empty(copy::CR_EMPTY).variant(DataTableVariant::Outline).size(Size::Small)
+    .on_select(move |i: &u32| cx.emit(CreditReportSummaryEvent::Select(*i)))
+'''
+probe = 'credit_report_summary().figures(vec!["7".into(), "18%".into()])'
+checks = ["shows text:18%"]
+demo = '''
+<CreditReportSummary figures={sample.report_figures} factors={[96, 82, 64, 70, 88]} accounts={sample.report_accounts} />
+<CreditReportSummary figures={sample.report_figures} factors={[96, 82, 64, 70, 88]} accounts={sample.report_accounts} variant="outline" />
+'''
+
+[[component]]
+number = "0557"
+name = "RepaymentSchedule"
+doc = "every payment of a loan as an outline: each year's totals, opened to its months with principal, interest and the balance left."
+props = [
+  "principal: f64 # The amount borrowed.",
+  "rate: f64 # The yearly rate, in percent.",
+  "months: u32 # The term, in months.",
+  "variant: RepaymentScheduleVariant # Ruled or outlined table.",
+]
+variants = ["Table # A ruled table.", "Outline # An outlined table."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let plan = move || {
+    let (p, n, r) = (props.principal.get(), props.months.get().max(1), props.rate.get() / 1200.0);
+    let pay = if r > 0.0 { p * r / (1.0 - (1.0 + r).powf(-(n as f64))) } else { p / n as f64 };
+    let (mut balance, mut rows, mut depths) = (p, Vec::new(), Vec::new());
+    for year in 0..n.div_ceil(12) {
+        let mut months = Vec::new();
+        let (mut principal, mut interest) = (0.0, 0.0);
+        for m in year * 12..((year + 1) * 12).min(n) {
+            let i = balance * r;
+            balance = (balance - (pay - i)).max(0.0);
+            principal += pay - i;
+            interest += i;
+            months.push(vec![SharedString::from(copy::RE_MONTH.replace("{n}", &(m + 1).to_string())), format!("{:.2}", pay - i).into(), format!("{i:.2}").into(), format!("{balance:.2}").into()]);
+        }
+        rows.push(vec![SharedString::from(copy::RE_YEAR.replace("{n}", &(year + 1).to_string())), format!("{principal:.2}").into(), format!("{interest:.2}").into(), format!("{balance:.2}").into()]);
+        depths.push(0);
+        depths.extend(months.iter().map(|_| 1));
+        rows.extend(months);
+    }
+    (rows, depths, pay)
+};
+'''
+tree = '''
+panel().title(copy::RE_TITLE).variant(PanelVariant::Ruled)
+  number_display().label(copy::RE_PAYMENT).value(Prop::bind(move || plan().2)).decimals(2)
+  tree_table().label(copy::RE_TABLE).columns(split(copy::RE_COLUMNS)).rows(Prop::bind(move || plan().0)).depths(Prop::bind(move || plan().1))
+    .variant(Prop::bind(move || match props.variant.get() { RepaymentScheduleVariant::Table => TreeTableVariant::Table, RepaymentScheduleVariant::Outline => TreeTableVariant::Outline }))
+'''
+probe = 'repayment_schedule().principal(1200.0).rate(0.0).months(12)'
+checks = ["shows label:@RE_PAYMENT 100.00", "shows text:1200.00"]
+demo = '''
+<RepaymentSchedule principal={25000} rate={7.9} months={36} />
+<RepaymentSchedule principal={25000} rate={7.9} months={36} variant="outline" />
+'''
+
+[[component]]
+number = "0558"
+name = "EarlyRepaymentForm"
+doc = "paying a loan off early: an extra sum on a slider, a shorter term or a smaller payment as cards, the interest saved worked out, any penalty noted."
+props = [
+  "balance: f64 # The balance left.",
+  "rate: f64 # The yearly rate, in percent.",
+  "months: u32 # The months left.",
+  "penalty: f64 # The early repayment fee, in percent of the extra sum.",
+  "variant: EarlyRepaymentFormVariant # A sheet or bare form.",
+]
+variants = ["Sheet # A sheet with a header rule.", "Bare # Fields only."]
+events = ["Submit(f64, u32) extra, choice # The early repayment was made."]
+body = '''
+let extra = signal(0.0f64);
+let choice = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let cost = move |p: f64, n: f64| { let r = props.rate.get() / 1200.0; let pay = if r > 0.0 { p * r / (1.0 - (1.0 + r).powf(-n)) } else { p / n.max(1.0) }; pay * n - p };
+let saved = move || (cost(props.balance.get(), props.months.get() as f64) - cost((props.balance.get() - extra.get()).max(0.0), props.months.get() as f64)).max(0.0);
+'''
+tree = '''
+form().title(copy::EP_TITLE).submit(copy::EP_PAY)
+  .variant(Prop::bind(move || match props.variant.get() { EarlyRepaymentFormVariant::Sheet => FormVariant::Sheet, EarlyRepaymentFormVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(EarlyRepaymentFormEvent::Submit(extra.get(), choice.get())))
+  slider().label(copy::EP_EXTRA).format(copy::EP_EXTRA_VALUE).value(Prop::bind(move || vec![extra.get()])).variant(SliderVariant::Bar)
+    .range(Prop::bind(move || NumberRange::new(0.0, props.balance.get().max(1.0), 100.0)))
+    .on_change(move |v: &Vec<f64>| if let Some(x) = v.first() { extra.set(*x) })
+  radio_group().label(copy::EP_CHOICE).items(split(copy::EP_CHOICES)).hints(split(copy::EP_CHOICE_HINTS)).value(Prop::bind(move || choice.get())).variant(RadioGroupVariant::Card)
+    .on_change(move |i: &u32| choice.set(*i))
+  description_list().title(copy::EP_EFFECT).terms(split(copy::EP_EFFECT_NAMES)).variant(DescriptionListVariant::Cells)
+    .details(Prop::bind(move || vec![format!("{:.2}", saved()).into(), format!("{:.2}", extra.get() * props.penalty.get() / 100.0).into(), format!("{:.2}", (props.balance.get() - extra.get()).max(0.0)).into()]))
+  callout().title(copy::EP_NOTE).body(copy::EP_NOTE_BODY).variant(CalloutVariant::Note)
+'''
+probe = 'early_repayment_form().balance(10000.0).rate(6.0).months(24).penalty(1.0)'
+checks = ["shows text:@^EP_EXTRA", "shows text:10000.00"]
+demo = '''
+<EarlyRepaymentForm balance={18420} rate={6.4} months={38} penalty={1} />
+<EarlyRepaymentForm balance={18420} rate={6.4} months={38} penalty={0} variant="bare" />
+'''
+
+[[component]]
+number = "0559"
+name = "AmortizationChart"
+doc = "how a loan pays down: the balance falling year by year as a line, each year's principal stacked on its interest as bars."
+props = [
+  "principal: f64 # The amount borrowed.",
+  "rate: f64 # The yearly rate, in percent.",
+  "years: u32 # The term, in years.",
+  "currency: SharedString # The currency code.",
+  "variant: AmortizationChartVariant # Line or area balance.",
+]
+variants = ["Line # A line.", "Area # A filled area."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let yearly = move || {
+    let (p, n, r) = (props.principal.get(), props.years.get().max(1) * 12, props.rate.get() / 1200.0);
+    let pay = if r > 0.0 { p * r / (1.0 - (1.0 + r).powf(-(n as f64))) } else { p / n as f64 };
+    let (mut balance, mut out) = (p, Vec::new());
+    for _ in 0..props.years.get().max(1) {
+        let (mut principal, mut interest) = (0.0, 0.0);
+        for _ in 0..12 { let i = balance * r; principal += pay - i; interest += i; balance = (balance - (pay - i)).max(0.0); }
+        out.push((balance, principal, interest));
+    }
+    out
+};
+let ticks = move || (1..=props.years.get().max(1)).map(|y| SharedString::from(y.to_string())).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  line_chart().label(copy::AM_BALANCE).series(split(copy::AM_BALANCE_SERIES)).ticks(Prop::bind(ticks)).unit(props.currency)
+    .values(Prop::bind(move || vec![yearly().iter().map(|y| y.0).collect::<Vec<_>>()]))
+    .variant(Prop::bind(move || match props.variant.get() { AmortizationChartVariant::Line => LineChartVariant::Line, AmortizationChartVariant::Area => LineChartVariant::Area }))
+  bar_chart().label(copy::AM_SPLIT).series(split(copy::AM_SPLIT_SERIES)).categories(Prop::bind(ticks)).unit(props.currency).variant(BarChartVariant::Stacked)
+    .values(Prop::bind(move || { let y = yearly(); vec![y.iter().map(|v| v.1).collect::<Vec<_>>(), y.iter().map(|v| v.2).collect::<Vec<_>>()] }))
+'''
+probe = 'amortization_chart().principal(12000.0).rate(5.0).years(3).currency("USD")'
+checks = ["shows text:@^AM_BALANCE"]
+demo = '''
+<AmortizationChart principal={320000} rate={6.15} years={30} currency="USD" />
+<AmortizationChart principal={25000} rate={7.9} years={5} currency="USD" variant="area" />
+'''
+
+[[component]]
+number = "0560"
+name = "MortgageRateTable"
+doc = "mortgage rates by product: fixed or adjustable picked, rows sorted by rate, APR, points or term."
+props = [
+  "rows: Vec<Vec<SharedString>> # Product, kind, rate, APR, points and term per product.",
+  "variant: MortgageRateTableVariant # Striped or ledger rows.",
+]
+variants = ["Striped # Striped rows.", "Ledger # Ruled ledger rows."]
+events = ["Select(u32) index # A product was opened, by its index among all rows."]
+body = '''
+let kind = signal(0u32);
+let key = signal(0u32);
+let order = signal(SortDirection::Ascending);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let kept = move || props.rows.with(|r| {
+    let mut idx = r.iter().enumerate().filter(|(_, row)| kind.get() == 0 || row.get(1).map(|s| s.as_str()) == copy::MR_KINDS.split(" | ").nth(kind.get() as usize)).map(|(i, _)| i).collect::<Vec<_>>();
+    let cell = |i: usize| r[i].get(key.get() as usize + 2).and_then(|s| s.trim_end_matches('%').parse::<f64>().ok()).unwrap_or_default();
+    idx.sort_by(|a, b| cell(*a).total_cmp(&cell(*b)));
+    if order.get() == SortDirection::Descending { idx.reverse(); }
+    idx
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    segmented_control().label(copy::MR_KIND).items(split(copy::MR_KINDS)).value(Prop::bind(move || kind.get())).size(Size::Small)
+      .on_change(move |i: &u32| kind.set(*i))
+    sort_menu().label(copy::MR_SORT).keys(split(copy::MR_KEYS)).value(Prop::bind(move || key.get())).direction(Prop::bind(move || order.get()))
+      .ascending(copy::MR_UP).descending(copy::MR_DOWN).trigger(copy::MR_TRIGGER).variant(SortMenuVariant::Bare)
+      .on_change(move |e: &SortMenuEvent| { let SortMenuEvent::Change(k, descending) = e; key.set(*k); order.set(if *descending { SortDirection::Descending } else { SortDirection::Ascending }) })
+  data_table().label(copy::MR_TITLE).columns(split(copy::MR_COLUMNS)).empty(copy::MR_EMPTY)
+    .rows(Prop::bind(move || props.rows.with(|r| kept().into_iter().map(|i| r[i].clone()).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { MortgageRateTableVariant::Striped => DataTableVariant::Striped, MortgageRateTableVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(MortgageRateTableEvent::Select(kept().get(*i as usize).copied().unwrap_or_default() as u32)))
+'''
+probe = '''mortgage_rate_table().rows(vec![vec!["30Y".into(), "K".into(), "6.9%".into()], vec!["15Y".into(), "K".into(), "6.1%".into()]])
+    .on_select(move |i: &u32| said.set(format!("open {i}").into()))'''
+checks = ["press text:15Y", "shows text:said:open 1"]
+demo = '''
+<MortgageRateTable rows={sample.mortgage_rates} />
+<MortgageRateTable rows={sample.mortgage_rates} variant="ledger" />
+'''
+
+[[component]]
+number = "0561"
+name = "LoanStatusTimeline"
+doc = "a loan application's progress: its stage stamped, each stage dated on a rail, the loan officer's card to message or call."
+props = [
+  "value: u32 # The stage reached: sent, papers, underwriting, approved, funded.",
+  "times: Vec<SharedString> # When each stage was reached, as the caller writes it.",
+  "officer: SharedString # The loan officer's name.",
+  "variant: LoanStatusTimelineVariant # A rail or a ledger.",
+]
+variants = ["Rail # Stops on a rail.", "Ledger # Ruled rows."]
+events = ["Message # Messaging the officer was asked for.", "Call # Calling the officer was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::LT_TITLE).variant(PanelVariant::Ruled)
+  badge().variant(BadgeVariant::Live).label(Prop::bind(move || SharedString::from(copy::LT_STAGES.split(" | ").nth(props.value.get() as usize).unwrap_or_default())))
+  timeline().label(copy::LT_TITLE).events(split(copy::LT_STAGES)).times(props.times).details(split(copy::LT_STAGE_HINTS)).now(copy::LT_NOW).current(props.value)
+    .variant(Prop::bind(move || match props.variant.get() { LoanStatusTimelineVariant::Rail => TimelineVariant::Rail, LoanStatusTimelineVariant::Ledger => TimelineVariant::Ledger }))
+  user_card().name(props.officer).bio(copy::LT_OFFICER).labels(split(copy::LT_CARD_WORDS)).variant(UserCardVariant::Card)
+    .on_message(move || cx.emit(LoanStatusTimelineEvent::Message))
+    .on_call(move || cx.emit(LoanStatusTimelineEvent::Call))
+'''
+probe = 'scroll().h(px(600.0)).child(loan_status_timeline().value(2).officer("MAYA ROSS").times(vec!["APR 1".into()]))'
+checks = ["shows text:APR 1", "shows text:MAYA ROSS"]
+demo = '''
+<LoanStatusTimeline value={2} times={sample.loan_times} officer={sample.officer} />
+<LoanStatusTimeline value={4} times={sample.loan_times} officer={sample.officer} variant="ledger" />
+'''
+
+[[component]]
+number = "0562"
+name = "CollateralForm"
+doc = "what secures a loan: the kind of asset, what it is, what it is worth and a photo of it."
+props = [
+  "photo: SharedString # The asset's photo, once chosen.",
+  "variant: CollateralFormVariant # A sheet or bare form.",
+  "size: Size # The fields' size.",
+]
+variants = ["Sheet # A sheet with a header rule.", "Bare # Fields only."]
+events = ["Submit(u32, String, f64) kind, description, value # The collateral was registered.", "Photo # A photo was asked for."]
+body = '''
+let kind = signal(Option::<SharedString>::None);
+let about = signal(String::new());
+let worth = signal(0.0f64);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let kinds = copy::CO_KINDS.split(" | ").enumerate().map(|(i, k)| SelectItem::new(i.to_string(), k)).collect::<Vec<_>>();
+let missing = move || kind.with(Option::is_none) || about.with(String::is_empty) || worth.get() <= 0.0;
+'''
+tree = '''
+form().title(copy::CO_TITLE).submit(copy::CO_SAVE)
+  .invalid(Prop::bind(missing)).message(Prop::bind(move || SharedString::from(if missing() { copy::CO_MISSING } else { "" })))
+  .variant(Prop::bind(move || match props.variant.get() { CollateralFormVariant::Sheet => FormVariant::Sheet, CollateralFormVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(CollateralFormEvent::Submit(kind.with(|k| k.as_ref().and_then(|v| v.parse().ok()).unwrap_or_default()), about.get(), worth.get())))
+  select().label(copy::CO_KIND).items(kinds).value(Prop::bind(move || kind.get())).placeholder(copy::CO_KIND_PICK).size(props.size)
+    .on_change(move |v: &String| kind.set(Some(v.clone().into())))
+  text_field().label(copy::CO_ABOUT).placeholder(copy::CO_ABOUT_HINT).value(Prop::bind(move || SharedString::from(about.get()))).size(props.size)
+    .on_change(move |v: &String| about.set(v.clone()))
+  number_field().label(copy::CO_WORTH).value(Prop::bind(move || worth.get())).range(NumberRange::new(0.0, 1e9, 100.0)).variant(NumberFieldVariant::Currency).size(props.size)
+    .on_change(move |v: &f64| worth.set(*v))
+  image_uploader().label(copy::CO_PHOTO).src(props.photo).labels(split(copy::CO_PHOTO_WORDS)).variant(ImageUploaderVariant::Wide)
+    .on_choose(move || cx.emit(CollateralFormEvent::Photo))
+'''
+probe = 'collateral_form()'
+checks = ["shows text:@CO_MISSING"]
+demo = '''
+<CollateralForm photo="" />
+<CollateralForm photo="" variant="bare" size="small" />
+'''
+
+[[component]]
+number = "0563"
+name = "DebtSummaryCard"
+doc = "all debt together: the total with its change and trend, each kind's share as a donut, monthly payments and average rate in a strip."
+props = [
+  "total: SharedString # Total debt, as the caller writes it.",
+  "change: SharedString # The change on last month, signed.",
+  "trend: Vec<f32> # Total debt over recent months, oldest first.",
+  "kinds: Vec<SharedString> # The kinds of debt.",
+  "amounts: Vec<f64> # Owed on each kind.",
+  "figures: Vec<SharedString> # Monthly payments and average rate, as the caller writes them.",
+  "variant: DebtSummaryCardVariant # Plate or ink card.",
+]
+variants = ["Plate # A plate card.", "Ink # An inverted card."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stat_card().label(copy::DS_TOTAL).value(props.total).delta(props.change).up(copy::DS_UP).down(copy::DS_DOWN).period(copy::DS_PERIOD).trend(props.trend)
+    .variant(Prop::bind(move || match props.variant.get() { DebtSummaryCardVariant::Plate => StatCardVariant::Plate, DebtSummaryCardVariant::Ink => StatCardVariant::Ink }))
+  pie_chart().label(copy::DS_KINDS).slices(props.kinds).values(props.amounts).total(copy::DS_OWED).variant(PieChartVariant::Donut)
+  kpi_strip().label(copy::DS_FIGURES).items(split(copy::DS_FIGURE_NAMES)).values(props.figures)
+'''
+probe = 'debt_summary_card().total("$41,200").figures(vec!["$1,180".into()])'
+checks = ["shows text:$41,200", "shows text:$1,180"]
+demo = '''
+<DebtSummaryCard total="$41,206" change="-$820" trend={[44.1, 43.4, 42.6, 42.0, 41.2]} kinds={sample.debt_kinds} amounts={[18400, 12900, 6200, 3706]} figures={sample.debt_figures} />
+<DebtSummaryCard total="$41,206" change="+$140" trend={[41.0, 41.2]} kinds={sample.debt_kinds} amounts={[18400, 12900, 6200, 3706]} figures={sample.debt_figures} variant="ink" />
+'''
+
+[[component]]
+number = "0564"
+name = "OverdueNotice"
+doc = "a payment overdue: the days late in a segment window beside the amount, the late fee in a red alert, paid now or moved to a plan."
+props = [
+  "days: u32 # Days past due.",
+  "amount: f64 # The amount overdue.",
+  "fee: SharedString # The late fee, as the caller writes it.",
+  "currency: SharedString # The currency code.",
+  "variant: OverdueNoticeVariant # Ink or inset panel.",
+]
+variants = ["Ink # An inverted panel.", "Inset # An inset panel."]
+events = ["Pay # Paying now was asked for.", "Plan # A payment plan was asked for."]
+tree = '''
+panel().title(copy::OD_TITLE)
+  .variant(Prop::bind(move || match props.variant.get() { OverdueNoticeVariant::Ink => PanelVariant::Ink, OverdueNoticeVariant::Inset => PanelVariant::Inset }))
+  alert().title(copy::OD_ALERT).variant(AlertVariant::Danger).body(Prop::bind(move || SharedString::from(copy::OD_FEE.replace("{fee}", &props.fee.get()))))
+  stack().variant(StackVariant::Row)
+    segment_display().label(copy::OD_DAYS).unit(copy::OD_DAYS_UNIT).places(3).value(Prop::bind(move || SharedString::from(props.days.get().to_string()))).variant(SegmentDisplayVariant::Led)
+    number_display().value(props.amount).decimals(2).label(copy::OD_AMOUNT).unit(props.currency)
+  button().label(copy::OD_PAY).variant(ButtonVariant::Primary).on_press(move || cx.emit(OverdueNoticeEvent::Pay))
+  link().text(copy::OD_PLAN).variant(LinkVariant::Inline).on_press(move || cx.emit(OverdueNoticeEvent::Plan))
+'''
+probe = 'scroll().h(px(600.0)).child(overdue_notice().days(12).amount(240.0).fee("$25").currency("USD").on_pay(move || said.set("pay".into())))'
+checks = ["shows label:@OD_AMOUNT 240.00 USD", "press text:@^OD_PAY", "shows text:said:pay"]
+demo = '''
+<OverdueNotice days={12} amount={412.6} fee="$25.00" currency="USD" />
+<OverdueNotice days={3} amount={412.6} fee="$25.00" currency="USD" variant="inset" />
+'''
+
+[[component]]
+number = "0565"
+name = "AutoPaySetup"
+doc = "paying a loan or card automatically: switched on, how much, from which account and on which day of the month on a wheel."
+props = [
+  "accounts: Vec<SharedString> # The accounts it can pay from.",
+  "variant: AutoPaySetupVariant # A drum or flat wheel.",
+  "size: Size # The fields' size.",
+]
+variants = ["Drum # A drum wheel.", "Flat # A flat wheel."]
+events = ["Save(bool, u32, f64, u32, u32) on, amount, fixed, account, day # The setup was saved."]
+body = '''
+let on = signal(true);
+let amount = signal(0u32);
+let fixed = signal(0.0f64);
+let account = signal(Option::<SharedString>::None);
+let day = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let items = move || props.accounts.with(|a| a.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
+'''
+tree = '''
+form().title(copy::AU_TITLE).submit(copy::AU_SAVE)
+  .on_submit(move || cx.emit(AutoPaySetupEvent::Save(on.get(), amount.get(), fixed.get(), account.with(|a| a.as_ref().and_then(|v| v.parse().ok()).unwrap_or_default()), day.get() + 1)))
+  switch().label(copy::AU_ON).hint(copy::AU_ON_HINT).on(copy::AU_YES).off(copy::AU_NO).checked(Prop::bind(move || on.get())).size(props.size)
+    .on_change(move |v: &bool| on.set(*v))
+  radio_group().label(copy::AU_AMOUNT).items(split(copy::AU_AMOUNTS)).value(Prop::bind(move || amount.get())).variant(RadioGroupVariant::List).size(props.size)
+    .on_change(move |i: &u32| amount.set(*i))
+  number_field().label(copy::AU_FIXED).value(Prop::bind(move || fixed.get())).range(NumberRange::new(0.0, 1e7, 1.0)).variant(NumberFieldVariant::Currency).size(props.size)
+    .disabled(Prop::bind(move || amount.get() != 2)).on_change(move |v: &f64| fixed.set(*v))
+  select().label(copy::AU_ACCOUNT).items(Prop::bind(items)).value(Prop::bind(move || account.get())).placeholder(copy::AU_ACCOUNT_PICK).size(props.size)
+    .on_change(move |v: &String| account.set(Some(v.clone().into())))
+  picker_wheel().label(copy::AU_DAY).names(vec![SharedString::from(copy::AU_DAY)]).columns(vec![(1..=28).map(|d| SharedString::from(d.to_string())).collect::<Vec<_>>()])
+    .values(Prop::bind(move || vec![day.get()])).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { AutoPaySetupVariant::Drum => PickerWheelVariant::Drum, AutoPaySetupVariant::Flat => PickerWheelVariant::Flat }))
+    .on_change(move |e: &PickerWheelEvent| { let PickerWheelEvent::Change(_, row) = e; day.set(*row) })
+'''
+probe = 'auto_pay_setup().accounts(vec!["CHECKING".into()])'
+checks = ["shows text:@^AU_ON", "shows text:@^AU_AMOUNT"]
+demo = '''
+<AutoPaySetup accounts={sample.account_names} />
+<AutoPaySetup accounts={sample.account_names} variant="flat" size="small" />
+'''
+
+[[component]]
+number = "0566"
+name = "RateComparisonTable"
+doc = "lenders' rates side by side: each one's APR as a bar, then their rate, fees and terms in columns, the lowest APR marked."
+props = [
+  "lenders: Vec<SharedString> # The lenders.",
+  "aprs: Vec<f64> # Each lender's APR, in percent.",
+  "features: Vec<Vec<SharedString>> # Fees, term and payment per lender, one row per feature.",
+  "variant: RateComparisonTableVariant # A table or columns.",
+]
+variants = ["Table # A table.", "Columns # Columns."]
+events = ["Select(u32) index # A lender was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let best = move || props.aprs.with(|a| a.iter().enumerate().min_by(|x, y| x.1.total_cmp(y.1)).map(|(i, _)| i as u32).unwrap_or_default());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  bar_chart().label(copy::RA_CHART).series(split(copy::RA_SERIES)).categories(props.lenders).unit(copy::RA_UNIT).variant(BarChartVariant::Grouped)
+    .values(Prop::bind(move || vec![props.aprs.get()]))
+  comparison().label(copy::RA_TITLE).products(props.lenders).features(split(copy::RA_FEATURES)).recommended(copy::RA_BEST).pick(Prop::bind(best))
+    .values(Prop::bind(move || { let mut rows = vec![props.aprs.with(|a| a.iter().map(|v| SharedString::from(format!("{v:.2}%"))).collect::<Vec<_>>())]; rows.extend(props.features.get()); rows }))
+    .variant(Prop::bind(move || match props.variant.get() { RateComparisonTableVariant::Table => ComparisonVariant::Table, RateComparisonTableVariant::Columns => ComparisonVariant::Columns }))
+    .on_select(move |i: &u32| cx.emit(RateComparisonTableEvent::Select(*i)))
+'''
+probe = 'rate_comparison_table().lenders(vec!["NORD".into(), "VELD".into()]).aprs(vec![6.5, 5.9])'
+checks = ["shows text:5.90%"]
+demo = '''
+<RateComparisonTable lenders={sample.lenders} aprs={[6.49, 5.92, 7.15]} features={sample.lender_features} />
+<RateComparisonTable lenders={sample.lenders} aprs={[6.49, 5.92, 7.15]} features={sample.lender_features} variant="columns" />
+'''
+
+[[component]]
+number = "0567"
+name = "PreApprovalBadge"
+doc = "a pre-approval stamp: how much it covers in a window, a countdown to when it lapses, what it means behind a hint key."
+props = [
+  "amount: SharedString # The pre-approved amount, as the caller writes it.",
+  "expires: f64 # When it lapses, in milliseconds since the Unix epoch.",
+  "variant: PreApprovalBadgeVariant # Accent or ink stamp.",
+  "size: Size # The stamp's size.",
+]
+variants = ["Accent # An accent stamp.", "Ink # An ink stamp."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  badge().label(copy::PA_STAMP).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { PreApprovalBadgeVariant::Accent => BadgeVariant::Accent, PreApprovalBadgeVariant::Ink => BadgeVariant::Ink }))
+  mono_readout().label(copy::PA_UP_TO).value(props.amount).places(10).variant(MonoReadoutVariant::Frame).size(props.size)
+  countdown().label(copy::PA_LAPSES).target(props.expires).units(split(copy::PA_UNITS)).done(copy::PA_LAPSED).variant(CountdownVariant::Inline).size(Size::Small)
+  tooltip().label(copy::PA_WHAT).text(copy::PA_WHAT_BODY).variant(TooltipVariant::Ink).size(Size::Small)
+'''
+probe = 'pre_approval_badge().amount("$350,000").expires(0.0)'
+checks = ["shows text:@^PA_STAMP", "shows text:$350,000"]
+demo = '''
+<PreApprovalBadge amount="$350,000" expires={Date.now() + 2592000000} />
+<PreApprovalBadge amount="$25,000" expires={Date.now() + 604800000} variant="ink" size="large" />
+'''
+
+[[component]]
+number = "0568"
+name = "CoBorrowerForm"
+doc = "a second borrower: name, email, how they are related, their income, and their consent to a credit check."
+props = [
+  "variant: CoBorrowerFormVariant # A sheet or bare form.",
+  "size: Size # The fields' size.",
+]
+variants = ["Sheet # A sheet with a header rule.", "Bare # Fields only."]
+events = ["Submit(String, String, u32, f64) name, email, relation, income # The co-borrower was added."]
+body = '''
+let name = signal(String::new());
+let email = signal(String::new());
+let relation = signal(Option::<SharedString>::None);
+let income = signal(0.0f64);
+let consent = signal(false);
+let relations = copy::CW_RELATIONS.split(" | ").enumerate().map(|(i, r)| SelectItem::new(i.to_string(), r)).collect::<Vec<_>>();
+let problem = move || if name.with(String::is_empty) || !email.with(|e| e.contains('@')) || relation.with(Option::is_none) { copy::CW_MISSING } else if !consent.get() { copy::CW_NEED_CONSENT } else { "" };
+'''
+tree = '''
+form().title(copy::CW_TITLE).submit(copy::CW_ADD)
+  .invalid(Prop::bind(move || !problem().is_empty())).message(Prop::bind(move || SharedString::from(problem())))
+  .variant(Prop::bind(move || match props.variant.get() { CoBorrowerFormVariant::Sheet => FormVariant::Sheet, CoBorrowerFormVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(CoBorrowerFormEvent::Submit(name.get(), email.get(), relation.with(|r| r.as_ref().and_then(|v| v.parse().ok()).unwrap_or_default()), income.get())))
+  text_field().label(copy::CW_NAME).value(Prop::bind(move || SharedString::from(name.get()))).size(props.size)
+    .on_change(move |v: &String| name.set(v.clone()))
+  text_field().label(copy::CW_EMAIL).variant(TextFieldVariant::Email).value(Prop::bind(move || SharedString::from(email.get()))).size(props.size)
+    .on_change(move |v: &String| email.set(v.clone()))
+  select().label(copy::CW_RELATION).items(relations).value(Prop::bind(move || relation.get())).placeholder(copy::CW_RELATION_PICK).size(props.size)
+    .on_change(move |v: &String| relation.set(Some(v.clone().into())))
+  number_field().label(copy::CW_INCOME).value(Prop::bind(move || income.get())).range(NumberRange::new(0.0, 1e7, 100.0)).variant(NumberFieldVariant::Currency).size(props.size)
+    .on_change(move |v: &f64| income.set(*v))
+  checkbox().label(copy::CW_CONSENT).hint(copy::CW_CONSENT_HINT).checked(Prop::bind(move || consent.get())).size(props.size)
+    .on_change(move |v: &bool| consent.set(*v))
+'''
+probe = 'co_borrower_form()'
+checks = ["shows text:@^CW_RELATION", "shows text:@^CW_EMAIL"]
+demo = '''
+<CoBorrowerForm />
+<CoBorrowerForm variant="bare" size="small" />
+'''
+
+[[component]]
+number = "0569"
+name = "LoanDocumentChecklist"
+doc = "the papers a loan needs: a ring of how many are in, each one listed with its state, the picked one uploaded with a key."
+props = [
+  "states: Vec<u32> # Each paper's state: 0 needed, 1 sent, 2 accepted.",
+  "variant: LoanDocumentChecklistVariant # Ticked or segmented ring.",
+]
+variants = ["Ticks # A ticked ring.", "Segments # A segmented ring."]
+events = ["Upload(u32) index # Uploading a paper was asked for."]
+body = '''
+let picked = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let done = move || props.states.with(|s| s.iter().filter(|v| **v == 2).count() as f64);
+'''
+tree = '''
+panel().title(copy::LD_TITLE).variant(PanelVariant::Ruled)
+  progress_ring().label(copy::LD_PROGRESS).format(copy::LD_PERCENT).size(Size::Small)
+    .value(Prop::bind(move || { let n = copy::LD_PAPERS.split(" | ").count() as f64; if n > 0.0 { done() / n * 100.0 } else { 0.0 } }))
+    .variant(Prop::bind(move || match props.variant.get() { LoanDocumentChecklistVariant::Ticks => ProgressRingVariant::Ticks, LoanDocumentChecklistVariant::Segments => ProgressRingVariant::Segments }))
+  list().label(copy::LD_LIST).items(split(copy::LD_PAPERS)).variant(ListVariant::Index)
+    .descriptions(Prop::bind(move || props.states.with(|s| s.iter().map(|v| SharedString::from(copy::LD_STATES.split(" | ").nth(*v as usize).unwrap_or_default())).collect::<Vec<_>>())))
+    .on_select(move |i: &u32| picked.set(*i))
+  button().label(copy::LD_UPLOAD).variant(ButtonVariant::Outline).on_press(move || cx.emit(LoanDocumentChecklistEvent::Upload(picked.get())))
+'''
+probe = 'scroll().h(px(600.0)).child(loan_document_checklist().states(vec![2, 0]).on_upload(move |i: &u32| said.set(format!("upload {i}").into())))'
+checks = ["press text:@^LD_UPLOAD", "shows text:said:upload 0"]
+demo = '''
+<LoanDocumentChecklist states={[2, 2, 1, 0, 0]} />
+<LoanDocumentChecklist states={[2, 1, 0, 0, 0]} variant="segments" />
+'''

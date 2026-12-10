@@ -1,0 +1,631 @@
+# 银行支付 · 账户总览 0475–0493
+
+[[component]]
+number = "0475"
+name = "BalanceHeader"
+doc = "the account's balance as a large figure that hides behind a mask on a press, what is available to spend under it."
+props = [
+  "account: SharedString # The account name.",
+  "balance: f64 # The ledger balance.",
+  "available: f64 # What can be spent now.",
+  "currency: SharedString # The currency code.",
+  "variant: BalanceHeaderVariant # Ruled or ink panel.",
+  "size: Size # The figure's size.",
+]
+variants = ["Ruled # A ruled panel.", "Ink # An inverted panel."]
+body = '''
+let shown = signal(true);
+let figure = dynamic(move || if shown.get() {
+    number_display().value(props.balance).decimals(2).label(copy::BH_BALANCE).unit(props.currency).size(props.size).into_element()
+} else {
+    mono_readout().label(copy::BH_BALANCE).value(copy::BH_MASK).unit(props.currency).variant(MonoReadoutVariant::Frame).size(props.size).into_element()
+});
+'''
+tree = '''
+panel().title(props.account)
+  .variant(Prop::bind(move || match props.variant.get() { BalanceHeaderVariant::Ruled => PanelVariant::Ruled, BalanceHeaderVariant::Ink => PanelVariant::Ink }))
+  stack().variant(StackVariant::Row)
+    .child(figure)
+    icon_button().glyph(Prop::bind(move || if shown.get() { IconGlyph::EyeOff } else { IconGlyph::Eye })).variant(IconButtonVariant::Quiet)
+      .label(Prop::bind(move || SharedString::from(if shown.get() { copy::BH_HIDE } else { copy::BH_SHOW })))
+      .on_press(move || shown.set(!shown.get()))
+  text().variant(TextVariant::Muted)
+    .text(Prop::bind(move || SharedString::from(copy::BH_AVAILABLE.replace("{amount}", &format!("{:.2}", props.available.get())).replace("{currency}", &props.currency.get()))))
+'''
+probe = 'balance_header().account("CHECKING").balance(1234.5).available(1000.0).currency("USD")'
+checks = ["shows label:@BH_BALANCE 1234.50 USD", "press label:@BH_HIDE", "hides label:@BH_BALANCE 1234.50 USD"]
+demo = '''
+<BalanceHeader account={sample.account_name} balance={8421.37} available={7980.12} currency="USD" />
+<BalanceHeader account={sample.account_name} balance={8421.37} available={7980.12} currency="USD" variant="ink" size="large" />
+'''
+
+[[component]]
+number = "0476"
+name = "AccountCardStack"
+doc = "the accounts as a deck of cards, the chosen one inked on top; the others open with their key or by the dots."
+props = [
+  "names: Vec<SharedString> # Each account's name.",
+  "numbers: Vec<SharedString> # Each account's masked number.",
+  "balances: Vec<SharedString> # Each account's balance, as the caller writes it.",
+  "variant: AccountCardStackVariant # Stacked or side by side.",
+]
+variants = ["Deck # Cards in a column.", "Strip # Cards in a row."]
+events = ["Select(u32) index # An account was brought to the top."]
+body = '''
+let current = signal(0u32);
+let deck = dynamic(move || {
+    let cards = props.names.get().into_iter().enumerate().map(|(i, name)| {
+        let top = i as u32 == current.get();
+        card().title(name).meta(props.numbers.with(|v| v.get(i).cloned().unwrap_or_default())).body(props.balances.with(|v| v.get(i).cloned().unwrap_or_default()))
+            .action(if top { "" } else { copy::AS_OPEN }).variant(if top { CardVariant::Ink } else { CardVariant::Outline })
+            .on_action(move || { current.set(i as u32); cx.emit(AccountCardStackEvent::Select(i as u32)) })
+    });
+    stack().variant(match props.variant.get() { AccountCardStackVariant::Deck => StackVariant::Column, AccountCardStackVariant::Strip => StackVariant::Row }).children(cards).into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  .child(deck)
+  page_dots().total(Prop::bind(move || props.names.with(Vec::len) as u32)).value(Prop::bind(move || current.get())).label(copy::AS_LABEL).item_label(copy::AS_ITEM)
+    .on_change(move |i: &u32| { current.set(*i); cx.emit(AccountCardStackEvent::Select(*i)) })
+'''
+probe = '''account_card_stack().names(vec!["CHECKING".into(), "SAVINGS".into()]).balances(vec!["$10".into(), "$20".into()])
+    .on_select(move |i: &u32| said.set(format!("select {i}").into()))'''
+checks = ["shows text:SAVINGS", "press text:@^AS_OPEN", "shows text:said:select 1"]
+demo = '''
+<AccountCardStack names={sample.account_names} numbers={sample.account_numbers} balances={sample.account_balances} />
+<AccountCardStack names={sample.account_names} numbers={sample.account_numbers} balances={sample.account_balances} variant="strip" />
+'''
+
+[[component]]
+number = "0477"
+name = "TransactionList"
+doc = "transactions under sticky day headers, narrowed by a search on the merchant as it is typed."
+props = [
+  "rows: Vec<Vec<SharedString>> # Day, merchant and amount per transaction, newest first.",
+  "variant: TransactionListVariant # Banded or ruled day headers.",
+]
+variants = ["Band # Day headers on a band.", "Rule # Day headers on a rule."]
+events = ["Select(u32) index # A transaction was opened, by its index among all rows."]
+body = '''
+let query = signal(String::new());
+let kept = move || props.rows.with(|r| r.iter().enumerate()
+    .filter(|(_, row)| query.with(|q| q.is_empty() || row.get(1).is_some_and(|m| m.to_lowercase().contains(&q.to_lowercase()))))
+    .map(|(i, _)| i).collect::<Vec<_>>());
+let grouped = move || props.rows.with(|r| {
+    let mut days: Vec<SharedString> = Vec::new();
+    let mut counts: Vec<u32> = Vec::new();
+    let mut lines: Vec<SharedString> = Vec::new();
+    for i in kept() {
+        let cell = |c: usize| r[i].get(c).cloned().unwrap_or_default();
+        if days.last() != Some(&cell(0)) { days.push(cell(0)); counts.push(0); }
+        if let Some(n) = counts.last_mut() { *n += 1; }
+        lines.push(copy::TL_ROW.replace("{merchant}", &cell(1)).replace("{amount}", &cell(2)).into());
+    }
+    (days, counts, lines)
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::TL_SEARCH).placeholder(copy::TL_PLACEHOLDER).clear(copy::TL_CLEAR).value(Prop::bind(move || SharedString::from(query.get())))
+    .on_change(move |q: &String| query.set(q.clone()))
+  sticky_header().label(copy::TL_LABEL).sections(Prop::bind(move || grouped().0)).counts(Prop::bind(move || grouped().1)).rows(Prop::bind(move || grouped().2))
+    .variant(Prop::bind(move || match props.variant.get() { TransactionListVariant::Band => StickyHeaderVariant::Band, TransactionListVariant::Rule => StickyHeaderVariant::Rule }))
+    .on_select(move |i: &u32| cx.emit(TransactionListEvent::Select(kept().get(*i as usize).copied().unwrap_or_default() as u32)))
+'''
+probe = '''transaction_list().rows(vec![vec!["APR 2".into(), "Coffee".into(), "-4.50".into()], vec!["APR 1".into(), "Rent".into(), "-900.00".into()]])
+    .on_select(move |i: &u32| said.set(format!("open {i}").into()))'''
+checks = ["shows text:Rent · -900.00", "press text:Rent · -900.00", "shows text:said:open 1"]
+demo = '''
+<TransactionList rows={sample.transactions} />
+<TransactionList rows={sample.transactions} variant="rule" />
+'''
+
+[[component]]
+number = "0478"
+name = "TransactionDetail"
+doc = "one transaction: the merchant's mark and the signed amount, its terms listed, the reference copyable, split or dispute one press away."
+props = [
+  "merchant: SharedString # Who was paid or who paid.",
+  "amount: f64 # The signed amount.",
+  "currency: SharedString # The currency code.",
+  "terms: Vec<SharedString> # Date, category, method, reference and status, as the caller writes them.",
+  "variant: TransactionDetailVariant # Ruled or ink panel.",
+]
+variants = ["Ruled # A ruled panel.", "Ink # An inverted panel."]
+events = ["Split # Splitting was asked for.", "Dispute # A dispute was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::TD_TITLE)
+  .variant(Prop::bind(move || match props.variant.get() { TransactionDetailVariant::Ruled => PanelVariant::Ruled, TransactionDetailVariant::Ink => PanelVariant::Ink }))
+  stack().variant(StackVariant::Row)
+    avatar().name(props.merchant).variant(AvatarVariant::Square).size(Size::Large)
+    heading().text(props.merchant).variant(HeadingVariant::Title)
+  number_display().value(props.amount).decimals(2).label(copy::TD_AMOUNT).unit(props.currency).variant(NumberDisplayVariant::Delta)
+  description_list().title(copy::TD_TERMS).terms(split(copy::TD_TERM_NAMES)).details(props.terms).variant(DescriptionListVariant::Rows)
+  stack().variant(StackVariant::Row)
+    copy_button().value(Prop::bind(move || props.terms.with(|t| t.get(3).cloned().unwrap_or_default()))).label(copy::TD_COPY_REF).variant(CopyButtonVariant::Outline)
+    button().label(copy::TD_SPLIT).variant(ButtonVariant::Outline).on_press(move || cx.emit(TransactionDetailEvent::Split))
+    button().label(copy::TD_DISPUTE).variant(ButtonVariant::Quiet).on_press(move || cx.emit(TransactionDetailEvent::Dispute))
+'''
+probe = 'transaction_detail().merchant("CAFE").amount(-4.5).currency("USD").on_dispute(move || said.set("dispute".into()))'
+checks = ["shows label:@TD_AMOUNT -4.50 USD", "press text:@^TD_DISPUTE", "shows text:said:dispute"]
+demo = '''
+<TransactionDetail merchant={sample.detail_merchant} amount={-42.18} currency="USD" terms={sample.detail_terms} />
+<TransactionDetail merchant={sample.detail_merchant} amount={-42.18} currency="USD" terms={sample.detail_terms} variant="ink" />
+'''
+
+[[component]]
+number = "0479"
+name = "SpendingSummary"
+doc = "what was spent this week, month or year against the budget, a bar of the budget used and a trace of the days."
+props = [
+  "spent: Vec<f64> # Spent this week, month and year.",
+  "budgets: Vec<f64> # The budget for the week, month and year.",
+  "daily: Vec<f64> # Spending per day, oldest first.",
+  "currency: SharedString # The currency code.",
+  "variant: SpendingSummaryVariant # Filled or celled budget bar.",
+]
+variants = ["Fill # A filled bar.", "Cells # A bar of cells."]
+events = ["Period(u32) index # Week, month or year was chosen."]
+body = '''
+let period = signal(1u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = move |v: Vec<f64>| v.get(period.get() as usize).copied().unwrap_or_default();
+'''
+tree = '''
+panel().title(copy::SS_TITLE).variant(PanelVariant::Ruled)
+  segmented_control().label(copy::SS_PERIOD).items(split(copy::SS_PERIODS)).value(Prop::bind(move || period.get()))
+    .on_change(move |i: &u32| { period.set(*i); cx.emit(SpendingSummaryEvent::Period(*i)) })
+  number_display().value(Prop::bind(move || at(props.spent.get()))).decimals(2).label(copy::SS_SPENT).unit(props.currency)
+  progress_bar().label(copy::SS_BUDGET).format(copy::SS_USED)
+    .value(Prop::bind(move || { let b = at(props.budgets.get()); if b > 0.0 { (at(props.spent.get()) / b * 100.0).min(100.0) } else { 0.0 } }))
+    .variant(Prop::bind(move || match props.variant.get() { SpendingSummaryVariant::Fill => ProgressBarVariant::Fill, SpendingSummaryVariant::Cells => ProgressBarVariant::Cells }))
+  sparkline().label(copy::SS_DAILY).values(props.daily).unit(props.currency).size(Size::Large)
+'''
+probe = 'spending_summary().spent(vec![100.0, 1500.0, 9000.0]).budgets(vec![200.0, 2000.0, 24000.0]).daily(vec![10.0, 20.0]).currency("USD")'
+checks = ["shows label:@SS_SPENT 1500.00 USD", "press text:@^SS_PERIODS#0", "shows label:@SS_SPENT 100.00 USD"]
+demo = '''
+<SpendingSummary spent={[312.4, 1840.75, 19422.1]} budgets={[500, 2400, 28000]} daily={[42, 18, 96, 12, 0, 64, 80]} currency="USD" />
+<SpendingSummary spent={[312.4, 1840.75, 19422.1]} budgets={[500, 2400, 28000]} daily={[42, 18, 96, 12, 0, 64, 80]} currency="USD" variant="cells" />
+'''
+
+[[component]]
+number = "0480"
+name = "CategoryBreakdown"
+doc = "spending by category as a donut with the total in its hole, and a table of each category's amount and share."
+props = [
+  "categories: Vec<SharedString> # The category names.",
+  "amounts: Vec<f64> # Spent in each category.",
+  "currency: SharedString # The currency code.",
+  "variant: CategoryBreakdownVariant # Donut or pie.",
+]
+variants = ["Donut # A ring with the total inside.", "Pie # A full pie."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rows = move || props.amounts.with(|a| {
+    let total: f64 = a.iter().sum();
+    props.categories.with(|c| c.iter().zip(a).map(|(name, v)| vec![name.clone(), format!("{v:.2}").into(), format!("{:.0}%", if total > 0.0 { v / total * 100.0 } else { 0.0 }).into()]).collect::<Vec<_>>())
+});
+'''
+tree = '''
+stack().variant(StackVariant::Fold)
+  pie_chart().label(copy::CB_TITLE).slices(props.categories).values(props.amounts).unit(props.currency).total(copy::CB_TOTAL)
+    .variant(Prop::bind(move || match props.variant.get() { CategoryBreakdownVariant::Donut => PieChartVariant::Donut, CategoryBreakdownVariant::Pie => PieChartVariant::Pie }))
+  data_table().label(copy::CB_TABLE).columns(split(copy::CB_COLUMNS)).rows(Prop::bind(rows)).empty(copy::CB_EMPTY).variant(DataTableVariant::Ledger).size(Size::Small)
+'''
+probe = 'category_breakdown().categories(vec!["FOOD".into(), "RENT".into()]).amounts(vec![100.0, 300.0]).currency("USD")'
+checks = ["shows text:75%", "shows text:300.00"]
+demo = '''
+<CategoryBreakdown categories={sample.spend_categories} amounts={[612.4, 1450, 220.75, 184.2, 96]} currency="USD" />
+<CategoryBreakdown categories={sample.spend_categories} amounts={[612.4, 1450, 220.75, 184.2, 96]} currency="USD" variant="pie" />
+'''
+
+[[component]]
+number = "0481"
+name = "MonthlyCashflow"
+doc = "money in against money out by month as bars, the period's totals and net in a strip above."
+props = [
+  "months: Vec<SharedString> # The month names.",
+  "inflow: Vec<f64> # Money in per month.",
+  "outflow: Vec<f64> # Money out per month.",
+  "currency: SharedString # The currency code.",
+  "variant: MonthlyCashflowVariant # Grouped or stacked bars.",
+]
+variants = ["Grouped # Bars side by side.", "Stacked # Bars on one another."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let totals = move || {
+    let (i, o) = (props.inflow.with(|v| v.iter().sum::<f64>()), props.outflow.with(|v| v.iter().sum::<f64>()));
+    [i, o, i - o].iter().map(|v| SharedString::from(format!("{v:.2} {}", props.currency.get()))).collect::<Vec<_>>()
+};
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::MC_TOTALS).items(split(copy::MC_FIGURES)).values(Prop::bind(totals)).variant(KpiStripVariant::Strip)
+  bar_chart().label(copy::MC_TITLE).series(split(copy::MC_SERIES)).categories(props.months).unit(props.currency)
+    .values(Prop::bind(move || vec![props.inflow.get(), props.outflow.get()]))
+    .variant(Prop::bind(move || match props.variant.get() { MonthlyCashflowVariant::Grouped => BarChartVariant::Grouped, MonthlyCashflowVariant::Stacked => BarChartVariant::Stacked }))
+'''
+probe = 'monthly_cashflow().months(vec!["JAN".into()]).inflow(vec![500.0]).outflow(vec![200.0]).currency("USD")'
+checks = ["shows text:300.00 USD"]
+demo = '''
+<MonthlyCashflow months={sample.months} inflow={[5200, 5200, 5480, 5200, 6100, 5200]} outflow={[4310, 4870, 3990, 5120, 4420, 4705]} currency="USD" />
+<MonthlyCashflow months={sample.months} inflow={[5200, 5200, 5480, 5200, 6100, 5200]} outflow={[4310, 4870, 3990, 5120, 4420, 4705]} currency="USD" variant="stacked" />
+'''
+
+[[component]]
+number = "0482"
+name = "UpcomingBills"
+doc = "bills on a rail in due order, the picked one opened with its amount and paid with one key."
+props = [
+  "names: Vec<SharedString> # Each bill's payee.",
+  "dues: Vec<SharedString> # Each bill's due date, as the caller writes it.",
+  "amounts: Vec<SharedString> # Each bill's amount, as the caller writes it.",
+  "variant: UpcomingBillsVariant # A rail or a ledger.",
+]
+variants = ["Rail # Stops on a rail.", "Ledger # Ruled rows."]
+events = ["Pay(u32) index # Paying a bill was asked for."]
+body = '''
+let picked = signal(0u32);
+'''
+tree = '''
+panel().title(copy::UB_TITLE).variant(PanelVariant::Ruled)
+  timeline().label(copy::UB_TITLE).events(props.names).times(props.dues).details(props.amounts).now(copy::UB_NEXT).current(Prop::bind(move || picked.get()))
+    .variant(Prop::bind(move || match props.variant.get() { UpcomingBillsVariant::Rail => TimelineVariant::Rail, UpcomingBillsVariant::Ledger => TimelineVariant::Ledger }))
+    .on_select(move |i: &u32| picked.set(*i))
+  button().label(copy::UB_PAY).variant(ButtonVariant::Primary)
+    .on_press(move || cx.emit(UpcomingBillsEvent::Pay(picked.get())))
+'''
+probe = 'upcoming_bills().names(vec!["POWER".into()]).dues(vec!["APR 9".into()]).amounts(vec!["$80".into()]).on_pay(move |i: &u32| said.set(format!("pay {i}").into()))'
+checks = ["shows text:APR 9", "press text:@^UB_PAY", "shows text:said:pay 0"]
+demo = '''
+<UpcomingBills names={sample.bill_names} dues={sample.bill_dues} amounts={sample.bill_amounts} />
+<UpcomingBills names={sample.bill_names} dues={sample.bill_dues} amounts={sample.bill_amounts} variant="ledger" />
+'''
+
+[[component]]
+number = "0483"
+name = "SavingsGoalCard"
+doc = "a savings goal: a ring of how far along, saved over target in a window, the date it is due, money added with the card's key."
+props = [
+  "goal: SharedString # The goal's name.",
+  "saved: f64 # Saved so far.",
+  "target: f64 # The target.",
+  "due: SharedString # The due date, as the caller writes it.",
+  "variant: SavingsGoalCardVariant # Ticked or segmented ring.",
+  "size: Size # The ring's size.",
+]
+variants = ["Ticks # A ticked ring.", "Segments # A segmented ring."]
+events = ["Add # Adding money was asked for."]
+tree = '''
+card().title(props.goal).meta(props.due).action(copy::SG_ADD).variant(CardVariant::Outline)
+  .on_action(move || cx.emit(SavingsGoalCardEvent::Add))
+  progress_ring().label(copy::SG_PROGRESS).format(copy::SG_PERCENT).size(props.size)
+    .value(Prop::bind(move || if props.target.get() > 0.0 { (props.saved.get() / props.target.get() * 100.0).min(100.0) } else { 0.0 }))
+    .variant(Prop::bind(move || match props.variant.get() { SavingsGoalCardVariant::Ticks => ProgressRingVariant::Ticks, SavingsGoalCardVariant::Segments => ProgressRingVariant::Segments }))
+  mono_readout().label(copy::SG_SAVED).variant(MonoReadoutVariant::Frame).places(14)
+    .value(Prop::bind(move || SharedString::from(format!("{:.0}/{:.0}", props.saved.get(), props.target.get()))))
+'''
+probe = 'savings_goal_card().goal("TRIP").saved(250.0).target(1000.0).on_add(move || said.set("add".into()))'
+checks = ["shows text:TRIP", "press text:@^SG_ADD", "shows text:said:add"]
+demo = '''
+<SavingsGoalCard goal={sample.goal_name} saved={3150} target={5000} due={sample.goal_due} />
+<SavingsGoalCard goal={sample.goal_name} saved={4820} target={5000} due={sample.goal_due} variant="segments" size="large" />
+'''
+
+[[component]]
+number = "0484"
+name = "NetWorthCard"
+doc = "net worth with its change and trend, assets and liabilities beside it, and how much of the assets the debts take."
+props = [
+  "assets: f64 # What is owned.",
+  "liabilities: f64 # What is owed.",
+  "change: SharedString # The change over the period, signed.",
+  "trend: Vec<f32> # Net worth over the period, oldest first.",
+  "currency: SharedString # The currency code.",
+  "variant: NetWorthCardVariant # Plate or ink card.",
+]
+variants = ["Plate # A plate card.", "Ink # An inverted card."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let money = move |v: f64| SharedString::from(format!("{v:.2} {}", props.currency.get()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stat_card().label(copy::NW_TITLE).value(Prop::bind(move || money(props.assets.get() - props.liabilities.get()))).delta(props.change).up(copy::NW_UP).down(copy::NW_DOWN).period(copy::NW_PERIOD).trend(props.trend)
+    .variant(Prop::bind(move || match props.variant.get() { NetWorthCardVariant::Plate => StatCardVariant::Plate, NetWorthCardVariant::Ink => StatCardVariant::Ink }))
+  kpi_strip().label(copy::NW_SPLIT).items(split(copy::NW_SIDES)).values(Prop::bind(move || vec![money(props.assets.get()), money(props.liabilities.get())]))
+  progress_bar().label(copy::NW_RATIO).format(copy::NW_RATIO_VALUE).variant(ProgressBarVariant::Scan)
+    .value(Prop::bind(move || if props.assets.get() > 0.0 { (props.liabilities.get() / props.assets.get() * 100.0).min(100.0) } else { 100.0 }))
+'''
+probe = 'net_worth_card().assets(1000.0).liabilities(250.0).currency("USD")'
+checks = ["shows text:750.00 USD", "shows text:250.00 USD"]
+demo = '''
+<NetWorthCard assets={412800} liabilities={186240.5} change="+2.4%" trend={[211, 214, 219, 222, 226.6]} currency="USD" />
+<NetWorthCard assets={412800} liabilities={186240.5} change="-0.6%" trend={[229, 228, 227.5, 226.6]} currency="USD" variant="ink" />
+'''
+
+[[component]]
+number = "0485"
+name = "AccountSwitcher"
+doc = "the current account on a key; the key opens a card listing every account with its balance to switch to."
+props = [
+  "names: Vec<SharedString> # Each account's name.",
+  "balances: Vec<SharedString> # Each account's balance, as the caller writes it.",
+  "value: u32 # The current account's index.",
+  "variant: AccountSwitcherVariant # Card or ink popover.",
+]
+variants = ["Card # A card popover.", "Ink # An inverted popover."]
+events = ["Change(u32) index # Another account was chosen."]
+body = '''
+let current = signal(0u32);
+effect(move || current.set(props.value.get()));
+let items = move || props.names.with(|n| n.iter().enumerate().map(|(i, name)| SelectItem::new(i.to_string(), format!("{name} · {}", props.balances.with(|b| b.get(i).cloned().unwrap_or_default())))).collect::<Vec<_>>());
+'''
+tree = '''
+popover().title(copy::AW_TITLE).close(copy::AW_CLOSE)
+  .trigger(Prop::bind(move || props.names.with(|n| n.get(current.get() as usize).cloned().unwrap_or_default())))
+  .variant(Prop::bind(move || match props.variant.get() { AccountSwitcherVariant::Card => PopoverVariant::Card, AccountSwitcherVariant::Ink => PopoverVariant::Ink }))
+  list_box().label(copy::AW_LIST).items(Prop::bind(items)).value(Prop::bind(move || Some(SharedString::from(current.get().to_string())))).variant(ListBoxVariant::Quiet)
+    .on_change(move |v: &String| if let Ok(i) = v.parse::<u32>() { current.set(i); cx.emit(AccountSwitcherEvent::Change(i)) })
+'''
+probe = 'account_switcher().names(vec!["CHECKING".into(), "SAVINGS".into()]).balances(vec!["$1".into(), "$2".into()])'
+checks = ["shows text:CHECKING", "press text:CHECKING", "shows text:SAVINGS · $2"]
+demo = '''
+<AccountSwitcher names={sample.account_names} balances={sample.account_balances} />
+<AccountSwitcher names={sample.account_names} balances={sample.account_balances} value={1} variant="ink" />
+'''
+
+[[component]]
+number = "0486"
+name = "StatementViewer"
+doc = "a month's statement: the month picked above, its pages read in place, the file downloaded with one key."
+props = [
+  "month: SharedString # The statement's month, `2026-04`.",
+  "pages: Vec<SharedString> # Each page as a picture.",
+  "variant: StatementViewerVariant # Scrolled or one page at a time.",
+]
+variants = ["Scroll # Pages in a column.", "Single # One page at a time."]
+events = ["Month(String) month # Another month was picked.", "Download # The file was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::SV_TITLE).variant(PanelVariant::Ruled)
+  month_picker().label(copy::SV_MONTH).value(props.month).months(split(copy::SV_MONTHS)).controls(split(copy::SV_CONTROLS))
+    .on_change(move |m: &String| cx.emit(StatementViewerEvent::Month(m.clone())))
+  button().label(copy::SV_DOWNLOAD).variant(ButtonVariant::Outline).on_press(move || cx.emit(StatementViewerEvent::Download))
+  pdf_viewer().label(copy::SV_DOCUMENT).pages(props.pages).ratio(0.77).labels(split(copy::SV_VIEWER))
+    .variant(Prop::bind(move || match props.variant.get() { StatementViewerVariant::Scroll => PdfViewerVariant::Scroll, StatementViewerVariant::Single => PdfViewerVariant::Single }))
+'''
+probe = 'scroll().h(px(560.0)).child(statement_viewer().month("2026-04").on_download(move || said.set("download".into())))'
+checks = ["press text:@^SV_DOWNLOAD", "shows text:said:download"]
+demo = '''
+<StatementViewer month="2026-04" pages={[]} />
+<StatementViewer month="2026-03" pages={[]} variant="single" />
+'''
+
+[[component]]
+number = "0487"
+name = "InterestEarnedCard"
+doc = "interest earned this year as a figure, each month's interest as a line, the rate and payment day listed."
+props = [
+  "total: f64 # Interest earned this year.",
+  "monthly: Vec<f64> # Interest per month.",
+  "months: Vec<SharedString> # The month names.",
+  "terms: Vec<SharedString> # Rate, paid on and next payment, as the caller writes them.",
+  "currency: SharedString # The currency code.",
+  "variant: InterestEarnedCardVariant # Line or area.",
+]
+variants = ["Line # A line.", "Area # A filled area."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::IE_TITLE).variant(PanelVariant::Inset)
+  number_display().value(props.total).decimals(2).label(copy::IE_YEAR).unit(props.currency).size(Size::Large)
+  line_chart().label(copy::IE_CHART).series(split(copy::IE_SERIES)).ticks(props.months).unit(props.currency)
+    .values(Prop::bind(move || vec![props.monthly.get()]))
+    .variant(Prop::bind(move || match props.variant.get() { InterestEarnedCardVariant::Line => LineChartVariant::Line, InterestEarnedCardVariant::Area => LineChartVariant::Area }))
+  description_list().title(copy::IE_TERMS).terms(split(copy::IE_TERM_NAMES)).details(props.terms).variant(DescriptionListVariant::Cells)
+'''
+probe = 'interest_earned_card().total(12.5).currency("USD").terms(vec!["4.10%".into()])'
+checks = ["shows label:@IE_YEAR 12.50 USD", "shows text:4.10%"]
+demo = '''
+<InterestEarnedCard total={184.62} monthly={[28.1, 29.4, 30.2, 31.0, 32.6, 33.3]} months={sample.months} terms={sample.interest_terms} currency="USD" />
+<InterestEarnedCard total={184.62} monthly={[28.1, 29.4, 30.2, 31.0, 32.6, 33.3]} months={sample.months} terms={sample.interest_terms} currency="USD" variant="area" />
+'''
+
+[[component]]
+number = "0488"
+name = "LowBalanceBanner"
+doc = "a banner once the balance falls under the alert line, a celled bar of how close it sits, a transfer one press away."
+props = [
+  "balance: f64 # The balance.",
+  "threshold: f64 # The alert line.",
+  "currency: SharedString # The currency code.",
+  "variant: LowBalanceBannerVariant # Warning or note.",
+]
+variants = ["Warning # A warning banner.", "Info # A note banner."]
+events = ["Transfer # A transfer was asked for.", "Dismiss # The banner was closed."]
+body = '''
+let closed = signal(false);
+let money = move |v: f64| format!("{v:.2} {}", props.currency.get());
+let shown = dynamic(move || if closed.get() || props.balance.get() >= props.threshold.get() { stack().variant(StackVariant::Plain).into_element() } else {
+    stack().variant(StackVariant::Column)
+        .child(banner().message(copy::LB_MESSAGE.replace("{balance}", &money(props.balance.get())).replace("{threshold}", &money(props.threshold.get())))
+            .action(copy::LB_TRANSFER).dismiss(copy::LB_DISMISS)
+            .variant(match props.variant.get() { LowBalanceBannerVariant::Warning => BannerVariant::Warning, LowBalanceBannerVariant::Info => BannerVariant::Info })
+            .on_action(move || cx.emit(LowBalanceBannerEvent::Transfer))
+            .on_dismiss(move || { closed.set(true); cx.emit(LowBalanceBannerEvent::Dismiss) }))
+        .child(progress_bar().label(copy::LB_LEVEL).format("").variant(ProgressBarVariant::Cells).size(Size::Small)
+            .value(if props.threshold.get() > 0.0 { (props.balance.get() / props.threshold.get() * 100.0).clamp(0.0, 100.0) } else { 0.0 }))
+        .into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  .child(shown)
+'''
+probe = 'low_balance_banner().balance(40.0).threshold(100.0).currency("USD").on_transfer(move || said.set("transfer".into()))'
+checks = ["press text:@^LB_TRANSFER", "shows text:said:transfer", "press label:@LB_DISMISS", "hides text:@^LB_TRANSFER"]
+demo = '''
+<LowBalanceBanner balance={42.1} threshold={100} currency="USD" />
+<LowBalanceBanner balance={42.1} threshold={100} currency="USD" variant="info" />
+'''
+
+[[component]]
+number = "0489"
+name = "QuickActionsGrid"
+doc = "the everyday actions as a grid of glyph keys: transfer, pay, request, top up, cards and statements."
+props = [
+  "variant: QuickActionsGridVariant # Outlined or solid keys.",
+  "size: Size # The keys' size.",
+]
+variants = ["Outline # Outlined keys.", "Solid # Solid keys."]
+events = ["Use(u32) index # An action was pressed."]
+body = '''
+let glyphs = [IconGlyph::ArrowRight, IconGlyph::ArrowUpRight, IconGlyph::Download, IconGlyph::Plus, IconGlyph::Grid, IconGlyph::File];
+let keys = copy::QA_ACTIONS.split(" | ").zip(glyphs).enumerate().map(move |(i, (name, glyph))| key_cap().label(name).glyph(Some(glyph)).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { QuickActionsGridVariant::Outline => KeyCapVariant::Outline, QuickActionsGridVariant::Solid => KeyCapVariant::Primary }))
+    .on_press(move || cx.emit(QuickActionsGridEvent::Use(i as u32))));
+'''
+tree = '''
+stack().variant(StackVariant::Grid).columns(3)
+  .children(keys)
+'''
+probe = 'quick_actions_grid().on_use(move |i: &u32| said.set(format!("use {i}").into()))'
+checks = ["press text:@^QA_ACTIONS#2", "shows text:said:use 2"]
+demo = '''
+<QuickActionsGrid />
+<QuickActionsGrid variant="solid" size="large" />
+'''
+
+[[component]]
+number = "0490"
+name = "RecentPayeesRow"
+doc = "the people paid lately as overlapping avatars over a row of keys by name; a new payee one key further."
+props = [
+  "names: Vec<SharedString> # The recent payees, latest first.",
+  "variant: RecentPayeesRowVariant # Outlined or primary keys.",
+  "size: Size # The avatars' and keys' size.",
+]
+variants = ["Outline # Outlined keys.", "Primary # Primary keys."]
+events = ["Select(u32) index # A payee was chosen.", "Add # A new payee was asked for."]
+tree = '''
+stack().variant(StackVariant::Column)
+  avatar_group().names(props.names).label(copy::RP_LABEL).max(5).overflow(copy::RP_OVERFLOW).more(copy::RP_MORE).variant(AvatarGroupVariant::Stack).size(props.size)
+  stack().variant(StackVariant::Row)
+    button_group().items(props.names).label(copy::RP_LABEL).size(props.size)
+      .variant(Prop::bind(move || match props.variant.get() { RecentPayeesRowVariant::Outline => ButtonGroupVariant::Outline, RecentPayeesRowVariant::Primary => ButtonGroupVariant::Primary }))
+      .on_press(move |i: &u32| cx.emit(RecentPayeesRowEvent::Select(*i)))
+    icon_button().glyph(IconGlyph::Plus).label(copy::RP_ADD).variant(IconButtonVariant::Outline).size(props.size)
+      .on_press(move || cx.emit(RecentPayeesRowEvent::Add))
+'''
+probe = 'recent_payees_row().names(vec!["ANA".into(), "BO".into()]).on_select(move |i: &u32| said.set(format!("pick {i}").into()))'
+checks = ["press text:BO", "shows text:said:pick 1"]
+demo = '''
+<RecentPayeesRow names={sample.payees} />
+<RecentPayeesRow names={sample.payees} variant="primary" size="small" />
+'''
+
+[[component]]
+number = "0491"
+name = "ExchangeRateCard"
+doc = "a currency pair's rate in a window with its recent trace; an amount typed in shows what it buys at that rate."
+props = [
+  "base: SharedString # The currency sold.",
+  "quote: SharedString # The currency bought.",
+  "rate: f64 # Units of quote per unit of base.",
+  "trend: Vec<f64> # The rate over recent days, oldest first.",
+  "variant: ExchangeRateCardVariant # LCD or framed window.",
+]
+variants = ["Lcd # An LCD window.", "Frame # A framed window."]
+body = '''
+let amount = signal(100.0f64);
+'''
+tree = '''
+panel().variant(PanelVariant::Ruled)
+  .title(Prop::bind(move || SharedString::from(copy::ER_PAIR.replace("{base}", &props.base.get()).replace("{quote}", &props.quote.get()))))
+  stack().variant(StackVariant::Row)
+    mono_readout().label(copy::ER_RATE).places(8).value(Prop::bind(move || SharedString::from(format!("{:.4}", props.rate.get()))))
+      .variant(Prop::bind(move || match props.variant.get() { ExchangeRateCardVariant::Lcd => MonoReadoutVariant::Lcd, ExchangeRateCardVariant::Frame => MonoReadoutVariant::Frame }))
+    sparkline().label(copy::ER_TREND).values(props.trend)
+  number_field().label(Prop::bind(move || SharedString::from(copy::ER_AMOUNT.replace("{base}", &props.base.get())))).value(Prop::bind(move || amount.get()))
+    .range(NumberRange::new(0.0, 1e9, 0.01)).variant(NumberFieldVariant::Currency)
+    .on_change(move |v: &f64| amount.set(*v))
+  number_display().label(copy::ER_GET).unit(props.quote).decimals(2).value(Prop::bind(move || amount.get() * props.rate.get()))
+'''
+probe = 'exchange_rate_card().base("USD").quote("EUR").rate(0.5)'
+checks = ["shows label:@ER_GET 50.00 EUR"]
+demo = '''
+<ExchangeRateCard base="USD" quote="EUR" rate={0.9213} trend={[0.918, 0.921, 0.919, 0.924, 0.9213]} />
+<ExchangeRateCard base="GBP" quote="JPY" rate={191.42} trend={[189.8, 190.6, 192.1, 191.42]} variant="frame" />
+'''
+
+[[component]]
+number = "0492"
+name = "SubAccountList"
+doc = "an account and the pockets under it as an outline with balances; a pocket is opened by its row, a new one added below."
+props = [
+  "rows: Vec<Vec<SharedString>> # Name and balance per row, in outline order.",
+  "depths: Vec<u32> # Each row's depth: 0 an account, 1 a pocket.",
+  "variant: SubAccountListVariant # Ruled or outlined table.",
+]
+variants = ["Table # A ruled table.", "Outline # An outlined table."]
+events = ["Select(u32) index # A row was opened.", "Add # A new pocket was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  tree_table().label(copy::SA_LABEL).columns(split(copy::SA_COLUMNS)).rows(props.rows).depths(props.depths)
+    .variant(Prop::bind(move || match props.variant.get() { SubAccountListVariant::Table => TreeTableVariant::Table, SubAccountListVariant::Outline => TreeTableVariant::Outline }))
+    .on_select(move |i: &u32| cx.emit(SubAccountListEvent::Select(*i)))
+  button().label(copy::SA_ADD).variant(ButtonVariant::Quiet).on_press(move || cx.emit(SubAccountListEvent::Add))
+'''
+probe = 'sub_account_list().rows(vec![vec!["MAIN".into(), "$9".into()]]).depths(vec![0]).on_add(move || said.set("add".into()))'
+checks = ["shows text:MAIN", "press text:@^SA_ADD", "shows text:said:add"]
+demo = '''
+<SubAccountList rows={sample.sub_accounts} depths={[0, 1, 1, 1, 0, 1]} />
+<SubAccountList rows={sample.sub_accounts} depths={[0, 1, 1, 1, 0, 1]} variant="outline" />
+'''
+
+[[component]]
+number = "0493"
+name = "ExportTransactions"
+doc = "exporting transactions: a date range, a file format and whether pending ones count, sent as one request."
+props = [
+  "variant: ExportTransactionsVariant # A sheet or bare form.",
+  "size: Size # The fields' size.",
+]
+variants = ["Sheet # A sheet with a header rule.", "Bare # Fields only."]
+events = ["Export(String, u32, bool) range, format, pending # The export was asked for."]
+body = '''
+let range = signal(String::new());
+let format = signal(0u32);
+let pending = signal(false);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+form().title(copy::EX_TITLE).submit(copy::EX_SUBMIT)
+  .invalid(Prop::bind(move || range.with(String::is_empty))).message(Prop::bind(move || SharedString::from(if range.with(String::is_empty) { copy::EX_PICK } else { "" })))
+  .variant(Prop::bind(move || match props.variant.get() { ExportTransactionsVariant::Sheet => FormVariant::Sheet, ExportTransactionsVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(ExportTransactionsEvent::Export(range.get(), format.get(), pending.get())))
+  date_picker().label(copy::EX_RANGE).variant(DatePickerVariant::Range).value(Prop::bind(move || SharedString::from(range.get()))).size(props.size)
+    .keys(split(copy::EX_KEYS)).weekdays(split(copy::EX_WEEKDAYS)).months(split(copy::EX_MONTHS))
+    .on_change(move |v: &String| range.set(v.clone()))
+  radio_group().label(copy::EX_FORMAT).items(split(copy::EX_FORMATS)).hints(split(copy::EX_FORMAT_HINTS)).value(Prop::bind(move || format.get())).size(props.size)
+    .on_change(move |i: &u32| format.set(*i))
+  switch().label(copy::EX_PENDING).on(copy::EX_ON).off(copy::EX_OFF).checked(Prop::bind(move || pending.get())).size(props.size)
+    .on_change(move |v: &bool| pending.set(*v))
+'''
+probe = 'export_transactions()'
+checks = ["shows text:@EX_PICK"]
+demo = '''
+<ExportTransactions />
+<ExportTransactions variant="bare" size="small" />
+'''

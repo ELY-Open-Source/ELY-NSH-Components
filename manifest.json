@@ -7048,10 +7048,17 @@
   "name": "BalanceHeader",
   "zh": "余额头部",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/balance_header.rs",
+  "dependencies": [
+   "0002",
+   "0059",
+   "0070",
+   "0072",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/BalanceHeader.tsx",
+  "test": "crates/ely-ui/tests/ui/balance_header.rs",
   "aliasOf": null
  },
  {
@@ -7059,10 +7066,14 @@
   "name": "AccountCardStack",
   "zh": "账户卡堆叠",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/account_card_stack.rs",
+  "dependencies": [
+   "0098",
+   "0109",
+   "0119"
+  ],
+  "demo": "gallery/demos/AccountCardStack.tsx",
+  "test": "crates/ely-ui/tests/ui/account_card_stack.rs",
   "aliasOf": null
  },
  {
@@ -7070,10 +7081,14 @@
   "name": "TransactionList",
   "zh": "交易明细列表",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/transaction_list.rs",
+  "dependencies": [
+   "0016",
+   "0098",
+   "0299"
+  ],
+  "demo": "gallery/demos/TransactionList.tsx",
+  "test": "crates/ely-ui/tests/ui/transaction_list.rs",
   "aliasOf": null
  },
  {
@@ -7081,10 +7096,19 @@
   "name": "TransactionDetail",
   "zh": "交易详情",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/transaction_detail.rs",
+  "dependencies": [
+   "0001",
+   "0008",
+   "0060",
+   "0070",
+   "0088",
+   "0098",
+   "0108",
+   "0148"
+  ],
+  "demo": "gallery/demos/TransactionDetail.tsx",
+  "test": "crates/ely-ui/tests/ui/transaction_detail.rs",
   "aliasOf": null
  },
  {
@@ -7092,10 +7116,16 @@
   "name": "SpendingSummary",
   "zh": "支出汇总",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/spending_summary.rs",
+  "dependencies": [
+   "0033",
+   "0070",
+   "0077",
+   "0108",
+   "0221"
+  ],
+  "demo": "gallery/demos/SpendingSummary.tsx",
+  "test": "crates/ely-ui/tests/ui/spending_summary.rs",
   "aliasOf": null
  },
  {
@@ -7103,10 +7133,14 @@
   "name": "CategoryBreakdown",
   "zh": "分类支出",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/category_breakdown.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0215"
+  ],
+  "demo": "gallery/demos/CategoryBreakdown.tsx",
+  "test": "crates/ely-ui/tests/ui/category_breakdown.rs",
   "aliasOf": null
  },
  {
@@ -7114,10 +7148,14 @@
   "name": "MonthlyCashflow",
   "zh": "月度现金流",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/monthly_cashflow.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0213"
+  ],
+  "demo": "gallery/demos/MonthlyCashflow.tsx",
+  "test": "crates/ely-ui/tests/ui/monthly_cashflow.rs",
   "aliasOf": null
  },
  {
@@ -7125,10 +7163,14 @@
   "name": "UpcomingBills",
   "zh": "即将到期账单",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/upcoming_bills.rs",
+  "dependencies": [
+   "0001",
+   "0108",
+   "0151"
+  ],
+  "demo": "gallery/demos/UpcomingBills.tsx",
+  "test": "crates/ely-ui/tests/ui/upcoming_bills.rs",
   "aliasOf": null
  },
  {
@@ -7136,10 +7178,14 @@
   "name": "SavingsGoalCard",
   "zh": "储蓄目标卡",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/savings_goal_card.rs",
+  "dependencies": [
+   "0072",
+   "0078",
+   "0109"
+  ],
+  "demo": "gallery/demos/SavingsGoalCard.tsx",
+  "test": "crates/ely-ui/tests/ui/savings_goal_card.rs",
   "aliasOf": null
  },
  {
@@ -7147,10 +7193,15 @@
   "name": "NetWorthCard",
   "zh": "净资产卡",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/net_worth_card.rs",
+  "dependencies": [
+   "0077",
+   "0098",
+   "0156",
+   "0157"
+  ],
+  "demo": "gallery/demos/NetWorthCard.tsx",
+  "test": "crates/ely-ui/tests/ui/net_worth_card.rs",
   "aliasOf": null
  },
  {
@@ -7158,10 +7209,13 @@
   "name": "AccountSwitcher",
   "zh": "账户切换",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/account_switcher.rs",
+  "dependencies": [
+   "0035",
+   "0186"
+  ],
+  "demo": "gallery/demos/AccountSwitcher.tsx",
+  "test": "crates/ely-ui/tests/ui/account_switcher.rs",
   "aliasOf": null
  },
  {
@@ -7169,10 +7223,15 @@
   "name": "StatementViewer",
   "zh": "电子对账单",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/statement_viewer.rs",
+  "dependencies": [
+   "0001",
+   "0108",
+   "0204",
+   "0252"
+  ],
+  "demo": "gallery/demos/StatementViewer.tsx",
+  "test": "crates/ely-ui/tests/ui/statement_viewer.rs",
   "aliasOf": null
  },
  {
@@ -7180,10 +7239,15 @@
   "name": "InterestEarnedCard",
   "zh": "利息收益卡",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/interest_earned_card.rs",
+  "dependencies": [
+   "0070",
+   "0108",
+   "0148",
+   "0211"
+  ],
+  "demo": "gallery/demos/InterestEarnedCard.tsx",
+  "test": "crates/ely-ui/tests/ui/interest_earned_card.rs",
   "aliasOf": null
  },
  {
@@ -7191,10 +7255,14 @@
   "name": "LowBalanceBanner",
   "zh": "余额不足横幅",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/low_balance_banner.rs",
+  "dependencies": [
+   "0077",
+   "0098",
+   "0192"
+  ],
+  "demo": "gallery/demos/LowBalanceBanner.tsx",
+  "test": "crates/ely-ui/tests/ui/low_balance_banner.rs",
   "aliasOf": null
  },
  {
@@ -7202,10 +7270,13 @@
   "name": "QuickActionsGrid",
   "zh": "快捷操作宫格",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/quick_actions_grid.rs",
+  "dependencies": [
+   "0011",
+   "0098"
+  ],
+  "demo": "gallery/demos/QuickActionsGrid.tsx",
+  "test": "crates/ely-ui/tests/ui/quick_actions_grid.rs",
   "aliasOf": null
  },
  {
@@ -7213,10 +7284,15 @@
   "name": "RecentPayeesRow",
   "zh": "最近收款人",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/recent_payees_row.rs",
+  "dependencies": [
+   "0002",
+   "0004",
+   "0089",
+   "0098"
+  ],
+  "demo": "gallery/demos/RecentPayeesRow.tsx",
+  "test": "crates/ely-ui/tests/ui/recent_payees_row.rs",
   "aliasOf": null
  },
  {
@@ -7224,10 +7300,17 @@
   "name": "ExchangeRateCard",
   "zh": "汇率卡",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/exchange_rate_card.rs",
+  "dependencies": [
+   "0049",
+   "0070",
+   "0072",
+   "0098",
+   "0108",
+   "0221"
+  ],
+  "demo": "gallery/demos/ExchangeRateCard.tsx",
+  "test": "crates/ely-ui/tests/ui/exchange_rate_card.rs",
   "aliasOf": null
  },
  {
@@ -7235,10 +7318,14 @@
   "name": "SubAccountList",
   "zh": "子账户列表",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/sub_account_list.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0144"
+  ],
+  "demo": "gallery/demos/SubAccountList.tsx",
+  "test": "crates/ely-ui/tests/ui/sub_account_list.rs",
   "aliasOf": null
  },
  {
@@ -7246,10 +7333,15 @@
   "name": "ExportTransactions",
   "zh": "导出流水",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/export_transactions.rs",
+  "dependencies": [
+   "0031",
+   "0043",
+   "0121",
+   "0200"
+  ],
+  "demo": "gallery/demos/ExportTransactions.tsx",
+  "test": "crates/ely-ui/tests/ui/export_transactions.rs",
   "aliasOf": null
  },
  {
@@ -7257,10 +7349,16 @@
   "name": "TransferForm",
   "zh": "转账表单",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/transfer_form.rs",
+  "dependencies": [
+   "0013",
+   "0027",
+   "0033",
+   "0049",
+   "0121"
+  ],
+  "demo": "gallery/demos/TransferForm.tsx",
+  "test": "crates/ely-ui/tests/ui/transfer_form.rs",
   "aliasOf": null
  },
  {
@@ -7268,10 +7366,15 @@
   "name": "PayeePicker",
   "zh": "收款人选择",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/payee_picker.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/PayeePicker.tsx",
+  "test": "crates/ely-ui/tests/ui/payee_picker.rs",
   "aliasOf": null
  },
  {
@@ -7279,10 +7382,15 @@
   "name": "AmountKeypad",
   "zh": "金额键盘",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/amount_keypad.rs",
+  "dependencies": [
+   "0001",
+   "0011",
+   "0098",
+   "0317"
+  ],
+  "demo": "gallery/demos/AmountKeypad.tsx",
+  "test": "crates/ely-ui/tests/ui/amount_keypad.rs",
   "aliasOf": null
  },
  {
@@ -7290,10 +7398,18 @@
   "name": "TransferReview",
   "zh": "转账确认",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/transfer_review.rs",
+  "dependencies": [
+   "0001",
+   "0009",
+   "0060",
+   "0098",
+   "0108",
+   "0148",
+   "0196"
+  ],
+  "demo": "gallery/demos/TransferReview.tsx",
+  "test": "crates/ely-ui/tests/ui/transfer_review.rs",
   "aliasOf": null
  },
  {
@@ -7301,10 +7417,15 @@
   "name": "TransferReceipt",
   "zh": "转账回单",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/transfer_receipt.rs",
+  "dependencies": [
+   "0001",
+   "0095",
+   "0109",
+   "0148"
+  ],
+  "demo": "gallery/demos/TransferReceipt.tsx",
+  "test": "crates/ely-ui/tests/ui/transfer_receipt.rs",
   "aliasOf": null
  },
  {
@@ -7312,10 +7433,14 @@
   "name": "ScheduledTransfers",
   "zh": "预约转账",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/scheduled_transfers.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0199"
+  ],
+  "demo": "gallery/demos/ScheduledTransfers.tsx",
+  "test": "crates/ely-ui/tests/ui/scheduled_transfers.rs",
   "aliasOf": null
  },
  {
@@ -7323,10 +7448,16 @@
   "name": "RecurringTransferForm",
   "zh": "周期转账表单",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/recurring_transfer_form.rs",
+  "dependencies": [
+   "0027",
+   "0031",
+   "0049",
+   "0121",
+   "0200"
+  ],
+  "demo": "gallery/demos/RecurringTransferForm.tsx",
+  "test": "crates/ely-ui/tests/ui/recurring_transfer_form.rs",
   "aliasOf": null
  },
  {
@@ -7334,10 +7465,19 @@
   "name": "InternationalWireForm",
   "zh": "跨境汇款表单",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/international_wire_form.rs",
+  "dependencies": [
+   "0013",
+   "0027",
+   "0041",
+   "0049",
+   "0098",
+   "0125",
+   "0148",
+   "0196"
+  ],
+  "demo": "gallery/demos/InternationalWireForm.tsx",
+  "test": "crates/ely-ui/tests/ui/international_wire_form.rs",
   "aliasOf": null
  },
  {
@@ -7345,10 +7485,15 @@
   "name": "IbanValidator",
   "zh": "IBAN 校验",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/iban_validator.rs",
+  "dependencies": [
+   "0013",
+   "0085",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/IbanValidator.tsx",
+  "test": "crates/ely-ui/tests/ui/iban_validator.rs",
   "aliasOf": null
  },
  {
@@ -7356,10 +7501,15 @@
   "name": "RequestMoneyCard",
   "zh": "收款请求卡",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/request_money_card.rs",
+  "dependencies": [
+   "0014",
+   "0049",
+   "0088",
+   "0109"
+  ],
+  "demo": "gallery/demos/RequestMoneyCard.tsx",
+  "test": "crates/ely-ui/tests/ui/request_money_card.rs",
   "aliasOf": null
  },
  {
@@ -7367,10 +7517,18 @@
   "name": "SplitBillPanel",
   "zh": "AA 分账面板",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/split_bill_panel.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0051",
+   "0070",
+   "0098",
+   "0108",
+   "0141"
+  ],
+  "demo": "gallery/demos/SplitBillPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/split_bill_panel.rs",
   "aliasOf": null
  },
  {
@@ -7378,10 +7536,17 @@
   "name": "QrReceiveCode",
   "zh": "收款码",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/qr_receive_code.rs",
+  "dependencies": [
+   "0001",
+   "0008",
+   "0049",
+   "0094",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/QrReceiveCode.tsx",
+  "test": "crates/ely-ui/tests/ui/qr_receive_code.rs",
   "aliasOf": null
  },
  {
@@ -7389,10 +7554,16 @@
   "name": "QrScanPay",
   "zh": "扫码付",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/qr_scan_pay.rs",
+  "dependencies": [
+   "0049",
+   "0059",
+   "0098",
+   "0109",
+   "0244"
+  ],
+  "demo": "gallery/demos/QrScanPay.tsx",
+  "test": "crates/ely-ui/tests/ui/qr_scan_pay.rs",
   "aliasOf": null
  },
  {
@@ -7400,10 +7571,18 @@
   "name": "NearbyTransfer",
   "zh": "碰一碰转账",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/nearby_transfer.rs",
+  "dependencies": [
+   "0009",
+   "0070",
+   "0085",
+   "0088",
+   "0098",
+   "0108",
+   "0328"
+  ],
+  "demo": "gallery/demos/NearbyTransfer.tsx",
+  "test": "crates/ely-ui/tests/ui/nearby_transfer.rs",
   "aliasOf": null
  },
  {
@@ -7411,10 +7590,16 @@
   "name": "TransferLimitsCard",
   "zh": "转账限额卡",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/transfer_limits_card.rs",
+  "dependencies": [
+   "0001",
+   "0077",
+   "0098",
+   "0108",
+   "0228"
+  ],
+  "demo": "gallery/demos/TransferLimitsCard.tsx",
+  "test": "crates/ely-ui/tests/ui/transfer_limits_card.rs",
   "aliasOf": null
  },
  {
@@ -7422,10 +7607,18 @@
   "name": "TransferStatusTracker",
   "zh": "转账状态追踪",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/transfer_status_tracker.rs",
+  "dependencies": [
+   "0008",
+   "0059",
+   "0085",
+   "0098",
+   "0108",
+   "0118",
+   "0210"
+  ],
+  "demo": "gallery/demos/TransferStatusTracker.tsx",
+  "test": "crates/ely-ui/tests/ui/transfer_status_tracker.rs",
   "aliasOf": null
  },
  {
@@ -7433,10 +7626,19 @@
   "name": "FxConversionPanel",
   "zh": "换汇面板",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/fx_conversion_panel.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0027",
+   "0049",
+   "0070",
+   "0072",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/FxConversionPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/fx_conversion_panel.rs",
   "aliasOf": null
  },
  {
@@ -7444,10 +7646,15 @@
   "name": "AddPayeeForm",
   "zh": "添加收款人",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/add_payee_form.rs",
+  "dependencies": [
+   "0013",
+   "0022",
+   "0041",
+   "0121"
+  ],
+  "demo": "gallery/demos/AddPayeeForm.tsx",
+  "test": "crates/ely-ui/tests/ui/add_payee_form.rs",
   "aliasOf": null
  },
  {
@@ -7455,10 +7662,14 @@
   "name": "TransferTemplateList",
   "zh": "转账模板列表",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/transfer_template_list.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0154"
+  ],
+  "demo": "gallery/demos/TransferTemplateList.tsx",
+  "test": "crates/ely-ui/tests/ui/transfer_template_list.rs",
   "aliasOf": null
  },
  {
@@ -7466,10 +7677,17 @@
   "name": "CardDisplay",
   "zh": "银行卡展示",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/card_display.rs",
+  "dependencies": [
+   "0059",
+   "0072",
+   "0073",
+   "0091",
+   "0092",
+   "0098"
+  ],
+  "demo": "gallery/demos/CardDisplay.tsx",
+  "test": "crates/ely-ui/tests/ui/card_display.rs",
   "aliasOf": null
  },
  {
@@ -7477,10 +7695,18 @@
   "name": "CardFlipDetails",
   "zh": "卡片翻转详情",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/card_flip_details.rs",
+  "dependencies": [
+   "0001",
+   "0008",
+   "0009",
+   "0072",
+   "0098",
+   "0109",
+   "0148"
+  ],
+  "demo": "gallery/demos/CardFlipDetails.tsx",
+  "test": "crates/ely-ui/tests/ui/card_flip_details.rs",
   "aliasOf": null
  },
  {
@@ -7488,10 +7714,16 @@
   "name": "CardFreezeToggle",
   "zh": "卡片冻结开关",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/card_freeze_toggle.rs",
+  "dependencies": [
+   "0047",
+   "0085",
+   "0098",
+   "0108",
+   "0196"
+  ],
+  "demo": "gallery/demos/CardFreezeToggle.tsx",
+  "test": "crates/ely-ui/tests/ui/card_freeze_toggle.rs",
   "aliasOf": null
  },
  {
@@ -7499,10 +7731,15 @@
   "name": "CardLimitsPanel",
   "zh": "卡片限额面板",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/card_limits_panel.rs",
+  "dependencies": [
+   "0001",
+   "0051",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/CardLimitsPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/card_limits_panel.rs",
   "aliasOf": null
  },
  {
@@ -7510,10 +7747,17 @@
   "name": "VirtualCardGenerator",
   "zh": "虚拟卡生成",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/virtual_card_generator.rs",
+  "dependencies": [
+   "0010",
+   "0031",
+   "0049",
+   "0098",
+   "0196",
+   "0200"
+  ],
+  "demo": "gallery/demos/VirtualCardGenerator.tsx",
+  "test": "crates/ely-ui/tests/ui/virtual_card_generator.rs",
   "aliasOf": null
  },
  {
@@ -7521,10 +7765,13 @@
   "name": "PinChangeForm",
   "zh": "修改密码表单",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/pin_change_form.rs",
+  "dependencies": [
+   "0020",
+   "0121"
+  ],
+  "demo": "gallery/demos/PinChangeForm.tsx",
+  "test": "crates/ely-ui/tests/ui/pin_change_form.rs",
   "aliasOf": null
  },
  {
@@ -7532,10 +7779,14 @@
   "name": "CardControlsList",
   "zh": "卡片控制列表",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/card_controls_list.rs",
+  "dependencies": [
+   "0043",
+   "0098",
+   "0123"
+  ],
+  "demo": "gallery/demos/CardControlsList.tsx",
+  "test": "crates/ely-ui/tests/ui/card_controls_list.rs",
   "aliasOf": null
  },
  {
@@ -7543,10 +7794,15 @@
   "name": "CardActivationFlow",
   "zh": "开卡激活流程",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/card_activation_flow.rs",
+  "dependencies": [
+   "0020",
+   "0022",
+   "0098",
+   "0125"
+  ],
+  "demo": "gallery/demos/CardActivationFlow.tsx",
+  "test": "crates/ely-ui/tests/ui/card_activation_flow.rs",
   "aliasOf": null
  },
  {
@@ -7554,10 +7810,15 @@
   "name": "ReplaceCardForm",
   "zh": "补换卡表单",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/replace_card_form.rs",
+  "dependencies": [
+   "0031",
+   "0121",
+   "0148",
+   "0196"
+  ],
+  "demo": "gallery/demos/ReplaceCardForm.tsx",
+  "test": "crates/ely-ui/tests/ui/replace_card_form.rs",
   "aliasOf": null
  },
  {
@@ -7565,10 +7826,16 @@
   "name": "CardRewardsPanel",
   "zh": "卡片积分面板",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/card_rewards_panel.rs",
+  "dependencies": [
+   "0001",
+   "0077",
+   "0108",
+   "0146",
+   "0317"
+  ],
+  "demo": "gallery/demos/CardRewardsPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/card_rewards_panel.rs",
   "aliasOf": null
  },
  {
@@ -7576,10 +7843,14 @@
   "name": "CashbackTracker",
   "zh": "返现追踪",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/cashback_tracker.rs",
+  "dependencies": [
+   "0098",
+   "0156",
+   "0225"
+  ],
+  "demo": "gallery/demos/CashbackTracker.tsx",
+  "test": "crates/ely-ui/tests/ui/cashback_tracker.rs",
   "aliasOf": null
  },
  {
@@ -7587,10 +7858,15 @@
   "name": "CreditCardStatement",
   "zh": "信用卡账单",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/credit_card_statement.rs",
+  "dependencies": [
+   "0001",
+   "0108",
+   "0141",
+   "0157"
+  ],
+  "demo": "gallery/demos/CreditCardStatement.tsx",
+  "test": "crates/ely-ui/tests/ui/credit_card_statement.rs",
   "aliasOf": null
  },
  {
@@ -7598,10 +7874,16 @@
   "name": "MinimumPaymentCard",
   "zh": "最低还款卡",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/minimum_payment_card.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0049",
+   "0098",
+   "0210"
+  ],
+  "demo": "gallery/demos/MinimumPaymentCard.tsx",
+  "test": "crates/ely-ui/tests/ui/minimum_payment_card.rs",
   "aliasOf": null
  },
  {
@@ -7609,10 +7891,14 @@
   "name": "InstallmentPlanPicker",
   "zh": "分期方案选择",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/installment_plan_picker.rs",
+  "dependencies": [
+   "0070",
+   "0098",
+   "0158"
+  ],
+  "demo": "gallery/demos/InstallmentPlanPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/installment_plan_picker.rs",
   "aliasOf": null
  },
  {
@@ -7620,10 +7906,15 @@
   "name": "CreditUtilizationBar",
   "zh": "额度使用条",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/credit_utilization_bar.rs",
+  "dependencies": [
+   "0077",
+   "0085",
+   "0098",
+   "0157"
+  ],
+  "demo": "gallery/demos/CreditUtilizationBar.tsx",
+  "test": "crates/ely-ui/tests/ui/credit_utilization_bar.rs",
   "aliasOf": null
  },
  {
@@ -7631,10 +7922,15 @@
   "name": "WalletProvisioning",
   "zh": "添加到钱包",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/wallet_provisioning.rs",
+  "dependencies": [
+   "0010",
+   "0031",
+   "0041",
+   "0109"
+  ],
+  "demo": "gallery/demos/WalletProvisioning.tsx",
+  "test": "crates/ely-ui/tests/ui/wallet_provisioning.rs",
   "aliasOf": null
  },
  {
@@ -7642,10 +7938,15 @@
   "name": "TravelNoticeForm",
   "zh": "出行通知表单",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/travel_notice_form.rs",
+  "dependencies": [
+   "0013",
+   "0025",
+   "0121",
+   "0200"
+  ],
+  "demo": "gallery/demos/TravelNoticeForm.tsx",
+  "test": "crates/ely-ui/tests/ui/travel_notice_form.rs",
   "aliasOf": null
  },
  {
@@ -7653,10 +7954,16 @@
   "name": "DisputeChargeForm",
   "zh": "争议交易表单",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/dispute_charge_form.rs",
+  "dependencies": [
+   "0014",
+   "0027",
+   "0121",
+   "0148",
+   "0245"
+  ],
+  "demo": "gallery/demos/DisputeChargeForm.tsx",
+  "test": "crates/ely-ui/tests/ui/dispute_charge_form.rs",
   "aliasOf": null
  },
  {
@@ -7664,10 +7971,15 @@
   "name": "MerchantLogoRow",
   "zh": "商户标识行",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/merchant_logo_row.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0088",
+   "0098"
+  ],
+  "demo": "gallery/demos/MerchantLogoRow.tsx",
+  "test": "crates/ely-ui/tests/ui/merchant_logo_row.rs",
   "aliasOf": null
  },
  {
@@ -7675,10 +7987,15 @@
   "name": "CheckoutPaymentSheet",
   "zh": "收银台支付面板",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/checkout_payment_sheet.rs",
+  "dependencies": [
+   "0010",
+   "0031",
+   "0148",
+   "0183"
+  ],
+  "demo": "gallery/demos/CheckoutPaymentSheet.tsx",
+  "test": "crates/ely-ui/tests/ui/checkout_payment_sheet.rs",
   "aliasOf": null
  },
  {
@@ -7686,10 +8003,15 @@
   "name": "PaymentMethodList",
   "zh": "支付方式列表",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/payment_method_list.rs",
+  "dependencies": [
+   "0001",
+   "0035",
+   "0098",
+   "0197"
+  ],
+  "demo": "gallery/demos/PaymentMethodList.tsx",
+  "test": "crates/ely-ui/tests/ui/payment_method_list.rs",
   "aliasOf": null
  },
  {
@@ -7697,10 +8019,15 @@
   "name": "SavedCardSelector",
   "zh": "已存卡选择",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/saved_card_selector.rs",
+  "dependencies": [
+   "0072",
+   "0074",
+   "0098",
+   "0170"
+  ],
+  "demo": "gallery/demos/SavedCardSelector.tsx",
+  "test": "crates/ely-ui/tests/ui/saved_card_selector.rs",
   "aliasOf": null
  },
  {
@@ -7708,10 +8035,16 @@
   "name": "PayLaterOffer",
   "zh": "先买后付提示",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/pay_later_offer.rs",
+  "dependencies": [
+   "0059",
+   "0066",
+   "0078",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/PayLaterOffer.tsx",
+  "test": "crates/ely-ui/tests/ui/pay_later_offer.rs",
   "aliasOf": null
  },
  {
@@ -7719,10 +8052,16 @@
   "name": "InvoicePaymentForm",
   "zh": "发票付款表单",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/invoice_payment_form.rs",
+  "dependencies": [
+   "0027",
+   "0049",
+   "0121",
+   "0148",
+   "0200"
+  ],
+  "demo": "gallery/demos/InvoicePaymentForm.tsx",
+  "test": "crates/ely-ui/tests/ui/invoice_payment_form.rs",
   "aliasOf": null
  },
  {
@@ -7730,10 +8069,15 @@
   "name": "BillPayList",
   "zh": "缴费列表",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/bill_pay_list.rs",
+  "dependencies": [
+   "0001",
+   "0042",
+   "0070",
+   "0098"
+  ],
+  "demo": "gallery/demos/BillPayList.tsx",
+  "test": "crates/ely-ui/tests/ui/bill_pay_list.rs",
   "aliasOf": null
  },
  {
@@ -7741,10 +8085,14 @@
   "name": "UtilityBillCard",
   "zh": "生活缴费卡",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/utility_bill_card.rs",
+  "dependencies": [
+   "0043",
+   "0109",
+   "0213"
+  ],
+  "demo": "gallery/demos/UtilityBillCard.tsx",
+  "test": "crates/ely-ui/tests/ui/utility_bill_card.rs",
   "aliasOf": null
  },
  {
@@ -7752,10 +8100,16 @@
   "name": "MerchantSettlementTable",
   "zh": "商户结算表",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/merchant_settlement_table.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0112",
+   "0141",
+   "0157"
+  ],
+  "demo": "gallery/demos/MerchantSettlementTable.tsx",
+  "test": "crates/ely-ui/tests/ui/merchant_settlement_table.rs",
   "aliasOf": null
  },
  {
@@ -7763,10 +8117,15 @@
   "name": "PayoutSchedule",
   "zh": "打款计划",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/payout_schedule.rs",
+  "dependencies": [
+   "0033",
+   "0108",
+   "0151",
+   "0210"
+  ],
+  "demo": "gallery/demos/PayoutSchedule.tsx",
+  "test": "crates/ely-ui/tests/ui/payout_schedule.rs",
   "aliasOf": null
  },
  {
@@ -7774,10 +8133,15 @@
   "name": "RefundRequestForm",
   "zh": "退款申请表单",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/refund_request_form.rs",
+  "dependencies": [
+   "0014",
+   "0031",
+   "0042",
+   "0121"
+  ],
+  "demo": "gallery/demos/RefundRequestForm.tsx",
+  "test": "crates/ely-ui/tests/ui/refund_request_form.rs",
   "aliasOf": null
  },
  {
@@ -7785,10 +8149,15 @@
   "name": "RefundStatusCard",
   "zh": "退款状态卡",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/refund_status_card.rs",
+  "dependencies": [
+   "0070",
+   "0073",
+   "0109",
+   "0118"
+  ],
+  "demo": "gallery/demos/RefundStatusCard.tsx",
+  "test": "crates/ely-ui/tests/ui/refund_status_card.rs",
   "aliasOf": null
  },
  {
@@ -7796,10 +8165,18 @@
   "name": "ChargebackCase",
   "zh": "拒付案件",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/chargeback_case.rs",
+  "dependencies": [
+   "0001",
+   "0073",
+   "0098",
+   "0108",
+   "0151",
+   "0210",
+   "0247"
+  ],
+  "demo": "gallery/demos/ChargebackCase.tsx",
+  "test": "crates/ely-ui/tests/ui/chargeback_case.rs",
   "aliasOf": null
  },
  {
@@ -7807,10 +8184,16 @@
   "name": "ReconciliationTable",
   "zh": "对账表",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/reconciliation_table.rs",
+  "dependencies": [
+   "0001",
+   "0034",
+   "0072",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/ReconciliationTable.tsx",
+  "test": "crates/ely-ui/tests/ui/reconciliation_table.rs",
   "aliasOf": null
  },
  {
@@ -7818,10 +8201,18 @@
   "name": "PaymentLinkGenerator",
   "zh": "支付链接生成",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/payment_link_generator.rs",
+  "dependencies": [
+   "0001",
+   "0008",
+   "0013",
+   "0033",
+   "0049",
+   "0094",
+   "0098"
+  ],
+  "demo": "gallery/demos/PaymentLinkGenerator.tsx",
+  "test": "crates/ely-ui/tests/ui/payment_link_generator.rs",
   "aliasOf": null
  },
  {
@@ -7829,10 +8220,16 @@
   "name": "PosTerminalScreen",
   "zh": "POS 终端屏",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/pos_terminal_screen.rs",
+  "dependencies": [
+   "0011",
+   "0085",
+   "0098",
+   "0319",
+   "0353"
+  ],
+  "demo": "gallery/demos/PosTerminalScreen.tsx",
+  "test": "crates/ely-ui/tests/ui/pos_terminal_screen.rs",
   "aliasOf": null
  },
  {
@@ -7840,10 +8237,15 @@
   "name": "TipSelector",
   "zh": "小费选择",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/tip_selector.rs",
+  "dependencies": [
+   "0033",
+   "0049",
+   "0098",
+   "0157"
+  ],
+  "demo": "gallery/demos/TipSelector.tsx",
+  "test": "crates/ely-ui/tests/ui/tip_selector.rs",
   "aliasOf": null
  },
  {
@@ -7851,10 +8253,19 @@
   "name": "ReceiptPrintPreview",
   "zh": "小票预览",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/receipt_print_preview.rs",
+  "dependencies": [
+   "0001",
+   "0072",
+   "0091",
+   "0095",
+   "0098",
+   "0103",
+   "0110",
+   "0141"
+  ],
+  "demo": "gallery/demos/ReceiptPrintPreview.tsx",
+  "test": "crates/ely-ui/tests/ui/receipt_print_preview.rs",
   "aliasOf": null
  },
  {
@@ -7862,10 +8273,16 @@
   "name": "PaymentSuccessAnimation",
   "zh": "支付成功动画",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/payment_success_animation.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0060",
+   "0078",
+   "0098"
+  ],
+  "demo": "gallery/demos/PaymentSuccessAnimation.tsx",
+  "test": "crates/ely-ui/tests/ui/payment_success_animation.rs",
   "aliasOf": null
  },
  {
@@ -7873,10 +8290,17 @@
   "name": "PaymentFailureRetry",
   "zh": "支付失败重试",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/payment_failure_retry.rs",
+  "dependencies": [
+   "0001",
+   "0010",
+   "0059",
+   "0081",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/PaymentFailureRetry.tsx",
+  "test": "crates/ely-ui/tests/ui/payment_failure_retry.rs",
   "aliasOf": null
  },
  {
@@ -7884,10 +8308,17 @@
   "name": "LoanCalculator",
   "zh": "贷款计算器",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/loan_calculator.rs",
+  "dependencies": [
+   "0001",
+   "0049",
+   "0051",
+   "0070",
+   "0108",
+   "0215"
+  ],
+  "demo": "gallery/demos/LoanCalculator.tsx",
+  "test": "crates/ely-ui/tests/ui/loan_calculator.rs",
   "aliasOf": null
  },
  {
@@ -7895,10 +8326,17 @@
   "name": "LoanOfferCard",
   "zh": "贷款方案卡",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/loan_offer_card.rs",
+  "dependencies": [
+   "0066",
+   "0073",
+   "0098",
+   "0109",
+   "0148",
+   "0317"
+  ],
+  "demo": "gallery/demos/LoanOfferCard.tsx",
+  "test": "crates/ely-ui/tests/ui/loan_offer_card.rs",
   "aliasOf": null
  },
  {
@@ -7906,10 +8344,19 @@
   "name": "LoanApplicationWizard",
   "zh": "贷款申请向导",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/loan_application_wizard.rs",
+  "dependencies": [
+   "0027",
+   "0031",
+   "0033",
+   "0041",
+   "0049",
+   "0098",
+   "0125",
+   "0148"
+  ],
+  "demo": "gallery/demos/LoanApplicationWizard.tsx",
+  "test": "crates/ely-ui/tests/ui/loan_application_wizard.rs",
   "aliasOf": null
  },
  {
@@ -7917,10 +8364,15 @@
   "name": "IncomeVerificationUpload",
   "zh": "收入证明上传",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/income_verification_upload.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0246",
+   "0249"
+  ],
+  "demo": "gallery/demos/IncomeVerificationUpload.tsx",
+  "test": "crates/ely-ui/tests/ui/income_verification_upload.rs",
   "aliasOf": null
  },
  {
@@ -7928,10 +8380,16 @@
   "name": "CreditScoreGauge",
   "zh": "信用分仪表",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/credit_score_gauge.rs",
+  "dependencies": [
+   "0072",
+   "0073",
+   "0098",
+   "0221",
+   "0228"
+  ],
+  "demo": "gallery/demos/CreditScoreGauge.tsx",
+  "test": "crates/ely-ui/tests/ui/credit_score_gauge.rs",
   "aliasOf": null
  },
  {
@@ -7939,10 +8397,15 @@
   "name": "CreditReportSummary",
   "zh": "征信报告摘要",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/credit_report_summary.rs",
+  "dependencies": [
+   "0108",
+   "0141",
+   "0157",
+   "0220"
+  ],
+  "demo": "gallery/demos/CreditReportSummary.tsx",
+  "test": "crates/ely-ui/tests/ui/credit_report_summary.rs",
   "aliasOf": null
  },
  {
@@ -7950,10 +8413,14 @@
   "name": "RepaymentSchedule",
   "zh": "还款计划表",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/repayment_schedule.rs",
+  "dependencies": [
+   "0070",
+   "0108",
+   "0144"
+  ],
+  "demo": "gallery/demos/RepaymentSchedule.tsx",
+  "test": "crates/ely-ui/tests/ui/repayment_schedule.rs",
   "aliasOf": null
  },
  {
@@ -7961,10 +8428,16 @@
   "name": "EarlyRepaymentForm",
   "zh": "提前还款表单",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/early_repayment_form.rs",
+  "dependencies": [
+   "0031",
+   "0051",
+   "0121",
+   "0148",
+   "0196"
+  ],
+  "demo": "gallery/demos/EarlyRepaymentForm.tsx",
+  "test": "crates/ely-ui/tests/ui/early_repayment_form.rs",
   "aliasOf": null
  },
  {
@@ -7972,10 +8445,14 @@
   "name": "AmortizationChart",
   "zh": "摊还图",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/amortization_chart.rs",
+  "dependencies": [
+   "0098",
+   "0211",
+   "0213"
+  ],
+  "demo": "gallery/demos/AmortizationChart.tsx",
+  "test": "crates/ely-ui/tests/ui/amortization_chart.rs",
   "aliasOf": null
  },
  {
@@ -7983,10 +8460,15 @@
   "name": "MortgageRateTable",
   "zh": "房贷利率表",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/mortgage_rate_table.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0134",
+   "0141"
+  ],
+  "demo": "gallery/demos/MortgageRateTable.tsx",
+  "test": "crates/ely-ui/tests/ui/mortgage_rate_table.rs",
   "aliasOf": null
  },
  {
@@ -7994,10 +8476,15 @@
   "name": "LoanStatusTimeline",
   "zh": "贷款审批进度",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/loan_status_timeline.rs",
+  "dependencies": [
+   "0073",
+   "0108",
+   "0151",
+   "0282"
+  ],
+  "demo": "gallery/demos/LoanStatusTimeline.tsx",
+  "test": "crates/ely-ui/tests/ui/loan_status_timeline.rs",
   "aliasOf": null
  },
  {
@@ -8005,10 +8492,16 @@
   "name": "CollateralForm",
   "zh": "抵押物表单",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/collateral_form.rs",
+  "dependencies": [
+   "0013",
+   "0027",
+   "0049",
+   "0121",
+   "0253"
+  ],
+  "demo": "gallery/demos/CollateralForm.tsx",
+  "test": "crates/ely-ui/tests/ui/collateral_form.rs",
   "aliasOf": null
  },
  {
@@ -8016,10 +8509,15 @@
   "name": "DebtSummaryCard",
   "zh": "负债汇总卡",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/debt_summary_card.rs",
+  "dependencies": [
+   "0098",
+   "0156",
+   "0157",
+   "0215"
+  ],
+  "demo": "gallery/demos/DebtSummaryCard.tsx",
+  "test": "crates/ely-ui/tests/ui/debt_summary_card.rs",
   "aliasOf": null
  },
  {
@@ -8027,10 +8525,18 @@
   "name": "OverdueNotice",
   "zh": "逾期提醒",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/overdue_notice.rs",
+  "dependencies": [
+   "0001",
+   "0066",
+   "0070",
+   "0081",
+   "0098",
+   "0108",
+   "0317"
+  ],
+  "demo": "gallery/demos/OverdueNotice.tsx",
+  "test": "crates/ely-ui/tests/ui/overdue_notice.rs",
   "aliasOf": null
  },
  {
@@ -8038,10 +8544,17 @@
   "name": "AutoPaySetup",
   "zh": "自动还款设置",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/auto_pay_setup.rs",
+  "dependencies": [
+   "0027",
+   "0031",
+   "0043",
+   "0049",
+   "0121",
+   "0297"
+  ],
+  "demo": "gallery/demos/AutoPaySetup.tsx",
+  "test": "crates/ely-ui/tests/ui/auto_pay_setup.rs",
   "aliasOf": null
  },
  {
@@ -8049,10 +8562,14 @@
   "name": "RateComparisonTable",
   "zh": "利率对比表",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/rate_comparison_table.rs",
+  "dependencies": [
+   "0098",
+   "0158",
+   "0213"
+  ],
+  "demo": "gallery/demos/RateComparisonTable.tsx",
+  "test": "crates/ely-ui/tests/ui/rate_comparison_table.rs",
   "aliasOf": null
  },
  {
@@ -8060,10 +8577,16 @@
   "name": "PreApprovalBadge",
   "zh": "预审批标记",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/pre_approval_badge.rs",
+  "dependencies": [
+   "0072",
+   "0073",
+   "0080",
+   "0098",
+   "0210"
+  ],
+  "demo": "gallery/demos/PreApprovalBadge.tsx",
+  "test": "crates/ely-ui/tests/ui/pre_approval_badge.rs",
   "aliasOf": null
  },
  {
@@ -8071,10 +8594,16 @@
   "name": "CoBorrowerForm",
   "zh": "共同借款人表单",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/co_borrower_form.rs",
+  "dependencies": [
+   "0013",
+   "0027",
+   "0041",
+   "0049",
+   "0121"
+  ],
+  "demo": "gallery/demos/CoBorrowerForm.tsx",
+  "test": "crates/ely-ui/tests/ui/co_borrower_form.rs",
   "aliasOf": null
  },
  {
@@ -8082,10 +8611,15 @@
   "name": "LoanDocumentChecklist",
   "zh": "贷款材料清单",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/loan_document_checklist.rs",
+  "dependencies": [
+   "0001",
+   "0078",
+   "0108",
+   "0146"
+  ],
+  "demo": "gallery/demos/LoanDocumentChecklist.tsx",
+  "test": "crates/ely-ui/tests/ui/loan_document_checklist.rs",
   "aliasOf": null
  },
  {
@@ -8093,10 +8627,14 @@
   "name": "OnboardingWelcome",
   "zh": "开户欢迎页",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/onboarding_welcome.rs",
+  "dependencies": [
+   "0091",
+   "0098",
+   "0300"
+  ],
+  "demo": "gallery/demos/OnboardingWelcome.tsx",
+  "test": "crates/ely-ui/tests/ui/onboarding_welcome.rs",
   "aliasOf": null
  },
  {
@@ -8104,10 +8642,16 @@
   "name": "IdDocumentCapture",
   "zh": "证件拍摄",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/id_document_capture.rs",
+  "dependencies": [
+   "0033",
+   "0059",
+   "0087",
+   "0098",
+   "0244"
+  ],
+  "demo": "gallery/demos/IdDocumentCapture.tsx",
+  "test": "crates/ely-ui/tests/ui/id_document_capture.rs",
   "aliasOf": null
  },
  {
@@ -8115,10 +8659,15 @@
   "name": "SelfieLiveness",
   "zh": "人脸活体检测",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/selfie_liveness.rs",
+  "dependencies": [
+   "0078",
+   "0098",
+   "0244",
+   "0318"
+  ],
+  "demo": "gallery/demos/SelfieLiveness.tsx",
+  "test": "crates/ely-ui/tests/ui/selfie_liveness.rs",
   "aliasOf": null
  },
  {
@@ -8126,10 +8675,15 @@
   "name": "AddressVerification",
   "zh": "地址验证",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/address_verification.rs",
+  "dependencies": [
+   "0098",
+   "0127",
+   "0196",
+   "0245"
+  ],
+  "demo": "gallery/demos/AddressVerification.tsx",
+  "test": "crates/ely-ui/tests/ui/address_verification.rs",
   "aliasOf": null
  },
  {
@@ -8137,10 +8691,16 @@
   "name": "TaxResidencyForm",
   "zh": "税务居民声明",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/tax_residency_form.rs",
+  "dependencies": [
+   "0013",
+   "0030",
+   "0031",
+   "0121",
+   "0138"
+  ],
+  "demo": "gallery/demos/TaxResidencyForm.tsx",
+  "test": "crates/ely-ui/tests/ui/tax_residency_form.rs",
   "aliasOf": null
  },
  {
@@ -8148,10 +8708,15 @@
   "name": "AccountTypeChooser",
   "zh": "账户类型选择",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/account_type_chooser.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0148",
+   "0176"
+  ],
+  "demo": "gallery/demos/AccountTypeChooser.tsx",
+  "test": "crates/ely-ui/tests/ui/account_type_chooser.rs",
   "aliasOf": null
  },
  {
@@ -8159,10 +8724,14 @@
   "name": "TermsAcceptance",
   "zh": "条款确认",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/terms_acceptance.rs",
+  "dependencies": [
+   "0066",
+   "0098",
+   "0140"
+  ],
+  "demo": "gallery/demos/TermsAcceptance.tsx",
+  "test": "crates/ely-ui/tests/ui/terms_acceptance.rs",
   "aliasOf": null
  },
  {
@@ -8170,10 +8739,17 @@
   "name": "BiometricLoginPrompt",
   "zh": "生物识别登录",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/biometric_login_prompt.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0076",
+   "0098",
+   "0181",
+   "0196"
+  ],
+  "demo": "gallery/demos/BiometricLoginPrompt.tsx",
+  "test": "crates/ely-ui/tests/ui/biometric_login_prompt.rs",
   "aliasOf": null
  },
  {
@@ -8181,10 +8757,16 @@
   "name": "TransactionPinPad",
   "zh": "交易密码键盘",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/transaction_pin_pad.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0020",
+   "0066",
+   "0098"
+  ],
+  "demo": "gallery/demos/TransactionPinPad.tsx",
+  "test": "crates/ely-ui/tests/ui/transaction_pin_pad.rs",
   "aliasOf": null
  },
  {
@@ -8192,10 +8774,16 @@
   "name": "SecurityCenter",
   "zh": "安全中心",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/security_center.rs",
+  "dependencies": [
+   "0001",
+   "0078",
+   "0085",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/SecurityCenter.tsx",
+  "test": "crates/ely-ui/tests/ui/security_center.rs",
   "aliasOf": null
  },
  {
@@ -8203,10 +8791,14 @@
   "name": "LoginHistory",
   "zh": "登录记录",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/login_history.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0279"
+  ],
+  "demo": "gallery/demos/LoginHistory.tsx",
+  "test": "crates/ely-ui/tests/ui/login_history.rs",
   "aliasOf": null
  },
  {
@@ -8214,10 +8806,14 @@
   "name": "FraudAlertCard",
   "zh": "欺诈警告卡",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/fraud_alert_card.rs",
+  "dependencies": [
+   "0108",
+   "0148",
+   "0190"
+  ],
+  "demo": "gallery/demos/FraudAlertCard.tsx",
+  "test": "crates/ely-ui/tests/ui/fraud_alert_card.rs",
   "aliasOf": null
  },
  {
@@ -8225,10 +8821,17 @@
   "name": "SuspiciousTxnConfirm",
   "zh": "可疑交易确认",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/suspicious_txn_confirm.rs",
+  "dependencies": [
+   "0001",
+   "0009",
+   "0060",
+   "0098",
+   "0148",
+   "0210"
+  ],
+  "demo": "gallery/demos/SuspiciousTxnConfirm.tsx",
+  "test": "crates/ely-ui/tests/ui/suspicious_txn_confirm.rs",
   "aliasOf": null
  },
  {
@@ -8236,10 +8839,15 @@
   "name": "TrustedDevicesList",
   "zh": "信任设备列表",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/trusted_devices_list.rs",
+  "dependencies": [
+   "0074",
+   "0098",
+   "0146",
+   "0197"
+  ],
+  "demo": "gallery/demos/TrustedDevicesList.tsx",
+  "test": "crates/ely-ui/tests/ui/trusted_devices_list.rs",
   "aliasOf": null
  },
  {
@@ -8247,10 +8855,14 @@
   "name": "SecureMessageInbox",
   "zh": "安全消息箱",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/secure_message_inbox.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0272"
+  ],
+  "demo": "gallery/demos/SecureMessageInbox.tsx",
+  "test": "crates/ely-ui/tests/ui/secure_message_inbox.rs",
   "aliasOf": null
  },
  {
@@ -8258,10 +8870,17 @@
   "name": "BranchLocator",
   "zh": "网点查询",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/branch_locator.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0034",
+   "0098",
+   "0146",
+   "0148"
+  ],
+  "demo": "gallery/demos/BranchLocator.tsx",
+  "test": "crates/ely-ui/tests/ui/branch_locator.rs",
   "aliasOf": null
  },
  {
@@ -8269,10 +8888,15 @@
   "name": "AtmFinder",
   "zh": "ATM 查找",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/atm_finder.rs",
+  "dependencies": [
+   "0046",
+   "0098",
+   "0146",
+   "0217"
+  ],
+  "demo": "gallery/demos/AtmFinder.tsx",
+  "test": "crates/ely-ui/tests/ui/atm_finder.rs",
   "aliasOf": null
  },
  {
@@ -8280,10 +8904,17 @@
   "name": "BranchAppointment",
   "zh": "网点预约",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/branch_appointment.rs",
+  "dependencies": [
+   "0014",
+   "0027",
+   "0031",
+   "0121",
+   "0200",
+   "0202"
+  ],
+  "demo": "gallery/demos/BranchAppointment.tsx",
+  "test": "crates/ely-ui/tests/ui/branch_appointment.rs",
   "aliasOf": null
  },
  {
@@ -8291,10 +8922,16 @@
   "name": "AccountClosureRequest",
   "zh": "销户申请",
   "domain": "银行支付",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-banking/src/account_closure_request.rs",
+  "dependencies": [
+   "0027",
+   "0031",
+   "0121",
+   "0138",
+   "0196"
+  ],
+  "demo": "gallery/demos/AccountClosureRequest.tsx",
+  "test": "crates/ely-ui/tests/ui/account_closure_request.rs",
   "aliasOf": null
  },
  {

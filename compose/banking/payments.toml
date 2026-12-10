@@ -1,0 +1,679 @@
+# 银行支付 · 支付结算 0532–0550
+
+[[component]]
+number = "0532"
+name = "CheckoutPaymentSheet"
+doc = "the checkout sheet: the order's subtotal, tax and total, the method picked as cards, paid with a key that shows it is working."
+props = [
+  "open: bool # Whether the sheet is up.",
+  "lines: Vec<SharedString> # Subtotal, tax and total, as the caller writes them.",
+  "methods: Vec<SharedString> # The payment methods.",
+  "details: Vec<SharedString> # A line under each method.",
+  "variant: CheckoutPaymentSheetVariant # Up from the bottom or in from the side.",
+]
+variants = ["Bottom # A sheet from the bottom.", "Right # A panel from the right."]
+events = ["Pay(u32) method # Paying was asked for.", "Close # The sheet was closed."]
+body = '''
+let method = signal(0u32);
+let busy = signal(false);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+drawer().open(props.open).title(copy::CK_TITLE).close(copy::CK_CLOSE).grabber(copy::CK_GRAB)
+  .variant(Prop::bind(move || match props.variant.get() { CheckoutPaymentSheetVariant::Bottom => DrawerVariant::Bottom, CheckoutPaymentSheetVariant::Right => DrawerVariant::Right }))
+  .on_close(move || cx.emit(CheckoutPaymentSheetEvent::Close))
+  description_list().title(copy::CK_ORDER).terms(split(copy::CK_LINES)).details(props.lines).variant(DescriptionListVariant::Rows)
+  radio_group().label(copy::CK_METHOD).items(props.methods).hints(props.details).value(Prop::bind(move || method.get())).variant(RadioGroupVariant::Card)
+    .on_change(move |i: &u32| method.set(*i))
+  loading_button().label(copy::CK_PAY).variant(LoadingButtonVariant::Primary).size(Size::Large).loading(Prop::bind(move || busy.get()))
+    .on_press(move || { busy.set(true); cx.emit(CheckoutPaymentSheetEvent::Pay(method.get())) })
+'''
+probe = 'checkout_payment_sheet().open(true).lines(vec!["$40.00".into()]).methods(vec!["VISA 4821".into()]).on_pay(move |i: &u32| said.set(format!("pay {i}").into()))'
+checks = ["shows text:$40.00", "press text:@^CK_PAY", "shows text:said:pay 0"]
+demo = '''
+const open = signal(false);
+return (
+  <View class="gap-4">
+    <Button label={sample.checkout_open} onPress={() => open.set(true)} />
+    <CheckoutPaymentSheet open={open()} lines={sample.checkout_lines} methods={sample.methods} details={sample.method_details} onPay={() => open.set(false)} onClose={() => open.set(false)} />
+  </View>
+);
+'''
+
+[[component]]
+number = "0533"
+name = "PaymentMethodList"
+doc = "the saved ways to pay: one marked default, one removed after a confirm, a new one added."
+props = [
+  "methods: Vec<SharedString> # The saved methods.",
+  "value: u32 # The default method's index.",
+  "variant: PaymentMethodListVariant # Outlined or quiet list.",
+  "size: Size # The rows' size.",
+]
+variants = ["Outline # An outlined list.", "Quiet # A quiet list."]
+events = ["Default(u32) index # A method became the default.", "Remove(u32) index # A method was removed.", "Add # A new method was asked for."]
+body = '''
+let picked = signal(0u32);
+effect(move || picked.set(props.value.get()));
+let items = move || props.methods.with(|m| m.iter().enumerate().map(|(i, name)| SelectItem::new(i.to_string(), name.clone())).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  list_box().label(copy::PM_LABEL).items(Prop::bind(items)).value(Prop::bind(move || Some(SharedString::from(picked.get().to_string())))).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { PaymentMethodListVariant::Outline => ListBoxVariant::Outline, PaymentMethodListVariant::Quiet => ListBoxVariant::Quiet }))
+    .on_change(move |v: &String| if let Ok(i) = v.parse::<u32>() { picked.set(i); cx.emit(PaymentMethodListEvent::Default(i)) })
+  stack().variant(StackVariant::Row)
+    button().label(copy::PM_ADD).variant(ButtonVariant::Outline).size(props.size).on_press(move || cx.emit(PaymentMethodListEvent::Add))
+    inline_confirm().action(copy::PM_REMOVE).prompt(copy::PM_PROMPT).confirm(copy::PM_YES).cancel(copy::PM_NO).done(copy::PM_REMOVED).variant(InlineConfirmVariant::Danger).size(props.size)
+      .on_confirm(move || cx.emit(PaymentMethodListEvent::Remove(picked.get())))
+'''
+probe = 'payment_method_list().methods(vec!["VISA 4821".into(), "BANK 1920".into()]).on_add(move || said.set("add".into()))'
+checks = ["shows text:BANK 1920", "press text:@^PM_ADD", "shows text:said:add"]
+demo = '''
+<PaymentMethodList methods={sample.methods} />
+<PaymentMethodList methods={sample.methods} value={1} variant="quiet" size="small" />
+'''
+
+[[component]]
+number = "0534"
+name = "SavedCardSelector"
+doc = "a saved card picked from a menu, the chosen card's masked number in a window with its expiry tag."
+props = [
+  "cards: Vec<SharedString> # Each card's name and last four digits.",
+  "expiries: Vec<SharedString> # Each card's expiry, `MM/YY`.",
+  "variant: SavedCardSelectorVariant # A field or quiet menu key.",
+  "size: Size # The key's size.",
+]
+variants = ["Field # A field key.", "Quiet # A quiet key."]
+events = ["Change(u32) index # Another card was chosen."]
+body = '''
+let picked = signal(0u32);
+let at = move |list: Vec<SharedString>| list.get(picked.get() as usize).cloned().unwrap_or_default();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  dropdown_menu().label(copy::SC_LABEL).trigger(Prop::bind(move || at(props.cards.get()))).items(props.cards).value(Prop::bind(move || picked.get())).checked(copy::SC_CHECKED).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { SavedCardSelectorVariant::Field => DropdownMenuVariant::Field, SavedCardSelectorVariant::Quiet => DropdownMenuVariant::Quiet }))
+    .on_change(move |i: &u32| { picked.set(*i); cx.emit(SavedCardSelectorEvent::Change(*i)) })
+  stack().variant(StackVariant::Row)
+    mono_readout().label(copy::SC_CARD).variant(MonoReadoutVariant::Lcd).places(20).value(Prop::bind(move || at(props.cards.get())))
+    tag().label(Prop::bind(move || SharedString::from(copy::SC_EXPIRES.replace("{date}", &at(props.expiries.get()))))).variant(TagVariant::Outline).size(Size::Small)
+'''
+probe = 'saved_card_selector().cards(vec!["VISA 4821".into(), "AMEX 1007".into()]).expiries(vec!["09/29".into(), "01/28".into()])'
+checks = ["shows text:VISA 4821", "shows text:@^SC_CARD"]
+demo = '''
+<SavedCardSelector cards={sample.methods} expiries={sample.method_expiries} />
+<SavedCardSelector cards={sample.methods} expiries={sample.method_expiries} variant="quiet" size="small" />
+'''
+
+[[component]]
+number = "0535"
+name = "PayLaterOffer"
+doc = "an offer to pay in four: four rings filling a quarter each with the date and amount under, chosen or read about."
+props = [
+  "amount: f64 # The purchase.",
+  "dates: Vec<SharedString> # The four payment dates, as the caller writes them.",
+  "currency: SharedString # The currency code.",
+  "variant: PayLaterOfferVariant # Outlined or rail card.",
+]
+variants = ["Outline # An outlined card.", "Rail # A card with a rail."]
+events = ["Choose # The offer was taken.", "Learn # More about it was asked for."]
+body = '''
+let part = move || props.amount.get() / 4.0;
+let rings = dynamic(move || stack().variant(StackVariant::Grid).columns(4).children((0..4usize).map(|i| stack().variant(StackVariant::Center)
+    .child(progress_ring().label(props.dates.with(|d| d.get(i).cloned().unwrap_or_default())).value((i + 1) as f64 * 25.0).format(copy::PL_SHARE).variant(ProgressRingVariant::Segments).size(Size::Small))
+    .child(text().text(format!("{:.2} {}", part(), props.currency.get())).variant(TextVariant::Muted))
+)).into_element());
+'''
+tree = '''
+card().title(copy::PL_TITLE).action(copy::PL_CHOOSE)
+  .body(Prop::bind(move || SharedString::from(copy::PL_BODY.replace("{part}", &format!("{:.2}", part())).replace("{currency}", &props.currency.get()))))
+  .variant(Prop::bind(move || match props.variant.get() { PayLaterOfferVariant::Outline => CardVariant::Outline, PayLaterOfferVariant::Rail => CardVariant::Rail }))
+  .on_action(move || cx.emit(PayLaterOfferEvent::Choose))
+  rings
+  link().text(copy::PL_LEARN).variant(LinkVariant::Inline).on_press(move || cx.emit(PayLaterOfferEvent::Learn))
+'''
+probe = 'pay_later_offer().amount(200.0).currency("USD").on_choose(move || said.set("choose".into()))'
+checks = ["shows text:50.00 USD", "press text:@^PL_CHOOSE", "shows text:said:choose"]
+demo = '''
+<PayLaterOffer amount={248} dates={sample.pay_later_dates} currency="USD" />
+<PayLaterOffer amount={248} dates={sample.pay_later_dates} currency="USD" variant="rail" />
+'''
+
+[[component]]
+number = "0536"
+name = "InvoicePaymentForm"
+doc = "paying an invoice: its number, issuer and due date listed, the amount due or part of it, the account and the day it is paid."
+props = [
+  "invoice: Vec<SharedString> # Number, issuer and due date, as the caller writes them.",
+  "due: f64 # The amount due.",
+  "accounts: Vec<SharedString> # The accounts it can be paid from.",
+  "variant: InvoicePaymentFormVariant # A sheet or bare form.",
+  "size: Size # The fields' size.",
+]
+variants = ["Sheet # A sheet with a header rule.", "Bare # Fields only."]
+events = ["Submit(f64, u32, String) amount, account, date # The payment was scheduled."]
+body = '''
+let amount = signal(0.0f64);
+effect(move || amount.set(props.due.get()));
+let account = signal(Option::<SharedString>::None);
+let date = signal(String::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let items = move || props.accounts.with(|a| a.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
+let problem = move || if amount.get() <= 0.0 || amount.get() > props.due.get() { copy::IN_AMOUNT_WRONG } else if account.with(Option::is_none) || date.with(String::is_empty) { copy::IN_MISSING } else { "" };
+'''
+tree = '''
+form().title(copy::IN_TITLE).submit(copy::IN_PAY)
+  .invalid(Prop::bind(move || !problem().is_empty())).message(Prop::bind(move || SharedString::from(problem())))
+  .variant(Prop::bind(move || match props.variant.get() { InvoicePaymentFormVariant::Sheet => FormVariant::Sheet, InvoicePaymentFormVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(InvoicePaymentFormEvent::Submit(amount.get(), account.with(|a| a.as_ref().and_then(|v| v.parse().ok()).unwrap_or_default()), date.get())))
+  description_list().title(copy::IN_INVOICE).terms(split(copy::IN_TERMS)).details(props.invoice).variant(DescriptionListVariant::Cells)
+  number_field().label(copy::IN_AMOUNT).hint(copy::IN_AMOUNT_HINT).value(Prop::bind(move || amount.get())).range(NumberRange::new(0.0, 1e9, 0.01)).variant(NumberFieldVariant::Currency).size(props.size)
+    .on_change(move |v: &f64| amount.set(*v))
+  select().label(copy::IN_ACCOUNT).items(Prop::bind(items)).value(Prop::bind(move || account.get())).placeholder(copy::IN_ACCOUNT_PICK).size(props.size)
+    .on_change(move |v: &String| account.set(Some(v.clone().into())))
+  date_picker().label(copy::IN_DATE).value(Prop::bind(move || SharedString::from(date.get()))).keys(split(copy::IN_KEYS)).weekdays(split(copy::IN_WEEKDAYS)).months(split(copy::IN_MONTHS)).size(props.size)
+    .on_change(move |v: &String| date.set(v.clone()))
+'''
+probe = 'invoice_payment_form().invoice(vec!["INV-204".into()]).due(320.0)'
+checks = ["shows text:INV-204", "shows text:@^IN_ACCOUNT"]
+demo = '''
+<InvoicePaymentForm invoice={sample.invoice} due={1840.5} accounts={sample.account_names} />
+<InvoicePaymentForm invoice={sample.invoice} due={1840.5} accounts={sample.account_names} variant="bare" size="small" />
+'''
+
+[[component]]
+number = "0537"
+name = "BillPayList"
+doc = "bills ticked off as cards with due dates and amounts, the ticked total read out, all paid with one key."
+props = [
+  "bills: Vec<SharedString> # Each bill's payee.",
+  "dues: Vec<SharedString> # Each bill's due date, as the caller writes it.",
+  "amounts: Vec<f64> # Each bill's amount.",
+  "currency: SharedString # The currency code.",
+  "variant: BillPayListVariant # Cards or a list.",
+]
+variants = ["Card # Bills as cards.", "List # Bills as a list."]
+events = ["Pay(Vec<String>) bills # Paying the ticked bills was asked for."]
+body = '''
+let ticked = signal(Vec::<String>::new());
+let total = move || props.bills.with(|b| b.iter().zip(props.amounts.get()).filter(|(name, _)| ticked.with(|t| t.iter().any(|x| x.as_str() == name.as_str()))).map(|(_, v)| v).sum::<f64>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  checkbox_group().label(copy::BP_LABEL).items(props.bills).hints(props.dues)
+    .meta(Prop::bind(move || props.amounts.with(|a| a.iter().map(|v| SharedString::from(format!("{v:.2}"))).collect::<Vec<_>>())))
+    .value(Prop::bind(move || ticked.with(|t| t.iter().map(|s| SharedString::from(s.clone())).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { BillPayListVariant::Card => CheckboxGroupVariant::Card, BillPayListVariant::List => CheckboxGroupVariant::List }))
+    .on_change(move |v: &Vec<String>| ticked.set(v.clone()))
+  number_display().value(Prop::bind(total)).decimals(2).label(copy::BP_TOTAL).unit(props.currency)
+  button().label(copy::BP_PAY).variant(ButtonVariant::Primary).disabled(Prop::bind(move || ticked.with(Vec::is_empty)))
+    .on_press(move || cx.emit(BillPayListEvent::Pay(ticked.get())))
+'''
+probe = 'bill_pay_list().bills(vec!["POWER".into(), "WATER".into()]).amounts(vec![80.0, 20.0]).currency("USD")'
+checks = ["press text:WATER", "shows label:@BP_TOTAL 20.00 USD"]
+demo = '''
+<BillPayList bills={sample.bill_names} dues={sample.bill_dues} amounts={[124.6, 58.2, 89.99, 42]} currency="USD" />
+<BillPayList bills={sample.bill_names} dues={sample.bill_dues} amounts={[124.6, 58.2, 89.99, 42]} currency="USD" variant="list" />
+'''
+
+[[component]]
+number = "0538"
+name = "UtilityBillCard"
+doc = "a utility bill: the provider and due date on a card, use over recent months as bars, autopay switched on the card, paid with its key."
+props = [
+  "provider: SharedString # The utility provider.",
+  "due: SharedString # The amount and due date, as the caller writes them.",
+  "months: Vec<SharedString> # The month names.",
+  "usage: Vec<f64> # Use per month.",
+  "unit: SharedString # The unit of use.",
+  "variant: UtilityBillCardVariant # Outlined or ink card.",
+]
+variants = ["Outline # An outlined card.", "Ink # An inverted card."]
+events = ["Pay # Paying was asked for.", "AutoPay(bool) on # Autopay was switched."]
+tree = '''
+card().title(props.provider).body(props.due).action(copy::UT_PAY)
+  .variant(Prop::bind(move || match props.variant.get() { UtilityBillCardVariant::Outline => CardVariant::Outline, UtilityBillCardVariant::Ink => CardVariant::Ink }))
+  .on_action(move || cx.emit(UtilityBillCardEvent::Pay))
+  bar_chart().label(copy::UT_USAGE).series(vec![SharedString::from(copy::UT_USAGE)]).categories(props.months).unit(props.unit).variant(BarChartVariant::Grouped)
+    .values(Prop::bind(move || vec![props.usage.get()]))
+  switch().label(copy::UT_AUTOPAY).hint(copy::UT_AUTOPAY_HINT).on(copy::UT_ON).off(copy::UT_OFF).variant(SwitchVariant::Dot).size(Size::Small)
+    .on_change(move |v: &bool| cx.emit(UtilityBillCardEvent::AutoPay(*v)))
+'''
+probe = 'utility_bill_card().provider("CITY POWER").due("$84.10").on_pay(move || said.set("pay".into()))'
+checks = ["shows text:CITY POWER", "press text:@^UT_PAY", "shows text:said:pay"]
+demo = '''
+<UtilityBillCard provider={sample.utility} due={sample.utility_due} months={sample.months} usage={[412, 388, 351, 298, 276, 304]} unit="kWh" />
+<UtilityBillCard provider={sample.utility} due={sample.utility_due} months={sample.months} usage={[412, 388, 351, 298, 276, 304]} unit="kWh" variant="ink" />
+'''
+
+[[component]]
+number = "0539"
+name = "MerchantSettlementTable"
+doc = "a merchant's settlements: gross, fees and net in a strip, rows filtered by status, paged."
+props = [
+  "figures: Vec<SharedString> # Gross, fees and net, as the caller writes them.",
+  "rows: Vec<Vec<SharedString>> # Date, batch, gross, fees, net and status per settlement.",
+  "pages: u32 # How many pages there are.",
+  "variant: MerchantSettlementTableVariant # Ledger or striped rows.",
+]
+variants = ["Ledger # Ruled ledger rows.", "Striped # Striped rows."]
+events = ["Select(u32) index # A settlement was opened, by its index among all rows.", "Page(u32) page # Another page was asked for, from 1."]
+body = '''
+let status = signal(0u32);
+let page = signal(1u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let kept = move || props.rows.with(|r| r.iter().enumerate().filter(|(_, row)| status.get() == 0 || row.get(5).map(|s| s.as_str()) == copy::MS_STATUSES.split(" | ").nth(status.get() as usize)).map(|(i, _)| i).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::MS_FIGURES).items(split(copy::MS_FIGURE_NAMES)).values(props.figures).variant(KpiStripVariant::Strip)
+  segmented_control().label(copy::MS_FILTER).items(split(copy::MS_STATUSES)).value(Prop::bind(move || status.get())).size(Size::Small)
+    .on_change(move |i: &u32| status.set(*i))
+  data_table().label(copy::MS_TITLE).columns(split(copy::MS_COLUMNS)).empty(copy::MS_EMPTY).size(Size::Small)
+    .rows(Prop::bind(move || props.rows.with(|r| kept().into_iter().map(|i| r[i].clone()).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { MerchantSettlementTableVariant::Ledger => DataTableVariant::Ledger, MerchantSettlementTableVariant::Striped => DataTableVariant::Striped }))
+    .on_select(move |i: &u32| cx.emit(MerchantSettlementTableEvent::Select(kept().get(*i as usize).copied().unwrap_or_default() as u32)))
+  pagination().page(Prop::bind(move || page.get())).total(props.pages).label(copy::MS_PAGES).previous(copy::MS_PREVIOUS).next(copy::MS_NEXT).page_label(copy::MS_PAGE).ellipsis(copy::MS_MORE)
+    .on_change(move |p: &u32| { page.set(*p); cx.emit(MerchantSettlementTableEvent::Page(*p)) })
+'''
+probe = 'scroll().h(px(600.0)).child(merchant_settlement_table().figures(vec!["$9,210.00".into()]).pages(3).on_page(move |p: &u32| said.set(format!("page {p}").into())))'
+checks = ["shows text:$9,210.00", "press label:@MS_NEXT", "shows text:said:page 2"]
+demo = '''
+<MerchantSettlementTable figures={sample.settlement_figures} rows={sample.settlements} pages={4} />
+<MerchantSettlementTable figures={sample.settlement_figures} rows={sample.settlements} pages={4} variant="striped" />
+'''
+
+[[component]]
+number = "0540"
+name = "PayoutSchedule"
+doc = "when a merchant is paid out: daily, weekly or monthly, a countdown to the next payout and the coming ones on a rail."
+props = [
+  "value: u32 # The cadence: daily, weekly or monthly.",
+  "next: f64 # The next payout, in milliseconds since the Unix epoch.",
+  "dates: Vec<SharedString> # The coming payout dates.",
+  "amounts: Vec<SharedString> # Each coming payout's amount, as the caller writes it.",
+  "variant: PayoutScheduleVariant # A rail or a ledger.",
+]
+variants = ["Rail # Stops on a rail.", "Ledger # Ruled rows."]
+events = ["Cadence(u32) index # Another cadence was chosen."]
+body = '''
+let cadence = signal(0u32);
+effect(move || cadence.set(props.value.get()));
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::PO_TITLE).variant(PanelVariant::Inset)
+  segmented_control().label(copy::PO_CADENCE).items(split(copy::PO_CADENCES)).value(Prop::bind(move || cadence.get())).variant(SegmentedControlVariant::Solid)
+    .on_change(move |i: &u32| { cadence.set(*i); cx.emit(PayoutScheduleEvent::Cadence(*i)) })
+  countdown().label(copy::PO_NEXT).target(props.next).units(split(copy::PO_UNITS)).done(copy::PO_SENT).variant(CountdownVariant::Segments).size(Size::Small)
+  timeline().label(copy::PO_COMING).events(props.amounts).times(props.dates).now(copy::PO_NOW).current(0)
+    .variant(Prop::bind(move || match props.variant.get() { PayoutScheduleVariant::Rail => TimelineVariant::Rail, PayoutScheduleVariant::Ledger => TimelineVariant::Ledger }))
+'''
+probe = 'payout_schedule().dates(vec!["APR 14".into()]).amounts(vec!["$1,204".into()]).on_cadence(move |i: &u32| said.set(format!("every {i}").into()))'
+checks = ["shows text:$1,204", "press text:@^PO_CADENCES#2", "shows text:said:every 2"]
+demo = '''
+<PayoutSchedule value={1} next={Date.now() + 172800000} dates={sample.payout_dates} amounts={sample.payout_amounts} />
+<PayoutSchedule value={0} next={Date.now() + 36000000} dates={sample.payout_dates} amounts={sample.payout_amounts} variant="ledger" />
+'''
+
+[[component]]
+number = "0541"
+name = "RefundRequestForm"
+doc = "asking for a refund: the items ticked, the reason, where the money goes back to as cards, and a note."
+props = [
+  "items: Vec<SharedString> # The order's items.",
+  "prices: Vec<SharedString> # Each item's price, as the caller writes it.",
+  "variant: RefundRequestFormVariant # A sheet or bare form.",
+]
+variants = ["Sheet # A sheet with a header rule.", "Bare # Fields only."]
+events = ["Submit(Vec<String>, u32, u32, String) items, reason, destination, note # The refund was asked for."]
+body = '''
+let ticked = signal(Vec::<String>::new());
+let reason = signal(0u32);
+let destination = signal(0u32);
+let note = signal(String::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+form().title(copy::RR_TITLE).submit(copy::RR_SEND)
+  .invalid(Prop::bind(move || ticked.with(Vec::is_empty))).message(Prop::bind(move || SharedString::from(if ticked.with(Vec::is_empty) { copy::RR_PICK } else { "" })))
+  .variant(Prop::bind(move || match props.variant.get() { RefundRequestFormVariant::Sheet => FormVariant::Sheet, RefundRequestFormVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(RefundRequestFormEvent::Submit(ticked.get(), reason.get(), destination.get(), note.get())))
+  checkbox_group().label(copy::RR_ITEMS).items(props.items).meta(props.prices).variant(CheckboxGroupVariant::List)
+    .value(Prop::bind(move || ticked.with(|t| t.iter().map(|s| SharedString::from(s.clone())).collect::<Vec<_>>())))
+    .on_change(move |v: &Vec<String>| ticked.set(v.clone()))
+  radio_group().label(copy::RR_REASON).items(split(copy::RR_REASONS)).value(Prop::bind(move || reason.get())).variant(RadioGroupVariant::List)
+    .on_change(move |i: &u32| reason.set(*i))
+  radio_group().label(copy::RR_TO).items(split(copy::RR_DESTINATIONS)).hints(split(copy::RR_DESTINATION_HINTS)).value(Prop::bind(move || destination.get())).variant(RadioGroupVariant::Card)
+    .on_change(move |i: &u32| destination.set(*i))
+  text_area().label(copy::RR_NOTE).placeholder(copy::RR_NOTE_HINT).max(400).variant(TextAreaVariant::Fixed).value(Prop::bind(move || SharedString::from(note.get())))
+    .on_change(move |v: &String| note.set(v.clone()))
+'''
+probe = 'refund_request_form().items(vec!["LAMP".into()])'
+checks = ["shows text:LAMP", "shows text:@^RR_REASON"]
+demo = '''
+<RefundRequestForm items={sample.order_items} prices={sample.order_prices} />
+<RefundRequestForm items={sample.order_items} prices={sample.order_prices} variant="bare" />
+'''
+
+[[component]]
+number = "0542"
+name = "RefundStatusCard"
+doc = "a refund on its way back: the amount, its stop from asked to returned, and when it lands tagged on the card."
+props = [
+  "amount: f64 # The refund.",
+  "currency: SharedString # The currency code.",
+  "value: u32 # The stop reached: asked, approved, sent, returned.",
+  "expected: SharedString # When it lands, as the caller writes it.",
+  "variant: RefundStatusCardVariant # Stops or numbered.",
+]
+variants = ["Stops # Stops on a rail.", "Numbered # Numbered steps."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+card().title(copy::RS_TITLE).meta(props.expected).variant(CardVariant::Rail)
+  number_display().value(props.amount).decimals(2).label(copy::RS_AMOUNT).unit(props.currency).size(Size::Small)
+  step_indicator().items(split(copy::RS_STOPS)).value(props.value).step_label(copy::RS_STEP).complete(copy::RS_DONE).current(copy::RS_NOW).upcoming(copy::RS_NEXT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { RefundStatusCardVariant::Stops => StepIndicatorVariant::Stops, RefundStatusCardVariant::Numbered => StepIndicatorVariant::Numbered }))
+  badge().variant(BadgeVariant::Live).label(Prop::bind(move || copy::RS_STOPS.split(" | ").nth(props.value.get() as usize).map(SharedString::from).unwrap_or_default()))
+'''
+probe = 'refund_status_card().amount(42.0).currency("USD").value(1).expected("APR 18")'
+checks = ["shows label:@RS_AMOUNT 42.00 USD", "shows text:APR 18"]
+demo = '''
+<RefundStatusCard amount={89.99} currency="USD" value={2} expected={sample.refund_expected} />
+<RefundStatusCard amount={89.99} currency="USD" value={1} expected={sample.refund_expected} variant="numbered" />
+'''
+
+[[component]]
+number = "0543"
+name = "ChargebackCase"
+doc = "a chargeback against a merchant: its status and a countdown to the reply deadline, what happened on a ledger, the evidence filed, a reply sent."
+props = [
+  "status: SharedString # The case status.",
+  "deadline: f64 # The reply deadline, in milliseconds since the Unix epoch.",
+  "events: Vec<SharedString> # What happened, oldest first.",
+  "times: Vec<SharedString> # When each thing happened.",
+  "files: Vec<SharedString> # The evidence filed.",
+  "variant: ChargebackCaseVariant # A rail or a ledger.",
+]
+variants = ["Ledger # Ruled rows.", "Rail # Stops on a rail."]
+events = ["Respond # A reply was asked for.", "Open(u32) index # A file was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::CH_TITLE).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Row)
+    badge().label(props.status).variant(BadgeVariant::Accent)
+    countdown().label(copy::CH_DEADLINE).target(props.deadline).units(split(copy::CH_UNITS)).done(copy::CH_LATE).variant(CountdownVariant::Inline).size(Size::Small)
+  timeline().label(copy::CH_HISTORY).events(props.events).times(props.times).now(copy::CH_NOW).current(Prop::bind(move || props.events.with(Vec::len).saturating_sub(1) as u32))
+    .variant(Prop::bind(move || match props.variant.get() { ChargebackCaseVariant::Ledger => TimelineVariant::Ledger, ChargebackCaseVariant::Rail => TimelineVariant::Rail }))
+  file_list().label(copy::CH_EVIDENCE).files(props.files).labels(split(copy::CH_FILES)).variant(FileListVariant::Compact)
+    .on_open(move |i: &u32| cx.emit(ChargebackCaseEvent::Open(*i)))
+  button().label(copy::CH_RESPOND).variant(ButtonVariant::Primary).on_press(move || cx.emit(ChargebackCaseEvent::Respond))
+'''
+probe = 'scroll().h(px(600.0)).child(chargeback_case().status("OPEN").events(vec!["FILED".into()]).times(vec!["APR 2".into()]).on_respond(move || said.set("respond".into())))'
+checks = ["shows text:OPEN", "press text:@^CH_RESPOND", "shows text:said:respond"]
+demo = '''
+<ChargebackCase status={sample.case_status} deadline={Date.now() + 604800000} events={sample.case_events} times={sample.case_times} files={sample.case_files} />
+<ChargebackCase status={sample.case_status} deadline={Date.now() + 604800000} events={sample.case_events} times={sample.case_times} files={sample.case_files} variant="rail" />
+'''
+
+[[component]]
+number = "0544"
+name = "ReconciliationTable"
+doc = "the books against the bank: rows filtered by matched, unmatched or partial, the difference left in a window, matching run with a key."
+props = [
+  "rows: Vec<Vec<SharedString>> # Date, reference, ledger amount, bank amount and status per row.",
+  "difference: SharedString # The amount left unmatched, as the caller writes it.",
+  "variant: ReconciliationTableVariant # Ledger or outlined rows.",
+]
+variants = ["Ledger # Ruled ledger rows.", "Outline # Outlined rows."]
+events = ["Match # Matching was asked for.", "Select(u32) index # A row was opened, by its index among all rows."]
+body = '''
+let shown = signal(Vec::<String>::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let kept = move || props.rows.with(|r| r.iter().enumerate().filter(|(_, row)| shown.with(|s| s.is_empty() || row.get(4).is_some_and(|st| s.iter().any(|x| x.as_str() == st.as_str())))).map(|(i, _)| i).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  chip_select().label(copy::RT_FILTER).items(split(copy::RT_STATUSES)).variant(ChipSelectVariant::Outline).size(Size::Small)
+    .value(Prop::bind(move || shown.with(|s| s.iter().map(|x| SharedString::from(x.clone())).collect::<Vec<_>>())))
+    .on_change(move |v: &Vec<String>| shown.set(v.clone()))
+  data_table().label(copy::RT_TITLE).columns(split(copy::RT_COLUMNS)).empty(copy::RT_EMPTY).size(Size::Small)
+    .rows(Prop::bind(move || props.rows.with(|r| kept().into_iter().map(|i| r[i].clone()).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { ReconciliationTableVariant::Ledger => DataTableVariant::Ledger, ReconciliationTableVariant::Outline => DataTableVariant::Outline }))
+    .on_select(move |i: &u32| cx.emit(ReconciliationTableEvent::Select(kept().get(*i as usize).copied().unwrap_or_default() as u32)))
+  stack().variant(StackVariant::Row)
+    mono_readout().label(copy::RT_DIFFERENCE).value(props.difference).places(12).variant(MonoReadoutVariant::Frame).size(Size::Small)
+    button().label(copy::RT_MATCH).variant(ButtonVariant::Outline).on_press(move || cx.emit(ReconciliationTableEvent::Match))
+'''
+probe = 'scroll().h(px(600.0)).child(reconciliation_table().difference("-12.40").on_match(move || said.set("match".into())))'
+checks = ["press text:@^RT_MATCH", "shows text:said:match"]
+demo = '''
+<ReconciliationTable rows={sample.reconciliation} difference="-212.40" />
+<ReconciliationTable rows={sample.reconciliation} difference="-212.40" variant="outline" />
+'''
+
+[[component]]
+number = "0545"
+name = "PaymentLinkGenerator"
+doc = "a link to be paid by: amount, what it is for and whether it is used once or again; the link comes out as a code to copy, share or scan."
+props = [
+  "base: SharedString # The link's address before its query.",
+  "currency: SharedString # The currency code.",
+  "variant: PaymentLinkGeneratorVariant # Ink or accent code.",
+]
+variants = ["Ink # An ink code.", "Accent # An accent code."]
+events = ["Share(String) link # Sharing the link was asked for."]
+body = '''
+let amount = signal(0.0f64);
+let memo = signal(String::new());
+let reuse = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let url = move || SharedString::from(format!("{}?amount={:.2}&currency={}&for={}&reuse={}", props.base.get(), amount.get(), props.currency.get(), memo.get().replace(' ', "+"), reuse.get()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  number_field().label(copy::LK_AMOUNT).value(Prop::bind(move || amount.get())).range(NumberRange::new(0.0, 1e7, 0.01)).variant(NumberFieldVariant::Currency)
+    .on_change(move |v: &f64| amount.set(*v))
+  text_field().label(copy::LK_FOR).placeholder(copy::LK_FOR_HINT).value(Prop::bind(move || SharedString::from(memo.get())))
+    .on_change(move |v: &String| memo.set(v.clone()))
+  segmented_control().label(copy::LK_USE).items(split(copy::LK_USES)).value(Prop::bind(move || reuse.get())).on_change(move |i: &u32| reuse.set(*i))
+  qr_code().value(Prop::bind(url)).label(copy::LK_CODE).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { PaymentLinkGeneratorVariant::Ink => QrCodeVariant::Ink, PaymentLinkGeneratorVariant::Accent => QrCodeVariant::Accent }))
+  stack().variant(StackVariant::Row)
+    copy_button().value(Prop::bind(url)).label(copy::LK_COPY).variant(CopyButtonVariant::Outline)
+    button().label(copy::LK_SHARE).variant(ButtonVariant::Primary).on_press(move || cx.emit(PaymentLinkGeneratorEvent::Share(url().to_string())))
+'''
+probe = 'scroll().h(px(600.0)).child(payment_link_generator().base("pay://ely").currency("USD").on_share(move |l: &String| said.set(format!("share {l}").into())))'
+checks = ["press text:@^LK_SHARE", "shows text:said:share pay://ely?amount=0.00&currency=USD&for=&reuse=0"]
+demo = '''
+<PaymentLinkGenerator base={sample.pay_link} currency="USD" />
+<PaymentLinkGenerator base={sample.pay_link} currency="EUR" variant="accent" />
+'''
+
+[[component]]
+number = "0546"
+name = "PosTerminalScreen"
+doc = "a card terminal face: an LCD of the amount and the prompt, four contactless lamps lit in turn, a keypad to key the sale."
+props = [
+  "serial: u32 # The terminal's serial number.",
+  "currency: SharedString # The currency code.",
+  "variant: PosTerminalScreenVariant # Bone or ink housing.",
+  "size: Size # The keys' size.",
+]
+variants = ["Bone # A bone housing.", "Ink # An ink housing."]
+events = ["Charge(f64) amount # The sale was keyed and sent.", "Cancel # The sale was cancelled."]
+body = '''
+let cents = signal(0u64);
+let armed = signal(false);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let lines = move || vec![
+    SharedString::from(format!("{} {:.2}", props.currency.get(), cents.get() as f64 / 100.0)),
+    SharedString::from(if armed.get() { copy::POS_TAP } else { copy::POS_KEY }),
+];
+let digit = move |d: u64| if !armed.get() && cents.get() < 10_000_000 { cents.set(cents.get() * 10 + d) };
+let keys = (1..=9u64).chain([0]).map(move |d| key_cap().label(d.to_string()).size(props.size).variant(KeyCapVariant::Outline).on_press(move || digit(d)).into_element())
+    .chain([
+        key_cap().label(copy::POS_CLEAR).size(props.size).variant(KeyCapVariant::Outline).on_press(move || { cents.set(0); armed.set(false); cx.emit(PosTerminalScreenEvent::Cancel) }).into_element(),
+        key_cap().label(copy::POS_OK).size(props.size).variant(KeyCapVariant::Primary).on_press(move || if cents.get() > 0 { armed.set(true); cx.emit(PosTerminalScreenEvent::Charge(cents.get() as f64 / 100.0)) }).into_element(),
+    ]);
+let lamps = (0..4).map(move |i| led_indicator().label(copy::POS_LAMP.replace("{n}", &(i + 1).to_string())).lit(Prop::bind(move || armed.get())).on(copy::POS_LAMP_ON).off(copy::POS_LAMP_OFF).variant(LedIndicatorVariant::Signal).size(Size::Small).into_element());
+'''
+tree = '''
+device_panel().label(copy::POS_LABEL).value(props.serial).labels(split(copy::POS_LEGENDS)).size(props.size)
+  .variant(Prop::bind(move || match props.variant.get() { PosTerminalScreenVariant::Bone => DevicePanelVariant::Bone, PosTerminalScreenVariant::Ink => DevicePanelVariant::Ink }))
+  lcd_readout().label(copy::POS_SCREEN).lines(Prop::bind(lines)).labels(split(copy::POS_BACKLIGHT)).variant(LcdReadoutVariant::Backlit).size(props.size)
+  stack().variant(StackVariant::Row)
+    .children(lamps)
+  stack().variant(StackVariant::Grid).columns(3)
+    .children(keys)
+'''
+probe = 'scroll().h(px(600.0)).child(pos_terminal_screen().serial(4821).currency("USD").on_charge(move |v: &f64| said.set(format!("charge {v:.2}").into())))'
+checks = ["press text:1", "press text:2", "press text:5", "press text:@^POS_OK", "shows text:said:charge 1.25"]
+demo = '''
+<PosTerminalScreen serial={204118} currency="USD" />
+<PosTerminalScreen serial={204118} currency="EUR" variant="ink" size="small" />
+'''
+
+[[component]]
+number = "0547"
+name = "TipSelector"
+doc = "a tip as a share of the bill or an amount typed in; the tip and the new total read out together."
+props = [
+  "bill: f64 # The bill before the tip.",
+  "shares: Vec<f64> # The offered shares, in percent.",
+  "currency: SharedString # The currency code.",
+  "variant: TipSelectorVariant # Outlined or solid segments.",
+  "size: Size # The segments' size.",
+]
+variants = ["Outline # Outlined segments.", "Solid # Solid segments."]
+events = ["Change(f64) tip # The tip was set."]
+body = '''
+let choice = signal(0u32);
+let custom = signal(0.0f64);
+let count = move || props.shares.with(Vec::len) as u32;
+let tip = move || if choice.get() < count() { props.bill.get() * props.shares.with(|s| s.get(choice.get() as usize).copied().unwrap_or_default()) / 100.0 } else { custom.get() };
+let money = move |v: f64| SharedString::from(format!("{v:.2} {}", props.currency.get()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::TP_LABEL).value(Prop::bind(move || choice.get())).size(props.size)
+    .items(Prop::bind(move || props.shares.with(|s| s.iter().map(|p| SharedString::from(copy::TP_SHARE.replace("{n}", &format!("{p:.0}")))).chain([SharedString::from(copy::TP_CUSTOM)]).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { TipSelectorVariant::Outline => SegmentedControlVariant::Outline, TipSelectorVariant::Solid => SegmentedControlVariant::Solid }))
+    .on_change(move |i: &u32| { choice.set(*i); cx.emit(TipSelectorEvent::Change(tip())) })
+  number_field().label(copy::TP_AMOUNT).value(Prop::bind(move || custom.get())).range(NumberRange::new(0.0, 1e5, 0.01)).variant(NumberFieldVariant::Currency).size(props.size)
+    .disabled(Prop::bind(move || choice.get() < count())).on_change(move |v: &f64| { custom.set(*v); cx.emit(TipSelectorEvent::Change(*v)) })
+  kpi_strip().label(copy::TP_SUMMARY).items(copy::TP_FIGURES.split(" | ").map(SharedString::from).collect::<Vec<_>>())
+    .values(Prop::bind(move || vec![money(tip()), money(props.bill.get() + tip())]))
+'''
+probe = 'tip_selector().bill(100.0).shares(vec![15.0, 20.0]).currency("USD")'
+checks = ["shows text:115.00 USD", "press text:20%", "shows text:120.00 USD"]
+demo = '''
+<TipSelector bill={64.8} shares={[15, 18, 20, 25]} currency="USD" />
+<TipSelector bill={64.8} shares={[10, 15, 20]} currency="EUR" variant="solid" size="large" />
+'''
+
+[[component]]
+number = "0548"
+name = "ReceiptPrintPreview"
+doc = "a till receipt as it will print: the shop's stamp, the items and total in a bracketed frame, a dotted tear line and the barcode, then print."
+props = [
+  "shop: SharedString # The shop's name.",
+  "items: Vec<Vec<SharedString>> # Item, quantity and price per line.",
+  "total: SharedString # The total with its currency, as the caller writes it.",
+  "code: SharedString # The receipt number, printed as a barcode.",
+  "variant: ReceiptPrintPreviewVariant # Bracketed or ruled frame.",
+]
+variants = ["Bracket # A bracketed frame.", "Ruler # A ruled frame."]
+events = ["Print # Printing was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  frame().tag(copy::PR_TAG)
+    .variant(Prop::bind(move || match props.variant.get() { ReceiptPrintPreviewVariant::Bracket => FrameVariant::Bracket, ReceiptPrintPreviewVariant::Ruler => FrameVariant::Ruler }))
+    stack().variant(StackVariant::Column)
+      logo().mark(props.shop).label(props.shop).variant(LogoVariant::Stamp).size(Size::Small)
+      data_table().label(copy::PR_ITEMS).columns(split(copy::PR_COLUMNS)).rows(props.items).empty(copy::PR_EMPTY).variant(DataTableVariant::Ledger).size(Size::Small)
+      divider().label(copy::PR_TEAR).variant(DividerVariant::Dotted)
+      mono_readout().label(copy::PR_TOTAL).value(props.total).places(12).variant(MonoReadoutVariant::Frame)
+      barcode().value(props.code).label(copy::PR_CODE).variant(BarcodeVariant::Ink).size(Size::Small)
+  button().label(copy::PR_PRINT).variant(ButtonVariant::Outline).on_press(move || cx.emit(ReceiptPrintPreviewEvent::Print))
+'''
+probe = 'scroll().h(px(600.0)).child(receipt_print_preview().shop("NORD CAFE").total("$9.40").code("R-1042").on_print(move || said.set("print".into())))'
+checks = ["press text:@^PR_PRINT", "shows text:said:print"]
+demo = '''
+<ReceiptPrintPreview shop={sample.merchant} items={sample.receipt_items} total="$18.40" code="R-204118" />
+<ReceiptPrintPreview shop={sample.merchant} items={sample.receipt_items} total="$18.40" code="R-204118" variant="ruler" />
+'''
+
+[[component]]
+number = "0549"
+name = "PaymentSuccessAnimation"
+doc = "a payment gone through: a ring that sweeps full as it appears, the amount large, who was paid and when, then done."
+props = [
+  "amount: SharedString # The amount with its currency, as the caller writes it.",
+  "payee: SharedString # Who was paid.",
+  "time: SharedString # When, as the caller writes it.",
+  "variant: PaymentSuccessAnimationVariant # Ticked or segmented ring.",
+  "size: Size # The ring's size.",
+]
+variants = ["Ticks # A ticked ring.", "Segments # A segmented ring."]
+events = ["Done # The screen was closed."]
+body = '''
+let swept = signal(0.0f64);
+effect(move || swept.set(100.0));
+'''
+tree = '''
+stack().variant(StackVariant::Center)
+  progress_ring().label(copy::OK_RING).format(copy::OK_MARK).value(Prop::bind(move || swept.get())).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { PaymentSuccessAnimationVariant::Ticks => ProgressRingVariant::Ticks, PaymentSuccessAnimationVariant::Segments => ProgressRingVariant::Segments }))
+  heading().text(props.amount).index(copy::OK_TITLE).variant(HeadingVariant::Display)
+  text().variant(TextVariant::Muted)
+    .text(Prop::bind(move || SharedString::from(copy::OK_TO.replace("{payee}", &props.payee.get()).replace("{time}", &props.time.get()))))
+  button().label(copy::OK_DONE).variant(ButtonVariant::Primary).on_press(move || cx.emit(PaymentSuccessAnimationEvent::Done))
+'''
+probe = 'payment_success_animation().amount("$42.00").payee("CAFE").time("09:41").on_done(move || said.set("done".into()))'
+checks = ["shows text:$42.00", "press text:@^OK_DONE", "shows text:said:done"]
+demo = '''
+<PaymentSuccessAnimation amount={sample.review_amount} payee={sample.merchant} time="09:41" />
+<PaymentSuccessAnimation amount={sample.review_amount} payee={sample.merchant} time="09:41" variant="segments" size="large" />
+'''
+
+[[component]]
+number = "0550"
+name = "PaymentFailureRetry"
+doc = "a payment that failed: why in a red alert, what to try listed, retried with a busy key or paid another way; the error code under it."
+props = [
+  "reason: SharedString # Why it failed.",
+  "code: SharedString # The error code.",
+  "variant: PaymentFailureRetryVariant # Danger or warning alert.",
+]
+variants = ["Danger # A danger alert.", "Warning # A warning alert."]
+events = ["Retry # Trying again was asked for.", "Change # Another method was asked for."]
+body = '''
+let busy = signal(false);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  alert().title(copy::PF_TITLE).body(props.reason)
+    .variant(Prop::bind(move || match props.variant.get() { PaymentFailureRetryVariant::Danger => AlertVariant::Danger, PaymentFailureRetryVariant::Warning => AlertVariant::Warning }))
+  list().label(copy::PF_TRY).items(split(copy::PF_FIXES)).variant(ListVariant::Index).size(Size::Small)
+  stack().variant(StackVariant::Row)
+    loading_button().label(copy::PF_RETRY).variant(LoadingButtonVariant::Primary).loading(Prop::bind(move || busy.get()))
+      .on_press(move || { busy.set(true); cx.emit(PaymentFailureRetryEvent::Retry) })
+    button().label(copy::PF_CHANGE).variant(ButtonVariant::Outline).on_press(move || cx.emit(PaymentFailureRetryEvent::Change))
+  text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::PF_CODE.replace("{code}", &props.code.get()))))
+'''
+probe = 'payment_failure_retry().reason("CARD DECLINED").code("05").on_change(move || said.set("change".into()))'
+checks = ["shows text:CARD DECLINED", "press text:@^PF_CHANGE", "shows text:said:change"]
+demo = '''
+<PaymentFailureRetry reason={sample.failure_reason} code="05" />
+<PaymentFailureRetry reason={sample.failure_reason} code="51" variant="warning" />
+'''
