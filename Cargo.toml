@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/ely-banking", "crates/ely-base", "crates/ely-commerce", "crates/ely-finance", "crates/ely-ui", "tools/scan"]
+members = ["crates/ely-banking", "crates/ely-base", "crates/ely-commerce", "crates/ely-finance", "crates/ely-logistics", "crates/ely-ui", "tools/scan"]
 
 [workspace.package]
 version = "0.1.0"
@@ -25,6 +25,7 @@ ely-base = { path = "crates/ely-base" }
 ely-banking = { path = "crates/ely-banking" }
 ely-commerce = { path = "crates/ely-commerce" }
 ely-finance = { path = "crates/ely-finance" }
+ely-logistics = { path = "crates/ely-logistics" }
 
 [workspace.lints.rust]
 missing_docs = "warn"

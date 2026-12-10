@@ -10856,10 +10856,16 @@
   "name": "ShipmentCreateForm",
   "zh": "创建运单",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/shipment_create_form.rs",
+  "dependencies": [
+   "0031",
+   "0049",
+   "0121",
+   "0124",
+   "0127"
+  ],
+  "demo": "gallery/demos/ShipmentCreateForm.tsx",
+  "test": "crates/ely-ui/tests/ui/shipment_create_form.rs",
   "aliasOf": null
  },
  {
@@ -10867,10 +10873,15 @@
   "name": "WaybillCard",
   "zh": "运单卡",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/waybill_card.rs",
+  "dependencies": [
+   "0073",
+   "0095",
+   "0109",
+   "0148"
+  ],
+  "demo": "gallery/demos/WaybillCard.tsx",
+  "test": "crates/ely-ui/tests/ui/waybill_card.rs",
   "aliasOf": null
  },
  {
@@ -10878,10 +10889,15 @@
   "name": "TrackingSearch",
   "zh": "单号查询",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/tracking_search.rs",
+  "dependencies": [
+   "0016",
+   "0098",
+   "0146",
+   "0196"
+  ],
+  "demo": "gallery/demos/TrackingSearch.tsx",
+  "test": "crates/ely-ui/tests/ui/tracking_search.rs",
   "aliasOf": null
  },
  {
@@ -10889,10 +10905,14 @@
   "name": "TrackingTimeline",
   "zh": "轨迹时间线",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/tracking_timeline.rs",
+  "dependencies": [
+   "0046",
+   "0098",
+   "0151"
+  ],
+  "demo": "gallery/demos/TrackingTimeline.tsx",
+  "test": "crates/ely-ui/tests/ui/tracking_timeline.rs",
   "aliasOf": null
  },
  {
@@ -10900,10 +10920,15 @@
   "name": "LiveShipmentMap",
   "zh": "实时运输地图",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/live_shipment_map.rs",
+  "dependencies": [
+   "0072",
+   "0098",
+   "0217",
+   "0317"
+  ],
+  "demo": "gallery/demos/LiveShipmentMap.tsx",
+  "test": "crates/ely-ui/tests/ui/live_shipment_map.rs",
   "aliasOf": null
  },
  {
@@ -10911,10 +10936,15 @@
   "name": "EtaCard",
   "zh": "预计到达卡",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/eta_card.rs",
+  "dependencies": [
+   "0077",
+   "0108",
+   "0118",
+   "0210"
+  ],
+  "demo": "gallery/demos/EtaCard.tsx",
+  "test": "crates/ely-ui/tests/ui/eta_card.rs",
   "aliasOf": null
  },
  {
@@ -10922,10 +10952,15 @@
   "name": "ExceptionAlert",
   "zh": "异常提醒",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/exception_alert.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0081",
+   "0098"
+  ],
+  "demo": "gallery/demos/ExceptionAlert.tsx",
+  "test": "crates/ely-ui/tests/ui/exception_alert.rs",
   "aliasOf": null
  },
  {
@@ -10933,10 +10968,17 @@
   "name": "ProofOfDelivery",
   "zh": "签收凭证",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/proof_of_delivery.rs",
+  "dependencies": [
+   "0001",
+   "0087",
+   "0094",
+   "0098",
+   "0108",
+   "0148"
+  ],
+  "demo": "gallery/demos/ProofOfDelivery.tsx",
+  "test": "crates/ely-ui/tests/ui/proof_of_delivery.rs",
   "aliasOf": null
  },
  {
@@ -10944,10 +10986,18 @@
   "name": "CustomsStatusCard",
   "zh": "清关状态卡",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/customs_status_card.rs",
+  "dependencies": [
+   "0010",
+   "0070",
+   "0098",
+   "0108",
+   "0118",
+   "0148",
+   "0196"
+  ],
+  "demo": "gallery/demos/CustomsStatusCard.tsx",
+  "test": "crates/ely-ui/tests/ui/customs_status_card.rs",
   "aliasOf": null
  },
  {
@@ -10955,10 +11005,14 @@
   "name": "ContainerTracker",
   "zh": "集装箱追踪",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/container_tracker.rs",
+  "dependencies": [
+   "0108",
+   "0151",
+   "0317"
+  ],
+  "demo": "gallery/demos/ContainerTracker.tsx",
+  "test": "crates/ely-ui/tests/ui/container_tracker.rs",
   "aliasOf": null
  },
  {
@@ -10966,10 +11020,14 @@
   "name": "MultiPieceShipment",
   "zh": "多件包裹",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/multi_piece_shipment.rs",
+  "dependencies": [
+   "0078",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/MultiPieceShipment.tsx",
+  "test": "crates/ely-ui/tests/ui/multi_piece_shipment.rs",
   "aliasOf": null
  },
  {
@@ -10977,10 +11035,15 @@
   "name": "ShipmentDocuments",
   "zh": "运输单据",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/shipment_documents.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0246",
+   "0247"
+  ],
+  "demo": "gallery/demos/ShipmentDocuments.tsx",
+  "test": "crates/ely-ui/tests/ui/shipment_documents.rs",
   "aliasOf": null
  },
  {
@@ -10988,10 +11051,17 @@
   "name": "FreightQuoteForm",
   "zh": "运费询价",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/freight_quote_form.rs",
+  "dependencies": [
+   "0013",
+   "0033",
+   "0049",
+   "0059",
+   "0070",
+   "0121"
+  ],
+  "demo": "gallery/demos/FreightQuoteForm.tsx",
+  "test": "crates/ely-ui/tests/ui/freight_quote_form.rs",
   "aliasOf": null
  },
  {
@@ -10999,10 +11069,15 @@
   "name": "RateCompareTable",
   "zh": "运价对比",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/rate_compare_table.rs",
+  "dependencies": [
+   "0001",
+   "0072",
+   "0098",
+   "0158"
+  ],
+  "demo": "gallery/demos/RateCompareTable.tsx",
+  "test": "crates/ely-ui/tests/ui/rate_compare_table.rs",
   "aliasOf": null
  },
  {
@@ -11010,10 +11085,16 @@
   "name": "PickupScheduler",
   "zh": "上门取件预约",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/pickup_scheduler.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0031",
+   "0098",
+   "0200"
+  ],
+  "demo": "gallery/demos/PickupScheduler.tsx",
+  "test": "crates/ely-ui/tests/ui/pickup_scheduler.rs",
   "aliasOf": null
  },
  {
@@ -11021,10 +11102,16 @@
   "name": "PackageDimensionsInput",
   "zh": "包裹尺寸输入",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/package_dimensions_input.rs",
+  "dependencies": [
+   "0033",
+   "0049",
+   "0070",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/PackageDimensionsInput.tsx",
+  "test": "crates/ely-ui/tests/ui/package_dimensions_input.rs",
   "aliasOf": null
  },
  {
@@ -11032,10 +11119,20 @@
   "name": "HazmatDeclaration",
   "zh": "危险品申报",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/hazmat_declaration.rs",
+  "dependencies": [
+   "0001",
+   "0022",
+   "0042",
+   "0043",
+   "0049",
+   "0059",
+   "0098",
+   "0108",
+   "0170"
+  ],
+  "demo": "gallery/demos/HazmatDeclaration.tsx",
+  "test": "crates/ely-ui/tests/ui/hazmat_declaration.rs",
   "aliasOf": null
  },
  {
@@ -11043,10 +11140,16 @@
   "name": "ShipmentNotes",
   "zh": "运单备注",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/shipment_notes.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0034",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/ShipmentNotes.tsx",
+  "test": "crates/ely-ui/tests/ui/shipment_notes.rs",
   "aliasOf": null
  },
  {
@@ -11054,10 +11157,17 @@
   "name": "BulkShipmentUpload",
   "zh": "批量下单上传",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/bulk_shipment_upload.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0126",
+   "0141",
+   "0246",
+   "0249"
+  ],
+  "demo": "gallery/demos/BulkShipmentUpload.tsx",
+  "test": "crates/ely-ui/tests/ui/bulk_shipment_upload.rs",
   "aliasOf": null
  },
  {
@@ -11065,10 +11175,15 @@
   "name": "WarehouseFloorMap",
   "zh": "仓库平面图",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/warehouse_floor_map.rs",
+  "dependencies": [
+   "0059",
+   "0072",
+   "0098",
+   "0219"
+  ],
+  "demo": "gallery/demos/WarehouseFloorMap.tsx",
+  "test": "crates/ely-ui/tests/ui/warehouse_floor_map.rs",
   "aliasOf": null
  },
  {
@@ -11076,10 +11191,15 @@
   "name": "BinLocationGrid",
   "zh": "库位网格",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/bin_location_grid.rs",
+  "dependencies": [
+   "0003",
+   "0059",
+   "0098",
+   "0176"
+  ],
+  "demo": "gallery/demos/BinLocationGrid.tsx",
+  "test": "crates/ely-ui/tests/ui/bin_location_grid.rs",
   "aliasOf": null
  },
  {
@@ -11087,10 +11207,16 @@
   "name": "ReceivingDock",
   "zh": "收货月台",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/receiving_dock.rs",
+  "dependencies": [
+   "0001",
+   "0085",
+   "0098",
+   "0108",
+   "0141"
+  ],
+  "demo": "gallery/demos/ReceivingDock.tsx",
+  "test": "crates/ely-ui/tests/ui/receiving_dock.rs",
   "aliasOf": null
  },
  {
@@ -11098,10 +11224,16 @@
   "name": "AsnCheckIn",
   "zh": "到货预报核对",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/asn_check_in.rs",
+  "dependencies": [
+   "0001",
+   "0077",
+   "0098",
+   "0143",
+   "0196"
+  ],
+  "demo": "gallery/demos/AsnCheckIn.tsx",
+  "test": "crates/ely-ui/tests/ui/asn_check_in.rs",
   "aliasOf": null
  },
  {
@@ -11109,10 +11241,15 @@
   "name": "PutawayTask",
   "zh": "上架任务",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/putaway_task.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0095",
+   "0109"
+  ],
+  "demo": "gallery/demos/PutawayTask.tsx",
+  "test": "crates/ely-ui/tests/ui/putaway_task.rs",
   "aliasOf": null
  },
  {
@@ -11120,10 +11257,15 @@
   "name": "PickList",
   "zh": "拣货单列表",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/pick_list.rs",
+  "dependencies": [
+   "0001",
+   "0042",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/PickList.tsx",
+  "test": "crates/ely-ui/tests/ui/pick_list.rs",
   "aliasOf": null
  },
  {
@@ -11131,10 +11273,15 @@
   "name": "PickPathMap",
   "zh": "拣货路径图",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/pick_path_map.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0157",
+   "0217"
+  ],
+  "demo": "gallery/demos/PickPathMap.tsx",
+  "test": "crates/ely-ui/tests/ui/pick_path_map.rs",
   "aliasOf": null
  },
  {
@@ -11142,10 +11289,15 @@
   "name": "WavePlanningBoard",
   "zh": "波次计划板",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/wave_planning_board.rs",
+  "dependencies": [
+   "0009",
+   "0098",
+   "0153",
+   "0162"
+  ],
+  "demo": "gallery/demos/WavePlanningBoard.tsx",
+  "test": "crates/ely-ui/tests/ui/wave_planning_board.rs",
   "aliasOf": null
  },
  {
@@ -11153,10 +11305,16 @@
   "name": "PackStation",
   "zh": "打包台",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/pack_station.rs",
+  "dependencies": [
+   "0010",
+   "0033",
+   "0042",
+   "0108",
+   "0319"
+  ],
+  "demo": "gallery/demos/PackStation.tsx",
+  "test": "crates/ely-ui/tests/ui/pack_station.rs",
   "aliasOf": null
  },
  {
@@ -11164,10 +11322,17 @@
   "name": "ScanToVerify",
   "zh": "扫描核验",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/scan_to_verify.rs",
+  "dependencies": [
+   "0085",
+   "0086",
+   "0098",
+   "0146",
+   "0196",
+   "0244"
+  ],
+  "demo": "gallery/demos/ScanToVerify.tsx",
+  "test": "crates/ely-ui/tests/ui/scan_to_verify.rs",
   "aliasOf": null
  },
  {
@@ -11175,10 +11340,17 @@
   "name": "CycleCountTask",
   "zh": "循环盘点任务",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/cycle_count_task.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0049",
+   "0070",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/CycleCountTask.tsx",
+  "test": "crates/ely-ui/tests/ui/cycle_count_task.rs",
   "aliasOf": null
  },
  {
@@ -11186,10 +11358,15 @@
   "name": "TaskQueue",
   "zh": "作业任务队列",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/task_queue.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0141",
+   "0176"
+  ],
+  "demo": "gallery/demos/TaskQueue.tsx",
+  "test": "crates/ely-ui/tests/ui/task_queue.rs",
   "aliasOf": null
  },
  {
@@ -11197,10 +11374,15 @@
   "name": "WorkerAssignment",
   "zh": "人员分派",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/worker_assignment.rs",
+  "dependencies": [
+   "0042",
+   "0098",
+   "0176",
+   "0213"
+  ],
+  "demo": "gallery/demos/WorkerAssignment.tsx",
+  "test": "crates/ely-ui/tests/ui/worker_assignment.rs",
   "aliasOf": null
  },
  {
@@ -11208,10 +11390,15 @@
   "name": "DockScheduler",
   "zh": "月台排期",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/dock_scheduler.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0170",
+   "0206"
+  ],
+  "demo": "gallery/demos/DockScheduler.tsx",
+  "test": "crates/ely-ui/tests/ui/dock_scheduler.rs",
   "aliasOf": null
  },
  {
@@ -11219,10 +11406,14 @@
   "name": "CrossDockBoard",
   "zh": "越库看板",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/cross_dock_board.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0226"
+  ],
+  "demo": "gallery/demos/CrossDockBoard.tsx",
+  "test": "crates/ely-ui/tests/ui/cross_dock_board.rs",
   "aliasOf": null
  },
  {
@@ -11230,10 +11421,17 @@
   "name": "ReturnsInspection",
   "zh": "退货质检",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/returns_inspection.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0031",
+   "0033",
+   "0087",
+   "0108"
+  ],
+  "demo": "gallery/demos/ReturnsInspection.tsx",
+  "test": "crates/ely-ui/tests/ui/returns_inspection.rs",
   "aliasOf": null
  },
  {
@@ -11241,10 +11439,17 @@
   "name": "LabelPrintQueue",
   "zh": "标签打印队列",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/label_print_queue.rs",
+  "dependencies": [
+   "0001",
+   "0043",
+   "0059",
+   "0075",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/LabelPrintQueue.tsx",
+  "test": "crates/ely-ui/tests/ui/label_print_queue.rs",
   "aliasOf": null
  },
  {
@@ -11252,10 +11457,18 @@
   "name": "RfScannerScreen",
   "zh": "手持终端屏",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/rf_scanner_screen.rs",
+  "dependencies": [
+   "0004",
+   "0013",
+   "0098",
+   "0108",
+   "0319",
+   "0327",
+   "0328"
+  ],
+  "demo": "gallery/demos/RfScannerScreen.tsx",
+  "test": "crates/ely-ui/tests/ui/rf_scanner_screen.rs",
   "aliasOf": null
  },
  {
@@ -11263,10 +11476,14 @@
   "name": "ZoneUtilization",
   "zh": "库区利用率",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/zone_utilization.rs",
+  "dependencies": [
+   "0098",
+   "0213",
+   "0228"
+  ],
+  "demo": "gallery/demos/ZoneUtilization.tsx",
+  "test": "crates/ely-ui/tests/ui/zone_utilization.rs",
   "aliasOf": null
  },
  {
@@ -11274,10 +11491,15 @@
   "name": "StockLevelTable",
   "zh": "库存水位表",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/stock_level_table.rs",
+  "dependencies": [
+   "0016",
+   "0098",
+   "0141",
+   "0176"
+  ],
+  "demo": "gallery/demos/StockLevelTable.tsx",
+  "test": "crates/ely-ui/tests/ui/stock_level_table.rs",
   "aliasOf": null
  },
  {
@@ -11285,10 +11507,17 @@
   "name": "SkuDetail",
   "zh": "SKU 详情",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/sku_detail.rs",
+  "dependencies": [
+   "0087",
+   "0098",
+   "0108",
+   "0148",
+   "0157",
+   "0221"
+  ],
+  "demo": "gallery/demos/SkuDetail.tsx",
+  "test": "crates/ely-ui/tests/ui/sku_detail.rs",
   "aliasOf": null
  },
  {
@@ -11296,10 +11525,14 @@
   "name": "LotBatchTable",
   "zh": "批次表",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/lot_batch_table.rs",
+  "dependencies": [
+   "0073",
+   "0098",
+   "0144"
+  ],
+  "demo": "gallery/demos/LotBatchTable.tsx",
+  "test": "crates/ely-ui/tests/ui/lot_batch_table.rs",
   "aliasOf": null
  },
  {
@@ -11307,10 +11540,16 @@
   "name": "SerialNumberList",
   "zh": "序列号列表",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/serial_number_list.rs",
+  "dependencies": [
+   "0025",
+   "0059",
+   "0086",
+   "0098",
+   "0196"
+  ],
+  "demo": "gallery/demos/SerialNumberList.tsx",
+  "test": "crates/ely-ui/tests/ui/serial_number_list.rs",
   "aliasOf": null
  },
  {
@@ -11318,10 +11557,15 @@
   "name": "ExpiryTracker",
   "zh": "效期追踪",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/expiry_tracker.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0146",
+   "0213"
+  ],
+  "demo": "gallery/demos/ExpiryTracker.tsx",
+  "test": "crates/ely-ui/tests/ui/expiry_tracker.rs",
   "aliasOf": null
  },
  {
@@ -11329,10 +11573,17 @@
   "name": "ReorderPointCard",
   "zh": "补货点卡",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/reorder_point_card.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0109",
+   "0148",
+   "0156",
+   "0228"
+  ],
+  "demo": "gallery/demos/ReorderPointCard.tsx",
+  "test": "crates/ely-ui/tests/ui/reorder_point_card.rs",
   "aliasOf": null
  },
  {
@@ -11340,10 +11591,16 @@
   "name": "ReplenishmentSuggest",
   "zh": "补货建议",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/replenishment_suggest.rs",
+  "dependencies": [
+   "0001",
+   "0049",
+   "0070",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/ReplenishmentSuggest.tsx",
+  "test": "crates/ely-ui/tests/ui/replenishment_suggest.rs",
   "aliasOf": null
  },
  {
@@ -11351,10 +11608,18 @@
   "name": "StockTransferForm",
   "zh": "调拨单",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/stock_transfer_form.rs",
+  "dependencies": [
+   "0013",
+   "0049",
+   "0098",
+   "0121",
+   "0170",
+   "0196",
+   "0200"
+  ],
+  "demo": "gallery/demos/StockTransferForm.tsx",
+  "test": "crates/ely-ui/tests/ui/stock_transfer_form.rs",
   "aliasOf": null
  },
  {
@@ -11362,10 +11627,17 @@
   "name": "InventoryAdjustment",
   "zh": "库存调整",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/inventory_adjustment.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0031",
+   "0049",
+   "0070",
+   "0108"
+  ],
+  "demo": "gallery/demos/InventoryAdjustment.tsx",
+  "test": "crates/ely-ui/tests/ui/inventory_adjustment.rs",
   "aliasOf": null
  },
  {
@@ -11373,10 +11645,15 @@
   "name": "AbcAnalysisChart",
   "zh": "ABC 分析图",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/abc_analysis_chart.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0213",
+   "0215"
+  ],
+  "demo": "gallery/demos/AbcAnalysisChart.tsx",
+  "test": "crates/ely-ui/tests/ui/abc_analysis_chart.rs",
   "aliasOf": null
  },
  {
@@ -11384,10 +11661,14 @@
   "name": "StockAgingChart",
   "zh": "库龄图",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/stock_aging_chart.rs",
+  "dependencies": [
+   "0070",
+   "0098",
+   "0213"
+  ],
+  "demo": "gallery/demos/StockAgingChart.tsx",
+  "test": "crates/ely-ui/tests/ui/stock_aging_chart.rs",
   "aliasOf": null
  },
  {
@@ -11395,10 +11676,17 @@
   "name": "SafetyStockConfig",
   "zh": "安全库存设置",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/safety_stock_config.rs",
+  "dependencies": [
+   "0001",
+   "0049",
+   "0051",
+   "0070",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/SafetyStockConfig.tsx",
+  "test": "crates/ely-ui/tests/ui/safety_stock_config.rs",
   "aliasOf": null
  },
  {
@@ -11406,10 +11694,15 @@
   "name": "DemandForecastChart",
   "zh": "需求预测图",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/demand_forecast_chart.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0157",
+   "0211"
+  ],
+  "demo": "gallery/demos/DemandForecastChart.tsx",
+  "test": "crates/ely-ui/tests/ui/demand_forecast_chart.rs",
   "aliasOf": null
  },
  {
@@ -11417,10 +11710,14 @@
   "name": "MultiWarehouseStock",
   "zh": "多仓库存",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/multi_warehouse_stock.rs",
+  "dependencies": [
+   "0059",
+   "0098",
+   "0145"
+  ],
+  "demo": "gallery/demos/MultiWarehouseStock.tsx",
+  "test": "crates/ely-ui/tests/ui/multi_warehouse_stock.rs",
   "aliasOf": null
  },
  {
@@ -11428,10 +11725,14 @@
   "name": "StockMovementLog",
   "zh": "出入库流水",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/stock_movement_log.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0279"
+  ],
+  "demo": "gallery/demos/StockMovementLog.tsx",
+  "test": "crates/ely-ui/tests/ui/stock_movement_log.rs",
   "aliasOf": null
  },
  {
@@ -11439,10 +11740,16 @@
   "name": "KitAssembly",
   "zh": "组套装配",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/kit_assembly.rs",
+  "dependencies": [
+   "0001",
+   "0049",
+   "0070",
+   "0108",
+   "0146"
+  ],
+  "demo": "gallery/demos/KitAssembly.tsx",
+  "test": "crates/ely-ui/tests/ui/kit_assembly.rs",
   "aliasOf": null
  },
  {
@@ -11450,10 +11757,17 @@
   "name": "UomConverter",
   "zh": "单位换算",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/uom_converter.rs",
+  "dependencies": [
+   "0049",
+   "0070",
+   "0098",
+   "0108",
+   "0148",
+   "0170"
+  ],
+  "demo": "gallery/demos/UomConverter.tsx",
+  "test": "crates/ely-ui/tests/ui/uom_converter.rs",
   "aliasOf": null
  },
  {
@@ -11461,10 +11775,16 @@
   "name": "InventoryValuation",
   "zh": "库存估值",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/inventory_valuation.rs",
+  "dependencies": [
+   "0033",
+   "0070",
+   "0098",
+   "0141",
+   "0225"
+  ],
+  "demo": "gallery/demos/InventoryValuation.tsx",
+  "test": "crates/ely-ui/tests/ui/inventory_valuation.rs",
   "aliasOf": null
  },
  {
@@ -11472,10 +11792,17 @@
   "name": "StocktakeReport",
   "zh": "盘点报告",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/stocktake_report.rs",
+  "dependencies": [
+   "0009",
+   "0078",
+   "0098",
+   "0108",
+   "0141",
+   "0157"
+  ],
+  "demo": "gallery/demos/StocktakeReport.tsx",
+  "test": "crates/ely-ui/tests/ui/stocktake_report.rs",
   "aliasOf": null
  },
  {
@@ -11483,10 +11810,14 @@
   "name": "DispatchBoard",
   "zh": "调度看板",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/dispatch_board.rs",
+  "dependencies": [
+   "0098",
+   "0153",
+   "0285"
+  ],
+  "demo": "gallery/demos/DispatchBoard.tsx",
+  "test": "crates/ely-ui/tests/ui/dispatch_board.rs",
   "aliasOf": null
  },
  {
@@ -11494,10 +11825,16 @@
   "name": "LoadPlanner",
   "zh": "装载规划",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/load_planner.rs",
+  "dependencies": [
+   "0001",
+   "0042",
+   "0098",
+   "0196",
+   "0322"
+  ],
+  "demo": "gallery/demos/LoadPlanner.tsx",
+  "test": "crates/ely-ui/tests/ui/load_planner.rs",
   "aliasOf": null
  },
  {
@@ -11505,10 +11842,15 @@
   "name": "TruckLoad3D",
   "zh": "车厢装载 3D",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/truck_load3_d.rs",
+  "dependencies": [
+   "0033",
+   "0108",
+   "0217",
+   "0322"
+  ],
+  "demo": "gallery/demos/TruckLoad3D.tsx",
+  "test": "crates/ely-ui/tests/ui/truck_load3_d.rs",
   "aliasOf": null
  },
  {
@@ -11516,10 +11858,15 @@
   "name": "RouteOptimizer",
   "zh": "路线优化",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/route_optimizer.rs",
+  "dependencies": [
+   "0010",
+   "0098",
+   "0151",
+   "0156"
+  ],
+  "demo": "gallery/demos/RouteOptimizer.tsx",
+  "test": "crates/ely-ui/tests/ui/route_optimizer.rs",
   "aliasOf": null
  },
  {
@@ -11527,10 +11874,15 @@
   "name": "FleetMap",
   "zh": "车队地图",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/fleet_map.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0176",
+   "0217"
+  ],
+  "demo": "gallery/demos/FleetMap.tsx",
+  "test": "crates/ely-ui/tests/ui/fleet_map.rs",
   "aliasOf": null
  },
  {
@@ -11538,10 +11890,16 @@
   "name": "VehicleCard",
   "zh": "车辆卡",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/vehicle_card.rs",
+  "dependencies": [
+   "0075",
+   "0098",
+   "0109",
+   "0148",
+   "0324"
+  ],
+  "demo": "gallery/demos/VehicleCard.tsx",
+  "test": "crates/ely-ui/tests/ui/vehicle_card.rs",
   "aliasOf": null
  },
  {
@@ -11549,10 +11907,14 @@
   "name": "DriverRoster",
   "zh": "司机排班",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/driver_roster.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0276"
+  ],
+  "demo": "gallery/demos/DriverRoster.tsx",
+  "test": "crates/ely-ui/tests/ui/driver_roster.rs",
   "aliasOf": null
  },
  {
@@ -11560,10 +11922,14 @@
   "name": "TripTimeline",
   "zh": "行程时间线",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/trip_timeline.rs",
+  "dependencies": [
+   "0077",
+   "0098",
+   "0172"
+  ],
+  "demo": "gallery/demos/TripTimeline.tsx",
+  "test": "crates/ely-ui/tests/ui/trip_timeline.rs",
   "aliasOf": null
  },
  {
@@ -11571,10 +11937,15 @@
   "name": "CarrierSelector",
   "zh": "承运商选择",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/carrier_selector.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0054",
+   "0098"
+  ],
+  "demo": "gallery/demos/CarrierSelector.tsx",
+  "test": "crates/ely-ui/tests/ui/carrier_selector.rs",
   "aliasOf": null
  },
  {
@@ -11582,10 +11953,15 @@
   "name": "TenderBoard",
   "zh": "运力招标板",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/tender_board.rs",
+  "dependencies": [
+   "0004",
+   "0098",
+   "0141",
+   "0210"
+  ],
+  "demo": "gallery/demos/TenderBoard.tsx",
+  "test": "crates/ely-ui/tests/ui/tender_board.rs",
   "aliasOf": null
  },
  {
@@ -11593,10 +11969,15 @@
   "name": "YardMap",
   "zh": "堆场地图",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/yard_map.rs",
+  "dependencies": [
+   "0059",
+   "0072",
+   "0098",
+   "0154"
+  ],
+  "demo": "gallery/demos/YardMap.tsx",
+  "test": "crates/ely-ui/tests/ui/yard_map.rs",
   "aliasOf": null
  },
  {
@@ -11604,10 +11985,15 @@
   "name": "TemperatureLog",
   "zh": "温控记录",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/temperature_log.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0146",
+   "0211"
+  ],
+  "demo": "gallery/demos/TemperatureLog.tsx",
+  "test": "crates/ely-ui/tests/ui/temperature_log.rs",
   "aliasOf": null
  },
  {
@@ -11615,10 +12001,16 @@
   "name": "FuelCostPanel",
   "zh": "油耗成本面板",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/fuel_cost_panel.rs",
+  "dependencies": [
+   "0033",
+   "0070",
+   "0098",
+   "0156",
+   "0213"
+  ],
+  "demo": "gallery/demos/FuelCostPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/fuel_cost_panel.rs",
   "aliasOf": null
  },
  {
@@ -11626,10 +12018,16 @@
   "name": "HosCompliance",
   "zh": "工时合规",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/hos_compliance.rs",
+  "dependencies": [
+   "0081",
+   "0098",
+   "0108",
+   "0210",
+   "0322"
+  ],
+  "demo": "gallery/demos/HosCompliance.tsx",
+  "test": "crates/ely-ui/tests/ui/hos_compliance.rs",
   "aliasOf": null
  },
  {
@@ -11637,10 +12035,17 @@
   "name": "DetentionTimer",
   "zh": "压车计时",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/detention_timer.rs",
+  "dependencies": [
+   "0001",
+   "0070",
+   "0077",
+   "0085",
+   "0108",
+   "0317"
+  ],
+  "demo": "gallery/demos/DetentionTimer.tsx",
+  "test": "crates/ely-ui/tests/ui/detention_timer.rs",
   "aliasOf": null
  },
  {
@@ -11648,10 +12053,14 @@
   "name": "LaneRateTable",
   "zh": "线路运价表",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/lane_rate_table.rs",
+  "dependencies": [
+   "0016",
+   "0098",
+   "0267"
+  ],
+  "demo": "gallery/demos/LaneRateTable.tsx",
+  "test": "crates/ely-ui/tests/ui/lane_rate_table.rs",
   "aliasOf": null
  },
  {
@@ -11659,10 +12068,16 @@
   "name": "AppointmentWindow",
   "zh": "预约时段",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/appointment_window.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0196",
+   "0199",
+   "0202"
+  ],
+  "demo": "gallery/demos/AppointmentWindow.tsx",
+  "test": "crates/ely-ui/tests/ui/appointment_window.rs",
   "aliasOf": null
  },
  {
@@ -11670,10 +12085,16 @@
   "name": "GeofenceEditor",
   "zh": "电子围栏编辑",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/geofence_editor.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0042",
+   "0051",
+   "0108"
+  ],
+  "demo": "gallery/demos/GeofenceEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/geofence_editor.rs",
   "aliasOf": null
  },
  {
@@ -11681,10 +12102,17 @@
   "name": "ColdChainMonitor",
   "zh": "冷链监控",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/cold_chain_monitor.rs",
+  "dependencies": [
+   "0072",
+   "0081",
+   "0085",
+   "0098",
+   "0221",
+   "0228"
+  ],
+  "demo": "gallery/demos/ColdChainMonitor.tsx",
+  "test": "crates/ely-ui/tests/ui/cold_chain_monitor.rs",
   "aliasOf": null
  },
  {
@@ -11692,10 +12120,14 @@
   "name": "CourierTaskList",
   "zh": "快递员任务列表",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/courier_task_list.rs",
+  "dependencies": [
+   "0073",
+   "0098",
+   "0294"
+  ],
+  "demo": "gallery/demos/CourierTaskList.tsx",
+  "test": "crates/ely-ui/tests/ui/courier_task_list.rs",
   "aliasOf": null
  },
  {
@@ -11703,10 +12135,14 @@
   "name": "StopSequenceList",
   "zh": "派送顺序",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/stop_sequence_list.rs",
+  "dependencies": [
+   "0072",
+   "0098",
+   "0137"
+  ],
+  "demo": "gallery/demos/StopSequenceList.tsx",
+  "test": "crates/ely-ui/tests/ui/stop_sequence_list.rs",
   "aliasOf": null
  },
  {
@@ -11714,10 +12150,15 @@
   "name": "DeliveryNavigation",
   "zh": "派送导航",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/delivery_navigation.rs",
+  "dependencies": [
+   "0004",
+   "0108",
+   "0317",
+   "0318"
+  ],
+  "demo": "gallery/demos/DeliveryNavigation.tsx",
+  "test": "crates/ely-ui/tests/ui/delivery_navigation.rs",
   "aliasOf": null
  },
  {
@@ -11725,10 +12166,16 @@
   "name": "ParcelScanConfirm",
   "zh": "包裹扫码确认",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/parcel_scan_confirm.rs",
+  "dependencies": [
+   "0001",
+   "0023",
+   "0073",
+   "0098",
+   "0244"
+  ],
+  "demo": "gallery/demos/ParcelScanConfirm.tsx",
+  "test": "crates/ely-ui/tests/ui/parcel_scan_confirm.rs",
   "aliasOf": null
  },
  {
@@ -11736,10 +12183,15 @@
   "name": "SignatureCapture",
   "zh": "签收签名",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/signature_capture.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0108",
+   "0138"
+  ],
+  "demo": "gallery/demos/SignatureCapture.tsx",
+  "test": "crates/ely-ui/tests/ui/signature_capture.rs",
   "aliasOf": null
  },
  {
@@ -11747,10 +12199,15 @@
   "name": "PhotoProofCapture",
   "zh": "拍照留证",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/photo_proof_capture.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0236",
+   "0244"
+  ],
+  "demo": "gallery/demos/PhotoProofCapture.tsx",
+  "test": "crates/ely-ui/tests/ui/photo_proof_capture.rs",
   "aliasOf": null
  },
  {
@@ -11758,10 +12215,15 @@
   "name": "DeliveryAttemptForm",
   "zh": "派送失败登记",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/delivery_attempt_form.rs",
+  "dependencies": [
+   "0014",
+   "0031",
+   "0033",
+   "0121"
+  ],
+  "demo": "gallery/demos/DeliveryAttemptForm.tsx",
+  "test": "crates/ely-ui/tests/ui/delivery_attempt_form.rs",
   "aliasOf": null
  },
  {
@@ -11769,10 +12231,17 @@
   "name": "CashOnDeliveryPanel",
   "zh": "货到付款面板",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/cash_on_delivery_panel.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0049",
+   "0070",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/CashOnDeliveryPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/cash_on_delivery_panel.rs",
   "aliasOf": null
  },
  {
@@ -11780,10 +12249,16 @@
   "name": "LockerPickupCode",
   "zh": "快递柜取件码",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/locker_pickup_code.rs",
+  "dependencies": [
+   "0008",
+   "0094",
+   "0109",
+   "0210",
+   "0317"
+  ],
+  "demo": "gallery/demos/LockerPickupCode.tsx",
+  "test": "crates/ely-ui/tests/ui/locker_pickup_code.rs",
   "aliasOf": null
  },
  {
@@ -11791,10 +12266,15 @@
   "name": "LockerMap",
   "zh": "快递柜地图",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/locker_map.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0098",
+   "0217"
+  ],
+  "demo": "gallery/demos/LockerMap.tsx",
+  "test": "crates/ely-ui/tests/ui/locker_map.rs",
   "aliasOf": null
  },
  {
@@ -11802,10 +12282,16 @@
   "name": "CustomerContactBar",
   "zh": "联系收件人",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/customer_contact_bar.rs",
+  "dependencies": [
+   "0004",
+   "0059",
+   "0071",
+   "0088",
+   "0098"
+  ],
+  "demo": "gallery/demos/CustomerContactBar.tsx",
+  "test": "crates/ely-ui/tests/ui/customer_contact_bar.rs",
   "aliasOf": null
  },
  {
@@ -11813,10 +12299,15 @@
   "name": "DeliveryWindowPicker",
   "zh": "配送时段选择",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/delivery_window_picker.rs",
+  "dependencies": [
+   "0001",
+   "0070",
+   "0098",
+   "0297"
+  ],
+  "demo": "gallery/demos/DeliveryWindowPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/delivery_window_picker.rs",
   "aliasOf": null
  },
  {
@@ -11824,10 +12315,17 @@
   "name": "RedirectDeliveryForm",
   "zh": "改派表单",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/redirect_delivery_form.rs",
+  "dependencies": [
+   "0013",
+   "0031",
+   "0059",
+   "0121",
+   "0127",
+   "0170"
+  ],
+  "demo": "gallery/demos/RedirectDeliveryForm.tsx",
+  "test": "crates/ely-ui/tests/ui/redirect_delivery_form.rs",
   "aliasOf": null
  },
  {
@@ -11835,10 +12333,16 @@
   "name": "DriverEarnings",
   "zh": "司机收入",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/driver_earnings.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0148",
+   "0156",
+   "0213"
+  ],
+  "demo": "gallery/demos/DriverEarnings.tsx",
+  "test": "crates/ely-ui/tests/ui/driver_earnings.rs",
   "aliasOf": null
  },
  {
@@ -11846,10 +12350,15 @@
   "name": "ShiftStartCheck",
   "zh": "出车检查",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/shift_start_check.rs",
+  "dependencies": [
+   "0009",
+   "0043",
+   "0044",
+   "0108"
+  ],
+  "demo": "gallery/demos/ShiftStartCheck.tsx",
+  "test": "crates/ely-ui/tests/ui/shift_start_check.rs",
   "aliasOf": null
  },
  {
@@ -11857,10 +12366,17 @@
   "name": "VehicleInspection",
   "zh": "车辆检查",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/vehicle_inspection.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0033",
+   "0098",
+   "0108",
+   "0196"
+  ],
+  "demo": "gallery/demos/VehicleInspection.tsx",
+  "test": "crates/ely-ui/tests/ui/vehicle_inspection.rs",
   "aliasOf": null
  },
  {
@@ -11868,10 +12384,15 @@
   "name": "NeighborDelivery",
   "zh": "邻居代收",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/neighbor_delivery.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0043",
+   "0109"
+  ],
+  "demo": "gallery/demos/NeighborDelivery.tsx",
+  "test": "crates/ely-ui/tests/ui/neighbor_delivery.rs",
   "aliasOf": null
  },
  {
@@ -11879,10 +12400,14 @@
   "name": "RouteProgressBar",
   "zh": "路线进度条",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/route_progress_bar.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0322"
+  ],
+  "demo": "gallery/demos/RouteProgressBar.tsx",
+  "test": "crates/ely-ui/tests/ui/route_progress_bar.rs",
   "aliasOf": null
  },
  {
@@ -11890,10 +12415,16 @@
   "name": "EndOfDaySummary",
   "zh": "日结汇总",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/end_of_day_summary.rs",
+  "dependencies": [
+   "0009",
+   "0108",
+   "0146",
+   "0157",
+   "0215"
+  ],
+  "demo": "gallery/demos/EndOfDaySummary.tsx",
+  "test": "crates/ely-ui/tests/ui/end_of_day_summary.rs",
   "aliasOf": null
  },
  {
@@ -11901,10 +12432,15 @@
   "name": "OnTimeRateChart",
   "zh": "准时率图",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/on_time_rate_chart.rs",
+  "dependencies": [
+   "0098",
+   "0211",
+   "0228",
+   "0229"
+  ],
+  "demo": "gallery/demos/OnTimeRateChart.tsx",
+  "test": "crates/ely-ui/tests/ui/on_time_rate_chart.rs",
   "aliasOf": null
  },
  {
@@ -11912,10 +12448,14 @@
   "name": "CostPerShipment",
   "zh": "单票成本",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/cost_per_shipment.rs",
+  "dependencies": [
+   "0098",
+   "0156",
+   "0213"
+  ],
+  "demo": "gallery/demos/CostPerShipment.tsx",
+  "test": "crates/ely-ui/tests/ui/cost_per_shipment.rs",
   "aliasOf": null
  },
  {
@@ -11923,10 +12463,14 @@
   "name": "CarrierScorecard",
   "zh": "承运商评分卡",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/carrier_scorecard.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0220"
+  ],
+  "demo": "gallery/demos/CarrierScorecard.tsx",
+  "test": "crates/ely-ui/tests/ui/carrier_scorecard.rs",
   "aliasOf": null
  },
  {
@@ -11934,10 +12478,15 @@
   "name": "ExceptionReport",
   "zh": "异常报表",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/exception_report.rs",
+  "dependencies": [
+   "0098",
+   "0132",
+   "0141",
+   "0227"
+  ],
+  "demo": "gallery/demos/ExceptionReport.tsx",
+  "test": "crates/ely-ui/tests/ui/exception_report.rs",
   "aliasOf": null
  },
  {
@@ -11945,10 +12494,15 @@
   "name": "FreightInvoiceTable",
   "zh": "运费账单表",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/freight_invoice_table.rs",
+  "dependencies": [
+   "0070",
+   "0098",
+   "0112",
+   "0141"
+  ],
+  "demo": "gallery/demos/FreightInvoiceTable.tsx",
+  "test": "crates/ely-ui/tests/ui/freight_invoice_table.rs",
   "aliasOf": null
  },
  {
@@ -11956,10 +12510,16 @@
   "name": "InvoiceAudit",
   "zh": "账单审核",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/invoice_audit.rs",
+  "dependencies": [
+   "0004",
+   "0098",
+   "0108",
+   "0141",
+   "0196"
+  ],
+  "demo": "gallery/demos/InvoiceAudit.tsx",
+  "test": "crates/ely-ui/tests/ui/invoice_audit.rs",
   "aliasOf": null
  },
  {
@@ -11967,10 +12527,17 @@
   "name": "ClaimForm",
   "zh": "理赔表单",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/claim_form.rs",
+  "dependencies": [
+   "0013",
+   "0014",
+   "0033",
+   "0049",
+   "0121",
+   "0245"
+  ],
+  "demo": "gallery/demos/ClaimForm.tsx",
+  "test": "crates/ely-ui/tests/ui/claim_form.rs",
   "aliasOf": null
  },
  {
@@ -11978,10 +12545,15 @@
   "name": "ClaimTracker",
   "zh": "理赔追踪",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/claim_tracker.rs",
+  "dependencies": [
+   "0108",
+   "0118",
+   "0146",
+   "0157"
+  ],
+  "demo": "gallery/demos/ClaimTracker.tsx",
+  "test": "crates/ely-ui/tests/ui/claim_tracker.rs",
   "aliasOf": null
  },
  {
@@ -11989,10 +12561,17 @@
   "name": "SlaComplianceCard",
   "zh": "SLA 达成卡",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/sla_compliance_card.rs",
+  "dependencies": [
+   "0078",
+   "0085",
+   "0098",
+   "0109",
+   "0148",
+   "0221"
+  ],
+  "demo": "gallery/demos/SlaComplianceCard.tsx",
+  "test": "crates/ely-ui/tests/ui/sla_compliance_card.rs",
   "aliasOf": null
  },
  {
@@ -12000,10 +12579,14 @@
   "name": "ThroughputChart",
   "zh": "吞吐量图",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/throughput_chart.rs",
+  "dependencies": [
+   "0098",
+   "0156",
+   "0213"
+  ],
+  "demo": "gallery/demos/ThroughputChart.tsx",
+  "test": "crates/ely-ui/tests/ui/throughput_chart.rs",
   "aliasOf": null
  },
  {
@@ -12011,10 +12594,14 @@
   "name": "LaborProductivity",
   "zh": "人效分析",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/labor_productivity.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0223"
+  ],
+  "demo": "gallery/demos/LaborProductivity.tsx",
+  "test": "crates/ely-ui/tests/ui/labor_productivity.rs",
   "aliasOf": null
  },
  {
@@ -12022,10 +12609,14 @@
   "name": "SpaceUtilization",
   "zh": "空间利用",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/space_utilization.rs",
+  "dependencies": [
+   "0078",
+   "0098",
+   "0225"
+  ],
+  "demo": "gallery/demos/SpaceUtilization.tsx",
+  "test": "crates/ely-ui/tests/ui/space_utilization.rs",
   "aliasOf": null
  },
  {
@@ -12033,10 +12624,17 @@
   "name": "CarbonFootprintCard",
   "zh": "碳排放卡",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/carbon_footprint_card.rs",
+  "dependencies": [
+   "0070",
+   "0098",
+   "0109",
+   "0148",
+   "0156",
+   "0215"
+  ],
+  "demo": "gallery/demos/CarbonFootprintCard.tsx",
+  "test": "crates/ely-ui/tests/ui/carbon_footprint_card.rs",
   "aliasOf": null
  },
  {
@@ -12044,10 +12642,15 @@
   "name": "VolumeForecast",
   "zh": "货量预测",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/volume_forecast.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0213",
+   "0301"
+  ],
+  "demo": "gallery/demos/VolumeForecast.tsx",
+  "test": "crates/ely-ui/tests/ui/volume_forecast.rs",
   "aliasOf": null
  },
  {
@@ -12055,10 +12658,16 @@
   "name": "BillingRulesEditor",
   "zh": "计费规则编辑",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/billing_rules_editor.rs",
+  "dependencies": [
+   "0001",
+   "0049",
+   "0098",
+   "0135",
+   "0146"
+  ],
+  "demo": "gallery/demos/BillingRulesEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/billing_rules_editor.rs",
   "aliasOf": null
  },
  {
@@ -12066,10 +12675,16 @@
   "name": "CustomerBillingStatement",
   "zh": "客户结算单",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/customer_billing_statement.rs",
+  "dependencies": [
+   "0001",
+   "0070",
+   "0108",
+   "0141",
+   "0148"
+  ],
+  "demo": "gallery/demos/CustomerBillingStatement.tsx",
+  "test": "crates/ely-ui/tests/ui/customer_billing_statement.rs",
   "aliasOf": null
  },
  {
@@ -12077,10 +12692,15 @@
   "name": "KpiWallboard",
   "zh": "KPI 大屏",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/kpi_wallboard.rs",
+  "dependencies": [
+   "0098",
+   "0156",
+   "0285",
+   "0329"
+  ],
+  "demo": "gallery/demos/KpiWallboard.tsx",
+  "test": "crates/ely-ui/tests/ui/kpi_wallboard.rs",
   "aliasOf": null
  },
  {
@@ -12088,10 +12708,14 @@
   "name": "DwellTimeHistogram",
   "zh": "滞留时间分布",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/dwell_time_histogram.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0213"
+  ],
+  "demo": "gallery/demos/DwellTimeHistogram.tsx",
+  "test": "crates/ely-ui/tests/ui/dwell_time_histogram.rs",
   "aliasOf": null
  },
  {
@@ -12099,10 +12723,15 @@
   "name": "LaneProfitability",
   "zh": "线路利润",
   "domain": "物流仓储",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-logistics/src/lane_profitability.rs",
+  "dependencies": [
+   "0098",
+   "0134",
+   "0141",
+   "0217"
+  ],
+  "demo": "gallery/demos/LaneProfitability.tsx",
+  "test": "crates/ely-ui/tests/ui/lane_profitability.rs",
   "aliasOf": null
  },
  {

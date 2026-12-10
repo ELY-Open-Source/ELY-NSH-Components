@@ -61,6 +61,7 @@
 - A54 T44：组合组件用 `compose/<领域>/*.toml` 描述，`tools/compose.py` 生成 crate、copy、示例数据、测试、demo、帧测与注册，格式见 `docs/compose.md`；`tools/gate.py` 先跑 `compose.py --check`。树中括号未闭合的行接上一行；checks 支持 `@KEY#N`（列表第 N 段）、`@^KEY`（大写，基础组件大写显示）、`wait <毫秒>`（手动时钟，用于 Toast 这类自带倒计时的件）；有 `key` 步时测试切 macOS 环境（桌面键盘焦点）。`NumberRange`、`SelectItem` 为 non_exhaustive，跨 crate 用 `NumberRange::new`（本条新增于 ely-base）与 `SelectItem::new`。Alert 正文列改为 `flex_1` + 最小宽 S9×3、内容区 `min_w(S0)`，长正文在手机宽度换行，动作键不再被挤出。0458 DepositMethodPicker 与 0382 OrderTypeSelector 相似度 1.00，并为 OrderTypeSelector 的 `Deposit` 成员，原名作别名导出。RebalancePanel 目标权重用 0–100% 滑杆，不用 FaderBank（其刻度为 −60 至 +6 dB）。writer 首稿 9 个定长列表段数不符，同线程重写后写入。 无事件且不用 `cx` 的组合组件只收 props（带 Scope 会被 CI 7 判为交互件）；`running`、`live`、`halted`、`breached` 为数据状态，加入 `tools/ci.py` 的 STATE_FLAGS。0395 TradingHotkeyBar 为手写件，帧测场景手写。EarningsCalendar 每条财报一行（日期、起止时刻、代码、时段），与 AgendaView 的预约格式一致，关注列表传序号。示例数据不加 `as const`（只读数组不能赋给组件的 string[] 参数）。
 - A55 T45：银行支付 0475–0588 全部由 `compose/banking/*.toml` 生成（ely-banking crate）。`frozen` 为卡片冻结的数据状态，加入 `tools/ci.py` 的 STATE_FLAGS。TransactionPinPad 自带数字键阵（可乱序），不复用 AmountKeypad，相似度复核 0 对 > 0.8。AtmFinder 用 ScatterChart 画相对位置（东/北偏移公里），无地图底图。SelfieLiveness 动作提示走 DotMatrixDisplay，文案全大写。writer 首稿 BL_TRIES 把失败次数写成剩余次数，同线程重写后写入。带 `open` 的对话框类组合件 demo 一律初始关闭、由按键打开（打开的遮罩会盖住 gallery 主题条，帧测按不到主题键），按键文案取 writer 写的示例数据。
 - A56 T46：电商零售 0589–0702 全部由 `compose/commerce/*.toml` 生成（ely-commerce crate）。`saved` 为心愿单收藏的数据状态，加入 `tools/ci.py` 的 STATE_FLAGS。生成的探针包进 `scroll()`（`said:` 行在前）：测试视口 390×844，超高组件下部的键在视口外按不到，滚动视图让测试框架能滚到它；金融、银行的生成测试随之重新生成。树里接在兄弟元素后面的 `.child(x)` 会挂到该兄弟上，动态子树写成单独一行 `x`。商品图、相机画面、直播、360° 帧取 gallery 自带素材 `asset:/gallery/assets/*`（打包后的地址形式，见已部署站点），不交 writer。网格用 `StackVariant::Fold` 自适应列数（无窗口宽度 API）。0600 ReviewList 与 0426 NewsFeedPanel 相似度 1.00（同为分段条加 feed），改为每条评价一张卡片加 5 格星级灯条、底部加载键，复核 0 对 > 0.8。writer 首稿 RL_SORTS 第三项写成 Helpful，与「最低分在前」不符，同线程重写后写入。基础组件会大写的文字在 checks 里用 `@^KEY`；带 `{label}` 的模板键不进 checks，改用正则选择器（`label:/…/`）。§9「写死帧率」lint 不再扫 `gallery/samples`：那里是 writer 的示例数据，不是帧调度代码（台灯规格 50/60 Hz 指市电频率）。单变体事件的探针用 `let`，不用 `if let`（不可反驳模式警告）。
+- A57 T47：物流仓储 0703–0816 全部由 `compose/logistics/*.toml` 生成（ely-logistics crate；新 crate 先在 `crates/ely-ui/src/lib.rs` 放一行注册，compose.py 才能识别并重写注册块）。事件参数名不能是 Rust 关键字（`box` 编译失败，PackStation 改为 `Print(u32) size`）。checks 的 `nth=` 只支持非负下标。相机 `src` 为空时拍照键禁用，探针给 `asset:/gallery/assets/take2.png`。文件名、callout 标题等被基础组件大写的文字用 `@^KEY` 或大写字面量。`on_hand` 属性改名 `stock`（ReorderPointCard、InventoryAdjustment），示例键随之为 `stock_trend`。相似度 1.00 的三对改结构：0716 RateCompareTable（≈0425）加已选承运商读数与预订键，事件 `Book(u32)`；0755 StockMovementLog（≈0447）在日志上方加按类型计数的 kpi 条；0747 ReplenishmentSuggest（≈0537）改为每个 SKU 一个数量输入、合计读数与下单键，事件 `Order(Vec<f64>)`；复核 0 对 > 0.8。VehicleInspection 的 `VI_FOUND` 带 `{n}`，不进 checks，改查 `VI_FOUND_BODY`。TSX demo 的属性名是驼峰（`perShipment`、`perKm`、`breakAt`），蛇形名过不了 `nsh check`。
 
 ## §0 准备
 
@@ -177,7 +178,8 @@
   - 完成：0475–0588 共 114 条，全部生成（ely-banking）；`python tools/gate.py 0475-0588` 门禁通过（1141 TSX/帧测场景）；Rust UI 测试 591 个全过；相似度 0 对 > 0.8；假设见 A55。
 - [x] T46 电商零售
   - 完成：0589–0702 共 114 条，全部生成（ely-commerce）；`python tools/gate.py 0589-0702` 门禁通过（1369 TSX/帧测场景）；Rust UI 测试 705 个全过；相似度 0 对 > 0.8；假设见 A56。
-- [ ] T47 物流仓储
+- [x] T47 物流仓储
+  - 完成：0703–0816 共 114 条，全部生成（ely-logistics）；`python tools/gate.py 0703-0816` 门禁通过（1597 TSX/帧测场景）；Rust UI 测试 819 个全过；相似度 0 对 > 0.8；假设见 A57。
 - [ ] T48 医疗健康
 - [ ] T49 教育
 - [ ] T50 SaaS 后台

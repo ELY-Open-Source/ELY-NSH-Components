@@ -1,0 +1,621 @@
+# 物流仓储 · 报表与结算 0798–0816
+
+[[component]]
+number = "0798"
+name = "OnTimeRateChart"
+doc = "on-time delivery per carrier week by week as traces, carriers hidden or shown from the legend, with this week's overall rate on a gauge."
+props = [
+  "weeks: Vec<SharedString> # The weeks.",
+  "carriers: Vec<SharedString> # The carriers.",
+  "rates: Vec<Vec<f64>> # Each carrier's on-time percent per week.",
+  "overall: f64 # This week's overall on-time percent.",
+  "variant: OnTimeRateChartVariant # Lines or areas.",
+]
+variants = ["Line # Lines.", "Area # Areas."]
+events = []
+body = '''
+let hidden = signal(Vec::<u32>::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let shown = move || (0..props.carriers.with(|c| c.len()) as u32).filter(|i| hidden.with(|h| !h.contains(i))).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  gauge_chart().label(copy::OT_OVERALL).value(props.overall).max(100.0).unit(copy::OT_PERCENT).marks(split(copy::OT_MARKS)).size(Size::Small)
+  chart_legend().label(copy::OT_LEGEND).items(props.carriers).hidden(copy::OT_HIDDEN).variant(ChartLegendVariant::Row)
+    .on_toggle(move |e: &ChartLegendEvent| { let ChartLegendEvent::Toggle(i, on) = e; hidden.update(|h| { h.retain(|x| x != i); if !*on { h.push(*i) } }) })
+  line_chart().label(copy::OT_CHART).ticks(props.weeks).unit(copy::OT_PERCENT)
+    .series(Prop::bind(move || props.carriers.with(|c| shown().into_iter().map(|i| c[i as usize].clone()).collect::<Vec<_>>())))
+    .values(Prop::bind(move || props.rates.with(|r| shown().into_iter().map(|i| r.get(i as usize).cloned().unwrap_or_default()).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { OnTimeRateChartVariant::Line => LineChartVariant::Line, OnTimeRateChartVariant::Area => LineChartVariant::Area }))
+'''
+probe = 'on_time_rate_chart().weeks(vec!["W1".into(), "W2".into()]).carriers(vec!["NORDPOST".into()]).rates(vec![vec![94.0, 96.0]]).overall(95.0)'
+checks = ["shows text:NORDPOST"]
+demo = '''
+<OnTimeRateChart weeks={sample.weeks.slice(0, 8)} carriers={sample.carriers} rates={sample.on_time} overall={94.6} />
+<OnTimeRateChart weeks={sample.weeks.slice(0, 8)} carriers={sample.carriers} rates={sample.on_time} overall={94.6} variant="area" />
+'''
+
+[[component]]
+number = "0799"
+name = "CostPerShipment"
+doc = "what a shipment costs: the average now and its change, and each month's cost split into linehaul, fuel, handling and accessorials as stacked bars."
+props = [
+  "months: Vec<SharedString> # The months.",
+  "parts: Vec<Vec<f64>> # Each part's cost per month: linehaul, fuel, handling, accessorials.",
+  "average: SharedString # The average cost now, with currency.",
+  "change: SharedString # The change against last month, signed.",
+  "currency: SharedString # The currency code.",
+  "variant: CostPerShipmentVariant # Stacked or grouped bars.",
+]
+variants = ["Stacked # Stacked bars.", "Grouped # Grouped bars."]
+events = []
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stat_card().label(copy::CP_AVERAGE).value(props.average).delta(props.change).up(copy::CP_UP).down(copy::CP_DOWN).period(copy::CP_PERIOD).variant(StatCardVariant::Plate)
+  bar_chart().label(copy::CP_CHART).series(split(copy::CP_PARTS)).values(props.parts).categories(props.months).unit(props.currency)
+    .variant(Prop::bind(move || match props.variant.get() { CostPerShipmentVariant::Stacked => BarChartVariant::Stacked, CostPerShipmentVariant::Grouped => BarChartVariant::Grouped }))
+'''
+probe = 'cost_per_shipment().months(vec!["OCT".into()]).parts(vec![vec![8.0], vec![2.0], vec![1.5], vec![0.5]]).average("12.00 EUR").change("-3.1%").currency("EUR")'
+checks = ["shows text:12.00 EUR"]
+demo = '''
+<CostPerShipment months={sample.months} parts={sample.cost_parts} average={sample.cost_average} change="-3.1%" currency="EUR" />
+<CostPerShipment months={sample.months} parts={sample.cost_parts} average={sample.cost_average} change="+1.4%" currency="EUR" variant="grouped" />
+'''
+
+[[component]]
+number = "0800"
+name = "CarrierScorecard"
+doc = "carriers scored on on-time, damage, cost, claims and tracking as overlaid webs, and the same scores in a table that opens a carrier."
+props = [
+  "carriers: Vec<SharedString> # The carriers.",
+  "scores: Vec<Vec<f64>> # Each carrier's score per measure, 0 to 100.",
+  "variant: CarrierScorecardVariant # Filled or outlined webs.",
+]
+variants = ["Filled # Filled webs.", "Outline # Outlined webs."]
+events = ["Open(u32) carrier # A carrier was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rows = move || props.carriers.with(|c| props.scores.with(|s| c.iter().enumerate().map(|(i, name)| std::iter::once(name.clone()).chain(s.get(i).cloned().unwrap_or_default().into_iter().map(|x| SharedString::from(format!("{x:.0}")))).collect::<Vec<_>>()).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  radar_chart().label(copy::CQ_WEB).axes(split(copy::CQ_MEASURES)).series(props.carriers).values(props.scores)
+    .variant(Prop::bind(move || match props.variant.get() { CarrierScorecardVariant::Filled => RadarChartVariant::Filled, CarrierScorecardVariant::Outline => RadarChartVariant::Outline }))
+  data_table().label(copy::CQ_TABLE).columns(split(copy::CQ_COLUMNS)).rows(Prop::bind(rows)).empty(copy::CQ_EMPTY).variant(DataTableVariant::Ledger).size(Size::Small)
+    .on_select(move |i: &u32| cx.emit(CarrierScorecardEvent::Open(*i)))
+'''
+probe = 'carrier_scorecard().carriers(vec!["NORDPOST".into()]).scores(vec![vec![96.0, 88.0, 70.0, 91.0, 99.0]]).on_open(move |i: &u32| said.set(format!("open {i}").into()))'
+checks = ["press text:NORDPOST >> nth=1", "shows text:said:open 0"]
+demo = '''
+<CarrierScorecard carriers={sample.carriers} scores={sample.carrier_scores} />
+<CarrierScorecard carriers={sample.carriers} scores={sample.carrier_scores} variant="outline" />
+'''
+
+[[component]]
+number = "0801"
+name = "ExceptionReport"
+doc = "a period's shipment exceptions: their causes as a funnel from most to least, the active filters as removable tags, and each exception in a table."
+props = [
+  "causes: Vec<SharedString> # The causes, most first.",
+  "counts: Vec<f64> # How many of each.",
+  "filters: Vec<SharedString> # The filters applied.",
+  "rows: Vec<Vec<SharedString>> # Each exception: waybill, cause, carrier, date.",
+  "variant: ExceptionReportVariant # Centred or stepped funnel.",
+]
+variants = ["Centered # A centred funnel.", "Steps # A stepped funnel."]
+events = ["Remove(u32) filter # A filter was removed.", "Clear # The filters were cleared.", "Open(u32) exception # An exception was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  filter_bar().label(copy::ER_FILTERS).filters(props.filters).add(copy::ER_ADD).clear(copy::ER_CLEAR).remove(copy::ER_REMOVE).count(copy::ER_COUNT)
+    .results(Prop::bind(move || props.rows.with(|r| r.len()) as u32)).variant(FilterBarVariant::Strip)
+    .on_remove(move |i: &u32| cx.emit(ExceptionReportEvent::Remove(*i))).on_clear(move || cx.emit(ExceptionReportEvent::Clear))
+  funnel_chart().label(copy::ER_CAUSES).stages(props.causes).values(props.counts).unit(copy::ER_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { ExceptionReportVariant::Centered => FunnelChartVariant::Centered, ExceptionReportVariant::Steps => FunnelChartVariant::Steps }))
+  data_table().label(copy::ER_TABLE).columns(split(copy::ER_COLUMNS)).rows(props.rows).empty(copy::ER_EMPTY).variant(DataTableVariant::Striped).size(Size::Small)
+    .on_select(move |i: &u32| cx.emit(ExceptionReportEvent::Open(*i)))
+'''
+probe = 'exception_report().causes(vec!["DELAY".into()]).counts(vec![12.0]).rows(vec![vec!["1Z999AA1".into(), "DELAY".into(), "NORDPOST".into(), "DEC 2".into()]]).on_open(move |i: &u32| said.set(format!("open {i}").into()))'
+checks = ["press text:1Z999AA1", "shows text:said:open 0"]
+demo = '''
+<ExceptionReport causes={sample.causes} counts={[142, 88, 41, 17]} filters={sample.exception_filters} rows={sample.exception_rows} />
+<ExceptionReport causes={sample.causes} counts={[142, 88, 41, 17]} filters={[]} rows={sample.exception_rows} variant="steps" />
+'''
+
+[[component]]
+number = "0802"
+name = "FreightInvoiceTable"
+doc = "carrier invoices a page at a time: invoice, carrier, amount, due and status, the total of the page shown, a row opening the invoice."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each invoice: number, carrier, amount, due, status.",
+  "amounts: Vec<f64> # Each invoice's amount.",
+  "currency: SharedString # The currency code.",
+  "variant: FreightInvoiceTableVariant # Outlined or striped table.",
+]
+variants = ["Outline # An outlined table.", "Striped # A striped table."]
+events = ["Open(u32) invoice # An invoice was opened."]
+body = '''
+let page = signal(1u32);
+let per = 8usize;
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let range = move || { let n = props.rows.with(|r| r.len()); let a = ((page.get() as usize).max(1) - 1) * per; a.min(n)..(a + per).min(n) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  data_table().label(copy::FI_LABEL).columns(split(copy::FI_COLUMNS)).empty(copy::FI_EMPTY).size(Size::Small)
+    .rows(Prop::bind(move || props.rows.with(|r| r[range()].to_vec())))
+    .variant(Prop::bind(move || match props.variant.get() { FreightInvoiceTableVariant::Outline => DataTableVariant::Outline, FreightInvoiceTableVariant::Striped => DataTableVariant::Striped }))
+    .on_select(move |i: &u32| cx.emit(FreightInvoiceTableEvent::Open(range().start as u32 + *i)))
+  number_display().label(copy::FI_TOTAL).value(Prop::bind(move || props.amounts.with(|a| a.iter().skip(range().start).take(range().len()).sum::<f64>()))).decimals(2).unit(props.currency)
+  pagination().page(Prop::bind(move || page.get())).total(Prop::bind(move || (props.rows.with(|r| r.len()).max(1) as u32).div_ceil(per as u32)))
+    .label(copy::FI_PAGES).previous(copy::FI_PREVIOUS).next(copy::FI_NEXT).page_label(copy::FI_PAGE).ellipsis(copy::FI_ELLIPSIS).variant(PaginationVariant::Compact)
+    .on_change(move |p: &u32| page.set(*p))
+'''
+probe = 'freight_invoice_table().rows(vec![vec!["INV-1".into(), "NORDPOST".into(), "820.00".into(), "DEC 30".into(), "OPEN".into()]]).amounts(vec![820.0]).currency("EUR").on_open(move |i: &u32| said.set(format!("open {i}").into()))'
+checks = ["shows label:@FI_TOTAL 820.00 EUR", "press text:INV-1", "shows text:said:open 0"]
+demo = '''
+<FreightInvoiceTable rows={sample.invoices} amounts={sample.invoice_amounts} currency="EUR" />
+<FreightInvoiceTable rows={sample.invoices} amounts={sample.invoice_amounts} currency="EUR" variant="striped" />
+'''
+
+[[component]]
+number = "0803"
+name = "InvoiceAudit"
+doc = "an invoice checked against the contract: billed and contracted per charge with the difference, the overcharge totalled and called out, approved or disputed."
+props = [
+  "invoice: SharedString # The invoice.",
+  "charges: Vec<SharedString> # The charges.",
+  "billed: Vec<f64> # What was billed for each.",
+  "contracted: Vec<f64> # What the contract allows for each.",
+  "currency: SharedString # The currency code.",
+  "variant: InvoiceAuditVariant # Outlined or solid keys.",
+]
+variants = ["Outline # Outlined keys.", "Primary # Solid keys."]
+events = ["Approve # The invoice was approved.", "Dispute(f64) overcharge # The invoice was disputed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let get = |v: &Vec<f64>, i: usize| v.get(i).copied().unwrap_or_default();
+let over = move || props.billed.with(|b| props.contracted.with(|c| (0..b.len()).map(|i| (get(b, i) - get(c, i)).max(0.0)).sum::<f64>()));
+let rows = move || props.charges.with(|n| props.billed.with(|b| props.contracted.with(|c| n.iter().enumerate().map(|(i, name)|
+    vec![name.clone(), SharedString::from(format!("{:.2}", get(b, i))), SharedString::from(format!("{:.2}", get(c, i))), SharedString::from(format!("{:+.2}", get(b, i) - get(c, i)))]).collect::<Vec<_>>())));
+let flagged = dynamic(move || if over() > 0.0 { callout().title(copy::AU_OVER).body(SharedString::from(copy::AU_OVER_BODY.replace("{amount}", &format!("{:.2} {}", over(), props.currency.get())))).variant(CalloutVariant::Warning).into_element() } else { stack().into_element() });
+'''
+tree = '''
+panel().title(props.invoice).meta(copy::AU_TITLE).variant(PanelVariant::Ruled)
+  data_table().label(copy::AU_LINES).columns(split(copy::AU_COLUMNS)).rows(Prop::bind(rows)).empty(copy::AU_EMPTY).variant(DataTableVariant::Ledger).size(Size::Small)
+  flagged
+  button_group().label(copy::AU_ACTIONS).items(split(copy::AU_ACTION_NAMES))
+    .variant(Prop::bind(move || match props.variant.get() { InvoiceAuditVariant::Outline => ButtonGroupVariant::Outline, InvoiceAuditVariant::Primary => ButtonGroupVariant::Primary }))
+    .on_press(move |i: &u32| cx.emit(if *i == 0 { InvoiceAuditEvent::Approve } else { InvoiceAuditEvent::Dispute(over()) }))
+'''
+probe = 'invoice_audit().invoice("INV-1").charges(vec!["LINEHAUL".into(), "FUEL".into()]).billed(vec![800.0, 120.0]).contracted(vec![800.0, 96.0]).currency("EUR").on_dispute(move |x: &f64| said.set(format!("dispute {x}").into()))'
+checks = ["shows text:+24.00", "press text:@^AU_ACTION_NAMES#1", "shows text:said:dispute 24"]
+demo = '''
+<InvoiceAudit invoice={sample.invoice} charges={sample.charges} billed={[820, 124, 60, 45]} contracted={[820, 96, 60, 0]} currency="EUR" />
+<InvoiceAudit invoice={sample.invoice} charges={sample.charges} billed={[820, 96, 60, 0]} contracted={[820, 96, 60, 0]} currency="EUR" variant="primary" />
+'''
+
+[[component]]
+number = "0804"
+name = "ClaimForm"
+doc = "claiming for a lost or damaged shipment: the waybill, what happened, the amount claimed, a description and the supporting files, filed with a key."
+props = [
+  "files: Vec<SharedString> # The files attached.",
+  "sizes: Vec<f64> # Each file's size in bytes.",
+  "variant: ClaimFormVariant # A sheet or bare form.",
+]
+variants = ["Sheet # A sheet.", "Bare # A bare form."]
+events = ["File(Vec<String>) claim # The claim was filed: waybill, kind, amount, description.", "Attach # Attaching a file was asked for."]
+body = '''
+let waybill = signal(String::new());
+let kind = signal(0u32);
+let amount = signal(0.0f64);
+let what = signal(String::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+form().title(copy::CF_TITLE).submit(copy::CF_FILE)
+  .variant(Prop::bind(move || match props.variant.get() { ClaimFormVariant::Sheet => FormVariant::Sheet, ClaimFormVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(ClaimFormEvent::File(vec![waybill.get(), split(copy::CF_KINDS).get(kind.get() as usize).map(|k| k.to_string()).unwrap_or_default(), format!("{:.2}", amount.get()), what.get()])))
+  text_field().label(copy::CF_WAYBILL).placeholder(copy::CF_WAYBILL_HINT).on_change(move |v: &String| waybill.set(v.clone()))
+  segmented_control().label(copy::CF_KIND).items(split(copy::CF_KINDS)).value(Prop::bind(move || kind.get())).on_change(move |i: &u32| kind.set(*i))
+  number_field().label(copy::CF_AMOUNT).value(Prop::bind(move || amount.get())).range(NumberRange::new(0.0, 999999.0, 1.0)).variant(NumberFieldVariant::Currency).on_change(move |x: &f64| amount.set(*x))
+  text_area().label(copy::CF_WHAT).placeholder(copy::CF_WHAT_HINT).max(1000).variant(TextAreaVariant::Grow).on_change(move |v: &String| what.set(v.clone()))
+  file_upload().label(copy::CF_FILES).files(props.files).sizes(props.sizes).limit(10485760.0).labels(split(copy::CF_FILE_WORDS)).variant(FileUploadVariant::Field)
+    .on_choose(move || cx.emit(ClaimFormEvent::Attach))
+'''
+probe = 'claim_form().on_file(move |v: &Vec<String>| said.set(format!("file {}", v[1]).into()))'
+checks = ["press text:@^CF_KINDS#1", "press text:@^CF_FILE", "shows text:/said:file /"]
+demo = '''
+<ClaimForm files={sample.claim_files} sizes={[412000, 88000]} />
+<ClaimForm files={[]} sizes={[]} variant="bare" />
+'''
+
+[[component]]
+number = "0805"
+name = "ClaimTracker"
+doc = "a claim's progress as stops from filed to paid, claimed, approved and paid amounts as readings, and the messages with the carrier listed."
+props = [
+  "claim: SharedString # The claim reference.",
+  "stage: u32 # Filed, under review, approved or paid.",
+  "values: Vec<SharedString> # Claimed, approved and paid.",
+  "messages: Vec<SharedString> # The messages, newest first.",
+  "senders: Vec<SharedString> # Who sent each, with when.",
+  "variant: ClaimTrackerVariant # Stops or numbered stops.",
+]
+variants = ["Stops # Stops.", "Numbered # Numbered stops."]
+events = ["Open(u32) message # A message was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(props.claim).meta(copy::CL_TITLE).variant(PanelVariant::Ruled)
+  step_indicator().items(split(copy::CL_STAGES)).value(props.stage).step_label(copy::CL_STEP).complete(copy::CL_DONE).current(copy::CL_NOW).upcoming(copy::CL_NEXT)
+    .variant(Prop::bind(move || match props.variant.get() { ClaimTrackerVariant::Stops => StepIndicatorVariant::Stops, ClaimTrackerVariant::Numbered => StepIndicatorVariant::Numbered }))
+  kpi_strip().label(copy::CL_AMOUNTS).items(split(copy::CL_NAMES)).values(props.values).variant(KpiStripVariant::Strip)
+  list().label(copy::CL_MESSAGES).items(props.messages).descriptions(props.senders).empty(copy::CL_NONE).variant(ListVariant::Rows)
+    .on_select(move |i: &u32| cx.emit(ClaimTrackerEvent::Open(*i)))
+'''
+probe = 'claim_tracker().claim("CLM-118").stage(1).values(vec!["640 EUR".into(), "-".into(), "-".into()]).messages(vec!["PHOTOS RECEIVED".into()]).senders(vec!["NORDPOST · DEC 3".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into()))'
+checks = ["press text:PHOTOS RECEIVED", "shows text:said:open 0"]
+demo = '''
+<ClaimTracker claim={sample.claim} stage={1} values={sample.claim_values} messages={sample.claim_messages} senders={sample.claim_senders} />
+<ClaimTracker claim={sample.claim} stage={3} values={sample.claim_values} messages={sample.claim_messages} senders={sample.claim_senders} variant="numbered" />
+'''
+
+[[component]]
+number = "0806"
+name = "SlaComplianceCard"
+doc = "how a customer's service levels are being met: overall compliance on a ring, a lamp lit while any is breached, each SLA's target and actual, and the recent trend."
+props = [
+  "customer: SharedString # The customer.",
+  "compliance: f64 # Overall compliance, 0 to 100.",
+  "slas: Vec<SharedString> # The service levels.",
+  "results: Vec<SharedString> # Each one's target and actual.",
+  "breached: bool # A level is breached.",
+  "trend: Vec<f64> # Compliance over recent weeks.",
+  "variant: SlaComplianceCardVariant # A tick or segment ring.",
+]
+variants = ["Ticks # A tick ring.", "Segments # A segment ring."]
+events = []
+tree = '''
+card().title(props.customer).meta(copy::SA_TITLE).variant(CardVariant::Outline)
+  stack().variant(StackVariant::Fold)
+    progress_ring().label(copy::SA_COMPLIANCE).value(props.compliance).format(copy::SA_FORMAT)
+      .variant(Prop::bind(move || match props.variant.get() { SlaComplianceCardVariant::Ticks => ProgressRingVariant::Ticks, SlaComplianceCardVariant::Segments => ProgressRingVariant::Segments }))
+    led_indicator().label(copy::SA_BREACH).lit(props.breached).on(copy::SA_BREACHED).off(copy::SA_MET).variant(LedIndicatorVariant::Signal)
+  description_list().title(copy::SA_LEVELS).terms(props.slas).details(props.results).variant(DescriptionListVariant::Rows)
+  sparkline().label(copy::SA_TREND).values(props.trend).unit(copy::SA_PERCENT).variant(SparklineVariant::Bars)
+'''
+probe = 'sla_compliance_card().customer("NORDHUS").compliance(97.2).slas(vec!["DOCK TO STOCK".into()]).results(vec!["24 H / 19 H".into()])'
+checks = ["shows text:24 H / 19 H"]
+demo = '''
+<SlaComplianceCard customer={sample.customer} compliance={97.2} slas={sample.slas} results={sample.sla_results} breached={false} trend={sample.sla_trend} />
+<SlaComplianceCard customer={sample.customer} compliance={88.4} slas={sample.slas} results={sample.sla_results} breached={true} trend={sample.sla_trend} variant="segments" />
+'''
+
+[[component]]
+number = "0807"
+name = "ThroughputChart"
+doc = "units moved per hour across the day by shift as bars, with the peak hour and its rate as a figure."
+props = [
+  "hours: Vec<SharedString> # The hours.",
+  "shifts: Vec<SharedString> # The shifts.",
+  "units: Vec<Vec<f64>> # Each shift's units per hour.",
+  "variant: ThroughputChartVariant # Grouped or stacked bars.",
+]
+variants = ["Grouped # Grouped bars.", "Stacked # Stacked bars."]
+events = []
+body = '''
+let peak = move || props.units.with(|u| { let n = u.iter().map(|r| r.len()).max().unwrap_or(0);
+    (0..n).map(|i| (i, u.iter().map(|r| r.get(i).copied().unwrap_or_default()).sum::<f64>())).fold((0usize, 0.0f64), |a, b| if b.1 > a.1 { b } else { a }) });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stat_card().label(copy::TH_PEAK).value(Prop::bind(move || SharedString::from(format!("{:.0}", peak().1))))
+    .period(Prop::bind(move || SharedString::from(copy::TH_AT.replace("{hour}", &props.hours.with(|h| h.get(peak().0).cloned().unwrap_or_default()))))).up(copy::TH_UP).down(copy::TH_DOWN).variant(StatCardVariant::Ink)
+  bar_chart().label(copy::TH_CHART).series(props.shifts).values(props.units).categories(props.hours).unit(copy::TH_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { ThroughputChartVariant::Grouped => BarChartVariant::Grouped, ThroughputChartVariant::Stacked => BarChartVariant::Stacked }))
+'''
+probe = 'throughput_chart().hours(vec!["08".into(), "09".into()]).shifts(vec!["EARLY".into()]).units(vec![vec![410.0, 520.0]])'
+checks = ["shows text:520"]
+demo = '''
+<ThroughputChart hours={sample.hours} shifts={sample.shifts} units={sample.throughput} />
+<ThroughputChart hours={sample.hours} shifts={sample.shifts} units={sample.throughput} variant="stacked" />
+'''
+
+[[component]]
+number = "0808"
+name = "LaborProductivity"
+doc = "units per hour per zone as box plots of every worker's rate, and the top workers in a table."
+props = [
+  "zones: Vec<SharedString> # The zones.",
+  "rates: Vec<Vec<f64>> # Each zone's workers' units per hour.",
+  "rows: Vec<Vec<SharedString>> # The top workers: name, zone, rate.",
+  "variant: LaborProductivityVariant # Boxes or points.",
+]
+variants = ["Box # Boxes.", "Points # Points."]
+events = ["Open(u32) worker # A worker was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  box_plot().label(copy::LA_CHART).groups(props.zones).values(props.rates).unit(copy::LA_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { LaborProductivityVariant::Box => BoxPlotVariant::Box, LaborProductivityVariant::Points => BoxPlotVariant::Points }))
+  data_table().label(copy::LA_TOP).columns(split(copy::LA_COLUMNS)).rows(props.rows).empty(copy::LA_EMPTY).variant(DataTableVariant::Outline).size(Size::Small)
+    .on_select(move |i: &u32| cx.emit(LaborProductivityEvent::Open(*i)))
+'''
+probe = 'labor_productivity().zones(vec!["PICK".into()]).rates(vec![vec![90.0, 110.0, 130.0]]).rows(vec![vec!["ANA LUND".into(), "PICK".into(), "142".into()]]).on_open(move |i: &u32| said.set(format!("open {i}").into()))'
+checks = ["press text:ANA LUND", "shows text:said:open 0"]
+demo = '''
+<LaborProductivity zones={sample.zones} rates={sample.zone_rates} rows={sample.top_workers} />
+<LaborProductivity zones={sample.zones} rates={sample.zone_rates} rows={sample.top_workers} variant="points" />
+'''
+
+[[component]]
+number = "0809"
+name = "SpaceUtilization"
+doc = "where the building's space goes: each use as a tile sized by its square metres, and the share of storage space filled on a ring."
+props = [
+  "uses: Vec<SharedString> # The uses: storage, staging, offices and so on.",
+  "areas: Vec<f64> # Each use's square metres.",
+  "filled: f64 # Storage filled, 0 to 100.",
+  "variant: SpaceUtilizationVariant # Filled or outlined tiles.",
+]
+variants = ["Tiles # Filled tiles.", "Outline # Outlined tiles."]
+events = []
+tree = '''
+stack().variant(StackVariant::Fold)
+  treemap().label(copy::SU_MAP).items(props.uses).values(props.areas).unit(copy::SU_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { SpaceUtilizationVariant::Tiles => TreemapVariant::Tiles, SpaceUtilizationVariant::Outline => TreemapVariant::Outline }))
+  progress_ring().label(copy::SU_FILLED).value(props.filled).format(copy::SU_FORMAT).size(Size::Large).variant(ProgressRingVariant::Segments)
+'''
+probe = 'space_utilization().uses(vec!["STORAGE".into(), "STAGING".into()]).areas(vec![8000.0, 1200.0]).filled(81.0)'
+checks = ["shows text:STAGING"]
+demo = '''
+<SpaceUtilization uses={sample.space_uses} areas={[8200, 1400, 900, 600, 300]} filled={81} />
+<SpaceUtilization uses={sample.space_uses} areas={[8200, 1400, 900, 600, 300]} filled={81} variant="outline" />
+'''
+
+[[component]]
+number = "0810"
+name = "CarbonFootprintCard"
+doc = "the emissions from shipping: the total in tonnes of CO2e, the share by mode as a donut, per shipment with its trend, and how it was worked out."
+props = [
+  "total: f64 # Tonnes of CO2e this period.",
+  "modes: Vec<f64> # Tonnes by road, rail, sea and air.",
+  "per_shipment: SharedString # Kilograms per shipment.",
+  "change: SharedString # Per shipment against last period, signed.",
+  "method: Vec<SharedString> # Standard, scope and data source.",
+  "variant: CarbonFootprintCardVariant # A donut or pie.",
+]
+variants = ["Donut # A donut.", "Pie # A pie."]
+events = []
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+card().title(copy::CE_TITLE).variant(CardVariant::Outline)
+  number_display().label(copy::CE_TOTAL).value(props.total).decimals(1).unit(copy::CE_TONNES).size(Size::Large)
+  stack().variant(StackVariant::Fold)
+    pie_chart().label(copy::CE_MODES).slices(split(copy::CE_MODE_NAMES)).values(props.modes).unit(copy::CE_TONNES).total(copy::CE_SUM)
+      .variant(Prop::bind(move || match props.variant.get() { CarbonFootprintCardVariant::Donut => PieChartVariant::Donut, CarbonFootprintCardVariant::Pie => PieChartVariant::Pie }))
+    stat_card().label(copy::CE_PER).value(props.per_shipment).delta(props.change).up(copy::CE_UP).down(copy::CE_DOWN).period(copy::CE_PERIOD).variant(StatCardVariant::Plate)
+  description_list().title(copy::CE_METHOD).terms(split(copy::CE_TERMS)).details(props.method).variant(DescriptionListVariant::Rows)
+'''
+probe = 'carbon_footprint_card().total(412.6).modes(vec![300.0, 40.0, 60.0, 12.6]).per_shipment("8.4 KG").change("-2.0%")'
+checks = ["shows label:@CE_TOTAL 412.6 @CE_TONNES", "shows text:8.4 KG"]
+demo = '''
+<CarbonFootprintCard total={412.6} modes={[300, 40, 60, 12.6]} perShipment="8.4 KG" change="-2.0%" method={sample.carbon_method} />
+<CarbonFootprintCard total={412.6} modes={[300, 40, 60, 12.6]} perShipment="8.4 KG" change="+0.6%" method={sample.carbon_method} variant="pie" />
+'''
+
+[[component]]
+number = "0811"
+name = "VolumeForecast"
+doc = "shipment volume for the days ahead as bars, lifted or lowered by a growth assumption on a knob, with the total and the busiest day as readings."
+props = [
+  "days: Vec<SharedString> # The days ahead.",
+  "base: Vec<f64> # The base forecast for each.",
+  "variant: VolumeForecastVariant # Outline or inverse knob.",
+]
+variants = ["Outline # An outline knob.", "Inverse # An inverse knob."]
+events = ["Growth(f32) percent # The growth assumption changed."]
+body = '''
+let growth = signal(0.0f32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let now = move || props.base.get().into_iter().map(|x| x * (1.0 + growth.get() as f64 / 100.0)).collect::<Vec<_>>();
+let busiest = move || { let v = now(); v.iter().enumerate().fold((0usize, f64::MIN), |a, (i, x)| if *x > a.1 { (i, *x) } else { a }).0 };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  knob().label(copy::VF_GROWTH).value(Prop::bind(move || growth.get())).min(-30.0).max(30.0).step(1.0)
+    .variant(Prop::bind(move || match props.variant.get() { VolumeForecastVariant::Outline => KnobVariant::Outline, VolumeForecastVariant::Inverse => KnobVariant::Inverse }))
+    .on_change(move |x: &f32| { growth.set(*x); cx.emit(VolumeForecastEvent::Growth(*x)) })
+  kpi_strip().label(copy::VF_READINGS).items(split(copy::VF_NAMES)).variant(KpiStripVariant::Strip)
+    .values(Prop::bind(move || vec![SharedString::from(format!("{:.0}", now().iter().sum::<f64>())), props.days.with(|d| d.get(busiest()).cloned().unwrap_or_default())]))
+  bar_chart().label(copy::VF_CHART).series(split(copy::VF_SERIES)).categories(props.days).values(Prop::bind(move || vec![now()])).unit(copy::VF_UNIT).variant(BarChartVariant::Grouped)
+'''
+probe = 'volume_forecast().days(vec!["MON".into(), "TUE".into()]).base(vec![1000.0, 1400.0])'
+checks = ["shows text:2400", "shows text:TUE"]
+demo = '''
+<VolumeForecast days={sample.days} base={[4200, 4600, 4100, 5200, 6100, 2300, 900]} />
+<VolumeForecast days={sample.days} base={[4200, 4600, 4100, 5200, 6100, 2300, 900]} variant="inverse" />
+'''
+
+[[component]]
+number = "0812"
+name = "BillingRulesEditor"
+doc = "the rules that price a customer's logistics: each rule listed with its charge, a new one built from conditions with a rate, added with a key."
+props = [
+  "rules: Vec<SharedString> # The rules in force.",
+  "charges: Vec<SharedString> # Each rule's charge.",
+  "fields: Vec<SharedString> # What a condition can test.",
+  "variant: BillingRulesEditorVariant # Rule rows or an index.",
+]
+variants = ["Rows # Rule rows.", "Index # A numbered index."]
+events = ["Add(String, f64) condition, rate # A rule was added."]
+body = '''
+let query = signal(String::new());
+let rate = signal(0.0f64);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  list().label(copy::BR_RULES).items(props.rules).descriptions(props.charges).empty(copy::BR_NONE)
+    .variant(Prop::bind(move || match props.variant.get() { BillingRulesEditorVariant::Rows => ListVariant::Rows, BillingRulesEditorVariant::Index => ListVariant::Index }))
+  query_builder().title(copy::BR_NEW).fields(props.fields).operators(split(copy::BR_OPERATORS)).placeholder(copy::BR_VALUE).combinators(split(copy::BR_JOINS)).add(copy::BR_ADD_CONDITION).remove(copy::BR_REMOVE).preview(copy::BR_PREVIEW)
+    .on_change(move |q: &String| query.set(q.clone()))
+  number_field().label(copy::BR_RATE).value(Prop::bind(move || rate.get())).range(NumberRange::new(0.0, 99999.0, 0.01)).variant(NumberFieldVariant::Currency).on_change(move |x: &f64| rate.set(*x))
+  button().label(copy::BR_ADD).variant(ButtonVariant::Primary).disabled(Prop::bind(move || query.with(|q| q.trim().is_empty())))
+    .on_press(move || cx.emit(BillingRulesEditorEvent::Add(query.get(), rate.get())))
+'''
+probe = 'billing_rules_editor().rules(vec!["PALLET IN".into()]).charges(vec!["4.50 / PALLET".into()]).fields(vec!["WEIGHT".into()])'
+checks = ["shows text:4.50 / PALLET"]
+demo = '''
+<BillingRulesEditor rules={sample.billing_rules} charges={sample.billing_charges} fields={sample.billing_fields} />
+<BillingRulesEditor rules={sample.billing_rules} charges={sample.billing_charges} fields={sample.billing_fields} variant="index" />
+'''
+
+[[component]]
+number = "0813"
+name = "CustomerBillingStatement"
+doc = "a customer's statement for the month: account, period and due date, every charge line, the total due big, and a key to download it."
+props = [
+  "customer: SharedString # The customer.",
+  "details: Vec<SharedString> # Account, period and due date.",
+  "rows: Vec<Vec<SharedString>> # Each line: date, service, quantity, amount.",
+  "total: f64 # The total due.",
+  "currency: SharedString # The currency code.",
+  "variant: CustomerBillingStatementVariant # Ledger or striped lines.",
+]
+variants = ["Ledger # Ledger lines.", "Striped # Striped lines."]
+events = ["Download # A copy was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(props.customer).meta(copy::BS_TITLE).variant(PanelVariant::Ruled)
+  description_list().title(copy::BS_ACCOUNT).terms(split(copy::BS_TERMS)).details(props.details).variant(DescriptionListVariant::Cells)
+  data_table().label(copy::BS_LINES).columns(split(copy::BS_COLUMNS)).rows(props.rows).empty(copy::BS_EMPTY).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { CustomerBillingStatementVariant::Ledger => DataTableVariant::Ledger, CustomerBillingStatementVariant::Striped => DataTableVariant::Striped }))
+  number_display().label(copy::BS_DUE).value(props.total).decimals(2).unit(props.currency).size(Size::Large)
+  button().label(copy::BS_DOWNLOAD).variant(ButtonVariant::Outline).on_press(move || cx.emit(CustomerBillingStatementEvent::Download))
+'''
+probe = 'customer_billing_statement().customer("NORDHUS").total(4120.5).currency("EUR").on_download(move || said.set("download".into()))'
+checks = ["shows label:@BS_DUE 4120.50 EUR", "press text:@^BS_DOWNLOAD", "shows text:said:download"]
+demo = '''
+<CustomerBillingStatement customer={sample.customer} details={sample.statement_details} rows={sample.statement_rows} total={4120.5} currency="EUR" />
+<CustomerBillingStatement customer={sample.customer} details={sample.statement_details} rows={sample.statement_rows} total={4120.5} currency="EUR" variant="striped" />
+'''
+
+[[component]]
+number = "0814"
+name = "KpiWallboard"
+doc = "the operation's numbers for a wall screen: a running clock, a grid of figures each with change and trend, and a status bar along the foot."
+props = [
+  "names: Vec<SharedString> # The figures.",
+  "values: Vec<SharedString> # Each figure's value.",
+  "deltas: Vec<SharedString> # Each figure's change, signed.",
+  "trends: Vec<Vec<f32>> # Each figure's recent values.",
+  "status: Vec<SharedString> # The status bar's readings.",
+  "time: u32 # The time now in seconds after midnight.",
+  "variant: KpiWallboardVariant # Plate or ink figures.",
+]
+variants = ["Plate # Plate figures.", "Ink # Ink figures."]
+events = []
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
+let tiles = dynamic(move || stack().variant(StackVariant::Grid).columns(2).children(props.names.get().into_iter().enumerate().map(|(i, name)|
+    stat_card().label(name).value(props.values.with(|v| at(v, i))).delta(props.deltas.with(|d| at(d, i))).up(copy::KW_UP).down(copy::KW_DOWN).period(copy::KW_PERIOD)
+        .trend(props.trends.with(|t| t.get(i).cloned().unwrap_or_default()))
+        .variant(match props.variant.get() { KpiWallboardVariant::Plate => StatCardVariant::Plate, KpiWallboardVariant::Ink => StatCardVariant::Ink })
+)).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  clock_display().label(copy::KW_CLOCK).value(props.time).modes(split(copy::KW_MODES)).mode(0).labels(split(copy::KW_LAMPS)).connected(true).variant(ClockDisplayVariant::Led)
+  tiles
+  status_bar().label(copy::KW_STATUS).items(split(copy::KW_STATUS_NAMES)).values(props.status).variant(StatusBarVariant::Ink)
+'''
+probe = 'kpi_wallboard().names(vec!["ORDERS SHIPPED".into()]).values(vec!["4 812".into()]).deltas(vec!["+6%".into()]).time(36000)'
+checks = ["shows text:4 812"]
+demo = '''
+<KpiWallboard names={sample.kpi_names} values={sample.kpi_values} deltas={sample.kpi_deltas} trends={sample.kpi_trends} status={sample.wall_status} time={36000} />
+<KpiWallboard names={sample.kpi_names} values={sample.kpi_values} deltas={sample.kpi_deltas} trends={sample.kpi_trends} status={sample.wall_status} time={36000} variant="ink" />
+'''
+
+[[component]]
+number = "0815"
+name = "DwellTimeHistogram"
+doc = "how long trailers sit in the yard, as a histogram of dwell hours, with the median and the share over the target as readings."
+props = [
+  "buckets: Vec<SharedString> # The hour bands.",
+  "counts: Vec<f64> # Trailers in each band.",
+  "values: Vec<SharedString> # Median dwell and share over target.",
+  "variant: DwellTimeHistogramVariant # A histogram or grouped bars.",
+]
+variants = ["Histogram # A histogram.", "Grouped # Grouped bars."]
+events = []
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::DH_READINGS).items(split(copy::DH_NAMES)).values(props.values).variant(KpiStripVariant::Ink)
+  bar_chart().label(copy::DH_CHART).series(split(copy::DH_SERIES)).categories(props.buckets).values(Prop::bind(move || vec![props.counts.get()])).unit(copy::DH_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { DwellTimeHistogramVariant::Histogram => BarChartVariant::Histogram, DwellTimeHistogramVariant::Grouped => BarChartVariant::Grouped }))
+'''
+probe = 'dwell_time_histogram().buckets(vec!["0-2".into()]).counts(vec![14.0]).values(vec!["3.4 H".into(), "12%".into()])'
+checks = ["shows text:3.4 H"]
+demo = '''
+<DwellTimeHistogram buckets={sample.dwell_buckets} counts={[14, 31, 22, 12, 6, 3]} values={sample.dwell_values} />
+<DwellTimeHistogram buckets={sample.dwell_buckets} counts={[14, 31, 22, 12, 6, 3]} values={sample.dwell_values} variant="grouped" />
+'''
+
+[[component]]
+number = "0816"
+name = "LaneProfitability"
+doc = "which lanes make money: each lane plotted by volume against margin, and the lanes in a table sorted by the key picked from a menu."
+props = [
+  "lanes: Vec<SharedString> # The lanes.",
+  "volumes: Vec<f64> # Each lane's shipments.",
+  "margins: Vec<f64> # Each lane's margin percent.",
+  "revenue: Vec<f64> # Each lane's revenue.",
+  "variant: LaneProfitabilityVariant # Dots or bubbles.",
+]
+variants = ["Scatter # Dots.", "Bubble # Bubbles."]
+events = ["Open(u32) lane # A lane was opened."]
+body = '''
+let key = signal(1u32);
+let down = signal(true);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let num = move |i: usize| match key.get() { 0 => props.volumes.with(|v| v.get(i).copied().unwrap_or_default()), 1 => props.margins.with(|v| v.get(i).copied().unwrap_or_default()), _ => props.revenue.with(|v| v.get(i).copied().unwrap_or_default()) };
+let order = move || { let mut o = (0..props.lanes.with(|l| l.len())).collect::<Vec<_>>(); o.sort_by(|a, b| num(*a).total_cmp(&num(*b))); if down.get() { o.reverse() } o };
+let cell = |v: &Vec<f64>, i: usize, d: usize| SharedString::from(format!("{:.d$}", v.get(i).copied().unwrap_or_default()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  scatter_chart().label(copy::LN_PLOT).series(split(copy::LN_SERIES)).units(split(copy::LN_UNITS))
+    .points(Prop::bind(move || props.volumes.with(|v| props.margins.with(|m| v.iter().enumerate().map(|(i, x)| vec![if m.get(i).copied().unwrap_or_default() < 0.0 { 1.0 } else { 0.0 }, *x, m.get(i).copied().unwrap_or_default()]).collect::<Vec<_>>()))))
+    .variant(Prop::bind(move || match props.variant.get() { LaneProfitabilityVariant::Scatter => ScatterChartVariant::Scatter, LaneProfitabilityVariant::Bubble => ScatterChartVariant::Bubble }))
+  sort_menu().label(copy::LN_SORT).keys(split(copy::LN_KEYS)).value(Prop::bind(move || key.get())).direction(Prop::bind(move || if down.get() { SortDirection::Descending } else { SortDirection::Ascending }))
+    .ascending(copy::LN_UP).descending(copy::LN_DOWN).trigger(copy::LN_TRIGGER)
+    .on_change(move |e: &SortMenuEvent| { let SortMenuEvent::Change(k, asc) = e; key.set(*k); down.set(!*asc) })
+  data_table().label(copy::LN_TABLE).columns(split(copy::LN_COLUMNS)).empty(copy::LN_EMPTY).variant(DataTableVariant::Outline).size(Size::Small)
+    .rows(Prop::bind(move || props.lanes.with(|l| props.volumes.with(|v| props.margins.with(|m| props.revenue.with(|r| order().into_iter().map(|i| vec![l[i].clone(), cell(v, i, 0), cell(m, i, 1), cell(r, i, 0)]).collect::<Vec<_>>()))))))
+    .on_select(move |i: &u32| if let Some(&at) = order().get(*i as usize) { cx.emit(LaneProfitabilityEvent::Open(at as u32)) })
+'''
+probe = 'lane_profitability().lanes(vec!["OSL-BGO".into(), "OSL-TRD".into()]).volumes(vec![120.0, 80.0]).margins(vec![4.0, 11.5]).revenue(vec![98000.0, 61000.0]).on_open(move |i: &u32| said.set(format!("open {i}").into()))'
+checks = ["press text:11.5", "shows text:said:open 1"]
+demo = '''
+<LaneProfitability lanes={sample.lane_names} volumes={[120, 80, 310, 45, 66]} margins={[4, 11.5, 7.2, -3.1, 9.8]} revenue={[98000, 61000, 240000, 30000, 52000]} />
+<LaneProfitability lanes={sample.lane_names} volumes={[120, 80, 310, 45, 66]} margins={[4, 11.5, 7.2, -3.1, 9.8]} revenue={[98000, 61000, 240000, 30000, 52000]} variant="bubble" />
+'''

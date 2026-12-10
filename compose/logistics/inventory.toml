@@ -1,0 +1,664 @@
+# 物流仓储 · 库存管理 0741–0759
+
+[[component]]
+number = "0741"
+name = "StockLevelTable"
+doc = "stock on hand per SKU as a table narrowed to all, low or out on a strip and by a search; a row opens the SKU."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each SKU: SKU, product, on hand, reorder point.",
+  "levels: Vec<u32> # Each SKU's level: 0 fine, 1 low, 2 out.",
+  "variant: StockLevelTableVariant # Outlined or striped table.",
+]
+variants = ["Outline # An outlined table.", "Striped # A striped table."]
+events = ["Open(u32) sku # A SKU was opened."]
+body = '''
+let level = signal(0u32);
+let query = signal(String::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let shown = move || props.rows.with(|r| props.levels.with(|l| (0..r.len()).filter(|&i| {
+    let lv = l.get(i).copied().unwrap_or_default();
+    let fits = match level.get() { 0 => true, 1 => lv == 1, _ => lv == 2 };
+    let q = query.get().to_lowercase();
+    fits && (q.is_empty() || r[i].iter().take(2).any(|c| c.to_lowercase().contains(&q)))
+}).collect::<Vec<_>>()));
+let counts = move || props.levels.with(|l| vec![l.len(), l.iter().filter(|&&x| x == 1).count(), l.iter().filter(|&&x| x == 2).count()].into_iter().map(|n| SharedString::from(n.to_string())).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::SL_SEARCH).placeholder(copy::SL_PLACEHOLDER).clear(copy::SL_CLEAR).on_change(move |q: &String| query.set(q.clone())).on_clear(move || query.set(String::new()))
+  segmented_nav().label(copy::SL_LEVELS).items(split(copy::SL_LEVEL_NAMES)).counts(Prop::bind(counts)).current(Prop::bind(move || level.get())).on_change(move |i: &u32| level.set(*i))
+  data_table().label(copy::SL_LABEL).columns(split(copy::SL_COLUMNS)).empty(copy::SL_EMPTY)
+    .rows(Prop::bind(move || props.rows.with(|r| shown().into_iter().map(|i| r[i].clone()).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { StockLevelTableVariant::Outline => DataTableVariant::Outline, StockLevelTableVariant::Striped => DataTableVariant::Striped }))
+    .on_select(move |i: &u32| if let Some(&at) = shown().get(*i as usize) { cx.emit(StockLevelTableEvent::Open(at as u32)) })
+'''
+probe = 'stock_level_table().rows(vec![vec!["LP-1".into(), "OAK LAMP".into(), "40".into(), "10".into()], vec!["RG-2".into(), "SORA RUG".into(), "0".into(), "5".into()]]).levels(vec![0, 2])'
+checks = ["shows text:OAK LAMP", "press text:@^SL_LEVEL_NAMES#2", "hides text:OAK LAMP"]
+demo = '''
+<StockLevelTable rows={sample.stock_rows} levels={[0, 1, 0, 2, 1, 0]} />
+<StockLevelTable rows={sample.stock_rows} levels={[0, 1, 0, 2, 1, 0]} variant="striped" />
+'''
+
+[[component]]
+number = "0742"
+name = "SkuDetail"
+doc = "one SKU on a page: its photo and attributes, on hand, allocated and available as readings, and the last thirty days of stock as a trace."
+props = [
+  "name: SharedString # The product.",
+  "sku: SharedString # The SKU code.",
+  "photo: SharedString # The product photo.",
+  "details: Vec<SharedString> # Barcode, size, weight and supplier.",
+  "values: Vec<SharedString> # On hand, allocated and available.",
+  "trend: Vec<f64> # Stock on hand for the last thirty days.",
+  "variant: SkuDetailVariant # A line or bar trace.",
+]
+variants = ["Line # A line trace.", "Bars # A bar trace."]
+events = []
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(props.name).meta(props.sku).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Fold)
+    image().src(props.photo).alt(props.name).fallback(copy::SK_NO_PHOTO).ratio(1.0).variant(ImageVariant::Plate)
+    description_list().title(copy::SK_ATTRIBUTES).terms(split(copy::SK_TERMS)).details(props.details).variant(DescriptionListVariant::Rows)
+  kpi_strip().label(copy::SK_STOCK).items(split(copy::SK_NAMES)).values(props.values).variant(KpiStripVariant::Ink)
+  sparkline().label(copy::SK_TREND).values(props.trend).unit(copy::SK_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { SkuDetailVariant::Line => SparklineVariant::Line, SkuDetailVariant::Bars => SparklineVariant::Bars }))
+'''
+probe = 'sku_detail().name("OAK LAMP").sku("LP-1").details(vec!["4006381".into(), "M".into(), "2.1 KG".into(), "NORDHUS".into()]).values(vec!["40".into(), "12".into(), "28".into()])'
+checks = ["shows text:NORDHUS", "shows text:28"]
+demo = '''
+<SkuDetail name={sample.products[0]} sku={sample.skus[0]} photo={sample.photos[0]} details={sample.sku_details} values={sample.sku_values} trend={sample.stock_trend} />
+<SkuDetail name={sample.products[1]} sku={sample.skus[1]} photo={sample.photos[1]} details={sample.sku_details} values={sample.sku_values} trend={sample.stock_trend} variant="bars" />
+'''
+
+[[component]]
+number = "0743"
+name = "LotBatchTable"
+doc = "stock by lot: each SKU's lots folded under it with quantity, made and expiry dates; lots on hold counted on a badge."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each row: SKU or lot, quantity, made, expires.",
+  "depths: Vec<u32> # 0 for a SKU, 1 for its lots.",
+  "held: u32 # Lots on hold.",
+  "variant: LotBatchTableVariant # A table or outline.",
+]
+variants = ["Table # A table.", "Outline # An outline."]
+events = ["Open(u32) row # A row was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let hold = move || SharedString::from(copy::LB_HELD.replace("{n}", &props.held.get().to_string()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  badge().label(Prop::bind(hold)).announce(Prop::bind(hold)).variant(Prop::bind(move || if props.held.get() > 0 { BadgeVariant::Accent } else { BadgeVariant::Outline }))
+  tree_table().label(copy::LB_LABEL).columns(split(copy::LB_COLUMNS)).rows(props.rows).depths(props.depths)
+    .variant(Prop::bind(move || match props.variant.get() { LotBatchTableVariant::Table => TreeTableVariant::Table, LotBatchTableVariant::Outline => TreeTableVariant::Outline }))
+    .on_select(move |i: &u32| cx.emit(LotBatchTableEvent::Open(*i)))
+'''
+probe = 'lot_batch_table().rows(vec![vec!["LP-1".into(), "40".into(), "".into(), "".into()], vec!["LOT 2611".into(), "40".into(), "NOV 2".into(), "MAY 2".into()]]).depths(vec![0, 1]).held(1).on_open(move |i: &u32| said.set(format!("open {i}").into()))'
+checks = ["press text:LP-1", "shows text:said:open 0"]
+demo = '''
+<LotBatchTable rows={sample.lot_rows} depths={[0, 1, 1, 0, 1]} held={1} />
+<LotBatchTable rows={sample.lot_rows} depths={[0, 1, 1, 0, 1]} held={0} variant="outline" />
+'''
+
+[[component]]
+number = "0744"
+name = "SerialNumberList"
+doc = "serial numbers captured for a line: each scan a chip, the count against what is due on cells, a repeated serial refused with a note."
+props = [
+  "serials: Vec<SharedString> # The serials captured.",
+  "expected: u32 # How many are due.",
+  "variant: SerialNumberListVariant # Outlined or ink chips.",
+]
+variants = ["Outline # Outlined chips.", "Ink # Ink chips."]
+events = ["Change(Vec<String>) serials # The serials changed."]
+body = '''
+let list = signal(Vec::<SharedString>::new());
+effect(move || list.set(props.serials.get()));
+let repeat = signal(String::new());
+let note = dynamic(move || if repeat.with(|r| r.is_empty()) { stack().into_element() } else {
+    callout().title(copy::SR_REPEAT).body(repeat.get()).variant(CalloutVariant::Warning).into_element() });
+let report = move || cx.emit(SerialNumberListEvent::Change(list.with(|l| l.iter().map(|s| s.to_string()).collect())));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    counter().label(copy::SR_COUNT).value(Prop::bind(move || list.with(|l| l.len()) as u32)).places(3).variant(CounterVariant::Cells)
+    text().text(Prop::bind(move || SharedString::from(copy::SR_DUE.replace("{n}", &props.expected.get().to_string())))).variant(TextVariant::Muted)
+  tag_input().label(copy::SR_LABEL).tags(Prop::bind(move || list.get())).add(copy::SR_ADD).placeholder(copy::SR_PLACEHOLDER).remove(copy::SR_REMOVE)
+    .variant(Prop::bind(move || match props.variant.get() { SerialNumberListVariant::Outline => TagInputVariant::Outline, SerialNumberListVariant::Ink => TagInputVariant::Ink }))
+    .on_add(move |s: &String| { let s = s.trim().to_string(); if list.with(|l| l.iter().any(|x| x.as_ref() == s)) { repeat.set(s) } else { repeat.set(String::new()); list.update(|l| l.push(s.into())); report() } })
+    .on_remove(move |i: &u32| { list.update(|l| if (*i as usize) < l.len() { l.remove(*i as usize); }); report() })
+  note
+'''
+probe = 'serial_number_list().serials(vec!["SN-0042".into()]).expected(3)'
+checks = ["shows text:SN-0042"]
+demo = '''
+<SerialNumberList serials={sample.serials} expected={6} />
+<SerialNumberList serials={sample.serials} expected={4} variant="ink" />
+'''
+
+[[component]]
+number = "0745"
+name = "ExpiryTracker"
+doc = "stock nearing its expiry: units expiring per week as bars over a window picked on a segment, and the lots inside the window listed with their dates."
+props = [
+  "weeks: Vec<SharedString> # The weeks ahead.",
+  "units: Vec<f64> # Units expiring each week.",
+  "lots: Vec<SharedString> # The lots, soonest first.",
+  "dates: Vec<SharedString> # Each lot's expiry.",
+  "within: Vec<u32> # Each lot's week, from 0.",
+  "variant: ExpiryTrackerVariant # Grouped or histogram bars.",
+]
+variants = ["Grouped # Grouped bars.", "Histogram # A histogram."]
+events = ["Select(u32) lot # A lot was picked."]
+body = '''
+let span = signal(1u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let weeks = move || (span.get() + 1) * 4;
+let shown = move || props.within.with(|w| (0..props.lots.with(|l| l.len())).filter(|&i| w.get(i).copied().unwrap_or(u32::MAX) < weeks()).collect::<Vec<_>>());
+let pick = move |all: Vec<SharedString>| shown().into_iter().map(|i| all.get(i).cloned().unwrap_or_default()).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::EX_WINDOW).items(split(copy::EX_WINDOWS)).value(Prop::bind(move || span.get())).on_change(move |i: &u32| span.set(*i))
+  bar_chart().label(copy::EX_CHART).series(split(copy::EX_SERIES)).unit(copy::EX_UNIT)
+    .categories(Prop::bind(move || props.weeks.get().into_iter().take(weeks() as usize).collect::<Vec<_>>()))
+    .values(Prop::bind(move || vec![props.units.get().into_iter().take(weeks() as usize).collect::<Vec<_>>()]))
+    .variant(Prop::bind(move || match props.variant.get() { ExpiryTrackerVariant::Grouped => BarChartVariant::Grouped, ExpiryTrackerVariant::Histogram => BarChartVariant::Histogram }))
+  list().label(copy::EX_LOTS).items(Prop::bind(move || pick(props.lots.get()))).descriptions(Prop::bind(move || pick(props.dates.get()))).empty(copy::EX_NONE).variant(ListVariant::Rows)
+    .on_select(move |i: &u32| if let Some(&at) = shown().get(*i as usize) { cx.emit(ExpiryTrackerEvent::Select(at as u32)) })
+'''
+probe = 'expiry_tracker().weeks(vec!["W1".into()]).units(vec![12.0]).lots(vec!["LOT 2611".into(), "LOT 2702".into()]).dates(vec!["DEC 14".into(), "MAR 3".into()]).within(vec![1, 10])'
+checks = ["shows text:LOT 2611", "hides text:LOT 2702", "press text:@^EX_WINDOWS#2", "shows text:LOT 2702"]
+demo = '''
+<ExpiryTracker weeks={sample.weeks} units={sample.expiring_units} lots={sample.expiry_lots} dates={sample.expiry_dates} within={[0, 1, 3, 6, 9, 11]} />
+<ExpiryTracker weeks={sample.weeks} units={sample.expiring_units} lots={sample.expiry_lots} dates={sample.expiry_dates} within={[0, 1, 3, 6, 9, 11]} variant="histogram" />
+'''
+
+[[component]]
+number = "0746"
+name = "ReorderPointCard"
+doc = "when to reorder a SKU: stock on hand with its trend, a gauge with the reorder point marked against the maximum, the planning figures, and a reorder key that lights below the point."
+props = [
+  "sku: SharedString # The SKU.",
+  "stock: f64 # Units on hand.",
+  "point: f64 # The reorder point.",
+  "most: f64 # The most it should hold.",
+  "details: Vec<SharedString> # Lead time, daily use and order quantity.",
+  "trend: Vec<f32> # On hand for recent days.",
+  "variant: ReorderPointCardVariant # An arc or meter gauge.",
+]
+variants = ["Arc # An arc gauge.", "Meter # A meter gauge."]
+events = ["Reorder # A reorder was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let low = move || props.stock.get() <= props.point.get();
+'''
+tree = '''
+card().title(props.sku).meta(Prop::bind(move || SharedString::from(copy::RP_POINT.replace("{n}", &format!("{:.0}", props.point.get()))))).variant(CardVariant::Outline)
+  stack().variant(StackVariant::Fold)
+    stat_card().label(copy::RP_ON_HAND).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.stock.get())))).up(copy::RP_UP).down(copy::RP_DOWN).trend(props.trend).variant(StatCardVariant::Plate)
+    gauge_chart().label(copy::RP_GAUGE).value(props.stock).max(props.most).unit(copy::RP_UNIT).marks(split(copy::RP_MARKS))
+      .variant(Prop::bind(move || match props.variant.get() { ReorderPointCardVariant::Arc => GaugeChartVariant::Arc, ReorderPointCardVariant::Meter => GaugeChartVariant::Meter }))
+  description_list().title(copy::RP_PLAN).terms(split(copy::RP_TERMS)).details(props.details).variant(DescriptionListVariant::Cells)
+  button().label(copy::RP_REORDER).variant(Prop::bind(move || if low() { ButtonVariant::Primary } else { ButtonVariant::Outline })).on_press(move || cx.emit(ReorderPointCardEvent::Reorder))
+'''
+probe = 'reorder_point_card().sku("LP-1").stock(8.0).point(10.0).most(60.0).on_reorder(move || said.set("reorder".into()))'
+checks = ["press text:@^RP_REORDER", "shows text:said:reorder"]
+demo = '''
+<ReorderPointCard sku={sample.skus[0]} stock={8} point={10} most={60} details={sample.reorder_details} trend={sample.stock_trend} />
+<ReorderPointCard sku={sample.skus[1]} stock={34} point={10} most={60} details={sample.reorder_details} trend={sample.stock_trend} variant="meter" />
+'''
+
+[[component]]
+number = "0747"
+name = "ReplenishmentSuggest"
+doc = "suggested restocks, each with its supplier and a quantity that can be changed before ordering; lines set to zero drop out, the order's cost totalled and placed with one key."
+props = [
+  "skus: Vec<SharedString> # The SKUs to restock.",
+  "suppliers: Vec<SharedString> # Each one's supplier and lead time.",
+  "quantities: Vec<f64> # The quantity suggested for each.",
+  "costs: Vec<f64> # Each one's unit cost.",
+  "currency: SharedString # The currency code.",
+  "variant: ReplenishmentSuggestVariant # Stepper or spin quantities.",
+]
+variants = ["Stepper # Stepper quantities.", "Spin # Spin quantities."]
+events = ["Order(Vec<f64>) quantities # The order was placed, one quantity per SKU."]
+body = """
+let qty = signal(Vec::<f64>::new());
+effect(move || qty.set(props.quantities.get()));
+let at = move |i: usize| qty.with(|q| q.get(i).copied().unwrap_or_default());
+let total = move || props.costs.with(|c| c.iter().enumerate().map(|(i, x)| x * at(i)).sum::<f64>());
+let lines = dynamic(move || stack().variant(StackVariant::Column).children(props.skus.get().into_iter().enumerate().map(|(i, sku)|
+    number_field().label(sku).hint(props.suppliers.with(|s| s.get(i).cloned().unwrap_or_default())).value(at(i)).range(NumberRange::new(0.0, 99999.0, 1.0))
+        .variant(match props.variant.get() { ReplenishmentSuggestVariant::Stepper => NumberFieldVariant::Stepper, ReplenishmentSuggestVariant::Spin => NumberFieldVariant::Spin })
+        .on_change(move |x: &f64| qty.update(|q| { if q.len() <= i { q.resize(i + 1, 0.0) } q[i] = *x }))
+)).into_element());
+"""
+tree = """
+panel().title(copy::RS_TITLE).variant(PanelVariant::Ruled)
+  lines
+  number_display().label(copy::RS_TOTAL).value(Prop::bind(total)).decimals(2).unit(props.currency).size(Size::Large)
+  button().label(copy::RS_ORDER).variant(ButtonVariant::Primary).disabled(Prop::bind(move || total() == 0.0)).on_press(move || cx.emit(ReplenishmentSuggestEvent::Order(qty.get())))
+"""
+probe = 'replenishment_suggest().skus(vec!["LP-1".into(), "RG-2".into()]).quantities(vec![2.0, 1.0]).costs(vec![50.0, 50.5]).currency("EUR").on_order(move |v: &Vec<f64>| said.set(format!("order {}", v.iter().sum::<f64>()).into()))'
+checks = ["shows label:@RS_TOTAL 150.50 EUR", "press text:@^RS_ORDER", "shows text:said:order 3"]
+demo = """
+<ReplenishmentSuggest skus={sample.skus} suppliers={sample.restock_lines} quantities={[24, 6, 40, 12]} costs={[17.2, 16.1, 32, 3.7]} currency="EUR" />
+<ReplenishmentSuggest skus={sample.skus} suppliers={sample.restock_lines} quantities={[24, 6, 40, 12]} costs={[17.2, 16.1, 32, 3.7]} currency="EUR" variant="spin" />
+"""
+
+[[component]]
+number = "0748"
+name = "StockTransferForm"
+doc = "moving stock between warehouses: from and to picked on menus, the SKU, the quantity and the ship date; the same warehouse twice is refused before it goes."
+props = [
+  "warehouses: Vec<SharedString> # The warehouses.",
+  "variant: StockTransferFormVariant # A sheet or bare form.",
+]
+variants = ["Sheet # A sheet.", "Bare # A bare form."]
+events = ["Transfer(u32, u32, String, f64) from, to, sku, quantity # The transfer was sent."]
+body = '''
+let from = signal(0u32);
+let to = signal(1u32);
+let sku = signal(String::new());
+let qty = signal(1.0f64);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let same = move || from.get() == to.get();
+let refusal = dynamic(move || if same() { callout().title(copy::TF_SAME).body(copy::TF_SAME_BODY).variant(CalloutVariant::Warning).into_element() } else { stack().into_element() });
+'''
+tree = '''
+form().title(copy::TF_TITLE).submit(copy::TF_SEND).invalid(Prop::bind(same))
+  .variant(Prop::bind(move || match props.variant.get() { StockTransferFormVariant::Sheet => FormVariant::Sheet, StockTransferFormVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || if !same() { cx.emit(StockTransferFormEvent::Transfer(from.get(), to.get(), sku.get(), qty.get())) })
+  dropdown_menu().label(copy::TF_FROM).trigger(copy::TF_PICK).items(props.warehouses).value(Prop::bind(move || from.get())).checked(copy::TF_CHECKED).on_change(move |i: &u32| from.set(*i))
+  dropdown_menu().label(copy::TF_TO).trigger(copy::TF_PICK).items(props.warehouses).value(Prop::bind(move || to.get())).checked(copy::TF_CHECKED).on_change(move |i: &u32| to.set(*i))
+  refusal
+  text_field().label(copy::TF_SKU).placeholder(copy::TF_SKU_HINT).on_change(move |v: &String| sku.set(v.clone()))
+  number_field().label(copy::TF_QTY).value(Prop::bind(move || qty.get())).range(NumberRange::new(1.0, 99999.0, 1.0)).variant(NumberFieldVariant::Stepper).on_change(move |x: &f64| qty.set(*x))
+  date_picker().label(copy::TF_DATE).keys(split(copy::TF_KEYS)).weekdays(split(copy::TF_WEEKDAYS)).months(split(copy::TF_MONTHS)).variant(DatePickerVariant::Single).size(Size::Small)
+'''
+probe = 'stock_transfer_form().warehouses(vec!["OSLO DC".into(), "BERGEN".into()]).on_transfer(move |e: &StockTransferFormEvent| { let StockTransferFormEvent::Transfer(f, t, _, q) = e; said.set(format!("transfer {f} {t} {q}").into()) })'
+checks = ["press text:@^TF_SEND", "shows text:said:transfer 0 1 1"]
+demo = '''
+<StockTransferForm warehouses={sample.warehouses} />
+<StockTransferForm warehouses={sample.warehouses} variant="bare" />
+'''
+
+[[component]]
+number = "0749"
+name = "InventoryAdjustment"
+doc = "correcting stock by hand: units added or taken off, the reason picked, a note, and the new on-hand shown before it is posted."
+props = [
+  "sku: SharedString # The SKU adjusted.",
+  "stock: f64 # Units on hand now.",
+  "variant: InventoryAdjustmentVariant # Reason rows or cards.",
+]
+variants = ["List # Reason rows.", "Card # Reason cards."]
+events = ["Adjust(f64, u32, String) change, reason, note # The adjustment was posted."]
+body = '''
+let change = signal(0.0f64);
+let reason = signal(0u32);
+let note = signal(String::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(props.sku).meta(Prop::bind(move || SharedString::from(copy::IA_NOW.replace("{n}", &format!("{:.0}", props.stock.get()))))).variant(PanelVariant::Ruled)
+  number_field().label(copy::IA_CHANGE).hint(copy::IA_CHANGE_HINT).value(Prop::bind(move || change.get())).range(NumberRange::new(-99999.0, 99999.0, 1.0)).variant(NumberFieldVariant::Stepper)
+    .on_change(move |x: &f64| change.set(*x))
+  number_display().label(copy::IA_AFTER).value(Prop::bind(move || props.stock.get() + change.get())).decimals(0).unit(copy::IA_UNIT)
+  radio_group().label(copy::IA_REASON).items(split(copy::IA_REASONS)).value(Prop::bind(move || reason.get())).on_change(move |i: &u32| reason.set(*i))
+    .variant(Prop::bind(move || match props.variant.get() { InventoryAdjustmentVariant::List => RadioGroupVariant::List, InventoryAdjustmentVariant::Card => RadioGroupVariant::Card }))
+  text_area().label(copy::IA_NOTE).placeholder(copy::IA_NOTE_HINT).max(300).variant(TextAreaVariant::Fixed).on_change(move |v: &String| note.set(v.clone()))
+  button().label(copy::IA_POST).variant(ButtonVariant::Primary).disabled(Prop::bind(move || change.get() == 0.0))
+    .on_press(move || cx.emit(InventoryAdjustmentEvent::Adjust(change.get(), reason.get(), note.get())))
+'''
+probe = 'inventory_adjustment().sku("LP-1").stock(40.0)'
+checks = ["shows label:@IA_AFTER 40 @IA_UNIT"]
+demo = '''
+<InventoryAdjustment sku={sample.skus[0]} stock={40} />
+<InventoryAdjustment sku={sample.skus[1]} stock={12} variant="card" />
+'''
+
+[[component]]
+number = "0750"
+name = "AbcAnalysisChart"
+doc = "SKUs ranked A, B and C: each class's share of stock value as a pie, how many SKUs fall in each as bars, and the cut-offs as readings."
+props = [
+  "value: Vec<f64> # Stock value in A, B and C.",
+  "counts: Vec<f64> # SKUs in A, B and C.",
+  "cuts: Vec<SharedString> # The value share each class stops at.",
+  "currency: SharedString # The currency code.",
+  "variant: AbcAnalysisChartVariant # A pie or donut.",
+]
+variants = ["Pie # A pie.", "Donut # A donut."]
+events = []
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::AB_CUTS).items(split(copy::AB_CLASSES)).values(props.cuts).variant(KpiStripVariant::Strip)
+  stack().variant(StackVariant::Fold)
+    pie_chart().label(copy::AB_VALUE).slices(split(copy::AB_CLASSES)).values(props.value).unit(props.currency).total(copy::AB_TOTAL)
+      .variant(Prop::bind(move || match props.variant.get() { AbcAnalysisChartVariant::Pie => PieChartVariant::Pie, AbcAnalysisChartVariant::Donut => PieChartVariant::Donut }))
+    bar_chart().label(copy::AB_COUNT).series(split(copy::AB_SERIES)).categories(split(copy::AB_CLASSES)).values(Prop::bind(move || vec![props.counts.get()])).unit(copy::AB_UNIT).variant(BarChartVariant::Grouped)
+'''
+probe = 'abc_analysis_chart().value(vec![80.0, 15.0, 5.0]).counts(vec![20.0, 30.0, 50.0]).cuts(vec!["80%".into(), "95%".into(), "100%".into()]).currency("EUR")'
+checks = ["shows text:95%"]
+demo = '''
+<AbcAnalysisChart value={[812000, 151000, 49000]} counts={[124, 310, 1022]} cuts={sample.abc_cuts} currency="EUR" />
+<AbcAnalysisChart value={[812000, 151000, 49000]} counts={[124, 310, 1022]} cuts={sample.abc_cuts} currency="EUR" variant="donut" />
+'''
+
+[[component]]
+number = "0751"
+name = "StockAgingChart"
+doc = "how long stock has sat: each warehouse's units split into age bands as bars, with the units past ninety days as a number."
+props = [
+  "warehouses: Vec<SharedString> # The warehouses.",
+  "bands: Vec<Vec<f64>> # Units per age band, one row per band, one value per warehouse.",
+  "variant: StockAgingChartVariant # Stacked or grouped bars.",
+]
+variants = ["Stacked # Stacked bars.", "Grouped # Grouped bars."]
+events = []
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let old = move || props.bands.with(|b| b.last().map(|r| r.iter().sum::<f64>()).unwrap_or_default());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  number_display().label(copy::AG_OLD).value(Prop::bind(old)).decimals(0).unit(copy::AG_UNIT).size(Size::Large)
+  bar_chart().label(copy::AG_CHART).series(split(copy::AG_BANDS)).values(props.bands).categories(props.warehouses).unit(copy::AG_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { StockAgingChartVariant::Stacked => BarChartVariant::Stacked, StockAgingChartVariant::Grouped => BarChartVariant::Grouped }))
+'''
+probe = 'stock_aging_chart().warehouses(vec!["OSLO DC".into()]).bands(vec![vec![100.0], vec![40.0], vec![20.0], vec![12.0]])'
+checks = ["shows label:@AG_OLD 12 @AG_UNIT"]
+demo = '''
+<StockAgingChart warehouses={sample.warehouses} bands={sample.age_bands} />
+<StockAgingChart warehouses={sample.warehouses} bands={sample.age_bands} variant="grouped" />
+'''
+
+[[component]]
+number = "0752"
+name = "SafetyStockConfig"
+doc = "setting safety stock: the service level on a slider, lead time and demand spread in fields, the safety stock and reorder point worked out as they move, saved with a key."
+props = [
+  "level: f64 # The service level to start with, 50 to 99.9.",
+  "lead: f64 # Lead time in days.",
+  "daily: f64 # Average daily demand.",
+  "spread: f64 # Daily demand's standard deviation.",
+  "variant: SafetyStockConfigVariant # A bar or stepped slider.",
+]
+variants = ["Bar # A bar slider.", "Steps # A stepped slider."]
+events = ["Save(f64, f64) level, safety # The settings were saved."]
+body = '''
+let level = signal(95.0f64);
+let lead = signal(7.0f64);
+let spread = signal(4.0f64);
+effect(move || { level.set(props.level.get()); lead.set(props.lead.get()); spread.set(props.spread.get()); });
+let z = move || { let p = (level.get() / 100.0).clamp(0.5, 0.999); let t = (-2.0 * (1.0 - p).ln()).sqrt(); t - (2.515517 + 0.802853 * t + 0.010328 * t * t) / (1.0 + 1.432788 * t + 0.189269 * t * t + 0.001308 * t * t * t) };
+let safety = move || (z() * spread.get() * lead.get().sqrt()).max(0.0);
+'''
+tree = '''
+panel().title(copy::SS_TITLE).variant(PanelVariant::Ruled)
+  slider().label(copy::SS_LEVEL).value(Prop::bind(move || vec![level.get()])).range(NumberRange::new(50.0, 99.9, 0.1)).format(copy::SS_PERCENT)
+    .variant(Prop::bind(move || match props.variant.get() { SafetyStockConfigVariant::Bar => SliderVariant::Bar, SafetyStockConfigVariant::Steps => SliderVariant::Steps }))
+    .on_change(move |v: &Vec<f64>| if let Some(x) = v.first() { level.set(*x) })
+  stack().variant(StackVariant::Fold)
+    number_field().label(copy::SS_LEAD).value(Prop::bind(move || lead.get())).range(NumberRange::new(1.0, 180.0, 1.0)).variant(NumberFieldVariant::Stepper).on_change(move |x: &f64| lead.set(*x))
+    number_field().label(copy::SS_SPREAD).value(Prop::bind(move || spread.get())).range(NumberRange::new(0.0, 9999.0, 0.5)).variant(NumberFieldVariant::Spin).on_change(move |x: &f64| spread.set(*x))
+  stack().variant(StackVariant::Fold)
+    number_display().label(copy::SS_SAFETY).value(Prop::bind(safety)).decimals(0).unit(copy::SS_UNIT)
+    number_display().label(copy::SS_POINT).value(Prop::bind(move || props.daily.get() * lead.get() + safety())).decimals(0).unit(copy::SS_UNIT)
+  button().label(copy::SS_SAVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(SafetyStockConfigEvent::Save(level.get(), safety().round())))
+'''
+probe = 'safety_stock_config().level(95.0).lead(9.0).daily(10.0).spread(4.0)'
+checks = ["shows label:@SS_SAFETY 20 @SS_UNIT", "shows label:@SS_POINT 110 @SS_UNIT"]
+demo = '''
+<SafetyStockConfig level={95} lead={9} daily={10} spread={4} />
+<SafetyStockConfig level={99} lead={14} daily={22} spread={6} variant="steps" />
+'''
+
+[[component]]
+number = "0753"
+name = "DemandForecastChart"
+doc = "past demand and the forecast ahead as traces over the weeks, the horizon picked on a segment, with the forecast's error and bias as readings."
+props = [
+  "ticks: Vec<SharedString> # The weeks, past then ahead.",
+  "actual: Vec<f64> # Units sold each past week.",
+  "forecast: Vec<f64> # Units forecast each week.",
+  "values: Vec<SharedString> # Error, bias and next week's forecast.",
+  "variant: DemandForecastChartVariant # Lines or areas.",
+]
+variants = ["Line # Lines.", "Area # Areas."]
+events = []
+body = '''
+let horizon = signal(1u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let ahead = move || props.forecast.with(|f| f.len()).saturating_sub(props.actual.with(|a| a.len()));
+let keep = move || props.actual.with(|a| a.len()) + ahead().min(((horizon.get() + 1) * 4) as usize);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::DF_READINGS).items(split(copy::DF_NAMES)).values(props.values).variant(KpiStripVariant::Ink)
+  segmented_control().label(copy::DF_HORIZON).items(split(copy::DF_HORIZONS)).value(Prop::bind(move || horizon.get())).size(Size::Small).on_change(move |i: &u32| horizon.set(*i))
+  line_chart().label(copy::DF_CHART).series(split(copy::DF_SERIES)).unit(copy::DF_UNIT)
+    .ticks(Prop::bind(move || props.ticks.get().into_iter().take(keep()).collect::<Vec<_>>()))
+    .values(Prop::bind(move || vec![props.actual.get(), props.forecast.get().into_iter().take(keep()).collect::<Vec<_>>()]))
+    .variant(Prop::bind(move || match props.variant.get() { DemandForecastChartVariant::Line => LineChartVariant::Line, DemandForecastChartVariant::Area => LineChartVariant::Area }))
+'''
+probe = 'demand_forecast_chart().ticks(vec!["W1".into(), "W2".into()]).actual(vec![40.0]).forecast(vec![38.0, 44.0]).values(vec!["8.2%".into(), "-1.4%".into(), "44".into()])'
+checks = ["shows text:8.2%"]
+demo = '''
+<DemandForecastChart ticks={sample.forecast_weeks} actual={sample.actual_demand} forecast={sample.forecast_demand} values={sample.forecast_values} />
+<DemandForecastChart ticks={sample.forecast_weeks} actual={sample.actual_demand} forecast={sample.forecast_demand} values={sample.forecast_values} variant="area" />
+'''
+
+[[component]]
+number = "0754"
+name = "MultiWarehouseStock"
+doc = "one SKU list across every warehouse as a cross table with totals; a cell picked names its SKU and warehouse below."
+props = [
+  "skus: Vec<SharedString> # The SKUs, down the side.",
+  "warehouses: Vec<SharedString> # The warehouses, across the top.",
+  "units: Vec<Vec<f64>> # Units per SKU per warehouse.",
+  "variant: MultiWarehouseStockVariant # Heat or plain cells.",
+]
+variants = ["Heat # Heat cells.", "Plain # Plain cells."]
+events = ["Select(u32) cell # A cell was picked, SKU by SKU."]
+body = '''
+let picked = signal(None::<u32>);
+let named = dynamic(move || match picked.get() {
+    Some(i) => { let per = props.warehouses.with(|w| w.len()).max(1); let (r, c) = (i as usize / per, i as usize % per);
+        text().text(SharedString::from(copy::MW_CELL.replace("{sku}", &props.skus.with(|s| s.get(r).cloned().unwrap_or_default())).replace("{warehouse}", &props.warehouses.with(|w| w.get(c).cloned().unwrap_or_default()))))
+            .variant(TextVariant::Card).into_element() }
+    None => text().text(copy::MW_HINT).variant(TextVariant::Muted).into_element(),
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  pivot_table().label(copy::MW_LABEL).row_field(copy::MW_SKU).column_field(copy::MW_WAREHOUSE).rows(props.skus).columns(props.warehouses).values(props.units).total(copy::MW_TOTAL)
+    .variant(Prop::bind(move || match props.variant.get() { MultiWarehouseStockVariant::Heat => PivotTableVariant::Heat, MultiWarehouseStockVariant::Plain => PivotTableVariant::Plain }))
+    .on_select(move |i: &u32| { picked.set(Some(*i)); cx.emit(MultiWarehouseStockEvent::Select(*i)) })
+  named
+'''
+probe = 'multi_warehouse_stock().skus(vec!["LP-1".into()]).warehouses(vec!["OSLO".into(), "BERGEN".into()]).units(vec![vec![30.0, 10.0]])'
+checks = ["shows text:BERGEN", "shows text:@MW_HINT"]
+demo = '''
+<MultiWarehouseStock skus={sample.skus} warehouses={sample.warehouses} units={sample.warehouse_units} />
+<MultiWarehouseStock skus={sample.skus} warehouses={sample.warehouses} units={sample.warehouse_units} variant="plain" />
+'''
+
+[[component]]
+number = "0755"
+name = "StockMovementLog"
+doc = "every movement of stock in time order: receipts, picks and adjustments counted as readings above, who did what below, filtered by kind, with earlier entries loaded on request."
+props = [
+  "actors: Vec<SharedString> # Who moved it.",
+  "actions: Vec<SharedString> # What moved, from where to where.",
+  "kinds: Vec<SharedString> # Each entry's kind, one of the filter words after the first.",
+  "times: Vec<SharedString> # When.",
+  "variant: StockMovementLogVariant # A ledger or lines.",
+]
+variants = ["Ledger # A ledger.", "Lines # Lines."]
+events = ["Filter(u32) kind # The filter changed.", "Earlier # Earlier entries were asked for."]
+body = """
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let kinds = move || split(copy::ML_WORDS).into_iter().skip(1).take(3).collect::<Vec<_>>();
+let counts = move || props.kinds.with(|k| kinds().into_iter().map(|w| SharedString::from(k.iter().filter(|x| **x == w).count().to_string())).collect::<Vec<_>>());
+"""
+tree = """
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::ML_COUNTS).items(Prop::bind(kinds)).values(Prop::bind(counts)).variant(KpiStripVariant::Ink)
+  activity_log().label(copy::ML_LABEL).actors(props.actors).actions(props.actions).kinds(props.kinds).times(props.times).labels(split(copy::ML_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { StockMovementLogVariant::Ledger => ActivityLogVariant::Ledger, StockMovementLogVariant::Lines => ActivityLogVariant::Lines }))
+    .on_filter(move |i: &u32| cx.emit(StockMovementLogEvent::Filter(*i)))
+    .on_earlier(move || cx.emit(StockMovementLogEvent::Earlier))
+"""
+probe = 'stock_movement_log().actors(vec!["ANA".into()]).actions(vec!["LP-1 × 4 DOCK 2 → A-01".into()]).kinds(vec!["x".into()]).times(vec!["09:10".into()])'
+checks = ["shows text:LP-1 × 4 DOCK 2 → A-01"]
+demo = """
+<StockMovementLog actors={sample.movement_actors} actions={sample.movement_actions} kinds={sample.movement_kinds} times={sample.movement_times} />
+<StockMovementLog actors={sample.movement_actors} actions={sample.movement_actions} kinds={sample.movement_kinds} times={sample.movement_times} variant="lines" />
+"""
+
+[[component]]
+number = "0756"
+name = "KitAssembly"
+doc = "building kits from parts: each part with how many a kit needs and how many are on hand, the most kits the parts allow, and how many to build."
+props = [
+  "kit: SharedString # The kit.",
+  "parts: Vec<SharedString> # The parts.",
+  "need: Vec<f64> # How many of each part one kit takes.",
+  "have: Vec<f64> # How many of each part are on hand.",
+  "variant: KitAssemblyVariant # A spin or stepper count.",
+]
+variants = ["Spin # A spin field.", "Stepper # A stepper."]
+events = ["Build(f64) kits # Building was asked for."]
+body = '''
+let build = signal(1.0f64);
+let most = move || props.need.with(|n| props.have.with(|h| n.iter().enumerate().filter(|(_, x)| **x > 0.0).map(|(i, x)| (h.get(i).copied().unwrap_or_default() / x).floor()).fold(f64::INFINITY, f64::min)));
+let most = move || { let m = most(); if m.is_finite() { m } else { 0.0 } };
+let lines = move || props.need.with(|n| props.have.with(|h| n.iter().enumerate().map(|(i, x)| SharedString::from(copy::KA_LINE.replace("{need}", &format!("{x:.0}")).replace("{have}", &format!("{:.0}", h.get(i).copied().unwrap_or_default())))).collect::<Vec<_>>()));
+'''
+tree = '''
+panel().title(props.kit).variant(PanelVariant::Ruled)
+  list().label(copy::KA_PARTS).items(props.parts).descriptions(Prop::bind(lines)).empty(copy::KA_EMPTY).variant(ListVariant::Rows)
+  number_display().label(copy::KA_MOST).value(Prop::bind(most)).decimals(0).unit(copy::KA_UNIT)
+  number_field().label(copy::KA_BUILD).value(Prop::bind(move || build.get())).range(NumberRange::new(1.0, 9999.0, 1.0))
+    .variant(Prop::bind(move || match props.variant.get() { KitAssemblyVariant::Spin => NumberFieldVariant::Spin, KitAssemblyVariant::Stepper => NumberFieldVariant::Stepper }))
+    .on_change(move |x: &f64| build.set(*x))
+  button().label(copy::KA_GO).variant(ButtonVariant::Primary).disabled(Prop::bind(move || build.get() > most())).on_press(move || cx.emit(KitAssemblyEvent::Build(build.get())))
+'''
+probe = 'kit_assembly().kit("DESK SET").parts(vec!["LAMP".into(), "MAT".into()]).need(vec![1.0, 2.0]).have(vec![9.0, 10.0]).on_build(move |n: &f64| said.set(format!("build {n}").into()))'
+checks = ["shows label:@KA_MOST 5 @KA_UNIT", "press text:@^KA_GO", "shows text:said:build 1"]
+demo = '''
+<KitAssembly kit={sample.kit} parts={sample.kit_parts} need={[1, 2, 4]} have={[18, 30, 52]} />
+<KitAssembly kit={sample.kit} parts={sample.kit_parts} need={[1, 2, 4]} have={[18, 30, 52]} variant="stepper" />
+'''
+
+[[component]]
+number = "0757"
+name = "UomConverter"
+doc = "a quantity turned from one unit of measure to another, each unit's size in base units listed below."
+props = [
+  "units: Vec<SharedString> # The units of measure.",
+  "sizes: Vec<f64> # How many base units each holds.",
+  "variant: UomConverterVariant # Field or quiet menus.",
+]
+variants = ["Field # Field menus.", "Quiet # Quiet menus."]
+events = ["Change(f64) result # The result changed."]
+body = '''
+let qty = signal(1.0f64);
+let from = signal(1u32);
+let to = signal(0u32);
+let size = move |i: u32| props.sizes.with(|s| s.get(i as usize).copied().unwrap_or(1.0));
+let result = move || qty.get() * size(from.get()) / size(to.get()).max(f64::MIN_POSITIVE);
+let look = move || match props.variant.get() { UomConverterVariant::Field => DropdownMenuVariant::Field, UomConverterVariant::Quiet => DropdownMenuVariant::Quiet };
+'''
+tree = '''
+panel().title(copy::UC_TITLE).variant(PanelVariant::Inset)
+  number_field().label(copy::UC_QTY).value(Prop::bind(move || qty.get())).range(NumberRange::new(0.0, 999999.0, 1.0)).on_change(move |x: &f64| { qty.set(*x); cx.emit(UomConverterEvent::Change(result())) })
+  stack().variant(StackVariant::Fold)
+    dropdown_menu().label(copy::UC_FROM).trigger(copy::UC_PICK).items(props.units).value(Prop::bind(move || from.get())).checked(copy::UC_CHECKED).variant(Prop::bind(look))
+      .on_change(move |i: &u32| { from.set(*i); cx.emit(UomConverterEvent::Change(result())) })
+    dropdown_menu().label(copy::UC_TO).trigger(copy::UC_PICK).items(props.units).value(Prop::bind(move || to.get())).checked(copy::UC_CHECKED).variant(Prop::bind(look))
+      .on_change(move |i: &u32| { to.set(*i); cx.emit(UomConverterEvent::Change(result())) })
+  number_display().label(copy::UC_RESULT).value(Prop::bind(result)).decimals(2).unit(Prop::bind(move || props.units.with(|u| u.get(to.get() as usize).cloned().unwrap_or_default()))).size(Size::Large)
+  description_list().title(copy::UC_SIZES).terms(props.units).details(Prop::bind(move || props.sizes.get().into_iter().map(|s| SharedString::from(copy::UC_SIZE.replace("{n}", &format!("{s}")))).collect::<Vec<_>>())).variant(DescriptionListVariant::Cells)
+'''
+probe = 'uom_converter().units(vec!["EACH".into(), "CASE".into()]).sizes(vec![1.0, 12.0])'
+checks = ["shows label:@UC_RESULT 12.00 EACH"]
+demo = '''
+<UomConverter units={sample.uoms} sizes={[1, 12, 144, 1728]} />
+<UomConverter units={sample.uoms} sizes={[1, 12, 144, 1728]} variant="quiet" />
+'''
+
+[[component]]
+number = "0758"
+name = "InventoryValuation"
+doc = "what the stock is worth under the costing method picked on a segment: the total big, each category's share as tiles, and the figures by category in a table."
+props = [
+  "categories: Vec<SharedString> # The product categories.",
+  "values: Vec<Vec<f64>> # Each category's value under FIFO, weighted average and standard cost.",
+  "currency: SharedString # The currency code.",
+  "variant: InventoryValuationVariant # Filled or outlined tiles.",
+]
+variants = ["Tiles # Filled tiles.", "Outline # Outlined tiles."]
+events = ["Method(u32) method # The costing method changed."]
+body = '''
+let method = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let now = move || props.values.with(|v| v.iter().map(|r| r.get(method.get() as usize).copied().unwrap_or_default()).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::IV_METHOD).items(split(copy::IV_METHODS)).value(Prop::bind(move || method.get())).on_change(move |i: &u32| { method.set(*i); cx.emit(InventoryValuationEvent::Method(*i)) })
+  number_display().label(copy::IV_TOTAL).value(Prop::bind(move || now().iter().sum::<f64>())).decimals(2).unit(props.currency).size(Size::Large)
+  treemap().label(copy::IV_SHARE).items(props.categories).values(Prop::bind(now)).unit(props.currency)
+    .variant(Prop::bind(move || match props.variant.get() { InventoryValuationVariant::Tiles => TreemapVariant::Tiles, InventoryValuationVariant::Outline => TreemapVariant::Outline }))
+  data_table().label(copy::IV_TABLE).columns(split(copy::IV_COLUMNS)).empty(copy::IV_EMPTY).variant(DataTableVariant::Ledger).size(Size::Small)
+    .rows(Prop::bind(move || props.categories.with(|c| props.values.with(|v| c.iter().enumerate().map(|(i, name)| std::iter::once(name.clone()).chain(v.get(i).cloned().unwrap_or_default().into_iter().map(|x| SharedString::from(format!("{x:.2}")))).collect::<Vec<_>>()).collect::<Vec<_>>()))))
+'''
+probe = 'inventory_valuation().categories(vec!["LIGHTING".into(), "RUGS".into()]).values(vec![vec![100.0, 110.0, 105.0], vec![50.0, 40.0, 60.0]]).currency("EUR")'
+checks = ["shows label:@IV_TOTAL 150.00 EUR", "press text:@^IV_METHODS#2", "shows label:@IV_TOTAL 165.00 EUR"]
+demo = '''
+<InventoryValuation categories={sample.categories} values={sample.valuation} currency="EUR" />
+<InventoryValuation categories={sample.categories} values={sample.valuation} currency="EUR" variant="outline" />
+'''
+
+[[component]]
+number = "0759"
+name = "StocktakeReport"
+doc = "the result of a full count: counted, variance and value adrift as readings, accuracy on a ring, the biggest variances in a table, and approval held to post."
+props = [
+  "values: Vec<SharedString> # Locations counted, units adrift and value adrift.",
+  "accuracy: f64 # Locations counted right, 0 to 100.",
+  "rows: Vec<Vec<SharedString>> # The variances: SKU, system, counted, difference.",
+  "variant: StocktakeReportVariant # A tick or segment ring.",
+]
+variants = ["Ticks # A tick ring.", "Segments # A segment ring."]
+events = ["Open(u32) variance # A variance was opened.", "Approve # The count was approved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::ST_TITLE).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Fold)
+    progress_ring().label(copy::ST_ACCURACY).value(props.accuracy).format(copy::ST_FORMAT).size(Size::Large)
+      .variant(Prop::bind(move || match props.variant.get() { StocktakeReportVariant::Ticks => ProgressRingVariant::Ticks, StocktakeReportVariant::Segments => ProgressRingVariant::Segments }))
+    kpi_strip().label(copy::ST_READINGS).items(split(copy::ST_NAMES)).values(props.values).variant(KpiStripVariant::Strip)
+  data_table().label(copy::ST_VARIANCES).columns(split(copy::ST_COLUMNS)).rows(props.rows).empty(copy::ST_EMPTY).variant(DataTableVariant::Striped).size(Size::Small)
+    .on_select(move |i: &u32| cx.emit(StocktakeReportEvent::Open(*i)))
+  hold_button().label(copy::ST_APPROVE).variant(HoldButtonVariant::Confirm).on_confirm(move || cx.emit(StocktakeReportEvent::Approve))
+'''
+probe = 'stocktake_report().values(vec!["1240".into(), "-36".into(), "-412 EUR".into()]).accuracy(98.2).rows(vec![vec!["LP-1".into(), "40".into(), "36".into(), "-4".into()]]).on_open(move |i: &u32| said.set(format!("open {i}").into()))'
+checks = ["press text:LP-1", "shows text:said:open 0"]
+demo = '''
+<StocktakeReport values={sample.stocktake_values} accuracy={98.2} rows={sample.stocktake_rows} />
+<StocktakeReport values={sample.stocktake_values} accuracy={98.2} rows={sample.stocktake_rows} variant="segments" />
+'''

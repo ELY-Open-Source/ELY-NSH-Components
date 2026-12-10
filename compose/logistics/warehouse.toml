@@ -1,0 +1,657 @@
+# 物流仓储 · 仓储作业 0722–0740
+
+[[component]]
+number = "0722"
+name = "WarehouseFloorMap"
+doc = "the warehouse floor as a heat grid of aisles by bays, each cell as full as its racks; a cell picked names its zone below."
+props = [
+  "aisles: Vec<SharedString> # The aisles, top to bottom.",
+  "bays: Vec<SharedString> # The bays, left to right.",
+  "fill: Vec<Vec<f64>> # Each aisle's bays, how full, 0 to 1.",
+  "variant: WarehouseFloorMapVariant # Cells or dots.",
+]
+variants = ["Cells # Cells.", "Dots # Dots."]
+events = ["Select(u32) cell # A cell was picked, aisle by aisle."]
+body = '''
+let picked = signal(None::<u32>);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let readout = dynamic(move || match picked.get() {
+    Some(i) => {
+        let per = props.bays.with(|b| b.len()).max(1);
+        let (row, col) = (i as usize / per, i as usize % per);
+        let full = props.fill.with(|f| f.get(row).and_then(|r| r.get(col)).copied().unwrap_or_default());
+        mono_readout().label(SharedString::from(copy::WF_CELL.replace("{aisle}", &props.aisles.with(|a| a.get(row).cloned().unwrap_or_default())).replace("{bay}", &props.bays.with(|b| b.get(col).cloned().unwrap_or_default()))))
+            .value(SharedString::from(format!("{:.0}", full * 100.0))).unit(copy::WF_PERCENT).variant(MonoReadoutVariant::Frame).into_element()
+    }
+    None => text().text(copy::WF_HINT).variant(TextVariant::Muted).into_element(),
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heatmap().label(copy::WF_MAP).rows(props.aisles).columns(props.bays).values(props.fill).legend(split(copy::WF_LEGEND))
+    .variant(Prop::bind(move || match props.variant.get() { WarehouseFloorMapVariant::Cells => HeatmapVariant::Cells, WarehouseFloorMapVariant::Dots => HeatmapVariant::Dots }))
+    .on_select(move |i: &u32| { picked.set(Some(*i)); cx.emit(WarehouseFloorMapEvent::Select(*i)) })
+  readout
+'''
+probe = 'warehouse_floor_map().aisles(vec!["AISLE A".into(), "AISLE B".into()]).bays(vec!["01".into(), "02".into()]).fill(vec![vec![0.2, 0.9], vec![0.5, 0.1]])'
+checks = ["shows text:AISLE B", "shows text:@WF_HINT"]
+demo = '''
+<WarehouseFloorMap aisles={sample.aisles} bays={sample.bays} fill={sample.floor_fill} />
+<WarehouseFloorMap aisles={sample.aisles} bays={sample.bays} fill={sample.floor_fill} variant="dots" />
+'''
+
+[[component]]
+number = "0723"
+name = "BinLocationGrid"
+doc = "the bins of one aisle as a grid of keys, the aisle chosen on a strip; a bin pressed latches and shows what it holds."
+props = [
+  "aisles: Vec<SharedString> # The aisles.",
+  "bins: Vec<Vec<SharedString>> # Each aisle's bin codes.",
+  "contents: Vec<Vec<SharedString>> # What each bin holds, aisle by aisle; empty for none.",
+  "variant: BinLocationGridVariant # Ink or accent keys.",
+]
+variants = ["Ink # Ink keys.", "Accent # Accent keys."]
+events = ["Pick(u32, u32) aisle, bin # A bin was picked."]
+body = '''
+let aisle = signal(0u32);
+let bin = signal(None::<u32>);
+let grid = dynamic(move || {
+    let a = aisle.get();
+    let codes = props.bins.with(|b| b.get(a as usize).cloned().unwrap_or_default());
+    stack().variant(StackVariant::Grid).columns(4).children(codes.into_iter().enumerate().map(|(i, code)|
+        toggle_button().label(code).pressed(bin.get() == Some(i as u32)).size(Size::Small)
+            .variant(match props.variant.get() { BinLocationGridVariant::Ink => ToggleButtonVariant::Ink, BinLocationGridVariant::Accent => ToggleButtonVariant::Accent })
+            .on_change(move |_: &bool| { bin.set(Some(i as u32)); cx.emit(BinLocationGridEvent::Pick(a, i as u32)) })
+    )).into_element()
+});
+let held = dynamic(move || match bin.get() {
+    Some(i) => {
+        let what = props.contents.with(|c| c.get(aisle.get() as usize).and_then(|r| r.get(i as usize)).cloned().unwrap_or_default());
+        text().text(if what.is_empty() { SharedString::from(copy::BG_EMPTY) } else { what }).variant(TextVariant::Card).into_element()
+    }
+    None => text().text(copy::BG_HINT).variant(TextVariant::Muted).into_element(),
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_nav().label(copy::BG_AISLES).items(props.aisles).current(Prop::bind(move || aisle.get())).on_change(move |i: &u32| { aisle.set(*i); bin.set(None) })
+  grid
+  held
+'''
+probe = 'bin_location_grid().aisles(vec!["A".into(), "B".into()]).bins(vec![vec!["A-01".into(), "A-02".into()], vec!["B-01".into()]]).contents(vec![vec!["LAMP × 12".into(), "".into()], vec!["".into()]])'
+checks = ["press text:A-01", "shows text:LAMP × 12"]
+demo = '''
+<BinLocationGrid aisles={sample.aisle_codes} bins={sample.bins} contents={sample.bin_contents} />
+<BinLocationGrid aisles={sample.aisle_codes} bins={sample.bins} contents={sample.bin_contents} variant="accent" />
+'''
+
+[[component]]
+number = "0724"
+name = "ReceivingDock"
+doc = "the receiving dock: a lamp per door lit while a truck is at it, and the trucks due as a table; one picked is sent to a free door."
+props = [
+  "doors: Vec<SharedString> # The dock doors.",
+  "busy: Vec<u32> # The doors with a truck at them.",
+  "rows: Vec<Vec<SharedString>> # Each truck due: truck, carrier, due, status.",
+  "variant: ReceivingDockVariant # Signal or accent lamps.",
+]
+variants = ["Signal # Signal lamps.", "Accent # Accent lamps."]
+events = ["Assign(u32) truck # A truck was sent to a door."]
+body = '''
+let picked = signal(None::<u32>);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let lamps = dynamic(move || stack().variant(StackVariant::Fold).children(props.doors.get().into_iter().enumerate().map(|(i, door)|
+    led_indicator().label(door).lit(props.busy.with(|b| b.contains(&(i as u32)))).on(copy::RD_TAKEN).off(copy::RD_FREE).size(Size::Small)
+        .variant(match props.variant.get() { ReceivingDockVariant::Signal => LedIndicatorVariant::Signal, ReceivingDockVariant::Accent => LedIndicatorVariant::Accent })
+)).into_element());
+'''
+tree = '''
+panel().title(copy::RD_TITLE).variant(PanelVariant::Ruled)
+  lamps
+  data_table().label(copy::RD_DUE).columns(split(copy::RD_COLUMNS)).rows(props.rows).empty(copy::RD_EMPTY).variant(DataTableVariant::Outline).size(Size::Small)
+    .on_select(move |i: &u32| picked.set(Some(*i)))
+  button().label(copy::RD_ASSIGN).variant(ButtonVariant::Primary).disabled(Prop::bind(move || picked.get().is_none()))
+    .on_press(move || if let Some(i) = picked.get() { cx.emit(ReceivingDockEvent::Assign(i)) })
+'''
+probe = 'receiving_dock().doors(vec!["D1".into(), "D2".into()]).busy(vec![0]).rows(vec![vec!["TRK-88".into(), "NORDPOST".into(), "10:30".into(), "ON SITE".into()]]).on_assign(move |i: &u32| said.set(format!("assign {i}").into()))'
+checks = ["press text:TRK-88", "press text:@^RD_ASSIGN", "shows text:said:assign 0"]
+demo = '''
+<ReceivingDock doors={sample.doors} busy={[0, 2]} rows={sample.inbound} />
+<ReceivingDock doors={sample.doors} busy={[0, 2]} rows={sample.inbound} variant="accent" />
+'''
+
+[[component]]
+number = "0725"
+name = "AsnCheckIn"
+doc = "checking a delivery against its notice: expected and received per line in an editable sheet, the share received as a bar, the shortfall called out, confirmed with a key."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each line: SKU, product, expected, received.",
+  "variant: AsnCheckInVariant # A grid or a sheet.",
+]
+variants = ["Grid # A grid.", "Sheet # A sheet."]
+events = ["Change(u32, u32, String) row, column, value # A cell was edited.", "Confirm # The delivery was confirmed."]
+body = '''
+let lines = signal(Vec::<Vec<SharedString>>::new());
+effect(move || lines.set(props.rows.get()));
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let num = |c: Option<&SharedString>| c.and_then(|s| s.parse::<f64>().ok()).unwrap_or_default();
+let sums = move || lines.with(|l| l.iter().fold((0.0, 0.0), |(e, r), row| (e + num(row.get(2)), r + num(row.get(3)))));
+let short = dynamic(move || { let (e, r) = sums(); if r >= e { stack().into_element() } else {
+    callout().title(copy::AN_SHORT).body(SharedString::from(copy::AN_SHORT_BODY.replace("{n}", &format!("{:.0}", e - r)))).variant(CalloutVariant::Warning).into_element() } });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  editable_table().label(copy::AN_LABEL).columns(split(copy::AN_COLUMNS)).rows(Prop::bind(move || lines.get())).edit(copy::AN_EDIT).invalid(copy::AN_INVALID)
+    .variant(Prop::bind(move || match props.variant.get() { AsnCheckInVariant::Grid => EditableTableVariant::Grid, AsnCheckInVariant::Sheet => EditableTableVariant::Sheet }))
+    .on_change(move |e: &EditableTableEvent| { let EditableTableEvent::Change(r, c, v) = e; lines.update(|l| if let Some(cell) = l.get_mut(*r as usize).and_then(|row| row.get_mut(*c as usize)) { *cell = v.clone().into() }); cx.emit(AsnCheckInEvent::Change(*r, *c, v.clone())) })
+  progress_bar().label(copy::AN_RECEIVED).value(Prop::bind(move || { let (e, r) = sums(); if e > 0.0 { r / e * 100.0 } else { 0.0 } })).format(copy::AN_FORMAT).variant(ProgressBarVariant::Fill)
+  short
+  button().label(copy::AN_CONFIRM).variant(ButtonVariant::Primary).on_press(move || cx.emit(AsnCheckInEvent::Confirm))
+'''
+probe = 'asn_check_in().rows(vec![vec!["LP-1".into(), "LAMP".into(), "10".into(), "8".into()]]).on_confirm(move || said.set("confirm".into()))'
+checks = ["shows text:@^AN_SHORT", "press text:@^AN_CONFIRM", "shows text:said:confirm"]
+demo = '''
+<AsnCheckIn rows={sample.asn_lines} />
+<AsnCheckIn rows={sample.asn_lines} variant="sheet" />
+'''
+
+[[component]]
+number = "0726"
+name = "PutawayTask"
+doc = "one putaway: what to move and how many from where, the target bin as bars, and a field the bin is scanned into; the right bin unlocks done."
+props = [
+  "sku: SharedString # What to put away.",
+  "quantity: u32 # How many.",
+  "from: SharedString # Where it waits.",
+  "bin: SharedString # The bin it goes to.",
+  "variant: PutawayTaskVariant # Ink or plate bars.",
+]
+variants = ["Ink # Ink bars.", "Plate # Bars on a plate."]
+events = ["Done # The putaway was finished."]
+body = '''
+let scanned = signal(String::new());
+let right = move || scanned.with(|s| s.trim().eq_ignore_ascii_case(&props.bin.get()));
+'''
+tree = '''
+card().title(props.sku).meta(Prop::bind(move || SharedString::from(copy::PW_MOVE.replace("{n}", &props.quantity.get().to_string()).replace("{from}", &props.from.get())))).variant(CardVariant::Rail)
+  barcode().value(props.bin).label(copy::PW_BIN)
+    .variant(Prop::bind(move || match props.variant.get() { PutawayTaskVariant::Ink => BarcodeVariant::Ink, PutawayTaskVariant::Plate => BarcodeVariant::Plate }))
+  text_field().label(copy::PW_SCAN).placeholder(copy::PW_SCAN_HINT).invalid(Prop::bind(move || !scanned.with(|s| s.is_empty()) && !right())).on_change(move |v: &String| scanned.set(v.clone()))
+  button().label(copy::PW_DONE).variant(ButtonVariant::Primary).disabled(Prop::bind(move || !right())).on_press(move || cx.emit(PutawayTaskEvent::Done))
+'''
+probe = 'putaway_task().sku("LAMP-OAK").quantity(12).from("DOCK 2").bin("A-01-03")'
+checks = ["shows text:LAMP-OAK", "shows text:A-01-03"]
+demo = '''
+<PutawayTask sku={sample.skus[0]} quantity={12} from={sample.doors[1]} bin={sample.bins[0][2]} />
+<PutawayTask sku={sample.skus[1]} quantity={4} from={sample.doors[0]} bin={sample.bins[1][0]} variant="plate" />
+'''
+
+[[component]]
+number = "0727"
+name = "PickList"
+doc = "the lines of a pick as ticks, each with its bin and count, how many are picked as a bar, and finished once all are ticked."
+props = [
+  "skus: Vec<SharedString> # What to pick.",
+  "bins: Vec<SharedString> # Where each lies.",
+  "counts: Vec<SharedString> # How many of each.",
+  "variant: PickListVariant # Rows or cards.",
+]
+variants = ["List # Rows.", "Card # Cards."]
+events = ["Change(u32) picked # How many lines are ticked.", "Done # Every line was picked."]
+body = '''
+let picked = signal(Vec::<SharedString>::new());
+let total = move || props.skus.with(|s| s.len());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  progress_bar().label(copy::PL_PROGRESS).value(Prop::bind(move || picked.with(|p| p.len()) as f64 / total().max(1) as f64 * 100.0)).format(copy::PL_FORMAT).variant(ProgressBarVariant::Cells)
+  checkbox_group().label(copy::PL_LINES).items(props.skus).hints(props.bins).meta(props.counts).value(Prop::bind(move || picked.get()))
+    .variant(Prop::bind(move || match props.variant.get() { PickListVariant::List => CheckboxGroupVariant::List, PickListVariant::Card => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| { picked.set(v.iter().map(|s| SharedString::from(s.clone())).collect()); cx.emit(PickListEvent::Change(v.len() as u32)) })
+  button().label(copy::PL_DONE).variant(ButtonVariant::Primary).disabled(Prop::bind(move || picked.with(|p| p.len()) < total())).on_press(move || cx.emit(PickListEvent::Done))
+'''
+probe = 'pick_list().skus(vec!["LAMP-OAK".into(), "RUG-SORA".into()]).bins(vec!["A-01".into(), "C-04".into()]).counts(vec!["× 2".into(), "× 1".into()]).on_change(move |n: &u32| said.set(format!("picked {n}").into()))'
+checks = ["press text:LAMP-OAK", "shows text:said:picked 1"]
+demo = '''
+<PickList skus={sample.skus} bins={sample.pick_bins} counts={sample.pick_counts} />
+<PickList skus={sample.skus} bins={sample.pick_bins} counts={sample.pick_counts} variant="card" />
+'''
+
+[[component]]
+number = "0728"
+name = "PickPathMap"
+doc = "the shortest walk through a pick: the stops plotted on the floor, the stops in walking order, and the stops, metres and minutes as readings."
+props = [
+  "stops: Vec<SharedString> # The bins, in walking order.",
+  "points: Vec<Vec<f64>> # Each stop's place on the floor in metres.",
+  "values: Vec<SharedString> # Stops, metres and minutes.",
+  "variant: PickPathMapVariant # Dots or bubbles.",
+]
+variants = ["Scatter # Dots.", "Bubble # Bubbles."]
+events = ["Select(u32) stop # A stop was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::PH_READINGS).items(split(copy::PH_NAMES)).values(props.values).variant(KpiStripVariant::Strip)
+  scatter_chart().label(copy::PH_MAP).series(split(copy::PH_SERIES)).units(split(copy::PH_UNITS))
+    .points(Prop::bind(move || props.points.get().into_iter().map(|xy| [vec![0.0], xy].concat()).collect::<Vec<_>>()))
+    .variant(Prop::bind(move || match props.variant.get() { PickPathMapVariant::Scatter => ScatterChartVariant::Scatter, PickPathMapVariant::Bubble => ScatterChartVariant::Bubble }))
+  list().label(copy::PH_ORDER).items(props.stops).empty(copy::PH_EMPTY).variant(ListVariant::Index).size(Size::Small)
+    .on_select(move |i: &u32| cx.emit(PickPathMapEvent::Select(*i)))
+'''
+probe = 'pick_path_map().stops(vec!["A-01".into(), "C-04".into()]).points(vec![vec![2.0, 4.0], vec![18.0, 9.0]]).on_select(move |i: &u32| said.set(format!("stop {i}").into()))'
+checks = ["press text:C-04", "shows text:said:stop 1"]
+demo = '''
+<PickPathMap stops={sample.pick_bins} points={sample.pick_points} values={sample.path_values} />
+<PickPathMap stops={sample.pick_bins} points={sample.pick_points} values={sample.path_values} variant="bubble" />
+'''
+
+[[component]]
+number = "0729"
+name = "WavePlanningBoard"
+doc = "picking waves planned on a bar chart of start and length, their orders on a board across the waves, the next wave released with a held key."
+props = [
+  "waves: Vec<SharedString> # The waves.",
+  "starts: Vec<u32> # Each wave's first hour, from 1.",
+  "hours: Vec<u32> # How many hours each runs.",
+  "orders: Vec<SharedString> # The orders to place.",
+  "lanes: Vec<u32> # Each order's wave.",
+  "variant: WavePlanningBoardVariant # A board or lanes.",
+]
+variants = ["Board # A board.", "Lanes # Lanes."]
+events = ["Move(u32, u32) order, wave # An order was moved.", "Release # The next wave was released."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  gantt_chart().label(copy::WV_PLAN).tasks(props.waves).starts(props.starts).durations(props.hours).today(1).marks(split(copy::WV_MARKS)).bar(copy::WV_BAR).variant(GanttChartVariant::Ruled)
+  kanban().label(copy::WV_BOARD).columns(props.waves).cards(props.orders).lanes(props.lanes).add("").shift(copy::WV_SHIFT).empty(copy::WV_EMPTY)
+    .variant(Prop::bind(move || match props.variant.get() { WavePlanningBoardVariant::Board => KanbanVariant::Board, WavePlanningBoardVariant::Lanes => KanbanVariant::Lanes }))
+    .on_move(move |e: &KanbanEvent| if let KanbanEvent::Move(o, w) = e { cx.emit(WavePlanningBoardEvent::Move(*o, *w)) })
+  hold_button().label(copy::WV_RELEASE).variant(HoldButtonVariant::Confirm).on_confirm(move || cx.emit(WavePlanningBoardEvent::Release))
+'''
+probe = 'wave_planning_board().waves(vec!["WAVE 1".into(), "WAVE 2".into()]).starts(vec![1, 3]).hours(vec![2, 2]).orders(vec!["NS-1".into()]).lanes(vec![0])'
+checks = ["shows text:NS-1"]
+demo = '''
+<WavePlanningBoard waves={sample.waves} starts={[1, 3, 5]} hours={[2, 2, 3]} orders={sample.wave_orders} lanes={[0, 0, 1, 1, 2]} />
+<WavePlanningBoard waves={sample.waves} starts={[1, 3, 5]} hours={[2, 2, 3]} orders={sample.wave_orders} lanes={[0, 0, 1, 1, 2]} variant="lanes" />
+'''
+
+[[component]]
+number = "0730"
+name = "PackStation"
+doc = "a packing bench: the order's items ticked into the box, the box size suggested on a segment, the scale's weight on a lit readout and the label printed."
+props = [
+  "items: Vec<SharedString> # The items to pack.",
+  "suggested: u32 # The box size suggested.",
+  "weight: f64 # The scale's reading in kilograms.",
+  "loading: bool # The label is printing.",
+  "variant: PackStationVariant # A backlit or reflective readout.",
+]
+variants = ["Backlit # A backlit readout.", "Reflective # A reflective readout."]
+events = ["Print(u32) size # The label was printed for a box size."]
+body = '''
+let size = signal(0u32);
+effect(move || size.set(props.suggested.get()));
+let packed = signal(Vec::<SharedString>::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::PK_TITLE).variant(PanelVariant::Ruled)
+  checkbox_group().label(copy::PK_ITEMS).items(props.items).value(Prop::bind(move || packed.get())).variant(CheckboxGroupVariant::List)
+    .on_change(move |v: &Vec<String>| packed.set(v.iter().map(|s| SharedString::from(s.clone())).collect()))
+  segmented_control().label(copy::PK_BOX).items(split(copy::PK_BOXES)).value(Prop::bind(move || size.get())).on_change(move |i: &u32| size.set(*i))
+  lcd_readout().label(copy::PK_SCALE).lines(Prop::bind(move || vec![SharedString::from(copy::PK_WEIGHT.replace("{kg}", &format!("{:.2}", props.weight.get())))])).labels(split(copy::PK_LIGHT))
+    .variant(Prop::bind(move || match props.variant.get() { PackStationVariant::Backlit => LcdReadoutVariant::Backlit, PackStationVariant::Reflective => LcdReadoutVariant::Reflective }))
+  loading_button().label(copy::PK_PRINT).loading(props.loading).variant(LoadingButtonVariant::Primary)
+    .on_press(move || cx.emit(PackStationEvent::Print(size.get())))
+'''
+probe = 'pack_station().items(vec!["LAMP-OAK".into()]).suggested(1).weight(2.4).on_print(move |i: &u32| said.set(format!("print {i}").into()))'
+checks = ["press text:@^PK_PRINT", "shows text:said:print 1"]
+demo = '''
+<PackStation items={sample.skus} suggested={1} weight={2.43} />
+<PackStation items={sample.skus} suggested={2} weight={7.1} loading={true} variant="reflective" />
+'''
+
+[[component]]
+number = "0731"
+name = "ScanToVerify"
+doc = "checking items by scanning them: the camera in scan mode, a lamp lit when the last code was expected, the count against what is due and the codes read so far."
+props = [
+  "src: SharedString # The camera feed.",
+  "expected: Vec<SharedString> # The codes due.",
+  "scanned: Vec<SharedString> # The codes read so far, last last.",
+  "variant: ScanToVerifyVariant # Cells or ink count.",
+]
+variants = ["Cells # A cell counter.", "Ink # An ink counter."]
+events = ["Capture # A scan was taken."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let good = move || props.scanned.with(|s| s.last().map(|c| props.expected.with(|e| e.contains(c))).unwrap_or(false));
+let wrong = dynamic(move || if props.scanned.with(|s| s.is_empty()) || good() { stack().into_element() } else {
+    callout().title(copy::SV_WRONG).body(props.scanned.with(|s| s.last().cloned().unwrap_or_default())).variant(CalloutVariant::Warning).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  camera_capture().label(copy::SV_CAMERA).src(props.src).labels(split(copy::SV_CONTROLS)).variant(CameraCaptureVariant::Scan)
+    .on_capture(move || cx.emit(ScanToVerifyEvent::Capture))
+  stack().variant(StackVariant::Row)
+    led_indicator().label(copy::SV_MATCH).lit(Prop::bind(good)).on(copy::SV_YES).off(copy::SV_NO).variant(LedIndicatorVariant::Signal)
+    counter().label(copy::SV_COUNT).value(Prop::bind(move || props.scanned.with(|s| s.len()) as u32)).places(3)
+      .variant(Prop::bind(move || match props.variant.get() { ScanToVerifyVariant::Cells => CounterVariant::Cells, ScanToVerifyVariant::Ink => CounterVariant::Ink }))
+  wrong
+  list().label(copy::SV_READ).items(props.scanned).empty(copy::SV_NONE).variant(ListVariant::Index).size(Size::Small)
+'''
+probe = 'scan_to_verify().expected(vec!["4006381".into()]).scanned(vec!["9999999".into()])'
+checks = ["shows text:@^SV_WRONG"]
+demo = '''
+<ScanToVerify src={sample.camera} expected={sample.eans} scanned={sample.eans.slice(0, 2)} />
+<ScanToVerify src={sample.camera} expected={sample.eans} scanned={sample.wrong_scan} variant="ink" />
+'''
+
+[[component]]
+number = "0732"
+name = "CycleCountTask"
+doc = "a blind count of one bin: the bin and item, the count entered without the system's figure, then the variance and a reason once submitted."
+props = [
+  "bin: SharedString # The bin counted.",
+  "sku: SharedString # The item in it.",
+  "system: f64 # What the system holds.",
+  "variant: CycleCountTaskVariant # A spin or stepper count.",
+]
+variants = ["Spin # A spin field.", "Stepper # A stepper."]
+events = ["Submit(f64, u32) counted, reason # The count was submitted."]
+body = '''
+let counted = signal(0.0f64);
+let reason = signal(0u32);
+let done = signal(false);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let after = dynamic(move || if !done.get() { stack().into_element() } else {
+    stack().variant(StackVariant::Column)
+        .child(number_display().label(copy::CC_VARIANCE).value(counted.get() - props.system.get()).decimals(0).variant(NumberDisplayVariant::Delta))
+        .child(radio_group().label(copy::CC_REASON).items(split(copy::CC_REASONS)).value(reason.get()).on_change(move |i: &u32| { reason.set(*i); cx.emit(CycleCountTaskEvent::Submit(counted.get(), *i)) }))
+        .into_element()
+});
+'''
+tree = '''
+card().title(props.bin).meta(props.sku).variant(CardVariant::Outline)
+  number_field().label(copy::CC_COUNT).value(Prop::bind(move || counted.get())).range(NumberRange::new(0.0, 99999.0, 1.0))
+    .variant(Prop::bind(move || match props.variant.get() { CycleCountTaskVariant::Spin => NumberFieldVariant::Spin, CycleCountTaskVariant::Stepper => NumberFieldVariant::Stepper }))
+    .on_change(move |x: &f64| counted.set(*x))
+  button().label(copy::CC_SUBMIT).variant(ButtonVariant::Primary).on_press(move || { done.set(true); cx.emit(CycleCountTaskEvent::Submit(counted.get(), reason.get())) })
+  after
+'''
+probe = 'cycle_count_task().bin("A-01-03").sku("LAMP-OAK").system(12.0).on_submit(move |e: &CycleCountTaskEvent| { let CycleCountTaskEvent::Submit(n, _) = e; said.set(format!("count {n}").into()) })'
+checks = ["press text:@^CC_SUBMIT", "shows text:said:count 0", "shows text:@^CC_VARIANCE"]
+demo = '''
+<CycleCountTask bin={sample.bins[0][2]} sku={sample.skus[0]} system={12} />
+<CycleCountTask bin={sample.bins[1][0]} sku={sample.skus[1]} system={40} variant="stepper" />
+'''
+
+[[component]]
+number = "0733"
+name = "TaskQueue"
+doc = "the floor's open tasks as a table narrowed by kind on a strip, each with its zone and due time; the next one taken with a key."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each task: task, zone, due.",
+  "kinds: Vec<u32> # Each task's kind: 1 pick, 2 putaway, 3 count, 4 replenish.",
+  "variant: TaskQueueVariant # Outlined or striped table.",
+]
+variants = ["Outline # An outlined table.", "Striped # A striped table."]
+events = ["Open(u32) task # A task was opened.", "Next # The next task was taken."]
+body = '''
+let kind = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let shown = move || props.kinds.with(|k| (0..props.rows.with(|r| r.len())).filter(|&i| kind.get() == 0 || k.get(i).copied() == Some(kind.get())).collect::<Vec<_>>());
+let counts = move || { let k = props.kinds.get(); (0..5u32).map(|n| SharedString::from(k.iter().filter(|&&x| n == 0 || x == n).count().to_string())).collect::<Vec<_>>() };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_nav().label(copy::TQ_KINDS).items(split(copy::TQ_KIND_NAMES)).counts(Prop::bind(counts)).current(Prop::bind(move || kind.get())).on_change(move |i: &u32| kind.set(*i))
+  data_table().label(copy::TQ_LABEL).columns(split(copy::TQ_COLUMNS)).empty(copy::TQ_EMPTY)
+    .rows(Prop::bind(move || props.rows.with(|r| shown().into_iter().map(|i| r[i].clone()).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { TaskQueueVariant::Outline => DataTableVariant::Outline, TaskQueueVariant::Striped => DataTableVariant::Striped }))
+    .on_select(move |i: &u32| if let Some(&at) = shown().get(*i as usize) { cx.emit(TaskQueueEvent::Open(at as u32)) })
+  button().label(copy::TQ_NEXT).variant(ButtonVariant::Primary).on_press(move || cx.emit(TaskQueueEvent::Next))
+'''
+probe = 'task_queue().rows(vec![vec!["PICK 118".into(), "A".into(), "10:30".into()], vec!["COUNT 9".into(), "C".into(), "11:00".into()]]).kinds(vec![1, 3])'
+checks = ["shows text:PICK 118", "press text:@^TQ_KIND_NAMES#3", "hides text:PICK 118"]
+demo = '''
+<TaskQueue rows={sample.tasks} kinds={[1, 1, 2, 3, 4, 1]} />
+<TaskQueue rows={sample.tasks} kinds={[1, 1, 2, 3, 4, 1]} variant="striped" />
+'''
+
+[[component]]
+number = "0734"
+name = "WorkerAssignment"
+doc = "who works where on this shift: the zones on a strip, the crew ticked into the chosen zone, and how many each zone has as bars."
+props = [
+  "zones: Vec<SharedString> # The zones.",
+  "crew: Vec<SharedString> # The people on shift.",
+  "assigned: Vec<u32> # Each person's zone, from 1; 0 for none.",
+  "variant: WorkerAssignmentVariant # Rows or cards.",
+]
+variants = ["List # Rows.", "Card # Cards."]
+events = ["Assign(u32, u32) person, zone # A person was moved; zone 0 is none."]
+body = '''
+let zone = signal(0u32);
+let at = signal(Vec::<u32>::new());
+effect(move || at.set(props.assigned.get()));
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let here = move || { let z = zone.get() + 1; props.crew.with(|c| at.with(|a| c.iter().enumerate().filter(|(i, _)| a.get(*i).copied() == Some(z)).map(|(_, n)| n.clone()).collect::<Vec<_>>())) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_nav().label(copy::WA_ZONES).items(props.zones).current(Prop::bind(move || zone.get())).on_change(move |i: &u32| zone.set(*i))
+  checkbox_group().label(copy::WA_CREW).items(props.crew).value(Prop::bind(here))
+    .variant(Prop::bind(move || match props.variant.get() { WorkerAssignmentVariant::List => CheckboxGroupVariant::List, WorkerAssignmentVariant::Card => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| { let z = zone.get() + 1; let crew = props.crew.get();
+      at.update(|a| { a.resize(crew.len(), 0); for (i, n) in crew.iter().enumerate() { let on = v.iter().any(|x| x.as_str() == n.as_ref()); if on && a[i] != z { a[i] = z; cx.emit(WorkerAssignmentEvent::Assign(i as u32, z)) } else if !on && a[i] == z { a[i] = 0; cx.emit(WorkerAssignmentEvent::Assign(i as u32, 0)) } } }) })
+  bar_chart().label(copy::WA_COVER).series(split(copy::WA_SERIES)).categories(props.zones).unit(copy::WA_UNIT).variant(BarChartVariant::Grouped)
+    .values(Prop::bind(move || vec![(1..=props.zones.with(|z| z.len()) as u32).map(|z| at.with(|a| a.iter().filter(|&&x| x == z).count()) as f64).collect::<Vec<_>>()]))
+'''
+probe = 'worker_assignment().zones(vec!["PICK".into(), "PACK".into()]).crew(vec!["ANA".into(), "BO".into()]).assigned(vec![1, 2]).on_assign(move |e: &WorkerAssignmentEvent| { let WorkerAssignmentEvent::Assign(p, z) = e; said.set(format!("assign {p} {z}").into()) })'
+checks = ["press text:BO", "shows text:said:assign 1 1"]
+demo = '''
+<WorkerAssignment zones={sample.zones} crew={sample.crew} assigned={[1, 1, 2, 3, 0, 2]} />
+<WorkerAssignment zones={sample.zones} crew={sample.crew} assigned={[1, 1, 2, 3, 0, 2]} variant="card" />
+'''
+
+[[component]]
+number = "0735"
+name = "DockScheduler"
+doc = "dock bookings for the week on a calendar, a door picked on a menu narrowing it, and a key to book a new slot."
+props = [
+  "start: SharedString # The first day shown, as 2026-12-07.",
+  "bookings: Vec<Vec<SharedString>> # Each booking: day 0-6, from, to, carrier, door.",
+  "doors: Vec<SharedString> # The doors.",
+  "variant: DockSchedulerVariant # A week or a day.",
+]
+variants = ["Week # A week.", "Day # A day."]
+events = ["Open(u32) booking # A booking was opened.", "Book # A new slot was asked for."]
+body = '''
+let door = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let shown = move || { let d = props.doors.with(|d| d.get(door.get() as usize).cloned().unwrap_or_default());
+    props.bookings.with(|b| b.iter().enumerate().filter(|(_, r)| r.get(4) == Some(&d)).map(|(i, _)| i).collect::<Vec<_>>()) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  dropdown_menu().label(copy::DS_DOOR).trigger(copy::DS_PICK).items(props.doors).value(Prop::bind(move || door.get())).checked(copy::DS_CHECKED).on_change(move |i: &u32| door.set(*i))
+  week_view().label(copy::DS_LABEL).start(props.start).weekdays(split(copy::DS_WEEKDAYS)).now(copy::DS_NOW)
+    .events(Prop::bind(move || props.bookings.with(|b| shown().into_iter().map(|i| b[i].iter().take(4).cloned().chain(std::iter::once(b[i].get(4).cloned().unwrap_or_default())).collect::<Vec<_>>()).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { DockSchedulerVariant::Week => WeekViewVariant::Week, DockSchedulerVariant::Day => WeekViewVariant::Day }))
+    .on_select(move |i: &u32| if let Some(&at) = shown().get(*i as usize) { cx.emit(DockSchedulerEvent::Open(at as u32)) })
+  button().label(copy::DS_BOOK).variant(ButtonVariant::Outline).on_press(move || cx.emit(DockSchedulerEvent::Book))
+'''
+probe = 'dock_scheduler().start("2026-12-07").doors(vec!["D1".into()]).bookings(vec![vec!["0".into(), "09:00".into(), "10:00".into(), "NORDPOST".into(), "D1".into()]]).on_book(move || said.set("book".into()))'
+checks = ["press text:@^DS_BOOK", "shows text:said:book"]
+demo = '''
+<DockScheduler start="2026-12-07" bookings={sample.dock_bookings} doors={sample.doors} />
+<DockScheduler start="2026-12-07" bookings={sample.dock_bookings} doors={sample.doors} variant="day" />
+'''
+
+[[component]]
+number = "0736"
+name = "CrossDockBoard"
+doc = "goods passing straight through: flows from inbound to outbound doors drawn as bands, and the transfers in a table that opens each."
+props = [
+  "nodes: Vec<SharedString> # The inbound then outbound doors.",
+  "links: Vec<Vec<f64>> # Each flow: from door, to door, pallets.",
+  "rows: Vec<Vec<SharedString>> # Each transfer: pallet, from, to, leaves.",
+  "variant: CrossDockBoardVariant # Flowing or ruled bands.",
+]
+variants = ["Flow # Flowing bands.", "Ruled # Ruled bands."]
+events = ["Open(u32) transfer # A transfer was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  sankey_chart().label(copy::XD_FLOWS).nodes(props.nodes).links(props.links).unit(copy::XD_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { CrossDockBoardVariant::Flow => SankeyChartVariant::Flow, CrossDockBoardVariant::Ruled => SankeyChartVariant::Ruled }))
+  data_table().label(copy::XD_TABLE).columns(split(copy::XD_COLUMNS)).rows(props.rows).empty(copy::XD_EMPTY).variant(DataTableVariant::Ledger).size(Size::Small)
+    .on_select(move |i: &u32| cx.emit(CrossDockBoardEvent::Open(*i)))
+'''
+probe = 'cross_dock_board().nodes(vec!["IN 1".into(), "OUT 4".into()]).links(vec![vec![0.0, 1.0, 6.0]]).rows(vec![vec!["PAL-12".into(), "IN 1".into(), "OUT 4".into(), "11:40".into()]]).on_open(move |i: &u32| said.set(format!("open {i}").into()))'
+checks = ["press text:PAL-12", "shows text:said:open 0"]
+demo = '''
+<CrossDockBoard nodes={sample.dock_nodes} links={sample.dock_links} rows={sample.transfers} />
+<CrossDockBoard nodes={sample.dock_nodes} links={sample.dock_links} rows={sample.transfers} variant="ruled" />
+'''
+
+[[component]]
+number = "0737"
+name = "ReturnsInspection"
+doc = "inspecting a return: the item's photo, its condition and what happens to it picked from options, a note, and the verdict recorded."
+props = [
+  "photo: SharedString # The returned item's photo.",
+  "item: SharedString # What came back.",
+  "variant: ReturnsInspectionVariant # Condition rows or cards.",
+]
+variants = ["List # Condition rows.", "Card # Condition cards."]
+events = ["Record(u32, u32, String) condition, disposition, note # The verdict was recorded."]
+body = '''
+let condition = signal(0u32);
+let fate = signal(0u32);
+let note = signal(String::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(props.item).variant(PanelVariant::Ruled)
+  image().src(props.photo).alt(props.item).fallback(copy::RI_NO_PHOTO).ratio(1.33).variant(ImageVariant::Plate)
+  radio_group().label(copy::RI_CONDITION).items(split(copy::RI_CONDITIONS)).value(Prop::bind(move || condition.get())).on_change(move |i: &u32| condition.set(*i))
+    .variant(Prop::bind(move || match props.variant.get() { ReturnsInspectionVariant::List => RadioGroupVariant::List, ReturnsInspectionVariant::Card => RadioGroupVariant::Card }))
+  segmented_control().label(copy::RI_FATE).items(split(copy::RI_FATES)).value(Prop::bind(move || fate.get())).on_change(move |i: &u32| fate.set(*i))
+  text_area().label(copy::RI_NOTE).placeholder(copy::RI_NOTE_HINT).max(300).variant(TextAreaVariant::Fixed).on_change(move |v: &String| note.set(v.clone()))
+  button().label(copy::RI_RECORD).variant(ButtonVariant::Primary).on_press(move || cx.emit(ReturnsInspectionEvent::Record(condition.get(), fate.get(), note.get())))
+'''
+probe = 'returns_inspection().item("LAMP-OAK").on_record(move |e: &ReturnsInspectionEvent| { let ReturnsInspectionEvent::Record(c, f, _) = e; said.set(format!("record {c} {f}").into()) })'
+checks = ["press text:@^RI_FATES#2", "press text:@^RI_RECORD", "shows text:said:record 0 2"]
+demo = '''
+<ReturnsInspection photo={sample.photos[2]} item={sample.skus[0]} />
+<ReturnsInspection photo={sample.photos[3]} item={sample.skus[1]} variant="card" />
+'''
+
+[[component]]
+number = "0738"
+name = "LabelPrintQueue"
+doc = "labels waiting to print as a table, the printer's lamp and name, a switch to pause the queue, and a picked job printed again."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each job: label, copies, state.",
+  "printer: SharedString # The printer.",
+  "connected: bool # The printer answers.",
+  "variant: LabelPrintQueueVariant # Outlined or ledger table.",
+]
+variants = ["Outline # An outlined table.", "Ledger # A ledger table."]
+events = ["Pause(bool) paused # The queue was paused or resumed.", "Reprint(u32) job # A job was printed again."]
+body = '''
+let paused = signal(false);
+let picked = signal(None::<u32>);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    status_dot().label(Prop::bind(move || SharedString::from(if props.connected.get() { copy::LQ_ONLINE } else { copy::LQ_OFFLINE })))
+      .variant(Prop::bind(move || if props.connected.get() { StatusDotVariant::Online } else { StatusDotVariant::Offline }))
+    text().text(props.printer).variant(TextVariant::Body)
+  switch().label(copy::LQ_PAUSE).on(copy::LQ_PAUSED).off(copy::LQ_RUNNING).checked(Prop::bind(move || paused.get())).on_change(move |v: &bool| { paused.set(*v); cx.emit(LabelPrintQueueEvent::Pause(*v)) })
+  data_table().label(copy::LQ_JOBS).columns(split(copy::LQ_COLUMNS)).rows(props.rows).empty(copy::LQ_EMPTY).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { LabelPrintQueueVariant::Outline => DataTableVariant::Outline, LabelPrintQueueVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| picked.set(Some(*i)))
+  button().label(copy::LQ_REPRINT).variant(ButtonVariant::Outline).disabled(Prop::bind(move || picked.get().is_none()))
+    .on_press(move || if let Some(i) = picked.get() { cx.emit(LabelPrintQueueEvent::Reprint(i)) })
+'''
+probe = 'label_print_queue().printer("ZEBRA 2").connected(true).rows(vec![vec!["SHIP-1Z9".into(), "1".into(), "QUEUED".into()]]).on_reprint(move |i: &u32| said.set(format!("reprint {i}").into()))'
+checks = ["press text:SHIP-1Z9", "press text:@^LQ_REPRINT", "shows text:said:reprint 0"]
+demo = '''
+<LabelPrintQueue rows={sample.print_jobs} printer={sample.printer} connected={true} />
+<LabelPrintQueue rows={sample.print_jobs} printer={sample.printer} connected={false} variant="ledger" />
+'''
+
+[[component]]
+number = "0739"
+name = "RfScannerScreen"
+doc = "a handheld scanner's screen: signal and battery up top, the prompt on a lit two-line display, a field the code is scanned into and the function keys below."
+props = [
+  "lines: Vec<SharedString> # The prompt, two lines to a page.",
+  "signal: u32 # Signal bars lit, of four.",
+  "battery: f32 # The battery, 0 to 1.",
+  "charging: bool # The battery is charging.",
+  "variant: RfScannerScreenVariant # A backlit or reflective display.",
+]
+variants = ["Backlit # A backlit display.", "Reflective # A reflective display."]
+events = ["Scan(String) code # A code was scanned.", "Key(u32) key # A function key was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::RF_TITLE).variant(PanelVariant::Ink)
+  stack().variant(StackVariant::Row)
+    signal_bars().label(copy::RF_SIGNAL).value(props.signal).total(4).labels(split(copy::RF_SIGNAL_WORDS)).size(Size::Small)
+    battery_gauge().label(copy::RF_BATTERY).value(props.battery).charging(props.charging).labels(split(copy::RF_BATTERY_WORDS)).size(Size::Small)
+  lcd_readout().label(copy::RF_SCREEN).lines(props.lines).labels(split(copy::RF_LIGHT))
+    .variant(Prop::bind(move || match props.variant.get() { RfScannerScreenVariant::Backlit => LcdReadoutVariant::Backlit, RfScannerScreenVariant::Reflective => LcdReadoutVariant::Reflective }))
+  text_field().label(copy::RF_SCAN).placeholder(copy::RF_SCAN_HINT).on_submit(move |v: &String| cx.emit(RfScannerScreenEvent::Scan(v.clone())))
+  button_group().label(copy::RF_KEYS).items(split(copy::RF_KEY_NAMES)).size(Size::Small).on_press(move |i: &u32| cx.emit(RfScannerScreenEvent::Key(*i)))
+'''
+probe = 'rf_scanner_screen().lines(vec!["SCAN BIN".into(), "A-01-03".into()]).signal(3).battery(0.6).on_key(move |i: &u32| said.set(format!("key {i}").into()))'
+checks = ["press text:@^RF_KEY_NAMES#1", "shows text:said:key 1"]
+demo = '''
+<RfScannerScreen lines={sample.rf_lines} signal={3} battery={0.62} />
+<RfScannerScreen lines={sample.rf_lines} signal={1} battery={0.18} charging={true} variant="reflective" />
+'''
+
+[[component]]
+number = "0740"
+name = "ZoneUtilization"
+doc = "how full each zone is as stacked bars of used and free space, with the whole site's use on a gauge."
+props = [
+  "zones: Vec<SharedString> # The zones.",
+  "used: Vec<f64> # Each zone's used pallet places.",
+  "capacity: Vec<f64> # Each zone's pallet places.",
+  "variant: ZoneUtilizationVariant # An arc or meter gauge.",
+]
+variants = ["Arc # An arc gauge.", "Meter # A meter gauge."]
+events = []
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let free = move || props.capacity.with(|c| props.used.with(|u| c.iter().enumerate().map(|(i, cap)| (cap - u.get(i).copied().unwrap_or_default()).max(0.0)).collect::<Vec<_>>()));
+let share = move || { let cap: f64 = props.capacity.with(|c| c.iter().sum()); if cap > 0.0 { props.used.with(|u| u.iter().sum::<f64>()) / cap * 100.0 } else { 0.0 } };
+'''
+tree = '''
+stack().variant(StackVariant::Fold)
+  bar_chart().label(copy::ZU_CHART).series(split(copy::ZU_SERIES)).values(Prop::bind(move || vec![props.used.get(), free()])).categories(props.zones).unit(copy::ZU_UNIT).variant(BarChartVariant::Stacked)
+  gauge_chart().label(copy::ZU_SITE).value(Prop::bind(share)).max(100.0).unit(copy::ZU_PERCENT).marks(split(copy::ZU_MARKS))
+    .variant(Prop::bind(move || match props.variant.get() { ZoneUtilizationVariant::Arc => GaugeChartVariant::Arc, ZoneUtilizationVariant::Meter => GaugeChartVariant::Meter }))
+'''
+probe = 'zone_utilization().zones(vec!["AMBIENT".into(), "COLD".into()]).used(vec![80.0, 20.0]).capacity(vec![100.0, 100.0])'
+checks = ["shows text:COLD"]
+demo = '''
+<ZoneUtilization zones={sample.zones} used={[410, 128, 96, 52]} capacity={[480, 160, 200, 60]} />
+<ZoneUtilization zones={sample.zones} used={[410, 128, 96, 52]} capacity={[480, 160, 200, 60]} variant="meter" />
+'''
