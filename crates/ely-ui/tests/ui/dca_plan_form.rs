@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(dca_plan_form().symbol("VOO").amount(100.0).on_submit(move |e: &ely_finance::DcaPlanFormEvent| { let ely_finance::DcaPlanFormEvent::Submit(a, f, _) = e; said.set(format!("plan {a} {f}").into()) })).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(dca_plan_form().symbol("VOO").amount(100.0).on_submit(move |e: &ely_finance::DcaPlanFormEvent| { let ely_finance::DcaPlanFormEvent::Submit(a, f, _) = e; said.set(format!("plan {a} {f}").into()) })))
 }
 
 #[test]

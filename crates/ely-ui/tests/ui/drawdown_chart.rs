@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(drawdown_chart().equity(vec![100.0, 80.0, 90.0, 110.0])).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(drawdown_chart().equity(vec![100.0, 80.0, 90.0, 110.0])))
 }
 
 #[test]

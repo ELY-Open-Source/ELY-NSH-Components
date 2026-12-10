@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(crypto_ticker().pair("BTC/USD").price("67,210.50").change("+2.4%").trend(vec![1.0, 2.0, 1.5]).live(true)).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(crypto_ticker().pair("BTC/USD").price("67,210.50").change("+2.4%").trend(vec![1.0, 2.0, 1.5]).live(true)))
 }
 
 #[test]

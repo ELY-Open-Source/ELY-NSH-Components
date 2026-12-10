@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(sector_heatmap().sectors(vec!["TECH".into(), "ENERGY".into()]).weights(vec![30.0, 5.0]).moves(vec!["+1.2%".into(), "-0.8%".into()])).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(sector_heatmap().sectors(vec!["TECH".into(), "ENERGY".into()]).weights(vec![30.0, 5.0]).moves(vec!["+1.2%".into(), "-0.8%".into()])))
 }
 
 #[test]

@@ -60,6 +60,7 @@
 - A53 T42：DevicePanel 序列号按 6 位补零；电源关闭时面板盖网纹并显示待机字样，开机时扫描线从上到下走一遍；子内容不随电源禁用。ModuleRack 默认 84 HP（常见 Eurorack 机架宽度），模块宽度缺省 1 HP；拖动以模块中心落入的槽位重排，聚焦模块时左右键移一个槽位。PatchCable 插孔间距 S8/S9/S9+S4 随尺寸；落插后 6 段阻尼摆动；聚焦插头时左右键移一个插孔。PatchBay 先点输出再点输入成线，同一输入只接一根，再接替换旧线；点已接输入拔线；新线 5 段回弹落下。GridLabelStrip 每组 8 格，名称按 8 个一组分组；上下键换组，翻转逐格延迟 FAST/2。SilkscreenLabel 为显示件，无交互。PageIndicatorLeds 显示 8 灯窗口，页数超过 8 时窗口跟随当前页，边缘灯以 PULSE 闪烁提示还有页。ModeSelector 的 MODE 键循环下一模式，尾部回到首个；点模式行直接选中。
 - A54 T44：组合组件用 `compose/<领域>/*.toml` 描述，`tools/compose.py` 生成 crate、copy、示例数据、测试、demo、帧测与注册，格式见 `docs/compose.md`；`tools/gate.py` 先跑 `compose.py --check`。树中括号未闭合的行接上一行；checks 支持 `@KEY#N`（列表第 N 段）、`@^KEY`（大写，基础组件大写显示）、`wait <毫秒>`（手动时钟，用于 Toast 这类自带倒计时的件）；有 `key` 步时测试切 macOS 环境（桌面键盘焦点）。`NumberRange`、`SelectItem` 为 non_exhaustive，跨 crate 用 `NumberRange::new`（本条新增于 ely-base）与 `SelectItem::new`。Alert 正文列改为 `flex_1` + 最小宽 S9×3、内容区 `min_w(S0)`，长正文在手机宽度换行，动作键不再被挤出。0458 DepositMethodPicker 与 0382 OrderTypeSelector 相似度 1.00，并为 OrderTypeSelector 的 `Deposit` 成员，原名作别名导出。RebalancePanel 目标权重用 0–100% 滑杆，不用 FaderBank（其刻度为 −60 至 +6 dB）。writer 首稿 9 个定长列表段数不符，同线程重写后写入。 无事件且不用 `cx` 的组合组件只收 props（带 Scope 会被 CI 7 判为交互件）；`running`、`live`、`halted`、`breached` 为数据状态，加入 `tools/ci.py` 的 STATE_FLAGS。0395 TradingHotkeyBar 为手写件，帧测场景手写。EarningsCalendar 每条财报一行（日期、起止时刻、代码、时段），与 AgendaView 的预约格式一致，关注列表传序号。示例数据不加 `as const`（只读数组不能赋给组件的 string[] 参数）。
 - A55 T45：银行支付 0475–0588 全部由 `compose/banking/*.toml` 生成（ely-banking crate）。`frozen` 为卡片冻结的数据状态，加入 `tools/ci.py` 的 STATE_FLAGS。TransactionPinPad 自带数字键阵（可乱序），不复用 AmountKeypad，相似度复核 0 对 > 0.8。AtmFinder 用 ScatterChart 画相对位置（东/北偏移公里），无地图底图。SelfieLiveness 动作提示走 DotMatrixDisplay，文案全大写。writer 首稿 BL_TRIES 把失败次数写成剩余次数，同线程重写后写入。带 `open` 的对话框类组合件 demo 一律初始关闭、由按键打开（打开的遮罩会盖住 gallery 主题条，帧测按不到主题键），按键文案取 writer 写的示例数据。
+- A56 T46：电商零售 0589–0702 全部由 `compose/commerce/*.toml` 生成（ely-commerce crate）。`saved` 为心愿单收藏的数据状态，加入 `tools/ci.py` 的 STATE_FLAGS。生成的探针包进 `scroll()`（`said:` 行在前）：测试视口 390×844，超高组件下部的键在视口外按不到，滚动视图让测试框架能滚到它；金融、银行的生成测试随之重新生成。树里接在兄弟元素后面的 `.child(x)` 会挂到该兄弟上，动态子树写成单独一行 `x`。商品图、相机画面、直播、360° 帧取 gallery 自带素材 `asset:/gallery/assets/*`（打包后的地址形式，见已部署站点），不交 writer。网格用 `StackVariant::Fold` 自适应列数（无窗口宽度 API）。0600 ReviewList 与 0426 NewsFeedPanel 相似度 1.00（同为分段条加 feed），改为每条评价一张卡片加 5 格星级灯条、底部加载键，复核 0 对 > 0.8。writer 首稿 RL_SORTS 第三项写成 Helpful，与「最低分在前」不符，同线程重写后写入。基础组件会大写的文字在 checks 里用 `@^KEY`；带 `{label}` 的模板键不进 checks，改用正则选择器（`label:/…/`）。§9「写死帧率」lint 不再扫 `gallery/samples`：那里是 writer 的示例数据，不是帧调度代码（台灯规格 50/60 Hz 指市电频率）。单变体事件的探针用 `let`，不用 `if let`（不可反驳模式警告）。
 
 ## §0 准备
 
@@ -174,7 +175,8 @@
   - 完成：0361–0474 共 114 条，109 个生成组件、3 个手写件（T08）、2 个别名（0387→OpenOrdersTable、0458→OrderTypeSelector）；`python tools/gate.py 0361-0474` 门禁通过（913 TSX/帧测场景）；Rust UI 测试 477 个全过；相似度 0 对 > 0.8；假设见 A54。
 - [x] T45 银行支付
   - 完成：0475–0588 共 114 条，全部生成（ely-banking）；`python tools/gate.py 0475-0588` 门禁通过（1141 TSX/帧测场景）；Rust UI 测试 591 个全过；相似度 0 对 > 0.8；假设见 A55。
-- [ ] T46 电商零售
+- [x] T46 电商零售
+  - 完成：0589–0702 共 114 条，全部生成（ely-commerce）；`python tools/gate.py 0589-0702` 门禁通过（1369 TSX/帧测场景）；Rust UI 测试 705 个全过；相似度 0 对 > 0.8；假设见 A56。
 - [ ] T47 物流仓储
 - [ ] T48 医疗健康
 - [ ] T49 教育

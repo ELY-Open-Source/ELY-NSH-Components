@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(scroll().h(px(600.0)).child(virtual_card_generator().variant(ely_banking::VirtualCardGeneratorVariant::List).on_generate(move |e: &ely_banking::VirtualCardGeneratorEvent| { let ely_banking::VirtualCardGeneratorEvent::Generate(k, c, _) = e; said.set(format!("make {k} {c:.0}").into()) }))).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(600.0)).child(virtual_card_generator().variant(ely_banking::VirtualCardGeneratorVariant::List).on_generate(move |e: &ely_banking::VirtualCardGeneratorEvent| { let ely_banking::VirtualCardGeneratorEvent::Generate(k, c, _) = e; said.set(format!("make {k} {c:.0}").into()) }))))
 }
 
 #[test]

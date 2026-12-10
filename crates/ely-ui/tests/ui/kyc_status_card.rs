@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(kyc_status_card().value(1).on_continue(move || said.set("continue".into()))).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(kyc_status_card().value(1).on_continue(move || said.set("continue".into()))))
 }
 
 #[test]

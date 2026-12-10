@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(payment_success_animation().amount("$42.00").payee("CAFE").time("09:41").on_done(move || said.set("done".into()))).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(payment_success_animation().amount("$42.00").payee("CAFE").time("09:41").on_done(move || said.set("done".into()))))
 }
 
 #[test]

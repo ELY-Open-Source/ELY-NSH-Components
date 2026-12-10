@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(subscription_tier_card().on_subscribe(move |e: &ely_finance::SubscriptionTierCardEvent| { let ely_finance::SubscriptionTierCardEvent::Subscribe(t, b) = e; said.set(format!("sub {t} {b}").into()) })).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(subscription_tier_card().on_subscribe(move |e: &ely_finance::SubscriptionTierCardEvent| { let ely_finance::SubscriptionTierCardEvent::Subscribe(t, b) = e; said.set(format!("sub {t} {b}").into()) })))
 }
 
 #[test]

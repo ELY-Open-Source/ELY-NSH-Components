@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(invite_reward_card().code("ELY-7Q2K").link("https://ely.example/i/7Q2K").on_share(move || said.set("share".into()))).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(invite_reward_card().code("ELY-7Q2K").link("https://ely.example/i/7Q2K").on_share(move || said.set("share".into()))))
 }
 
 #[test]

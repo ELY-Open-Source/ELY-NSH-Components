@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(equity_curve().equity(vec![100.0, 110.0]).on_period(move |i: &u32| said.set(format!("period {i}").into()))).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(equity_curve().equity(vec![100.0, 110.0]).on_period(move |i: &u32| said.set(format!("period {i}").into()))))
 }
 
 #[test]

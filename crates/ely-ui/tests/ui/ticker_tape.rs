@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(ticker_tape().quotes(vec!["AAPL 189.30 +1.2%".into(), "MSFT 411.20 -0.4%".into()]).live(true)).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(ticker_tape().quotes(vec!["AAPL 189.30 +1.2%".into(), "MSFT 411.20 -0.4%".into()]).live(true)))
 }
 
 #[test]

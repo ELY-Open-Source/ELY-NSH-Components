@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(intraday_chart().prices(vec![187.0, 188.5, 189.3]).vwap(vec![187.0, 187.8, 188.3]).on_range(move |i: &u32| said.set(format!("range {i}").into()))).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(intraday_chart().prices(vec![187.0, 188.5, 189.3]).vwap(vec![187.0, 187.8, 188.3]).on_range(move |i: &u32| said.set(format!("range {i}").into()))))
 }
 
 #[test]

@@ -8939,10 +8939,16 @@
   "name": "ProductCard",
   "zh": "商品卡片",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/product_card.rs",
+  "dependencies": [
+   "0054",
+   "0059",
+   "0087",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/ProductCard.tsx",
+  "test": "crates/ely-ui/tests/ui/product_card.rs",
   "aliasOf": null
  },
  {
@@ -8950,10 +8956,15 @@
   "name": "ProductGrid",
   "zh": "商品网格",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/product_grid.rs",
+  "dependencies": [
+   "0059",
+   "0060",
+   "0093",
+   "0098"
+  ],
+  "demo": "gallery/demos/ProductGrid.tsx",
+  "test": "crates/ely-ui/tests/ui/product_grid.rs",
   "aliasOf": null
  },
  {
@@ -8961,10 +8972,16 @@
   "name": "ProductGallery",
   "zh": "商品图集",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/product_gallery.rs",
+  "dependencies": [
+   "0001",
+   "0093",
+   "0098",
+   "0188",
+   "0235"
+  ],
+  "demo": "gallery/demos/ProductGallery.tsx",
+  "test": "crates/ely-ui/tests/ui/product_gallery.rs",
   "aliasOf": null
  },
  {
@@ -8972,10 +8989,18 @@
   "name": "ProductTitlePrice",
   "zh": "标题价格区",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/product_title_price.rs",
+  "dependencies": [
+   "0054",
+   "0059",
+   "0060",
+   "0066",
+   "0070",
+   "0073",
+   "0098"
+  ],
+  "demo": "gallery/demos/ProductTitlePrice.tsx",
+  "test": "crates/ely-ui/tests/ui/product_title_price.rs",
   "aliasOf": null
  },
  {
@@ -8983,10 +9008,15 @@
   "name": "VariantSelector",
   "zh": "规格选择",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/variant_selector.rs",
+  "dependencies": [
+   "0039",
+   "0046",
+   "0059",
+   "0098"
+  ],
+  "demo": "gallery/demos/VariantSelector.tsx",
+  "test": "crates/ely-ui/tests/ui/variant_selector.rs",
   "aliasOf": null
  },
  {
@@ -8994,10 +9024,17 @@
   "name": "SizeGuide",
   "zh": "尺码表",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/size_guide.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0059",
+   "0098",
+   "0141",
+   "0181"
+  ],
+  "demo": "gallery/demos/SizeGuide.tsx",
+  "test": "crates/ely-ui/tests/ui/size_guide.rs",
   "aliasOf": null
  },
  {
@@ -9005,10 +9042,14 @@
   "name": "StockIndicator",
   "zh": "库存提示",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/stock_indicator.rs",
+  "dependencies": [
+   "0098",
+   "0196",
+   "0322"
+  ],
+  "demo": "gallery/demos/StockIndicator.tsx",
+  "test": "crates/ely-ui/tests/ui/stock_indicator.rs",
   "aliasOf": null
  },
  {
@@ -9016,10 +9057,17 @@
   "name": "DeliveryEstimate",
   "zh": "配送预估",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/delivery_estimate.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0059",
+   "0098",
+   "0108",
+   "0148"
+  ],
+  "demo": "gallery/demos/DeliveryEstimate.tsx",
+  "test": "crates/ely-ui/tests/ui/delivery_estimate.rs",
   "aliasOf": null
  },
  {
@@ -9027,10 +9075,14 @@
   "name": "ProductSpecsTable",
   "zh": "参数表",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/product_specs_table.rs",
+  "dependencies": [
+   "0098",
+   "0148",
+   "0176"
+  ],
+  "demo": "gallery/demos/ProductSpecsTable.tsx",
+  "test": "crates/ely-ui/tests/ui/product_specs_table.rs",
   "aliasOf": null
  },
  {
@@ -9038,10 +9090,15 @@
   "name": "ProductDescription",
   "zh": "商品详情",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/product_description.rs",
+  "dependencies": [
+   "0060",
+   "0068",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/ProductDescription.tsx",
+  "test": "crates/ely-ui/tests/ui/product_description.rs",
   "aliasOf": null
  },
  {
@@ -9049,10 +9106,17 @@
   "name": "ReviewSummary",
   "zh": "评价概览",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/review_summary.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0070",
+   "0098",
+   "0108",
+   "0322"
+  ],
+  "demo": "gallery/demos/ReviewSummary.tsx",
+  "test": "crates/ely-ui/tests/ui/review_summary.rs",
   "aliasOf": null
  },
  {
@@ -9060,10 +9124,16 @@
   "name": "ReviewList",
   "zh": "评价列表",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/review_list.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0098",
+   "0109",
+   "0322"
+  ],
+  "demo": "gallery/demos/ReviewList.tsx",
+  "test": "crates/ely-ui/tests/ui/review_list.rs",
   "aliasOf": null
  },
  {
@@ -9071,10 +9141,16 @@
   "name": "QaSection",
   "zh": "问答区",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/qa_section.rs",
+  "dependencies": [
+   "0016",
+   "0060",
+   "0098",
+   "0146",
+   "0271"
+  ],
+  "demo": "gallery/demos/QaSection.tsx",
+  "test": "crates/ely-ui/tests/ui/qa_section.rs",
   "aliasOf": null
  },
  {
@@ -9082,10 +9158,16 @@
   "name": "BundleOffer",
   "zh": "组合套餐",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/bundle_offer.rs",
+  "dependencies": [
+   "0001",
+   "0042",
+   "0059",
+   "0070",
+   "0108"
+  ],
+  "demo": "gallery/demos/BundleOffer.tsx",
+  "test": "crates/ely-ui/tests/ui/bundle_offer.rs",
   "aliasOf": null
  },
  {
@@ -9093,10 +9175,17 @@
   "name": "RecentlyViewed",
   "zh": "最近浏览",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/recently_viewed.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0083",
+   "0093",
+   "0098",
+   "0106"
+  ],
+  "demo": "gallery/demos/RecentlyViewed.tsx",
+  "test": "crates/ely-ui/tests/ui/recently_viewed.rs",
   "aliasOf": null
  },
  {
@@ -9104,10 +9193,15 @@
   "name": "SimilarProducts",
   "zh": "相似商品",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/similar_products.rs",
+  "dependencies": [
+   "0060",
+   "0066",
+   "0098",
+   "0154"
+  ],
+  "demo": "gallery/demos/SimilarProducts.tsx",
+  "test": "crates/ely-ui/tests/ui/similar_products.rs",
   "aliasOf": null
  },
  {
@@ -9115,10 +9209,14 @@
   "name": "Product360Viewer",
   "zh": "360 度展示",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/product360_viewer.rs",
+  "dependencies": [
+   "0087",
+   "0098",
+   "0302"
+  ],
+  "demo": "gallery/demos/Product360Viewer.tsx",
+  "test": "crates/ely-ui/tests/ui/product360_viewer.rs",
   "aliasOf": null
  },
  {
@@ -9126,10 +9224,17 @@
   "name": "ArTryOnButton",
   "zh": "AR 试穿入口",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/ar_try_on_button.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0098",
+   "0183",
+   "0196",
+   "0244"
+  ],
+  "demo": "gallery/demos/ArTryOnButton.tsx",
+  "test": "crates/ely-ui/tests/ui/ar_try_on_button.rs",
   "aliasOf": null
  },
  {
@@ -9137,10 +9242,15 @@
   "name": "WishlistButton",
   "zh": "收藏按钮",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/wishlist_button.rs",
+  "dependencies": [
+   "0003",
+   "0059",
+   "0082",
+   "0098"
+  ],
+  "demo": "gallery/demos/WishlistButton.tsx",
+  "test": "crates/ely-ui/tests/ui/wishlist_button.rs",
   "aliasOf": null
  },
  {
@@ -9148,10 +9258,14 @@
   "name": "StoreSearchBar",
   "zh": "商城搜索栏",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/store_search_bar.rs",
+  "dependencies": [
+   "0002",
+   "0098",
+   "0131"
+  ],
+  "demo": "gallery/demos/StoreSearchBar.tsx",
+  "test": "crates/ely-ui/tests/ui/store_search_bar.rs",
   "aliasOf": null
  },
  {
@@ -9159,10 +9273,16 @@
   "name": "SearchSuggestions",
   "zh": "搜索联想",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/search_suggestions.rs",
+  "dependencies": [
+   "0002",
+   "0016",
+   "0059",
+   "0098",
+   "0115"
+  ],
+  "demo": "gallery/demos/SearchSuggestions.tsx",
+  "test": "crates/ely-ui/tests/ui/search_suggestions.rs",
   "aliasOf": null
  },
  {
@@ -9170,10 +9290,16 @@
   "name": "SearchResultsHeader",
   "zh": "搜索结果头",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/search_results_header.rs",
+  "dependencies": [
+   "0033",
+   "0060",
+   "0098",
+   "0132",
+   "0134"
+  ],
+  "demo": "gallery/demos/SearchResultsHeader.tsx",
+  "test": "crates/ely-ui/tests/ui/search_results_header.rs",
   "aliasOf": null
  },
  {
@@ -9181,10 +9307,12 @@
   "name": "FacetFilterPanel",
   "zh": "分面筛选",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/facet_filter_panel.rs",
+  "dependencies": [
+   "0133"
+  ],
+  "demo": "gallery/demos/FacetFilterPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/facet_filter_panel.rs",
   "aliasOf": null
  },
  {
@@ -9192,10 +9320,16 @@
   "name": "PriceRangeFilter",
   "zh": "价格区间筛选",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/price_range_filter.rs",
+  "dependencies": [
+   "0049",
+   "0051",
+   "0098",
+   "0108",
+   "0213"
+  ],
+  "demo": "gallery/demos/PriceRangeFilter.tsx",
+  "test": "crates/ely-ui/tests/ui/price_range_filter.rs",
   "aliasOf": null
  },
  {
@@ -9203,10 +9337,14 @@
   "name": "SortDropdown",
   "zh": "排序下拉",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/sort_dropdown.rs",
+  "dependencies": [
+   "0002",
+   "0098",
+   "0170"
+  ],
+  "demo": "gallery/demos/SortDropdown.tsx",
+  "test": "crates/ely-ui/tests/ui/sort_dropdown.rs",
   "aliasOf": null
  },
  {
@@ -9214,10 +9352,14 @@
   "name": "CategoryNav",
   "zh": "类目导航",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/category_nav.rs",
+  "dependencies": [
+   "0098",
+   "0111",
+   "0146"
+  ],
+  "demo": "gallery/demos/CategoryNav.tsx",
+  "test": "crates/ely-ui/tests/ui/category_nav.rs",
   "aliasOf": null
  },
  {
@@ -9225,10 +9367,14 @@
   "name": "CategoryTiles",
   "zh": "类目宫格",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/category_tiles.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0236"
+  ],
+  "demo": "gallery/demos/CategoryTiles.tsx",
+  "test": "crates/ely-ui/tests/ui/category_tiles.rs",
   "aliasOf": null
  },
  {
@@ -9236,10 +9382,16 @@
   "name": "BrandWall",
   "zh": "品牌墙",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/brand_wall.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0083",
+   "0091",
+   "0098"
+  ],
+  "demo": "gallery/demos/BrandWall.tsx",
+  "test": "crates/ely-ui/tests/ui/brand_wall.rs",
   "aliasOf": null
  },
  {
@@ -9247,10 +9399,17 @@
   "name": "HeroBanner",
   "zh": "首页大图",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/hero_banner.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0060",
+   "0087",
+   "0098",
+   "0119"
+  ],
+  "demo": "gallery/demos/HeroBanner.tsx",
+  "test": "crates/ely-ui/tests/ui/hero_banner.rs",
   "aliasOf": null
  },
  {
@@ -9258,10 +9417,17 @@
   "name": "CollectionRow",
   "zh": "专题横排",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/collection_row.rs",
+  "dependencies": [
+   "0060",
+   "0066",
+   "0087",
+   "0098",
+   "0106",
+   "0109"
+  ],
+  "demo": "gallery/demos/CollectionRow.tsx",
+  "test": "crates/ely-ui/tests/ui/collection_row.rs",
   "aliasOf": null
  },
  {
@@ -9269,10 +9435,16 @@
   "name": "TrendingTags",
   "zh": "热门标签",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/trending_tags.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0073",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/TrendingTags.tsx",
+  "test": "crates/ely-ui/tests/ui/trending_tags.rs",
   "aliasOf": null
  },
  {
@@ -9280,10 +9452,16 @@
   "name": "VisualSearchEntry",
   "zh": "拍照搜",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/visual_search_entry.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0098",
+   "0189",
+   "0244"
+  ],
+  "demo": "gallery/demos/VisualSearchEntry.tsx",
+  "test": "crates/ely-ui/tests/ui/visual_search_entry.rs",
   "aliasOf": null
  },
  {
@@ -9291,10 +9469,16 @@
   "name": "NoResultsSuggest",
   "zh": "无结果推荐",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/no_results_suggest.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0066",
+   "0083",
+   "0098"
+  ],
+  "demo": "gallery/demos/NoResultsSuggest.tsx",
+  "test": "crates/ely-ui/tests/ui/no_results_suggest.rs",
   "aliasOf": null
  },
  {
@@ -9302,10 +9486,16 @@
   "name": "StoreLocatorMap",
   "zh": "门店地图",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/store_locator_map.rs",
+  "dependencies": [
+   "0059",
+   "0098",
+   "0141",
+   "0148",
+   "0217"
+  ],
+  "demo": "gallery/demos/StoreLocatorMap.tsx",
+  "test": "crates/ely-ui/tests/ui/store_locator_map.rs",
   "aliasOf": null
  },
  {
@@ -9313,10 +9503,17 @@
   "name": "LiveShoppingCard",
   "zh": "直播购物卡",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/live_shopping_card.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0073",
+   "0096",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/LiveShoppingCard.tsx",
+  "test": "crates/ely-ui/tests/ui/live_shopping_card.rs",
   "aliasOf": null
  },
  {
@@ -9324,10 +9521,14 @@
   "name": "PersonalizedFeed",
   "zh": "个性推荐流",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/personalized_feed.rs",
+  "dependencies": [
+   "0098",
+   "0176",
+   "0296"
+  ],
+  "demo": "gallery/demos/PersonalizedFeed.tsx",
+  "test": "crates/ely-ui/tests/ui/personalized_feed.rs",
   "aliasOf": null
  },
  {
@@ -9335,10 +9536,17 @@
   "name": "BarcodeScanSearch",
   "zh": "扫码查商品",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/barcode_scan_search.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0059",
+   "0095",
+   "0098",
+   "0244"
+  ],
+  "demo": "gallery/demos/BarcodeScanSearch.tsx",
+  "test": "crates/ely-ui/tests/ui/barcode_scan_search.rs",
   "aliasOf": null
  },
  {
@@ -9346,10 +9554,17 @@
   "name": "CompareTray",
   "zh": "对比托盘",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/compare_tray.rs",
+  "dependencies": [
+   "0001",
+   "0074",
+   "0098",
+   "0108",
+   "0158",
+   "0189"
+  ],
+  "demo": "gallery/demos/CompareTray.tsx",
+  "test": "crates/ely-ui/tests/ui/compare_tray.rs",
   "aliasOf": null
  },
  {
@@ -9357,10 +9572,19 @@
   "name": "CartDrawer",
   "zh": "购物车抽屉",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/cart_drawer.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0059",
+   "0070",
+   "0083",
+   "0084",
+   "0098",
+   "0183"
+  ],
+  "demo": "gallery/demos/CartDrawer.tsx",
+  "test": "crates/ely-ui/tests/ui/cart_drawer.rs",
   "aliasOf": null
  },
  {
@@ -9368,10 +9592,17 @@
   "name": "CartLineItem",
   "zh": "购物车商品行",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/cart_line_item.rs",
+  "dependencies": [
+   "0002",
+   "0049",
+   "0059",
+   "0070",
+   "0093",
+   "0098"
+  ],
+  "demo": "gallery/demos/CartLineItem.tsx",
+  "test": "crates/ely-ui/tests/ui/cart_line_item.rs",
   "aliasOf": null
  },
  {
@@ -9379,10 +9610,15 @@
   "name": "QuantityStepper",
   "zh": "数量步进",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/quantity_stepper.rs",
+  "dependencies": [
+   "0049",
+   "0059",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/QuantityStepper.tsx",
+  "test": "crates/ely-ui/tests/ui/quantity_stepper.rs",
   "aliasOf": null
  },
  {
@@ -9390,10 +9626,16 @@
   "name": "CartSummary",
   "zh": "购物车汇总",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/cart_summary.rs",
+  "dependencies": [
+   "0010",
+   "0070",
+   "0103",
+   "0108",
+   "0148"
+  ],
+  "demo": "gallery/demos/CartSummary.tsx",
+  "test": "crates/ely-ui/tests/ui/cart_summary.rs",
   "aliasOf": null
  },
  {
@@ -9401,10 +9643,15 @@
   "name": "FreeShippingProgress",
   "zh": "包邮进度",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/free_shipping_progress.rs",
+  "dependencies": [
+   "0059",
+   "0077",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/FreeShippingProgress.tsx",
+  "test": "crates/ely-ui/tests/ui/free_shipping_progress.rs",
   "aliasOf": null
  },
  {
@@ -9412,10 +9659,15 @@
   "name": "CouponInput",
   "zh": "优惠码输入",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/coupon_input.rs",
+  "dependencies": [
+   "0010",
+   "0023",
+   "0074",
+   "0098"
+  ],
+  "demo": "gallery/demos/CouponInput.tsx",
+  "test": "crates/ely-ui/tests/ui/coupon_input.rs",
   "aliasOf": null
  },
  {
@@ -9423,10 +9675,14 @@
   "name": "CheckoutStepper",
   "zh": "结算步骤",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/checkout_stepper.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0118"
+  ],
+  "demo": "gallery/demos/CheckoutStepper.tsx",
+  "test": "crates/ely-ui/tests/ui/checkout_stepper.rs",
   "aliasOf": null
  },
  {
@@ -9434,10 +9690,15 @@
   "name": "ShippingAddressForm",
   "zh": "收货地址表单",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/shipping_address_form.rs",
+  "dependencies": [
+   "0013",
+   "0041",
+   "0121",
+   "0127"
+  ],
+  "demo": "gallery/demos/ShippingAddressForm.tsx",
+  "test": "crates/ely-ui/tests/ui/shipping_address_form.rs",
   "aliasOf": null
  },
  {
@@ -9445,10 +9706,14 @@
   "name": "AddressBookPicker",
   "zh": "地址簿选择",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/address_book_picker.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0098"
+  ],
+  "demo": "gallery/demos/AddressBookPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/address_book_picker.rs",
   "aliasOf": null
  },
  {
@@ -9456,10 +9721,14 @@
   "name": "ShippingMethodPicker",
   "zh": "配送方式选择",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/shipping_method_picker.rs",
+  "dependencies": [
+   "0031",
+   "0098",
+   "0210"
+  ],
+  "demo": "gallery/demos/ShippingMethodPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/shipping_method_picker.rs",
   "aliasOf": null
  },
  {
@@ -9467,10 +9736,17 @@
   "name": "GiftOptions",
   "zh": "礼品选项",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/gift_options.rs",
+  "dependencies": [
+   "0014",
+   "0031",
+   "0041",
+   "0043",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/GiftOptions.tsx",
+  "test": "crates/ely-ui/tests/ui/gift_options.rs",
   "aliasOf": null
  },
  {
@@ -9478,10 +9754,16 @@
   "name": "OrderReview",
   "zh": "订单确认",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/order_review.rs",
+  "dependencies": [
+   "0010",
+   "0070",
+   "0098",
+   "0109",
+   "0141"
+  ],
+  "demo": "gallery/demos/OrderReview.tsx",
+  "test": "crates/ely-ui/tests/ui/order_review.rs",
   "aliasOf": null
  },
  {
@@ -9489,10 +9771,15 @@
   "name": "ExpressCheckoutButtons",
   "zh": "快捷支付按钮",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/express_checkout_buttons.rs",
+  "dependencies": [
+   "0004",
+   "0059",
+   "0098",
+   "0103"
+  ],
+  "demo": "gallery/demos/ExpressCheckoutButtons.tsx",
+  "test": "crates/ely-ui/tests/ui/express_checkout_buttons.rs",
   "aliasOf": null
  },
  {
@@ -9500,10 +9787,17 @@
   "name": "GuestCheckoutForm",
   "zh": "游客结算",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/guest_checkout_form.rs",
+  "dependencies": [
+   "0013",
+   "0015",
+   "0041",
+   "0066",
+   "0098",
+   "0121"
+  ],
+  "demo": "gallery/demos/GuestCheckoutForm.tsx",
+  "test": "crates/ely-ui/tests/ui/guest_checkout_form.rs",
   "aliasOf": null
  },
  {
@@ -9511,10 +9805,16 @@
   "name": "SaveForLaterList",
   "zh": "稍后购买",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/save_for_later_list.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0059",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/SaveForLaterList.tsx",
+  "test": "crates/ely-ui/tests/ui/save_for_later_list.rs",
   "aliasOf": null
  },
  {
@@ -9522,10 +9822,15 @@
   "name": "OutOfStockNotice",
   "zh": "缺货提示",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/out_of_stock_notice.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0081",
+   "0098"
+  ],
+  "demo": "gallery/demos/OutOfStockNotice.tsx",
+  "test": "crates/ely-ui/tests/ui/out_of_stock_notice.rs",
   "aliasOf": null
  },
  {
@@ -9533,10 +9838,16 @@
   "name": "CrossSellRow",
   "zh": "加购推荐",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/cross_sell_row.rs",
+  "dependencies": [
+   "0002",
+   "0059",
+   "0060",
+   "0093",
+   "0098"
+  ],
+  "demo": "gallery/demos/CrossSellRow.tsx",
+  "test": "crates/ely-ui/tests/ui/cross_sell_row.rs",
   "aliasOf": null
  },
  {
@@ -9544,10 +9855,18 @@
   "name": "OrderPlacedConfirmation",
   "zh": "下单成功",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/order_placed_confirmation.rs",
+  "dependencies": [
+   "0001",
+   "0008",
+   "0059",
+   "0072",
+   "0090",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/OrderPlacedConfirmation.tsx",
+  "test": "crates/ely-ui/tests/ui/order_placed_confirmation.rs",
   "aliasOf": null
  },
  {
@@ -9555,10 +9874,16 @@
   "name": "TaxDutyEstimate",
   "zh": "税费预估",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/tax_duty_estimate.rs",
+  "dependencies": [
+   "0059",
+   "0070",
+   "0108",
+   "0148",
+   "0170"
+  ],
+  "demo": "gallery/demos/TaxDutyEstimate.tsx",
+  "test": "crates/ely-ui/tests/ui/tax_duty_estimate.rs",
   "aliasOf": null
  },
  {
@@ -9566,10 +9891,14 @@
   "name": "OrderList",
   "zh": "订单列表",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/order_list.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0176"
+  ],
+  "demo": "gallery/demos/OrderList.tsx",
+  "test": "crates/ely-ui/tests/ui/order_list.rs",
   "aliasOf": null
  },
  {
@@ -9577,10 +9906,16 @@
   "name": "OrderCard",
   "zh": "订单卡片",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/order_card.rs",
+  "dependencies": [
+   "0005",
+   "0073",
+   "0093",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/OrderCard.tsx",
+  "test": "crates/ely-ui/tests/ui/order_card.rs",
   "aliasOf": null
  },
  {
@@ -9588,10 +9923,16 @@
   "name": "OrderDetail",
   "zh": "订单详情",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/order_detail.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0141",
+   "0148",
+   "0151"
+  ],
+  "demo": "gallery/demos/OrderDetail.tsx",
+  "test": "crates/ely-ui/tests/ui/order_detail.rs",
   "aliasOf": null
  },
  {
@@ -9599,10 +9940,18 @@
   "name": "ShipmentTracker",
   "zh": "物流追踪",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/shipment_tracker.rs",
+  "dependencies": [
+   "0008",
+   "0059",
+   "0072",
+   "0085",
+   "0098",
+   "0108",
+   "0118"
+  ],
+  "demo": "gallery/demos/ShipmentTracker.tsx",
+  "test": "crates/ely-ui/tests/ui/shipment_tracker.rs",
   "aliasOf": null
  },
  {
@@ -9610,10 +9959,12 @@
   "name": "DeliveryTimeline",
   "zh": "配送时间线",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/delivery_timeline.rs",
+  "dependencies": [
+   "0151"
+  ],
+  "demo": "gallery/demos/DeliveryTimeline.tsx",
+  "test": "crates/ely-ui/tests/ui/delivery_timeline.rs",
   "aliasOf": null
  },
  {
@@ -9621,10 +9972,17 @@
   "name": "ReturnRequestWizard",
   "zh": "退货申请向导",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/return_request_wizard.rs",
+  "dependencies": [
+   "0014",
+   "0031",
+   "0042",
+   "0098",
+   "0125",
+   "0148"
+  ],
+  "demo": "gallery/demos/ReturnRequestWizard.tsx",
+  "test": "crates/ely-ui/tests/ui/return_request_wizard.rs",
   "aliasOf": null
  },
  {
@@ -9632,10 +9990,17 @@
   "name": "ReturnLabel",
   "zh": "退货面单",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/return_label.rs",
+  "dependencies": [
+   "0001",
+   "0094",
+   "0098",
+   "0108",
+   "0148",
+   "0210"
+  ],
+  "demo": "gallery/demos/ReturnLabel.tsx",
+  "test": "crates/ely-ui/tests/ui/return_label.rs",
   "aliasOf": null
  },
  {
@@ -9643,10 +10008,16 @@
   "name": "ExchangeSelector",
   "zh": "换货选择",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/exchange_selector.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0039",
+   "0070",
+   "0108"
+  ],
+  "demo": "gallery/demos/ExchangeSelector.tsx",
+  "test": "crates/ely-ui/tests/ui/exchange_selector.rs",
   "aliasOf": null
  },
  {
@@ -9654,10 +10025,16 @@
   "name": "RefundSummary",
   "zh": "退款汇总",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/refund_summary.rs",
+  "dependencies": [
+   "0059",
+   "0070",
+   "0108",
+   "0118",
+   "0148"
+  ],
+  "demo": "gallery/demos/RefundSummary.tsx",
+  "test": "crates/ely-ui/tests/ui/refund_summary.rs",
   "aliasOf": null
  },
  {
@@ -9665,10 +10042,14 @@
   "name": "InvoiceDownload",
   "zh": "发票下载",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/invoice_download.rs",
+  "dependencies": [
+   "0033",
+   "0108",
+   "0247"
+  ],
+  "demo": "gallery/demos/InvoiceDownload.tsx",
+  "test": "crates/ely-ui/tests/ui/invoice_download.rs",
   "aliasOf": null
  },
  {
@@ -9676,10 +10057,14 @@
   "name": "ReorderButton",
   "zh": "再次购买",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/reorder_button.rs",
+  "dependencies": [
+   "0005",
+   "0082",
+   "0098"
+  ],
+  "demo": "gallery/demos/ReorderButton.tsx",
+  "test": "crates/ely-ui/tests/ui/reorder_button.rs",
   "aliasOf": null
  },
  {
@@ -9687,10 +10072,15 @@
   "name": "WriteReviewForm",
   "zh": "写评价表单",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/write_review_form.rs",
+  "dependencies": [
+   "0013",
+   "0014",
+   "0054",
+   "0121"
+  ],
+  "demo": "gallery/demos/WriteReviewForm.tsx",
+  "test": "crates/ely-ui/tests/ui/write_review_form.rs",
   "aliasOf": null
  },
  {
@@ -9698,10 +10088,14 @@
   "name": "PhotoReviewUpload",
   "zh": "晒图上传",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/photo_review_upload.rs",
+  "dependencies": [
+   "0098",
+   "0246",
+   "0249"
+  ],
+  "demo": "gallery/demos/PhotoReviewUpload.tsx",
+  "test": "crates/ely-ui/tests/ui/photo_review_upload.rs",
   "aliasOf": null
  },
  {
@@ -9709,10 +10103,16 @@
   "name": "ServiceChatEntry",
   "zh": "客服入口",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/service_chat_entry.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0075",
+   "0098",
+   "0186"
+  ],
+  "demo": "gallery/demos/ServiceChatEntry.tsx",
+  "test": "crates/ely-ui/tests/ui/service_chat_entry.rs",
   "aliasOf": null
  },
  {
@@ -9720,10 +10120,15 @@
   "name": "WarrantyCard",
   "zh": "保修卡",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/warranty_card.rs",
+  "dependencies": [
+   "0072",
+   "0078",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/WarrantyCard.tsx",
+  "test": "crates/ely-ui/tests/ui/warranty_card.rs",
   "aliasOf": null
  },
  {
@@ -9731,10 +10136,15 @@
   "name": "OrderCancelDialog",
   "zh": "取消订单",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/order_cancel_dialog.rs",
+  "dependencies": [
+   "0031",
+   "0059",
+   "0181",
+   "0197"
+  ],
+  "demo": "gallery/demos/OrderCancelDialog.tsx",
+  "test": "crates/ely-ui/tests/ui/order_cancel_dialog.rs",
   "aliasOf": null
  },
  {
@@ -9742,10 +10152,16 @@
   "name": "PickupCodeCard",
   "zh": "自提码",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/pickup_code_card.rs",
+  "dependencies": [
+   "0059",
+   "0094",
+   "0108",
+   "0210",
+   "0317"
+  ],
+  "demo": "gallery/demos/PickupCodeCard.tsx",
+  "test": "crates/ely-ui/tests/ui/pickup_code_card.rs",
   "aliasOf": null
  },
  {
@@ -9753,10 +10169,15 @@
   "name": "SubscriptionOrderCard",
   "zh": "订阅订单卡",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/subscription_order_card.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/SubscriptionOrderCard.tsx",
+  "test": "crates/ely-ui/tests/ui/subscription_order_card.rs",
   "aliasOf": null
  },
  {
@@ -9764,10 +10185,17 @@
   "name": "DeliveryRatingPrompt",
   "zh": "配送评分",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/delivery_rating_prompt.rs",
+  "dependencies": [
+   "0001",
+   "0034",
+   "0054",
+   "0098",
+   "0108",
+   "0196"
+  ],
+  "demo": "gallery/demos/DeliveryRatingPrompt.tsx",
+  "test": "crates/ely-ui/tests/ui/delivery_rating_prompt.rs",
   "aliasOf": null
  },
  {
@@ -9775,10 +10203,18 @@
   "name": "FlashSaleCountdown",
   "zh": "秒杀倒计时",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/flash_sale_countdown.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0060",
+   "0077",
+   "0098",
+   "0108",
+   "0210"
+  ],
+  "demo": "gallery/demos/FlashSaleCountdown.tsx",
+  "test": "crates/ely-ui/tests/ui/flash_sale_countdown.rs",
   "aliasOf": null
  },
  {
@@ -9786,10 +10222,17 @@
   "name": "CouponCard",
   "zh": "优惠券卡",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/coupon_card.rs",
+  "dependencies": [
+   "0003",
+   "0059",
+   "0060",
+   "0098",
+   "0103",
+   "0110"
+  ],
+  "demo": "gallery/demos/CouponCard.tsx",
+  "test": "crates/ely-ui/tests/ui/coupon_card.rs",
   "aliasOf": null
  },
  {
@@ -9797,10 +10240,15 @@
   "name": "CouponCenter",
   "zh": "领券中心",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/coupon_center.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0109",
+   "0176"
+  ],
+  "demo": "gallery/demos/CouponCenter.tsx",
+  "test": "crates/ely-ui/tests/ui/coupon_center.rs",
   "aliasOf": null
  },
  {
@@ -9808,10 +10256,14 @@
   "name": "PromoBanner",
   "zh": "促销横幅",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/promo_banner.rs",
+  "dependencies": [
+   "0098",
+   "0192",
+   "0210"
+  ],
+  "demo": "gallery/demos/PromoBanner.tsx",
+  "test": "crates/ely-ui/tests/ui/promo_banner.rs",
   "aliasOf": null
  },
  {
@@ -9819,10 +10271,16 @@
   "name": "LoyaltyPointsCard",
   "zh": "会员积分卡",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/loyalty_points_card.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0077",
+   "0098",
+   "0156"
+  ],
+  "demo": "gallery/demos/LoyaltyPointsCard.tsx",
+  "test": "crates/ely-ui/tests/ui/loyalty_points_card.rs",
   "aliasOf": null
  },
  {
@@ -9830,10 +10288,15 @@
   "name": "MembershipTierCard",
   "zh": "会员等级卡",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/membership_tier_card.rs",
+  "dependencies": [
+   "0078",
+   "0108",
+   "0118",
+   "0146"
+  ],
+  "demo": "gallery/demos/MembershipTierCard.tsx",
+  "test": "crates/ely-ui/tests/ui/membership_tier_card.rs",
   "aliasOf": null
  },
  {
@@ -9841,10 +10304,19 @@
   "name": "ReferralInvite",
   "zh": "邀请有礼",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/referral_invite.rs",
+  "dependencies": [
+   "0001",
+   "0008",
+   "0059",
+   "0072",
+   "0086",
+   "0098",
+   "0108",
+   "0277"
+  ],
+  "demo": "gallery/demos/ReferralInvite.tsx",
+  "test": "crates/ely-ui/tests/ui/referral_invite.rs",
   "aliasOf": null
  },
  {
@@ -9852,10 +10324,16 @@
   "name": "SpinWheel",
   "zh": "幸运转盘",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/spin_wheel.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0098",
+   "0196",
+   "0215"
+  ],
+  "demo": "gallery/demos/SpinWheel.tsx",
+  "test": "crates/ely-ui/tests/ui/spin_wheel.rs",
   "aliasOf": null
  },
  {
@@ -9863,10 +10341,18 @@
   "name": "GroupBuyCard",
   "zh": "拼团卡",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/group_buy_card.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0060",
+   "0089",
+   "0098",
+   "0109",
+   "0210"
+  ],
+  "demo": "gallery/demos/GroupBuyCard.tsx",
+  "test": "crates/ely-ui/tests/ui/group_buy_card.rs",
   "aliasOf": null
  },
  {
@@ -9874,10 +10360,16 @@
   "name": "PriceDropAlert",
   "zh": "降价提醒",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/price_drop_alert.rs",
+  "dependencies": [
+   "0043",
+   "0049",
+   "0070",
+   "0108",
+   "0221"
+  ],
+  "demo": "gallery/demos/PriceDropAlert.tsx",
+  "test": "crates/ely-ui/tests/ui/price_drop_alert.rs",
   "aliasOf": null
  },
  {
@@ -9885,10 +10377,17 @@
   "name": "BundleBuilder",
   "zh": "自选套装",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/bundle_builder.rs",
+  "dependencies": [
+   "0001",
+   "0034",
+   "0070",
+   "0086",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/BundleBuilder.tsx",
+  "test": "crates/ely-ui/tests/ui/bundle_builder.rs",
   "aliasOf": null
  },
  {
@@ -9896,10 +10395,18 @@
   "name": "GiftCardPurchase",
   "zh": "礼品卡购买",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/gift_card_purchase.rs",
+  "dependencies": [
+   "0013",
+   "0014",
+   "0033",
+   "0049",
+   "0109",
+   "0121",
+   "0200"
+  ],
+  "demo": "gallery/demos/GiftCardPurchase.tsx",
+  "test": "crates/ely-ui/tests/ui/gift_card_purchase.rs",
   "aliasOf": null
  },
  {
@@ -9907,10 +10414,18 @@
   "name": "NewsletterSignup",
   "zh": "订阅邮件",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/newsletter_signup.rs",
+  "dependencies": [
+   "0010",
+   "0013",
+   "0041",
+   "0059",
+   "0098",
+   "0108",
+   "0196"
+  ],
+  "demo": "gallery/demos/NewsletterSignup.tsx",
+  "test": "crates/ely-ui/tests/ui/newsletter_signup.rs",
   "aliasOf": null
  },
  {
@@ -9918,10 +10433,18 @@
   "name": "CampaignLanding",
   "zh": "活动落地区块",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/campaign_landing.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0060",
+   "0087",
+   "0098",
+   "0157",
+   "0210"
+  ],
+  "demo": "gallery/demos/CampaignLanding.tsx",
+  "test": "crates/ely-ui/tests/ui/campaign_landing.rs",
   "aliasOf": null
  },
  {
@@ -9929,10 +10452,15 @@
   "name": "BadgeRibbon",
   "zh": "角标飘带",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/badge_ribbon.rs",
+  "dependencies": [
+   "0073",
+   "0087",
+   "0098",
+   "0110"
+  ],
+  "demo": "gallery/demos/BadgeRibbon.tsx",
+  "test": "crates/ely-ui/tests/ui/badge_ribbon.rs",
   "aliasOf": null
  },
  {
@@ -9940,10 +10468,15 @@
   "name": "TieredDiscountBar",
   "zh": "满减进度条",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/tiered_discount_bar.rs",
+  "dependencies": [
+   "0059",
+   "0077",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/TieredDiscountBar.tsx",
+  "test": "crates/ely-ui/tests/ui/tiered_discount_bar.rs",
   "aliasOf": null
  },
  {
@@ -9951,10 +10484,17 @@
   "name": "DailyCheckIn",
   "zh": "每日签到",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/daily_check_in.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0085",
+   "0086",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/DailyCheckIn.tsx",
+  "test": "crates/ely-ui/tests/ui/daily_check_in.rs",
   "aliasOf": null
  },
  {
@@ -9962,10 +10502,15 @@
   "name": "FlashDealStrip",
   "zh": "限时特惠条",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/flash_deal_strip.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0210",
+   "0318"
+  ],
+  "demo": "gallery/demos/FlashDealStrip.tsx",
+  "test": "crates/ely-ui/tests/ui/flash_deal_strip.rs",
   "aliasOf": null
  },
  {
@@ -9973,10 +10518,18 @@
   "name": "ExitIntentOffer",
   "zh": "离开挽留弹窗",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/exit_intent_offer.rs",
+  "dependencies": [
+   "0001",
+   "0008",
+   "0013",
+   "0060",
+   "0072",
+   "0098",
+   "0181"
+  ],
+  "demo": "gallery/demos/ExitIntentOffer.tsx",
+  "test": "crates/ely-ui/tests/ui/exit_intent_offer.rs",
   "aliasOf": null
  },
  {
@@ -9984,10 +10537,16 @@
   "name": "StoreDashboard",
   "zh": "店铺看板",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/store_dashboard.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0146",
+   "0157",
+   "0211"
+  ],
+  "demo": "gallery/demos/StoreDashboard.tsx",
+  "test": "crates/ely-ui/tests/ui/store_dashboard.rs",
   "aliasOf": null
  },
  {
@@ -9995,10 +10554,15 @@
   "name": "SalesOverviewChart",
   "zh": "销售概览图",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/sales_overview_chart.rs",
+  "dependencies": [
+   "0033",
+   "0108",
+   "0211",
+   "0229"
+  ],
+  "demo": "gallery/demos/SalesOverviewChart.tsx",
+  "test": "crates/ely-ui/tests/ui/sales_overview_chart.rs",
   "aliasOf": null
  },
  {
@@ -10006,10 +10570,15 @@
   "name": "ProductListAdmin",
   "zh": "商品管理列表",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/product_list_admin.rs",
+  "dependencies": [
+   "0016",
+   "0098",
+   "0141",
+   "0175"
+  ],
+  "demo": "gallery/demos/ProductListAdmin.tsx",
+  "test": "crates/ely-ui/tests/ui/product_list_admin.rs",
   "aliasOf": null
  },
  {
@@ -10017,10 +10586,18 @@
   "name": "ProductEditor",
   "zh": "商品编辑器",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/product_editor.rs",
+  "dependencies": [
+   "0013",
+   "0014",
+   "0025",
+   "0049",
+   "0121",
+   "0124",
+   "0253"
+  ],
+  "demo": "gallery/demos/ProductEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/product_editor.rs",
   "aliasOf": null
  },
  {
@@ -10028,10 +10605,12 @@
   "name": "VariantMatrixEditor",
   "zh": "规格矩阵编辑",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/variant_matrix_editor.rs",
+  "dependencies": [
+   "0143"
+  ],
+  "demo": "gallery/demos/VariantMatrixEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/variant_matrix_editor.rs",
   "aliasOf": null
  },
  {
@@ -10039,10 +10618,14 @@
   "name": "InventoryTable",
   "zh": "库存表",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/inventory_table.rs",
+  "dependencies": [
+   "0043",
+   "0098",
+   "0267"
+  ],
+  "demo": "gallery/demos/InventoryTable.tsx",
+  "test": "crates/ely-ui/tests/ui/inventory_table.rs",
   "aliasOf": null
  },
  {
@@ -10050,10 +10633,17 @@
   "name": "PriceRuleEditor",
   "zh": "价格规则编辑",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/price_rule_editor.rs",
+  "dependencies": [
+   "0001",
+   "0043",
+   "0049",
+   "0108",
+   "0135",
+   "0200"
+  ],
+  "demo": "gallery/demos/PriceRuleEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/price_rule_editor.rs",
   "aliasOf": null
  },
  {
@@ -10061,10 +10651,12 @@
   "name": "OrderFulfillmentQueue",
   "zh": "待发货队列",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/order_fulfillment_queue.rs",
+  "dependencies": [
+   "0153"
+  ],
+  "demo": "gallery/demos/OrderFulfillmentQueue.tsx",
+  "test": "crates/ely-ui/tests/ui/order_fulfillment_queue.rs",
   "aliasOf": null
  },
  {
@@ -10072,10 +10664,17 @@
   "name": "PackingSlip",
   "zh": "装箱单",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/packing_slip.rs",
+  "dependencies": [
+   "0001",
+   "0091",
+   "0095",
+   "0108",
+   "0141",
+   "0148"
+  ],
+  "demo": "gallery/demos/PackingSlip.tsx",
+  "test": "crates/ely-ui/tests/ui/packing_slip.rs",
   "aliasOf": null
  },
  {
@@ -10083,10 +10682,17 @@
   "name": "ShippingLabelPrint",
   "zh": "面单打印",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/shipping_label_print.rs",
+  "dependencies": [
+   "0010",
+   "0031",
+   "0049",
+   "0095",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/ShippingLabelPrint.tsx",
+  "test": "crates/ely-ui/tests/ui/shipping_label_print.rs",
   "aliasOf": null
  },
  {
@@ -10094,10 +10700,14 @@
   "name": "CustomerList",
   "zh": "客户列表",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/customer_list.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0166"
+  ],
+  "demo": "gallery/demos/CustomerList.tsx",
+  "test": "crates/ely-ui/tests/ui/customer_list.rs",
   "aliasOf": null
  },
  {
@@ -10105,10 +10715,15 @@
   "name": "CustomerProfile",
   "zh": "客户档案",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/customer_profile.rs",
+  "dependencies": [
+   "0025",
+   "0098",
+   "0279",
+   "0282"
+  ],
+  "demo": "gallery/demos/CustomerProfile.tsx",
+  "test": "crates/ely-ui/tests/ui/customer_profile.rs",
   "aliasOf": null
  },
  {
@@ -10116,10 +10731,17 @@
   "name": "DiscountManager",
   "zh": "折扣管理",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/discount_manager.rs",
+  "dependencies": [
+   "0001",
+   "0043",
+   "0063",
+   "0077",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/DiscountManager.tsx",
+  "test": "crates/ely-ui/tests/ui/discount_manager.rs",
   "aliasOf": null
  },
  {
@@ -10127,10 +10749,16 @@
   "name": "ReviewModeration",
   "zh": "评价审核",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/review_moderation.rs",
+  "dependencies": [
+   "0004",
+   "0046",
+   "0083",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/ReviewModeration.tsx",
+  "test": "crates/ely-ui/tests/ui/review_moderation.rs",
   "aliasOf": null
  },
  {
@@ -10138,10 +10766,17 @@
   "name": "StorefrontThemeEditor",
   "zh": "店铺装修",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/storefront_theme_editor.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0098",
+   "0109",
+   "0170",
+   "0260"
+  ],
+  "demo": "gallery/demos/StorefrontThemeEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/storefront_theme_editor.rs",
   "aliasOf": null
  },
  {
@@ -10149,10 +10784,17 @@
   "name": "ChannelSyncStatus",
   "zh": "渠道同步状态",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/channel_sync_status.rs",
+  "dependencies": [
+   "0010",
+   "0059",
+   "0071",
+   "0075",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/ChannelSyncStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/channel_sync_status.rs",
   "aliasOf": null
  },
  {
@@ -10160,10 +10802,18 @@
   "name": "PayoutsPanel",
   "zh": "结算面板",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/payouts_panel.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0070",
+   "0098",
+   "0108",
+   "0141",
+   "0213"
+  ],
+  "demo": "gallery/demos/PayoutsPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/payouts_panel.rs",
   "aliasOf": null
  },
  {
@@ -10171,10 +10821,16 @@
   "name": "ReturnsQueue",
   "zh": "退货处理队列",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/returns_queue.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0098",
+   "0141",
+   "0236"
+  ],
+  "demo": "gallery/demos/ReturnsQueue.tsx",
+  "test": "crates/ely-ui/tests/ui/returns_queue.rs",
   "aliasOf": null
  },
  {
@@ -10182,10 +10838,17 @@
   "name": "StoreSettingsPanel",
   "zh": "店铺设置",
   "domain": "电商零售",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-commerce/src/store_settings_panel.rs",
+  "dependencies": [
+   "0024",
+   "0033",
+   "0042",
+   "0043",
+   "0121",
+   "0124"
+  ],
+  "demo": "gallery/demos/StoreSettingsPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/store_settings_panel.rs",
   "aliasOf": null
  },
  {

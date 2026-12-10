@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(fx_rate_board().pairs(vec!["EUR/USD".into()]).rates(vec![vec!["1.0841".into(), "1.0843".into()]]).rising(vec![0])).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(fx_rate_board().pairs(vec!["EUR/USD".into()]).rates(vec![vec!["1.0841".into(), "1.0843".into()]]).rising(vec![0])))
 }
 
 #[test]

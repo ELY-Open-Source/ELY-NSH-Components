@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(allocation_donut().slices(vec!["EQUITY".into(), "BONDS".into()]).values(vec![60.0, 40.0]).total("100%")).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(allocation_donut().slices(vec!["EQUITY".into(), "BONDS".into()]).values(vec![60.0, 40.0]).total("100%")))
 }
 
 #[test]

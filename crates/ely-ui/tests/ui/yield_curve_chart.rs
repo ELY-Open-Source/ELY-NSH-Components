@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(yield_curve_chart().maturities(vec!["3M".into(), "2Y".into(), "10Y".into()]).curves(vec![vec![5.3, 4.8, 4.3]])).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(yield_curve_chart().maturities(vec!["3M".into(), "2Y".into(), "10Y".into()]).curves(vec![vec![5.3, 4.8, 4.3]])))
 }
 
 #[test]

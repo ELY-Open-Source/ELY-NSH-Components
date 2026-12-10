@@ -8,8 +8,8 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(tax_lot_table().lots(vec![vec!["2021-03-04".into(), "10".into(), "1200".into(), "1893".into(), "693".into(), "LONG".into()]]).gains(vec![693.0])
-    .on_pick(move |p: &Vec<u32>| said.set(format!("pick {}", p.len()).into()))).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(tax_lot_table().lots(vec![vec!["2021-03-04".into(), "10".into(), "1200".into(), "1893".into(), "693".into(), "LONG".into()]]).gains(vec![693.0])
+    .on_pick(move |p: &Vec<u32>| said.set(format!("pick {}", p.len()).into()))))
 }
 
 #[test]

@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(utility_bill_card().provider("CITY POWER").due("$84.10").on_pay(move || said.set("pay".into()))).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(utility_bill_card().provider("CITY POWER").due("$84.10").on_pay(move || said.set("pay".into()))))
 }
 
 #[test]

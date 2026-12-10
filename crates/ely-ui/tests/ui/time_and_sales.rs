@@ -8,10 +8,10 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(time_and_sales().block(1000.0).prints(vec![
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(time_and_sales().block(1000.0).prints(vec![
     vec!["09:30:01".into(), "189.30".into(), "200".into(), "B".into()],
     vec!["09:30:02".into(), "189.31".into(), "5,000".into(), "S".into()],
-])).child(text(move || format!("said:{}", said.get())))
+])))
 }
 
 #[test]

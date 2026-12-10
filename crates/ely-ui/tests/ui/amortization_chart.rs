@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(amortization_chart().principal(12000.0).rate(5.0).years(3).currency("USD")).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(amortization_chart().principal(12000.0).rate(5.0).years(3).currency("USD")))
 }
 
 #[test]

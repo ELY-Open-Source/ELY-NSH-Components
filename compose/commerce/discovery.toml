@@ -1,0 +1,649 @@
+# 电商零售 · 搜索与发现 0608–0626
+
+[[component]]
+number = "0608"
+name = "StoreSearchBar"
+doc = "the store's search across departments: scope tabs, the recent searches under the field, and a camera key that searches by a photo."
+props = [
+  "scopes: Vec<SharedString> # The departments to search in.",
+  "recent: Vec<SharedString> # The recent searches.",
+  "variant: StoreSearchBarVariant # Docked or inset bar.",
+]
+variants = ["Docked # A docked bar.", "Inset # An inset bar."]
+events = ["Search(u32, String) scope, query # A search was run.", "Photo # A search by photo was asked for."]
+tree = '''
+stack().variant(StackVariant::Row)
+  search_bar().placeholder(copy::SB_PLACEHOLDER).scopes(props.scopes).scope_label(copy::SB_SCOPES).submit(copy::SB_SUBMIT)
+    .recent_heading(copy::SB_RECENT).recent(props.recent).clear(copy::SB_CLEAR)
+    .variant(Prop::bind(move || match props.variant.get() { StoreSearchBarVariant::Docked => SearchBarVariant::Docked, StoreSearchBarVariant::Inset => SearchBarVariant::Inset }))
+    .on_search(move |e: &SearchBarEvent| { let SearchBarEvent::Search(scope, q) = e; cx.emit(StoreSearchBarEvent::Search(*scope, q.clone())) })
+  icon_button().glyph(IconGlyph::Camera).label(copy::SB_PHOTO).variant(IconButtonVariant::Outline).on_press(move || cx.emit(StoreSearchBarEvent::Photo))
+'''
+probe = 'store_search_bar().scopes(vec!["ALL".into(), "HOME".into()]).on_photo(move || said.set("photo".into()))'
+checks = ["press label:@SB_PHOTO", "shows text:said:photo"]
+demo = '''
+<StoreSearchBar scopes={sample.departments} recent={sample.recent_searches} />
+<StoreSearchBar scopes={sample.departments} recent={sample.recent_searches} variant="inset" />
+'''
+
+[[component]]
+number = "0609"
+name = "SearchSuggestions"
+doc = "suggestions under the search field as you type, each with its department; a row searches it, its arrow copies it up into the field."
+props = [
+  "terms: Vec<SharedString> # The suggested searches.",
+  "departments: Vec<SharedString> # Each suggestion's department.",
+  "variant: SearchSuggestionsVariant # Outlined or quiet field.",
+]
+variants = ["Outline # An outlined field.", "Quiet # A quiet field."]
+events = ["Pick(String) term # A suggestion was searched."]
+body = '''
+let query = signal(SharedString::default());
+let rows = dynamic(move || {
+    let q = query.get().to_lowercase();
+    let hits = props.terms.get().into_iter().enumerate().filter(|(_, t)| t.to_lowercase().contains(&q)).collect::<Vec<_>>();
+    if hits.is_empty() { return text().text(copy::SS_NONE).variant(TextVariant::Muted).into_element(); }
+    stack().variant(StackVariant::Column).children(hits.into_iter().map(|(i, term)| {
+        let (a, b) = (term.clone(), term.clone());
+        stack().variant(StackVariant::Row)
+            .child(menu_item().label(term).description(props.departments.with(|d| d.get(i).cloned().unwrap_or_default())).on_select(move || cx.emit(SearchSuggestionsEvent::Pick(a.to_string()))))
+            .child(icon_button().glyph(IconGlyph::ArrowUpRight).label(SharedString::from(copy::SS_FILL.replace("{term}", &b))).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || query.set(b.clone())))
+    })).into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::SS_LABEL).value(Prop::bind(move || query.get())).placeholder(copy::SS_PLACEHOLDER).clear(copy::SS_CLEAR)
+    .variant(Prop::bind(move || match props.variant.get() { SearchSuggestionsVariant::Outline => SearchFieldVariant::Outline, SearchSuggestionsVariant::Quiet => SearchFieldVariant::Quiet }))
+    .on_change(move |q: &String| query.set(q.clone().into())).on_clear(move || query.set(SharedString::default()))
+  rows
+'''
+probe = 'search_suggestions().terms(vec!["desk lamp".into(), "floor lamp".into()]).departments(vec!["LIGHTING".into(), "LIGHTING".into()]).on_pick(move |t: &String| said.set(format!("pick {t}").into()))'
+checks = ["press text:FLOOR LAMP", "shows text:said:pick floor lamp"]
+demo = '''
+<SearchSuggestions terms={sample.suggestions} departments={sample.suggestion_departments} />
+<SearchSuggestions terms={sample.suggestions} departments={sample.suggestion_departments} variant="quiet" />
+'''
+
+[[component]]
+number = "0610"
+name = "SearchResultsHeader"
+doc = "the head of the results: what was searched and how many came back, the sort, a grid or list switch, and the filters in force as removable chips."
+props = [
+  "query: SharedString # What was searched.",
+  "results: u32 # How many results came back.",
+  "filters: Vec<SharedString> # The filters in force.",
+  "variant: SearchResultsHeaderVariant # A strip or a tray of filters.",
+]
+variants = ["Strip # Filters in a strip.", "Tray # Filters in a tray."]
+events = ["Sort(u32, bool) key, ascending # The sort was changed.", "View(u32) view # Grid or list was picked.", "Remove(u32) index # A filter was removed.", "Clear # Every filter was removed."]
+body = '''
+let view = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().variant(HeadingVariant::Title).text(Prop::bind(move || SharedString::from(copy::SR_FOR.replace("{query}", &props.query.get()))))
+  stack().variant(StackVariant::Row)
+    sort_menu().label(copy::SR_SORT).keys(split(copy::SR_KEYS)).ascending(copy::SR_UP).descending(copy::SR_DOWN).trigger(copy::SR_TRIGGER).variant(SortMenuVariant::Field)
+      .on_change(move |e: &SortMenuEvent| { let SortMenuEvent::Change(k, up) = e; cx.emit(SearchResultsHeaderEvent::Sort(*k, *up)) })
+    segmented_control().label(copy::SR_VIEW).items(split(copy::SR_VIEWS)).value(Prop::bind(move || view.get())).size(Size::Small)
+      .on_change(move |i: &u32| { view.set(*i); cx.emit(SearchResultsHeaderEvent::View(*i)) })
+  filter_bar().label(copy::SR_FILTERS).filters(props.filters).add(copy::SR_ADD).clear(copy::SR_CLEAR).remove(copy::SR_REMOVE).count(copy::SR_COUNT).results(props.results)
+    .variant(Prop::bind(move || match props.variant.get() { SearchResultsHeaderVariant::Strip => FilterBarVariant::Strip, SearchResultsHeaderVariant::Tray => FilterBarVariant::Tray }))
+    .on_remove(move |i: &u32| cx.emit(SearchResultsHeaderEvent::Remove(*i))).on_clear(move || cx.emit(SearchResultsHeaderEvent::Clear))
+'''
+probe = 'search_results_header().query("lamp").results(42).filters(vec!["OAK".into()]).on_view(move |i: &u32| said.set(format!("view {i}").into()))'
+checks = ["press text:@^SR_VIEWS#1", "shows text:said:view 1"]
+demo = '''
+<SearchResultsHeader query={sample.query} results={248} filters={sample.active_filters} />
+<SearchResultsHeader query={sample.query} results={248} filters={sample.active_filters} variant="tray" />
+'''
+
+[[component]]
+number = "0611"
+name = "FacetFilterPanel"
+doc = "the facets to narrow a search, each group's options ticked in place, applied with a key that says how many results they leave."
+props = [
+  "groups: Vec<SharedString> # The facet names.",
+  "options: Vec<SharedString> # Each facet's options, separated by ` / `.",
+  "results: u32 # How many results the ticked options leave.",
+  "variant: FacetFilterPanelVariant # A sheet or a rail.",
+]
+variants = ["Sheet # A sheet.", "Rail # A side rail."]
+events = ["Change(Vec<String>) picked # The ticked options changed.", "Apply(Vec<String>) picked # The options were applied.", "Reset # The options were cleared."]
+tree = '''
+filter_panel().title(copy::FF_TITLE).groups(props.groups).options(props.options).apply(copy::FF_APPLY).reset(copy::FF_RESET).results(props.results)
+  .variant(Prop::bind(move || match props.variant.get() { FacetFilterPanelVariant::Sheet => FilterPanelVariant::Sheet, FacetFilterPanelVariant::Rail => FilterPanelVariant::Rail }))
+  .on_change(move |v: &Vec<String>| cx.emit(FacetFilterPanelEvent::Change(v.clone())))
+  .on_apply(move |v: &Vec<String>| cx.emit(FacetFilterPanelEvent::Apply(v.clone())))
+  .on_reset(move || cx.emit(FacetFilterPanelEvent::Reset))
+'''
+probe = 'facet_filter_panel().groups(vec!["MATERIAL".into()]).options(vec!["OAK / STEEL".into()]).results(12).on_reset(move || said.set("reset".into()))'
+checks = ["press text:@^FF_RESET", "shows text:said:reset"]
+demo = '''
+<FacetFilterPanel groups={sample.facets} options={sample.facet_options} results={248} />
+<FacetFilterPanel groups={sample.facets} options={sample.facet_options} results={248} variant="rail" />
+'''
+
+[[component]]
+number = "0612"
+name = "PriceRangeFilter"
+doc = "a price range on a two-thumbed slider over the spread of prices, its ends typed in as amounts too, both kept in step."
+props = [
+  "min: f64 # The lowest price on sale.",
+  "max: f64 # The highest price on sale.",
+  "value: Vec<f64> # The range picked, low then high.",
+  "spread: Vec<f64> # How many products sit in each price band, low to high.",
+  "currency: SharedString # The currency code.",
+  "variant: PriceRangeFilterVariant # Bars or a histogram over the slider.",
+]
+variants = ["Bars # Grouped bars.", "Histogram # A histogram."]
+events = ["Change(Vec<f64>) range # The range changed."]
+body = '''
+let range = signal(Vec::<f64>::new());
+effect(move || range.set(props.value.get()));
+let end = move |i: usize| range.with(|r| r.get(i).copied().unwrap_or_default());
+let set = move |i: usize, x: f64| { range.update(|r| { r.resize(2, 0.0); r[i] = x; }); cx.emit(PriceRangeFilterEvent::Change(range.get())) };
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let bands = move || (0..props.spread.with(|s| s.len())).map(|i| SharedString::from((i + 1).to_string())).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::PR_TITLE).variant(PanelVariant::Ruled)
+  bar_chart().label(copy::PR_SPREAD).series(split(copy::PR_SERIES)).values(Prop::bind(move || vec![props.spread.get()])).categories(Prop::bind(bands)).unit(copy::PR_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { PriceRangeFilterVariant::Bars => BarChartVariant::Grouped, PriceRangeFilterVariant::Histogram => BarChartVariant::Histogram }))
+  slider().label(copy::PR_RANGE).value(Prop::bind(move || range.get())).thumbs(split(copy::PR_THUMBS)).format(copy::PR_FORMAT).variant(SliderVariant::Range)
+    .range(Prop::bind(move || NumberRange::new(props.min.get(), props.max.get(), 1.0)))
+    .on_change(move |v: &Vec<f64>| { range.set(v.clone()); cx.emit(PriceRangeFilterEvent::Change(v.clone())) })
+  stack().variant(StackVariant::Row)
+    number_field().label(copy::PR_LOW).value(Prop::bind(move || end(0))).units(Prop::bind(move || vec![props.currency.get()])).variant(NumberFieldVariant::Currency)
+      .range(Prop::bind(move || NumberRange::new(props.min.get(), props.max.get(), 1.0))).on_change(move |x: &f64| set(0, *x))
+    number_field().label(copy::PR_HIGH).value(Prop::bind(move || end(1))).units(Prop::bind(move || vec![props.currency.get()])).variant(NumberFieldVariant::Currency)
+      .range(Prop::bind(move || NumberRange::new(props.min.get(), props.max.get(), 1.0))).on_change(move |x: &f64| set(1, *x))
+'''
+probe = 'price_range_filter().min(0.0).max(500.0).value(vec![40.0, 300.0]).spread(vec![4.0, 9.0, 3.0]).currency("USD")'
+checks = ["shows text:@^PR_RANGE"]
+demo = '''
+<PriceRangeFilter min={0} max={600} value={[40, 320]} spread={sample.price_spread} currency="USD" />
+<PriceRangeFilter min={0} max={600} value={[120, 480]} spread={sample.price_spread} currency="USD" variant="histogram" />
+'''
+
+[[component]]
+number = "0613"
+name = "SortDropdown"
+doc = "the order results come in, picked from a dropdown with the current order ticked, its direction flipped by an arrow beside it."
+props = [
+  "orders: Vec<SharedString> # The orders to pick from.",
+  "value: u32 # The order picked.",
+  "variant: SortDropdownVariant # A field or a quiet trigger.",
+  "size: Size # The trigger's size.",
+]
+variants = ["Field # A field trigger.", "Quiet # A quiet trigger."]
+events = ["Change(u32, bool) order, ascending # The order or its direction changed."]
+body = '''
+let order = signal(0u32);
+effect(move || order.set(props.value.get()));
+let up = signal(false);
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  dropdown_menu().label(copy::SD_LABEL).trigger(copy::SD_TRIGGER).items(props.orders).value(Prop::bind(move || order.get())).checked(copy::SD_CHECKED).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { SortDropdownVariant::Field => DropdownMenuVariant::Field, SortDropdownVariant::Quiet => DropdownMenuVariant::Quiet }))
+    .on_change(move |i: &u32| { order.set(*i); cx.emit(SortDropdownEvent::Change(*i, up.get())) })
+  icon_button().variant(IconButtonVariant::Outline).size(props.size)
+    .glyph(Prop::bind(move || if up.get() { IconGlyph::ChevronUp } else { IconGlyph::ChevronDown }))
+    .label(Prop::bind(move || SharedString::from(if up.get() { copy::SD_UP } else { copy::SD_DOWN })))
+    .on_press(move || { up.set(!up.get()); cx.emit(SortDropdownEvent::Change(order.get(), up.get())) })
+'''
+probe = 'sort_dropdown().orders(vec!["PRICE".into(), "NEWEST".into()]).on_change(move |e: &SortDropdownEvent| { let SortDropdownEvent::Change(i, u) = e; said.set(format!("sort {i} {u}").into()) })'
+checks = ["press label:@SD_DOWN", "shows text:said:sort 0 true"]
+demo = '''
+<SortDropdown orders={sample.orders} />
+<SortDropdown orders={sample.orders} value={2} variant="quiet" size="large" />
+'''
+
+[[component]]
+number = "0614"
+name = "CategoryNav"
+doc = "the category tree walked down a level at a time: the path so far as breadcrumbs, the level's categories as a list, a leaf opening its aisle."
+props = [
+  "names: Vec<SharedString> # Every category's name.",
+  "parents: Vec<u32> # Each category's parent, counted from one; zero is the top.",
+  "variant: CategoryNavVariant # Slash or arrow breadcrumbs.",
+]
+variants = ["Slash # Slash breadcrumbs.", "Arrow # Arrow breadcrumbs."]
+events = ["Open(u32) category # A leaf category was opened."]
+body = '''
+let path = signal(Vec::<u32>::new());
+let here = move || path.with(|p| p.last().copied().unwrap_or(0));
+let below = move |of: u32| props.parents.with(|p| p.iter().enumerate().filter(|(_, x)| **x == of).map(|(i, _)| i as u32 + 1).collect::<Vec<_>>());
+let name = move |id: u32| props.names.with(|n| n.get(id.saturating_sub(1) as usize).cloned().unwrap_or_default());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  breadcrumb().label(copy::CN_PATH).expand(copy::CN_EXPAND)
+    .items(Prop::bind(move || std::iter::once(SharedString::from(copy::CN_ALL)).chain(path.get().into_iter().map(name)).collect::<Vec<_>>()))
+    .variant(Prop::bind(move || match props.variant.get() { CategoryNavVariant::Slash => BreadcrumbVariant::Slash, CategoryNavVariant::Arrow => BreadcrumbVariant::Arrow }))
+    .on_navigate(move |i: &u32| path.update(|p| p.truncate(*i as usize)))
+  list().label(copy::CN_LIST).empty(copy::CN_EMPTY)
+    .items(Prop::bind(move || below(here()).into_iter().map(name).collect::<Vec<_>>()))
+    .descriptions(Prop::bind(move || below(here()).into_iter().map(|id| SharedString::from(match below(id).len() { 0 => copy::CN_LEAF.to_owned(), n => copy::CN_MORE.replace("{n}", &n.to_string()) })).collect::<Vec<_>>()))
+    .on_select(move |i: &u32| if let Some(&id) = below(here()).get(*i as usize) {
+        if below(id).is_empty() { cx.emit(CategoryNavEvent::Open(id - 1)) } else { path.update(|p| p.push(id)) }
+    })
+'''
+probe = 'category_nav().names(vec!["HOME".into(), "LAMPS".into(), "DESK".into()]).parents(vec![0, 1, 2]).on_open(move |i: &u32| said.set(format!("open {i}").into()))'
+checks = ["press text:HOME", "press text:LAMPS", "press text:DESK", "shows text:said:open 2"]
+demo = '''
+<CategoryNav names={sample.categories} parents={sample.category_parents} />
+<CategoryNav names={sample.categories} parents={sample.category_parents} variant="arrow" />
+'''
+
+[[component]]
+number = "0615"
+name = "CategoryTiles"
+doc = "the departments as a grid of captioned photo tiles under a heading; a tile opens its department."
+props = [
+  "images: Vec<SharedString> # Each department's photo.",
+  "names: Vec<SharedString> # Each department's name.",
+  "variant: CategoryTilesVariant # A grid or a strip.",
+]
+variants = ["Grid # Tiles in a grid.", "Strip # Tiles in a strip."]
+events = ["Open(u32) index # A department was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::CT_TITLE).variant(HeadingVariant::Section)
+  image_gallery().label(copy::CT_TITLE).images(props.images).captions(props.names).labels(split(copy::CT_CONTROLS))
+    .variant(Prop::bind(move || match props.variant.get() { CategoryTilesVariant::Grid => ImageGalleryVariant::Grid, CategoryTilesVariant::Strip => ImageGalleryVariant::Strip }))
+    .on_open(move |i: &u32| cx.emit(CategoryTilesEvent::Open(*i)))
+'''
+probe = 'category_tiles().images(vec!["a.png".into(), "b.png".into()]).names(vec!["HOME".into(), "GARDEN".into()])'
+checks = ["shows text:@^CT_TITLE"]
+demo = '''
+<CategoryTiles images={sample.photos} names={sample.departments} />
+<CategoryTiles images={sample.photos} names={sample.departments} variant="strip" />
+'''
+
+[[component]]
+number = "0616"
+name = "BrandWall"
+doc = "the brands as a wall of stamped marks narrowed by a search; a brand's key opens its shop."
+props = [
+  "brands: Vec<SharedString> # The brand names.",
+  "variant: BrandWallVariant # Stamped or bare marks.",
+  "size: Size # The marks' size.",
+]
+variants = ["Stamp # Stamped marks.", "Mark # Bare marks."]
+events = ["Open(u32) index # A brand's shop was opened."]
+body = '''
+let query = signal(String::new());
+let wall = dynamic(move || {
+    let q = query.get().to_lowercase();
+    let hits = props.brands.get().into_iter().enumerate().filter(|(_, b)| b.to_lowercase().contains(&q)).collect::<Vec<_>>();
+    if hits.is_empty() { return empty_state().title(copy::BW_NONE).body(copy::BW_NONE_BODY).variant(EmptyStateVariant::Inline).into_element(); }
+    stack().variant(StackVariant::Fold).children(hits.into_iter().map(|(i, brand)| stack().variant(StackVariant::Column)
+        .child(logo().mark(brand.clone()).label(brand.clone()).size(props.size)
+            .variant(match props.variant.get() { BrandWallVariant::Stamp => LogoVariant::Stamp, BrandWallVariant::Mark => LogoVariant::Mark }))
+        .child(button().label(SharedString::from(copy::BW_SHOP.replace("{brand}", &brand))).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(BrandWallEvent::Open(i as u32))))
+    )).into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::BW_SEARCH).placeholder(copy::BW_PLACEHOLDER).clear(copy::BW_CLEAR).on_change(move |q: &String| query.set(q.clone())).on_clear(move || query.set(String::new()))
+  wall
+'''
+probe = 'brand_wall().brands(vec!["NORD".into(), "FJELL".into()])'
+checks = ["shows label:NORD", "shows label:FJELL"]
+demo = '''
+<BrandWall brands={sample.brands} />
+<BrandWall brands={sample.brands} variant="mark" size="large" />
+'''
+
+[[component]]
+number = "0617"
+name = "HeroBanner"
+doc = "the home page's lead: a campaign photo across the width with its headline, a line and a key over it, the campaigns paged by dots."
+props = [
+  "images: Vec<SharedString> # Each campaign's photo.",
+  "titles: Vec<SharedString> # Each campaign's headline.",
+  "bodies: Vec<SharedString> # Each campaign's line.",
+  "actions: Vec<SharedString> # Each campaign's key.",
+  "variant: HeroBannerVariant # Dots or bars to page.",
+]
+variants = ["Dots # Paged by dots.", "Bars # Paged by bars."]
+events = ["Action(u32) campaign # A campaign's key was pressed.", "Change(u32) campaign # Another campaign was shown."]
+body = '''
+let at = signal(0u32);
+let pick = move |v: Vec<SharedString>| v.get(at.get() as usize).cloned().unwrap_or_default();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  image().ratio(2.4).fallback(copy::HB_NO_PHOTO).variant(ImageVariant::Bleed)
+    .src(Prop::bind(move || pick(props.images.get()))).alt(Prop::bind(move || pick(props.titles.get())))
+  heading().variant(HeadingVariant::Display).text(Prop::bind(move || pick(props.titles.get())))
+  text().variant(TextVariant::Body).text(Prop::bind(move || pick(props.bodies.get())))
+  button().variant(ButtonVariant::Primary).size(Size::Large).label(Prop::bind(move || pick(props.actions.get()))).on_press(move || cx.emit(HeroBannerEvent::Action(at.get())))
+  page_dots().label(copy::HB_PAGES).item_label(copy::HB_PAGE).value(Prop::bind(move || at.get())).total(Prop::bind(move || props.titles.with(|t| t.len() as u32)))
+    .variant(Prop::bind(move || match props.variant.get() { HeroBannerVariant::Dots => PageDotsVariant::Dots, HeroBannerVariant::Bars => PageDotsVariant::Bars }))
+    .on_change(move |i: &u32| { at.set(*i); cx.emit(HeroBannerEvent::Change(*i)) })
+'''
+probe = 'hero_banner().titles(vec!["SPRING".into(), "AUTUMN".into()]).bodies(vec!["NEW".into(), "OLD".into()]).actions(vec!["SHOP SPRING".into(), "SHOP AUTUMN".into()]).on_action(move |i: &u32| said.set(format!("go {i}").into()))'
+checks = ["press text:SHOP SPRING", "shows text:said:go 0"]
+demo = '''
+<HeroBanner images={sample.photos} titles={sample.campaigns} bodies={sample.campaign_lines} actions={sample.campaign_actions} />
+<HeroBanner images={sample.photos} titles={sample.campaigns} bodies={sample.campaign_lines} actions={sample.campaign_actions} variant="bars" />
+'''
+
+[[component]]
+number = "0618"
+name = "CollectionRow"
+doc = "a themed collection as a row of product cards that scrolls sideways, its name and a view-all link above."
+props = [
+  "title: SharedString # The collection's name.",
+  "names: Vec<SharedString> # Each product's name.",
+  "photos: Vec<SharedString> # Each product's photo.",
+  "prices: Vec<SharedString> # Each product's price.",
+  "variant: CollectionRowVariant # Outlined or railed cards.",
+]
+variants = ["Outline # Outlined cards.", "Rail # Railed cards."]
+events = ["Open(u32) index # A product was opened.", "All # The whole collection was asked for."]
+body = '''
+let row = dynamic(move || stack().variant(StackVariant::Row).children(props.names.get().into_iter().enumerate().map(|(i, name)| {
+    card().title(name).meta(props.prices.with(|p| p.get(i).cloned().unwrap_or_default())).action(copy::CR_VIEW)
+        .variant(match props.variant.get() { CollectionRowVariant::Outline => CardVariant::Outline, CollectionRowVariant::Rail => CardVariant::Rail })
+        .on_action(move || cx.emit(CollectionRowEvent::Open(i as u32)))
+        .child(image().src(props.photos.with(|p| p.get(i).cloned().unwrap_or_default())).ratio(1.0).fallback(copy::CR_NO_PHOTO).variant(ImageVariant::Plate))
+})).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(props.title).variant(HeadingVariant::Section)
+    link().text(copy::CR_ALL).on_press(move || cx.emit(CollectionRowEvent::All))
+  scroll_area().label(props.title).variant(ScrollAreaVariant::Rail)
+    .child(row)
+'''
+probe = 'collection_row().title("SPRING EDIT").names(vec!["LAMP".into()]).prices(vec!["$49".into()]).on_all(move || said.set("all".into()))'
+checks = ["shows text:$49", "press text:@CR_ALL", "shows text:said:all"]
+demo = '''
+<CollectionRow title={sample.campaigns[0]} names={sample.products} photos={sample.photos} prices={sample.prices} />
+<CollectionRow title={sample.campaigns[1]} names={sample.products} photos={sample.photos} prices={sample.prices} variant="rail" />
+'''
+
+[[component]]
+number = "0619"
+name = "TrendingTags"
+doc = "what shoppers search most right now as ranked tags, the rank on a badge and the rising ones lit; a tag runs its search."
+props = [
+  "tags: Vec<SharedString> # The trending searches, most first.",
+  "rising: Vec<u32> # The tags climbing fastest.",
+  "variant: TrendingTagsVariant # Accent or ink rank badges.",
+]
+variants = ["Accent # Accent badges.", "Ink # Ink badges."]
+events = ["Pick(u32) index # A tag's search was run."]
+body = '''
+let tags = dynamic(move || stack().variant(StackVariant::Fold).children(props.tags.get().into_iter().enumerate().map(|(i, tag)| {
+    let up = props.rising.with(|r| r.contains(&(i as u32)));
+    stack().variant(StackVariant::Row)
+        .child(badge().label(SharedString::from((i + 1).to_string())).announce(SharedString::from(copy::TT_RANK.replace("{n}", &(i + 1).to_string())))
+            .variant(match props.variant.get() { TrendingTagsVariant::Accent => BadgeVariant::Accent, TrendingTagsVariant::Ink => BadgeVariant::Ink }))
+        .child(button().label(tag).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(TrendingTagsEvent::Pick(i as u32))))
+        .child(led_indicator().label(copy::TT_RISING).lit(up).on(copy::TT_UP).off(copy::TT_STEADY).variant(LedIndicatorVariant::Signal).size(Size::Small))
+})).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::TT_TITLE).variant(HeadingVariant::Section)
+  tags
+'''
+probe = 'trending_tags().tags(vec!["LINEN".into(), "RATTAN".into()]).rising(vec![1]).on_pick(move |i: &u32| said.set(format!("tag {i}").into()))'
+checks = ["press text:RATTAN", "shows text:said:tag 1"]
+demo = '''
+<TrendingTags tags={sample.trending} rising={[1, 4]} />
+<TrendingTags tags={sample.trending} rising={[1, 4]} variant="ink" />
+'''
+
+[[component]]
+number = "0620"
+name = "VisualSearchEntry"
+doc = "search by a photo: a key opens a full-screen camera to frame the thing, or an upload for a picture already taken."
+props = [
+  "src: SharedString # The camera feed.",
+  "variant: VisualSearchEntryVariant # A card or ink screen.",
+  "size: Size # The key's size.",
+]
+variants = ["Card # A card screen.", "Ink # An inverted screen."]
+events = ["Capture # A photo was taken to search by.", "Upload # A picture was chosen to search by."]
+body = '''
+let open = signal(false);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  button().label(copy::VE_OPEN).variant(ButtonVariant::Outline).size(props.size).on_press(move || open.set(true))
+  fullscreen_modal().open(Prop::bind(move || open.get())).title(copy::VE_TITLE).close(copy::VE_CLOSE).action(copy::VE_UPLOAD)
+    .variant(Prop::bind(move || match props.variant.get() { VisualSearchEntryVariant::Card => FullscreenModalVariant::Card, VisualSearchEntryVariant::Ink => FullscreenModalVariant::Ink }))
+    .on_action(move || cx.emit(VisualSearchEntryEvent::Upload)).on_close(move || open.set(false))
+    text().text(copy::VE_HOW).variant(TextVariant::Muted)
+    camera_capture().label(copy::VE_CAMERA).src(props.src).labels(split(copy::VE_CONTROLS)).variant(CameraCaptureVariant::Scan)
+      .on_capture(move || cx.emit(VisualSearchEntryEvent::Capture))
+'''
+probe = 'visual_search_entry().on_upload(move || said.set("upload".into()))'
+checks = ["press text:@^VE_OPEN", "press text:@^VE_UPLOAD", "shows text:said:upload"]
+demo = '''
+<VisualSearchEntry src={sample.camera} />
+<VisualSearchEntry src={sample.camera} variant="ink" size="large" />
+'''
+
+[[component]]
+number = "0621"
+name = "NoResultsSuggest"
+doc = "a search that found nothing: the empty plate saying so, a spelling it may have meant, and popular departments to try."
+props = [
+  "query: SharedString # What was searched.",
+  "spelling: SharedString # A spelling it may have meant; empty hides it.",
+  "popular: Vec<SharedString> # Departments to try.",
+  "variant: NoResultsSuggestVariant # A plate or inline note.",
+]
+variants = ["Plate # An empty plate.", "Inline # An inline note."]
+events = ["Spelling # The suggested spelling was searched.", "Popular(u32) index # A department was opened."]
+body = '''
+let meant = dynamic(move || if props.spelling.with(|s| s.is_empty()) { stack().into_element() } else {
+    stack().variant(StackVariant::Row)
+        .child(text().text(copy::NR_MEANT).variant(TextVariant::Muted))
+        .child(link().text(props.spelling.get()).on_press(move || cx.emit(NoResultsSuggestEvent::Spelling)))
+        .into_element()
+});
+let popular = dynamic(move || stack().variant(StackVariant::Row).children(props.popular.get().into_iter().enumerate().map(|(i, name)|
+    button().label(name).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(NoResultsSuggestEvent::Popular(i as u32))))).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  empty_state().body(copy::NR_BODY).title(Prop::bind(move || SharedString::from(copy::NR_TITLE.replace("{query}", &props.query.get()))))
+    .variant(Prop::bind(move || match props.variant.get() { NoResultsSuggestVariant::Plate => EmptyStateVariant::Plate, NoResultsSuggestVariant::Inline => EmptyStateVariant::Inline }))
+  meant
+  text().text(copy::NR_POPULAR).variant(TextVariant::Muted)
+  popular
+'''
+probe = 'no_results_suggest().query("lmap").spelling("lamp").popular(vec!["LIGHTING".into()]).on_spelling(move || said.set("meant".into()))'
+checks = ["press text:lamp", "shows text:said:meant"]
+demo = '''
+<NoResultsSuggest query={sample.typo} spelling={sample.query} popular={sample.departments} />
+<NoResultsSuggest query={sample.typo} popular={sample.departments} variant="inline" />
+'''
+
+[[component]]
+number = "0622"
+name = "StoreLocatorMap"
+doc = "stores plotted by their offset from you with a table of name, distance and hours beside; a row sets the store and shows its details."
+props = [
+  "names: Vec<SharedString> # Each store's name.",
+  "points: Vec<Vec<f64>> # Each store's east and north offset in kilometres.",
+  "hours: Vec<SharedString> # Each store's hours today.",
+  "addresses: Vec<SharedString> # Each store's address.",
+  "variant: StoreLocatorMapVariant # Outlined or striped table.",
+]
+variants = ["Outline # An outlined table.", "Striped # A striped table."]
+events = ["Pick(u32) index # A store was set as yours."]
+body = '''
+let picked = signal(None::<u32>);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let dist = move |i: usize| props.points.with(|p| p.get(i).map(|xy| xy.iter().map(|v| v * v).sum::<f64>().sqrt()).unwrap_or_default());
+let rows = move || props.names.get().into_iter().enumerate().map(|(i, n)| vec![n, SharedString::from(copy::SL_KM.replace("{km}", &format!("{:.1}", dist(i)))), props.hours.with(|h| h.get(i).cloned().unwrap_or_default())]).collect::<Vec<_>>();
+let detail = dynamic(move || match picked.get() {
+    Some(i) => description_list().title(props.names.with(|n| n.get(i as usize).cloned().unwrap_or_default())).terms(split(copy::SL_TERMS))
+        .details(vec![props.addresses.with(|a| a.get(i as usize).cloned().unwrap_or_default()), props.hours.with(|h| h.get(i as usize).cloned().unwrap_or_default())])
+        .variant(DescriptionListVariant::Rows).into_element(),
+    None => text().text(copy::SL_HINT).variant(TextVariant::Muted).into_element(),
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  scatter_chart().label(copy::SL_MAP).series(split(copy::SL_SERIES)).units(split(copy::SL_UNITS)).variant(ScatterChartVariant::Scatter)
+    .points(Prop::bind(move || props.points.get().into_iter().map(|xy| [vec![0.0], xy].concat()).collect::<Vec<_>>()))
+  data_table().label(copy::SL_TABLE).columns(split(copy::SL_COLUMNS)).rows(Prop::bind(rows)).empty(copy::SL_EMPTY).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { StoreLocatorMapVariant::Outline => DataTableVariant::Outline, StoreLocatorMapVariant::Striped => DataTableVariant::Striped }))
+    .on_select(move |i: &u32| { picked.set(Some(*i)); cx.emit(StoreLocatorMapEvent::Pick(*i)) })
+  detail
+'''
+probe = 'store_locator_map().names(vec!["PIER 4".into()]).points(vec![vec![3.0, 4.0]]).hours(vec!["9-21".into()]).addresses(vec!["4 PIER RD".into()]).on_pick(move |i: &u32| said.set(format!("pick {i}").into()))'
+checks = ["shows text:9-21", "press text:PIER 4", "shows text:said:pick 0", "shows text:4 PIER RD"]
+demo = '''
+<StoreLocatorMap names={sample.stores} points={sample.store_points} hours={sample.store_hours} addresses={sample.store_addresses} />
+<StoreLocatorMap names={sample.stores} points={sample.store_points} hours={sample.store_hours} addresses={sample.store_addresses} variant="striped" />
+'''
+
+[[component]]
+number = "0623"
+name = "LiveShoppingCard"
+doc = "a live shopping stream: the muted video with its live mark and watcher count, the product being shown pinned under it with a buy key."
+props = [
+  "src: SharedString # The stream.",
+  "title: SharedString # The show's name.",
+  "viewers: u32 # Watching now.",
+  "product: SharedString # The product on show.",
+  "price: SharedString # Its price.",
+  "variant: LiveShoppingCardVariant # A monitor or bare frame.",
+]
+variants = ["Monitor # A monitor frame.", "Bare # A bare frame."]
+events = ["Buy # The product on show was bought.", "Pause(bool) paused # The stream was paused or played."]
+tree = '''
+card().title(props.title).variant(CardVariant::Outline)
+  video_frame().src(props.src).title(props.title).live(copy::LS_LIVE).paused(copy::LS_PAUSED).play(copy::LS_PLAY).pause(copy::LS_PAUSE)
+    .timecode(Prop::bind(move || SharedString::from(copy::LS_WATCHING.replace("{n}", &props.viewers.get().to_string()))))
+    .variant(Prop::bind(move || match props.variant.get() { LiveShoppingCardVariant::Monitor => VideoFrameVariant::Monitor, LiveShoppingCardVariant::Bare => VideoFrameVariant::Bare }))
+    .on_pause(move |p: &bool| cx.emit(LiveShoppingCardEvent::Pause(*p)))
+  stack().variant(StackVariant::Row)
+    badge().label(copy::LS_PINNED).variant(BadgeVariant::Live)
+    text().text(props.product).variant(TextVariant::Body)
+    text().text(props.price).variant(TextVariant::Muted)
+    button().label(copy::LS_BUY).variant(ButtonVariant::Accent).size(Size::Small).on_press(move || cx.emit(LiveShoppingCardEvent::Buy))
+'''
+probe = 'live_shopping_card().title("LAMP HOUR").viewers(812).product("DESK LAMP").price("$49").on_buy(move || said.set("buy".into()))'
+checks = ["shows text:$49", "press text:@^LS_BUY", "shows text:said:buy"]
+demo = '''
+<LiveShoppingCard src={sample.stream} title={sample.show} viewers={1284} product={sample.products[0]} price={sample.prices[0]} />
+<LiveShoppingCard src={sample.stream} title={sample.show} viewers={1284} product={sample.products[1]} price={sample.prices[1]} variant="bare" />
+'''
+
+[[component]]
+number = "0624"
+name = "PersonalizedFeed"
+doc = "products picked for this shopper, tabbed for you, new and deals, each with why it was picked, loading more at the foot."
+props = [
+  "names: Vec<SharedString> # Each product's name.",
+  "reasons: Vec<SharedString> # Why each was picked.",
+  "loading: bool # More are loading.",
+  "variant: PersonalizedFeedVariant # A ledger or plain list.",
+]
+variants = ["Ledger # A ruled ledger.", "Plain # A plain list."]
+events = ["Tab(u32) tab # Another tab was picked.", "More # More were asked for."]
+body = '''
+let tab = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_nav().label(copy::PF_TABS).items(split(copy::PF_TAB_NAMES)).current(Prop::bind(move || tab.get()))
+    .on_change(move |i: &u32| { tab.set(*i); cx.emit(PersonalizedFeedEvent::Tab(*i)) })
+  infinite_scroll().label(copy::PF_LABEL).rows(props.names).details(props.reasons).labels(split(copy::PF_LABELS)).loading(props.loading).error(copy::PF_ERROR)
+    .variant(Prop::bind(move || match props.variant.get() { PersonalizedFeedVariant::Ledger => InfiniteScrollVariant::Ledger, PersonalizedFeedVariant::Plain => InfiniteScrollVariant::Plain }))
+    .on_more(move || cx.emit(PersonalizedFeedEvent::More))
+'''
+probe = 'personalized_feed().names(vec!["LAMP".into()]).reasons(vec!["LIKE YOUR DESK".into()]).on_tab(move |i: &u32| said.set(format!("tab {i}").into()))'
+checks = ["shows text:LIKE YOUR DESK", "press text:@^PF_TAB_NAMES#2", "shows text:said:tab 2"]
+demo = '''
+<PersonalizedFeed names={sample.products} reasons={sample.reasons} />
+<PersonalizedFeed names={sample.products} reasons={sample.reasons} loading={true} variant="plain" />
+'''
+
+[[component]]
+number = "0625"
+name = "BarcodeScanSearch"
+doc = "find a product by its barcode: scanned with the camera or typed, the code drawn back as bars, then searched."
+props = [
+  "src: SharedString # The camera feed.",
+  "found: SharedString # The code the camera read.",
+  "variant: BarcodeScanSearchVariant # Ink or plate bars.",
+]
+variants = ["Ink # Ink bars.", "Plate # Bars on a plate."]
+events = ["Search(String) code # The code was searched."]
+body = '''
+let code = signal(SharedString::default());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let result = dynamic(move || if code.with(|c| c.is_empty()) { text().text(copy::BS_HINT).variant(TextVariant::Muted).into_element() } else {
+    stack().variant(StackVariant::Column)
+        .child(barcode().value(code.get()).label(copy::BS_CODE).variant(match props.variant.get() { BarcodeScanSearchVariant::Ink => BarcodeVariant::Ink, BarcodeScanSearchVariant::Plate => BarcodeVariant::Plate }))
+        .child(button().label(copy::BS_SEARCH).variant(ButtonVariant::Primary).on_press(move || cx.emit(BarcodeScanSearchEvent::Search(code.get().to_string()))))
+        .into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  camera_capture().label(copy::BS_CAMERA).src(props.src).labels(split(copy::BS_CONTROLS)).variant(CameraCaptureVariant::Scan).on_capture(move || code.set(props.found.get()))
+  text_field().label(copy::BS_TYPE).placeholder(copy::BS_PLACEHOLDER).value(Prop::bind(move || code.get())).on_change(move |v: &String| code.set(v.clone().into()))
+  result
+'''
+probe = 'barcode_scan_search().found("4006381333931").on_search(move |c: &String| said.set(format!("code {c}").into()))'
+checks = ["shows text:@BS_HINT"]
+demo = '''
+<BarcodeScanSearch src={sample.camera} found={sample.ean} />
+<BarcodeScanSearch src={sample.camera} found={sample.ean} variant="plate" />
+'''
+
+[[component]]
+number = "0626"
+name = "CompareTray"
+doc = "the products picked to compare, docked as removable tags with a compare key that wakes at two and opens them side by side."
+props = [
+  "products: Vec<SharedString> # The products picked.",
+  "features: Vec<SharedString> # What they are compared on.",
+  "values: Vec<Vec<SharedString>> # Each feature's value per product.",
+  "variant: CompareTrayVariant # A table or columns.",
+]
+variants = ["Table # A table.", "Columns # Columns."]
+events = ["Remove(u32) index # A product was taken out.", "Pick(u32) index # A product was chosen from the comparison."]
+body = '''
+let open = signal(false);
+let tags = dynamic(move || stack().variant(StackVariant::Row).children(props.products.get().into_iter().enumerate().map(|(i, name)|
+    tag().label(name).remove(copy::CP_REMOVE).variant(TagVariant::Outline).on_remove(move || cx.emit(CompareTrayEvent::Remove(i as u32))))).into_element());
+'''
+tree = '''
+panel().variant(PanelVariant::Inset).title(Prop::bind(move || SharedString::from(copy::CP_TITLE.replace("{n}", &props.products.with(|p| p.len()).to_string()))))
+  .child(tags)
+  button().label(copy::CP_COMPARE).variant(ButtonVariant::Primary).disabled(Prop::bind(move || props.products.with(|p| p.len() < 2))).on_press(move || open.set(true))
+  fullscreen_modal().open(Prop::bind(move || open.get())).title(copy::CP_SHEET).close(copy::CP_CLOSE).action(copy::CP_DONE).on_action(move || open.set(false)).on_close(move || open.set(false))
+    comparison().label(copy::CP_SHEET).products(props.products).features(props.features).values(props.values).recommended(copy::CP_BEST)
+      .variant(Prop::bind(move || match props.variant.get() { CompareTrayVariant::Table => ComparisonVariant::Table, CompareTrayVariant::Columns => ComparisonVariant::Columns }))
+      .on_select(move |i: &u32| { open.set(false); cx.emit(CompareTrayEvent::Pick(*i)) })
+'''
+probe = 'compare_tray().products(vec!["LAMP".into(), "DESK".into()]).features(vec!["WATTS".into()]).values(vec![vec!["9".into(), "12".into()]]).on_remove(move |i: &u32| said.set(format!("out {i}").into()))'
+checks = ["press text:@^CP_COMPARE", "shows text:WATTS"]
+demo = '''
+<CompareTray products={sample.compare} features={sample.compare_features} values={sample.compare_values} />
+<CompareTray products={sample.compare} features={sample.compare_features} values={sample.compare_values} variant="columns" />
+'''

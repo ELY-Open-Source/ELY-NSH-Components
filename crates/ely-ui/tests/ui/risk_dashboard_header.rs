@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(risk_dashboard_header().figures(vec!["$1.2M".into()]).level(2).breached(true)).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(risk_dashboard_header().figures(vec!["$1.2M".into()]).level(2).breached(true)))
 }
 
 #[test]

@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(iban_validator().value("GB82 WEST 1234 5698 7654 32")).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(iban_validator().value("GB82 WEST 1234 5698 7654 32")))
 }
 
 #[test]

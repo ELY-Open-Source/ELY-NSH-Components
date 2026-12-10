@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(stress_test_table().scenarios(vec!["2008".into()]).impacts(vec![-18.0]).rows(vec![vec!["2008".into(), "-50% EQ".into(), "-18%".into(), "XLF".into()]])).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(stress_test_table().scenarios(vec!["2008".into()]).impacts(vec![-18.0]).rows(vec![vec!["2008".into(), "-50% EQ".into(), "-18%".into(), "XLF".into()]])))
 }
 
 #[test]

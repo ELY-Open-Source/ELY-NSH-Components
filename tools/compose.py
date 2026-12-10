@@ -171,7 +171,7 @@ def test(c, crate, copy):
     lines = [f"//! {c['number']} {name}: generated from compose; renders and answers its checks.", "",
              "use nsh_core::prelude::*;", "", f"use crate::{'start_on' if manual else 'start'};", "", "#[component]", "fn Probe() -> impl IntoElement {",
              '    let said = signal(SharedString::from("-"));',
-             f"    view().child({c['probe'].strip()}).child(text(move || format!(\"said:{{}}\", said.get())))", "}", "",
+             f"    scroll().child(view().child(text(move || format!(\"said:{{}}\", said.get()))).child({c['probe'].strip()}))", "}", "",
              "#[test]", f"fn {fn}_answers_its_checks() {{"]
     acts = any(STEP.match(s).group(1) in ("press", "key", "wait") for s in c["checks"])
     start = "start_on::<Probe>(nsh_core::time::Clock::manual(std::time::SystemTime::UNIX_EPOCH))" if manual else "start::<Probe>()"

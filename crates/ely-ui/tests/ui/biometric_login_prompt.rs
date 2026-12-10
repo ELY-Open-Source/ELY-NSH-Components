@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(biometric_login_prompt().open(true).failed(2).on_passcode(move || said.set("passcode".into()))).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(biometric_login_prompt().open(true).failed(2).on_passcode(move || said.set("passcode".into()))))
 }
 
 #[test]

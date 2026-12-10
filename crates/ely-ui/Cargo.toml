@@ -11,6 +11,7 @@ workspace = true
 [dependencies]
 nsh-core.workspace = true
 ely-banking.workspace = true
+ely-commerce.workspace = true
 ely-base.workspace = true
 ely-finance.workspace = true
 

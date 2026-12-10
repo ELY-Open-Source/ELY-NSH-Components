@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(category_breakdown().categories(vec!["FOOD".into(), "RENT".into()]).amounts(vec![100.0, 300.0]).currency("USD")).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(category_breakdown().categories(vec!["FOOD".into(), "RENT".into()]).amounts(vec![100.0, 300.0]).currency("USD")))
 }
 
 #[test]

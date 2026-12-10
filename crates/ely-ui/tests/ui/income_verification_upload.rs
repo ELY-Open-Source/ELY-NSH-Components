@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(scroll().h(px(600.0)).child(income_verification_upload().files(vec!["paystub.pdf".into()]).progress(vec![1.0]).states(vec![2]))).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(600.0)).child(income_verification_upload().files(vec!["paystub.pdf".into()]).progress(vec![1.0]).states(vec![2]))))
 }
 
 #[test]

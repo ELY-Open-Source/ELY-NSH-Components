@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(order_reject_alert().reason("Insufficient buying power.").code("R-201").on_edit(move || said.set("edit".into()))).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(order_reject_alert().reason("Insufficient buying power.").code("R-201").on_edit(move || said.set("edit".into()))))
 }
 
 #[test]

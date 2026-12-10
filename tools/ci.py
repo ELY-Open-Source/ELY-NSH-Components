@@ -23,7 +23,7 @@ MAX_PROPS = 8
 SHOWN = 10
 STATE_FLAGS = {"disabled", "checked", "selected", "open", "expanded", "pressed", "loading", "required", "read_only", "charging",
                "invalid", "indeterminate", "lit", "current", "playing", "connected", "done", "running", "live", "halted",
-               "breached", "frozen"}
+               "breached", "frozen", "saved"}
 NOT_YET = {
     10: "未实现：Omarchy 主题跟随在 T13–T14",
 }
@@ -262,7 +262,7 @@ def check_lints(paths):
 
 
 def app_files():
-    return [p for p in sorted([*ROOT.glob("*.tsx"), *ROOT.glob("gallery/**/*.ts*")]) if not p.name.endswith(".test.tsx")]
+    return [p for p in sorted([*ROOT.glob("*.tsx"), *ROOT.glob("gallery/**/*.ts*")]) if not p.name.endswith(".test.tsx") and "samples" not in p.parts]
 
 
 def run():

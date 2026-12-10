@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(scroll().h(px(600.0)).child(transfer_limits_card().used(vec![50.0, 10.0, 100.0]).limits(vec![100.0, 100.0, 1000.0]).currency("USD").on_raise(move || said.set("raise".into())))).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(600.0)).child(transfer_limits_card().used(vec![50.0, 10.0, 100.0]).limits(vec![100.0, 100.0, 1000.0]).currency("USD").on_raise(move || said.set("raise".into())))))
 }
 
 #[test]

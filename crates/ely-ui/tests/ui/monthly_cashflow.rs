@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(monthly_cashflow().months(vec!["JAN".into()]).inflow(vec![500.0]).outflow(vec![200.0]).currency("USD")).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(monthly_cashflow().months(vec!["JAN".into()]).inflow(vec![500.0]).outflow(vec![200.0]).currency("USD")))
 }
 
 #[test]

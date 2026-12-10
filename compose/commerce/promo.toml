@@ -1,0 +1,665 @@
+# 电商零售 · 营销促销 0665–0683
+
+[[component]]
+number = "0665"
+name = "FlashSaleCountdown"
+doc = "a flash sale: segments counting down to its end, the deal price over the old one, a bar of how much has been claimed and a buy key."
+props = [
+  "ends: f64 # When the sale ends, in milliseconds since the Unix epoch.",
+  "claimed: f64 # The share already sold, 0 to 1.",
+  "price: SharedString # The sale price.",
+  "was: SharedString # The price before the sale.",
+  "variant: FlashSaleCountdownVariant # Segment or inline countdown.",
+  "size: Size # The countdown's size.",
+]
+variants = ["Segments # Segment digits.", "Inline # Inline digits."]
+events = ["Buy # The deal was bought."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::FL_TITLE).variant(PanelVariant::Ink)
+  countdown().label(copy::FL_ENDS).target(props.ends).units(split(copy::FL_UNITS)).done(copy::FL_OVER).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { FlashSaleCountdownVariant::Segments => CountdownVariant::Segments, FlashSaleCountdownVariant::Inline => CountdownVariant::Inline }))
+  stack().variant(StackVariant::Row)
+    heading().text(props.price).variant(HeadingVariant::Title)
+    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::FL_WAS.replace("{price}", &props.was.get()))))
+  progress_bar().label(copy::FL_CLAIMED).value(props.claimed).format(copy::FL_CLAIMED_FORMAT).variant(ProgressBarVariant::Cells)
+  button().label(copy::FL_BUY).variant(ButtonVariant::Accent).size(Size::Large).on_press(move || cx.emit(FlashSaleCountdownEvent::Buy))
+'''
+probe = 'flash_sale_countdown().ends(0.0).claimed(0.6).price("$29").was("$49").on_buy(move || said.set("buy".into()))'
+checks = ["shows text:$29", "press text:@^FL_BUY", "shows text:said:buy"]
+demo = '''
+<FlashSaleCountdown ends={Date.now() + 5 * 3600e3} claimed={0.62} price={sample.prices[2]} was={sample.was[2]} />
+<FlashSaleCountdown ends={Date.now() + 40 * 60e3} claimed={0.91} price={sample.prices[2]} was={sample.was[2]} variant="inline" size="large" />
+'''
+
+[[component]]
+number = "0666"
+name = "CouponCard"
+doc = "a coupon cut like a ticket: the value large, what it needs and when it runs out across a perforated rule, claimed with a key that then latches."
+props = [
+  "value: SharedString # What the coupon is worth.",
+  "condition: SharedString # What it needs to apply.",
+  "expires: SharedString # When it runs out.",
+  "variant: CouponCardVariant # A dotted or ruled perforation.",
+]
+variants = ["Dotted # A dotted perforation.", "Rule # A ruled perforation."]
+events = ["Claim # The coupon was claimed."]
+body = '''
+let claimed = signal(false);
+'''
+tree = '''
+frame().tag(copy::CU_TAG).variant(FrameVariant::Bracket)
+  heading().text(props.value).variant(HeadingVariant::Display)
+  text().text(props.condition).variant(TextVariant::Body)
+  divider().label(copy::CU_CUT)
+    .variant(Prop::bind(move || match props.variant.get() { CouponCardVariant::Dotted => DividerVariant::Dotted, CouponCardVariant::Rule => DividerVariant::Rule }))
+  stack().variant(StackVariant::Row)
+    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::CU_EXPIRES.replace("{when}", &props.expires.get()))))
+    toggle_button().pressed(Prop::bind(move || claimed.get())).variant(ToggleButtonVariant::Accent).disabled(Prop::bind(move || claimed.get()))
+      .label(Prop::bind(move || SharedString::from(if claimed.get() { copy::CU_CLAIMED } else { copy::CU_CLAIM })))
+      .on_change(move |_: &bool| { claimed.set(true); cx.emit(CouponCardEvent::Claim) })
+'''
+probe = 'coupon_card().value("$10 OFF").condition("ON $50+").expires("APR 30").on_claim(move || said.set("claim".into()))'
+checks = ["shows text:$10 OFF", "press text:@^CU_CLAIM", "shows text:said:claim"]
+demo = '''
+<CouponCard value={sample.coupon_values[0]} condition={sample.coupon_conditions[0]} expires={sample.coupon_expiry} />
+<CouponCard value={sample.coupon_values[1]} condition={sample.coupon_conditions[1]} expires={sample.coupon_expiry} variant="rule" />
+'''
+
+[[component]]
+number = "0667"
+name = "CouponCenter"
+doc = "every coupon on offer, filtered by kind on a strip, as cards that fold to the width; a card's key claims it and turns to claimed."
+props = [
+  "values: Vec<SharedString> # Each coupon's worth.",
+  "conditions: Vec<SharedString> # What each needs.",
+  "kinds: Vec<u32> # Each coupon's kind: 1 store-wide, 2 category, 3 shipping.",
+  "variant: CouponCenterVariant # Outlined or railed cards.",
+]
+variants = ["Outline # Outlined cards.", "Rail # Railed cards."]
+events = ["Claim(u32) index # A coupon was claimed."]
+body = '''
+let kind = signal(0u32);
+let claimed = signal(Vec::<u32>::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let cards = dynamic(move || {
+    let k = kind.get();
+    let kinds = props.kinds.get();
+    stack().variant(StackVariant::Fold).children(props.values.get().into_iter().enumerate().filter(|(i, _)| k == 0 || kinds.get(*i).copied() == Some(k)).map(|(i, value)| {
+        let got = claimed.with(|c| c.contains(&(i as u32)));
+        card().title(value).body(props.conditions.with(|c| c.get(i).cloned().unwrap_or_default())).action(if got { copy::CQ_CLAIMED } else { copy::CQ_CLAIM })
+            .variant(match props.variant.get() { CouponCenterVariant::Outline => CardVariant::Outline, CouponCenterVariant::Rail => CardVariant::Rail })
+            .on_action(move || if !got { claimed.update(|c| c.push(i as u32)); cx.emit(CouponCenterEvent::Claim(i as u32)) })
+    })).into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::CQ_TITLE).variant(HeadingVariant::Title)
+  segmented_nav().label(copy::CQ_KINDS).items(split(copy::CQ_KIND_NAMES)).current(Prop::bind(move || kind.get())).on_change(move |i: &u32| kind.set(*i))
+  cards
+'''
+probe = 'coupon_center().values(vec!["$10 OFF".into(), "FREE SHIP".into()]).conditions(vec!["ON $50+".into(), "ANY".into()]).kinds(vec![1, 3]).on_claim(move |i: &u32| said.set(format!("claim {i}").into()))'
+checks = ["press text:@^CQ_KIND_NAMES#3", "hides text:$10 OFF", "press text:@^CQ_CLAIM", "shows text:said:claim 1"]
+demo = '''
+<CouponCenter values={sample.coupon_values} conditions={sample.coupon_conditions} kinds={[1, 2, 3, 1]} />
+<CouponCenter values={sample.coupon_values} conditions={sample.coupon_conditions} kinds={[1, 2, 3, 1]} variant="rail" />
+'''
+
+[[component]]
+number = "0668"
+name = "PromoBanner"
+doc = "a promotion across the top: its message and key, the time left counted inline, closed for the visit with a cross."
+props = [
+  "message: SharedString # The promotion.",
+  "action: SharedString # The key's label.",
+  "ends: f64 # When it ends, in milliseconds since the Unix epoch.",
+  "variant: PromoBannerVariant # An info or warning banner.",
+]
+variants = ["Info # An info banner.", "Warning # A warning banner."]
+events = ["Action # The promotion's key was pressed.", "Dismiss # The banner was closed."]
+body = '''
+let shut = signal(false);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let bar = dynamic(move || if shut.get() { stack().into_element() } else {
+    stack().variant(StackVariant::Column)
+        .child(banner().message(props.message.get()).action(props.action.get()).dismiss(copy::PB_DISMISS)
+            .variant(match props.variant.get() { PromoBannerVariant::Info => BannerVariant::Info, PromoBannerVariant::Warning => BannerVariant::Warning })
+            .on_action(move || cx.emit(PromoBannerEvent::Action)).on_dismiss(move || { shut.set(true); cx.emit(PromoBannerEvent::Dismiss) }))
+        .child(countdown().label(copy::PB_LEFT).target(props.ends.get()).units(split(copy::PB_UNITS)).done(copy::PB_OVER).variant(CountdownVariant::Inline).size(Size::Small))
+        .into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  .child(bar)
+'''
+probe = 'promo_banner().message("20% OFF LAMPS").action("SHOP").on_dismiss(move || said.set("gone".into()))'
+checks = ["press label:@PB_DISMISS", "shows text:said:gone"]
+demo = '''
+<PromoBanner message={sample.promo} action={sample.promo_action} ends={Date.now() + 26 * 3600e3} />
+<PromoBanner message={sample.promo} action={sample.promo_action} ends={Date.now() + 26 * 3600e3} variant="warning" />
+'''
+
+[[component]]
+number = "0669"
+name = "LoyaltyPointsCard"
+doc = "the points balance as a reading with its recent trace, a bar to the next reward and a key to redeem once there."
+props = [
+  "points: f64 # The points held.",
+  "goal: f64 # The points the next reward needs.",
+  "trend: Vec<f32> # The balance over recent months, oldest first.",
+  "variant: LoyaltyPointsCardVariant # A plate or ink card.",
+]
+variants = ["Plate # A plate.", "Ink # An inverted card."]
+events = ["Redeem # Redeeming was asked for."]
+tree = '''
+stack().variant(StackVariant::Column)
+  stat_card().label(copy::LP_POINTS).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.points.get())))).period(copy::LP_PERIOD).trend(props.trend)
+    .variant(Prop::bind(move || match props.variant.get() { LoyaltyPointsCardVariant::Plate => StatCardVariant::Plate, LoyaltyPointsCardVariant::Ink => StatCardVariant::Ink }))
+  progress_bar().label(copy::LP_NEXT).value(Prop::bind(move || (props.points.get() / props.goal.get().max(1.0)).min(1.0))).format(copy::LP_FORMAT)
+  text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::LP_LEFT.replace("{n}", &format!("{:.0}", (props.goal.get() - props.points.get()).max(0.0))))))
+  button().label(copy::LP_REDEEM).variant(ButtonVariant::Primary).disabled(Prop::bind(move || props.points.get() < props.goal.get())).on_press(move || cx.emit(LoyaltyPointsCardEvent::Redeem))
+'''
+probe = 'loyalty_points_card().points(1200.0).goal(1000.0).on_redeem(move || said.set("redeem".into()))'
+checks = ["shows text:1200", "press text:@^LP_REDEEM", "shows text:said:redeem"]
+demo = '''
+<LoyaltyPointsCard points={3420} goal={5000} trend={[1800, 2210, 2650, 2900, 3420]} />
+<LoyaltyPointsCard points={5260} goal={5000} trend={[3100, 3900, 4400, 4980, 5260]} variant="ink" />
+'''
+
+[[component]]
+number = "0670"
+name = "MembershipTierCard"
+doc = "the member's tier among the tiers as stops, a ring of how near the next one is, and the perks the current tier holds."
+props = [
+  "tiers: Vec<SharedString> # The tiers, lowest first.",
+  "value: u32 # The member's tier.",
+  "progress: f64 # The way to the next tier, 0 to 1.",
+  "perks: Vec<SharedString> # The current tier's perks.",
+  "variant: MembershipTierCardVariant # A ruled or ink panel.",
+]
+variants = ["Ruled # A ruled panel.", "Ink # An inverted panel."]
+tree = '''
+panel().title(Prop::bind(move || props.tiers.with(|t| t.get(props.value.get() as usize).cloned().unwrap_or_default())))
+  .variant(Prop::bind(move || match props.variant.get() { MembershipTierCardVariant::Ruled => PanelVariant::Ruled, MembershipTierCardVariant::Ink => PanelVariant::Ink }))
+  step_indicator().items(props.tiers).value(props.value).step_label(copy::MT_STEP).complete(copy::MT_PASSED).current(copy::MT_HERE).upcoming(copy::MT_AHEAD).variant(StepIndicatorVariant::Numbered)
+  progress_ring().label(copy::MT_NEXT).value(props.progress).format(copy::MT_FORMAT).variant(ProgressRingVariant::Segments)
+  list().label(copy::MT_PERKS).items(props.perks).empty(copy::MT_NO_PERKS).variant(ListVariant::Rows)
+'''
+probe = 'membership_tier_card().tiers(vec!["BRONZE".into(), "SILVER".into()]).value(1).progress(0.4).perks(vec!["FREE RETURNS".into()])'
+checks = ["shows text:FREE RETURNS"]
+demo = '''
+<MembershipTierCard tiers={sample.tiers} value={1} progress={0.42} perks={sample.perks} />
+<MembershipTierCard tiers={sample.tiers} value={2} progress={0.8} perks={sample.perks} variant="ink" />
+'''
+
+[[component]]
+number = "0671"
+name = "ReferralInvite"
+doc = "inviting friends: what both sides get, the invite code in a window with a copy key, the friends who joined counted, and a share sheet for the link."
+props = [
+  "code: SharedString # The invite code.",
+  "link: SharedString # The invite link.",
+  "joined: u32 # Friends who joined.",
+  "variant: ReferralInviteVariant # A sheet or inline share.",
+]
+variants = ["Sheet # A share sheet.", "Inline # An inline share."]
+events = ["Share(u32) target # The link was shared to a target."]
+body = '''
+let open = signal(false);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::RI_TITLE).variant(PanelVariant::Ruled)
+  text().text(copy::RI_OFFER).variant(TextVariant::Body)
+  stack().variant(StackVariant::Row)
+    mono_readout().label(copy::RI_CODE).value(props.code).variant(MonoReadoutVariant::Frame)
+    copy_button().value(props.code).label(copy::RI_COPY).variant(CopyButtonVariant::Outline)
+  counter().label(copy::RI_JOINED).value(props.joined).places(3).variant(CounterVariant::Cells).size(Size::Small)
+  button().label(copy::RI_SHARE).variant(ButtonVariant::Primary).on_press(move || open.set(true))
+  share_sheet().title(copy::RI_SHARE).open(Prop::bind(move || open.get())).targets(split(copy::RI_TARGETS)).link(props.link).labels(split(copy::RI_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { ReferralInviteVariant::Sheet => ShareSheetVariant::Sheet, ReferralInviteVariant::Inline => ShareSheetVariant::Inline }))
+    .on_share(move |i: &u32| cx.emit(ReferralInviteEvent::Share(*i))).on_close(move || open.set(false))
+'''
+probe = 'referral_invite().code("ANA-7Q2").link("nord.example/r/ana").joined(4)'
+checks = ["shows text:ANA-7Q2"]
+demo = '''
+<ReferralInvite code={sample.invite_code} link={sample.invite_link} joined={3} />
+<ReferralInvite code={sample.invite_code} link={sample.invite_link} joined={3} variant="inline" />
+'''
+
+[[component]]
+number = "0672"
+name = "SpinWheel"
+doc = "a prize wheel drawn as slices of the prizes, spun with a key while spins remain, the prize it lands on shown after."
+props = [
+  "prizes: Vec<SharedString> # The prizes round the wheel.",
+  "result: u32 # The prize the next spin lands on.",
+  "spins: u32 # Spins left.",
+  "variant: SpinWheelVariant # A pie or donut wheel.",
+]
+variants = ["Pie # A pie.", "Donut # A donut."]
+events = ["Spin # The wheel was spun."]
+body = '''
+let left = signal(0u32);
+effect(move || left.set(props.spins.get()));
+let won = signal(None::<u32>);
+let prize = dynamic(move || match won.get() {
+    Some(i) => callout().title(copy::SW_WON).body(props.prizes.with(|p| p.get(i as usize).cloned().unwrap_or_default())).variant(CalloutVariant::Note).into_element(),
+    None => text().text(copy::SW_HINT).variant(TextVariant::Muted).into_element(),
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  pie_chart().label(copy::SW_WHEEL).slices(props.prizes).total(copy::SW_CENTER)
+    .values(Prop::bind(move || vec![1.0; props.prizes.with(|p| p.len())]))
+    .variant(Prop::bind(move || match props.variant.get() { SpinWheelVariant::Pie => PieChartVariant::Pie, SpinWheelVariant::Donut => PieChartVariant::Donut }))
+  stack().variant(StackVariant::Row)
+    button().label(copy::SW_SPIN).variant(ButtonVariant::Accent).size(Size::Large).disabled(Prop::bind(move || left.get() == 0))
+      .on_press(move || { left.set(left.get().saturating_sub(1)); won.set(Some(props.result.get())); cx.emit(SpinWheelEvent::Spin) })
+    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::SW_LEFT.replace("{n}", &left.get().to_string()))))
+  prize
+'''
+probe = 'spin_wheel().prizes(vec!["5 PTS".into(), "FREE SHIP".into()]).result(1).spins(1).on_spin(move || said.set("spin".into()))'
+checks = ["press text:@^SW_SPIN", "shows text:said:spin", "shows text:@^SW_WON"]
+demo = '''
+<SpinWheel prizes={sample.prizes} result={2} spins={3} />
+<SpinWheel prizes={sample.prizes} result={4} spins={1} variant="donut" />
+'''
+
+[[component]]
+number = "0673"
+name = "GroupBuyCard"
+doc = "a group deal: the group price against the solo price, who has joined as avatars, how many more are needed, time left, and keys to join or invite."
+props = [
+  "names: Vec<SharedString> # Who has joined.",
+  "needed: u32 # How many the group needs.",
+  "ends: f64 # When the group closes, in milliseconds since the Unix epoch.",
+  "price: SharedString # The group price.",
+  "solo: SharedString # The price alone.",
+  "variant: GroupBuyCardVariant # Avatars stacked or in a row.",
+]
+variants = ["Stack # Avatars stacked.", "Row # Avatars in a row."]
+events = ["Join # The group was joined.", "Invite # Inviting others was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let short = move || props.needed.get().saturating_sub(props.names.with(|n| n.len() as u32));
+'''
+tree = '''
+card().title(copy::GB_TITLE).variant(CardVariant::Outline)
+  stack().variant(StackVariant::Row)
+    heading().text(props.price).variant(HeadingVariant::Title)
+    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::GB_SOLO.replace("{price}", &props.solo.get()))))
+  avatar_group().names(props.names).label(copy::GB_JOINED).max(5).overflow(copy::GB_OVERFLOW).more(copy::GB_MORE)
+    .variant(Prop::bind(move || match props.variant.get() { GroupBuyCardVariant::Stack => AvatarGroupVariant::Stack, GroupBuyCardVariant::Row => AvatarGroupVariant::Row }))
+  text().variant(TextVariant::Body).text(Prop::bind(move || SharedString::from(if short() == 0 { copy::GB_FULL.to_owned() } else { copy::GB_NEED.replace("{n}", &short().to_string()) })))
+  countdown().label(copy::GB_CLOSES).target(props.ends).units(split(copy::GB_UNITS)).done(copy::GB_CLOSED).variant(CountdownVariant::Inline).size(Size::Small)
+  stack().variant(StackVariant::Row)
+    button().label(copy::GB_JOIN).variant(ButtonVariant::Primary).on_press(move || cx.emit(GroupBuyCardEvent::Join))
+    button().label(copy::GB_INVITE).variant(ButtonVariant::Outline).on_press(move || cx.emit(GroupBuyCardEvent::Invite))
+'''
+probe = 'group_buy_card().names(vec!["ANA".into()]).needed(3).price("$19").solo("$29").on_join(move || said.set("join".into()))'
+checks = ["shows text:$19", "press text:@^GB_JOIN", "shows text:said:join"]
+demo = '''
+<GroupBuyCard names={sample.reviewers} needed={5} ends={Date.now() + 7 * 3600e3} price={sample.prices[2]} solo={sample.was[2]} />
+<GroupBuyCard names={sample.reviewers} needed={3} ends={Date.now() + 7 * 3600e3} price={sample.prices[2]} solo={sample.was[2]} variant="row" />
+'''
+
+[[component]]
+number = "0674"
+name = "PriceDropAlert"
+doc = "watching a price: its history as a trace, the price now, a target price typed in, and a switch to be told when it drops to it."
+props = [
+  "price: f64 # The price now.",
+  "history: Vec<f64> # Recent prices, oldest first.",
+  "currency: SharedString # The currency code.",
+  "variant: PriceDropAlertVariant # A line or bar trace.",
+]
+variants = ["Line # A line trace.", "Bars # A bar trace."]
+events = ["Change(bool, f64) on, target # The alert was set or cleared."]
+body = '''
+let target = signal(0.0f64);
+effect(move || target.set((props.price.get() * 0.9).floor()));
+let on = signal(false);
+'''
+tree = '''
+panel().title(copy::PA_TITLE).variant(PanelVariant::Ruled)
+  sparkline().label(copy::PA_HISTORY).values(props.history).unit(props.currency)
+    .variant(Prop::bind(move || match props.variant.get() { PriceDropAlertVariant::Line => SparklineVariant::Line, PriceDropAlertVariant::Bars => SparklineVariant::Bars }))
+  number_display().label(copy::PA_NOW).value(props.price).decimals(2).unit(props.currency)
+  number_field().label(copy::PA_TARGET).value(Prop::bind(move || target.get())).units(Prop::bind(move || vec![props.currency.get()])).variant(NumberFieldVariant::Currency)
+    .range(Prop::bind(move || NumberRange::new(0.0, props.price.get(), 1.0))).on_change(move |x: &f64| { target.set(*x); if on.get() { cx.emit(PriceDropAlertEvent::Change(true, *x)) } })
+  switch().label(copy::PA_WATCH).hint(copy::PA_WATCH_HINT).on(copy::PA_ON).off(copy::PA_OFF).checked(Prop::bind(move || on.get()))
+    .on_change(move |v: &bool| { on.set(*v); cx.emit(PriceDropAlertEvent::Change(*v, target.get())) })
+'''
+probe = 'price_drop_alert().price(100.0).history(vec![120.0, 110.0, 100.0]).currency("USD").on_change(move |e: &PriceDropAlertEvent| { let PriceDropAlertEvent::Change(o, t) = e; said.set(format!("watch {o} {t}").into()) })'
+checks = ["press label:@PA_WATCH", "shows text:said:watch true 90"]
+demo = '''
+<PriceDropAlert price={320} history={[389, 372, 349, 349, 335, 320]} currency="USD" />
+<PriceDropAlert price={320} history={[389, 372, 349, 349, 335, 320]} currency="USD" variant="bars" />
+'''
+
+[[component]]
+number = "0675"
+name = "BundleBuilder"
+doc = "build-your-own set: pick a fixed number of products as chips, a counter of how many are in, the set price, and an add key that wakes when the set is full."
+props = [
+  "items: Vec<SharedString> # The products to pick from.",
+  "count: u32 # How many make a set.",
+  "price: f64 # The set price.",
+  "currency: SharedString # The currency code.",
+  "variant: BundleBuilderVariant # Outlined or accent chips.",
+]
+variants = ["Outline # Outlined chips.", "Accent # Accent chips."]
+events = ["Add(Vec<String>) items # The set was added to the cart."]
+body = '''
+let picked = signal(Vec::<SharedString>::new());
+let full = move || picked.with(|p| p.len() as u32) == props.count.get();
+'''
+tree = '''
+panel().variant(PanelVariant::Ruled).title(Prop::bind(move || SharedString::from(copy::BB_TITLE.replace("{n}", &props.count.get().to_string()))))
+  chip_select().label(copy::BB_PICK).items(props.items).value(Prop::bind(move || picked.get()))
+    .variant(Prop::bind(move || match props.variant.get() { BundleBuilderVariant::Outline => ChipSelectVariant::Outline, BundleBuilderVariant::Accent => ChipSelectVariant::Accent }))
+    .on_change(move |v: &Vec<String>| picked.set(v.iter().take(props.count.get() as usize).map(|s| SharedString::from(s.clone())).collect()))
+  stack().variant(StackVariant::Row)
+    counter().label(copy::BB_IN).value(Prop::bind(move || picked.with(|p| p.len() as u32))).places(2).variant(CounterVariant::Cells).size(Size::Small)
+    number_display().label(copy::BB_PRICE).value(props.price).decimals(2).unit(props.currency)
+  button().label(copy::BB_ADD).variant(ButtonVariant::Primary).disabled(Prop::bind(move || !full()))
+    .on_press(move || cx.emit(BundleBuilderEvent::Add(picked.get().iter().map(|s| s.to_string()).collect())))
+'''
+probe = 'bundle_builder().items(vec!["MUG".into(), "BOWL".into()]).count(2).price(30.0).currency("USD").on_add(move |v: &Vec<String>| said.set(format!("set {}", v.len()).into()))'
+checks = ["press text:MUG", "press text:BOWL", "press text:@^BB_ADD", "shows text:said:set 2"]
+demo = '''
+<BundleBuilder items={sample.bundle_pool} count={3} price={45} currency="USD" />
+<BundleBuilder items={sample.bundle_pool} count={3} price={45} currency="USD" variant="accent" />
+'''
+
+[[component]]
+number = "0676"
+name = "GiftCardPurchase"
+doc = "buying a gift card: the amount picked from presets or typed, who it is for, a note and the send date, the card drawn with the amount as you go."
+props = [
+  "amounts: Vec<f64> # The preset amounts.",
+  "currency: SharedString # The currency code.",
+  "variant: GiftCardPurchaseVariant # A sheet or bare form.",
+]
+variants = ["Sheet # A sheet.", "Bare # A bare form."]
+events = ["Buy(f64, String) amount, email # The gift card was bought."]
+body = '''
+let amount = signal(0.0f64);
+effect(move || amount.set(props.amounts.with(|a| a.first().copied().unwrap_or_default())));
+let email = signal(String::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let presets = move || props.amounts.with(|a| a.iter().map(|x| SharedString::from(format!("{x:.0}"))).collect::<Vec<_>>());
+'''
+tree = '''
+form().title(copy::GP_TITLE).submit(copy::GP_BUY)
+  .variant(Prop::bind(move || match props.variant.get() { GiftCardPurchaseVariant::Sheet => FormVariant::Sheet, GiftCardPurchaseVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(GiftCardPurchaseEvent::Buy(amount.get(), email.get())))
+  card().title(copy::GP_CARD).variant(CardVariant::Ink).body(Prop::bind(move || SharedString::from(format!("{:.2} {}", amount.get(), props.currency.get()))))
+  segmented_control().label(copy::GP_AMOUNT).items(Prop::bind(presets))
+    .value(Prop::bind(move || props.amounts.with(|a| a.iter().position(|x| *x == amount.get()).unwrap_or(a.len()) as u32)))
+    .on_change(move |i: &u32| amount.set(props.amounts.with(|a| a.get(*i as usize).copied().unwrap_or_default())))
+  number_field().label(copy::GP_OTHER).value(Prop::bind(move || amount.get())).units(Prop::bind(move || vec![props.currency.get()])).variant(NumberFieldVariant::Currency)
+    .range(NumberRange::new(5.0, 500.0, 5.0)).on_change(move |x: &f64| amount.set(*x))
+  text_field().label(copy::GP_TO).variant(TextFieldVariant::Email).on_change(move |v: &String| email.set(v.clone()))
+  text_area().label(copy::GP_NOTE).placeholder(copy::GP_NOTE_HINT).max(200).variant(TextAreaVariant::Fixed)
+  date_picker().label(copy::GP_SEND).keys(split(copy::GP_KEYS)).weekdays(split(copy::GP_WEEKDAYS)).months(split(copy::GP_MONTHS)).variant(DatePickerVariant::Single)
+'''
+probe = 'gift_card_purchase().amounts(vec![25.0, 50.0]).currency("USD").on_buy(move |e: &GiftCardPurchaseEvent| { let GiftCardPurchaseEvent::Buy(a, _) = e; said.set(format!("gift {a}").into()) })'
+checks = ["press text:@^GP_BUY", "shows text:said:gift 25"]
+demo = '''
+<GiftCardPurchase amounts={[25, 50, 100, 200]} currency="USD" />
+<GiftCardPurchase amounts={[25, 50, 100, 200]} currency="USD" variant="bare" />
+'''
+
+[[component]]
+number = "0677"
+name = "NewsletterSignup"
+doc = "joining the mailing list: an email box, a consent tick, a subscribe key that works while it sends, then a thanks in its place."
+props = [
+  "loading: bool # The address is being sent.",
+  "error: SharedString # Why the address was refused; empty when it is fine.",
+  "variant: NewsletterSignupVariant # A ruled or ink panel.",
+]
+variants = ["Ruled # A ruled panel.", "Ink # An inverted panel."]
+events = ["Subscribe(String) email # The address was sent."]
+body = '''
+let email = signal(String::new());
+let agreed = signal(false);
+let sent = signal(false);
+let inside = dynamic(move || if sent.get() && props.error.with(|e| e.is_empty()) && !props.loading.get() {
+    callout().title(copy::NL_THANKS).body(SharedString::from(copy::NL_THANKS_BODY.replace("{email}", &email.get()))).variant(CalloutVariant::Note).into_element()
+} else {
+    stack().variant(StackVariant::Column)
+        .child(text().text(copy::NL_BODY).variant(TextVariant::Body))
+        .child(text_field().label(copy::NL_EMAIL).variant(TextFieldVariant::Email).hint(props.error.get()).invalid(!props.error.with(|e| e.is_empty())).value(email.get())
+            .on_change(move |v: &String| email.set(v.clone())))
+        .child(checkbox().label(copy::NL_AGREE).checked(agreed.get()).on_change(move |v: &bool| agreed.set(*v)))
+        .child(loading_button().label(copy::NL_SUBSCRIBE).loading(props.loading.get()).variant(LoadingButtonVariant::Primary)
+            .on_press(move || if agreed.get() { sent.set(true); cx.emit(NewsletterSignupEvent::Subscribe(email.get())) }))
+        .into_element()
+});
+'''
+tree = '''
+panel().title(copy::NL_TITLE)
+  .variant(Prop::bind(move || match props.variant.get() { NewsletterSignupVariant::Ruled => PanelVariant::Ruled, NewsletterSignupVariant::Ink => PanelVariant::Ink }))
+  .child(inside)
+'''
+probe = 'newsletter_signup().on_subscribe(move |e: &String| said.set(format!("sub {}", e.len()).into()))'
+checks = ["press text:@^NL_AGREE", "press text:@^NL_SUBSCRIBE", "shows text:said:sub 0"]
+demo = '''
+<NewsletterSignup />
+<NewsletterSignup error={sample.email_error} variant="ink" />
+'''
+
+[[component]]
+number = "0678"
+name = "CampaignLanding"
+doc = "the top of a campaign page: a bled photo, the campaign's headline and line, the time left, its offers as a strip of readings and the key to shop it."
+props = [
+  "title: SharedString # The headline.",
+  "body: SharedString # The line under it.",
+  "src: SharedString # The photo.",
+  "ends: f64 # When it ends, in milliseconds since the Unix epoch.",
+  "offers: Vec<SharedString> # The offers' names.",
+  "values: Vec<SharedString> # Each offer's figure.",
+  "variant: CampaignLandingVariant # A strip or ink strip of offers.",
+]
+variants = ["Strip # A plain strip.", "Ink # An ink strip."]
+events = ["Shop # Shopping the campaign was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  image().src(props.src).alt(props.title).ratio(2.0).fallback(copy::CL_NO_PHOTO).variant(ImageVariant::Bleed)
+  heading().text(props.title).variant(HeadingVariant::Display)
+  text().text(props.body).variant(TextVariant::Body)
+  countdown().label(copy::CL_ENDS).target(props.ends).units(split(copy::CL_UNITS)).done(copy::CL_OVER).variant(CountdownVariant::Segments)
+  kpi_strip().label(copy::CL_OFFERS).items(props.offers).values(props.values)
+    .variant(Prop::bind(move || match props.variant.get() { CampaignLandingVariant::Strip => KpiStripVariant::Strip, CampaignLandingVariant::Ink => KpiStripVariant::Ink }))
+  button().label(copy::CL_SHOP).variant(ButtonVariant::Primary).size(Size::Large).on_press(move || cx.emit(CampaignLandingEvent::Shop))
+'''
+probe = 'campaign_landing().title("SPRING").offers(vec!["LAMPS".into()]).values(vec!["-30%".into()]).on_shop(move || said.set("shop".into()))'
+checks = ["shows text:-30%", "press text:@^CL_SHOP", "shows text:said:shop"]
+demo = '''
+<CampaignLanding title={sample.campaigns[0]} body={sample.campaign_lines[0]} src={sample.photos[0]} ends={Date.now() + 3 * 86400e3} offers={sample.offer_names} values={sample.offer_values} />
+<CampaignLanding title={sample.campaigns[1]} body={sample.campaign_lines[1]} src={sample.photos[1]} ends={Date.now() + 3 * 86400e3} offers={sample.offer_names} values={sample.offer_values} variant="ink" />
+'''
+
+[[component]]
+number = "0679"
+name = "BadgeRibbon"
+doc = "a product photo framed with its ribbon set into the edge and its marks, new, sale or a cut, as badges in a row under it."
+props = [
+  "src: SharedString # The photo.",
+  "alt: SharedString # What the photo shows.",
+  "ribbon: SharedString # The ribbon text set into the frame's edge.",
+  "badges: Vec<SharedString> # The marks.",
+  "variant: BadgeRibbonVariant # A bracket or ruler frame.",
+]
+variants = ["Bracket # A bracket frame.", "Ruler # A ruler frame."]
+body = '''
+let marks = dynamic(move || stack().variant(StackVariant::Row).children(props.badges.get().into_iter().enumerate().map(|(i, b)|
+    badge().label(b).variant(if i == 0 { BadgeVariant::Accent } else { BadgeVariant::Ink }).size(Size::Small))).into_element());
+'''
+tree = '''
+frame().tag(props.ribbon)
+  .variant(Prop::bind(move || match props.variant.get() { BadgeRibbonVariant::Bracket => FrameVariant::Bracket, BadgeRibbonVariant::Ruler => FrameVariant::Ruler }))
+  image().src(props.src).alt(props.alt).ratio(1.0).fallback(copy::BR_NO_PHOTO).variant(ImageVariant::Plate)
+  marks
+'''
+probe = 'badge_ribbon().alt("LAMP").ribbon("BEST SELLER").badges(vec!["NEW".into(), "-20%".into()])'
+checks = ["shows text:-20%"]
+demo = '''
+<BadgeRibbon src={sample.photos[0]} alt={sample.products[0]} ribbon={sample.ribbons[0]} badges={sample.marks} />
+<BadgeRibbon src={sample.photos[1]} alt={sample.products[1]} ribbon={sample.ribbons[1]} badges={sample.marks} variant="ruler" />
+'''
+
+[[component]]
+number = "0680"
+name = "TieredDiscountBar"
+doc = "spend-more-save-more: a bar of the subtotal against the top tier, each tier a lamp that lights when reached, and what the next one needs."
+props = [
+  "subtotal: f64 # The cart's subtotal.",
+  "thresholds: Vec<f64> # Each tier's spend, lowest first.",
+  "rewards: Vec<SharedString> # Each tier's reward.",
+  "currency: SharedString # The currency code.",
+  "variant: TieredDiscountBarVariant # A filled or celled bar.",
+]
+variants = ["Fill # A filled bar.", "Cells # A celled bar."]
+body = '''
+let top = move || props.thresholds.with(|t| t.last().copied().unwrap_or(1.0)).max(1.0);
+let next = move || props.thresholds.with(|t| t.iter().position(|x| *x > props.subtotal.get()));
+let lamps = dynamic(move || stack().variant(StackVariant::Row).children(props.thresholds.get().into_iter().enumerate().map(|(i, at)|
+    led_indicator().label(props.rewards.with(|r| r.get(i).cloned().unwrap_or_default())).lit(props.subtotal.get() >= at)
+        .on(copy::TB_REACHED).off(SharedString::from(copy::TB_AT.replace("{amount}", &format!("{at:.0}")))).variant(LedIndicatorVariant::Accent))).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  progress_bar().label(copy::TB_LABEL).value(Prop::bind(move || (props.subtotal.get() / top()).min(1.0))).format(copy::TB_FORMAT)
+    .variant(Prop::bind(move || match props.variant.get() { TieredDiscountBarVariant::Fill => ProgressBarVariant::Fill, TieredDiscountBarVariant::Cells => ProgressBarVariant::Cells }))
+  lamps
+  text().variant(TextVariant::Body).text(Prop::bind(move || SharedString::from(match next() {
+    Some(i) => copy::TB_NEXT.replace("{amount}", &format!("{:.2}", props.thresholds.with(|t| t[i]) - props.subtotal.get())).replace("{currency}", &props.currency.get()).replace("{reward}", &props.rewards.with(|r| r.get(i).cloned().unwrap_or_default())),
+    None => copy::TB_TOP.to_owned(),
+  })))
+'''
+probe = 'tiered_discount_bar().subtotal(120.0).thresholds(vec![50.0, 100.0]).rewards(vec!["$5 OFF".into(), "$15 OFF".into()]).currency("USD")'
+checks = ["shows text:@TB_TOP"]
+demo = '''
+<TieredDiscountBar subtotal={72} thresholds={[50, 100, 200]} rewards={sample.tier_rewards} currency="USD" />
+<TieredDiscountBar subtotal={160} thresholds={[50, 100, 200]} rewards={sample.tier_rewards} currency="USD" variant="cells" />
+'''
+
+[[component]]
+number = "0681"
+name = "DailyCheckIn"
+doc = "a week of check-ins as seven lamps with each day's points, the streak counted, and a check-in key for today that latches once used."
+props = [
+  "streak: u32 # Days checked in this week before today.",
+  "points: Vec<u32> # The points each of the seven days gives.",
+  "variant: DailyCheckInVariant # Accent or signal lamps.",
+]
+variants = ["Accent # Accent lamps.", "Signal # Signal lamps."]
+events = ["CheckIn # Today was checked in."]
+body = '''
+let done = signal(0u32);
+effect(move || done.set(props.streak.get()));
+let checked = signal(false);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let week = dynamic(move || stack().variant(StackVariant::Grid).columns(7).children(split(copy::DC_DAYS).into_iter().enumerate().map(|(i, day)|
+    stack().variant(StackVariant::Column)
+        .child(led_indicator().label(day).lit((i as u32) < done.get()).on(copy::DC_IN).off(copy::DC_OUT).size(Size::Small)
+            .variant(match props.variant.get() { DailyCheckInVariant::Accent => LedIndicatorVariant::Accent, DailyCheckInVariant::Signal => LedIndicatorVariant::Signal }))
+        .child(text().variant(TextVariant::Muted).text(SharedString::from(copy::DC_POINTS.replace("{n}", &props.points.with(|p| p.get(i).copied().unwrap_or_default()).to_string()))))
+)).into_element());
+'''
+tree = '''
+panel().title(copy::DC_TITLE).variant(PanelVariant::Ruled)
+  .child(week)
+  stack().variant(StackVariant::Row)
+    counter().label(copy::DC_STREAK).value(Prop::bind(move || done.get())).places(2).variant(CounterVariant::Ink).size(Size::Small)
+    button().variant(ButtonVariant::Primary).disabled(Prop::bind(move || checked.get()))
+      .label(Prop::bind(move || SharedString::from(if checked.get() { copy::DC_DONE } else { copy::DC_CHECK })))
+      .on_press(move || { checked.set(true); done.set(done.get() + 1); cx.emit(DailyCheckInEvent::CheckIn) })
+'''
+probe = 'daily_check_in().streak(2).points(vec![5, 5, 10, 10, 15, 15, 50]).on_check_in(move || said.set("in".into()))'
+checks = ["press text:@^DC_CHECK", "shows text:said:in", "shows text:@^DC_DONE"]
+demo = '''
+<DailyCheckIn streak={3} points={[5, 5, 10, 10, 15, 15, 50]} />
+<DailyCheckIn streak={6} points={[5, 5, 10, 10, 15, 15, 50]} variant="signal" />
+'''
+
+[[component]]
+number = "0682"
+name = "FlashDealStrip"
+doc = "today's deals run along a dot-matrix strip one after another, the time left beside it, a key opening the deal on show."
+props = [
+  "deals: Vec<SharedString> # The deals, upper case.",
+  "ends: f64 # When the deals end, in milliseconds since the Unix epoch.",
+  "variant: FlashDealStripVariant # Ink or paper dots.",
+]
+variants = ["Ink # Ink dots.", "Paper # Paper dots."]
+events = ["Open(u32) index # The deal on show was opened."]
+body = '''
+let at = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  dot_matrix_display().label(copy::FD_LABEL).messages(props.deals).value(Prop::bind(move || at.get())).on_change(move |i: &u32| at.set(*i))
+    .variant(Prop::bind(move || match props.variant.get() { FlashDealStripVariant::Ink => DotMatrixDisplayVariant::Ink, FlashDealStripVariant::Paper => DotMatrixDisplayVariant::Paper }))
+  countdown().label(copy::FD_ENDS).target(props.ends).units(split(copy::FD_UNITS)).done(copy::FD_OVER).variant(CountdownVariant::Inline).size(Size::Small)
+  button().label(copy::FD_OPEN).variant(ButtonVariant::Accent).size(Size::Small).on_press(move || cx.emit(FlashDealStripEvent::Open(at.get())))
+'''
+probe = 'flash_deal_strip().deals(vec!["LAMPS -30%".into()]).on_open(move |i: &u32| said.set(format!("deal {i}").into()))'
+checks = ["press text:@^FD_OPEN", "shows text:said:deal 0"]
+demo = '''
+<FlashDealStrip deals={sample.deals} ends={Date.now() + 9 * 3600e3} />
+<FlashDealStrip deals={sample.deals} ends={Date.now() + 9 * 3600e3} variant="paper" />
+'''
+
+[[component]]
+number = "0683"
+name = "ExitIntentOffer"
+doc = "an offer as the shopper turns to leave: a dialog with the cut, the code to copy, an email box to save it and a no-thanks key."
+props = [
+  "open: bool # Whether the offer is up.",
+  "code: SharedString # The discount code.",
+  "percent: u32 # The cut, in percent.",
+  "variant: ExitIntentOfferVariant # An outlined or alarm dialog.",
+]
+variants = ["Outline # An outlined dialog.", "Destructive # A dialog ruled in the alarm color."]
+events = ["Save(String) email # The code was sent to an email.", "Close # The offer was turned down."]
+body = '''
+let email = signal(String::new());
+'''
+tree = '''
+dialog().open(props.open).title(copy::EI_TITLE).size(Size::Small)
+  .variant(Prop::bind(move || match props.variant.get() { ExitIntentOfferVariant::Outline => DialogVariant::Outline, ExitIntentOfferVariant::Destructive => DialogVariant::Destructive }))
+  .on_close(move || cx.emit(ExitIntentOfferEvent::Close))
+  heading().variant(HeadingVariant::Display).text(Prop::bind(move || SharedString::from(copy::EI_CUT.replace("{pct}", &props.percent.get().to_string()))))
+  stack().variant(StackVariant::Row)
+    mono_readout().label(copy::EI_CODE).value(props.code).variant(MonoReadoutVariant::Frame)
+    copy_button().value(props.code).label(copy::EI_COPY).variant(CopyButtonVariant::Outline)
+  text_field().label(copy::EI_EMAIL).variant(TextFieldVariant::Email).on_change(move |v: &String| email.set(v.clone()))
+  stack().variant(StackVariant::Row)
+    button().label(copy::EI_SAVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(ExitIntentOfferEvent::Save(email.get())))
+    button().label(copy::EI_NO).variant(ButtonVariant::Quiet).on_press(move || cx.emit(ExitIntentOfferEvent::Close))
+'''
+probe = 'exit_intent_offer().open(true).code("STAY10").percent(10).on_close(move || said.set("close".into()))'
+checks = ["shows text:STAY10", "press text:@^EI_NO", "shows text:said:close"]
+demo = '''
+const open = signal(false);
+return (
+  <View class="gap-4">
+    <Button label={sample.exit_open} onPress={() => open.set(true)} />
+    <ExitIntentOffer open={open()} code={sample.coupon} percent={10} onSave={() => open.set(false)} onClose={() => open.set(false)} />
+  </View>
+);
+'''

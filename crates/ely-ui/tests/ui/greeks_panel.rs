@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(greeks_panel().greeks(vec![0.42, 0.03, -12.0, 8.1, 0.6])).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(greeks_panel().greeks(vec![0.42, 0.03, -12.0, 8.1, 0.6])))
 }
 
 #[test]

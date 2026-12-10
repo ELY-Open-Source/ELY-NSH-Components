@@ -8,8 +8,8 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(order_book_ladder().bids(vec![vec![189.30, 400.0], vec![189.29, 900.0]]).asks(vec![vec![189.31, 300.0]]).decimals(2u32)
-    .on_price(move |p: &f64| said.set(format!("price {p}").into()))).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(order_book_ladder().bids(vec![vec![189.30, 400.0], vec![189.29, 900.0]]).asks(vec![vec![189.31, 300.0]]).decimals(2u32)
+    .on_price(move |p: &f64| said.set(format!("price {p}").into()))))
 }
 
 #[test]

@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(scroll().h(px(700.0)).child(id_document_capture().src("stream://camera").on_capture(move |e: &ely_banking::IdDocumentCaptureEvent| { let ely_banking::IdDocumentCaptureEvent::Capture(k, s) = e; said.set(format!("shot {k} {s}").into()) }))).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(id_document_capture().src("stream://camera").on_capture(move |e: &ely_banking::IdDocumentCaptureEvent| { let ely_banking::IdDocumentCaptureEvent::Capture(k, s) = e; said.set(format!("shot {k} {s}").into()) }))))
 }
 
 #[test]

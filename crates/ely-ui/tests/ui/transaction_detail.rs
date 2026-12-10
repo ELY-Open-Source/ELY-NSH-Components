@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(transaction_detail().merchant("CAFE").amount(-4.5).currency("USD").on_dispute(move || said.set("dispute".into()))).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(transaction_detail().merchant("CAFE").amount(-4.5).currency("USD").on_dispute(move || said.set("dispute".into()))))
 }
 
 #[test]

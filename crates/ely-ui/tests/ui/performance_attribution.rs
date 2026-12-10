@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(performance_attribution().sectors(vec!["TECH".into()]).effects(vec![vec![12.0, 30.0, -2.0]]).total("+40 BP")).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(performance_attribution().sectors(vec!["TECH".into()]).effects(vec![vec![12.0, 30.0, -2.0]]).total("+40 BP")))
 }
 
 #[test]

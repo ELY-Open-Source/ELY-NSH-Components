@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(pnl_calendar().months(vec!["MAY".into(), "JUN".into()]).days(vec![vec![1.0; 5], vec![-1.0; 5]]).totals(vec!["+5".into(), "-5".into()]).on_month(move |m: &u32| said.set(format!("month {m}").into()))).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(pnl_calendar().months(vec!["MAY".into(), "JUN".into()]).days(vec![vec![1.0; 5], vec![-1.0; 5]]).totals(vec!["+5".into(), "-5".into()]).on_month(move |m: &u32| said.set(format!("month {m}").into()))))
 }
 
 #[test]

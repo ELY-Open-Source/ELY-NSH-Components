@@ -8,8 +8,8 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(mortgage_rate_table().rows(vec![vec!["30Y".into(), "K".into(), "6.9%".into()], vec!["15Y".into(), "K".into(), "6.1%".into()]])
-    .on_select(move |i: &u32| said.set(format!("open {i}").into()))).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(mortgage_rate_table().rows(vec![vec!["30Y".into(), "K".into(), "6.9%".into()], vec!["15Y".into(), "K".into(), "6.1%".into()]])
+    .on_select(move |i: &u32| said.set(format!("open {i}").into()))))
 }
 
 #[test]

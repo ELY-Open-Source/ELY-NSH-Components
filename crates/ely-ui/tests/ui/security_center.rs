@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(scroll().h(px(700.0)).child(security_center().passed(vec![0, 1, 2]).on_fix(move |i: &u32| said.set(format!("fix {i}").into())))).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(scroll().h(px(700.0)).child(security_center().passed(vec![0, 1, 2]).on_fix(move |i: &u32| said.set(format!("fix {i}").into())))))
 }
 
 #[test]

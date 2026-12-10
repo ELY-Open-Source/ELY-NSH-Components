@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    view().child(tax_residency_form().countries(vec!["GERMANY".into()])).child(text(move || format!("said:{}", said.get())))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(tax_residency_form().countries(vec!["GERMANY".into()])))
 }
 
 #[test]

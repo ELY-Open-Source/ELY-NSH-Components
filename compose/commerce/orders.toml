@@ -1,0 +1,624 @@
+# 电商零售 · 订单售后 0646–0664
+
+[[component]]
+number = "0646"
+name = "OrderList"
+doc = "past orders as a table narrowed by status tabs, each row its number, date, total and status; a row opens the order."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each order: number, date, total, status.",
+  "states: Vec<u32> # Each order's tab: 1 to ship, 2 shipped, 3 returned.",
+  "variant: OrderListVariant # Outlined or ledger table.",
+]
+variants = ["Outline # An outlined table.", "Ledger # A ledger table."]
+events = ["Open(u32) index # An order was opened."]
+body = '''
+let tab = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let shown = move || props.states.with(|s| (0..props.rows.with(|r| r.len())).filter(|&i| tab.get() == 0 || s.get(i).copied() == Some(tab.get())).collect::<Vec<_>>());
+let counts = move || props.states.with(|s| (0..4u32).map(|t| SharedString::from(if t == 0 { s.len() } else { s.iter().filter(|&&x| x == t).count() }.to_string())).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_nav().label(copy::OL_TABS).items(split(copy::OL_TAB_NAMES)).counts(Prop::bind(counts)).current(Prop::bind(move || tab.get())).on_change(move |i: &u32| tab.set(*i))
+  data_table().label(copy::OL_LABEL).columns(split(copy::OL_COLUMNS)).empty(copy::OL_EMPTY)
+    .rows(Prop::bind(move || props.rows.with(|r| shown().into_iter().map(|i| r[i].clone()).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { OrderListVariant::Outline => DataTableVariant::Outline, OrderListVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| if let Some(&at) = shown().get(*i as usize) { cx.emit(OrderListEvent::Open(at as u32)) })
+'''
+probe = 'order_list().rows(vec![vec!["NS-1".into(), "APR 2".into(), "$49".into(), "IN TRANSIT".into()], vec!["NS-2".into(), "APR 4".into(), "$9".into(), "REFUNDED".into()]]).states(vec![2, 3]).on_open(move |i: &u32| said.set(format!("open {i}").into()))'
+checks = ["press text:@^OL_TAB_NAMES#3", "hides text:NS-1", "press text:NS-2", "shows text:said:open 1"]
+demo = '''
+<OrderList rows={sample.orders_table} states={sample.order_states} />
+<OrderList rows={sample.orders_table} states={sample.order_states} variant="ledger" />
+'''
+
+[[component]]
+number = "0647"
+name = "OrderCard"
+doc = "one order as a card: number, date and total, its products as a row of thumbnails, the status on a badge and a split key for track, return or buy again."
+props = [
+  "order: SharedString # The order number.",
+  "date: SharedString # When it was placed.",
+  "total: SharedString # What it came to.",
+  "status: SharedString # Its status.",
+  "photos: Vec<SharedString> # Its products' photos.",
+  "variant: OrderCardVariant # An outlined or railed card.",
+]
+variants = ["Outline # An outlined card.", "Rail # A railed card."]
+events = ["Action(u32) action # Track (0), return (1) or buy again (2) was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let thumbs = dynamic(move || stack().variant(StackVariant::Row).children(props.photos.get().into_iter().enumerate().map(|(i, src)|
+    thumbnail().src(src).label(SharedString::from(copy::OC_ITEM.replace("{n}", &(i + 1).to_string()))).size(Size::Small))).into_element());
+'''
+tree = '''
+card().title(props.order).meta(Prop::bind(move || SharedString::from(copy::OC_META.replace("{date}", &props.date.get()).replace("{total}", &props.total.get()))))
+  .variant(Prop::bind(move || match props.variant.get() { OrderCardVariant::Outline => CardVariant::Outline, OrderCardVariant::Rail => CardVariant::Rail }))
+  badge().label(props.status).variant(BadgeVariant::Outline)
+  thumbs
+  split_button().label(copy::OC_TRACK).items(split(copy::OC_MORE_ITEMS)).more(copy::OC_MORE).variant(SplitButtonVariant::Outline).size(Size::Small)
+    .on_press(move || cx.emit(OrderCardEvent::Action(0))).on_select(move |i: &u32| cx.emit(OrderCardEvent::Action(i + 1)))
+'''
+probe = 'order_card().order("NS-20418").date("APR 2").total("$49").status("SHIPPED").on_action(move |i: &u32| said.set(format!("act {i}").into()))'
+checks = ["shows text:SHIPPED", "press text:@^OC_TRACK", "shows text:said:act 0"]
+demo = '''
+<OrderCard order={sample.order_number} date={sample.order_date} total={sample.prices[1]} status={sample.order_status} photos={sample.photos} />
+<OrderCard order={sample.order_number} date={sample.order_date} total={sample.prices[1]} status={sample.order_status} photos={sample.photos} variant="rail" />
+'''
+
+[[component]]
+number = "0648"
+name = "OrderDetail"
+doc = "everything about one order: its facts as pairs, its lines as a table, and what has happened to it as a timeline; a help key at the foot."
+props = [
+  "details: Vec<SharedString> # Order number, placed, payment and address.",
+  "rows: Vec<Vec<SharedString>> # Each line: product, quantity, amount.",
+  "events: Vec<SharedString> # What happened, oldest first.",
+  "times: Vec<SharedString> # When each happened.",
+  "variant: OrderDetailVariant # A rail or ledger timeline.",
+]
+variants = ["Rail # A rail timeline.", "Ledger # A ledger timeline."]
+events = ["Help # Help with the order was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  description_list().title(copy::OD_TITLE).terms(split(copy::OD_TERMS)).details(props.details).variant(DescriptionListVariant::Cells)
+  data_table().label(copy::OD_ITEMS).columns(split(copy::OD_COLUMNS)).rows(props.rows).empty(copy::OD_EMPTY).variant(DataTableVariant::Outline).size(Size::Small)
+  timeline().label(copy::OD_HISTORY).events(props.events).times(props.times).now(copy::OD_NOW)
+    .current(Prop::bind(move || props.events.with(|e| e.len().saturating_sub(1) as u32)))
+    .variant(Prop::bind(move || match props.variant.get() { OrderDetailVariant::Rail => TimelineVariant::Rail, OrderDetailVariant::Ledger => TimelineVariant::Ledger }))
+  button().label(copy::OD_HELP).variant(ButtonVariant::Outline).on_press(move || cx.emit(OrderDetailEvent::Help))
+'''
+probe = 'order_detail().details(vec!["NS-1".into()]).rows(vec![vec!["LAMP".into(), "1".into(), "49.00".into()]]).events(vec!["PLACED".into()]).times(vec!["09:41".into()]).on_help(move || said.set("help".into()))'
+checks = ["shows text:LAMP", "press text:@^OD_HELP", "shows text:said:help"]
+demo = '''
+<OrderDetail details={sample.order_details} rows={sample.order_rows} events={sample.order_events} times={sample.order_times} />
+<OrderDetail details={sample.order_details} rows={sample.order_rows} events={sample.order_events} times={sample.order_times} variant="ledger" />
+'''
+
+[[component]]
+number = "0649"
+name = "ShipmentTracker"
+doc = "a parcel's journey as stops from packed to delivered, the carrier and tracking number with a copy key, the expected day and a lamp while it moves."
+props = [
+  "stage: u32 # The stop it has reached.",
+  "carrier: SharedString # The carrier.",
+  "number: SharedString # The tracking number.",
+  "eta: SharedString # When it is expected.",
+  "variant: ShipmentTrackerVariant # Stops or numbered stops.",
+  "size: Size # The stops' size.",
+]
+variants = ["Stops # Plain stops.", "Numbered # Numbered stops."]
+events = ["Copy # The tracking number was copied."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::TR_TITLE).meta(props.carrier).variant(PanelVariant::Ruled)
+  step_indicator().items(split(copy::TR_STAGES)).value(props.stage).step_label(copy::TR_STEP).complete(copy::TR_DONE).current(copy::TR_NOW).upcoming(copy::TR_NEXT).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { ShipmentTrackerVariant::Stops => StepIndicatorVariant::Stops, ShipmentTrackerVariant::Numbered => StepIndicatorVariant::Numbered }))
+  stack().variant(StackVariant::Row)
+    mono_readout().label(copy::TR_NUMBER).value(props.number).variant(MonoReadoutVariant::Frame).size(Size::Small)
+    copy_button().value(props.number).label(copy::TR_COPY).variant(CopyButtonVariant::Outline).on_copy(move || cx.emit(ShipmentTrackerEvent::Copy))
+  stack().variant(StackVariant::Row)
+    led_indicator().label(copy::TR_MOVING).lit(Prop::bind(move || (1..4).contains(&props.stage.get()))).on(copy::TR_MOVING_ON).off(copy::TR_MOVING_OFF).variant(LedIndicatorVariant::Signal)
+    text().variant(TextVariant::Body).text(Prop::bind(move || SharedString::from(copy::TR_ETA.replace("{when}", &props.eta.get()))))
+'''
+probe = 'shipment_tracker().stage(2).carrier("POSTNORD").number("PN0042").eta("APR 14")'
+checks = ["shows text:PN0042"]
+demo = '''
+<ShipmentTracker stage={2} carrier={sample.carrier} number={sample.tracking} eta={sample.ship_windows[0]} />
+<ShipmentTracker stage={4} carrier={sample.carrier} number={sample.tracking} eta={sample.ship_windows[0]} variant="numbered" size="large" />
+'''
+
+[[component]]
+number = "0650"
+name = "DeliveryTimeline"
+doc = "every scan of a parcel as a timeline, newest marked now; a scan opens to show where it happened."
+props = [
+  "events: Vec<SharedString> # The scans, oldest first.",
+  "times: Vec<SharedString> # When each scan happened.",
+  "places: Vec<SharedString> # Where each scan happened.",
+  "variant: DeliveryTimelineVariant # A rail or ledger.",
+]
+variants = ["Rail # A rail.", "Ledger # A ledger."]
+events = ["Select(u32) index # A scan was opened."]
+tree = '''
+timeline().label(copy::DT_LABEL).events(props.events).times(props.times).details(props.places).now(copy::DT_NOW)
+  .current(Prop::bind(move || props.events.with(|e| e.len().saturating_sub(1) as u32)))
+  .variant(Prop::bind(move || match props.variant.get() { DeliveryTimelineVariant::Rail => TimelineVariant::Rail, DeliveryTimelineVariant::Ledger => TimelineVariant::Ledger }))
+  .on_select(move |i: &u32| cx.emit(DeliveryTimelineEvent::Select(*i)))
+'''
+probe = 'delivery_timeline().events(vec!["PICKED UP".into(), "SORTED".into()]).times(vec!["08:10".into(), "13:02".into()]).places(vec!["OSLO".into(), "BERGEN".into()])'
+checks = ["shows text:SORTED"]
+demo = '''
+<DeliveryTimeline events={sample.scans} times={sample.scan_times} places={sample.scan_places} />
+<DeliveryTimeline events={sample.scans} times={sample.scan_times} places={sample.scan_places} variant="ledger" />
+'''
+
+[[component]]
+number = "0651"
+name = "ReturnRequestWizard"
+doc = "returning items in four steps: tick the items, give the reason, pick how they go back, check it over and send."
+props = [
+  "items: Vec<SharedString> # The order's items.",
+  "variant: ReturnRequestWizardVariant # Stops or numbered stops.",
+]
+variants = ["Stops # Plain stops.", "Numbered # Numbered stops."]
+events = ["Submit(Vec<String>) request # The return was sent: reason, method, note, then the items."]
+body = '''
+let step = signal(0u32);
+let picked = signal(Vec::<String>::new());
+let reason = signal(0u32);
+let method = signal(0u32);
+let note = signal(String::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let nth = |s: &'static str, i: u32| SharedString::from(s.split(" | ").nth(i as usize).unwrap_or_default());
+let page = dynamic(move || match step.get() {
+    0 => checkbox_group().label(copy::RW_ITEMS).items(props.items.get()).value(picked.get().into_iter().map(SharedString::from).collect::<Vec<_>>())
+        .on_change(move |v: &Vec<String>| picked.set(v.clone())).into_element(),
+    1 => stack().variant(StackVariant::Column)
+        .child(radio_group().label(copy::RW_REASON).items(split(copy::RW_REASONS)).value(reason.get()).on_change(move |i: &u32| reason.set(*i)))
+        .child(text_area().label(copy::RW_NOTE).placeholder(copy::RW_NOTE_HINT).max(400).value(note.get()).on_change(move |v: &String| note.set(v.clone())))
+        .into_element(),
+    2 => radio_group().label(copy::RW_METHOD).items(split(copy::RW_METHODS)).hints(split(copy::RW_METHOD_HINTS)).value(method.get()).variant(RadioGroupVariant::Card)
+        .on_change(move |i: &u32| method.set(*i)).into_element(),
+    _ => description_list().title(copy::RW_REVIEW).terms(split(copy::RW_TERMS)).variant(DescriptionListVariant::Rows)
+        .details(vec![SharedString::from(picked.get().join(", ")), nth(copy::RW_REASONS, reason.get()), nth(copy::RW_METHODS, method.get())]).into_element(),
+});
+'''
+tree = '''
+form_wizard().steps(split(copy::RW_STEPS)).value(Prop::bind(move || step.get())).next(copy::RW_NEXT).back(copy::RW_BACK).finish(copy::RW_SEND).step_label(copy::RW_STEP)
+  .variant(Prop::bind(move || match props.variant.get() { ReturnRequestWizardVariant::Stops => FormWizardVariant::Stops, ReturnRequestWizardVariant::Numbered => FormWizardVariant::Numbered }))
+  .on_change(move |i: &u32| step.set(*i))
+  .on_finish(move || cx.emit(ReturnRequestWizardEvent::Submit([nth(copy::RW_REASONS, reason.get()).to_string(), nth(copy::RW_METHODS, method.get()).to_string(), note.get()].into_iter().chain(picked.get()).collect())))
+  .child(page)
+'''
+probe = 'return_request_wizard().items(vec!["LAMP".into(), "BULB".into()])'
+checks = ["press text:LAMP", "press text:@^RW_NEXT", "shows text:@^RW_REASONS#0"]
+demo = '''
+<ReturnRequestWizard items={sample.products} />
+<ReturnRequestWizard items={sample.products} variant="numbered" />
+'''
+
+[[component]]
+number = "0652"
+name = "ReturnLabel"
+doc = "the label to send a return back: a code to show at the drop-off, the return address, a print key and how long is left to send it."
+props = [
+  "code: SharedString # The return code.",
+  "carrier: SharedString # The carrier taking it back.",
+  "address: Vec<SharedString> # Where it goes back to.",
+  "deadline: f64 # The last moment to send it, in milliseconds since the Unix epoch.",
+  "variant: ReturnLabelVariant # An ink or accent code.",
+]
+variants = ["Ink # An ink code.", "Accent # An accent code."]
+events = ["Print # Printing the label was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::RB_TITLE).meta(props.carrier).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Row)
+    qr_code().value(props.code).label(copy::RB_CODE).caption(props.code)
+      .variant(Prop::bind(move || match props.variant.get() { ReturnLabelVariant::Ink => QrCodeVariant::Ink, ReturnLabelVariant::Accent => QrCodeVariant::Accent }))
+    description_list().title(copy::RB_TO).terms(split(copy::RB_LINES)).details(props.address).variant(DescriptionListVariant::Rows)
+  countdown().label(copy::RB_SEND_BY).target(props.deadline).units(split(copy::RB_UNITS)).done(copy::RB_LATE).variant(CountdownVariant::Inline).size(Size::Small)
+  button().label(copy::RB_PRINT).variant(ButtonVariant::Primary).on_press(move || cx.emit(ReturnLabelEvent::Print))
+'''
+probe = 'return_label().code("RT-5521").carrier("POSTNORD").on_print(move || said.set("print".into()))'
+checks = ["press text:@^RB_PRINT", "shows text:said:print"]
+demo = '''
+<ReturnLabel code={sample.return_code} carrier={sample.carrier} address={sample.return_address} deadline={Date.now() + 9 * 86400e3} />
+<ReturnLabel code={sample.return_code} carrier={sample.carrier} address={sample.return_address} deadline={Date.now() + 9 * 86400e3} variant="accent" />
+'''
+
+[[component]]
+number = "0653"
+name = "ExchangeSelector"
+doc = "swapping an item for another colour or size: the new pick on swatches and segments, what it costs or saves against the old one, confirmed with a key."
+props = [
+  "product: SharedString # The item being swapped.",
+  "colors: Vec<SharedString> # The colours to swap to.",
+  "sizes: Vec<SharedString> # The sizes to swap to.",
+  "differences: Vec<f64> # What each size costs against the old one.",
+  "currency: SharedString # The currency code.",
+  "variant: ExchangeSelectorVariant # Outlined or solid segments.",
+]
+variants = ["Outline # Outlined segments.", "Solid # Solid segments."]
+events = ["Confirm(u32, u32) color, size # The swap was confirmed."]
+body = '''
+let color = signal(0u32);
+let size = signal(0u32);
+let diff = move || props.differences.with(|d| d.get(size.get() as usize).copied().unwrap_or_default());
+'''
+tree = '''
+panel().variant(PanelVariant::Ruled).title(Prop::bind(move || SharedString::from(copy::XC_SWAP.replace("{product}", &props.product.get()))))
+  color_swatch_picker().label(copy::XC_COLOR).names(props.colors).value(Prop::bind(move || color.get())).variant(ColorSwatchPickerVariant::Strip).on_change(move |i: &u32| color.set(*i))
+  segmented_control().label(copy::XC_SIZE).items(props.sizes).value(Prop::bind(move || size.get())).on_change(move |i: &u32| size.set(*i))
+    .variant(Prop::bind(move || match props.variant.get() { ExchangeSelectorVariant::Outline => SegmentedControlVariant::Outline, ExchangeSelectorVariant::Solid => SegmentedControlVariant::Solid }))
+  number_display().label(copy::XC_DIFFERENCE).value(Prop::bind(diff)).decimals(2).unit(props.currency).variant(NumberDisplayVariant::Delta)
+  button().label(copy::XC_CONFIRM).variant(ButtonVariant::Primary).on_press(move || cx.emit(ExchangeSelectorEvent::Confirm(color.get(), size.get())))
+'''
+probe = 'exchange_selector().product("SHIRT").colors(vec!["SAND".into()]).sizes(vec!["M".into(), "L".into()]).differences(vec![0.0, 4.0]).currency("USD").on_confirm(move |e: &ExchangeSelectorEvent| { let ExchangeSelectorEvent::Confirm(c, s) = e; said.set(format!("swap {c} {s}").into()) })'
+checks = ["press text:L", "press text:@^XC_CONFIRM", "shows text:said:swap 0 1"]
+demo = '''
+<ExchangeSelector product={sample.products[2]} colors={sample.colors} sizes={sample.sizes} differences={[0, 0, 0, 4, 8]} currency="USD" />
+<ExchangeSelector product={sample.products[2]} colors={sample.colors} sizes={sample.sizes} differences={[0, 0, 0, 4, 8]} currency="USD" variant="solid" />
+'''
+
+[[component]]
+number = "0654"
+name = "RefundSummary"
+doc = "what comes back for a return: the items, shipping and any restocking fee as rows, the refund large, where it lands and how far along it is."
+props = [
+  "amounts: Vec<f64> # Items, shipping back and the restocking fee.",
+  "stage: u32 # Requested, received or refunded.",
+  "method: SharedString # Where the refund lands.",
+  "currency: SharedString # The currency code.",
+  "variant: RefundSummaryVariant # Rows or cells.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = move |i: usize| props.amounts.with(|a| a.get(i).copied().unwrap_or_default());
+'''
+tree = '''
+panel().title(copy::RF_TITLE).variant(PanelVariant::Ruled)
+  step_indicator().items(split(copy::RF_STAGES)).value(props.stage).step_label(copy::RF_STEP).complete(copy::RF_DONE).current(copy::RF_NOW).upcoming(copy::RF_NEXT).size(Size::Small)
+  description_list().title(copy::RF_BREAKDOWN).terms(split(copy::RF_TERMS))
+    .details(Prop::bind(move || vec![SharedString::from(format!("{:.2}", at(0))), SharedString::from(format!("{:.2}", at(1))), SharedString::from(format!("-{:.2}", at(2)))]))
+    .variant(Prop::bind(move || match props.variant.get() { RefundSummaryVariant::Rows => DescriptionListVariant::Rows, RefundSummaryVariant::Cells => DescriptionListVariant::Cells }))
+  number_display().label(copy::RF_TOTAL).value(Prop::bind(move || at(0) + at(1) - at(2))).decimals(2).unit(props.currency).size(Size::Large)
+  text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::RF_TO.replace("{method}", &props.method.get()))))
+'''
+probe = 'refund_summary().amounts(vec![49.0, 6.0, 5.0]).stage(1).method("VISA 4821").currency("USD")'
+checks = ["shows label:@RF_TOTAL 50.00 USD"]
+demo = '''
+<RefundSummary amounts={[344, 0, 12]} stage={1} method={sample.payment[0]} currency="USD" />
+<RefundSummary amounts={[344, 0, 12]} stage={2} method={sample.payment[0]} currency="USD" variant="cells" />
+'''
+
+[[component]]
+number = "0655"
+name = "InvoiceDownload"
+doc = "an order's invoices as a file list, downloaded as PDF or CSV picked on a segment."
+props = [
+  "files: Vec<SharedString> # The invoices.",
+  "sizes: Vec<f64> # Each invoice's size in bytes.",
+  "dates: Vec<SharedString> # When each was issued.",
+  "variant: InvoiceDownloadVariant # A table or compact list.",
+]
+variants = ["Table # A table.", "Compact # A compact list."]
+events = ["Download(u32, u32) invoice, format # An invoice was downloaded in a format."]
+body = '''
+let format = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::IV_TITLE).variant(PanelVariant::Ruled)
+  segmented_control().label(copy::IV_FORMAT).items(split(copy::IV_FORMATS)).value(Prop::bind(move || format.get())).size(Size::Small).on_change(move |i: &u32| format.set(*i))
+  file_list().label(copy::IV_TITLE).files(props.files).sizes(props.sizes).modified(props.dates).labels(split(copy::IV_LABELS))
+    .variant(Prop::bind(move || match props.variant.get() { InvoiceDownloadVariant::Table => FileListVariant::Table, InvoiceDownloadVariant::Compact => FileListVariant::Compact }))
+    .on_open(move |i: &u32| cx.emit(InvoiceDownloadEvent::Download(*i, format.get())))
+'''
+probe = 'invoice_download().files(vec!["INV-1.PDF".into()]).sizes(vec![42000.0]).dates(vec!["APR 2".into()])'
+checks = ["shows text:INV-1.PDF"]
+demo = '''
+<InvoiceDownload files={sample.invoices} sizes={[48210, 51904]} dates={sample.invoice_dates} />
+<InvoiceDownload files={sample.invoices} sizes={[48210, 51904]} dates={sample.invoice_dates} variant="compact" />
+'''
+
+[[component]]
+number = "0656"
+name = "ReorderButton"
+doc = "buying an order again in one press, with a menu to look it over first, and a toast saying how many lines went into the cart."
+props = [
+  "count: u32 # How many lines the order had.",
+  "variant: ReorderButtonVariant # Outlined, solid or accent key.",
+  "size: Size # The key's size.",
+]
+variants = ["Outline # An outlined key.", "Primary # A solid key.", "Accent # An accent key."]
+events = ["Reorder # The order was put back in the cart.", "Review # Looking it over first was asked for."]
+body = '''
+let done = signal(false);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  split_button().label(copy::RO_AGAIN).items(split(copy::RO_ITEMS)).more(copy::RO_MORE).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { ReorderButtonVariant::Outline => SplitButtonVariant::Outline, ReorderButtonVariant::Primary => SplitButtonVariant::Primary, ReorderButtonVariant::Accent => SplitButtonVariant::Accent }))
+    .on_press(move || { done.set(true); cx.emit(ReorderButtonEvent::Reorder) }).on_select(move |_: &u32| cx.emit(ReorderButtonEvent::Review))
+  toast().open(Prop::bind(move || done.get())).body(copy::RO_BODY).dismiss(copy::RO_DISMISS).variant(ToastVariant::Snack).on_close(move || done.set(false))
+    .title(Prop::bind(move || SharedString::from(copy::RO_ADDED.replace("{n}", &props.count.get().to_string()))))
+'''
+probe = 'reorder_button().count(3).on_reorder(move || said.set("again".into()))'
+checks = ["press text:@^RO_AGAIN", "wait 200", "shows text:said:again"]
+demo = '''
+<ReorderButton count={4} />
+<ReorderButton count={4} variant="accent" size="large" />
+'''
+
+[[component]]
+number = "0657"
+name = "WriteReviewForm"
+doc = "a review of a product: stars on pads, a headline and the review in boxes, refused until it has stars, then sent."
+props = [
+  "product: SharedString # The product reviewed.",
+  "max: u32 # The longest the review may be.",
+  "variant: WriteReviewFormVariant # Pads or bars for the stars.",
+]
+variants = ["Pads # Star pads.", "Bars # Star bars."]
+events = ["Submit(u32, String, String) stars, headline, review # The review was sent."]
+body = '''
+let stars = signal(0u32);
+let headline = signal(String::new());
+let review = signal(String::new());
+let tried = signal(false);
+'''
+tree = '''
+form().submit(copy::WR_SUBMIT).invalid(Prop::bind(move || tried.get() && stars.get() == 0)).message(Prop::bind(move || SharedString::from(if tried.get() && stars.get() == 0 { copy::WR_NEED_STARS } else { "" })))
+  .title(Prop::bind(move || SharedString::from(copy::WR_TITLE.replace("{product}", &props.product.get()))))
+  .on_submit(move || { tried.set(true); if stars.get() > 0 { cx.emit(WriteReviewFormEvent::Submit(stars.get(), headline.get(), review.get())) } })
+  rating().label(copy::WR_STARS).value(Prop::bind(move || stars.get())).total(5).step(copy::WR_STAR).format(copy::WR_STARS_OF).on_change(move |n: &u32| stars.set(*n))
+    .variant(Prop::bind(move || match props.variant.get() { WriteReviewFormVariant::Pads => RatingVariant::Pads, WriteReviewFormVariant::Bars => RatingVariant::Bars }))
+  text_field().label(copy::WR_HEADLINE).placeholder(copy::WR_HEADLINE_HINT).on_change(move |v: &String| headline.set(v.clone()))
+  text_area().label(copy::WR_REVIEW).placeholder(copy::WR_REVIEW_HINT).max(props.max).variant(TextAreaVariant::Grow).on_change(move |v: &String| review.set(v.clone()))
+'''
+probe = 'write_review_form().product("LAMP").max(500)'
+checks = ["press text:@^WR_SUBMIT", "shows text:@WR_NEED_STARS"]
+demo = '''
+<WriteReviewForm product={sample.products[0]} max={1000} />
+<WriteReviewForm product={sample.products[0]} max={1000} variant="bars" />
+'''
+
+[[component]]
+number = "0658"
+name = "PhotoReviewUpload"
+doc = "photos added to a review: dropped or browsed into a plate, each upload shown with its share sent, a failed one retried."
+props = [
+  "files: Vec<SharedString> # The photos being sent.",
+  "progress: Vec<f64> # Each photo's share sent, 0 to 1.",
+  "states: Vec<u32> # Each photo's state: 0 queued, 1 sending, 2 done, 3 failed.",
+  "variant: PhotoReviewUploadVariant # A plate or a strip to drop on.",
+]
+variants = ["Plate # A plate.", "Strip # A strip."]
+events = ["Add(Vec<String>) files # Photos were added.", "Retry(u32) index # A failed photo was sent again.", "Cancel(u32) index # A photo was cancelled."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  dropzone().label(copy::PU_DROP).labels(split(copy::PU_DROP_LABELS)).accept(split(copy::PU_ACCEPT))
+    .variant(Prop::bind(move || match props.variant.get() { PhotoReviewUploadVariant::Plate => DropzoneVariant::Plate, PhotoReviewUploadVariant::Strip => DropzoneVariant::Strip }))
+    .on_drop(move |f: &Vec<SharedString>| cx.emit(PhotoReviewUploadEvent::Add(f.iter().map(|s| s.to_string()).collect())))
+  upload_progress().label(copy::PU_QUEUE).files(props.files).progress(props.progress).states(props.states).labels(split(copy::PU_LABELS)).variant(UploadProgressVariant::Stack)
+    .rates(Prop::bind(move || vec![0.0; props.files.with(|f| f.len())])).etas(Prop::bind(move || vec![0.0; props.files.with(|f| f.len())]))
+    .on_retry(move |i: &u32| cx.emit(PhotoReviewUploadEvent::Retry(*i))).on_cancel(move |i: &u32| cx.emit(PhotoReviewUploadEvent::Cancel(*i)))
+'''
+probe = 'photo_review_upload().files(vec!["DESK.JPG".into()]).progress(vec![0.4]).states(vec![1])'
+checks = ["shows text:DESK.JPG"]
+demo = '''
+<PhotoReviewUpload files={sample.review_photos} progress={[1, 0.6, 0]} states={[2, 1, 3]} />
+<PhotoReviewUpload files={sample.review_photos} progress={[1, 0.6, 0]} states={[2, 1, 3]} variant="strip" />
+'''
+
+[[component]]
+number = "0659"
+name = "ServiceChatEntry"
+doc = "the way into a chat with the shop: a key with a lamp for whether anyone is on, the wait, and a popover of topics to start from."
+props = [
+  "agents: u32 # How many agents are on now.",
+  "wait: SharedString # The wait, as the caller writes it.",
+  "topics: Vec<SharedString> # The topics to start a chat from.",
+  "variant: ServiceChatEntryVariant # A card or ink popover.",
+]
+variants = ["Card # A card popover.", "Ink # An ink popover."]
+events = ["Start(u32) topic # A chat was started on a topic."]
+body = '''
+let topics = dynamic(move || stack().variant(StackVariant::Column).children(props.topics.get().into_iter().enumerate().map(|(i, t)|
+    button().label(t).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ServiceChatEntryEvent::Start(i as u32))))).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  status_dot().label(Prop::bind(move || SharedString::from(if props.agents.get() > 0 { copy::CE_ONLINE } else { copy::CE_OFFLINE })))
+    .variant(Prop::bind(move || if props.agents.get() > 0 { StatusDotVariant::Online } else { StatusDotVariant::Offline }))
+  popover().trigger(copy::CE_OPEN).title(copy::CE_TITLE).close(copy::CE_CLOSE)
+    .variant(Prop::bind(move || match props.variant.get() { ServiceChatEntryVariant::Card => PopoverVariant::Card, ServiceChatEntryVariant::Ink => PopoverVariant::Ink }))
+    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::CE_WAIT.replace("{wait}", &props.wait.get()))))
+    topics
+'''
+probe = 'service_chat_entry().agents(3).wait("2 MIN").topics(vec!["MY ORDER".into()]).on_start(move |i: &u32| said.set(format!("start {i}").into()))'
+checks = ["press text:@^CE_OPEN", "press text:MY ORDER", "shows text:said:start 0"]
+demo = '''
+<ServiceChatEntry agents={4} wait={sample.chat_wait} topics={sample.chat_topics} />
+<ServiceChatEntry agents={0} wait={sample.chat_wait} topics={sample.chat_topics} variant="ink" />
+'''
+
+[[component]]
+number = "0660"
+name = "WarrantyCard"
+doc = "a product's warranty: its serial in a window, a ring of how much of the cover has run, when it ends, and a key to make a claim."
+props = [
+  "product: SharedString # The product covered.",
+  "serial: SharedString # Its serial number.",
+  "used: f64 # The share of the cover gone, 0 to 1.",
+  "ends: SharedString # When the cover ends.",
+  "variant: WarrantyCardVariant # A ticked or segmented ring.",
+]
+variants = ["Ticks # A ticked ring.", "Segments # A segmented ring."]
+events = ["Claim # A claim was started."]
+tree = '''
+card().title(props.product).meta(Prop::bind(move || SharedString::from(copy::WC_ENDS.replace("{when}", &props.ends.get())))).action(copy::WC_CLAIM).variant(CardVariant::Outline)
+  .on_action(move || cx.emit(WarrantyCardEvent::Claim))
+  stack().variant(StackVariant::Row)
+    mono_readout().label(copy::WC_SERIAL).value(props.serial).variant(MonoReadoutVariant::Frame).size(Size::Small)
+    progress_ring().label(copy::WC_USED).value(props.used).format(copy::WC_FORMAT)
+      .variant(Prop::bind(move || match props.variant.get() { WarrantyCardVariant::Ticks => ProgressRingVariant::Ticks, WarrantyCardVariant::Segments => ProgressRingVariant::Segments }))
+'''
+probe = 'warranty_card().product("LAMP").serial("SN-88412").used(0.25).ends("2027-04-02").on_claim(move || said.set("claim".into()))'
+checks = ["shows text:SN-88412", "press text:@^WC_CLAIM", "shows text:said:claim"]
+demo = '''
+<WarrantyCard product={sample.products[1]} serial={sample.serial} used={0.35} ends={sample.warranty_end} />
+<WarrantyCard product={sample.products[1]} serial={sample.serial} used={0.8} ends={sample.warranty_end} variant="segments" />
+'''
+
+[[component]]
+number = "0661"
+name = "OrderCancelDialog"
+doc = "cancelling an order in a dialog: the reason picked, what happens to the payment, and a cancel that asks again in place before it goes."
+props = [
+  "open: bool # Whether the dialog is up.",
+  "order: SharedString # The order number.",
+  "variant: OrderCancelDialogVariant # An outlined or alarm dialog.",
+]
+variants = ["Outline # An outlined dialog.", "Destructive # A dialog ruled in the alarm color."]
+events = ["Cancel(u32) reason # The order was cancelled for a reason.", "Close # The dialog was closed."]
+body = '''
+let reason = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+dialog().open(props.open).size(Size::Small).title(Prop::bind(move || SharedString::from(copy::CC_TITLE.replace("{order}", &props.order.get()))))
+  .variant(Prop::bind(move || match props.variant.get() { OrderCancelDialogVariant::Outline => DialogVariant::Outline, OrderCancelDialogVariant::Destructive => DialogVariant::Destructive }))
+  .on_close(move || cx.emit(OrderCancelDialogEvent::Close))
+  radio_group().label(copy::CC_REASON).items(split(copy::CC_REASONS)).value(Prop::bind(move || reason.get())).on_change(move |i: &u32| reason.set(*i))
+  text().text(copy::CC_REFUND).variant(TextVariant::Muted)
+  inline_confirm().action(copy::CC_ACTION).prompt(copy::CC_PROMPT).confirm(copy::CC_CONFIRM).cancel(copy::CC_KEEP).done(copy::CC_DONE).variant(InlineConfirmVariant::Danger)
+    .on_confirm(move || cx.emit(OrderCancelDialogEvent::Cancel(reason.get())))
+'''
+probe = 'order_cancel_dialog().open(true).order("NS-1").on_close(move || said.set("close".into()))'
+checks = ["shows text:@^CC_REASONS#0"]
+demo = '''
+const open = signal(false);
+return (
+  <View class="gap-4">
+    <Button label={sample.cancel_open} onPress={() => open.set(true)} />
+    <OrderCancelDialog open={open()} order={sample.order_number} onCancel={() => open.set(false)} onClose={() => open.set(false)} />
+  </View>
+);
+'''
+
+[[component]]
+number = "0662"
+name = "PickupCodeCard"
+doc = "collecting in store: the pickup code as a QR and large digits, the store and its hours, and how long the order is held."
+props = [
+  "code: SharedString # The pickup code.",
+  "store: SharedString # The store.",
+  "hours: SharedString # The store's hours.",
+  "held: f64 # When the hold ends, in milliseconds since the Unix epoch.",
+  "variant: PickupCodeCardVariant # An ink or accent code.",
+  "size: Size # The code's size.",
+]
+variants = ["Ink # An ink code.", "Accent # An accent code."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::PK_TITLE).meta(props.store).variant(PanelVariant::Ruled)
+  qr_code().value(props.code).label(copy::PK_QR).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { PickupCodeCardVariant::Ink => QrCodeVariant::Ink, PickupCodeCardVariant::Accent => QrCodeVariant::Accent }))
+  segment_display().label(copy::PK_CODE).value(props.code).places(6).variant(SegmentDisplayVariant::Lcd).size(props.size)
+  text().variant(TextVariant::Body).text(Prop::bind(move || SharedString::from(copy::PK_HOURS.replace("{hours}", &props.hours.get()))))
+  countdown().label(copy::PK_HELD).target(props.held).units(split(copy::PK_UNITS)).done(copy::PK_EXPIRED).variant(CountdownVariant::Inline).size(Size::Small)
+'''
+probe = 'pickup_code_card().code("482913").store("PIER 4").hours("9-21")'
+checks = ["shows text:PIER 4"]
+demo = '''
+<PickupCodeCard code={sample.pickup_code} store={sample.stores[0]} hours={sample.store_hours[0]} held={Date.now() + 2 * 86400e3} />
+<PickupCodeCard code={sample.pickup_code} store={sample.stores[0]} hours={sample.store_hours[0]} held={Date.now() + 2 * 86400e3} variant="accent" size="large" />
+'''
+
+[[component]]
+number = "0663"
+name = "SubscriptionOrderCard"
+doc = "a repeat order: what comes and when next, how often picked on a segment, and keys to skip the next one or pause the lot."
+props = [
+  "product: SharedString # What is delivered.",
+  "next: SharedString # When the next delivery is.",
+  "frequency: u32 # How often, from the offered intervals.",
+  "variant: SubscriptionOrderCardVariant # An outlined or railed card.",
+]
+variants = ["Outline # An outlined card.", "Rail # A railed card."]
+events = ["Frequency(u32) interval # How often was changed.", "Skip # The next delivery was skipped.", "Pause # The subscription was paused."]
+body = '''
+let every = signal(0u32);
+effect(move || every.set(props.frequency.get()));
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+card().title(props.product).meta(Prop::bind(move || SharedString::from(copy::SO_NEXT.replace("{when}", &props.next.get()))))
+  .variant(Prop::bind(move || match props.variant.get() { SubscriptionOrderCardVariant::Outline => CardVariant::Outline, SubscriptionOrderCardVariant::Rail => CardVariant::Rail }))
+  segmented_control().label(copy::SO_EVERY).items(split(copy::SO_INTERVALS)).value(Prop::bind(move || every.get())).size(Size::Small)
+    .on_change(move |i: &u32| { every.set(*i); cx.emit(SubscriptionOrderCardEvent::Frequency(*i)) })
+  stack().variant(StackVariant::Row)
+    button().label(copy::SO_SKIP).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(SubscriptionOrderCardEvent::Skip))
+    button().label(copy::SO_PAUSE).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(SubscriptionOrderCardEvent::Pause))
+'''
+probe = 'subscription_order_card().product("COFFEE").next("APR 20").on_skip(move || said.set("skip".into()))'
+checks = ["press text:@^SO_SKIP", "shows text:said:skip"]
+demo = '''
+<SubscriptionOrderCard product={sample.subscription} next={sample.ship_windows[0]} frequency={1} />
+<SubscriptionOrderCard product={sample.subscription} next={sample.ship_windows[0]} frequency={2} variant="rail" />
+'''
+
+[[component]]
+number = "0664"
+name = "DeliveryRatingPrompt"
+doc = "rating a delivery: stars for the courier, quick tags for what went well or wrong, sent with a key and thanked in place."
+props = [
+  "courier: SharedString # Who delivered.",
+  "variant: DeliveryRatingPromptVariant # Pads or bars for the stars.",
+  "size: Size # The stars' size.",
+]
+variants = ["Pads # Star pads.", "Bars # Star bars."]
+events = ["Submit(u32, Vec<String>) stars, tags # The rating was sent."]
+body = '''
+let stars = signal(0u32);
+let tags = signal(Vec::<SharedString>::new());
+let sent = signal(false);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let body = dynamic(move || if sent.get() { callout().title(copy::DR_THANKS).body(copy::DR_THANKS_BODY).variant(CalloutVariant::Note).into_element() } else {
+    stack().variant(StackVariant::Column)
+        .child(rating().label(copy::DR_STARS).value(stars.get()).total(5).step(copy::DR_STAR).format(copy::DR_STARS_OF).size(props.size)
+            .variant(match props.variant.get() { DeliveryRatingPromptVariant::Pads => RatingVariant::Pads, DeliveryRatingPromptVariant::Bars => RatingVariant::Bars })
+            .on_change(move |n: &u32| stars.set(*n)))
+        .child(chip_select().label(copy::DR_TAGS).items(split(copy::DR_TAG_NAMES)).value(tags.get()).on_change(move |v: &Vec<String>| tags.set(v.iter().map(|s| SharedString::from(s.clone())).collect())))
+        .child(button().label(copy::DR_SEND).variant(ButtonVariant::Primary).disabled(stars.get() == 0)
+            .on_press(move || { sent.set(true); cx.emit(DeliveryRatingPromptEvent::Submit(stars.get(), tags.get().iter().map(|s| s.to_string()).collect())) }))
+        .into_element()
+});
+'''
+tree = '''
+panel().variant(PanelVariant::Ruled).title(Prop::bind(move || SharedString::from(copy::DR_TITLE.replace("{courier}", &props.courier.get()))))
+  .child(body)
+'''
+probe = 'delivery_rating_prompt().courier("JONAS")'
+checks = ["shows text:@^DR_TAG_NAMES#0"]
+demo = '''
+<DeliveryRatingPrompt courier={sample.courier} />
+<DeliveryRatingPrompt courier={sample.courier} variant="bars" size="large" />
+'''

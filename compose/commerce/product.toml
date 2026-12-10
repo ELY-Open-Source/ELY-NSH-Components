@@ -1,0 +1,691 @@
+# 电商零售 · 商品展示 0589–0607
+
+[[component]]
+number = "0589"
+name = "ProductCard"
+doc = "a product as a card: its photo square, the name, the price with the old price struck beside it, the stars, and an add key."
+props = [
+  "title: SharedString # The product name.",
+  "src: SharedString # The photo.",
+  "price: SharedString # The price, as the caller writes it.",
+  "was: SharedString # The price before the markdown; empty hides it.",
+  "stars: u32 # The rating out of five.",
+  "variant: ProductCardVariant # Outlined or railed card.",
+]
+variants = ["Outline # An outlined card.", "Rail # A card with a rail."]
+events = ["Add # The add key was pressed."]
+body = '''
+let was = dynamic(move || if props.was.with(|w| w.is_empty()) { stack().into_element() } else {
+    text().variant(TextVariant::Muted).text(SharedString::from(copy::PC_WAS.replace("{price}", &props.was.get()))).into_element()
+});
+'''
+tree = '''
+card().title(props.title).action(copy::PC_ADD).on_action(move || cx.emit(ProductCardEvent::Add))
+  .variant(Prop::bind(move || match props.variant.get() { ProductCardVariant::Outline => CardVariant::Outline, ProductCardVariant::Rail => CardVariant::Rail }))
+  image().src(props.src).alt(props.title).ratio(1.0).fallback(copy::PC_NO_PHOTO).variant(ImageVariant::Plate)
+  stack().variant(StackVariant::Row)
+    text().text(props.price).variant(TextVariant::Body)
+    was
+  rating().label(copy::PC_STARS).value(props.stars).total(5).format(copy::PC_STARS_OF).variant(RatingVariant::Bars).size(Size::Small).disabled(true)
+'''
+probe = 'product_card().title("LAMP").price("$49").was("$65").stars(4).on_add(move || said.set("add".into()))'
+checks = ["shows text:$49", "press text:@^PC_ADD", "shows text:said:add"]
+demo = '''
+<ProductCard title={sample.products[0]} src={sample.photos[0]} price={sample.prices[0]} was={sample.was[0]} stars={4} />
+<ProductCard title={sample.products[1]} src={sample.photos[1]} price={sample.prices[1]} stars={5} variant="rail" />
+'''
+
+[[component]]
+number = "0590"
+name = "ProductGrid"
+doc = "products as photo tiles with name and price that fold to as many columns as the width holds; a tile opens its product."
+props = [
+  "titles: Vec<SharedString> # Each product's name.",
+  "photos: Vec<SharedString> # Each product's photo.",
+  "prices: Vec<SharedString> # Each product's price.",
+  "variant: ProductGridVariant # Framed or bled photos.",
+]
+variants = ["Frame # Framed photos.", "Bleed # Photos to the tile edge."]
+events = ["Open(u32) index # A product was opened."]
+body = '''
+let tiles = dynamic(move || {
+    stack().variant(StackVariant::Fold).children(props.titles.get().into_iter().enumerate().map(|(i, title)| {
+        stack().variant(StackVariant::Column)
+            .child(thumbnail().src(props.photos.with(|v| v.get(i).cloned().unwrap_or_default())).label(title.clone()).announce(copy::PG_OPEN)
+                .variant(match props.variant.get() { ProductGridVariant::Frame => ThumbnailVariant::Frame, ProductGridVariant::Bleed => ThumbnailVariant::Film })
+                .on_press(move || cx.emit(ProductGridEvent::Open(i as u32))))
+            .child(text().text(title).variant(TextVariant::Body))
+            .child(text().text(props.prices.with(|v| v.get(i).cloned().unwrap_or_default())).variant(TextVariant::Muted))
+    })).into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::PG_TITLE).variant(HeadingVariant::Section)
+  tiles
+'''
+probe = 'product_grid().titles(vec!["LAMP".into(), "DESK".into()]).prices(vec!["$49".into(), "$320".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into()))'
+checks = ["shows text:$320", "press label:DESK", "shows text:said:open 1"]
+demo = '''
+<ProductGrid titles={sample.products} photos={sample.photos} prices={sample.prices} />
+<ProductGrid titles={sample.products} photos={sample.photos} prices={sample.prices} variant="bleed" />
+'''
+
+[[component]]
+number = "0591"
+name = "ProductGallery"
+doc = "a product's photos as one large frame that slides between shots, the shots as a strip under it, a press opening the shot full screen."
+props = [
+  "images: Vec<SharedString> # The photos.",
+  "captions: Vec<SharedString> # Each photo's caption.",
+  "variant: ProductGalleryVariant # Full or peeking slides.",
+]
+variants = ["Full # One photo at a time.", "Peek # The next photo peeks in."]
+events = ["Change(u32) index # Another photo was shown."]
+body = '''
+let at = signal(0u32);
+let open = signal(false);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let strip = dynamic(move || stack().variant(StackVariant::Row).children(props.images.get().into_iter().enumerate().map(|(i, src)| {
+    thumbnail().src(src).label(props.captions.with(|v| v.get(i).cloned().unwrap_or_default())).announce(copy::GA_SHOW).selected(i as u32 == at.get()).size(Size::Small)
+        .on_press(move || { at.set(i as u32); cx.emit(ProductGalleryEvent::Change(i as u32)) })
+})).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  carousel().label(copy::GA_LABEL).images(props.images).captions(props.captions).value(Prop::bind(move || at.get())).labels(split(copy::GA_CONTROLS))
+    .variant(Prop::bind(move || match props.variant.get() { ProductGalleryVariant::Full => CarouselVariant::Full, ProductGalleryVariant::Peek => CarouselVariant::Peek }))
+    .on_change(move |i: &u32| { at.set(*i); cx.emit(ProductGalleryEvent::Change(*i)) })
+  stack().variant(StackVariant::Row)
+    .child(strip)
+    button().label(copy::GA_ZOOM).variant(ButtonVariant::Quiet).on_press(move || open.set(true))
+  lightbox().open(Prop::bind(move || open.get())).images(props.images).captions(props.captions).current(Prop::bind(move || at.get())).controls(split(copy::GA_BOX)).counter(copy::GA_COUNTER)
+    .on_change(move |i: &u32| at.set(*i)).on_close(move || open.set(false))
+'''
+probe = 'product_gallery().images(vec!["a.png".into(), "b.png".into(), "c.png".into()]).captions(vec!["FRONT".into(), "SIDE".into(), "BACK".into()]).on_change(move |i: &u32| said.set(format!("shot {i}").into()))'
+checks = ["press label:BACK", "shows text:said:shot 2"]
+demo = '''
+<ProductGallery images={sample.photos} captions={sample.photo_captions} />
+<ProductGallery images={sample.photos} captions={sample.photo_captions} variant="peek" />
+'''
+
+[[component]]
+number = "0592"
+name = "ProductTitlePrice"
+doc = "the top of a product page: brand, name, stars with the review count as a link, the price large and a cut badge when it is marked down."
+props = [
+  "brand: SharedString # The brand.",
+  "title: SharedString # The product name.",
+  "price: f64 # The price now.",
+  "was: f64 # The price before the markdown; at or under the price hides the cut.",
+  "currency: SharedString # The currency code.",
+  "stars: u32 # The rating out of five.",
+  "reviews: u32 # How many reviews there are.",
+  "variant: ProductTitlePriceVariant # Title or display heading.",
+]
+variants = ["Title # A title heading.", "Display # A display heading."]
+events = ["Reviews # The review count was pressed."]
+body = '''
+let cut = dynamic(move || {
+    let (price, was) = (props.price.get(), props.was.get());
+    if was <= price { return stack().into_element(); }
+    stack().variant(StackVariant::Row)
+        .child(badge().label(SharedString::from(copy::TP_OFF.replace("{pct}", &format!("{:.0}", (1.0 - price / was) * 100.0)))).variant(BadgeVariant::Accent))
+        .child(text().variant(TextVariant::Muted).text(SharedString::from(copy::TP_WAS.replace("{price}", &format!("{was:.2}")))))
+        .into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  text().text(props.brand).variant(TextVariant::Muted)
+  heading().text(props.title)
+    .variant(Prop::bind(move || match props.variant.get() { ProductTitlePriceVariant::Title => HeadingVariant::Title, ProductTitlePriceVariant::Display => HeadingVariant::Display }))
+  stack().variant(StackVariant::Row)
+    rating().label(copy::TP_STARS).value(props.stars).total(5).format(copy::TP_STARS_OF).variant(RatingVariant::Bars).size(Size::Small).disabled(true)
+    link().text(Prop::bind(move || SharedString::from(copy::TP_REVIEWS.replace("{n}", &props.reviews.get().to_string())))).on_press(move || cx.emit(ProductTitlePriceEvent::Reviews))
+  number_display().label(copy::TP_PRICE).value(props.price).decimals(2).unit(props.currency).size(Size::Large)
+  cut
+'''
+probe = 'product_title_price().brand("NORD").title("LAMP").price(39.0).was(52.0).currency("USD").stars(4).reviews(18).on_reviews(move || said.set("reviews".into()))'
+checks = ["shows label:@TP_PRICE 39.00 USD", "shows text:NORD"]
+demo = '''
+<ProductTitlePrice brand={sample.brand} title={sample.products[0]} price={39} was={52} currency="USD" stars={4} reviews={182} />
+<ProductTitlePrice brand={sample.brand} title={sample.products[1]} price={320} currency="USD" stars={5} reviews={41} variant="display" />
+'''
+
+[[component]]
+number = "0593"
+name = "VariantSelector"
+doc = "a product's colour as swatches and its size as chips, sold-out sizes greyed and unpressable, the pick spelled out under them."
+props = [
+  "colors: Vec<SharedString> # The colour names.",
+  "sizes: Vec<SharedString> # The size names.",
+  "soldout: Vec<SharedString> # The sizes that are sold out.",
+  "variant: VariantSelectorVariant # Swatches in a grid or a strip.",
+  "size: Size # The swatches' and chips' size.",
+]
+variants = ["Grid # Swatches in a grid.", "Strip # Swatches in a strip."]
+events = ["Change(u32, u32) color, size # A colour and size were picked."]
+body = '''
+let color = signal(0u32);
+let picked = signal(None::<u32>);
+let chips = dynamic(move || stack().variant(StackVariant::Row).children(props.sizes.get().into_iter().enumerate().map(|(i, name)| {
+    let out = props.soldout.with(|s| s.contains(&name));
+    toggle_chip().label(name).pressed(picked.get() == Some(i as u32)).disabled(out).size(props.size)
+        .on_change(move |_: &bool| { picked.set(Some(i as u32)); cx.emit(VariantSelectorEvent::Change(color.get(), i as u32)) })
+})).into_element());
+let summary = move || SharedString::from(match picked.get() {
+    Some(i) => copy::VS_PICKED.replace("{color}", &props.colors.with(|c| c.get(color.get() as usize).cloned().unwrap_or_default())).replace("{size}", &props.sizes.with(|s| s.get(i as usize).cloned().unwrap_or_default())),
+    None => copy::VS_PICK.to_owned(),
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  color_swatch_picker().label(copy::VS_COLOR).names(props.colors).value(Prop::bind(move || color.get())).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { VariantSelectorVariant::Grid => ColorSwatchPickerVariant::Grid, VariantSelectorVariant::Strip => ColorSwatchPickerVariant::Strip }))
+    .on_change(move |i: &u32| { color.set(*i); if let Some(s) = picked.get() { cx.emit(VariantSelectorEvent::Change(*i, s)) } })
+  text().text(copy::VS_SIZE).variant(TextVariant::Muted)
+  chips
+  text().text(Prop::bind(summary)).variant(TextVariant::Body)
+'''
+probe = 'variant_selector().colors(vec!["SAND".into(), "INK".into()]).sizes(vec!["S".into(), "M".into(), "L".into()]).soldout(vec!["S".into()]).on_change(move |e: &VariantSelectorEvent| { let VariantSelectorEvent::Change(c, s) = e; said.set(format!("pick {c} {s}").into()) })'
+checks = ["press text:L", "shows text:said:pick 0 2"]
+demo = '''
+<VariantSelector colors={sample.colors} sizes={sample.sizes} soldout={["XS"]} />
+<VariantSelector colors={sample.colors} sizes={sample.sizes} soldout={["XL", "XS"]} variant="strip" size="large" />
+'''
+
+[[component]]
+number = "0594"
+name = "SizeGuide"
+doc = "a size chart behind a key: a sheet with each size's measurements in a table, switched between centimetres and inches in place."
+props = [
+  "sizes: Vec<SharedString> # The size names, one per row.",
+  "measures: Vec<SharedString> # What is measured, one per column.",
+  "values: Vec<Vec<f64>> # Each size's measurements in centimetres.",
+  "variant: SizeGuideVariant # Outlined or striped table.",
+]
+variants = ["Outline # An outlined table.", "Striped # A striped table."]
+body = '''
+let open = signal(false);
+let unit = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let columns = move || std::iter::once(SharedString::from(copy::SG_SIZE)).chain(props.measures.get()).collect::<Vec<_>>();
+let rows = move || props.sizes.get().into_iter().enumerate().map(|(i, size)| std::iter::once(size).chain(props.values.with(|v| v.get(i).cloned().unwrap_or_default()).into_iter()
+    .map(|cm| SharedString::from(if unit.get() == 0 { format!("{cm:.0}") } else { format!("{:.1}", cm / 2.54) })))
+    .collect::<Vec<_>>()).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  button().label(copy::SG_OPEN).variant(ButtonVariant::Link).on_press(move || open.set(true))
+  dialog().open(Prop::bind(move || open.get())).title(copy::SG_TITLE).on_close(move || open.set(false))
+    segmented_control().label(copy::SG_UNIT).items(split(copy::SG_UNITS)).value(Prop::bind(move || unit.get())).on_change(move |i: &u32| unit.set(*i))
+    data_table().label(copy::SG_TITLE).columns(Prop::bind(columns)).rows(Prop::bind(rows)).empty(copy::SG_EMPTY).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { SizeGuideVariant::Outline => DataTableVariant::Outline, SizeGuideVariant::Striped => DataTableVariant::Striped }))
+    text().text(copy::SG_NOTE).variant(TextVariant::Muted)
+'''
+probe = 'size_guide().sizes(vec!["S".into(), "M".into()]).measures(vec!["CHEST".into()]).values(vec![vec![90.0], vec![96.0]])'
+checks = ["press text:@^SG_OPEN", "shows text:96", "press text:@^SG_UNITS#1", "shows text:37.8"]
+demo = '''
+<SizeGuide sizes={sample.sizes} measures={sample.measures} values={sample.measure_values} />
+<SizeGuide sizes={sample.sizes} measures={sample.measures} values={sample.measure_values} variant="striped" />
+'''
+
+[[component]]
+number = "0595"
+name = "StockIndicator"
+doc = "how much is left as a lit bar out of a full shelf, with a note that turns to low stock under a threshold and sold out at none."
+props = [
+  "count: u32 # How many are left.",
+  "low: u32 # At or under this, stock is low.",
+  "full: u32 # A full shelf.",
+  "variant: StockIndicatorVariant # Block or dot segments.",
+  "size: Size # The bar's size.",
+]
+variants = ["Block # Block segments.", "Dot # Dot segments."]
+body = '''
+let state = move || { let n = props.count.get(); if n == 0 { 2 } else if n <= props.low.get() { 1 } else { 0 } };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  led_bar().label(copy::SI_LABEL).segments(10).size(props.size)
+    .value(Prop::bind(move || props.count.get() as f32 / props.full.get().max(1) as f32))
+    .readout(Prop::bind(move || SharedString::from(copy::SI_COUNT.replace("{n}", &props.count.get().to_string()))))
+    .variant(Prop::bind(move || match props.variant.get() { StockIndicatorVariant::Block => LedBarVariant::Block, StockIndicatorVariant::Dot => LedBarVariant::Dot }))
+  callout()
+    .variant(Prop::bind(move || if state() == 0 { CalloutVariant::Note } else { CalloutVariant::Warning }))
+    .title(Prop::bind(move || SharedString::from([copy::SI_IN, copy::SI_LOW, copy::SI_OUT][state()])))
+    .body(Prop::bind(move || SharedString::from([copy::SI_IN_BODY, copy::SI_LOW_BODY, copy::SI_OUT_BODY][state()])))
+'''
+probe = 'stock_indicator().count(3).low(5).full(40)'
+checks = ["shows text:@^SI_LOW"]
+demo = '''
+<StockIndicator count={28} low={5} full={40} />
+<StockIndicator count={3} low={5} full={40} variant="dot" size="large" />
+<StockIndicator count={0} low={5} full={40} />
+'''
+
+[[component]]
+number = "0596"
+name = "DeliveryEstimate"
+doc = "a postcode field that, once checked, lists each delivery method beside the window it arrives in."
+props = [
+  "code: SharedString # The postcode to start with.",
+  "methods: Vec<SharedString> # The delivery methods.",
+  "windows: Vec<SharedString> # When each method arrives.",
+  "variant: DeliveryEstimateVariant # Rows or cells.",
+  "size: Size # The field's size.",
+]
+variants = ["Rows # Methods in rows.", "Cells # Methods in cells."]
+events = ["Check(String) code # A postcode was checked."]
+body = '''
+let code = signal(SharedString::default());
+effect(move || code.set(props.code.get()));
+let checked = signal(false);
+let check = move || { checked.set(true); cx.emit(DeliveryEstimateEvent::Check(code.get().to_string())) };
+let result = dynamic(move || if checked.get() {
+    description_list().title(SharedString::from(copy::DE_TO.replace("{code}", &code.get()))).terms(props.methods.get()).details(props.windows.get())
+        .variant(match props.variant.get() { DeliveryEstimateVariant::Rows => DescriptionListVariant::Rows, DeliveryEstimateVariant::Cells => DescriptionListVariant::Cells }).into_element()
+} else {
+    text().text(copy::DE_HINT).variant(TextVariant::Muted).into_element()
+});
+'''
+tree = '''
+panel().title(copy::DE_TITLE).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Row)
+    text_field().label(copy::DE_CODE).value(Prop::bind(move || code.get())).placeholder(copy::DE_PLACEHOLDER).size(props.size)
+      .on_change(move |v: &String| { code.set(v.clone().into()); checked.set(false) }).on_submit(move |_: &String| check())
+    button().label(copy::DE_CHECK).variant(ButtonVariant::Outline).size(props.size).on_press(move || check())
+  result
+'''
+probe = 'delivery_estimate().code("98101").methods(vec!["STANDARD".into(), "EXPRESS".into()]).windows(vec!["APR 14".into(), "APR 11".into()]).on_check(move |c: &String| said.set(format!("check {c}").into()))'
+checks = ["press text:@^DE_CHECK", "shows text:said:check 98101", "shows text:APR 14"]
+demo = '''
+<DeliveryEstimate code="98101" methods={sample.ship_methods} windows={sample.ship_windows} />
+<DeliveryEstimate methods={sample.ship_methods} windows={sample.ship_windows} variant="cells" size="large" />
+'''
+
+[[component]]
+number = "0597"
+name = "ProductSpecsTable"
+doc = "a product's specifications in groups chosen on a strip, each group's specs as term and value pairs."
+props = [
+  "groups: Vec<SharedString> # The group names.",
+  "counts: Vec<u32> # How many specs each group holds, in order.",
+  "terms: Vec<SharedString> # Every spec's name, group after group.",
+  "details: Vec<SharedString> # Every spec's value, in the same order.",
+  "variant: ProductSpecsTableVariant # Rows or cells.",
+]
+variants = ["Rows # Specs in rows.", "Cells # Specs in cells."]
+body = '''
+let group = signal(0u32);
+let slice = move |all: Vec<SharedString>| {
+    let counts = props.counts.get();
+    let g = group.get() as usize;
+    let start: u32 = counts.iter().take(g).sum();
+    all.into_iter().skip(start as usize).take(counts.get(g).copied().unwrap_or_default() as usize).collect::<Vec<_>>()
+};
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_nav().label(copy::ST_GROUPS).items(props.groups).current(Prop::bind(move || group.get())).on_change(move |i: &u32| group.set(*i))
+  description_list().title(Prop::bind(move || props.groups.with(|g| g.get(group.get() as usize).cloned().unwrap_or_default())))
+    .terms(Prop::bind(move || slice(props.terms.get()))).details(Prop::bind(move || slice(props.details.get())))
+    .variant(Prop::bind(move || match props.variant.get() { ProductSpecsTableVariant::Rows => DescriptionListVariant::Rows, ProductSpecsTableVariant::Cells => DescriptionListVariant::Cells }))
+'''
+probe = 'product_specs_table().groups(vec!["POWER".into(), "SIZE".into()]).counts(vec![1, 1]).terms(vec!["WATTS".into(), "HEIGHT".into()]).details(vec!["9 W".into(), "42 cm".into()])'
+checks = ["shows text:9 W", "press text:SIZE", "shows text:42 cm"]
+demo = '''
+<ProductSpecsTable groups={sample.spec_groups} counts={sample.spec_counts} terms={sample.spec_terms} details={sample.spec_details} />
+<ProductSpecsTable groups={sample.spec_groups} counts={sample.spec_counts} terms={sample.spec_terms} details={sample.spec_details} variant="cells" />
+'''
+
+[[component]]
+number = "0598"
+name = "ProductDescription"
+doc = "the long description clipped to a few lines that open in place, with the product's highlights as a numbered list under it."
+props = [
+  "text: SharedString # The description.",
+  "highlights: Vec<SharedString> # The highlights.",
+  "lines: u32 # Lines shown before it is opened.",
+  "variant: ProductDescriptionVariant # Plain rows or an index.",
+]
+variants = ["Rows # Highlights in rows.", "Index # Highlights numbered."]
+events = ["Toggle(bool) open # The description was opened or closed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::PD_TITLE).variant(HeadingVariant::Section)
+  truncate().text(props.text).lines(props.lines).more(copy::PD_MORE).less(copy::PD_LESS).on_toggle(move |o: &bool| cx.emit(ProductDescriptionEvent::Toggle(*o)))
+  list().label(copy::PD_HIGHLIGHTS).items(props.highlights).empty(copy::PD_NONE)
+    .variant(Prop::bind(move || match props.variant.get() { ProductDescriptionVariant::Rows => ListVariant::Rows, ProductDescriptionVariant::Index => ListVariant::Index }))
+'''
+probe = 'product_description().text("A LAMP.").lines(3).highlights(vec!["DIMMABLE".into(), "OAK BASE".into()])'
+checks = ["shows text:OAK BASE"]
+demo = '''
+<ProductDescription text={sample.description} highlights={sample.highlights} lines={3} />
+<ProductDescription text={sample.description} highlights={sample.highlights} lines={2} variant="index" />
+'''
+
+[[component]]
+number = "0599"
+name = "ReviewSummary"
+doc = "the average rating as a large figure over a bar for each star count, five down to one; a bar's key filters the reviews to that count."
+props = [
+  "average: f64 # The average rating.",
+  "counts: Vec<u32> # How many reviews gave five, four, three, two and one star.",
+  "variant: ReviewSummaryVariant # Block or dot bars.",
+  "size: Size # The bars' size.",
+]
+variants = ["Block # Block bars.", "Dot # Dot bars."]
+events = ["Filter(u32) stars # Reviews with this many stars were asked for."]
+body = '''
+let bars = dynamic(move || {
+    let counts = props.counts.get();
+    let total = counts.iter().sum::<u32>().max(1) as f32;
+    stack().variant(StackVariant::Column).children(counts.into_iter().enumerate().map(|(i, n)| {
+        let stars = 5 - i as u32;
+        stack().variant(StackVariant::Row)
+            .child(button().label(SharedString::from(copy::RS_STAR.replace("{n}", &stars.to_string()))).variant(ButtonVariant::Quiet).size(Size::Small)
+                .on_press(move || cx.emit(ReviewSummaryEvent::Filter(stars))))
+            .child(led_bar().label(SharedString::from(copy::RS_STAR.replace("{n}", &stars.to_string()))).value(n as f32 / total).readout(SharedString::from(n.to_string())).segments(12).size(props.size)
+                .variant(match props.variant.get() { ReviewSummaryVariant::Block => LedBarVariant::Block, ReviewSummaryVariant::Dot => LedBarVariant::Dot }))
+    })).into_element()
+});
+'''
+tree = '''
+panel().title(copy::RS_TITLE).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Row)
+    number_display().label(copy::RS_AVERAGE).value(props.average).decimals(1).unit(copy::RS_OUT_OF).size(Size::Large)
+    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::RS_TOTAL.replace("{n}", &props.counts.with(|c| c.iter().sum::<u32>()).to_string()))))
+  bars
+'''
+probe = 'review_summary().average(4.6).counts(vec![120, 40, 10, 3, 2]).on_filter(move |n: &u32| said.set(format!("stars {n}").into()))'
+checks = ["shows text:120"]
+demo = '''
+<ReviewSummary average={4.6} counts={[812, 214, 61, 18, 22]} />
+<ReviewSummary average={3.9} counts={[96, 71, 40, 12, 9]} variant="dot" size="large" />
+'''
+
+[[component]]
+number = "0600"
+name = "ReviewList"
+doc = "reviews as cards, each with its author, date, text and stars on a lamp bar, sorted newest, highest or lowest on a strip, more loaded at the foot."
+props = [
+  "authors: Vec<SharedString> # Each reviewer.",
+  "texts: Vec<SharedString> # Each review.",
+  "stars: Vec<u32> # Each review's stars.",
+  "dates: Vec<SharedString> # When each was written.",
+  "variant: ReviewListVariant # Outlined or railed cards.",
+]
+variants = ["Outline # Outlined review cards.", "Rail # Railed review cards."]
+events = ["Sort(u32) order # The order was changed.", "More # More reviews were asked for."]
+body = '''
+let order = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let sorted = move || {
+    let mut idx: Vec<usize> = (0..props.authors.with(|a| a.len())).collect();
+    let stars = props.stars.get();
+    let at = |i: usize| stars.get(i).copied().unwrap_or_default();
+    match order.get() { 1 => idx.sort_by_key(|&i| std::cmp::Reverse(at(i))), 2 => idx.sort_by_key(|&i| at(i)), _ => {} }
+    idx
+};
+let cards = dynamic(move || stack().variant(StackVariant::Column).children(sorted().into_iter().map(|i| {
+    let n = props.stars.with(|s| s.get(i).copied().unwrap_or_default());
+    card().title(props.authors.with(|a| a.get(i).cloned().unwrap_or_default())).meta(props.dates.with(|d| d.get(i).cloned().unwrap_or_default()))
+        .body(props.texts.with(|t| t.get(i).cloned().unwrap_or_default()))
+        .variant(match props.variant.get() { ReviewListVariant::Outline => CardVariant::Outline, ReviewListVariant::Rail => CardVariant::Rail })
+        .child(led_bar().label(SharedString::from(copy::RL_STARS.replace("{n}", &n.to_string()))).value(n as f32 / 5.0).readout(SharedString::from(n.to_string())).segments(5).size(Size::Small))
+})).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::RL_SORT).items(split(copy::RL_SORTS)).value(Prop::bind(move || order.get())).size(Size::Small)
+    .on_change(move |i: &u32| { order.set(*i); cx.emit(ReviewListEvent::Sort(*i)) })
+  cards
+  button().label(copy::RL_MORE).variant(ButtonVariant::Outline).on_press(move || cx.emit(ReviewListEvent::More))
+'''
+probe = 'review_list().authors(vec!["ANA".into(), "BO".into()]).texts(vec!["OK".into(), "GREAT".into()]).stars(vec![3, 5]).dates(vec!["APR 2".into(), "APR 1".into()]).on_sort(move |i: &u32| said.set(format!("sort {i}").into()))'
+checks = ["shows text:ANA", "press text:@^RL_SORTS#1", "shows text:said:sort 1"]
+demo = '''
+<ReviewList authors={sample.reviewers} texts={sample.reviews} stars={sample.review_stars} dates={sample.review_dates} />
+<ReviewList authors={sample.reviewers} texts={sample.reviews} stars={sample.review_stars} dates={sample.review_dates} variant="rail" />
+'''
+
+[[component]]
+number = "0601"
+name = "QaSection"
+doc = "shoppers' questions narrowed by a search as you type, each with its answer count under it, and a box to ask a new one."
+props = [
+  "questions: Vec<SharedString> # The questions.",
+  "answers: Vec<u32> # How many answers each has.",
+  "variant: QaSectionVariant # Rows or an index.",
+]
+variants = ["Rows # Questions in rows.", "Index # Questions numbered."]
+events = ["Open(u32) index # A question was opened.", "Ask(String) question # A question was asked."]
+body = '''
+let query = signal(String::new());
+let shown = move || { let q = query.get().to_lowercase(); props.questions.get().into_iter().enumerate().filter(|(_, t)| t.to_lowercase().contains(&q)).map(|(i, _)| i).collect::<Vec<_>>() };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::QA_TITLE).variant(HeadingVariant::Section)
+  search_field().label(copy::QA_SEARCH).placeholder(copy::QA_SEARCH_HINT).clear(copy::QA_CLEAR).on_change(move |q: &String| query.set(q.clone())).on_clear(move || query.set(String::new()))
+  list().label(copy::QA_LIST).empty(copy::QA_EMPTY)
+    .items(Prop::bind(move || props.questions.with(|q| shown().into_iter().map(|i| q[i].clone()).collect::<Vec<_>>())))
+    .descriptions(Prop::bind(move || props.answers.with(|a| shown().into_iter().map(|i| SharedString::from(copy::QA_ANSWERS.replace("{n}", &a.get(i).copied().unwrap_or_default().to_string()))).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { QaSectionVariant::Rows => ListVariant::Rows, QaSectionVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| if let Some(&at) = shown().get(*i as usize) { cx.emit(QaSectionEvent::Open(at as u32)) })
+  composer().label(copy::QA_ASK).placeholder(copy::QA_ASK_HINT).max(300).variant(ComposerVariant::Bar).on_send(move |q: &String| cx.emit(QaSectionEvent::Ask(q.clone())))
+'''
+probe = 'qa_section().questions(vec!["IS IT DIMMABLE?".into(), "WHAT BULB?".into()]).answers(vec![2, 1]).on_open(move |i: &u32| said.set(format!("open {i}").into()))'
+checks = ["press text:WHAT BULB?", "shows text:said:open 1"]
+demo = '''
+<QaSection questions={sample.questions} answers={[3, 1, 5, 0]} />
+<QaSection questions={sample.questions} answers={[3, 1, 5, 0]} variant="index" />
+'''
+
+[[component]]
+number = "0602"
+name = "BundleOffer"
+doc = "a product sold with its add-ons: each ticked in or out, the bundle price and the saving worked out as the ticks change, added in one go."
+props = [
+  "items: Vec<SharedString> # The product and its add-ons.",
+  "prices: Vec<f64> # Each one's price.",
+  "discount: f64 # The bundle's cut, as a fraction.",
+  "currency: SharedString # The currency code.",
+  "variant: BundleOfferVariant # Rows or cards.",
+]
+variants = ["List # Items in rows.", "Card # Items as cards."]
+events = ["Add(Vec<String>) items # The ticked items were added."]
+body = '''
+let chosen = signal(Vec::<SharedString>::new());
+effect(move || chosen.set(props.items.get()));
+let sum = move || { let picked = chosen.get(); props.items.with(|items| props.prices.with(|p| items.iter().zip(p).filter(|(n, _)| picked.contains(n)).map(|(_, x)| *x).sum::<f64>())) };
+let cut = move || if chosen.with(|c| c.len()) > 1 { props.discount.get() } else { 0.0 };
+'''
+tree = '''
+panel().title(copy::BO_TITLE).variant(PanelVariant::Ruled)
+  checkbox_group().label(copy::BO_PICK).items(props.items).value(Prop::bind(move || chosen.get()))
+    .meta(Prop::bind(move || props.prices.with(|p| p.iter().map(|x| SharedString::from(format!("{x:.2}"))).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { BundleOfferVariant::List => CheckboxGroupVariant::List, BundleOfferVariant::Card => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| chosen.set(v.iter().map(|s| SharedString::from(s.clone())).collect()))
+  number_display().label(copy::BO_TOTAL).value(Prop::bind(move || sum() * (1.0 - cut()))).decimals(2).unit(props.currency).size(Size::Large)
+  text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::BO_SAVE.replace("{amount}", &format!("{:.2}", sum() * cut())))))
+  button().label(copy::BO_ADD).variant(ButtonVariant::Primary).on_press(move || cx.emit(BundleOfferEvent::Add(chosen.get().iter().map(|s| s.to_string()).collect())))
+'''
+probe = 'bundle_offer().items(vec!["LAMP".into(), "BULB".into()]).prices(vec![80.0, 20.0]).discount(0.1).currency("USD").on_add(move |v: &Vec<String>| said.set(format!("add {}", v.len()).into()))'
+checks = ["shows label:@BO_TOTAL 90.00 USD", "press text:BULB", "shows label:@BO_TOTAL 80.00 USD", "press text:@^BO_ADD", "shows text:said:add 1"]
+demo = '''
+<BundleOffer items={sample.bundle} prices={[89, 24, 12]} discount={0.15} currency="USD" />
+<BundleOffer items={sample.bundle} prices={[89, 24, 12]} discount={0.15} currency="USD" variant="card" />
+'''
+
+[[component]]
+number = "0603"
+name = "RecentlyViewed"
+doc = "the products looked at lately as a strip of thumbnails, newest first, cleared in one press to an empty note."
+props = [
+  "titles: Vec<SharedString> # Each product's name.",
+  "photos: Vec<SharedString> # Each product's photo.",
+  "variant: RecentlyViewedVariant # Framed or film thumbnails.",
+]
+variants = ["Frame # Framed thumbnails.", "Film # Film-strip thumbnails."]
+events = ["Open(u32) index # A product was opened.", "Clear # The history was cleared."]
+body = '''
+let cleared = signal(false);
+let strip = dynamic(move || if cleared.get() || props.titles.with(|t| t.is_empty()) {
+    empty_state().title(copy::RV_EMPTY).body(copy::RV_EMPTY_BODY).variant(EmptyStateVariant::Inline).into_element()
+} else {
+    scroll_area().label(copy::RV_TITLE).child(stack().variant(StackVariant::Row).children(props.titles.get().into_iter().enumerate().map(|(i, title)| {
+        thumbnail().src(props.photos.with(|p| p.get(i).cloned().unwrap_or_default())).label(title).announce(copy::RV_OPEN)
+            .variant(match props.variant.get() { RecentlyViewedVariant::Frame => ThumbnailVariant::Frame, RecentlyViewedVariant::Film => ThumbnailVariant::Film })
+            .on_press(move || cx.emit(RecentlyViewedEvent::Open(i as u32)))
+    }))).into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(copy::RV_TITLE).variant(HeadingVariant::Section)
+    button().label(copy::RV_CLEAR).variant(ButtonVariant::Link).on_press(move || { cleared.set(true); cx.emit(RecentlyViewedEvent::Clear) })
+  strip
+'''
+probe = 'recently_viewed().titles(vec!["LAMP".into(), "DESK".into()]).on_clear(move || said.set("clear".into()))'
+checks = ["press text:@^RV_CLEAR", "shows text:said:clear", "hides label:DESK"]
+demo = '''
+<RecentlyViewed titles={sample.products} photos={sample.photos} />
+<RecentlyViewed titles={sample.products} photos={sample.photos} variant="film" />
+'''
+
+[[component]]
+number = "0604"
+name = "SimilarProducts"
+doc = "products like this one as a grid of cards with their prices, and a link to see the whole range."
+props = [
+  "titles: Vec<SharedString> # Each product's name.",
+  "prices: Vec<SharedString> # Each product's price.",
+  "variant: SimilarProductsVariant # A grid or masonry.",
+]
+variants = ["Grid # Cards in a grid.", "Masonry # Cards in masonry."]
+events = ["Select(u32) index # A product was picked.", "All # The whole range was asked for."]
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(copy::SP_TITLE).variant(HeadingVariant::Section)
+    link().text(copy::SP_ALL).on_press(move || cx.emit(SimilarProductsEvent::All))
+  card_grid().label(copy::SP_TITLE).titles(props.titles).meta(props.prices)
+    .variant(Prop::bind(move || match props.variant.get() { SimilarProductsVariant::Grid => CardGridVariant::Grid, SimilarProductsVariant::Masonry => CardGridVariant::Masonry }))
+    .on_select(move |i: &u32| cx.emit(SimilarProductsEvent::Select(*i)))
+'''
+probe = 'similar_products().titles(vec!["LAMP".into(), "DESK".into()]).prices(vec!["$49".into(), "$320".into()]).on_select(move |i: &u32| said.set(format!("pick {i}").into()))'
+checks = ["press text:DESK", "shows text:said:pick 1"]
+demo = '''
+<SimilarProducts titles={sample.products} prices={sample.prices} />
+<SimilarProducts titles={sample.products} prices={sample.prices} variant="masonry" />
+'''
+
+[[component]]
+number = "0605"
+name = "Product360Viewer"
+doc = "a product turned on an endless dial: each detent shows the next frame of the spin, the angle read out beside it."
+props = [
+  "frames: Vec<SharedString> # The spin's photos, evenly round the turn.",
+  "title: SharedString # The product name.",
+  "variant: Product360ViewerVariant # A ringed or bare dial.",
+  "size: Size # The dial's size.",
+]
+variants = ["Ring # A ringed dial.", "Bare # A bare dial."]
+events = ["Turn(u32) frame # The product was turned to a frame."]
+body = '''
+let at = signal(0u32);
+let angles = move || { let n = props.frames.with(|f| f.len()).max(1); (0..n).map(|i| SharedString::from(copy::P3_ANGLE.replace("{deg}", &(i * 360 / n).to_string()))).collect::<Vec<_>>() };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  image().alt(props.title).ratio(1.0).fallback(copy::P3_NO_PHOTO).variant(ImageVariant::Frame)
+    .src(Prop::bind(move || props.frames.with(|f| f.get(at.get() as usize).cloned().unwrap_or_default())))
+  endless_encoder().label(copy::P3_TURN).items(Prop::bind(angles)).value(Prop::bind(move || at.get())).size(props.size)
+    .readout(Prop::bind(move || angles().get(at.get() as usize).cloned().unwrap_or_default()))
+    .variant(Prop::bind(move || match props.variant.get() { Product360ViewerVariant::Ring => EndlessEncoderVariant::Ring, Product360ViewerVariant::Bare => EndlessEncoderVariant::Bare }))
+    .on_change(move |i: &u32| { at.set(*i); cx.emit(Product360ViewerEvent::Turn(*i)) })
+'''
+probe = 'product360_viewer().title("LAMP").frames(vec!["a.png".into(), "b.png".into(), "c.png".into(), "d.png".into()]).on_turn(move |i: &u32| said.set(format!("turn {i}").into()))'
+checks = ["shows label:@P3_TURN", "key tab", "key right", "shows text:said:turn 1"]
+demo = '''
+<Product360Viewer title={sample.products[0]} frames={sample.spin} />
+<Product360Viewer title={sample.products[0]} frames={sample.spin} variant="bare" size="large" />
+'''
+
+[[component]]
+number = "0606"
+name = "ArTryOnButton"
+doc = "a key that opens the camera in a sheet to try the product on, with how to frame yourself; without a camera feed it says the device cannot."
+props = [
+  "product: SharedString # The product to try on.",
+  "src: SharedString # The camera feed; empty when the device has none.",
+  "variant: ArTryOnButtonVariant # Outlined or accent key.",
+  "size: Size # The key's size.",
+]
+variants = ["Outline # An outlined key.", "Accent # An accent key."]
+events = ["Capture # A try-on shot was taken."]
+body = '''
+let open = signal(false);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let inside = dynamic(move || if props.src.with(|s| s.is_empty()) {
+    callout().title(copy::AR_NONE).body(copy::AR_NONE_BODY).variant(CalloutVariant::Warning).into_element()
+} else {
+    stack().variant(StackVariant::Column)
+        .child(text().text(copy::AR_HOW).variant(TextVariant::Muted))
+        .child(camera_capture().label(SharedString::from(copy::AR_CAMERA.replace("{product}", &props.product.get()))).src(props.src.get()).labels(split(copy::AR_CONTROLS)).variant(CameraCaptureVariant::Photo)
+            .on_capture(move || cx.emit(ArTryOnButtonEvent::Capture)))
+        .into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  button().label(copy::AR_OPEN).size(props.size).on_press(move || open.set(true))
+    .variant(Prop::bind(move || match props.variant.get() { ArTryOnButtonVariant::Outline => ButtonVariant::Outline, ArTryOnButtonVariant::Accent => ButtonVariant::Accent }))
+  drawer().open(Prop::bind(move || open.get())).title(copy::AR_TITLE).close(copy::AR_CLOSE).grabber(copy::AR_GRABBER).variant(DrawerVariant::Bottom).on_close(move || open.set(false))
+    .child(inside)
+'''
+probe = 'ar_try_on_button().product("CAP")'
+checks = ["press text:@^AR_OPEN", "shows text:@^AR_NONE"]
+demo = '''
+<ArTryOnButton product={sample.products[2]} />
+<ArTryOnButton product={sample.products[2]} variant="accent" size="large" />
+'''
+
+[[component]]
+number = "0607"
+name = "WishlistButton"
+doc = "a save key that latches when the product is on the wishlist, counts the saves beside it and offers an undo in a toast."
+props = [
+  "saved: bool # Whether the product is on the wishlist.",
+  "count: u32 # How many shoppers saved it.",
+  "variant: WishlistButtonVariant # Ink or accent latch.",
+  "size: Size # The key's size.",
+]
+variants = ["Ink # An ink latch.", "Accent # An accent latch."]
+events = ["Change(bool) saved # The product was saved or removed."]
+body = '''
+let on = signal(false);
+effect(move || on.set(props.saved.get()));
+let toast_open = signal(false);
+let flip = move |v: bool| { on.set(v); toast_open.set(v); cx.emit(WishlistButtonEvent::Change(v)) };
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  toggle_button().pressed(Prop::bind(move || on.get())).size(props.size)
+    .label(Prop::bind(move || SharedString::from(if on.get() { copy::WL_SAVED } else { copy::WL_SAVE })))
+    .variant(Prop::bind(move || match props.variant.get() { WishlistButtonVariant::Ink => ToggleButtonVariant::Ink, WishlistButtonVariant::Accent => ToggleButtonVariant::Accent }))
+    .on_change(move |v: &bool| flip(*v))
+  text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::WL_COUNT.replace("{n}", &(props.count.get() + u32::from(on.get() && !props.saved.get())).to_string()))))
+  toast().open(Prop::bind(move || toast_open.get())).title(copy::WL_TOAST).action(copy::WL_UNDO).dismiss(copy::WL_DISMISS).variant(ToastVariant::Snack)
+    .on_action(move || flip(false)).on_close(move || toast_open.set(false))
+'''
+probe = 'wishlist_button().count(12).on_change(move |v: &bool| said.set(format!("saved {v}").into()))'
+checks = ["press text:@^WL_SAVE", "wait 200", "shows text:said:saved true"]
+demo = '''
+<WishlistButton count={128} />
+<WishlistButton saved={true} count={128} variant="accent" size="large" />
+'''

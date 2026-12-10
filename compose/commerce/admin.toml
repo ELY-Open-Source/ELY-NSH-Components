@@ -1,0 +1,673 @@
+# 电商零售 · 商家后台 0684–0702
+
+[[component]]
+number = "0684"
+name = "StoreDashboard"
+doc = "the shop at a glance: today's readings as a strip, sales over the week as a trace, and what needs seeing to as notices that open."
+props = [
+  "values: Vec<SharedString> # Today's revenue, orders, visitors and conversion.",
+  "sales: Vec<f64> # Sales each day of the week, oldest first.",
+  "days: Vec<SharedString> # The days' names.",
+  "alerts: Vec<SharedString> # What needs seeing to.",
+  "variant: StoreDashboardVariant # A plain or ink strip.",
+]
+variants = ["Strip # A plain strip.", "Ink # An ink strip."]
+events = ["Open(u32) index # A notice was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::DB_TITLE).variant(HeadingVariant::Title)
+  kpi_strip().label(copy::DB_TODAY).items(split(copy::DB_READINGS)).values(props.values)
+    .variant(Prop::bind(move || match props.variant.get() { StoreDashboardVariant::Strip => KpiStripVariant::Strip, StoreDashboardVariant::Ink => KpiStripVariant::Ink }))
+  line_chart().label(copy::DB_SALES).series(split(copy::DB_SERIES)).values(Prop::bind(move || vec![props.sales.get()])).ticks(props.days).unit(copy::DB_UNIT).variant(LineChartVariant::Area)
+  list().label(copy::DB_ALERTS).items(props.alerts).empty(copy::DB_CLEAR).variant(ListVariant::Rows).on_select(move |i: &u32| cx.emit(StoreDashboardEvent::Open(*i)))
+'''
+probe = 'store_dashboard().values(vec!["$4,210".into()]).alerts(vec!["3 LOW STOCK".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into()))'
+checks = ["press text:3 LOW STOCK", "shows text:said:open 0"]
+demo = '''
+<StoreDashboard values={sample.today} sales={[3120, 2890, 3410, 4020, 3880, 5210, 4730]} days={sample.weekdays} alerts={sample.alerts} />
+<StoreDashboard values={sample.today} sales={[3120, 2890, 3410, 4020, 3880, 5210, 4730]} days={sample.weekdays} alerts={sample.alerts} variant="ink" />
+'''
+
+[[component]]
+number = "0685"
+name = "SalesOverviewChart"
+doc = "sales against the period before as two traces over a range picked on a segment, each trace hidden or shown from the legend."
+props = [
+  "current: Vec<f64> # Sales this period.",
+  "previous: Vec<f64> # Sales the period before.",
+  "ticks: Vec<SharedString> # The points along the bottom.",
+  "unit: SharedString # The unit after each value.",
+  "variant: SalesOverviewChartVariant # Lines or areas.",
+]
+variants = ["Line # Lines.", "Area # Areas."]
+events = ["Range(u32) range # Another range was picked."]
+body = '''
+let range = signal(1u32);
+let hidden = signal(Vec::<u32>::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let shown = move || { let all = [props.current.get(), props.previous.get()]; let h = hidden.get();
+    (0..2u32).filter(|i| !h.contains(i)).map(|i| all[i as usize].clone()).collect::<Vec<_>>() };
+let names = move || { let h = hidden.get(); split(copy::SV_SERIES).into_iter().enumerate().filter(|(i, _)| !h.contains(&(*i as u32))).map(|(_, n)| n).collect::<Vec<_>>() };
+'''
+tree = '''
+panel().title(copy::SV_TITLE).variant(PanelVariant::Ruled)
+  segmented_control().label(copy::SV_RANGE).items(split(copy::SV_RANGES)).value(Prop::bind(move || range.get())).size(Size::Small)
+    .on_change(move |i: &u32| { range.set(*i); cx.emit(SalesOverviewChartEvent::Range(*i)) })
+  line_chart().label(copy::SV_TITLE).series(Prop::bind(names)).values(Prop::bind(shown)).ticks(props.ticks).unit(props.unit)
+    .variant(Prop::bind(move || match props.variant.get() { SalesOverviewChartVariant::Line => LineChartVariant::Line, SalesOverviewChartVariant::Area => LineChartVariant::Area }))
+  chart_legend().label(copy::SV_LEGEND).items(split(copy::SV_SERIES)).hidden(copy::SV_HIDDEN).variant(ChartLegendVariant::Row)
+    .on_toggle(move |e: &ChartLegendEvent| { let ChartLegendEvent::Toggle(i, on) = e; hidden.update(|h| { h.retain(|x| x != i); if !*on { h.push(*i) } }) })
+'''
+probe = 'sales_overview_chart().current(vec![1.0, 2.0]).previous(vec![1.0, 1.5]).ticks(vec!["MON".into(), "TUE".into()]).on_range(move |i: &u32| said.set(format!("range {i}").into()))'
+checks = ["press text:@^SV_RANGES#2", "shows text:said:range 2"]
+demo = '''
+<SalesOverviewChart current={[3120, 2890, 3410, 4020, 3880, 5210, 4730]} previous={[2810, 2770, 3010, 3390, 3560, 4410, 4300]} ticks={sample.weekdays} unit="USD" />
+<SalesOverviewChart current={[3120, 2890, 3410, 4020, 3880, 5210, 4730]} previous={[2810, 2770, 3010, 3390, 3560, 4410, 4300]} ticks={sample.weekdays} unit="USD" variant="area" />
+'''
+
+[[component]]
+number = "0686"
+name = "ProductListAdmin"
+doc = "the catalogue for the shop: a toolbar to add or export, a search over names, and the products as a table of name, price, stock and status that opens a row."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each product: name, SKU, price, stock, status.",
+  "variant: ProductListAdminVariant # Outlined or striped table.",
+  "size: Size # The table's row height.",
+]
+variants = ["Outline # An outlined table.", "Striped # A striped table."]
+events = ["Open(u32) index # A product was opened.", "Tool(u32) tool # Add (0), import (1) or export (2) was used."]
+body = '''
+let query = signal(String::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let shown = move || { let q = query.get().to_lowercase(); props.rows.with(|r| r.iter().enumerate().filter(|(_, row)| row.iter().any(|c| c.to_lowercase().contains(&q))).map(|(i, _)| i).collect::<Vec<_>>()) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  toolbar().label(copy::PL_TOOLS).tools(split(copy::PL_TOOL_NAMES)).glyphs(vec![IconGlyph::Plus, IconGlyph::Upload, IconGlyph::Download]).size(props.size)
+    .on_use(move |i: &u32| cx.emit(ProductListAdminEvent::Tool(*i)))
+  search_field().label(copy::PL_SEARCH).placeholder(copy::PL_PLACEHOLDER).clear(copy::PL_CLEAR).on_change(move |q: &String| query.set(q.clone())).on_clear(move || query.set(String::new()))
+  data_table().label(copy::PL_TABLE).columns(split(copy::PL_COLUMNS)).empty(copy::PL_EMPTY).size(props.size)
+    .rows(Prop::bind(move || props.rows.with(|r| shown().into_iter().map(|i| r[i].clone()).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { ProductListAdminVariant::Outline => DataTableVariant::Outline, ProductListAdminVariant::Striped => DataTableVariant::Striped }))
+    .on_select(move |i: &u32| if let Some(&at) = shown().get(*i as usize) { cx.emit(ProductListAdminEvent::Open(at as u32)) })
+'''
+probe = 'product_list_admin().rows(vec![vec!["LAMP".into(), "LP-1".into(), "49".into(), "12".into(), "LIVE".into()]]).on_open(move |i: &u32| said.set(format!("open {i}").into()))'
+checks = ["press text:LP-1", "shows text:said:open 0"]
+demo = '''
+<ProductListAdmin rows={sample.catalogue} />
+<ProductListAdmin rows={sample.catalogue} variant="striped" size="small" />
+'''
+
+[[component]]
+number = "0687"
+name = "ProductEditor"
+doc = "editing a product in sections: the name and description, the photo uploaded into a frame, the price, and its tags; saved as one."
+props = [
+  "title: SharedString # The product name.",
+  "description: SharedString # The description.",
+  "price: f64 # The price.",
+  "currency: SharedString # The currency code.",
+  "tags: Vec<SharedString> # The tags.",
+  "variant: ProductEditorVariant # Ruled or card sections.",
+]
+variants = ["Rule # Ruled sections.", "Card # Card sections."]
+events = ["Save(Vec<String>) product # The product was saved: name, description, price, then the tags."]
+body = '''
+let name = signal(String::new());
+let text = signal(String::new());
+let price = signal(0.0f64);
+let tags = signal(Vec::<SharedString>::new());
+effect(move || { name.set(props.title.get().to_string()); text.set(props.description.get().to_string()); price.set(props.price.get()); tags.set(props.tags.get()); });
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let look = move || match props.variant.get() { ProductEditorVariant::Rule => FormSectionVariant::Rule, ProductEditorVariant::Card => FormSectionVariant::Card };
+'''
+tree = '''
+form().title(copy::PE_TITLE).submit(copy::PE_SAVE).variant(FormVariant::Bare)
+  .on_submit(move || cx.emit(ProductEditorEvent::Save([name.get(), text.get(), format!("{:.2}", price.get())].into_iter().chain(tags.get().iter().map(|t| t.to_string())).collect())))
+  form_section().title(copy::PE_BASICS).index(copy::PE_ONE).expanded(true).expand(copy::PE_EXPAND).collapse(copy::PE_COLLAPSE).variant(Prop::bind(look))
+    text_field().label(copy::PE_NAME).value(props.title).on_change(move |v: &String| name.set(v.clone()))
+    text_area().label(copy::PE_DESCRIPTION).value(props.description).max(2000).variant(TextAreaVariant::Grow).on_change(move |v: &String| text.set(v.clone()))
+  form_section().title(copy::PE_MEDIA).index(copy::PE_TWO).expanded(true).expand(copy::PE_EXPAND).collapse(copy::PE_COLLAPSE).variant(Prop::bind(look))
+    image_uploader().label(copy::PE_PHOTO).labels(split(copy::PE_PHOTO_LABELS)).variant(ImageUploaderVariant::Square)
+  form_section().title(copy::PE_PRICING).index(copy::PE_THREE).expanded(true).expand(copy::PE_EXPAND).collapse(copy::PE_COLLAPSE).variant(Prop::bind(look))
+    number_field().label(copy::PE_PRICE).value(props.price).units(Prop::bind(move || vec![props.currency.get()])).variant(NumberFieldVariant::Currency)
+      .range(NumberRange::new(0.0, 100000.0, 0.01)).on_change(move |x: &f64| price.set(*x))
+    tag_input().label(copy::PE_TAGS).tags(Prop::bind(move || tags.get())).add(copy::PE_ADD_TAG).placeholder(copy::PE_TAG_HINT).remove(copy::PE_REMOVE_TAG)
+      .on_add(move |t: &String| tags.update(|v| v.push(t.clone().into()))).on_remove(move |i: &u32| tags.update(|v| { v.remove(*i as usize); }))
+'''
+probe = 'product_editor().title("LAMP").price(49.0).currency("USD").tags(vec!["OAK".into()]).on_save(move |v: &Vec<String>| said.set(format!("save {} {}", v[0], v.len()).into()))'
+checks = ["press text:@^PE_SAVE", "shows text:said:save LAMP 4"]
+demo = '''
+<ProductEditor title={sample.products[0]} description={sample.description} price={49} currency="USD" tags={sample.product_tags} />
+<ProductEditor title={sample.products[1]} description={sample.description} price={320} currency="USD" tags={sample.product_tags} variant="card" />
+'''
+
+[[component]]
+number = "0688"
+name = "VariantMatrixEditor"
+doc = "every colour and size pair of a product as rows of an editable sheet, its SKU, price and stock typed in place."
+props = [
+  "colors: Vec<SharedString> # The colours.",
+  "sizes: Vec<SharedString> # The sizes.",
+  "cells: Vec<Vec<SharedString>> # Each pair's SKU, price and stock, colour by colour then size by size.",
+  "variant: VariantMatrixEditorVariant # A grid or a sheet.",
+]
+variants = ["Grid # A grid.", "Sheet # A sheet."]
+events = ["Change(u32, u32, String) row, column, value # A cell was edited."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rows = move || { let (colors, sizes, cells) = (props.colors.get(), props.sizes.get(), props.cells.get());
+    colors.iter().flat_map(|c| sizes.iter().map(move |s| (c.clone(), s.clone()))).enumerate()
+        .map(|(i, (c, s))| std::iter::once(SharedString::from(copy::VM_PAIR.replace("{color}", &c).replace("{size}", &s))).chain(cells.get(i).cloned().unwrap_or_else(|| vec![SharedString::default(); 3])).collect::<Vec<_>>())
+        .collect::<Vec<_>>() };
+'''
+tree = '''
+editable_table().label(copy::VM_LABEL).columns(split(copy::VM_COLUMNS)).rows(Prop::bind(rows)).edit(copy::VM_EDIT).invalid(copy::VM_INVALID)
+  .variant(Prop::bind(move || match props.variant.get() { VariantMatrixEditorVariant::Grid => EditableTableVariant::Grid, VariantMatrixEditorVariant::Sheet => EditableTableVariant::Sheet }))
+  .on_change(move |e: &EditableTableEvent| { let EditableTableEvent::Change(r, c, v) = e; cx.emit(VariantMatrixEditorEvent::Change(*r, *c, v.clone())) })
+'''
+probe = 'variant_matrix_editor().colors(vec!["SAND".into()]).sizes(vec!["M".into()]).cells(vec![vec!["SH-SM".into(), "29".into(), "14".into()]])'
+checks = ["shows text:SH-SM"]
+demo = '''
+<VariantMatrixEditor colors={sample.colors} sizes={sample.sizes} cells={sample.matrix} />
+<VariantMatrixEditor colors={sample.colors} sizes={sample.sizes} cells={sample.matrix} variant="sheet" />
+'''
+
+[[component]]
+number = "0689"
+name = "InventoryTable"
+doc = "stock by product as a ledger sheet that edits in place, a switch narrowing it to the lines at or under their reorder point."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each line: product, SKU, on hand, reorder point.",
+  "variant: InventoryTableVariant # A grid or ledger sheet.",
+]
+variants = ["Grid # A grid.", "Ledger # A ledger."]
+events = ["Edit(u32, u32, String) row, column, value # A cell was edited."]
+body = '''
+let low = signal(false);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let num = |c: Option<&SharedString>| c.and_then(|s| s.parse::<f64>().ok()).unwrap_or_default();
+let shown = move || props.rows.with(|r| r.iter().enumerate().filter(|(_, row)| !low.get() || num(row.get(2)) <= num(row.get(3))).map(|(i, _)| i).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  switch().label(copy::IN_LOW).hint(copy::IN_LOW_HINT).on(copy::IN_ON).off(copy::IN_OFF).checked(Prop::bind(move || low.get())).on_change(move |v: &bool| low.set(*v))
+  spreadsheet_grid().label(copy::IN_LABEL).columns(split(copy::IN_COLUMNS)).labels(split(copy::IN_WORDS))
+    .rows(Prop::bind(move || props.rows.with(|r| shown().into_iter().map(|i| r[i].clone()).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { InventoryTableVariant::Grid => SpreadsheetGridVariant::Grid, InventoryTableVariant::Ledger => SpreadsheetGridVariant::Ledger }))
+    .on_edit(move |e: &SpreadsheetGridEvent| if let SpreadsheetGridEvent::Edit(r, c, v) = e { if let Some(&at) = shown().get(*r as usize) { cx.emit(InventoryTableEvent::Edit(at as u32, *c, v.clone())) } })
+'''
+probe = 'inventory_table().rows(vec![vec!["LAMP".into(), "LP-1".into(), "3".into(), "5".into()], vec!["DESK".into(), "DK-1".into(), "40".into(), "5".into()]])'
+checks = ["shows text:DK-1", "press label:@IN_LOW", "hides text:DK-1"]
+demo = '''
+<InventoryTable rows={sample.stock} />
+<InventoryTable rows={sample.stock} variant="ledger" />
+'''
+
+[[component]]
+number = "0690"
+name = "PriceRuleEditor"
+doc = "a price rule: which products it hits as a built query, the cut in percent, the dates it runs and a switch to turn it on; saved with a key."
+props = [
+  "fields: Vec<SharedString> # What a rule can test.",
+  "percent: f64 # The cut, in percent.",
+  "variant: PriceRuleEditorVariant # A single date or a range.",
+]
+variants = ["Range # Runs between two dates.", "Single # Runs from a date."]
+events = ["Save(String, f64, bool) query, percent, on # The rule was saved."]
+body = '''
+let query = signal(String::new());
+let cut = signal(0.0f64);
+effect(move || cut.set(props.percent.get()));
+let on = signal(true);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::RU_TITLE).variant(PanelVariant::Ruled)
+  query_builder().title(copy::RU_WHEN).fields(props.fields).operators(split(copy::RU_OPERATORS)).placeholder(copy::RU_VALUE).combinators(split(copy::RU_JOINS))
+    .add(copy::RU_ADD).remove(copy::RU_REMOVE).preview(copy::RU_PREVIEW).on_change(move |q: &String| query.set(q.clone()))
+  number_field().label(copy::RU_CUT).value(Prop::bind(move || cut.get())).range(NumberRange::new(0.0, 90.0, 1.0)).variant(NumberFieldVariant::Percent).on_change(move |x: &f64| cut.set(*x))
+  date_picker().label(copy::RU_DATES).keys(split(copy::RU_KEYS)).weekdays(split(copy::RU_WEEKDAYS)).months(split(copy::RU_MONTHS))
+    .variant(Prop::bind(move || match props.variant.get() { PriceRuleEditorVariant::Range => DatePickerVariant::Range, PriceRuleEditorVariant::Single => DatePickerVariant::Single }))
+  switch().label(copy::RU_ACTIVE).on(copy::RU_ON).off(copy::RU_OFF).checked(Prop::bind(move || on.get())).on_change(move |v: &bool| on.set(*v))
+  button().label(copy::RU_SAVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(PriceRuleEditorEvent::Save(query.get(), cut.get(), on.get())))
+'''
+probe = 'price_rule_editor().fields(vec!["CATEGORY".into()]).percent(15.0).on_save(move |e: &PriceRuleEditorEvent| { let PriceRuleEditorEvent::Save(_, p, o) = e; said.set(format!("rule {p} {o}").into()) })'
+checks = ["press text:@^RU_SAVE", "shows text:said:rule 15 true"]
+demo = '''
+<PriceRuleEditor fields={sample.rule_fields} percent={15} />
+<PriceRuleEditor fields={sample.rule_fields} percent={30} variant="single" />
+'''
+
+[[component]]
+number = "0691"
+name = "OrderFulfillmentQueue"
+doc = "orders waiting to go out as cards on a board, picked, packed and shipped, moved along a column at a time."
+props = [
+  "orders: Vec<SharedString> # Each order card.",
+  "stages: Vec<u32> # Each order's column: 0 to pick, 1 packed, 2 shipped.",
+  "variant: OrderFulfillmentQueueVariant # A board or lanes.",
+]
+variants = ["Board # A board.", "Lanes # Lanes."]
+events = ["Move(u32, u32) order, column # An order was moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+kanban().label(copy::FQ_LABEL).columns(split(copy::FQ_COLUMNS)).cards(props.orders).lanes(props.stages).add("").shift(copy::FQ_SHIFT).empty(copy::FQ_EMPTY)
+  .variant(Prop::bind(move || match props.variant.get() { OrderFulfillmentQueueVariant::Board => KanbanVariant::Board, OrderFulfillmentQueueVariant::Lanes => KanbanVariant::Lanes }))
+  .on_move(move |e: &KanbanEvent| if let KanbanEvent::Move(card, col) = e { cx.emit(OrderFulfillmentQueueEvent::Move(*card, *col)) })
+'''
+probe = 'order_fulfillment_queue().orders(vec!["NS-1 · 2 ITEMS".into()]).stages(vec![0])'
+checks = ["shows text:NS-1 · 2 ITEMS"]
+demo = '''
+<OrderFulfillmentQueue orders={sample.queue} stages={[0, 0, 1, 1, 2]} />
+<OrderFulfillmentQueue orders={sample.queue} stages={[0, 0, 1, 1, 2]} variant="lanes" />
+'''
+
+[[component]]
+number = "0692"
+name = "PackingSlip"
+doc = "the slip that goes in the box: the shop's stamp, the order's facts, the lines to pack as a table, the order number as bars, and a print key."
+props = [
+  "store: SharedString # The shop's name.",
+  "order: SharedString # The order number.",
+  "details: Vec<SharedString> # Placed, ship to and method.",
+  "rows: Vec<Vec<SharedString>> # Each line: SKU, product, quantity.",
+  "variant: PackingSlipVariant # Ink or plate bars.",
+]
+variants = ["Ink # Ink bars.", "Plate # Bars on a plate."]
+events = ["Print # Printing was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::PS_TITLE).meta(props.order).variant(PanelVariant::Inset)
+  logo().mark(props.store).label(props.store).variant(LogoVariant::Stamp).size(Size::Small)
+  description_list().title(copy::PS_ORDER).terms(split(copy::PS_TERMS)).details(props.details).variant(DescriptionListVariant::Cells)
+  data_table().label(copy::PS_LINES).columns(split(copy::PS_COLUMNS)).rows(props.rows).empty(copy::PS_EMPTY).variant(DataTableVariant::Ledger).size(Size::Small)
+  barcode().value(props.order).label(copy::PS_BARS)
+    .variant(Prop::bind(move || match props.variant.get() { PackingSlipVariant::Ink => BarcodeVariant::Ink, PackingSlipVariant::Plate => BarcodeVariant::Plate }))
+  button().label(copy::PS_PRINT).variant(ButtonVariant::Outline).on_press(move || cx.emit(PackingSlipEvent::Print))
+'''
+probe = 'packing_slip().store("NORD").order("NS-1").rows(vec![vec!["LP-1".into(), "LAMP".into(), "1".into()]]).on_print(move || said.set("print".into()))'
+checks = ["shows text:LP-1", "press text:@^PS_PRINT", "shows text:said:print"]
+demo = '''
+<PackingSlip store={sample.brand} order={sample.order_number} details={sample.slip_details} rows={sample.slip_rows} />
+<PackingSlip store={sample.brand} order={sample.order_number} details={sample.slip_details} rows={sample.slip_rows} variant="plate" />
+'''
+
+[[component]]
+number = "0693"
+name = "ShippingLabelPrint"
+doc = "making a shipping label: the carrier service picked, the parcel's weight in a unit that cycles, the label drawn with its tracking bars, printed with a working key."
+props = [
+  "services: Vec<SharedString> # The carrier services.",
+  "address: Vec<SharedString> # The address lines.",
+  "tracking: SharedString # The tracking number.",
+  "loading: bool # The label is being bought.",
+  "variant: ShippingLabelPrintVariant # Ink or plate bars.",
+]
+variants = ["Ink # Ink bars.", "Plate # Bars on a plate."]
+events = ["Print(u32, f64) service, weight # The label was bought and printed."]
+body = '''
+let service = signal(0u32);
+let weight = signal(1.0f64);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  radio_group().label(copy::LB_SERVICE).items(props.services).value(Prop::bind(move || service.get())).on_change(move |i: &u32| service.set(*i))
+  number_field().label(copy::LB_WEIGHT).value(Prop::bind(move || weight.get())).units(split(copy::LB_UNITS)).range(NumberRange::new(0.1, 70.0, 0.1)).variant(NumberFieldVariant::Unit)
+    .on_change(move |x: &f64| weight.set(*x))
+  card().title(copy::LB_PREVIEW).body(Prop::bind(move || SharedString::from(props.address.get().join("\n")))).variant(CardVariant::Outline)
+    barcode().value(props.tracking).label(copy::LB_TRACKING)
+      .variant(Prop::bind(move || match props.variant.get() { ShippingLabelPrintVariant::Ink => BarcodeVariant::Ink, ShippingLabelPrintVariant::Plate => BarcodeVariant::Plate }))
+  loading_button().label(copy::LB_PRINT).loading(props.loading).variant(LoadingButtonVariant::Primary).on_press(move || cx.emit(ShippingLabelPrintEvent::Print(service.get(), weight.get())))
+'''
+probe = 'shipping_label_print().services(vec!["GROUND".into(), "AIR".into()]).tracking("PN0042").on_print(move |e: &ShippingLabelPrintEvent| { let ShippingLabelPrintEvent::Print(s, w) = e; said.set(format!("label {s} {w}").into()) })'
+checks = ["press text:AIR", "press text:@^LB_PRINT", "shows text:said:label 1 1"]
+demo = '''
+<ShippingLabelPrint services={sample.ship_methods} address={sample.address} tracking={sample.tracking} />
+<ShippingLabelPrint services={sample.ship_methods} address={sample.address} tracking={sample.tracking} loading={true} variant="plate" />
+'''
+
+[[component]]
+number = "0694"
+name = "CustomerList"
+doc = "the shop's customers as a table narrowed by segment tabs, each with orders, spend and last order; a row opens the customer."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each customer: name, email, orders, spent, last order.",
+  "segments: Vec<u32> # Each customer's segment: 1 new, 2 returning, 3 VIP.",
+  "variant: CustomerListVariant # Outlined or striped table.",
+]
+variants = ["Outline # An outlined table.", "Striped # A striped table."]
+events = ["Open(u32) index # A customer was opened."]
+body = '''
+let tab = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let shown = move || props.segments.with(|s| (0..props.rows.with(|r| r.len())).filter(|&i| tab.get() == 0 || s.get(i).copied() == Some(tab.get())).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  tabs().label(copy::CM_SEGMENTS).tabs(split(copy::CM_SEGMENT_NAMES)).panels(split(copy::CM_SEGMENT_NOTES)).current(Prop::bind(move || tab.get())).variant(TabsVariant::Underline)
+    .on_change(move |i: &u32| tab.set(*i))
+  data_table().label(copy::CM_TABLE).columns(split(copy::CM_COLUMNS)).empty(copy::CM_EMPTY)
+    .rows(Prop::bind(move || props.rows.with(|r| shown().into_iter().map(|i| r[i].clone()).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { CustomerListVariant::Outline => DataTableVariant::Outline, CustomerListVariant::Striped => DataTableVariant::Striped }))
+    .on_select(move |i: &u32| if let Some(&at) = shown().get(*i as usize) { cx.emit(CustomerListEvent::Open(at as u32)) })
+'''
+probe = 'customer_list().rows(vec![vec!["ANA".into(), "a@n.example".into(), "4".into(), "$310".into(), "APR 2".into()]]).segments(vec![3]).on_open(move |i: &u32| said.set(format!("open {i}").into()))'
+checks = ["press text:ANA", "shows text:said:open 0"]
+demo = '''
+<CustomerList rows={sample.customers} segments={[3, 2, 1, 2]} />
+<CustomerList rows={sample.customers} segments={[3, 2, 1, 2]} variant="striped" />
+'''
+
+[[component]]
+number = "0695"
+name = "CustomerProfile"
+doc = "one customer: their card with orders and spend, the tags the shop gave them, and what they have done as a filterable log."
+props = [
+  "name: SharedString # The customer's name.",
+  "note: SharedString # A line about them.",
+  "values: Vec<SharedString> # Orders, spent and average order.",
+  "tags: Vec<SharedString> # The shop's tags for them.",
+  "actions: Vec<SharedString> # What they did, newest first.",
+  "kinds: Vec<SharedString> # Each action's kind.",
+  "times: Vec<SharedString> # When each was done.",
+  "variant: CustomerProfileVariant # A ledger or lines log.",
+]
+variants = ["Ledger # A ledger log.", "Lines # A lines log."]
+events = ["Message # Messaging the customer was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  user_card().name(props.name).bio(props.note).stats(split(copy::CF_STATS)).values(props.values).labels(split(copy::CF_WORDS)).presence(3).variant(UserCardVariant::Card)
+    .on_message(move || cx.emit(CustomerProfileEvent::Message))
+  tag_input().label(copy::CF_TAGS).tags(props.tags).add(copy::CF_ADD_TAG).placeholder(copy::CF_TAG_HINT).remove(copy::CF_REMOVE_TAG).variant(TagInputVariant::Ink)
+  activity_log().label(copy::CF_LOG).actors(Prop::bind(move || vec![props.name.get(); props.actions.with(|a| a.len())])).actions(props.actions).kinds(props.kinds).times(props.times).labels(split(copy::CF_LOG_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { CustomerProfileVariant::Ledger => ActivityLogVariant::Ledger, CustomerProfileVariant::Lines => ActivityLogVariant::Lines }))
+'''
+probe = 'customer_profile().name("ANA").actions(vec!["PLACED NS-1".into()]).kinds(vec!["ORDERS".into()]).times(vec!["APR 2".into()])'
+checks = ["shows text:PLACED NS-1"]
+demo = '''
+<CustomerProfile name={sample.reviewers[0]} note={sample.customer_note} values={sample.customer_figures} tags={sample.customer_tags} actions={sample.customer_actions} kinds={sample.customer_kinds} times={sample.customer_times} />
+<CustomerProfile name={sample.reviewers[0]} note={sample.customer_note} values={sample.customer_figures} tags={sample.customer_tags} actions={sample.customer_actions} kinds={sample.customer_kinds} times={sample.customer_times} variant="lines" />
+'''
+
+[[component]]
+number = "0696"
+name = "DiscountManager"
+doc = "the shop's discount codes as rows: each code, how far through its use limit as a bar, a switch to turn it on or off, and a key for a new one."
+props = [
+  "codes: Vec<SharedString> # The codes.",
+  "uses: Vec<u32> # Times each was used.",
+  "limits: Vec<u32> # Each code's use limit.",
+  "active: Vec<u32> # The codes switched on.",
+  "variant: DiscountManagerVariant # Filled or dot switches.",
+]
+variants = ["Fill # Filled switches.", "Dot # Dot switches."]
+events = ["Toggle(u32, bool) index, on # A code was switched.", "New # A new code was asked for."]
+body = '''
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.codes.get().into_iter().enumerate().map(|(i, name)| {
+    let (used, limit) = (props.uses.with(|u| u.get(i).copied().unwrap_or_default()), props.limits.with(|l| l.get(i).copied().unwrap_or_default()).max(1));
+    stack().variant(StackVariant::Row)
+        .child(code().text(name.clone()).variant(CodeVariant::Ink))
+        .child(progress_bar().label(SharedString::from(copy::DM_USED.replace("{n}", &used.to_string()).replace("{max}", &limit.to_string()))).value(used as f64 / limit as f64).format(copy::DM_FORMAT).size(Size::Small))
+        .child(switch().label(SharedString::from(copy::DM_SWITCH.replace("{code}", &name))).on(copy::DM_ON).off(copy::DM_OFF).checked(props.active.with(|a| a.contains(&(i as u32))))
+            .variant(match props.variant.get() { DiscountManagerVariant::Fill => SwitchVariant::Fill, DiscountManagerVariant::Dot => SwitchVariant::Dot })
+            .on_change(move |v: &bool| cx.emit(DiscountManagerEvent::Toggle(i as u32, *v))))
+})).into_element());
+'''
+tree = '''
+panel().title(copy::DM_TITLE).variant(PanelVariant::Ruled)
+  .child(rows)
+  button().label(copy::DM_NEW).variant(ButtonVariant::Outline).on_press(move || cx.emit(DiscountManagerEvent::New))
+'''
+probe = 'discount_manager().codes(vec!["SPRING10".into()]).uses(vec![12]).limits(vec![100]).active(vec![0]).on_toggle(move |e: &DiscountManagerEvent| if let DiscountManagerEvent::Toggle(i, v) = e { said.set(format!("code {i} {v}").into()) })'
+checks = ["shows text:SPRING10"]
+demo = '''
+<DiscountManager codes={sample.codes} uses={[412, 38, 999]} limits={[1000, 200, 1000]} active={[0, 1]} />
+<DiscountManager codes={sample.codes} uses={[412, 38, 999]} limits={[1000, 200, 1000]} active={[0, 1]} variant="dot" />
+'''
+
+[[component]]
+number = "0697"
+name = "ReviewModeration"
+doc = "reviews waiting for a decision, the flagged ones first when asked, each with its author, stars and text and keys to publish or reject it."
+props = [
+  "authors: Vec<SharedString> # Each reviewer.",
+  "texts: Vec<SharedString> # Each review.",
+  "stars: Vec<u32> # Each review's stars.",
+  "flagged: Vec<u32> # The reviews flagged by shoppers.",
+  "variant: ReviewModerationVariant # Outlined or railed cards.",
+]
+variants = ["Outline # Outlined cards.", "Rail # Railed cards."]
+events = ["Decide(u32, bool) index, publish # A review was published or rejected."]
+body = '''
+let only = signal(false);
+let gone = signal(Vec::<u32>::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let queue = dynamic(move || {
+    let flagged = props.flagged.get();
+    let left = props.authors.get().into_iter().enumerate().filter(|(i, _)| !gone.with(|g| g.contains(&(*i as u32))) && (!only.get() || flagged.contains(&(*i as u32)))).collect::<Vec<_>>();
+    if left.is_empty() { return empty_state().title(copy::RM_DONE).body(copy::RM_DONE_BODY).variant(EmptyStateVariant::Inline).into_element(); }
+    stack().variant(StackVariant::Column).children(left.into_iter().map(|(i, author)| {
+        card().title(author).meta(SharedString::from(copy::RM_STARS.replace("{n}", &props.stars.with(|s| s.get(i).copied().unwrap_or_default()).to_string())))
+            .body(props.texts.with(|t| t.get(i).cloned().unwrap_or_default()))
+            .variant(match props.variant.get() { ReviewModerationVariant::Outline => CardVariant::Outline, ReviewModerationVariant::Rail => CardVariant::Rail })
+            .child(button_group().label(copy::RM_DECIDE).items(split(copy::RM_KEYS)).size(Size::Small)
+                .on_press(move |k: &u32| { gone.update(|g| g.push(i as u32)); cx.emit(ReviewModerationEvent::Decide(i as u32, *k == 0)) }))
+    })).into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  toggle_chip().label(copy::RM_FLAGGED).pressed(Prop::bind(move || only.get())).on_change(move |v: &bool| only.set(*v))
+  queue
+'''
+probe = 'review_moderation().authors(vec!["ANA".into()]).texts(vec!["GOOD".into()]).stars(vec![5]).on_decide(move |e: &ReviewModerationEvent| { let ReviewModerationEvent::Decide(i, p) = e; said.set(format!("decide {i} {p}").into()) })'
+checks = ["press text:@^RM_KEYS#0", "shows text:said:decide 0 true", "shows text:@^RM_DONE"]
+demo = '''
+<ReviewModeration authors={sample.reviewers} texts={sample.reviews} stars={sample.review_stars} flagged={[1]} />
+<ReviewModeration authors={sample.reviewers} texts={sample.reviews} stars={sample.review_stars} flagged={[1]} variant="rail" />
+'''
+
+[[component]]
+number = "0698"
+name = "StorefrontThemeEditor"
+doc = "dressing the storefront: the accent colour, the type and the layout picked on one side, a sample card taking them on the other, published with a key."
+props = [
+  "color: SharedString # The accent colour, any CSS form.",
+  "fonts: Vec<SharedString> # The typefaces on offer.",
+  "variant: StorefrontThemeEditorVariant # A panel or compact colour picker.",
+]
+variants = ["Panel # A full picker.", "Compact # A compact picker."]
+events = ["Publish(Vec<String>) theme # The theme was published: colour, typeface, layout."]
+body = '''
+let color = signal(String::new());
+effect(move || color.set(props.color.get().to_string()));
+let font = signal(0u32);
+let layout = signal(0u32);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let nth = move |v: Vec<SharedString>, i: u32| v.get(i as usize).cloned().unwrap_or_default();
+'''
+tree = '''
+stack().variant(StackVariant::Fold)
+  stack().variant(StackVariant::Column)
+    color_picker().label(copy::TE_COLOR).value(props.color).labels(split(copy::TE_COLOR_WORDS)).on_change(move |c: &String| color.set(c.clone()))
+      .variant(Prop::bind(move || match props.variant.get() { StorefrontThemeEditorVariant::Panel => ColorPickerVariant::Panel, StorefrontThemeEditorVariant::Compact => ColorPickerVariant::Compact }))
+    dropdown_menu().label(copy::TE_FONT).trigger(copy::TE_FONT_TRIGGER).items(props.fonts).value(Prop::bind(move || font.get())).checked(copy::TE_CHECKED).on_change(move |i: &u32| font.set(*i))
+    segmented_control().label(copy::TE_LAYOUT).items(split(copy::TE_LAYOUTS)).value(Prop::bind(move || layout.get())).on_change(move |i: &u32| layout.set(*i))
+    button().label(copy::TE_PUBLISH).variant(ButtonVariant::Primary)
+      .on_press(move || cx.emit(StorefrontThemeEditorEvent::Publish(vec![color.get(), nth(props.fonts.get(), font.get()).to_string(), nth(split(copy::TE_LAYOUTS), layout.get()).to_string()])))
+  card().title(copy::TE_PREVIEW).variant(CardVariant::Rail)
+    .body(Prop::bind(move || SharedString::from(copy::TE_SAMPLE.replace("{color}", &color.get()).replace("{font}", &nth(props.fonts.get(), font.get())).replace("{layout}", &nth(split(copy::TE_LAYOUTS), layout.get())))))
+'''
+probe = 'storefront_theme_editor().color("#ff5a1f").fonts(vec!["GROTESK".into()]).on_publish(move |v: &Vec<String>| said.set(format!("theme {}", v[0]).into()))'
+checks = ["press text:@^TE_PUBLISH", "shows text:said:theme #ff5a1f"]
+demo = '''
+<StorefrontThemeEditor color="#ff5a1f" fonts={sample.fonts} />
+<StorefrontThemeEditor color="#2b6cff" fonts={sample.fonts} variant="compact" />
+'''
+
+[[component]]
+number = "0699"
+name = "ChannelSyncStatus"
+doc = "each sales channel with a lamp for its sync state, when it last synced, and a key to sync it now; a failed one names its error."
+props = [
+  "channels: Vec<SharedString> # The channels.",
+  "states: Vec<u32> # Each channel's state: 0 synced, 1 syncing, 2 failed, 3 paused.",
+  "times: Vec<f64> # When each last synced, in milliseconds since the Unix epoch.",
+  "errors: Vec<SharedString> # Each channel's last error; empty when none.",
+  "variant: ChannelSyncStatusVariant # Inline or stamped times.",
+]
+variants = ["Inline # Inline times.", "Stamp # Stamped times."]
+events = ["Sync(u32) index # A channel was synced."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.channels.get().into_iter().enumerate().map(|(i, name)| {
+    let state = props.states.with(|s| s.get(i).copied().unwrap_or_default());
+    let error = props.errors.with(|e| e.get(i).cloned().unwrap_or_default());
+    stack().variant(StackVariant::Column)
+        .child(stack().variant(StackVariant::Row)
+            .child(status_dot().label(SharedString::from(copy::CY_STATE.replace("{name}", &name).replace("{state}", &split(copy::CY_STATES).get(state as usize).cloned().unwrap_or_default()))).size(Size::Small)
+                .variant([StatusDotVariant::Online, StatusDotVariant::Busy, StatusDotVariant::Offline, StatusDotVariant::Idle][state.min(3) as usize]))
+            .child(text().text(name).variant(TextVariant::Body))
+            .child(relative_time().time(props.times.with(|t| t.get(i).copied().unwrap_or_default())).label(copy::CY_LAST).units(split(copy::CY_UNITS))
+                .variant(match props.variant.get() { ChannelSyncStatusVariant::Inline => RelativeTimeVariant::Inline, ChannelSyncStatusVariant::Stamp => RelativeTimeVariant::Stamp }))
+            .child(loading_button().label(copy::CY_SYNC).loading(state == 1).variant(LoadingButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ChannelSyncStatusEvent::Sync(i as u32)))))
+        .child(if error.is_empty() { stack().into_element() } else { text().text(error).variant(TextVariant::Muted).into_element() })
+})).into_element());
+'''
+tree = '''
+panel().title(copy::CY_TITLE).variant(PanelVariant::Ruled)
+  .child(rows)
+'''
+probe = 'channel_sync_status().channels(vec!["MARKETPLACE".into()]).states(vec![2]).times(vec![0.0]).errors(vec!["TOKEN EXPIRED".into()]).on_sync(move |i: &u32| said.set(format!("sync {i}").into()))'
+checks = ["shows text:TOKEN EXPIRED", "press text:@^CY_SYNC", "shows text:said:sync 0"]
+demo = '''
+<ChannelSyncStatus channels={sample.channels} states={[0, 1, 2]} times={[Date.now() - 4 * 60e3, Date.now() - 30e3, Date.now() - 3 * 3600e3]} errors={sample.channel_errors} />
+<ChannelSyncStatus channels={sample.channels} states={[0, 1, 2]} times={[Date.now() - 4 * 60e3, Date.now() - 30e3, Date.now() - 3 * 3600e3]} errors={sample.channel_errors} variant="stamp" />
+'''
+
+[[component]]
+number = "0700"
+name = "PayoutsPanel"
+doc = "what the shop is owed: the balance and next payout, payouts by month as bars, past payouts as a table, and a key to pay out now."
+props = [
+  "balance: f64 # The balance held.",
+  "next: SharedString # When the next payout is.",
+  "months: Vec<SharedString> # The months charted.",
+  "amounts: Vec<f64> # Each month's payouts.",
+  "rows: Vec<Vec<SharedString>> # Past payouts: date, amount, account, status.",
+  "currency: SharedString # The currency code.",
+  "variant: PayoutsPanelVariant # Outlined or ledger table.",
+]
+variants = ["Outline # An outlined table.", "Ledger # A ledger table."]
+events = ["Withdraw # Paying out now was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::PY_TITLE).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Row)
+    number_display().label(copy::PY_BALANCE).value(props.balance).decimals(2).unit(props.currency).size(Size::Large)
+    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::PY_NEXT.replace("{when}", &props.next.get()))))
+  bar_chart().label(copy::PY_CHART).series(split(copy::PY_SERIES)).values(Prop::bind(move || vec![props.amounts.get()])).categories(props.months).unit(props.currency).variant(BarChartVariant::Grouped)
+  data_table().label(copy::PY_HISTORY).columns(split(copy::PY_COLUMNS)).rows(props.rows).empty(copy::PY_EMPTY).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { PayoutsPanelVariant::Outline => DataTableVariant::Outline, PayoutsPanelVariant::Ledger => DataTableVariant::Ledger }))
+  button().label(copy::PY_WITHDRAW).variant(ButtonVariant::Primary).disabled(Prop::bind(move || props.balance.get() <= 0.0)).on_press(move || cx.emit(PayoutsPanelEvent::Withdraw))
+'''
+probe = 'payouts_panel().balance(1200.0).next("APR 15").currency("USD").on_withdraw(move || said.set("withdraw".into()))'
+checks = ["shows label:@PY_BALANCE 1200.00 USD", "press text:@^PY_WITHDRAW", "shows text:said:withdraw"]
+demo = '''
+<PayoutsPanel balance={8421.37} next={sample.payout_date} months={sample.months} amounts={[18200, 21400, 19850, 24310]} rows={sample.payouts} currency="USD" />
+<PayoutsPanel balance={8421.37} next={sample.payout_date} months={sample.months} amounts={[18200, 21400, 19850, 24310]} rows={sample.payouts} currency="USD" variant="ledger" />
+'''
+
+[[component]]
+number = "0701"
+name = "ReturnsQueue"
+doc = "returns waiting on the shop as a table; a row opens its reason and photos below, with keys to approve the refund or reject it."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each return: number, order, product, reason.",
+  "photos: Vec<SharedString> # The opened return's photos.",
+  "notes: Vec<SharedString> # Each return's note from the shopper.",
+  "variant: ReturnsQueueVariant # Outlined or striped table.",
+]
+variants = ["Outline # An outlined table.", "Striped # A striped table."]
+events = ["Open(u32) index # A return was opened.", "Decide(u32, bool) index, approve # A return was approved or rejected."]
+body = '''
+let open = signal(None::<u32>);
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let detail = dynamic(move || match open.get() {
+    Some(i) => stack().variant(StackVariant::Column)
+        .child(text().text(props.notes.with(|n| n.get(i as usize).cloned().unwrap_or_default())).variant(TextVariant::Body))
+        .child(image_gallery().label(copy::RQ_PHOTOS).images(props.photos.get()).labels(split(copy::RQ_PHOTO_WORDS)).variant(ImageGalleryVariant::Strip))
+        .child(stack().variant(StackVariant::Row)
+            .child(button().label(copy::RQ_APPROVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(ReturnsQueueEvent::Decide(i, true))))
+            .child(button().label(copy::RQ_REJECT).variant(ButtonVariant::Outline).on_press(move || cx.emit(ReturnsQueueEvent::Decide(i, false)))))
+        .into_element(),
+    None => text().text(copy::RQ_HINT).variant(TextVariant::Muted).into_element(),
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  data_table().label(copy::RQ_TABLE).columns(split(copy::RQ_COLUMNS)).rows(props.rows).empty(copy::RQ_EMPTY)
+    .variant(Prop::bind(move || match props.variant.get() { ReturnsQueueVariant::Outline => DataTableVariant::Outline, ReturnsQueueVariant::Striped => DataTableVariant::Striped }))
+    .on_select(move |i: &u32| { open.set(Some(*i)); cx.emit(ReturnsQueueEvent::Open(*i)) })
+  detail
+'''
+probe = 'returns_queue().rows(vec![vec!["RT-1".into(), "NS-1".into(), "LAMP".into(), "BROKEN".into()]]).notes(vec!["ARRIVED CRACKED".into()]).on_decide(move |e: &ReturnsQueueEvent| if let ReturnsQueueEvent::Decide(i, a) = e { said.set(format!("decide {i} {a}").into()) })'
+checks = ["press text:RT-1", "shows text:ARRIVED CRACKED", "press text:@^RQ_APPROVE", "shows text:said:decide 0 true"]
+demo = '''
+<ReturnsQueue rows={sample.returns} photos={sample.photos} notes={sample.return_notes} />
+<ReturnsQueue rows={sample.returns} photos={sample.photos} notes={sample.return_notes} variant="striped" />
+'''
+
+[[component]]
+number = "0702"
+name = "StoreSettingsPanel"
+doc = "the shop's settings in sections: its name edited in place and its currency, taxes shown in prices, and which emails it sends; saved as one."
+props = [
+  "name: SharedString # The shop's name.",
+  "currencies: Vec<SharedString> # The currencies it can sell in.",
+  "variant: StoreSettingsPanelVariant # Ruled or card sections.",
+]
+variants = ["Rule # Ruled sections.", "Card # Card sections."]
+events = ["Save(Vec<String>) settings # The settings were saved: name, currency, taxes, then the emails on."]
+body = '''
+let name = signal(String::new());
+effect(move || name.set(props.name.get().to_string()));
+let currency = signal(0u32);
+let taxes = signal(true);
+let emails = signal(Vec::<SharedString>::new());
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let look = move || match props.variant.get() { StoreSettingsPanelVariant::Rule => FormSectionVariant::Rule, StoreSettingsPanelVariant::Card => FormSectionVariant::Card };
+'''
+tree = '''
+form().title(copy::SE_TITLE).submit(copy::SE_SAVE).variant(FormVariant::Bare)
+  .on_submit(move || cx.emit(StoreSettingsPanelEvent::Save([name.get(), props.currencies.with(|c| c.get(currency.get() as usize).cloned().unwrap_or_default()).to_string(), taxes.get().to_string()]
+    .into_iter().chain(emails.get().iter().map(|e| e.to_string())).collect())))
+  form_section().title(copy::SE_STORE).index(copy::SE_ONE).expanded(true).expand(copy::SE_EXPAND).collapse(copy::SE_COLLAPSE).variant(Prop::bind(look))
+    inline_edit().label(copy::SE_NAME).value(props.name).placeholder(copy::SE_NAME_HINT).variant(InlineEditVariant::Title).on_commit(move |v: &String| name.set(v.clone()))
+    segmented_control().label(copy::SE_CURRENCY).items(props.currencies).value(Prop::bind(move || currency.get())).on_change(move |i: &u32| currency.set(*i))
+  form_section().title(copy::SE_TAX).index(copy::SE_TWO).expanded(true).expand(copy::SE_EXPAND).collapse(copy::SE_COLLAPSE).variant(Prop::bind(look))
+    switch().label(copy::SE_TAX_IN).hint(copy::SE_TAX_HINT).on(copy::SE_ON).off(copy::SE_OFF).checked(Prop::bind(move || taxes.get())).on_change(move |v: &bool| taxes.set(*v))
+  form_section().title(copy::SE_EMAILS).index(copy::SE_THREE).expanded(true).expand(copy::SE_EXPAND).collapse(copy::SE_COLLAPSE).variant(Prop::bind(look))
+    checkbox_group().label(copy::SE_SEND).items(split(copy::SE_EMAIL_NAMES)).value(Prop::bind(move || emails.get()))
+      .on_change(move |v: &Vec<String>| emails.set(v.iter().map(|s| SharedString::from(s.clone())).collect()))
+'''
+probe = 'store_settings_panel().name("NORD").currencies(vec!["USD".into(), "EUR".into()]).on_save(move |v: &Vec<String>| said.set(format!("save {} {}", v[0], v[1]).into()))'
+checks = ["press text:EUR", "press text:@^SE_SAVE", "shows text:said:save NORD EUR"]
+demo = '''
+<StoreSettingsPanel name={sample.brand} currencies={sample.currencies} />
+<StoreSettingsPanel name={sample.brand} currencies={sample.currencies} variant="card" />
+'''
