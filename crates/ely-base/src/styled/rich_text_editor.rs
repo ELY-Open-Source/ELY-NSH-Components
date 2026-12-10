@@ -78,7 +78,10 @@ const GROUPS: [usize; 4] = [0, 4, 6, 8];
 /// A session of the starter schema holding `value`, a paragraph per line.
 fn session(value: &str) -> EditorSession {
     let schema = starter::schema();
-    let content: Vec<Value> = value.lines().map(|line| if line.is_empty() { json!({"type": "paragraph"}) } else { json!({"type": "paragraph", "content": [{"type": "text", "text": line}]}) }).collect();
+    let mut content: Vec<Value> = value.lines().map(|line| if line.is_empty() { json!({"type": "paragraph"}) } else { json!({"type": "paragraph", "content": [{"type": "text", "text": line}]}) }).collect();
+    if content.is_empty() {
+        content.push(json!({"type": "paragraph"}));
+    }
     let doc = schema.node_from_json(&json!({"type": "doc", "content": content})).expect("paragraphs of text fit the starter schema");
     let plugins = starter::plugins(&schema);
     let state = EditorState::create(EditorStateConfig::new(schema).doc(doc).plugins(plugins)).expect("the starter schema and plugins make a state");

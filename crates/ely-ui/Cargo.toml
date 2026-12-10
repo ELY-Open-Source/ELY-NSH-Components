@@ -15,6 +15,7 @@ ely-commerce.workspace = true
 ely-base.workspace = true
 ely-finance.workspace = true
 ely-logistics.workspace = true
+ely-medical.workspace = true
 
 [dev-dependencies]
 nsh-engine.workspace = true

@@ -62,6 +62,7 @@
 - A55 T45：银行支付 0475–0588 全部由 `compose/banking/*.toml` 生成（ely-banking crate）。`frozen` 为卡片冻结的数据状态，加入 `tools/ci.py` 的 STATE_FLAGS。TransactionPinPad 自带数字键阵（可乱序），不复用 AmountKeypad，相似度复核 0 对 > 0.8。AtmFinder 用 ScatterChart 画相对位置（东/北偏移公里），无地图底图。SelfieLiveness 动作提示走 DotMatrixDisplay，文案全大写。writer 首稿 BL_TRIES 把失败次数写成剩余次数，同线程重写后写入。带 `open` 的对话框类组合件 demo 一律初始关闭、由按键打开（打开的遮罩会盖住 gallery 主题条，帧测按不到主题键），按键文案取 writer 写的示例数据。
 - A56 T46：电商零售 0589–0702 全部由 `compose/commerce/*.toml` 生成（ely-commerce crate）。`saved` 为心愿单收藏的数据状态，加入 `tools/ci.py` 的 STATE_FLAGS。生成的探针包进 `scroll()`（`said:` 行在前）：测试视口 390×844，超高组件下部的键在视口外按不到，滚动视图让测试框架能滚到它；金融、银行的生成测试随之重新生成。树里接在兄弟元素后面的 `.child(x)` 会挂到该兄弟上，动态子树写成单独一行 `x`。商品图、相机画面、直播、360° 帧取 gallery 自带素材 `asset:/gallery/assets/*`（打包后的地址形式，见已部署站点），不交 writer。网格用 `StackVariant::Fold` 自适应列数（无窗口宽度 API）。0600 ReviewList 与 0426 NewsFeedPanel 相似度 1.00（同为分段条加 feed），改为每条评价一张卡片加 5 格星级灯条、底部加载键，复核 0 对 > 0.8。writer 首稿 RL_SORTS 第三项写成 Helpful，与「最低分在前」不符，同线程重写后写入。基础组件会大写的文字在 checks 里用 `@^KEY`；带 `{label}` 的模板键不进 checks，改用正则选择器（`label:/…/`）。§9「写死帧率」lint 不再扫 `gallery/samples`：那里是 writer 的示例数据，不是帧调度代码（台灯规格 50/60 Hz 指市电频率）。单变体事件的探针用 `let`，不用 `if let`（不可反驳模式警告）。
 - A57 T47：物流仓储 0703–0816 全部由 `compose/logistics/*.toml` 生成（ely-logistics crate；新 crate 先在 `crates/ely-ui/src/lib.rs` 放一行注册，compose.py 才能识别并重写注册块）。事件参数名不能是 Rust 关键字（`box` 编译失败，PackStation 改为 `Print(u32) size`）。checks 的 `nth=` 只支持非负下标。相机 `src` 为空时拍照键禁用，探针给 `asset:/gallery/assets/take2.png`。文件名、callout 标题等被基础组件大写的文字用 `@^KEY` 或大写字面量。`on_hand` 属性改名 `stock`（ReorderPointCard、InventoryAdjustment），示例键随之为 `stock_trend`。相似度 1.00 的三对改结构：0716 RateCompareTable（≈0425）加已选承运商读数与预订键，事件 `Book(u32)`；0755 StockMovementLog（≈0447）在日志上方加按类型计数的 kpi 条；0747 ReplenishmentSuggest（≈0537）改为每个 SKU 一个数量输入、合计读数与下单键，事件 `Order(Vec<f64>)`；复核 0 对 > 0.8。VehicleInspection 的 `VI_FOUND` 带 `{n}`，不进 checks，改查 `VI_FOUND_BODY`。TSX demo 的属性名是驼峰（`perShipment`、`perKm`、`breakAt`），蛇形名过不了 `nsh check`。
+- A58 T48：医疗健康 0817–0930 全部由 `compose/medical/*.toml` 生成（ely-medical crate）。多参数事件的回调收整个事件枚举（`move |e: &KanbanEvent| if let KanbanEvent::Move(card, col) = e {...}`，SearchBarEvent、DualKnobEvent、XYPadEvent 同理）；单参数事件直接收值（`u32`、`String`、`Vec<String>`、`f64`）。被基础组件大写的文字（列表项、chip、看板卡、甘特任务、时间线、步骤、勾选/单选项、问卷题、kpi 值、头像名、分段与导航项、开关标签）在 checks 里用大写字面量或 `@^KEY`，开关用 `press label:@KEY`。相似度扫描读不了 `for` 循环建元素，PatientBanner、OrderEntryPanel、DiagnosisCodePicker、ShiftHandoff、HealthTrendsDashboard 改用 `.children(iter.map(...))`。基础层修正：`rich_text_editor` 的 `session()` 在值为空时补一个空段落，原先报 `Invalid content for node doc` 并 panic（SoapNoteEditor 触发）。相似度 1.00 的两对改结构：0876 LabResultTable 加按结果/偏高/偏低计数的 kpi 条与“只看异常”开关；0905 FormularySearch 改为搜索框、按等级分段、表格与所选药品的条款说明列表；复核 0 对 > 0.8。SpO2Gauge 的构造函数是蛇形 `sp_o2_gauge()`。对话框 demo 用 `signal(false)` 加打开键，弹层默认关闭。SN_PROMPTS、SH_HINTS、TF_LEVEL_HINTS、SC_ADVICE_BODY 是占位与说明行，向 writer 放宽到每段 90 字。布尔 props 只能用 ci.py 的 STATE_FLAGS 状态名：PillReminder `due` 改 `lit`，DeviceSyncStatus `syncing` 改 `running`。
 
 ## §0 准备
 
@@ -180,7 +181,8 @@
   - 完成：0589–0702 共 114 条，全部生成（ely-commerce）；`python tools/gate.py 0589-0702` 门禁通过（1369 TSX/帧测场景）；Rust UI 测试 705 个全过；相似度 0 对 > 0.8；假设见 A56。
 - [x] T47 物流仓储
   - 完成：0703–0816 共 114 条，全部生成（ely-logistics）；`python tools/gate.py 0703-0816` 门禁通过（1597 TSX/帧测场景）；Rust UI 测试 819 个全过；相似度 0 对 > 0.8；假设见 A57。
-- [ ] T48 医疗健康
+- [x] T48 医疗健康
+  - 完成：0817–0930 共 114 条，全部生成（ely-medical）；`python tools/gate.py 0817-0930` 门禁通过（1825 TSX/帧测场景）；Rust UI 测试 933 个全过；相似度 0 对 > 0.8；假设见 A58。
 - [ ] T49 教育
 - [ ] T50 SaaS 后台
 - [ ] T51 开发者工具

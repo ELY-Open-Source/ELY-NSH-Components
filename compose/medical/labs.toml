@@ -1,0 +1,619 @@
+# 医疗健康 · 检验影像 0874–0892
+
+[[component]]
+number = "0874"
+name = "LabOrderForm"
+doc = "ordering lab tests: the tests ticked with the tube each needs, how urgent, the clinical question for the lab, and a key to send the order once a test is ticked."
+props = [
+  "tests: Vec<SharedString> # The tests and panels.",
+  "tubes: Vec<SharedString> # The tube each needs.",
+  "variant: LabOrderFormVariant # Test rows or cards.",
+]
+variants = ["List # Test rows.", "Card # Test cards."]
+events = ["Order(Vec<String>, u32, String) tests, priority, question # The order was sent."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let picked = signal(Vec::<String>::new());
+let priority = signal(0u32);
+let question = signal(String::new());
+'''
+tree = '''
+form().title(copy::LO_TITLE).submit(copy::LO_SEND).invalid(Prop::bind(move || picked.with(|p| p.is_empty()))).message(Prop::bind(move || SharedString::from(if picked.with(|p| p.is_empty()) { copy::LO_PICK_ONE } else { "" })))
+  .on_submit(move || { if picked.with(|p| !p.is_empty()) { cx.emit(LabOrderFormEvent::Order(picked.get(), priority.get(), question.get())) } })
+  checkbox_group().label(copy::LO_TESTS).items(props.tests).hints(props.tubes).on_change(move |v: &Vec<String>| picked.set(v.clone()))
+    .variant(Prop::bind(move || match props.variant.get() { LabOrderFormVariant::List => CheckboxGroupVariant::List, LabOrderFormVariant::Card => CheckboxGroupVariant::Card }))
+  segmented_control().label(copy::LO_PRIORITY).items(split(copy::LO_PRIORITIES)).value(Prop::bind(move || priority.get())).on_change(move |i: &u32| priority.set(*i))
+  text_area().label(copy::LO_QUESTION).placeholder(copy::LO_QUESTION_HINT).max(300).on_change(move |v: &String| question.set(v.clone()))
+'''
+probe = 'lab_order_form().tests(vec!["CBC".into(), "HbA1c".into()]).on_order(move |e: &LabOrderFormEvent| { let LabOrderFormEvent::Order(t, _, _) = e; said.set(format!("order {}", t.join(",")).into()) })'
+checks = ["press text:HBA1C", "press text:@^LO_SEND", "shows text:said:order HbA1c"]
+demo = '''
+<LabOrderForm tests={sample.lab_panels} tubes={sample.tubes} />
+<LabOrderForm tests={sample.lab_panels} tubes={sample.tubes} variant="card" />
+'''
+
+[[component]]
+number = "0875"
+name = "SpecimenLabel"
+doc = "the label on a specimen tube: the accession number on a screen and as a barcode, the patient, test and collection time on a strip, and a key to print it."
+props = [
+  "accession: SharedString # The accession number.",
+  "details: Vec<SharedString> # Patient, birth date, test, collected.",
+  "variant: SpecimenLabelVariant # Ink or plate barcode.",
+]
+variants = ["Ink # An ink barcode.", "Plate # A plate barcode."]
+events = ["Print # Printing was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  mono_readout().label(copy::SX_ACCESSION).value(props.accession).variant(MonoReadoutVariant::Lcd)
+  barcode().value(props.accession).label(copy::SX_BARCODE)
+    .variant(Prop::bind(move || match props.variant.get() { SpecimenLabelVariant::Ink => BarcodeVariant::Ink, SpecimenLabelVariant::Plate => BarcodeVariant::Plate }))
+  kpi_strip().label(copy::SX_LABEL).items(split(copy::SX_FIELDS)).values(props.details)
+  icon_button().glyph(IconGlyph::ArrowRight).label(copy::SX_PRINT).variant(IconButtonVariant::Primary).on_press(move || cx.emit(SpecimenLabelEvent::Print))
+'''
+probe = 'specimen_label().accession("ACC-7731042").details(vec!["Lie, I.".into()]).on_print(move || said.set("print".into()))'
+checks = ["shows text:LIE, I.", "press label:@SX_PRINT", "shows text:said:print"]
+demo = '''
+<SpecimenLabel accession="ACC-7731042" details={sample.specimen_details} />
+<SpecimenLabel accession="ACC-7731043" details={sample.specimen_details} variant="plate" />
+'''
+
+[[component]]
+number = "0876"
+name = "LabResultTable"
+doc = "a set of lab results: how many in all and how many high or low on a strip, a switch to show only those out of range, and test, value, unit, range and flag in rows."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each result: test, value, unit, range, flag (empty when in range).",
+  "variant: LabResultTableVariant # Ledger or striped rows.",
+]
+variants = ["Ledger # Ledger rows.", "Striped # Striped rows."]
+events = ["Open(u32) result # A result was opened, by index in the full list."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let only = signal(false);
+let flag = move |r: &Vec<SharedString>| r.get(4).cloned().unwrap_or_default();
+let keep = move || props.rows.with(|r| (0..r.len()).filter(|i| !only.get() || !flag(&r[*i]).is_empty()).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::LT_COUNTS).items(split(copy::LT_COUNT_NAMES)).variant(KpiStripVariant::Ink)
+    .values(Prop::bind(move || props.rows.with(|r| vec![r.len(), r.iter().filter(|x| flag(x).starts_with('H')).count(), r.iter().filter(|x| flag(x).starts_with('L')).count()].into_iter().map(|n| SharedString::from(n.to_string())).collect::<Vec<_>>())))
+  switch().label(copy::LT_ONLY).hint(copy::LT_ONLY_HINT).on(copy::LT_ON).off(copy::LT_OFF).checked(Prop::bind(move || only.get())).on_change(move |b: &bool| only.set(*b))
+  data_table().label(copy::LT_LABEL).columns(split(copy::LT_COLUMNS)).empty(copy::LT_EMPTY)
+    .rows(Prop::bind(move || { let k = keep(); props.rows.with(|r| k.iter().map(|i| r[*i].clone()).collect::<Vec<_>>()) }))
+    .variant(Prop::bind(move || match props.variant.get() { LabResultTableVariant::Ledger => DataTableVariant::Ledger, LabResultTableVariant::Striped => DataTableVariant::Striped }))
+    .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(LabResultTableEvent::Open(*at as u32)) } })
+'''
+probe = 'lab_result_table().rows(vec![vec!["Sodium".into(), "139".into(), "mmol/L".into(), "135-145".into(), "".into()], vec!["Potassium".into(), "5.9".into(), "mmol/L".into(), "3.5-5.0".into(), "H".into()]])'
+checks = ["shows text:Sodium", "press label:@LT_ONLY", "hides text:Sodium"]
+demo = '''
+<LabResultTable rows={sample.result_rows} />
+<LabResultTable rows={sample.result_rows} variant="striped" />
+'''
+
+[[component]]
+number = "0877"
+name = "ReferenceRangeBar"
+doc = "where a result sits against its reference range: the range drawn as a band on a rail, the result as a marker on a rail of the same span, and the value with its unit."
+props = [
+  "value: f64 # The result.",
+  "low: f64 # The bottom of the range.",
+  "high: f64 # The top of the range.",
+  "min: f64 # The rail's start.",
+  "max: f64 # The rail's end.",
+  "unit: SharedString # The unit.",
+  "size: Size # The rails' weight.",
+]
+body = '''
+let span = move || NumberRange::new(props.min.get(), props.max.get().max(props.min.get() + 0.1), 0.1);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  number_display().label(copy::RB_RESULT).value(props.value).decimals(1).unit(props.unit)
+  slider().label(copy::RB_RANGE).value(Prop::bind(move || vec![props.low.get(), props.high.get()])).range(Prop::bind(span)).format(copy::RB_FORMAT).thumbs(Prop::bind(move || copy::RB_ENDS.split(" | ").map(SharedString::from).collect::<Vec<_>>())).variant(SliderVariant::Range).size(props.size).disabled(true)
+  slider().label(copy::RB_HERE).value(Prop::bind(move || vec![props.value.get().clamp(props.min.get(), props.max.get())])).range(Prop::bind(span)).format(copy::RB_FORMAT).variant(SliderVariant::Bar).size(props.size).disabled(true)
+'''
+probe = 'reference_range_bar().value(5.9).low(3.5).high(5.0).min(2.0).max(7.0).unit("mmol/L")'
+checks = ["shows label:@RB_RESULT 5.9 mmol/L"]
+demo = '''
+<ReferenceRangeBar value={5.9} low={3.5} high={5} min={2} max={7} unit="mmol/L" />
+<ReferenceRangeBar value={139} low={135} high={145} min={120} max={160} unit="mmol/L" size="large" />
+'''
+
+[[component]]
+number = "0878"
+name = "TrendLabChart"
+doc = "lab results over time as lines, one per test, shown over three months, a year or all, with the unit on the axis."
+props = [
+  "tests: Vec<SharedString> # The tests, one line each.",
+  "dates: Vec<SharedString> # The draw dates, oldest first.",
+  "values: Vec<Vec<f64>> # Each test's results, one per date.",
+  "unit: SharedString # The unit.",
+  "variant: TrendLabChartVariant # Lines or areas.",
+]
+variants = ["Line # Lines.", "Area # Areas."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let span = signal(2u32);
+let from = move || { let n = props.dates.with(|d| d.len()); n.saturating_sub(match span.get() { 0 => 3, 1 => 12, _ => n }) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::TL_SPAN).items(split(copy::TL_SPANS)).value(Prop::bind(move || span.get())).on_change(move |i: &u32| span.set(*i)).size(Size::Small)
+  line_chart().label(copy::TL_CHART).series(props.tests).unit(props.unit)
+    .ticks(Prop::bind(move || props.dates.with(|d| d[from()..].to_vec())))
+    .values(Prop::bind(move || props.values.with(|v| v.iter().map(|row| row.get(from()..).map(|s| s.to_vec()).unwrap_or_default()).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { TrendLabChartVariant::Line => LineChartVariant::Line, TrendLabChartVariant::Area => LineChartVariant::Area }))
+'''
+probe = 'trend_lab_chart().tests(vec!["HbA1c".into()]).dates(vec!["JAN".into(), "APR".into()]).values(vec![vec![7.2, 6.8]]).unit("%")'
+checks = ["press text:@^TL_SPANS#0", "shows text:@^TL_SPANS#2"]
+demo = '''
+<TrendLabChart tests={sample.trend_tests} dates={sample.trend_dates} values={sample.trend_values} unit="mmol/L" />
+<TrendLabChart tests={sample.trend_tests} dates={sample.trend_dates} values={sample.trend_values} unit="mmol/L" variant="area" />
+'''
+
+[[component]]
+number = "0879"
+name = "CriticalValueAlert"
+doc = "a critical lab value that must be acknowledged: the test and value large in a dialog that cannot be waved away, when it was reported, a hold to acknowledge, and a key to call the lab back."
+props = [
+  "open: bool # The alert is up.",
+  "test: SharedString # The test.",
+  "value: f64 # The critical value.",
+  "unit: SharedString # Its unit.",
+  "reported: SharedString # When the lab reported it.",
+  "size: Size # The hold key's size.",
+]
+events = ["Acknowledge # It was acknowledged.", "Call # Calling the lab back was asked for."]
+tree = '''
+dialog().open(props.open).title(copy::CV_TITLE).variant(DialogVariant::Destructive)
+  number_display().label(props.test).value(props.value).decimals(1).unit(props.unit).size(Size::Large)
+  mono_readout().label(copy::CV_REPORTED).value(props.reported).variant(MonoReadoutVariant::Frame)
+  text().text(copy::CV_BODY)
+  hold_button().label(copy::CV_HOLD).variant(HoldButtonVariant::Emergency).size(props.size).on_confirm(move || cx.emit(CriticalValueAlertEvent::Acknowledge))
+  button().label(copy::CV_CALL).variant(ButtonVariant::Outline).on_press(move || cx.emit(CriticalValueAlertEvent::Call))
+'''
+probe = 'critical_value_alert().open(true).test("Potassium").value(6.8).unit("mmol/L").reported("09:42").on_call(move || said.set("call".into()))'
+checks = ["shows text:@CV_BODY", "press text:@^CV_CALL", "shows text:said:call"]
+demo = '''
+const open = signal(false);
+return (
+  <View class="gap-4">
+    <Button label={sample.open_dialog} onPress={() => open.set(true)} />
+    <CriticalValueAlert open={open()} test={sample.lab_tests[2]} value={6.8} unit="mmol/L" reported="09:42" onAcknowledge={() => open.set(false)} />
+  </View>
+);
+'''
+
+[[component]]
+number = "0880"
+name = "DicomViewer"
+doc = "reading an imaging series: the slice on screen, a rail to step through the slices with the slice number, the tool in hand, and keys to invert and reset."
+props = [
+  "series: SharedString # The series name.",
+  "slices: Vec<SharedString> # The slice images, in order.",
+  "variant: DicomViewerVariant # Framed or bled image.",
+]
+variants = ["Bleed # A bled image.", "Frame # A framed image."]
+events = ["Tool(u32) tool # Another tool was taken.", "Action(u32) key # Invert (0) or reset (1) was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(1.0f64);
+let total = move || props.slices.with(|s| s.len().max(1));
+let tool = signal(0u32);
+'''
+tree = '''
+panel().title(props.series).meta(Prop::bind(move || SharedString::from(copy::DV_SLICE.replace("{n}", &(at.get() as usize).to_string()).replace("{total}", &total().to_string())))).variant(PanelVariant::Ink)
+  image().src(Prop::bind(move || props.slices.with(|s| s.get(at.get() as usize - 1).cloned().unwrap_or_default()))).alt(props.series).fallback(copy::DV_NO_IMAGE).ratio(1.0)
+    .variant(Prop::bind(move || match props.variant.get() { DicomViewerVariant::Bleed => ImageVariant::Bleed, DicomViewerVariant::Frame => ImageVariant::Frame }))
+  slider().label(copy::DV_SLICES).value(Prop::bind(move || vec![at.get()])).range(Prop::bind(move || NumberRange::new(1.0, total() as f64, 1.0))).format(copy::DV_FORMAT).variant(SliderVariant::Steps).on_change(move |v: &Vec<f64>| at.set(v.first().copied().unwrap_or(1.0)))
+  segmented_control().label(copy::DV_TOOL).items(split(copy::DV_TOOLS)).value(Prop::bind(move || tool.get())).on_change(move |i: &u32| { tool.set(*i); cx.emit(DicomViewerEvent::Tool(*i)) }).size(Size::Small)
+  button_group().label(copy::DV_ACTIONS).items(split(copy::DV_KEYS)).size(Size::Small).on_press(move |i: &u32| { if *i == 1 { at.set(1.0) } cx.emit(DicomViewerEvent::Action(*i)) })
+'''
+probe = 'dicom_viewer().series("CT CHEST").slices(vec!["asset:/gallery/assets/take1.png".into(), "asset:/gallery/assets/take2.png".into()]).on_tool(move |i: &u32| said.set(format!("tool {i}").into()))'
+checks = ["press text:@^DV_TOOLS#3", "shows text:said:tool 3"]
+demo = '''
+<DicomViewer series={sample.series[0]} slices={sample.photos.slice(1)} />
+<DicomViewer series={sample.series[1]} slices={sample.photos.slice(1)} variant="frame" />
+'''
+
+[[component]]
+number = "0881"
+name = "ImageSeriesStrip"
+doc = "the series in an imaging study as a carousel of key images with each series named, how many series there are, and the one in view picked."
+props = [
+  "images: Vec<SharedString> # Each series' key image.",
+  "series: Vec<SharedString> # Each series' name.",
+  "variant: ImageSeriesStripVariant # Full or peeking slides.",
+]
+variants = ["Peek # Peeking slides.", "Full # Full slides."]
+events = ["Pick(u32) series # A series was brought into view."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  mono_readout().label(copy::IS_COUNT).value(Prop::bind(move || SharedString::from(format!("{}/{}", at.get() + 1, props.images.with(|i| i.len()))))).variant(MonoReadoutVariant::Lcd).size(Size::Small)
+  carousel().label(copy::IS_LABEL).images(props.images).captions(props.series).value(Prop::bind(move || at.get())).labels(split(copy::IS_KEYS))
+    .variant(Prop::bind(move || match props.variant.get() { ImageSeriesStripVariant::Peek => CarouselVariant::Peek, ImageSeriesStripVariant::Full => CarouselVariant::Full }))
+    .on_change(move |i: &u32| { at.set(*i); cx.emit(ImageSeriesStripEvent::Pick(*i)) })
+'''
+probe = 'image_series_strip().images(vec!["asset:/gallery/assets/take1.png".into(), "asset:/gallery/assets/take2.png".into()]).series(vec!["AXIAL".into(), "CORONAL".into()])'
+checks = ["shows text:AXIAL"]
+demo = '''
+<ImageSeriesStrip images={sample.photos.slice(1)} series={sample.series} />
+<ImageSeriesStrip images={sample.photos.slice(1)} series={sample.series} variant="full" />
+'''
+
+[[component]]
+number = "0882"
+name = "WindowLevelControl"
+doc = "setting the image window and level: a two-ring knob, the outer ring the window width and the cap the level, presets for soft tissue, lung, bone and brain, and the numbers read back."
+props = [
+  "variant: WindowLevelControlVariant # Outline or inverse knob.",
+  "size: Size # The knob's size.",
+]
+variants = ["Outline # An outline knob.", "Inverse # An inverse knob."]
+events = ["Change(f32, f32) width, level # The window changed, in Hounsfield units."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let outer = signal(0.2f32);
+let inner = signal(0.52f32);
+let width = move || outer.get() * 4000.0;
+let level = move || inner.get() * 4000.0 - 2000.0;
+let presets: [(f32, f32); 4] = [(0.1, 0.51), (0.375, 0.35), (0.45, 0.6), (0.02, 0.51)];
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  dual_knob().labels(split(copy::WW_KNOB)).outer(Prop::bind(move || outer.get())).inner(Prop::bind(move || inner.get())).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { WindowLevelControlVariant::Outline => DualKnobVariant::Outline, WindowLevelControlVariant::Inverse => DualKnobVariant::Inverse }))
+    .on_change(move |e: &DualKnobEvent| { let DualKnobEvent::Change(ring, x) = e; if *ring == 0 { outer.set(*x) } else { inner.set(*x) } cx.emit(WindowLevelControlEvent::Change(width(), level())) })
+  button_group().label(copy::WW_PRESETS).items(split(copy::WW_PRESET_NAMES)).size(Size::Small)
+    .on_press(move |i: &u32| { let (o, n) = presets[(*i as usize).min(3)]; outer.set(o); inner.set(n); cx.emit(WindowLevelControlEvent::Change(width(), level())) })
+  mono_readout().label(copy::WW_READOUT).value(Prop::bind(move || SharedString::from(format!("{:.0} / {:.0}", width(), level())))).unit(copy::WW_HU).variant(MonoReadoutVariant::Frame)
+'''
+probe = 'window_level_control().on_change(move |e: &WindowLevelControlEvent| { let WindowLevelControlEvent::Change(w, l) = e; said.set(format!("wl {w:.0} {l:.0}").into()) })'
+checks = ["press text:@^WW_PRESET_NAMES#1", "shows text:said:wl 1500 -600"]
+demo = '''
+<WindowLevelControl />
+<WindowLevelControl variant="inverse" size="large" />
+'''
+
+[[component]]
+number = "0883"
+name = "MeasurementTool"
+doc = "measuring on an image: two points set on a pad laid over it, which point the pad moves, the distance between them in millimetres, and a key to keep the measure."
+props = [
+  "src: SharedString # The image.",
+  "span: f64 # Millimetres across the full image.",
+  "variant: MeasurementToolVariant # Grid or scope pad.",
+  "size: Size # The pad's size.",
+]
+variants = ["Grid # A grid pad.", "Scope # A scope pad."]
+events = ["Keep(f64) millimetres # The measure was kept."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let which = signal(0u32);
+let a = signal((0.25f32, 0.25f32));
+let b = signal((0.75f32, 0.75f32));
+let mm = move || { let (p, q) = (a.get(), b.get()); (((p.0 - q.0).powi(2) + (p.1 - q.1).powi(2)).sqrt() as f64) * props.span.get() };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  image().src(props.src).alt(copy::MT_IMAGE).fallback(copy::MT_NO_IMAGE).ratio(1.0).variant(ImageVariant::Frame)
+  segmented_control().label(copy::MT_POINT).items(split(copy::MT_POINTS)).value(Prop::bind(move || which.get())).on_change(move |i: &u32| which.set(*i)).size(Size::Small)
+  xy_pad().label(copy::MT_PAD).labels(split(copy::MT_PAD_WORDS)).size(props.size)
+    .value(Prop::bind(move || { let p = if which.get() == 0 { a.get() } else { b.get() }; vec![p.0, p.1] }))
+    .variant(Prop::bind(move || match props.variant.get() { MeasurementToolVariant::Grid => XYPadVariant::Grid, MeasurementToolVariant::Scope => XYPadVariant::Scope }))
+    .on_change(move |e: &XYPadEvent| { let XYPadEvent::Change(x, y) = e; if which.get() == 0 { a.set((*x, *y)) } else { b.set((*x, *y)) } })
+  stack().variant(StackVariant::Row)
+    number_display().label(copy::MT_DISTANCE).value(Prop::bind(mm)).decimals(1).unit(copy::MT_MM).size(Size::Large)
+    button().label(copy::MT_KEEP).variant(ButtonVariant::Primary).on_press(move || cx.emit(MeasurementToolEvent::Keep(mm())))
+'''
+probe = 'measurement_tool().span(100.0).on_keep(move |d: &f64| { said.set(format!("keep {d:.1}").into()) })'
+checks = ["press text:@^MT_KEEP", "shows text:said:keep 70.7"]
+demo = '''
+<MeasurementTool src={sample.photos[2]} span={240} />
+<MeasurementTool src={sample.photos[3]} span={120} variant="scope" size="large" />
+'''
+
+[[component]]
+number = "0884"
+name = "ImagingReportEditor"
+doc = "writing an imaging report: a template picked to start from, the report in Markdown with a preview, normal findings dropped in from chips, and a key to finalise."
+props = [
+  "templates: Vec<SharedString> # The templates' names.",
+  "bodies: Vec<SharedString> # Each template's text.",
+  "phrases: Vec<SharedString> # Normal-finding phrases to drop in.",
+  "variant: ImagingReportEditorVariant # Split panes or tabs.",
+  "size: Size # The pane height.",
+]
+variants = ["Split # Split panes.", "Tabs # Tabs."]
+events = ["Finalise(String) report # The report was finalised."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let tpl = signal(0u32);
+let text = signal(String::new());
+effect(move || text.set(props.bodies.with(|b| b.get(tpl.get() as usize).map(|x| x.to_string()).unwrap_or_default())));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_nav().label(copy::IE_TEMPLATE).items(props.templates).current(Prop::bind(move || tpl.get())).size(Size::Small).on_change(move |i: &u32| tpl.set(*i))
+  markdown_editor().label(copy::IE_REPORT).value(Prop::bind(move || SharedString::from(text.get()))).labels(split(copy::IE_WORDS)).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { ImagingReportEditorVariant::Split => MarkdownEditorVariant::Split, ImagingReportEditorVariant::Tabs => MarkdownEditorVariant::Tabs }))
+    .on_change(move |v: &String| text.set(v.clone()))
+  button_group().label(copy::IE_PHRASES).items(props.phrases).size(Size::Small)
+    .on_press(move |i: &u32| { let p = props.phrases.with(|p| p.get(*i as usize).map(|x| x.to_string()).unwrap_or_default()); text.update(|t| { if !t.is_empty() { t.push('\n') } t.push_str(&p) }) })
+  button().label(copy::IE_FINALISE).variant(ButtonVariant::Primary).disabled(Prop::bind(move || text.with(|t| t.trim().is_empty()))).on_press(move || cx.emit(ImagingReportEditorEvent::Finalise(text.get())))
+'''
+probe = 'imaging_report_editor().templates(vec!["Chest".into()]).bodies(vec!["FINDINGS:".into()]).phrases(vec!["No pneumothorax.".into()]).on_finalise(move |t: &String| { said.set(format!("final {}", t.len()).into()) })'
+checks = ["press text:NO PNEUMOTHORAX.", "press text:@^IE_FINALISE", "shows text:said:final 26"]
+demo = '''
+<ImagingReportEditor templates={sample.report_templates} bodies={sample.report_bodies} phrases={sample.report_phrases} />
+<ImagingReportEditor templates={sample.report_templates} bodies={sample.report_bodies} phrases={sample.report_phrases} variant="tabs" size="small" />
+'''
+
+[[component]]
+number = "0885"
+name = "StudyWorklist"
+doc = "a radiologist's worklist: studies by time, patient, modality, study and status, narrowed by modality chips, with how many are still unread."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each study: time, patient, modality, study, status.",
+  "modalities: Vec<SharedString> # The modality chips.",
+  "unread: u32 # Studies not yet read.",
+  "variant: StudyWorklistVariant # Outline or ledger rows.",
+]
+variants = ["Outline # Outlined rows.", "Ledger # Ledger rows."]
+events = ["Open(u32) study # A study was opened, by index in the full list."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let chips = signal(Vec::<String>::new());
+let keep = move || props.rows.with(|r| (0..r.len()).filter(|i| chips.with(|c| c.is_empty() || r[*i].get(2).map(|m| c.iter().any(|x| x == m.as_ref())).unwrap_or(false))).collect::<Vec<_>>());
+let left = move || SharedString::from(copy::SW_UNREAD.replace("{n}", &props.unread.get().to_string()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  badge().label(Prop::bind(left)).announce(Prop::bind(left)).variant(BadgeVariant::Live)
+  chip_select().label(copy::SW_MODALITY).items(props.modalities).value(Prop::bind(move || chips.with(|c| c.iter().map(|x| SharedString::from(x.clone())).collect::<Vec<_>>()))).on_change(move |v: &Vec<String>| chips.set(v.clone())).size(Size::Small)
+  data_table().label(copy::SW_LABEL).columns(split(copy::SW_COLUMNS)).empty(copy::SW_EMPTY)
+    .rows(Prop::bind(move || { let k = keep(); props.rows.with(|r| k.iter().map(|i| r[*i].clone()).collect::<Vec<_>>()) }))
+    .variant(Prop::bind(move || match props.variant.get() { StudyWorklistVariant::Outline => DataTableVariant::Outline, StudyWorklistVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(StudyWorklistEvent::Open(*at as u32)) } })
+'''
+probe = 'study_worklist().rows(vec![vec!["08:10".into(), "Lie, I.".into(), "CT".into(), "Chest".into(), "Unread".into()], vec!["08:20".into(), "Berg, O.".into(), "MR".into(), "Knee".into(), "Unread".into()]]).modalities(vec!["CT".into(), "MR".into()])'
+checks = ["shows text:Knee", "press text:CT >> nth=0", "hides text:Knee"]
+demo = '''
+<StudyWorklist rows={sample.studies} modalities={sample.modalities} unread={4} />
+<StudyWorklist rows={sample.studies} modalities={sample.modalities} unread={0} variant="ledger" />
+'''
+
+[[component]]
+number = "0886"
+name = "PathologySlideViewer"
+doc = "a pathology slide under two stains: a divider wiped across to compare the stains, the magnification picked from five to forty times, and the case and stain named."
+props = [
+  "case: SharedString # The case and block.",
+  "before: SharedString # The slide in the first stain.",
+  "after: SharedString # The slide in the second stain.",
+  "variant: PathologySlideViewerVariant # Wipe or fade.",
+]
+variants = ["Wipe # A wipe.", "Fade # A fade."]
+events = ["Zoom(u32) magnification # The magnification changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let zoom = signal(1u32);
+'''
+tree = '''
+panel().title(props.case).meta(Prop::bind(move || split(copy::PV_ZOOMS)[zoom.get() as usize].clone())).variant(PanelVariant::Ink)
+  image_compare().before(props.before).after(props.after).labels(split(copy::PV_STAINS)).value(0.5).ratio(1.33)
+    .variant(Prop::bind(move || match props.variant.get() { PathologySlideViewerVariant::Wipe => ImageCompareVariant::Wipe, PathologySlideViewerVariant::Fade => ImageCompareVariant::Fade }))
+  segmented_control().label(copy::PV_ZOOM).items(split(copy::PV_ZOOMS)).value(Prop::bind(move || zoom.get())).on_change(move |i: &u32| { zoom.set(*i); cx.emit(PathologySlideViewerEvent::Zoom(*i)) })
+'''
+probe = 'pathology_slide_viewer().case("S26-0412 A1").before("asset:/gallery/assets/take1.png").after("asset:/gallery/assets/take2.png").on_zoom(move |i: &u32| { said.set(format!("zoom {i}").into()) })'
+checks = ["press text:@^PV_ZOOMS#3", "shows text:said:zoom 3"]
+demo = '''
+<PathologySlideViewer case={sample.path_case} before={sample.photos[1]} after={sample.photos[2]} />
+<PathologySlideViewer case={sample.path_case} before={sample.photos[1]} after={sample.photos[2]} variant="fade" />
+'''
+
+[[component]]
+number = "0887"
+name = "EcgStrip"
+doc = "an ECG on a scope: the trace sweeping at the heart rate, the rate large on segments, the PR, QRS and QT intervals, and the lead picked."
+props = [
+  "beat: Vec<f32> # One heartbeat, -1 to 1.",
+  "rate: f32 # Beats per minute.",
+  "intervals: Vec<SharedString> # PR, QRS and QT, with units.",
+  "leads: Vec<SharedString> # The leads.",
+  "variant: EcgStripVariant # Inverse or outline scope.",
+  "size: Size # The grid cell.",
+]
+variants = ["Inverse # An inverse scope.", "Outline # An outline scope."]
+events = ["Lead(u32) lead # Another lead was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    segment_display().label(copy::EG_RATE).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.rate.get())))).unit(copy::EG_BPM).places(3).variant(SegmentDisplayVariant::Led)
+    kpi_strip().label(copy::EG_INTERVALS).items(split(copy::EG_INTERVAL_NAMES)).values(props.intervals)
+  oscilloscope().samples(props.beat).rate(Prop::bind(move || props.rate.get() / 60.0)).label(copy::EG_TRACE).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { EcgStripVariant::Inverse => OscilloscopeVariant::Inverse, EcgStripVariant::Outline => OscilloscopeVariant::Outline }))
+  segmented_nav().label(copy::EG_LEAD).items(props.leads).current(1).size(Size::Small).on_change(move |i: &u32| cx.emit(EcgStripEvent::Lead(*i)))
+'''
+probe = 'ecg_strip().beat(vec![0.0, 0.1, -0.2, 1.0, -0.4, 0.0, 0.3, 0.0]).rate(72.0).intervals(vec!["160 ms".into()]).leads(vec!["I".into(), "II".into()])'
+checks = ["shows text:160 MS"]
+demo = '''
+<EcgStrip beat={sample.ecg_beat} rate={72} intervals={sample.ecg_intervals} leads={sample.leads} />
+<EcgStrip beat={sample.ecg_beat} rate={118} intervals={sample.ecg_intervals} leads={sample.leads} variant="outline" size="small" />
+'''
+
+[[component]]
+number = "0888"
+name = "AudiogramChart"
+doc = "a hearing test: each ear's threshold in decibels across the test frequencies as lines, each ear's average loss, and the hearing band that average falls in."
+props = [
+  "frequencies: Vec<SharedString> # The test frequencies.",
+  "right: Vec<f64> # The right ear's thresholds in dB HL.",
+  "left: Vec<f64> # The left ear's thresholds in dB HL.",
+  "variant: AudiogramChartVariant # Lines or areas.",
+]
+variants = ["Line # Lines.", "Area # Areas."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let mean = |v: &Vec<f64>| if v.is_empty() { 0.0 } else { v.iter().sum::<f64>() / v.len() as f64 };
+let band = move |db: f64| split(copy::AU_BANDS)[if db <= 25.0 { 0 } else if db <= 40.0 { 1 } else if db <= 70.0 { 2 } else { 3 }].clone();
+'''
+tree = '''
+panel().title(copy::AU_TITLE).variant(PanelVariant::Ruled)
+  kpi_strip().label(copy::AU_AVERAGES).items(split(copy::AU_EARS))
+    .values(Prop::bind(move || { let (r, l) = (props.right.with(mean), props.left.with(mean)); vec![SharedString::from(format!("{r:.0} dB · {}", band(r))), SharedString::from(format!("{l:.0} dB · {}", band(l)))] }))
+  line_chart().label(copy::AU_CHART).series(split(copy::AU_EARS)).ticks(props.frequencies).unit(copy::AU_DB)
+    .values(Prop::bind(move || vec![props.right.get(), props.left.get()]))
+    .variant(Prop::bind(move || match props.variant.get() { AudiogramChartVariant::Line => LineChartVariant::Line, AudiogramChartVariant::Area => LineChartVariant::Area }))
+'''
+probe = 'audiogram_chart().frequencies(vec!["500".into(), "1k".into()]).right(vec![10.0, 20.0]).left(vec![30.0, 50.0])'
+checks = ["shows text:/^15 DB/"]
+demo = '''
+<AudiogramChart frequencies={sample.frequencies} right={sample.right_ear} left={sample.left_ear} />
+<AudiogramChart frequencies={sample.frequencies} right={sample.right_ear} left={sample.left_ear} variant="area" />
+'''
+
+[[component]]
+number = "0889"
+name = "VisualAcuityChart"
+doc = "an eye chart test: the chart's lines on a display, the eye under test, each line marked read or missed to move down, and the acuity of the last line read."
+props = [
+  "lines: Vec<SharedString> # The chart lines, largest first.",
+  "scores: Vec<SharedString> # The acuity each line stands for.",
+  "variant: VisualAcuityChartVariant # Backlit or reflective display.",
+  "size: Size # The character cell.",
+]
+variants = ["Backlit # A backlit display.", "Reflective # A reflective display."]
+events = ["Result(u32, String) eye, acuity # A result was set for an eye."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let eye = signal(0u32);
+let at = signal(0usize);
+let best = signal(None::<usize>);
+let score = move || best.get().and_then(|i| props.scores.with(|s| s.get(i).map(|x| x.to_string()))).unwrap_or_default();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::VA_EYE).items(split(copy::VA_EYES)).value(Prop::bind(move || eye.get())).on_change(move |i: &u32| { eye.set(*i); at.set(0); best.set(None) })
+  lcd_readout().label(copy::VA_CHART).lines(Prop::bind(move || props.lines.with(|l| l.iter().skip(at.get()).take(2).cloned().collect::<Vec<_>>()))).labels(split(copy::VA_LIGHT)).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { VisualAcuityChartVariant::Backlit => LcdReadoutVariant::Backlit, VisualAcuityChartVariant::Reflective => LcdReadoutVariant::Reflective }))
+  button_group().label(copy::VA_MARK).items(split(copy::VA_MARKS)).variant(ButtonGroupVariant::Primary)
+    .on_press(move |i: &u32| { if *i == 0 { best.set(Some(at.get())); if at.get() + 1 < props.lines.with(|l| l.len()) { at.set(at.get() + 1) } } cx.emit(VisualAcuityChartEvent::Result(eye.get(), score())) })
+  mono_readout().label(copy::VA_ACUITY).value(Prop::bind(move || SharedString::from(score()))).variant(MonoReadoutVariant::Frame)
+'''
+probe = 'visual_acuity_chart().lines(vec!["E".into(), "F P".into(), "T O Z".into()]).scores(vec!["20/200".into(), "20/100".into(), "20/70".into()]).on_result(move |e: &VisualAcuityChartEvent| { let VisualAcuityChartEvent::Result(_, s) = e; said.set(format!("acuity {s}").into()) })'
+checks = ["press text:@^VA_MARKS#0", "press text:@^VA_MARKS#0", "shows text:said:acuity 20/100"]
+demo = '''
+<VisualAcuityChart lines={sample.chart_lines} scores={sample.acuity} />
+<VisualAcuityChart lines={sample.chart_lines} scores={sample.acuity} variant="reflective" size="large" />
+'''
+
+[[component]]
+number = "0890"
+name = "GenomicVariantTable"
+doc = "the variants found in a genetic test: gene, change, zygosity and classification in rows, found by gene, narrowed by class from pathogenic to benign."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each variant: gene, change, zygosity, class.",
+  "variant: GenomicVariantTableVariant # Striped or ledger rows.",
+]
+variants = ["Striped # Striped rows.", "Ledger # Ledger rows."]
+events = ["Open(u32) variant # A variant was opened, by index in the full list."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let gene = signal(String::new());
+let classes = signal(Vec::<String>::new());
+let keep = move || props.rows.with(|r| (0..r.len()).filter(|i| {
+    let g = gene.with(|g| g.trim().to_lowercase());
+    (g.is_empty() || r[*i].first().map(|x| x.to_lowercase().contains(&g)).unwrap_or(false)) && classes.with(|c| c.is_empty() || r[*i].get(3).map(|k| c.iter().any(|x| x == k.as_ref())).unwrap_or(false))
+}).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::GV_GENE).placeholder(copy::GV_PLACEHOLDER).clear(copy::GV_CLEAR).size(Size::Small).on_change(move |v: &String| gene.set(v.clone())).on_clear(move || gene.set(String::new()))
+  chip_select().label(copy::GV_CLASS).items(split(copy::GV_CLASSES)).value(Prop::bind(move || classes.with(|c| c.iter().map(|x| SharedString::from(x.clone())).collect::<Vec<_>>()))).on_change(move |v: &Vec<String>| classes.set(v.clone())).variant(ChipSelectVariant::Accent)
+  data_table().label(copy::GV_LABEL).columns(split(copy::GV_COLUMNS)).empty(copy::GV_EMPTY)
+    .rows(Prop::bind(move || { let k = keep(); props.rows.with(|r| k.iter().map(|i| r[*i].clone()).collect::<Vec<_>>()) }))
+    .variant(Prop::bind(move || match props.variant.get() { GenomicVariantTableVariant::Striped => DataTableVariant::Striped, GenomicVariantTableVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(GenomicVariantTableEvent::Open(*at as u32)) } })
+'''
+probe = 'genomic_variant_table().rows(vec![vec!["BRCA2".into(), "c.5946delT".into(), "Het".into(), "Pathogenic".into()]])'
+checks = ["shows text:c.5946delT"]
+demo = '''
+<GenomicVariantTable rows={sample.variants} />
+<GenomicVariantTable rows={sample.variants} variant="ledger" />
+'''
+
+[[component]]
+number = "0891"
+name = "SampleTracking"
+doc = "where a sample is: its accession, the stage from collected to resulted, and each scan on a rail with time and place."
+props = [
+  "accession: SharedString # The accession number.",
+  "stage: u32 # 0 collected, 1 received, 2 processing, 3 resulted.",
+  "scans: Vec<SharedString> # Each scan, oldest first.",
+  "times: Vec<SharedString> # Each scan's time.",
+  "places: Vec<SharedString> # Each scan's place.",
+  "variant: SampleTrackingVariant # Stop or numbered steps.",
+]
+variants = ["Stops # Stops.", "Numbered # Numbered steps."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(props.accession).variant(PanelVariant::Ruled)
+  step_indicator().items(split(copy::ST_STAGES)).value(props.stage).step_label(copy::ST_STEP).complete(copy::ST_DONE).current(copy::ST_NOW).upcoming(copy::ST_NEXT)
+    .variant(Prop::bind(move || match props.variant.get() { SampleTrackingVariant::Stops => StepIndicatorVariant::Stops, SampleTrackingVariant::Numbered => StepIndicatorVariant::Numbered }))
+  timeline().label(copy::ST_SCANS).events(props.scans).times(props.times).details(props.places).now(copy::ST_LATEST).current(Prop::bind(move || props.scans.with(|s| s.len().saturating_sub(1) as u32))).variant(TimelineVariant::Ledger)
+'''
+probe = 'sample_tracking().accession("ACC-7731042").stage(1).scans(vec!["Collected".into(), "Received at lab".into()]).times(vec!["08:02".into(), "08:40".into()])'
+checks = ["shows text:RECEIVED AT LAB"]
+demo = '''
+<SampleTracking accession="ACC-7731042" stage={2} scans={sample.sample_scans} times={sample.sample_times} places={sample.sample_places} />
+<SampleTracking accession="ACC-7731043" stage={3} scans={sample.sample_scans} times={sample.sample_times} places={sample.sample_places} variant="numbered" />
+'''
+
+[[component]]
+number = "0892"
+name = "QcLeveyJennings"
+doc = "a lab quality control chart: each control run against the mean and the one, two and three standard deviation lines, the mean, deviation and spread, and a warning lamp when a run falls outside three."
+props = [
+  "runs: Vec<SharedString> # The run labels.",
+  "values: Vec<f64> # Each run's control value.",
+  "mean: f64 # The target mean.",
+  "sd: f64 # The standard deviation.",
+  "unit: SharedString # The unit.",
+  "variant: QcLeveyJenningsVariant # Lines or areas.",
+]
+variants = ["Line # Lines.", "Area # Areas."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let out = move || props.values.with(|v| v.iter().filter(|x| (**x - props.mean.get()).abs() > 3.0 * props.sd.get()).count());
+let flat = move |k: f64| props.values.with(|v| vec![props.mean.get() + k * props.sd.get(); v.len()]);
+'''
+tree = '''
+panel().title(copy::QC_TITLE).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Row)
+    kpi_strip().label(copy::QC_STATS).items(split(copy::QC_STAT_NAMES))
+      .values(Prop::bind(move || { let (m, s) = (props.mean.get(), props.sd.get()); vec![SharedString::from(format!("{m:.2}")), SharedString::from(format!("{s:.2}")), SharedString::from(format!("{:.1}%", if m != 0.0 { s / m * 100.0 } else { 0.0 }))] }))
+    led_indicator().label(copy::QC_RULE).lit(Prop::bind(move || out() > 0)).on(copy::QC_BROKEN).off(copy::QC_OK).variant(LedIndicatorVariant::Signal)
+  line_chart().label(copy::QC_CHART).series(split(copy::QC_SERIES)).ticks(props.runs).unit(props.unit)
+    .values(Prop::bind(move || vec![props.values.get(), flat(0.0), flat(2.0), flat(-2.0), flat(3.0), flat(-3.0)]))
+    .variant(Prop::bind(move || match props.variant.get() { QcLeveyJenningsVariant::Line => LineChartVariant::Line, QcLeveyJenningsVariant::Area => LineChartVariant::Area }))
+'''
+probe = 'qc_levey_jennings().runs(vec!["1".into(), "2".into()]).values(vec![5.0, 6.2]).mean(5.0).sd(0.3).unit("mmol/L")'
+checks = ["shows label:@QC_RULE @QC_BROKEN"]
+demo = '''
+<QcLeveyJennings runs={sample.qc_runs} values={sample.qc_values} mean={5.0} sd={0.15} unit="mmol/L" />
+<QcLeveyJennings runs={sample.qc_runs} values={sample.qc_values} mean={5.0} sd={0.3} unit="mmol/L" variant="area" />
+'''

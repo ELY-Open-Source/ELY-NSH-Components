@@ -1,0 +1,645 @@
+# 医疗健康 · 穿戴与远程监测 0912–0930
+
+[[component]]
+number = "0912"
+name = "HeartRateCard"
+doc = "heart rate from a wearable: the beats per minute now against resting with its recent trace, and the minutes spent in each heart rate zone today."
+props = [
+  "bpm: f64 # Beats per minute now.",
+  "resting: f64 # Resting beats per minute.",
+  "recent: Vec<f64> # Recent readings, oldest first.",
+  "zones: Vec<f64> # Minutes today in each of the five zones.",
+  "variant: HeartRateCardVariant # Plate or ink card.",
+]
+variants = ["Plate # A plate card.", "Ink # An ink card."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stat_card().label(copy::HR_NOW).up(copy::HR_UP).down(copy::HR_DOWN).period(copy::HR_PERIOD)
+    .value(Prop::bind(move || SharedString::from(format!("{:.0} {}", props.bpm.get(), copy::HR_BPM))))
+    .delta(Prop::bind(move || SharedString::from(format!("{:+.0}", props.bpm.get() - props.resting.get()))))
+    .trend(Prop::bind(move || props.recent.with(|r| r.iter().map(|x| *x as f32).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { HeartRateCardVariant::Plate => StatCardVariant::Plate, HeartRateCardVariant::Ink => StatCardVariant::Ink }))
+  bar_chart().label(copy::HR_ZONES).series(vec![SharedString::from(copy::HR_MINUTES)]).categories(split(copy::HR_ZONE_NAMES)).values(Prop::bind(move || vec![props.zones.get()])).unit(copy::HR_MIN).variant(BarChartVariant::Histogram)
+'''
+probe = 'heart_rate_card().bpm(72.0).resting(60.0).recent(vec![64.0, 70.0, 72.0])'
+checks = ["shows text:+12"]
+demo = '''
+<HeartRateCard bpm={78} resting={58} recent={sample.hr_recent} zones={sample.hr_zones} />
+<HeartRateCard bpm={54} resting={58} recent={sample.hr_recent} zones={sample.hr_zones} variant="ink" />
+'''
+
+[[component]]
+number = "0913"
+name = "StepRing"
+doc = "today's steps: a ring filling toward the goal, the count in digit cells, and distance, active minutes and floors on a strip."
+props = [
+  "steps: u32 # Steps today.",
+  "goal: u32 # The daily goal.",
+  "values: Vec<SharedString> # Distance, active minutes, floors.",
+  "variant: StepRingVariant # Ticks or segments.",
+  "size: Size # The ring's size.",
+]
+variants = ["Ticks # A ticked ring.", "Segments # A segmented ring."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let share = move || if props.goal.get() == 0 { 0.0 } else { (props.steps.get() as f64 / props.goal.get() as f64 * 100.0).min(100.0) };
+'''
+tree = '''
+panel().title(copy::SK_TITLE).meta(Prop::bind(move || SharedString::from(copy::SK_GOAL_OF.replace("{n}", &props.goal.get().to_string())))).variant(PanelVariant::Inset)
+  stack().variant(StackVariant::Row)
+    progress_ring().label(copy::SK_RING).value(Prop::bind(share)).format(copy::SK_PERCENT).size(props.size)
+      .variant(Prop::bind(move || match props.variant.get() { StepRingVariant::Ticks => ProgressRingVariant::Ticks, StepRingVariant::Segments => ProgressRingVariant::Segments }))
+    counter().label(copy::SK_STEPS).value(props.steps).places(5).variant(CounterVariant::Cells)
+  kpi_strip().label(copy::SK_MORE).items(split(copy::SK_FIELDS)).values(props.values)
+'''
+probe = 'step_ring().steps(5000).goal(10000).values(vec!["3.6 KM".into()])'
+checks = ["shows text:3.6 KM"]
+demo = '''
+<StepRing steps={7412} goal={10000} values={sample.step_values} />
+<StepRing steps={10230} goal={10000} values={sample.step_values} variant="segments" size="large" />
+'''
+
+[[component]]
+number = "0914"
+name = "SleepStagesChart"
+doc = "sleep by stage: each night's minutes awake, in REM, light and deep sleep as bars, and last night's split as a donut with the total."
+props = [
+  "night: SharedString # Last night's date.",
+  "nights: Vec<SharedString> # The nights.",
+  "stages: Vec<Vec<f64>> # Minutes per night for awake, REM, light, deep.",
+  "variant: SleepStagesChartVariant # Stacked or side-by-side bars.",
+]
+variants = ["Stacked # Stacked bars.", "Grouped # Side-by-side bars."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(props.night).variant(PanelVariant::Ruled)
+  pie_chart().label(copy::SS_LAST).slices(split(copy::SS_STAGES)).unit(copy::SS_MIN).total(copy::SS_TOTAL).variant(PieChartVariant::Donut)
+    .values(Prop::bind(move || props.stages.with(|s| s.iter().map(|x| x.last().copied().unwrap_or(0.0)).collect::<Vec<_>>())))
+  bar_chart().label(copy::SS_NIGHTS).series(split(copy::SS_STAGES)).categories(props.nights).values(props.stages).unit(copy::SS_MIN)
+    .variant(Prop::bind(move || match props.variant.get() { SleepStagesChartVariant::Stacked => BarChartVariant::Stacked, SleepStagesChartVariant::Grouped => BarChartVariant::Grouped }))
+'''
+probe = 'sleep_stages_chart().night("TUE 9 DEC").nights(vec!["TUE".into()]).stages(vec![vec![30.0], vec![90.0], vec![200.0], vec![60.0]])'
+checks = ["shows text:TUE 9 DEC"]
+demo = '''
+<SleepStagesChart night={sample.sleep_night} nights={sample.week_days} stages={sample.sleep_stages} />
+<SleepStagesChart night={sample.sleep_night} nights={sample.week_days} stages={sample.sleep_stages} variant="grouped" />
+'''
+
+[[component]]
+number = "0915"
+name = "BloodPressureLog"
+doc = "blood pressure readings: systolic and diastolic over time as lines, a new reading entered and added, and each reading in a table with its class from normal to stage 2."
+props = [
+  "times: Vec<SharedString> # When each reading was taken.",
+  "systolic: Vec<f64> # Systolic, mmHg.",
+  "diastolic: Vec<f64> # Diastolic, mmHg.",
+  "variant: BloodPressureLogVariant # Ledger or striped rows.",
+]
+variants = ["Ledger # Ledger rows.", "Striped # Striped rows."]
+events = ["Add(f64, f64) systolic, diastolic # A reading was added."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let log = signal(Vec::<(SharedString, f64, f64)>::new());
+effect(move || log.set(props.times.with(|t| t.iter().enumerate().map(|(i, x)| (x.clone(), props.systolic.with(|s| s.get(i).copied().unwrap_or(0.0)), props.diastolic.with(|d| d.get(i).copied().unwrap_or(0.0)))).collect())));
+let sys = signal(120.0f64);
+let dia = signal(80.0f64);
+let class = |s: f64, d: f64| if s >= 140.0 || d >= 90.0 { 3 } else if s >= 130.0 || d >= 80.0 { 2 } else if s >= 120.0 { 1 } else { 0 };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  line_chart().label(copy::BP_CHART).series(split(copy::BP_SERIES)).unit(copy::BP_MMHG).variant(LineChartVariant::Line)
+    .ticks(Prop::bind(move || log.with(|l| l.iter().map(|x| x.0.clone()).collect::<Vec<_>>())))
+    .values(Prop::bind(move || log.with(|l| vec![l.iter().map(|x| x.1).collect::<Vec<_>>(), l.iter().map(|x| x.2).collect::<Vec<_>>()])))
+  stack().variant(StackVariant::Row)
+    number_field().label(copy::BP_SYS).value(Prop::bind(move || sys.get())).range(NumberRange::new(60.0, 260.0, 1.0)).variant(NumberFieldVariant::Stepper).on_change(move |x: &f64| sys.set(*x))
+    number_field().label(copy::BP_DIA).value(Prop::bind(move || dia.get())).range(NumberRange::new(30.0, 160.0, 1.0)).variant(NumberFieldVariant::Stepper).on_change(move |x: &f64| dia.set(*x))
+    button().label(copy::BP_ADD).variant(ButtonVariant::Primary).on_press(move || { log.update(|l| l.push((SharedString::from(copy::BP_NOW), sys.get(), dia.get()))); cx.emit(BloodPressureLogEvent::Add(sys.get(), dia.get())) })
+  data_table().label(copy::BP_TABLE).columns(split(copy::BP_COLUMNS)).empty(copy::BP_EMPTY)
+    .rows(Prop::bind(move || { let words = split(copy::BP_CLASSES); log.with(|l| l.iter().rev().map(|x| vec![x.0.clone(), SharedString::from(format!("{:.0}/{:.0}", x.1, x.2)), words[class(x.1, x.2)].clone()]).collect::<Vec<_>>()) }))
+    .variant(Prop::bind(move || match props.variant.get() { BloodPressureLogVariant::Ledger => DataTableVariant::Ledger, BloodPressureLogVariant::Striped => DataTableVariant::Striped }))
+'''
+probe = 'blood_pressure_log().times(vec!["08:00".into()]).systolic(vec![118.0]).diastolic(vec![76.0]).on_add(move |e: &BloodPressureLogEvent| { let BloodPressureLogEvent::Add(s, d) = e; said.set(format!("add {s} {d}").into()) })'
+checks = ["shows text:118/76", "press text:@^BP_ADD", "shows text:said:add 120 80", "shows text:120/80"]
+demo = '''
+<BloodPressureLog times={sample.bp_times} systolic={sample.bp_systolic} diastolic={sample.bp_diastolic} />
+<BloodPressureLog times={sample.bp_times} systolic={sample.bp_systolic} diastolic={sample.bp_diastolic} variant="striped" />
+'''
+
+[[component]]
+number = "0916"
+name = "GlucoseTrend"
+doc = "blood glucose from a sensor: the latest reading on an LCD with a lamp lit while it is in range, the day's readings against the target band, and the share of time in range."
+props = [
+  "times: Vec<SharedString> # The reading times.",
+  "values: Vec<f64> # Glucose, mmol/L.",
+  "low: f64 # The bottom of the target band.",
+  "high: f64 # The top of the target band.",
+  "variant: GlucoseTrendVariant # Lines or areas.",
+]
+variants = ["Line # Lines.", "Area # Areas."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let last = move || props.values.with(|v| v.last().copied().unwrap_or(0.0));
+let inside = move |x: f64| x >= props.low.get() && x <= props.high.get();
+let tir = move || props.values.with(|v| if v.is_empty() { 0.0 } else { v.iter().filter(|x| inside(**x)).count() as f64 / v.len() as f64 * 100.0 });
+'''
+tree = '''
+panel().title(copy::GL_TITLE).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Row)
+    segment_display().label(copy::GL_LATEST).value(Prop::bind(move || SharedString::from(format!("{:.1}", last())))).unit(copy::GL_UNIT).places(4).variant(SegmentDisplayVariant::Lcd)
+    led_indicator().label(copy::GL_IN_RANGE).lit(Prop::bind(move || inside(last()))).on(copy::GL_YES).off(copy::GL_NO).variant(LedIndicatorVariant::Signal)
+  line_chart().label(copy::GL_CHART).series(split(copy::GL_SERIES)).ticks(props.times).unit(copy::GL_UNIT)
+    .values(Prop::bind(move || { let n = props.values.with(|v| v.len()); vec![props.values.get(), vec![props.low.get(); n], vec![props.high.get(); n]] }))
+    .variant(Prop::bind(move || match props.variant.get() { GlucoseTrendVariant::Line => LineChartVariant::Line, GlucoseTrendVariant::Area => LineChartVariant::Area }))
+  progress_bar().label(copy::GL_TIR).value(Prop::bind(tir)).format(copy::GL_PERCENT).variant(ProgressBarVariant::Cells)
+'''
+probe = 'glucose_trend().times(vec!["08:00".into(), "12:00".into()]).values(vec![5.4, 11.2]).low(3.9).high(10.0)'
+checks = ["shows label:@GL_IN_RANGE @GL_NO"]
+demo = '''
+<GlucoseTrend times={sample.glucose_times} values={sample.glucose} low={3.9} high={10} />
+<GlucoseTrend times={sample.glucose_times} values={sample.glucose} low={3.9} high={7.8} variant="area" />
+'''
+
+[[component]]
+number = "0917"
+name = "WeightTrend"
+doc = "body weight over weeks: the latest weight and the change since the first week, the trend against the goal, and today's weight logged."
+props = [
+  "weeks: Vec<SharedString> # The weeks.",
+  "weights: Vec<f64> # Weight each week, kg.",
+  "goal: f64 # The goal weight, kg.",
+  "variant: WeightTrendVariant # Lines or areas.",
+]
+variants = ["Line # Lines.", "Area # Areas."]
+events = ["Log(f64) kilograms # A weight was logged."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let last = move || props.weights.with(|w| w.last().copied().unwrap_or(0.0));
+let today = signal(0.0f64);
+effect(move || today.set(last()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    number_display().label(copy::WG_NOW).value(Prop::bind(last)).decimals(1).unit(copy::WG_KG).size(Size::Large)
+    number_display().label(copy::WG_CHANGE).value(Prop::bind(move || last() - props.weights.with(|w| w.first().copied().unwrap_or(0.0)))).decimals(1).unit(copy::WG_KG).variant(NumberDisplayVariant::Delta)
+  line_chart().label(copy::WG_CHART).series(split(copy::WG_SERIES)).ticks(props.weeks).unit(copy::WG_KG)
+    .values(Prop::bind(move || { let n = props.weights.with(|w| w.len()); vec![props.weights.get(), vec![props.goal.get(); n]] }))
+    .variant(Prop::bind(move || match props.variant.get() { WeightTrendVariant::Line => LineChartVariant::Line, WeightTrendVariant::Area => LineChartVariant::Area }))
+  stack().variant(StackVariant::Row)
+    number_field().label(copy::WG_TODAY).value(Prop::bind(move || today.get())).range(NumberRange::new(20.0, 300.0, 0.1)).units(vec![SharedString::from(copy::WG_KG)]).variant(NumberFieldVariant::Unit).on_change(move |x: &f64| today.set(*x))
+    button().label(copy::WG_LOG).variant(ButtonVariant::Primary).on_press(move || cx.emit(WeightTrendEvent::Log(today.get())))
+'''
+probe = 'weight_trend().weeks(vec!["W1".into(), "W2".into()]).weights(vec![84.0, 82.4]).goal(78.0).on_log(move |w: &f64| said.set(format!("log {w}").into()))'
+checks = ["shows label:@WG_NOW 82.4 @WG_KG", "press text:@^WG_LOG", "shows text:said:log 82.4"]
+demo = '''
+<WeightTrend weeks={sample.weight_weeks} weights={sample.weights} goal={78} />
+<WeightTrend weeks={sample.weight_weeks} weights={sample.weights} goal={78} variant="area" />
+'''
+
+[[component]]
+number = "0918"
+name = "SpO2Gauge"
+doc = "blood oxygen saturation on a dial with the pulse beside it, and a warning once it falls below the alarm level."
+props = [
+  "value: f64 # Saturation, percent.",
+  "pulse: f64 # Pulse, beats per minute.",
+  "alarm: f64 # The alarm level, percent.",
+  "variant: SpO2GaugeVariant # An arc or a meter.",
+  "size: Size # The dial's size.",
+]
+variants = ["Arc # An arc.", "Meter # A meter."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let warn = dynamic(move || if props.value.get() < props.alarm.get() { callout().title(copy::OX_LOW).body(copy::OX_LOW_BODY).variant(CalloutVariant::Warning).into_element() } else { stack().into_element() });
+'''
+tree = '''
+panel().title(copy::OX_TITLE).variant(PanelVariant::Inset)
+  stack().variant(StackVariant::Row)
+    gauge_chart().label(copy::OX_SPO2).value(props.value).max(100.0).unit(copy::OX_PERCENT).marks(split(copy::OX_MARKS)).size(props.size)
+      .variant(Prop::bind(move || match props.variant.get() { SpO2GaugeVariant::Arc => GaugeChartVariant::Arc, SpO2GaugeVariant::Meter => GaugeChartVariant::Meter }))
+    mono_readout().label(copy::OX_PULSE).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.pulse.get())))).unit(copy::OX_BPM).places(3).variant(MonoReadoutVariant::Lcd)
+  warn
+'''
+probe = 'sp_o2_gauge().value(88.0).pulse(96.0).alarm(90.0)'
+checks = ["shows text:@OX_LOW_BODY"]
+demo = '''
+<SpO2Gauge value={97} pulse={64} alarm={90} />
+<SpO2Gauge value={88} pulse={96} alarm={90} variant="meter" size="large" />
+'''
+
+[[component]]
+number = "0919"
+name = "TemperatureTrend"
+doc = "body temperature: the latest on a dial in Celsius or Fahrenheit, a fever lamp lit from 38 °C, and recent readings as a trace."
+props = [
+  "values: Vec<f64> # Readings in Celsius, oldest first.",
+  "variant: TemperatureTrendVariant # Panel or ink dial.",
+  "size: Size # The dial's size.",
+]
+variants = ["Panel # A panel dial.", "Ink # An ink dial."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let unit = signal(0u32);
+let conv = move |c: f64| if unit.get() == 1 { c * 9.0 / 5.0 + 32.0 } else { c };
+let last = move || props.values.with(|v| v.last().copied().unwrap_or(0.0));
+let word = move || split(copy::TM_UNITS)[unit.get().min(1) as usize].clone();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::TM_UNIT).items(split(copy::TM_UNITS)).value(Prop::bind(move || unit.get())).on_change(move |i: &u32| unit.set(*i)).size(Size::Small)
+  stack().variant(StackVariant::Row)
+    analog_gauge().label(copy::TM_LATEST).value(Prop::bind(move || conv(last()) as f32)).min(Prop::bind(move || conv(35.0) as f32)).max(Prop::bind(move || conv(42.0) as f32)).size(props.size)
+      .labels(Prop::bind(move || { let mut l = split(copy::TM_ENDS); l.insert(0, word()); l }))
+      .variant(Prop::bind(move || match props.variant.get() { TemperatureTrendVariant::Panel => AnalogGaugeVariant::Panel, TemperatureTrendVariant::Ink => AnalogGaugeVariant::Ink }))
+    led_indicator().label(copy::TM_FEVER).lit(Prop::bind(move || last() >= 38.0)).on(copy::TM_FEVER_ON).off(copy::TM_FEVER_OFF).variant(LedIndicatorVariant::Accent)
+  sparkline().label(copy::TM_RECENT).values(Prop::bind(move || props.values.with(|v| v.iter().map(|x| conv(*x)).collect::<Vec<_>>()))).unit(Prop::bind(word)).variant(SparklineVariant::Line).size(Size::Large)
+'''
+probe = 'temperature_trend().values(vec![37.2, 38.4])'
+checks = ["shows label:@TM_FEVER @TM_FEVER_ON"]
+demo = '''
+<TemperatureTrend values={sample.temperatures} />
+<TemperatureTrend values={sample.temperatures} variant="ink" size="large" />
+'''
+
+[[component]]
+number = "0920"
+name = "HydrationTracker"
+doc = "water drunk today: a bar of lamps filling toward the goal, the total in millilitres, and keys to add a glass or bottle."
+props = [
+  "drunk: f64 # Millilitres drunk so far.",
+  "goal: f64 # The daily goal, millilitres.",
+  "sizes: Vec<f64> # The serving sizes offered, millilitres.",
+  "variant: HydrationTrackerVariant # Blocks or dots.",
+]
+variants = ["Block # Block lamps.", "Dot # Dot lamps."]
+events = ["Drink(f64) millilitres # A serving was added."]
+body = '''
+let total = signal(0.0f64);
+effect(move || total.set(props.drunk.get()));
+'''
+tree = '''
+panel().title(copy::HY_TITLE).meta(Prop::bind(move || SharedString::from(copy::HY_GOAL.replace("{n}", &format!("{:.0}", props.goal.get()))))).variant(PanelVariant::Inset)
+  led_bar().label(copy::HY_LEVEL).value(Prop::bind(move || if props.goal.get() > 0.0 { (total.get() / props.goal.get()).min(1.0) as f32 } else { 0.0 })).readout(copy::HY_READOUT).segments(10)
+    .variant(Prop::bind(move || match props.variant.get() { HydrationTrackerVariant::Block => LedBarVariant::Block, HydrationTrackerVariant::Dot => LedBarVariant::Dot }))
+  number_display().label(copy::HY_TOTAL).value(Prop::bind(move || total.get())).unit(copy::HY_ML).size(Size::Large)
+  button_group().label(copy::HY_ADD).items(Prop::bind(move || props.sizes.with(|s| s.iter().map(|x| SharedString::from(copy::HY_CUP.replace("{n}", &format!("{x:.0}")))).collect::<Vec<_>>())))
+    .on_press(move |i: &u32| { let x = props.sizes.with(|s| s.get(*i as usize).copied().unwrap_or(0.0)); total.update(|t| *t += x); cx.emit(HydrationTrackerEvent::Drink(x)) })
+'''
+probe = 'hydration_tracker().drunk(500.0).goal(2000.0).sizes(vec![250.0])'
+checks = ["shows label:@HY_TOTAL 500 @HY_ML", "press text:/250/", "shows label:@HY_TOTAL 750 @HY_ML"]
+demo = '''
+<HydrationTracker drunk={1250} goal={2000} sizes={[250, 500]} />
+<HydrationTracker drunk={1750} goal={2000} sizes={[250, 500]} variant="dot" />
+'''
+
+[[component]]
+number = "0921"
+name = "WorkoutSummary"
+doc = "a finished workout: its kind, duration, distance, energy and average heart rate on a strip, pace per split as bars, heart rate across it as a line, and a key to share."
+props = [
+  "kind: SharedString # The workout, `RUN · 09 DEC`.",
+  "stats: Vec<SharedString> # Duration, distance, energy, average heart rate.",
+  "splits: Vec<SharedString> # The splits.",
+  "pace: Vec<f64> # Minutes per km for each split.",
+  "hr: Vec<f64> # Average heart rate for each split.",
+  "variant: WorkoutSummaryVariant # Strip or ink stats.",
+]
+variants = ["Strip # A strip.", "Ink # Ink."]
+events = ["Share # Sharing was asked for."]
+tree = '''
+panel().title(props.kind).variant(PanelVariant::Ruled)
+  kpi_strip().label(copy::WK_STATS).items(Prop::bind(move || copy::WK_FIELDS.split(" | ").map(SharedString::from).collect::<Vec<_>>())).values(props.stats)
+    .variant(Prop::bind(move || match props.variant.get() { WorkoutSummaryVariant::Strip => KpiStripVariant::Strip, WorkoutSummaryVariant::Ink => KpiStripVariant::Ink }))
+  bar_chart().label(copy::WK_PACE).series(vec![SharedString::from(copy::WK_PACE)]).categories(props.splits).values(Prop::bind(move || vec![props.pace.get()])).unit(copy::WK_MIN_KM).variant(BarChartVariant::Grouped)
+  line_chart().label(copy::WK_HR).series(vec![SharedString::from(copy::WK_HR)]).ticks(props.splits).values(Prop::bind(move || vec![props.hr.get()])).unit(copy::WK_BPM).variant(LineChartVariant::Area)
+  button().label(copy::WK_SHARE).variant(ButtonVariant::Outline).on_press(move || cx.emit(WorkoutSummaryEvent::Share))
+'''
+probe = 'workout_summary().kind("RUN").stats(vec!["32:10".into(), "5.2 KM".into()]).on_share(move || said.set("share".into()))'
+checks = ["shows text:5.2 KM", "press text:@^WK_SHARE", "shows text:said:share"]
+demo = '''
+<WorkoutSummary kind={sample.workout_kind} stats={sample.workout_stats} splits={sample.workout_splits} pace={sample.workout_pace} hr={sample.workout_hr} />
+<WorkoutSummary kind={sample.workout_kind} stats={sample.workout_stats} splits={sample.workout_splits} pace={sample.workout_pace} hr={sample.workout_hr} variant="ink" />
+'''
+
+[[component]]
+number = "0922"
+name = "CycleTracker"
+doc = "a menstrual cycle: the day of the cycle in cells, the phase it falls in from period to luteal, today's symptoms picked as chips, and a key to log them."
+props = [
+  "day: u32 # The day of the cycle, from 1.",
+  "cycle: u32 # The usual cycle length, days.",
+  "period: u32 # The usual period length, days.",
+  "symptoms: Vec<SharedString> # The symptoms to pick from.",
+  "variant: CycleTrackerVariant # Stops or numbered phases.",
+]
+variants = ["Stops # Stops.", "Numbered # Numbered."]
+events = ["Log(Vec<String>) symptoms # Today's symptoms were logged."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let picked = signal(Vec::<String>::new());
+let phase = move || { let (d, c) = (props.day.get(), props.cycle.get()); if d <= props.period.get() { 0 } else if d + 16 < c { 1 } else if d + 12 <= c { 2 } else { 3 } };
+'''
+tree = '''
+panel().title(copy::CY_TITLE).meta(Prop::bind(move || SharedString::from(copy::CY_LENGTH.replace("{n}", &props.cycle.get().to_string())))).variant(PanelVariant::Ruled)
+  counter().label(copy::CY_DAY).value(props.day).places(2).variant(CounterVariant::Ink)
+  step_indicator().items(split(copy::CY_PHASES)).value(Prop::bind(phase)).step_label(copy::CY_STEP).complete(copy::CY_DONE).current(copy::CY_NOW).upcoming(copy::CY_NEXT)
+    .variant(Prop::bind(move || match props.variant.get() { CycleTrackerVariant::Stops => StepIndicatorVariant::Stops, CycleTrackerVariant::Numbered => StepIndicatorVariant::Numbered }))
+  chip_select().label(copy::CY_SYMPTOMS).items(props.symptoms).value(Prop::bind(move || picked.with(|p| p.iter().map(|x| SharedString::from(x.clone())).collect::<Vec<_>>()))).on_change(move |v: &Vec<String>| picked.set(v.clone())).variant(ChipSelectVariant::Accent)
+  button().label(copy::CY_LOG).variant(ButtonVariant::Primary).on_press(move || cx.emit(CycleTrackerEvent::Log(picked.get())))
+'''
+probe = 'cycle_tracker().day(3).cycle(28).period(5).symptoms(vec!["CRAMPS".into()]).on_log(move |v: &Vec<String>| said.set(format!("log {}", v.len()).into()))'
+checks = ["press text:CRAMPS", "press text:@^CY_LOG", "shows text:said:log 1"]
+demo = '''
+<CycleTracker day={14} cycle={28} period={5} symptoms={sample.cycle_symptoms} />
+<CycleTracker day={3} cycle={30} period={5} symptoms={sample.cycle_symptoms} variant="numbered" />
+'''
+
+[[component]]
+number = "0923"
+name = "MoodCheckIn"
+doc = "a daily mood check-in: how today feels on a scale, energy on a slider, what is behind it as chips, the past week's moods as a trace, and a key to save."
+props = [
+  "week: Vec<f64> # The past week's moods, 1 to 5.",
+  "factors: Vec<SharedString> # What may be behind the mood.",
+  "variant: MoodCheckInVariant # Bar or stepped slider.",
+]
+variants = ["Bar # A bar slider.", "Steps # A stepped slider."]
+events = ["Save(u32, f64, Vec<String>) mood, energy, factors # The check-in was saved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let mood = signal(Vec::<u32>::new());
+let energy = signal(5.0f64);
+let why = signal(Vec::<String>::new());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  survey_question().question(copy::MD_QUESTION).options(split(copy::MD_ANCHORS)).value(Prop::bind(move || mood.get())).on_change(move |v: &Vec<u32>| mood.set(v.clone())).variant(SurveyQuestionVariant::Scale)
+  slider().label(copy::MD_ENERGY).value(Prop::bind(move || vec![energy.get()])).range(NumberRange::new(0.0, 10.0, 1.0)).format(copy::MD_ENERGY_FMT).on_change(move |v: &Vec<f64>| energy.set(v.first().copied().unwrap_or(0.0)))
+    .variant(Prop::bind(move || match props.variant.get() { MoodCheckInVariant::Bar => SliderVariant::Bar, MoodCheckInVariant::Steps => SliderVariant::Steps }))
+  chip_select().label(copy::MD_WHY).items(props.factors).value(Prop::bind(move || why.with(|w| w.iter().map(|x| SharedString::from(x.clone())).collect::<Vec<_>>()))).on_change(move |v: &Vec<String>| why.set(v.clone())).size(Size::Small)
+  sparkline().label(copy::MD_WEEK).values(props.week).variant(SparklineVariant::Bars)
+  button().label(copy::MD_SAVE).variant(ButtonVariant::Primary).disabled(Prop::bind(move || mood.with(|m| m.is_empty())))
+    .on_press(move || cx.emit(MoodCheckInEvent::Save(mood.with(|m| m.first().copied().unwrap_or(0)), energy.get(), why.get())))
+'''
+probe = 'mood_check_in().week(vec![3.0, 4.0]).factors(vec!["SLEEP".into()])'
+checks = ["shows text:@^MD_QUESTION"]
+demo = '''
+<MoodCheckIn week={sample.mood_week} factors={sample.mood_factors} />
+<MoodCheckIn week={sample.mood_week} factors={sample.mood_factors} variant="steps" />
+'''
+
+[[component]]
+number = "0924"
+name = "BreathingExercise"
+doc = "a guided breathing exercise: the pattern and the number of rounds picked, the current phase from inhale to hold on stops, the phase filling on a ring, and a key to start or stop."
+props = [
+  "phase: u32 # The current phase: 0 inhale, 1 hold, 2 exhale, 3 hold.",
+  "progress: f64 # How far through the phase, 0 to 1.",
+  "done: u32 # Rounds finished.",
+  "variant: BreathingExerciseVariant # Ticks or segments.",
+  "size: Size # The ring's size.",
+]
+variants = ["Ticks # A ticked ring.", "Segments # A segmented ring."]
+events = ["Start(u32, f64) pattern, rounds # The exercise was started.", "Stop # The exercise was stopped."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let pattern = signal(0u32);
+let rounds = signal(4.0f64);
+let running = signal(false);
+'''
+tree = '''
+panel().title(copy::BE_TITLE).meta(Prop::bind(move || SharedString::from(copy::BE_DONE.replace("{n}", &props.done.get().to_string())))).variant(PanelVariant::Inset)
+  segmented_control().label(copy::BE_PATTERN).items(split(copy::BE_PATTERNS)).value(Prop::bind(move || pattern.get())).disabled(Prop::bind(move || running.get())).on_change(move |i: &u32| pattern.set(*i))
+  number_field().label(copy::BE_ROUNDS).value(Prop::bind(move || rounds.get())).range(NumberRange::new(1.0, 20.0, 1.0)).variant(NumberFieldVariant::Stepper).disabled(Prop::bind(move || running.get())).on_change(move |x: &f64| rounds.set(*x))
+  progress_ring().label(copy::BE_RING).value(Prop::bind(move || props.progress.get() * 100.0)).format(copy::BE_PERCENT).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { BreathingExerciseVariant::Ticks => ProgressRingVariant::Ticks, BreathingExerciseVariant::Segments => ProgressRingVariant::Segments }))
+  step_indicator().items(split(copy::BE_PHASES)).value(props.phase).step_label(copy::BE_STEP).complete(copy::BE_PAST).current(copy::BE_NOW).upcoming(copy::BE_NEXT)
+  toggle_button().label(copy::BE_START).pressed(Prop::bind(move || running.get())).variant(ToggleButtonVariant::Accent)
+    .on_change(move |b: &bool| { running.set(*b); cx.emit(if *b { BreathingExerciseEvent::Start(pattern.get(), rounds.get()) } else { BreathingExerciseEvent::Stop }) })
+'''
+probe = 'breathing_exercise().phase(1).progress(0.5).on_stop(move || said.set("stop".into()))'
+checks = ["press text:@^BE_START", "press text:@^BE_START", "shows text:said:stop"]
+demo = '''
+<BreathingExercise phase={0} progress={0.4} done={2} />
+<BreathingExercise phase={2} progress={0.75} done={5} variant="segments" size="large" />
+'''
+
+[[component]]
+number = "0925"
+name = "DeviceSyncStatus"
+doc = "paired health devices: one picked, its battery, signal, sync lamp and last sync shown, and a key to sync it now."
+props = [
+  "devices: Vec<SharedString> # The paired devices.",
+  "battery: Vec<f64> # Each one's charge, 0 to 1.",
+  "signal: Vec<u32> # Each one's signal bars, of 4.",
+  "last: Vec<SharedString> # When each last synced.",
+  "running: bool # A sync is running.",
+  "variant: DeviceSyncStatusVariant # Cells or a bar battery.",
+]
+variants = ["Cells # A cell battery.", "Bar # A bar battery."]
+events = ["Sync(u32) device # A sync was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(0u32);
+let pick = move |v: Vec<SharedString>| v.get(at.get() as usize).cloned().unwrap_or_default();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_nav().label(copy::DY_DEVICES).items(props.devices).current(Prop::bind(move || at.get())).on_change(move |i: &u32| at.set(*i))
+  stack().variant(StackVariant::Row)
+    battery_gauge().label(copy::DY_BATTERY).value(Prop::bind(move || props.battery.with(|b| b.get(at.get() as usize).copied().unwrap_or(0.0)) as f32)).labels(split(copy::DY_BATTERY_WORDS))
+      .variant(Prop::bind(move || match props.variant.get() { DeviceSyncStatusVariant::Cells => BatteryGaugeVariant::Cells, DeviceSyncStatusVariant::Bar => BatteryGaugeVariant::Bar }))
+    signal_bars().label(copy::DY_SIGNAL).value(Prop::bind(move || props.signal.with(|s| s.get(at.get() as usize).copied().unwrap_or(0)))).total(4).labels(split(copy::DY_SIGNAL_WORDS))
+    status_dot().label(Prop::bind(move || SharedString::from(if props.running.get() { copy::DY_SYNCING } else { copy::DY_IDLE }))).variant(Prop::bind(move || if props.running.get() { StatusDotVariant::Busy } else { StatusDotVariant::Online }))
+  mono_readout().label(copy::DY_LAST).value(Prop::bind(move || pick(props.last.get()))).variant(MonoReadoutVariant::Frame)
+  loading_button().label(copy::DY_SYNC).loading(props.running).variant(LoadingButtonVariant::Primary).on_press(move || cx.emit(DeviceSyncStatusEvent::Sync(at.get())))
+'''
+probe = 'device_sync_status().devices(vec!["WATCH".into(), "SCALE".into()]).battery(vec![0.8, 0.4]).signal(vec![3, 2]).last(vec!["09:12".into(), "07:40".into()]).on_sync(move |i: &u32| said.set(format!("sync {i}").into()))'
+checks = ["press text:SCALE", "press text:@^DY_SYNC", "shows text:said:sync 1"]
+demo = '''
+<DeviceSyncStatus devices={sample.devices} battery={[0.82, 0.35, 0.6]} signal={[4, 2, 3]} last={sample.device_last} running={false} />
+<DeviceSyncStatus devices={sample.devices} battery={[0.82, 0.35, 0.6]} signal={[4, 2, 3]} last={sample.device_last} running={true} variant="bar" />
+'''
+
+[[component]]
+number = "0926"
+name = "RemoteMonitoringPanel"
+doc = "a clinician's view of patients monitored at home: a count per status, the patients with status lamps, and each one's latest heart rate, blood pressure, oxygen and glucose, narrowed to those that need attention."
+props = [
+  "patients: Vec<SharedString> # The patients.",
+  "statuses: Vec<u32> # Each one's status: 0 stable, 1 watch, 2 alert.",
+  "latest: Vec<Vec<SharedString>> # Each one's latest heart rate, blood pressure, oxygen, glucose.",
+  "variant: RemoteMonitoringPanelVariant # Stacked or roster avatars.",
+]
+variants = ["Stack # Stacked avatars.", "Roster # A roster."]
+events = ["Open(u32) patient # A patient was opened, by index in the full list."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let only = signal(0u32);
+let keep = move || props.statuses.with(|s| (0..s.len()).filter(|i| only.get() == 0 || s[*i] > 0).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::RM_COUNTS).items(split(copy::RM_STATUSES)).variant(KpiStripVariant::Ink)
+    .values(Prop::bind(move || (0..3).map(|k| SharedString::from(props.statuses.with(|s| s.iter().filter(|x| **x == k).count()).to_string())).collect::<Vec<_>>()))
+  presence_avatars().label(copy::RM_PATIENTS).names(props.patients).labels(split(copy::RM_AVATAR_WORDS)).max(8)
+    .statuses(Prop::bind(move || props.statuses.with(|s| s.iter().map(|x| match x { 0 => 0, 1 => 1, _ => 2 }).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { RemoteMonitoringPanelVariant::Stack => PresenceAvatarsVariant::Stack, RemoteMonitoringPanelVariant::Roster => PresenceAvatarsVariant::Roster }))
+  segmented_control().label(copy::RM_SHOW).items(split(copy::RM_FILTERS)).value(Prop::bind(move || only.get())).on_change(move |i: &u32| only.set(*i)).size(Size::Small)
+  data_table().label(copy::RM_TABLE).columns(split(copy::RM_COLUMNS)).empty(copy::RM_EMPTY).variant(DataTableVariant::Striped)
+    .rows(Prop::bind(move || { let words = split(copy::RM_STATUSES); let k = keep(); props.patients.with(|p| k.iter().map(|i| { let mut row = vec![p[*i].clone(), words[props.statuses.with(|s| s[*i].min(2)) as usize].clone()]; row.extend(props.latest.with(|l| l.get(*i).cloned().unwrap_or_default())); row }).collect::<Vec<_>>()) }))
+    .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(RemoteMonitoringPanelEvent::Open(*at as u32)) } })
+'''
+probe = 'remote_monitoring_panel().patients(vec!["Ola Berg".into(), "Kari Lie".into()]).statuses(vec![0, 2]).latest(vec![vec!["68".into()], vec!["118".into()]])'
+checks = ["shows text:68", "press text:@^RM_FILTERS#1", "hides text:68"]
+demo = '''
+<RemoteMonitoringPanel patients={sample.rpm_patients} statuses={[0, 2, 1, 0, 0]} latest={sample.rpm_latest} />
+<RemoteMonitoringPanel patients={sample.rpm_patients} statuses={[0, 2, 1, 0, 0]} latest={sample.rpm_latest} variant="roster" />
+'''
+
+[[component]]
+number = "0927"
+name = "AlertThresholdEditor"
+doc = "alert limits for monitored readings: a reading picked, its low and high limits dragged on a range slider, whether to notify the care team, and a key to save."
+props = [
+  "metrics: Vec<SharedString> # The readings.",
+  "bounds: Vec<Vec<f64>> # Each reading's scale: min, max, step.",
+  "lows: Vec<f64> # Each reading's low limit.",
+  "highs: Vec<f64> # Each reading's high limit.",
+  "units: Vec<SharedString> # Each reading's unit.",
+  "variant: AlertThresholdEditorVariant # Outline or solid tabs.",
+]
+variants = ["Outline # Outline tabs.", "Solid # Solid tabs."]
+events = ["Save(u32, f64, f64, bool) metric, low, high, notify # A limit was saved."]
+body = '''
+let at = signal(0u32);
+let band = signal(vec![0.0f64, 0.0]);
+let notify = signal(true);
+effect(move || { let i = at.get() as usize; band.set(vec![props.lows.with(|l| l.get(i).copied().unwrap_or(0.0)), props.highs.with(|h| h.get(i).copied().unwrap_or(0.0))]) });
+let scale = move || props.bounds.with(|b| b.get(at.get() as usize).cloned().unwrap_or_default());
+let unit = move || props.units.with(|u| u.get(at.get() as usize).cloned().unwrap_or_default());
+'''
+tree = '''
+panel().title(copy::AT_TITLE).variant(PanelVariant::Ruled)
+  segmented_control().label(copy::AT_METRIC).items(props.metrics).value(Prop::bind(move || at.get())).on_change(move |i: &u32| at.set(*i))
+    .variant(Prop::bind(move || match props.variant.get() { AlertThresholdEditorVariant::Outline => SegmentedControlVariant::Outline, AlertThresholdEditorVariant::Solid => SegmentedControlVariant::Solid }))
+  slider().label(copy::AT_LIMITS).value(Prop::bind(move || band.get())).thumbs(vec![SharedString::from(copy::AT_LOW), SharedString::from(copy::AT_HIGH)]).variant(SliderVariant::Range)
+    .range(Prop::bind(move || { let s = scale(); NumberRange::new(s.first().copied().unwrap_or(0.0), s.get(1).copied().unwrap_or(100.0), s.get(2).copied().unwrap_or(1.0)) }))
+    .format(Prop::bind(move || SharedString::from(copy::AT_FORMAT.replace("{unit}", &unit()))))
+    .on_change(move |v: &Vec<f64>| band.set(v.clone()))
+  switch().label(copy::AT_NOTIFY).hint(copy::AT_NOTIFY_HINT).on(copy::AT_ON).off(copy::AT_OFF).checked(Prop::bind(move || notify.get())).on_change(move |b: &bool| notify.set(*b))
+  button().label(copy::AT_SAVE).variant(ButtonVariant::Primary)
+    .on_press(move || { let b = band.get(); cx.emit(AlertThresholdEditorEvent::Save(at.get(), b.first().copied().unwrap_or(0.0), b.get(1).copied().unwrap_or(0.0), notify.get())) })
+'''
+probe = 'alert_threshold_editor().metrics(vec!["HR".into()]).bounds(vec![vec![30.0, 200.0, 1.0]]).lows(vec![50.0]).highs(vec![120.0]).units(vec!["bpm".into()]).on_save(move |e: &AlertThresholdEditorEvent| { let AlertThresholdEditorEvent::Save(m, l, h, n) = e; said.set(format!("save {m} {l} {h} {n}").into()) })'
+checks = ["press text:@^AT_SAVE", "shows text:said:save 0 50 120 true"]
+demo = '''
+<AlertThresholdEditor metrics={sample.threshold_metrics} bounds={[[30, 200, 1], [70, 100, 1], [2, 25, 0.1]]} lows={[50, 92, 3.9]} highs={[120, 100, 10]} units={sample.threshold_units} />
+<AlertThresholdEditor metrics={sample.threshold_metrics} bounds={[[30, 200, 1], [70, 100, 1], [2, 25, 0.1]]} lows={[50, 92, 3.9]} highs={[120, 100, 10]} units={sample.threshold_units} variant="solid" />
+'''
+
+[[component]]
+number = "0928"
+name = "HealthTrendsDashboard"
+doc = "health trends at a glance: the period picked, goals met this period against the last on a radar, and each tracked reading as a small trace in a grid."
+props = [
+  "metrics: Vec<SharedString> # The tracked readings.",
+  "series: Vec<Vec<f64>> # Each reading's values over the period.",
+  "units: Vec<SharedString> # Each reading's unit.",
+  "scores: Vec<Vec<f64>> # Goals met per area, this period then the last.",
+  "variant: HealthTrendsDashboardVariant # Filled or outline radar.",
+]
+variants = ["Filled # A filled radar.", "Outline # An outline radar."]
+events = ["Period(u32) period # A period was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let period = signal(0u32);
+let grid = dynamic(move || stack().variant(StackVariant::Grid).columns(2)
+  .children(props.metrics.get().into_iter().enumerate().map(|(i, m)| sparkline().label(m).values(props.series.with(|s| s.get(i).cloned().unwrap_or_default())).unit(props.units.with(|u| u.get(i).cloned().unwrap_or_default())).variant(SparklineVariant::Line)))
+  .into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::HT_PERIOD).items(split(copy::HT_PERIODS)).value(Prop::bind(move || period.get())).on_change(move |i: &u32| { period.set(*i); cx.emit(HealthTrendsDashboardEvent::Period(*i)) })
+  radar_chart().label(copy::HT_GOALS).axes(split(copy::HT_AXES)).series(split(copy::HT_SERIES)).values(props.scores)
+    .variant(Prop::bind(move || match props.variant.get() { HealthTrendsDashboardVariant::Filled => RadarChartVariant::Filled, HealthTrendsDashboardVariant::Outline => RadarChartVariant::Outline }))
+  grid
+'''
+probe = 'health_trends_dashboard().metrics(vec!["RESTING HR".into()]).series(vec![vec![60.0, 58.0]]).on_period(move |i: &u32| said.set(format!("period {i}").into()))'
+checks = ["press text:@^HT_PERIODS#1", "shows text:said:period 1"]
+demo = '''
+<HealthTrendsDashboard metrics={sample.trend_metrics} series={sample.trend_series} units={sample.trend_units} scores={sample.trend_scores} />
+<HealthTrendsDashboard metrics={sample.trend_metrics} series={sample.trend_series} units={sample.trend_units} scores={sample.trend_scores} variant="outline" />
+'''
+
+[[component]]
+number = "0929"
+name = "CaregiverShare"
+doc = "sharing health data with caregivers: who has access and their role, one picked and its access revoked after a confirm, what to share ticked, and a new caregiver invited by email."
+props = [
+  "caregivers: Vec<SharedString> # The people with access.",
+  "roles: Vec<SharedString> # Each one's role.",
+  "variant: CaregiverShareVariant # Share rows or cards.",
+]
+variants = ["List # Share rows.", "Card # Share cards."]
+events = ["Invite(String, Vec<String>) email, items # An invite was sent.", "Revoke(u32) caregiver # Access was revoked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(0u32);
+let email = signal(String::new());
+let items = signal(Vec::<String>::new());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  avatar_group().label(copy::CG_PEOPLE).names(props.caregivers).max(4).overflow(copy::CG_MORE).more(copy::CG_MORE_SPOKEN).variant(AvatarGroupVariant::Row)
+  list().label(copy::CG_ACCESS).items(props.caregivers).descriptions(props.roles).empty(copy::CG_NONE).on_select(move |i: &u32| at.set(*i))
+  inline_confirm().action(copy::CG_REVOKE).prompt(copy::CG_PROMPT).confirm(copy::CG_CONFIRM).cancel(copy::CG_CANCEL).done(copy::CG_DONE).variant(InlineConfirmVariant::Danger).size(Size::Small)
+    .on_confirm(move || cx.emit(CaregiverShareEvent::Revoke(at.get())))
+  checkbox_group().label(copy::CG_SHARE).items(split(copy::CG_ITEMS)).on_change(move |v: &Vec<String>| items.set(v.clone()))
+    .variant(Prop::bind(move || match props.variant.get() { CaregiverShareVariant::List => CheckboxGroupVariant::List, CaregiverShareVariant::Card => CheckboxGroupVariant::Card }))
+  stack().variant(StackVariant::Row)
+    text_field().label(copy::CG_EMAIL).placeholder(copy::CG_EMAIL_HINT).variant(TextFieldVariant::Email).on_change(move |v: &String| email.set(v.clone()))
+    button().label(copy::CG_INVITE).variant(ButtonVariant::Primary).disabled(Prop::bind(move || email.with(|e| !e.contains('@')))).on_press(move || cx.emit(CaregiverShareEvent::Invite(email.get(), items.get())))
+'''
+probe = 'caregiver_share().caregivers(vec!["Kari Nordmann".into()]).roles(vec!["Daughter".into()]).on_revoke(move |i: &u32| said.set(format!("revoke {i}").into()))'
+checks = ["shows text:KARI NORDMANN", "press text:@^CG_REVOKE", "press text:@^CG_CONFIRM", "shows text:said:revoke 0"]
+demo = '''
+<CaregiverShare caregivers={sample.caregivers} roles={sample.caregiver_roles} />
+<CaregiverShare caregivers={sample.caregivers} roles={sample.caregiver_roles} variant="card" />
+'''
+
+[[component]]
+number = "0930"
+name = "FallDetectionAlert"
+doc = "a fall detected by a wearable: where and when as a notification with a key to call help now, a countdown to the automatic call, and a key held to say all is well."
+props = [
+  "place: SharedString # Where the fall happened.",
+  "time: SharedString # When.",
+  "target: f64 # When help is called automatically, ms since the Unix epoch.",
+  "variant: FallDetectionAlertVariant # A card or a row.",
+]
+variants = ["Card # A card.", "Row # A row."]
+events = ["Call # Help was called now.", "Okay # The wearer said all is well."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  notification().title(copy::FD_TITLE).body(props.place).time(props.time).actions(vec![SharedString::from(copy::FD_CALL)]).unread(copy::FD_UNREAD).lit(true)
+    .variant(Prop::bind(move || match props.variant.get() { FallDetectionAlertVariant::Card => NotificationVariant::Card, FallDetectionAlertVariant::Row => NotificationVariant::Row }))
+    .on_action(move |_: &u32| cx.emit(FallDetectionAlertEvent::Call))
+  countdown().label(copy::FD_AUTO).target(props.target).units(split(copy::FD_UNITS)).done(copy::FD_CALLING).variant(CountdownVariant::Segments)
+  hold_button().label(copy::FD_OK).variant(HoldButtonVariant::Confirm).size(Size::Large).on_confirm(move || cx.emit(FallDetectionAlertEvent::Okay))
+'''
+probe = 'fall_detection_alert().place("Storgata 14, Oslo").time("09:41").on_call(move || said.set("call".into()))'
+checks = ["shows text:Storgata 14, Oslo", "press text:@^FD_CALL", "shows text:said:call"]
+demo = '''
+<FallDetectionAlert place={sample.fall_place} time="09:41" target={Date.now() + 30000} />
+<FallDetectionAlert place={sample.fall_place} time="09:41" target={Date.now() + 30000} variant="row" />
+'''

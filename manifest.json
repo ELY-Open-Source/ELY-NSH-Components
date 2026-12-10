@@ -12739,10 +12739,15 @@
   "name": "PatientHomeHeader",
   "zh": "患者首页头",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/patient_home_header.rs",
+  "dependencies": [
+   "0073",
+   "0088",
+   "0098",
+   "0295"
+  ],
+  "demo": "gallery/demos/PatientHomeHeader.tsx",
+  "test": "crates/ely-ui/tests/ui/patient_home_header.rs",
   "aliasOf": null
  },
  {
@@ -12750,10 +12755,14 @@
   "name": "HealthSummaryCard",
   "zh": "健康摘要卡",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/health_summary_card.rs",
+  "dependencies": [
+   "0108",
+   "0157",
+   "0221"
+  ],
+  "demo": "gallery/demos/HealthSummaryCard.tsx",
+  "test": "crates/ely-ui/tests/ui/health_summary_card.rs",
   "aliasOf": null
  },
  {
@@ -12761,10 +12770,14 @@
   "name": "FamilyMemberSwitcher",
   "zh": "家庭成员切换",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/family_member_switcher.rs",
+  "dependencies": [
+   "0089",
+   "0098",
+   "0179"
+  ],
+  "demo": "gallery/demos/FamilyMemberSwitcher.tsx",
+  "test": "crates/ely-ui/tests/ui/family_member_switcher.rs",
   "aliasOf": null
  },
  {
@@ -12772,10 +12785,15 @@
   "name": "MedicalRecordList",
   "zh": "病历列表",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/medical_record_list.rs",
+  "dependencies": [
+   "0016",
+   "0073",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/MedicalRecordList.tsx",
+  "test": "crates/ely-ui/tests/ui/medical_record_list.rs",
   "aliasOf": null
  },
  {
@@ -12783,10 +12801,15 @@
   "name": "VisitSummary",
   "zh": "就诊小结",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/visit_summary.rs",
+  "dependencies": [
+   "0001",
+   "0068",
+   "0108",
+   "0148"
+  ],
+  "demo": "gallery/demos/VisitSummary.tsx",
+  "test": "crates/ely-ui/tests/ui/visit_summary.rs",
   "aliasOf": null
  },
  {
@@ -12794,10 +12817,16 @@
   "name": "LabResultCard",
   "zh": "检验结果卡",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/lab_result_card.rs",
+  "dependencies": [
+   "0070",
+   "0073",
+   "0098",
+   "0108",
+   "0221"
+  ],
+  "demo": "gallery/demos/LabResultCard.tsx",
+  "test": "crates/ely-ui/tests/ui/lab_result_card.rs",
   "aliasOf": null
  },
  {
@@ -12805,10 +12834,15 @@
   "name": "ImmunizationRecord",
   "zh": "疫苗记录",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/immunization_record.rs",
+  "dependencies": [
+   "0001",
+   "0094",
+   "0098",
+   "0151"
+  ],
+  "demo": "gallery/demos/ImmunizationRecord.tsx",
+  "test": "crates/ely-ui/tests/ui/immunization_record.rs",
   "aliasOf": null
  },
  {
@@ -12816,10 +12850,15 @@
   "name": "AllergyList",
   "zh": "过敏史列表",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/allergy_list.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0146",
+   "0196"
+  ],
+  "demo": "gallery/demos/AllergyList.tsx",
+  "test": "crates/ely-ui/tests/ui/allergy_list.rs",
   "aliasOf": null
  },
  {
@@ -12827,10 +12866,15 @@
   "name": "InsuranceCard",
   "zh": "医保卡",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/insurance_card.rs",
+  "dependencies": [
+   "0008",
+   "0095",
+   "0108",
+   "0148"
+  ],
+  "demo": "gallery/demos/InsuranceCard.tsx",
+  "test": "crates/ely-ui/tests/ui/insurance_card.rs",
   "aliasOf": null
  },
  {
@@ -12838,10 +12882,16 @@
   "name": "BillingStatement",
   "zh": "医疗账单",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/billing_statement.rs",
+  "dependencies": [
+   "0001",
+   "0070",
+   "0098",
+   "0108",
+   "0141"
+  ],
+  "demo": "gallery/demos/BillingStatement.tsx",
+  "test": "crates/ely-ui/tests/ui/billing_statement.rs",
   "aliasOf": null
  },
  {
@@ -12849,10 +12899,14 @@
   "name": "CopayEstimator",
   "zh": "自付估算",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/copay_estimator.rs",
+  "dependencies": [
+   "0031",
+   "0070",
+   "0098"
+  ],
+  "demo": "gallery/demos/CopayEstimator.tsx",
+  "test": "crates/ely-ui/tests/ui/copay_estimator.rs",
   "aliasOf": null
  },
  {
@@ -12860,10 +12914,15 @@
   "name": "HealthGoalCard",
   "zh": "健康目标卡",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/health_goal_card.rs",
+  "dependencies": [
+   "0070",
+   "0078",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/HealthGoalCard.tsx",
+  "test": "crates/ely-ui/tests/ui/health_goal_card.rs",
   "aliasOf": null
  },
  {
@@ -12871,10 +12930,14 @@
   "name": "CarePlanChecklist",
   "zh": "护理计划清单",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/care_plan_checklist.rs",
+  "dependencies": [
+   "0042",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/CarePlanChecklist.tsx",
+  "test": "crates/ely-ui/tests/ui/care_plan_checklist.rs",
   "aliasOf": null
  },
  {
@@ -12882,10 +12945,14 @@
   "name": "EducationArticleCard",
   "zh": "健康科普卡",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/education_article_card.rs",
+  "dependencies": [
+   "0046",
+   "0087",
+   "0109"
+  ],
+  "demo": "gallery/demos/EducationArticleCard.tsx",
+  "test": "crates/ely-ui/tests/ui/education_article_card.rs",
   "aliasOf": null
  },
  {
@@ -12893,10 +12960,16 @@
   "name": "SymptomChecker",
   "zh": "症状自查",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/symptom_checker.rs",
+  "dependencies": [
+   "0031",
+   "0034",
+   "0054",
+   "0125",
+   "0196"
+  ],
+  "demo": "gallery/demos/SymptomChecker.tsx",
+  "test": "crates/ely-ui/tests/ui/symptom_checker.rs",
   "aliasOf": null
  },
  {
@@ -12904,10 +12977,14 @@
   "name": "EmergencyContactCard",
   "zh": "紧急联系人卡",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/emergency_contact_card.rs",
+  "dependencies": [
+   "0001",
+   "0108",
+   "0282"
+  ],
+  "demo": "gallery/demos/EmergencyContactCard.tsx",
+  "test": "crates/ely-ui/tests/ui/emergency_contact_card.rs",
   "aliasOf": null
  },
  {
@@ -12915,10 +12992,15 @@
   "name": "ConsentFormSign",
   "zh": "知情同意签署",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/consent_form_sign.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0138",
+   "0140"
+  ],
+  "demo": "gallery/demos/ConsentFormSign.tsx",
+  "test": "crates/ely-ui/tests/ui/consent_form_sign.rs",
   "aliasOf": null
  },
  {
@@ -12926,10 +13008,17 @@
   "name": "PatientMessaging",
   "zh": "医患消息",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/patient_messaging.rs",
+  "dependencies": [
+   "0059",
+   "0075",
+   "0088",
+   "0098",
+   "0269",
+   "0271"
+  ],
+  "demo": "gallery/demos/PatientMessaging.tsx",
+  "test": "crates/ely-ui/tests/ui/patient_messaging.rs",
   "aliasOf": null
  },
  {
@@ -12937,10 +13026,16 @@
   "name": "SurveyPrompt",
   "zh": "满意度调查",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/survey_prompt.rs",
+  "dependencies": [
+   "0004",
+   "0014",
+   "0054",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/SurveyPrompt.tsx",
+  "test": "crates/ely-ui/tests/ui/survey_prompt.rs",
   "aliasOf": null
  },
  {
@@ -12948,10 +13043,15 @@
   "name": "DoctorCard",
   "zh": "医生卡",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/doctor_card.rs",
+  "dependencies": [
+   "0001",
+   "0054",
+   "0098",
+   "0282"
+  ],
+  "demo": "gallery/demos/DoctorCard.tsx",
+  "test": "crates/ely-ui/tests/ui/doctor_card.rs",
   "aliasOf": null
  },
  {
@@ -12959,10 +13059,15 @@
   "name": "DoctorSearch",
   "zh": "找医生",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/doctor_search.rs",
+  "dependencies": [
+   "0034",
+   "0098",
+   "0131",
+   "0146"
+  ],
+  "demo": "gallery/demos/DoctorSearch.tsx",
+  "test": "crates/ely-ui/tests/ui/doctor_search.rs",
   "aliasOf": null
  },
  {
@@ -12970,10 +13075,15 @@
   "name": "DepartmentGrid",
   "zh": "科室宫格",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/department_grid.rs",
+  "dependencies": [
+   "0016",
+   "0060",
+   "0098",
+   "0154"
+  ],
+  "demo": "gallery/demos/DepartmentGrid.tsx",
+  "test": "crates/ely-ui/tests/ui/department_grid.rs",
   "aliasOf": null
  },
  {
@@ -12981,10 +13091,16 @@
   "name": "SlotPicker",
   "zh": "号源选择",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/slot_picker.rs",
+  "dependencies": [
+   "0001",
+   "0072",
+   "0098",
+   "0146",
+   "0199"
+  ],
+  "demo": "gallery/demos/SlotPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/slot_picker.rs",
   "aliasOf": null
  },
  {
@@ -12992,10 +13108,16 @@
   "name": "AppointmentConfirm",
   "zh": "预约确认",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/appointment_confirm.rs",
+  "dependencies": [
+   "0004",
+   "0013",
+   "0043",
+   "0108",
+   "0148"
+  ],
+  "demo": "gallery/demos/AppointmentConfirm.tsx",
+  "test": "crates/ely-ui/tests/ui/appointment_confirm.rs",
   "aliasOf": null
  },
  {
@@ -13003,10 +13125,14 @@
   "name": "AppointmentCard",
   "zh": "预约卡",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/appointment_card.rs",
+  "dependencies": [
+   "0004",
+   "0109",
+   "0210"
+  ],
+  "demo": "gallery/demos/AppointmentCard.tsx",
+  "test": "crates/ely-ui/tests/ui/appointment_card.rs",
   "aliasOf": null
  },
  {
@@ -13014,10 +13140,15 @@
   "name": "QueueNumber",
   "zh": "排队叫号",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/queue_number.rs",
+  "dependencies": [
+   "0072",
+   "0073",
+   "0108",
+   "0317"
+  ],
+  "demo": "gallery/demos/QueueNumber.tsx",
+  "test": "crates/ely-ui/tests/ui/queue_number.rs",
   "aliasOf": null
  },
  {
@@ -13025,10 +13156,17 @@
   "name": "CheckInKiosk",
   "zh": "自助签到",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/check_in_kiosk.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0020",
+   "0033",
+   "0108",
+   "0244"
+  ],
+  "demo": "gallery/demos/CheckInKiosk.tsx",
+  "test": "crates/ely-ui/tests/ui/check_in_kiosk.rs",
   "aliasOf": null
  },
  {
@@ -13036,10 +13174,15 @@
   "name": "WaitTimeIndicator",
   "zh": "候诊时长",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/wait_time_indicator.rs",
+  "dependencies": [
+   "0070",
+   "0071",
+   "0098",
+   "0228"
+  ],
+  "demo": "gallery/demos/WaitTimeIndicator.tsx",
+  "test": "crates/ely-ui/tests/ui/wait_time_indicator.rs",
   "aliasOf": null
  },
  {
@@ -13047,10 +13190,15 @@
   "name": "TelehealthRoom",
   "zh": "视频问诊室",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/telehealth_room.rs",
+  "dependencies": [
+   "0071",
+   "0098",
+   "0280",
+   "0281"
+  ],
+  "demo": "gallery/demos/TelehealthRoom.tsx",
+  "test": "crates/ely-ui/tests/ui/telehealth_room.rs",
   "aliasOf": null
  },
  {
@@ -13058,10 +13206,14 @@
   "name": "PreVisitQuestionnaire",
   "zh": "诊前问卷",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/pre_visit_questionnaire.rs",
+  "dependencies": [
+   "0004",
+   "0108",
+   "0139"
+  ],
+  "demo": "gallery/demos/PreVisitQuestionnaire.tsx",
+  "test": "crates/ely-ui/tests/ui/pre_visit_questionnaire.rs",
   "aliasOf": null
  },
  {
@@ -13069,10 +13221,14 @@
   "name": "WaitingRoomScreen",
   "zh": "候诊屏",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/waiting_room_screen.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0318"
+  ],
+  "demo": "gallery/demos/WaitingRoomScreen.tsx",
+  "test": "crates/ely-ui/tests/ui/waiting_room_screen.rs",
   "aliasOf": null
  },
  {
@@ -13080,10 +13236,17 @@
   "name": "RescheduleDialog",
   "zh": "改约对话框",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/reschedule_dialog.rs",
+  "dependencies": [
+   "0004",
+   "0072",
+   "0098",
+   "0181",
+   "0200",
+   "0202"
+  ],
+  "demo": "gallery/demos/RescheduleDialog.tsx",
+  "test": "crates/ely-ui/tests/ui/reschedule_dialog.rs",
   "aliasOf": null
  },
  {
@@ -13091,10 +13254,15 @@
   "name": "ReferralCard",
   "zh": "转诊卡",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/referral_card.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0109",
+   "0118"
+  ],
+  "demo": "gallery/demos/ReferralCard.tsx",
+  "test": "crates/ely-ui/tests/ui/referral_card.rs",
   "aliasOf": null
  },
  {
@@ -13102,10 +13270,14 @@
   "name": "VisitReminder",
   "zh": "就诊提醒",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/visit_reminder.rs",
+  "dependencies": [
+   "0043",
+   "0098",
+   "0190"
+  ],
+  "demo": "gallery/demos/VisitReminder.tsx",
+  "test": "crates/ely-ui/tests/ui/visit_reminder.rs",
   "aliasOf": null
  },
  {
@@ -13113,10 +13285,15 @@
   "name": "ClinicLocator",
   "zh": "诊所地图",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/clinic_locator.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0146",
+   "0217"
+  ],
+  "demo": "gallery/demos/ClinicLocator.tsx",
+  "test": "crates/ely-ui/tests/ui/clinic_locator.rs",
   "aliasOf": null
  },
  {
@@ -13124,10 +13301,18 @@
   "name": "DoctorRating",
   "zh": "医生评价",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/doctor_rating.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0034",
+   "0054",
+   "0060",
+   "0088",
+   "0098"
+  ],
+  "demo": "gallery/demos/DoctorRating.tsx",
+  "test": "crates/ely-ui/tests/ui/doctor_rating.rs",
   "aliasOf": null
  },
  {
@@ -13135,10 +13320,17 @@
   "name": "InterpreterRequest",
   "zh": "翻译需求",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/interpreter_request.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0033",
+   "0072",
+   "0108",
+   "0146"
+  ],
+  "demo": "gallery/demos/InterpreterRequest.tsx",
+  "test": "crates/ely-ui/tests/ui/interpreter_request.rs",
   "aliasOf": null
  },
  {
@@ -13146,10 +13338,15 @@
   "name": "FollowUpScheduler",
   "zh": "复诊预约",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/follow_up_scheduler.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0098",
+   "0206"
+  ],
+  "demo": "gallery/demos/FollowUpScheduler.tsx",
+  "test": "crates/ely-ui/tests/ui/follow_up_scheduler.rs",
   "aliasOf": null
  },
  {
@@ -13157,10 +13354,16 @@
   "name": "PatientBanner",
   "zh": "患者信息条",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/patient_banner.rs",
+  "dependencies": [
+   "0060",
+   "0073",
+   "0088",
+   "0098",
+   "0157"
+  ],
+  "demo": "gallery/demos/PatientBanner.tsx",
+  "test": "crates/ely-ui/tests/ui/patient_banner.rs",
   "aliasOf": null
  },
  {
@@ -13168,10 +13371,14 @@
   "name": "EncounterTimeline",
   "zh": "就诊时间轴",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/encounter_timeline.rs",
+  "dependencies": [
+   "0098",
+   "0151",
+   "0176"
+  ],
+  "demo": "gallery/demos/EncounterTimeline.tsx",
+  "test": "crates/ely-ui/tests/ui/encounter_timeline.rs",
   "aliasOf": null
  },
  {
@@ -13179,10 +13386,16 @@
   "name": "ProblemList",
   "zh": "问题列表",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/problem_list.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0098",
+   "0108",
+   "0141"
+  ],
+  "demo": "gallery/demos/ProblemList.tsx",
+  "test": "crates/ely-ui/tests/ui/problem_list.rs",
   "aliasOf": null
  },
  {
@@ -13190,10 +13403,14 @@
   "name": "VitalsFlowsheet",
   "zh": "生命体征单",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/vitals_flowsheet.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0211"
+  ],
+  "demo": "gallery/demos/VitalsFlowsheet.tsx",
+  "test": "crates/ely-ui/tests/ui/vitals_flowsheet.rs",
   "aliasOf": null
  },
  {
@@ -13201,10 +13418,15 @@
   "name": "SoapNoteEditor",
   "zh": "SOAP 病历编辑",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/soap_note_editor.rs",
+  "dependencies": [
+   "0001",
+   "0108",
+   "0176",
+   "0255"
+  ],
+  "demo": "gallery/demos/SoapNoteEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/soap_note_editor.rs",
   "aliasOf": null
  },
  {
@@ -13212,10 +13434,17 @@
   "name": "OrderEntryPanel",
   "zh": "医嘱录入",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/order_entry_panel.rs",
+  "dependencies": [
+   "0001",
+   "0029",
+   "0033",
+   "0074",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/OrderEntryPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/order_entry_panel.rs",
   "aliasOf": null
  },
  {
@@ -13223,10 +13452,15 @@
   "name": "DiagnosisCodePicker",
   "zh": "诊断编码选择",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/diagnosis_code_picker.rs",
+  "dependencies": [
+   "0016",
+   "0074",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/DiagnosisCodePicker.tsx",
+  "test": "crates/ely-ui/tests/ui/diagnosis_code_picker.rs",
   "aliasOf": null
  },
  {
@@ -13234,10 +13468,15 @@
   "name": "ClinicalAlertBanner",
   "zh": "临床警示条",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/clinical_alert_banner.rs",
+  "dependencies": [
+   "0081",
+   "0098",
+   "0192",
+   "0197"
+  ],
+  "demo": "gallery/demos/ClinicalAlertBanner.tsx",
+  "test": "crates/ely-ui/tests/ui/clinical_alert_banner.rs",
   "aliasOf": null
  },
  {
@@ -13245,10 +13484,14 @@
   "name": "BedBoard",
   "zh": "床位看板",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/bed_board.rs",
+  "dependencies": [
+   "0098",
+   "0154",
+   "0157"
+  ],
+  "demo": "gallery/demos/BedBoard.tsx",
+  "test": "crates/ely-ui/tests/ui/bed_board.rs",
   "aliasOf": null
  },
  {
@@ -13256,10 +13499,15 @@
   "name": "WardRoundList",
   "zh": "查房列表",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/ward_round_list.rs",
+  "dependencies": [
+   "0033",
+   "0042",
+   "0073",
+   "0098"
+  ],
+  "demo": "gallery/demos/WardRoundList.tsx",
+  "test": "crates/ely-ui/tests/ui/ward_round_list.rs",
   "aliasOf": null
  },
  {
@@ -13267,10 +13515,14 @@
   "name": "NursingTaskList",
   "zh": "护理任务列表",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/nursing_task_list.rs",
+  "dependencies": [
+   "0073",
+   "0098",
+   "0153"
+  ],
+  "demo": "gallery/demos/NursingTaskList.tsx",
+  "test": "crates/ely-ui/tests/ui/nursing_task_list.rs",
   "aliasOf": null
  },
  {
@@ -13278,10 +13530,15 @@
   "name": "ShiftHandoff",
   "zh": "交班单",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/shift_handoff.rs",
+  "dependencies": [
+   "0014",
+   "0098",
+   "0121",
+   "0176"
+  ],
+  "demo": "gallery/demos/ShiftHandoff.tsx",
+  "test": "crates/ely-ui/tests/ui/shift_handoff.rs",
   "aliasOf": null
  },
  {
@@ -13289,10 +13546,15 @@
   "name": "FluidBalanceChart",
   "zh": "出入量图",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/fluid_balance_chart.rs",
+  "dependencies": [
+   "0070",
+   "0098",
+   "0108",
+   "0213"
+  ],
+  "demo": "gallery/demos/FluidBalanceChart.tsx",
+  "test": "crates/ely-ui/tests/ui/fluid_balance_chart.rs",
   "aliasOf": null
  },
  {
@@ -13300,10 +13562,16 @@
   "name": "PainScaleInput",
   "zh": "疼痛评分",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/pain_scale_input.rs",
+  "dependencies": [
+   "0001",
+   "0034",
+   "0051",
+   "0059",
+   "0108"
+  ],
+  "demo": "gallery/demos/PainScaleInput.tsx",
+  "test": "crates/ely-ui/tests/ui/pain_scale_input.rs",
   "aliasOf": null
  },
  {
@@ -13311,10 +13579,14 @@
   "name": "GrowthChart",
   "zh": "生长曲线",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/growth_chart.rs",
+  "dependencies": [
+   "0070",
+   "0098",
+   "0211"
+  ],
+  "demo": "gallery/demos/GrowthChart.tsx",
+  "test": "crates/ely-ui/tests/ui/growth_chart.rs",
   "aliasOf": null
  },
  {
@@ -13322,10 +13594,16 @@
   "name": "TriageForm",
   "zh": "分诊表单",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/triage_form.rs",
+  "dependencies": [
+   "0013",
+   "0031",
+   "0049",
+   "0098",
+   "0121"
+  ],
+  "demo": "gallery/demos/TriageForm.tsx",
+  "test": "crates/ely-ui/tests/ui/triage_form.rs",
   "aliasOf": null
  },
  {
@@ -13333,10 +13611,16 @@
   "name": "DischargeSummary",
   "zh": "出院小结",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/discharge_summary.rs",
+  "dependencies": [
+   "0001",
+   "0042",
+   "0108",
+   "0146",
+   "0148"
+  ],
+  "demo": "gallery/demos/DischargeSummary.tsx",
+  "test": "crates/ely-ui/tests/ui/discharge_summary.rs",
   "aliasOf": null
  },
  {
@@ -13344,10 +13628,14 @@
   "name": "SurgeryScheduleBoard",
   "zh": "手术排程板",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/surgery_schedule_board.rs",
+  "dependencies": [
+   "0098",
+   "0162",
+   "0176"
+  ],
+  "demo": "gallery/demos/SurgeryScheduleBoard.tsx",
+  "test": "crates/ely-ui/tests/ui/surgery_schedule_board.rs",
   "aliasOf": null
  },
  {
@@ -13355,10 +13643,15 @@
   "name": "CareTeamPanel",
   "zh": "医护团队面板",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/care_team_panel.rs",
+  "dependencies": [
+   "0001",
+   "0108",
+   "0146",
+   "0276"
+  ],
+  "demo": "gallery/demos/CareTeamPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/care_team_panel.rs",
   "aliasOf": null
  },
  {
@@ -13366,10 +13659,15 @@
   "name": "LabOrderForm",
   "zh": "检验申请单",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/lab_order_form.rs",
+  "dependencies": [
+   "0014",
+   "0033",
+   "0042",
+   "0121"
+  ],
+  "demo": "gallery/demos/LabOrderForm.tsx",
+  "test": "crates/ely-ui/tests/ui/lab_order_form.rs",
   "aliasOf": null
  },
  {
@@ -13377,10 +13675,16 @@
   "name": "SpecimenLabel",
   "zh": "标本标签",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/specimen_label.rs",
+  "dependencies": [
+   "0002",
+   "0072",
+   "0095",
+   "0098",
+   "0157"
+  ],
+  "demo": "gallery/demos/SpecimenLabel.tsx",
+  "test": "crates/ely-ui/tests/ui/specimen_label.rs",
   "aliasOf": null
  },
  {
@@ -13388,10 +13692,15 @@
   "name": "LabResultTable",
   "zh": "检验结果表",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/lab_result_table.rs",
+  "dependencies": [
+   "0043",
+   "0098",
+   "0141",
+   "0157"
+  ],
+  "demo": "gallery/demos/LabResultTable.tsx",
+  "test": "crates/ely-ui/tests/ui/lab_result_table.rs",
   "aliasOf": null
  },
  {
@@ -13399,10 +13708,14 @@
   "name": "ReferenceRangeBar",
   "zh": "参考范围条",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/reference_range_bar.rs",
+  "dependencies": [
+   "0051",
+   "0070",
+   "0098"
+  ],
+  "demo": "gallery/demos/ReferenceRangeBar.tsx",
+  "test": "crates/ely-ui/tests/ui/reference_range_bar.rs",
   "aliasOf": null
  },
  {
@@ -13410,10 +13723,14 @@
   "name": "TrendLabChart",
   "zh": "检验趋势图",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/trend_lab_chart.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0211"
+  ],
+  "demo": "gallery/demos/TrendLabChart.tsx",
+  "test": "crates/ely-ui/tests/ui/trend_lab_chart.rs",
   "aliasOf": null
  },
  {
@@ -13421,10 +13738,17 @@
   "name": "CriticalValueAlert",
   "zh": "危急值提醒",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/critical_value_alert.rs",
+  "dependencies": [
+   "0001",
+   "0009",
+   "0059",
+   "0070",
+   "0072",
+   "0181"
+  ],
+  "demo": "gallery/demos/CriticalValueAlert.tsx",
+  "test": "crates/ely-ui/tests/ui/critical_value_alert.rs",
   "aliasOf": null
  },
  {
@@ -13432,10 +13756,16 @@
   "name": "DicomViewer",
   "zh": "DICOM 阅片器",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/dicom_viewer.rs",
+  "dependencies": [
+   "0004",
+   "0033",
+   "0051",
+   "0087",
+   "0108"
+  ],
+  "demo": "gallery/demos/DicomViewer.tsx",
+  "test": "crates/ely-ui/tests/ui/dicom_viewer.rs",
   "aliasOf": null
  },
  {
@@ -13443,10 +13773,14 @@
   "name": "ImageSeriesStrip",
   "zh": "影像序列条",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/image_series_strip.rs",
+  "dependencies": [
+   "0072",
+   "0098",
+   "0235"
+  ],
+  "demo": "gallery/demos/ImageSeriesStrip.tsx",
+  "test": "crates/ely-ui/tests/ui/image_series_strip.rs",
   "aliasOf": null
  },
  {
@@ -13454,10 +13788,15 @@
   "name": "WindowLevelControl",
   "zh": "窗宽窗位",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/window_level_control.rs",
+  "dependencies": [
+   "0004",
+   "0072",
+   "0098",
+   "0304"
+  ],
+  "demo": "gallery/demos/WindowLevelControl.tsx",
+  "test": "crates/ely-ui/tests/ui/window_level_control.rs",
   "aliasOf": null
  },
  {
@@ -13465,10 +13804,16 @@
   "name": "MeasurementTool",
   "zh": "测量工具",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/measurement_tool.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0070",
+   "0087",
+   "0098"
+  ],
+  "demo": "gallery/demos/MeasurementTool.tsx",
+  "test": "crates/ely-ui/tests/ui/measurement_tool.rs",
   "aliasOf": null
  },
  {
@@ -13476,10 +13821,16 @@
   "name": "ImagingReportEditor",
   "zh": "影像报告编辑",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/imaging_report_editor.rs",
+  "dependencies": [
+   "0001",
+   "0004",
+   "0098",
+   "0176",
+   "0256"
+  ],
+  "demo": "gallery/demos/ImagingReportEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/imaging_report_editor.rs",
   "aliasOf": null
  },
  {
@@ -13487,10 +13838,15 @@
   "name": "StudyWorklist",
   "zh": "检查工作列表",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/study_worklist.rs",
+  "dependencies": [
+   "0034",
+   "0073",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/StudyWorklist.tsx",
+  "test": "crates/ely-ui/tests/ui/study_worklist.rs",
   "aliasOf": null
  },
  {
@@ -13498,10 +13854,14 @@
   "name": "PathologySlideViewer",
   "zh": "病理切片查看",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/pathology_slide_viewer.rs",
+  "dependencies": [
+   "0033",
+   "0108",
+   "0238"
+  ],
+  "demo": "gallery/demos/PathologySlideViewer.tsx",
+  "test": "crates/ely-ui/tests/ui/pathology_slide_viewer.rs",
   "aliasOf": null
  },
  {
@@ -13509,10 +13869,16 @@
   "name": "EcgStrip",
   "zh": "心电图条",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/ecg_strip.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0176",
+   "0317",
+   "0344"
+  ],
+  "demo": "gallery/demos/EcgStrip.tsx",
+  "test": "crates/ely-ui/tests/ui/ecg_strip.rs",
   "aliasOf": null
  },
  {
@@ -13520,10 +13886,14 @@
   "name": "AudiogramChart",
   "zh": "听力图",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/audiogram_chart.rs",
+  "dependencies": [
+   "0108",
+   "0157",
+   "0211"
+  ],
+  "demo": "gallery/demos/AudiogramChart.tsx",
+  "test": "crates/ely-ui/tests/ui/audiogram_chart.rs",
   "aliasOf": null
  },
  {
@@ -13531,10 +13901,16 @@
   "name": "VisualAcuityChart",
   "zh": "视力表",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/visual_acuity_chart.rs",
+  "dependencies": [
+   "0004",
+   "0033",
+   "0072",
+   "0098",
+   "0319"
+  ],
+  "demo": "gallery/demos/VisualAcuityChart.tsx",
+  "test": "crates/ely-ui/tests/ui/visual_acuity_chart.rs",
   "aliasOf": null
  },
  {
@@ -13542,10 +13918,15 @@
   "name": "GenomicVariantTable",
   "zh": "基因变异表",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/genomic_variant_table.rs",
+  "dependencies": [
+   "0016",
+   "0034",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/GenomicVariantTable.tsx",
+  "test": "crates/ely-ui/tests/ui/genomic_variant_table.rs",
   "aliasOf": null
  },
  {
@@ -13553,10 +13934,14 @@
   "name": "SampleTracking",
   "zh": "样本追踪",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/sample_tracking.rs",
+  "dependencies": [
+   "0108",
+   "0118",
+   "0151"
+  ],
+  "demo": "gallery/demos/SampleTracking.tsx",
+  "test": "crates/ely-ui/tests/ui/sample_tracking.rs",
   "aliasOf": null
  },
  {
@@ -13564,10 +13949,16 @@
   "name": "QcLeveyJennings",
   "zh": "质控图",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/qc_levey_jennings.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0108",
+   "0157",
+   "0211"
+  ],
+  "demo": "gallery/demos/QcLeveyJennings.tsx",
+  "test": "crates/ely-ui/tests/ui/qc_levey_jennings.rs",
   "aliasOf": null
  },
  {
@@ -13575,10 +13966,14 @@
   "name": "MedicationList",
   "zh": "用药列表",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/medication_list.rs",
+  "dependencies": [
+   "0098",
+   "0176",
+   "0294"
+  ],
+  "demo": "gallery/demos/MedicationList.tsx",
+  "test": "crates/ely-ui/tests/ui/medication_list.rs",
   "aliasOf": null
  },
  {
@@ -13586,10 +13981,15 @@
   "name": "MedicationCard",
   "zh": "药品卡",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/medication_card.rs",
+  "dependencies": [
+   "0004",
+   "0087",
+   "0109",
+   "0157"
+  ],
+  "demo": "gallery/demos/MedicationCard.tsx",
+  "test": "crates/ely-ui/tests/ui/medication_card.rs",
   "aliasOf": null
  },
  {
@@ -13597,10 +13997,13 @@
   "name": "DoseSchedule",
   "zh": "服药时间表",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/dose_schedule.rs",
+  "dependencies": [
+   "0108",
+   "0219"
+  ],
+  "demo": "gallery/demos/DoseSchedule.tsx",
+  "test": "crates/ely-ui/tests/ui/dose_schedule.rs",
   "aliasOf": null
  },
  {
@@ -13608,10 +14011,17 @@
   "name": "PillReminder",
   "zh": "服药提醒",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/pill_reminder.rs",
+  "dependencies": [
+   "0001",
+   "0004",
+   "0085",
+   "0098",
+   "0108",
+   "0317"
+  ],
+  "demo": "gallery/demos/PillReminder.tsx",
+  "test": "crates/ely-ui/tests/ui/pill_reminder.rs",
   "aliasOf": null
  },
  {
@@ -13619,10 +14029,16 @@
   "name": "RefillRequest",
   "zh": "续方申请",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/refill_request.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0042",
+   "0043",
+   "0098"
+  ],
+  "demo": "gallery/demos/RefillRequest.tsx",
+  "test": "crates/ely-ui/tests/ui/refill_request.rs",
   "aliasOf": null
  },
  {
@@ -13630,10 +14046,16 @@
   "name": "PrescriptionView",
   "zh": "处方查看",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/prescription_view.rs",
+  "dependencies": [
+   "0001",
+   "0094",
+   "0098",
+   "0108",
+   "0148"
+  ],
+  "demo": "gallery/demos/PrescriptionView.tsx",
+  "test": "crates/ely-ui/tests/ui/prescription_view.rs",
   "aliasOf": null
  },
  {
@@ -13641,10 +14063,18 @@
   "name": "EPrescribeForm",
   "zh": "电子处方",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/e_prescribe_form.rs",
+  "dependencies": [
+   "0029",
+   "0033",
+   "0041",
+   "0049",
+   "0072",
+   "0098",
+   "0121"
+  ],
+  "demo": "gallery/demos/EPrescribeForm.tsx",
+  "test": "crates/ely-ui/tests/ui/e_prescribe_form.rs",
   "aliasOf": null
  },
  {
@@ -13652,10 +14082,16 @@
   "name": "DrugInteractionAlert",
   "zh": "药物相互作用提醒",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/drug_interaction_alert.rs",
+  "dependencies": [
+   "0004",
+   "0031",
+   "0081",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/DrugInteractionAlert.tsx",
+  "test": "crates/ely-ui/tests/ui/drug_interaction_alert.rs",
   "aliasOf": null
  },
  {
@@ -13663,10 +14099,17 @@
   "name": "DosageCalculator",
   "zh": "剂量计算器",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/dosage_calculator.rs",
+  "dependencies": [
+   "0001",
+   "0049",
+   "0070",
+   "0098",
+   "0108",
+   "0196"
+  ],
+  "demo": "gallery/demos/DosageCalculator.tsx",
+  "test": "crates/ely-ui/tests/ui/dosage_calculator.rs",
   "aliasOf": null
  },
  {
@@ -13674,10 +14117,15 @@
   "name": "MarAdministration",
   "zh": "给药记录",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/mar_administration.rs",
+  "dependencies": [
+   "0004",
+   "0098",
+   "0141",
+   "0157"
+  ],
+  "demo": "gallery/demos/MarAdministration.tsx",
+  "test": "crates/ely-ui/tests/ui/mar_administration.rs",
   "aliasOf": null
  },
  {
@@ -13685,10 +14133,14 @@
   "name": "PharmacyQueue",
   "zh": "药房配药队列",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/pharmacy_queue.rs",
+  "dependencies": [
+   "0098",
+   "0153",
+   "0157"
+  ],
+  "demo": "gallery/demos/PharmacyQueue.tsx",
+  "test": "crates/ely-ui/tests/ui/pharmacy_queue.rs",
   "aliasOf": null
  },
  {
@@ -13696,10 +14148,16 @@
   "name": "DispenseVerify",
   "zh": "发药核对",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/dispense_verify.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0042",
+   "0085",
+   "0108"
+  ],
+  "demo": "gallery/demos/DispenseVerify.tsx",
+  "test": "crates/ely-ui/tests/ui/dispense_verify.rs",
   "aliasOf": null
  },
  {
@@ -13707,10 +14165,16 @@
   "name": "FormularySearch",
   "zh": "药品目录检索",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/formulary_search.rs",
+  "dependencies": [
+   "0016",
+   "0033",
+   "0098",
+   "0141",
+   "0148"
+  ],
+  "demo": "gallery/demos/FormularySearch.tsx",
+  "test": "crates/ely-ui/tests/ui/formulary_search.rs",
   "aliasOf": null
  },
  {
@@ -13718,10 +14182,15 @@
   "name": "StockExpiryList",
   "zh": "药品效期列表",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/stock_expiry_list.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0141",
+   "0213"
+  ],
+  "demo": "gallery/demos/StockExpiryList.tsx",
+  "test": "crates/ely-ui/tests/ui/stock_expiry_list.rs",
   "aliasOf": null
  },
  {
@@ -13729,10 +14198,16 @@
   "name": "ControlledSubstanceLog",
   "zh": "管制药品登记",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/controlled_substance_log.rs",
+  "dependencies": [
+   "0001",
+   "0070",
+   "0098",
+   "0108",
+   "0279"
+  ],
+  "demo": "gallery/demos/ControlledSubstanceLog.tsx",
+  "test": "crates/ely-ui/tests/ui/controlled_substance_log.rs",
   "aliasOf": null
  },
  {
@@ -13740,10 +14215,15 @@
   "name": "PharmacyLocator",
   "zh": "药店查询",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/pharmacy_locator.rs",
+  "dependencies": [
+   "0034",
+   "0098",
+   "0154",
+   "0217"
+  ],
+  "demo": "gallery/demos/PharmacyLocator.tsx",
+  "test": "crates/ely-ui/tests/ui/pharmacy_locator.rs",
   "aliasOf": null
  },
  {
@@ -13751,10 +14231,15 @@
   "name": "MedAdherenceChart",
   "zh": "依从性图",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/med_adherence_chart.rs",
+  "dependencies": [
+   "0073",
+   "0078",
+   "0098",
+   "0219"
+  ],
+  "demo": "gallery/demos/MedAdherenceChart.tsx",
+  "test": "crates/ely-ui/tests/ui/med_adherence_chart.rs",
   "aliasOf": null
  },
  {
@@ -13762,10 +14247,18 @@
   "name": "SideEffectReport",
   "zh": "不良反应上报",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/side_effect_report.rs",
+  "dependencies": [
+   "0014",
+   "0034",
+   "0043",
+   "0054",
+   "0121",
+   "0176",
+   "0200"
+  ],
+  "demo": "gallery/demos/SideEffectReport.tsx",
+  "test": "crates/ely-ui/tests/ui/side_effect_report.rs",
   "aliasOf": null
  },
  {
@@ -13773,10 +14266,16 @@
   "name": "InsuranceCoverageCheck",
   "zh": "医保报销查询",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/insurance_coverage_check.rs",
+  "dependencies": [
+   "0016",
+   "0098",
+   "0146",
+   "0157",
+   "0196"
+  ],
+  "demo": "gallery/demos/InsuranceCoverageCheck.tsx",
+  "test": "crates/ely-ui/tests/ui/insurance_coverage_check.rs",
   "aliasOf": null
  },
  {
@@ -13784,10 +14283,14 @@
   "name": "HeartRateCard",
   "zh": "心率卡",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/heart_rate_card.rs",
+  "dependencies": [
+   "0098",
+   "0156",
+   "0213"
+  ],
+  "demo": "gallery/demos/HeartRateCard.tsx",
+  "test": "crates/ely-ui/tests/ui/heart_rate_card.rs",
   "aliasOf": null
  },
  {
@@ -13795,10 +14298,16 @@
   "name": "StepRing",
   "zh": "步数环",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/step_ring.rs",
+  "dependencies": [
+   "0078",
+   "0086",
+   "0098",
+   "0108",
+   "0157"
+  ],
+  "demo": "gallery/demos/StepRing.tsx",
+  "test": "crates/ely-ui/tests/ui/step_ring.rs",
   "aliasOf": null
  },
  {
@@ -13806,10 +14315,14 @@
   "name": "SleepStagesChart",
   "zh": "睡眠分期图",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/sleep_stages_chart.rs",
+  "dependencies": [
+   "0108",
+   "0213",
+   "0215"
+  ],
+  "demo": "gallery/demos/SleepStagesChart.tsx",
+  "test": "crates/ely-ui/tests/ui/sleep_stages_chart.rs",
   "aliasOf": null
  },
  {
@@ -13817,10 +14330,16 @@
   "name": "BloodPressureLog",
   "zh": "血压记录",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/blood_pressure_log.rs",
+  "dependencies": [
+   "0001",
+   "0049",
+   "0098",
+   "0141",
+   "0211"
+  ],
+  "demo": "gallery/demos/BloodPressureLog.tsx",
+  "test": "crates/ely-ui/tests/ui/blood_pressure_log.rs",
   "aliasOf": null
  },
  {
@@ -13828,10 +14347,17 @@
   "name": "GlucoseTrend",
   "zh": "血糖趋势",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/glucose_trend.rs",
+  "dependencies": [
+   "0077",
+   "0085",
+   "0098",
+   "0108",
+   "0211",
+   "0317"
+  ],
+  "demo": "gallery/demos/GlucoseTrend.tsx",
+  "test": "crates/ely-ui/tests/ui/glucose_trend.rs",
   "aliasOf": null
  },
  {
@@ -13839,10 +14365,16 @@
   "name": "WeightTrend",
   "zh": "体重趋势",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/weight_trend.rs",
+  "dependencies": [
+   "0001",
+   "0049",
+   "0070",
+   "0098",
+   "0211"
+  ],
+  "demo": "gallery/demos/WeightTrend.tsx",
+  "test": "crates/ely-ui/tests/ui/weight_trend.rs",
   "aliasOf": null
  },
  {
@@ -13850,10 +14382,16 @@
   "name": "SpO2Gauge",
   "zh": "血氧仪表",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/sp_o2_gauge.rs",
+  "dependencies": [
+   "0072",
+   "0098",
+   "0108",
+   "0196",
+   "0228"
+  ],
+  "demo": "gallery/demos/SpO2Gauge.tsx",
+  "test": "crates/ely-ui/tests/ui/sp_o2_gauge.rs",
   "aliasOf": null
  },
  {
@@ -13861,10 +14399,16 @@
   "name": "TemperatureTrend",
   "zh": "体温趋势",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/temperature_trend.rs",
+  "dependencies": [
+   "0033",
+   "0085",
+   "0098",
+   "0221",
+   "0324"
+  ],
+  "demo": "gallery/demos/TemperatureTrend.tsx",
+  "test": "crates/ely-ui/tests/ui/temperature_trend.rs",
   "aliasOf": null
  },
  {
@@ -13872,10 +14416,15 @@
   "name": "HydrationTracker",
   "zh": "饮水追踪",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/hydration_tracker.rs",
+  "dependencies": [
+   "0004",
+   "0070",
+   "0108",
+   "0322"
+  ],
+  "demo": "gallery/demos/HydrationTracker.tsx",
+  "test": "crates/ely-ui/tests/ui/hydration_tracker.rs",
   "aliasOf": null
  },
  {
@@ -13883,10 +14432,16 @@
   "name": "WorkoutSummary",
   "zh": "运动小结",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/workout_summary.rs",
+  "dependencies": [
+   "0001",
+   "0108",
+   "0157",
+   "0211",
+   "0213"
+  ],
+  "demo": "gallery/demos/WorkoutSummary.tsx",
+  "test": "crates/ely-ui/tests/ui/workout_summary.rs",
   "aliasOf": null
  },
  {
@@ -13894,10 +14449,16 @@
   "name": "CycleTracker",
   "zh": "周期追踪",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/cycle_tracker.rs",
+  "dependencies": [
+   "0001",
+   "0034",
+   "0086",
+   "0108",
+   "0118"
+  ],
+  "demo": "gallery/demos/CycleTracker.tsx",
+  "test": "crates/ely-ui/tests/ui/cycle_tracker.rs",
   "aliasOf": null
  },
  {
@@ -13905,10 +14466,17 @@
   "name": "MoodCheckIn",
   "zh": "情绪打卡",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/mood_check_in.rs",
+  "dependencies": [
+   "0001",
+   "0034",
+   "0051",
+   "0098",
+   "0139",
+   "0221"
+  ],
+  "demo": "gallery/demos/MoodCheckIn.tsx",
+  "test": "crates/ely-ui/tests/ui/mood_check_in.rs",
   "aliasOf": null
  },
  {
@@ -13916,10 +14484,17 @@
   "name": "BreathingExercise",
   "zh": "呼吸练习",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/breathing_exercise.rs",
+  "dependencies": [
+   "0003",
+   "0033",
+   "0049",
+   "0078",
+   "0108",
+   "0118"
+  ],
+  "demo": "gallery/demos/BreathingExercise.tsx",
+  "test": "crates/ely-ui/tests/ui/breathing_exercise.rs",
   "aliasOf": null
  },
  {
@@ -13927,10 +14502,18 @@
   "name": "DeviceSyncStatus",
   "zh": "设备同步状态",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/device_sync_status.rs",
+  "dependencies": [
+   "0010",
+   "0072",
+   "0075",
+   "0098",
+   "0176",
+   "0327",
+   "0328"
+  ],
+  "demo": "gallery/demos/DeviceSyncStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/device_sync_status.rs",
   "aliasOf": null
  },
  {
@@ -13938,10 +14521,16 @@
   "name": "RemoteMonitoringPanel",
   "zh": "远程监护面板",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/remote_monitoring_panel.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0141",
+   "0157",
+   "0276"
+  ],
+  "demo": "gallery/demos/RemoteMonitoringPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/remote_monitoring_panel.rs",
   "aliasOf": null
  },
  {
@@ -13949,10 +14538,16 @@
   "name": "AlertThresholdEditor",
   "zh": "告警阈值设置",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/alert_threshold_editor.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0043",
+   "0051",
+   "0108"
+  ],
+  "demo": "gallery/demos/AlertThresholdEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/alert_threshold_editor.rs",
   "aliasOf": null
  },
  {
@@ -13960,10 +14555,15 @@
   "name": "HealthTrendsDashboard",
   "zh": "健康趋势看板",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/health_trends_dashboard.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0220",
+   "0221"
+  ],
+  "demo": "gallery/demos/HealthTrendsDashboard.tsx",
+  "test": "crates/ely-ui/tests/ui/health_trends_dashboard.rs",
   "aliasOf": null
  },
  {
@@ -13971,10 +14571,18 @@
   "name": "CaregiverShare",
   "zh": "照护者共享",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/caregiver_share.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0042",
+   "0089",
+   "0098",
+   "0146",
+   "0197"
+  ],
+  "demo": "gallery/demos/CaregiverShare.tsx",
+  "test": "crates/ely-ui/tests/ui/caregiver_share.rs",
   "aliasOf": null
  },
  {
@@ -13982,10 +14590,15 @@
   "name": "FallDetectionAlert",
   "zh": "跌倒告警",
   "domain": "医疗健康",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-medical/src/fall_detection_alert.rs",
+  "dependencies": [
+   "0009",
+   "0098",
+   "0190",
+   "0210"
+  ],
+  "demo": "gallery/demos/FallDetectionAlert.tsx",
+  "test": "crates/ely-ui/tests/ui/fall_detection_alert.rs",
   "aliasOf": null
  },
  {

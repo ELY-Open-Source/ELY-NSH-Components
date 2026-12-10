@@ -1,0 +1,642 @@
+# 医疗健康 · 预约就诊 0836–0854
+
+[[component]]
+number = "0836"
+name = "DoctorCard"
+doc = "a doctor to book: their photo, name and specialty, figures like rating and years in practice, whether they take patients now, their patient score as lit steps, and a key to book."
+props = [
+  "name: SharedString # The doctor's name.",
+  "specialty: SharedString # Their specialty.",
+  "src: SharedString # Their photo.",
+  "values: Vec<SharedString> # Their figures: rating, years, languages.",
+  "score: u32 # The patient score, 0 to 5.",
+  "presence: u32 # 0 taking patients, 1 limited, 2 full, 3 away.",
+  "variant: DoctorCardVariant # Card or hover card.",
+]
+variants = ["Card # A card.", "Hover # A hover card."]
+events = ["Book # Booking was asked for.", "Message # A message was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  user_card().name(props.name).bio(props.specialty).src(props.src).stats(split(copy::DC_STATS)).values(props.values).labels(split(copy::DC_WORDS)).presence(props.presence)
+    .variant(Prop::bind(move || match props.variant.get() { DoctorCardVariant::Card => UserCardVariant::Card, DoctorCardVariant::Hover => UserCardVariant::Hover }))
+    .on_message(move || cx.emit(DoctorCardEvent::Message))
+  rating().label(copy::DC_SCORE).value(props.score).total(5).step(copy::DC_STEP).format(copy::DC_FORMAT).disabled(true).size(Size::Small)
+  button().label(copy::DC_BOOK).variant(ButtonVariant::Primary).disabled(Prop::bind(move || props.presence.get() >= 2)).on_press(move || cx.emit(DoctorCardEvent::Book))
+'''
+probe = 'doctor_card().name("Dr. Eva Lund").specialty("Cardiology").values(vec!["4.8".into()]).score(5).on_book(move || said.set("book".into()))'
+checks = ["shows text:Cardiology", "press text:@^DC_BOOK", "shows text:said:book"]
+demo = '''
+<DoctorCard name={sample.clinicians[0]} specialty={sample.specialties[0]} src={sample.photos[1]} values={sample.doctor_figures} score={5} />
+<DoctorCard name={sample.clinicians[1]} specialty={sample.specialties[1]} values={sample.doctor_figures} score={4} presence={2} variant="hover" />
+'''
+
+[[component]]
+number = "0837"
+name = "DoctorSearch"
+doc = "finding a doctor: a search by name, specialty or clinic with recent searches, specialties as chips to narrow by, and the doctors that match with their line."
+props = [
+  "doctors: Vec<SharedString> # The doctors.",
+  "details: Vec<SharedString> # Each doctor's specialty and clinic.",
+  "specialties: Vec<SharedString> # The specialty chips.",
+  "recent: Vec<SharedString> # Recent searches.",
+  "variant: DoctorSearchVariant # Docked or inset search.",
+]
+variants = ["Docked # A docked search.", "Inset # An inset search."]
+events = ["Search(u32, String) scope, query # A search was run.", "Open(u32) doctor # A doctor was opened, by index in the full list."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let query = signal(String::new());
+let chips = signal(Vec::<String>::new());
+let hits = move || props.doctors.with(|d| props.details.with(|t| (0..d.len()).filter(|i| {
+    let line = format!("{} {}", d[*i], t.get(*i).map(|x| x.as_ref()).unwrap_or("")).to_lowercase();
+    let q = query.with(|q| q.trim().to_lowercase());
+    (q.is_empty() || line.contains(&q)) && chips.with(|c| c.is_empty() || c.iter().any(|x| line.contains(&x.to_lowercase())))
+}).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_bar().placeholder(copy::DS_PLACEHOLDER).scopes(split(copy::DS_SCOPES)).scope_label(copy::DS_SCOPE).submit(copy::DS_SUBMIT).recent_heading(copy::DS_RECENT).recent(props.recent).clear(copy::DS_CLEAR)
+    .variant(Prop::bind(move || match props.variant.get() { DoctorSearchVariant::Docked => SearchBarVariant::Docked, DoctorSearchVariant::Inset => SearchBarVariant::Inset }))
+    .on_search(move |e: &SearchBarEvent| { let SearchBarEvent::Search(scope, q) = e; query.set(q.clone()); cx.emit(DoctorSearchEvent::Search(*scope, q.clone())) })
+  chip_select().label(copy::DS_SPECIALTY).items(props.specialties).value(Prop::bind(move || chips.with(|c| c.iter().map(|x| SharedString::from(x.clone())).collect::<Vec<_>>()))).on_change(move |v: &Vec<String>| chips.set(v.clone()))
+  list().label(copy::DS_RESULTS).empty(copy::DS_EMPTY)
+    .items(Prop::bind(move || { let k = hits(); props.doctors.with(|d| k.iter().map(|i| d[*i].clone()).collect::<Vec<_>>()) }))
+    .descriptions(Prop::bind(move || { let k = hits(); props.details.with(|d| k.iter().map(|i| d.get(*i).cloned().unwrap_or_default()).collect::<Vec<_>>()) }))
+    .on_select(move |i: &u32| { if let Some(at) = hits().get(*i as usize) { cx.emit(DoctorSearchEvent::Open(*at as u32)) } })
+'''
+probe = 'doctor_search().doctors(vec!["Dr. Eva Lund".into(), "Dr. Nils Berg".into()]).details(vec!["Cardiology".into(), "Dermatology".into()]).specialties(vec!["Cardiology".into(), "Dermatology".into()])'
+checks = ["shows text:DR. NILS BERG", "press text:CARDIOLOGY", "hides text:DR. NILS BERG"]
+demo = '''
+<DoctorSearch doctors={sample.clinicians} details={sample.clinician_lines} specialties={sample.specialties} recent={sample.recent_searches} />
+<DoctorSearch doctors={sample.clinicians} details={sample.clinician_lines} specialties={sample.specialties} recent={[]} variant="inset" />
+'''
+
+[[component]]
+number = "0838"
+name = "DepartmentGrid"
+doc = "a hospital's departments as a grid of tiles with where each is, a filter field that narrows the tiles, and a tile opening its department."
+props = [
+  "departments: Vec<SharedString> # The departments.",
+  "places: Vec<SharedString> # Where each is: building and floor.",
+  "variant: DepartmentGridVariant # A grid or masonry.",
+]
+variants = ["Grid # A grid.", "Masonry # Masonry."]
+events = ["Open(u32) department # A department was opened, by index in the full list."]
+body = '''
+let query = signal(String::new());
+let keep = move || props.departments.with(|d| (0..d.len()).filter(|i| { let q = query.with(|q| q.trim().to_lowercase()); q.is_empty() || d[*i].to_lowercase().contains(&q) }).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::DG_TITLE).variant(HeadingVariant::Section)
+  search_field().label(copy::DG_FILTER).placeholder(copy::DG_PLACEHOLDER).clear(copy::DG_CLEAR).variant(SearchFieldVariant::Quiet).on_change(move |v: &String| query.set(v.clone())).on_clear(move || query.set(String::new()))
+  card_grid().label(copy::DG_LABEL)
+    .titles(Prop::bind(move || { let k = keep(); props.departments.with(|d| k.iter().map(|i| d[*i].clone()).collect::<Vec<_>>()) }))
+    .meta(Prop::bind(move || { let k = keep(); props.places.with(|p| k.iter().map(|i| p.get(*i).cloned().unwrap_or_default()).collect::<Vec<_>>()) }))
+    .variant(Prop::bind(move || match props.variant.get() { DepartmentGridVariant::Grid => CardGridVariant::Grid, DepartmentGridVariant::Masonry => CardGridVariant::Masonry }))
+    .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(DepartmentGridEvent::Open(*at as u32)) } })
+'''
+probe = 'department_grid().departments(vec!["Cardiology".into()]).places(vec!["Block B · Floor 2".into()])'
+checks = ["shows text:Block B · Floor 2"]
+demo = '''
+<DepartmentGrid departments={sample.departments} places={sample.department_places} />
+<DepartmentGrid departments={sample.departments} places={sample.department_places} variant="masonry" />
+'''
+
+[[component]]
+number = "0839"
+name = "SlotPicker"
+doc = "picking an appointment time: a day on the calendar, that day's open times as rows, the pick read back as day and time, and a key to hold it."
+props = [
+  "day: SharedString # The day shown first, `2026-12-09`.",
+  "slots: Vec<SharedString> # The open times that day.",
+  "variant: SlotPickerVariant # Ruled or plain calendar.",
+]
+variants = ["Ruled # A ruled calendar.", "Plain # A plain calendar."]
+events = ["Day(String) day # Another day was picked.", "Hold(String, String) day, time # A time was held."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let date = signal(String::new());
+effect(move || date.set(props.day.get().to_string()));
+let time = signal(String::new());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  calendar().label(copy::SL_CALENDAR).value(Prop::bind(move || SharedString::from(date.get()))).controls(split(copy::SL_MONTH_KEYS)).weekdays(split(copy::SL_WEEKDAYS)).months(split(copy::SL_MONTHS))
+    .variant(Prop::bind(move || match props.variant.get() { SlotPickerVariant::Ruled => CalendarVariant::Ruled, SlotPickerVariant::Plain => CalendarVariant::Plain }))
+    .on_change(move |d: &String| { date.set(d.clone()); time.set(String::new()); cx.emit(SlotPickerEvent::Day(d.clone())) })
+  list().label(copy::SL_TIMES).items(props.slots).empty(copy::SL_NONE).variant(ListVariant::Index)
+    .on_select(move |i: &u32| time.set(props.slots.with(|s| s.get(*i as usize).map(|x| x.to_string()).unwrap_or_default())))
+  mono_readout().label(copy::SL_PICKED).value(Prop::bind(move || SharedString::from(format!("{} {}", date.get(), time.get())))).variant(MonoReadoutVariant::Frame)
+  button().label(copy::SL_HOLD).variant(ButtonVariant::Primary).disabled(Prop::bind(move || time.with(|t| t.is_empty()))).on_press(move || cx.emit(SlotPickerEvent::Hold(date.get(), time.get())))
+'''
+probe = 'slot_picker().day("2026-12-09").slots(vec!["09:30".into(), "10:15".into()]).on_hold(move |e: &SlotPickerEvent| { if let SlotPickerEvent::Hold(d, t) = e { said.set(format!("hold {d} {t}").into()) } })'
+checks = ["press text:10:15", "press text:@^SL_HOLD", "shows text:said:hold 2026-12-09 10:15"]
+demo = '''
+<SlotPicker day={sample.today} slots={sample.slots} />
+<SlotPicker day={sample.today} slots={[]} variant="plain" />
+'''
+
+[[component]]
+number = "0840"
+name = "AppointmentConfirm"
+doc = "the last look before booking: doctor, time, place and reason set out, a reason line to add, a switch for a reminder, and keys to confirm or go back."
+props = [
+  "details: Vec<SharedString> # Doctor, time, place, visit kind.",
+  "variant: AppointmentConfirmVariant # Rows or cells.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+events = ["Confirm(String, bool) reason, reminder # The booking was confirmed.", "Back # Going back was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let reason = signal(String::new());
+let remind = signal(true);
+'''
+tree = '''
+panel().title(copy::AC_TITLE).variant(PanelVariant::Ruled)
+  description_list().title(copy::AC_DETAILS).terms(split(copy::AC_TERMS)).details(props.details)
+    .variant(Prop::bind(move || match props.variant.get() { AppointmentConfirmVariant::Rows => DescriptionListVariant::Rows, AppointmentConfirmVariant::Cells => DescriptionListVariant::Cells }))
+  text_field().label(copy::AC_REASON).placeholder(copy::AC_REASON_HINT).on_change(move |v: &String| reason.set(v.clone()))
+  switch().label(copy::AC_REMIND).hint(copy::AC_REMIND_HINT).on(copy::AC_ON).off(copy::AC_OFF).checked(Prop::bind(move || remind.get())).on_change(move |b: &bool| remind.set(*b))
+  button_group().label(copy::AC_ACTIONS).items(split(copy::AC_KEYS)).variant(ButtonGroupVariant::Primary)
+    .on_press(move |i: &u32| cx.emit(if *i == 0 { AppointmentConfirmEvent::Confirm(reason.get(), remind.get()) } else { AppointmentConfirmEvent::Back }))
+'''
+probe = 'appointment_confirm().details(vec!["Dr. Eva Lund".into()]).on_confirm(move |e: &AppointmentConfirmEvent| { if let AppointmentConfirmEvent::Confirm(_, r) = e { said.set(format!("confirm {r}").into()) } })'
+checks = ["shows text:Dr. Eva Lund", "press text:@^AC_KEYS#0", "shows text:said:confirm true"]
+demo = '''
+<AppointmentConfirm details={sample.booking_details} />
+<AppointmentConfirm details={sample.booking_details} variant="cells" />
+'''
+
+[[component]]
+number = "0841"
+name = "AppointmentCard"
+doc = "a booked appointment: the doctor and place, the time, a countdown to it, and keys to reschedule, cancel or get directions."
+props = [
+  "doctor: SharedString # Who it is with.",
+  "place: SharedString # Where.",
+  "when: SharedString # The time, one line.",
+  "at: f64 # The moment, in milliseconds since the Unix epoch.",
+  "variant: AppointmentCardVariant # Outline or rail card.",
+]
+variants = ["Outline # An outline card.", "Rail # A rail card."]
+events = ["Action(u32) key # Reschedule (0), cancel (1) or directions (2) was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+card().title(props.doctor).body(props.place).meta(props.when)
+  .variant(Prop::bind(move || match props.variant.get() { AppointmentCardVariant::Outline => CardVariant::Outline, AppointmentCardVariant::Rail => CardVariant::Rail }))
+  countdown().label(copy::AP_IN).target(props.at).units(split(copy::AP_UNITS)).done(copy::AP_NOW).variant(CountdownVariant::Inline).size(Size::Small)
+  button_group().label(copy::AP_ACTIONS).items(split(copy::AP_KEYS)).size(Size::Small).on_press(move |i: &u32| cx.emit(AppointmentCardEvent::Action(*i)))
+'''
+probe = 'appointment_card().doctor("DR. LUND").place("Grünerløkka Clinic").when("TUE 14:30").at(0.0).on_action(move |i: &u32| { said.set(format!("action {i}").into()) })'
+checks = ["shows text:Grünerløkka Clinic", "press text:@^AP_KEYS#2", "shows text:said:action 2"]
+demo = '''
+<AppointmentCard doctor={sample.clinicians[0]} place={sample.clinics[0]} when={sample.next_visit} at={Date.now() + 86400000 * 2} />
+<AppointmentCard doctor={sample.clinicians[1]} place={sample.clinics[1]} when={sample.next_visit} at={Date.now() + 3600000} variant="rail" />
+'''
+
+[[component]]
+number = "0842"
+name = "QueueNumber"
+doc = "a patient's place in the queue: their number large on segments, the number being served now, how many are ahead, and the room to go to."
+props = [
+  "mine: SharedString # The patient's number.",
+  "serving: SharedString # The number served now.",
+  "ahead: u32 # How many are ahead.",
+  "room: SharedString # The room to go to.",
+  "variant: QueueNumberVariant # LED or LCD segments.",
+  "size: Size # The number's size.",
+]
+variants = ["Led # LED segments.", "Lcd # LCD segments."]
+body = '''
+let ahead = move || SharedString::from(copy::QN_AHEAD.replace("{n}", &props.ahead.get().to_string()));
+'''
+tree = '''
+panel().title(copy::QN_TITLE).meta(props.room).variant(PanelVariant::Ink)
+  segment_display().label(copy::QN_MINE).value(props.mine).places(4).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { QueueNumberVariant::Led => SegmentDisplayVariant::Led, QueueNumberVariant::Lcd => SegmentDisplayVariant::Lcd }))
+  mono_readout().label(copy::QN_SERVING).value(props.serving).variant(MonoReadoutVariant::Lcd)
+  badge().label(Prop::bind(ahead)).announce(Prop::bind(ahead)).variant(Prop::bind(move || if props.ahead.get() == 0 { BadgeVariant::Live } else { BadgeVariant::Ink }))
+'''
+probe = 'queue_number().mine("A12").serving("A09").ahead(3).room("ROOM 4")'
+checks = ["shows text:ROOM 4"]
+demo = '''
+<QueueNumber mine="A12" serving="A09" ahead={3} room={sample.rooms[0]} />
+<QueueNumber mine="B04" serving="B04" ahead={0} room={sample.rooms[1]} variant="lcd" size="large" />
+'''
+
+[[component]]
+number = "0843"
+name = "CheckInKiosk"
+doc = "checking in at a kiosk: by booking code typed in cells or by scanning the code from the confirmation, then the last name to match, and a check-in key once both are in."
+props = [
+  "src: SharedString # The scanner's camera feed.",
+  "variant: CheckInKioskVariant # Code or pin cells.",
+  "size: Size # The cells' size.",
+]
+variants = ["Code # Code cells.", "Pin # Pin cells."]
+events = ["CheckIn(String, String) code, name # Check-in was asked for.", "Scan # A scan was taken."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let way = signal(0u32);
+let code = signal(String::new());
+let name = signal(String::new());
+let entry = dynamic(move || if way.get() == 1 {
+    camera_capture().label(copy::CK_CAMERA).src(props.src.get()).labels(split(copy::CK_CONTROLS)).variant(CameraCaptureVariant::Scan).on_capture(move || cx.emit(CheckInKioskEvent::Scan)).into_element()
+} else {
+    otp_input().label(copy::CK_CODE).value(SharedString::from(code.get())).length(6).size(props.size.get())
+        .variant(match props.variant.get() { CheckInKioskVariant::Code => OtpInputVariant::Code, CheckInKioskVariant::Pin => OtpInputVariant::Pin })
+        .on_change(move |v: &String| code.set(v.clone())).into_element()
+});
+'''
+tree = '''
+panel().title(copy::CK_TITLE).variant(PanelVariant::Ruled)
+  segmented_control().label(copy::CK_WAY).items(split(copy::CK_WAYS)).value(Prop::bind(move || way.get())).on_change(move |i: &u32| way.set(*i)).size(Size::Large)
+  entry
+  text_field().label(copy::CK_NAME).placeholder(copy::CK_NAME_HINT).size(Size::Large).on_change(move |v: &String| name.set(v.clone()))
+  button().label(copy::CK_CHECK_IN).variant(ButtonVariant::Primary).size(Size::Large)
+    .disabled(Prop::bind(move || name.with(|n| n.trim().is_empty()) || (way.get() == 0 && code.with(|c| c.len() < 6))))
+    .on_press(move || cx.emit(CheckInKioskEvent::CheckIn(code.get(), name.get())))
+'''
+probe = 'check_in_kiosk().src("asset:/gallery/assets/take2.png")'
+checks = ["press text:@^CK_WAYS#1", "shows label:@CK_CAMERA"]
+demo = '''
+<CheckInKiosk src={sample.camera} />
+<CheckInKiosk src={sample.camera} variant="pin" size="large" />
+'''
+
+[[component]]
+number = "0844"
+name = "WaitTimeIndicator"
+doc = "how long the wait is: a meter of the expected minutes, how many are ahead, and how long ago the estimate was made."
+props = [
+  "minutes: f64 # The expected wait in minutes.",
+  "ahead: u32 # Patients ahead.",
+  "updated: f64 # When it was estimated, in milliseconds since the Unix epoch.",
+  "variant: WaitTimeIndicatorVariant # Arc or meter.",
+  "size: Size # The dial's size.",
+]
+variants = ["Arc # An arc.", "Meter # A meter."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  gauge_chart().label(copy::WT_WAIT).value(props.minutes).max(120.0).unit(copy::WT_MIN).marks(split(copy::WT_MARKS)).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { WaitTimeIndicatorVariant::Arc => GaugeChartVariant::Arc, WaitTimeIndicatorVariant::Meter => GaugeChartVariant::Meter }))
+  stack().variant(StackVariant::Row)
+    number_display().label(copy::WT_AHEAD).value(Prop::bind(move || props.ahead.get() as f64))
+    relative_time().time(props.updated).label(copy::WT_UPDATED).units(split(copy::WT_AGO)).variant(RelativeTimeVariant::Stamp)
+'''
+probe = 'wait_time_indicator().minutes(25.0).ahead(4)'
+checks = ["shows label:@WT_AHEAD 4"]
+demo = '''
+<WaitTimeIndicator minutes={25} ahead={4} updated={Date.now() - 120000} />
+<WaitTimeIndicator minutes={70} ahead={11} updated={Date.now() - 600000} variant="meter" size="large" />
+'''
+
+[[component]]
+number = "0845"
+name = "TelehealthRoom"
+doc = "a video visit: the clinician and patient tiles with who is speaking and who is muted, the call keys docked under them, and the elapsed time."
+props = [
+  "names: Vec<SharedString> # The people in the call.",
+  "sources: Vec<SharedString> # Each one's video.",
+  "speaker: u32 # Who is speaking now.",
+  "started: f64 # When the call began, in milliseconds since the Unix epoch.",
+  "variant: TelehealthRoomVariant # Grid or spotlight.",
+]
+variants = ["Spotlight # The speaker large.", "Grid # Equal tiles."]
+events = ["Mute(bool) muted # The microphone was muted or unmuted.", "Camera(bool) off # The camera was turned off or on.", "End # The call was ended."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let muted = signal(false);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  relative_time().time(props.started).label(copy::TR_ELAPSED).units(split(copy::TR_UNITS)).variant(RelativeTimeVariant::Inline)
+  video_grid().label(copy::TR_LABEL).names(props.names).sources(props.sources).speaker(props.speaker).labels(split(copy::TR_TILES)).max(4)
+    .muted(Prop::bind(move || if muted.get() { vec![props.names.with(|n| n.len().saturating_sub(1) as u32)] } else { Vec::new() }))
+    .variant(Prop::bind(move || match props.variant.get() { TelehealthRoomVariant::Spotlight => VideoGridVariant::Spotlight, TelehealthRoomVariant::Grid => VideoGridVariant::Grid }))
+  call_controls().label(copy::TR_CONTROLS).labels(split(copy::TR_KEYS)).variant(CallControlsVariant::Dock)
+    .on_mute(move |b: &bool| { muted.set(*b); cx.emit(TelehealthRoomEvent::Mute(*b)) })
+    .on_camera(move |b: &bool| cx.emit(TelehealthRoomEvent::Camera(*b)))
+    .on_end(move || cx.emit(TelehealthRoomEvent::End))
+'''
+probe = 'telehealth_room().names(vec!["Dr. Lund".into(), "Ingrid".into()]).on_end(move || said.set("end".into()))'
+checks = ["press label:@TR_KEYS#6", "shows text:said:end"]
+demo = '''
+<TelehealthRoom names={sample.call_names} sources={[sample.stream, ""]} started={Date.now() - 420000} />
+<TelehealthRoom names={sample.call_names} sources={[sample.stream, ""]} speaker={1} started={Date.now() - 60000} variant="grid" />
+'''
+
+[[component]]
+number = "0846"
+name = "PreVisitQuestionnaire"
+doc = "questions to answer before a visit, one at a time with how far along, the answers kept as they go, and back, next and send keys."
+props = [
+  "questions: Vec<SharedString> # The questions.",
+  "options: Vec<Vec<SharedString>> # Each question's answers.",
+  "variant: PreVisitQuestionnaireVariant # One answer or several.",
+]
+variants = ["Single # One answer each.", "Multi # Several answers each."]
+events = ["Send(Vec<Vec<u32>>) answers # The answers were sent."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(0usize);
+let answers = signal(Vec::<Vec<u32>>::new());
+let total = move || props.questions.with(|q| q.len());
+let page = dynamic(move || {
+    let i = at.get();
+    survey_question().question(props.questions.with(|q| q.get(i).cloned().unwrap_or_default())).options(props.options.with(|o| o.get(i).cloned().unwrap_or_default()))
+        .progress(SharedString::from(copy::PQ_PROGRESS.replace("{n}", &(i + 1).to_string()).replace("{total}", &total().to_string())))
+        .value(answers.with(|a| a.get(i).cloned().unwrap_or_default()))
+        .variant(match props.variant.get() { PreVisitQuestionnaireVariant::Single => SurveyQuestionVariant::Single, PreVisitQuestionnaireVariant::Multi => SurveyQuestionVariant::Multi })
+        .on_change(move |v: &Vec<u32>| answers.update(|a| { if a.len() <= i { a.resize(i + 1, Vec::new()) } a[i] = v.clone() }))
+        .into_element()
+});
+'''
+tree = '''
+panel().title(copy::PQ_TITLE).variant(PanelVariant::Ruled)
+  page
+  button_group().label(copy::PQ_ACTIONS).items(split(copy::PQ_KEYS))
+    .on_press(move |k: &u32| match *k { 0 => at.set(at.get().saturating_sub(1)), _ if at.get() + 1 < total() => at.set(at.get() + 1), _ => cx.emit(PreVisitQuestionnaireEvent::Send(answers.get())) })
+'''
+probe = 'pre_visit_questionnaire().questions(vec!["Do you smoke?".into(), "Any new medicines?".into()]).options(vec![vec!["Yes".into(), "No".into()], vec!["Yes".into(), "No".into()]])'
+checks = ["shows text:DO YOU SMOKE?", "press text:@^PQ_KEYS#1", "shows text:ANY NEW MEDICINES?"]
+demo = '''
+<PreVisitQuestionnaire questions={sample.questions} options={sample.question_options} />
+<PreVisitQuestionnaire questions={sample.questions} options={sample.question_options} variant="multi" />
+'''
+
+[[component]]
+number = "0847"
+name = "WaitingRoomScreen"
+doc = "the screen in a waiting room: the numbers just called scrolling on a dot display with their rooms, and the queue as a table of number, room and state."
+props = [
+  "calls: Vec<SharedString> # The latest calls, as `A12 ROOM 3`.",
+  "rows: Vec<Vec<SharedString>> # Each in the queue: number, room, state.",
+  "variant: WaitingRoomScreenVariant # Ink or paper display.",
+  "size: Size # The dot pitch.",
+]
+variants = ["Ink # An ink display.", "Paper # A paper display."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  dot_matrix_display().label(copy::WR_CALLED).messages(props.calls).value(0).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { WaitingRoomScreenVariant::Ink => DotMatrixDisplayVariant::Ink, WaitingRoomScreenVariant::Paper => DotMatrixDisplayVariant::Paper }))
+  data_table().label(copy::WR_QUEUE).columns(split(copy::WR_COLUMNS)).rows(props.rows).empty(copy::WR_EMPTY).variant(DataTableVariant::Ledger).size(Size::Large)
+'''
+probe = 'waiting_room_screen().calls(vec!["A12 ROOM 3".into()]).rows(vec![vec!["A13".into(), "ROOM 2".into(), "Next".into()]])'
+checks = ["shows text:A13"]
+demo = '''
+<WaitingRoomScreen calls={sample.calls} rows={sample.queue_rows} />
+<WaitingRoomScreen calls={sample.calls} rows={sample.queue_rows} variant="paper" size="large" />
+'''
+
+[[component]]
+number = "0848"
+name = "RescheduleDialog"
+doc = "moving an appointment in a dialog: the current time shown, a new date and time picked, and keys to move it or keep it."
+props = [
+  "open: bool # The dialog is open.",
+  "current: SharedString # The appointment as booked.",
+  "date: SharedString # The date first offered, `2026-12-09`.",
+  "variant: RescheduleDialogVariant # Date only or date and time box.",
+]
+variants = ["Split # Separate date and time.", "Joined # One date-and-time box."]
+events = ["Move(String) at # The appointment was moved, `2026-12-09T09:30`.", "Close # The dialog was closed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let day = signal(String::new());
+effect(move || day.set(props.date.get().to_string()));
+let time = signal(String::from("09:00"));
+let at = move || if day.with(|d| d.contains('T')) { day.get() } else { format!("{}T{}", day.get(), time.get()) };
+let clock = dynamic(move || if props.variant.get() == RescheduleDialogVariant::Joined { stack().into_element() } else {
+    time_picker().label(copy::RD_TIME).value(SharedString::from(time.get())).min("07:00").max("19:00").on_change(move |t: &String| time.set(t.clone())).into_element()
+});
+'''
+tree = '''
+dialog().open(props.open).title(copy::RD_TITLE).on_close(move || cx.emit(RescheduleDialogEvent::Close))
+  mono_readout().label(copy::RD_CURRENT).value(props.current).variant(MonoReadoutVariant::Frame)
+  date_picker().label(copy::RD_DATE).value(Prop::bind(move || SharedString::from(day.get()))).keys(split(copy::RD_KEYS)).weekdays(split(copy::RD_WEEKDAYS)).months(split(copy::RD_MONTHS))
+    .variant(Prop::bind(move || match props.variant.get() { RescheduleDialogVariant::Split => DatePickerVariant::Single, RescheduleDialogVariant::Joined => DatePickerVariant::Time }))
+    .on_change(move |d: &String| day.set(d.clone()))
+  clock
+  button_group().label(copy::RD_ACTIONS).items(split(copy::RD_BUTTONS)).variant(ButtonGroupVariant::Primary)
+    .on_press(move |i: &u32| cx.emit(if *i == 0 { RescheduleDialogEvent::Move(at()) } else { RescheduleDialogEvent::Close }))
+'''
+probe = 'reschedule_dialog().open(true).current("TUE 14:30").date("2026-12-09").on_move(move |a: &String| said.set(format!("move {a}").into()))'
+checks = ["press text:@^RD_BUTTONS#0", "shows text:said:move 2026-12-09T09:00"]
+demo = '''
+const open = signal(false);
+return (
+  <View class="gap-4">
+    <Button label={sample.open_dialog} onPress={() => open.set(true)} />
+    <RescheduleDialog open={open()} current={sample.next_visit} date={sample.today} onClose={() => open.set(false)} onMove={() => open.set(false)} />
+  </View>
+);
+'''
+
+[[component]]
+number = "0849"
+name = "ReferralCard"
+doc = "a referral to a specialist: the specialty and clinic, why, until when it is valid, how far it has got from referred to seen, and a key to book."
+props = [
+  "specialty: SharedString # The specialty referred to.",
+  "clinic: SharedString # The clinic.",
+  "reason: SharedString # Why.",
+  "expires: SharedString # Valid until.",
+  "stage: u32 # 0 referred, 1 booked, 2 seen.",
+  "variant: ReferralCardVariant # Stop or numbered steps.",
+]
+variants = ["Stops # Stops.", "Numbered # Numbered steps."]
+events = ["Book # Booking was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let valid = move || SharedString::from(copy::RF_VALID.replace("{date}", &props.expires.get()));
+'''
+tree = '''
+card().title(props.specialty).body(props.reason).meta(Prop::bind(valid)).variant(CardVariant::Rail)
+  text().text(props.clinic).variant(TextVariant::Muted)
+  step_indicator().items(split(copy::RF_STAGES)).value(props.stage).step_label(copy::RF_STEP).complete(copy::RF_DONE).current(copy::RF_NOW).upcoming(copy::RF_NEXT)
+    .variant(Prop::bind(move || match props.variant.get() { ReferralCardVariant::Stops => StepIndicatorVariant::Stops, ReferralCardVariant::Numbered => StepIndicatorVariant::Numbered }))
+  button().label(copy::RF_BOOK).variant(ButtonVariant::Primary).disabled(Prop::bind(move || props.stage.get() > 0)).on_press(move || cx.emit(ReferralCardEvent::Book))
+'''
+probe = 'referral_card().specialty("DERMATOLOGY").clinic("Bergen Skin Clinic").reason("Mole check").expires("2027-03-01").on_book(move || said.set("book".into()))'
+checks = ["shows text:Bergen Skin Clinic", "press text:@^RF_BOOK", "shows text:said:book"]
+demo = '''
+<ReferralCard specialty={sample.specialties[1]} clinic={sample.clinics[1]} reason={sample.referral_reason} expires="2027-03-01" />
+<ReferralCard specialty={sample.specialties[0]} clinic={sample.clinics[0]} reason={sample.referral_reason} expires="2027-03-01" stage={1} variant="numbered" />
+'''
+
+[[component]]
+number = "0850"
+name = "VisitReminder"
+doc = "a reminder of a coming visit: what and when, what to bring, keys to confirm or reschedule, and a switch for an earlier reminder."
+props = [
+  "visit: SharedString # The visit: doctor and time.",
+  "bring: SharedString # What to bring or do first.",
+  "time: SharedString # When the reminder came.",
+  "variant: VisitReminderVariant # A card or a row.",
+]
+variants = ["Card # A card.", "Row # A row."]
+events = ["Action(u32) key # Confirm (0) or reschedule (1) was pressed.", "Early(bool) on # The earlier reminder was switched.", "Dismiss # It was dismissed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  notification().title(props.visit).body(props.bring).time(props.time).actions(split(copy::VR_KEYS)).dismiss(copy::VR_DISMISS).unread(copy::VR_UNREAD).lit(true)
+    .variant(Prop::bind(move || match props.variant.get() { VisitReminderVariant::Card => NotificationVariant::Card, VisitReminderVariant::Row => NotificationVariant::Row }))
+    .on_action(move |i: &u32| cx.emit(VisitReminderEvent::Action(*i))).on_dismiss(move || cx.emit(VisitReminderEvent::Dismiss))
+  switch().label(copy::VR_EARLY).on(copy::VR_ON).off(copy::VR_OFF).on_change(move |b: &bool| cx.emit(VisitReminderEvent::Early(*b)))
+'''
+probe = 'visit_reminder().visit("Dr. Lund · Tue 14:30").bring("Bring your insurance card.").time("NOW").on_action(move |i: &u32| said.set(format!("action {i}").into()))'
+checks = ["shows text:Bring your insurance card.", "press text:@^VR_KEYS#0", "shows text:said:action 0"]
+demo = '''
+<VisitReminder visit={sample.reminder_visit} bring={sample.reminder_bring} time={sample.reminder_time} />
+<VisitReminder visit={sample.reminder_visit} bring={sample.reminder_bring} time={sample.reminder_time} variant="row" />
+'''
+
+[[component]]
+number = "0851"
+name = "ClinicLocator"
+doc = "clinics near the patient: each plotted by how far east and north it lies, open now or all of them, and the list with distance and hours."
+props = [
+  "clinics: Vec<SharedString> # The clinics.",
+  "lines: Vec<SharedString> # Each one's distance and hours.",
+  "places: Vec<Vec<f64>> # Each one's offset: km east, km north.",
+  "open: Vec<u32> # The indexes of those open now.",
+  "variant: ClinicLocatorVariant # Dots or bubbles.",
+]
+variants = ["Scatter # Dots.", "Bubble # Bubbles."]
+events = ["Open(u32) clinic # A clinic was opened, by index in the full list."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let only = signal(0u32);
+let keep = move || props.clinics.with(|c| (0..c.len()).filter(|i| only.get() == 1 || props.open.with(|o| o.contains(&(*i as u32)))).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::CL_SHOW).items(split(copy::CL_SHOWS)).value(Prop::bind(move || only.get())).on_change(move |i: &u32| only.set(*i))
+  scatter_chart().label(copy::CL_MAP).series(split(copy::CL_SERIES)).units(split(copy::CL_UNITS))
+    .points(Prop::bind(move || { let k = keep(); props.places.with(|p| k.iter().filter_map(|i| p.get(*i).map(|xy| vec![0.0, xy.first().copied().unwrap_or(0.0), xy.get(1).copied().unwrap_or(0.0), 1.0])).collect::<Vec<_>>()) }))
+    .variant(Prop::bind(move || match props.variant.get() { ClinicLocatorVariant::Scatter => ScatterChartVariant::Scatter, ClinicLocatorVariant::Bubble => ScatterChartVariant::Bubble }))
+  list().label(copy::CL_LIST).empty(copy::CL_NONE)
+    .items(Prop::bind(move || { let k = keep(); props.clinics.with(|c| k.iter().map(|i| c[*i].clone()).collect::<Vec<_>>()) }))
+    .descriptions(Prop::bind(move || { let k = keep(); props.lines.with(|l| k.iter().map(|i| l.get(*i).cloned().unwrap_or_default()).collect::<Vec<_>>()) }))
+    .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(ClinicLocatorEvent::Open(*at as u32)) } })
+'''
+probe = 'clinic_locator().clinics(vec!["Sentrum Clinic".into(), "Majorstuen Clinic".into()]).places(vec![vec![0.4, 0.2], vec![-1.2, 0.8]]).open(vec![0])'
+checks = ["shows text:SENTRUM CLINIC", "press text:@^CL_SHOWS#1", "shows text:MAJORSTUEN CLINIC"]
+demo = '''
+<ClinicLocator clinics={sample.clinics} lines={sample.clinic_lines} places={sample.clinic_places} open={[0, 2]} />
+<ClinicLocator clinics={sample.clinics} lines={sample.clinic_lines} places={sample.clinic_places} open={[0, 2]} variant="bubble" />
+'''
+
+[[component]]
+number = "0852"
+name = "DoctorRating"
+doc = "rating a doctor after a visit: the doctor named with their face, a score, what went well picked as chips, a review written, and a key to post it once scored."
+props = [
+  "doctor: SharedString # The doctor.",
+  "src: SharedString # Their photo.",
+  "variant: DoctorRatingVariant # Outlined or accent chips.",
+]
+variants = ["Outline # Outlined chips.", "Accent # Accent chips."]
+events = ["Post(u32, Vec<String>, String) score, praise, review # The rating was posted."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let score = signal(0u32);
+let praise = signal(Vec::<String>::new());
+let review = signal(String::new());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    avatar().name(props.doctor).src(props.src)
+    heading().text(props.doctor).variant(HeadingVariant::Title)
+  rating().label(copy::DR_SCORE).value(Prop::bind(move || score.get())).total(5).step(copy::DR_STEP).format(copy::DR_FORMAT).variant(RatingVariant::Bars).on_change(move |n: &u32| score.set(*n))
+  chip_select().label(copy::DR_PRAISE).items(split(copy::DR_PRAISES)).value(Prop::bind(move || praise.with(|p| p.iter().map(|x| SharedString::from(x.clone())).collect::<Vec<_>>()))).on_change(move |v: &Vec<String>| praise.set(v.clone()))
+    .variant(Prop::bind(move || match props.variant.get() { DoctorRatingVariant::Outline => ChipSelectVariant::Outline, DoctorRatingVariant::Accent => ChipSelectVariant::Accent }))
+  text_area().label(copy::DR_REVIEW).placeholder(copy::DR_REVIEW_HINT).max(800).on_change(move |v: &String| review.set(v.clone()))
+  button().label(copy::DR_POST).variant(ButtonVariant::Primary).disabled(Prop::bind(move || score.get() == 0)).on_press(move || cx.emit(DoctorRatingEvent::Post(score.get(), praise.get(), review.get())))
+'''
+probe = 'doctor_rating().doctor("Dr. Eva Lund")'
+checks = ["shows text:@^DR_PRAISES#0"]
+demo = '''
+<DoctorRating doctor={sample.clinicians[0]} src={sample.photos[1]} />
+<DoctorRating doctor={sample.clinicians[1]} variant="accent" />
+'''
+
+[[component]]
+number = "0853"
+name = "InterpreterRequest"
+doc = "asking for an interpreter for a visit: the language found by typing, in person, by video or by phone, and a request key once a language is picked."
+props = [
+  "languages: Vec<SharedString> # The languages offered.",
+  "variant: InterpreterRequestVariant # Outlined or solid mode keys.",
+]
+variants = ["Outline # Outlined keys.", "Solid # Solid keys."]
+events = ["Request(String, u32) language, mode # An interpreter was requested."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let query = signal(String::new());
+let picked = signal(String::new());
+let mode = signal(0u32);
+let shown = move || props.languages.with(|l| l.iter().filter(|x| { let q = query.with(|q| q.trim().to_lowercase()); q.is_empty() || x.to_lowercase().contains(&q) }).cloned().collect::<Vec<_>>());
+'''
+tree = '''
+panel().title(copy::IR_TITLE).variant(PanelVariant::Inset)
+  search_field().label(copy::IR_LANGUAGE).placeholder(copy::IR_PLACEHOLDER).clear(copy::IR_CLEAR).on_change(move |v: &String| query.set(v.clone())).on_clear(move || query.set(String::new()))
+  list().label(copy::IR_LANGUAGES).items(Prop::bind(shown)).empty(copy::IR_NONE).size(Size::Small).on_select(move |i: &u32| picked.set(shown().get(*i as usize).map(|x| x.to_string()).unwrap_or_default()))
+  mono_readout().label(copy::IR_PICKED).value(Prop::bind(move || SharedString::from(picked.get()))).variant(MonoReadoutVariant::Frame)
+  segmented_control().label(copy::IR_MODE).items(split(copy::IR_MODES)).value(Prop::bind(move || mode.get())).on_change(move |i: &u32| mode.set(*i))
+    .variant(Prop::bind(move || match props.variant.get() { InterpreterRequestVariant::Outline => SegmentedControlVariant::Outline, InterpreterRequestVariant::Solid => SegmentedControlVariant::Solid }))
+  button().label(copy::IR_REQUEST).variant(ButtonVariant::Primary).disabled(Prop::bind(move || picked.with(|p| p.is_empty()))).on_press(move || cx.emit(InterpreterRequestEvent::Request(picked.get(), mode.get())))
+'''
+probe = 'interpreter_request().languages(vec!["Arabic".into(), "Polish".into()]).on_request(move |e: &InterpreterRequestEvent| { let InterpreterRequestEvent::Request(l, m) = e; said.set(format!("request {l} {m}").into()) })'
+checks = ["press text:POLISH", "press text:@^IR_REQUEST", "shows text:said:request Polish 0"]
+demo = '''
+<InterpreterRequest languages={sample.languages} />
+<InterpreterRequest languages={sample.languages} variant="solid" />
+'''
+
+[[component]]
+number = "0854"
+name = "FollowUpScheduler"
+doc = "booking a follow-up: how soon, as one week to three months, the clinician's week with the open times, and a key to book the one picked."
+props = [
+  "start: SharedString # The first day of the week shown, `2026-12-14`.",
+  "open: Vec<Vec<SharedString>> # The open times: day from start, from, to, clinician, room.",
+  "variant: FollowUpSchedulerVariant # A week or a day.",
+]
+variants = ["Week # A week.", "Day # A day."]
+events = ["Interval(u32) soon # How soon was changed.", "Book(u32) slot # An open time was booked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let soon = signal(0u32);
+let slot = signal(None::<u32>);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::FU_SOON).items(split(copy::FU_INTERVALS)).value(Prop::bind(move || soon.get())).on_change(move |i: &u32| { soon.set(*i); cx.emit(FollowUpSchedulerEvent::Interval(*i)) })
+  week_view().label(copy::FU_WEEK).start(props.start).events(props.open).weekdays(split(copy::FU_WEEKDAYS)).now(copy::FU_NOW)
+    .variant(Prop::bind(move || match props.variant.get() { FollowUpSchedulerVariant::Week => WeekViewVariant::Week, FollowUpSchedulerVariant::Day => WeekViewVariant::Day }))
+    .on_select(move |i: &u32| slot.set(Some(*i)))
+  button().label(copy::FU_BOOK).variant(ButtonVariant::Primary).disabled(Prop::bind(move || slot.get().is_none())).on_press(move || { if let Some(i) = slot.get() { cx.emit(FollowUpSchedulerEvent::Book(i)) } })
+'''
+probe = 'follow_up_scheduler().start("2026-12-14").on_interval(move |i: &u32| said.set(format!("soon {i}").into()))'
+checks = ["press text:@^FU_INTERVALS#2", "shows text:said:soon 2"]
+demo = '''
+<FollowUpScheduler start={sample.week_start} open={sample.open_times} />
+<FollowUpScheduler start={sample.week_start} open={sample.open_times} variant="day" />
+'''

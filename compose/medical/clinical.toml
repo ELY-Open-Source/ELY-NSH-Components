@@ -1,0 +1,644 @@
+# 医疗健康 · 临床工作站 0855–0873
+
+[[component]]
+number = "0855"
+name = "PatientBanner"
+doc = "the strip that names the patient on every clinical screen: photo, name, age, sex, birth date and record number, each allergy as a lamp-red tag, and flags like code status."
+props = [
+  "name: SharedString # The patient's name.",
+  "src: SharedString # Their photo.",
+  "facts: Vec<SharedString> # Age and sex, birth date, record number.",
+  "allergies: Vec<SharedString> # Their allergies.",
+  "flags: Vec<SharedString> # Code status, isolation and the like.",
+  "variant: PatientBannerVariant # Strip or ink.",
+]
+variants = ["Strip # A strip.", "Ink # Ink."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let tags = dynamic(move || {
+    let allergies = props.allergies.get();
+    let none = if allergies.is_empty() { vec![SharedString::from(copy::PB_NKDA)] } else { Vec::new() };
+    stack().variant(StackVariant::Row)
+        .children(none.into_iter().map(|n| badge().label(n).variant(BadgeVariant::Outline).size(Size::Small)))
+        .children(allergies.into_iter().map(|a| badge().label(a).variant(BadgeVariant::Accent).size(Size::Small)))
+        .children(props.flags.get().into_iter().map(|f| badge().label(f).variant(BadgeVariant::Ink).size(Size::Small)))
+        .into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    avatar().name(props.name).src(props.src).variant(AvatarVariant::Square)
+    heading().text(props.name).variant(HeadingVariant::Title)
+  kpi_strip().label(copy::PB_LABEL).items(split(copy::PB_FACTS)).values(props.facts)
+    .variant(Prop::bind(move || match props.variant.get() { PatientBannerVariant::Strip => KpiStripVariant::Strip, PatientBannerVariant::Ink => KpiStripVariant::Ink }))
+  tags
+'''
+probe = 'patient_banner().name("Lie, Ingrid").facts(vec!["54 F".into()]).allergies(vec!["PENICILLIN".into()]).flags(vec!["DNR".into()])'
+checks = ["shows text:PENICILLIN", "shows text:DNR"]
+demo = '''
+<PatientBanner name={sample.patient} src={sample.photos[0]} facts={sample.patient_facts} allergies={sample.allergens.slice(0, 2)} flags={sample.flags} />
+<PatientBanner name={sample.patient} facts={sample.patient_facts} allergies={[]} flags={[]} variant="ink" />
+'''
+
+[[component]]
+number = "0856"
+name = "EncounterTimeline"
+doc = "a patient's encounters on a rail, oldest first, narrowed to visits, admissions or notes, each opening to its detail, with the current stay marked."
+props = [
+  "events: Vec<SharedString> # The encounters.",
+  "times: Vec<SharedString> # When each was.",
+  "details: Vec<SharedString> # Each one's detail.",
+  "kinds: Vec<u32> # Each one's kind: 0 visit, 1 admission, 2 note.",
+  "variant: EncounterTimelineVariant # Rail or ledger.",
+]
+variants = ["Rail # A rail.", "Ledger # A ledger."]
+events = ["Open(u32) encounter # An encounter was opened, by index in the full list."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let show = signal(0u32);
+let keep = move || props.kinds.with(|k| (0..props.events.with(|e| e.len())).filter(|i| show.get() == 0 || k.get(*i).copied() == Some(show.get() - 1)).collect::<Vec<_>>());
+let pick = move |v: Vec<SharedString>| keep().iter().map(|i| v.get(*i).cloned().unwrap_or_default()).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_nav().label(copy::ET_SHOW).items(split(copy::ET_KINDS)).current(Prop::bind(move || show.get())).on_change(move |i: &u32| show.set(*i))
+  timeline().label(copy::ET_LABEL).now(copy::ET_NOW)
+    .events(Prop::bind(move || pick(props.events.get()))).times(Prop::bind(move || pick(props.times.get()))).details(Prop::bind(move || pick(props.details.get())))
+    .current(Prop::bind(move || keep().len().saturating_sub(1) as u32))
+    .variant(Prop::bind(move || match props.variant.get() { EncounterTimelineVariant::Rail => TimelineVariant::Rail, EncounterTimelineVariant::Ledger => TimelineVariant::Ledger }))
+    .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(EncounterTimelineEvent::Open(*at as u32)) } })
+'''
+probe = 'encounter_timeline().events(vec!["ED visit".into(), "Admission".into()]).times(vec!["MAR 1".into(), "MAR 2".into()]).kinds(vec![0, 1])'
+checks = ["shows text:ADMISSION", "press text:@^ET_KINDS#1", "hides text:ADMISSION"]
+demo = '''
+<EncounterTimeline events={sample.encounters} times={sample.encounter_times} details={sample.encounter_details} kinds={[0, 0, 1, 2, 1]} />
+<EncounterTimeline events={sample.encounters} times={sample.encounter_times} details={sample.encounter_details} kinds={[0, 0, 1, 2, 1]} variant="ledger" />
+'''
+
+[[component]]
+number = "0857"
+name = "ProblemList"
+doc = "a patient's problem list: each problem with its code, onset and status, shown active, resolved or all, and a key to add one."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each problem: name, code, onset, status.",
+  "resolved: Vec<u32> # The indexes of resolved problems.",
+  "variant: ProblemListVariant # Outline or striped rows.",
+]
+variants = ["Outline # Outlined rows.", "Striped # Striped rows."]
+events = ["Open(u32) problem # A problem was opened, by index in the full list.", "Add # Adding a problem was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let show = signal(0u32);
+let keep = move || props.rows.with(|r| (0..r.len()).filter(|i| { let done = props.resolved.with(|d| d.contains(&(*i as u32))); match show.get() { 0 => !done, 1 => done, _ => true } }).collect::<Vec<_>>());
+'''
+tree = '''
+panel().title(copy::PL_TITLE).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Row)
+    segmented_control().label(copy::PL_SHOW).items(split(copy::PL_SHOWS)).value(Prop::bind(move || show.get())).on_change(move |i: &u32| show.set(*i)).size(Size::Small)
+    button().label(copy::PL_ADD).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ProblemListEvent::Add))
+  data_table().label(copy::PL_LABEL).columns(split(copy::PL_COLUMNS)).empty(copy::PL_EMPTY)
+    .rows(Prop::bind(move || { let k = keep(); props.rows.with(|r| k.iter().map(|i| r[*i].clone()).collect::<Vec<_>>()) }))
+    .variant(Prop::bind(move || match props.variant.get() { ProblemListVariant::Outline => DataTableVariant::Outline, ProblemListVariant::Striped => DataTableVariant::Striped }))
+    .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(ProblemListEvent::Open(*at as u32)) } })
+'''
+probe = 'problem_list().rows(vec![vec!["Hypertension".into(), "I10".into(), "2019".into(), "Active".into()], vec!["Ankle sprain".into(), "S93.4".into(), "2024".into(), "Resolved".into()]]).resolved(vec![1])'
+checks = ["shows text:Hypertension", "hides text:Ankle sprain", "press text:@^PL_SHOWS#2", "shows text:Ankle sprain"]
+demo = '''
+<ProblemList rows={sample.problems} resolved={[3]} />
+<ProblemList rows={sample.problems} resolved={[3]} variant="striped" />
+'''
+
+[[component]]
+number = "0858"
+name = "VitalsFlowsheet"
+doc = "a vitals flowsheet: each vital in a row against the charting times in columns, and the row picked drawn as a trend under the sheet."
+props = [
+  "vitals: Vec<SharedString> # The vitals, one row each.",
+  "units: Vec<SharedString> # Each vital's unit.",
+  "times: Vec<SharedString> # The charting times.",
+  "values: Vec<Vec<f64>> # Each vital's readings, one per time.",
+  "variant: VitalsFlowsheetVariant # Ledger or striped rows.",
+]
+variants = ["Ledger # Ledger rows.", "Striped # Striped rows."]
+body = '''
+let row = signal(0usize);
+let fmt = |x: f64| if x.fract() == 0.0 { format!("{x:.0}") } else { format!("{x:.1}") };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  data_table().label(copy::VF_LABEL).empty(copy::VF_EMPTY)
+    .columns(Prop::bind(move || { let mut c = vec![SharedString::from(copy::VF_VITAL)]; c.extend(props.times.get()); c }))
+    .rows(Prop::bind(move || props.vitals.with(|v| props.values.with(|x| v.iter().enumerate().map(|(i, name)| { let mut r = vec![name.clone()]; r.extend(x.get(i).map(|row| row.iter().map(|y| SharedString::from(fmt(*y))).collect::<Vec<_>>()).unwrap_or_default()); r }).collect::<Vec<_>>()))))
+    .variant(Prop::bind(move || match props.variant.get() { VitalsFlowsheetVariant::Ledger => DataTableVariant::Ledger, VitalsFlowsheetVariant::Striped => DataTableVariant::Striped }))
+    .on_select(move |i: &u32| row.set(*i as usize))
+  line_chart().label(Prop::bind(move || props.vitals.with(|v| v.get(row.get()).cloned().unwrap_or_default()))).ticks(props.times)
+    .series(Prop::bind(move || props.vitals.with(|v| v.get(row.get()).cloned().into_iter().collect::<Vec<_>>())))
+    .values(Prop::bind(move || props.values.with(|x| x.get(row.get()).cloned().into_iter().collect::<Vec<_>>())))
+    .unit(Prop::bind(move || props.units.with(|u| u.get(row.get()).cloned().unwrap_or_default())))
+'''
+probe = 'vitals_flowsheet().vitals(vec!["Pulse".into()]).units(vec!["bpm".into()]).times(vec!["08:00".into(), "12:00".into()]).values(vec![vec![72.0, 88.0]])'
+checks = ["shows text:Pulse >> nth=0", "shows text:88"]
+demo = '''
+<VitalsFlowsheet vitals={sample.vital_rows} units={sample.vital_units} times={sample.chart_times} values={sample.vital_series} />
+<VitalsFlowsheet vitals={sample.vital_rows} units={sample.vital_units} times={sample.chart_times} values={sample.vital_series} variant="striped" />
+'''
+
+[[component]]
+number = "0859"
+name = "SoapNoteEditor"
+doc = "writing a SOAP note: subjective, objective, assessment and plan as sections, each with its own page kept while moving between them, and a key to sign the note."
+props = [
+  "patient: SharedString # Who the note is for.",
+  "variant: SoapNoteEditorVariant # Docked or floating tools.",
+]
+variants = ["Docked # Docked tools.", "Floating # Floating tools."]
+events = ["Sign(Vec<String>) sections # The note was signed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(0u32);
+let pages = signal(vec![String::new(); 4]);
+let page = dynamic(move || {
+    let i = at.get() as usize;
+    rich_text_editor().label(split(copy::SN_SECTIONS)[i].clone()).value(SharedString::from(pages.with(|p| p[i].clone()))).placeholder(split(copy::SN_PROMPTS)[i].clone()).tools(split(copy::SN_TOOLS)).names(split(copy::SN_TOOL_NAMES)).count(copy::SN_COUNT)
+        .variant(match props.variant.get() { SoapNoteEditorVariant::Docked => RichTextEditorVariant::Docked, SoapNoteEditorVariant::Floating => RichTextEditorVariant::Floating })
+        .on_change(move |t: &String| pages.update(|p| p[i] = t.clone())).into_element()
+});
+'''
+tree = '''
+panel().title(copy::SN_TITLE).meta(props.patient).variant(PanelVariant::Ruled)
+  segmented_nav().label(copy::SN_NAV).items(split(copy::SN_SECTIONS)).current(Prop::bind(move || at.get())).on_change(move |i: &u32| at.set(*i))
+  page
+  button().label(copy::SN_SIGN).variant(ButtonVariant::Primary).disabled(Prop::bind(move || pages.with(|p| p.iter().all(|x| x.trim().is_empty())))).on_press(move || cx.emit(SoapNoteEditorEvent::Sign(pages.get())))
+'''
+probe = 'soap_note_editor().patient("LIE, INGRID")'
+checks = ["shows text:@^SN_SECTIONS#0 >> nth=1", "press text:@^SN_SECTIONS#3 >> nth=0", "shows text:@^SN_SECTIONS#3 >> nth=1"]
+demo = '''
+<SoapNoteEditor patient={sample.patient} />
+<SoapNoteEditor patient={sample.patient} variant="floating" />
+'''
+
+[[component]]
+number = "0860"
+name = "OrderEntryPanel"
+doc = "entering orders: an order found by typing, the orders added so far as rows that can be dropped, a priority for the set, and a key to sign them."
+props = [
+  "catalog: Vec<SharedString> # The orders that can be placed.",
+  "variant: OrderEntryPanelVariant # Outlined or solid priority keys.",
+]
+variants = ["Outline # Outlined keys.", "Solid # Solid keys."]
+events = ["Sign(Vec<String>, u32) orders, priority # The orders were signed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let picked = signal(Vec::<String>::new());
+let priority = signal(0u32);
+let items = move || props.catalog.with(|c| c.iter().enumerate().map(|(i, x)| SelectItem::new(i.to_string(), x.clone())).collect::<Vec<_>>());
+let rows = dynamic(move || stack().variant(StackVariant::Column)
+    .children(picked.get().into_iter().enumerate().map(|(i, o)| tag().label(o).remove(copy::OE_REMOVE).variant(TagVariant::Rail).on_remove(move || picked.update(|p| { p.remove(i); }))))
+    .into_element());
+'''
+tree = '''
+panel().title(copy::OE_TITLE).variant(PanelVariant::Ruled)
+  combobox().label(copy::OE_FIND).items(Prop::bind(items)).placeholder(copy::OE_PLACEHOLDER).empty(copy::OE_NONE)
+    .on_change(move |id: &String| { if let Some(o) = id.parse::<usize>().ok().and_then(|i| props.catalog.with(|c| c.get(i).map(|x| x.to_string()))) { picked.update(|p| if !p.contains(&o) { p.push(o) }) } })
+  rows
+  segmented_control().label(copy::OE_PRIORITY).items(split(copy::OE_PRIORITIES)).value(Prop::bind(move || priority.get())).on_change(move |i: &u32| priority.set(*i))
+    .variant(Prop::bind(move || match props.variant.get() { OrderEntryPanelVariant::Outline => SegmentedControlVariant::Outline, OrderEntryPanelVariant::Solid => SegmentedControlVariant::Solid }))
+  button().label(copy::OE_SIGN).variant(ButtonVariant::Primary).disabled(Prop::bind(move || picked.with(|p| p.is_empty()))).on_press(move || cx.emit(OrderEntryPanelEvent::Sign(picked.get(), priority.get())))
+'''
+probe = 'order_entry_panel().catalog(vec!["CBC".into(), "Chest X-ray".into()])'
+checks = ["shows text:@^OE_PRIORITIES#2"]
+demo = '''
+<OrderEntryPanel catalog={sample.order_catalog} />
+<OrderEntryPanel catalog={sample.order_catalog} variant="solid" />
+'''
+
+[[component]]
+number = "0861"
+name = "DiagnosisCodePicker"
+doc = "coding a visit: codes found by code or words in a table, each picked code added as a tag that can be dropped, the first one marked primary."
+props = [
+  "codes: Vec<Vec<SharedString>> # The codes: code, description.",
+  "variant: DiagnosisCodePickerVariant # Outline or ledger rows.",
+]
+variants = ["Outline # Outlined rows.", "Ledger # Ledger rows."]
+events = ["Change(Vec<String>) codes # The picked codes changed, primary first."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let query = signal(String::new());
+let picked = signal(Vec::<String>::new());
+let keep = move || props.codes.with(|c| (0..c.len()).filter(|i| { let q = query.with(|q| q.trim().to_lowercase()); q.is_empty() || c[*i].iter().any(|x| x.to_lowercase().contains(&q)) }).collect::<Vec<_>>());
+let tags = dynamic(move || stack().variant(StackVariant::Row)
+    .children(picked.get().into_iter().enumerate().map(|(i, c)| tag().label(if i == 0 { format!("{c} · {}", copy::DX_PRIMARY) } else { c }).remove(copy::DX_REMOVE).variant(if i == 0 { TagVariant::Ink } else { TagVariant::Outline })
+        .on_remove(move || { picked.update(|p| { p.remove(i); }); cx.emit(DiagnosisCodePickerEvent::Change(picked.get())) })))
+    .into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::DX_SEARCH).placeholder(copy::DX_PLACEHOLDER).clear(copy::DX_CLEAR).on_change(move |v: &String| query.set(v.clone())).on_clear(move || query.set(String::new()))
+  tags
+  data_table().label(copy::DX_LABEL).columns(split(copy::DX_COLUMNS)).empty(copy::DX_EMPTY).size(Size::Small)
+    .rows(Prop::bind(move || { let k = keep(); props.codes.with(|c| k.iter().map(|i| c[*i].clone()).collect::<Vec<_>>()) }))
+    .variant(Prop::bind(move || match props.variant.get() { DiagnosisCodePickerVariant::Outline => DataTableVariant::Outline, DiagnosisCodePickerVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| { if let Some(code) = keep().get(*i as usize).and_then(|at| props.codes.with(|c| c[*at].first().map(|x| x.to_string()))) { picked.update(|p| if !p.contains(&code) { p.push(code) }); cx.emit(DiagnosisCodePickerEvent::Change(picked.get())) } })
+'''
+probe = 'diagnosis_code_picker().codes(vec![vec!["I10".into(), "Essential hypertension".into()], vec!["E11.9".into(), "Type 2 diabetes".into()]]).on_change(move |v: &Vec<String>| { said.set(format!("codes {}", v.join(",")).into()) })'
+checks = ["press text:Type 2 diabetes", "shows text:said:codes E11.9"]
+demo = '''
+<DiagnosisCodePicker codes={sample.dx_codes} />
+<DiagnosisCodePicker codes={sample.dx_codes} variant="ledger" />
+'''
+
+[[component]]
+number = "0862"
+name = "ClinicalAlertBanner"
+doc = "a clinical decision alert across the chart: what was found and why it matters at its severity, a key to review, and an override that asks once before it goes."
+props = [
+  "title: SharedString # What was found.",
+  "body: SharedString # Why it matters.",
+  "severity: u32 # 0 info, 1 caution, 2 critical.",
+  "variant: ClinicalAlertBannerVariant # A block alert or a thin banner.",
+]
+variants = ["Block # A block alert.", "Strip # A thin banner."]
+events = ["Review # Review was asked for.", "Override # The alert was overridden."]
+body = '''
+let shown = dynamic(move || match props.variant.get() {
+    ClinicalAlertBannerVariant::Block => alert().title(props.title.get()).body(props.body.get()).action(copy::CA_REVIEW)
+        .variant(match props.severity.get() { 0 => AlertVariant::Info, 1 => AlertVariant::Warning, _ => AlertVariant::Danger })
+        .on_action(move || cx.emit(ClinicalAlertBannerEvent::Review)).into_element(),
+    ClinicalAlertBannerVariant::Strip => banner().message(SharedString::from(format!("{} · {}", props.title.get(), props.body.get()))).action(copy::CA_REVIEW)
+        .variant(if props.severity.get() == 0 { BannerVariant::Info } else { BannerVariant::Warning })
+        .on_action(move || cx.emit(ClinicalAlertBannerEvent::Review)).into_element(),
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  shown
+  inline_confirm().action(copy::CA_OVERRIDE).prompt(copy::CA_PROMPT).confirm(copy::CA_CONFIRM).cancel(copy::CA_CANCEL).done(copy::CA_DONE).variant(InlineConfirmVariant::Danger).size(Size::Small)
+    .on_confirm(move || cx.emit(ClinicalAlertBannerEvent::Override))
+'''
+probe = 'clinical_alert_banner().title("Drug interaction").body("Warfarin with aspirin raises bleeding risk.").severity(2).on_review(move || said.set("review".into()))'
+checks = ["shows text:Warfarin with aspirin raises bleeding risk.", "press text:@^CA_REVIEW", "shows text:said:review"]
+demo = '''
+<ClinicalAlertBanner title={sample.alert_titles[0]} body={sample.alert_bodies[0]} severity={2} />
+<ClinicalAlertBanner title={sample.alert_titles[1]} body={sample.alert_bodies[1]} severity={1} variant="strip" />
+'''
+
+[[component]]
+number = "0863"
+name = "BedBoard"
+doc = "a ward's beds at a glance: how many are taken, free or being cleaned, and each bed as a tile with its patient and state."
+props = [
+  "beds: Vec<SharedString> # The bed codes.",
+  "patients: Vec<SharedString> # Who is in each; empty for none.",
+  "states: Vec<u32> # Each bed's state: 0 taken, 1 free, 2 cleaning, 3 blocked.",
+  "variant: BedBoardVariant # A grid or masonry.",
+]
+variants = ["Grid # A grid.", "Masonry # Masonry."]
+events = ["Open(u32) bed # A bed was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let count = move |k: u32| props.states.with(|s| s.iter().filter(|x| **x == k).count()).to_string();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::BB_COUNTS).items(split(copy::BB_STATES)).values(Prop::bind(move || (0..4).map(|k| SharedString::from(count(k))).collect::<Vec<_>>())).variant(KpiStripVariant::Ink)
+  card_grid().label(copy::BB_LABEL).titles(props.beds)
+    .meta(Prop::bind(move || { let words = split(copy::BB_STATES); props.states.with(|s| props.patients.with(|p| s.iter().enumerate().map(|(i, k)| { let who = p.get(i).cloned().unwrap_or_default(); SharedString::from(if who.is_empty() { words[(*k).min(3) as usize].to_string() } else { format!("{} · {}", words[(*k).min(3) as usize], who) }) }).collect::<Vec<_>>())) }))
+    .variant(Prop::bind(move || match props.variant.get() { BedBoardVariant::Grid => CardGridVariant::Grid, BedBoardVariant::Masonry => CardGridVariant::Masonry }))
+    .on_select(move |i: &u32| cx.emit(BedBoardEvent::Open(*i)))
+'''
+probe = 'bed_board().beds(vec!["4A-01".into(), "4A-02".into()]).patients(vec!["Lie, I.".into(), "".into()]).states(vec![0, 1])'
+checks = ["shows text:4A-02"]
+demo = '''
+<BedBoard beds={sample.beds} patients={sample.bed_patients} states={[0, 0, 1, 2, 0, 3, 1, 0]} />
+<BedBoard beds={sample.beds} patients={sample.bed_patients} states={[0, 0, 1, 2, 0, 3, 1, 0]} variant="masonry" />
+'''
+
+[[component]]
+number = "0864"
+name = "WardRoundList"
+doc = "the patients to see on a ward round, in bed order or sickest first, each ticked when seen with a line on what to look at, and how many are left."
+props = [
+  "patients: Vec<SharedString> # Each patient: bed and name.",
+  "issues: Vec<SharedString> # What to look at for each.",
+  "acuity: Vec<u32> # Each one's acuity, higher is sicker.",
+  "variant: WardRoundListVariant # Rows or cards.",
+]
+variants = ["List # Rows.", "Card # Cards."]
+events = ["Seen(Vec<String>) seen # The seen patients changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let order = signal(0u32);
+let seen = signal(Vec::<String>::new());
+let sorted = move || { let mut k = (0..props.patients.with(|p| p.len())).collect::<Vec<_>>(); if order.get() == 1 { props.acuity.with(|a| k.sort_by_key(|i| std::cmp::Reverse(a.get(*i).copied().unwrap_or(0)))) } k };
+let left = move || SharedString::from(copy::WL_LEFT.replace("{n}", &(props.patients.with(|p| p.len()) - seen.with(|s| s.len())).to_string()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    segmented_control().label(copy::WL_ORDER).items(split(copy::WL_ORDERS)).value(Prop::bind(move || order.get())).on_change(move |i: &u32| order.set(*i)).size(Size::Small)
+    badge().label(Prop::bind(left)).announce(Prop::bind(left)).variant(BadgeVariant::Ink)
+  checkbox_group().label(copy::WL_TITLE)
+    .items(Prop::bind(move || { let k = sorted(); props.patients.with(|p| k.iter().map(|i| p[*i].clone()).collect::<Vec<_>>()) }))
+    .hints(Prop::bind(move || { let k = sorted(); props.issues.with(|x| k.iter().map(|i| x.get(*i).cloned().unwrap_or_default()).collect::<Vec<_>>()) }))
+    .value(Prop::bind(move || seen.with(|s| s.iter().map(|x| SharedString::from(x.clone())).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { WardRoundListVariant::List => CheckboxGroupVariant::List, WardRoundListVariant::Card => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| { seen.set(v.clone()); cx.emit(WardRoundListEvent::Seen(v.clone())) })
+'''
+probe = 'ward_round_list().patients(vec!["4A-01 Lie".into(), "4A-02 Berg".into()]).issues(vec!["Fever".into(), "Pain".into()]).acuity(vec![1, 3])'
+checks = ["press text:4A-02 BERG", "shows text:4A-01 LIE"]
+demo = '''
+<WardRoundList patients={sample.round_patients} issues={sample.round_issues} acuity={[2, 4, 1, 3, 2]} />
+<WardRoundList patients={sample.round_patients} issues={sample.round_issues} acuity={[2, 4, 1, 3, 2]} variant="card" />
+'''
+
+[[component]]
+number = "0865"
+name = "NursingTaskList"
+doc = "a nurse's tasks on a board of due, doing and done, each moved along as it goes, with the overdue count on a lamp."
+props = [
+  "tasks: Vec<SharedString> # The tasks: time, bed and what.",
+  "lanes: Vec<u32> # Each task's column: 0 due, 1 doing, 2 done.",
+  "overdue: u32 # How many are overdue.",
+  "variant: NursingTaskListVariant # A board or lanes.",
+]
+variants = ["Board # A board.", "Lanes # Lanes."]
+events = ["Move(u32, u32) task, column # A task was moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let late = move || SharedString::from(copy::NT_OVERDUE.replace("{n}", &props.overdue.get().to_string()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  badge().label(Prop::bind(late)).announce(Prop::bind(late)).variant(Prop::bind(move || if props.overdue.get() > 0 { BadgeVariant::Live } else { BadgeVariant::Outline }))
+  kanban().label(copy::NT_LABEL).columns(split(copy::NT_COLUMNS)).cards(props.tasks).lanes(props.lanes).shift(copy::NT_SHIFT).empty(copy::NT_EMPTY)
+    .variant(Prop::bind(move || match props.variant.get() { NursingTaskListVariant::Board => KanbanVariant::Board, NursingTaskListVariant::Lanes => KanbanVariant::Lanes }))
+    .on_move(move |e: &KanbanEvent| if let KanbanEvent::Move(card, col) = e { cx.emit(NursingTaskListEvent::Move(*card, *col)) })
+'''
+probe = 'nursing_task_list().tasks(vec!["08:00 4A-01 Insulin".into()]).lanes(vec![0])'
+checks = ["shows text:08:00 4A-01 INSULIN"]
+demo = '''
+<NursingTaskList tasks={sample.nurse_tasks} lanes={[0, 0, 1, 0, 2, 1]} overdue={1} />
+<NursingTaskList tasks={sample.nurse_tasks} lanes={[0, 0, 1, 0, 2, 1]} overdue={0} variant="lanes" />
+'''
+
+[[component]]
+number = "0866"
+name = "ShiftHandoff"
+doc = "handing a patient over at shift change: the patient picked, situation, background, assessment and recommendation written in turn, and a key to hand off."
+props = [
+  "patients: Vec<SharedString> # The patients to hand over.",
+  "variant: ShiftHandoffVariant # A sheet or bare form.",
+]
+variants = ["Sheet # A sheet.", "Bare # Bare."]
+events = ["Handoff(u32, Vec<String>) patient, notes # A patient was handed off."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let who = signal(0u32);
+let notes = signal(vec![String::new(); 4]);
+let fields = dynamic(move || {
+    let _ = who.get();
+    stack().variant(StackVariant::Column)
+        .children(split(copy::SH_SBAR).into_iter().zip(split(copy::SH_HINTS)).enumerate().map(|(i, (name, hint))| text_area().label(name).placeholder(hint).max(400).variant(TextAreaVariant::Grow).on_change(move |v: &String| notes.update(|n| n[i] = v.clone()))))
+        .into_element()
+});
+'''
+tree = '''
+form().title(copy::SH_TITLE).submit(copy::SH_HANDOFF)
+  .variant(Prop::bind(move || match props.variant.get() { ShiftHandoffVariant::Sheet => FormVariant::Sheet, ShiftHandoffVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || { cx.emit(ShiftHandoffEvent::Handoff(who.get(), notes.get())); notes.set(vec![String::new(); 4]) })
+  segmented_nav().label(copy::SH_PATIENT).items(props.patients).current(Prop::bind(move || who.get())).on_change(move |i: &u32| { who.set(*i); notes.set(vec![String::new(); 4]) })
+  fields
+'''
+probe = 'shift_handoff().patients(vec!["4A-01".into(), "4A-02".into()]).on_handoff(move |e: &ShiftHandoffEvent| { let ShiftHandoffEvent::Handoff(p, _) = e; said.set(format!("handoff {p}").into()) })'
+checks = ["press text:4A-02", "press text:@^SH_HANDOFF", "shows text:said:handoff 1"]
+demo = '''
+<ShiftHandoff patients={sample.beds.slice(0, 4)} />
+<ShiftHandoff patients={sample.beds.slice(0, 4)} variant="bare" />
+'''
+
+[[component]]
+number = "0867"
+name = "FluidBalanceChart"
+doc = "a patient's fluid balance: intake and output by hour as bars, the totals in and out, and the net balance signed."
+props = [
+  "hours: Vec<SharedString> # The hours.",
+  "intake: Vec<f64> # Millilitres in each hour.",
+  "output: Vec<f64> # Millilitres out each hour.",
+  "variant: FluidBalanceChartVariant # Grouped or stacked bars.",
+]
+variants = ["Grouped # Grouped bars.", "Stacked # Stacked bars."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let total_in = move || props.intake.with(|v| v.iter().sum::<f64>());
+let total_out = move || props.output.with(|v| v.iter().sum::<f64>());
+'''
+tree = '''
+panel().title(copy::FB_TITLE).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Row)
+    number_display().label(copy::FB_IN).value(Prop::bind(total_in)).unit(copy::FB_ML)
+    number_display().label(copy::FB_OUT).value(Prop::bind(total_out)).unit(copy::FB_ML)
+    number_display().label(copy::FB_NET).value(Prop::bind(move || total_in() - total_out())).unit(copy::FB_ML).variant(NumberDisplayVariant::Delta)
+  bar_chart().label(copy::FB_CHART).series(split(copy::FB_SERIES)).categories(props.hours).unit(copy::FB_ML)
+    .values(Prop::bind(move || vec![props.intake.get(), props.output.get()]))
+    .variant(Prop::bind(move || match props.variant.get() { FluidBalanceChartVariant::Grouped => BarChartVariant::Grouped, FluidBalanceChartVariant::Stacked => BarChartVariant::Stacked }))
+'''
+probe = 'fluid_balance_chart().hours(vec!["08".into(), "09".into()]).intake(vec![200.0, 150.0]).output(vec![100.0, 50.0])'
+checks = ["shows label:@FB_IN 350 @FB_ML"]
+demo = '''
+<FluidBalanceChart hours={sample.fluid_hours} intake={sample.fluid_in} output={sample.fluid_out} />
+<FluidBalanceChart hours={sample.fluid_hours} intake={sample.fluid_in} output={sample.fluid_out} variant="stacked" />
+'''
+
+[[component]]
+number = "0868"
+name = "PainScaleInput"
+doc = "a pain score from 0 to 10 on stepped slider, the words for that band under it, where it hurts picked as chips, and a key to record it."
+props = [
+  "places: Vec<SharedString> # Where it can hurt.",
+  "variant: PainScaleInputVariant # Steps or a bar.",
+  "size: Size # The slider's size.",
+]
+variants = ["Steps # Steps.", "Bar # A bar."]
+events = ["Record(u32, Vec<String>) score, places # The score was recorded."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let score = signal(0.0f64);
+let places = signal(Vec::<String>::new());
+let band = move || split(copy::PS_BANDS)[match score.get() as u32 { 0 => 0, 1..=3 => 1, 4..=6 => 2, 7..=9 => 3, _ => 4 }].clone();
+'''
+tree = '''
+panel().title(copy::PS_TITLE).variant(PanelVariant::Inset)
+  slider().label(copy::PS_SCORE).value(Prop::bind(move || vec![score.get()])).range(NumberRange::new(0.0, 10.0, 1.0)).format(copy::PS_FORMAT).size(props.size)
+    .variant(Prop::bind(move || match props.variant.get() { PainScaleInputVariant::Steps => SliderVariant::Steps, PainScaleInputVariant::Bar => SliderVariant::Bar }))
+    .on_change(move |v: &Vec<f64>| score.set(v.first().copied().unwrap_or(0.0)))
+  text().text(Prop::bind(band)).variant(TextVariant::Card)
+  chip_select().label(copy::PS_WHERE).items(props.places).value(Prop::bind(move || places.with(|p| p.iter().map(|x| SharedString::from(x.clone())).collect::<Vec<_>>()))).on_change(move |v: &Vec<String>| places.set(v.clone())).size(Size::Small)
+  button().label(copy::PS_RECORD).variant(ButtonVariant::Primary).on_press(move || cx.emit(PainScaleInputEvent::Record(score.get() as u32, places.get())))
+'''
+probe = 'pain_scale_input().places(vec!["Head".into()]).on_record(move |e: &PainScaleInputEvent| { let PainScaleInputEvent::Record(s, _) = e; said.set(format!("record {s}").into()) })'
+checks = ["shows text:@PS_BANDS#0", "press text:@^PS_RECORD", "shows text:said:record 0"]
+demo = '''
+<PainScaleInput places={sample.pain_places} />
+<PainScaleInput places={sample.pain_places} variant="bar" size="large" />
+'''
+
+[[component]]
+number = "0869"
+name = "GrowthChart"
+doc = "a child's growth against the reference curves: the 3rd, 50th and 97th percentile lines by age, the child's own measures over them, and where the latest falls."
+props = [
+  "ages: Vec<SharedString> # The ages along the bottom.",
+  "curves: Vec<Vec<f64>> # The 3rd, 50th and 97th percentile values at each age.",
+  "child: Vec<f64> # The child's measures at each age.",
+  "unit: SharedString # The measure's unit.",
+  "percentile: f64 # Where the latest measure falls.",
+  "variant: GrowthChartVariant # Lines or areas.",
+]
+variants = ["Line # Lines.", "Area # Areas."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  number_display().label(copy::GC_PERCENTILE).value(props.percentile).unit(copy::GC_TH)
+  line_chart().label(copy::GC_CHART).series(split(copy::GC_SERIES)).ticks(props.ages).unit(props.unit)
+    .values(Prop::bind(move || { let mut v = props.curves.get(); v.push(props.child.get()); v }))
+    .variant(Prop::bind(move || match props.variant.get() { GrowthChartVariant::Line => LineChartVariant::Line, GrowthChartVariant::Area => LineChartVariant::Area }))
+'''
+probe = 'growth_chart().ages(vec!["0".into(), "6".into()]).curves(vec![vec![46.0, 63.0], vec![50.0, 67.0], vec![54.0, 71.0]]).child(vec![49.0, 66.0]).unit("cm").percentile(42.0)'
+checks = ["shows label:@GC_PERCENTILE 42 @GC_TH"]
+demo = '''
+<GrowthChart ages={sample.growth_ages} curves={sample.growth_curves} child={sample.growth_child} unit="cm" percentile={42} />
+<GrowthChart ages={sample.growth_ages} curves={sample.growth_curves} child={sample.growth_child} unit="cm" percentile={42} variant="area" />
+'''
+
+[[component]]
+number = "0870"
+name = "TriageForm"
+doc = "triage at the front door: the chief complaint, pulse, blood pressure and temperature, the acuity level picked from one to five, and a key to send the patient on."
+props = [
+  "variant: TriageFormVariant # Level rows or cards.",
+]
+variants = ["Card # Level cards.", "List # Level rows."]
+events = ["Triage(u32, Vec<f64>, String) level, vitals, complaint # The patient was triaged."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let complaint = signal(String::new());
+let vitals = signal(vec![0.0f64; 3]);
+let level = signal(2u32);
+let field = move |i: usize, label: &'static str, unit: &'static str, top: f64, step: f64| number_field().label(label).units(vec![SharedString::from(unit)]).range(NumberRange::new(0.0, top, step)).variant(NumberFieldVariant::Unit)
+    .value(Prop::bind(move || vitals.with(|v| v[i]))).on_change(move |x: &f64| vitals.update(|v| v[i] = *x));
+'''
+tree = '''
+form().title(copy::TF_TITLE).submit(copy::TF_SEND).variant(FormVariant::Sheet).on_submit(move || cx.emit(TriageFormEvent::Triage(level.get(), vitals.get(), complaint.get())))
+  text_field().label(copy::TF_COMPLAINT).placeholder(copy::TF_COMPLAINT_HINT).on_change(move |v: &String| complaint.set(v.clone()))
+  stack().variant(StackVariant::Row)
+    field(0, copy::TF_PULSE, copy::TF_BPM, 250.0, 1.0)
+    field(1, copy::TF_SYSTOLIC, copy::TF_MMHG, 300.0, 1.0)
+    field(2, copy::TF_TEMP, copy::TF_CELSIUS, 45.0, 0.1)
+  radio_group().label(copy::TF_LEVEL).items(split(copy::TF_LEVELS)).hints(split(copy::TF_LEVEL_HINTS)).value(Prop::bind(move || level.get())).on_change(move |i: &u32| level.set(*i))
+    .variant(Prop::bind(move || match props.variant.get() { TriageFormVariant::Card => RadioGroupVariant::Card, TriageFormVariant::List => RadioGroupVariant::List }))
+'''
+probe = 'triage_form().on_triage(move |e: &TriageFormEvent| { let TriageFormEvent::Triage(l, _, _) = e; said.set(format!("triage {l}").into()) })'
+checks = ["press text:@^TF_LEVELS#0", "press text:@^TF_SEND", "shows text:said:triage 0"]
+demo = '''
+<TriageForm />
+<TriageForm variant="list" />
+'''
+
+[[component]]
+number = "0871"
+name = "DischargeSummary"
+doc = "going home from hospital: the stay set out as terms, the medicines to take at home, the instructions ticked as understood, and a key to print once all are ticked."
+props = [
+  "details: Vec<SharedString> # Admitted, discharged, diagnosis, follow-up.",
+  "medicines: Vec<SharedString> # The medicines to take at home.",
+  "doses: Vec<SharedString> # Each one's dose and times.",
+  "instructions: Vec<SharedString> # The instructions to understand.",
+  "variant: DischargeSummaryVariant # Rows or cells.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+events = ["Print # Printing was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let ticked = signal(0usize);
+'''
+tree = '''
+panel().title(copy::DH_TITLE).variant(PanelVariant::Ruled)
+  description_list().title(copy::DH_STAY).terms(split(copy::DH_TERMS)).details(props.details)
+    .variant(Prop::bind(move || match props.variant.get() { DischargeSummaryVariant::Rows => DescriptionListVariant::Rows, DischargeSummaryVariant::Cells => DescriptionListVariant::Cells }))
+  list().label(copy::DH_MEDICINES).items(props.medicines).descriptions(props.doses).empty(copy::DH_NO_MEDICINES).variant(ListVariant::Index)
+  checkbox_group().label(copy::DH_UNDERSTOOD).items(props.instructions).on_change(move |v: &Vec<String>| ticked.set(v.len()))
+  button().label(copy::DH_PRINT).variant(ButtonVariant::Primary).disabled(Prop::bind(move || ticked.get() < props.instructions.with(|i| i.len()))).on_press(move || cx.emit(DischargeSummaryEvent::Print))
+'''
+probe = 'discharge_summary().medicines(vec!["Metoprolol".into()]).instructions(vec!["No driving for 48 h".into()]).on_print(move || said.set("print".into()))'
+checks = ["press text:NO DRIVING FOR 48 H", "press text:@^DH_PRINT", "shows text:said:print"]
+demo = '''
+<DischargeSummary details={sample.stay_details} medicines={sample.home_meds} doses={sample.home_doses} instructions={sample.instructions} />
+<DischargeSummary details={sample.stay_details} medicines={sample.home_meds} doses={sample.home_doses} instructions={sample.instructions} variant="cells" />
+'''
+
+[[component]]
+number = "0872"
+name = "SurgeryScheduleBoard"
+doc = "the operating theatre's day: each case as a bar from its start hour for its length, the current hour marked, theatres picked one at a time, and a case opening its detail."
+props = [
+  "theatres: Vec<SharedString> # The theatres.",
+  "cases: Vec<Vec<SharedString>> # Each case: theatre index, start hour, hours, procedure and surgeon.",
+  "now: u32 # The current hour; 0 draws no mark.",
+  "variant: SurgeryScheduleBoardVariant # Bars or ruled.",
+]
+variants = ["Bars # Bars.", "Ruled # Ruled."]
+events = ["Open(u32) case # A case was opened, by index in the full list."]
+body = '''
+let room = signal(0u32);
+let keep = move || props.cases.with(|c| (0..c.len()).filter(|i| c[*i].first().and_then(|t| t.parse::<u32>().ok()) == Some(room.get())).collect::<Vec<_>>());
+let col = move |n: usize| { let k = keep(); props.cases.with(|c| k.iter().map(|i| c[*i].get(n).and_then(|x| x.parse::<u32>().ok()).unwrap_or(1)).collect::<Vec<_>>()) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_nav().label(copy::SB_THEATRE).items(props.theatres).current(Prop::bind(move || room.get())).on_change(move |i: &u32| room.set(*i))
+  gantt_chart().label(copy::SB_LABEL).today(props.now).marks(Prop::bind(move || copy::SB_MARKS.split(" | ").map(SharedString::from).collect::<Vec<_>>())).bar(copy::SB_BAR)
+    .tasks(Prop::bind(move || { let k = keep(); props.cases.with(|c| k.iter().map(|i| c[*i].get(3).cloned().unwrap_or_default()).collect::<Vec<_>>()) }))
+    .starts(Prop::bind(move || col(1))).durations(Prop::bind(move || col(2)))
+    .variant(Prop::bind(move || match props.variant.get() { SurgeryScheduleBoardVariant::Bars => GanttChartVariant::Bars, SurgeryScheduleBoardVariant::Ruled => GanttChartVariant::Ruled }))
+    .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(SurgeryScheduleBoardEvent::Open(*at as u32)) } })
+'''
+probe = 'surgery_schedule_board().theatres(vec!["OR 1".into(), "OR 2".into()]).cases(vec![vec!["0".into(), "8".into(), "2".into(), "Hip replacement".into()], vec!["1".into(), "9".into(), "1".into(), "Appendectomy".into()]])'
+checks = ["shows text:HIP REPLACEMENT", "press text:OR 2", "shows text:APPENDECTOMY"]
+demo = '''
+<SurgeryScheduleBoard theatres={sample.theatres} cases={sample.or_cases} now={11} />
+<SurgeryScheduleBoard theatres={sample.theatres} cases={sample.or_cases} now={0} variant="ruled" />
+'''
+
+[[component]]
+number = "0873"
+name = "CareTeamPanel"
+doc = "the people caring for a patient: their faces with who is in, each with their role, and a key to message the whole team."
+props = [
+  "names: Vec<SharedString> # The team members.",
+  "roles: Vec<SharedString> # Each one's role.",
+  "statuses: Vec<u32> # Each one's status: 0 in, 1 away, 2 busy, 3 off.",
+  "variant: CareTeamPanelVariant # A stack or roster of faces.",
+]
+variants = ["Stack # A stack.", "Roster # A roster."]
+events = ["Open(u32) member # A member was opened.", "Message # Messaging the team was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::CT_TITLE).variant(PanelVariant::Ruled)
+  presence_avatars().label(copy::CT_FACES).names(props.names).statuses(props.statuses).labels(split(copy::CT_WORDS)).max(6)
+    .variant(Prop::bind(move || match props.variant.get() { CareTeamPanelVariant::Stack => PresenceAvatarsVariant::Stack, CareTeamPanelVariant::Roster => PresenceAvatarsVariant::Roster }))
+    .on_select(move |i: &u32| cx.emit(CareTeamPanelEvent::Open(*i)))
+  list().label(copy::CT_ROLES).items(props.names).descriptions(props.roles).empty(copy::CT_EMPTY).size(Size::Small).on_select(move |i: &u32| cx.emit(CareTeamPanelEvent::Open(*i)))
+  button().label(copy::CT_MESSAGE).variant(ButtonVariant::Outline).on_press(move || cx.emit(CareTeamPanelEvent::Message))
+'''
+probe = 'care_team_panel().names(vec!["Dr. Lund".into()]).roles(vec!["Attending".into()]).statuses(vec![0]).on_message(move || said.set("message".into()))'
+checks = ["shows text:Attending", "press text:@^CT_MESSAGE", "shows text:said:message"]
+demo = '''
+<CareTeamPanel names={sample.team} roles={sample.team_roles} statuses={[0, 0, 1, 2, 3]} />
+<CareTeamPanel names={sample.team} roles={sample.team_roles} statuses={[0, 0, 1, 2, 3]} variant="roster" />
+'''

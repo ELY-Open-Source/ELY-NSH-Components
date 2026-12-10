@@ -1,0 +1,639 @@
+# 医疗健康 · 药事 0893–0911
+
+[[component]]
+number = "0893"
+name = "MedicationList"
+doc = "a patient's medicines, current or past with the count of each, each row swiped to pin, ask for a refill or stop it."
+props = [
+  "names: Vec<SharedString> # The medicines with strength.",
+  "doses: Vec<SharedString> # Each one's dose and times.",
+  "past: Vec<u32> # The indexes of medicines no longer taken.",
+  "variant: MedicationListVariant # Solid or plate actions.",
+]
+variants = ["Solid # Solid actions.", "Plates # Plate actions."]
+events = ["Pin(u32) medicine # A medicine was pinned.", "Refill(u32) medicine # A refill was asked for.", "Stop(u32) medicine # A medicine was stopped."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let view = signal(0u32);
+let keep = move || props.names.with(|n| (0..n.len()).filter(|i| props.past.with(|p| p.contains(&(*i as u32))) == (view.get() == 1)).collect::<Vec<_>>());
+let at = move |i: &u32| keep().get(*i as usize).copied().unwrap_or(0) as u32;
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_nav().label(copy::ML_VIEW).items(split(copy::ML_VIEWS)).current(Prop::bind(move || view.get())).on_change(move |i: &u32| view.set(*i))
+    .counts(Prop::bind(move || { let n = props.names.with(|n| n.len()); let p = props.past.with(|p| p.len()); vec![SharedString::from((n - p.min(n)).to_string()), SharedString::from(p.to_string())] }))
+  swipe_actions().label(copy::ML_LABEL).labels(split(copy::ML_WORDS))
+    .titles(Prop::bind(move || { let k = keep(); props.names.with(|n| k.iter().map(|i| n[*i].clone()).collect::<Vec<_>>()) }))
+    .details(Prop::bind(move || { let k = keep(); props.doses.with(|d| k.iter().map(|i| d.get(*i).cloned().unwrap_or_default()).collect::<Vec<_>>()) }))
+    .variant(Prop::bind(move || match props.variant.get() { MedicationListVariant::Solid => SwipeActionsVariant::Solid, MedicationListVariant::Plates => SwipeActionsVariant::Plates }))
+    .on_pin(move |i: &u32| cx.emit(MedicationListEvent::Pin(at(i)))).on_export(move |i: &u32| cx.emit(MedicationListEvent::Refill(at(i)))).on_delete(move |i: &u32| cx.emit(MedicationListEvent::Stop(at(i))))
+'''
+probe = 'medication_list().names(vec!["Metformin 500 mg".into(), "Amoxicillin 250 mg".into()]).doses(vec!["1 tab twice daily".into(), "".into()]).past(vec![1])'
+checks = ["shows text:METFORMIN 500 MG", "hides text:AMOXICILLIN 250 MG"]
+demo = '''
+<MedicationList names={sample.meds} doses={sample.med_doses} past={[4]} />
+<MedicationList names={sample.meds} doses={sample.med_doses} past={[4]} variant="plates" />
+'''
+
+[[component]]
+number = "0894"
+name = "MedicationCard"
+doc = "one medicine: its picture, name and strength, how to take it, the dose, times a day and tablets left on a strip, and keys to take it now or skip."
+props = [
+  "name: SharedString # The medicine.",
+  "strength: SharedString # Its strength.",
+  "how: SharedString # How to take it.",
+  "src: SharedString # A picture of the tablet or pack.",
+  "values: Vec<SharedString> # Dose, times a day, tablets left.",
+  "variant: MedicationCardVariant # Outline or ink card.",
+]
+variants = ["Outline # An outline card.", "Ink # An ink card."]
+events = ["Take # Taking a dose was recorded.", "Skip # A dose was skipped."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+card().title(props.name).body(props.how).meta(props.strength)
+  .variant(Prop::bind(move || match props.variant.get() { MedicationCardVariant::Outline => CardVariant::Outline, MedicationCardVariant::Ink => CardVariant::Ink }))
+  image().src(props.src).alt(props.name).fallback(copy::MC_NO_IMAGE).ratio(2.0).variant(ImageVariant::Plate)
+  kpi_strip().label(copy::MC_LABEL).items(split(copy::MC_FIELDS)).values(props.values)
+  button_group().label(copy::MC_ACTIONS).items(split(copy::MC_KEYS)).variant(ButtonGroupVariant::Primary)
+    .on_press(move |i: &u32| cx.emit(if *i == 0 { MedicationCardEvent::Take } else { MedicationCardEvent::Skip }))
+'''
+probe = 'medication_card().name("METFORMIN").strength("500 MG").how("With food").values(vec!["1 tab".into()]).on_skip(move || said.set("skip".into()))'
+checks = ["shows text:With food", "press text:@^MC_KEYS#1", "shows text:said:skip"]
+demo = '''
+<MedicationCard name={sample.meds[0]} strength="500 MG" how={sample.med_how} src={sample.photos[4]} values={sample.med_values} />
+<MedicationCard name={sample.meds[1]} strength="10 MG" how={sample.med_how} values={sample.med_values} variant="ink" />
+'''
+
+[[component]]
+number = "0895"
+name = "DoseSchedule"
+doc = "the day's doses as a grid: each medicine in a row against morning, midday, evening and night, the tablets in each cell shaded by count."
+props = [
+  "medicines: Vec<SharedString> # The medicines.",
+  "doses: Vec<Vec<f64>> # Each medicine's tablets at morning, midday, evening, night.",
+  "variant: DoseScheduleVariant # Cells or dots.",
+]
+variants = ["Cells # Cells.", "Dots # Dots."]
+events = ["Open(u32) cell # A cell was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let total = move || props.doses.with(|d| d.iter().flatten().sum::<f64>());
+'''
+tree = '''
+panel().title(copy::DD_TITLE).meta(Prop::bind(move || SharedString::from(copy::DD_TOTAL.replace("{n}", &format!("{:.0}", total()))))).variant(PanelVariant::Ruled)
+  heatmap().label(copy::DD_GRID).rows(props.medicines).columns(split(copy::DD_TIMES)).values(props.doses).legend(split(copy::DD_LEGEND))
+    .variant(Prop::bind(move || match props.variant.get() { DoseScheduleVariant::Cells => HeatmapVariant::Cells, DoseScheduleVariant::Dots => HeatmapVariant::Dots }))
+    .on_select(move |i: &u32| cx.emit(DoseScheduleEvent::Open(*i)))
+'''
+probe = 'dose_schedule().medicines(vec!["Metformin".into()]).doses(vec![vec![1.0, 0.0, 1.0, 0.0]])'
+checks = ["shows text:METFORMIN"]
+demo = '''
+<DoseSchedule medicines={sample.meds.slice(0, 4)} doses={sample.dose_grid} />
+<DoseSchedule medicines={sample.meds.slice(0, 4)} doses={sample.dose_grid} variant="dots" />
+'''
+
+[[component]]
+number = "0896"
+name = "PillReminder"
+doc = "a dose that is due: the medicine, the dose time on segments, a lamp lit while it is due, a key to mark it taken and keys to snooze."
+props = [
+  "medicine: SharedString # The medicine and dose.",
+  "time: SharedString # The dose time, `08:00`.",
+  "lit: bool # The dose is due now; the lamp is lit.",
+  "variant: PillReminderVariant # LED or LCD time.",
+  "size: Size # The time's size.",
+]
+variants = ["Led # An LED time.", "Lcd # An LCD time."]
+events = ["Taken # It was taken.", "Snooze(u32) minutes # It was put off."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(props.medicine).variant(PanelVariant::Inset)
+  stack().variant(StackVariant::Row)
+    segment_display().label(copy::PR_TIME).value(props.time).places(5).size(props.size)
+      .variant(Prop::bind(move || match props.variant.get() { PillReminderVariant::Led => SegmentDisplayVariant::Led, PillReminderVariant::Lcd => SegmentDisplayVariant::Lcd }))
+    led_indicator().label(copy::PR_DUE).lit(props.lit).on(copy::PR_NOW).off(copy::PR_LATER).variant(LedIndicatorVariant::Accent)
+  button().label(copy::PR_TAKEN).variant(ButtonVariant::Primary).size(Size::Large).on_press(move || cx.emit(PillReminderEvent::Taken))
+  button_group().label(copy::PR_SNOOZE).items(split(copy::PR_SNOOZES)).size(Size::Small).on_press(move |i: &u32| cx.emit(PillReminderEvent::Snooze(if *i == 0 { 10 } else { 30 })))
+'''
+probe = 'pill_reminder().medicine("METFORMIN 500 MG").time("08:00").lit(true).on_snooze(move |m: &u32| said.set(format!("snooze {m}").into()))'
+checks = ["press text:@^PR_SNOOZES#1", "shows text:said:snooze 30"]
+demo = '''
+<PillReminder medicine={sample.reminder_med} time="08:00" lit={true} />
+<PillReminder medicine={sample.reminder_med} time="20:00" lit={false} variant="lcd" size="large" />
+'''
+
+[[component]]
+number = "0897"
+name = "RefillRequest"
+doc = "asking for refills: the medicines ticked with refills left under each, the pharmacy picked, delivery or pickup switched, and a key to send once one is ticked."
+props = [
+  "medicines: Vec<SharedString> # The medicines that can be refilled.",
+  "left: Vec<SharedString> # Refills left on each.",
+  "pharmacies: Vec<SharedString> # The pharmacies.",
+  "variant: RefillRequestVariant # Pharmacy rows or cards.",
+]
+variants = ["List # Pharmacy rows.", "Card # Pharmacy cards."]
+events = ["Send(Vec<String>, u32, bool) medicines, pharmacy, delivery # The request was sent."]
+body = '''
+let picked = signal(Vec::<String>::new());
+let shop = signal(0u32);
+let deliver = signal(false);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  checkbox_group().label(copy::RR_MEDICINES).items(props.medicines).hints(props.left).on_change(move |v: &Vec<String>| picked.set(v.clone()))
+  radio_group().label(copy::RR_PHARMACY).items(props.pharmacies).value(Prop::bind(move || shop.get())).on_change(move |i: &u32| shop.set(*i))
+    .variant(Prop::bind(move || match props.variant.get() { RefillRequestVariant::List => RadioGroupVariant::List, RefillRequestVariant::Card => RadioGroupVariant::Card }))
+  switch().label(copy::RR_DELIVER).hint(copy::RR_DELIVER_HINT).on(copy::RR_ON).off(copy::RR_OFF).on_change(move |b: &bool| deliver.set(*b))
+  button().label(copy::RR_SEND).variant(ButtonVariant::Primary).disabled(Prop::bind(move || picked.with(|p| p.is_empty()))).on_press(move || cx.emit(RefillRequestEvent::Send(picked.get(), shop.get(), deliver.get())))
+'''
+probe = 'refill_request().medicines(vec!["Metformin".into()]).pharmacies(vec!["Apotek 1".into()]).on_send(move |e: &RefillRequestEvent| { let RefillRequestEvent::Send(m, _, _) = e; said.set(format!("send {}", m.len()).into()) })'
+checks = ["press text:METFORMIN", "press text:@^RR_SEND", "shows text:said:send 1"]
+demo = '''
+<RefillRequest medicines={sample.meds.slice(0, 3)} left={sample.refills_left} pharmacies={sample.pharmacies.slice(0, 3)} />
+<RefillRequest medicines={sample.meds.slice(0, 3)} left={sample.refills_left} pharmacies={sample.pharmacies.slice(0, 3)} variant="card" />
+'''
+
+[[component]]
+number = "0898"
+name = "PrescriptionView"
+doc = "a prescription as issued: prescriber, date, medicine, directions, quantity and refills set out, its code for the pharmacy to scan, and a key to send it to a pharmacy."
+props = [
+  "rx: SharedString # The prescription number.",
+  "details: Vec<SharedString> # Prescriber, date, medicine, directions, quantity, refills.",
+  "variant: PrescriptionViewVariant # Rows or cells.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+events = ["Send # Sending it to a pharmacy was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(props.rx).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Row)
+    description_list().title(copy::PX_TITLE).terms(split(copy::PX_TERMS)).details(props.details)
+      .variant(Prop::bind(move || match props.variant.get() { PrescriptionViewVariant::Rows => DescriptionListVariant::Rows, PrescriptionViewVariant::Cells => DescriptionListVariant::Cells }))
+    qr_code().value(props.rx).label(copy::PX_CODE).caption(props.rx).variant(QrCodeVariant::Accent).size(Size::Small)
+  button().label(copy::PX_SEND).variant(ButtonVariant::Outline).on_press(move || cx.emit(PrescriptionViewEvent::Send))
+'''
+probe = 'prescription_view().rx("RX-2026-04812").details(vec!["Dr. Eva Lund".into()]).on_send(move || said.set("send".into()))'
+checks = ["shows text:Dr. Eva Lund", "press text:@^PX_SEND", "shows text:said:send"]
+demo = '''
+<PrescriptionView rx="RX-2026-04812" details={sample.rx_details} />
+<PrescriptionView rx="RX-2026-04813" details={sample.rx_details} variant="cells" />
+'''
+
+[[component]]
+number = "0899"
+name = "EPrescribeForm"
+doc = "writing an electronic prescription: the medicine found by name, quantity, how often and for how many days, the directions read back as they are built, whether a generic may be given, and a key to send."
+props = [
+  "drugs: Vec<SharedString> # The medicines that can be prescribed.",
+  "variant: EPrescribeFormVariant # A sheet or bare form.",
+]
+variants = ["Sheet # A sheet.", "Bare # Bare."]
+events = ["Send(String, f64, u32, f64, bool) drug, quantity, frequency, days, generic # The prescription was sent."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let drug = signal(String::new());
+let qty = signal(1.0f64);
+let freq = signal(0u32);
+let days = signal(7.0f64);
+let generic = signal(true);
+let items = move || props.drugs.with(|d| d.iter().enumerate().map(|(i, x)| SelectItem::new(i.to_string(), x.clone())).collect::<Vec<_>>());
+let sig = move || SharedString::from(copy::EP_SIG.replace("{qty}", &format!("{}", qty.get())).replace("{freq}", &split(copy::EP_FREQUENCIES)[freq.get() as usize]).replace("{days}", &format!("{}", days.get())));
+'''
+tree = '''
+form().title(copy::EP_TITLE).submit(copy::EP_SEND).invalid(Prop::bind(move || drug.with(|d| d.is_empty()))).message(Prop::bind(move || SharedString::from(if drug.with(|d| d.is_empty()) { copy::EP_PICK } else { "" })))
+  .variant(Prop::bind(move || match props.variant.get() { EPrescribeFormVariant::Sheet => FormVariant::Sheet, EPrescribeFormVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || { if drug.with(|d| !d.is_empty()) { cx.emit(EPrescribeFormEvent::Send(drug.get(), qty.get(), freq.get(), days.get(), generic.get())) } })
+  combobox().label(copy::EP_DRUG).items(Prop::bind(items)).placeholder(copy::EP_DRUG_HINT).empty(copy::EP_NONE)
+    .on_change(move |id: &String| drug.set(id.parse::<usize>().ok().and_then(|i| props.drugs.with(|d| d.get(i).map(|x| x.to_string()))).unwrap_or_default()))
+  stack().variant(StackVariant::Row)
+    number_field().label(copy::EP_QTY).value(Prop::bind(move || qty.get())).range(NumberRange::new(0.5, 10.0, 0.5)).variant(NumberFieldVariant::Stepper).on_change(move |x: &f64| qty.set(*x))
+    number_field().label(copy::EP_DAYS).value(Prop::bind(move || days.get())).range(NumberRange::new(1.0, 365.0, 1.0)).variant(NumberFieldVariant::Stepper).on_change(move |x: &f64| days.set(*x))
+  segmented_control().label(copy::EP_FREQUENCY).items(split(copy::EP_FREQUENCIES)).value(Prop::bind(move || freq.get())).on_change(move |i: &u32| freq.set(*i))
+  mono_readout().label(copy::EP_DIRECTIONS).value(Prop::bind(sig)).variant(MonoReadoutVariant::Frame)
+  checkbox().label(copy::EP_GENERIC).checked(Prop::bind(move || generic.get())).on_change(move |b: &bool| generic.set(*b))
+'''
+probe = 'e_prescribe_form().drugs(vec!["Amoxicillin 500 mg".into()])'
+checks = ["press text:@^EP_FREQUENCIES#1", "shows label:/@EP_DIRECTIONS/"]
+demo = '''
+<EPrescribeForm drugs={sample.meds} />
+<EPrescribeForm drugs={sample.meds} variant="bare" />
+'''
+
+[[component]]
+number = "0900"
+name = "DrugInteractionAlert"
+doc = "two medicines that interact: the warning at its severity, how they interact, what it does and how to manage it, a reason picked to go ahead anyway, and keys to change the order or override."
+props = [
+  "title: SharedString # The two medicines.",
+  "body: SharedString # The warning in one line.",
+  "details: Vec<SharedString> # Mechanism, effect, management.",
+  "severity: u32 # 0 minor, 1 moderate, 2 major.",
+  "variant: DrugInteractionAlertVariant # Reason rows or cards.",
+]
+variants = ["List # Reason rows.", "Card # Reason cards."]
+events = ["Change # Changing the order was chosen.", "Override(u32) reason # The warning was overridden."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let reason = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  alert().title(props.title).body(props.body).variant(Prop::bind(move || match props.severity.get() { 0 => AlertVariant::Info, 1 => AlertVariant::Warning, _ => AlertVariant::Danger }))
+  description_list().title(copy::DI_DETAILS).terms(split(copy::DI_TERMS)).details(props.details).variant(DescriptionListVariant::Rows)
+  radio_group().label(copy::DI_REASON).items(split(copy::DI_REASONS)).value(Prop::bind(move || reason.get())).on_change(move |i: &u32| reason.set(*i))
+    .variant(Prop::bind(move || match props.variant.get() { DrugInteractionAlertVariant::List => RadioGroupVariant::List, DrugInteractionAlertVariant::Card => RadioGroupVariant::Card }))
+  button_group().label(copy::DI_ACTIONS).items(split(copy::DI_KEYS)).variant(ButtonGroupVariant::Primary)
+    .on_press(move |i: &u32| cx.emit(if *i == 0 { DrugInteractionAlertEvent::Change } else { DrugInteractionAlertEvent::Override(reason.get()) }))
+'''
+probe = 'drug_interaction_alert().title("WARFARIN + IBUPROFEN").body("Higher bleeding risk.").severity(2).on_change(move || said.set("change".into()))'
+checks = ["shows text:Higher bleeding risk.", "press text:@^DI_KEYS#0", "shows text:said:change"]
+demo = '''
+<DrugInteractionAlert title={sample.interaction_title} body={sample.interaction_body} details={sample.interaction_details} severity={2} />
+<DrugInteractionAlert title={sample.interaction_title} body={sample.interaction_body} details={sample.interaction_details} severity={1} variant="card" />
+'''
+
+[[component]]
+number = "0901"
+name = "DosageCalculator"
+doc = "a weight-based dose: weight, dose per kilogram and the concentration in, the dose in milligrams and the volume in millilitres out, a warning above the maximum, and a key to use it."
+props = [
+  "drug: SharedString # The medicine.",
+  "max: f64 # The most milligrams in one dose.",
+  "variant: DosageCalculatorVariant # Spin or stepper fields.",
+]
+variants = ["Stepper # Stepper fields.", "Spin # Spin fields."]
+events = ["Use(f64, f64) milligrams, millilitres # The dose was used."]
+body = '''
+let weight = signal(20.0f64);
+let per_kg = signal(15.0f64);
+let conc = signal(24.0f64);
+let mg = move || weight.get() * per_kg.get();
+let ml = move || if conc.get() > 0.0 { mg().min(props.max.get()) / conc.get() } else { 0.0 };
+let look = move || match props.variant.get() { DosageCalculatorVariant::Stepper => NumberFieldVariant::Stepper, DosageCalculatorVariant::Spin => NumberFieldVariant::Spin };
+let over = dynamic(move || if mg() > props.max.get() { callout().title(copy::DO_OVER).body(SharedString::from(copy::DO_OVER_BODY.replace("{max}", &format!("{:.0}", props.max.get())))).variant(CalloutVariant::Warning).into_element() } else { stack().into_element() });
+'''
+tree = '''
+panel().title(props.drug).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Row)
+    number_field().label(copy::DO_WEIGHT).value(Prop::bind(move || weight.get())).range(NumberRange::new(0.5, 250.0, 0.5)).units(vec![SharedString::from(copy::DO_KG)]).variant(Prop::bind(look)).on_change(move |x: &f64| weight.set(*x))
+    number_field().label(copy::DO_PER_KG).value(Prop::bind(move || per_kg.get())).range(NumberRange::new(0.0, 100.0, 0.5)).units(vec![SharedString::from(copy::DO_MG_KG)]).variant(Prop::bind(look)).on_change(move |x: &f64| per_kg.set(*x))
+    number_field().label(copy::DO_CONC).value(Prop::bind(move || conc.get())).range(NumberRange::new(0.1, 500.0, 0.1)).units(vec![SharedString::from(copy::DO_MG_ML)]).variant(Prop::bind(look)).on_change(move |x: &f64| conc.set(*x))
+  stack().variant(StackVariant::Row)
+    number_display().label(copy::DO_DOSE).value(Prop::bind(move || mg().min(props.max.get()))).decimals(0).unit(copy::DO_MG).size(Size::Large)
+    number_display().label(copy::DO_VOLUME).value(Prop::bind(ml)).decimals(1).unit(copy::DO_ML).size(Size::Large)
+  over
+  button().label(copy::DO_USE).variant(ButtonVariant::Primary).on_press(move || cx.emit(DosageCalculatorEvent::Use(mg().min(props.max.get()), ml())))
+'''
+probe = 'dosage_calculator().drug("PARACETAMOL").max(1000.0)'
+checks = ["shows label:@DO_DOSE 300 @DO_MG", "shows label:@DO_VOLUME 12.5 @DO_ML"]
+demo = '''
+<DosageCalculator drug={sample.calc_drug} max={1000} />
+<DosageCalculator drug={sample.calc_drug} max={250} variant="spin" />
+'''
+
+[[component]]
+number = "0902"
+name = "MarAdministration"
+doc = "the medication administration record for a shift: each scheduled dose with time, medicine, dose, route and status, a row picked and marked given, held or refused, and the counts of each."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each dose: time, medicine, dose, route.",
+  "variant: MarAdministrationVariant # Ledger or striped rows.",
+]
+variants = ["Ledger # Ledger rows.", "Striped # Striped rows."]
+events = ["Record(u32, u32) dose, status # A dose was marked: 0 given, 1 held, 2 refused."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let marks = signal(Vec::<Option<u32>>::new());
+effect(move || marks.set(vec![None; props.rows.with(|r| r.len())]));
+let at = signal(None::<u32>);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::MA_COUNTS).items(split(copy::MA_STATUSES)).values(Prop::bind(move || (0..3).map(|k| SharedString::from(marks.with(|m| m.iter().filter(|x| **x == Some(k)).count()).to_string())).collect::<Vec<_>>()))
+  data_table().label(copy::MA_LABEL).columns(split(copy::MA_COLUMNS)).empty(copy::MA_EMPTY)
+    .rows(Prop::bind(move || { let words = split(copy::MA_STATUSES); props.rows.with(|r| marks.with(|m| r.iter().enumerate().map(|(i, row)| { let mut x = row.clone(); x.push(m.get(i).copied().flatten().map(|k| words[k as usize].clone()).unwrap_or_else(|| SharedString::from(copy::MA_DUE))); x }).collect::<Vec<_>>())) }))
+    .variant(Prop::bind(move || match props.variant.get() { MarAdministrationVariant::Ledger => DataTableVariant::Ledger, MarAdministrationVariant::Striped => DataTableVariant::Striped }))
+    .on_select(move |i: &u32| at.set(Some(*i)))
+  button_group().label(copy::MA_MARK).items(split(copy::MA_STATUSES)).disabled(Prop::bind(move || at.get().is_none()))
+    .on_press(move |k: &u32| { if let Some(i) = at.get() { marks.update(|m| if let Some(x) = m.get_mut(i as usize) { *x = Some(*k) }); cx.emit(MarAdministrationEvent::Record(i, *k)) } })
+'''
+probe = 'mar_administration().rows(vec![vec!["08:00".into(), "Metoprolol".into(), "25 mg".into(), "PO".into()]]).on_record(move |e: &MarAdministrationEvent| { let MarAdministrationEvent::Record(i, k) = e; said.set(format!("record {i} {k}").into()) })'
+checks = ["press text:Metoprolol", "press text:@^MA_STATUSES#1 >> nth=1", "shows text:said:record 0 1"]
+demo = '''
+<MarAdministration rows={sample.mar_rows} />
+<MarAdministration rows={sample.mar_rows} variant="striped" />
+'''
+
+[[component]]
+number = "0903"
+name = "PharmacyQueue"
+doc = "prescriptions moving through a pharmacy: received, filling, checking and ready as columns, each moved along, with how many wait and the average wait on a strip."
+props = [
+  "orders: Vec<SharedString> # The prescriptions: number and patient.",
+  "lanes: Vec<u32> # Each one's column.",
+  "wait: SharedString # The average wait.",
+  "variant: PharmacyQueueVariant # A board or lanes.",
+]
+variants = ["Board # A board.", "Lanes # Lanes."]
+events = ["Move(u32, u32) order, column # An order was moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::QU_STATS).items(split(copy::QU_STAT_NAMES)).variant(KpiStripVariant::Ink)
+    .values(Prop::bind(move || vec![SharedString::from(props.lanes.with(|l| l.iter().filter(|x| **x < 3).count()).to_string()), props.wait.get()]))
+  kanban().label(copy::QU_LABEL).columns(split(copy::QU_COLUMNS)).cards(props.orders).lanes(props.lanes).shift(copy::QU_SHIFT).empty(copy::QU_EMPTY)
+    .variant(Prop::bind(move || match props.variant.get() { PharmacyQueueVariant::Board => KanbanVariant::Board, PharmacyQueueVariant::Lanes => KanbanVariant::Lanes }))
+    .on_move(move |e: &KanbanEvent| if let KanbanEvent::Move(card, col) = e { cx.emit(PharmacyQueueEvent::Move(*card, *col)) })
+'''
+probe = 'pharmacy_queue().orders(vec!["RX-4812 Lie".into()]).lanes(vec![1]).wait("12 MIN")'
+checks = ["shows text:RX-4812 LIE", "shows text:12 MIN"]
+demo = '''
+<PharmacyQueue orders={sample.rx_queue} lanes={[0, 0, 1, 2, 3, 1]} wait="14 MIN" />
+<PharmacyQueue orders={sample.rx_queue} lanes={[0, 0, 1, 2, 3, 1]} wait="14 MIN" variant="lanes" />
+'''
+
+[[component]]
+number = "0904"
+name = "DispenseVerify"
+doc = "the last check before handing over a medicine: the pack's barcode typed or scanned and matched to the prescription on a lamp, the five rights ticked, and a key to verify once all agree."
+props = [
+  "expected: SharedString # The barcode the prescription calls for.",
+  "medicine: SharedString # The medicine.",
+  "variant: DispenseVerifyVariant # Check rows or cards.",
+]
+variants = ["List # Check rows.", "Card # Check cards."]
+events = ["Verify # The dispense was verified."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let code = signal(String::new());
+let ticks = signal(0usize);
+let hit = move || !code.with(|c| c.trim().is_empty()) && code.with(|c| c.trim() == props.expected.get().as_ref());
+'''
+tree = '''
+panel().title(props.medicine).variant(PanelVariant::Ruled)
+  text_field().label(copy::VE_SCAN).placeholder(copy::VE_SCAN_HINT).on_change(move |v: &String| code.set(v.clone()))
+  led_indicator().label(copy::VE_MATCH).lit(Prop::bind(hit)).on(copy::VE_MATCHES).off(copy::VE_NO_MATCH).variant(LedIndicatorVariant::Signal)
+  checkbox_group().label(copy::VE_RIGHTS).items(split(copy::VE_RIGHT_NAMES)).on_change(move |v: &Vec<String>| ticks.set(v.len()))
+    .variant(Prop::bind(move || match props.variant.get() { DispenseVerifyVariant::List => CheckboxGroupVariant::List, DispenseVerifyVariant::Card => CheckboxGroupVariant::Card }))
+  button().label(copy::VE_VERIFY).variant(ButtonVariant::Primary).disabled(Prop::bind(move || !hit() || ticks.get() < 5)).on_press(move || cx.emit(DispenseVerifyEvent::Verify))
+'''
+probe = 'dispense_verify().expected("7046261234567").medicine("METFORMIN 500 MG")'
+checks = ["shows label:@VE_MATCH @VE_NO_MATCH"]
+demo = '''
+<DispenseVerify expected="7046261234567" medicine={sample.reminder_med} />
+<DispenseVerify expected="7046261234567" medicine={sample.reminder_med} variant="card" />
+'''
+
+[[component]]
+number = "0905"
+name = "FormularySearch"
+doc = "looking up the formulary: a medicine found by name and narrowed by tier, each row with tier, prior authorisation and quantity limit, and the picked one's terms set out below."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each medicine: name, tier, prior authorisation, quantity limit.",
+  "variant: FormularySearchVariant # Outline or striped rows.",
+]
+variants = ["Outline # Outlined rows.", "Striped # Striped rows."]
+events = ["Open(u32) medicine # A medicine was opened, by index in the full list."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let query = signal(String::new());
+let tier = signal(0u32);
+let at = signal(None::<usize>);
+let keep = move || props.rows.with(|r| (0..r.len()).filter(|i| { let q = query.with(|q| q.trim().to_lowercase()); let t = tier.get(); (q.is_empty() || r[*i][0].to_lowercase().contains(&q)) && (t == 0 || r[*i].get(1).map(|x| x.as_ref() == t.to_string()).unwrap_or(false)) }).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::FS_SEARCH).placeholder(copy::FS_PLACEHOLDER).clear(copy::FS_CLEAR).on_change(move |v: &String| query.set(v.clone())).on_clear(move || query.set(String::new()))
+  segmented_control().label(copy::FS_TIER).items(split(copy::FS_TIERS)).value(Prop::bind(move || tier.get())).on_change(move |i: &u32| tier.set(*i)).size(Size::Small)
+  data_table().label(copy::FS_LABEL).columns(split(copy::FS_COLUMNS)).empty(copy::FS_EMPTY)
+    .rows(Prop::bind(move || { let k = keep(); props.rows.with(|r| k.iter().map(|i| r[*i].clone()).collect::<Vec<_>>()) }))
+    .variant(Prop::bind(move || match props.variant.get() { FormularySearchVariant::Outline => DataTableVariant::Outline, FormularySearchVariant::Striped => DataTableVariant::Striped }))
+    .on_select(move |i: &u32| { if let Some(x) = keep().get(*i as usize) { at.set(Some(*x)); cx.emit(FormularySearchEvent::Open(*x as u32)) } })
+  description_list().title(copy::FS_TERMS_TITLE).terms(split(copy::FS_TERMS)).variant(DescriptionListVariant::Cells)
+    .details(Prop::bind(move || at.get().map(|i| props.rows.with(|r| r.get(i).map(|x| x[1.min(x.len())..].to_vec()).unwrap_or_default())).unwrap_or_default()))
+'''
+probe = 'formulary_search().rows(vec![vec!["Atorvastatin".into(), "1".into(), "No".into(), "90/30d".into()], vec!["Adalimumab".into(), "3".into(), "Yes".into(), "2/28d".into()]])'
+checks = ["shows text:Adalimumab", "press text:@^FS_TIERS#1", "hides text:Adalimumab"]
+demo = '''
+<FormularySearch rows={sample.formulary} />
+<FormularySearch rows={sample.formulary} variant="striped" />
+'''
+
+[[component]]
+number = "0906"
+name = "StockExpiryList"
+doc = "pharmacy stock running out of date: how many packs expire in each coming month as bars, the lots inside the window picked, and each lot with medicine, lot, date and quantity."
+props = [
+  "months: Vec<SharedString> # The coming months.",
+  "counts: Vec<f64> # Packs expiring each month.",
+  "rows: Vec<Vec<SharedString>> # Each lot: medicine, lot, expiry, quantity, days left.",
+  "variant: StockExpiryListVariant # Ledger or striped rows.",
+]
+variants = ["Ledger # Ledger rows.", "Striped # Striped rows."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let window = signal(0u32);
+let limit = move || [30, 60, 90][window.get().min(2) as usize];
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  bar_chart().label(copy::SE_CHART).series(split(copy::SE_SERIES)).categories(props.months).values(Prop::bind(move || vec![props.counts.get()])).unit(copy::SE_PACKS).variant(BarChartVariant::Grouped)
+  segmented_control().label(copy::SE_WINDOW).items(split(copy::SE_WINDOWS)).value(Prop::bind(move || window.get())).on_change(move |i: &u32| window.set(*i)).size(Size::Small)
+  data_table().label(copy::SE_LABEL).columns(split(copy::SE_COLUMNS)).empty(copy::SE_EMPTY)
+    .rows(Prop::bind(move || props.rows.with(|r| r.iter().filter(|x| x.get(4).and_then(|d| d.parse::<u32>().ok()).map(|d| d <= limit()).unwrap_or(false)).map(|x| x[..4.min(x.len())].to_vec()).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { StockExpiryListVariant::Ledger => DataTableVariant::Ledger, StockExpiryListVariant::Striped => DataTableVariant::Striped }))
+'''
+probe = 'stock_expiry_list().months(vec!["JAN".into()]).counts(vec![4.0]).rows(vec![vec!["Insulin".into(), "L-22".into(), "2027-01-10".into(), "4".into(), "31".into()]])'
+checks = ["hides text:L-22", "press text:@^SE_WINDOWS#1", "shows text:L-22"]
+demo = '''
+<StockExpiryList months={sample.months_ahead} counts={sample.expiring_packs} rows={sample.expiry_rows} />
+<StockExpiryList months={sample.months_ahead} counts={sample.expiring_packs} rows={sample.expiry_rows} variant="striped" />
+'''
+
+[[component]]
+number = "0907"
+name = "ControlledSubstanceLog"
+doc = "the register for a controlled medicine: the running balance large, each entry with who, what, kind and when, filtered by kind, and a key to record a count."
+props = [
+  "drug: SharedString # The medicine and strength.",
+  "balance: f64 # Units on hand.",
+  "actors: Vec<SharedString> # Who made each entry.",
+  "actions: Vec<SharedString> # What each entry was.",
+  "kinds: Vec<SharedString> # Each entry's kind.",
+  "times: Vec<SharedString> # When.",
+  "variant: ControlledSubstanceLogVariant # Ledger or lines.",
+]
+variants = ["Ledger # A ledger.", "Lines # Lines."]
+events = ["Count # A count was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(props.drug).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Row)
+    number_display().label(copy::CS_BALANCE).value(props.balance).unit(copy::CS_UNITS).size(Size::Large)
+    button().label(copy::CS_COUNT).variant(ButtonVariant::Outline).on_press(move || cx.emit(ControlledSubstanceLogEvent::Count))
+  activity_log().label(copy::CS_LOG).actors(props.actors).actions(props.actions).kinds(props.kinds).times(props.times).labels(split(copy::CS_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { ControlledSubstanceLogVariant::Ledger => ActivityLogVariant::Ledger, ControlledSubstanceLogVariant::Lines => ActivityLogVariant::Lines }))
+'''
+probe = 'controlled_substance_log().drug("MORPHINE 10 MG").balance(24.0).on_count(move || said.set("count".into()))'
+checks = ["shows label:@CS_BALANCE 24 @CS_UNITS", "press text:@^CS_COUNT", "shows text:said:count"]
+demo = '''
+<ControlledSubstanceLog drug={sample.controlled} balance={24} actors={sample.cs_actors} actions={sample.cs_actions} kinds={sample.cs_kinds} times={sample.cs_times} />
+<ControlledSubstanceLog drug={sample.controlled} balance={24} actors={sample.cs_actors} actions={sample.cs_actions} kinds={sample.cs_kinds} times={sample.cs_times} variant="lines" />
+'''
+
+[[component]]
+number = "0908"
+name = "PharmacyLocator"
+doc = "pharmacies nearby plotted by how far east and north they lie, narrowed by services such as open all night or vaccines, and each as a tile with its distance and hours."
+props = [
+  "pharmacies: Vec<SharedString> # The pharmacies.",
+  "lines: Vec<SharedString> # Each one's distance and hours.",
+  "places: Vec<Vec<f64>> # Each one's offset: km east, km north.",
+  "services: Vec<Vec<u32>> # The services each offers, as indexes in the service chips.",
+  "variant: PharmacyLocatorVariant # Bubbles or dots.",
+]
+variants = ["Bubble # Bubbles.", "Scatter # Dots."]
+events = ["Open(u32) pharmacy # A pharmacy was opened, by index in the full list."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let want = signal(Vec::<String>::new());
+let keep = move || { let names = split(copy::PF_SERVICES); props.pharmacies.with(|p| (0..p.len()).filter(|i| want.with(|w| w.iter().all(|x| props.services.with(|s| s.get(*i).map(|have| have.iter().any(|k| names.get(*k as usize).map(|n| n.as_ref() == x).unwrap_or(false))).unwrap_or(false))))).collect::<Vec<_>>()) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  chip_select().label(copy::PF_FILTER).items(split(copy::PF_SERVICES)).value(Prop::bind(move || want.with(|w| w.iter().map(|x| SharedString::from(x.clone())).collect::<Vec<_>>()))).on_change(move |v: &Vec<String>| want.set(v.clone()))
+  scatter_chart().label(copy::PF_MAP).series(split(copy::PF_SERIES)).units(split(copy::PF_UNITS))
+    .points(Prop::bind(move || { let k = keep(); props.places.with(|p| k.iter().filter_map(|i| p.get(*i).map(|xy| vec![0.0, xy.first().copied().unwrap_or(0.0), xy.get(1).copied().unwrap_or(0.0), 2.0])).collect::<Vec<_>>()) }))
+    .variant(Prop::bind(move || match props.variant.get() { PharmacyLocatorVariant::Bubble => ScatterChartVariant::Bubble, PharmacyLocatorVariant::Scatter => ScatterChartVariant::Scatter }))
+  card_grid().label(copy::PF_LIST)
+    .titles(Prop::bind(move || { let k = keep(); props.pharmacies.with(|p| k.iter().map(|i| p[*i].clone()).collect::<Vec<_>>()) }))
+    .meta(Prop::bind(move || { let k = keep(); props.lines.with(|l| k.iter().map(|i| l.get(*i).cloned().unwrap_or_default()).collect::<Vec<_>>()) }))
+    .on_select(move |i: &u32| { if let Some(at) = keep().get(*i as usize) { cx.emit(PharmacyLocatorEvent::Open(*at as u32)) } })
+'''
+probe = 'pharmacy_locator().pharmacies(vec!["Apotek 1 Storo".into()]).lines(vec!["0.8 KM · 08-22".into()]).places(vec![vec![0.5, 0.6]]).services(vec![vec![0]])'
+checks = ["shows text:0.8 KM · 08-22"]
+demo = '''
+<PharmacyLocator pharmacies={sample.pharmacies} lines={sample.pharmacy_lines} places={sample.pharmacy_places} services={[[0, 1], [1], [0, 2], [2]]} />
+<PharmacyLocator pharmacies={sample.pharmacies} lines={sample.pharmacy_lines} places={sample.pharmacy_places} services={[[0, 1], [1], [0, 2], [2]]} variant="scatter" />
+'''
+
+[[component]]
+number = "0909"
+name = "MedAdherenceChart"
+doc = "how well medicines have been taken: each week's days shaded by the share of doses taken, the share for the period on a ring, and the streak of full days."
+props = [
+  "weeks: Vec<SharedString> # The weeks.",
+  "taken: Vec<Vec<f64>> # Each week's share taken per day, Monday first, 0 to 1.",
+  "streak: u32 # Full days in a row.",
+  "variant: MedAdherenceChartVariant # Cells or dots.",
+]
+variants = ["Cells # Cells.", "Dots # Dots."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let share = move || props.taken.with(|t| { let all = t.iter().flatten().collect::<Vec<_>>(); if all.is_empty() { 0.0 } else { all.iter().copied().sum::<f64>() / all.len() as f64 * 100.0 } });
+let streak = move || SharedString::from(copy::MH_STREAK.replace("{n}", &props.streak.get().to_string()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    progress_ring().label(copy::MH_SHARE).value(Prop::bind(share)).format(copy::MH_PERCENT).variant(ProgressRingVariant::Segments)
+    badge().label(Prop::bind(streak)).announce(Prop::bind(streak)).variant(BadgeVariant::Accent)
+  heatmap().label(copy::MH_GRID).rows(props.weeks).columns(split(copy::MH_DAYS)).values(props.taken).legend(split(copy::MH_LEGEND))
+    .variant(Prop::bind(move || match props.variant.get() { MedAdherenceChartVariant::Cells => HeatmapVariant::Cells, MedAdherenceChartVariant::Dots => HeatmapVariant::Dots }))
+'''
+probe = 'med_adherence_chart().weeks(vec!["W1".into()]).taken(vec![vec![1.0, 1.0, 0.5, 1.0, 1.0, 1.0, 0.0]]).streak(3)'
+checks = ["shows text:W1"]
+demo = '''
+<MedAdherenceChart weeks={sample.adherence_weeks} taken={sample.adherence} streak={6} />
+<MedAdherenceChart weeks={sample.adherence_weeks} taken={sample.adherence} streak={0} variant="dots" />
+'''
+
+[[component]]
+number = "0910"
+name = "SideEffectReport"
+doc = "reporting a side effect: the medicine, what happened picked as chips, how bad on lit steps, when it began, whether it is still being taken, what happened in words, and a key to send."
+props = [
+  "medicines: Vec<SharedString> # The medicines being taken.",
+  "effects: Vec<SharedString> # The side effects to pick from.",
+  "variant: SideEffectReportVariant # A sheet or bare form.",
+]
+variants = ["Sheet # A sheet.", "Bare # Bare."]
+events = ["Send(u32, Vec<String>, u32, String, bool, String) medicine, effects, severity, began, still, note # The report was sent."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let med = signal(0u32);
+let picked = signal(Vec::<String>::new());
+let level = signal(0u32);
+let began = signal(String::new());
+let still = signal(true);
+let note = signal(String::new());
+'''
+tree = '''
+form().title(copy::SR_TITLE).submit(copy::SR_SEND).invalid(Prop::bind(move || picked.with(|p| p.is_empty()))).message(Prop::bind(move || SharedString::from(if picked.with(|p| p.is_empty()) { copy::SR_PICK } else { "" })))
+  .variant(Prop::bind(move || match props.variant.get() { SideEffectReportVariant::Sheet => FormVariant::Sheet, SideEffectReportVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || { if picked.with(|p| !p.is_empty()) { cx.emit(SideEffectReportEvent::Send(med.get(), picked.get(), level.get(), began.get(), still.get(), note.get())) } })
+  segmented_nav().label(copy::SR_MEDICINE).items(props.medicines).current(Prop::bind(move || med.get())).on_change(move |i: &u32| med.set(*i)).size(Size::Small)
+  chip_select().label(copy::SR_WHAT).items(props.effects).value(Prop::bind(move || picked.with(|p| p.iter().map(|x| SharedString::from(x.clone())).collect::<Vec<_>>()))).on_change(move |v: &Vec<String>| picked.set(v.clone()))
+  rating().label(copy::SR_HOW_BAD).value(Prop::bind(move || level.get())).total(5).step(copy::SR_STEP).format(copy::SR_SCALE).variant(RatingVariant::Bars).on_change(move |n: &u32| level.set(*n))
+  date_picker().label(copy::SR_BEGAN).value(Prop::bind(move || SharedString::from(began.get()))).keys(split(copy::SR_KEYS)).weekdays(split(copy::SR_WEEKDAYS)).months(split(copy::SR_MONTHS)).on_change(move |d: &String| began.set(d.clone()))
+  switch().label(copy::SR_STILL).on(copy::SR_YES).off(copy::SR_NO).checked(Prop::bind(move || still.get())).on_change(move |b: &bool| still.set(*b))
+  text_area().label(copy::SR_NOTE).placeholder(copy::SR_NOTE_HINT).max(600).on_change(move |v: &String| note.set(v.clone()))
+'''
+probe = 'side_effect_report().medicines(vec!["Metformin".into()]).effects(vec!["Nausea".into(), "Rash".into()]).on_send(move |e: &SideEffectReportEvent| { let SideEffectReportEvent::Send(_, x, _, _, _, _) = e; said.set(format!("send {}", x.join(",")).into()) })'
+checks = ["press text:@^SR_SEND", "shows text:@SR_PICK", "press text:RASH", "press text:@^SR_SEND", "shows text:said:send Rash"]
+demo = '''
+<SideEffectReport medicines={sample.meds.slice(0, 3)} effects={sample.side_effects} />
+<SideEffectReport medicines={sample.meds.slice(0, 3)} effects={sample.side_effects} variant="bare" />
+'''
+
+[[component]]
+number = "0911"
+name = "InsuranceCoverageCheck"
+doc = "checking whether a medicine is covered: the medicine found by name, its tier, copay and quantity limit on a strip, and a warning when it needs prior authorisation."
+props = [
+  "drugs: Vec<SharedString> # The medicines.",
+  "tiers: Vec<SharedString> # Each one's tier.",
+  "copays: Vec<SharedString> # Each one's copay.",
+  "limits: Vec<SharedString> # Each one's quantity limit.",
+  "prior: Vec<u32> # The indexes that need prior authorisation.",
+  "variant: InsuranceCoverageCheckVariant # Strip or ink.",
+]
+variants = ["Strip # A strip.", "Ink # Ink."]
+events = ["Pick(u32) drug # A medicine was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let query = signal(String::new());
+let at = signal(None::<usize>);
+let keep = move || props.drugs.with(|d| (0..d.len()).filter(|i| { let q = query.with(|q| q.trim().to_lowercase()); q.is_empty() || d[*i].to_lowercase().contains(&q) }).collect::<Vec<_>>());
+let cell = move |v: Vec<SharedString>| at.get().and_then(|i| v.get(i).cloned()).unwrap_or_default();
+let warn = dynamic(move || if at.get().map(|i| props.prior.with(|p| p.contains(&(i as u32)))).unwrap_or(false) { callout().title(copy::IV_PRIOR).body(copy::IV_PRIOR_BODY).variant(CalloutVariant::Warning).into_element() } else { stack().into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::IV_SEARCH).placeholder(copy::IV_PLACEHOLDER).clear(copy::IV_CLEAR).on_change(move |v: &String| query.set(v.clone())).on_clear(move || query.set(String::new()))
+  list().label(copy::IV_RESULTS).empty(copy::IV_NONE).size(Size::Small)
+    .items(Prop::bind(move || { let k = keep(); props.drugs.with(|d| k.iter().map(|i| d[*i].clone()).collect::<Vec<_>>()) }))
+    .on_select(move |i: &u32| { if let Some(x) = keep().get(*i as usize) { at.set(Some(*x)); cx.emit(InsuranceCoverageCheckEvent::Pick(*x as u32)) } })
+  kpi_strip().label(copy::IV_COVERAGE).items(split(copy::IV_FIELDS)).values(Prop::bind(move || vec![cell(props.tiers.get()), cell(props.copays.get()), cell(props.limits.get())]))
+    .variant(Prop::bind(move || match props.variant.get() { InsuranceCoverageCheckVariant::Strip => KpiStripVariant::Strip, InsuranceCoverageCheckVariant::Ink => KpiStripVariant::Ink }))
+  warn
+'''
+probe = 'insurance_coverage_check().drugs(vec!["Ozempic".into()]).tiers(vec!["3".into()]).copays(vec!["520 NOK".into()]).limits(vec!["4/28d".into()]).prior(vec![0])'
+checks = ["press text:OZEMPIC", "shows text:520 NOK", "shows text:@IV_PRIOR_BODY"]
+demo = '''
+<InsuranceCoverageCheck drugs={sample.meds} tiers={sample.med_tiers} copays={sample.med_copays} limits={sample.med_limits} prior={[2]} />
+<InsuranceCoverageCheck drugs={sample.meds} tiers={sample.med_tiers} copays={sample.med_copays} limits={sample.med_limits} prior={[2]} variant="ink" />
+'''

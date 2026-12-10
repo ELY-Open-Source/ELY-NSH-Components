@@ -956,6 +956,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ely-medical"
+version = "0.1.0"
+dependencies = [
+ "ely-base",
+ "nsh-core",
+]
+
+[[package]]
 name = "ely-scan"
 version = "0.1.0"
 dependencies = [
@@ -974,6 +982,7 @@ dependencies = [
  "ely-commerce",
  "ely-finance",
  "ely-logistics",
+ "ely-medical",
  "nsh-core",
  "nsh-engine",
  "nsh-testing",
