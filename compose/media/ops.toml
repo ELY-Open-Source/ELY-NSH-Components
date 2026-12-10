@@ -1,0 +1,682 @@
+# 内容/媒体 · 编辑运营 2052–2070
+
+[[component]]
+number = "2052"
+name = "CmsArticleList"
+doc = "the newsroom's stories: a search, a state filter and a sort over a ledger of title, author, section, state and time, paged."
+props = [
+  "rows: Vec<Vec<SharedString>> # The stories: title, author, section, state, updated.",
+  "pages: u32 # How many pages there are.",
+  "variant: CmsArticleListVariant # A ledger or striped rows.",
+]
+variants = ["Ledger # A ledger.", "Striped # Striped."]
+events = ["Search(String) query # The search was sent.", "Filter(u32) state # The state filter changed.", "Open(u32) story # A story was opened.", "Page(u32) page # The page changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let state = signal(0u32);
+let page = signal(1u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::KA_SEARCH).placeholder(copy::KA_SEARCH_HINT).clear(copy::KA_CLEAR).variant(SearchFieldVariant::Outline).size(Size::Small)
+    .on_submit(move |q: &String| cx.emit(CmsArticleListEvent::Search(q.clone())))
+  segmented_control().label(copy::KA_STATE).items(split(copy::KA_STATES)).value(Prop::bind(move || state.get())).variant(SegmentedControlVariant::Outline).size(Size::Small)
+    .on_change(move |i: &u32| { state.set(*i); cx.emit(CmsArticleListEvent::Filter(*i)) })
+  data_table().label(copy::KA_LABEL).columns(split(copy::KA_COLUMNS)).rows(props.rows).empty(copy::KA_EMPTY).sort(copy::KA_SORT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { CmsArticleListVariant::Ledger => DataTableVariant::Ledger, CmsArticleListVariant::Striped => DataTableVariant::Striped }))
+    .on_select(move |i: &u32| cx.emit(CmsArticleListEvent::Open(*i)))
+  pagination().page(Prop::bind(move || page.get())).total(props.pages).label(copy::KA_PAGES).previous(copy::KA_PREVIOUS).next(copy::KA_NEXT).page_label(copy::KA_PAGE).ellipsis(copy::KA_MORE).variant(PaginationVariant::Compact)
+    .on_change(move |p: &u32| { page.set(*p); cx.emit(CmsArticleListEvent::Page(*p)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(cms_article_list().pages(3).on_filter(move |i: &u32| said.set(format!("state {i}").into())))'
+checks = ["press text:@^KA_STATES#2", "shows text:said:state 2"]
+demo = '''
+<CmsArticleList rows={sample.stories} pages={4} />
+<CmsArticleList rows={sample.stories} pages={1} variant="striped" />
+'''
+
+[[component]]
+number = "2053"
+name = "ArticleEditor"
+doc = "writing a story: the headline, the standfirst, the body in a formatted editor, the section and tags, and keys to save a draft or send for edit."
+props = [
+  "headline: SharedString # The headline at first.",
+  "body: SharedString # The body at first.",
+  "sections: Vec<SharedString> # The sections it can go in.",
+  "tags: Vec<SharedString> # Its tags at first.",
+  "variant: ArticleEditorVariant # Docked or floating format keys.",
+]
+variants = ["Docked # Docked keys.", "Floating # Floating keys."]
+events = ["Save(String) headline # A draft was saved.", "Submit(String) headline # It was sent for edit."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let head = signal(SharedString::default());
+let typed = signal(false);
+let title = move || if typed.get() { head.get() } else { props.headline.get() };
+let section = signal(None::<SharedString>);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  text_field().label(copy::AE_HEADLINE).placeholder(copy::AE_HEADLINE_HINT).value(Prop::bind(move || title())).size(Size::Large)
+    .on_change(move |v: &String| { typed.set(true); head.set(v.clone().into()) })
+  text_area().label(copy::AE_STANDFIRST).placeholder(copy::AE_STANDFIRST_HINT).max(240u32).variant(TextAreaVariant::Grow)
+  rich_text_editor().label(copy::AE_BODY).value(props.body).placeholder(copy::AE_BODY_HINT).tools(split(copy::AE_TOOLS)).names(split(copy::AE_TOOL_NAMES)).count(copy::AE_WORDS)
+    .variant(Prop::bind(move || match props.variant.get() { ArticleEditorVariant::Docked => RichTextEditorVariant::Docked, ArticleEditorVariant::Floating => RichTextEditorVariant::Floating }))
+  select().label(copy::AE_SECTION).placeholder(copy::AE_SECTION_HINT).clear(copy::AE_CLEAR).value(Prop::bind(move || section.get())).size(Size::Small)
+    .items(Prop::bind(move || props.sections.with(|s| s.iter().map(|n| SelectItem::new(n.clone(), n.clone())).collect::<Vec<_>>())))
+    .on_change(move |v: &String| section.set(Some(v.clone().into())))
+  tag_input().label(copy::AE_TAGS).tags(props.tags).add(copy::AE_ADD_TAG).placeholder(copy::AE_TAG_HINT).remove(copy::AE_REMOVE_TAG).variant(TagInputVariant::Outline).size(Size::Small)
+  stack().variant(StackVariant::Row)
+    button().label(copy::AE_SAVE).variant(ButtonVariant::Outline).on_press(move || cx.emit(ArticleEditorEvent::Save(title().to_string())))
+    button().label(copy::AE_SUBMIT).variant(ButtonVariant::Primary).on_press(move || cx.emit(ArticleEditorEvent::Submit(title().to_string())))
+'''
+probe = 'scroll().h(px(1600.0)).child(article_editor().headline("Flood").on_submit(move |h: &String| said.set(format!("send {h}").into())))'
+checks = ["press text:@^AE_SUBMIT", "shows text:said:send Flood"]
+demo = '''
+<ArticleEditor headline={sample.headlines[0]} body={sample.story_body} sections={sample.sections} tags={sample.story_tags} />
+<ArticleEditor headline="" body="" sections={sample.sections} tags={[]} variant="floating" />
+'''
+
+[[component]]
+number = "2054"
+name = "EditorialWorkflow"
+doc = "where a story stands on its way out: draft, edit, legal, copy and publish as steps, who holds it now, the history of hand-offs, and keys to pass it on or send it back."
+props = [
+  "stage: u32 # The step it is at.",
+  "holders: Vec<SharedString> # Who holds each step.",
+  "times: Vec<SharedString> # When each step was reached.",
+  "variant: EditorialWorkflowVariant # A rail or a ledger.",
+]
+variants = ["Rail # A rail.", "Ledger # A ledger."]
+events = ["Advance(u32) stage # It was passed to the next step.", "Return(u32) stage # It was sent back a step."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let last = move || split(copy::EW_STAGES).len() as u32 - 1;
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  timeline().label(copy::EW_LABEL).events(split(copy::EW_STAGES)).times(props.times).details(props.holders).now(copy::EW_NOW).current(props.stage)
+    .variant(Prop::bind(move || match props.variant.get() { EditorialWorkflowVariant::Rail => TimelineVariant::Rail, EditorialWorkflowVariant::Ledger => TimelineVariant::Ledger }))
+  caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::EW_HOLDER.replace("{name}", &props.holders.with(|h| h.get(props.stage.get() as usize).cloned().unwrap_or_default())))))
+  stack().variant(StackVariant::Row)
+    button().label(copy::EW_BACK).variant(ButtonVariant::Outline).size(Size::Small).disabled(Prop::bind(move || props.stage.get() == 0))
+      .on_press(move || cx.emit(EditorialWorkflowEvent::Return(props.stage.get_untracked())))
+    button().label(copy::EW_NEXT).variant(ButtonVariant::Primary).size(Size::Small).disabled(Prop::bind(move || props.stage.get() >= last()))
+      .on_press(move || cx.emit(EditorialWorkflowEvent::Advance(props.stage.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(editorial_workflow().stage(1).on_advance(move |s: &u32| said.set(format!("next {s}").into())))'
+checks = ["press text:@^EW_NEXT", "shows text:said:next 1"]
+demo = '''
+<EditorialWorkflow stage={1} holders={sample.editors} times={sample.stage_times} />
+<EditorialWorkflow stage={3} holders={sample.editors} times={sample.stage_times} variant="ledger" />
+'''
+
+[[component]]
+number = "2055"
+name = "AssignmentDesk"
+doc = "the day's story ideas on a board: pitched, assigned, filing and filed columns, each card stepping along, and a key to pitch a new one."
+props = [
+  "stories: Vec<SharedString> # The ideas.",
+  "stages: Vec<u32> # Each one's column.",
+  "variant: AssignmentDeskVariant # A board or lanes.",
+]
+variants = ["Board # A board.", "Lanes # Lanes."]
+events = ["Move(u32, u32) story, column # An idea moved.", "Pitch # A new idea was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(copy::AJ_TITLE).variant(HeadingVariant::Section)
+    button().label(copy::AJ_PITCH).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(AssignmentDeskEvent::Pitch))
+  kanban().label(copy::AJ_LABEL).columns(split(copy::AJ_COLUMNS)).cards(props.stories).lanes(props.stages).add("").shift(copy::AJ_SHIFT).empty(copy::AJ_EMPTY)
+    .variant(Prop::bind(move || match props.variant.get() { AssignmentDeskVariant::Board => KanbanVariant::Board, AssignmentDeskVariant::Lanes => KanbanVariant::Lanes }))
+    .on_move(move |e: &KanbanEvent| if let KanbanEvent::Move(c, l) = e { cx.emit(AssignmentDeskEvent::Move(*c, *l)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(assignment_desk().stories(vec!["Port".into()]).stages(vec![0]).on_pitch(move || said.set("pitch".into())))'
+checks = ["press text:@^AJ_PITCH", "shows text:said:pitch"]
+demo = '''
+<AssignmentDesk stories={sample.pitches} stages={[0, 0, 1, 1, 2, 3]} />
+<AssignmentDesk stories={sample.pitches} stages={[0, 0, 1, 1, 2, 3]} variant="lanes" />
+'''
+
+[[component]]
+number = "2056"
+name = "MediaLibrary"
+doc = "the newsroom's pictures and clips: a search, a kind filter, the assets in a grid with captions, and a drop area to add more."
+props = [
+  "images: Vec<SharedString> # The assets.",
+  "captions: Vec<SharedString> # Each one's caption.",
+  "variant: MediaLibraryVariant # A grid or a strip.",
+]
+variants = ["Grid # A grid.", "Strip # A strip."]
+events = ["Search(String) query # The search was sent.", "Kind(Vec<String>) kinds # The kind filter changed.", "Open(u32) asset # An asset was opened.", "Upload(Vec<String>) files # Files were dropped."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let kinds = signal(Vec::<SharedString>::new());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::ML_SEARCH).placeholder(copy::ML_SEARCH_HINT).clear(copy::ML_CLEAR).variant(SearchFieldVariant::Quiet).size(Size::Small)
+    .on_submit(move |q: &String| cx.emit(MediaLibraryEvent::Search(q.clone())))
+  chip_select().label(copy::ML_KINDS).items(split(copy::ML_KIND_NAMES)).value(Prop::bind(move || kinds.get())).variant(ChipSelectVariant::Outline).size(Size::Small)
+    .on_change(move |v: &Vec<String>| { kinds.set(v.iter().map(|s| SharedString::from(s.clone())).collect()); cx.emit(MediaLibraryEvent::Kind(v.clone())) })
+  image_gallery().label(copy::ML_LABEL).images(props.images).captions(props.captions).labels(split(copy::ML_KEYS))
+    .variant(Prop::bind(move || match props.variant.get() { MediaLibraryVariant::Grid => ImageGalleryVariant::Grid, MediaLibraryVariant::Strip => ImageGalleryVariant::Strip }))
+    .on_open(move |i: &u32| cx.emit(MediaLibraryEvent::Open(*i)))
+  dropzone().label(copy::ML_DROP).labels(split(copy::ML_DROP_KEYS)).accept(split(copy::ML_ACCEPT)).variant(DropzoneVariant::Strip)
+    .on_drop(move |f: &Vec<SharedString>| cx.emit(MediaLibraryEvent::Upload(f.iter().map(|s| s.to_string()).collect())))
+'''
+probe = 'scroll().h(px(1600.0)).child(media_library().on_kind(move |v: &Vec<String>| said.set(format!("kinds {}", v.len()).into())))'
+checks = ["press text:@^ML_KIND_NAMES#1", "shows text:said:kinds 1"]
+demo = '''
+<MediaLibrary images={sample.assets} captions={sample.asset_captions} />
+<MediaLibrary images={sample.assets} captions={sample.asset_captions} variant="strip" />
+'''
+
+[[component]]
+number = "2057"
+name = "SeoPanel"
+doc = "how a story shows in search: the title and description with their lengths against the limits, the slug, the focus phrase, a preview of the result and a score."
+props = [
+  "title: SharedString # The search title.",
+  "description: SharedString # The search description.",
+  "slug: SharedString # The address slug.",
+  "site: SharedString # The site's address.",
+  "score: f64 # The search score, 0 to 100.",
+  "variant: SeoPanelVariant # An arc or a meter.",
+]
+variants = ["Arc # An arc.", "Meter # A meter."]
+events = ["Change(u32, String) field, value # A field changed: 0 title, 1 description, 2 slug, 3 phrase."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let fit = |s: SharedString, max: usize| SharedString::from(copy::SE_LENGTH.replace("{n}", &s.chars().count().to_string()).replace("{max}", &max.to_string()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  gauge_chart().label(copy::SE_SCORE).value(props.score).max(100.0).unit("").marks(split(copy::SE_MARKS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { SeoPanelVariant::Arc => GaugeChartVariant::Arc, SeoPanelVariant::Meter => GaugeChartVariant::Meter }))
+  text_field().label(copy::SE_TITLE).value(props.title).hint(Prop::bind(move || fit(props.title.get(), 60))).size(Size::Small)
+    .on_change(move |v: &String| cx.emit(SeoPanelEvent::Change(0, v.clone())))
+  text_area().label(copy::SE_DESCRIPTION).value(props.description).max(160u32).variant(TextAreaVariant::Fixed)
+    .on_change(move |v: &String| cx.emit(SeoPanelEvent::Change(1, v.clone())))
+  text_field().label(copy::SE_SLUG).value(props.slug).size(Size::Small)
+    .on_change(move |v: &String| cx.emit(SeoPanelEvent::Change(2, v.clone())))
+  text_field().label(copy::SE_PHRASE).placeholder(copy::SE_PHRASE_HINT).size(Size::Small)
+    .on_change(move |v: &String| cx.emit(SeoPanelEvent::Change(3, v.clone())))
+  description_list().title(copy::SE_PREVIEW).terms(split(copy::SE_PREVIEW_TERMS)).variant(DescriptionListVariant::Rows)
+    .details(Prop::bind(move || vec![props.title.get(), SharedString::from(format!("{}/{}", props.site.get(), props.slug.get())), props.description.get()]))
+'''
+probe = 'scroll().h(px(1600.0)).child(seo_panel().title("Floods hit the coast").score(72.0))'
+checks = ["shows text:/20\\/60/"]
+demo = '''
+<SeoPanel title={sample.seo_title} description={sample.seo_description} slug={sample.slug} site={sample.site} score={72} />
+<SeoPanel title={sample.seo_title} description={sample.seo_description} slug={sample.slug} site={sample.site} score={41} variant="meter" />
+'''
+
+[[component]]
+number = "2058"
+name = "HeadlineAbTest"
+doc = "two or more headlines run against each other: each with its share of readers, clicks and click rate, the leader marked, the confidence, and a key to keep a winner."
+props = [
+  "headlines: Vec<SharedString> # The headlines tried.",
+  "views: Vec<u32> # How many saw each.",
+  "clicks: Vec<u32> # How many clicked each.",
+  "confidence: f64 # The confidence in the leader, 0 to 100.",
+  "variant: HeadlineAbTestVariant # Fill or cell bars.",
+]
+variants = ["Fill # Fill bars.", "Cells # Cell bars."]
+events = ["Keep(u32) headline # A headline was kept."]
+body = '''
+let rate = move |i: usize| { let v = props.views.with(|v| v.get(i).copied().unwrap_or(0)); if v == 0 { 0.0 } else { props.clicks.with(|c| c.get(i).copied().unwrap_or(0)) as f64 / v as f64 * 100.0 } };
+let lead = move || (0..props.headlines.with(|h| h.len())).max_by(|a, b| rate(*a).total_cmp(&rate(*b))).unwrap_or(0);
+let rows = dynamic(move || { let best = lead(); let look = match props.variant.get() { HeadlineAbTestVariant::Fill => ProgressBarVariant::Fill, HeadlineAbTestVariant::Cells => ProgressBarVariant::Cells };
+  stack().variant(StackVariant::Column).children(props.headlines.get().into_iter().enumerate().map(move |(i, h)|
+    stack().variant(StackVariant::Column)
+      .child(stack().variant(StackVariant::Row).child(text().text(h).variant(TextVariant::Body)).child(if i == best { tag().label(copy::HT_LEADER).variant(TagVariant::Ink).size(Size::Small).into_element() } else { stack().variant(StackVariant::Row).into_element() }))
+      .child(progress_bar().label(SharedString::from(copy::HT_STATS.replace("{views}", &props.views.with(|v| v.get(i).copied().unwrap_or(0)).to_string()).replace("{clicks}", &props.clicks.with(|c| c.get(i).copied().unwrap_or(0)).to_string()))).value(rate(i).min(100.0)).format(copy::HT_RATE).variant(look).size(Size::Small))
+      .child(button().label(copy::HT_KEEP).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(HeadlineAbTestEvent::Keep(i as u32)))))).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  number_display().label(copy::HT_CONFIDENCE).value(props.confidence).decimals(0u32).unit("%").variant(NumberDisplayVariant::Plain)
+  rows
+'''
+probe = 'scroll().h(px(1600.0)).child(headline_ab_test().headlines(vec!["A".into(), "B".into()]).views(vec![100, 100]).clicks(vec![5, 9]).on_keep(move |i: &u32| said.set(format!("keep {i}").into())))'
+checks = ["shows text:@^HT_LEADER", "press text:@^HT_KEEP >> nth=1", "shows text:said:keep 1"]
+demo = '''
+<HeadlineAbTest headlines={sample.headlines} views={[4210, 4190, 4302]} clicks={[212, 301, 188]} confidence={94} />
+<HeadlineAbTest headlines={sample.headlines} views={[812, 799, 820]} clicks={[40, 41, 39]} confidence={38} variant="cells" />
+'''
+
+[[component]]
+number = "2059"
+name = "HomepageCurator"
+doc = "laying out the front page: the slots from lead down, the story in each, keys to move a story up or down, and a key to publish the layout."
+props = [
+  "stories: Vec<SharedString> # The stories in slot order.",
+  "slots: Vec<SharedString> # The slot names.",
+  "variant: HomepageCuratorVariant # Rows or an index.",
+]
+variants = ["Rows # Rows.", "Index # An index."]
+events = ["Reorder(Vec<u32>) order # The order changed, as story indices.", "Publish(Vec<u32>) order # The layout was published."]
+body = '''
+let order = signal(Vec::<u32>::new());
+let current = move || { let o = order.get(); if o.is_empty() { (0..props.stories.with(|s| s.len()) as u32).collect::<Vec<_>>() } else { o } };
+let shift = move |at: usize, by: isize| { let mut o = current(); let to = at as isize + by; if to >= 0 && (to as usize) < o.len() { o.swap(at, to as usize); order.set(o.clone()); cx.emit(HomepageCuratorEvent::Reorder(o)) } };
+let rows = dynamic(move || { let o = current();
+  stack().variant(StackVariant::Column).children(o.into_iter().enumerate().map(move |(at, s)|
+    stack().variant(StackVariant::Row)
+      .child(caption().text(props.slots.with(|n| n.get(at).cloned().unwrap_or_default())).variant(CaptionVariant::Note))
+      .child(text().text(props.stories.with(|n| n.get(s as usize).cloned().unwrap_or_default())).variant(match props.variant.get() { HomepageCuratorVariant::Rows => TextVariant::Body, HomepageCuratorVariant::Index => TextVariant::Card }))
+      .child(icon_button().glyph(IconGlyph::ChevronUp).label(copy::HC_UP).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || shift(at, -1)))
+      .child(icon_button().glyph(IconGlyph::ChevronDown).label(copy::HC_DOWN).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || shift(at, 1))))).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::HC_TITLE).variant(HeadingVariant::Section)
+  rows
+  button().label(copy::HC_PUBLISH).variant(ButtonVariant::Primary).on_press(move || cx.emit(HomepageCuratorEvent::Publish(current())))
+'''
+probe = 'scroll().h(px(1600.0)).child(homepage_curator().stories(vec!["A".into(), "B".into()]).slots(vec!["Lead".into(), "Second".into()]).on_reorder(move |o: &Vec<u32>| said.set(format!("order {o:?}").into())))'
+checks = ["press label:@HC_DOWN >> nth=0", "shows text:said:order [1, 0]"]
+demo = '''
+<HomepageCurator stories={sample.headlines} slots={sample.slots} />
+<HomepageCurator stories={sample.headlines} slots={sample.slots} variant="index" />
+'''
+
+[[component]]
+number = "2060"
+name = "PushNotificationComposer"
+doc = "writing a push alert: the title and text within their limits, who gets it, when it goes, a preview as it lands on a phone, and a send key."
+props = [
+  "app: SharedString # The app the alert comes from.",
+  "audiences: Vec<SharedString> # Who it can go to.",
+  "reach: Vec<u32> # How many each audience holds.",
+  "variant: PushNotificationComposerVariant # A card or a row preview.",
+]
+variants = ["Card # A card preview.", "Row # A row preview."]
+events = ["Send(String, u32) title, audience # The alert was sent.", "Schedule(String) when # The alert was scheduled."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let title = signal(SharedString::default());
+let words = signal(SharedString::default());
+let audience = signal(0u32);
+let when = signal(SharedString::default());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  text_field().label(copy::PN_TITLE).placeholder(copy::PN_TITLE_HINT).value(Prop::bind(move || title.get())).size(Size::Small)
+    .hint(Prop::bind(move || SharedString::from(copy::PN_LENGTH.replace("{n}", &title.get().chars().count().to_string()))))
+    .on_change(move |v: &String| title.set(v.clone().into()))
+  text_area().label(copy::PN_TEXT).placeholder(copy::PN_TEXT_HINT).value(Prop::bind(move || words.get())).max(120u32).variant(TextAreaVariant::Fixed)
+    .on_change(move |v: &String| words.set(v.clone().into()))
+  radio_group().label(copy::PN_AUDIENCE).items(props.audiences).value(Prop::bind(move || audience.get())).variant(RadioGroupVariant::List).size(Size::Small)
+    .meta(Prop::bind(move || props.reach.with(|r| r.iter().map(|n| SharedString::from(copy::PN_REACH.replace("{n}", &n.to_string()))).collect::<Vec<_>>())))
+    .on_change(move |i: &u32| audience.set(*i))
+  date_picker().label(copy::PN_WHEN).value(Prop::bind(move || when.get())).keys(split(copy::PN_KEYS)).weekdays(split(copy::PN_WEEKDAYS)).months(split(copy::PN_MONTHS)).variant(DatePickerVariant::Time).size(Size::Small)
+    .on_change(move |v: &String| when.set(v.clone().into()))
+  notification().title(Prop::bind(move || title.get())).body(Prop::bind(move || words.get())).time(props.app).actions(Vec::<SharedString>::new()).dismiss("").unread(copy::PN_UNREAD).lit(true)
+    .variant(Prop::bind(move || match props.variant.get() { PushNotificationComposerVariant::Card => NotificationVariant::Card, PushNotificationComposerVariant::Row => NotificationVariant::Row }))
+  stack().variant(StackVariant::Row)
+    button().label(copy::PN_SCHEDULE).variant(ButtonVariant::Outline).disabled(Prop::bind(move || when.get().is_empty()))
+      .on_press(move || cx.emit(PushNotificationComposerEvent::Schedule(when.get_untracked().to_string())))
+    button().label(copy::PN_SEND).variant(ButtonVariant::Primary).disabled(Prop::bind(move || title.get().is_empty()))
+      .on_press(move || cx.emit(PushNotificationComposerEvent::Send(title.get_untracked().to_string(), audience.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(push_notification_composer().audiences(vec!["All".into(), "Local".into()]).reach(vec![900, 120]))'
+checks = ["press text:LOCAL", "shows text:/120/"]
+demo = '''
+<PushNotificationComposer app={sample.app_name} audiences={sample.audiences} reach={[1820400, 240100, 61200]} />
+<PushNotificationComposer app={sample.app_name} audiences={sample.audiences} reach={[1820400, 240100, 61200]} variant="row" />
+'''
+
+[[component]]
+number = "2061"
+name = "SocialScheduler"
+doc = "posts queued for the social accounts: a calendar of the month, the posts on the chosen day with their network and time, and a key to add one."
+props = [
+  "day: SharedString # The chosen day, `2026-12-09`.",
+  "posts: Vec<SharedString> # The posts on that day.",
+  "networks: Vec<SharedString> # Each post's network.",
+  "times: Vec<SharedString> # Each post's time.",
+  "variant: SocialSchedulerVariant # A ruled or plain calendar.",
+]
+variants = ["Ruled # Ruled.", "Plain # Plain."]
+events = ["Day(String) day # Another day was chosen.", "Open(u32) post # A post was opened.", "Add # A new post was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  calendar().label(copy::SS_LABEL).value(props.day).controls(split(copy::SS_CONTROLS)).weekdays(split(copy::SS_WEEKDAYS)).months(split(copy::SS_MONTHS))
+    .variant(Prop::bind(move || match props.variant.get() { SocialSchedulerVariant::Ruled => CalendarVariant::Ruled, SocialSchedulerVariant::Plain => CalendarVariant::Plain }))
+    .on_change(move |d: &String| cx.emit(SocialSchedulerEvent::Day(d.clone())))
+  list().label(copy::SS_POSTS).items(props.posts).empty(copy::SS_EMPTY).variant(ListVariant::Rows).size(Size::Small)
+    .descriptions(Prop::bind(move || props.networks.with(|n| n.iter().enumerate().map(|(i, s)| SharedString::from(format!("{s} · {}", props.times.with(|t| t.get(i).cloned().unwrap_or_default())))).collect::<Vec<_>>())))
+    .on_select(move |i: &u32| cx.emit(SocialSchedulerEvent::Open(*i)))
+  button().label(copy::SS_ADD).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(SocialSchedulerEvent::Add))
+'''
+probe = 'scroll().h(px(1600.0)).child(social_scheduler().day("2026-12-09").on_add(move || said.set("add".into())))'
+checks = ["press text:@^SS_ADD", "shows text:said:add"]
+demo = '''
+<SocialScheduler day="2026-12-09" posts={sample.social_posts} networks={sample.networks} times={["08:00", "12:30", "18:15"]} />
+<SocialScheduler day="2026-12-10" posts={[]} networks={[]} times={[]} variant="plain" />
+'''
+
+[[component]]
+number = "2062"
+name = "RealtimeTraffic"
+doc = "readers on the site now: the live count with its change, readers per minute over the last half hour, and the sources they come from."
+props = [
+  "now: SharedString # Readers on the site now.",
+  "change: SharedString # The change on the hour before.",
+  "minutes: Vec<f64> # Readers each minute, oldest first.",
+  "ticks: Vec<SharedString> # The minute marks.",
+  "sources: Vec<SharedString> # Where readers come from.",
+  "shares: Vec<f64> # Each source's share, 0 to 100.",
+  "variant: RealtimeTrafficVariant # A line or an area.",
+]
+variants = ["Line # A line.", "Area # An area."]
+tree = '''
+stack().variant(StackVariant::Column)
+  stat_card().label(copy::RT_NOW).value(props.now).delta(props.change).up(copy::RT_UP).down(copy::RT_DOWN).period(copy::RT_PERIOD).variant(StatCardVariant::Ink)
+    .trend(Prop::bind(move || props.minutes.with(|m| m.iter().map(|v| *v as f32).collect::<Vec<_>>())))
+  line_chart().label(copy::RT_CHART).series(vec![SharedString::from(copy::RT_SERIES)]).ticks(props.ticks).unit("")
+    .values(Prop::bind(move || props.minutes.with(|m| m.iter().map(|v| vec![*v]).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { RealtimeTrafficVariant::Line => LineChartVariant::Line, RealtimeTrafficVariant::Area => LineChartVariant::Area }))
+  bar_chart().label(copy::RT_SOURCES).series(vec![SharedString::from(copy::RT_SHARE)]).categories(props.sources).unit("%").variant(BarChartVariant::Grouped)
+    .values(Prop::bind(move || props.shares.with(|s| s.iter().map(|v| vec![*v]).collect::<Vec<_>>())))
+'''
+probe = 'scroll().h(px(1600.0)).child(realtime_traffic().now("12,480").change("+6%"))'
+checks = ["shows text:/12,480/"]
+demo = '''
+<RealtimeTraffic now="12,480" change="+6.2%" minutes={sample.minutes} ticks={sample.minute_ticks} sources={sample.referrers} shares={[42, 27, 18, 13]} />
+<RealtimeTraffic now="3,105" change="-2.1%" minutes={sample.minutes} ticks={sample.minute_ticks} sources={sample.referrers} shares={[30, 35, 20, 15]} variant="area" />
+'''
+
+[[component]]
+number = "2063"
+name = "TopContentTable"
+doc = "the most-read stories over a span: rank, title, readers, time read and share of traffic, with a span switch and a sort."
+props = [
+  "rows: Vec<Vec<SharedString>> # The stories: title, readers, minutes read, share.",
+  "variant: TopContentTableVariant # Outline or striped.",
+]
+variants = ["Outline # Outline.", "Striped # Striped."]
+events = ["Span(u32) span # The span changed.", "Sort(u32, bool) column, descending # The sort changed.", "Open(u32) story # A story was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let span = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    segmented_control().label(copy::TC_SPAN).items(split(copy::TC_SPANS)).value(Prop::bind(move || span.get())).variant(SegmentedControlVariant::Outline).size(Size::Small)
+      .on_change(move |i: &u32| { span.set(*i); cx.emit(TopContentTableEvent::Span(*i)) })
+    sort_menu().label(copy::TC_SORT).keys(split(copy::TC_KEYS)).ascending(copy::TC_UP).descending(copy::TC_DOWN).trigger(copy::TC_TRIGGER)
+      .on_change(move |e: &SortMenuEvent| { let SortMenuEvent::Change(k, d) = e; cx.emit(TopContentTableEvent::Sort(*k, *d)) })
+  data_table().label(copy::TC_LABEL).columns(split(copy::TC_COLUMNS)).empty(copy::TC_EMPTY).sort(copy::TC_SORT).size(Size::Small)
+    .rows(Prop::bind(move || props.rows.with(|r| r.iter().enumerate().map(|(i, row)| { let mut out = vec![SharedString::from(format!("{:02}", i + 1))]; out.extend(row.iter().cloned()); out }).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { TopContentTableVariant::Outline => DataTableVariant::Outline, TopContentTableVariant::Striped => DataTableVariant::Striped }))
+    .on_select(move |i: &u32| cx.emit(TopContentTableEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(top_content_table().on_span(move |i: &u32| said.set(format!("span {i}").into())))'
+checks = ["press text:@^TC_SPANS#1", "shows text:said:span 1"]
+demo = '''
+<TopContentTable rows={sample.top_stories} />
+<TopContentTable rows={sample.top_stories} variant="striped" />
+'''
+
+[[component]]
+number = "2064"
+name = "EmbedBuilder"
+doc = "making embed code for a story or clip: the width, whether it autoplays and starts muted, the code it makes, and a copy key."
+props = [
+  "url: SharedString # What is embedded.",
+  "variant: EmbedBuilderVariant # A panel or bare code.",
+]
+variants = ["Panel # A panel.", "Bare # Bare."]
+events = ["Copy # The code was copied."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let width = signal(0u32);
+let play = signal(Vec::<SharedString>::new());
+let snippet = move || { let w = ["100%", "640", "400"][width.get().min(2) as usize]; let p = play.get(); let names = split(copy::EB_OPTIONS);
+  let auto = if p.contains(&names[0]) { " autoplay" } else { "" }; let mute = if p.contains(&names[1]) { " muted" } else { "" };
+  SharedString::from(format!("<iframe src=\"{}\" width=\"{w}\"{auto}{mute}></iframe>", props.url.get())) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::EB_WIDTH).items(split(copy::EB_WIDTHS)).value(Prop::bind(move || width.get())).variant(SegmentedControlVariant::Outline).size(Size::Small)
+    .on_change(move |i: &u32| width.set(*i))
+  chip_select().label(copy::EB_PLAYBACK).items(split(copy::EB_OPTIONS)).value(Prop::bind(move || play.get())).variant(ChipSelectVariant::Outline).size(Size::Small)
+    .on_change(move |v: &Vec<String>| play.set(v.iter().map(|s| SharedString::from(s.clone())).collect()))
+  code_block().code(Prop::bind(move || snippet())).title(copy::EB_TITLE).copy(copy::EB_COPY).marked(Vec::<u32>::new())
+    .variant(Prop::bind(move || match props.variant.get() { EmbedBuilderVariant::Panel => CodeBlockVariant::Panel, EmbedBuilderVariant::Bare => CodeBlockVariant::Bare }))
+    .on_copy(move || cx.emit(EmbedBuilderEvent::Copy))
+'''
+probe = 'scroll().h(px(1600.0)).child(embed_builder().url("https://e.co/v/9"))'
+checks = ["press text:@^EB_WIDTHS#2", "shows text:/width=\"400\"/"]
+demo = '''
+<EmbedBuilder url={sample.embed_url} />
+<EmbedBuilder url={sample.embed_url} variant="bare" />
+'''
+
+[[component]]
+number = "2065"
+name = "TaxonomyManager"
+doc = "the site's sections and topics as an outline: each with its story count, a field to add a topic, and the topic chosen with keys to rename or merge it."
+props = [
+  "terms: Vec<SharedString> # The sections and topics in outline order.",
+  "depths: Vec<u32> # Each one's depth.",
+  "counts: Vec<u32> # Each one's story count.",
+  "variant: TaxonomyManagerVariant # A table or an outline.",
+]
+variants = ["Table # A table.", "Outline # An outline."]
+events = ["Select(u32) term # A term was chosen.", "Add(String) term # A topic was added.", "Merge(u32) term # A merge was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let picked = signal(None::<u32>);
+let draft = signal(SharedString::default());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  tree_table().label(copy::TX_LABEL).columns(split(copy::TX_COLUMNS)).depths(props.depths)
+    .rows(Prop::bind(move || props.terms.with(|t| t.iter().enumerate().map(|(i, n)| vec![n.clone(), SharedString::from(props.counts.with(|c| c.get(i).copied().unwrap_or(0)).to_string())]).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { TaxonomyManagerVariant::Table => TreeTableVariant::Table, TaxonomyManagerVariant::Outline => TreeTableVariant::Outline }))
+    .on_select(move |i: &u32| { picked.set(Some(*i)); cx.emit(TaxonomyManagerEvent::Select(*i)) })
+  stack().variant(StackVariant::Row)
+    text_field().label(copy::TX_NEW).placeholder(copy::TX_NEW_HINT).value(Prop::bind(move || draft.get())).size(Size::Small)
+      .on_change(move |v: &String| draft.set(v.clone().into()))
+    button().label(copy::TX_ADD).variant(ButtonVariant::Outline).size(Size::Small).disabled(Prop::bind(move || draft.get().is_empty()))
+      .on_press(move || { cx.emit(TaxonomyManagerEvent::Add(draft.get_untracked().to_string())); draft.set(SharedString::default()) })
+  button().label(copy::TX_MERGE).variant(ButtonVariant::Quiet).size(Size::Small).disabled(Prop::bind(move || picked.get().is_none()))
+    .on_press(move || if let Some(i) = picked.get_untracked() { cx.emit(TaxonomyManagerEvent::Merge(i)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(taxonomy_manager().terms(vec!["World".into(), "Asia".into()]).depths(vec![0, 1]).counts(vec![40, 12]).on_select(move |i: &u32| said.set(format!("term {i}").into())))'
+checks = ["press text:ASIA", "shows text:said:term 1"]
+demo = '''
+<TaxonomyManager terms={sample.terms} depths={[0, 1, 1, 0, 1, 1, 0]} counts={[412, 120, 98, 388, 141, 77, 260]} />
+<TaxonomyManager terms={sample.terms} depths={[0, 1, 1, 0, 1, 1, 0]} counts={[412, 120, 98, 388, 141, 77, 260]} variant="outline" />
+'''
+
+[[component]]
+number = "2066"
+name = "ContributorManager"
+doc = "the writers and their rights: each with avatar, role, stories this month and whether they are active, a role to change, and a key to invite one."
+props = [
+  "names: Vec<SharedString> # The contributors.",
+  "roles: Vec<u32> # Each one's role.",
+  "stories: Vec<u32> # Each one's stories this month.",
+  "active: Vec<u32> # The contributors who are active.",
+  "variant: ContributorManagerVariant # Square or round avatars.",
+]
+variants = ["Square # Square avatars.", "Round # Round avatars."]
+events = ["Role(u32, u32) contributor, role # A role changed.", "Invite # An invite was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rows = dynamic(move || { let look = match props.variant.get() { ContributorManagerVariant::Square => AvatarVariant::Square, ContributorManagerVariant::Round => AvatarVariant::Round };
+  stack().variant(StackVariant::Column).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let on = props.active.with(|a| a.contains(&(i as u32)));
+    stack().variant(StackVariant::Row)
+      .child(avatar().name(n.clone()).variant(look).size(Size::Small))
+      .child(stack().variant(StackVariant::Column).child(text().text(n).variant(TextVariant::Body))
+        .child(caption().text(SharedString::from(copy::CO_STORIES.replace("{n}", &props.stories.with(|s| s.get(i).copied().unwrap_or(0)).to_string()))).variant(CaptionVariant::Note)))
+      .child(status_dot().label(if on { copy::CO_ACTIVE } else { copy::CO_AWAY }).variant(if on { StatusDotVariant::Online } else { StatusDotVariant::Offline }).size(Size::Small))
+      .child(select().label(copy::CO_ROLE).placeholder(copy::CO_ROLE).clear("").size(Size::Small)
+        .items(split(copy::CO_ROLES).into_iter().enumerate().map(|(r, n)| SelectItem::new(r.to_string(), n)).collect::<Vec<_>>())
+        .value(Some(SharedString::from(props.roles.with(|r| r.get(i).copied().unwrap_or(0)).to_string())))
+        .on_change(move |v: &String| cx.emit(ContributorManagerEvent::Role(i as u32, v.parse().unwrap_or(0))))) })).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(copy::CO_TITLE).variant(HeadingVariant::Section)
+    button().label(copy::CO_INVITE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ContributorManagerEvent::Invite))
+  rows
+'''
+probe = 'scroll().h(px(1600.0)).child(contributor_manager().names(vec!["Ana".into()]).roles(vec![0]).stories(vec![4]).on_invite(move || said.set("invite".into())))'
+checks = ["press text:@^CO_INVITE", "shows text:said:invite"]
+demo = '''
+<ContributorManager names={sample.editors} roles={[0, 1, 2, 2, 3]} stories={[12, 8, 21, 3, 0]} active={[0, 1, 2]} />
+<ContributorManager names={sample.editors} roles={[0, 1, 2, 2, 3]} stories={[12, 8, 21, 3, 0]} active={[0, 1, 2]} variant="round" />
+'''
+
+[[component]]
+number = "2067"
+name = "RightsLicensing"
+doc = "the rights on a picture or clip: who owns it, the licence, where and until when it may be used, a warning when it runs out soon, and a key to renew."
+props = [
+  "asset: SharedString # The asset.",
+  "owner: SharedString # Who owns it.",
+  "licence: SharedString # The licence.",
+  "regions: SharedString # Where it may be used.",
+  "expires: SharedString # When the licence ends.",
+  "days: u32 # Days until it ends.",
+  "variant: RightsLicensingVariant # Rows or cells.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+events = ["Renew # Renewal was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let warn = dynamic(move || if props.days.get() <= 30 {
+  callout().title(copy::RL_SOON).body(SharedString::from(copy::RL_DAYS.replace("{n}", &props.days.get().to_string()))).variant(CalloutVariant::Warning).into_element()
+} else { stack().variant(StackVariant::Row).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  description_list().title(props.asset).terms(split(copy::RL_TERMS))
+    .details(Prop::bind(move || vec![props.owner.get(), props.licence.get(), props.regions.get(), props.expires.get()]))
+    .variant(Prop::bind(move || match props.variant.get() { RightsLicensingVariant::Rows => DescriptionListVariant::Rows, RightsLicensingVariant::Cells => DescriptionListVariant::Cells }))
+  warn
+  button().label(copy::RL_RENEW).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(RightsLicensingEvent::Renew))
+'''
+probe = 'scroll().h(px(1600.0)).child(rights_licensing().asset("Harbour").days(12).on_renew(move || said.set("renew".into())))'
+checks = ["shows text:@^RL_SOON", "press text:@^RL_RENEW", "shows text:said:renew"]
+demo = '''
+<RightsLicensing asset={sample.asset_captions[0]} owner={sample.agency} licence={sample.licence} regions={sample.regions} expires="2027-01-04" days={25} />
+<RightsLicensing asset={sample.asset_captions[1]} owner={sample.agency} licence={sample.licence} regions={sample.regions} expires="2028-06-30" days={568} variant="cells" />
+'''
+
+[[component]]
+number = "2068"
+name = "ArchiveSearch"
+doc = "searching past coverage: a query, a date span, filters by section and kind, the hits with date and section, and how many were found."
+props = [
+  "hits: Vec<SharedString> # The stories found.",
+  "notes: Vec<SharedString> # Each hit's date and section.",
+  "variant: ArchiveSearchVariant # Rows or an index.",
+]
+variants = ["Rows # Rows.", "Index # An index."]
+events = ["Search(String, String) query, span # A search was sent.", "Open(u32) hit # A hit was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let span = signal(SharedString::default());
+let filters = signal(Vec::<SharedString>::new());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::AS_SEARCH).placeholder(copy::AS_SEARCH_HINT).clear(copy::AS_CLEAR).variant(SearchFieldVariant::Outline)
+    .on_submit(move |q: &String| cx.emit(ArchiveSearchEvent::Search(q.clone(), span.get_untracked().to_string())))
+  date_picker().label(copy::AS_SPAN).value(Prop::bind(move || span.get())).keys(split(copy::AS_KEYS)).weekdays(split(copy::AS_WEEKDAYS)).months(split(copy::AS_MONTHS)).variant(DatePickerVariant::Range).size(Size::Small)
+    .on_change(move |v: &String| span.set(v.clone().into()))
+  chip_select().label(copy::AS_FILTERS).items(split(copy::AS_FILTER_NAMES)).value(Prop::bind(move || filters.get())).variant(ChipSelectVariant::Outline).size(Size::Small)
+    .on_change(move |v: &Vec<String>| filters.set(v.iter().map(|s| SharedString::from(s.clone())).collect()))
+  caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::AS_FOUND.replace("{n}", &props.hits.with(|h| h.len()).to_string()))))
+  list().label(copy::AS_RESULTS).items(props.hits).descriptions(props.notes).empty(copy::AS_EMPTY).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ArchiveSearchVariant::Rows => ListVariant::Rows, ArchiveSearchVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| cx.emit(ArchiveSearchEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(archive_search().hits(vec!["Dam opens".into(), "Dam shut".into()]).on_open(move |i: &u32| said.set(format!("hit {i}").into())))'
+checks = ["press text:DAM SHUT", "shows text:said:hit 1"]
+demo = '''
+<ArchiveSearch hits={sample.archive_hits} notes={sample.archive_notes} />
+<ArchiveSearch hits={[]} notes={[]} variant="index" />
+'''
+
+[[component]]
+number = "2069"
+name = "VersionHistory"
+doc = "the saved versions of a story: who saved each and when, two versions compared line by line, and a key to restore the older."
+props = [
+  "versions: Vec<SharedString> # The versions, newest first.",
+  "authors: Vec<SharedString> # Who saved each.",
+  "before: Vec<SharedString> # The older version's lines.",
+  "after: Vec<SharedString> # The newer version's lines.",
+  "variant: VersionHistoryVariant # Split or unified.",
+]
+variants = ["Split # Split.", "Unified # Unified."]
+events = ["Pick(u32) version # A version was chosen.", "Restore(u32) version # A version was restored."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let picked = signal(1u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  list().label(copy::VH_LABEL).items(props.versions).descriptions(props.authors).empty(copy::VH_EMPTY).variant(ListVariant::Index).size(Size::Small)
+    .on_select(move |i: &u32| { picked.set(*i); cx.emit(VersionHistoryEvent::Pick(*i)) })
+  diff_viewer().label(copy::VH_DIFF).titles(split(copy::VH_SIDES)).before(props.before).after(props.after).counts(split(copy::VH_COUNTS)).modes(split(copy::VH_MODES))
+    .variant(Prop::bind(move || match props.variant.get() { VersionHistoryVariant::Split => DiffViewerVariant::Split, VersionHistoryVariant::Unified => DiffViewerVariant::Unified }))
+  button().label(copy::VH_RESTORE).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(VersionHistoryEvent::Restore(picked.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(version_history().versions(vec!["v3".into(), "v2".into()]).on_restore(move |i: &u32| said.set(format!("restore {i}").into())))'
+checks = ["press text:@^VH_RESTORE", "shows text:said:restore 1"]
+demo = '''
+<VersionHistory versions={sample.versions} authors={sample.version_notes} before={sample.before_lines} after={sample.after_lines} />
+<VersionHistory versions={sample.versions} authors={sample.version_notes} before={sample.before_lines} after={sample.after_lines} variant="unified" />
+'''
+
+[[component]]
+number = "2070"
+name = "PublishChecklist"
+doc = "the checks before a story goes out: each with a tick, how many are done, the ones still open called out, and a publish key that waits for the required ones."
+props = [
+  "items: Vec<SharedString> # The checks.",
+  "required: Vec<u32> # The checks that must be done.",
+  "variant: PublishChecklistVariant # Fill or cell progress.",
+]
+variants = ["Fill # Fill progress.", "Cells # Cell progress."]
+events = ["Check(u32, bool) item, done # A check was ticked or cleared.", "Publish # The story was published."]
+body = '''
+let done = signal(Vec::<u32>::new());
+let ready = move || props.required.with(|r| r.iter().all(|i| done.get().contains(i)));
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.items.get().into_iter().enumerate().map(move |(i, n)| { let need = props.required.with(|r| r.contains(&(i as u32)));
+  checkbox().label(n).hint(if need { copy::PK_REQUIRED } else { "" }).checked(Prop::bind(move || done.get().contains(&(i as u32)))).size(Size::Small)
+    .on_change(move |v: &bool| { let mut d = done.get_untracked(); d.retain(|x| *x != i as u32); if *v { d.push(i as u32) } done.set(d); cx.emit(PublishChecklistEvent::Check(i as u32, *v)) }) })).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  progress_bar().format(copy::PK_FORMAT)
+    .label(Prop::bind(move || SharedString::from(copy::PK_DONE.replace("{n}", &done.get().len().to_string()).replace("{total}", &props.items.with(|i| i.len()).to_string()))))
+    .value(Prop::bind(move || { let t = props.items.with(|i| i.len()); if t == 0 { 0.0 } else { done.get().len() as f64 / t as f64 * 100.0 } }))
+    .variant(Prop::bind(move || match props.variant.get() { PublishChecklistVariant::Fill => ProgressBarVariant::Fill, PublishChecklistVariant::Cells => ProgressBarVariant::Cells }))
+  rows
+  button().label(copy::PK_PUBLISH).variant(ButtonVariant::Primary).disabled(Prop::bind(move || !ready())).on_press(move || cx.emit(PublishChecklistEvent::Publish))
+'''
+probe = 'scroll().h(px(1600.0)).child(publish_checklist().items(vec!["Byline".into(), "Photo".into()]).required(vec![0]).on_publish(move || said.set("publish".into())))'
+checks = ["press label:Byline", "press text:@^PK_PUBLISH", "shows text:said:publish"]
+demo = '''
+<PublishChecklist items={sample.checks} required={[0, 1, 2, 4]} />
+<PublishChecklist items={sample.checks} required={[0, 1, 2, 4]} variant="cells" />
+'''

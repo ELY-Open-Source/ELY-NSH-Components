@@ -1,0 +1,660 @@
+# 内容/媒体 · 视频平台 1976–1994
+
+[[component]]
+number = "1976"
+name = "VideoCard"
+doc = "one video in a list: its frame with the running time, the channel's avatar, the title, the channel with views and age, and a more key."
+props = [
+  "src: SharedString # The frame.",
+  "title: SharedString # The video's title.",
+  "channel: SharedString # Who posted it.",
+  "length: SharedString # Its running time.",
+  "views: SharedString # Its views and age.",
+  "variant: VideoCardVariant # A framed or film frame.",
+]
+variants = ["Frame # A frame.", "Film # A film frame."]
+events = ["Open # The video was opened.", "More # The more key was pressed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  thumbnail().src(props.src).label(props.title).duration(props.length).announce(copy::VC_ANNOUNCE).size(Size::Large)
+    .variant(Prop::bind(move || match props.variant.get() { VideoCardVariant::Frame => ThumbnailVariant::Frame, VideoCardVariant::Film => ThumbnailVariant::Film }))
+    .on_press(move || cx.emit(VideoCardEvent::Open))
+  stack().variant(StackVariant::Row)
+    avatar().name(props.channel).variant(AvatarVariant::Round).size(Size::Small)
+    label().text(props.channel).note(props.views)
+    icon_button().glyph(IconGlyph::More).label(copy::VC_MORE).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(VideoCardEvent::More))
+'''
+probe = 'scroll().h(px(1600.0)).child(video_card().title("Kites").channel("Sky").on_more(move || said.set("more".into())))'
+checks = ["press label:@VC_MORE", "shows text:said:more"]
+demo = '''
+<VideoCard src={sample.frame} title={sample.video_titles[0]} channel={sample.channels[0]} length="12:04" views={sample.views[0]} />
+<VideoCard src={sample.frame} title={sample.video_titles[1]} channel={sample.channels[1]} length="3:41" views={sample.views[1]} variant="film" />
+'''
+
+[[component]]
+number = "1977"
+name = "VideoWatchPage"
+doc = "watching a video: the player in theater mode, the title, the channel with a subscribe key, the description folded to three lines, and what plays next."
+props = [
+  "src: SharedString # The video.",
+  "poster: SharedString # Its poster frame.",
+  "title: SharedString # Its title.",
+  "channel: SharedString # Who posted it.",
+  "description: SharedString # What it is about.",
+  "next: Vec<SharedString> # What plays next.",
+  "lengths: Vec<SharedString> # Each next video's length.",
+  "variant: VideoWatchPageVariant # Theater or inline player.",
+]
+variants = ["Theater # Theater.", "Inline # Inline."]
+events = ["Subscribe # The subscribe key was pressed.", "Next(u32) video # A next video was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  video_player().src(props.src).title(props.channel).poster(props.poster).labels(split(copy::WP_PLAYER))
+    .variant(Prop::bind(move || match props.variant.get() { VideoWatchPageVariant::Theater => VideoPlayerVariant::Theater, VideoWatchPageVariant::Inline => VideoPlayerVariant::Inline }))
+  heading().text(props.title).variant(HeadingVariant::Title)
+  stack().variant(StackVariant::Row)
+    avatar().name(props.channel).variant(AvatarVariant::Ink).size(Size::Small)
+    label().text(props.channel)
+    button().label(copy::WP_SUBSCRIBE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(VideoWatchPageEvent::Subscribe))
+  truncate().text(props.description).lines(3u32).more(copy::WP_MORE).less(copy::WP_LESS)
+  playlist().label(copy::WP_NEXT).tracks(props.next).durations(props.lengths).value(u32::MAX).count(copy::WP_COUNT).current_label(copy::WP_CURRENT).variant(PlaylistVariant::Blocks)
+    .on_select(move |i: &u32| cx.emit(VideoWatchPageEvent::Next(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(video_watch_page().title("Kites").channel("Sky").on_subscribe(move || said.set("subscribe".into())))'
+checks = ["press text:@^WP_SUBSCRIBE", "shows text:said:subscribe"]
+demo = '''
+<VideoWatchPage src={sample.video} poster={sample.frame} title={sample.video_titles[0]} channel={sample.channels[0]} description={sample.description} next={sample.video_titles} lengths={sample.lengths} />
+<VideoWatchPage src={sample.video} poster={sample.frame} title={sample.video_titles[1]} channel={sample.channels[1]} description={sample.description} next={sample.video_titles} lengths={sample.lengths} variant="inline" />
+'''
+
+[[component]]
+number = "1978"
+name = "ChannelBanner"
+doc = "a channel's top: the wide banner, the avatar, the name with handle and subscribers, the subscribe key, and the channel's tabs."
+props = [
+  "banner: SharedString # The banner picture.",
+  "name: SharedString # The channel.",
+  "handle: SharedString # Its handle.",
+  "subscribers: SharedString # How many subscribe.",
+  "variant: ChannelBannerVariant # A bleeding or framed banner.",
+]
+variants = ["Bleed # Bleeds.", "Frame # A frame."]
+events = ["Subscribe # The subscribe key was pressed.", "Tab(u32) tab # A tab was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let tab = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  image().src(props.banner).alt(props.name).fallback(copy::CB_MISSING).ratio(4.0)
+    .variant(Prop::bind(move || match props.variant.get() { ChannelBannerVariant::Bleed => ImageVariant::Bleed, ChannelBannerVariant::Frame => ImageVariant::Frame }))
+  stack().variant(StackVariant::Row)
+    avatar().name(props.name).variant(AvatarVariant::Ink).size(Size::Large)
+    stack().variant(StackVariant::Column)
+      heading().text(props.name).variant(HeadingVariant::Title)
+      caption().text(Prop::bind(move || SharedString::from(copy::CB_LINE.replace("{handle}", &props.handle.get()).replace("{n}", &props.subscribers.get())))).variant(CaptionVariant::Note)
+    button().label(copy::CB_SUBSCRIBE).variant(ButtonVariant::Primary).on_press(move || cx.emit(ChannelBannerEvent::Subscribe))
+  segmented_nav().label(copy::CB_TABS).items(split(copy::CB_TAB_NAMES)).current(Prop::bind(move || tab.get())).variant(SegmentedNavVariant::Open)
+    .on_change(move |i: &u32| { tab.set(*i); cx.emit(ChannelBannerEvent::Tab(*i)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(channel_banner().name("Sky").on_tab(move |i: &u32| said.set(format!("tab {i}").into())))'
+checks = ["press text:@^CB_TAB_NAMES#1", "shows text:said:tab 1"]
+demo = '''
+<ChannelBanner banner={sample.banner} name={sample.channels[0]} handle={sample.handles[0]} subscribers="1.2M" />
+<ChannelBanner banner={sample.banner} name={sample.channels[1]} handle={sample.handles[1]} subscribers="48K" variant="frame" />
+'''
+
+[[component]]
+number = "1979"
+name = "SubscribeButton"
+doc = "subscribing to a channel: a key that fills once subscribed, and beside it a bell list for how often to hear of new videos."
+props = [
+  "subscribed: bool # Subscribed.",
+  "bell: u32 # How often to hear: 0 all, 1 some, 2 none.",
+  "variant: SubscribeButtonVariant # An ink or accent fill.",
+  "size: Size # The key height.",
+]
+variants = ["Ink # An ink fill.", "Accent # An accent fill."]
+events = ["Subscribe(bool) subscribed # The subscription changed.", "Bell(u32) bell # The bell changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let on = signal(props.subscribed.get_untracked());
+let bell = signal(props.bell.get_untracked());
+let bells = dynamic(move || if on.get() {
+  dropdown_menu().label(copy::SB_BELL).trigger(split(copy::SB_BELLS).get(bell.get() as usize).cloned().unwrap_or_default()).items(split(copy::SB_BELLS)).value(bell.get()).checked(copy::SB_CHECKED).variant(DropdownMenuVariant::Quiet).size(props.size.get())
+    .on_change(move |i: &u32| { bell.set(*i); cx.emit(SubscribeButtonEvent::Bell(*i)) }).into_element()
+} else { stack().variant(StackVariant::Row).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  toggle_button().pressed(Prop::bind(move || on.get())).size(props.size)
+    .label(Prop::bind(move || SharedString::from(if on.get() { copy::SB_SUBSCRIBED } else { copy::SB_SUBSCRIBE })))
+    .variant(Prop::bind(move || match props.variant.get() { SubscribeButtonVariant::Ink => ToggleButtonVariant::Ink, SubscribeButtonVariant::Accent => ToggleButtonVariant::Accent }))
+    .on_change(move |v: &bool| { on.set(*v); cx.emit(SubscribeButtonEvent::Subscribe(*v)) })
+  bells
+'''
+probe = 'scroll().h(px(1600.0)).child(subscribe_button().on_subscribe(move |v: &bool| said.set(format!("sub {v}").into())))'
+checks = ["press text:@^SB_SUBSCRIBE", "shows text:said:sub true"]
+demo = '''
+<SubscribeButton />
+<SubscribeButton subscribed={true} bell={1} variant="accent" size="large" />
+'''
+
+[[component]]
+number = "1980"
+name = "UpNextList"
+doc = "the queue after this video: an autoplay switch over the list, the playing one ruled vermilion with bouncing bars."
+props = [
+  "titles: Vec<SharedString> # The videos.",
+  "lengths: Vec<SharedString> # Each one's length.",
+  "current: u32 # The one playing.",
+  "autoplay: bool # Autoplay is on.",
+  "variant: UpNextListVariant # Ruled or blocks.",
+]
+variants = ["Ruled # Ruled.", "Blocks # Blocks."]
+events = ["Select(u32) video # A video was chosen.", "Autoplay(bool) on # Autoplay changed."]
+body = '''
+let at = signal(props.current.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  switch().label(copy::UN_AUTOPLAY).on(copy::UN_ON).off(copy::UN_OFF).checked(props.autoplay).variant(SwitchVariant::Dot).size(Size::Small)
+    .on_change(move |v: &bool| cx.emit(UpNextListEvent::Autoplay(*v)))
+  playlist().label(copy::UN_LABEL).tracks(props.titles).durations(props.lengths).value(Prop::bind(move || at.get())).playing(true).count(copy::UN_COUNT).current_label(copy::UN_PLAYING)
+    .variant(Prop::bind(move || match props.variant.get() { UpNextListVariant::Ruled => PlaylistVariant::Ruled, UpNextListVariant::Blocks => PlaylistVariant::Blocks }))
+    .on_select(move |i: &u32| { at.set(*i); cx.emit(UpNextListEvent::Select(*i)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(up_next_list().titles(vec!["Kites".into(), "Gulls".into()]).lengths(vec!["3:00".into(), "4:00".into()]).on_select(move |i: &u32| said.set(format!("pick {i}").into())))'
+checks = ["press text:GULLS", "shows text:said:pick 1"]
+demo = '''
+<UpNextList titles={sample.video_titles} lengths={sample.lengths} autoplay={true} />
+<UpNextList titles={sample.video_titles} lengths={sample.lengths} current={2} variant="blocks" />
+'''
+
+[[component]]
+number = "1981"
+name = "ChapterMarkers"
+doc = "a video's chapters: gaps cut in the seek rail at each chapter, and the chapters listed with their start times to jump to."
+props = [
+  "at: f64 # The playhead, in seconds.",
+  "length: f64 # The video's length, in seconds.",
+  "starts: Vec<f64> # Each chapter's start, in seconds.",
+  "names: Vec<SharedString> # Each chapter's name.",
+  "variant: ChapterMarkersVariant # A list or an index.",
+]
+variants = ["Index # An index.", "Rows # Rows."]
+events = ["Seek(f64) seconds # The playhead was moved."]
+body = '''
+let head = signal(props.at.get_untracked());
+let stamp = |s: f64| SharedString::from(format!("{}:{:02}", s as u32 / 60, s as u32 % 60));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  scrubber().label(copy::CM_RAIL).value(Prop::bind(move || head.get())).duration(props.length).buffered(props.length).marks(props.starts).chapters(props.names).buffer_label(copy::CM_LOADED).variant(ScrubberVariant::Chapters)
+    .on_seek(move |s: &f64| { head.set(*s); cx.emit(ChapterMarkersEvent::Seek(*s)) })
+  list().label(copy::CM_LIST).items(props.names).empty(copy::CM_EMPTY)
+    .descriptions(Prop::bind(move || props.starts.with(|s| s.iter().map(|v| stamp(*v)).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { ChapterMarkersVariant::Index => ListVariant::Index, ChapterMarkersVariant::Rows => ListVariant::Rows }))
+    .on_select(move |i: &u32| { let s = props.starts.with(|v| v.get(*i as usize).copied().unwrap_or(0.0)); head.set(s); cx.emit(ChapterMarkersEvent::Seek(s)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(chapter_markers().length(600.0).starts(vec![0.0, 120.0]).names(vec!["Intro".into(), "Build".into()]).on_seek(move |s: &f64| said.set(format!("seek {s}").into())))'
+checks = ["press text:BUILD", "shows text:said:seek 120"]
+demo = '''
+<ChapterMarkers at={95} length={720} starts={[0, 80, 260, 540]} names={sample.chapters} />
+<ChapterMarkers at={300} length={720} starts={[0, 80, 260, 540]} names={sample.chapters} variant="rows" />
+'''
+
+[[component]]
+number = "1982"
+name = "QualitySelector"
+doc = "the picture quality: auto and each resolution as cards with the data an hour costs and a tag for HD and 4K, the playing one marked."
+props = [
+  "qualities: Vec<SharedString> # The resolutions, auto first.",
+  "costs: Vec<SharedString> # The data an hour of each costs.",
+  "tags: Vec<SharedString> # Each one's tag.",
+  "value: u32 # The chosen one.",
+  "variant: QualitySelectorVariant # Cards or a list.",
+]
+variants = ["Card # Cards.", "List # A list."]
+events = ["Change(u32) quality # The quality changed."]
+body = '''
+let at = signal(props.value.get_untracked());
+let pick = move |v: Prop<Vec<SharedString>>| move || v.with(|l| l.get(at.get() as usize).cloned().unwrap_or_default());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  radio_group().label(copy::QS_LABEL).items(props.qualities).hints(props.costs).meta(props.tags).value(Prop::bind(move || at.get())).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { QualitySelectorVariant::Card => RadioGroupVariant::Card, QualitySelectorVariant::List => RadioGroupVariant::List }))
+    .on_change(move |i: &u32| { at.set(*i); cx.emit(QualitySelectorEvent::Change(*i)) })
+  stack().variant(StackVariant::Row)
+    tag().label(Prop::bind(pick(props.qualities))).variant(TagVariant::Ink).size(Size::Small)
+    caption().text(Prop::bind(pick(props.costs))).variant(CaptionVariant::Note)
+'''
+probe = 'scroll().h(px(1600.0)).child(quality_selector().qualities(vec!["Auto".into(), "720p".into()]).on_change(move |i: &u32| said.set(format!("q {i}").into())))'
+checks = ["press text:720P", "shows text:said:q 1"]
+demo = '''
+<QualitySelector qualities={sample.qualities} costs={sample.quality_costs} tags={sample.quality_tags} />
+<QualitySelector qualities={sample.qualities} costs={sample.quality_costs} tags={sample.quality_tags} value={2} variant="list" />
+'''
+
+[[component]]
+number = "1983"
+name = "CaptionsToggle"
+doc = "captions on a video: a CC key that turns them on or off, the track picker, and the cue at the playhead on an ink plate."
+props = [
+  "tracks: Vec<SharedString> # The caption tracks.",
+  "cues: Vec<SharedString> # The chosen track's cues.",
+  "times: Vec<f64> # Each cue's start, in seconds.",
+  "at: f64 # The playhead, in seconds.",
+  "variant: CaptionsToggleVariant # An overlay or a transcript.",
+]
+variants = ["Overlay # An overlay.", "Transcript # A transcript."]
+events = ["Change(u32) track # The track changed: 0 off."]
+body = '''
+let track = signal(0u32);
+let last = signal(1u32);
+let pick = move |i: u32| { if i > 0 { last.set(i) } track.set(i); cx.emit(CaptionsToggleEvent::Change(i)) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  toggle_button().label(copy::CT_CC).pressed(Prop::bind(move || track.get() > 0)).variant(ToggleButtonVariant::Ink).size(Size::Small)
+    .on_change(move |v: &bool| pick(if *v { last.get_untracked() } else { 0 }))
+  subtitle_track().label(copy::CT_LABEL).off(copy::CT_OFF).tracks(props.tracks).cues(props.cues).times(props.times).at(props.at).value(Prop::bind(move || track.get()))
+    .variant(Prop::bind(move || match props.variant.get() { CaptionsToggleVariant::Overlay => SubtitleTrackVariant::Overlay, CaptionsToggleVariant::Transcript => SubtitleTrackVariant::Transcript }))
+    .on_select(move |i: &u32| pick(*i))
+'''
+probe = 'scroll().h(px(1600.0)).child(captions_toggle().tracks(vec!["English".into()]).on_change(move |i: &u32| said.set(format!("track {i}").into())))'
+checks = ["press text:@^CT_CC", "shows text:said:track 1"]
+demo = '''
+<CaptionsToggle tracks={sample.caption_tracks} cues={sample.cues} times={[0, 4, 9, 15]} at={5} />
+<CaptionsToggle tracks={sample.caption_tracks} cues={sample.cues} times={[0, 4, 9, 15]} at={10} variant="transcript" />
+'''
+
+[[component]]
+number = "1984"
+name = "DanmakuLayer"
+doc = "comments that run over a video: the frame with the latest comments laid in lanes over it, a switch to hide them, their density, and a line to send one."
+props = [
+  "src: SharedString # The video.",
+  "title: SharedString # Its title.",
+  "comments: Vec<SharedString> # The latest comments, newest last.",
+  "variant: DanmakuLayerVariant # Outline or ink comments.",
+]
+variants = ["Outline # Outline comments.", "Ink # Ink comments."]
+events = ["Send(String) comment # A comment was sent.", "Show(bool) shown # The comments were shown or hidden."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let shown = signal(true);
+let lanes = signal(vec![3.0f64]);
+let laid = dynamic(move || { let n = lanes.get().first().copied().unwrap_or(3.0) as usize; let look = match props.variant.get() { DanmakuLayerVariant::Outline => TagVariant::Outline, DanmakuLayerVariant::Ink => TagVariant::Ink };
+  stack().variant(StackVariant::Column).children(if shown.get() { props.comments.with(|c| c.iter().rev().take(n).cloned().collect::<Vec<_>>()) } else { Vec::new() }.into_iter().map(move |c| tag().label(c).variant(look).size(Size::Small))).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  video_frame().src(props.src).title(props.title).timecode("").live("").paused(copy::DK_PAUSED).play(copy::DK_PLAY).pause(copy::DK_PAUSE).variant(VideoFrameVariant::Bare)
+  laid
+  stack().variant(StackVariant::Row)
+    switch().label(copy::DK_SHOW).on(copy::DK_ON).off(copy::DK_OFF).checked(Prop::bind(move || shown.get())).variant(SwitchVariant::Dot).size(Size::Small)
+      .on_change(move |v: &bool| { shown.set(*v); cx.emit(DanmakuLayerEvent::Show(*v)) })
+    slider().label(copy::DK_LANES).format(copy::DK_LANES_FORMAT).range(NumberRange::new(1.0, 5.0, 1.0)).value(Prop::bind(move || lanes.get())).variant(SliderVariant::Steps).size(Size::Small)
+      .on_change(move |v: &Vec<f64>| lanes.set(v.clone()))
+  composer().label(copy::DK_SEND_LABEL).placeholder(copy::DK_HINT).labels(split(copy::DK_WORDS)).variant(ComposerVariant::Bar)
+    .on_send(move |v: &String| cx.emit(DanmakuLayerEvent::Send(v.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(danmaku_layer().comments(vec!["wow".into(), "nice".into()]).on_show(move |v: &bool| said.set(format!("show {v}").into())))'
+checks = ["press label:@DK_SHOW", "shows text:said:show false"]
+demo = '''
+<DanmakuLayer src={sample.video} title={sample.video_titles[0]} comments={sample.danmaku} />
+<DanmakuLayer src={sample.video} title={sample.video_titles[1]} comments={sample.danmaku} variant="ink" />
+'''
+
+[[component]]
+number = "1985"
+name = "LikeDislike"
+doc = "liking or disliking a video: two keys that fill when chosen, each with its count, and a bar of the share of likes."
+props = [
+  "likes: u32 # The likes.",
+  "dislikes: u32 # The dislikes.",
+  "choice: u32 # The reader's choice: 0 none, 1 like, 2 dislike.",
+  "variant: LikeDislikeVariant # Ink or accent fills.",
+]
+variants = ["Ink # Ink fills.", "Accent # Accent fills."]
+events = ["Change(u32) choice # The choice changed: 0 none, 1 like, 2 dislike."]
+body = '''
+let pick = signal(props.choice.get_untracked().min(2));
+let total = move |k: u32| match k { 1 => props.likes.get() + u32::from(pick.get() == 1) - u32::from(props.choice.get() == 1), _ => props.dislikes.get() + u32::from(pick.get() == 2) - u32::from(props.choice.get() == 2) };
+let look = move || match props.variant.get() { LikeDislikeVariant::Ink => ToggleButtonVariant::Ink, LikeDislikeVariant::Accent => ToggleButtonVariant::Accent };
+let set = move |k: u32, v: bool| { let c = if v { k } else { 0 }; pick.set(c); cx.emit(LikeDislikeEvent::Change(c)) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    toggle_button().pressed(Prop::bind(move || pick.get() == 1)).variant(Prop::bind(look)).size(Size::Small)
+      .label(Prop::bind(move || SharedString::from(copy::LD_LIKE.replace("{n}", &total(1).to_string()))))
+      .on_change(move |v: &bool| set(1, *v))
+    toggle_button().pressed(Prop::bind(move || pick.get() == 2)).variant(Prop::bind(look)).size(Size::Small)
+      .label(Prop::bind(move || SharedString::from(copy::LD_DISLIKE.replace("{n}", &total(2).to_string()))))
+      .on_change(move |v: &bool| set(2, *v))
+  progress_bar().label(copy::LD_SHARE).format(copy::LD_FORMAT).variant(ProgressBarVariant::Cells).size(Size::Small)
+    .value(Prop::bind(move || { let (l, d) = (total(1) as f64, total(2) as f64); if l + d == 0.0 { 0.0 } else { l * 100.0 / (l + d) } }))
+'''
+probe = 'scroll().h(px(1600.0)).child(like_dislike().likes(9).dislikes(1).on_change(move |c: &u32| said.set(format!("pick {c}").into())))'
+checks = ["press text:/9/", "shows text:said:pick 1"]
+demo = '''
+<LikeDislike likes={4210} dislikes={96} />
+<LikeDislike likes={4210} dislikes={96} choice={1} variant="accent" />
+'''
+
+[[component]]
+number = "1986"
+name = "ShortsFeed"
+doc = "upright short videos one at a time: the player, the author and caption, a rail of like, comment and share keys, and page marks with up and down keys."
+props = [
+  "srcs: Vec<SharedString> # The videos.",
+  "authors: Vec<SharedString> # Who posted each.",
+  "captions: Vec<SharedString> # Each one's caption.",
+  "variant: ShortsFeedVariant # Dots or bars.",
+]
+variants = ["Dots # Dots.", "Bars # Bars."]
+events = ["Page(u32) video # The video shown changed.", "Act(u32) action # A rail key was pressed: 0 like, 1 comment, 2 share."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(0u32);
+let n = move || props.srcs.with(|s| s.len() as u32).max(1);
+let go = move |i: u32| { let v = i.min(n() - 1); at.set(v); cx.emit(ShortsFeedEvent::Page(v)) };
+let pick = move |v: &Vec<SharedString>, i: u32| v.get(i as usize).cloned().unwrap_or_default();
+let rail = dynamic(move || stack().variant(StackVariant::Column).children(split(copy::SH_ACTIONS).into_iter().zip([IconGlyph::Smile, IconGlyph::Chat, IconGlyph::ArrowUpRight]).enumerate().map(move |(i, (k, g))|
+    icon_button().glyph(g).label(k).variant(IconButtonVariant::Floating).on_press(move || cx.emit(ShortsFeedEvent::Act(i as u32))))).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  stack().variant(StackVariant::Column)
+    video_player().labels(split(copy::SH_PLAYER)).variant(VideoPlayerVariant::Inline)
+      .src(Prop::bind(move || props.srcs.with(|s| pick(s, at.get()))))
+      .title(Prop::bind(move || props.authors.with(|s| pick(s, at.get()))))
+    text().variant(TextVariant::Body).text(Prop::bind(move || props.captions.with(|s| pick(s, at.get()))))
+  stack().variant(StackVariant::Column)
+    icon_button().glyph(IconGlyph::ChevronUp).label(copy::SH_PREVIOUS).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || go(at.get_untracked().saturating_sub(1)))
+    rail
+    page_dots().total(Prop::bind(n)).value(Prop::bind(move || at.get())).label(copy::SH_PAGES).item_label(copy::SH_PAGE).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { ShortsFeedVariant::Dots => PageDotsVariant::Dots, ShortsFeedVariant::Bars => PageDotsVariant::Bars }))
+      .on_change(move |i: &u32| go(*i))
+    icon_button().glyph(IconGlyph::ChevronDown).label(copy::SH_NEXT).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || go(at.get_untracked() + 1))
+'''
+probe = 'scroll().h(px(1600.0)).child(shorts_feed().srcs(vec!["a.mp4".into(), "b.mp4".into()]).on_page(move |i: &u32| said.set(format!("page {i}").into())))'
+checks = ["press label:@SH_NEXT", "shows text:said:page 1"]
+demo = '''
+<ShortsFeed srcs={sample.shorts} authors={sample.channels} captions={sample.short_captions} />
+<ShortsFeed srcs={sample.shorts} authors={sample.channels} captions={sample.short_captions} variant="bars" />
+'''
+
+[[component]]
+number = "1987"
+name = "ContinueWatching"
+doc = "videos started but not finished: a strip of frames, each with a bar of how much is watched and the time left, and a key to drop it."
+props = [
+  "srcs: Vec<SharedString> # Each video's frame.",
+  "titles: Vec<SharedString> # The videos.",
+  "watched: Vec<f64> # How much of each is watched, 0 to 1.",
+  "left: Vec<SharedString> # The time left in each.",
+  "variant: ContinueWatchingVariant # Framed or film frames.",
+]
+variants = ["Frame # Frames.", "Film # Film frames."]
+events = ["Resume(u32) video # A video was resumed.", "Remove(u32) video # A video was dropped."]
+body = '''
+let gone = signal(Vec::<usize>::new());
+let strip = dynamic(move || { let look = match props.variant.get() { ContinueWatchingVariant::Frame => ThumbnailVariant::Frame, ContinueWatchingVariant::Film => ThumbnailVariant::Film }; let out = gone.get();
+  stack().variant(StackVariant::Row).children(props.titles.get().into_iter().enumerate().filter(move |(i, _)| !out.contains(i)).map(move |(i, t)|
+    stack().variant(StackVariant::Column)
+      .child(thumbnail().src(props.srcs.with(|s| s.get(i).cloned().unwrap_or_default())).label(t.clone()).duration(props.left.with(|l| l.get(i).cloned().unwrap_or_default())).announce(copy::CW_ANNOUNCE).variant(look).on_press(move || cx.emit(ContinueWatchingEvent::Resume(i as u32))))
+      .child(progress_bar().label(t).format("").value(props.watched.with(|w| w.get(i).copied().unwrap_or(0.0)) * 100.0).variant(ProgressBarVariant::Fill).size(Size::Small))
+      .child(button().label(copy::CW_REMOVE).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || { gone.update(|g| g.push(i)); cx.emit(ContinueWatchingEvent::Remove(i as u32)) })))).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::CW_TITLE).variant(HeadingVariant::Section)
+  scroll_area().label(copy::CW_TITLE).variant(ScrollAreaVariant::Rail)
+    strip
+'''
+probe = 'scroll().h(px(1600.0)).child(continue_watching().titles(vec!["Kites".into()]).watched(vec![0.4]).on_remove(move |i: &u32| said.set(format!("drop {i}").into())))'
+checks = ["press text:@^CW_REMOVE", "shows text:said:drop 0"]
+demo = '''
+<ContinueWatching srcs={[sample.frame, sample.frame, sample.frame]} titles={sample.video_titles} watched={[0.3, 0.7, 0.1]} left={sample.lefts} />
+<ContinueWatching srcs={[sample.frame, sample.frame, sample.frame]} titles={sample.video_titles} watched={[0.5, 0.2, 0.9]} left={sample.lefts} variant="film" />
+'''
+
+[[component]]
+number = "1988"
+name = "WatchLaterQueue"
+doc = "videos saved for later: the count and a play-all key, then rows that slide aside to pin, share or remove, with an undo."
+props = [
+  "titles: Vec<SharedString> # The saved videos.",
+  "details: Vec<SharedString> # Each one's channel and length.",
+  "variant: WatchLaterQueueVariant # Solid or plate keys.",
+]
+variants = ["Solid # Solid keys.", "Plates # Plate keys."]
+events = ["PlayAll # Play all was pressed.", "Pin(u32) video # A video was pinned.", "Share(u32) video # A video was shared.", "Remove(u32) video # A video was removed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(copy::WL_TITLE).index(Prop::bind(move || SharedString::from(props.titles.with(|t| t.len()).to_string()))).variant(HeadingVariant::Section)
+    button().label(copy::WL_PLAY_ALL).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(WatchLaterQueueEvent::PlayAll))
+  swipe_actions().label(copy::WL_TITLE).titles(props.titles).details(props.details).labels(split(copy::WL_KEYS))
+    .variant(Prop::bind(move || match props.variant.get() { WatchLaterQueueVariant::Solid => SwipeActionsVariant::Solid, WatchLaterQueueVariant::Plates => SwipeActionsVariant::Plates }))
+    .on_pin(move |i: &u32| cx.emit(WatchLaterQueueEvent::Pin(*i)))
+    .on_export(move |i: &u32| cx.emit(WatchLaterQueueEvent::Share(*i)))
+    .on_delete(move |i: &u32| cx.emit(WatchLaterQueueEvent::Remove(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(watch_later_queue().titles(vec!["Kites".into()]).on_play_all(move || said.set("all".into())))'
+checks = ["press text:@^WL_PLAY_ALL", "shows text:said:all"]
+demo = '''
+<WatchLaterQueue titles={sample.video_titles} details={sample.video_details} />
+<WatchLaterQueue titles={sample.video_titles} details={sample.video_details} variant="plates" />
+'''
+
+[[component]]
+number = "1989"
+name = "EpisodeList"
+doc = "a season's episodes: each with its still, number and title, length, and a synopsis that folds open, the watched ones ticked."
+props = [
+  "stills: Vec<SharedString> # Each episode's still.",
+  "titles: Vec<SharedString> # The episode titles.",
+  "lengths: Vec<SharedString> # Each one's length.",
+  "synopses: Vec<SharedString> # What happens in each.",
+  "watched: u32 # How many from the first are watched.",
+  "variant: EpisodeListVariant # Outline or rail cards.",
+]
+variants = ["Outline # Outline cards.", "Rail # Rail cards."]
+events = ["Play(u32) episode # An episode was played."]
+body = '''
+let rows = dynamic(move || { let look = match props.variant.get() { EpisodeListVariant::Outline => CardVariant::Outline, EpisodeListVariant::Rail => CardVariant::Rail }; let seen = props.watched.get();
+  stack().variant(StackVariant::Column).children(props.titles.get().into_iter().enumerate().map(move |(i, t)|
+    card().title(SharedString::from(copy::EL_NUMBER.replace("{n}", &(i + 1).to_string()).replace("{title}", &t))).meta(props.lengths.with(|l| l.get(i).cloned().unwrap_or_default()))
+      .action(if (i as u32) < seen { copy::EL_AGAIN } else { copy::EL_PLAY }).variant(look).on_action(move || cx.emit(EpisodeListEvent::Play(i as u32)))
+      .child(stack().variant(StackVariant::Row)
+        .child(thumbnail().src(props.stills.with(|s| s.get(i).cloned().unwrap_or_default())).label(t.clone()).announce(copy::EL_ANNOUNCE).size(Size::Small))
+        .child(truncate().text(props.synopses.with(|s| s.get(i).cloned().unwrap_or_default())).lines(2u32).more(copy::EL_MORE).less(copy::EL_LESS))))).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  rows
+'''
+probe = 'scroll().h(px(1600.0)).child(episode_list().titles(vec!["Pilot".into()]).on_play(move |i: &u32| said.set(format!("play {i}").into())))'
+checks = ["press text:@^EL_PLAY", "shows text:said:play 0"]
+demo = '''
+<EpisodeList stills={[sample.frame, sample.frame, sample.frame]} titles={sample.episodes} lengths={sample.lengths} synopses={sample.synopses} watched={1} />
+<EpisodeList stills={[sample.frame, sample.frame, sample.frame]} titles={sample.episodes} lengths={sample.lengths} synopses={sample.synopses} variant="rail" />
+'''
+
+[[component]]
+number = "1990"
+name = "SeasonPicker"
+doc = "choosing a season: a list of the seasons with the year each aired, and the episode count of the one chosen."
+props = [
+  "seasons: Vec<SharedString> # The seasons.",
+  "years: Vec<SharedString> # The year each aired.",
+  "counts: Vec<u32> # How many episodes each has.",
+  "value: u32 # The chosen season.",
+  "variant: SeasonPickerVariant # An outline or quiet box.",
+]
+variants = ["Outline # An outline box.", "Quiet # A quiet box."]
+events = ["Change(u32) season # The season changed."]
+body = '''
+let at = signal(props.value.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  select().label(copy::SP_LABEL).placeholder(copy::SP_HINT).clear("").size(Size::Small)
+    .items(Prop::bind(move || props.seasons.with(|s| s.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), SharedString::from(format!("{n} · {}", props.years.with(|y| y.get(i).cloned().unwrap_or_default()))))).collect::<Vec<_>>())))
+    .value(Prop::bind(move || Some(SharedString::from(at.get().to_string()))))
+    .variant(Prop::bind(move || match props.variant.get() { SeasonPickerVariant::Outline => SelectVariant::Outline, SeasonPickerVariant::Quiet => SelectVariant::Quiet }))
+    .on_change(move |v: &String| { let i = v.parse().unwrap_or(0); at.set(i); cx.emit(SeasonPickerEvent::Change(i)) })
+  badge().variant(BadgeVariant::Outline).size(Size::Small)
+    .label(Prop::bind(move || SharedString::from(copy::SP_COUNT.replace("{n}", &props.counts.with(|c| c.get(at.get() as usize).copied().unwrap_or(0)).to_string()))))
+'''
+probe = 'scroll().h(px(1600.0)).child(season_picker().seasons(vec!["Season 1".into(), "Season 2".into()]).years(vec!["2023".into(), "2024".into()]).counts(vec![8, 10]))'
+checks = ["shows text:/8/"]
+demo = '''
+<SeasonPicker seasons={sample.seasons} years={sample.season_years} counts={[8, 10, 6]} />
+<SeasonPicker seasons={sample.seasons} years={sample.season_years} counts={[8, 10, 6]} value={1} variant="quiet" />
+'''
+
+[[component]]
+number = "1991"
+name = "SkipIntro"
+doc = "the skip key shown while the opening titles run: the key, and a bar draining as the titles near their end."
+props = [
+  "at: f64 # The playhead, in seconds.",
+  "start: f64 # Where the titles start, in seconds.",
+  "end: f64 # Where they end, in seconds.",
+  "variant: SkipIntroVariant # An accent or outline key.",
+]
+variants = ["Accent # An accent key.", "Outline # An outline key."]
+events = ["Skip(f64) seconds # The titles were skipped to their end."]
+body = '''
+let skipped = signal(false);
+let key = dynamic(move || { let (a, s, e) = (props.at.get(), props.start.get(), props.end.get());
+  if skipped.get() || a < s || a >= e { stack().variant(StackVariant::Row).into_element() } else {
+    stack().variant(StackVariant::Column)
+      .child(button().label(copy::SI_SKIP).size(Size::Large).variant(match props.variant.get() { SkipIntroVariant::Accent => ButtonVariant::Accent, SkipIntroVariant::Outline => ButtonVariant::Outline })
+        .on_press(move || { skipped.set(true); cx.emit(SkipIntroEvent::Skip(props.end.get_untracked())) }))
+      .child(progress_bar().label(copy::SI_LEFT).format("").value(if e > s { (e - a) * 100.0 / (e - s) } else { 0.0 }).variant(ProgressBarVariant::Fill).size(Size::Small)).into_element() } });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  key
+'''
+probe = 'scroll().h(px(1600.0)).child(skip_intro().at(10.0).start(5.0).end(65.0).on_skip(move |s: &f64| said.set(format!("skip {s}").into())))'
+checks = ["press text:@^SI_SKIP", "shows text:said:skip 65"]
+demo = '''
+<SkipIntro at={12} start={5} end={70} />
+<SkipIntro at={50} start={5} end={70} variant="outline" />
+'''
+
+[[component]]
+number = "1992"
+name = "AutoplayToggle"
+doc = "what plays next on its own: the autoplay switch, the next video's frame and title, the seconds until it starts, and a cancel key."
+props = [
+  "autoplay: bool # Autoplay is on.",
+  "src: SharedString # The next video's frame.",
+  "title: SharedString # The next video.",
+  "seconds: u32 # Seconds until it starts.",
+  "variant: AutoplayToggleVariant # A fill or dot switch.",
+]
+variants = ["Fill # A fill switch.", "Dot # A dot switch."]
+events = ["Change(bool) on # Autoplay changed.", "Cancel # The countdown was cancelled."]
+body = '''
+let auto = signal(props.autoplay.get_untracked());
+let next = dynamic(move || if auto.get() {
+  stack().variant(StackVariant::Row)
+    .child(thumbnail().src(props.src.get()).label(props.title.get()).announce(copy::AP_ANNOUNCE).size(Size::Small))
+    .child(stack().variant(StackVariant::Column)
+      .child(label().text(props.title.get()).note(SharedString::from(copy::AP_IN.replace("{n}", &props.seconds.get().to_string()))))
+      .child(button().label(copy::AP_CANCEL).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || { auto.set(false); cx.emit(AutoplayToggleEvent::Cancel) }))).into_element()
+} else { stack().variant(StackVariant::Row).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  switch().label(copy::AP_LABEL).hint(copy::AP_HINT).on(copy::AP_ON).off(copy::AP_OFF).checked(Prop::bind(move || auto.get()))
+    .variant(Prop::bind(move || match props.variant.get() { AutoplayToggleVariant::Fill => SwitchVariant::Fill, AutoplayToggleVariant::Dot => SwitchVariant::Dot }))
+    .on_change(move |v: &bool| { auto.set(*v); cx.emit(AutoplayToggleEvent::Change(*v)) })
+  next
+'''
+probe = 'scroll().h(px(1600.0)).child(autoplay_toggle().autoplay(true).title("Gulls").seconds(5).on_cancel(move || said.set("cancel".into())))'
+checks = ["press text:@^AP_CANCEL", "shows text:said:cancel"]
+demo = '''
+<AutoplayToggle autoplay={true} src={sample.frame} title={sample.video_titles[1]} seconds={8} />
+<AutoplayToggle autoplay={false} src={sample.frame} title={sample.video_titles[2]} seconds={8} variant="dot" />
+'''
+
+[[component]]
+number = "1993"
+name = "ParentalRating"
+doc = "a title's age rating: the rating in a heavy box, the body that gave it, and the reasons as tags."
+props = [
+  "rating: SharedString # The rating.",
+  "board: SharedString # The body that rated it.",
+  "reasons: Vec<SharedString> # Why it got that rating.",
+  "variant: ParentalRatingVariant # An ink or outline box.",
+  "size: Size # The box size.",
+]
+variants = ["Ink # An ink box.", "Outline # An outline box."]
+body = '''
+let tags = dynamic(move || stack().variant(StackVariant::Row).children(props.reasons.get().into_iter().map(|r| tag().label(r).variant(TagVariant::Rail).size(Size::Small))).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  badge().label(props.rating).size(props.size)
+    .announce(Prop::bind(move || SharedString::from(copy::PR_ANNOUNCE.replace("{rating}", &props.rating.get()).replace("{board}", &props.board.get()))))
+    .variant(Prop::bind(move || match props.variant.get() { ParentalRatingVariant::Ink => BadgeVariant::Ink, ParentalRatingVariant::Outline => BadgeVariant::Outline }))
+  stack().variant(StackVariant::Column)
+    caption().text(props.board).variant(CaptionVariant::Note)
+    tags
+'''
+probe = 'scroll().h(px(1600.0)).child(parental_rating().rating("PG-13").board("MPA").reasons(vec!["Peril".into()]))'
+checks = ["shows text:PERIL"]
+demo = '''
+<ParentalRating rating="PG-13" board={sample.board} reasons={sample.rating_reasons} />
+<ParentalRating rating="15" board={sample.board} reasons={sample.rating_reasons} variant="outline" size="large" />
+'''
+
+[[component]]
+number = "1994"
+name = "CastButton"
+doc = "sending a video to a screen: a cast key that opens the screens nearby, the one in use marked with a live dot, and a stop key."
+props = [
+  "devices: Vec<SharedString> # The screens nearby.",
+  "kinds: Vec<SharedString> # What each screen is.",
+  "connected: u32 # The screen in use: 0 none, then each screen from 1.",
+  "variant: CastButtonVariant # A card or ink panel.",
+]
+variants = ["Card # A card.", "Ink # Ink."]
+events = ["Cast(u32) device # A screen was chosen.", "Stop # Casting stopped."]
+body = '''
+let on = signal(props.connected.get_untracked());
+let state = dynamic(move || { let c = on.get(); if c == 0 { status_dot().label(copy::CA_IDLE).variant(StatusDotVariant::Offline).size(Size::Small).into_element() } else {
+  stack().variant(StackVariant::Row)
+    .child(status_dot().label(SharedString::from(copy::CA_ON.replace("{name}", &props.devices.with(|d| d.get(c as usize - 1).cloned().unwrap_or_default())))).variant(StatusDotVariant::Online).size(Size::Small))
+    .child(button().label(copy::CA_STOP).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || { on.set(0); cx.emit(CastButtonEvent::Stop) })).into_element() } });
+'''
+tree = '''
+popover().trigger(copy::CA_CAST).title(copy::CA_TITLE).close(copy::CA_CLOSE)
+  .variant(Prop::bind(move || match props.variant.get() { CastButtonVariant::Card => PopoverVariant::Card, CastButtonVariant::Ink => PopoverVariant::Ink }))
+  stack().variant(StackVariant::Column)
+    radio_group().label(copy::CA_SCREENS).items(props.devices).hints(props.kinds).value(Prop::bind(move || on.get().saturating_sub(1))).variant(RadioGroupVariant::List).size(Size::Small)
+      .on_change(move |i: &u32| { on.set(*i + 1); cx.emit(CastButtonEvent::Cast(*i)) })
+    state
+'''
+probe = 'scroll().h(px(1600.0)).child(cast_button().devices(vec!["Hall TV".into(), "Den".into()]).on_cast(move |i: &u32| said.set(format!("cast {i}").into())))'
+checks = ["press text:@^CA_CAST", "press text:DEN", "shows text:said:cast 1"]
+demo = '''
+<CastButton devices={sample.screens} kinds={sample.screen_kinds} />
+<CastButton devices={sample.screens} kinds={sample.screen_kinds} connected={1} variant="ink" />
+'''

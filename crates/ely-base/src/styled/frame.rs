@@ -1,6 +1,6 @@
 //! 0110 Frame: a drafting frame around content, its tag set into the top edge; corner brackets slide in on mount, the ruler look ticks its top and left edges (reference image 1 frame corners, image 4 panel rulers).
 
-use nsh_core::{TransformKind, prelude::*};
+use nsh_core::{PointerEvents, TransformKind, prelude::*};
 
 use crate::{
     motion::animate,
@@ -68,6 +68,7 @@ pub fn Frame(props: FrameProps) -> impl IntoElement {
         })
         .absolute()
         .inset(space::S0)
+        .pointer_events(PointerEvents::None)
     };
     view()
         .relative()
@@ -80,7 +81,7 @@ pub fn Frame(props: FrameProps) -> impl IntoElement {
             if variant.get() == FrameVariant::Ruler {
                 ruler().into_element()
             } else {
-                view().absolute().inset(space::S0).child(corner(true, true)).child(corner(true, false)).child(corner(false, true)).child(corner(false, false)).into_element()
+                view().absolute().inset(space::S0).pointer_events(PointerEvents::None).child(corner(true, true)).child(corner(true, false)).child(corner(false, true)).child(corner(false, false)).into_element()
             }
         }))
         .child(dynamic(move || {

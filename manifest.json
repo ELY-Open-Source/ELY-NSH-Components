@@ -29196,7 +29196,6 @@
    "0002",
    "0023",
    "0062",
-   "0063",
    "0070",
    "0098",
    "0170"
@@ -31341,10 +31340,17 @@
   "name": "ArticleHeader",
   "zh": "文章头",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/article_header.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0060",
+   "0061",
+   "0088",
+   "0098"
+  ],
+  "demo": "gallery/demos/ArticleHeader.tsx",
+  "test": "crates/ely-ui/tests/ui/article_header.rs",
   "aliasOf": null
  },
  {
@@ -31352,10 +31358,15 @@
   "name": "ArticleBody",
   "zh": "正文",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/article_body.rs",
+  "dependencies": [
+   "0059",
+   "0060",
+   "0098",
+   "0177"
+  ],
+  "demo": "gallery/demos/ArticleBody.tsx",
+  "test": "crates/ely-ui/tests/ui/article_body.rs",
   "aliasOf": null
  },
  {
@@ -31363,10 +31374,16 @@
   "name": "Byline",
   "zh": "署名",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/byline.rs",
+  "dependencies": [
+   "0003",
+   "0061",
+   "0062",
+   "0088",
+   "0098"
+  ],
+  "demo": "gallery/demos/Byline.tsx",
+  "test": "crates/ely-ui/tests/ui/byline.rs",
   "aliasOf": null
  },
  {
@@ -31374,10 +31391,16 @@
   "name": "PullQuote",
   "zh": "引语",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/pull_quote.rs",
+  "dependencies": [
+   "0002",
+   "0008",
+   "0067",
+   "0098",
+   "0103"
+  ],
+  "demo": "gallery/demos/PullQuote.tsx",
+  "test": "crates/ely-ui/tests/ui/pull_quote.rs",
   "aliasOf": null
  },
  {
@@ -31385,10 +31408,16 @@
   "name": "ImageCaption",
   "zh": "图片说明",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/image_caption.rs",
+  "dependencies": [
+   "0002",
+   "0062",
+   "0087",
+   "0098",
+   "0188"
+  ],
+  "demo": "gallery/demos/ImageCaption.tsx",
+  "test": "crates/ely-ui/tests/ui/image_caption.rs",
   "aliasOf": null
  },
  {
@@ -31396,10 +31425,15 @@
   "name": "InlineGallery",
   "zh": "内嵌图集",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/inline_gallery.rs",
+  "dependencies": [
+   "0060",
+   "0073",
+   "0098",
+   "0236"
+  ],
+  "demo": "gallery/demos/InlineGallery.tsx",
+  "test": "crates/ely-ui/tests/ui/inline_gallery.rs",
   "aliasOf": null
  },
  {
@@ -31407,10 +31441,14 @@
   "name": "RelatedArticles",
   "zh": "相关文章",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/related_articles.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/RelatedArticles.tsx",
+  "test": "crates/ely-ui/tests/ui/related_articles.rs",
   "aliasOf": null
  },
  {
@@ -31418,10 +31456,15 @@
   "name": "TopStories",
   "zh": "头条",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/top_stories.rs",
+  "dependencies": [
+   "0087",
+   "0098",
+   "0109",
+   "0154"
+  ],
+  "demo": "gallery/demos/TopStories.tsx",
+  "test": "crates/ely-ui/tests/ui/top_stories.rs",
   "aliasOf": null
  },
  {
@@ -31429,10 +31472,15 @@
   "name": "BreakingNewsBar",
   "zh": "突发新闻条",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/breaking_news_bar.rs",
+  "dependencies": [
+   "0062",
+   "0073",
+   "0098",
+   "0192"
+  ],
+  "demo": "gallery/demos/BreakingNewsBar.tsx",
+  "test": "crates/ely-ui/tests/ui/breaking_news_bar.rs",
   "aliasOf": null
  },
  {
@@ -31440,10 +31488,16 @@
   "name": "LiveBlog",
   "zh": "直播报道",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/live_blog.rs",
+  "dependencies": [
+   "0001",
+   "0062",
+   "0073",
+   "0098",
+   "0151"
+  ],
+  "demo": "gallery/demos/LiveBlog.tsx",
+  "test": "crates/ely-ui/tests/ui/live_blog.rs",
   "aliasOf": null
  },
  {
@@ -31451,10 +31505,14 @@
   "name": "SectionFront",
   "zh": "频道首页",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/section_front.rs",
+  "dependencies": [
+   "0146",
+   "0176",
+   "0295"
+  ],
+  "demo": "gallery/demos/SectionFront.tsx",
+  "test": "crates/ely-ui/tests/ui/section_front.rs",
   "aliasOf": null
  },
  {
@@ -31462,10 +31520,14 @@
   "name": "ReadingProgress",
   "zh": "阅读进度",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/reading_progress.rs",
+  "dependencies": [
+   "0062",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/ReadingProgress.tsx",
+  "test": "crates/ely-ui/tests/ui/reading_progress.rs",
   "aliasOf": null
  },
  {
@@ -31473,10 +31535,15 @@
   "name": "FontSizeControl",
   "zh": "字号调节",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/font_size_control.rs",
+  "dependencies": [
+   "0002",
+   "0051",
+   "0059",
+   "0098"
+  ],
+  "demo": "gallery/demos/FontSizeControl.tsx",
+  "test": "crates/ely-ui/tests/ui/font_size_control.rs",
   "aliasOf": null
  },
  {
@@ -31484,10 +31551,16 @@
   "name": "AudioArticle",
   "zh": "听文章",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/audio_article.rs",
+  "dependencies": [
+   "0033",
+   "0062",
+   "0090",
+   "0098",
+   "0231"
+  ],
+  "demo": "gallery/demos/AudioArticle.tsx",
+  "test": "crates/ely-ui/tests/ui/audio_article.rs",
   "aliasOf": null
  },
  {
@@ -31495,10 +31568,15 @@
   "name": "Paywall",
   "zh": "付费墙",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/paywall.rs",
+  "dependencies": [
+   "0066",
+   "0083",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/Paywall.tsx",
+  "test": "crates/ely-ui/tests/ui/paywall.rs",
   "aliasOf": null
  },
  {
@@ -31506,10 +31584,16 @@
   "name": "FactCheckBox",
   "zh": "事实核查框",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/fact_check_box.rs",
+  "dependencies": [
+   "0054",
+   "0067",
+   "0098",
+   "0109",
+   "0146"
+  ],
+  "demo": "gallery/demos/FactCheckBox.tsx",
+  "test": "crates/ely-ui/tests/ui/fact_check_box.rs",
   "aliasOf": null
  },
  {
@@ -31517,10 +31601,15 @@
   "name": "CorrectionNotice",
   "zh": "更正说明",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/correction_notice.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0148",
+   "0196"
+  ],
+  "demo": "gallery/demos/CorrectionNotice.tsx",
+  "test": "crates/ely-ui/tests/ui/correction_notice.rs",
   "aliasOf": null
  },
  {
@@ -31528,10 +31617,15 @@
   "name": "TopicFollow",
   "zh": "关注话题",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/topic_follow.rs",
+  "dependencies": [
+   "0034",
+   "0062",
+   "0082",
+   "0098"
+  ],
+  "demo": "gallery/demos/TopicFollow.tsx",
+  "test": "crates/ely-ui/tests/ui/topic_follow.rs",
   "aliasOf": null
  },
  {
@@ -31539,10 +31633,16 @@
   "name": "NewsletterCard",
   "zh": "简报卡",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/newsletter_card.rs",
+  "dependencies": [
+   "0013",
+   "0059",
+   "0098",
+   "0109",
+   "0121"
+  ],
+  "demo": "gallery/demos/NewsletterCard.tsx",
+  "test": "crates/ely-ui/tests/ui/newsletter_card.rs",
   "aliasOf": null
  },
  {
@@ -31550,10 +31650,16 @@
   "name": "VideoCard",
   "zh": "视频卡",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/video_card.rs",
+  "dependencies": [
+   "0002",
+   "0061",
+   "0088",
+   "0093",
+   "0098"
+  ],
+  "demo": "gallery/demos/VideoCard.tsx",
+  "test": "crates/ely-ui/tests/ui/video_card.rs",
   "aliasOf": null
  },
  {
@@ -31561,10 +31667,19 @@
   "name": "VideoWatchPage",
   "zh": "播放页",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/video_watch_page.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0061",
+   "0068",
+   "0088",
+   "0098",
+   "0232",
+   "0234"
+  ],
+  "demo": "gallery/demos/VideoWatchPage.tsx",
+  "test": "crates/ely-ui/tests/ui/video_watch_page.rs",
   "aliasOf": null
  },
  {
@@ -31572,10 +31687,18 @@
   "name": "ChannelBanner",
   "zh": "频道横幅",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/channel_banner.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0062",
+   "0087",
+   "0088",
+   "0098",
+   "0176"
+  ],
+  "demo": "gallery/demos/ChannelBanner.tsx",
+  "test": "crates/ely-ui/tests/ui/channel_banner.rs",
   "aliasOf": null
  },
  {
@@ -31583,10 +31706,14 @@
   "name": "SubscribeButton",
   "zh": "订阅按钮",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/subscribe_button.rs",
+  "dependencies": [
+   "0003",
+   "0098",
+   "0170"
+  ],
+  "demo": "gallery/demos/SubscribeButton.tsx",
+  "test": "crates/ely-ui/tests/ui/subscribe_button.rs",
   "aliasOf": null
  },
  {
@@ -31594,10 +31721,14 @@
   "name": "UpNextList",
   "zh": "接下来播放",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/up_next_list.rs",
+  "dependencies": [
+   "0043",
+   "0098",
+   "0234"
+  ],
+  "demo": "gallery/demos/UpNextList.tsx",
+  "test": "crates/ely-ui/tests/ui/up_next_list.rs",
   "aliasOf": null
  },
  {
@@ -31605,10 +31736,14 @@
   "name": "ChapterMarkers",
   "zh": "章节标记",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/chapter_markers.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0242"
+  ],
+  "demo": "gallery/demos/ChapterMarkers.tsx",
+  "test": "crates/ely-ui/tests/ui/chapter_markers.rs",
   "aliasOf": null
  },
  {
@@ -31616,10 +31751,15 @@
   "name": "QualitySelector",
   "zh": "清晰度选择",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/quality_selector.rs",
+  "dependencies": [
+   "0031",
+   "0062",
+   "0074",
+   "0098"
+  ],
+  "demo": "gallery/demos/QualitySelector.tsx",
+  "test": "crates/ely-ui/tests/ui/quality_selector.rs",
   "aliasOf": null
  },
  {
@@ -31627,10 +31767,14 @@
   "name": "CaptionsToggle",
   "zh": "字幕开关",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/captions_toggle.rs",
+  "dependencies": [
+   "0003",
+   "0098",
+   "0241"
+  ],
+  "demo": "gallery/demos/CaptionsToggle.tsx",
+  "test": "crates/ely-ui/tests/ui/captions_toggle.rs",
   "aliasOf": null
  },
  {
@@ -31638,10 +31782,17 @@
   "name": "DanmakuLayer",
   "zh": "弹幕层",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/danmaku_layer.rs",
+  "dependencies": [
+   "0043",
+   "0051",
+   "0074",
+   "0096",
+   "0098",
+   "0271"
+  ],
+  "demo": "gallery/demos/DanmakuLayer.tsx",
+  "test": "crates/ely-ui/tests/ui/danmaku_layer.rs",
   "aliasOf": null
  },
  {
@@ -31649,10 +31800,14 @@
   "name": "LikeDislike",
   "zh": "顶踩",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/like_dislike.rs",
+  "dependencies": [
+   "0003",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/LikeDislike.tsx",
+  "test": "crates/ely-ui/tests/ui/like_dislike.rs",
   "aliasOf": null
  },
  {
@@ -31660,10 +31815,16 @@
   "name": "ShortsFeed",
   "zh": "短视频流",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/shorts_feed.rs",
+  "dependencies": [
+   "0002",
+   "0059",
+   "0098",
+   "0119",
+   "0232"
+  ],
+  "demo": "gallery/demos/ShortsFeed.tsx",
+  "test": "crates/ely-ui/tests/ui/shorts_feed.rs",
   "aliasOf": null
  },
  {
@@ -31671,10 +31832,17 @@
   "name": "ContinueWatching",
   "zh": "继续观看",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/continue_watching.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0077",
+   "0093",
+   "0098",
+   "0106"
+  ],
+  "demo": "gallery/demos/ContinueWatching.tsx",
+  "test": "crates/ely-ui/tests/ui/continue_watching.rs",
   "aliasOf": null
  },
  {
@@ -31682,10 +31850,15 @@
   "name": "WatchLaterQueue",
   "zh": "稍后观看",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/watch_later_queue.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0098",
+   "0294"
+  ],
+  "demo": "gallery/demos/WatchLaterQueue.tsx",
+  "test": "crates/ely-ui/tests/ui/watch_later_queue.rs",
   "aliasOf": null
  },
  {
@@ -31693,10 +31866,15 @@
   "name": "EpisodeList",
   "zh": "剧集列表",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/episode_list.rs",
+  "dependencies": [
+   "0068",
+   "0093",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/EpisodeList.tsx",
+  "test": "crates/ely-ui/tests/ui/episode_list.rs",
   "aliasOf": null
  },
  {
@@ -31704,10 +31882,14 @@
   "name": "SeasonPicker",
   "zh": "季选择",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/season_picker.rs",
+  "dependencies": [
+   "0027",
+   "0073",
+   "0098"
+  ],
+  "demo": "gallery/demos/SeasonPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/season_picker.rs",
   "aliasOf": null
  },
  {
@@ -31715,10 +31897,14 @@
   "name": "SkipIntro",
   "zh": "跳过片头",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/skip_intro.rs",
+  "dependencies": [
+   "0001",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/SkipIntro.tsx",
+  "test": "crates/ely-ui/tests/ui/skip_intro.rs",
   "aliasOf": null
  },
  {
@@ -31726,10 +31912,16 @@
   "name": "AutoplayToggle",
   "zh": "自动播放",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/autoplay_toggle.rs",
+  "dependencies": [
+   "0001",
+   "0043",
+   "0061",
+   "0093",
+   "0098"
+  ],
+  "demo": "gallery/demos/AutoplayToggle.tsx",
+  "test": "crates/ely-ui/tests/ui/autoplay_toggle.rs",
   "aliasOf": null
  },
  {
@@ -31737,10 +31929,15 @@
   "name": "ParentalRating",
   "zh": "分级标识",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/parental_rating.rs",
+  "dependencies": [
+   "0062",
+   "0073",
+   "0074",
+   "0098"
+  ],
+  "demo": "gallery/demos/ParentalRating.tsx",
+  "test": "crates/ely-ui/tests/ui/parental_rating.rs",
   "aliasOf": null
  },
  {
@@ -31748,10 +31945,16 @@
   "name": "CastButton",
   "zh": "投屏按钮",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/cast_button.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0075",
+   "0098",
+   "0186"
+  ],
+  "demo": "gallery/demos/CastButton.tsx",
+  "test": "crates/ely-ui/tests/ui/cast_button.rs",
   "aliasOf": null
  },
  {
@@ -31759,10 +31962,18 @@
   "name": "PodcastCard",
   "zh": "播客卡",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/podcast_card.rs",
+  "dependencies": [
+   "0001",
+   "0062",
+   "0068",
+   "0074",
+   "0087",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/PodcastCard.tsx",
+  "test": "crates/ely-ui/tests/ui/podcast_card.rs",
   "aliasOf": null
  },
  {
@@ -31770,10 +31981,15 @@
   "name": "EpisodeRow",
   "zh": "单集行",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/episode_row.rs",
+  "dependencies": [
+   "0002",
+   "0061",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/EpisodeRow.tsx",
+  "test": "crates/ely-ui/tests/ui/episode_row.rs",
   "aliasOf": null
  },
  {
@@ -31781,10 +31997,17 @@
   "name": "ShowNotes",
   "zh": "节目笔记",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/show_notes.rs",
+  "dependencies": [
+   "0060",
+   "0066",
+   "0068",
+   "0098",
+   "0103",
+   "0146"
+  ],
+  "demo": "gallery/demos/ShowNotes.tsx",
+  "test": "crates/ely-ui/tests/ui/show_notes.rs",
   "aliasOf": null
  },
  {
@@ -31792,10 +32015,16 @@
   "name": "PlaybackChapters",
   "zh": "播放章节",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/playback_chapters.rs",
+  "dependencies": [
+   "0002",
+   "0060",
+   "0087",
+   "0098",
+   "0119"
+  ],
+  "demo": "gallery/demos/PlaybackChapters.tsx",
+  "test": "crates/ely-ui/tests/ui/playback_chapters.rs",
   "aliasOf": null
  },
  {
@@ -31803,10 +32032,14 @@
   "name": "SkipButtons",
   "zh": "快进快退",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/skip_buttons.rs",
+  "dependencies": [
+   "0002",
+   "0072",
+   "0098"
+  ],
+  "demo": "gallery/demos/SkipButtons.tsx",
+  "test": "crates/ely-ui/tests/ui/skip_buttons.rs",
   "aliasOf": null
  },
  {
@@ -31814,10 +32047,14 @@
   "name": "SpeedControl",
   "zh": "播放速度",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/speed_control.rs",
+  "dependencies": [
+   "0043",
+   "0098",
+   "0240"
+  ],
+  "demo": "gallery/demos/SpeedControl.tsx",
+  "test": "crates/ely-ui/tests/ui/speed_control.rs",
   "aliasOf": null
  },
  {
@@ -31825,10 +32062,15 @@
   "name": "SleepTimerAudio",
   "zh": "定时关闭",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/sleep_timer_audio.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0078",
+   "0098"
+  ],
+  "demo": "gallery/demos/SleepTimerAudio.tsx",
+  "test": "crates/ely-ui/tests/ui/sleep_timer_audio.rs",
   "aliasOf": null
  },
  {
@@ -31836,10 +32078,15 @@
   "name": "DownloadEpisode",
   "zh": "下载单集",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/download_episode.rs",
+  "dependencies": [
+   "0001",
+   "0073",
+   "0098",
+   "0249"
+  ],
+  "demo": "gallery/demos/DownloadEpisode.tsx",
+  "test": "crates/ely-ui/tests/ui/download_episode.rs",
   "aliasOf": null
  },
  {
@@ -31847,10 +32094,15 @@
   "name": "TranscriptSync",
   "zh": "同步文稿",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/transcript_sync.rs",
+  "dependencies": [
+   "0016",
+   "0069",
+   "0098",
+   "0241"
+  ],
+  "demo": "gallery/demos/TranscriptSync.tsx",
+  "test": "crates/ely-ui/tests/ui/transcript_sync.rs",
   "aliasOf": null
  },
  {
@@ -31858,10 +32110,16 @@
   "name": "ClipShare",
   "zh": "片段分享",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/clip_share.rs",
+  "dependencies": [
+   "0001",
+   "0062",
+   "0098",
+   "0277",
+   "0343"
+  ],
+  "demo": "gallery/demos/ClipShare.tsx",
+  "test": "crates/ely-ui/tests/ui/clip_share.rs",
   "aliasOf": null
  },
  {
@@ -31869,10 +32127,18 @@
   "name": "AudiobookPlayer",
   "zh": "有声书播放",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/audiobook_player.rs",
+  "dependencies": [
+   "0060",
+   "0062",
+   "0078",
+   "0087",
+   "0098",
+   "0242",
+   "0315"
+  ],
+  "demo": "gallery/demos/AudiobookPlayer.tsx",
+  "test": "crates/ely-ui/tests/ui/audiobook_player.rs",
   "aliasOf": null
  },
  {
@@ -31880,10 +32146,15 @@
   "name": "ChapterList",
   "zh": "章节列表",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/chapter_list.rs",
+  "dependencies": [
+   "0060",
+   "0077",
+   "0098",
+   "0172"
+  ],
+  "demo": "gallery/demos/ChapterList.tsx",
+  "test": "crates/ely-ui/tests/ui/chapter_list.rs",
   "aliasOf": null
  },
  {
@@ -31891,10 +32162,16 @@
   "name": "BookmarksAudio",
   "zh": "音频书签",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/bookmarks_audio.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0060",
+   "0063",
+   "0098"
+  ],
+  "demo": "gallery/demos/BookmarksAudio.tsx",
+  "test": "crates/ely-ui/tests/ui/bookmarks_audio.rs",
   "aliasOf": null
  },
  {
@@ -31902,10 +32179,18 @@
   "name": "LiveAudioRoom",
   "zh": "音频直播间",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/live_audio_room.rs",
+  "dependencies": [
+   "0001",
+   "0003",
+   "0060",
+   "0073",
+   "0089",
+   "0098",
+   "0276"
+  ],
+  "demo": "gallery/demos/LiveAudioRoom.tsx",
+  "test": "crates/ely-ui/tests/ui/live_audio_room.rs",
   "aliasOf": null
  },
  {
@@ -31913,10 +32198,16 @@
   "name": "RadioStationCard",
   "zh": "电台卡",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/radio_station_card.rs",
+  "dependencies": [
+   "0048",
+   "0072",
+   "0098",
+   "0318",
+   "0328"
+  ],
+  "demo": "gallery/demos/RadioStationCard.tsx",
+  "test": "crates/ely-ui/tests/ui/radio_station_card.rs",
   "aliasOf": null
  },
  {
@@ -31924,10 +32215,14 @@
   "name": "WaveformScrubber",
   "zh": "波形进度",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/waveform_scrubber.rs",
+  "dependencies": [
+   "0062",
+   "0098",
+   "0343"
+  ],
+  "demo": "gallery/demos/WaveformScrubber.tsx",
+  "test": "crates/ely-ui/tests/ui/waveform_scrubber.rs",
   "aliasOf": null
  },
  {
@@ -31935,10 +32230,18 @@
   "name": "QueueUpNext",
   "zh": "待播队列",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/queue_up_next.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0059",
+   "0060",
+   "0062",
+   "0063",
+   "0098"
+  ],
+  "demo": "gallery/demos/QueueUpNext.tsx",
+  "test": "crates/ely-ui/tests/ui/queue_up_next.rs",
   "aliasOf": null
  },
  {
@@ -31946,10 +32249,15 @@
   "name": "SubscriptionFeedList",
   "zh": "订阅更新列表",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/subscription_feed_list.rs",
+  "dependencies": [
+   "0033",
+   "0084",
+   "0098",
+   "0296"
+  ],
+  "demo": "gallery/demos/SubscriptionFeedList.tsx",
+  "test": "crates/ely-ui/tests/ui/subscription_feed_list.rs",
   "aliasOf": null
  },
  {
@@ -31957,10 +32265,15 @@
   "name": "PlayCountBadge",
   "zh": "播放数",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/play_count_badge.rs",
+  "dependencies": [
+   "0073",
+   "0090",
+   "0098",
+   "0221"
+  ],
+  "demo": "gallery/demos/PlayCountBadge.tsx",
+  "test": "crates/ely-ui/tests/ui/play_count_badge.rs",
   "aliasOf": null
  },
  {
@@ -31968,10 +32281,16 @@
   "name": "UploadWizard",
   "zh": "上传向导",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/upload_wizard.rs",
+  "dependencies": [
+   "0013",
+   "0033",
+   "0125",
+   "0148",
+   "0246"
+  ],
+  "demo": "gallery/demos/UploadWizard.tsx",
+  "test": "crates/ely-ui/tests/ui/upload_wizard.rs",
   "aliasOf": null
  },
  {
@@ -31979,10 +32298,15 @@
   "name": "ThumbnailPicker",
   "zh": "封面选择",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/thumbnail_picker.rs",
+  "dependencies": [
+   "0060",
+   "0093",
+   "0098",
+   "0253"
+  ],
+  "demo": "gallery/demos/ThumbnailPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/thumbnail_picker.rs",
   "aliasOf": null
  },
  {
@@ -31990,10 +32314,15 @@
   "name": "TitleDescriptionForm",
   "zh": "标题描述表单",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/title_description_form.rs",
+  "dependencies": [
+   "0014",
+   "0098",
+   "0121",
+   "0126"
+  ],
+  "demo": "gallery/demos/TitleDescriptionForm.tsx",
+  "test": "crates/ely-ui/tests/ui/title_description_form.rs",
   "aliasOf": null
  },
  {
@@ -32001,10 +32330,16 @@
   "name": "TagsInput",
   "zh": "标签输入",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/tags_input.rs",
+  "dependencies": [
+   "0025",
+   "0046",
+   "0062",
+   "0098",
+   "0103"
+  ],
+  "demo": "gallery/demos/TagsInput.tsx",
+  "test": "crates/ely-ui/tests/ui/tags_input.rs",
   "aliasOf": null
  },
  {
@@ -32012,10 +32347,16 @@
   "name": "ScheduledPublish",
   "zh": "定时发布",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/scheduled_publish.rs",
+  "dependencies": [
+   "0001",
+   "0062",
+   "0098",
+   "0200",
+   "0210"
+  ],
+  "demo": "gallery/demos/ScheduledPublish.tsx",
+  "test": "crates/ely-ui/tests/ui/scheduled_publish.rs",
   "aliasOf": null
  },
  {
@@ -32023,10 +32364,14 @@
   "name": "VisibilitySelector",
   "zh": "可见性选择",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/visibility_selector.rs",
+  "dependencies": [
+   "0027",
+   "0031",
+   "0098"
+  ],
+  "demo": "gallery/demos/VisibilitySelector.tsx",
+  "test": "crates/ely-ui/tests/ui/visibility_selector.rs",
   "aliasOf": null
  },
  {
@@ -32034,10 +32379,16 @@
   "name": "DraftList",
   "zh": "草稿列表",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/draft_list.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0073",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/DraftList.tsx",
+  "test": "crates/ely-ui/tests/ui/draft_list.rs",
   "aliasOf": null
  },
  {
@@ -32045,10 +32396,15 @@
   "name": "ContentCalendar",
   "zh": "内容日历",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/content_calendar.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0206",
+   "0208"
+  ],
+  "demo": "gallery/demos/ContentCalendar.tsx",
+  "test": "crates/ely-ui/tests/ui/content_calendar.rs",
   "aliasOf": null
  },
  {
@@ -32056,10 +32412,14 @@
   "name": "CreatorAnalytics",
   "zh": "创作数据",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/creator_analytics.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0156"
+  ],
+  "demo": "gallery/demos/CreatorAnalytics.tsx",
+  "test": "crates/ely-ui/tests/ui/creator_analytics.rs",
   "aliasOf": null
  },
  {
@@ -32067,10 +32427,15 @@
   "name": "AudienceRetention",
   "zh": "观众留存",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/audience_retention.rs",
+  "dependencies": [
+   "0060",
+   "0073",
+   "0098",
+   "0211"
+  ],
+  "demo": "gallery/demos/AudienceRetention.tsx",
+  "test": "crates/ely-ui/tests/ui/audience_retention.rs",
   "aliasOf": null
  },
  {
@@ -32078,10 +32443,14 @@
   "name": "TrafficSources",
   "zh": "流量来源",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/traffic_sources.rs",
+  "dependencies": [
+   "0098",
+   "0215",
+   "0229"
+  ],
+  "demo": "gallery/demos/TrafficSources.tsx",
+  "test": "crates/ely-ui/tests/ui/traffic_sources.rs",
   "aliasOf": null
  },
  {
@@ -32089,10 +32458,15 @@
   "name": "RevenueChart",
   "zh": "收入图",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/revenue_chart.rs",
+  "dependencies": [
+   "0070",
+   "0098",
+   "0148",
+   "0213"
+  ],
+  "demo": "gallery/demos/RevenueChart.tsx",
+  "test": "crates/ely-ui/tests/ui/revenue_chart.rs",
   "aliasOf": null
  },
  {
@@ -32100,10 +32474,15 @@
   "name": "CommentModeration",
   "zh": "评论管理",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/comment_moderation.rs",
+  "dependencies": [
+   "0004",
+   "0033",
+   "0098",
+   "0274"
+  ],
+  "demo": "gallery/demos/CommentModeration.tsx",
+  "test": "crates/ely-ui/tests/ui/comment_moderation.rs",
   "aliasOf": null
  },
  {
@@ -32111,10 +32490,15 @@
   "name": "CollabInvite",
   "zh": "合作邀请",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/collab_invite.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0148",
+   "0278"
+  ],
+  "demo": "gallery/demos/CollabInvite.tsx",
+  "test": "crates/ely-ui/tests/ui/collab_invite.rs",
   "aliasOf": null
  },
  {
@@ -32122,10 +32506,15 @@
   "name": "TemplatePicker",
   "zh": "模板选择",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/template_picker.rs",
+  "dependencies": [
+   "0087",
+   "0098",
+   "0109",
+   "0154"
+  ],
+  "demo": "gallery/demos/TemplatePicker.tsx",
+  "test": "crates/ely-ui/tests/ui/template_picker.rs",
   "aliasOf": null
  },
  {
@@ -32133,10 +32522,16 @@
   "name": "AiCaptionGenerator",
   "zh": "AI 文案生成",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/ai_caption_generator.rs",
+  "dependencies": [
+   "0008",
+   "0010",
+   "0031",
+   "0033",
+   "0098"
+  ],
+  "demo": "gallery/demos/AiCaptionGenerator.tsx",
+  "test": "crates/ely-ui/tests/ui/ai_caption_generator.rs",
   "aliasOf": null
  },
  {
@@ -32144,10 +32539,15 @@
   "name": "CopyrightCheck",
   "zh": "版权检测",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/copyright_check.rs",
+  "dependencies": [
+   "0078",
+   "0081",
+   "0098",
+   "0190"
+  ],
+  "demo": "gallery/demos/CopyrightCheck.tsx",
+  "test": "crates/ely-ui/tests/ui/copyright_check.rs",
   "aliasOf": null
  },
  {
@@ -32155,10 +32555,14 @@
   "name": "CrossPostTargets",
   "zh": "多平台分发",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/cross_post_targets.rs",
+  "dependencies": [
+   "0001",
+   "0042",
+   "0098"
+  ],
+  "demo": "gallery/demos/CrossPostTargets.tsx",
+  "test": "crates/ely-ui/tests/ui/cross_post_targets.rs",
   "aliasOf": null
  },
  {
@@ -32166,10 +32570,16 @@
   "name": "MediaKit",
   "zh": "媒体资料包",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/media_kit.rs",
+  "dependencies": [
+   "0001",
+   "0094",
+   "0098",
+   "0148",
+   "0157"
+  ],
+  "demo": "gallery/demos/MediaKit.tsx",
+  "test": "crates/ely-ui/tests/ui/media_kit.rs",
   "aliasOf": null
  },
  {
@@ -32177,10 +32587,14 @@
   "name": "SubscriptionPlans",
   "zh": "订阅方案",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/subscription_plans.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0158"
+  ],
+  "demo": "gallery/demos/SubscriptionPlans.tsx",
+  "test": "crates/ely-ui/tests/ui/subscription_plans.rs",
   "aliasOf": null
  },
  {
@@ -32188,10 +32602,17 @@
   "name": "MemberBenefits",
   "zh": "会员权益",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/member_benefits.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0060",
+   "0062",
+   "0090",
+   "0098"
+  ],
+  "demo": "gallery/demos/MemberBenefits.tsx",
+  "test": "crates/ely-ui/tests/ui/member_benefits.rs",
   "aliasOf": null
  },
  {
@@ -32199,10 +32620,17 @@
   "name": "TipJar",
   "zh": "打赏",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/tip_jar.rs",
+  "dependencies": [
+   "0001",
+   "0004",
+   "0013",
+   "0049",
+   "0060",
+   "0098"
+  ],
+  "demo": "gallery/demos/TipJar.tsx",
+  "test": "crates/ely-ui/tests/ui/tip_jar.rs",
   "aliasOf": null
  },
  {
@@ -32210,10 +32638,17 @@
   "name": "SuperChat",
   "zh": "付费留言",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/super_chat.rs",
+  "dependencies": [
+   "0001",
+   "0062",
+   "0073",
+   "0077",
+   "0098",
+   "0270"
+  ],
+  "demo": "gallery/demos/SuperChat.tsx",
+  "test": "crates/ely-ui/tests/ui/super_chat.rs",
   "aliasOf": null
  },
  {
@@ -32221,10 +32656,17 @@
   "name": "PaidPostLock",
   "zh": "付费内容锁",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/paid_post_lock.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0060",
+   "0079",
+   "0098",
+   "0196"
+  ],
+  "demo": "gallery/demos/PaidPostLock.tsx",
+  "test": "crates/ely-ui/tests/ui/paid_post_lock.rs",
   "aliasOf": null
  },
  {
@@ -32232,10 +32674,17 @@
   "name": "PayPerView",
   "zh": "单次付费",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/pay_per_view.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0087",
+   "0098",
+   "0110",
+   "0210"
+  ],
+  "demo": "gallery/demos/PayPerView.tsx",
+  "test": "crates/ely-ui/tests/ui/pay_per_view.rs",
   "aliasOf": null
  },
  {
@@ -32243,10 +32692,15 @@
   "name": "GiftSubscription",
   "zh": "赠送会员",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/gift_subscription.rs",
+  "dependencies": [
+   "0013",
+   "0014",
+   "0033",
+   "0121"
+  ],
+  "demo": "gallery/demos/GiftSubscription.tsx",
+  "test": "crates/ely-ui/tests/ui/gift_subscription.rs",
   "aliasOf": null
  },
  {
@@ -32254,10 +32708,14 @@
   "name": "SponsorBadge",
   "zh": "赞助标识",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/sponsor_badge.rs",
+  "dependencies": [
+   "0073",
+   "0098",
+   "0187"
+  ],
+  "demo": "gallery/demos/SponsorBadge.tsx",
+  "test": "crates/ely-ui/tests/ui/sponsor_badge.rs",
   "aliasOf": null
  },
  {
@@ -32265,10 +32723,18 @@
   "name": "AdSlot",
   "zh": "广告位",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/ad_slot.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0062",
+   "0066",
+   "0087",
+   "0098",
+   "0110"
+  ],
+  "demo": "gallery/demos/AdSlot.tsx",
+  "test": "crates/ely-ui/tests/ui/ad_slot.rs",
   "aliasOf": null
  },
  {
@@ -32276,10 +32742,14 @@
   "name": "SponsoredLabel",
   "zh": "推广标签",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/sponsored_label.rs",
+  "dependencies": [
+   "0074",
+   "0080",
+   "0098"
+  ],
+  "demo": "gallery/demos/SponsoredLabel.tsx",
+  "test": "crates/ely-ui/tests/ui/sponsored_label.rs",
   "aliasOf": null
  },
  {
@@ -32287,10 +32757,16 @@
   "name": "AffiliateLink",
   "zh": "带货链接",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/affiliate_link.rs",
+  "dependencies": [
+   "0008",
+   "0062",
+   "0087",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/AffiliateLink.tsx",
+  "test": "crates/ely-ui/tests/ui/affiliate_link.rs",
   "aliasOf": null
  },
  {
@@ -32298,10 +32774,15 @@
   "name": "MerchShelf",
   "zh": "周边货架",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/merch_shelf.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0098",
+   "0235"
+  ],
+  "demo": "gallery/demos/MerchShelf.tsx",
+  "test": "crates/ely-ui/tests/ui/merch_shelf.rs",
   "aliasOf": null
  },
  {
@@ -32309,10 +32790,16 @@
   "name": "PayoutDashboard",
   "zh": "收益提现",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/payout_dashboard.rs",
+  "dependencies": [
+   "0001",
+   "0070",
+   "0077",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/PayoutDashboard.tsx",
+  "test": "crates/ely-ui/tests/ui/payout_dashboard.rs",
   "aliasOf": null
  },
  {
@@ -32320,10 +32807,17 @@
   "name": "FanLeaderboard",
   "zh": "粉丝榜",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/fan_leaderboard.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0073",
+   "0086",
+   "0088",
+   "0098"
+  ],
+  "demo": "gallery/demos/FanLeaderboard.tsx",
+  "test": "crates/ely-ui/tests/ui/fan_leaderboard.rs",
   "aliasOf": null
  },
  {
@@ -32331,10 +32825,14 @@
   "name": "ExclusiveContentBadge",
   "zh": "专属内容标记",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/exclusive_content_badge.rs",
+  "dependencies": [
+   "0073",
+   "0090",
+   "0098"
+  ],
+  "demo": "gallery/demos/ExclusiveContentBadge.tsx",
+  "test": "crates/ely-ui/tests/ui/exclusive_content_badge.rs",
   "aliasOf": null
  },
  {
@@ -32342,10 +32840,15 @@
   "name": "TrialOffer",
   "zh": "试用优惠",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/trial_offer.rs",
+  "dependencies": [
+   "0062",
+   "0098",
+   "0109",
+   "0210"
+  ],
+  "demo": "gallery/demos/TrialOffer.tsx",
+  "test": "crates/ely-ui/tests/ui/trial_offer.rs",
   "aliasOf": null
  },
  {
@@ -32353,10 +32856,16 @@
   "name": "ChurnSurvey",
   "zh": "退订调查",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/churn_survey.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0098",
+   "0139",
+   "0196"
+  ],
+  "demo": "gallery/demos/ChurnSurvey.tsx",
+  "test": "crates/ely-ui/tests/ui/churn_survey.rs",
   "aliasOf": null
  },
  {
@@ -32364,10 +32873,15 @@
   "name": "PricingToggle",
   "zh": "月付年付切换",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/pricing_toggle.rs",
+  "dependencies": [
+   "0033",
+   "0070",
+   "0074",
+   "0098"
+  ],
+  "demo": "gallery/demos/PricingToggle.tsx",
+  "test": "crates/ely-ui/tests/ui/pricing_toggle.rs",
   "aliasOf": null
  },
  {
@@ -32375,10 +32889,16 @@
   "name": "WalletBalance",
   "zh": "钱包余额",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/wallet_balance.rs",
+  "dependencies": [
+   "0001",
+   "0004",
+   "0070",
+   "0098",
+   "0221"
+  ],
+  "demo": "gallery/demos/WalletBalance.tsx",
+  "test": "crates/ely-ui/tests/ui/wallet_balance.rs",
   "aliasOf": null
  },
  {
@@ -32386,10 +32906,16 @@
   "name": "CmsArticleList",
   "zh": "稿件列表",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/cms_article_list.rs",
+  "dependencies": [
+   "0016",
+   "0033",
+   "0098",
+   "0112",
+   "0141"
+  ],
+  "demo": "gallery/demos/CmsArticleList.tsx",
+  "test": "crates/ely-ui/tests/ui/cms_article_list.rs",
   "aliasOf": null
  },
  {
@@ -32397,10 +32923,18 @@
   "name": "ArticleEditor",
   "zh": "稿件编辑器",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/article_editor.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0014",
+   "0025",
+   "0027",
+   "0098",
+   "0255"
+  ],
+  "demo": "gallery/demos/ArticleEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/article_editor.rs",
   "aliasOf": null
  },
  {
@@ -32408,10 +32942,15 @@
   "name": "EditorialWorkflow",
   "zh": "编审流程",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/editorial_workflow.rs",
+  "dependencies": [
+   "0001",
+   "0062",
+   "0098",
+   "0151"
+  ],
+  "demo": "gallery/demos/EditorialWorkflow.tsx",
+  "test": "crates/ely-ui/tests/ui/editorial_workflow.rs",
   "aliasOf": null
  },
  {
@@ -32419,10 +32958,15 @@
   "name": "AssignmentDesk",
   "zh": "选题派单",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/assignment_desk.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0098",
+   "0153"
+  ],
+  "demo": "gallery/demos/AssignmentDesk.tsx",
+  "test": "crates/ely-ui/tests/ui/assignment_desk.rs",
   "aliasOf": null
  },
  {
@@ -32430,10 +32974,16 @@
   "name": "MediaLibrary",
   "zh": "媒资库",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/media_library.rs",
+  "dependencies": [
+   "0016",
+   "0034",
+   "0098",
+   "0236",
+   "0246"
+  ],
+  "demo": "gallery/demos/MediaLibrary.tsx",
+  "test": "crates/ely-ui/tests/ui/media_library.rs",
   "aliasOf": null
  },
  {
@@ -32441,10 +32991,16 @@
   "name": "SeoPanel",
   "zh": "SEO 面板",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/seo_panel.rs",
+  "dependencies": [
+   "0013",
+   "0014",
+   "0098",
+   "0148",
+   "0228"
+  ],
+  "demo": "gallery/demos/SeoPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/seo_panel.rs",
   "aliasOf": null
  },
  {
@@ -32452,10 +33008,17 @@
   "name": "HeadlineAbTest",
   "zh": "标题 AB 测试",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/headline_ab_test.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0070",
+   "0074",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/HeadlineAbTest.tsx",
+  "test": "crates/ely-ui/tests/ui/headline_ab_test.rs",
   "aliasOf": null
  },
  {
@@ -32463,10 +33026,17 @@
   "name": "HomepageCurator",
   "zh": "首页编排",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/homepage_curator.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0059",
+   "0060",
+   "0062",
+   "0098"
+  ],
+  "demo": "gallery/demos/HomepageCurator.tsx",
+  "test": "crates/ely-ui/tests/ui/homepage_curator.rs",
   "aliasOf": null
  },
  {
@@ -32474,10 +33044,18 @@
   "name": "PushNotificationComposer",
   "zh": "推送编辑",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/push_notification_composer.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0014",
+   "0031",
+   "0098",
+   "0190",
+   "0200"
+  ],
+  "demo": "gallery/demos/PushNotificationComposer.tsx",
+  "test": "crates/ely-ui/tests/ui/push_notification_composer.rs",
   "aliasOf": null
  },
  {
@@ -32485,10 +33063,15 @@
   "name": "SocialScheduler",
   "zh": "社媒排期",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/social_scheduler.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0146",
+   "0199"
+  ],
+  "demo": "gallery/demos/SocialScheduler.tsx",
+  "test": "crates/ely-ui/tests/ui/social_scheduler.rs",
   "aliasOf": null
  },
  {
@@ -32496,10 +33079,15 @@
   "name": "RealtimeTraffic",
   "zh": "实时流量",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/realtime_traffic.rs",
+  "dependencies": [
+   "0098",
+   "0156",
+   "0211",
+   "0213"
+  ],
+  "demo": "gallery/demos/RealtimeTraffic.tsx",
+  "test": "crates/ely-ui/tests/ui/realtime_traffic.rs",
   "aliasOf": null
  },
  {
@@ -32507,10 +33095,15 @@
   "name": "TopContentTable",
   "zh": "热门内容",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/top_content_table.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0134",
+   "0141"
+  ],
+  "demo": "gallery/demos/TopContentTable.tsx",
+  "test": "crates/ely-ui/tests/ui/top_content_table.rs",
   "aliasOf": null
  },
  {
@@ -32518,10 +33111,15 @@
   "name": "EmbedBuilder",
   "zh": "嵌入代码生成",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/embed_builder.rs",
+  "dependencies": [
+   "0033",
+   "0034",
+   "0064",
+   "0098"
+  ],
+  "demo": "gallery/demos/EmbedBuilder.tsx",
+  "test": "crates/ely-ui/tests/ui/embed_builder.rs",
   "aliasOf": null
  },
  {
@@ -32529,10 +33127,15 @@
   "name": "TaxonomyManager",
   "zh": "分类管理",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/taxonomy_manager.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0098",
+   "0144"
+  ],
+  "demo": "gallery/demos/TaxonomyManager.tsx",
+  "test": "crates/ely-ui/tests/ui/taxonomy_manager.rs",
   "aliasOf": null
  },
  {
@@ -32540,10 +33143,19 @@
   "name": "ContributorManager",
   "zh": "作者管理",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/contributor_manager.rs",
+  "dependencies": [
+   "0001",
+   "0027",
+   "0059",
+   "0060",
+   "0062",
+   "0075",
+   "0088",
+   "0098"
+  ],
+  "demo": "gallery/demos/ContributorManager.tsx",
+  "test": "crates/ely-ui/tests/ui/contributor_manager.rs",
   "aliasOf": null
  },
  {
@@ -32551,10 +33163,15 @@
   "name": "RightsLicensing",
   "zh": "版权授权",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/rights_licensing.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0148",
+   "0196"
+  ],
+  "demo": "gallery/demos/RightsLicensing.tsx",
+  "test": "crates/ely-ui/tests/ui/rights_licensing.rs",
   "aliasOf": null
  },
  {
@@ -32562,10 +33179,17 @@
   "name": "ArchiveSearch",
   "zh": "档案检索",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/archive_search.rs",
+  "dependencies": [
+   "0016",
+   "0034",
+   "0062",
+   "0098",
+   "0146",
+   "0200"
+  ],
+  "demo": "gallery/demos/ArchiveSearch.tsx",
+  "test": "crates/ely-ui/tests/ui/archive_search.rs",
   "aliasOf": null
  },
  {
@@ -32573,10 +33197,15 @@
   "name": "VersionHistory",
   "zh": "版本历史",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/version_history.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0146",
+   "0159"
+  ],
+  "demo": "gallery/demos/VersionHistory.tsx",
+  "test": "crates/ely-ui/tests/ui/version_history.rs",
   "aliasOf": null
  },
  {
@@ -32584,10 +33213,15 @@
   "name": "PublishChecklist",
   "zh": "发布检查",
   "domain": "内容/媒体",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-media/src/publish_checklist.rs",
+  "dependencies": [
+   "0001",
+   "0041",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/PublishChecklist.tsx",
+  "test": "crates/ely-ui/tests/ui/publish_checklist.rs",
   "aliasOf": null
  },
  {

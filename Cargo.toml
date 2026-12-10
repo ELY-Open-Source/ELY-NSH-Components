@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/ely-audio", "crates/ely-banking", "crates/ely-car", "crates/ely-base", "crates/ely-commerce", "crates/ely-devtools", "crates/ely-education", "crates/ely-finance", "crates/ely-home", "crates/ely-logistics", "crates/ely-medical", "crates/ely-saas", "crates/ely-social", "crates/ely-travel", "crates/ely-ui", "crates/ely-video", "tools/scan"]
+members = ["crates/ely-audio", "crates/ely-banking", "crates/ely-car", "crates/ely-base", "crates/ely-commerce", "crates/ely-devtools", "crates/ely-education", "crates/ely-finance", "crates/ely-home", "crates/ely-logistics", "crates/ely-media", "crates/ely-medical", "crates/ely-saas", "crates/ely-social", "crates/ely-travel", "crates/ely-ui", "crates/ely-video", "tools/scan"]
 
 [workspace.package]
 version = "0.1.0"
@@ -32,6 +32,7 @@ ely-audio = { path = "crates/ely-audio" }
 ely-video = { path = "crates/ely-video" }
 ely-home = { path = "crates/ely-home" }
 ely-car = { path = "crates/ely-car" }
+ely-media = { path = "crates/ely-media" }
 ely-social = { path = "crates/ely-social" }
 ely-travel = { path = "crates/ely-travel" }
 ely-logistics = { path = "crates/ely-logistics" }

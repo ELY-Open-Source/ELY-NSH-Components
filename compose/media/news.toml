@@ -1,0 +1,607 @@
+# 内容/媒体 · 新闻阅读 1957–1975
+
+[[component]]
+number = "1957"
+name = "ArticleHeader"
+doc = "the top of a story: the section tag, the headline over a heavy rule, the standfirst, and the author with the time it was published."
+props = [
+  "section: SharedString # The section it runs in.",
+  "headline: SharedString # The headline.",
+  "standfirst: SharedString # The line under the headline.",
+  "author: SharedString # Who wrote it.",
+  "time: SharedString # When it was published.",
+  "variant: ArticleHeaderVariant # A title or display headline.",
+]
+variants = ["Title # A title headline.", "Display # A display headline."]
+events = ["Section # The section tag was pressed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  button().label(props.section).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(ArticleHeaderEvent::Section))
+  heading().text(props.headline)
+    .variant(Prop::bind(move || match props.variant.get() { ArticleHeaderVariant::Title => HeadingVariant::Title, ArticleHeaderVariant::Display => HeadingVariant::Display }))
+  text().text(props.standfirst).variant(TextVariant::Muted)
+  stack().variant(StackVariant::Row)
+    avatar().name(props.author).variant(AvatarVariant::Round).size(Size::Small)
+    label().text(props.author).note(props.time)
+'''
+probe = 'scroll().h(px(1600.0)).child(article_header().section("World").headline("Tides rise").on_section(move || said.set("section".into())))'
+checks = ["press text:WORLD", "shows text:said:section"]
+demo = '''
+<ArticleHeader section={sample.sections[0]} headline={sample.headline} standfirst={sample.standfirst} author={sample.authors[0]} time={sample.published} />
+<ArticleHeader section={sample.sections[1]} headline={sample.headline} standfirst={sample.standfirst} author={sample.authors[1]} time={sample.published} variant="display" />
+'''
+
+[[component]]
+number = "1958"
+name = "ArticleBody"
+doc = "the story itself: its contents in a ruled column marking the part in view, and each part's heading and paragraphs."
+props = [
+  "headings: Vec<SharedString> # Each part's heading.",
+  "paragraphs: Vec<SharedString> # Each part's text.",
+  "current: u32 # The part in view.",
+  "variant: ArticleBodyVariant # A rail or numbered contents.",
+]
+variants = ["Rail # A rail.", "Numbered # Numbered."]
+events = ["Jump(u32) part # A part was chosen in the contents."]
+body = '''
+let at = signal(props.current.get_untracked());
+let parts = dynamic(move || stack().variant(StackVariant::Column).children(props.headings.get().into_iter().enumerate().map(move |(i, h)|
+    stack().variant(StackVariant::Column)
+      .child(heading().text(h).index(SharedString::from(format!("{:02}", i + 1))).variant(HeadingVariant::Section))
+      .child(text().text(props.paragraphs.with(|p| p.get(i).cloned().unwrap_or_default())).variant(TextVariant::Body)))).into_element());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  table_of_contents().title(copy::AB_CONTENTS).headings(props.headings).levels(Prop::bind(move || vec![0u32; props.headings.with(|h| h.len())])).current(Prop::bind(move || at.get())).label(copy::AB_HERE)
+    .variant(Prop::bind(move || match props.variant.get() { ArticleBodyVariant::Rail => TableOfContentsVariant::Rail, ArticleBodyVariant::Numbered => TableOfContentsVariant::Numbered }))
+    .on_jump(move |i: &u32| { at.set(*i); cx.emit(ArticleBodyEvent::Jump(*i)) })
+  parts
+'''
+probe = 'scroll().h(px(1600.0)).child(article_body().headings(vec!["Start".into(), "Flood".into()]).paragraphs(vec!["One".into(), "Two".into()]).on_jump(move |i: &u32| said.set(format!("jump {i}").into())))'
+checks = ["press text:Flood >> nth=0", "shows text:said:jump 1"]
+demo = '''
+<ArticleBody headings={sample.parts} paragraphs={sample.paragraphs} />
+<ArticleBody headings={sample.parts} paragraphs={sample.paragraphs} current={1} variant="numbered" />
+'''
+
+[[component]]
+number = "1959"
+name = "Byline"
+doc = "who wrote a story: the author's photo, name and role, when it was published and updated, and a follow key."
+props = [
+  "author: SharedString # Who wrote it.",
+  "role: SharedString # Their beat or title.",
+  "src: SharedString # Their photo; empty shows initials.",
+  "published: SharedString # When it was published.",
+  "updated: SharedString # When it was last updated; empty hides the line.",
+  "following: bool # The reader follows them.",
+  "variant: BylineVariant # An ink or accent follow key.",
+]
+variants = ["Ink # An ink key.", "Accent # An accent key."]
+events = ["Follow(bool) following # The follow changed."]
+body = '''
+let on = signal(props.following.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  avatar().name(props.author).src(props.src).variant(AvatarVariant::Square)
+  stack().variant(StackVariant::Column)
+    label().text(props.author).note(props.role)
+    caption().text(Prop::bind(move || SharedString::from(copy::BY_PUBLISHED.replace("{time}", &props.published.get())))).variant(CaptionVariant::Note)
+    caption().text(Prop::bind(move || if props.updated.with(|u| u.is_empty()) { SharedString::default() } else { SharedString::from(copy::BY_UPDATED.replace("{time}", &props.updated.get())) })).variant(CaptionVariant::Note)
+  toggle_button().pressed(Prop::bind(move || on.get())).size(Size::Small)
+    .label(Prop::bind(move || SharedString::from(if on.get() { copy::BY_FOLLOWING } else { copy::BY_FOLLOW })))
+    .variant(Prop::bind(move || match props.variant.get() { BylineVariant::Ink => ToggleButtonVariant::Ink, BylineVariant::Accent => ToggleButtonVariant::Accent }))
+    .on_change(move |v: &bool| { on.set(*v); cx.emit(BylineEvent::Follow(*v)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(byline().author("Ana").published("08:00").on_follow(move |v: &bool| said.set(format!("follow {v}").into())))'
+checks = ["press text:@^BY_FOLLOW", "shows text:said:follow true"]
+demo = '''
+<Byline author={sample.authors[0]} role={sample.roles[0]} src={sample.avatar} published={sample.published} updated={sample.updated} />
+<Byline author={sample.authors[1]} role={sample.roles[1]} published={sample.published} following={true} variant="accent" />
+'''
+
+[[component]]
+number = "1960"
+name = "PullQuote"
+doc = "a line lifted out of a story and set large between rules, with who said it and a key to share it."
+props = [
+  "quote: SharedString # The words.",
+  "cite: SharedString # Who said them.",
+  "variant: PullQuoteVariant # A rail or a mark.",
+]
+variants = ["Rail # A rail.", "Mark # A mark."]
+events = ["Share # The share key was pressed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  divider().variant(DividerVariant::Heavy)
+  blockquote().text(props.quote).cite(props.cite)
+    .variant(Prop::bind(move || match props.variant.get() { PullQuoteVariant::Rail => BlockquoteVariant::Rail, PullQuoteVariant::Mark => BlockquoteVariant::Mark }))
+  stack().variant(StackVariant::Row)
+    copy_button().value(props.quote).label(copy::PQ_COPY).variant(CopyButtonVariant::Quiet).size(Size::Small)
+    icon_button().glyph(IconGlyph::ArrowUpRight).label(copy::PQ_SHARE).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(PullQuoteEvent::Share))
+  divider().variant(DividerVariant::Rule)
+'''
+probe = 'scroll().h(px(1600.0)).child(pull_quote().quote("We hold the line").cite("Mayor").on_share(move || said.set("share".into())))'
+checks = ["press label:@PQ_SHARE", "shows text:said:share"]
+demo = '''
+<PullQuote quote={sample.quote} cite={sample.quote_cite} />
+<PullQuote quote={sample.quote} cite={sample.quote_cite} variant="mark" />
+'''
+
+[[component]]
+number = "1961"
+name = "ImageCaption"
+doc = "a story's picture with its figure number, what it shows and who took it; a press opens it large."
+props = [
+  "src: SharedString # The picture.",
+  "caption: SharedString # What it shows.",
+  "credit: SharedString # Who took it.",
+  "figure: SharedString # Its figure number.",
+  "variant: ImageCaptionVariant # A framed or bleeding picture.",
+]
+variants = ["Frame # A frame.", "Bleed # Bleeds to the edge."]
+events = ["Open # The picture was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let open = signal(false);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  image().src(props.src).alt(props.caption).fallback(copy::IC_MISSING).ratio(1.5)
+    .variant(Prop::bind(move || match props.variant.get() { ImageCaptionVariant::Frame => ImageVariant::Frame, ImageCaptionVariant::Bleed => ImageVariant::Bleed }))
+  stack().variant(StackVariant::Row)
+    caption().text(props.caption).index(props.figure).variant(CaptionVariant::Figure)
+    icon_button().glyph(IconGlyph::Expand).label(copy::IC_OPEN).variant(IconButtonVariant::Quiet).size(Size::Small).on_press(move || { open.set(true); cx.emit(ImageCaptionEvent::Open) })
+  caption().text(Prop::bind(move || SharedString::from(copy::IC_CREDIT.replace("{name}", &props.credit.get())))).variant(CaptionVariant::Note)
+  lightbox().open(Prop::bind(move || open.get())).images(Prop::bind(move || vec![props.src.get()])).captions(Prop::bind(move || vec![props.caption.get()])).controls(split(copy::IC_KEYS)).counter(copy::IC_COUNTER)
+    .on_close(move || open.set(false))
+'''
+probe = 'scroll().h(px(1600.0)).child(image_caption().caption("Harbour").figure("1").on_open(move || said.set("open".into())))'
+checks = ["press label:@IC_OPEN", "shows text:said:open"]
+demo = '''
+<ImageCaption src={sample.photo} caption={sample.photo_caption} credit={sample.credit} figure="1" />
+<ImageCaption src={sample.photo} caption={sample.photo_caption} credit={sample.credit} figure="2" variant="bleed" />
+'''
+
+[[component]]
+number = "1962"
+name = "InlineGallery"
+doc = "a set of pictures inside a story: numbered plates in a strip or grid with a count, each opening in the lightbox."
+props = [
+  "title: SharedString # What the set shows.",
+  "images: Vec<SharedString> # The pictures.",
+  "captions: Vec<SharedString> # Each picture's caption.",
+  "variant: InlineGalleryVariant # A strip or grid.",
+]
+variants = ["Strip # A strip.", "Grid # A grid."]
+events = ["Open(u32) picture # A picture was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(props.title).variant(HeadingVariant::Section)
+    badge().label(Prop::bind(move || SharedString::from(copy::IG_COUNT.replace("{n}", &props.images.with(|i| i.len()).to_string())))).variant(BadgeVariant::Outline).size(Size::Small)
+  image_gallery().label(props.title).images(props.images).captions(props.captions).labels(split(copy::IG_KEYS))
+    .variant(Prop::bind(move || match props.variant.get() { InlineGalleryVariant::Strip => ImageGalleryVariant::Strip, InlineGalleryVariant::Grid => ImageGalleryVariant::Grid }))
+    .on_open(move |i: &u32| cx.emit(InlineGalleryEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(inline_gallery().title("Storm").images(vec!["a.png".into(), "b.png".into()]).captions(vec!["Pier".into(), "Wall".into()]))'
+checks = ["shows text:/2/"]
+demo = '''
+<InlineGallery title={sample.gallery_title} images={sample.photos} captions={sample.photo_captions} />
+<InlineGallery title={sample.gallery_title} images={sample.photos} captions={sample.photo_captions} variant="grid" />
+'''
+
+[[component]]
+number = "1963"
+name = "RelatedArticles"
+doc = "more on the same story: a numbered list of headlines with their section and age."
+props = [
+  "headlines: Vec<SharedString> # The headlines.",
+  "details: Vec<SharedString> # Each one's section and age.",
+  "variant: RelatedArticlesVariant # Rows or an index.",
+]
+variants = ["Index # An index.", "Rows # Rows."]
+events = ["Open(u32) story # A story was opened."]
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::RA_TITLE).variant(HeadingVariant::Section)
+  list().label(copy::RA_TITLE).items(props.headlines).descriptions(props.details).empty(copy::RA_EMPTY)
+    .variant(Prop::bind(move || match props.variant.get() { RelatedArticlesVariant::Index => ListVariant::Index, RelatedArticlesVariant::Rows => ListVariant::Rows }))
+    .on_select(move |i: &u32| cx.emit(RelatedArticlesEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(related_articles().headlines(vec!["Dams".into(), "Ports".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:PORTS", "shows text:said:open 1"]
+demo = '''
+<RelatedArticles headlines={sample.headlines} details={sample.headline_details} />
+<RelatedArticles headlines={sample.headlines} details={sample.headline_details} variant="rows" />
+'''
+
+[[component]]
+number = "1964"
+name = "TopStories"
+doc = "the lead stories: the first large with its picture and standfirst, the rest as cards in as many columns as fit."
+props = [
+  "headlines: Vec<SharedString> # The headlines, lead first.",
+  "sections: Vec<SharedString> # Each one's section.",
+  "src: SharedString # The lead picture.",
+  "standfirst: SharedString # The lead's standfirst.",
+  "variant: TopStoriesVariant # A grid or masonry.",
+]
+variants = ["Grid # A grid.", "Masonry # Masonry."]
+events = ["Open(u32) story # A story was opened."]
+tree = '''
+stack().variant(StackVariant::Column)
+  card().title(Prop::bind(move || props.headlines.with(|h| h.first().cloned().unwrap_or_default()))).body(props.standfirst).meta(Prop::bind(move || props.sections.with(|s| s.first().cloned().unwrap_or_default()))).action(copy::TS_READ).variant(CardVariant::Ink)
+    .on_action(move || cx.emit(TopStoriesEvent::Open(0)))
+    image().src(props.src).alt(copy::TS_LEAD).fallback(copy::TS_MISSING).ratio(1.78).variant(ImageVariant::Bleed)
+  card_grid().label(copy::TS_TITLE)
+    .titles(Prop::bind(move || props.headlines.with(|h| h.iter().skip(1).cloned().collect::<Vec<_>>())))
+    .meta(Prop::bind(move || props.sections.with(|s| s.iter().skip(1).cloned().collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { TopStoriesVariant::Grid => CardGridVariant::Grid, TopStoriesVariant::Masonry => CardGridVariant::Masonry }))
+    .on_select(move |i: &u32| cx.emit(TopStoriesEvent::Open(*i + 1)))
+'''
+probe = 'scroll().h(px(1600.0)).child(top_stories().headlines(vec!["Lead".into(), "Second".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:@^TS_READ", "shows text:said:open 0"]
+demo = '''
+<TopStories headlines={sample.headlines} sections={sample.sections} src={sample.photo} standfirst={sample.standfirst} />
+<TopStories headlines={sample.headlines} sections={sample.sections} src={sample.photo} standfirst={sample.standfirst} variant="masonry" />
+'''
+
+[[component]]
+number = "1965"
+name = "BreakingNewsBar"
+doc = "a band across the top for breaking news: a live badge, the headline, when it broke, a read key and a dismiss key."
+props = [
+  "headline: SharedString # What broke.",
+  "time: SharedString # When it broke.",
+  "variant: BreakingNewsBarVariant # A warning or info band.",
+]
+variants = ["Warning # A warning band.", "Info # An info band."]
+events = ["Read # The read key was pressed.", "Dismiss # The band was dismissed."]
+body = '''
+let shown = signal(true);
+let band = dynamic(move || if shown.get() {
+  stack().variant(StackVariant::Column)
+    .child(stack().variant(StackVariant::Row)
+      .child(badge().label(copy::BN_LIVE).announce(copy::BN_LIVE).variant(BadgeVariant::Live).size(Size::Small))
+      .child(caption().text(props.time.get()).variant(CaptionVariant::Note)))
+    .child(banner().message(props.headline.get()).action(copy::BN_READ).dismiss(copy::BN_DISMISS)
+      .variant(match props.variant.get() { BreakingNewsBarVariant::Warning => BannerVariant::Warning, BreakingNewsBarVariant::Info => BannerVariant::Info })
+      .on_action(move || cx.emit(BreakingNewsBarEvent::Read))
+      .on_dismiss(move || { shown.set(false); cx.emit(BreakingNewsBarEvent::Dismiss) })).into_element()
+} else { stack().variant(StackVariant::Column).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  band
+'''
+probe = 'scroll().h(px(1600.0)).child(breaking_news_bar().headline("Bridge shut").time("09:41").on_read(move || said.set("read".into())))'
+checks = ["press text:@^BN_READ", "shows text:said:read"]
+demo = '''
+<BreakingNewsBar headline={sample.breaking} time="09:41" />
+<BreakingNewsBar headline={sample.breaking} time="09:41" variant="info" />
+'''
+
+[[component]]
+number = "1966"
+name = "LiveBlog"
+doc = "a story told as it happens: a live badge and update count, the updates on a rail newest first with the latest pulsing, and a key for new ones waiting."
+props = [
+  "updates: Vec<SharedString> # The updates, newest first.",
+  "times: Vec<SharedString> # When each was posted.",
+  "details: Vec<SharedString> # Each update's full text.",
+  "waiting: u32 # New updates not yet shown.",
+  "variant: LiveBlogVariant # A rail or a ledger.",
+]
+variants = ["Rail # A rail.", "Ledger # A ledger."]
+events = ["Reveal # The waiting updates were shown.", "Select(u32) update # An update was opened."]
+body = '''
+let fresh = dynamic(move || if props.waiting.get() > 0 {
+  button().label(SharedString::from(copy::LB_NEW.replace("{n}", &props.waiting.get().to_string()))).variant(ButtonVariant::Accent).size(Size::Small).on_press(move || cx.emit(LiveBlogEvent::Reveal)).into_element()
+} else { stack().variant(StackVariant::Row).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    badge().label(copy::LB_LIVE).announce(copy::LB_LIVE).variant(BadgeVariant::Live).size(Size::Small)
+    caption().text(Prop::bind(move || SharedString::from(copy::LB_COUNT.replace("{n}", &props.updates.with(|u| u.len()).to_string())))).variant(CaptionVariant::Note)
+  fresh
+  timeline().label(copy::LB_LABEL).events(props.updates).times(props.times).details(props.details).now(copy::LB_LATEST).current(0u32)
+    .variant(Prop::bind(move || match props.variant.get() { LiveBlogVariant::Rail => TimelineVariant::Rail, LiveBlogVariant::Ledger => TimelineVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(LiveBlogEvent::Select(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(live_blog().updates(vec!["Rain".into()]).times(vec!["10:02".into()]).waiting(3).on_reveal(move || said.set("reveal".into())))'
+checks = ["press text:/3/", "shows text:said:reveal"]
+demo = '''
+<LiveBlog updates={sample.updates} times={sample.update_times} details={sample.update_details} waiting={2} />
+<LiveBlog updates={sample.updates} times={sample.update_times} details={sample.update_details} variant="ledger" />
+'''
+
+[[component]]
+number = "1967"
+name = "SectionFront"
+doc = "a section's front page: its large title with a search, tabs for its desks, and the stories of the chosen desk."
+props = [
+  "title: SharedString # The section.",
+  "desks: Vec<SharedString> # Its desks.",
+  "headlines: Vec<SharedString> # The stories of the chosen desk.",
+  "details: Vec<SharedString> # Each story's time and author.",
+  "variant: SectionFrontVariant # A plain or ink title.",
+]
+variants = ["Plain # A plain title.", "Ink # An ink title."]
+events = ["Desk(u32) desk # A desk was chosen.", "Open(u32) story # A story was opened.", "Search(String) query # A search was made."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let desk = signal(0u32);
+'''
+tree = '''
+large_title_header().title(props.title).subtitle(copy::SF_SUBTITLE).placeholder(copy::SF_SEARCH).labels(split(copy::SF_KEYS))
+  .variant(Prop::bind(move || match props.variant.get() { SectionFrontVariant::Plain => LargeTitleHeaderVariant::Plain, SectionFrontVariant::Ink => LargeTitleHeaderVariant::Ink }))
+  .on_search(move |q: &SharedString| cx.emit(SectionFrontEvent::Search(q.to_string())))
+  segmented_nav().label(copy::SF_DESKS).items(props.desks).current(Prop::bind(move || desk.get())).variant(SegmentedNavVariant::Strip).size(Size::Small)
+    .on_change(move |i: &u32| { desk.set(*i); cx.emit(SectionFrontEvent::Desk(*i)) })
+  list().label(props.title).items(props.headlines).descriptions(props.details).empty(copy::SF_EMPTY).variant(ListVariant::Rows)
+    .on_select(move |i: &u32| cx.emit(SectionFrontEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(section_front().title("Science").desks(vec!["Space".into(), "Health".into()]).on_desk(move |i: &u32| said.set(format!("desk {i}").into())))'
+checks = ["press text:HEALTH", "shows text:said:desk 1"]
+demo = '''
+<SectionFront title={sample.sections[0]} desks={sample.desks} headlines={sample.headlines} details={sample.headline_details} />
+<SectionFront title={sample.sections[1]} desks={sample.desks} headlines={sample.headlines} details={sample.headline_details} variant="ink" />
+'''
+
+[[component]]
+number = "1968"
+name = "ReadingProgress"
+doc = "how far through a story the reader is: a bar along the top with the share read and the minutes left."
+props = [
+  "read: f64 # How much is read, 0 to 1.",
+  "minutes: u32 # The minutes the whole story takes.",
+  "variant: ReadingProgressVariant # A fill, cells or a scan.",
+  "size: Size # The bar weight.",
+]
+variants = ["Fill # A fill.", "Cells # Cells."]
+tree = '''
+stack().variant(StackVariant::Column)
+  progress_bar().label(copy::RP_LABEL).format(copy::RP_FORMAT).size(props.size)
+    .value(Prop::bind(move || props.read.get().clamp(0.0, 1.0) * 100.0))
+    .variant(Prop::bind(move || match props.variant.get() { ReadingProgressVariant::Fill => ProgressBarVariant::Fill, ReadingProgressVariant::Cells => ProgressBarVariant::Cells }))
+  caption().variant(CaptionVariant::Note)
+    .text(Prop::bind(move || { let left = ((1.0 - props.read.get().clamp(0.0, 1.0)) * props.minutes.get() as f64).ceil() as u32; SharedString::from(copy::RP_LEFT.replace("{n}", &left.to_string())) }))
+'''
+probe = 'scroll().h(px(1600.0)).child(reading_progress().read(0.5).minutes(8))'
+checks = ["shows text:/4/"]
+demo = '''
+<ReadingProgress read={0.35} minutes={9} />
+<ReadingProgress read={0.8} minutes={12} variant="cells" size="large" />
+'''
+
+[[component]]
+number = "1969"
+name = "FontSizeControl"
+doc = "the reader's text size: a stepped slider from small to huge with smaller and larger keys and a sample line set at the chosen size."
+props = [
+  "step: u32 # The chosen size, 0 to 4.",
+  "variant: FontSizeControlVariant # Steps or a bar.",
+]
+variants = ["Steps # Steps.", "Bar # A bar."]
+events = ["Change(u32) step # The size changed."]
+body = '''
+let at = signal(props.step.get_untracked().min(4));
+let set = move |v: i32| { let s = v.clamp(0, 4) as u32; at.set(s); cx.emit(FontSizeControlEvent::Change(s)) };
+let sample = dynamic(move || { let s = at.get(); text().text(copy::FZ_SAMPLE).variant(if s >= 3 { TextVariant::Card } else if s >= 1 { TextVariant::Body } else { TextVariant::Muted }).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    icon_button().glyph(IconGlyph::Collapse).label(copy::FZ_SMALLER).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || set(at.get_untracked() as i32 - 1))
+    slider().label(copy::FZ_LABEL).format(copy::FZ_FORMAT).range(NumberRange::new(0.0, 4.0, 1.0)).value(Prop::bind(move || vec![at.get() as f64]))
+      .variant(Prop::bind(move || match props.variant.get() { FontSizeControlVariant::Steps => SliderVariant::Steps, FontSizeControlVariant::Bar => SliderVariant::Bar }))
+      .on_change(move |v: &Vec<f64>| set(v.first().copied().unwrap_or(0.0).round() as i32))
+    icon_button().glyph(IconGlyph::Expand).label(copy::FZ_LARGER).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || set(at.get_untracked() as i32 + 1))
+  sample
+'''
+probe = 'scroll().h(px(1600.0)).child(font_size_control().step(2).on_change(move |s: &u32| said.set(format!("size {s}").into())))'
+checks = ["press label:@FZ_LARGER", "shows text:said:size 3"]
+demo = '''
+<FontSizeControl step={1} />
+<FontSizeControl step={3} variant="bar" />
+'''
+
+[[component]]
+number = "1970"
+name = "AudioArticle"
+doc = "a story read aloud: the narrator and length over a waveform deck, and the reading speed."
+props = [
+  "src: SharedString # The recording.",
+  "title: SharedString # The story.",
+  "narrator: SharedString # Who reads it.",
+  "length: SharedString # How long it runs.",
+  "peaks: Vec<f64> # The waveform, 0 to 1.",
+  "variant: AudioArticleVariant # A deck or a strip.",
+]
+variants = ["Deck # A deck.", "Strip # A strip."]
+events = ["Play(bool) playing # Playback started or stopped.", "Speed(u32) speed # The speed changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let speed = signal(1u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    icon().glyph(IconGlyph::Volume).variant(IconVariant::Muted).size(Size::Small)
+    caption().text(Prop::bind(move || SharedString::from(copy::AA_READ_BY.replace("{name}", &props.narrator.get()).replace("{time}", &props.length.get())))).variant(CaptionVariant::Note)
+  audio_player().src(props.src).title(props.title).source(props.narrator).peaks(props.peaks).labels(split(copy::AA_KEYS))
+    .variant(Prop::bind(move || match props.variant.get() { AudioArticleVariant::Deck => AudioPlayerVariant::Deck, AudioArticleVariant::Strip => AudioPlayerVariant::Strip }))
+    .on_play(move |v: &bool| cx.emit(AudioArticleEvent::Play(*v)))
+  segmented_control().label(copy::AA_SPEED).items(split(copy::AA_SPEEDS)).value(Prop::bind(move || speed.get())).variant(SegmentedControlVariant::Outline).size(Size::Small)
+    .on_change(move |i: &u32| { speed.set(*i); cx.emit(AudioArticleEvent::Speed(*i)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(audio_article().title("Tides").narrator("Ana").length("6 min").on_speed(move |i: &u32| said.set(format!("speed {i}").into())))'
+checks = ["press text:@^AA_SPEEDS#2", "shows text:said:speed 2"]
+demo = '''
+<AudioArticle src={sample.audio} title={sample.headline} narrator={sample.authors[0]} length="7 min" peaks={sample.peaks} />
+<AudioArticle src={sample.audio} title={sample.headline} narrator={sample.authors[1]} length="7 min" peaks={sample.peaks} variant="strip" />
+'''
+
+[[component]]
+number = "1971"
+name = "Paywall"
+doc = "where a story stops for readers without a plan: the free stories left this month, what a plan gives, the subscribe key and a sign-in link."
+props = [
+  "left: u32 # Free stories left this month.",
+  "benefits: Vec<SharedString> # What a plan gives.",
+  "price: SharedString # The plan's price.",
+  "variant: PaywallVariant # A plate or inline.",
+]
+variants = ["Plate # A plate.", "Inline # Inline."]
+events = ["Subscribe # The subscribe key was pressed.", "SignIn # The sign-in link was pressed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  empty_state().title(copy::PW_TITLE).action(copy::PW_SUBSCRIBE)
+    .body(Prop::bind(move || SharedString::from(copy::PW_LEFT.replace("{n}", &props.left.get().to_string()))))
+    .variant(Prop::bind(move || match props.variant.get() { PaywallVariant::Plate => EmptyStateVariant::Plate, PaywallVariant::Inline => EmptyStateVariant::Inline }))
+    .on_action(move || cx.emit(PaywallEvent::Subscribe))
+  description_list().title(Prop::bind(move || SharedString::from(copy::PW_PRICE.replace("{price}", &props.price.get())))).terms(props.benefits).details(Prop::bind(move || vec![SharedString::from(copy::PW_INCLUDED); props.benefits.with(|b| b.len())])).variant(DescriptionListVariant::Rows)
+  link().text(copy::PW_SIGN_IN).href("").variant(LinkVariant::Inline).on_press(move || cx.emit(PaywallEvent::SignIn))
+'''
+probe = 'scroll().h(px(1600.0)).child(paywall().left(0).price("5 EUR").on_subscribe(move || said.set("subscribe".into())))'
+checks = ["press text:@^PW_SUBSCRIBE", "shows text:said:subscribe"]
+demo = '''
+<Paywall left={2} benefits={sample.benefits} price={sample.price} />
+<Paywall left={0} benefits={sample.benefits} price={sample.price} variant="inline" />
+'''
+
+[[component]]
+number = "1972"
+name = "FactCheckBox"
+doc = "a fact check: the claim and who made it, the verdict on a five-step scale, and the sources behind it."
+props = [
+  "claim: SharedString # What was said.",
+  "claimant: SharedString # Who said it.",
+  "verdict: u32 # The verdict, 1 false to 5 true.",
+  "sources: Vec<SharedString> # The sources.",
+  "variant: FactCheckBoxVariant # Pads or bars.",
+]
+variants = ["Pads # Pads.", "Bars # Bars."]
+events = ["Source(u32) source # A source was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let word = move || split(copy::FC_VERDICTS).get((props.verdict.get().clamp(1, 5) - 1) as usize).cloned().unwrap_or_default();
+'''
+tree = '''
+card().title(copy::FC_TITLE).meta(Prop::bind(word)).variant(CardVariant::Outline)
+  stack().variant(StackVariant::Column)
+    blockquote().text(props.claim).cite(props.claimant).variant(BlockquoteVariant::Rail)
+    rating().label(copy::FC_SCALE).value(props.verdict).total(5u32).step(copy::FC_STEP).format(copy::FC_FORMAT).disabled(true)
+      .variant(Prop::bind(move || match props.variant.get() { FactCheckBoxVariant::Pads => RatingVariant::Pads, FactCheckBoxVariant::Bars => RatingVariant::Bars }))
+    list().label(copy::FC_SOURCES).items(props.sources).empty(copy::FC_NO_SOURCES).variant(ListVariant::Index).size(Size::Small)
+      .on_select(move |i: &u32| cx.emit(FactCheckBoxEvent::Source(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(fact_check_box().claim("Rain fell").verdict(2).sources(vec!["Met office".into()]).on_source(move |i: &u32| said.set(format!("source {i}").into())))'
+checks = ["press text:MET OFFICE", "shows text:said:source 0"]
+demo = '''
+<FactCheckBox claim={sample.claim} claimant={sample.claimant} verdict={2} sources={sample.sources} />
+<FactCheckBox claim={sample.claim} claimant={sample.claimant} verdict={4} sources={sample.sources} variant="bars" />
+'''
+
+[[component]]
+number = "1973"
+name = "CorrectionNotice"
+doc = "a note that a story was changed: what was wrong, what is right, when it was fixed, and a key to see the earlier text."
+props = [
+  "wrong: SharedString # What the story said.",
+  "right: SharedString # What it says now.",
+  "time: SharedString # When it was fixed.",
+  "variant: CorrectionNoticeVariant # A note or a warning.",
+]
+variants = ["Note # A note.", "Warning # A warning."]
+events = ["Earlier # The earlier text was asked for."]
+tree = '''
+stack().variant(StackVariant::Column)
+  callout().title(Prop::bind(move || SharedString::from(copy::CN_TITLE.replace("{time}", &props.time.get())))).body(props.right)
+    .variant(Prop::bind(move || match props.variant.get() { CorrectionNoticeVariant::Note => CalloutVariant::Note, CorrectionNoticeVariant::Warning => CalloutVariant::Warning }))
+  description_list().title(copy::CN_CHANGE).terms(split(copy::CN_TERMS)).details(Prop::bind(move || vec![props.wrong.get(), props.right.get()])).variant(DescriptionListVariant::Cells)
+  button().label(copy::CN_EARLIER).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(CorrectionNoticeEvent::Earlier))
+'''
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+probe = 'scroll().h(px(1600.0)).child(correction_notice().wrong("Tuesday").right("Monday").time("10:00").on_earlier(move || said.set("earlier".into())))'
+checks = ["press text:@^CN_EARLIER", "shows text:said:earlier"]
+demo = '''
+<CorrectionNotice wrong={sample.wrong} right={sample.right} time={sample.updated} />
+<CorrectionNotice wrong={sample.wrong} right={sample.right} time={sample.updated} variant="warning" />
+'''
+
+[[component]]
+number = "1974"
+name = "TopicFollow"
+doc = "the topics a reader follows: chips to follow or drop each, a count of those followed, and a notice when one is added."
+props = [
+  "topics: Vec<SharedString> # The topics on offer.",
+  "followed: Vec<SharedString> # Those followed.",
+  "variant: TopicFollowVariant # Outline or accent chips.",
+]
+variants = ["Outline # Outline chips.", "Accent # Accent chips."]
+events = ["Change(Vec<String>) followed # The followed topics changed."]
+body = '''
+let on = signal(props.followed.get_untracked().into_iter().map(|s| s.to_string()).collect::<Vec<String>>());
+let notice = signal(false);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  chip_select().label(copy::TF_LABEL).items(props.topics)
+    .value(Prop::bind(move || on.get().into_iter().map(SharedString::from).collect::<Vec<_>>()))
+    .variant(Prop::bind(move || match props.variant.get() { TopicFollowVariant::Outline => ChipSelectVariant::Outline, TopicFollowVariant::Accent => ChipSelectVariant::Accent }))
+    .on_change(move |v: &Vec<String>| { let grew = v.len() > on.get_untracked().len(); on.set(v.clone()); notice.set(grew); cx.emit(TopicFollowEvent::Change(v.clone())) })
+  caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::TF_COUNT.replace("{n}", &on.with(|o| o.len()).to_string()))))
+  toast().open(Prop::bind(move || notice.get())).title(copy::TF_ADDED).dismiss(copy::TF_DISMISS).variant(ToastVariant::Snack).on_close(move || notice.set(false))
+'''
+probe = 'scroll().h(px(1600.0)).child(topic_follow().topics(vec!["Space".into(), "Rail".into()]).on_change(move |v: &Vec<String>| said.set(format!("follow {}", v.len()).into())))'
+checks = ["press text:RAIL", "wait 200", "shows text:said:follow 1"]
+demo = '''
+<TopicFollow topics={sample.topics} followed={sample.followed} />
+<TopicFollow topics={sample.topics} followed={sample.followed} variant="accent" />
+'''
+
+[[component]]
+number = "1975"
+name = "NewsletterCard"
+doc = "a newsletter sign-up: its name, how often it comes and a line about it, an email field and the sign-up key, then a thank-you."
+props = [
+  "name: SharedString # The newsletter.",
+  "cadence: SharedString # How often it comes.",
+  "pitch: SharedString # What it is about.",
+  "variant: NewsletterCardVariant # A sheet or bare form.",
+]
+variants = ["Sheet # A sheet.", "Bare # Bare."]
+events = ["SignUp(String) email # An address signed up."]
+body = '''
+let email = signal(SharedString::default());
+let done = signal(false);
+let bad = signal(false);
+'''
+tree = '''
+card().title(props.name).meta(props.cadence).variant(CardVariant::Rail)
+  stack().variant(StackVariant::Column)
+    text().text(props.pitch).variant(TextVariant::Body)
+    form().title(copy::NL_FORM).submit(copy::NL_SIGN_UP).reset(copy::NL_CLEAR)
+      .message(Prop::bind(move || SharedString::from(if done.get() { copy::NL_THANKS } else if bad.get() { copy::NL_BAD } else { "" })))
+      .invalid(Prop::bind(move || bad.get()))
+      .variant(Prop::bind(move || match props.variant.get() { NewsletterCardVariant::Sheet => FormVariant::Sheet, NewsletterCardVariant::Bare => FormVariant::Bare }))
+      .on_submit(move || { let e = email.get_untracked(); let ok = e.contains('@'); bad.set(!ok); done.set(ok); if ok { cx.emit(NewsletterCardEvent::SignUp(e.to_string())) } })
+      .on_reset(move || { email.set(SharedString::default()); bad.set(false); done.set(false) })
+      text_field().label(copy::NL_EMAIL).value(Prop::bind(move || email.get())).placeholder(copy::NL_HINT).variant(TextFieldVariant::Email)
+        .on_change(move |v: &String| email.set(v.clone().into()))
+'''
+probe = 'scroll().h(px(1600.0)).child(newsletter_card().name("Morning").on_sign_up(move |e: &String| said.set(format!("up {e}").into())))'
+checks = ["press text:@^NL_SIGN_UP", "shows text:@NL_BAD"]
+demo = '''
+<NewsletterCard name={sample.newsletter} cadence={sample.cadence} pitch={sample.pitch} />
+<NewsletterCard name={sample.newsletter} cadence={sample.cadence} pitch={sample.pitch} variant="bare" />
+'''

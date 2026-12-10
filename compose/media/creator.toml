@@ -1,0 +1,647 @@
+# 内容/媒体 · 创作者工具 2014–2032
+
+[[component]]
+number = "2014"
+name = "UploadWizard"
+doc = "uploading a video in steps: drop the file, add the details, pick who sees it, then publish, the step track over each step."
+props = [
+  "step: u32 # The step shown.",
+  "file: SharedString # The file dropped; empty until one is.",
+  "variant: UploadWizardVariant # Stops or numbered steps.",
+]
+variants = ["Stops # Stops.", "Numbered # Numbered."]
+events = ["Drop(Vec<SharedString>) files # Files were dropped.", "Step(u32) step # The step changed.", "Publish # The upload was published."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(props.step.get_untracked());
+let title = signal(SharedString::default());
+let seen = signal(0u32);
+let pane = dynamic(move || match at.get() {
+  0 => dropzone().label(copy::UW_DROP).labels(split(copy::UW_DROP_WORDS)).accept(split(copy::UW_TYPES)).variant(DropzoneVariant::Plate)
+    .on_drop(move |f: &Vec<SharedString>| cx.emit(UploadWizardEvent::Drop(f.clone()))).into_element(),
+  1 => text_field().label(copy::UW_TITLE).placeholder(props.file.get()).value(title.get()).on_change(move |v: &String| title.set(v.clone().into())).into_element(),
+  2 => segmented_control().label(copy::UW_AUDIENCE).items(split(copy::UW_AUDIENCES)).value(seen.get()).variant(SegmentedControlVariant::Outline).on_change(move |i: &u32| seen.set(*i)).into_element(),
+  _ => description_list().title(copy::UW_REVIEW).terms(split(copy::UW_TERMS)).details(vec![props.file.get(), title.get(), split(copy::UW_AUDIENCES).get(seen.get() as usize).cloned().unwrap_or_default()]).variant(DescriptionListVariant::Rows).into_element(),
+});
+'''
+tree = '''
+form_wizard().steps(split(copy::UW_STEPS)).value(Prop::bind(move || at.get())).next(copy::UW_NEXT).back(copy::UW_BACK).finish(copy::UW_PUBLISH).step_label(copy::UW_STEP)
+  .variant(Prop::bind(move || match props.variant.get() { UploadWizardVariant::Stops => FormWizardVariant::Stops, UploadWizardVariant::Numbered => FormWizardVariant::Numbered }))
+  .on_change(move |i: &u32| { at.set(*i); cx.emit(UploadWizardEvent::Step(*i)) })
+  .on_finish(move || cx.emit(UploadWizardEvent::Publish))
+  pane
+'''
+probe = 'scroll().h(px(1600.0)).child(upload_wizard().file("cut.mp4").on_step(move |i: &u32| said.set(format!("step {i}").into())))'
+checks = ["press text:@^UW_NEXT", "shows text:said:step 1"]
+demo = '''
+<UploadWizard file={sample.file_name} />
+<UploadWizard file={sample.file_name} step={2} variant="numbered" />
+'''
+
+[[component]]
+number = "2015"
+name = "ThumbnailPicker"
+doc = "choosing a video's cover: frames pulled from the video to pick from, the chosen one marked, and a key to upload a picture instead."
+props = [
+  "frames: Vec<SharedString> # The frames on offer.",
+  "value: u32 # The chosen frame.",
+  "custom: SharedString # An uploaded cover; empty for none.",
+  "variant: ThumbnailPickerVariant # Framed or film frames.",
+]
+variants = ["Frame # Frames.", "Film # Film frames."]
+events = ["Pick(u32) frame # A frame was chosen.", "Upload # An upload was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(props.value.get_untracked());
+let row = dynamic(move || { let look = match props.variant.get() { ThumbnailPickerVariant::Frame => ThumbnailVariant::Frame, ThumbnailPickerVariant::Film => ThumbnailVariant::Film };
+  stack().variant(StackVariant::Row).children(props.frames.get().into_iter().enumerate().map(move |(i, f)| { let name = SharedString::from(copy::TP_FRAME.replace("{n}", &(i + 1).to_string()));
+    thumbnail().src(f).label(name).selected(at.get() == i as u32).announce(copy::TP_CHOSEN).variant(look).on_press(move || { at.set(i as u32); cx.emit(ThumbnailPickerEvent::Pick(i as u32)) }) })).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::TP_TITLE).variant(HeadingVariant::Section)
+  row
+  image_uploader().label(copy::TP_CUSTOM).src(props.custom).labels(split(copy::TP_UPLOAD_WORDS)).variant(ImageUploaderVariant::Wide)
+    .on_choose(move || cx.emit(ThumbnailPickerEvent::Upload))
+'''
+probe = 'scroll().h(px(1600.0)).child(thumbnail_picker().frames(vec!["a.png".into(), "b.png".into()]).on_pick(move |i: &u32| said.set(format!("pick {i}").into())))'
+checks = ["press label:/2/ >> nth=0", "shows text:said:pick 1"]
+demo = '''
+<ThumbnailPicker frames={sample.frames} />
+<ThumbnailPicker frames={sample.frames} value={2} custom={sample.frame} variant="film" />
+'''
+
+[[component]]
+number = "2016"
+name = "TitleDescriptionForm"
+doc = "a video's title and description: a title field with its count, a growing description, a list of what is still missing, and save."
+props = [
+  "title: SharedString # The title.",
+  "description: SharedString # The description.",
+  "max: u32 # The most characters in the title.",
+  "variant: TitleDescriptionFormVariant # A sheet or bare.",
+]
+variants = ["Sheet # A sheet.", "Bare # Bare."]
+events = ["Save(String, String) title, description # The form was saved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let name = signal(props.title.get_untracked());
+let about = signal(props.description.get_untracked());
+let tried = signal(false);
+let missing = move || { let mut m = Vec::new(); if name.with(|n| n.is_empty()) { m.push(0usize) } if about.with(|a| a.is_empty()) { m.push(1) } m };
+let gaps = dynamic(move || { let m = missing(); if !tried.get() || m.is_empty() { return stack().variant(StackVariant::Column).into_element() }
+  validation_summary().heading(copy::TD_MISSING).label(copy::TD_MISSING).jump(copy::TD_JUMP).variant(ValidationSummaryVariant::Box)
+    .items(m.iter().map(|&i| split(copy::TD_NEEDS).get(i).cloned().unwrap_or_default()).collect::<Vec<_>>())
+    .fields(m.iter().map(|&i| split(copy::TD_FIELDS).get(i).cloned().unwrap_or_default()).collect::<Vec<_>>()).into_element() });
+'''
+tree = '''
+form().title(copy::TD_FORM).submit(copy::TD_SAVE).reset(copy::TD_CLEAR)
+  .variant(Prop::bind(move || match props.variant.get() { TitleDescriptionFormVariant::Sheet => FormVariant::Sheet, TitleDescriptionFormVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || { tried.set(true); if missing().is_empty() { cx.emit(TitleDescriptionFormEvent::Save(name.get_untracked().to_string(), about.get_untracked().to_string())) } })
+  .on_reset(move || { name.set(SharedString::default()); about.set(SharedString::default()); tried.set(false) })
+  gaps
+  text_area().label(copy::TD_TITLE).value(Prop::bind(move || name.get())).placeholder(copy::TD_TITLE_HINT).max(props.max).variant(TextAreaVariant::Fixed)
+    .on_change(move |v: &String| name.set(v.clone().into()))
+  text_area().label(copy::TD_DESCRIPTION).value(Prop::bind(move || about.get())).placeholder(copy::TD_DESCRIPTION_HINT).max(5000u32).variant(TextAreaVariant::Grow)
+    .on_change(move |v: &String| about.set(v.clone().into()))
+'''
+probe = 'scroll().h(px(1600.0)).child(title_description_form().max(100))'
+checks = ["press text:@^TD_SAVE", "shows text:@TD_NEEDS#0"]
+demo = '''
+<TitleDescriptionForm title={sample.video_title} description={sample.description} max={100} />
+<TitleDescriptionForm max={100} variant="bare" />
+'''
+
+[[component]]
+number = "2017"
+name = "TagsInput"
+doc = "a video's tags: chips with remove keys and an add field, suggested tags to add with one press, and how many of the limit are used."
+props = [
+  "tags: Vec<SharedString> # The tags.",
+  "suggestions: Vec<SharedString> # Tags suggested.",
+  "limit: u32 # The most tags.",
+  "variant: TagsInputVariant # Outline, ink or accent chips.",
+]
+variants = ["Outline # Outline chips.", "Ink # Ink chips.", "Accent # Accent chips."]
+events = ["Change(Vec<SharedString>) tags # The tags changed."]
+body = '''
+let all = signal(props.tags.get_untracked());
+let keep = move |t: Vec<SharedString>| { all.set(t.clone()); cx.emit(TagsInputEvent::Change(t)) };
+let offer = dynamic(move || { let have = all.get();
+  stack().variant(StackVariant::Row).children(props.suggestions.get().into_iter().filter(move |s| !have.contains(s)).map(move |s|
+    toggle_chip().label(s.clone()).pressed(false).variant(ToggleChipVariant::Ink).size(Size::Small).on_change(move |_: &bool| { let mut t = all.get_untracked(); t.push(s.clone()); keep(t) }))).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  tag_input().label(copy::TI_LABEL).tags(Prop::bind(move || all.get())).add(copy::TI_ADD).placeholder(copy::TI_HINT).remove(copy::TI_REMOVE)
+    .variant(Prop::bind(move || match props.variant.get() { TagsInputVariant::Outline => TagInputVariant::Outline, TagsInputVariant::Ink => TagInputVariant::Ink, TagsInputVariant::Accent => TagInputVariant::Accent }))
+    .on_add(move |v: &String| { let mut t = all.get_untracked(); t.push(v.clone().into()); keep(t) })
+    .on_remove(move |i: &u32| { let mut t = all.get_untracked(); if (*i as usize) < t.len() { t.remove(*i as usize); } keep(t) })
+  caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::TI_USED.replace("{n}", &all.with(|a| a.len()).to_string()).replace("{total}", &props.limit.get().to_string()))))
+  divider().label(copy::TI_SUGGESTED).variant(DividerVariant::Dotted)
+  offer
+'''
+probe = 'scroll().h(px(1600.0)).child(tags_input().limit(15).suggestions(vec!["kites".into()]).on_change(move |t: &Vec<SharedString>| said.set(format!("tags {}", t.len()).into())))'
+checks = ["press text:KITES", "shows text:said:tags 1"]
+demo = '''
+<TagsInput tags={sample.tags} suggestions={sample.tag_suggestions} limit={15} />
+<TagsInput tags={sample.tags} suggestions={sample.tag_suggestions} limit={15} variant="accent" />
+'''
+
+[[component]]
+number = "2018"
+name = "ScheduledPublish"
+doc = "setting when a video goes live: the date and time, the time zone in use, the count to that moment, and a schedule key."
+props = [
+  "when: SharedString # The date and time, `2026-12-09T09:30`.",
+  "zone: SharedString # The time zone in use.",
+  "target: f64 # The moment, in milliseconds since the Unix epoch.",
+  "variant: ScheduledPublishVariant # Segments or inline.",
+]
+variants = ["Segments # Segments.", "Inline # Inline."]
+events = ["Schedule(String) when # The video was scheduled.", "Change(String) when # The moment changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(props.when.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  date_picker().label(copy::SD_WHEN).value(Prop::bind(move || at.get())).keys(split(copy::SD_KEYS)).weekdays(split(copy::SD_WEEKDAYS)).months(split(copy::SD_MONTHS)).variant(DatePickerVariant::Time)
+    .on_change(move |v: &String| { at.set(v.clone().into()); cx.emit(ScheduledPublishEvent::Change(v.clone())) })
+  caption().variant(CaptionVariant::Note).text(Prop::bind(move || SharedString::from(copy::SD_ZONE.replace("{zone}", &props.zone.get()))))
+  countdown().label(copy::SD_IN).target(props.target).units(split(copy::SD_UNITS)).done(copy::SD_LIVE).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ScheduledPublishVariant::Segments => CountdownVariant::Segments, ScheduledPublishVariant::Inline => CountdownVariant::Inline }))
+  button().label(copy::SD_SCHEDULE).variant(ButtonVariant::Primary).on_press(move || cx.emit(ScheduledPublishEvent::Schedule(at.get_untracked().to_string())))
+'''
+probe = 'scroll().h(px(1600.0)).child(scheduled_publish().when("2026-12-18T09:00").zone("CET").on_schedule(move |w: &String| said.set(format!("at {w}").into())))'
+checks = ["press text:@^SD_SCHEDULE", "shows text:said:at 2026-12-18T09:00"]
+demo = '''
+<ScheduledPublish when="2026-12-18T09:00" zone="CET" target={1797580800000} />
+<ScheduledPublish when="2026-12-24T18:30" zone="UTC" target={1798137000000} variant="inline" />
+'''
+
+[[component]]
+number = "2019"
+name = "VisibilitySelector"
+doc = "who can see a video: public, unlisted, members or private as cards with what each means, and for members the tier needed."
+props = [
+  "value: u32 # The choice: 0 public, 1 unlisted, 2 members, 3 private.",
+  "tiers: Vec<SharedString> # The member tiers.",
+  "variant: VisibilitySelectorVariant # Cards or a list.",
+]
+variants = ["Card # Cards.", "List # A list."]
+events = ["Change(u32) visibility # The visibility changed.", "Tier(String) tier # The member tier changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let pick = signal(props.value.get_untracked());
+let tier = dynamic(move || if pick.get() == 2 {
+  select().label(copy::VS_TIER).placeholder(copy::VS_TIER_HINT).clear("").size(Size::Small).variant(SelectVariant::Outline)
+    .items(props.tiers.get().into_iter().map(|t| SelectItem::new(t.to_string(), t)).collect::<Vec<_>>())
+    .on_change(move |v: &String| cx.emit(VisibilitySelectorEvent::Tier(v.clone()))).into_element()
+} else { stack().variant(StackVariant::Column).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  radio_group().label(copy::VS_LABEL).items(split(copy::VS_OPTIONS)).hints(split(copy::VS_HINTS)).value(Prop::bind(move || pick.get()))
+    .variant(Prop::bind(move || match props.variant.get() { VisibilitySelectorVariant::Card => RadioGroupVariant::Card, VisibilitySelectorVariant::List => RadioGroupVariant::List }))
+    .on_change(move |i: &u32| { pick.set(*i); cx.emit(VisibilitySelectorEvent::Change(*i)) })
+  tier
+'''
+probe = 'scroll().h(px(1600.0)).child(visibility_selector().on_change(move |i: &u32| said.set(format!("seen {i}").into())))'
+checks = ["press text:@^VS_OPTIONS#3", "shows text:said:seen 3"]
+demo = '''
+<VisibilitySelector tiers={sample.tiers} />
+<VisibilitySelector tiers={sample.tiers} value={2} variant="list" />
+'''
+
+[[component]]
+number = "2020"
+name = "DraftList"
+doc = "unfinished uploads: a table of drafts with their state and last edit, a press opening one, and a new-draft key."
+props = [
+  "titles: Vec<SharedString> # The drafts.",
+  "states: Vec<SharedString> # Each draft's state.",
+  "edited: Vec<SharedString> # When each was last edited.",
+  "variant: DraftListVariant # Outline, striped or ledger rows.",
+]
+variants = ["Outline # Outline.", "Striped # Striped.", "Ledger # A ledger."]
+events = ["Open(u32) draft # A draft was opened.", "New # A new draft was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(copy::DL_TITLE).variant(HeadingVariant::Section)
+    badge().label(Prop::bind(move || SharedString::from(props.titles.with(|t| t.len()).to_string()))).variant(BadgeVariant::Outline).size(Size::Small)
+    button().label(copy::DL_NEW).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(DraftListEvent::New))
+  data_table().label(copy::DL_TITLE).columns(split(copy::DL_COLUMNS)).empty(copy::DL_EMPTY).sort(copy::DL_SORT).size(Size::Small)
+    .rows(Prop::bind(move || props.titles.with(|t| t.iter().enumerate().map(|(i, n)| vec![n.clone(), props.states.with(|s| s.get(i).cloned().unwrap_or_default()), props.edited.with(|e| e.get(i).cloned().unwrap_or_default())]).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { DraftListVariant::Outline => DataTableVariant::Outline, DraftListVariant::Striped => DataTableVariant::Striped, DraftListVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(DraftListEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(draft_list().titles(vec!["Kites".into()]).on_new(move || said.set("new".into())))'
+checks = ["press text:@^DL_NEW", "shows text:said:new"]
+demo = '''
+<DraftList titles={sample.video_titles} states={sample.draft_states} edited={sample.edited} />
+<DraftList titles={sample.video_titles} states={sample.draft_states} edited={sample.edited} variant="ledger" />
+'''
+
+[[component]]
+number = "2021"
+name = "ContentCalendar"
+doc = "what goes out when: a week of posts as blocks on the hour grid, or the same posts day by day, with a switch between the two."
+props = [
+  "start: SharedString # The first day, `2026-12-07`.",
+  "posts: Vec<Vec<SharedString>> # Each post: its day (0 to 6), from, to, title and channel.",
+  "variant: ContentCalendarVariant # A week or a day.",
+]
+variants = ["Week # A week.", "Day # A day."]
+events = ["Open(u32) post # A post was opened.", "View(u32) view # The view changed: 0 grid, 1 agenda."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let view = signal(0u32);
+let shown = dynamic(move || if view.get() == 0 {
+  week_view().label(copy::CC_LABEL).start(props.start.get()).events(props.posts.get()).weekdays(split(copy::CC_WEEKDAYS)).now(copy::CC_NOW)
+    .variant(match props.variant.get() { ContentCalendarVariant::Week => WeekViewVariant::Week, ContentCalendarVariant::Day => WeekViewVariant::Day })
+    .on_select(move |i: &u32| cx.emit(ContentCalendarEvent::Open(*i))).into_element()
+} else {
+  agenda_view().label(copy::CC_LABEL).weekdays(split(copy::CC_WEEKDAYS)).months(split(copy::CC_MONTHS)).today(copy::CC_TODAY).empty(copy::CC_EMPTY).variant(AgendaViewVariant::Compact)
+    .events(props.posts.get().into_iter().map(|p| { let d: i64 = p.first().and_then(|d| d.parse().ok()).unwrap_or(0); let mut e = vec![SharedString::from(format!("2026-12-{:02}", 7 + d))]; e.extend(p.into_iter().skip(1)); e }).collect::<Vec<_>>())
+    .on_select(move |i: &u32| cx.emit(ContentCalendarEvent::Open(*i))).into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::CC_VIEW).items(split(copy::CC_VIEWS)).value(Prop::bind(move || view.get())).variant(SegmentedControlVariant::Outline).size(Size::Small)
+    .on_change(move |i: &u32| { view.set(*i); cx.emit(ContentCalendarEvent::View(*i)) })
+  shown
+'''
+probe = 'scroll().h(px(1600.0)).child(content_calendar().on_view(move |i: &u32| said.set(format!("view {i}").into())))'
+checks = ["press text:@^CC_VIEWS#1", "shows text:said:view 1"]
+demo = '''
+<ContentCalendar start="2026-12-07" posts={sample.posts} />
+<ContentCalendar start="2026-12-07" posts={sample.posts} variant="day" />
+'''
+
+[[component]]
+number = "2022"
+name = "CreatorAnalytics"
+doc = "a channel's numbers: views, watch time, subscribers and revenue as readings with their change and trace, over a span chosen at the top."
+props = [
+  "values: Vec<SharedString> # The four readings with their units.",
+  "deltas: Vec<SharedString> # Each reading's change.",
+  "trends: Vec<Vec<f32>> # Each reading's recent values.",
+  "variant: CreatorAnalyticsVariant # Plates or ink.",
+]
+variants = ["Plate # Plates.", "Ink # Ink."]
+events = ["Span(u32) span # The span changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let span = signal(1u32);
+let cards = dynamic(move || { let look = match props.variant.get() { CreatorAnalyticsVariant::Plate => StatCardVariant::Plate, CreatorAnalyticsVariant::Ink => StatCardVariant::Ink }; let period = split(copy::CR_SPANS).get(span.get() as usize).cloned().unwrap_or_default();
+  stack().variant(StackVariant::Grid).columns(2u16).children(split(copy::CR_METRICS).into_iter().enumerate().map(move |(i, m)|
+    stat_card().label(m).value(props.values.with(|v| v.get(i).cloned().unwrap_or_default())).delta(props.deltas.with(|d| d.get(i).cloned().unwrap_or_default())).up(copy::CR_UP).down(copy::CR_DOWN).period(period.clone())
+      .trend(props.trends.with(|t| t.get(i).cloned().unwrap_or_default())).variant(look))).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::CR_SPAN).items(split(copy::CR_SPANS)).value(Prop::bind(move || span.get())).variant(SegmentedControlVariant::Solid).size(Size::Small)
+    .on_change(move |i: &u32| { span.set(*i); cx.emit(CreatorAnalyticsEvent::Span(*i)) })
+  cards
+'''
+probe = 'scroll().h(px(1600.0)).child(creator_analytics().values(vec!["12K".into()]).on_span(move |i: &u32| said.set(format!("span {i}").into())))'
+checks = ["press text:@^CR_SPANS#2", "shows text:said:span 2"]
+demo = '''
+<CreatorAnalytics values={sample.metric_values} deltas={sample.metric_deltas} trends={sample.metric_trends} />
+<CreatorAnalytics values={sample.metric_values} deltas={sample.metric_deltas} trends={sample.metric_trends} variant="ink" />
+'''
+
+[[component]]
+number = "2023"
+name = "AudienceRetention"
+doc = "how long viewers stay: the share still watching across the video as a trace against the channel's usual, with the average view length."
+props = [
+  "ticks: Vec<SharedString> # Points along the video.",
+  "retention: Vec<f64> # The share still watching at each point.",
+  "usual: Vec<f64> # The channel's usual share at each point.",
+  "average: SharedString # The average view length.",
+  "variant: AudienceRetentionVariant # Lines or areas.",
+]
+variants = ["Line # Lines.", "Area # Areas."]
+events = ["Hover(u32) point # A point was read."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(copy::AR_TITLE).variant(HeadingVariant::Section)
+    badge().variant(BadgeVariant::Outline).size(Size::Small).label(Prop::bind(move || SharedString::from(copy::AR_AVERAGE.replace("{time}", &props.average.get()))))
+  line_chart().label(copy::AR_TITLE).series(split(copy::AR_SERIES)).ticks(props.ticks).unit(copy::AR_UNIT)
+    .values(Prop::bind(move || vec![props.retention.get(), props.usual.get()]))
+    .variant(Prop::bind(move || match props.variant.get() { AudienceRetentionVariant::Line => LineChartVariant::Line, AudienceRetentionVariant::Area => LineChartVariant::Area }))
+    .on_hover(move |i: &Option<u32>| if let Some(i) = i { cx.emit(AudienceRetentionEvent::Hover(*i)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(audience_retention().average("4:12").ticks(vec!["0:00".into()]).retention(vec![100.0]).usual(vec![100.0]))'
+checks = ["shows text:/4:12/"]
+demo = '''
+<AudienceRetention ticks={sample.retention_ticks} retention={[100, 82, 70, 64, 58, 51, 40]} usual={[100, 76, 62, 55, 50, 44, 35]} average="4:12" />
+<AudienceRetention ticks={sample.retention_ticks} retention={[100, 74, 60, 52, 47, 41, 30]} usual={[100, 76, 62, 55, 50, 44, 35]} average="3:20" variant="area" />
+'''
+
+[[component]]
+number = "2024"
+name = "TrafficSources"
+doc = "where viewers come from: search, suggested, external, browse and direct as a ring with the total views, and a legend that hides a source."
+props = [
+  "sources: Vec<SharedString> # The sources.",
+  "views: Vec<f64> # The views from each.",
+  "variant: TrafficSourcesVariant # A donut or a pie.",
+]
+variants = ["Donut # A donut.", "Pie # A pie."]
+events = ["Hide(u32, bool) source, hidden # A source was hidden or shown."]
+body = '''
+let off = signal(Vec::<u32>::new());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  pie_chart().label(copy::TR_TITLE).unit(copy::TR_UNIT)
+    .slices(Prop::bind(move || { let o = off.get(); props.sources.with(|s| s.iter().enumerate().filter(|(i, _)| !o.contains(&(*i as u32))).map(|(_, v)| v.clone()).collect::<Vec<_>>()) }))
+    .values(Prop::bind(move || { let o = off.get(); props.views.with(|s| s.iter().enumerate().filter(|(i, _)| !o.contains(&(*i as u32))).map(|(_, v)| *v).collect::<Vec<_>>()) }))
+    .total(Prop::bind(move || { let o = off.get(); let t: f64 = props.views.with(|s| s.iter().enumerate().filter(|(i, _)| !o.contains(&(*i as u32))).map(|(_, v)| *v).sum()); SharedString::from(copy::TR_TOTAL.replace("{n}", &format!("{t:.0}"))) }))
+    .variant(Prop::bind(move || match props.variant.get() { TrafficSourcesVariant::Donut => PieChartVariant::Donut, TrafficSourcesVariant::Pie => PieChartVariant::Pie }))
+  chart_legend().label(copy::TR_LEGEND).items(props.sources).hidden(copy::TR_HIDDEN).variant(ChartLegendVariant::Row)
+    .on_toggle(move |e: &ChartLegendEvent| { let ChartLegendEvent::Toggle(i, h) = e; off.update(|o| { o.retain(|x| x != i); if *h { o.push(*i) } }); cx.emit(TrafficSourcesEvent::Hide(*i, *h)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(traffic_sources().sources(vec!["Search".into(), "Direct".into()]).views(vec![600.0, 400.0]))'
+checks = ["shows text:/1000/"]
+demo = '''
+<TrafficSources sources={sample.traffic} views={[4200, 3100, 900, 1400, 600]} />
+<TrafficSources sources={sample.traffic} views={[4200, 3100, 900, 1400, 600]} variant="pie" />
+'''
+
+[[component]]
+number = "2025"
+name = "RevenueChart"
+doc = "what a channel earns: ads, members, tips and shop stacked by month, with the total for the span."
+props = [
+  "months: Vec<SharedString> # The months.",
+  "values: Vec<Vec<f64>> # Each stream's earnings by month: ads, members, tips, shop.",
+  "currency: SharedString # The currency.",
+  "variant: RevenueChartVariant # Stacked or grouped bars.",
+]
+variants = ["Stacked # Stacked.", "Grouped # Grouped."]
+events = ["Hover(u32) month # A month was read."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  number_display().label(copy::RC_TOTAL).unit(props.currency).decimals(2u32).variant(NumberDisplayVariant::Plain).size(Size::Large)
+    .value(Prop::bind(move || props.values.with(|v| v.iter().flatten().sum::<f64>())))
+  bar_chart().label(copy::RC_TITLE).series(split(copy::RC_STREAMS)).values(props.values).categories(props.months).unit(props.currency)
+    .variant(Prop::bind(move || match props.variant.get() { RevenueChartVariant::Stacked => BarChartVariant::Stacked, RevenueChartVariant::Grouped => BarChartVariant::Grouped }))
+    .on_hover(move |i: &Option<u32>| if let Some(i) = i { cx.emit(RevenueChartEvent::Hover(*i)) })
+  description_list().terms(split(copy::RC_STREAMS)).variant(DescriptionListVariant::Cells)
+    .details(Prop::bind(move || props.values.with(|v| v.iter().map(|s| SharedString::from(format!("{:.2} {}", s.iter().sum::<f64>(), props.currency.get()))).collect::<Vec<_>>())))
+'''
+probe = 'scroll().h(px(1600.0)).child(revenue_chart().months(vec!["Jan".into()]).values(vec![vec![10.0], vec![5.0]]).currency("EUR"))'
+checks = ["shows label:/15/"]
+demo = '''
+<RevenueChart months={sample.months_short} values={[[420, 510, 480, 620], [120, 140, 150, 170], [40, 65, 30, 80], [90, 60, 110, 140]]} currency="EUR" />
+<RevenueChart months={sample.months_short} values={[[420, 510, 480, 620], [120, 140, 150, 170], [40, 65, 30, 80], [90, 60, 110, 140]]} currency="EUR" variant="grouped" />
+'''
+
+[[component]]
+number = "2026"
+name = "CommentModeration"
+doc = "comments waiting on a creator: a filter for held, reported or all, the chosen comment's thread with reply and resolve, and approve, hide and ban keys."
+props = [
+  "authors: Vec<SharedString> # Each comment's author.",
+  "comments: Vec<SharedString> # The comments.",
+  "times: Vec<SharedString> # Each comment's time.",
+  "variant: CommentModerationVariant # A thread or margin.",
+]
+variants = ["Thread # A thread.", "Margin # A margin."]
+events = ["Filter(u32) filter # The filter changed.", "Act(u32) action # A key was pressed: 0 approve, 1 hide, 2 ban.", "Reply(String) text # A reply was sent."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let filter = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::MO_FILTER).items(split(copy::MO_FILTERS)).value(Prop::bind(move || filter.get())).variant(SegmentedControlVariant::Outline).size(Size::Small)
+    .on_change(move |i: &u32| { filter.set(*i); cx.emit(CommentModerationEvent::Filter(*i)) })
+  comment_thread().label(copy::MO_THREAD).authors(props.authors).comments(props.comments).times(props.times).labels(split(copy::MO_THREAD_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { CommentModerationVariant::Thread => CommentThreadVariant::Thread, CommentModerationVariant::Margin => CommentThreadVariant::Margin }))
+    .on_reply(move |v: &String| cx.emit(CommentModerationEvent::Reply(v.clone())))
+  button_group().label(copy::MO_ACTIONS).items(split(copy::MO_KEYS)).variant(ButtonGroupVariant::Outline).size(Size::Small)
+    .on_press(move |i: &u32| cx.emit(CommentModerationEvent::Act(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(comment_moderation().authors(vec!["Lu".into()]).comments(vec!["spam".into()]).times(vec!["1 h".into()]).on_act(move |i: &u32| said.set(format!("act {i}").into())))'
+checks = ["press text:@^MO_KEYS#1", "shows text:said:act 1"]
+demo = '''
+<CommentModeration authors={sample.commenters} comments={sample.held_comments} times={sample.comment_times} />
+<CommentModeration authors={sample.commenters} comments={sample.held_comments} times={sample.comment_times} variant="margin" />
+'''
+
+[[component]]
+number = "2027"
+name = "CollabInvite"
+doc = "asking others to work on a video: who is on it already with their role, and an invite key opening addresses, a role for them and send."
+props = [
+  "names: Vec<SharedString> # Who is on it.",
+  "roles: Vec<SharedString> # Each one's role.",
+  "variant: CollabInviteVariant # A dialog or inline.",
+]
+variants = ["Dialog # A dialog.", "Inline # Inline."]
+events = ["Send(String, u32) addresses, role # Invites were sent."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let open = signal(false);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  description_list().title(copy::CI_TEAM).terms(props.names).details(props.roles).variant(DescriptionListVariant::Rows)
+  button().label(copy::CI_INVITE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || open.set(true))
+  invite_dialog().title(copy::CI_TITLE).body(copy::CI_BODY).open(Prop::bind(move || open.get())).labels(split(copy::CI_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { CollabInviteVariant::Dialog => InviteDialogVariant::Dialog, CollabInviteVariant::Inline => InviteDialogVariant::Inline }))
+    .on_send(move |e: &InviteDialogEvent| if let InviteDialogEvent::Send(a, r) = e { open.set(false); cx.emit(CollabInviteEvent::Send(a.clone(), *r)) })
+    .on_cancel(move || open.set(false))
+'''
+probe = 'scroll().h(px(1600.0)).child(collab_invite().names(vec!["Ana".into()]).roles(vec!["Editor".into()]))'
+checks = ["press text:@^CI_INVITE", "shows text:@^CI_TITLE"]
+demo = '''
+<CollabInvite names={sample.collaborators} roles={sample.collab_roles} />
+<CollabInvite names={sample.collaborators} roles={sample.collab_roles} variant="inline" />
+'''
+
+[[component]]
+number = "2028"
+name = "TemplatePicker"
+doc = "starting from a template: the templates as cards in a grid or masonry, a category filter, and the chosen one's preview with a use key."
+props = [
+  "names: Vec<SharedString> # The templates.",
+  "kinds: Vec<SharedString> # Each one's kind.",
+  "previews: Vec<SharedString> # Each one's preview picture.",
+  "variant: TemplatePickerVariant # A grid or masonry.",
+]
+variants = ["Grid # A grid.", "Masonry # Masonry."]
+events = ["Use(u32) template # A template was used."]
+body = '''
+let pick = signal(None::<u32>);
+let chosen = dynamic(move || match pick.get() { None => stack().variant(StackVariant::Column).into_element(), Some(i) =>
+  card().title(props.names.with(|n| n.get(i as usize).cloned().unwrap_or_default())).meta(props.kinds.with(|k| k.get(i as usize).cloned().unwrap_or_default())).action(copy::TM_USE).variant(CardVariant::Ink)
+    .on_action(move || cx.emit(TemplatePickerEvent::Use(i)))
+    .child(image().src(props.previews.with(|p| p.get(i as usize).cloned().unwrap_or_default())).alt(copy::TM_PREVIEW).fallback(copy::TM_MISSING).ratio(1.78).variant(ImageVariant::Bleed)).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  card_grid().label(copy::TM_LABEL).titles(props.names).meta(props.kinds)
+    .variant(Prop::bind(move || match props.variant.get() { TemplatePickerVariant::Grid => CardGridVariant::Grid, TemplatePickerVariant::Masonry => CardGridVariant::Masonry }))
+    .on_select(move |i: &u32| pick.set(Some(*i)))
+  chosen
+'''
+probe = 'scroll().h(px(1600.0)).child(template_picker().names(vec!["Vlog".into(), "Review".into()]).on_use(move |i: &u32| said.set(format!("use {i}").into())))'
+checks = ["press text:REVIEW", "press text:@^TM_USE", "shows text:said:use 1"]
+demo = '''
+<TemplatePicker names={sample.templates} kinds={sample.template_kinds} previews={[sample.frame, sample.frame, sample.frame, sample.frame]} />
+<TemplatePicker names={sample.templates} kinds={sample.template_kinds} previews={[sample.frame, sample.frame, sample.frame, sample.frame]} variant="masonry" />
+'''
+
+[[component]]
+number = "2029"
+name = "AiCaptionGenerator"
+doc = "drafting a caption with help: a tone to write in, a generate key that spins while it works, the drafts to choose from, and a copy key for the chosen one."
+props = [
+  "drafts: Vec<SharedString> # The drafts written.",
+  "loading: bool # A draft is being written.",
+  "variant: AiCaptionGeneratorVariant # An outline or accent key.",
+]
+variants = ["Outline # An outline key.", "Accent # An accent key."]
+events = ["Generate(u32) tone # Drafts were asked for in a tone.", "Pick(u32) draft # A draft was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let tone = signal(0u32);
+let pick = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::AI_TONE).items(split(copy::AI_TONES)).value(Prop::bind(move || tone.get())).variant(SegmentedControlVariant::Outline).size(Size::Small)
+    .on_change(move |i: &u32| tone.set(*i))
+  loading_button().label(copy::AI_GENERATE).loading(props.loading)
+    .variant(Prop::bind(move || match props.variant.get() { AiCaptionGeneratorVariant::Outline => LoadingButtonVariant::Outline, AiCaptionGeneratorVariant::Accent => LoadingButtonVariant::Accent }))
+    .on_press(move || cx.emit(AiCaptionGeneratorEvent::Generate(tone.get_untracked())))
+  radio_group().label(copy::AI_DRAFTS).items(props.drafts).value(Prop::bind(move || pick.get())).variant(RadioGroupVariant::List).size(Size::Small)
+    .on_change(move |i: &u32| { pick.set(*i); cx.emit(AiCaptionGeneratorEvent::Pick(*i)) })
+  copy_button().label(copy::AI_COPY).variant(CopyButtonVariant::Outline).size(Size::Small)
+    .value(Prop::bind(move || props.drafts.with(|d| d.get(pick.get() as usize).cloned().unwrap_or_default())))
+'''
+probe = 'scroll().h(px(1600.0)).child(ai_caption_generator().drafts(vec!["One".into()]).on_generate(move |t: &u32| said.set(format!("gen {t}").into())))'
+checks = ["press text:@^AI_TONES#2", "press text:@^AI_GENERATE", "shows text:said:gen 2"]
+demo = '''
+<AiCaptionGenerator drafts={sample.drafts} />
+<AiCaptionGenerator drafts={sample.drafts} loading={true} variant="accent" />
+'''
+
+[[component]]
+number = "2030"
+name = "CopyrightCheck"
+doc = "checking an upload for claims: a ring filling while it scans, then a clear stamp or each claim with its owner, the span it covers and a dispute key."
+props = [
+  "scanned: f64 # How much is scanned, 0 to 1.",
+  "claims: Vec<SharedString> # The claimed works.",
+  "owners: Vec<SharedString> # Each claim's owner.",
+  "spans: Vec<SharedString> # The part each covers.",
+  "variant: CopyrightCheckVariant # Ticks or segments.",
+]
+variants = ["Ticks # Ticks.", "Segments # Segments."]
+events = ["Dispute(u32) claim # A claim was disputed."]
+body = '''
+let result = dynamic(move || if props.scanned.get() < 1.0 { stack().variant(StackVariant::Column).into_element() } else if props.claims.with(|c| c.is_empty()) {
+  alert().title(copy::CK_CLEAR).body(copy::CK_CLEAR_BODY).action("").dismiss("").variant(AlertVariant::Success).into_element()
+} else {
+  stack().variant(StackVariant::Column).children(props.claims.get().into_iter().enumerate().map(move |(i, c)|
+    notification().title(c).body(SharedString::from(copy::CK_CLAIM.replace("{owner}", &props.owners.with(|o| o.get(i).cloned().unwrap_or_default())).replace("{span}", &props.spans.with(|s| s.get(i).cloned().unwrap_or_default()))))
+      .time("").actions(vec![SharedString::from(copy::CK_DISPUTE)]).dismiss("").unread("").variant(NotificationVariant::Row)
+      .on_action(move |_: &u32| cx.emit(CopyrightCheckEvent::Dispute(i as u32))))).into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  progress_ring().label(copy::CK_SCAN).format(copy::CK_FORMAT).value(Prop::bind(move || props.scanned.get().clamp(0.0, 1.0) * 100.0))
+    .variant(Prop::bind(move || match props.variant.get() { CopyrightCheckVariant::Ticks => ProgressRingVariant::Ticks, CopyrightCheckVariant::Segments => ProgressRingVariant::Segments }))
+  result
+'''
+probe = 'scroll().h(px(1600.0)).child(copyright_check().scanned(1.0).claims(vec!["Tide song".into()]).owners(vec!["Wave Rec".into()]).spans(vec!["0:10-0:40".into()]).on_dispute(move |i: &u32| said.set(format!("dispute {i}").into())))'
+checks = ["press text:@^CK_DISPUTE", "shows text:said:dispute 0"]
+demo = '''
+<CopyrightCheck scanned={0.6} />
+<CopyrightCheck scanned={1} claims={sample.claims} owners={sample.claim_owners} spans={sample.claim_spans} variant="segments" />
+'''
+
+[[component]]
+number = "2031"
+name = "CrossPostTargets"
+doc = "posting to more places at once: each network as a card with its account and limits, the chosen ones ticked, and the count to post to."
+props = [
+  "networks: Vec<SharedString> # The networks.",
+  "accounts: Vec<SharedString> # The account on each.",
+  "limits: Vec<SharedString> # Each one's length or size limit.",
+  "chosen: Vec<SharedString> # The networks chosen.",
+  "variant: CrossPostTargetsVariant # Cards or a list.",
+]
+variants = ["Card # Cards.", "List # A list."]
+events = ["Change(Vec<String>) networks # The networks chosen changed.", "Post # The post key was pressed."]
+body = '''
+let on = signal(props.chosen.get_untracked().into_iter().map(|s| s.to_string()).collect::<Vec<String>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  checkbox_group().label(copy::XP_LABEL).items(props.networks).hints(props.accounts).meta(props.limits).size(Size::Small)
+    .value(Prop::bind(move || on.get().into_iter().map(SharedString::from).collect::<Vec<_>>()))
+    .variant(Prop::bind(move || match props.variant.get() { CrossPostTargetsVariant::Card => CheckboxGroupVariant::Card, CrossPostTargetsVariant::List => CheckboxGroupVariant::List }))
+    .on_change(move |v: &Vec<String>| { on.set(v.clone()); cx.emit(CrossPostTargetsEvent::Change(v.clone())) })
+  button().variant(ButtonVariant::Primary).size(Size::Small)
+    .label(Prop::bind(move || SharedString::from(copy::XP_POST.replace("{n}", &on.with(|o| o.len()).to_string()))))
+    .on_press(move || cx.emit(CrossPostTargetsEvent::Post))
+'''
+probe = 'scroll().h(px(1600.0)).child(cross_post_targets().networks(vec!["Reel".into(), "Tube".into()]).on_change(move |v: &Vec<String>| said.set(format!("on {}", v.len()).into())))'
+checks = ["press text:TUBE", "shows text:said:on 1"]
+demo = '''
+<CrossPostTargets networks={sample.networks} accounts={sample.network_accounts} limits={sample.network_limits} chosen={sample.networks_chosen} />
+<CrossPostTargets networks={sample.networks} accounts={sample.network_accounts} limits={sample.network_limits} chosen={sample.networks_chosen} variant="list" />
+'''
+
+[[component]]
+number = "2032"
+name = "MediaKit"
+doc = "a creator's press kit: the audience numbers in a strip, the rates by format, the logo files to download, and a code linking to it."
+props = [
+  "figures: Vec<SharedString> # The audience numbers.",
+  "formats: Vec<SharedString> # The formats on offer.",
+  "rates: Vec<SharedString> # Each format's rate.",
+  "link: SharedString # The kit's link.",
+  "variant: MediaKitVariant # A strip or ink.",
+]
+variants = ["Strip # A strip.", "Ink # Ink."]
+events = ["Download # The kit was downloaded."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::MK_AUDIENCE).items(split(copy::MK_FIGURES)).values(props.figures)
+    .variant(Prop::bind(move || match props.variant.get() { MediaKitVariant::Strip => KpiStripVariant::Strip, MediaKitVariant::Ink => KpiStripVariant::Ink }))
+  description_list().title(copy::MK_RATES).terms(props.formats).details(props.rates).variant(DescriptionListVariant::Cells)
+  stack().variant(StackVariant::Row)
+    qr_code().value(props.link).label(copy::MK_QR).caption(props.link).variant(QrCodeVariant::Ink).size(Size::Small)
+    button().label(copy::MK_DOWNLOAD).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(MediaKitEvent::Download))
+'''
+probe = 'scroll().h(px(1600.0)).child(media_kit().link("ely.to/kit").on_download(move || said.set("download".into())))'
+checks = ["press text:@^MK_DOWNLOAD", "shows text:said:download"]
+demo = '''
+<MediaKit figures={sample.kit_figures} formats={sample.kit_formats} rates={sample.kit_rates} link={sample.kit_link} />
+<MediaKit figures={sample.kit_figures} formats={sample.kit_formats} rates={sample.kit_rates} link={sample.kit_link} variant="ink" />
+'''
