@@ -1,0 +1,576 @@
+# 汽车/车机 · 媒体娱乐 1653–1671
+
+[[component]]
+number = "1653"
+name = "MediaSourceSwitch"
+doc = "where the sound comes from: radio, phone, USB or streaming, each a coded tile, the one playing marked."
+props = [
+  "current: u32 # The source playing.",
+  "variant: MediaSourceSwitchVariant # A grid or strip of tiles.",
+]
+variants = ["Grid # A grid.", "Strip # A strip."]
+events = ["Switch(u32) source # Another source was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+app_switcher().label(copy::MS_LABEL).apps(split(copy::MS_SOURCES)).descriptions(split(copy::MS_HINTS)).current(props.current).open(copy::MS_OPEN)
+  .variant(Prop::bind(move || match props.variant.get() { MediaSourceSwitchVariant::Grid => AppSwitcherVariant::Grid, MediaSourceSwitchVariant::Strip => AppSwitcherVariant::Strip }))
+  .on_switch(move |i: &u32| cx.emit(MediaSourceSwitchEvent::Switch(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(media_source_switch().current(1))'
+checks = ["shows label:/@MS_LABEL/i"]
+demo = '''
+<MediaSourceSwitch current={1} />
+<MediaSourceSwitch current={3} variant="strip" />
+'''
+
+[[component]]
+number = "1654"
+name = "RadioTuner"
+doc = "the FM tuner: the frequency in segments, a dial to tune, and keys to seek down or up to the next station."
+props = [
+  "frequency: f32 # The frequency in MHz, 87.5 to 108.",
+  "variant: RadioTunerVariant # LED or LCD segments.",
+]
+variants = ["Led # LED segments.", "Lcd # LCD segments."]
+events = ["Tune(f32) mhz # The dial was turned.", "Seek(u32) way # 0 down, 1 up."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let mhz = signal(props.frequency.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  segment_display().label(copy::RT_LABEL).value(Prop::bind(move || SharedString::from(format!("{:.1}", mhz.get())))).unit(copy::RT_UNIT).places(5)
+    .variant(Prop::bind(move || match props.variant.get() { RadioTunerVariant::Led => SegmentDisplayVariant::Led, RadioTunerVariant::Lcd => SegmentDisplayVariant::Lcd }))
+  knob().label(copy::RT_TUNE).value(Prop::bind(move || mhz.get())).min(87.5).max(108.0).step(0.1)
+    .on_change(move |v: &f32| { mhz.set(*v); cx.emit(RadioTunerEvent::Tune(*v)) })
+  button_group().label(copy::RT_SEEK).items(split(copy::RT_WAYS)).size(Size::Small).on_press(move |i: &u32| cx.emit(RadioTunerEvent::Seek(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(radio_tuner().frequency(97.3).on_seek(move |i: &u32| said.set(format!("seek {i}").into())))'
+checks = ["press text:@^RT_WAYS#1", "shows text:said:seek 1"]
+demo = '''
+<RadioTuner frequency={97.3} />
+<RadioTuner frequency={101.1} variant="lcd" />
+'''
+
+[[component]]
+number = "1655"
+name = "PresetStations"
+doc = "saved stations on sixteen pads under bank keys, a press tunes to it."
+props = [
+  "stations: Vec<SharedString> # The sixteen stations of the bank shown.",
+  "variant: PresetStationsVariant # Rubber or ink pads.",
+]
+variants = ["Rubber # Rubber pads.", "Ink # Ink pads."]
+events = ["Tune(u32, u32) pad, bank # A pad was pressed.", "Bank(u32) bank # Another bank was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+pad_grid().label(copy::PS_LABEL).pads(props.stations).banks(split(copy::PS_BANKS)).labels(split(copy::PS_WORDS))
+  .variant(Prop::bind(move || match props.variant.get() { PresetStationsVariant::Rubber => PadGridVariant::Rubber, PresetStationsVariant::Ink => PadGridVariant::Ink }))
+  .on_hit(move |e: &PadGridEvent| { if let PadGridEvent::Hit(p, b) = e { cx.emit(PresetStationsEvent::Tune(*p, *b)) } })
+  .on_bank(move |b: &u32| cx.emit(PresetStationsEvent::Bank(*b)))
+'''
+probe = 'scroll().h(px(1600.0)).child(preset_stations().stations(vec!["Jazz FM".into()]))'
+checks = ["shows label:/@PS_LABEL/i"]
+demo = '''
+<PresetStations stations={sample.stations} />
+<PresetStations stations={sample.stations} variant="ink" />
+'''
+
+[[component]]
+number = "1656"
+name = "PhoneProjection"
+doc = "the way into phone mirroring: whether a phone is linked, the phones the car knows, and a key to connect."
+props = [
+  "phones: Vec<SharedString> # The phones the car knows.",
+  "value: u32 # The phone chosen.",
+  "connected: bool # A phone is linked.",
+  "loading: bool # Connecting.",
+  "variant: PhoneProjectionVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Connect(u32) phone # Connect was pressed."]
+body = '''
+let chosen = signal(props.value.get_untracked());
+'''
+tree = '''
+panel().title(copy::PP_TITLE).variant(PanelVariant::Ruled)
+  status_dot().label(Prop::bind(move || SharedString::from(if props.connected.get() { copy::PP_LINKED } else { copy::PP_NONE }))).variant(Prop::bind(move || if props.connected.get() { StatusDotVariant::Online } else { StatusDotVariant::Offline }))
+  radio_group().label(copy::PP_PHONES).items(props.phones).value(Prop::bind(move || chosen.get())).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { PhoneProjectionVariant::List => RadioGroupVariant::List, PhoneProjectionVariant::Card => RadioGroupVariant::Card }))
+    .on_change(move |i: &u32| chosen.set(*i))
+  loading_button().label(copy::PP_CONNECT).loading(props.loading).variant(LoadingButtonVariant::Primary).on_press(move || cx.emit(PhoneProjectionEvent::Connect(chosen.get())))
+'''
+probe = 'scroll().h(px(1600.0)).child(phone_projection().phones(vec!["Pixel".into()]).on_connect(move |i: &u32| said.set(format!("connect {i}").into())))'
+checks = ["press text:@^PP_CONNECT", "shows text:said:connect 0"]
+demo = '''
+<PhoneProjection phones={sample.phones} value={0} connected />
+<PhoneProjection phones={sample.phones} value={1} loading variant="card" />
+'''
+
+[[component]]
+number = "1657"
+name = "PodcastPlayer"
+doc = "an episode on a deck with its waveform and transport, and the speed to play it at."
+props = [
+  "src: SharedString # The episode file or stream.",
+  "title: SharedString # The episode.",
+  "show: SharedString # The show.",
+  "peaks: Vec<f64> # The waveform, 0 to 1 per bar.",
+  "speed: f64 # The speed, 1 normal.",
+  "variant: PodcastPlayerVariant # A deck or strip.",
+]
+variants = ["Deck # A deck.", "Strip # A strip."]
+events = ["Play(bool) playing # Play or pause was pressed.", "Speed(f64) speed # The speed changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  audio_player().src(props.src).title(props.title).source(props.show).peaks(props.peaks).labels(split(copy::PD_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { PodcastPlayerVariant::Deck => AudioPlayerVariant::Deck, PodcastPlayerVariant::Strip => AudioPlayerVariant::Strip }))
+    .on_play(move |p: &bool| cx.emit(PodcastPlayerEvent::Play(*p)))
+  playback_speed().label(copy::PD_SPEED).value(props.speed).normal(copy::PD_NORMAL).size(Size::Small).on_change(move |v: &f64| cx.emit(PodcastPlayerEvent::Speed(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(podcast_player().title("Episode 12").show("Road Notes").speed(1.0))'
+checks = ["shows text:/episode 12/i"]
+demo = '''
+<PodcastPlayer src={sample.podcast_src} title={sample.podcast_title} show={sample.podcast_show} peaks={sample.podcast_peaks} speed={1} />
+<PodcastPlayer src={sample.podcast_src} title={sample.podcast_title} show={sample.podcast_show} peaks={sample.podcast_peaks} speed={1.5} variant="strip" />
+'''
+
+[[component]]
+number = "1658"
+name = "AudioSettings"
+doc = "the sound: faders for bass, mid and treble with the overall level, and a pad that moves the sound between left and right, front and back."
+props = [
+  "levels: Vec<f32> # Bass, mid, treble and overall, in dB.",
+  "balance: Vec<f32> # Left to right, then back to front, each 0 to 1.",
+  "variant: AudioSettingsVariant # Strip or flush faders.",
+]
+variants = ["Strips # Strips.", "Flush # Flush."]
+events = ["Level(u32, f32) band, db # A fader moved.", "Balance(f32, f32) x, y # The balance moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  fader_bank().label(copy::AU_TONE).channels(split(copy::AU_BANDS)).labels(split(copy::AU_WORDS)).values(props.levels)
+    .variant(Prop::bind(move || match props.variant.get() { AudioSettingsVariant::Strips => FaderBankVariant::Strips, AudioSettingsVariant::Flush => FaderBankVariant::Flush }))
+    .on_change(move |e: &FaderBankEvent| { let FaderBankEvent::Change(i, v) = e; cx.emit(AudioSettingsEvent::Level(*i, *v)) })
+  xy_pad().label(copy::AU_BALANCE).labels(split(copy::AU_AXES)).value(props.balance)
+    .on_change(move |e: &XYPadEvent| { let XYPadEvent::Change(x, y) = e; cx.emit(AudioSettingsEvent::Balance(*x, *y)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(audio_settings().levels(vec![2.0, 0.0, -1.0, 0.0]).balance(vec![0.5, 0.5]))'
+checks = ["shows label:/@AU_BALANCE/i"]
+demo = '''
+<AudioSettings levels={[2, 0, -1, 0]} balance={[0.5, 0.5]} />
+<AudioSettings levels={[4, -2, 3, -6]} balance={[0.4, 0.7]} variant="flush" />
+'''
+
+[[component]]
+number = "1659"
+name = "SeatAudioZone"
+doc = "which seats hear the music, a latching key for each seat, and the level for the zone."
+props = [
+  "seats: Vec<u32> # The seats in the zone: 0 driver, 1 front passenger, 2 rear left, 3 rear right.",
+  "volume: f64 # The zone's level, 0 to 1.",
+  "variant: SeatAudioZoneVariant # A bar or meter level.",
+]
+variants = ["Bar # A bar.", "Meter # A meter."]
+events = ["Seat(u32, bool) seat, on # A seat was switched.", "Volume(f64) level # The level moved."]
+body = '''
+let names = copy::SZ_SEATS.split(" | ").collect::<Vec<_>>();
+let seat = move |i: u32| toggle_button().label(names[i as usize]).pressed(Prop::bind(move || props.seats.with(|s| s.contains(&i)))).size(Size::Small).on_change(move |v: &bool| cx.emit(SeatAudioZoneEvent::Seat(i, *v)));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Grid).columns(2)
+    seat(0)
+    seat(1)
+    seat(2)
+    seat(3)
+  volume_control().label(copy::SZ_LEVEL).value(props.volume).mute(copy::SZ_MUTE).unmute(copy::SZ_UNMUTE)
+    .variant(Prop::bind(move || match props.variant.get() { SeatAudioZoneVariant::Bar => VolumeControlVariant::Bar, SeatAudioZoneVariant::Meter => VolumeControlVariant::Meter }))
+    .on_change(move |v: &f64| cx.emit(SeatAudioZoneEvent::Volume(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(seat_audio_zone().seats(vec![0]).volume(0.5).on_seat(move |e: &ely_car::SeatAudioZoneEvent| { if let ely_car::SeatAudioZoneEvent::Seat(i, on) = e { said.set(format!("seat {i} {on}").into()) } }))'
+checks = ["press text:@^SZ_SEATS#2", "shows text:said:seat 2 true"]
+demo = '''
+<SeatAudioZone seats={[0, 1]} volume={0.6} />
+<SeatAudioZone seats={[2, 3]} volume={0.3} variant="meter" />
+'''
+
+[[component]]
+number = "1660"
+name = "PassengerScreen"
+doc = "the passenger's screen: the video it plays, and a switch that hides it from the driver."
+props = [
+  "src: SharedString # The video.",
+  "title: SharedString # What plays.",
+  "checked: bool # Hidden from the driver.",
+  "variant: PassengerScreenVariant # A monitor or bare frame.",
+]
+variants = ["Monitor # A monitor.", "Bare # Bare."]
+events = ["Pause(bool) paused # Play or pause was pressed.", "Privacy(bool) on # The privacy switch changed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  video_frame().src(props.src).title(props.title).live(copy::PG_LIVE).paused(copy::PG_PAUSED).play(copy::PG_PLAY).pause(copy::PG_PAUSE)
+    .variant(Prop::bind(move || match props.variant.get() { PassengerScreenVariant::Monitor => VideoFrameVariant::Monitor, PassengerScreenVariant::Bare => VideoFrameVariant::Bare }))
+    .on_pause(move |v: &bool| cx.emit(PassengerScreenEvent::Pause(*v)))
+  switch().label(copy::PG_PRIVACY).hint(copy::PG_HINT).on(copy::PG_ON).off(copy::PG_OFF).checked(props.checked).on_change(move |v: &bool| cx.emit(PassengerScreenEvent::Privacy(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(passenger_screen().title("Nature film").on_privacy(move |v: &bool| said.set(format!("privacy {v}").into())))'
+checks = ["press label:/@PG_PRIVACY/i", "shows text:said:privacy true"]
+demo = '''
+<PassengerScreen src={sample.video} title={sample.video_title} checked />
+<PassengerScreen src={sample.video} title={sample.video_title} variant="bare" />
+'''
+
+[[component]]
+number = "1661"
+name = "RearEntertainment"
+doc = "the rear screens: shows to swipe through, the rear volume, and a key to play the one shown in the back."
+props = [
+  "images: Vec<SharedString> # Each show's picture.",
+  "titles: Vec<SharedString> # Each show.",
+  "volume: f64 # The rear volume, 0 to 1.",
+  "variant: RearEntertainmentVariant # Full or peeking slides.",
+]
+variants = ["Full # Full slides.", "Peek # Peeking slides."]
+events = ["Play(u32) show # Play in the back was pressed.", "Volume(f64) level # The rear volume moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let shown = signal(0_u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  carousel().label(copy::RE_LABEL).images(props.images).captions(props.titles).value(Prop::bind(move || shown.get())).labels(split(copy::RE_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { RearEntertainmentVariant::Full => CarouselVariant::Full, RearEntertainmentVariant::Peek => CarouselVariant::Peek }))
+    .on_change(move |i: &u32| shown.set(*i))
+  stack().variant(StackVariant::Row)
+    volume_control().label(copy::RE_VOLUME).value(props.volume).mute(copy::RE_MUTE).unmute(copy::RE_UNMUTE).size(Size::Small)
+      .on_change(move |v: &f64| cx.emit(RearEntertainmentEvent::Volume(*v)))
+    button().label(copy::RE_PLAY).variant(ButtonVariant::Primary).on_press(move || cx.emit(RearEntertainmentEvent::Play(shown.get())))
+'''
+probe = 'scroll().h(px(1600.0)).child(rear_entertainment().titles(vec!["Ocean".into()]).on_play(move |i: &u32| said.set(format!("play {i}").into())))'
+checks = ["press text:@^RE_PLAY", "shows text:said:play 0"]
+demo = '''
+<RearEntertainment images={sample.show_images} titles={sample.show_titles} volume={0.5} />
+<RearEntertainment images={sample.show_images} titles={sample.show_titles} volume={0.2} variant="peek" />
+'''
+
+[[component]]
+number = "1662"
+name = "GameLauncher"
+doc = "games to play while parked, a card each with its players, and whether a controller is linked."
+props = [
+  "games: Vec<SharedString> # The games.",
+  "players: Vec<SharedString> # Each game's players.",
+  "connected: bool # A controller is linked.",
+  "variant: GameLauncherVariant # A grid or masonry.",
+]
+variants = ["Grid # A grid.", "Masonry # Masonry."]
+events = ["Launch(u32) game # A game was picked."]
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(copy::GL_TITLE).variant(HeadingVariant::Section)
+    status_dot().label(Prop::bind(move || SharedString::from(if props.connected.get() { copy::GL_PAD } else { copy::GL_NO_PAD }))).variant(Prop::bind(move || if props.connected.get() { StatusDotVariant::Online } else { StatusDotVariant::Idle })).size(Size::Small)
+  card_grid().label(copy::GL_TITLE).titles(props.games).meta(props.players)
+    .variant(Prop::bind(move || match props.variant.get() { GameLauncherVariant::Grid => CardGridVariant::Grid, GameLauncherVariant::Masonry => CardGridVariant::Masonry }))
+    .on_select(move |i: &u32| cx.emit(GameLauncherEvent::Launch(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(game_launcher().games(vec!["Rally Run".into()]).players(vec!["1 player".into()]))'
+checks = ["shows text:/rally run/i"]
+demo = '''
+<GameLauncher games={sample.games} players={sample.game_players} connected />
+<GameLauncher games={sample.games} players={sample.game_players} variant="masonry" />
+'''
+
+[[component]]
+number = "1663"
+name = "VideoAppGrid"
+doc = "the video apps as a grid of keys, under a note that video plays only while parked."
+props = [
+  "apps: Vec<SharedString> # The apps.",
+  "variant: VideoAppGridVariant # Outline or quiet keys.",
+]
+variants = ["Outline # Outline keys.", "Quiet # Quiet keys."]
+events = ["Open(u32) app # An app was pressed."]
+body = '''
+let keys = dynamic(move || {
+  let look = match props.variant.get() { VideoAppGridVariant::Outline => ButtonVariant::Outline, VideoAppGridVariant::Quiet => ButtonVariant::Quiet };
+  stack().variant(StackVariant::Grid).columns(3).children(props.apps.get().into_iter().enumerate().map(move |(i, a)| button().label(a).variant(look).size(Size::Large).on_press(move || cx.emit(VideoAppGridEvent::Open(i as u32))).into_element()).collect::<Vec<_>>())
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  callout().title(copy::VG_PARKED).body(copy::VG_WHY).variant(CalloutVariant::Note)
+  keys
+'''
+probe = 'scroll().h(px(1600.0)).child(video_app_grid().apps(vec!["Films".into(), "Kids".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:KIDS", "shows text:said:open 1"]
+demo = '''
+<VideoAppGrid apps={sample.video_apps} />
+<VideoAppGrid apps={sample.video_apps} variant="quiet" />
+'''
+
+[[component]]
+number = "1664"
+name = "KaraokeMode"
+doc = "karaoke: the lyric at the playhead, the microphone levels, and the echo to dial in."
+props = [
+  "lyrics: Vec<SharedString> # The lyric lines.",
+  "times: Vec<f64> # Each line's start, in seconds.",
+  "at: f64 # The playhead, in seconds.",
+  "mics: Vec<f32> # Each microphone's level in dBFS.",
+  "echo: f32 # The echo, 0 to 1.",
+  "variant: KaraokeModeVariant # An overlay or transcript.",
+]
+variants = ["Overlay # An overlay.", "Transcript # A transcript."]
+events = ["Echo(f32) amount # The echo was turned."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  subtitle_track().label(copy::KM_LABEL).off(copy::KM_OFF).tracks(split(copy::KM_TRACK)).cues(props.lyrics).times(props.times).at(props.at).value(1)
+    .variant(Prop::bind(move || match props.variant.get() { KaraokeModeVariant::Overlay => SubtitleTrackVariant::Overlay, KaraokeModeVariant::Transcript => SubtitleTrackVariant::Transcript }))
+  stack().variant(StackVariant::Row)
+    peak_meter().label(copy::KM_MICS).channels(split(copy::KM_CHANNELS)).values(props.mics).labels(split(copy::KM_WORDS)).size(Size::Small)
+    knob().label(copy::KM_ECHO).value(props.echo).min(0.0).max(1.0).step(0.05).on_change(move |v: &f32| cx.emit(KaraokeModeEvent::Echo(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(karaoke_mode().lyrics(vec!["Open road ahead".into()]).times(vec![0.0]).at(1.0).mics(vec![-12.0, -30.0]))'
+checks = ["shows text:/open road ahead/i"]
+demo = '''
+<KaraokeMode lyrics={sample.lyrics} times={sample.lyric_times} at={6} mics={[-12, -30]} echo={0.3} />
+<KaraokeMode lyrics={sample.lyrics} times={sample.lyric_times} at={6} mics={[-8, -14]} echo={0.6} variant="transcript" />
+'''
+
+[[component]]
+number = "1665"
+name = "CallScreen"
+doc = "a call in the car: who it is with, how long it has run, and the call keys with the red end key."
+props = [
+  "name: SharedString # Who the call is with.",
+  "number: SharedString # Their number.",
+  "duration: SharedString # How long the call has run.",
+  "variant: CallScreenVariant # Docked or floating keys.",
+]
+variants = ["Dock # Docked keys.", "Floating # Floating keys."]
+events = ["Mute(bool) muted # Mute was pressed.", "End # End was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  avatar().name(props.name).variant(AvatarVariant::Round).size(Size::Large)
+  heading().text(props.name).variant(HeadingVariant::Title)
+  text().text(props.number).variant(TextVariant::Muted)
+  mono_readout().label(copy::CS_TIME).value(props.duration).places(5).variant(MonoReadoutVariant::Frame).size(Size::Small)
+  call_controls().label(copy::CS_LABEL).labels(split(copy::CS_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { CallScreenVariant::Dock => CallControlsVariant::Dock, CallScreenVariant::Floating => CallControlsVariant::Floating }))
+    .on_mute(move |m: &bool| cx.emit(CallScreenEvent::Mute(*m)))
+    .on_end(move || cx.emit(CallScreenEvent::End))
+'''
+probe = 'scroll().h(px(1600.0)).child(call_screen().name("Sam Patel").number("+44 7700 900123").duration("02:14"))'
+checks = ["shows text:/02:14/"]
+demo = '''
+<CallScreen name={sample.caller} number={sample.caller_number} duration="02:14" />
+<CallScreen name={sample.caller} number={sample.caller_number} duration="00:09" variant="floating" />
+'''
+
+[[component]]
+number = "1666"
+name = "ContactsList"
+doc = "contacts from the phone, filtered as a name is typed, a press calls."
+props = [
+  "names: Vec<SharedString> # The contacts.",
+  "numbers: Vec<SharedString> # Each contact's number.",
+  "variant: ContactsListVariant # Rows or an index.",
+]
+variants = ["Rows # Rows.", "Index # An index."]
+events = ["Call(u32) contact # A contact was pressed, by index in the full list."]
+body = '''
+let query = signal(SharedString::default());
+let shown = move || props.names.with(|n| n.iter().enumerate().filter(|(_, x)| x.to_lowercase().contains(&query.get().to_lowercase())).map(|(i, _)| i).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::CL_SEARCH).value(Prop::bind(move || query.get())).placeholder(copy::CL_PLACEHOLDER).clear(copy::CL_CLEAR).on_change(move |q: &String| query.set(q.clone().into()))
+  list().label(copy::CL_LABEL).empty(copy::CL_EMPTY)
+    .items(Prop::bind(move || shown().into_iter().map(|i| props.names.with(|n| n[i].clone())).collect::<Vec<_>>()))
+    .descriptions(Prop::bind(move || shown().into_iter().map(|i| props.numbers.with(|n| n.get(i).cloned().unwrap_or_default())).collect::<Vec<_>>()))
+    .variant(Prop::bind(move || match props.variant.get() { ContactsListVariant::Rows => ListVariant::Rows, ContactsListVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| { let all = shown(); cx.emit(ContactsListEvent::Call(all[*i as usize] as u32)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(contacts_list().names(vec!["Ada".into(), "Ben".into()]).numbers(vec!["1".into(), "2".into()]))'
+checks = ["shows text:/ben/i"]
+demo = '''
+<ContactsList names={sample.contacts} numbers={sample.contact_numbers} />
+<ContactsList names={sample.contacts} numbers={sample.contact_numbers} variant="index" />
+'''
+
+[[component]]
+number = "1667"
+name = "MessageReadout"
+doc = "a message read out while driving: who sent it and what it says, and quick replies to send without typing."
+props = [
+  "text: SharedString # The message.",
+  "author: SharedString # Who sent it.",
+  "time: SharedString # When it came.",
+  "variant: MessageReadoutVariant # Outline or primary reply keys.",
+]
+variants = ["Outline # Outline keys.", "Primary # Primary keys."]
+events = ["Reply(u32) reply # A quick reply was pressed.", "Replay # Read again was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  message_bubble().text(props.text).author(props.author).time(props.time).statuses(split(copy::MR_STATUSES)).variant(MessageBubbleVariant::Incoming)
+  button().label(copy::MR_AGAIN).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(MessageReadoutEvent::Replay))
+  button_group().label(copy::MR_REPLIES).items(split(copy::MR_QUICK))
+    .variant(Prop::bind(move || match props.variant.get() { MessageReadoutVariant::Outline => ButtonGroupVariant::Outline, MessageReadoutVariant::Primary => ButtonGroupVariant::Primary }))
+    .on_press(move |i: &u32| cx.emit(MessageReadoutEvent::Reply(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(message_readout().text("Running late").author("Kim").on_reply(move |i: &u32| said.set(format!("reply {i}").into())))'
+checks = ["press text:@^MR_QUICK#1", "shows text:said:reply 1"]
+demo = '''
+<MessageReadout text={sample.message_text} author={sample.message_author} time="08:42" />
+<MessageReadout text={sample.message_text} author={sample.message_author} time="08:42" variant="primary" />
+'''
+
+[[component]]
+number = "1668"
+name = "VoiceCommandOverlay"
+doc = "the voice assistant over the screen: the listening dots, what was heard so far, things to try, and a key to stop."
+props = [
+  "open: bool # Shown while true.",
+  "heard: SharedString # What was heard so far.",
+  "variant: VoiceCommandOverlayVariant # A dim or hatched backdrop.",
+]
+variants = ["Dim # A dim backdrop.", "Hatch # A hatched backdrop."]
+events = ["Stop # Stop was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+overlay().open(props.open).message(copy::VC_LISTENING).detail(props.heard).dismiss(copy::VC_STOP)
+  .variant(Prop::bind(move || match props.variant.get() { VoiceCommandOverlayVariant::Dim => OverlayVariant::Dim, VoiceCommandOverlayVariant::Hatch => OverlayVariant::Hatch }))
+  .on_dismiss(move || cx.emit(VoiceCommandOverlayEvent::Stop))
+  stack().variant(StackVariant::Column)
+    typing_indicator().names(vec![SharedString::from(copy::VC_NAME)]).labels(split(copy::VC_WORDS))
+    list().label(copy::VC_TRY).items(split(copy::VC_IDEAS)).size(Size::Small)
+'''
+probe = 'voice_command_overlay().open(true).heard("Navigate to")'
+checks = ["shows text:/navigate to/i"]
+demo = '''
+const open = signal(false);
+return (<View class="gap-4"><Button label={sample.voice_open} onPress={() => open.set(true)} /> <VoiceCommandOverlay open={open()} heard={sample.voice_heard} onStop={() => open.set(false)} /></View>);
+'''
+
+[[component]]
+number = "1669"
+name = "AmbientLighting"
+doc = "the cabin light: the color from the theme's swatches, the brightness, and a switch to pulse with the music."
+props = [
+  "color: u32 # The swatch chosen.",
+  "level: f64 # The brightness, 0 to 100.",
+  "checked: bool # It pulses with the music.",
+  "variant: AmbientLightingVariant # A grid or strip of swatches.",
+]
+variants = ["Grid # A grid.", "Strip # A strip."]
+events = ["Color(u32) swatch # Another color was chosen.", "Level(f64) percent # The brightness moved.", "Music(bool) on # The music switch changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  color_swatch_picker().label(copy::AL_COLOR).names(split(copy::AL_SWATCHES)).value(props.color)
+    .variant(Prop::bind(move || match props.variant.get() { AmbientLightingVariant::Grid => ColorSwatchPickerVariant::Grid, AmbientLightingVariant::Strip => ColorSwatchPickerVariant::Strip }))
+    .on_change(move |i: &u32| cx.emit(AmbientLightingEvent::Color(*i)))
+  slider().label(copy::AL_LEVEL).format(copy::AL_PERCENT).value(Prop::bind(move || vec![props.level.get()])).range(NumberRange::new(0.0, 100.0, 5.0)).size(Size::Small)
+    .on_change(move |v: &Vec<f64>| cx.emit(AmbientLightingEvent::Level(v.first().copied().unwrap_or(0.0))))
+  switch().label(copy::AL_MUSIC).on(copy::AL_ON).off(copy::AL_OFF).checked(props.checked).on_change(move |v: &bool| cx.emit(AmbientLightingEvent::Music(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(ambient_lighting().level(60.0).on_music(move |v: &bool| said.set(format!("music {v}").into())))'
+checks = ["press label:/@AL_MUSIC/i", "shows text:said:music true"]
+demo = '''
+<AmbientLighting color={2} level={60} checked />
+<AmbientLighting color={5} level={20} variant="strip" />
+'''
+
+[[component]]
+number = "1670"
+name = "WallpaperPicker"
+doc = "the screen's wallpaper: a plate for each, the one in use framed, and which screens it goes on."
+props = [
+  "images: Vec<SharedString> # The wallpapers.",
+  "names: Vec<SharedString> # Each wallpaper's name.",
+  "current: u32 # The one in use.",
+  "target: u32 # Where it goes: 0 home screen, 1 cluster, 2 both.",
+  "variant: WallpaperPickerVariant # Framed or film plates.",
+]
+variants = ["Frame # Framed plates.", "Film # Film plates."]
+events = ["Pick(u32) wallpaper # A wallpaper was pressed.", "Target(u32) target # Where it goes changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let plates = dynamic(move || {
+  let look = match props.variant.get() { WallpaperPickerVariant::Frame => ThumbnailVariant::Frame, WallpaperPickerVariant::Film => ThumbnailVariant::Film };
+  let names = props.names.get();
+  let current = props.current.get();
+  stack().variant(StackVariant::Grid).columns(3).children(props.images.get().into_iter().enumerate().map(move |(i, src)| {
+    let name = names.get(i).cloned().unwrap_or_default();
+    thumbnail().src(src).label(name.clone()).selected(i as u32 == current).announce(SharedString::from(copy::WA_PICK.replace("{name}", &name))).variant(look).on_press(move || cx.emit(WallpaperPickerEvent::Pick(i as u32))).into_element()
+  }).collect::<Vec<_>>())
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::WA_LABEL).variant(HeadingVariant::Section)
+  plates
+  segmented_control().label(copy::WA_TARGET).items(split(copy::WA_TARGETS)).value(props.target).size(Size::Small).on_change(move |i: &u32| cx.emit(WallpaperPickerEvent::Target(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(wallpaper_picker().images(vec!["asset:/gallery/assets/panel.png".into()]).names(vec!["Dune".into()]).on_target(move |i: &u32| said.set(format!("target {i}").into())))'
+checks = ["press text:@^WA_TARGETS#2", "shows text:said:target 2"]
+demo = '''
+<WallpaperPicker images={sample.wallpapers} names={sample.wallpaper_names} current={0} target={0} />
+<WallpaperPicker images={sample.wallpapers} names={sample.wallpaper_names} current={2} target={2} variant="film" />
+'''
+
+[[component]]
+number = "1671"
+name = "AppDrawer"
+doc = "every app on the car in a drawer: a search that filters them, and the apps in order."
+props = [
+  "open: bool # Shown while true.",
+  "apps: Vec<SharedString> # The apps.",
+  "variant: AppDrawerVariant # From the left, right or bottom.",
+]
+variants = ["Left # From the left.", "Right # From the right.", "Bottom # From the bottom."]
+events = ["Launch(u32) app # An app was pressed, by index in the full list.", "Close # The drawer was closed."]
+body = '''
+let query = signal(SharedString::default());
+let shown = move || props.apps.with(|a| a.iter().enumerate().filter(|(_, x)| x.to_lowercase().contains(&query.get().to_lowercase())).map(|(i, _)| i).collect::<Vec<_>>());
+'''
+tree = '''
+drawer().open(props.open).title(copy::AD_TITLE).close(copy::AD_CLOSE).grabber(copy::AD_GRAB)
+  .variant(Prop::bind(move || match props.variant.get() { AppDrawerVariant::Left => DrawerVariant::Left, AppDrawerVariant::Right => DrawerVariant::Right, AppDrawerVariant::Bottom => DrawerVariant::Bottom }))
+  .on_close(move || cx.emit(AppDrawerEvent::Close))
+  stack().variant(StackVariant::Column)
+    search_field().label(copy::AD_SEARCH).value(Prop::bind(move || query.get())).placeholder(copy::AD_PLACEHOLDER).clear(copy::AD_CLEAR).on_change(move |q: &String| query.set(q.clone().into()))
+    list().label(copy::AD_TITLE).empty(copy::AD_EMPTY).variant(ListVariant::Index)
+      .items(Prop::bind(move || shown().into_iter().map(|i| props.apps.with(|a| a[i].clone())).collect::<Vec<_>>()))
+      .on_select(move |i: &u32| { let all = shown(); cx.emit(AppDrawerEvent::Launch(all[*i as usize] as u32)) })
+'''
+probe = 'app_drawer().open(true).apps(vec!["Weather".into(), "Music".into()])'
+checks = ["shows text:/weather/i"]
+demo = '''
+const open = signal(false);
+return (<View class="gap-4"><Button label={sample.drawer_open} onPress={() => open.set(true)} /> <AppDrawer open={open()} apps={sample.apps} onClose={() => open.set(false)} /></View>);
+'''

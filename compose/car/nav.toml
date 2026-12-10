@@ -1,0 +1,517 @@
+# 汽车/车机 · 导航 1634–1652
+
+[[component]]
+number = "1634"
+name = "MapView"
+doc = "the map around the car as a grid of tiles shaded by traffic, keys to zoom out and in, and north up or heading up."
+props = [
+  "rows: Vec<SharedString> # The tile rows, north first.",
+  "columns: Vec<SharedString> # The tile columns, west first.",
+  "traffic: Vec<Vec<f64>> # The traffic in each tile, one list per row.",
+  "orient: u32 # 0 north up, 1 heading up.",
+  "variant: MapViewVariant # Cell or dot tiles.",
+]
+variants = ["Cells # Cell tiles.", "Dots # Dot tiles."]
+events = ["Zoom(u32) step # 0 zoom out, 1 zoom in.", "Orient(u32) orient # The orientation was changed.", "Pick(u32) tile # A tile was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+frame().tag(copy::MV_TAG).variant(FrameVariant::Ruler)
+  stack().variant(StackVariant::Column)
+    heatmap().label(copy::MV_LABEL).rows(props.rows).columns(props.columns).values(props.traffic).legend(split(copy::MV_LEGEND))
+      .variant(Prop::bind(move || match props.variant.get() { MapViewVariant::Cells => HeatmapVariant::Cells, MapViewVariant::Dots => HeatmapVariant::Dots }))
+      .on_select(move |i: &u32| cx.emit(MapViewEvent::Pick(*i)))
+    stack().variant(StackVariant::Row)
+      button_group().label(copy::MV_ZOOM).items(split(copy::MV_STEPS)).size(Size::Small).on_press(move |i: &u32| cx.emit(MapViewEvent::Zoom(*i)))
+      segmented_control().label(copy::MV_ORIENT).items(split(copy::MV_ORIENTS)).value(props.orient).size(Size::Small).on_change(move |i: &u32| cx.emit(MapViewEvent::Orient(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(map_view().rows(vec!["N".into()]).columns(vec!["W".into(), "E".into()]).traffic(vec![vec![0.2, 0.8]]).on_orient(move |i: &u32| said.set(format!("orient {i}").into())))'
+checks = ["press text:@^MV_ORIENTS#1", "shows text:said:orient 1"]
+demo = '''
+<MapView rows={sample.map_rows} columns={sample.map_columns} traffic={sample.map_traffic} orient={0} />
+<MapView rows={sample.map_rows} columns={sample.map_columns} traffic={sample.map_traffic} orient={1} variant="dots" />
+'''
+
+[[component]]
+number = "1635"
+name = "SearchDestination"
+doc = "where to: a search for an address or place, scoped to everywhere, along the route or saved places, with recent searches under it."
+props = [
+  "recent: Vec<SharedString> # Recent searches, newest first.",
+  "variant: SearchDestinationVariant # A docked or inset bar.",
+]
+variants = ["Docked # A docked bar.", "Inset # An inset bar."]
+events = ["Search(u32, String) scope, query # A search was made in a scope."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+search_bar().placeholder(copy::SD_PLACEHOLDER).scopes(split(copy::SD_SCOPES)).scope_label(copy::SD_SCOPE).submit(copy::SD_GO).recent_heading(copy::SD_RECENT).recent(props.recent).clear(copy::SD_CLEAR)
+  .variant(Prop::bind(move || match props.variant.get() { SearchDestinationVariant::Docked => SearchBarVariant::Docked, SearchDestinationVariant::Inset => SearchBarVariant::Inset }))
+  .on_search(move |e: &SearchBarEvent| { let SearchBarEvent::Search(s, q) = e; cx.emit(SearchDestinationEvent::Search(*s, q.clone())) })
+'''
+probe = 'scroll().h(px(1600.0)).child(search_destination().recent(vec!["Station Road".into()]))'
+checks = ["shows text:STATION ROAD"]
+demo = '''
+<SearchDestination recent={sample.recent_searches} />
+<SearchDestination recent={[]} variant="inset" />
+'''
+
+[[component]]
+number = "1636"
+name = "RouteOverview"
+doc = "the route before setting off: time, distance and arrival in a strip, the roads it takes in order, and a key to start."
+props = [
+  "figures: Vec<SharedString> # The time, distance and arrival, as shown.",
+  "roads: Vec<SharedString> # The roads, in order.",
+  "lengths: Vec<SharedString> # The length on each road.",
+  "variant: RouteOverviewVariant # A rail or ledger list of roads.",
+]
+variants = ["Rail # A rail.", "Ledger # A ledger."]
+events = ["Start # Start was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::RO_LABEL).items(split(copy::RO_ITEMS)).values(props.figures).variant(KpiStripVariant::Ink)
+  timeline().label(copy::RO_ROADS).events(props.roads).times(props.lengths).now(copy::RO_FIRST)
+    .variant(Prop::bind(move || match props.variant.get() { RouteOverviewVariant::Rail => TimelineVariant::Rail, RouteOverviewVariant::Ledger => TimelineVariant::Ledger }))
+  button().label(copy::RO_START).variant(ButtonVariant::Primary).on_press(move || cx.emit(RouteOverviewEvent::Start))
+'''
+probe = 'scroll().h(px(1600.0)).child(route_overview().figures(vec!["42 min".into(), "38 km".into(), "14:32".into()]).roads(vec!["A40".into()]).lengths(vec!["12 km".into()]).on_start(move || said.set("start".into())))'
+checks = ["press text:@^RO_START", "shows text:said:start"]
+demo = '''
+<RouteOverview figures={sample.route_figures} roads={sample.route_roads} lengths={sample.route_lengths} />
+<RouteOverview figures={sample.route_figures} roads={sample.route_roads} lengths={sample.route_lengths} variant="ledger" />
+'''
+
+[[component]]
+number = "1637"
+name = "RouteOptions"
+doc = "the routes to choose from as cards, each with its time and length, and what to avoid."
+props = [
+  "times: Vec<SharedString> # Each route's time and length.",
+  "value: u32 # The route chosen.",
+  "avoid: Vec<SharedString> # What is avoided.",
+  "variant: RouteOptionsVariant # Outline or accent chips.",
+]
+variants = ["Outline # Outline chips.", "Accent # Accent chips."]
+events = ["Route(u32) route # Another route was chosen.", "Avoid(Vec<String>) avoid # What to avoid changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  radio_group().label(copy::RP_LABEL).items(split(copy::RP_ROUTES)).hints(props.times).meta(split(copy::RP_TAGS)).value(props.value).variant(RadioGroupVariant::Card)
+    .on_change(move |i: &u32| cx.emit(RouteOptionsEvent::Route(*i)))
+  chip_select().label(copy::RP_AVOID).items(split(copy::RP_AVOIDS)).value(props.avoid).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { RouteOptionsVariant::Outline => ChipSelectVariant::Outline, RouteOptionsVariant::Accent => ChipSelectVariant::Accent }))
+    .on_change(move |v: &Vec<String>| cx.emit(RouteOptionsEvent::Avoid(v.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(route_options().times(vec!["42 min".into()]).on_route(move |i: &u32| said.set(format!("route {i}").into())))'
+checks = ["press text:@^RP_ROUTES#1", "shows text:said:route 1"]
+demo = '''
+<RouteOptions times={sample.route_times} value={0} avoid={[]} />
+<RouteOptions times={sample.route_times} value={2} avoid={sample.route_avoid} variant="accent" />
+'''
+
+[[component]]
+number = "1638"
+name = "TurnInstruction"
+doc = "the next manoeuvre as a card: its arrow, what to do, the street, and the distance to it."
+props = [
+  "turn: u32 # The manoeuvre: 0 straight on, 1 bear right, 2 turn right.",
+  "action: SharedString # What to do.",
+  "street: SharedString # The street.",
+  "distance: SharedString # The distance to it.",
+  "variant: TurnInstructionVariant # An outline, ink or rail card.",
+]
+variants = ["Outline # An outline card.", "Ink # An ink card.", "Rail # A rail card."]
+tree = '''
+card().title(props.action).body(props.street).meta(props.distance)
+  .variant(Prop::bind(move || match props.variant.get() { TurnInstructionVariant::Outline => CardVariant::Outline, TurnInstructionVariant::Ink => CardVariant::Ink, TurnInstructionVariant::Rail => CardVariant::Rail }))
+  icon().glyph(Prop::bind(move || match props.turn.get() { 1 => IconGlyph::ArrowUpRight, 2 => IconGlyph::ArrowRight, _ => IconGlyph::ChevronUp })).label(Some(SharedString::from(copy::TI_ARROW))).size(Size::Large)
+'''
+probe = 'scroll().h(px(1600.0)).child(turn_instruction().turn(2).action("Turn right").street("Mill Lane").distance("300 m"))'
+checks = ["shows text:/mill lane/i"]
+demo = '''
+<TurnInstruction turn={2} action={sample.turn_action} street={sample.turn_street} distance="300 m" />
+<TurnInstruction turn={0} action={sample.turn_ahead} street={sample.turn_street} distance="2 km" variant="ink" />
+'''
+
+[[component]]
+number = "1639"
+name = "LaneGuidance"
+doc = "the lanes at the next junction, the ones to take in ink and the rest in outline, with a line that says which."
+props = [
+  "lanes: Vec<SharedString> # Each lane's arrow word, left first.",
+  "take: Vec<u32> # The lanes to take, by index.",
+  "variant: LaneGuidanceVariant # Large or small marks.",
+]
+variants = ["Large # Large marks.", "Small # Small marks."]
+body = '''
+let marks = dynamic(move || {
+  let size = match props.variant.get() { LaneGuidanceVariant::Large => Size::Large, LaneGuidanceVariant::Small => Size::Small };
+  let take = props.take.get();
+  stack().variant(StackVariant::Row).children(props.lanes.get().into_iter().enumerate().map(move |(i, l)| badge().label(l).variant(if take.contains(&(i as u32)) { BadgeVariant::Ink } else { BadgeVariant::Outline }).size(size).into_element()).collect::<Vec<_>>())
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  silkscreen_label().text(copy::LG_LABEL).variant(SilkscreenLabelVariant::Arrow)
+  marks
+  text().text(Prop::bind(move || SharedString::from(copy::LG_TAKE.replace("{n}", &props.take.with(|t| t.len()).to_string())))).variant(TextVariant::Muted)
+'''
+probe = 'scroll().h(px(1600.0)).child(lane_guidance().lanes(vec!["Left".into(), "Ahead".into(), "Right".into()]).take(vec![1]))'
+checks = ["shows text:AHEAD"]
+demo = '''
+<LaneGuidance lanes={sample.lanes} take={[1, 2]} />
+<LaneGuidance lanes={sample.lanes} take={[3]} variant="small" />
+'''
+
+[[component]]
+number = "1640"
+name = "SpeedLimitSign"
+doc = "the speed limit sign for the road, and a lamp that lights while the car is over it."
+props = [
+  "limit: f64 # The limit.",
+  "speed: f64 # The speed now.",
+  "variant: SpeedLimitSignVariant # Bracket or ruler sign.",
+]
+variants = ["Bracket # A bracket sign.", "Ruler # A ruler sign."]
+tree = '''
+stack().variant(StackVariant::Row)
+  frame().tag(copy::SL_TAG).variant(Prop::bind(move || match props.variant.get() { SpeedLimitSignVariant::Bracket => FrameVariant::Bracket, SpeedLimitSignVariant::Ruler => FrameVariant::Ruler }))
+    heading().text(Prop::bind(move || SharedString::from(format!("{:.0}", props.limit.get())))).variant(HeadingVariant::Display)
+  led_indicator().label(copy::SL_OVER).lit(Prop::bind(move || props.speed.get() > props.limit.get())).on(copy::SL_FAST).off(copy::SL_WITHIN).variant(LedIndicatorVariant::Accent)
+'''
+probe = 'scroll().h(px(1600.0)).child(speed_limit_sign().limit(50.0).speed(56.0))'
+checks = ["shows text:50"]
+demo = '''
+<SpeedLimitSign limit={50} speed={56} />
+<SpeedLimitSign limit={110} speed={98} variant="ruler" />
+'''
+
+[[component]]
+number = "1641"
+name = "TrafficIncidents"
+doc = "the incidents on the route: each road with what happened and the delay it adds."
+props = [
+  "roads: Vec<SharedString> # The road of each incident.",
+  "kinds: Vec<u32> # What happened: 0 jam, 1 crash, 2 roadworks, 3 closure.",
+  "delays: Vec<u32> # The delay each adds, in minutes.",
+  "variant: TrafficIncidentsVariant # Rows or an index.",
+]
+variants = ["Rows # Rows.", "Index # An index."]
+body = '''
+let kinds = copy::TF_KINDS.split(" | ").collect::<Vec<_>>();
+let lines = move || props.kinds.with(|k| props.delays.with(|d| k.iter().zip(d).map(|(k, d)| SharedString::from(copy::TF_LINE.replace("{kind}", kinds[(*k as usize).min(3)]).replace("{n}", &d.to_string()))).collect::<Vec<_>>()));
+'''
+tree = '''
+list().label(copy::TF_LABEL).items(props.roads).descriptions(Prop::bind(lines)).empty(copy::TF_EMPTY)
+  .variant(Prop::bind(move || match props.variant.get() { TrafficIncidentsVariant::Rows => ListVariant::Rows, TrafficIncidentsVariant::Index => ListVariant::Index }))
+'''
+probe = 'scroll().h(px(1600.0)).child(traffic_incidents())'
+checks = ["shows text:@^TF_EMPTY"]
+demo = '''
+<TrafficIncidents roads={sample.incident_roads} kinds={[0, 2]} delays={[8, 4]} />
+<TrafficIncidents roads={[]} kinds={[]} delays={[]} variant="index" />
+'''
+
+[[component]]
+number = "1642"
+name = "EtaPanel"
+doc = "the arrival: the clock time, the minutes left, and a ring of the trip done."
+props = [
+  "arrival: SharedString # The arrival time, as shown.",
+  "minutes: f64 # The minutes left.",
+  "done: f64 # The trip done, 0 to 100.",
+  "variant: EtaPanelVariant # A ticked or segmented ring.",
+]
+variants = ["Ticks # A ticked ring.", "Segments # A segmented ring."]
+tree = '''
+stack().variant(StackVariant::Row)
+  mono_readout().label(copy::EP_ARRIVE).value(props.arrival).places(5).variant(MonoReadoutVariant::Frame)
+  number_display().label(copy::EP_LEFT).value(props.minutes).unit(copy::EP_UNIT)
+  progress_ring().label(copy::EP_DONE).value(props.done).format(copy::EP_PERCENT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { EtaPanelVariant::Ticks => ProgressRingVariant::Ticks, EtaPanelVariant::Segments => ProgressRingVariant::Segments }))
+'''
+probe = 'scroll().h(px(1600.0)).child(eta_panel().arrival("14:32").minutes(18.0).done(60.0))'
+checks = ["shows text:/14:32/"]
+demo = '''
+<EtaPanel arrival="14:32" minutes={18} done={60} />
+<EtaPanel arrival="09:05" minutes={4} done={92} variant="segments" />
+'''
+
+[[component]]
+number = "1643"
+name = "WaypointList"
+doc = "the stops on the way, in order with the arrival at each, and a key to add one."
+props = [
+  "stops: Vec<SharedString> # The stops, in order.",
+  "arrivals: Vec<SharedString> # The arrival at each.",
+  "variant: WaypointListVariant # Rows or an index.",
+]
+variants = ["Rows # Rows.", "Index # An index."]
+events = ["Pick(u32) stop # A stop was picked.", "Add # Add stop was pressed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  list().label(copy::WL_LABEL).items(props.stops).descriptions(props.arrivals).empty(copy::WL_EMPTY)
+    .variant(Prop::bind(move || match props.variant.get() { WaypointListVariant::Rows => ListVariant::Rows, WaypointListVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| cx.emit(WaypointListEvent::Pick(*i)))
+  button().label(copy::WL_ADD).size(Size::Small).on_press(move || cx.emit(WaypointListEvent::Add))
+'''
+probe = 'scroll().h(px(1600.0)).child(waypoint_list().on_add(move || said.set("add".into())))'
+checks = ["press text:@^WL_ADD", "shows text:said:add"]
+demo = '''
+<WaypointList stops={sample.stops} arrivals={sample.stop_times} />
+<WaypointList stops={sample.stops} arrivals={sample.stop_times} variant="index" />
+'''
+
+[[component]]
+number = "1644"
+name = "PoiCategories"
+doc = "what is nearby by kind, a card for each with how many there are."
+props = [
+  "counts: Vec<SharedString> # How many of each kind, as shown.",
+  "variant: PoiCategoriesVariant # A grid or masonry.",
+]
+variants = ["Grid # A grid.", "Masonry # Masonry."]
+events = ["Pick(u32) kind # A kind was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+card_grid().label(copy::PC_LABEL).titles(split(copy::PC_KINDS)).meta(props.counts)
+  .variant(Prop::bind(move || match props.variant.get() { PoiCategoriesVariant::Grid => CardGridVariant::Grid, PoiCategoriesVariant::Masonry => CardGridVariant::Masonry }))
+  .on_select(move |i: &u32| cx.emit(PoiCategoriesEvent::Pick(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(poi_categories().counts(vec!["4 nearby".into()]))'
+checks = ["shows text:/4 nearby/"]
+demo = '''
+<PoiCategories counts={sample.poi_counts} />
+<PoiCategories counts={sample.poi_counts} variant="masonry" />
+'''
+
+[[component]]
+number = "1645"
+name = "ParkingFinder"
+doc = "car parks near the destination in a table of distance, free spaces and price, filtered by kind."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each car park: name, distance, spaces, price.",
+  "counts: Vec<SharedString> # How many car parks of each kind.",
+  "filter: u32 # The kind shown.",
+  "variant: ParkingFinderVariant # An outline, striped or ledger table.",
+]
+variants = ["Outline # Outline.", "Striped # Striped.", "Ledger # Ledger."]
+events = ["Filter(u32) kind # Another kind was chosen.", "Pick(u32) park # A car park was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::PF_LABEL).variant(PanelVariant::Inset)
+  segmented_nav().label(copy::PF_FILTER).items(split(copy::PF_KINDS)).counts(props.counts).current(props.filter).size(Size::Small).on_change(move |i: &u32| cx.emit(ParkingFinderEvent::Filter(*i)))
+  data_table().label(copy::PF_LABEL).columns(split(copy::PF_COLUMNS)).rows(props.rows).empty(copy::PF_EMPTY).sort(copy::PF_SORT)
+    .variant(Prop::bind(move || match props.variant.get() { ParkingFinderVariant::Outline => DataTableVariant::Outline, ParkingFinderVariant::Striped => DataTableVariant::Striped, ParkingFinderVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(ParkingFinderEvent::Pick(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(parking_finder().on_filter(move |i: &u32| said.set(format!("filter {i}").into())))'
+checks = ["press text:@^PF_KINDS#2", "shows text:said:filter 2"]
+demo = '''
+<ParkingFinder rows={sample.parking_rows} counts={sample.parking_counts} filter={0} />
+<ParkingFinder rows={sample.parking_rows} counts={sample.parking_counts} filter={1} variant="ledger" />
+'''
+
+[[component]]
+number = "1646"
+name = "ChargerOnRoute"
+doc = "the chargers along the route on a rail, each with when the car reaches it and its power and free bays."
+props = [
+  "names: Vec<SharedString> # The chargers, in route order.",
+  "reach: Vec<SharedString> # When the car reaches each.",
+  "details: Vec<SharedString> # Each charger's power and free bays.",
+  "next: u32 # The next charger.",
+  "variant: ChargerOnRouteVariant # A rail or ledger.",
+]
+variants = ["Rail # A rail.", "Ledger # A ledger."]
+events = ["Pick(u32) charger # A charger was picked."]
+tree = '''
+panel().title(copy::CO_TITLE).meta(Prop::bind(move || SharedString::from(copy::CO_COUNT.replace("{n}", &props.names.with(|n| n.len()).to_string())))).variant(PanelVariant::Ruled)
+  timeline().label(copy::CO_TITLE).events(props.names).times(props.reach).details(props.details).now(copy::CO_NEXT).current(props.next)
+    .variant(Prop::bind(move || match props.variant.get() { ChargerOnRouteVariant::Rail => TimelineVariant::Rail, ChargerOnRouteVariant::Ledger => TimelineVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(ChargerOnRouteEvent::Pick(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(charger_on_route().names(vec!["Leigh Delamere".into()]).reach(vec!["13:10".into()]))'
+checks = ["shows text:/leigh delamere/i"]
+demo = '''
+<ChargerOnRoute names={sample.charger_names} reach={sample.charger_reach} details={sample.charger_details} next={0} />
+<ChargerOnRoute names={sample.charger_names} reach={sample.charger_reach} details={sample.charger_details} next={1} variant="ledger" />
+'''
+
+[[component]]
+number = "1647"
+name = "RecentDestinations"
+doc = "places driven to lately, each a row that slides to pin, share or delete it."
+props = [
+  "places: Vec<SharedString> # The places, newest first.",
+  "addresses: Vec<SharedString> # Each place's address.",
+  "variant: RecentDestinationsVariant # Solid or plate keys.",
+]
+variants = ["Solid # Solid keys.", "Plates # Plate keys."]
+events = ["Pin(u32) place # A place was pinned.", "Share(u32) place # A place was shared.", "Delete(u32) place # A place was deleted.", "Clear # Clear all was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(copy::RX_LABEL).variant(HeadingVariant::Section)
+    button().label(copy::RX_CLEAR).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(RecentDestinationsEvent::Clear))
+  swipe_actions().label(copy::RX_LABEL).titles(props.places).details(props.addresses).labels(split(copy::RX_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { RecentDestinationsVariant::Solid => SwipeActionsVariant::Solid, RecentDestinationsVariant::Plates => SwipeActionsVariant::Plates }))
+    .on_pin(move |i: &u32| cx.emit(RecentDestinationsEvent::Pin(*i)))
+    .on_export(move |i: &u32| cx.emit(RecentDestinationsEvent::Share(*i)))
+    .on_delete(move |i: &u32| cx.emit(RecentDestinationsEvent::Delete(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(recent_destinations().places(vec!["Riverside Gym".into()]).addresses(vec!["4 Quay St".into()]))'
+checks = ["shows text:/riverside gym/i"]
+demo = '''
+<RecentDestinations places={sample.recent_places} addresses={sample.recent_addresses} />
+<RecentDestinations places={sample.recent_places} addresses={sample.recent_addresses} variant="plates" />
+'''
+
+[[component]]
+number = "1648"
+name = "HomeWorkShortcuts"
+doc = "two cards to set off home or to work, each with the time it takes now."
+props = [
+  "times: Vec<SharedString> # The time home, then to work.",
+  "variant: HomeWorkShortcutsVariant # Outline or rail cards.",
+]
+variants = ["Outline # Outline cards.", "Rail # Rail cards."]
+events = ["Go(u32) place # 0 home, 1 work."]
+body = '''
+let look = move || match props.variant.get() { HomeWorkShortcutsVariant::Outline => CardVariant::Outline, HomeWorkShortcutsVariant::Rail => CardVariant::Rail };
+let time = move |i: usize| move || props.times.with(|t| t.get(i).cloned().unwrap_or_default());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  card().title(copy::HW_HOME).meta(Prop::bind(time(0))).action(copy::HW_GO).variant(Prop::bind(look)).on_action(move || cx.emit(HomeWorkShortcutsEvent::Go(0)))
+  card().title(copy::HW_WORK).meta(Prop::bind(time(1))).action(copy::HW_GO).variant(Prop::bind(look)).on_action(move || cx.emit(HomeWorkShortcutsEvent::Go(1)))
+'''
+probe = 'scroll().h(px(1600.0)).child(home_work_shortcuts().times(vec!["18 min".into(), "32 min".into()]))'
+checks = ["shows text:/32 min/"]
+demo = '''
+<HomeWorkShortcuts times={sample.commute_times} />
+<HomeWorkShortcuts times={sample.commute_times} variant="rail" />
+'''
+
+[[component]]
+number = "1649"
+name = "RerouteBanner"
+doc = "a banner when a faster route turns up, with the minutes it saves, a key to take it and a close key."
+props = [
+  "minutes: u32 # The minutes the new route saves.",
+  "variant: RerouteBannerVariant # An info or warning banner.",
+]
+variants = ["Info # Info.", "Warning # Warning."]
+events = ["Take # Take it was pressed.", "Dismiss # The banner was closed."]
+tree = '''
+banner().message(Prop::bind(move || SharedString::from(copy::RB_MESSAGE.replace("{n}", &props.minutes.get().to_string())))).action(copy::RB_TAKE).dismiss(copy::RB_DISMISS)
+  .variant(Prop::bind(move || match props.variant.get() { RerouteBannerVariant::Info => BannerVariant::Info, RerouteBannerVariant::Warning => BannerVariant::Warning }))
+  .on_action(move || cx.emit(RerouteBannerEvent::Take)).on_dismiss(move || cx.emit(RerouteBannerEvent::Dismiss))
+'''
+probe = 'scroll().h(px(1600.0)).child(reroute_banner().minutes(6).on_take(move || said.set("take".into())))'
+checks = ["press text:@^RB_TAKE", "shows text:said:take"]
+demo = '''
+<RerouteBanner minutes={6} />
+<RerouteBanner minutes={14} variant="warning" />
+'''
+
+[[component]]
+number = "1650"
+name = "MapLayerToggle"
+doc = "which layers show on the map, a chip for each that latches."
+props = [
+  "value: Vec<SharedString> # The layers shown.",
+  "variant: MapLayerToggleVariant # Outline or accent chips.",
+]
+variants = ["Outline # Outline chips.", "Accent # Accent chips."]
+events = ["Change(Vec<String>) layers # The layers shown changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+chip_select().label(copy::ML_LABEL).items(split(copy::ML_LAYERS)).value(props.value)
+  .variant(Prop::bind(move || match props.variant.get() { MapLayerToggleVariant::Outline => ChipSelectVariant::Outline, MapLayerToggleVariant::Accent => ChipSelectVariant::Accent }))
+  .on_change(move |v: &Vec<String>| cx.emit(MapLayerToggleEvent::Change(v.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(map_layer_toggle().on_change(move |v: &Vec<String>| said.set(format!("layers {}", v.len()).into())))'
+checks = ["press text:@^ML_LAYERS#0", "shows text:said:layers 1"]
+demo = '''
+<MapLayerToggle value={sample.map_layers} />
+<MapLayerToggle value={[]} variant="accent" />
+'''
+
+[[component]]
+number = "1651"
+name = "ArrivalCard"
+doc = "you have arrived: the place, the address and walk from where the car stopped, and a key to find parking."
+props = [
+  "place: SharedString # The place.",
+  "details: Vec<SharedString> # The address, the walk and the arrival time.",
+  "variant: ArrivalCardVariant # Rows or cells.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+events = ["Park # Find parking was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+card().title(props.place).meta(copy::AR_ARRIVED).action(copy::AR_PARK).variant(CardVariant::Rail).on_action(move || cx.emit(ArrivalCardEvent::Park))
+  description_list().title(copy::AR_DETAILS).terms(split(copy::AR_TERMS)).details(props.details)
+    .variant(Prop::bind(move || match props.variant.get() { ArrivalCardVariant::Rows => DescriptionListVariant::Rows, ArrivalCardVariant::Cells => DescriptionListVariant::Cells }))
+'''
+probe = 'scroll().h(px(1600.0)).child(arrival_card().place("Harbour Market").on_park(move || said.set("park".into())))'
+checks = ["press text:@^AR_PARK", "shows text:said:park"]
+demo = '''
+<ArrivalCard place={sample.arrival_place} details={sample.arrival_details} />
+<ArrivalCard place={sample.arrival_place} details={sample.arrival_details} variant="cells" />
+'''
+
+[[component]]
+number = "1652"
+name = "OfflineMaps"
+doc = "map regions kept on the car, each with its size, how much has downloaded, and a key to download or update."
+props = [
+  "regions: Vec<SharedString> # The regions.",
+  "sizes: Vec<SharedString> # Each region's size.",
+  "done: Vec<f64> # Each region downloaded, 0 to 100.",
+  "variant: OfflineMapsVariant # Fill or cell bars.",
+]
+variants = ["Fill # Fill bars.", "Cells # Cell bars."]
+events = ["Download(u32) region # Download or update was pressed."]
+body = '''
+let rows = dynamic(move || {
+  let look = match props.variant.get() { OfflineMapsVariant::Fill => ProgressBarVariant::Fill, OfflineMapsVariant::Cells => ProgressBarVariant::Cells };
+  let sizes = props.sizes.get();
+  stack().variant(StackVariant::Column).children(props.regions.get().into_iter().zip(props.done.get()).enumerate().map(move |(i, (r, d))| {
+    stack().variant(StackVariant::Column)
+      .child(progress_bar().label(r).value(d).format(sizes.get(i).cloned().unwrap_or_default()).variant(look).size(Size::Small))
+      .child(button().label(if d >= 100.0 { copy::OM_UPDATE } else { copy::OM_DOWNLOAD }).size(Size::Small).variant(ButtonVariant::Quiet).on_press(move || cx.emit(OfflineMapsEvent::Download(i as u32))))
+      .into_element()
+  }).collect::<Vec<_>>())
+});
+'''
+tree = '''
+panel().title(copy::OM_TITLE).variant(PanelVariant::Ruled)
+  rows
+'''
+probe = 'scroll().h(px(1600.0)).child(offline_maps().regions(vec!["Wales".into()]).sizes(vec!["420 MB".into()]).done(vec![40.0]).on_download(move |i: &u32| said.set(format!("download {i}").into())))'
+checks = ["press text:@^OM_DOWNLOAD", "shows text:said:download 0"]
+demo = '''
+<OfflineMaps regions={sample.map_regions} sizes={sample.map_sizes} done={[100, 40, 0]} />
+<OfflineMaps regions={sample.map_regions} sizes={sample.map_sizes} done={[100, 40, 0]} variant="cells" />
+'''

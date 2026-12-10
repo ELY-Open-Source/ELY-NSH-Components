@@ -8,6 +8,7 @@
     "crates/ely-audio",
     "crates/ely-video",
     "crates/ely-home",
+    "crates/ely-car",
     "crates/ely-banking",
     "crates/ely-commerce",
     "crates/ely-devtools",

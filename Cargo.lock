@@ -940,6 +940,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ely-car"
+version = "0.1.0"
+dependencies = [
+ "ely-base",
+ "nsh-core",
+]
+
+[[package]]
 name = "ely-commerce"
 version = "0.1.0"
 dependencies = [
@@ -1020,6 +1028,7 @@ dependencies = [
  "ely-audio",
  "ely-banking",
  "ely-base",
+ "ely-car",
  "ely-commerce",
  "ely-devtools",
  "ely-education",

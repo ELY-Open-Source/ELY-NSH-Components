@@ -1,0 +1,537 @@
+# 汽车/车机 · 仪表盘 1615–1633
+
+[[component]]
+number = "1615"
+name = "Speedometer"
+doc = "the road speed on a dial that sweeps to each reading, with the same speed in digits under it."
+props = [
+  "speed: f64 # The speed.",
+  "max: f64 # The top of the dial.",
+  "variant: SpeedometerVariant # An arc or meter dial.",
+]
+variants = ["Arc # An arc dial.", "Meter # A meter dial."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  gauge_chart().label(copy::SP_LABEL).value(props.speed).max(props.max).unit(copy::SP_UNIT).marks(split(copy::SP_MARKS)).size(Size::Large)
+    .variant(Prop::bind(move || match props.variant.get() { SpeedometerVariant::Arc => GaugeChartVariant::Arc, SpeedometerVariant::Meter => GaugeChartVariant::Meter }))
+  segment_display().label(copy::SP_DIGITAL).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.speed.get())))).unit(copy::SP_UNIT).places(3).variant(SegmentDisplayVariant::Lcd)
+'''
+probe = 'scroll().h(px(1600.0)).child(speedometer().speed(88.0).max(200.0))'
+checks = ["shows label:/@SP_DIGITAL/i"]
+demo = '''
+<Speedometer speed={88} max={200} />
+<Speedometer speed={42} max={160} variant="meter" />
+'''
+
+[[component]]
+number = "1616"
+name = "Tachometer"
+doc = "the engine speed on a needle gauge in thousands, with shift lamps that fill toward the redline."
+props = [
+  "rpm: f32 # The engine speed in rpm.",
+  "redline: f32 # The redline in rpm.",
+  "variant: TachometerVariant # A panel or ink gauge.",
+]
+variants = ["Panel # A panel gauge.", "Ink # An ink gauge."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  analog_gauge().label(copy::TC_LABEL).value(Prop::bind(move || props.rpm.get() / 1000.0)).min(0.0).max(Prop::bind(move || (props.redline.get() / 1000.0).ceil() + 1.0)).labels(split(copy::TC_WORDS)).size(Size::Large)
+    .variant(Prop::bind(move || match props.variant.get() { TachometerVariant::Panel => AnalogGaugeVariant::Panel, TachometerVariant::Ink => AnalogGaugeVariant::Ink }))
+  led_bar().label(copy::TC_SHIFT).value(Prop::bind(move || (props.rpm.get() / props.redline.get().max(1.0)).min(1.0))).readout(copy::TC_PERCENT).segments(10).variant(LedBarVariant::Block)
+'''
+probe = 'scroll().h(px(1600.0)).child(tachometer().rpm(3200.0).redline(6500.0))'
+checks = ["shows label:/@TC_SHIFT/i"]
+demo = '''
+<Tachometer rpm={3200} redline={6500} />
+<Tachometer rpm={6100} redline={6500} variant="ink" />
+'''
+
+[[component]]
+number = "1617"
+name = "GearIndicator"
+doc = "the gear selector's position as a column of lit legends, and the gear held in drive."
+props = [
+  "gear: u32 # The position: 0 park, 1 reverse, 2 neutral, 3 drive.",
+  "step: u32 # The gear held in drive, 1 up.",
+  "variant: GearIndicatorVariant # Bone or ink legends.",
+]
+variants = ["Bone # Bone legends.", "Ink # Ink legends."]
+events = ["Change(u32) gear # The position was stepped."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  mode_selector().label(copy::GI_LABEL).modes(split(copy::GI_GEARS)).value(props.gear).labels(split(copy::GI_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { GearIndicatorVariant::Bone => ModeSelectorVariant::Bone, GearIndicatorVariant::Ink => ModeSelectorVariant::Ink }))
+    .on_change(move |i: &u32| cx.emit(GearIndicatorEvent::Change(*i)))
+  number_display().label(copy::GI_STEP).value(Prop::bind(move || props.step.get() as f64)).size(Size::Large)
+'''
+probe = 'scroll().h(px(1600.0)).child(gear_indicator().gear(3).step(4))'
+checks = ["shows label:/@GI_LABEL/i"]
+demo = '''
+<GearIndicator gear={3} step={4} />
+<GearIndicator gear={0} step={1} variant="ink" />
+'''
+
+[[component]]
+number = "1618"
+name = "RangeDisplay"
+doc = "how far the car goes on what is left, in big digits over a bar of the charge."
+props = [
+  "range: f64 # The range left.",
+  "charge: f64 # The charge or fuel left, 0 to 100.",
+  "variant: RangeDisplayVariant # A fill or cell bar.",
+]
+variants = ["Fill # A fill bar.", "Cells # A cell bar."]
+tree = '''
+stack().variant(StackVariant::Column)
+  mono_readout().label(copy::RD_LABEL).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.range.get())))).unit(copy::RD_UNIT).places(4).variant(MonoReadoutVariant::Lcd).size(Size::Large)
+  progress_bar().label(copy::RD_CHARGE).value(props.charge).format(copy::RD_PERCENT)
+    .variant(Prop::bind(move || match props.variant.get() { RangeDisplayVariant::Fill => ProgressBarVariant::Fill, RangeDisplayVariant::Cells => ProgressBarVariant::Cells }))
+'''
+probe = 'scroll().h(px(1600.0)).child(range_display().range(342.0).charge(68.0))'
+checks = ["shows text:/342/"]
+demo = '''
+<RangeDisplay range={342} charge={68} />
+<RangeDisplay range={48} charge={12} variant="cells" />
+'''
+
+[[component]]
+number = "1619"
+name = "FuelGauge"
+doc = "the fuel on a needle gauge from empty to full, a reserve lamp that lights low, and the range left."
+props = [
+  "fuel: f32 # The fuel left, 0 to 1.",
+  "range: f64 # The range left.",
+  "variant: FuelGaugeVariant # A panel or ink gauge.",
+]
+variants = ["Panel # A panel gauge.", "Ink # An ink gauge."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  analog_gauge().label(copy::FG_LABEL).value(props.fuel).min(0.0).max(1.0).labels(split(copy::FG_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { FuelGaugeVariant::Panel => AnalogGaugeVariant::Panel, FuelGaugeVariant::Ink => AnalogGaugeVariant::Ink }))
+  stack().variant(StackVariant::Row)
+    led_indicator().label(copy::FG_RESERVE).lit(Prop::bind(move || props.fuel.get() < 0.15)).on(copy::FG_LIT).off(copy::FG_DARK).variant(LedIndicatorVariant::Accent)
+    text().text(Prop::bind(move || SharedString::from(copy::FG_RANGE.replace("{km}", &format!("{:.0}", props.range.get()))))).variant(TextVariant::Muted)
+'''
+probe = 'scroll().h(px(1600.0)).child(fuel_gauge().fuel(0.1).range(64.0))'
+checks = ["shows label:/@FG_RESERVE/i"]
+demo = '''
+<FuelGauge fuel={0.62} range={480} />
+<FuelGauge fuel={0.1} range={64} variant="ink" />
+'''
+
+[[component]]
+number = "1620"
+name = "TirePressure"
+doc = "the four tyres from above, each with its pressure, and a line that names the low ones."
+props = [
+  "pressures: Vec<f64> # The pressures: front left, front right, rear left, rear right.",
+  "low: f64 # The pressure below which a tyre is low.",
+  "variant: TirePressureVariant # LCD or framed readouts.",
+]
+variants = ["Lcd # LCD readouts.", "Frame # Framed readouts."]
+body = '''
+let cells = dynamic(move || {
+  let look = match props.variant.get() { TirePressureVariant::Lcd => MonoReadoutVariant::Lcd, TirePressureVariant::Frame => MonoReadoutVariant::Frame };
+  stack().variant(StackVariant::Grid).columns(2).children(props.pressures.get().into_iter().zip(copy::TP_WHEELS.split(" | ")).map(move |(p, w)| mono_readout().label(w).value(SharedString::from(format!("{p:.1}"))).unit(copy::TP_UNIT).places(4).variant(look).size(Size::Small).into_element()).collect::<Vec<_>>())
+});
+let note = move || {
+  let low = props.pressures.with(|p| p.iter().zip(copy::TP_WHEELS.split(" | ")).filter(|(x, _)| **x < props.low.get()).map(|(_, w)| w).collect::<Vec<_>>());
+  SharedString::from(if low.is_empty() { copy::TP_OK.to_string() } else { copy::TP_LOW.replace("{wheels}", &low.join(", ")) })
+};
+'''
+tree = '''
+panel().title(copy::TP_TITLE).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Column)
+    cells
+    text().text(Prop::bind(note)).variant(TextVariant::Muted)
+'''
+probe = 'scroll().h(px(1600.0)).child(tire_pressure().pressures(vec![2.4, 2.4, 1.8, 2.5]).low(2.0))'
+checks = ["shows text:/1.8/"]
+demo = '''
+<TirePressure pressures={[2.4, 2.4, 2.3, 2.5]} low={2.0} />
+<TirePressure pressures={[2.4, 2.4, 1.8, 2.5]} low={2.0} variant="frame" />
+'''
+
+[[component]]
+number = "1621"
+name = "TelltaleBar"
+doc = "the warning lamps across the cluster foot, the lit ones bright, with a count of the warnings on."
+props = [
+  "lit: Vec<u32> # The lamps lit, by index.",
+  "variant: TelltaleBarVariant # Signal or accent lamps.",
+]
+variants = ["Signal # Signal lamps.", "Accent # Accent lamps."]
+body = '''
+let lamps = dynamic(move || {
+  let look = match props.variant.get() { TelltaleBarVariant::Signal => LedIndicatorVariant::Signal, TelltaleBarVariant::Accent => LedIndicatorVariant::Accent };
+  let on = props.lit.get();
+  stack().variant(StackVariant::Row).children(copy::TT_LAMPS.split(" | ").enumerate().map(move |(i, n)| led_indicator().label(n).lit(on.contains(&(i as u32))).on(copy::TT_ON).off(copy::TT_OFF).variant(look).size(Size::Small).into_element()).collect::<Vec<_>>())
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  lamps
+  text().text(Prop::bind(move || SharedString::from(copy::TT_COUNT.replace("{n}", &props.lit.with(|l| l.len()).to_string())))).variant(TextVariant::Muted)
+'''
+probe = 'scroll().h(px(1600.0)).child(telltale_bar().lit(vec![0, 3]))'
+checks = ["shows label:/@TT_LAMPS#0/i"]
+demo = '''
+<TelltaleBar lit={[0, 3]} />
+<TelltaleBar lit={[]} variant="accent" />
+'''
+
+[[component]]
+number = "1622"
+name = "AdasStatus"
+doc = "each driver assist with a lamp for off, standby or active, and its name."
+props = [
+  "states: Vec<u32> # Each assist's state: 0 off, 1 standby, 2 active.",
+  "variant: AdasStatusVariant # Ruled or inset panel.",
+]
+variants = ["Ruled # A ruled panel.", "Inset # An inset panel."]
+body = '''
+let words = copy::AS_STATES.split(" | ").collect::<Vec<_>>();
+let rows = dynamic(move || {
+  stack().variant(StackVariant::Column).children(copy::AS_ASSISTS.split(" | ").zip(props.states.get()).map(|(n, s)| {
+    let dot = match s { 2 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, _ => StatusDotVariant::Offline };
+    stack().variant(StackVariant::Row).child(text().text(n)).child(status_dot().label(words[(s as usize).min(2)]).variant(dot).size(Size::Small)).into_element()
+  }).collect::<Vec<_>>())
+});
+'''
+tree = '''
+panel().title(copy::AS_TITLE).variant(Prop::bind(move || match props.variant.get() { AdasStatusVariant::Ruled => PanelVariant::Ruled, AdasStatusVariant::Inset => PanelVariant::Inset }))
+  rows
+'''
+probe = 'scroll().h(px(1600.0)).child(adas_status().states(vec![2, 1, 0]))'
+checks = ["shows text:@^AS_STATES#2"]
+demo = '''
+<AdasStatus states={[2, 2, 1, 0]} />
+<AdasStatus states={[0, 1, 0, 0]} variant="inset" />
+'''
+
+[[component]]
+number = "1623"
+name = "LaneKeepVisual"
+doc = "lane keeping: a lamp for each lane line seen, the car's drift from the lane centre as a trace, and what the assist is doing."
+props = [
+  "lanes: u32 # The lines seen: 0 none, 1 left, 2 right, 3 both.",
+  "drift: Vec<f64> # The drift from the lane centre, oldest first.",
+  "variant: LaneKeepVisualVariant # A line or bar trace.",
+]
+variants = ["Line # A line trace.", "Bars # A bar trace."]
+tree = '''
+frame().tag(copy::LK_TAG).variant(FrameVariant::Bracket)
+  stack().variant(StackVariant::Column)
+    stack().variant(StackVariant::Row)
+      led_indicator().label(copy::LK_LEFT).lit(Prop::bind(move || props.lanes.get() & 1 == 1)).on(copy::LK_SEEN).off(copy::LK_LOST).variant(LedIndicatorVariant::Signal)
+      sparkline().label(copy::LK_DRIFT).values(props.drift).unit(copy::LK_UNIT)
+        .variant(Prop::bind(move || match props.variant.get() { LaneKeepVisualVariant::Line => SparklineVariant::Line, LaneKeepVisualVariant::Bars => SparklineVariant::Bars }))
+      led_indicator().label(copy::LK_RIGHT).lit(Prop::bind(move || props.lanes.get() & 2 == 2)).on(copy::LK_SEEN).off(copy::LK_LOST).variant(LedIndicatorVariant::Signal)
+    text().text(Prop::bind(move || SharedString::from(if props.lanes.get() == 3 { copy::LK_HOLDING } else { copy::LK_WAITING }))).variant(TextVariant::Muted)
+'''
+probe = 'scroll().h(px(1600.0)).child(lane_keep_visual().lanes(3).drift(vec![0.1, -0.2, 0.0]))'
+checks = ["shows text:@LK_HOLDING"]
+demo = '''
+<LaneKeepVisual lanes={3} drift={sample.lane_drift} />
+<LaneKeepVisual lanes={1} drift={sample.lane_drift} variant="bars" />
+'''
+
+[[component]]
+number = "1624"
+name = "CruiseControl"
+doc = "cruise control: a power key, the set speed to step, and the gap to the car ahead."
+props = [
+  "running: bool # Cruise is on.",
+  "speed: f64 # The set speed.",
+  "gap: u32 # The gap, 0 nearest.",
+  "variant: CruiseControlVariant # Outline or solid gap keys.",
+]
+variants = ["Outline # Outline keys.", "Solid # Solid keys."]
+events = ["Run(bool) on # Cruise was switched.", "Set(f64) speed # The set speed was stepped.", "Gap(u32) gap # Another gap was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  power_toggle().label(copy::CR_LABEL).on(copy::CR_ON).off(copy::CR_OFF).checked(props.running).on_change(move |v: &bool| cx.emit(CruiseControlEvent::Run(*v)))
+  number_field().label(copy::CR_SET).value(props.speed).range(NumberRange::new(30.0, 180.0, 5.0)).units(split(copy::CR_UNIT)).variant(NumberFieldVariant::Stepper)
+    .on_change(move |v: &f64| cx.emit(CruiseControlEvent::Set(*v)))
+  segmented_control().label(copy::CR_GAP).items(split(copy::CR_GAPS)).value(props.gap).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { CruiseControlVariant::Outline => SegmentedControlVariant::Outline, CruiseControlVariant::Solid => SegmentedControlVariant::Solid }))
+    .on_change(move |i: &u32| cx.emit(CruiseControlEvent::Gap(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(cruise_control().speed(110.0).on_gap(move |i: &u32| said.set(format!("gap {i}").into())))'
+checks = ["press text:@^CR_GAPS#2", "shows text:said:gap 2"]
+demo = '''
+<CruiseControl running speed={110} gap={1} />
+<CruiseControl speed={80} gap={2} variant="solid" />
+'''
+
+[[component]]
+number = "1625"
+name = "TripComputer"
+doc = "the trip computer on a two-line LCD: distance and time, then average speed and use, a page at a time, and a key to reset the trip."
+props = [
+  "distance: f64 # The distance this trip.",
+  "minutes: u32 # The time this trip, in minutes.",
+  "speed: f64 # The average speed.",
+  "usage: f64 # The average use per 100 km.",
+  "variant: TripComputerVariant # A backlit or reflective LCD.",
+]
+variants = ["Backlit # A backlit LCD.", "Reflective # A reflective LCD."]
+events = ["Reset # Reset was pressed."]
+body = '''
+let lines = move || vec![
+  SharedString::from(copy::TR_DIST.replace("{km}", &format!("{:.1}", props.distance.get()))),
+  SharedString::from(copy::TR_TIME.replace("{h}", &(props.minutes.get() / 60).to_string()).replace("{m}", &format!("{:02}", props.minutes.get() % 60))),
+  SharedString::from(copy::TR_SPEED.replace("{v}", &format!("{:.0}", props.speed.get()))),
+  SharedString::from(copy::TR_USE.replace("{u}", &format!("{:.1}", props.usage.get()))),
+];
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  lcd_readout().label(copy::TR_LABEL).lines(Prop::bind(lines)).labels(vec![SharedString::from(copy::TR_BACKLIGHT)])
+    .variant(Prop::bind(move || match props.variant.get() { TripComputerVariant::Backlit => LcdReadoutVariant::Backlit, TripComputerVariant::Reflective => LcdReadoutVariant::Reflective }))
+  button().label(copy::TR_RESET).size(Size::Small).on_press(move || cx.emit(TripComputerEvent::Reset))
+'''
+probe = 'scroll().h(px(1600.0)).child(trip_computer().distance(42.5).minutes(65).on_reset(move || said.set("reset".into())))'
+checks = ["press text:@^TR_RESET", "shows text:said:reset"]
+demo = '''
+<TripComputer distance={42.5} minutes={65} speed={39} usage={16.2} />
+<TripComputer distance={312} minutes={214} speed={87} usage={6.4} variant="reflective" />
+'''
+
+[[component]]
+number = "1626"
+name = "OdometerTrip"
+doc = "the odometer total, and trip A or B on rolling wheels with a reset."
+props = [
+  "total: f64 # The total distance.",
+  "trips: Vec<i32> # Trip A and trip B.",
+  "trip: u32 # The trip shown: 0 A, 1 B.",
+  "variant: OdometerTripVariant # Drum or ink wheels.",
+]
+variants = ["Drum # Drum wheels.", "Ink # Ink wheels."]
+events = ["Trip(u32) trip # Another trip was chosen.", "Reset(u32) trip # The trip was reset."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let shown = signal(props.trip.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  number_display().label(copy::OD_TOTAL).value(props.total).unit(copy::OD_UNIT)
+  segmented_control().label(copy::OD_TRIP).items(split(copy::OD_TRIPS)).value(Prop::bind(move || shown.get())).size(Size::Small)
+    .on_change(move |i: &u32| { shown.set(*i); cx.emit(OdometerTripEvent::Trip(*i)) })
+  tape_counter().label(copy::OD_TRIP).value(Prop::bind(move || props.trips.with(|t| t.get(shown.get() as usize).copied().unwrap_or(0)))).labels(split(copy::OD_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { OdometerTripVariant::Drum => TapeCounterVariant::Drum, OdometerTripVariant::Ink => TapeCounterVariant::Ink }))
+    .on_reset(move || cx.emit(OdometerTripEvent::Reset(shown.get())))
+'''
+probe = 'scroll().h(px(1600.0)).child(odometer_trip().total(48213.0).trips(vec![128, 2041]).on_trip(move |i: &u32| said.set(format!("trip {i}").into())))'
+checks = ["press text:@^OD_TRIPS#1", "shows text:said:trip 1"]
+demo = '''
+<OdometerTrip total={48213} trips={[128, 2041]} trip={0} />
+<OdometerTrip total={1290} trips={[12, 640]} trip={1} variant="ink" />
+'''
+
+[[component]]
+number = "1627"
+name = "OutsideTemp"
+doc = "the air outside the car, with an ice lamp that lights near freezing."
+props = [
+  "celsius: f64 # The air temperature in °C.",
+  "variant: OutsideTempVariant # An LCD or framed readout.",
+]
+variants = ["Lcd # An LCD readout.", "Frame # A framed readout."]
+tree = '''
+stack().variant(StackVariant::Row)
+  mono_readout().label(copy::OT_LABEL).value(Prop::bind(move || SharedString::from(format!("{:.1}", props.celsius.get())))).unit(copy::OT_UNIT).places(5)
+    .variant(Prop::bind(move || match props.variant.get() { OutsideTempVariant::Lcd => MonoReadoutVariant::Lcd, OutsideTempVariant::Frame => MonoReadoutVariant::Frame }))
+  led_indicator().label(copy::OT_ICE).lit(Prop::bind(move || props.celsius.get() <= 3.0)).on(copy::OT_RISK).off(copy::OT_CLEAR).variant(LedIndicatorVariant::Accent)
+'''
+probe = 'scroll().h(px(1600.0)).child(outside_temp().celsius(2.5))'
+checks = ["shows label:/@OT_ICE/i"]
+demo = '''
+<OutsideTemp celsius={2.5} />
+<OutsideTemp celsius={21} variant="frame" />
+'''
+
+[[component]]
+number = "1628"
+name = "DriveModeIndicator"
+doc = "the drive mode in use, its name scrolling across a dot matrix."
+props = [
+  "mode: u32 # The mode in use.",
+  "variant: DriveModeIndicatorVariant # Ink or paper dots.",
+]
+variants = ["Ink # Ink dots.", "Paper # Paper dots."]
+tree = '''
+stack().variant(StackVariant::Row)
+  silkscreen_label().text(copy::DM_LABEL).variant(SilkscreenLabelVariant::Boxed)
+  dot_matrix_display().label(copy::DM_LABEL).messages(copy::DM_MODES.split(" | ").map(|m| SharedString::from(m.to_uppercase())).collect::<Vec<_>>()).value(props.mode)
+    .variant(Prop::bind(move || match props.variant.get() { DriveModeIndicatorVariant::Ink => DotMatrixDisplayVariant::Ink, DriveModeIndicatorVariant::Paper => DotMatrixDisplayVariant::Paper }))
+'''
+probe = 'scroll().h(px(1600.0)).child(drive_mode_indicator().mode(1))'
+checks = ["shows label:/@DM_LABEL/i"]
+demo = '''
+<DriveModeIndicator mode={1} />
+<DriveModeIndicator mode={2} variant="paper" />
+'''
+
+[[component]]
+number = "1629"
+name = "HudProjection"
+doc = "what the windscreen shows: the speed, the limit, and the next turn with its distance."
+props = [
+  "speed: f64 # The speed.",
+  "limit: SharedString # The speed limit.",
+  "turn: SharedString # The next turn.",
+  "distance: SharedString # The distance to it.",
+  "variant: HudProjectionVariant # Bracket or ruler frame.",
+]
+variants = ["Bracket # A bracket frame.", "Ruler # A ruler frame."]
+tree = '''
+frame().tag(copy::HU_TAG).variant(Prop::bind(move || match props.variant.get() { HudProjectionVariant::Bracket => FrameVariant::Bracket, HudProjectionVariant::Ruler => FrameVariant::Ruler }))
+  stack().variant(StackVariant::Row)
+    number_display().label(copy::HU_SPEED).value(props.speed).unit(copy::HU_UNIT).size(Size::Large)
+    badge().label(props.limit).announce(Prop::bind(move || SharedString::from(copy::HU_LIMIT.replace("{limit}", &props.limit.get())))).variant(BadgeVariant::Outline).size(Size::Large)
+    stack().variant(StackVariant::Column)
+      icon().glyph(IconGlyph::ArrowUpRight).label(Some(SharedString::from(copy::HU_NEXT)))
+      text().text(props.turn)
+      text().text(props.distance).variant(TextVariant::Muted)
+'''
+probe = 'scroll().h(px(1600.0)).child(hud_projection().speed(72.0).limit("80").turn("Exit 12").distance("400 m"))'
+checks = ["shows text:/exit 12/i"]
+demo = '''
+<HudProjection speed={72} limit="80" turn={sample.hud_turn} distance="400 m" />
+<HudProjection speed={118} limit="120" turn={sample.hud_turn} distance="2.1 km" variant="ruler" />
+'''
+
+[[component]]
+number = "1630"
+name = "TurnByTurnCluster"
+doc = "the next turn in the cluster: the arrow, the distance in big type, the street, and a bar that empties as the turn nears."
+props = [
+  "street: SharedString # The street to turn into.",
+  "metres: f64 # The distance to the turn.",
+  "from: f64 # The distance when this turn was announced.",
+  "variant: TurnByTurnClusterVariant # A fill or scan bar.",
+]
+variants = ["Fill # A fill bar.", "Scan # A scan bar."]
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    icon().glyph(IconGlyph::ArrowRight).label(Some(SharedString::from(copy::TB_TURN))).size(Size::Large)
+    heading().text(Prop::bind(move || SharedString::from(copy::TB_IN.replace("{m}", &format!("{:.0}", props.metres.get()))))).variant(HeadingVariant::Title)
+  text().text(props.street)
+  progress_bar().label(copy::TB_LEFT).value(Prop::bind(move || (props.metres.get() / props.from.get().max(1.0) * 100.0).min(100.0))).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { TurnByTurnClusterVariant::Fill => ProgressBarVariant::Fill, TurnByTurnClusterVariant::Scan => ProgressBarVariant::Scan }))
+'''
+probe = 'scroll().h(px(1600.0)).child(turn_by_turn_cluster().street("Mill Lane").metres(250.0).from(800.0))'
+checks = ["shows text:/mill lane/i"]
+demo = '''
+<TurnByTurnCluster street={sample.turn_street} metres={250} from={800} />
+<TurnByTurnCluster street={sample.turn_street} metres={60} from={800} variant="scan" />
+'''
+
+[[component]]
+number = "1631"
+name = "WarningPopup"
+doc = "a vehicle warning that must be answered: what is wrong, what to do, and keys to acknowledge or be reminded later."
+props = [
+  "open: bool # Shown while true.",
+  "title: SharedString # The warning.",
+  "body: SharedString # What to do.",
+  "variant: WarningPopupVariant # A confirm or danger dialog.",
+]
+variants = ["Confirm # A confirm dialog.", "Danger # A danger dialog."]
+events = ["Acknowledge # The warning was acknowledged.", "Later # Remind later was pressed."]
+tree = '''
+alert_dialog().open(props.open).title(props.title).body(props.body).confirm(copy::WP_OK).cancel(copy::WP_LATER)
+  .variant(Prop::bind(move || match props.variant.get() { WarningPopupVariant::Confirm => AlertDialogVariant::Confirm, WarningPopupVariant::Danger => AlertDialogVariant::Danger }))
+  .on_confirm(move || cx.emit(WarningPopupEvent::Acknowledge)).on_cancel(move || cx.emit(WarningPopupEvent::Later))
+'''
+probe = 'warning_popup().open(true).title("Low oil pressure").body("Stop safely").on_acknowledge(move || said.set("ack".into()))'
+checks = ["press text:@^WP_OK", "shows text:said:ack"]
+demo = '''
+const open = signal(false);
+return (<View class="gap-4"><Button label={sample.warning_open} onPress={() => open.set(true)} /> <WarningPopup open={open()} title={sample.warning_title} body={sample.warning_body} variant="danger" onAcknowledge={() => open.set(false)} onLater={() => open.set(false)} /></View>);
+'''
+
+[[component]]
+number = "1632"
+name = "DoorOpenDiagram"
+doc = "the car from above, a lamp at the bonnet, each door and the boot that lights while it is open, and a count of the open ones."
+props = [
+  "open: Vec<u32> # The open ones: 0 bonnet, 1 front left, 2 front right, 3 rear left, 4 rear right, 5 boot.",
+  "variant: DoorOpenDiagramVariant # Accent or signal lamps.",
+]
+variants = ["Accent # Accent lamps.", "Signal # Signal lamps."]
+body = '''
+let names = copy::DO_PARTS.split(" | ").collect::<Vec<_>>();
+let lamp = move |i: u32| led_indicator().label(names[i as usize]).lit(Prop::bind(move || props.open.with(|o| o.contains(&i)))).on(copy::DO_OPEN).off(copy::DO_SHUT)
+  .variant(Prop::bind(move || match props.variant.get() { DoorOpenDiagramVariant::Accent => LedIndicatorVariant::Accent, DoorOpenDiagramVariant::Signal => LedIndicatorVariant::Signal }));
+'''
+tree = '''
+frame().tag(copy::DO_TAG).variant(FrameVariant::Ruler)
+  stack().variant(StackVariant::Column)
+    lamp(0)
+    stack().variant(StackVariant::Row)
+      lamp(1)
+      lamp(2)
+    stack().variant(StackVariant::Row)
+      lamp(3)
+      lamp(4)
+    lamp(5)
+    text().text(Prop::bind(move || SharedString::from(copy::DO_COUNT.replace("{n}", &props.open.with(|o| o.len()).to_string())))).variant(TextVariant::Muted)
+'''
+probe = 'scroll().h(px(1600.0)).child(door_open_diagram().open(vec![2, 5]))'
+checks = ["shows label:/@DO_PARTS#5/i"]
+demo = '''
+<DoorOpenDiagram open={[2, 5]} />
+<DoorOpenDiagram open={[]} variant="signal" />
+'''
+
+[[component]]
+number = "1633"
+name = "EnergyConsumption"
+doc = "the energy used per 100 km over the last stretch: its average, best and worst in a strip over the trace."
+props = [
+  "values: Vec<f64> # The use per 100 km over the stretch, oldest first.",
+  "ticks: Vec<SharedString> # The distance under each value.",
+  "variant: EnergyConsumptionVariant # A line or area trace.",
+]
+variants = ["Line # A line.", "Area # An area."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let figures = move || props.values.with(|v| {
+  let avg = v.iter().sum::<f64>() / v.len().max(1) as f64;
+  let low = v.iter().cloned().fold(f64::INFINITY, f64::min);
+  let high = v.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
+  [avg, low, high].iter().map(|x| SharedString::from(copy::EC_VALUE.replace("{u}", &format!("{:.1}", if x.is_finite() { *x } else { 0.0 })))).collect::<Vec<_>>()
+});
+'''
+tree = '''
+panel().title(copy::EC_TITLE).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Column)
+    kpi_strip().label(copy::EC_LABEL).items(split(copy::EC_ITEMS)).values(Prop::bind(figures)).variant(KpiStripVariant::Strip)
+    line_chart().label(copy::EC_LABEL).series(vec![SharedString::from(copy::EC_SERIES)]).values(Prop::bind(move || vec![props.values.get()])).ticks(props.ticks).unit(copy::EC_UNIT)
+      .variant(Prop::bind(move || match props.variant.get() { EnergyConsumptionVariant::Line => LineChartVariant::Line, EnergyConsumptionVariant::Area => LineChartVariant::Area }))
+'''
+probe = 'scroll().h(px(1600.0)).child(energy_consumption().values(vec![15.0, 18.0]).ticks(vec!["0".into(), "5".into()]))'
+checks = ["shows text:@^EC_ITEMS#0"]
+demo = '''
+<EnergyConsumption values={sample.use_values} ticks={sample.use_ticks} />
+<EnergyConsumption values={sample.use_values} ticks={sample.use_ticks} variant="area" />
+'''

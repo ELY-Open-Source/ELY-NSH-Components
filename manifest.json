@@ -25789,10 +25789,14 @@
   "name": "Speedometer",
   "zh": "速度表",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/speedometer.rs",
+  "dependencies": [
+   "0098",
+   "0228",
+   "0317"
+  ],
+  "demo": "gallery/demos/Speedometer.tsx",
+  "test": "crates/ely-ui/tests/ui/speedometer.rs",
   "aliasOf": null
  },
  {
@@ -25800,10 +25804,14 @@
   "name": "Tachometer",
   "zh": "转速表",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/tachometer.rs",
+  "dependencies": [
+   "0098",
+   "0322",
+   "0324"
+  ],
+  "demo": "gallery/demos/Tachometer.tsx",
+  "test": "crates/ely-ui/tests/ui/tachometer.rs",
   "aliasOf": null
  },
  {
@@ -25811,10 +25819,14 @@
   "name": "GearIndicator",
   "zh": "挡位指示",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/gear_indicator.rs",
+  "dependencies": [
+   "0070",
+   "0098",
+   "0360"
+  ],
+  "demo": "gallery/demos/GearIndicator.tsx",
+  "test": "crates/ely-ui/tests/ui/gear_indicator.rs",
   "aliasOf": null
  },
  {
@@ -25822,10 +25834,14 @@
   "name": "RangeDisplay",
   "zh": "续航显示",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/range_display.rs",
+  "dependencies": [
+   "0072",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/RangeDisplay.tsx",
+  "test": "crates/ely-ui/tests/ui/range_display.rs",
   "aliasOf": null
  },
  {
@@ -25833,10 +25849,15 @@
   "name": "FuelGauge",
   "zh": "油量表",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/fuel_gauge.rs",
+  "dependencies": [
+   "0059",
+   "0085",
+   "0098",
+   "0324"
+  ],
+  "demo": "gallery/demos/FuelGauge.tsx",
+  "test": "crates/ely-ui/tests/ui/fuel_gauge.rs",
   "aliasOf": null
  },
  {
@@ -25844,10 +25865,15 @@
   "name": "TirePressure",
   "zh": "胎压显示",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/tire_pressure.rs",
+  "dependencies": [
+   "0059",
+   "0072",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/TirePressure.tsx",
+  "test": "crates/ely-ui/tests/ui/tire_pressure.rs",
   "aliasOf": null
  },
  {
@@ -25855,10 +25881,14 @@
   "name": "TelltaleBar",
   "zh": "故障指示灯栏",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/telltale_bar.rs",
+  "dependencies": [
+   "0059",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/TelltaleBar.tsx",
+  "test": "crates/ely-ui/tests/ui/telltale_bar.rs",
   "aliasOf": null
  },
  {
@@ -25866,10 +25896,15 @@
   "name": "AdasStatus",
   "zh": "辅助驾驶状态",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/adas_status.rs",
+  "dependencies": [
+   "0059",
+   "0075",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/AdasStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/adas_status.rs",
   "aliasOf": null
  },
  {
@@ -25877,10 +25912,16 @@
   "name": "LaneKeepVisual",
   "zh": "车道保持示意",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/lane_keep_visual.rs",
+  "dependencies": [
+   "0059",
+   "0085",
+   "0098",
+   "0110",
+   "0221"
+  ],
+  "demo": "gallery/demos/LaneKeepVisual.tsx",
+  "test": "crates/ely-ui/tests/ui/lane_keep_visual.rs",
   "aliasOf": null
  },
  {
@@ -25888,10 +25929,15 @@
   "name": "CruiseControl",
   "zh": "巡航显示",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/cruise_control.rs",
+  "dependencies": [
+   "0033",
+   "0048",
+   "0049",
+   "0098"
+  ],
+  "demo": "gallery/demos/CruiseControl.tsx",
+  "test": "crates/ely-ui/tests/ui/cruise_control.rs",
   "aliasOf": null
  },
  {
@@ -25899,10 +25945,14 @@
   "name": "TripComputer",
   "zh": "行车电脑",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/trip_computer.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0319"
+  ],
+  "demo": "gallery/demos/TripComputer.tsx",
+  "test": "crates/ely-ui/tests/ui/trip_computer.rs",
   "aliasOf": null
  },
  {
@@ -25910,10 +25960,15 @@
   "name": "OdometerTrip",
   "zh": "里程表",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/odometer_trip.rs",
+  "dependencies": [
+   "0033",
+   "0070",
+   "0098",
+   "0325"
+  ],
+  "demo": "gallery/demos/OdometerTrip.tsx",
+  "test": "crates/ely-ui/tests/ui/odometer_trip.rs",
   "aliasOf": null
  },
  {
@@ -25921,10 +25976,14 @@
   "name": "OutsideTemp",
   "zh": "车外温度",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/outside_temp.rs",
+  "dependencies": [
+   "0072",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/OutsideTemp.tsx",
+  "test": "crates/ely-ui/tests/ui/outside_temp.rs",
   "aliasOf": null
  },
  {
@@ -25932,10 +25991,14 @@
   "name": "DriveModeIndicator",
   "zh": "驾驶模式",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/drive_mode_indicator.rs",
+  "dependencies": [
+   "0098",
+   "0318",
+   "0358"
+  ],
+  "demo": "gallery/demos/DriveModeIndicator.tsx",
+  "test": "crates/ely-ui/tests/ui/drive_mode_indicator.rs",
   "aliasOf": null
  },
  {
@@ -25943,10 +26006,17 @@
   "name": "HudProjection",
   "zh": "抬头显示",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/hud_projection.rs",
+  "dependencies": [
+   "0059",
+   "0070",
+   "0073",
+   "0090",
+   "0098",
+   "0110"
+  ],
+  "demo": "gallery/demos/HudProjection.tsx",
+  "test": "crates/ely-ui/tests/ui/hud_projection.rs",
   "aliasOf": null
  },
  {
@@ -25954,10 +26024,16 @@
   "name": "TurnByTurnCluster",
   "zh": "仪表导航提示",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/turn_by_turn_cluster.rs",
+  "dependencies": [
+   "0059",
+   "0060",
+   "0077",
+   "0090",
+   "0098"
+  ],
+  "demo": "gallery/demos/TurnByTurnCluster.tsx",
+  "test": "crates/ely-ui/tests/ui/turn_by_turn_cluster.rs",
   "aliasOf": null
  },
  {
@@ -25965,10 +26041,12 @@
   "name": "WarningPopup",
   "zh": "警告弹窗",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/warning_popup.rs",
+  "dependencies": [
+   "0182"
+  ],
+  "demo": "gallery/demos/WarningPopup.tsx",
+  "test": "crates/ely-ui/tests/ui/warning_popup.rs",
   "aliasOf": null
  },
  {
@@ -25976,10 +26054,15 @@
   "name": "DoorOpenDiagram",
   "zh": "车门状态图",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/door_open_diagram.rs",
+  "dependencies": [
+   "0059",
+   "0085",
+   "0098",
+   "0110"
+  ],
+  "demo": "gallery/demos/DoorOpenDiagram.tsx",
+  "test": "crates/ely-ui/tests/ui/door_open_diagram.rs",
   "aliasOf": null
  },
  {
@@ -25987,10 +26070,15 @@
   "name": "EnergyConsumption",
   "zh": "能耗显示",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/energy_consumption.rs",
+  "dependencies": [
+   "0098",
+   "0108",
+   "0157",
+   "0211"
+  ],
+  "demo": "gallery/demos/EnergyConsumption.tsx",
+  "test": "crates/ely-ui/tests/ui/energy_consumption.rs",
   "aliasOf": null
  },
  {
@@ -25998,10 +26086,16 @@
   "name": "MapView",
   "zh": "地图视图",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/map_view.rs",
+  "dependencies": [
+   "0004",
+   "0033",
+   "0098",
+   "0110",
+   "0219"
+  ],
+  "demo": "gallery/demos/MapView.tsx",
+  "test": "crates/ely-ui/tests/ui/map_view.rs",
   "aliasOf": null
  },
  {
@@ -26009,10 +26103,12 @@
   "name": "SearchDestination",
   "zh": "目的地搜索",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/search_destination.rs",
+  "dependencies": [
+   "0131"
+  ],
+  "demo": "gallery/demos/SearchDestination.tsx",
+  "test": "crates/ely-ui/tests/ui/search_destination.rs",
   "aliasOf": null
  },
  {
@@ -26020,10 +26116,15 @@
   "name": "RouteOverview",
   "zh": "路线总览",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/route_overview.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0151",
+   "0157"
+  ],
+  "demo": "gallery/demos/RouteOverview.tsx",
+  "test": "crates/ely-ui/tests/ui/route_overview.rs",
   "aliasOf": null
  },
  {
@@ -26031,10 +26132,14 @@
   "name": "RouteOptions",
   "zh": "路线选项",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/route_options.rs",
+  "dependencies": [
+   "0031",
+   "0034",
+   "0098"
+  ],
+  "demo": "gallery/demos/RouteOptions.tsx",
+  "test": "crates/ely-ui/tests/ui/route_options.rs",
   "aliasOf": null
  },
  {
@@ -26042,10 +26147,13 @@
   "name": "TurnInstruction",
   "zh": "转向提示",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/turn_instruction.rs",
+  "dependencies": [
+   "0090",
+   "0109"
+  ],
+  "demo": "gallery/demos/TurnInstruction.tsx",
+  "test": "crates/ely-ui/tests/ui/turn_instruction.rs",
   "aliasOf": null
  },
  {
@@ -26053,10 +26161,15 @@
   "name": "LaneGuidance",
   "zh": "车道指引",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/lane_guidance.rs",
+  "dependencies": [
+   "0059",
+   "0073",
+   "0098",
+   "0358"
+  ],
+  "demo": "gallery/demos/LaneGuidance.tsx",
+  "test": "crates/ely-ui/tests/ui/lane_guidance.rs",
   "aliasOf": null
  },
  {
@@ -26064,10 +26177,15 @@
   "name": "SpeedLimitSign",
   "zh": "限速标志",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/speed_limit_sign.rs",
+  "dependencies": [
+   "0060",
+   "0085",
+   "0098",
+   "0110"
+  ],
+  "demo": "gallery/demos/SpeedLimitSign.tsx",
+  "test": "crates/ely-ui/tests/ui/speed_limit_sign.rs",
   "aliasOf": null
  },
  {
@@ -26075,10 +26193,12 @@
   "name": "TrafficIncidents",
   "zh": "路况事件",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/traffic_incidents.rs",
+  "dependencies": [
+   "0146"
+  ],
+  "demo": "gallery/demos/TrafficIncidents.tsx",
+  "test": "crates/ely-ui/tests/ui/traffic_incidents.rs",
   "aliasOf": null
  },
  {
@@ -26086,10 +26206,15 @@
   "name": "EtaPanel",
   "zh": "到达时间面板",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/eta_panel.rs",
+  "dependencies": [
+   "0070",
+   "0072",
+   "0078",
+   "0098"
+  ],
+  "demo": "gallery/demos/EtaPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/eta_panel.rs",
   "aliasOf": null
  },
  {
@@ -26097,10 +26222,14 @@
   "name": "WaypointList",
   "zh": "途经点列表",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/waypoint_list.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/WaypointList.tsx",
+  "test": "crates/ely-ui/tests/ui/waypoint_list.rs",
   "aliasOf": null
  },
  {
@@ -26108,10 +26237,12 @@
   "name": "PoiCategories",
   "zh": "周边类别",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/poi_categories.rs",
+  "dependencies": [
+   "0154"
+  ],
+  "demo": "gallery/demos/PoiCategories.tsx",
+  "test": "crates/ely-ui/tests/ui/poi_categories.rs",
   "aliasOf": null
  },
  {
@@ -26119,10 +26250,14 @@
   "name": "ParkingFinder",
   "zh": "找停车位",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/parking_finder.rs",
+  "dependencies": [
+   "0108",
+   "0141",
+   "0176"
+  ],
+  "demo": "gallery/demos/ParkingFinder.tsx",
+  "test": "crates/ely-ui/tests/ui/parking_finder.rs",
   "aliasOf": null
  },
  {
@@ -26130,10 +26265,13 @@
   "name": "ChargerOnRoute",
   "zh": "沿途充电",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/charger_on_route.rs",
+  "dependencies": [
+   "0108",
+   "0151"
+  ],
+  "demo": "gallery/demos/ChargerOnRoute.tsx",
+  "test": "crates/ely-ui/tests/ui/charger_on_route.rs",
   "aliasOf": null
  },
  {
@@ -26141,10 +26279,15 @@
   "name": "RecentDestinations",
   "zh": "最近目的地",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/recent_destinations.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0098",
+   "0294"
+  ],
+  "demo": "gallery/demos/RecentDestinations.tsx",
+  "test": "crates/ely-ui/tests/ui/recent_destinations.rs",
   "aliasOf": null
  },
  {
@@ -26152,10 +26295,13 @@
   "name": "HomeWorkShortcuts",
   "zh": "回家上班快捷",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/home_work_shortcuts.rs",
+  "dependencies": [
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/HomeWorkShortcuts.tsx",
+  "test": "crates/ely-ui/tests/ui/home_work_shortcuts.rs",
   "aliasOf": null
  },
  {
@@ -26163,10 +26309,12 @@
   "name": "RerouteBanner",
   "zh": "重新规划提示",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/reroute_banner.rs",
+  "dependencies": [
+   "0192"
+  ],
+  "demo": "gallery/demos/RerouteBanner.tsx",
+  "test": "crates/ely-ui/tests/ui/reroute_banner.rs",
   "aliasOf": null
  },
  {
@@ -26174,10 +26322,12 @@
   "name": "MapLayerToggle",
   "zh": "图层切换",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/map_layer_toggle.rs",
+  "dependencies": [
+   "0034"
+  ],
+  "demo": "gallery/demos/MapLayerToggle.tsx",
+  "test": "crates/ely-ui/tests/ui/map_layer_toggle.rs",
   "aliasOf": null
  },
  {
@@ -26185,10 +26335,13 @@
   "name": "ArrivalCard",
   "zh": "到达卡",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/arrival_card.rs",
+  "dependencies": [
+   "0109",
+   "0148"
+  ],
+  "demo": "gallery/demos/ArrivalCard.tsx",
+  "test": "crates/ely-ui/tests/ui/arrival_card.rs",
   "aliasOf": null
  },
  {
@@ -26196,10 +26349,15 @@
   "name": "OfflineMaps",
   "zh": "离线地图",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/offline_maps.rs",
+  "dependencies": [
+   "0001",
+   "0077",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/OfflineMaps.tsx",
+  "test": "crates/ely-ui/tests/ui/offline_maps.rs",
   "aliasOf": null
  },
  {
@@ -26207,10 +26365,12 @@
   "name": "MediaSourceSwitch",
   "zh": "音源切换",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/media_source_switch.rs",
+  "dependencies": [
+   "0179"
+  ],
+  "demo": "gallery/demos/MediaSourceSwitch.tsx",
+  "test": "crates/ely-ui/tests/ui/media_source_switch.rs",
   "aliasOf": null
  },
  {
@@ -26218,10 +26378,15 @@
   "name": "RadioTuner",
   "zh": "收音机",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/radio_tuner.rs",
+  "dependencies": [
+   "0004",
+   "0098",
+   "0301",
+   "0317"
+  ],
+  "demo": "gallery/demos/RadioTuner.tsx",
+  "test": "crates/ely-ui/tests/ui/radio_tuner.rs",
   "aliasOf": null
  },
  {
@@ -26229,10 +26394,12 @@
   "name": "PresetStations",
   "zh": "预设电台",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/preset_stations.rs",
+  "dependencies": [
+   "0314"
+  ],
+  "demo": "gallery/demos/PresetStations.tsx",
+  "test": "crates/ely-ui/tests/ui/preset_stations.rs",
   "aliasOf": null
  },
  {
@@ -26240,10 +26407,15 @@
   "name": "PhoneProjection",
   "zh": "手机投屏入口",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/phone_projection.rs",
+  "dependencies": [
+   "0010",
+   "0031",
+   "0075",
+   "0108"
+  ],
+  "demo": "gallery/demos/PhoneProjection.tsx",
+  "test": "crates/ely-ui/tests/ui/phone_projection.rs",
   "aliasOf": null
  },
  {
@@ -26251,10 +26423,14 @@
   "name": "PodcastPlayer",
   "zh": "播客播放",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/podcast_player.rs",
+  "dependencies": [
+   "0098",
+   "0231",
+   "0240"
+  ],
+  "demo": "gallery/demos/PodcastPlayer.tsx",
+  "test": "crates/ely-ui/tests/ui/podcast_player.rs",
   "aliasOf": null
  },
  {
@@ -26262,10 +26438,13 @@
   "name": "AudioSettings",
   "zh": "音效设置",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/audio_settings.rs",
+  "dependencies": [
+   "0098",
+   "0307"
+  ],
+  "demo": "gallery/demos/AudioSettings.tsx",
+  "test": "crates/ely-ui/tests/ui/audio_settings.rs",
   "aliasOf": null
  },
  {
@@ -26273,10 +26452,14 @@
   "name": "SeatAudioZone",
   "zh": "分区音频",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/seat_audio_zone.rs",
+  "dependencies": [
+   "0003",
+   "0098",
+   "0239"
+  ],
+  "demo": "gallery/demos/SeatAudioZone.tsx",
+  "test": "crates/ely-ui/tests/ui/seat_audio_zone.rs",
   "aliasOf": null
  },
  {
@@ -26284,10 +26467,14 @@
   "name": "PassengerScreen",
   "zh": "副驾屏",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/passenger_screen.rs",
+  "dependencies": [
+   "0043",
+   "0096",
+   "0098"
+  ],
+  "demo": "gallery/demos/PassengerScreen.tsx",
+  "test": "crates/ely-ui/tests/ui/passenger_screen.rs",
   "aliasOf": null
  },
  {
@@ -26295,10 +26482,15 @@
   "name": "RearEntertainment",
   "zh": "后排娱乐",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/rear_entertainment.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0235",
+   "0239"
+  ],
+  "demo": "gallery/demos/RearEntertainment.tsx",
+  "test": "crates/ely-ui/tests/ui/rear_entertainment.rs",
   "aliasOf": null
  },
  {
@@ -26306,10 +26498,15 @@
   "name": "GameLauncher",
   "zh": "游戏启动",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/game_launcher.rs",
+  "dependencies": [
+   "0060",
+   "0075",
+   "0098",
+   "0154"
+  ],
+  "demo": "gallery/demos/GameLauncher.tsx",
+  "test": "crates/ely-ui/tests/ui/game_launcher.rs",
   "aliasOf": null
  },
  {
@@ -26317,10 +26514,14 @@
   "name": "VideoAppGrid",
   "zh": "视频应用宫格",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/video_app_grid.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0196"
+  ],
+  "demo": "gallery/demos/VideoAppGrid.tsx",
+  "test": "crates/ely-ui/tests/ui/video_app_grid.rs",
   "aliasOf": null
  },
  {
@@ -26328,10 +26529,15 @@
   "name": "KaraokeMode",
   "zh": "K 歌模式",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/karaoke_mode.rs",
+  "dependencies": [
+   "0098",
+   "0241",
+   "0301",
+   "0321"
+  ],
+  "demo": "gallery/demos/KaraokeMode.tsx",
+  "test": "crates/ely-ui/tests/ui/karaoke_mode.rs",
   "aliasOf": null
  },
  {
@@ -26339,10 +26545,17 @@
   "name": "CallScreen",
   "zh": "通话界面",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/call_screen.rs",
+  "dependencies": [
+   "0059",
+   "0060",
+   "0072",
+   "0088",
+   "0098",
+   "0280"
+  ],
+  "demo": "gallery/demos/CallScreen.tsx",
+  "test": "crates/ely-ui/tests/ui/call_screen.rs",
   "aliasOf": null
  },
  {
@@ -26350,10 +26563,14 @@
   "name": "ContactsList",
   "zh": "联系人",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/contacts_list.rs",
+  "dependencies": [
+   "0016",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/ContactsList.tsx",
+  "test": "crates/ely-ui/tests/ui/contacts_list.rs",
   "aliasOf": null
  },
  {
@@ -26361,10 +26578,15 @@
   "name": "MessageReadout",
   "zh": "消息播报",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/message_readout.rs",
+  "dependencies": [
+   "0001",
+   "0004",
+   "0098",
+   "0270"
+  ],
+  "demo": "gallery/demos/MessageReadout.tsx",
+  "test": "crates/ely-ui/tests/ui/message_readout.rs",
   "aliasOf": null
  },
  {
@@ -26372,10 +26594,15 @@
   "name": "VoiceCommandOverlay",
   "zh": "语音指令浮层",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/voice_command_overlay.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0198",
+   "0273"
+  ],
+  "demo": "gallery/demos/VoiceCommandOverlay.tsx",
+  "test": "crates/ely-ui/tests/ui/voice_command_overlay.rs",
   "aliasOf": null
  },
  {
@@ -26383,10 +26610,15 @@
   "name": "AmbientLighting",
   "zh": "氛围灯",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/ambient_lighting.rs",
+  "dependencies": [
+   "0039",
+   "0043",
+   "0051",
+   "0098"
+  ],
+  "demo": "gallery/demos/AmbientLighting.tsx",
+  "test": "crates/ely-ui/tests/ui/ambient_lighting.rs",
   "aliasOf": null
  },
  {
@@ -26394,10 +26626,15 @@
   "name": "WallpaperPicker",
   "zh": "壁纸选择",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/wallpaper_picker.rs",
+  "dependencies": [
+   "0033",
+   "0060",
+   "0093",
+   "0098"
+  ],
+  "demo": "gallery/demos/WallpaperPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/wallpaper_picker.rs",
   "aliasOf": null
  },
  {
@@ -26405,10 +26642,15 @@
   "name": "AppDrawer",
   "zh": "应用抽屉",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/app_drawer.rs",
+  "dependencies": [
+   "0016",
+   "0098",
+   "0146",
+   "0183"
+  ],
+  "demo": "gallery/demos/AppDrawer.tsx",
+  "test": "crates/ely-ui/tests/ui/app_drawer.rs",
   "aliasOf": null
  },
  {
@@ -26416,10 +26658,15 @@
   "name": "ClimateControl",
   "zh": "空调控制",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/climate_control.rs",
+  "dependencies": [
+   "0033",
+   "0049",
+   "0098",
+   "0303"
+  ],
+  "demo": "gallery/demos/ClimateControl.tsx",
+  "test": "crates/ely-ui/tests/ui/climate_control.rs",
   "aliasOf": null
  },
  {
@@ -26427,10 +26674,12 @@
   "name": "SeatHeatVent",
   "zh": "座椅加热通风",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/seat_heat_vent.rs",
+  "dependencies": [
+   "0311"
+  ],
+  "demo": "gallery/demos/SeatHeatVent.tsx",
+  "test": "crates/ely-ui/tests/ui/seat_heat_vent.rs",
   "aliasOf": null
  },
  {
@@ -26438,10 +26687,14 @@
   "name": "SeatPosition",
   "zh": "座椅调节",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/seat_position.rs",
+  "dependencies": [
+   "0004",
+   "0098",
+   "0301"
+  ],
+  "demo": "gallery/demos/SeatPosition.tsx",
+  "test": "crates/ely-ui/tests/ui/seat_position.rs",
   "aliasOf": null
  },
  {
@@ -26449,10 +26702,15 @@
   "name": "SteeringHeat",
   "zh": "方向盘加热",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/steering_heat.rs",
+  "dependencies": [
+   "0033",
+   "0047",
+   "0098",
+   "0322"
+  ],
+  "demo": "gallery/demos/SteeringHeat.tsx",
+  "test": "crates/ely-ui/tests/ui/steering_heat.rs",
   "aliasOf": null
  },
  {
@@ -26460,10 +26718,14 @@
   "name": "DefrostButtons",
   "zh": "除雾按钮",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/defrost_buttons.rs",
+  "dependencies": [
+   "0046",
+   "0059",
+   "0098"
+  ],
+  "demo": "gallery/demos/DefrostButtons.tsx",
+  "test": "crates/ely-ui/tests/ui/defrost_buttons.rs",
   "aliasOf": null
  },
  {
@@ -26471,10 +26733,14 @@
   "name": "CarWindowControls",
   "zh": "车窗控制",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/car_window_controls.rs",
+  "dependencies": [
+   "0004",
+   "0051",
+   "0098"
+  ],
+  "demo": "gallery/demos/CarWindowControls.tsx",
+  "test": "crates/ely-ui/tests/ui/car_window_controls.rs",
   "aliasOf": null
  },
  {
@@ -26482,10 +26748,14 @@
   "name": "SunroofControl",
   "zh": "天窗控制",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/sunroof_control.rs",
+  "dependencies": [
+   "0033",
+   "0051",
+   "0108"
+  ],
+  "demo": "gallery/demos/SunroofControl.tsx",
+  "test": "crates/ely-ui/tests/ui/sunroof_control.rs",
   "aliasOf": null
  },
  {
@@ -26493,10 +26763,14 @@
   "name": "MirrorAdjust",
   "zh": "后视镜调节",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/mirror_adjust.rs",
+  "dependencies": [
+   "0033",
+   "0043",
+   "0098"
+  ],
+  "demo": "gallery/demos/MirrorAdjust.tsx",
+  "test": "crates/ely-ui/tests/ui/mirror_adjust.rs",
   "aliasOf": null
  },
  {
@@ -26504,10 +26778,14 @@
   "name": "TrunkFrunk",
   "zh": "前后备箱",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/trunk_frunk.rs",
+  "dependencies": [
+   "0009",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/TrunkFrunk.tsx",
+  "test": "crates/ely-ui/tests/ui/trunk_frunk.rs",
   "aliasOf": null
  },
  {
@@ -26515,10 +26793,14 @@
   "name": "LightingSettings",
   "zh": "灯光设置",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/lighting_settings.rs",
+  "dependencies": [
+   "0042",
+   "0098",
+   "0303"
+  ],
+  "demo": "gallery/demos/LightingSettings.tsx",
+  "test": "crates/ely-ui/tests/ui/lighting_settings.rs",
   "aliasOf": null
  },
  {
@@ -26526,10 +26808,15 @@
   "name": "WiperSettings",
   "zh": "雨刮设置",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/wiper_settings.rs",
+  "dependencies": [
+   "0001",
+   "0051",
+   "0098",
+   "0303"
+  ],
+  "demo": "gallery/demos/WiperSettings.tsx",
+  "test": "crates/ely-ui/tests/ui/wiper_settings.rs",
   "aliasOf": null
  },
  {
@@ -26537,10 +26824,14 @@
   "name": "DriveModeSelector",
   "zh": "驾驶模式选择",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/drive_mode_selector.rs",
+  "dependencies": [
+   "0031",
+   "0098",
+   "0220"
+  ],
+  "demo": "gallery/demos/DriveModeSelector.tsx",
+  "test": "crates/ely-ui/tests/ui/drive_mode_selector.rs",
   "aliasOf": null
  },
  {
@@ -26548,10 +26839,15 @@
   "name": "SuspensionHeight",
   "zh": "悬架高度",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/suspension_height.rs",
+  "dependencies": [
+   "0043",
+   "0051",
+   "0072",
+   "0098"
+  ],
+  "demo": "gallery/demos/SuspensionHeight.tsx",
+  "test": "crates/ely-ui/tests/ui/suspension_height.rs",
   "aliasOf": null
  },
  {
@@ -26559,10 +26855,15 @@
   "name": "RegenLevel",
   "zh": "动能回收档位",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/regen_level.rs",
+  "dependencies": [
+   "0041",
+   "0098",
+   "0303",
+   "0322"
+  ],
+  "demo": "gallery/demos/RegenLevel.tsx",
+  "test": "crates/ely-ui/tests/ui/regen_level.rs",
   "aliasOf": null
  },
  {
@@ -26570,10 +26871,15 @@
   "name": "ChildLock",
   "zh": "儿童锁",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/child_lock.rs",
+  "dependencies": [
+   "0043",
+   "0047",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/ChildLock.tsx",
+  "test": "crates/ely-ui/tests/ui/child_lock.rs",
   "aliasOf": null
  },
  {
@@ -26581,10 +26887,15 @@
   "name": "ValetMode",
   "zh": "代客模式",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/valet_mode.rs",
+  "dependencies": [
+   "0020",
+   "0073",
+   "0098",
+   "0196"
+  ],
+  "demo": "gallery/demos/ValetMode.tsx",
+  "test": "crates/ely-ui/tests/ui/valet_mode.rs",
   "aliasOf": null
  },
  {
@@ -26592,10 +26903,15 @@
   "name": "SentryMode",
   "zh": "哨兵模式",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/sentry_mode.rs",
+  "dependencies": [
+   "0048",
+   "0085",
+   "0098",
+   "0151"
+  ],
+  "demo": "gallery/demos/SentryMode.tsx",
+  "test": "crates/ely-ui/tests/ui/sentry_mode.rs",
   "aliasOf": null
  },
  {
@@ -26603,10 +26919,15 @@
   "name": "SurroundView",
   "zh": "全景影像",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/surround_view.rs",
+  "dependencies": [
+   "0033",
+   "0085",
+   "0096",
+   "0098"
+  ],
+  "demo": "gallery/demos/SurroundView.tsx",
+  "test": "crates/ely-ui/tests/ui/surround_view.rs",
   "aliasOf": null
  },
  {
@@ -26614,10 +26935,16 @@
   "name": "ParkingAssist",
   "zh": "泊车辅助",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/parking_assist.rs",
+  "dependencies": [
+   "0059",
+   "0072",
+   "0098",
+   "0110",
+   "0322"
+  ],
+  "demo": "gallery/demos/ParkingAssist.tsx",
+  "test": "crates/ely-ui/tests/ui/parking_assist.rs",
   "aliasOf": null
  },
  {
@@ -26625,10 +26952,15 @@
   "name": "ChargeStatus",
   "zh": "充电状态",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/charge_status.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0157",
+   "0327"
+  ],
+  "demo": "gallery/demos/ChargeStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/charge_status.rs",
   "aliasOf": null
  },
  {
@@ -26636,10 +26968,15 @@
   "name": "ChargeLimitSlider",
   "zh": "充电上限",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/charge_limit_slider.rs",
+  "dependencies": [
+   "0051",
+   "0059",
+   "0098",
+   "0322"
+  ],
+  "demo": "gallery/demos/ChargeLimitSlider.tsx",
+  "test": "crates/ely-ui/tests/ui/charge_limit_slider.rs",
   "aliasOf": null
  },
  {
@@ -26647,10 +26984,15 @@
   "name": "ChargeSchedule",
   "zh": "预约充电",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/charge_schedule.rs",
+  "dependencies": [
+   "0034",
+   "0043",
+   "0098",
+   "0202"
+  ],
+  "demo": "gallery/demos/ChargeSchedule.tsx",
+  "test": "crates/ely-ui/tests/ui/charge_schedule.rs",
   "aliasOf": null
  },
  {
@@ -26658,10 +27000,15 @@
   "name": "ChargingCurve",
   "zh": "充电曲线",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/charging_curve.rs",
+  "dependencies": [
+   "0098",
+   "0110",
+   "0148",
+   "0211"
+  ],
+  "demo": "gallery/demos/ChargingCurve.tsx",
+  "test": "crates/ely-ui/tests/ui/charging_curve.rs",
   "aliasOf": null
  },
  {
@@ -26669,10 +27016,14 @@
   "name": "ChargerMap",
   "zh": "充电站地图",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/charger_map.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0217"
+  ],
+  "demo": "gallery/demos/ChargerMap.tsx",
+  "test": "crates/ely-ui/tests/ui/charger_map.rs",
   "aliasOf": null
  },
  {
@@ -26680,10 +27031,14 @@
   "name": "ChargerDetail",
   "zh": "充电站详情",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/charger_detail.rs",
+  "dependencies": [
+   "0054",
+   "0109",
+   "0141"
+  ],
+  "demo": "gallery/demos/ChargerDetail.tsx",
+  "test": "crates/ely-ui/tests/ui/charger_detail.rs",
   "aliasOf": null
  },
  {
@@ -26691,10 +27046,15 @@
   "name": "ChargePortControl",
   "zh": "充电口控制",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/charge_port_control.rs",
+  "dependencies": [
+   "0047",
+   "0059",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/ChargePortControl.tsx",
+  "test": "crates/ely-ui/tests/ui/charge_port_control.rs",
   "aliasOf": null
  },
  {
@@ -26702,10 +27062,15 @@
   "name": "CableLockStatus",
   "zh": "充电枪锁",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/cable_lock_status.rs",
+  "dependencies": [
+   "0009",
+   "0033",
+   "0075",
+   "0108"
+  ],
+  "demo": "gallery/demos/CableLockStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/cable_lock_status.rs",
   "aliasOf": null
  },
  {
@@ -26713,10 +27078,14 @@
   "name": "ChargeSessionHistory",
   "zh": "充电记录",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/charge_session_history.rs",
+  "dependencies": [
+   "0098",
+   "0112",
+   "0141"
+  ],
+  "demo": "gallery/demos/ChargeSessionHistory.tsx",
+  "test": "crates/ely-ui/tests/ui/charge_session_history.rs",
   "aliasOf": null
  },
  {
@@ -26724,10 +27093,14 @@
   "name": "ChargeCostSummary",
   "zh": "充电费用",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/charge_cost_summary.rs",
+  "dependencies": [
+   "0098",
+   "0156",
+   "0215"
+  ],
+  "demo": "gallery/demos/ChargeCostSummary.tsx",
+  "test": "crates/ely-ui/tests/ui/charge_cost_summary.rs",
   "aliasOf": null
  },
  {
@@ -26735,10 +27108,15 @@
   "name": "BatteryHealth",
   "zh": "电池健康",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/battery_health.rs",
+  "dependencies": [
+   "0098",
+   "0148",
+   "0221",
+   "0228"
+  ],
+  "demo": "gallery/demos/BatteryHealth.tsx",
+  "test": "crates/ely-ui/tests/ui/battery_health.rs",
   "aliasOf": null
  },
  {
@@ -26746,10 +27124,16 @@
   "name": "BatteryPrecondition",
   "zh": "电池预热",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/battery_precondition.rs",
+  "dependencies": [
+   "0048",
+   "0072",
+   "0078",
+   "0098",
+   "0210"
+  ],
+  "demo": "gallery/demos/BatteryPrecondition.tsx",
+  "test": "crates/ely-ui/tests/ui/battery_precondition.rs",
   "aliasOf": null
  },
  {
@@ -26757,10 +27141,15 @@
   "name": "RangeEstimator",
   "zh": "续航估算",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/range_estimator.rs",
+  "dependencies": [
+   "0043",
+   "0051",
+   "0070",
+   "0098"
+  ],
+  "demo": "gallery/demos/RangeEstimator.tsx",
+  "test": "crates/ely-ui/tests/ui/range_estimator.rs",
   "aliasOf": null
  },
  {
@@ -26768,10 +27157,16 @@
   "name": "V2lOutput",
   "zh": "对外放电",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/v2l_output.rs",
+  "dependencies": [
+   "0048",
+   "0051",
+   "0070",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/V2lOutput.tsx",
+  "test": "crates/ely-ui/tests/ui/v2l_output.rs",
   "aliasOf": null
  },
  {
@@ -26779,10 +27174,14 @@
   "name": "TripPlannerEnergy",
   "zh": "行程能耗规划",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/trip_planner_energy.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0157"
+  ],
+  "demo": "gallery/demos/TripPlannerEnergy.tsx",
+  "test": "crates/ely-ui/tests/ui/trip_planner_energy.rs",
   "aliasOf": null
  },
  {
@@ -26790,10 +27189,15 @@
   "name": "PlugAndCharge",
   "zh": "即插即充",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/plug_and_charge.rs",
+  "dependencies": [
+   "0001",
+   "0043",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/PlugAndCharge.tsx",
+  "test": "crates/ely-ui/tests/ui/plug_and_charge.rs",
   "aliasOf": null
  },
  {
@@ -26801,10 +27205,15 @@
   "name": "Supercharge",
   "zh": "超充状态",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/supercharge.rs",
+  "dependencies": [
+   "0072",
+   "0078",
+   "0098",
+   "0157"
+  ],
+  "demo": "gallery/demos/Supercharge.tsx",
+  "test": "crates/ely-ui/tests/ui/supercharge.rs",
   "aliasOf": null
  },
  {
@@ -26812,10 +27221,14 @@
   "name": "EnergyGraph",
   "zh": "能耗图",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/energy_graph.rs",
+  "dependencies": [
+   "0098",
+   "0176",
+   "0213"
+  ],
+  "demo": "gallery/demos/EnergyGraph.tsx",
+  "test": "crates/ely-ui/tests/ui/energy_graph.rs",
   "aliasOf": null
  },
  {
@@ -26823,10 +27236,12 @@
   "name": "EfficiencyTips",
   "zh": "节能提示",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/efficiency_tips.rs",
+  "dependencies": [
+   "0300"
+  ],
+  "demo": "gallery/demos/EfficiencyTips.tsx",
+  "test": "crates/ely-ui/tests/ui/efficiency_tips.rs",
   "aliasOf": null
  },
  {
@@ -26834,10 +27249,15 @@
   "name": "VehicleOverview",
   "zh": "车辆概览",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/vehicle_overview.rs",
+  "dependencies": [
+   "0087",
+   "0098",
+   "0157",
+   "0285"
+  ],
+  "demo": "gallery/demos/VehicleOverview.tsx",
+  "test": "crates/ely-ui/tests/ui/vehicle_overview.rs",
   "aliasOf": null
  },
  {
@@ -26845,10 +27265,15 @@
   "name": "RemoteUnlock",
   "zh": "远程解锁",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/remote_unlock.rs",
+  "dependencies": [
+   "0009",
+   "0071",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/RemoteUnlock.tsx",
+  "test": "crates/ely-ui/tests/ui/remote_unlock.rs",
   "aliasOf": null
  },
  {
@@ -26856,10 +27281,15 @@
   "name": "RemoteClimate",
   "zh": "远程空调",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/remote_climate.rs",
+  "dependencies": [
+   "0034",
+   "0048",
+   "0049",
+   "0098"
+  ],
+  "demo": "gallery/demos/RemoteClimate.tsx",
+  "test": "crates/ely-ui/tests/ui/remote_climate.rs",
   "aliasOf": null
  },
  {
@@ -26867,10 +27297,15 @@
   "name": "FindMyCar",
   "zh": "寻车",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/find_my_car.rs",
+  "dependencies": [
+   "0004",
+   "0066",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/FindMyCar.tsx",
+  "test": "crates/ely-ui/tests/ui/find_my_car.rs",
   "aliasOf": null
  },
  {
@@ -26878,10 +27313,15 @@
   "name": "DigitalKey",
   "zh": "数字钥匙",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/digital_key.rs",
+  "dependencies": [
+   "0001",
+   "0043",
+   "0108",
+   "0146"
+  ],
+  "demo": "gallery/demos/DigitalKey.tsx",
+  "test": "crates/ely-ui/tests/ui/digital_key.rs",
   "aliasOf": null
  },
  {
@@ -26889,10 +27329,12 @@
   "name": "KeyShare",
   "zh": "钥匙分享",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/key_share.rs",
+  "dependencies": [
+   "0278"
+  ],
+  "demo": "gallery/demos/KeyShare.tsx",
+  "test": "crates/ely-ui/tests/ui/key_share.rs",
   "aliasOf": null
  },
  {
@@ -26900,10 +27342,16 @@
   "name": "ServiceBooking",
   "zh": "保养预约",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/service_booking.rs",
+  "dependencies": [
+   "0010",
+   "0027",
+   "0042",
+   "0124",
+   "0200"
+  ],
+  "demo": "gallery/demos/ServiceBooking.tsx",
+  "test": "crates/ely-ui/tests/ui/service_booking.rs",
   "aliasOf": null
  },
  {
@@ -26911,10 +27359,14 @@
   "name": "MaintenanceSchedule",
   "zh": "保养计划",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/maintenance_schedule.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0172"
+  ],
+  "demo": "gallery/demos/MaintenanceSchedule.tsx",
+  "test": "crates/ely-ui/tests/ui/maintenance_schedule.rs",
   "aliasOf": null
  },
  {
@@ -26922,10 +27374,14 @@
   "name": "RecallNotice",
   "zh": "召回通知",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/recall_notice.rs",
+  "dependencies": [
+   "0081",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/RecallNotice.tsx",
+  "test": "crates/ely-ui/tests/ui/recall_notice.rs",
   "aliasOf": null
  },
  {
@@ -26933,10 +27389,16 @@
   "name": "OtaUpdate",
   "zh": "OTA 升级",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/ota_update.rs",
+  "dependencies": [
+   "0009",
+   "0068",
+   "0077",
+   "0108",
+   "0148"
+  ],
+  "demo": "gallery/demos/OtaUpdate.tsx",
+  "test": "crates/ely-ui/tests/ui/ota_update.rs",
   "aliasOf": null
  },
  {
@@ -26944,10 +27406,14 @@
   "name": "DriverProfiles",
   "zh": "驾驶员档案",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/driver_profiles.rs",
+  "dependencies": [
+   "0098",
+   "0170",
+   "0282"
+  ],
+  "demo": "gallery/demos/DriverProfiles.tsx",
+  "test": "crates/ely-ui/tests/ui/driver_profiles.rs",
   "aliasOf": null
  },
  {
@@ -26955,10 +27421,14 @@
   "name": "TripLog",
   "zh": "行程记录",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/trip_log.rs",
+  "dependencies": [
+   "0098",
+   "0134",
+   "0151"
+  ],
+  "demo": "gallery/demos/TripLog.tsx",
+  "test": "crates/ely-ui/tests/ui/trip_log.rs",
   "aliasOf": null
  },
  {
@@ -26966,10 +27436,14 @@
   "name": "DrivingScore",
   "zh": "驾驶评分",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/driving_score.rs",
+  "dependencies": [
+   "0078",
+   "0098",
+   "0220"
+  ],
+  "demo": "gallery/demos/DrivingScore.tsx",
+  "test": "crates/ely-ui/tests/ui/driving_score.rs",
   "aliasOf": null
  },
  {
@@ -26977,10 +27451,17 @@
   "name": "InsuranceInfo",
   "zh": "保险信息",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/insurance_info.rs",
+  "dependencies": [
+   "0001",
+   "0008",
+   "0063",
+   "0098",
+   "0108",
+   "0148"
+  ],
+  "demo": "gallery/demos/InsuranceInfo.tsx",
+  "test": "crates/ely-ui/tests/ui/insurance_info.rs",
   "aliasOf": null
  },
  {
@@ -26988,10 +27469,15 @@
   "name": "RoadsideAssist",
   "zh": "道路救援",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/roadside_assist.rs",
+  "dependencies": [
+   "0009",
+   "0031",
+   "0059",
+   "0098"
+  ],
+  "demo": "gallery/demos/RoadsideAssist.tsx",
+  "test": "crates/ely-ui/tests/ui/roadside_assist.rs",
   "aliasOf": null
  },
  {
@@ -26999,10 +27485,14 @@
   "name": "ManualViewer",
   "zh": "用户手册",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/manual_viewer.rs",
+  "dependencies": [
+   "0098",
+   "0177",
+   "0252"
+  ],
+  "demo": "gallery/demos/ManualViewer.tsx",
+  "test": "crates/ely-ui/tests/ui/manual_viewer.rs",
   "aliasOf": null
  },
  {
@@ -27010,10 +27500,16 @@
   "name": "SubscriptionFeatures",
   "zh": "订阅功能",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/subscription_features.rs",
+  "dependencies": [
+   "0001",
+   "0061",
+   "0074",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/SubscriptionFeatures.tsx",
+  "test": "crates/ely-ui/tests/ui/subscription_features.rs",
   "aliasOf": null
  },
  {
@@ -27021,10 +27517,16 @@
   "name": "ConnectivityStatus",
   "zh": "联网状态",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/connectivity_status.rs",
+  "dependencies": [
+   "0043",
+   "0075",
+   "0098",
+   "0157",
+   "0328"
+  ],
+  "demo": "gallery/demos/ConnectivityStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/connectivity_status.rs",
   "aliasOf": null
  },
  {
@@ -27032,10 +27534,12 @@
   "name": "VehicleAlerts",
   "zh": "车辆提醒",
   "domain": "汽车/车机",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-car/src/vehicle_alerts.rs",
+  "dependencies": [
+   "0191"
+  ],
+  "demo": "gallery/demos/VehicleAlerts.tsx",
+  "test": "crates/ely-ui/tests/ui/vehicle_alerts.rs",
   "aliasOf": null
  },
  {

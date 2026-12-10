@@ -70,6 +70,7 @@
 - A63 T52：音频与音乐制作 1273–1386 全部由 `compose/audio/*.toml` 生成（ely-audio crate），分 arrange、mixer、instrument、record、effects、player 六个文件；新领域照 docs/compose.md 清单接入（Cargo members 与 workspace 依赖、ely-ui dev-dependency、nsh.json rust）。DescriptionList Cells 的格宽原先按列表 on_layout 宽度写像素，放在行布局里时宽度互相反馈，VcaGroup 永不稳定；改为父宽的 `relative(0.5)`/`relative(1.0)`。TransientShaper 的波形时长改为 `duration` prop，不写死。事件参数名避开 Rust 关键字（FilterSection `kind`、MacroKnobs `index`）。checks 按渲染文字：大写的分段、列表项、按钮用大写字面量或 `@^KEY`；LED 与分段屏读 label；ReferenceTrack 的“Reference”同时是下拉触发键，分段用 `nth=1`。ExportDialog 与 NormalizeDialog 的 demo 原先直接 open，模态挡住画廊主题键，perf 测试失败；改为按钮打开（同 OrderCancelDialog），按钮名用 writer 已给的标题原文（`export_open`、`normalize_open`）。
 - A64 T53：视频与影像 1387–1500 全部由 `compose/video/*.toml` 生成（ely-video crate），分 edit、grade、media、camera、review、live 六个文件，按 docs/compose.md 清单接入。与已有组件相似度 > 0.8 的四对改结构：HistogramScope 用 line_chart（Area/Line）加 status_bar，ShotList 用 led_bar（每镜头一格），StorageUsage 用 pie_chart（Pie/Donut），ProjectStatusBoard 在看板上方加各阶段项目数 kpi_strip（新文案 SU_TOTAL、PB_COUNTS 由 writer 补写）。PictureInPicture 的宽度占比 prop 叫 `share`，`size` 只给 Size 档位。RelinkMedia 的 validation_summary `fields` 传缺失文件名。NumberDisplay 按位滚动，文字读不到整数，检查用 label。demo 的媒体只用 gallery/assets 现有文件。ShareLinkDialog 原先 share_sheet 恒 open，sheet 无法关闭且挡住画廊主题键；加 `open` prop 与 Close 事件，sheet demo 由按钮打开，按钮名用 SK_TITLE 原文（`share_open`）。
 - A65 T54：智能家居 1501–1614 全部由 `compose/home/*.toml` 生成（ely-home crate），分 control、rooms、security、energy、automation、manage 六个文件，按 docs/compose.md 清单接入。copy 前缀在 crate 内唯一，冲突的改为 DV、DH、PR。prop 名避开歧义：PackageDetection 用 `spot`，CostEstimate 用 `parts`。ColorTempSlider 的 kelvin 不是预设值时，分段控件取 `u32::MAX`，即无选中，与既有约定一致。Countdown 仅在 target > 0 且归零时显示 done 文案，ArmDisarm 检查用 until=1。DeviceSharing 的 share_sheet 由 `open` prop 控制，demo 由按钮打开（`share_open`）。
+- A66 T55：汽车/车机 1615–1728 全部由 `compose/car/*.toml` 生成（ely-car crate），分 cluster、nav、media、control、charge、owner 六个文件，按 docs/compose.md 清单接入。copy 前缀在 crate 内唯一。EnergyConsumption、ParkingFinder、RecentDestinations、WallpaperPicker、SeatPosition 改换结构，消除与 GrowthChart、PositionsTable、AlertList、ClipThumbnailStrip、CurtainControl 的相似度。TripComputer 的四行 LCD 文案各不超过 16 字符。SeatPosition 靠背角用 knob。弹层 demo 由按钮打开（warning_open、voice_open、drawer_open、share_key_open）。
 
 ## §0 准备
 
@@ -202,7 +203,8 @@
   - 完成：1387–1500 共 114 条，全部生成（ely-video）；`python tools/gate.py 1387-1500` 门禁通过（2965 TSX/帧测场景）；Rust UI 测试 1503 个全过；相似度 0 对 > 0.8；假设见 A64。
 - [x] T54 智能家居
   - 完成：1501–1614 共 114 条，全部生成（ely-home）；`python tools/gate.py 1501-1614` 门禁通过（3193 TSX/帧测场景）；Rust UI 测试 1617 个全过；相似度 0 对 > 0.8；假设见 A65。
-- [ ] T55 汽车/车机
+- [x] T55 汽车/车机
+  - 完成：1615–1728 共 114 条，全部生成（ely-car）；`python tools/gate.py 1615-1728` 门禁通过（3421 TSX/帧测场景）；Rust UI 测试 1731 个全过；相似度 0 对 > 0.8；假设见 A66。
 - [ ] T56 出行/地图
 - [ ] T57 社交/IM
 - [ ] T58 内容/媒体

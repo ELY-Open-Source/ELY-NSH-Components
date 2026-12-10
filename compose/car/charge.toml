@@ -1,0 +1,555 @@
+# 汽车/车机 · 充电能源 1691–1709
+
+[[component]]
+number = "1691"
+name = "ChargeStatus"
+doc = "the car charging now: the battery, the rate, the range added and the time to the limit in a strip, and a key to stop."
+props = [
+  "charge: f32 # The charge, 0 to 1.",
+  "charging: bool # It is charging.",
+  "figures: Vec<SharedString> # The rate, range added and time to the limit, as shown.",
+  "variant: ChargeStatusVariant # Cells or bar battery.",
+]
+variants = ["Cells # Cells.", "Bar # A bar."]
+events = ["Stop # Stop was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  battery_gauge().label(copy::CG_LABEL).value(props.charge).charging(props.charging).labels(split(copy::CG_WORDS)).size(Size::Large)
+    .variant(Prop::bind(move || match props.variant.get() { ChargeStatusVariant::Cells => BatteryGaugeVariant::Cells, ChargeStatusVariant::Bar => BatteryGaugeVariant::Bar }))
+  kpi_strip().label(copy::CG_FIGURES).items(split(copy::CG_ITEMS)).values(props.figures).variant(KpiStripVariant::Strip)
+  button().label(copy::CG_STOP).variant(ButtonVariant::Outline).on_press(move || cx.emit(ChargeStatusEvent::Stop))
+'''
+probe = 'scroll().h(px(1600.0)).child(charge_status().charge(0.54).charging(true).on_stop(move || said.set("stop".into())))'
+checks = ["press text:@^CG_STOP", "shows text:said:stop"]
+demo = '''
+<ChargeStatus charge={0.54} charging figures={sample.charge_figures} />
+<ChargeStatus charge={0.8} figures={sample.charge_figures} variant="bar" />
+'''
+
+[[component]]
+number = "1692"
+name = "ChargeLimitSlider"
+doc = "how full to charge: the limit to drag from 50 to 100, the charge now against it, and why 80 suits daily use."
+props = [
+  "limit: f64 # The limit, 50 to 100.",
+  "charge: f32 # The charge now, 0 to 1.",
+  "variant: ChargeLimitSliderVariant # A bar or stepped slider.",
+]
+variants = ["Bar # A bar.", "Steps # Steps."]
+events = ["Change(f64) percent # The limit moved."]
+body = '''
+let limit = signal(props.limit.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  slider().label(copy::CM_LABEL).format(copy::CM_PERCENT).value(Prop::bind(move || vec![limit.get()])).range(NumberRange::new(50.0, 100.0, 5.0))
+    .variant(Prop::bind(move || match props.variant.get() { ChargeLimitSliderVariant::Bar => SliderVariant::Bar, ChargeLimitSliderVariant::Steps => SliderVariant::Steps }))
+    .on_change(move |v: &Vec<f64>| { let x = v.first().copied().unwrap_or(0.0); limit.set(x); cx.emit(ChargeLimitSliderEvent::Change(x)) })
+  led_bar().label(copy::CM_NOW).value(props.charge).readout(copy::CM_NOW_READ).segments(20).variant(LedBarVariant::Block).size(Size::Small)
+  text().text(Prop::bind(move || SharedString::from(if limit.get() > 90.0 { copy::CM_TRIP } else { copy::CM_DAILY }))).variant(TextVariant::Muted)
+'''
+probe = 'scroll().h(px(1600.0)).child(charge_limit_slider().limit(80.0).charge(0.5))'
+checks = ["shows text:@CM_DAILY"]
+demo = '''
+<ChargeLimitSlider limit={80} charge={0.5} />
+<ChargeLimitSlider limit={100} charge={0.62} variant="steps" />
+'''
+
+[[component]]
+number = "1693"
+name = "ChargeSchedule"
+doc = "scheduled charging: a switch, the time to start and the time to be ready, and the days it runs."
+props = [
+  "checked: bool # The schedule is on.",
+  "start: SharedString # The start time, 23:30.",
+  "ready: SharedString # The ready time, 07:00.",
+  "days: Vec<SharedString> # The days it runs.",
+  "variant: ChargeScheduleVariant # Box or period time keys.",
+]
+variants = ["Box # Box keys.", "Period # Period keys."]
+events = ["Change(bool) on # The schedule was switched.", "Start(String) time # The start time changed.", "Ready(String) time # The ready time changed.", "Days(Vec<String>) days # The days changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let look = move || match props.variant.get() { ChargeScheduleVariant::Box => TimePickerVariant::Box, ChargeScheduleVariant::Period => TimePickerVariant::Period };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  switch().label(copy::CH_LABEL).on(copy::CH_ON).off(copy::CH_OFF).checked(props.checked).on_change(move |v: &bool| cx.emit(ChargeScheduleEvent::Change(*v)))
+  stack().variant(StackVariant::Row)
+    time_picker().label(copy::CH_START).value(props.start).variant(Prop::bind(look)).on_change(move |t: &String| cx.emit(ChargeScheduleEvent::Start(t.clone())))
+    time_picker().label(copy::CH_READY).value(props.ready).variant(Prop::bind(look)).on_change(move |t: &String| cx.emit(ChargeScheduleEvent::Ready(t.clone())))
+  chip_select().label(copy::CH_DAYS).items(split(copy::CH_WEEKDAYS)).value(props.days).size(Size::Small).on_change(move |v: &Vec<String>| cx.emit(ChargeScheduleEvent::Days(v.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(charge_schedule().start("23:30").ready("07:00").on_change(move |v: &bool| said.set(format!("schedule {v}").into())))'
+checks = ["press label:/@CH_LABEL/i", "shows text:said:schedule true"]
+demo = '''
+<ChargeSchedule checked start="23:30" ready="07:00" days={sample.charge_days} />
+<ChargeSchedule start="01:00" ready="06:30" days={[]} variant="period" />
+'''
+
+[[component]]
+number = "1694"
+name = "ChargingCurve"
+doc = "the charging power against the charge so far, with the peak, average and energy added beside it."
+props = [
+  "power: Vec<f64> # The power at each step of charge, in kW.",
+  "ticks: Vec<SharedString> # The charge at each step.",
+  "details: Vec<SharedString> # The peak, average and energy added, as shown.",
+  "variant: ChargingCurveVariant # A line or area curve.",
+]
+variants = ["Line # A line.", "Area # An area."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+frame().tag(copy::CV_TAG).variant(FrameVariant::Ruler)
+  stack().variant(StackVariant::Column)
+    line_chart().label(copy::CV_LABEL).series(vec![SharedString::from(copy::CV_SERIES)]).values(Prop::bind(move || vec![props.power.get()])).ticks(props.ticks).unit(copy::CV_UNIT)
+      .variant(Prop::bind(move || match props.variant.get() { ChargingCurveVariant::Line => LineChartVariant::Line, ChargingCurveVariant::Area => LineChartVariant::Area }))
+    description_list().title(copy::CV_SESSION).terms(split(copy::CV_TERMS)).details(props.details).variant(DescriptionListVariant::Cells)
+'''
+probe = 'scroll().h(px(1600.0)).child(charging_curve().power(vec![150.0, 120.0]).ticks(vec!["10%".into(), "50%".into()]).details(vec!["150 kW".into()]))'
+checks = ["shows text:/150 kW/"]
+demo = '''
+<ChargingCurve power={sample.curve_power} ticks={sample.curve_ticks} details={sample.curve_details} />
+<ChargingCurve power={sample.curve_power} ticks={sample.curve_ticks} details={sample.curve_details} variant="area" />
+'''
+
+[[component]]
+number = "1695"
+name = "ChargerMap"
+doc = "chargers around the car plotted by where they are, each dot sized by its power, filtered by kind."
+props = [
+  "points: Vec<Vec<f64>> # Each charger: east, north in km, then power in kW.",
+  "filter: u32 # The kind shown.",
+  "variant: ChargerMapVariant # Dots or bubbles.",
+]
+variants = ["Scatter # Dots.", "Bubble # Bubbles."]
+events = ["Filter(u32) kind # Another kind was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::CP_FILTER).items(split(copy::CP_KINDS)).value(props.filter).size(Size::Small).on_change(move |i: &u32| cx.emit(ChargerMapEvent::Filter(*i)))
+  scatter_chart().label(copy::CP_LABEL).series(vec![SharedString::from(copy::CP_SERIES)]).points(props.points).units(split(copy::CP_UNITS))
+    .variant(Prop::bind(move || match props.variant.get() { ChargerMapVariant::Scatter => ScatterChartVariant::Scatter, ChargerMapVariant::Bubble => ScatterChartVariant::Bubble }))
+'''
+probe = 'scroll().h(px(1600.0)).child(charger_map().points(vec![vec![1.0, 2.0, 50.0]]).on_filter(move |i: &u32| said.set(format!("filter {i}").into())))'
+checks = ["press text:@^CP_KINDS#1", "shows text:said:filter 1"]
+demo = '''
+<ChargerMap points={sample.charger_points} filter={0} />
+<ChargerMap points={sample.charger_points} filter={1} variant="bubble" />
+'''
+
+[[component]]
+number = "1696"
+name = "ChargerDetail"
+doc = "one charging site: its name and address, how drivers rate it, its connectors with power and state, and a key to go there."
+props = [
+  "name: SharedString # The site.",
+  "address: SharedString # Its address.",
+  "rating: u32 # Its rating, 1 to 5.",
+  "connectors: Vec<Vec<SharedString>> # Each connector: type, power, state.",
+  "variant: ChargerDetailVariant # Outline, ink or rail card.",
+]
+variants = ["Outline # An outline card.", "Ink # An ink card.", "Rail # A rail card."]
+events = ["Go # Go here was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+card().title(props.name).body(props.address).action(copy::CD_GO)
+  .variant(Prop::bind(move || match props.variant.get() { ChargerDetailVariant::Outline => CardVariant::Outline, ChargerDetailVariant::Ink => CardVariant::Ink, ChargerDetailVariant::Rail => CardVariant::Rail }))
+  .on_action(move || cx.emit(ChargerDetailEvent::Go))
+  rating().label(copy::CD_RATING).value(props.rating).total(5).step(copy::CD_STEP).format(copy::CD_OF).disabled(true).size(Size::Small)
+  data_table().label(copy::CD_CONNECTORS).columns(split(copy::CD_COLUMNS)).rows(props.connectors).empty(copy::CD_EMPTY).sort(copy::CD_SORT).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(charger_detail().name("Quay Car Park").address("1 Quay St").on_go(move || said.set("go".into())))'
+checks = ["press text:@^CD_GO", "shows text:said:go"]
+demo = '''
+<ChargerDetail name={sample.site_name} address={sample.site_address} rating={4} connectors={sample.site_connectors} />
+<ChargerDetail name={sample.site_name} address={sample.site_address} rating={3} connectors={sample.site_connectors} variant="rail" />
+'''
+
+[[component]]
+number = "1697"
+name = "ChargePortControl"
+doc = "the charge port door: a rocker to open or close it, the port light, and what the port is doing."
+props = [
+  "checked: bool # The door is open.",
+  "lit: bool # The port light is on.",
+  "variant: ChargePortControlVariant # An accent or ink rocker.",
+]
+variants = ["Accent # An accent rocker.", "Ink # An ink rocker."]
+events = ["Change(bool) open # The door was opened or closed."]
+tree = '''
+stack().variant(StackVariant::Row)
+  rocker_switch().label(copy::CQ_LABEL).on(copy::CQ_OPEN).off(copy::CQ_CLOSED).checked(props.checked)
+    .variant(Prop::bind(move || match props.variant.get() { ChargePortControlVariant::Accent => RockerSwitchVariant::Accent, ChargePortControlVariant::Ink => RockerSwitchVariant::Ink }))
+    .on_change(move |v: &bool| cx.emit(ChargePortControlEvent::Change(*v)))
+  stack().variant(StackVariant::Column)
+    led_indicator().label(copy::CQ_LIGHT).lit(props.lit).on(copy::CQ_LIT).off(copy::CQ_DARK).variant(LedIndicatorVariant::Signal)
+    text().text(Prop::bind(move || SharedString::from(if props.checked.get() { copy::CQ_READY } else { copy::CQ_SHUT }))).variant(TextVariant::Muted)
+'''
+probe = 'scroll().h(px(1600.0)).child(charge_port_control().checked(true))'
+checks = ["shows text:@CQ_READY"]
+demo = '''
+<ChargePortControl checked lit />
+<ChargePortControl variant="ink" />
+'''
+
+[[component]]
+number = "1698"
+name = "CableLockStatus"
+doc = "the charge cable lock: whether it is locked, a switch to keep it locked after charging, and a key held to release it."
+props = [
+  "checked: bool # The cable is locked.",
+  "keep: u32 # When to keep it locked: 0 while charging, 1 always.",
+  "variant: CableLockStatusVariant # Outline or solid keys.",
+]
+variants = ["Outline # Outline keys.", "Solid # Solid keys."]
+events = ["Keep(u32) mode # When to keep it locked changed.", "Release # Release was held."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::CB_TITLE).variant(PanelVariant::Ruled)
+  status_dot().label(Prop::bind(move || SharedString::from(if props.checked.get() { copy::CB_LOCKED } else { copy::CB_FREE }))).variant(Prop::bind(move || if props.checked.get() { StatusDotVariant::Busy } else { StatusDotVariant::Offline }))
+  segmented_control().label(copy::CB_KEEP).items(split(copy::CB_MODES)).value(props.keep).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { CableLockStatusVariant::Outline => SegmentedControlVariant::Outline, CableLockStatusVariant::Solid => SegmentedControlVariant::Solid }))
+    .on_change(move |i: &u32| cx.emit(CableLockStatusEvent::Keep(*i)))
+  hold_button().label(copy::CB_RELEASE).variant(HoldButtonVariant::Erase).on_confirm(move || cx.emit(CableLockStatusEvent::Release))
+'''
+probe = 'scroll().h(px(1600.0)).child(cable_lock_status().checked(true).on_keep(move |i: &u32| said.set(format!("keep {i}").into())))'
+checks = ["press text:@^CB_MODES#1", "shows text:said:keep 1"]
+demo = '''
+<CableLockStatus checked keep={0} />
+<CableLockStatus keep={1} variant="solid" />
+'''
+
+[[component]]
+number = "1699"
+name = "ChargeSessionHistory"
+doc = "past charging sessions in a table of date, place, energy and cost, a page at a time."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each session: date, place, energy, cost.",
+  "page: u32 # The page shown, from 1.",
+  "pages: u32 # How many pages there are.",
+  "variant: ChargeSessionHistoryVariant # Outline, striped or ledger.",
+]
+variants = ["Outline # Outline.", "Striped # Striped.", "Ledger # Ledger."]
+events = ["Page(u32) page # Another page was chosen.", "Pick(u32) session # A session was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  data_table().label(copy::CI_LABEL).columns(split(copy::CI_COLUMNS)).rows(props.rows).empty(copy::CI_EMPTY).sort(copy::CI_SORT)
+    .variant(Prop::bind(move || match props.variant.get() { ChargeSessionHistoryVariant::Outline => DataTableVariant::Outline, ChargeSessionHistoryVariant::Striped => DataTableVariant::Striped, ChargeSessionHistoryVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(ChargeSessionHistoryEvent::Pick(*i)))
+  pagination().page(props.page).total(props.pages).label(copy::CI_PAGES).previous(copy::CI_PREVIOUS).next(copy::CI_NEXT).page_label(copy::CI_PAGE).ellipsis(copy::CI_MORE)
+    .on_change(move |p: &u32| cx.emit(ChargeSessionHistoryEvent::Page(*p)))
+'''
+probe = 'scroll().h(px(1600.0)).child(charge_session_history().page(1).pages(3))'
+checks = ["shows text:@^CI_EMPTY"]
+demo = '''
+<ChargeSessionHistory rows={sample.session_rows} page={1} pages={4} />
+<ChargeSessionHistory rows={sample.session_rows} page={2} pages={4} variant="ledger" />
+'''
+
+[[component]]
+number = "1700"
+name = "ChargeCostSummary"
+doc = "what charging cost this period: the total against last period, and the share at home, public and fast chargers."
+props = [
+  "total: SharedString # The total, as shown.",
+  "delta: SharedString # The change against last period, signed.",
+  "costs: Vec<f64> # The cost at home, public and fast chargers.",
+  "variant: ChargeCostSummaryVariant # A pie or donut.",
+]
+variants = ["Pie # A pie.", "Donut # A donut."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  stat_card().label(copy::CE_LABEL).value(props.total).delta(props.delta).up(copy::CE_UP).down(copy::CE_DOWN).period(copy::CE_PERIOD).variant(StatCardVariant::Plate)
+  pie_chart().label(copy::CE_SPLIT).slices(split(copy::CE_PLACES)).values(props.costs).unit(copy::CE_UNIT).total(props.total)
+    .variant(Prop::bind(move || match props.variant.get() { ChargeCostSummaryVariant::Pie => PieChartVariant::Pie, ChargeCostSummaryVariant::Donut => PieChartVariant::Donut }))
+'''
+probe = 'scroll().h(px(1600.0)).child(charge_cost_summary().total("£84").delta("-12%").costs(vec![30.0, 20.0, 34.0]))'
+checks = ["shows text:/£84/"]
+demo = '''
+<ChargeCostSummary total="£84" delta="-12%" costs={[30, 20, 34]} />
+<ChargeCostSummary total="£112" delta="+9%" costs={[22, 40, 50]} variant="donut" />
+'''
+
+[[component]]
+number = "1701"
+name = "BatteryHealth"
+doc = "the battery's health: what is left of its first capacity on a dial, how it has faded, and its cycles and last check."
+props = [
+  "health: f64 # The capacity left, 0 to 100.",
+  "trend: Vec<f64> # The capacity over time, oldest first.",
+  "details: Vec<SharedString> # The cycles, capacity and last check, as shown.",
+  "variant: BatteryHealthVariant # An arc or meter dial.",
+]
+variants = ["Arc # An arc.", "Meter # A meter."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    gauge_chart().label(copy::BH_LABEL).value(props.health).max(100.0).unit(copy::BH_UNIT).marks(split(copy::BH_MARKS))
+      .variant(Prop::bind(move || match props.variant.get() { BatteryHealthVariant::Arc => GaugeChartVariant::Arc, BatteryHealthVariant::Meter => GaugeChartVariant::Meter }))
+    sparkline().label(copy::BH_TREND).values(props.trend).unit(copy::BH_UNIT)
+  description_list().title(copy::BH_DETAILS).terms(split(copy::BH_TERMS)).details(props.details).variant(DescriptionListVariant::Rows)
+'''
+probe = 'scroll().h(px(1600.0)).child(battery_health().health(94.0).details(vec!["312".into()]))'
+checks = ["shows text:/312/"]
+demo = '''
+<BatteryHealth health={94} trend={sample.health_trend} details={sample.health_details} />
+<BatteryHealth health={88} trend={sample.health_trend} details={sample.health_details} variant="meter" />
+'''
+
+[[component]]
+number = "1702"
+name = "BatteryPrecondition"
+doc = "warming the battery before a fast charge: a power key, the battery temperature, how warm it is against ready, and when it will be."
+props = [
+  "checked: bool # Warming is on.",
+  "celsius: f64 # The battery temperature in °C.",
+  "ready: f64 # Ready, 0 to 100.",
+  "until: f64 # When it will be ready, in milliseconds since the Unix epoch.",
+  "variant: BatteryPreconditionVariant # A ticked or segmented ring.",
+]
+variants = ["Ticks # A ticked ring.", "Segments # A segmented ring."]
+events = ["Change(bool) on # Warming was switched."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  power_toggle().label(copy::BP_LABEL).on(copy::BP_ON).off(copy::BP_OFF).checked(props.checked).on_change(move |v: &bool| cx.emit(BatteryPreconditionEvent::Change(*v)))
+  stack().variant(StackVariant::Row)
+    mono_readout().label(copy::BP_TEMP).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.celsius.get())))).unit(copy::BP_UNIT).places(3).variant(MonoReadoutVariant::Frame)
+    progress_ring().label(copy::BP_READY).value(props.ready).format(copy::BP_PERCENT)
+      .variant(Prop::bind(move || match props.variant.get() { BatteryPreconditionVariant::Ticks => ProgressRingVariant::Ticks, BatteryPreconditionVariant::Segments => ProgressRingVariant::Segments }))
+  countdown().label(copy::BP_UNTIL).target(props.until).units(split(copy::BP_UNITS)).done(copy::BP_DONE).variant(CountdownVariant::Inline).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(battery_precondition().celsius(18.0).ready(40.0).until(1.0))'
+checks = ["shows text:@^BP_DONE"]
+demo = '''
+<BatteryPrecondition checked celsius={18} ready={40} until={sample.precondition_until} />
+<BatteryPrecondition celsius={6} ready={0} until={0} variant="segments" />
+'''
+
+[[component]]
+number = "1703"
+name = "RangeEstimator"
+doc = "what if: drag the speed and the air temperature, switch the climate, and see the range they leave."
+props = [
+  "rated: f64 # The rated range.",
+  "variant: RangeEstimatorVariant # A plain or signed readout.",
+]
+variants = ["Plain # Plain.", "Delta # Signed by the change."]
+items = '''
+const CRUISE: f64 = 90.0;
+const PER_KMH: f64 = 0.006;
+const MILD: f64 = 20.0;
+const PER_DEGREE: f64 = 0.008;
+const CLIMATE: f64 = 0.94;
+'''
+body = '''
+let speed = signal(100.0_f64);
+let air = signal(20.0_f64);
+let climate = signal(true);
+let range = move || props.rated.get() * (1.0 - (speed.get() - CRUISE).max(0.0) * PER_KMH) * (1.0 - (MILD - air.get()).abs() * PER_DEGREE) * if climate.get() { CLIMATE } else { 1.0 };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  number_display().label(copy::RG_RANGE).value(Prop::bind(range)).unit(copy::RG_UNIT).size(Size::Large)
+    .variant(Prop::bind(move || match props.variant.get() { RangeEstimatorVariant::Plain => NumberDisplayVariant::Plain, RangeEstimatorVariant::Delta => NumberDisplayVariant::Delta }))
+  slider().label(copy::RG_SPEED).format(copy::RG_SPEED_READ).value(Prop::bind(move || vec![speed.get()])).range(NumberRange::new(50.0, 130.0, 10.0)).size(Size::Small).on_change(move |v: &Vec<f64>| speed.set(v.first().copied().unwrap_or(0.0)))
+  slider().label(copy::RG_AIR).format(copy::RG_AIR_READ).value(Prop::bind(move || vec![air.get()])).range(NumberRange::new(-10.0, 35.0, 5.0)).size(Size::Small).on_change(move |v: &Vec<f64>| air.set(v.first().copied().unwrap_or(0.0)))
+  switch().label(copy::RG_CLIMATE).on(copy::RG_ON).off(copy::RG_OFF).checked(Prop::bind(move || climate.get())).on_change(move |v: &bool| climate.set(*v))
+'''
+probe = 'scroll().h(px(1600.0)).child(range_estimator().rated(400.0))'
+checks = ["shows label:/@RG_CLIMATE/i"]
+demo = '''
+<RangeEstimator rated={420} />
+<RangeEstimator rated={520} variant="delta" />
+'''
+
+[[component]]
+number = "1704"
+name = "V2lOutput"
+doc = "powering things from the car: a power key, the floor the battery stops at, and the power going out now."
+props = [
+  "checked: bool # Output is on.",
+  "floor: f64 # The charge it stops at, 10 to 80.",
+  "power: f64 # The power out now, in kW.",
+  "variant: V2lOutputVariant # A bar or stepped slider.",
+]
+variants = ["Bar # A bar.", "Steps # Steps."]
+events = ["Change(bool) on # Output was switched.", "Floor(f64) percent # The floor moved."]
+tree = '''
+panel().title(copy::VL_TITLE).variant(PanelVariant::Ink)
+  stack().variant(StackVariant::Row)
+    power_toggle().label(copy::VL_LABEL).on(copy::VL_ON).off(copy::VL_OFF).checked(props.checked).on_change(move |v: &bool| cx.emit(V2lOutputEvent::Change(*v)))
+    number_display().label(copy::VL_NOW).value(props.power).decimals(1).unit(copy::VL_UNIT)
+  slider().label(copy::VL_FLOOR).format(copy::VL_PERCENT).value(Prop::bind(move || vec![props.floor.get()])).range(NumberRange::new(10.0, 80.0, 5.0))
+    .variant(Prop::bind(move || match props.variant.get() { V2lOutputVariant::Bar => SliderVariant::Bar, V2lOutputVariant::Steps => SliderVariant::Steps }))
+    .on_change(move |v: &Vec<f64>| cx.emit(V2lOutputEvent::Floor(v.first().copied().unwrap_or(0.0))))
+'''
+probe = 'scroll().h(px(1600.0)).child(v2l_output().floor(30.0).power(1.8).on_change(move |v: &bool| said.set(format!("output {v}").into())))'
+checks = ["press label:/@VL_LABEL/i", "shows text:said:output true"]
+demo = '''
+<V2lOutput checked floor={30} power={1.8} />
+<V2lOutput floor={50} power={0} variant="steps" />
+'''
+
+[[component]]
+number = "1705"
+name = "TripPlannerEnergy"
+doc = "a long trip's energy: the charge on arrival, the charging stops and the total time in a strip, then each leg with the charge it ends on."
+props = [
+  "figures: Vec<SharedString> # Arrival charge, charging stops, total time, as shown.",
+  "legs: Vec<SharedString> # Each leg.",
+  "ends: Vec<SharedString> # The charge each leg ends on.",
+  "variant: TripPlannerEnergyVariant # Rows or an index.",
+]
+variants = ["Rows # Rows.", "Index # An index."]
+events = ["Pick(u32) leg # A leg was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::TE_LABEL).items(split(copy::TE_ITEMS)).values(props.figures).variant(KpiStripVariant::Strip)
+  list().label(copy::TE_LEGS).items(props.legs).descriptions(props.ends).empty(copy::TE_EMPTY)
+    .variant(Prop::bind(move || match props.variant.get() { TripPlannerEnergyVariant::Rows => ListVariant::Rows, TripPlannerEnergyVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| cx.emit(TripPlannerEnergyEvent::Pick(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(trip_planner_energy().legs(vec!["Bristol to Exeter".into()]).ends(vec!["Arrive at 41%".into()]))'
+checks = ["shows text:/bristol to exeter/i"]
+demo = '''
+<TripPlannerEnergy figures={sample.plan_figures} legs={sample.plan_legs} ends={sample.plan_ends} />
+<TripPlannerEnergy figures={sample.plan_figures} legs={sample.plan_legs} ends={sample.plan_ends} variant="index" />
+'''
+
+[[component]]
+number = "1706"
+name = "PlugAndCharge"
+doc = "plug and charge: a switch to let the car pay when plugged in, the contract it uses, and a key to manage it."
+props = [
+  "checked: bool # Plug and charge is on.",
+  "details: Vec<SharedString> # The provider, contract and expiry.",
+  "variant: PlugAndChargeVariant # Rows or cells.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+events = ["Change(bool) on # Plug and charge was switched.", "Manage # Manage was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  switch().label(copy::PL_LABEL).hint(copy::PL_HINT).on(copy::PL_ON).off(copy::PL_OFF).checked(props.checked).on_change(move |v: &bool| cx.emit(PlugAndChargeEvent::Change(*v)))
+  description_list().title(copy::PL_CONTRACT).terms(split(copy::PL_TERMS)).details(props.details)
+    .variant(Prop::bind(move || match props.variant.get() { PlugAndChargeVariant::Rows => DescriptionListVariant::Rows, PlugAndChargeVariant::Cells => DescriptionListVariant::Cells }))
+  button().label(copy::PL_MANAGE).variant(ButtonVariant::Link).on_press(move || cx.emit(PlugAndChargeEvent::Manage))
+'''
+probe = 'scroll().h(px(1600.0)).child(plug_and_charge().on_manage(move || said.set("manage".into())))'
+checks = ["press text:@^PL_MANAGE", "shows text:said:manage"]
+demo = '''
+<PlugAndCharge checked details={sample.contract_details} />
+<PlugAndCharge details={sample.contract_details} variant="cells" />
+'''
+
+[[component]]
+number = "1707"
+name = "Supercharge"
+doc = "a fast charge in progress: a ring of the charge, the power now in big digits, and the energy and cost so far."
+props = [
+  "charge: f64 # The charge, 0 to 100.",
+  "power: SharedString # The power now, as shown.",
+  "figures: Vec<SharedString> # The energy added and the cost so far, as shown.",
+  "variant: SuperchargeVariant # A ticked or segmented ring.",
+]
+variants = ["Ticks # A ticked ring.", "Segments # A segmented ring."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  progress_ring().label(copy::SC_CHARGE).value(props.charge).format(copy::SC_PERCENT).size(Size::Large)
+    .variant(Prop::bind(move || match props.variant.get() { SuperchargeVariant::Ticks => ProgressRingVariant::Ticks, SuperchargeVariant::Segments => ProgressRingVariant::Segments }))
+  stack().variant(StackVariant::Column)
+    mono_readout().label(copy::SC_POWER).value(props.power).unit(copy::SC_UNIT).places(3).variant(MonoReadoutVariant::Lcd).size(Size::Large)
+    kpi_strip().label(copy::SC_SESSION).items(split(copy::SC_ITEMS)).values(props.figures).variant(KpiStripVariant::Ink)
+'''
+probe = 'scroll().h(px(1600.0)).child(supercharge().charge(46.0).power("212").figures(vec!["31 kWh".into(), "£14.20".into()]))'
+checks = ["shows text:/31 kWh/i"]
+demo = '''
+<Supercharge charge={46} power="212" figures={sample.supercharge_figures} />
+<Supercharge charge={78} power="96" figures={sample.supercharge_figures} variant="segments" />
+'''
+
+[[component]]
+number = "1708"
+name = "EnergyGraph"
+doc = "where the energy went, driving, climate and the rest stacked per day, over a day, week or month."
+props = [
+  "days: Vec<SharedString> # The days.",
+  "values: Vec<Vec<f64>> # Driving, climate and other, one list each.",
+  "range: u32 # 0 day, 1 week, 2 month.",
+  "variant: EnergyGraphVariant # Stacked or grouped bars.",
+]
+variants = ["Stacked # Stacked.", "Grouped # Grouped."]
+events = ["Range(u32) range # Another range was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_nav().label(copy::EG_RANGE).items(split(copy::EG_RANGES)).current(props.range).size(Size::Small).on_change(move |i: &u32| cx.emit(EnergyGraphEvent::Range(*i)))
+  bar_chart().label(copy::EG_LABEL).series(split(copy::EG_SERIES)).values(props.values).categories(props.days).unit(copy::EG_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { EnergyGraphVariant::Stacked => BarChartVariant::Stacked, EnergyGraphVariant::Grouped => BarChartVariant::Grouped }))
+'''
+probe = 'scroll().h(px(1600.0)).child(energy_graph().days(vec!["Mon".into()]).values(vec![vec![8.0], vec![2.0], vec![1.0]]).on_range(move |i: &u32| said.set(format!("range {i}").into())))'
+checks = ["press text:@^EG_RANGES#1", "shows text:said:range 1"]
+demo = '''
+<EnergyGraph days={sample.energy_days} values={sample.energy_values} range={1} />
+<EnergyGraph days={sample.energy_days} values={sample.energy_values} range={1} variant="grouped" />
+'''
+
+[[component]]
+number = "1709"
+name = "EfficiencyTips"
+doc = "ways to go further, a page each with a step meter, to swipe through and skip."
+props = [
+  "page: u32 # The tip shown.",
+  "variant: EfficiencyTipsVariant # Paper or ink pages.",
+]
+variants = ["Paper # Paper pages.", "Ink # Ink pages."]
+events = ["Change(u32) tip # Another tip was shown.", "Done # The tips were finished or skipped."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+onboarding_pager().titles(split(copy::ET_TITLES)).bodies(split(copy::ET_BODIES)).labels(split(copy::ET_WORDS)).value(props.page)
+  .variant(Prop::bind(move || match props.variant.get() { EfficiencyTipsVariant::Paper => OnboardingPagerVariant::Paper, EfficiencyTipsVariant::Ink => OnboardingPagerVariant::Ink }))
+  .on_change(move |i: &u32| cx.emit(EfficiencyTipsEvent::Change(*i)))
+  .on_skip(move || cx.emit(EfficiencyTipsEvent::Done)).on_start(move || cx.emit(EfficiencyTipsEvent::Done))
+'''
+probe = 'scroll().h(px(1600.0)).child(efficiency_tips().on_done(move || said.set("done".into())))'
+checks = ["press text:@^ET_WORDS#0", "shows text:said:done"]
+demo = '''
+<EfficiencyTips page={0} />
+<EfficiencyTips page={2} variant="ink" />
+'''
