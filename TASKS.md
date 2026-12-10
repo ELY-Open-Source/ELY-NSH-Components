@@ -163,7 +163,8 @@
   - 完成：9 个组件文件（0344 Oscilloscope 已在 T5 完成）、0 个别名，未改 Icon；`python tools/gate.py 0343-0352` 门禁通过（678 TSX/帧测场景）；Rust UI 测试 9 个新增全过（共 360）；相似度 0 对 > 0.8；Waveform 的峰值柱提为 `bars()` 与 SampleSlicer 共用；假设见 A52。
 - [x] T42 硬件 · 硬件面板结构
   - 完成：8 个组件文件、0 个别名，未改 Icon；`python tools/gate.py 0353-0360` 门禁通过（694 TSX/帧测场景）；Rust UI 测试 8 个新增全过（共 368）；相似度初测 LedBar~PatchCable 0.88、BpmDisplay~ModeSelector 0.81，改插头为画布、MODE 键改用 Button、指针改为画布后 0 对 > 0.8；假设见 A53。
-- [ ] T43 网站部署：硬件控件
+- [x] T43 网站部署：硬件控件
+  - 完成：`nsh package --target web -o .nsh/site`（19.0 MB）后 `npx wrangler deploy`，版本 b9711a8c-56e2-4bce-aa2a-79b9e76029c4；https://ely-nsh-ui.***REMOVED***.workers.dev 返回 200，app 包含 0301–0360 组件（DevicePanel、ModeSelector、TapeReel 实测）。
 
 ## §6 领域组件 0361–2640（声明式描述 + 生成器；每个领域完成即过门禁并部署网站）
 
