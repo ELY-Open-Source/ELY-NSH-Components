@@ -4976,10 +4976,13 @@
   "name": "Waveform",
   "zh": "波形",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/waveform.rs",
+  "dependencies": [
+   "0002",
+   "0059"
+  ],
+  "demo": "gallery/demos/Waveform.tsx",
+  "test": "crates/ely-ui/tests/ui/waveform.rs",
   "aliasOf": null
  },
  {
@@ -4998,10 +5001,14 @@
   "name": "SpectrumAnalyzer",
   "zh": "频谱分析",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/spectrum_analyzer.rs",
+  "dependencies": [
+   "0003",
+   "0033",
+   "0059"
+  ],
+  "demo": "gallery/demos/SpectrumAnalyzer.tsx",
+  "test": "crates/ely-ui/tests/ui/spectrum_analyzer.rs",
   "aliasOf": null
  },
  {
@@ -5009,10 +5016,12 @@
   "name": "EnvelopeEditor",
   "zh": "包络编辑器",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/envelope_editor.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/EnvelopeEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/envelope_editor.rs",
   "aliasOf": null
  },
  {
@@ -5020,10 +5029,15 @@
   "name": "LfoShape",
   "zh": "LFO 波形",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/lfo_shape.rs",
+  "dependencies": [
+   "0003",
+   "0033",
+   "0059",
+   "0301"
+  ],
+  "demo": "gallery/demos/LfoShape.tsx",
+  "test": "crates/ely-ui/tests/ui/lfo_shape.rs",
   "aliasOf": null
  },
  {
@@ -5031,10 +5045,14 @@
   "name": "FilterCurve",
   "zh": "滤波曲线",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/filter_curve.rs",
+  "dependencies": [
+   "0033",
+   "0059",
+   "0301"
+  ],
+  "demo": "gallery/demos/FilterCurve.tsx",
+  "test": "crates/ely-ui/tests/ui/filter_curve.rs",
   "aliasOf": null
  },
  {
@@ -5042,10 +5060,13 @@
   "name": "EqCurve",
   "zh": "均衡曲线",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/eq_curve.rs",
+  "dependencies": [
+   "0003",
+   "0059"
+  ],
+  "demo": "gallery/demos/EqCurve.tsx",
+  "test": "crates/ely-ui/tests/ui/eq_curve.rs",
   "aliasOf": null
  },
  {
@@ -5053,10 +5074,12 @@
   "name": "Goniometer",
   "zh": "相位仪",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/goniometer.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/Goniometer.tsx",
+  "test": "crates/ely-ui/tests/ui/goniometer.rs",
   "aliasOf": null
  },
  {
@@ -5064,10 +5087,13 @@
   "name": "SampleSlicer",
   "zh": "采样切片",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/sample_slicer.rs",
+  "dependencies": [
+   "0033",
+   "0059"
+  ],
+  "demo": "gallery/demos/SampleSlicer.tsx",
+  "test": "crates/ely-ui/tests/ui/sample_slicer.rs",
   "aliasOf": null
  },
  {
@@ -5075,10 +5101,14 @@
   "name": "TapeReel",
   "zh": "磁带卷轴",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/tape_reel.rs",
+  "dependencies": [
+   "0002",
+   "0033",
+   "0059"
+  ],
+  "demo": "gallery/demos/TapeReel.tsx",
+  "test": "crates/ely-ui/tests/ui/tape_reel.rs",
   "aliasOf": null
  },
  {

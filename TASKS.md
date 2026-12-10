@@ -56,6 +56,7 @@
 - A49 T38：0301 Knob 与 0305 Fader 已在 T12 完成，T38 做其余 14 个。SteppedKnob、DualKnob、PushEncoder、Crossfader 复用 `behavior::dial::Dial` 的拖动、方向键与读屏增减；FaderBank 组合 `fader()`（−60 至 +6 dB，步长 0.5）。EndlessEncoder 无端点，竖拖每 S4 一格，按格回绕。JogWheel 横拖每 8 pt 一帧，scrub 模式一格十帧；放手按速度续转 SLOW 后吸附。TouchStrip 与 XYPad 按下即跳到触点；pitch 模式与未锁定的 XYPad 放手回中。ToggleLever 点按循环档位，拖动落最近档，落档带 S1 回弹。DrumPad 按下即触发，越近中线力度越大（1–127）；键盘与读屏触发力度 100；聚焦时数字键 1–9 触发对应垫。PadGrid 组合 `drum_pad()`，回报序号为 bank × 垫数 + 垫。TransportKey 聚焦时 P 播放或暂停、R 预备录音、L 锁定循环（Space/Enter 按下聚焦键）。ShiftKey 按住即上档，双击或键盘按下锁定；副功能键仅上档时可按。
 - A50 T39：SegmentDisplay 用画布画七段多边形，支持数字、`-`、空格、`.`、`:` 与七段可画字母；无字形记 warn 日志并留空。DotMatrixDisplay 用 5×7 点阵字表，48 列窗口，超宽信息无限横滚；无字形记 warn 并画方框。LcdReadout 每页两行、每行 16 字，翻页时块光标逐行扫出。VuMeter 刻度 −20 至 +3 VU，按电压律分布，指针摆 ±48°，过冲 1.5° 后落定。PeakMeter 刻度 −60 至 0 dBFS，上升 FAST、回落 EMPHASIS，峰值保持 HOLD 后下落，任一通道 ≥ 0 dBFS 即锁定削波灯，复位键清除。LedRing 15 灯 270°，方向键每次一灯。TapeCounter 四轮，按 10000 回绕，每轮走近路。BpmDisplay 取最近 4 个敲击间隔求速度，间隔 > 2 s 重新计数，范围 20–300；外部同步时 TAP 键禁用。BatteryGauge 低于 20% 且未充电为低电量；`charging` 是状态标志，已加入 `tools/ci.py` 的 STATE_FLAGS。ClockDisplay 以午夜后秒数为初值，自行每秒走时；聚焦时 M 键切换 24/12 小时。ParameterReadout 中值与存储值相差 > 0.005 即亮 EDITED。
 - A51 T40：StepSequencer 每轨一个 16 位步进掩码，轨后一项为重音行；播放头为渲染线程的 16 阶步进关键帧（十六分音符 = 15000/tempo ms）。PianoRoll 音符为扁平三元组（MIDI 音高、起步 0–15、步长），显示 `value` 起两个八度；拖动松手按格吸附；聚焦时 Enter 在光标处画或擦。Keyboard 两个八度加顶端 C；聚焦时 A–K 弹最低八度、Z/X 移八度；键盘与读屏按下发 NoteOn，SLOW 后 NoteOff。PatternGrid、ClipLauncher 一小节为四拍，排队的切换在下一小节线生效。ArpeggiatorPanel 组合 `segmented_control()`、`stepped_knob()`、`knob()`；预览按 120 BPM、C 大三和弦绘制，random 模式用固定置换。TempoTap 取最近 4 个敲击间隔，间隔 > 2 s 重计。Metronome 摆动 ±28°，周期两拍，16 点正弦采样；拍号取 `/` 前的数为拍数。SwingControl 0 为直拍、1 为 75%，步长 1%（0.04）。ChordPad 解析根音（含 #、b）与 m、dim、7、m7、maj7；无法解析记 warn。LoopBrace 区间为 [起小节, 止小节)，读数从 1 计；两段读数分两行显示。SongArranger 块为扁平四元组（段落、轨、起小节、小节数），总长取最大结束小节向上取 4 的倍数且不少于 16；播放头按 120 BPM 扫过。
+- A52 T41：Waveform 缩放为 1、2、4、8 倍，窗口以播放头为中；播放时播放头在渲染线程跑到窗口末端，翻页时重算窗口；已播部分用反向平移的裁切层着色；聚焦时左右键步进 1 s，`=`、`-` 缩放；峰值柱 4 pt 一列，`bars()` 与 SampleSlicer 共用。SpectrumAnalyzer 频带按 20 Hz–20 kHz 对数等分，读数 dB = 20·log10(电平)；每带 8 关键帧循环，周期 EMPHASIS×(2+i mod 3)，峰值线每拍落 8%；频率图例按 `K` 后缀解析，无法解析记 warn；F 键冻结。EnvelopeEditor A、D、R 各 0–2 s，S 0–1，箭头步进 0.02；触发点按真实时长走 A→D→保持 HOLD→R。LfoShape 速率 0.1–20 Hz；同步把速率取到最近的 2 的幂（0.125–16 Hz，对应 120 BPM 的音符时值）；S&H 每周期 8 个保持值。FilterCurve 为二阶响应，Q = 0.707 + 9.3·共振，纵轴 +18 至 −36 dB；截止拖动为对数轴平移，松手重画共振峰。EqCurve 四段，低、高为搁架，中两段为钟形，增益 ±18 dB；单段形状随节点在渲染线程平移与纵向缩放，总和松手重画；B 键旁通。Goniometer 为显示件，无交互；相关值 < 0 时警示灯以 PULSE 闪烁。SampleSlicer 网格吸附 1/16；瞬态吸附取相邻峰值升幅 ≥ 0.2 的最近点；聚焦切片或标记时数字键 1–9 试听。TapeReel 速度档二为一档的两倍；卷绕为播放的 24 倍；满卷转速 90°/s，按带盘半径反比；停止时滑行 40°。
 
 ## §0 准备
 
@@ -157,7 +158,8 @@
   - 完成：14 个组件文件、0 个别名，未改 Icon；`python tools/gate.py 0317-0330` 门禁通过（636 TSX/帧测场景）；Rust UI 测试 14 个新增全过（共 339）；相似度 0 对 > 0.8；`charging` 加入 STATE_FLAGS；假设见 A50。
 - [x] T40 硬件 · 音序与节奏
   - 完成：12 个组件文件、0 个别名，未改 Icon；`python tools/gate.py 0331-0342` 跑出 660 TSX/帧测场景全过，CI 5、7 两项（PianoRoll 函数名 `black` 被判为颜色、SongArranger 缺触控外扩）修后复跑 `tools/ci.py` 与工具测试全过；Rust UI 测试 12 个新增全过（共 351）；相似度 0 对 > 0.8；假设见 A51。
-- [ ] T41 硬件 · 波形与信号
+- [x] T41 硬件 · 波形与信号
+  - 完成：9 个组件文件（0344 Oscilloscope 已在 T5 完成）、0 个别名，未改 Icon；`python tools/gate.py 0343-0352` 门禁通过（678 TSX/帧测场景）；Rust UI 测试 9 个新增全过（共 360）；相似度 0 对 > 0.8；Waveform 的峰值柱提为 `bars()` 与 SampleSlicer 共用；假设见 A52。
 - [ ] T42 硬件 · 硬件面板结构
 - [ ] T43 网站部署：硬件控件
 

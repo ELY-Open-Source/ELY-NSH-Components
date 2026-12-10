@@ -154,6 +154,15 @@ mod multi_select;
 mod number_display;
 pub(crate) mod number_field;
 mod oscilloscope;
+mod waveform;
+mod spectrum_analyzer;
+mod envelope_editor;
+mod lfo_shape;
+mod filter_curve;
+mod eq_curve;
+mod goniometer;
+mod sample_slicer;
+mod tape_reel;
 mod otp_input;
 mod panel;
 mod password_field;
@@ -360,6 +369,15 @@ pub use number_field::{NumberField, NumberFieldElement, NumberFieldEvent, Number
 pub use oscilloscope::{
     Oscilloscope, OscilloscopeElement, OscilloscopeProps, OscilloscopeVariant, oscilloscope,
 };
+pub use waveform::{Waveform, WaveformElement, WaveformEvent, WaveformProps, WaveformVariant, waveform};
+pub use spectrum_analyzer::{SpectrumAnalyzer, SpectrumAnalyzerElement, SpectrumAnalyzerEvent, SpectrumAnalyzerProps, SpectrumAnalyzerVariant, spectrum_analyzer};
+pub use envelope_editor::{EnvelopeEditor, EnvelopeEditorElement, EnvelopeEditorEvent, EnvelopeEditorProps, EnvelopeEditorVariant, envelope_editor};
+pub use lfo_shape::{LfoShape, LfoShapeElement, LfoShapeEvent, LfoShapeProps, LfoShapeVariant, lfo_shape};
+pub use filter_curve::{FilterCurve, FilterCurveElement, FilterCurveEvent, FilterCurveProps, FilterCurveVariant, filter_curve};
+pub use eq_curve::{EqCurve, EqCurveElement, EqCurveEvent, EqCurveProps, EqCurveVariant, eq_curve};
+pub use goniometer::{Goniometer, GoniometerElement, GoniometerProps, GoniometerVariant, goniometer};
+pub use sample_slicer::{SampleSlicer, SampleSlicerElement, SampleSlicerEvent, SampleSlicerProps, SampleSlicerVariant, sample_slicer};
+pub use tape_reel::{TapeReel, TapeReelElement, TapeReelEvent, TapeReelProps, TapeReelVariant, tape_reel};
 pub use otp_input::{OtpInput, OtpInputElement, OtpInputEvent, OtpInputProps, OtpInputVariant, otp_input};
 pub use panel::{Panel, PanelElement, PanelProps, PanelVariant, panel};
 pub use password_field::{PasswordField, PasswordFieldElement, PasswordFieldEvent, PasswordFieldProps, PasswordFieldVariant, password_field};
