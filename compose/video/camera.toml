@@ -1,0 +1,553 @@
+# 视频/影像 · 拍摄与相机 1444–1462
+
+[[component]]
+number = "1444"
+name = "Viewfinder"
+doc = "the camera's viewfinder: the live picture with shutter, switch and flash keys, and the settings in a bar under it."
+props = [
+  "src: SharedString # The camera feed.",
+  "settings: Vec<SharedString> # The ISO, shutter, aperture and white balance, as shown.",
+  "flash: u32 # The flash: 0 off, 1 on, 2 auto.",
+  "variant: ViewfinderVariant # Photo or scan frame.",
+]
+variants = ["Photo # A photo frame.", "Scan # A scan frame."]
+events = ["Capture # The shutter was pressed.", "Focus(f64, f64) x, y # A tap asked to focus there.", "Setting(u32) setting # A setting in the bar was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  camera_capture().label(copy::VF_LABEL).src(props.src).labels(split(copy::VF_WORDS)).value(props.flash)
+    .variant(Prop::bind(move || match props.variant.get() { ViewfinderVariant::Photo => CameraCaptureVariant::Photo, ViewfinderVariant::Scan => CameraCaptureVariant::Scan }))
+    .on_capture(move || cx.emit(ViewfinderEvent::Capture))
+    .on_focus(move |e: &CameraCaptureEvent| if let CameraCaptureEvent::Focus(x, y) = e { cx.emit(ViewfinderEvent::Focus(*x, *y)) })
+  status_bar().label(copy::VF_SETTINGS).items(split(copy::VF_NAMES)).values(props.settings).variant(StatusBarVariant::Ink).on_select(move |i: &u32| cx.emit(ViewfinderEvent::Setting(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(viewfinder().settings(vec!["800".into(), "1/50".into(), "f/2.8".into(), "5600K".into()]).on_setting(move |i: &u32| said.set(format!("setting {i}").into())))'
+checks = ["press text:1/50", "shows text:said:setting 1"]
+demo = '''
+<Viewfinder src="" settings={sample.camera_settings} flash={2} />
+<Viewfinder src="" settings={sample.camera_settings} flash={0} variant="scan" />
+'''
+
+[[component]]
+number = "1445"
+name = "ShutterButton"
+doc = "the shutter key with the shots taken so far and a lamp that lights while the camera is ready."
+props = [
+  "shots: u32 # The shots taken so far.",
+  "live: bool # The camera is ready to shoot.",
+  "variant: ShutterButtonVariant # Primary or outline key.",
+]
+variants = ["Primary # A primary key.", "Outline # An outline key."]
+events = ["Shoot # The shutter was pressed."]
+body = '''
+let shots = signal(props.shots.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  key_cap().label(copy::SH_SHUTTER).glyph(IconGlyph::Record).size(Size::Large)
+    .variant(Prop::bind(move || match props.variant.get() { ShutterButtonVariant::Primary => KeyCapVariant::Primary, ShutterButtonVariant::Outline => KeyCapVariant::Outline }))
+    .on_press(move || { shots.update(|n| *n += 1); cx.emit(ShutterButtonEvent::Shoot) })
+  stack().variant(StackVariant::Column)
+    counter().label(copy::SH_SHOTS).value(Prop::bind(move || shots.get())).places(4).variant(CounterVariant::Cells).size(Size::Small)
+    led_indicator().label(copy::SH_READY).lit(props.live).on(copy::SH_ON).off(copy::SH_OFF).variant(LedIndicatorVariant::Signal).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(shutter_button().shots(11).live(true).on_shoot(move || said.set("shoot".into())))'
+checks = ["press text:@^SH_SHUTTER", "shows text:said:shoot"]
+demo = '''
+<ShutterButton shots={128} live />
+<ShutterButton shots={4} variant="outline" />
+'''
+
+[[component]]
+number = "1446"
+name = "ExposureControls"
+doc = "exposure: compensation in thirds of a stop, the metering mode, and a chip to lock the exposure."
+props = [
+  "ev: f64 # The compensation in stops, -3 to 3.",
+  "metering: u32 # The metering: 0 matrix, 1 center, 2 spot.",
+  "variant: ExposureControlsVariant # Steps or bar rail.",
+]
+variants = ["Steps # A stepped rail.", "Bar # A bar rail."]
+events = ["Ev(f64) stops # The compensation moved.", "Metering(u32) mode # The metering changed.", "Lock(bool) on # The exposure was locked or freed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  slider().label(copy::EX_EV).format(copy::EX_STOPS).value(Prop::bind(move || vec![props.ev.get()])).range(NumberRange::new(-3.0, 3.0, 0.3)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ExposureControlsVariant::Steps => SliderVariant::Steps, ExposureControlsVariant::Bar => SliderVariant::Bar }))
+    .on_change(move |v: &Vec<f64>| cx.emit(ExposureControlsEvent::Ev(v.first().copied().unwrap_or(0.0))))
+  stack().variant(StackVariant::Row)
+    segmented_control().label(copy::EX_METERING).items(split(copy::EX_MODES)).value(props.metering).size(Size::Small).on_change(move |i: &u32| cx.emit(ExposureControlsEvent::Metering(*i)))
+    toggle_chip().label(copy::EX_LOCK).variant(ToggleChipVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(ExposureControlsEvent::Lock(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(exposure_controls().ev(-0.3).on_metering(move |i: &u32| said.set(format!("metering {i}").into())))'
+checks = ["press text:@^EX_MODES#2", "shows text:said:metering 2"]
+demo = '''
+<ExposureControls ev={-0.7} metering={0} />
+<ExposureControls ev={1} metering={2} variant="bar" />
+'''
+
+[[component]]
+number = "1447"
+name = "IsoDial"
+doc = "the ISO dial clicking through the sensitivities, with a chip for auto ISO."
+props = [
+  "steps: Vec<SharedString> # The ISO values, low to high.",
+  "value: u32 # The step chosen.",
+  "variant: IsoDialVariant # Outline or inverse dial.",
+]
+variants = ["Outline # An outline dial.", "Inverse # An inverse dial."]
+events = ["Change(u32) step # Another ISO was chosen.", "Auto(bool) on # Auto ISO was switched."]
+body = '''
+let auto = signal(false);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stepped_knob().label(copy::IS_LABEL).positions(props.steps).value(props.value)
+    .variant(Prop::bind(move || match props.variant.get() { IsoDialVariant::Outline => SteppedKnobVariant::Outline, IsoDialVariant::Inverse => SteppedKnobVariant::Inverse }))
+    .on_change(move |i: &u32| cx.emit(IsoDialEvent::Change(*i)))
+  toggle_chip().label(copy::IS_AUTO).pressed(Prop::bind(move || auto.get())).variant(ToggleChipVariant::Ink).size(Size::Small).on_change(move |v: &bool| { auto.set(*v); cx.emit(IsoDialEvent::Auto(*v)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(iso_dial().steps(vec!["100".into(), "400".into(), "1600".into()]).value(1).on_auto(move |v: &bool| said.set(format!("auto {v}").into())))'
+checks = ["press text:@^IS_AUTO", "shows text:said:auto true"]
+demo = '''
+<IsoDial steps={sample.iso_steps} value={3} />
+<IsoDial steps={sample.iso_steps} value={6} variant="inverse" />
+'''
+
+[[component]]
+number = "1448"
+name = "ShutterSpeedDial"
+doc = "the shutter speed on a wheel, with the same speed as a shutter angle for the frame rate."
+props = [
+  "speeds: Vec<SharedString> # The speeds as fractions, slow to fast.",
+  "value: u32 # The speed chosen.",
+  "fps: f64 # Frames per second, for the angle.",
+  "variant: ShutterSpeedDialVariant # A drum or flat wheel.",
+]
+variants = ["Drum # A drum.", "Flat # A flat wheel."]
+events = ["Change(u32) speed # Another speed was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let chosen = signal(props.value.get_untracked());
+let angle = move || { let s = props.speeds.with(|s| s.get(chosen.get() as usize).cloned().unwrap_or_default()); let d = s.rsplit('/').next().and_then(|d| d.parse::<f64>().ok()).unwrap_or(0.0); SharedString::from(if d > 0.0 { format!("{:.0}", 360.0 * props.fps.get() / d) } else { "—".into() }) };
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  picker_wheel().label(copy::SD_LABEL).names(split(copy::SD_COLUMN)).columns(Prop::bind(move || vec![props.speeds.get()])).values(Prop::bind(move || vec![chosen.get()]))
+    .variant(Prop::bind(move || match props.variant.get() { ShutterSpeedDialVariant::Drum => PickerWheelVariant::Drum, ShutterSpeedDialVariant::Flat => PickerWheelVariant::Flat }))
+    .on_change(move |e: &PickerWheelEvent| { let PickerWheelEvent::Change(_, i) = e; chosen.set(*i); cx.emit(ShutterSpeedDialEvent::Change(*i)) })
+  mono_readout().label(copy::SD_ANGLE).value(Prop::bind(angle)).unit(copy::SD_DEGREES).places(4).variant(MonoReadoutVariant::Lcd).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(shutter_speed_dial().speeds(vec!["1/25".into(), "1/50".into(), "1/100".into()]).value(1).fps(25.0))'
+checks = ["shows label:/180/"]
+demo = '''
+<ShutterSpeedDial speeds={sample.shutter_speeds} value={2} fps={24} />
+<ShutterSpeedDial speeds={sample.shutter_speeds} value={4} fps={25} variant="flat" />
+'''
+
+[[component]]
+number = "1449"
+name = "ApertureDial"
+doc = "the aperture ring stepping through the f-stops, with a line on how deep the focus runs."
+props = [
+  "stops: Vec<SharedString> # The f-stops, wide to narrow.",
+  "value: u32 # The stop chosen.",
+  "variant: ApertureDialVariant # A ringed or bare dial.",
+]
+variants = ["Ring # A ringed dial.", "Bare # A bare dial."]
+events = ["Change(u32) stop # Another stop was chosen."]
+body = '''
+let chosen = signal(props.value.get_untracked());
+let depth = move || SharedString::from(copy::AP_DEPTH.split(" | ").nth(if chosen.get() * 3 < props.stops.with(|s| s.len() as u32) { 0 } else if chosen.get() * 3 < props.stops.with(|s| s.len() as u32) * 2 { 1 } else { 2 }).unwrap_or_default());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  endless_encoder().label(copy::AP_LABEL).items(props.stops).value(Prop::bind(move || chosen.get())).readout(copy::AP_READOUT)
+    .variant(Prop::bind(move || match props.variant.get() { ApertureDialVariant::Ring => EndlessEncoderVariant::Ring, ApertureDialVariant::Bare => EndlessEncoderVariant::Bare }))
+    .on_change(move |i: &u32| { chosen.set(*i); cx.emit(ApertureDialEvent::Change(*i)) })
+  text().variant(TextVariant::Muted).text(Prop::bind(depth))
+'''
+probe = 'scroll().h(px(1600.0)).child(aperture_dial().stops(vec!["f/1.8".into(), "f/2.8".into(), "f/8".into()]).value(2))'
+checks = ["shows text:@AP_DEPTH#2"]
+demo = '''
+<ApertureDial stops={sample.f_stops} value={2} />
+<ApertureDial stops={sample.f_stops} value={6} variant="bare" />
+'''
+
+[[component]]
+number = "1450"
+name = "WhiteBalanceSelector"
+doc = "white balance: the presets as a column of modes, and the color temperature to drag."
+props = [
+  "presets: Vec<SharedString> # The presets, top to bottom.",
+  "value: u32 # The preset in use.",
+  "kelvin: f64 # The color temperature.",
+  "variant: WhiteBalanceSelectorVariant # Bone or ink keys.",
+]
+variants = ["Bone # Bone keys.", "Ink # Ink keys."]
+events = ["Preset(u32) preset # Another preset was chosen.", "Kelvin(f64) kelvin # The temperature moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  mode_selector().label(copy::WB_PRESETS).modes(props.presets).value(props.value).labels(split(copy::WB_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { WhiteBalanceSelectorVariant::Bone => ModeSelectorVariant::Bone, WhiteBalanceSelectorVariant::Ink => ModeSelectorVariant::Ink }))
+    .on_change(move |i: &u32| cx.emit(WhiteBalanceSelectorEvent::Preset(*i)))
+  scrubbable_number().label(copy::WB_KELVIN).format(copy::WB_K).value(props.kelvin).range(NumberRange::new(2000.0, 10000.0, 50.0)).size(Size::Small).on_change(move |v: &f64| cx.emit(WhiteBalanceSelectorEvent::Kelvin(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(white_balance_selector().presets(vec!["Daylight".into(), "Tungsten".into()]).kelvin(5600.0))'
+checks = ["shows text:/5600/"]
+demo = '''
+<WhiteBalanceSelector presets={sample.wb_presets} value={0} kelvin={5600} />
+<WhiteBalanceSelector presets={sample.wb_presets} value={2} kelvin={3200} variant="ink" />
+'''
+
+[[component]]
+number = "1451"
+name = "FocusPeaking"
+doc = "focus peaking: a switch to show it, the color of the edges, and how keen it is."
+props = [
+  "checked: bool # Peaking shows.",
+  "color: u32 # The edge color swatch.",
+  "variant: FocusPeakingVariant # Fill or dot switch.",
+]
+variants = ["Fill # A filled switch.", "Dot # A dot switch."]
+events = ["Show(bool) on # Peaking was switched.", "Color(u32) swatch # The edge color changed.", "Level(u32) level # The sensitivity changed: 0 low, 1 mid, 2 high."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  switch().label(copy::FP_SHOW).hint(copy::FP_HINT).on(copy::FP_ON).off(copy::FP_OFF).checked(props.checked).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { FocusPeakingVariant::Fill => SwitchVariant::Fill, FocusPeakingVariant::Dot => SwitchVariant::Dot }))
+    .on_change(move |v: &bool| cx.emit(FocusPeakingEvent::Show(*v)))
+  color_swatch_picker().label(copy::FP_COLOR).names(split(copy::FP_SWATCHES)).value(props.color).variant(ColorSwatchPickerVariant::Strip).size(Size::Small).on_change(move |i: &u32| cx.emit(FocusPeakingEvent::Color(*i)))
+  segmented_control().label(copy::FP_LEVEL).items(split(copy::FP_LEVELS)).value(1).size(Size::Small).on_change(move |i: &u32| cx.emit(FocusPeakingEvent::Level(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(focus_peaking().checked(true).on_level(move |i: &u32| said.set(format!("level {i}").into())))'
+checks = ["press text:@^FP_LEVELS#2", "shows text:said:level 2"]
+demo = '''
+<FocusPeaking checked color={2} />
+<FocusPeaking color={4} variant="dot" />
+'''
+
+[[component]]
+number = "1452"
+name = "ZebraOverlay"
+doc = "zebra stripes over bright areas: a rocker to show them, the level they start at, and a lamp while any area is over."
+props = [
+  "checked: bool # The zebras show.",
+  "level: f64 # The level they start at, in percent.",
+  "lit: bool # Some area is over the level.",
+  "variant: ZebraOverlayVariant # Accent or ink rocker.",
+]
+variants = ["Accent # An accent rocker.", "Ink # An ink rocker."]
+events = ["Show(bool) on # The zebras were switched.", "Level(f64) percent # The level changed."]
+tree = '''
+stack().variant(StackVariant::Row)
+  rocker_switch().label(copy::ZB_SHOW).on(copy::ZB_ON).off(copy::ZB_OFF).checked(props.checked).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ZebraOverlayVariant::Accent => RockerSwitchVariant::Accent, ZebraOverlayVariant::Ink => RockerSwitchVariant::Ink }))
+    .on_change(move |v: &bool| cx.emit(ZebraOverlayEvent::Show(*v)))
+  number_field().label(copy::ZB_LEVEL).value(props.level).range(NumberRange::new(50.0, 109.0, 1.0)).variant(NumberFieldVariant::Percent).size(Size::Small).on_change(move |v: &f64| cx.emit(ZebraOverlayEvent::Level(*v)))
+  led_indicator().label(copy::ZB_OVER).lit(props.lit).on(copy::ZB_LIT).off(copy::ZB_DARK).variant(LedIndicatorVariant::Signal).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(zebra_overlay().level(95.0).on_show(move |v: &bool| said.set(format!("show {v}").into())))'
+checks = ["press label:/@ZB_SHOW/i", "shows text:said:show true"]
+demo = '''
+<ZebraOverlay checked level={95} lit />
+<ZebraOverlay level={70} variant="ink" />
+'''
+
+[[component]]
+number = "1453"
+name = "GridOverlay"
+doc = "guides over the frame: the grid to draw, and chips for a center cross and a horizon line."
+props = [
+  "grids: Vec<SharedString> # The grids to choose.",
+  "grid: u32 # The grid drawn.",
+  "variant: GridOverlayVariant # Field or quiet menu.",
+]
+variants = ["Field # A field menu.", "Quiet # A quiet menu."]
+events = ["Grid(u32) grid # Another grid was chosen.", "Cross(bool) on # The center cross was switched.", "Horizon(bool) on # The horizon line was switched."]
+tree = '''
+stack().variant(StackVariant::Row)
+  dropdown_menu().label(copy::GO_GRID).trigger(copy::GO_PICK).checked(copy::GO_CHECKED).items(props.grids).value(props.grid).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { GridOverlayVariant::Field => DropdownMenuVariant::Field, GridOverlayVariant::Quiet => DropdownMenuVariant::Quiet }))
+    .on_change(move |i: &u32| cx.emit(GridOverlayEvent::Grid(*i)))
+  toggle_chip().label(copy::GO_CROSS).variant(ToggleChipVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(GridOverlayEvent::Cross(*v)))
+  toggle_chip().label(copy::GO_HORIZON).variant(ToggleChipVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(GridOverlayEvent::Horizon(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(grid_overlay().grids(vec!["Thirds".into(), "Square".into()]).on_horizon(move |v: &bool| said.set(format!("horizon {v}").into())))'
+checks = ["press text:@^GO_HORIZON", "shows text:said:horizon true"]
+demo = '''
+<GridOverlay grids={sample.grids} grid={1} />
+<GridOverlay grids={sample.grids} grid={3} variant="quiet" />
+'''
+
+[[component]]
+number = "1454"
+name = "LevelIndicator"
+doc = "the camera's level: the roll on a gauge, the pitch as a readout, and a key to set level here."
+props = [
+  "roll: f32 # The roll in degrees, -45 to 45.",
+  "pitch: f32 # The pitch in degrees.",
+  "variant: LevelIndicatorVariant # Panel or ink gauge.",
+]
+variants = ["Panel # A panel gauge.", "Ink # An ink gauge."]
+events = ["Calibrate # Set level was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  analog_gauge().label(copy::LI_ROLL).value(props.roll).min(-45.0).max(45.0).labels(split(copy::LI_SCALE)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { LevelIndicatorVariant::Panel => AnalogGaugeVariant::Panel, LevelIndicatorVariant::Ink => AnalogGaugeVariant::Ink }))
+  stack().variant(StackVariant::Row)
+    mono_readout().label(copy::LI_PITCH).value(Prop::bind(move || SharedString::from(format!("{:+.1}", props.pitch.get())))).unit(copy::LI_DEGREES).places(5).variant(MonoReadoutVariant::Frame).size(Size::Small)
+    button().label(copy::LI_CALIBRATE).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(LevelIndicatorEvent::Calibrate))
+'''
+probe = 'scroll().h(px(1600.0)).child(level_indicator().roll(2.5).pitch(-1.5).on_calibrate(move || said.set("calibrate".into())))'
+checks = ["shows label:/-1.5/", "press text:@^LI_CALIBRATE", "shows text:said:calibrate"]
+demo = '''
+<LevelIndicator roll={1.5} pitch={-3.2} />
+<LevelIndicator roll={-12} pitch={0.4} variant="ink" />
+'''
+
+[[component]]
+number = "1455"
+name = "RecordTimer"
+doc = "the recording clock: the time running, a REC lamp while recording, and the time left on the card."
+props = [
+  "seconds: u32 # The take's time so far.",
+  "left: SharedString # The time left on the card, as shown.",
+  "running: bool # It records.",
+  "variant: RecordTimerVariant # LED or LCD clock.",
+]
+variants = ["Led # An LED clock.", "Lcd # An LCD clock."]
+events = ["Mode(u32) mode # The clock's hour mode changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  led_indicator().label(copy::RC_REC).lit(props.running).on(copy::RC_ON).off(copy::RC_OFF).variant(LedIndicatorVariant::Accent)
+  clock_display().label(copy::RC_CLOCK).value(props.seconds).modes(split(copy::RC_MODES)).labels(split(copy::RC_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { RecordTimerVariant::Led => ClockDisplayVariant::Led, RecordTimerVariant::Lcd => ClockDisplayVariant::Lcd }))
+    .on_mode(move |i: &u32| cx.emit(RecordTimerEvent::Mode(*i)))
+  text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::RC_LEFT.replace("{left}", &props.left.get()))))
+'''
+probe = 'scroll().h(px(1600.0)).child(record_timer().seconds(754).left("1 h 12 min").running(true))'
+checks = ["shows text:/1 h 12 min/"]
+demo = '''
+<RecordTimer seconds={754} left="1 h 12 min" running />
+<RecordTimer seconds={0} left="3 h 40 min" variant="lcd" />
+'''
+
+[[component]]
+number = "1456"
+name = "BatteryMediaStatus"
+doc = "power and space: the battery with its charge, the card's fill, and the recording time left."
+props = [
+  "charge: f32 # The battery charge, 0 to 1.",
+  "charging: bool # It charges.",
+  "used: f64 # The card's fill, 0 to 100.",
+  "left: SharedString # The recording time left, as shown.",
+  "variant: BatteryMediaStatusVariant # Cells or bar battery.",
+]
+variants = ["Cells # A battery of cells.", "Bar # A bar battery."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  battery_gauge().label(copy::BM_BATTERY).value(props.charge).charging(props.charging).labels(split(copy::BM_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { BatteryMediaStatusVariant::Cells => BatteryGaugeVariant::Cells, BatteryMediaStatusVariant::Bar => BatteryGaugeVariant::Bar }))
+  stack().variant(StackVariant::Column)
+    progress_bar().label(copy::BM_CARD).value(props.used).format(copy::BM_PERCENT).variant(ProgressBarVariant::Fill).size(Size::Small)
+    text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::BM_LEFT.replace("{left}", &props.left.get()))))
+'''
+probe = 'scroll().h(px(1600.0)).child(battery_media_status().charge(0.6).used(40.0).left("52 min"))'
+checks = ["shows text:/52 min/"]
+demo = '''
+<BatteryMediaStatus charge={0.64} used={38} left="1 h 05 min" />
+<BatteryMediaStatus charge={0.12} charging used={91} left="6 min" variant="bar" />
+'''
+
+[[component]]
+number = "1457"
+name = "FormatResolution"
+doc = "the recording format: the resolution from a menu, the frame rate, and the codec with what each is for."
+props = [
+  "resolutions: Vec<SharedString> # The resolutions.",
+  "codecs: Vec<SharedString> # The codecs.",
+  "uses: Vec<SharedString> # A line under each codec, what it is for.",
+  "variant: FormatResolutionVariant # A list or cards of codecs.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Resolution(u32) resolution # Another resolution was chosen.", "Rate(u32) rate # Another frame rate was chosen.", "Codec(u32) codec # Another codec was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  dropdown_menu().label(copy::FR_RESOLUTION).trigger(copy::FR_PICK).checked(copy::FR_CHECKED).items(props.resolutions).size(Size::Small).on_change(move |i: &u32| cx.emit(FormatResolutionEvent::Resolution(*i)))
+  segmented_control().label(copy::FR_RATE).items(split(copy::FR_RATES)).value(1).size(Size::Small).on_change(move |i: &u32| cx.emit(FormatResolutionEvent::Rate(*i)))
+  radio_group().label(copy::FR_CODEC).items(props.codecs).hints(props.uses).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { FormatResolutionVariant::List => RadioGroupVariant::List, FormatResolutionVariant::Card => RadioGroupVariant::Card }))
+    .on_change(move |i: &u32| cx.emit(FormatResolutionEvent::Codec(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(format_resolution().resolutions(vec!["4K".into()]).codecs(vec!["ProRes 422".into(), "H.265".into()]).uses(vec!["Edit".into(), "Small".into()]).on_rate(move |i: &u32| said.set(format!("rate {i}").into())))'
+checks = ["press text:@^FR_RATES#2", "shows text:said:rate 2"]
+demo = '''
+<FormatResolution resolutions={sample.resolutions} codecs={sample.codecs} uses={sample.codec_uses} />
+<FormatResolution resolutions={sample.resolutions} codecs={sample.codecs} uses={sample.codec_uses} variant="card" />
+'''
+
+[[component]]
+number = "1458"
+name = "LensSelector"
+doc = "the lens in use: keys for each lens, its focal length, and the zoom to drag between them."
+props = [
+  "lenses: Vec<SharedString> # The lenses, wide first.",
+  "focal: f64 # The focal length in millimetres.",
+  "variant: LensSelectorVariant # Solid or outline keys.",
+]
+variants = ["Solid # Solid keys.", "Outline # Outline keys."]
+events = ["Lens(u32) lens # Another lens was chosen.", "Zoom(f64) zoom # The zoom moved."]
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::LS_LENS).items(props.lenses).value(1).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { LensSelectorVariant::Solid => SegmentedControlVariant::Solid, LensSelectorVariant::Outline => SegmentedControlVariant::Outline }))
+    .on_change(move |i: &u32| cx.emit(LensSelectorEvent::Lens(*i)))
+  mono_readout().label(copy::LS_FOCAL).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.focal.get())))).unit(copy::LS_MM).places(4).variant(MonoReadoutVariant::Lcd).size(Size::Small)
+  slider().label(copy::LS_ZOOM).format(copy::LS_TIMES).value(vec![1.0]).range(NumberRange::new(0.5, 10.0, 0.1)).variant(SliderVariant::Bar).size(Size::Small)
+    .on_change(move |v: &Vec<f64>| cx.emit(LensSelectorEvent::Zoom(v.first().copied().unwrap_or(1.0))))
+'''
+probe = 'scroll().h(px(1600.0)).child(lens_selector().lenses(vec!["0.5x".into(), "1x".into(), "3x".into()]).focal(26.0).on_lens(move |i: &u32| said.set(format!("lens {i}").into())))'
+checks = ["press text:3X", "shows text:said:lens 2"]
+demo = '''
+<LensSelector lenses={sample.lenses} focal={26} />
+<LensSelector lenses={sample.lenses} focal={77} variant="outline" />
+'''
+
+[[component]]
+number = "1459"
+name = "CameraModeSwitch"
+doc = "the camera mode on a knob to turn and push: photo, video, slow motion, time-lapse and portrait."
+props = [
+  "modes: Vec<SharedString> # The modes.",
+  "value: u32 # The mode in use.",
+  "variant: CameraModeSwitchVariant # Window or panel knob.",
+]
+variants = ["Window # A knob with a window.", "Panel # A panel knob."]
+events = ["Browse(u32) mode # The knob turned to a mode.", "Change(u32) mode # A mode was set."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+push_encoder().label(copy::CA_LABEL).options(props.modes).labels(split(copy::CA_WORDS)).value(props.value)
+  .variant(Prop::bind(move || match props.variant.get() { CameraModeSwitchVariant::Window => PushEncoderVariant::Window, CameraModeSwitchVariant::Panel => PushEncoderVariant::Panel }))
+  .on_change(move |i: &u32| cx.emit(CameraModeSwitchEvent::Browse(*i)))
+  .on_push(move |i: &u32| cx.emit(CameraModeSwitchEvent::Change(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(camera_mode_switch().modes(vec!["Photo".into(), "Video".into()]).value(1))'
+checks = ["shows text:/^video$/i"]
+demo = '''
+<CameraModeSwitch modes={sample.camera_modes} value={1} />
+<CameraModeSwitch modes={sample.camera_modes} value={3} variant="panel" />
+'''
+
+[[component]]
+number = "1460"
+name = "HistogramOverlay"
+doc = "a small live histogram over the picture, with lamps when the shadows or highlights clip."
+props = [
+  "values: Vec<f64> # The counts from dark to bright.",
+  "clipping: u32 # What clips: 0 nothing, 1 shadows, 2 highlights, 3 both.",
+  "variant: HistogramOverlayVariant # Bars or a line.",
+]
+variants = ["Bars # Bars.", "Line # A line."]
+body = '''
+let lamp = move |label: &'static str, bit: u32| led_indicator().label(label).lit(Prop::bind(move || props.clipping.get() & bit != 0)).on(copy::HO_CLIPS).off(copy::HO_CLEAN).variant(LedIndicatorVariant::Signal).size(Size::Small);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  sparkline().label(copy::HO_LABEL).values(props.values)
+    .variant(Prop::bind(move || match props.variant.get() { HistogramOverlayVariant::Bars => SparklineVariant::Bars, HistogramOverlayVariant::Line => SparklineVariant::Line }))
+  stack().variant(StackVariant::Row)
+    lamp(copy::HO_SHADOWS, 1)
+    lamp(copy::HO_HIGHLIGHTS, 2)
+'''
+probe = 'scroll().h(px(1600.0)).child(histogram_overlay().values(vec![2.0, 8.0, 5.0]).clipping(2))'
+checks = ["shows label:/@HO_HIGHLIGHTS @HO_CLIPS/i"]
+demo = '''
+<HistogramOverlay values={sample.luma_histogram} clipping={2} />
+<HistogramOverlay values={sample.luma_histogram} clipping={1} variant="line" />
+'''
+
+[[component]]
+number = "1461"
+name = "SlateClapper"
+doc = "the slate: production, roll, scene and take in cells, the timecode, and a key to clap that moves on to the next take."
+props = [
+  "facts: Vec<SharedString> # The production, roll, scene and director, as shown.",
+  "take: u32 # The take number.",
+  "frames: u32 # The timecode in frames at 24 a second.",
+  "variant: SlateClapperVariant # LED or LCD timecode.",
+]
+variants = ["Led # LED digits.", "Lcd # LCD digits."]
+events = ["Clap(u32) take # The slate was clapped on a take."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let take = signal(props.take.get_untracked());
+let code = move || { let f = props.frames.get() as u64; SharedString::from(format!("{:02}:{:02}:{:02}:{:02}", f / 86400, f / 1440 % 60, f / 24 % 60, f % 24)) };
+let facts = move || { let mut f = props.facts.get(); f.push(SharedString::from(take.get().to_string())); f };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  description_list().title(copy::SL_TITLE).terms(split(copy::SL_TERMS)).details(Prop::bind(facts)).variant(DescriptionListVariant::Cells)
+  segment_display().label(copy::SL_TIMECODE).value(Prop::bind(code)).places(11)
+    .variant(Prop::bind(move || match props.variant.get() { SlateClapperVariant::Led => SegmentDisplayVariant::Led, SlateClapperVariant::Lcd => SegmentDisplayVariant::Lcd }))
+  button().label(copy::SL_CLAP).variant(ButtonVariant::Accent).on_press(move || { cx.emit(SlateClapperEvent::Clap(take.get())); take.update(|t| *t += 1) })
+'''
+probe = 'scroll().h(px(1600.0)).child(slate_clapper().facts(vec!["Harbour".into(), "A004".into(), "12A".into(), "M. Ito".into()]).take(3).on_clap(move |t: &u32| said.set(format!("clap {t}").into())))'
+checks = ["press text:@^SL_CLAP", "shows text:said:clap 3", "shows label:/4/"]
+demo = '''
+<SlateClapper facts={sample.slate_facts} take={3} frames={123456} />
+<SlateClapper facts={sample.slate_facts} take={1} frames={4520} variant="lcd" />
+'''
+
+[[component]]
+number = "1462"
+name = "ShotList"
+doc = "the day's shots to tick off, each with its size and lens, and how many are done."
+props = [
+  "shots: Vec<SharedString> # The shots.",
+  "specs: Vec<SharedString> # A line under each, its size and lens.",
+  "done: Vec<SharedString> # The shots done.",
+  "variant: ShotListVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Change(Vec<String>) done # The shots done changed."]
+body = '''
+let done = signal(props.done.get_untracked());
+let share = move || props.shots.with(|s| if s.is_empty() { 0.0 } else { done.with(|d| d.len()) as f32 / s.len() as f32 });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  led_bar().label(copy::SX_PROGRESS).value(Prop::bind(share)).readout(copy::SX_PERCENT).segments(Prop::bind(move || props.shots.with(|s| (s.len() as u32).clamp(4, 32)))).variant(LedBarVariant::Block).size(Size::Small)
+  checkbox_group().label(copy::SX_LIST).items(props.shots).hints(props.specs).value(Prop::bind(move || done.get())).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ShotListVariant::List => CheckboxGroupVariant::List, ShotListVariant::Card => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| { done.set(v.iter().map(|s| SharedString::from(s.clone())).collect()); cx.emit(ShotListEvent::Change(v.clone())) })
+'''
+probe = 'scroll().h(px(1600.0)).child(shot_list().shots(vec!["Wide pier".into(), "Close gull".into()]).specs(vec!["WS 24 mm".into(), "CU 85 mm".into()]).on_change(move |v: &Vec<String>| said.set(format!("done {}", v.len()).into())))'
+checks = ["press label:/close gull/i", "shows text:said:done 1"]
+demo = '''
+<ShotList shots={sample.shots} specs={sample.shot_specs} done={sample.shots_done} />
+<ShotList shots={sample.shots} specs={sample.shot_specs} done={sample.shots_done} variant="card" />
+'''

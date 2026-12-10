@@ -1,0 +1,569 @@
+# 视频/影像 · 审片协作 1463–1481
+
+[[component]]
+number = "1463"
+name = "ReviewPlayer"
+doc = "the review cut playing with captions, and the speed to watch it at."
+props = [
+  "src: SharedString # The cut.",
+  "title: SharedString # The cut's name and version.",
+  "poster: SharedString # The picture shown before it plays.",
+  "cues: Vec<SharedString> # The caption cues.",
+  "times: Vec<f64> # Each cue's start in seconds.",
+  "speed: f64 # The playback rate.",
+  "variant: ReviewPlayerVariant # Inline or theater.",
+]
+variants = ["Inline # Inline.", "Theater # Theater."]
+events = ["Play(bool) on # It started or paused.", "Speed(f64) rate # The rate changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  video_player().src(props.src).title(props.title).poster(props.poster).labels(split(copy::RP_WORDS)).cues(props.cues).times(props.times)
+    .variant(Prop::bind(move || match props.variant.get() { ReviewPlayerVariant::Inline => VideoPlayerVariant::Inline, ReviewPlayerVariant::Theater => VideoPlayerVariant::Theater }))
+    .on_play(move |v: &bool| cx.emit(ReviewPlayerEvent::Play(*v)))
+  playback_speed().label(copy::RP_SPEED).value(props.speed).normal(copy::RP_NORMAL).variant(PlaybackSpeedVariant::Segments).size(Size::Small).on_change(move |v: &f64| cx.emit(ReviewPlayerEvent::Speed(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(review_player().title("Harbour v3").speed(1.0))'
+checks = ["shows text:/harbour v3/i"]
+demo = '''
+<ReviewPlayer src={sample.clip_src} title="Harbour v3" poster={sample.still} cues={sample.cues} times={sample.cue_times} speed={1} />
+<ReviewPlayer src={sample.clip_src} title="Teaser v7" poster={sample.still} cues={sample.cues} times={sample.cue_times} speed={1.5} variant="theater" />
+'''
+
+[[component]]
+number = "1464"
+name = "FrameComment"
+doc = "a comment pinned to one frame: the frame with its timecode, and the box to write and send the note."
+props = [
+  "frame: SharedString # The frame.",
+  "timecode: SharedString # The frame's timecode, as shown.",
+  "variant: FrameCommentVariant # A bar or card box.",
+]
+variants = ["Bar # A bar.", "Card # A card."]
+events = ["Send(String) text # The note was sent."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  frame().tag(props.timecode).variant(FrameVariant::Ruler)
+    image().src(props.frame).alt(copy::FC_FRAME).ratio(1.78).variant(ImageVariant::Bleed)
+  composer().label(copy::FC_NOTE).placeholder(copy::FC_PLACEHOLDER).max(500).labels(split(copy::FC_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { FrameCommentVariant::Bar => ComposerVariant::Bar, FrameCommentVariant::Card => ComposerVariant::Card }))
+    .on_send(move |t: &String| cx.emit(FrameCommentEvent::Send(t.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(frame_comment().timecode("01:02:03:04"))'
+checks = ["shows text:01:02:03:04"]
+demo = '''
+<FrameComment frame={sample.still} timecode="00:01:12:08" />
+<FrameComment frame={sample.still} timecode="00:03:40:16" variant="card" />
+'''
+
+[[component]]
+number = "1465"
+name = "DrawOnFrame"
+doc = "drawing on a paused frame to show a note: the board with its tools and a key to attach the drawing to a comment."
+props = [
+  "note: SharedString # A note pinned on the frame at first.",
+  "variant: DrawOnFrameVariant # Dotted or ruled board.",
+]
+variants = ["Dots # A dotted board.", "Ruled # A ruled board."]
+events = ["Change(u32) shapes # The drawing changed: how many marks it holds.", "Attach(u32) shapes # Attach was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let marks = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  whiteboard_canvas().label(copy::DO_BOARD).tools(split(copy::DO_TOOLS)).names(split(copy::DO_NAMES)).labels(split(copy::DO_WORDS)).note(props.note).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { DrawOnFrameVariant::Dots => WhiteboardCanvasVariant::Dots, DrawOnFrameVariant::Ruled => WhiteboardCanvasVariant::Ruled }))
+    .on_change(move |n: &u32| { marks.set(*n); cx.emit(DrawOnFrameEvent::Change(*n)) })
+  button().label(copy::DO_ATTACH).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(DrawOnFrameEvent::Attach(marks.get())))
+'''
+probe = 'scroll().h(px(1600.0)).child(draw_on_frame().on_attach(move |n: &u32| said.set(format!("attach {n}").into())))'
+checks = ["press text:@^DO_ATTACH", "shows text:said:attach 0"]
+demo = '''
+<DrawOnFrame note="Lift the sky here" />
+<DrawOnFrame note="" variant="ruled" />
+'''
+
+[[component]]
+number = "1466"
+name = "CommentThreadTimeline"
+doc = "comments along the cut: a rail with a mark at each comment, and the thread of the one chosen with reply and resolve."
+props = [
+  "duration: f64 # The cut's length in seconds.",
+  "marks: Vec<f64> # Each comment's time in seconds.",
+  "authors: Vec<SharedString> # The chosen thread's authors.",
+  "comments: Vec<SharedString> # The chosen thread's comments.",
+  "times: Vec<SharedString> # When each comment was written.",
+  "variant: CommentThreadTimelineVariant # A thread or margin.",
+]
+variants = ["Thread # A thread.", "Margin # Margin notes."]
+events = ["Seek(f64) seconds # The rail moved.", "Reply(String) text # A reply was sent.", "Resolve # The thread was resolved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  scrubber().label(copy::CO_RAIL).duration(props.duration).marks(props.marks).buffer_label(copy::CO_LOADED).variant(ScrubberVariant::Chapters).on_seek(move |s: &f64| cx.emit(CommentThreadTimelineEvent::Seek(*s)))
+  comment_thread().label(copy::CO_THREAD).authors(props.authors).comments(props.comments).times(props.times).labels(split(copy::CO_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { CommentThreadTimelineVariant::Thread => CommentThreadVariant::Thread, CommentThreadTimelineVariant::Margin => CommentThreadVariant::Margin }))
+    .on_reply(move |t: &String| cx.emit(CommentThreadTimelineEvent::Reply(t.clone())))
+    .on_resolve(move || cx.emit(CommentThreadTimelineEvent::Resolve))
+'''
+probe = 'scroll().h(px(1600.0)).child(comment_thread_timeline().duration(120.0).marks(vec![12.0]).authors(vec!["Ana".into()]).comments(vec!["Hold this shot longer.".into()]).times(vec!["9:40".into()]).on_resolve(move || said.set("resolve".into())))'
+checks = ["shows text:/hold this shot/i", "press text:@^CO_WORDS#1", "shows text:said:resolve"]
+demo = '''
+<CommentThreadTimeline duration={180} marks={sample.comment_marks} authors={sample.comment_authors} comments={sample.comments} times={sample.comment_times} />
+<CommentThreadTimeline duration={180} marks={sample.comment_marks} authors={sample.comment_authors} comments={sample.comments} times={sample.comment_times} variant="margin" />
+'''
+
+[[component]]
+number = "1467"
+name = "VersionStack"
+doc = "the versions of a cut, oldest first, with when each was uploaded and what changed, and a key to upload the next."
+props = [
+  "versions: Vec<SharedString> # The versions.",
+  "times: Vec<SharedString> # When each was uploaded.",
+  "notes: Vec<SharedString> # What changed in each.",
+  "current: u32 # The version on show.",
+  "variant: VersionStackVariant # A rail or ledger.",
+]
+variants = ["Rail # A rail.", "Ledger # A ledger."]
+events = ["Select(u32) version # A version was opened.", "Upload # Upload was pressed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  timeline().label(copy::VE_LABEL).events(props.versions).times(props.times).details(props.notes).now(copy::VE_NOW).current(props.current)
+    .variant(Prop::bind(move || match props.variant.get() { VersionStackVariant::Rail => TimelineVariant::Rail, VersionStackVariant::Ledger => TimelineVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(VersionStackEvent::Select(*i)))
+  button().label(copy::VE_UPLOAD).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(VersionStackEvent::Upload))
+'''
+probe = 'scroll().h(px(1600.0)).child(version_stack().versions(vec!["v1".into(), "v2".into()]).times(vec!["Nov 3".into(), "Nov 9".into()]).notes(vec!["First cut".into(), "Tighter".into()]).current(1).on_upload(move || said.set("upload".into())))'
+checks = ["press text:@^VE_UPLOAD", "shows text:said:upload"]
+demo = '''
+<VersionStack versions={sample.versions} times={sample.version_times} notes={sample.version_notes} current={2} />
+<VersionStack versions={sample.versions} times={sample.version_times} notes={sample.version_notes} current={1} variant="ledger" />
+'''
+
+[[component]]
+number = "1468"
+name = "VersionCompare"
+doc = "two versions side by side: the versions to set left and right, and a divider to wipe between their frames."
+props = [
+  "versions: Vec<SharedString> # The versions.",
+  "frames: Vec<SharedString> # Each version's frame at the playhead.",
+  "variant: VersionCompareVariant # A wipe or fade.",
+]
+variants = ["Wipe # A wipe.", "Fade # A fade."]
+events = ["Left(u32) version # The left version changed.", "Right(u32) version # The right version changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let left = signal(0u32);
+let right = signal(1u32);
+let pick = move |i: u32| props.frames.with(|f| f.get(i as usize).cloned().unwrap_or_default());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    dropdown_menu().label(copy::VC_LEFT).trigger(copy::VC_PICK).checked(copy::VC_CHECKED).items(props.versions).value(Prop::bind(move || left.get())).size(Size::Small).on_change(move |i: &u32| { left.set(*i); cx.emit(VersionCompareEvent::Left(*i)) })
+    dropdown_menu().label(copy::VC_RIGHT).trigger(copy::VC_PICK).checked(copy::VC_CHECKED).items(props.versions).value(Prop::bind(move || right.get())).size(Size::Small).on_change(move |i: &u32| { right.set(*i); cx.emit(VersionCompareEvent::Right(*i)) })
+  image_compare().before(Prop::bind(move || pick(left.get()))).after(Prop::bind(move || pick(right.get()))).labels(split(copy::VC_SIDES)).value(0.5).ratio(1.78)
+    .variant(Prop::bind(move || match props.variant.get() { VersionCompareVariant::Wipe => ImageCompareVariant::Wipe, VersionCompareVariant::Fade => ImageCompareVariant::Fade }))
+'''
+probe = 'scroll().h(px(1600.0)).child(version_compare().versions(vec!["v1".into(), "v2".into()]))'
+checks = ["shows text:@^VC_SIDES#0"]
+demo = '''
+<VersionCompare versions={sample.versions} frames={sample.frames} />
+<VersionCompare versions={sample.versions} frames={sample.frames} variant="fade" />
+'''
+
+[[component]]
+number = "1469"
+name = "ApprovalStatus"
+doc = "where the cut stands: the approval stages with the current one, and keys to approve or ask for changes."
+props = [
+  "stage: u32 # The current stage.",
+  "variant: ApprovalStatusVariant # Stops or numbered stages.",
+]
+variants = ["Stops # Stops.", "Numbered # Numbered stages."]
+events = ["Decide(u32) decision # A key was pressed: 0 ask for changes, 1 approve."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  step_indicator().items(split(copy::AS_STAGES)).value(props.stage).step_label(copy::AS_STEP).complete(copy::AS_COMPLETE).current(copy::AS_CURRENT).upcoming(copy::AS_UPCOMING)
+    .variant(Prop::bind(move || match props.variant.get() { ApprovalStatusVariant::Stops => StepIndicatorVariant::Stops, ApprovalStatusVariant::Numbered => StepIndicatorVariant::Numbered }))
+  button_group().label(copy::AS_DECIDE).items(split(copy::AS_KEYS)).variant(ButtonGroupVariant::Primary).size(Size::Small).on_press(move |k: &u32| cx.emit(ApprovalStatusEvent::Decide(*k)))
+'''
+probe = 'scroll().h(px(1600.0)).child(approval_status().stage(1).on_decide(move |k: &u32| said.set(format!("decide {k}").into())))'
+checks = ["press text:@^AS_KEYS#1", "shows text:said:decide 1"]
+demo = '''
+<ApprovalStatus stage={1} />
+<ApprovalStatus stage={3} variant="numbered" />
+'''
+
+[[component]]
+number = "1470"
+name = "ShareLinkDialog"
+doc = "sharing a review link: where to send it and who may do what, a switch to allow downloads, and a password."
+props = [
+  "link: SharedString # The review link.",
+  "checked: bool # Downloads are allowed.",
+  "open: bool # The sheet is shown; the inline look ignores it.",
+  "variant: ShareLinkDialogVariant # Inline or sheet.",
+]
+variants = ["Inline # Inline.", "Sheet # A sheet."]
+events = ["Share(u32) target # A target was chosen.", "Close # The sheet asked to close.", "Access(u32) level # The access changed.", "Downloads(bool) on # Downloads were switched.", "Password(String) password # A password was set."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  share_sheet().title(copy::SK_TITLE).open(props.open).targets(split(copy::SK_TARGETS)).link(props.link).labels(split(copy::SK_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { ShareLinkDialogVariant::Inline => ShareSheetVariant::Inline, ShareLinkDialogVariant::Sheet => ShareSheetVariant::Sheet }))
+    .on_share(move |i: &u32| cx.emit(ShareLinkDialogEvent::Share(*i)))
+    .on_access(move |i: &u32| cx.emit(ShareLinkDialogEvent::Access(*i)))
+    .on_close(move || cx.emit(ShareLinkDialogEvent::Close))
+  switch().label(copy::SK_DOWNLOADS).hint(copy::SK_DOWNLOADS_HINT).on(copy::SK_ON).off(copy::SK_OFF).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(ShareLinkDialogEvent::Downloads(*v)))
+  password_field().label(copy::SK_PASSWORD).hint(copy::SK_PASSWORD_HINT).reveal(copy::SK_REVEAL).variant(PasswordFieldVariant::New).size(Size::Small).on_submit(move |p: &String| cx.emit(ShareLinkDialogEvent::Password(p.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(share_link_dialog().link("https://review.example/h3").on_downloads(move |v: &bool| said.set(format!("downloads {v}").into())))'
+checks = ["press label:/@SK_DOWNLOADS/", "shows text:said:downloads true"]
+demo = '''
+const open = signal(false);
+return (
+  <View class="gap-4">
+    <ShareLinkDialog link="https://review.example/harbour-v3" checked />
+    <Button label={sample.share_open} onPress={() => open.set(true)} />
+    <ShareLinkDialog open={open()} link="https://review.example/teaser-v7" variant="sheet" onClose={() => open.set(false)} />
+  </View>
+);
+'''
+
+[[component]]
+number = "1471"
+name = "WatermarkSettings"
+doc = "the watermark on review copies: its words, where it sits, how strong it is, and a chip to burn in each viewer's name."
+props = [
+  "text: SharedString # The watermark words.",
+  "opacity: f64 # The strength, 0 to 100.",
+  "variant: WatermarkSettingsVariant # Outline or solid position keys.",
+]
+variants = ["Outline # Outline keys.", "Solid # Solid keys."]
+events = ["Text(String) text # The words changed.", "Position(u32) place # The place changed: 0 top left, 1 top right, 2 center, 3 bottom left, 4 bottom right.", "Opacity(f64) share # The strength moved.", "Viewer(bool) on # Burning in the viewer was switched."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  text_field().label(copy::WM_TEXT).value(props.text).placeholder(copy::WM_PLACEHOLDER).size(Size::Small).on_change(move |t: &String| cx.emit(WatermarkSettingsEvent::Text(t.clone())))
+  segmented_control().label(copy::WM_POSITION).items(split(copy::WM_PLACES)).value(4).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { WatermarkSettingsVariant::Outline => SegmentedControlVariant::Outline, WatermarkSettingsVariant::Solid => SegmentedControlVariant::Solid }))
+    .on_change(move |i: &u32| cx.emit(WatermarkSettingsEvent::Position(*i)))
+  slider().label(copy::WM_OPACITY).format(copy::WM_PERCENT).value(Prop::bind(move || vec![props.opacity.get()])).range(NumberRange::new(5.0, 100.0, 5.0)).variant(SliderVariant::Steps).size(Size::Small)
+    .on_change(move |v: &Vec<f64>| cx.emit(WatermarkSettingsEvent::Opacity(v.first().copied().unwrap_or(0.0))))
+  toggle_chip().label(copy::WM_VIEWER).variant(ToggleChipVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(WatermarkSettingsEvent::Viewer(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(watermark_settings().text("CONFIDENTIAL").opacity(30.0).on_viewer(move |v: &bool| said.set(format!("viewer {v}").into())))'
+checks = ["press text:@^WM_VIEWER", "shows text:said:viewer true"]
+demo = '''
+<WatermarkSettings text="Harbour Films — confidential" opacity={30} />
+<WatermarkSettings text="Draft" opacity={60} variant="solid" />
+'''
+
+[[component]]
+number = "1472"
+name = "ReviewerList"
+doc = "who reviews the cut: their faces with whether they are watching now, and a key to invite another."
+props = [
+  "names: Vec<SharedString> # The reviewers.",
+  "statuses: Vec<u32> # Each one: 0 watching, 1 away, 2 busy, 3 not in.",
+  "variant: ReviewerListVariant # A stack or roster.",
+]
+variants = ["Stack # A stack of faces.", "Roster # A roster."]
+events = ["Select(u32) reviewer # A reviewer was picked.", "Invite # Invite was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  presence_avatars().label(copy::RL_LABEL).names(props.names).statuses(props.statuses).labels(split(copy::RL_WORDS)).max(5)
+    .variant(Prop::bind(move || match props.variant.get() { ReviewerListVariant::Stack => PresenceAvatarsVariant::Stack, ReviewerListVariant::Roster => PresenceAvatarsVariant::Roster }))
+    .on_select(move |i: &u32| cx.emit(ReviewerListEvent::Select(*i)))
+  button().label(copy::RL_INVITE).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ReviewerListEvent::Invite))
+'''
+probe = 'scroll().h(px(1600.0)).child(reviewer_list().names(vec!["Ana Ruiz".into()]).statuses(vec![0]).on_invite(move || said.set("invite".into())))'
+checks = ["press text:@^RL_INVITE", "shows text:said:invite"]
+demo = '''
+<ReviewerList names={sample.reviewers} statuses={sample.reviewer_statuses} />
+<ReviewerList names={sample.reviewers} statuses={sample.reviewer_statuses} variant="roster" />
+'''
+
+[[component]]
+number = "1473"
+name = "TaskFromComment"
+doc = "turning a comment into a task: the comment, who does it, when it is due, and a key to make the task."
+props = [
+  "author: SharedString # Who wrote the comment.",
+  "comment: SharedString # The comment.",
+  "people: Vec<SharedString> # The people to assign.",
+  "due: SharedString # The due date, as 2026-12-14.",
+  "variant: TaskFromCommentVariant # Outline or rail card.",
+]
+variants = ["Outline # An outline card.", "Rail # A railed card."]
+events = ["Assign(u32) person # Someone was assigned.", "Due(String) date # The due date changed.", "Create # Make task was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+card().title(props.author).body(props.comment).variant(Prop::bind(move || match props.variant.get() { TaskFromCommentVariant::Outline => CardVariant::Outline, TaskFromCommentVariant::Rail => CardVariant::Rail }))
+  dropdown_menu().label(copy::TF_ASSIGN).trigger(copy::TF_PICK).checked(copy::TF_CHECKED).items(props.people).size(Size::Small).on_change(move |i: &u32| cx.emit(TaskFromCommentEvent::Assign(*i)))
+  date_picker().label(copy::TF_DUE).value(props.due).keys(split(copy::TF_KEYS)).weekdays(split(copy::TF_WEEKDAYS)).months(split(copy::TF_MONTHS)).variant(DatePickerVariant::Single).size(Size::Small).on_change(move |d: &String| cx.emit(TaskFromCommentEvent::Due(d.clone())))
+  button().label(copy::TF_CREATE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(TaskFromCommentEvent::Create))
+'''
+probe = 'scroll().h(px(1600.0)).child(task_from_comment().author("Ana").comment("Swap the music at 1:12.").people(vec!["Leo".into()]).due("2026-12-14").on_create(move || said.set("create".into())))'
+checks = ["shows text:/swap the music/i", "press text:@^TF_CREATE", "shows text:said:create"]
+demo = '''
+<TaskFromComment author="Ana Ruiz" comment="Swap the music at 1:12." people={sample.reviewers} due="2026-12-14" />
+<TaskFromComment author="Leo Brandt" comment="Grade the dusk shots warmer." people={sample.reviewers} due="2026-12-18" variant="rail" />
+'''
+
+[[component]]
+number = "1474"
+name = "DeliverySpec"
+doc = "what the master must be: the outlet, the container, codec, picture, sound and loudness, and a note on what gets turned back."
+props = [
+  "outlet: SharedString # Who it is delivered to.",
+  "specs: Vec<SharedString> # The container, codec, picture, frame rate, sound and loudness, as shown.",
+  "note: SharedString # What gets turned back.",
+  "variant: DeliverySpecVariant # Rows or cells.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.outlet).index(copy::DS_INDEX).variant(HeadingVariant::Section)
+  description_list().title(copy::DS_TITLE).terms(split(copy::DS_TERMS)).details(props.specs)
+    .variant(Prop::bind(move || match props.variant.get() { DeliverySpecVariant::Rows => DescriptionListVariant::Rows, DeliverySpecVariant::Cells => DescriptionListVariant::Cells }))
+  callout().title(copy::DS_NOTE).body(props.note).variant(CalloutVariant::Warning)
+'''
+probe = 'scroll().h(px(1600.0)).child(delivery_spec().outlet("Northline TV").specs(vec!["MXF".into(), "XDCAM HD".into()]).note("Loudness over -23 LUFS is rejected."))'
+checks = ["shows text:/-23 LUFS/"]
+demo = '''
+<DeliverySpec outlet="Northline TV" specs={sample.delivery_specs} note={sample.delivery_note} />
+<DeliverySpec outlet="Streamhouse" specs={sample.delivery_specs} note={sample.delivery_note} variant="cells" />
+'''
+
+[[component]]
+number = "1475"
+name = "ExportPresetList"
+doc = "the export presets with what each makes, and an export key with the other presets in its menu."
+props = [
+  "presets: Vec<SharedString> # The presets.",
+  "details: Vec<SharedString> # A line under each.",
+  "variant: ExportPresetListVariant # Rows or an index.",
+]
+variants = ["Rows # Rows.", "Index # Numbered rows."]
+events = ["Select(u32) preset # A preset was chosen.", "Export(u32) preset # Export was pressed for a preset."]
+body = '''
+let chosen = signal(0u32);
+let others = move || props.presets.with(|p| p.iter().enumerate().filter(|(i, _)| *i as u32 != chosen.get()).map(|(_, n)| n.clone()).collect::<Vec<_>>());
+let other = move |i: u32| if i >= chosen.get() { i + 1 } else { i };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  list().label(copy::EP_LIST).items(props.presets).descriptions(props.details).empty(copy::EP_EMPTY).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ExportPresetListVariant::Rows => ListVariant::Rows, ExportPresetListVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| { chosen.set(*i); cx.emit(ExportPresetListEvent::Select(*i)) })
+  split_button().label(copy::EP_EXPORT).items(Prop::bind(others)).more(copy::EP_MORE).variant(SplitButtonVariant::Primary).size(Size::Small)
+    .on_press(move || cx.emit(ExportPresetListEvent::Export(chosen.get())))
+    .on_select(move |i: &u32| cx.emit(ExportPresetListEvent::Export(other(*i))))
+'''
+probe = 'scroll().h(px(1600.0)).child(export_preset_list().presets(vec!["H.264 1080p".into(), "ProRes HQ".into()]).details(vec!["Web".into(), "Master".into()]).on_export(move |i: &u32| said.set(format!("export {i}").into())))'
+checks = ["press text:@^EP_EXPORT", "shows text:said:export 0"]
+demo = '''
+<ExportPresetList presets={sample.export_presets} details={sample.export_details} />
+<ExportPresetList presets={sample.export_presets} details={sample.export_details} variant="index" />
+'''
+
+[[component]]
+number = "1476"
+name = "RenderQueue"
+doc = "the renders waiting: each job with its preset, state and time, and keys to start, pause or clear done jobs."
+props = [
+  "jobs: Vec<Vec<SharedString>> # The rows: job, preset, state, time.",
+  "variant: RenderQueueVariant # Outline or ledger rows.",
+]
+variants = ["Outline # Outline rows.", "Ledger # Ledger rows."]
+events = ["Select(u32) job # A job was chosen.", "Act(u32) action # A key was pressed: 0 start, 1 pause, 2 clear done."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  button_group().label(copy::RQ_ACTIONS).items(split(copy::RQ_KEYS)).size(Size::Small).on_press(move |k: &u32| cx.emit(RenderQueueEvent::Act(*k)))
+  data_table().label(copy::RQ_TABLE).columns(split(copy::RQ_COLUMNS)).rows(props.jobs).empty(copy::RQ_EMPTY).sort(copy::RQ_SORT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { RenderQueueVariant::Outline => DataTableVariant::Outline, RenderQueueVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(RenderQueueEvent::Select(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(render_queue().jobs(vec![vec!["Harbour v3".into(), "ProRes HQ".into(), "Waiting".into(), "—".into()]]).on_act(move |k: &u32| said.set(format!("act {k}").into())))'
+checks = ["press text:@^RQ_KEYS#0", "shows text:said:act 0"]
+demo = '''
+<RenderQueue jobs={sample.render_jobs} />
+<RenderQueue jobs={sample.render_jobs} variant="ledger" />
+'''
+
+[[component]]
+number = "1477"
+name = "RenderProgress"
+doc = "one render running: how far it is, the frame, speed, time spent and time left, and a key to cancel."
+props = [
+  "progress: f64 # How far it is, 0 to 100.",
+  "figures: Vec<SharedString> # The frame, speed, time spent and time left, as shown.",
+  "variant: RenderProgressVariant # Ticks or segments ring.",
+]
+variants = ["Ticks # A ticked ring.", "Segments # A segmented ring."]
+events = ["Cancel # Cancel was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  progress_ring().label(copy::RG_LABEL).value(props.progress).format(copy::RG_RING)
+    .variant(Prop::bind(move || match props.variant.get() { RenderProgressVariant::Ticks => ProgressRingVariant::Ticks, RenderProgressVariant::Segments => ProgressRingVariant::Segments }))
+  stack().variant(StackVariant::Column)
+    kpi_strip().label(copy::RG_FIGURES).items(split(copy::RG_NAMES)).values(props.figures).variant(KpiStripVariant::Strip)
+    button().label(copy::RG_CANCEL).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(RenderProgressEvent::Cancel))
+'''
+probe = 'scroll().h(px(1600.0)).child(render_progress().progress(42.0).figures(vec!["1820".into(), "48 fps".into(), "0:38".into(), "0:52".into()]).on_cancel(move || said.set("cancel".into())))'
+checks = ["shows text:/48 fps/i", "press text:@^RG_CANCEL", "shows text:said:cancel"]
+demo = '''
+<RenderProgress progress={42} figures={sample.render_figures} />
+<RenderProgress progress={88} figures={sample.render_figures} variant="segments" />
+'''
+
+[[component]]
+number = "1478"
+name = "CaptionEditor"
+doc = "captions to edit: the track and its cues by time, the cue under the playhead to rewrite, and keys to split or merge cues."
+props = [
+  "tracks: Vec<SharedString> # The caption tracks.",
+  "cues: Vec<SharedString> # The chosen track's cues.",
+  "times: Vec<f64> # Each cue's start in seconds.",
+  "at: f64 # The playhead in seconds.",
+  "variant: CaptionEditorVariant # Transcript or overlay.",
+]
+variants = ["Transcript # A transcript.", "Overlay # An overlay."]
+events = ["Track(u32) track # Another track was chosen.", "Seek(f64) seconds # A cue was pressed.", "Edit(String) text # The cue under the playhead was rewritten.", "Cue(u32) action # A key was pressed: 0 split, 1 merge with the next."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let current = move || props.times.with(|t| t.iter().rposition(|s| *s <= props.at.get()).unwrap_or(0));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  subtitle_track().label(copy::CE_TRACKS).off(copy::CE_OFF).tracks(props.tracks).cues(props.cues).times(props.times).at(props.at).value(1)
+    .variant(Prop::bind(move || match props.variant.get() { CaptionEditorVariant::Transcript => SubtitleTrackVariant::Transcript, CaptionEditorVariant::Overlay => SubtitleTrackVariant::Overlay }))
+    .on_select(move |i: &u32| cx.emit(CaptionEditorEvent::Track(*i)))
+    .on_seek(move |s: &f64| cx.emit(CaptionEditorEvent::Seek(*s)))
+  text_area().label(copy::CE_CUE).value(Prop::bind(move || props.cues.with(|c| c.get(current()).cloned().unwrap_or_default()))).max(84).variant(TextAreaVariant::Fixed).on_change(move |t: &String| cx.emit(CaptionEditorEvent::Edit(t.clone())))
+  button_group().label(copy::CE_ACTIONS).items(split(copy::CE_KEYS)).size(Size::Small).on_press(move |k: &u32| cx.emit(CaptionEditorEvent::Cue(*k)))
+'''
+probe = 'scroll().h(px(1600.0)).child(caption_editor().tracks(vec!["English".into()]).cues(vec!["Morning on the pier.".into(), "The boats go out.".into()]).times(vec![0.0, 4.0]).at(5.0).on_cue(move |k: &u32| said.set(format!("cue {k}").into())))'
+checks = ["press text:@^CE_KEYS#1", "shows text:said:cue 1"]
+demo = '''
+<CaptionEditor tracks={sample.caption_tracks} cues={sample.cues} times={sample.cue_times} at={6} />
+<CaptionEditor tracks={sample.caption_tracks} cues={sample.cues} times={sample.cue_times} at={14} variant="overlay" />
+'''
+
+[[component]]
+number = "1479"
+name = "TranscriptPanel"
+doc = "the transcript of an interview by speaker and time, and a key to export it."
+props = [
+  "speakers: Vec<SharedString> # Each line's speaker.",
+  "lines: Vec<SharedString> # The lines, in order.",
+  "times: Vec<SharedString> # Each line's timecode.",
+  "host: SharedString # The speaker on this side.",
+  "variant: TranscriptPanelVariant # A log or bubbles.",
+]
+variants = ["Log # A log.", "Bubbles # Bubbles."]
+events = ["Export # Export was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  chat_thread().label(copy::TR_LABEL).authors(props.speakers).messages(props.lines).times(props.times).me(props.host).labels(split(copy::TR_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { TranscriptPanelVariant::Log => ChatThreadVariant::Log, TranscriptPanelVariant::Bubbles => ChatThreadVariant::Bubbles }))
+  button().label(copy::TR_EXPORT).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(TranscriptPanelEvent::Export))
+'''
+probe = 'scroll().h(px(1600.0)).child(transcript_panel().speakers(vec!["Ines".into()]).lines(vec!["We start before the light.".into()]).times(vec!["00:01:04".into()]).host("Leo").on_export(move || said.set("export".into())))'
+checks = ["shows text:/before the light/i", "press text:@^TR_EXPORT", "shows text:said:export"]
+demo = '''
+<TranscriptPanel speakers={sample.transcript_speakers} lines={sample.transcript} times={sample.transcript_times} host="Leo" />
+<TranscriptPanel speakers={sample.transcript_speakers} lines={sample.transcript} times={sample.transcript_times} host="Leo" variant="bubbles" />
+'''
+
+[[component]]
+number = "1480"
+name = "ProjectStatusBoard"
+doc = "the projects across the stages from shoot to delivered: how many sit in each stage, and the cards to move between columns."
+props = [
+  "projects: Vec<SharedString> # The projects.",
+  "stages: Vec<u32> # Each project's stage.",
+  "variant: ProjectStatusBoardVariant # A board or lanes.",
+]
+variants = ["Board # A board.", "Lanes # Lanes."]
+events = ["Move(u32, u32) project, stage # A project moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let counts = move || (0..copy::PB_STAGES.split(" | ").count() as u32).map(|k| SharedString::from(props.stages.with(|st| st.iter().filter(|s| **s == k).count()).to_string())).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::PB_COUNTS).items(split(copy::PB_STAGES)).values(Prop::bind(counts)).variant(KpiStripVariant::Strip)
+  kanban().label(copy::PB_LABEL).columns(split(copy::PB_STAGES)).cards(props.projects).lanes(props.stages).shift(copy::PB_SHIFT).empty(copy::PB_EMPTY)
+    .variant(Prop::bind(move || match props.variant.get() { ProjectStatusBoardVariant::Board => KanbanVariant::Board, ProjectStatusBoardVariant::Lanes => KanbanVariant::Lanes }))
+    .on_move(move |e: &KanbanEvent| if let KanbanEvent::Move(c, l) = e { cx.emit(ProjectStatusBoardEvent::Move(*c, *l)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(project_status_board().projects(vec!["Harbour doc".into()]).stages(vec![1]))'
+checks = ["shows text:/harbour doc/i"]
+demo = '''
+<ProjectStatusBoard projects={sample.projects} stages={sample.project_stages} />
+<ProjectStatusBoard projects={sample.projects} stages={sample.project_stages} variant="lanes" />
+'''
+
+[[component]]
+number = "1481"
+name = "ClientPortal"
+doc = "the client's own page: their projects as cards with the latest state, and the news from the team."
+props = [
+  "client: SharedString # The client's name.",
+  "projects: Vec<SharedString> # Their projects.",
+  "states: Vec<SharedString> # A line under each project, its state.",
+  "authors: Vec<SharedString> # Who posted each update.",
+  "updates: Vec<SharedString> # The updates, newest first.",
+  "times: Vec<SharedString> # When each was posted.",
+  "variant: ClientPortalVariant # A stream or cards of updates.",
+]
+variants = ["Stream # A stream.", "Cards # Cards."]
+events = ["Open(u32) project # A project was opened.", "More # Older updates were asked for."]
+tree = '''
+large_title_header().title(props.client).subtitle(copy::CP_SUBTITLE).variant(LargeTitleHeaderVariant::Plain)
+  card_grid().label(copy::CP_PROJECTS).titles(props.projects).meta(props.states).variant(CardGridVariant::Grid).on_select(move |i: &u32| cx.emit(ClientPortalEvent::Open(*i)))
+  feed().label(copy::CP_UPDATES).authors(props.authors).posts(props.updates).times(props.times).more(copy::CP_MORE).fresh(copy::CP_FRESH)
+    .variant(Prop::bind(move || match props.variant.get() { ClientPortalVariant::Stream => FeedVariant::Stream, ClientPortalVariant::Cards => FeedVariant::Cards }))
+    .on_more(move || cx.emit(ClientPortalEvent::More))
+'''
+probe = 'scroll().h(px(1600.0)).child(client_portal().client("Northline TV").projects(vec!["Harbour doc".into()]).states(vec!["In review".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:/harbour doc/i", "shows text:said:open 0"]
+demo = '''
+<ClientPortal client="Northline TV" projects={sample.projects} states={sample.project_states} authors={sample.comment_authors} updates={sample.updates} times={sample.update_times} />
+<ClientPortal client="Streamhouse" projects={sample.projects} states={sample.project_states} authors={sample.comment_authors} updates={sample.updates} times={sample.update_times} variant="cards" />
+'''

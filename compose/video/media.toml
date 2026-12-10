@@ -1,0 +1,558 @@
+# 视频/影像 · 素材管理 1425–1443
+
+[[component]]
+number = "1425"
+name = "MediaBin"
+doc = "the project's media bin: the folder trail, the bins and clips in it with size, date and kind, and a key to import."
+props = [
+  "path: Vec<SharedString> # The bins from the top down to the one shown.",
+  "bins: Vec<SharedString> # The bins in the one shown.",
+  "clips: Vec<Vec<SharedString>> # The clips: name, size in bytes, when it changed, kind.",
+  "variant: MediaBinVariant # A list or grid.",
+]
+variants = ["List # A list.", "Grid # A grid."]
+events = ["Enter(u32) bin # A bin was opened.", "Open(u32) clip # A clip was opened.", "Navigate(u32) level # The trail was cut back.", "Import # Import was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  file_browser().label(copy::MB_LABEL).path(props.path).folders(props.bins).rows(props.clips).labels(split(copy::MB_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { MediaBinVariant::List => FileBrowserVariant::List, MediaBinVariant::Grid => FileBrowserVariant::Grid }))
+    .on_enter(move |i: &u32| cx.emit(MediaBinEvent::Enter(*i)))
+    .on_open(move |i: &u32| cx.emit(MediaBinEvent::Open(*i)))
+    .on_navigate(move |i: &u32| cx.emit(MediaBinEvent::Navigate(*i)))
+  button().label(copy::MB_IMPORT).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(MediaBinEvent::Import))
+'''
+probe = 'scroll().h(px(1600.0)).child(media_bin().path(vec!["Harbour".into()]).bins(vec!["Day 1".into()]).clips(vec![vec!["A001.mov".into(), "2400000".into(), "2026-11-02".into(), "ProRes".into()]]).on_import(move || said.set("import".into())))'
+checks = ["shows text:/A001.mov/i", "press text:@^MB_IMPORT", "shows text:said:import"]
+demo = '''
+<MediaBin path={sample.bin_path} bins={sample.bins} clips={sample.bin_clips} />
+<MediaBin path={sample.bin_path} bins={sample.bins} clips={sample.bin_clips} variant="grid" />
+'''
+
+[[component]]
+number = "1426"
+name = "MediaGrid"
+doc = "the clips as a grid of pictures with name and length; one is chosen at a time."
+props = [
+  "pictures: Vec<SharedString> # Each clip's poster frame.",
+  "names: Vec<SharedString> # The clip names.",
+  "lengths: Vec<SharedString> # Each clip's length, as shown.",
+  "variant: MediaGridVariant # Frame or film tiles.",
+]
+variants = ["Frame # Framed tiles.", "Film # Film tiles."]
+events = ["Select(u32) clip # A clip was chosen."]
+body = '''
+let chosen = signal(0u32);
+let tiles = dynamic(move || stack().variant(StackVariant::Grid).columns(4).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let at = i as u32;
+  thumbnail().src(props.pictures.with(|p| p.get(i).cloned().unwrap_or_default())).label(n).duration(props.lengths.with(|l| l.get(i).cloned().unwrap_or_default())).selected(Prop::bind(move || chosen.get() == at)).announce(copy::MG_CHOSEN)
+    .variant(Prop::bind(move || match props.variant.get() { MediaGridVariant::Frame => ThumbnailVariant::Frame, MediaGridVariant::Film => ThumbnailVariant::Film }))
+    .on_press(move || { chosen.set(at); cx.emit(MediaGridEvent::Select(at)) }).into_element() }).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  tiles
+'''
+probe = 'scroll().h(px(1600.0)).child(media_grid().names(vec!["Pier".into(), "Gulls".into()]).lengths(vec!["0:12".into(), "0:08".into()]).on_select(move |i: &u32| said.set(format!("clip {i}").into())))'
+checks = ["press text:GULLS", "shows text:said:clip 1"]
+demo = '''
+<MediaGrid pictures={sample.frames} names={sample.edit_clips} lengths={sample.clip_lengths_shown} />
+<MediaGrid pictures={sample.frames} names={sample.edit_clips} lengths={sample.clip_lengths_shown} variant="film" />
+'''
+
+[[component]]
+number = "1427"
+name = "ClipMetadata"
+doc = "a clip's metadata to edit, in groups: shot, camera and rights fields with a filter."
+props = [
+  "fields: Vec<SharedString> # The field names.",
+  "groups: Vec<u32> # Each field's group: 0 shot, 1 camera, 2 rights.",
+  "values: Vec<SharedString> # Each field's value.",
+  "variant: ClipMetadataVariant # Panel or bare grid.",
+]
+variants = ["Panel # A panel.", "Bare # Bare."]
+events = ["Change(Vec<String>) values # A value changed: every value now."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+property_grid().title(copy::CM_TITLE).groups(split(copy::CM_GROUPS)).members(props.groups).properties(props.fields).values(props.values).placeholder(copy::CM_FILTER).reset(copy::CM_RESET)
+  .variant(Prop::bind(move || match props.variant.get() { ClipMetadataVariant::Panel => PropertyGridVariant::Panel, ClipMetadataVariant::Bare => PropertyGridVariant::Bare }))
+  .on_change(move |v: &Vec<String>| cx.emit(ClipMetadataEvent::Change(v.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(clip_metadata().fields(vec!["Scene".into(), "Lens".into()]).groups(vec![0, 1]).values(vec!["12A".into(), "35 mm".into()]))'
+checks = ["shows label:/Scene/"]
+demo = '''
+<ClipMetadata fields={sample.meta_fields} groups={sample.meta_groups} values={sample.meta_values} />
+<ClipMetadata fields={sample.meta_fields} groups={sample.meta_groups} values={sample.meta_values} variant="bare" />
+'''
+
+[[component]]
+number = "1428"
+name = "ProxyStatus"
+doc = "the proxies being made: each clip with its share done, speed and time left, and a switch to edit on proxies."
+props = [
+  "clips: Vec<SharedString> # The clips.",
+  "progress: Vec<f64> # Each proxy's share done, 0 to 1.",
+  "states: Vec<u32> # Each proxy: 0 queued, 1 making, 2 done, 3 failed.",
+  "rates: Vec<f64> # Each proxy's speed in bytes a second.",
+  "etas: Vec<f64> # Each proxy's seconds left.",
+  "checked: bool # The edit uses proxies.",
+  "variant: ProxyStatusVariant # A stack or summary.",
+]
+variants = ["Stack # Each proxy.", "Summary # A summary."]
+events = ["Use(bool) on # Using proxies was switched.", "Retry(u32) clip # A failed proxy was retried.", "Cancel(u32) clip # A proxy was cancelled."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  switch().label(copy::PX_USE).hint(copy::PX_HINT).on(copy::PX_ON).off(copy::PX_OFF).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(ProxyStatusEvent::Use(*v)))
+  upload_progress().label(copy::PX_QUEUE).files(props.clips).progress(props.progress).states(props.states).rates(props.rates).etas(props.etas).labels(split(copy::PX_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { ProxyStatusVariant::Stack => UploadProgressVariant::Stack, ProxyStatusVariant::Summary => UploadProgressVariant::Summary }))
+    .on_retry(move |i: &u32| cx.emit(ProxyStatusEvent::Retry(*i)))
+    .on_cancel(move |i: &u32| cx.emit(ProxyStatusEvent::Cancel(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(proxy_status().clips(vec!["A001.mov".into()]).progress(vec![0.4]).states(vec![1]).rates(vec![2000000.0]).etas(vec![30.0]).on_use(move |v: &bool| said.set(format!("use {v}").into())))'
+checks = ["shows text:/A001.mov/i", "press label:/@PX_USE/", "shows text:said:use true"]
+demo = '''
+<ProxyStatus clips={sample.proxy_clips} progress={sample.proxy_progress} states={sample.proxy_states} rates={sample.proxy_rates} etas={sample.proxy_etas} checked />
+<ProxyStatus clips={sample.proxy_clips} progress={sample.proxy_progress} states={sample.proxy_states} rates={sample.proxy_rates} etas={sample.proxy_etas} variant="summary" />
+'''
+
+[[component]]
+number = "1429"
+name = "ImportQueue"
+doc = "files waiting to come in: a drop field, the files with size and date, and a key to start the import."
+props = [
+  "files: Vec<SharedString> # The files waiting.",
+  "sizes: Vec<f64> # Each file's size in bytes.",
+  "dates: Vec<SharedString> # When each file was made, as shown.",
+  "variant: ImportQueueVariant # A plate or strip drop field.",
+]
+variants = ["Plate # A plate.", "Strip # A strip."]
+events = ["Drop(Vec<SharedString>) files # Files were dropped.", "Remove(u32) file # A file was taken off.", "Start # Import was started."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  dropzone().label(copy::IQ_DROP).labels(split(copy::IQ_DROP_WORDS)).accept(split(copy::IQ_TYPES))
+    .variant(Prop::bind(move || match props.variant.get() { ImportQueueVariant::Plate => DropzoneVariant::Plate, ImportQueueVariant::Strip => DropzoneVariant::Strip }))
+    .on_drop(move |f: &Vec<SharedString>| cx.emit(ImportQueueEvent::Drop(f.clone())))
+  file_list().label(copy::IQ_LIST).files(props.files).sizes(props.sizes).modified(props.dates).labels(split(copy::IQ_WORDS)).variant(FileListVariant::Compact).on_remove(move |i: &u32| cx.emit(ImportQueueEvent::Remove(*i)))
+  button().label(copy::IQ_START).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ImportQueueEvent::Start))
+'''
+probe = 'scroll().h(px(1600.0)).child(import_queue().files(vec!["A002.mov".into()]).sizes(vec![4000000.0]).dates(vec!["Nov 2".into()]).on_start(move || said.set("start".into())))'
+checks = ["press text:@^IQ_START", "shows text:said:start"]
+demo = '''
+<ImportQueue files={sample.import_files} sizes={sample.import_sizes} dates={sample.import_dates} />
+<ImportQueue files={sample.import_files} sizes={sample.import_sizes} dates={sample.import_dates} variant="strip" />
+'''
+
+[[component]]
+number = "1430"
+name = "IngestCard"
+doc = "a camera card to offload: the card with its fill, what is on it, a box to verify checksums, and a key to offload."
+props = [
+  "card: SharedString # The card name.",
+  "used: f64 # How full the card is, 0 to 100.",
+  "facts: Vec<SharedString> # The clips, size and camera, as shown.",
+  "checked: bool # Checksums are verified.",
+  "variant: IngestCardVariant # Outline or rail card.",
+]
+variants = ["Outline # An outline card.", "Rail # A railed card."]
+events = ["Verify(bool) on # Verifying was switched.", "Offload # Offload was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+card().title(props.card).meta(copy::IC_META).variant(Prop::bind(move || match props.variant.get() { IngestCardVariant::Outline => CardVariant::Outline, IngestCardVariant::Rail => CardVariant::Rail }))
+  progress_bar().label(copy::IC_USED).value(props.used).format(copy::IC_PERCENT).variant(ProgressBarVariant::Cells).size(Size::Small)
+  description_list().title(copy::IC_FACTS).terms(split(copy::IC_TERMS)).details(props.facts)
+  checkbox().label(copy::IC_VERIFY).hint(copy::IC_VERIFY_HINT).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(IngestCardEvent::Verify(*v)))
+  button().label(copy::IC_OFFLOAD).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(IngestCardEvent::Offload))
+'''
+probe = 'scroll().h(px(1600.0)).child(ingest_card().card("A CAM 004").used(72.0).facts(vec!["48".into(), "212 GB".into(), "Venice 2".into()]).on_offload(move || said.set("offload".into())))'
+checks = ["shows text:212 GB", "press text:@^IC_OFFLOAD", "shows text:said:offload"]
+demo = '''
+<IngestCard card="A CAM 004" used={72} facts={sample.card_facts} checked />
+<IngestCard card="B CAM 002" used={35} facts={sample.card_facts} variant="rail" />
+'''
+
+[[component]]
+number = "1431"
+name = "FaceTagging"
+doc = "people found in a clip: the frame, chips for the people to tag in it, and a field to add a new name."
+props = [
+  "frame: SharedString # The frame with the faces.",
+  "people: Vec<SharedString> # The people known.",
+  "tagged: Vec<SharedString> # The people tagged in this clip.",
+  "variant: FaceTaggingVariant # Outline or accent chips.",
+]
+variants = ["Outline # Outline chips.", "Accent # Accent chips."]
+events = ["Tag(Vec<String>) people # The tags changed.", "Add(String) name # A new name was added."]
+tree = '''
+stack().variant(StackVariant::Column)
+  image().src(props.frame).alt(copy::FT_FRAME).ratio(1.78).variant(ImageVariant::Frame)
+  chip_select().label(copy::FT_PEOPLE).items(props.people).value(props.tagged).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { FaceTaggingVariant::Outline => ChipSelectVariant::Outline, FaceTaggingVariant::Accent => ChipSelectVariant::Accent }))
+    .on_change(move |v: &Vec<String>| cx.emit(FaceTaggingEvent::Tag(v.clone())))
+  text_field().label(copy::FT_NEW).placeholder(copy::FT_PLACEHOLDER).hint(copy::FT_HINT).size(Size::Small).on_submit(move |t: &String| cx.emit(FaceTaggingEvent::Add(t.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(face_tagging().people(vec!["Ines".into(), "Tomas".into()]).tagged(vec!["Ines".into()]).on_tag(move |v: &Vec<String>| said.set(format!("tag {}", v.len()).into())))'
+checks = ["press text:TOMAS", "shows text:said:tag 2"]
+demo = '''
+<FaceTagging frame={sample.still} people={sample.people} tagged={sample.tagged} />
+<FaceTagging frame={sample.still} people={sample.people} tagged={sample.tagged} variant="accent" />
+'''
+
+[[component]]
+number = "1432"
+name = "SmartCollections"
+doc = "collections that fill themselves: the saved ones with their clip count, and the rules of the one open."
+props = [
+  "collections: Vec<SharedString> # The saved collections.",
+  "counts: Vec<SharedString> # A line under each, its clip count.",
+  "fields: Vec<SharedString> # The clip fields a rule can test.",
+  "variant: SmartCollectionsVariant # Rows or an index.",
+]
+variants = ["Rows # Rows.", "Index # Numbered rows."]
+events = ["Open(u32) collection # A collection was opened.", "Rules(String) query # The rules changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  list().label(copy::SC_LIST).items(props.collections).descriptions(props.counts).empty(copy::SC_EMPTY).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { SmartCollectionsVariant::Rows => ListVariant::Rows, SmartCollectionsVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| cx.emit(SmartCollectionsEvent::Open(*i)))
+  query_builder().title(copy::SC_RULES).fields(props.fields).operators(split(copy::SC_OPERATORS)).placeholder(copy::SC_VALUE).combinators(split(copy::SC_JOINS)).add(copy::SC_ADD).remove(copy::SC_REMOVE).preview(copy::SC_PREVIEW)
+    .on_change(move |q: &String| cx.emit(SmartCollectionsEvent::Rules(q.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(smart_collections().collections(vec!["Golden hour".into()]).counts(vec!["24 clips".into()]).fields(vec!["Rating".into(), "Camera".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:/golden hour/i", "shows text:said:open 0"]
+demo = '''
+<SmartCollections collections={sample.collections} counts={sample.collection_counts} fields={sample.clip_fields} />
+<SmartCollections collections={sample.collections} counts={sample.collection_counts} fields={sample.clip_fields} variant="index" />
+'''
+
+[[component]]
+number = "1433"
+name = "RatingFlags"
+doc = "a clip's star rating and its flag: none, pick or reject."
+props = [
+  "stars: u32 # The stars lit, 0 to 5.",
+  "flag: u32 # The flag: 0 none, 1 pick, 2 reject.",
+  "variant: RatingFlagsVariant # Pads or bars.",
+]
+variants = ["Pads # Pads.", "Bars # Bars."]
+events = ["Rate(u32) stars # The rating changed.", "Flag(u32) flag # The flag changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  rating().label(copy::RF_RATING).value(props.stars).total(5).step(copy::RF_STEP).format(copy::RF_FORMAT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { RatingFlagsVariant::Pads => RatingVariant::Pads, RatingFlagsVariant::Bars => RatingVariant::Bars }))
+    .on_change(move |n: &u32| cx.emit(RatingFlagsEvent::Rate(*n)))
+  segmented_control().label(copy::RF_FLAG).items(split(copy::RF_FLAGS)).value(props.flag).size(Size::Small).on_change(move |i: &u32| cx.emit(RatingFlagsEvent::Flag(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(rating_flags().stars(3).on_flag(move |i: &u32| said.set(format!("flag {i}").into())))'
+checks = ["press text:@^RF_FLAGS#2", "shows text:said:flag 2"]
+demo = '''
+<RatingFlags stars={4} flag={1} />
+<RatingFlags stars={1} flag={2} variant="bars" />
+'''
+
+[[component]]
+number = "1434"
+name = "ColorLabels"
+doc = "a clip's color label: the swatches with their meaning, the label chosen, and a chip to show only clips with it."
+props = [
+  "names: Vec<SharedString> # What each swatch means, in swatch order.",
+  "chosen: u32 # The swatch chosen.",
+  "variant: ColorLabelsVariant # A grid or strip.",
+]
+variants = ["Grid # A grid.", "Strip # A strip."]
+events = ["Label(u32) swatch # Another label was chosen.", "Filter(bool) on # Showing only this label was switched."]
+body = '''
+let chosen = signal(props.chosen.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  color_swatch_picker().label(copy::CL_LABEL).names(props.names).value(Prop::bind(move || chosen.get())).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ColorLabelsVariant::Grid => ColorSwatchPickerVariant::Grid, ColorLabelsVariant::Strip => ColorSwatchPickerVariant::Strip }))
+    .on_change(move |i: &u32| { chosen.set(*i); cx.emit(ColorLabelsEvent::Label(*i)) })
+  text().variant(TextVariant::Body).text(Prop::bind(move || props.names.with(|n| n.get(chosen.get() as usize).cloned().unwrap_or_default())))
+  toggle_chip().label(copy::CL_FILTER).variant(ToggleChipVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(ColorLabelsEvent::Filter(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(color_labels().names(vec!["Hero".into(), "B-roll".into(), "Interview".into()]).chosen(2).on_filter(move |v: &bool| said.set(format!("filter {v}").into())))'
+checks = ["shows text:Interview", "press text:@^CL_FILTER", "shows text:said:filter true"]
+demo = '''
+<ColorLabels names={sample.label_names} chosen={1} />
+<ColorLabels names={sample.label_names} chosen={4} variant="strip" />
+'''
+
+[[component]]
+number = "1435"
+name = "FilmstripView"
+doc = "the clips one after another as a filmstrip, with the clip on show and its place in the strip."
+props = [
+  "pictures: Vec<SharedString> # Each clip's poster frame.",
+  "names: Vec<SharedString> # The clip names.",
+  "current: u32 # The clip on show.",
+  "variant: FilmstripViewVariant # Full or peeking slides.",
+]
+variants = ["Full # Full slides.", "Peek # Slides that peek at the next."]
+events = ["Change(u32) clip # Another clip came up."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(props.current.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  carousel().label(copy::FV_LABEL).images(props.pictures).captions(props.names).value(Prop::bind(move || at.get())).labels(split(copy::FV_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { FilmstripViewVariant::Full => CarouselVariant::Full, FilmstripViewVariant::Peek => CarouselVariant::Peek }))
+    .on_change(move |i: &u32| { at.set(*i); cx.emit(FilmstripViewEvent::Change(*i)) })
+  mono_readout().label(copy::FV_PLACE).value(Prop::bind(move || SharedString::from(format!("{}/{}", at.get() + 1, props.names.with(|n| n.len()))))).places(7).variant(MonoReadoutVariant::Frame).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(filmstrip_view().pictures(vec!["a.png".into(), "b.png".into()]).names(vec!["Pier".into(), "Gulls".into()]).current(1))'
+checks = ["shows label:/2.2/"]
+demo = '''
+<FilmstripView pictures={sample.frames} names={sample.edit_clips} current={0} />
+<FilmstripView pictures={sample.frames} names={sample.edit_clips} current={2} variant="peek" />
+'''
+
+[[component]]
+number = "1436"
+name = "SearchByTranscript"
+doc = "finding a moment by its words: a search, and each transcript line that matches with the words marked and its time to jump to."
+props = [
+  "lines: Vec<SharedString> # The transcript lines.",
+  "times: Vec<SharedString> # Each line's timecode, as shown.",
+  "variant: SearchByTranscriptVariant # Filled or underlined matches.",
+]
+variants = ["Fill # Filled matches.", "Underline # Underlined matches."]
+events = ["Search(String) query # The search changed.", "Jump(u32) line # A line's time was pressed."]
+body = '''
+let query = signal(SharedString::default());
+let look = move || match props.variant.get() { SearchByTranscriptVariant::Fill => HighlightVariant::Fill, SearchByTranscriptVariant::Underline => HighlightVariant::Underline };
+let rows = dynamic(move || { let q = query.get().to_lowercase(); stack().variant(StackVariant::Column).children(props.lines.get().into_iter().enumerate().filter(|(_, l)| q.is_empty() || l.to_lowercase().contains(&q)).map(move |(i, l)| { let at = i as u32;
+  stack().variant(StackVariant::Row)
+    .child(button().label(props.times.with(|t| t.get(i).cloned().unwrap_or_default())).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(SearchByTranscriptEvent::Jump(at))))
+    .child(highlight().text(l).query(Prop::bind(move || query.get())).variant(Prop::bind(look)))
+    .into_element() }).collect::<Vec<_>>()) });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::ST_SEARCH).placeholder(copy::ST_PLACEHOLDER).clear(copy::ST_CLEAR).size(Size::Small).on_change(move |q: &String| { query.set(q.clone().into()); cx.emit(SearchByTranscriptEvent::Search(q.clone())) })
+  rows
+  text().variant(TextVariant::Muted).text(copy::ST_NOTE)
+'''
+probe = 'scroll().h(px(1600.0)).child(search_by_transcript().lines(vec!["The tide comes in at six.".into(), "We left before dawn.".into()]).times(vec!["00:01:12".into(), "00:02:40".into()]).on_jump(move |i: &u32| said.set(format!("jump {i}").into())))'
+checks = ["press text:00:02:40", "shows text:said:jump 1"]
+demo = '''
+<SearchByTranscript lines={sample.transcript} times={sample.transcript_times} />
+<SearchByTranscript lines={sample.transcript} times={sample.transcript_times} variant="underline" />
+'''
+
+[[component]]
+number = "1437"
+name = "DuplicateFinder"
+doc = "clips found twice: each group of copies in an outline with size and place, and keys to keep the newest or remove the rest."
+props = [
+  "rows: Vec<Vec<SharedString>> # The rows: file, size, place; a group's first row heads it.",
+  "depths: Vec<u32> # Each row's depth: 0 a group, 1 a copy.",
+  "variant: DuplicateFinderVariant # Table or outline rows.",
+]
+variants = ["Table # A table.", "Outline # An outline."]
+events = ["Select(u32) row # A row was chosen.", "Resolve(u32) action # A key was pressed: 0 keep the newest, 1 remove the copies."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let groups = move || SharedString::from(copy::DF_COUNT.replace("{n}", &props.depths.with(|d| d.iter().filter(|x| **x == 0).count()).to_string()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  text().variant(TextVariant::Muted).text(Prop::bind(groups))
+  tree_table().label(copy::DF_TABLE).columns(split(copy::DF_COLUMNS)).rows(props.rows).depths(props.depths)
+    .variant(Prop::bind(move || match props.variant.get() { DuplicateFinderVariant::Table => TreeTableVariant::Table, DuplicateFinderVariant::Outline => TreeTableVariant::Outline }))
+    .on_select(move |i: &u32| cx.emit(DuplicateFinderEvent::Select(*i)))
+  button_group().label(copy::DF_ACTIONS).items(split(copy::DF_KEYS)).size(Size::Small).on_press(move |k: &u32| cx.emit(DuplicateFinderEvent::Resolve(*k)))
+'''
+probe = 'scroll().h(px(1600.0)).child(duplicate_finder().rows(vec![vec!["A001.mov".into(), "2 GB".into(), "Day 1".into()], vec!["A001 copy.mov".into(), "2 GB".into(), "Exports".into()]]).depths(vec![0, 1]).on_resolve(move |k: &u32| said.set(format!("resolve {k}").into())))'
+checks = ["press text:@^DF_KEYS#1", "shows text:said:resolve 1"]
+demo = '''
+<DuplicateFinder rows={sample.duplicate_rows} depths={sample.duplicate_depths} />
+<DuplicateFinder rows={sample.duplicate_rows} depths={sample.duplicate_depths} variant="outline" />
+'''
+
+[[component]]
+number = "1438"
+name = "StorageUsage"
+doc = "where the space goes: the space free as a reading with its trend, and the media, proxies, cache and renders as slices by size."
+props = [
+  "free: SharedString # The space free, as shown.",
+  "trend: Vec<f32> # The space free over recent days.",
+  "kinds: Vec<SharedString> # The kinds of files.",
+  "sizes: Vec<f64> # Each kind's size in gigabytes.",
+  "variant: StorageUsageVariant # A pie or donut.",
+]
+variants = ["Pie # A pie.", "Donut # A donut with the total."]
+tree = '''
+stack().variant(StackVariant::Column)
+  stat_card().label(copy::SU_FREE).value(props.free).period(copy::SU_PERIOD).up(copy::SU_UP).down(copy::SU_DOWN).trend(props.trend).variant(StatCardVariant::Plate)
+  pie_chart().label(copy::SU_MAP).slices(props.kinds).values(props.sizes).unit(copy::SU_UNIT).total(copy::SU_TOTAL)
+    .variant(Prop::bind(move || match props.variant.get() { StorageUsageVariant::Pie => PieChartVariant::Pie, StorageUsageVariant::Donut => PieChartVariant::Donut }))
+'''
+probe = 'scroll().h(px(1600.0)).child(storage_usage().free("1.2 TB").kinds(vec!["Media".into(), "Cache".into()]).sizes(vec![3200.0, 400.0]))'
+checks = ["shows text:1.2 TB"]
+demo = '''
+<StorageUsage free="1.2 TB" trend={sample.free_trend} kinds={sample.storage_kinds} sizes={sample.storage_sizes} />
+<StorageUsage free="340 GB" trend={sample.free_trend} kinds={sample.storage_kinds} sizes={sample.storage_sizes} variant="donut" />
+'''
+
+[[component]]
+number = "1439"
+name = "RelinkMedia"
+doc = "clips whose files went missing: each missing file to jump to, a folder to search, and a key to relink them all."
+props = [
+  "missing: Vec<SharedString> # The missing files.",
+  "folder: SharedString # The folder to search.",
+  "variant: RelinkMediaVariant # A box or banner.",
+]
+variants = ["Box # A box.", "Banner # A banner."]
+events = ["Jump(u32) file # A missing file was pressed.", "Folder(String) path # The folder changed.", "Relink # Relink was pressed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  validation_summary().heading(copy::RM_HEADING).items(props.missing).fields(props.missing).label(copy::RM_LABEL).jump(copy::RM_JUMP)
+    .variant(Prop::bind(move || match props.variant.get() { RelinkMediaVariant::Box => ValidationSummaryVariant::Box, RelinkMediaVariant::Banner => ValidationSummaryVariant::Banner }))
+    .on_jump(move |i: &u32| cx.emit(RelinkMediaEvent::Jump(*i)))
+  text_field().label(copy::RM_FOLDER).value(props.folder).placeholder(copy::RM_PLACEHOLDER).size(Size::Small).on_submit(move |t: &String| cx.emit(RelinkMediaEvent::Folder(t.clone())))
+  button().label(copy::RM_RELINK).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(RelinkMediaEvent::Relink))
+'''
+probe = 'scroll().h(px(1600.0)).child(relink_media().missing(vec!["A003.mov".into()]).folder("/Volumes/Raid").on_relink(move || said.set("relink".into())))'
+checks = ["shows text:A003.mov", "press text:@^RM_RELINK", "shows text:said:relink"]
+demo = '''
+<RelinkMedia missing={sample.missing_files} folder="/Volumes/Raid/Harbour" />
+<RelinkMedia missing={sample.missing_files} folder="" variant="banner" />
+'''
+
+[[component]]
+number = "1440"
+name = "ArchiveBrowser"
+doc = "projects put away: the month to look in, the projects archived then with date and size, and a key to restore one."
+props = [
+  "month: SharedString # The month shown, as 2026-11.",
+  "projects: Vec<Vec<SharedString>> # The rows: project, archived on, size.",
+  "variant: ArchiveBrowserVariant # Month or year picker.",
+]
+variants = ["Month # Months.", "Year # Years."]
+events = ["Month(String) month # Another month was picked.", "Select(u32) project # A project was chosen.", "Restore # Restore was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  month_picker().label(copy::AB_MONTH).value(props.month).months(split(copy::AB_MONTHS)).controls(split(copy::AB_CONTROLS))
+    .variant(Prop::bind(move || match props.variant.get() { ArchiveBrowserVariant::Month => MonthPickerVariant::Month, ArchiveBrowserVariant::Year => MonthPickerVariant::Year }))
+    .on_change(move |m: &String| cx.emit(ArchiveBrowserEvent::Month(m.clone())))
+  data_table().label(copy::AB_TABLE).columns(split(copy::AB_COLUMNS)).rows(props.projects).empty(copy::AB_EMPTY).variant(DataTableVariant::Ledger).size(Size::Small).on_select(move |i: &u32| cx.emit(ArchiveBrowserEvent::Select(*i)))
+  button().label(copy::AB_RESTORE).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ArchiveBrowserEvent::Restore))
+'''
+probe = 'scroll().h(px(1600.0)).child(archive_browser().month("2026-11").projects(vec![vec!["Harbour doc".into(), "Nov 4".into(), "2.4 TB".into()]]).on_restore(move || said.set("restore".into())))'
+checks = ["shows text:/harbour doc/i", "press text:@^AB_RESTORE", "shows text:said:restore"]
+demo = '''
+<ArchiveBrowser month="2026-11" projects={sample.archived} />
+<ArchiveBrowser month="2026" projects={sample.archived} variant="year" />
+'''
+
+[[component]]
+number = "1441"
+name = "StockFootageSearch"
+doc = "searching stock footage: a search with scopes and recent searches, and the results as pictures with their length."
+props = [
+  "recent: Vec<SharedString> # Recent searches, newest first.",
+  "results: Vec<SharedString> # The result pictures.",
+  "captions: Vec<SharedString> # Each result's caption.",
+  "variant: StockFootageSearchVariant # A grid or strip.",
+]
+variants = ["Grid # A grid.", "Strip # A strip."]
+events = ["Search(u32, String) scope, query # A search was run.", "Open(u32) result # A result was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_bar().placeholder(copy::SF_PLACEHOLDER).scopes(split(copy::SF_SCOPES)).scope_label(copy::SF_SCOPE).submit(copy::SF_SUBMIT).recent_heading(copy::SF_RECENT).recent(props.recent).clear(copy::SF_CLEAR).variant(SearchBarVariant::Inset)
+    .on_search(move |e: &SearchBarEvent| { let SearchBarEvent::Search(s, q) = e; cx.emit(StockFootageSearchEvent::Search(*s, q.clone())) })
+  image_gallery().label(copy::SF_RESULTS).images(props.results).captions(props.captions).labels(split(copy::SF_KEYS))
+    .variant(Prop::bind(move || match props.variant.get() { StockFootageSearchVariant::Grid => ImageGalleryVariant::Grid, StockFootageSearchVariant::Strip => ImageGalleryVariant::Strip }))
+    .on_open(move |i: &u32| cx.emit(StockFootageSearchEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(stock_footage_search().recent(vec!["storm sea".into()]).results(vec!["a.png".into()]).captions(vec!["Waves 0:14".into()]))'
+checks = ["shows text:/waves 0:14/i"]
+demo = '''
+<StockFootageSearch recent={sample.stock_recent} results={sample.frames} captions={sample.stock_captions} />
+<StockFootageSearch recent={sample.stock_recent} results={sample.frames} captions={sample.stock_captions} variant="strip" />
+'''
+
+[[component]]
+number = "1442"
+name = "MusicLibraryPicker"
+doc = "picking music for the edit: mood chips, the tracks with their length, and a key to lay the chosen track in."
+props = [
+  "moods: Vec<SharedString> # The moods to filter by.",
+  "tracks: Vec<SharedString> # The tracks.",
+  "lengths: Vec<SharedString> # Each track's length as minutes:seconds.",
+  "variant: MusicLibraryPickerVariant # Ruled or block rows.",
+]
+variants = ["Ruled # Ruled rows.", "Blocks # Block rows."]
+events = ["Mood(Vec<String>) moods # The moods changed.", "Select(u32) track # A track was chosen.", "Use(u32) track # The chosen track was laid in."]
+body = '''
+let chosen = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  chip_select().label(copy::MU_MOODS).items(props.moods).variant(ChipSelectVariant::Accent).size(Size::Small).on_change(move |v: &Vec<String>| cx.emit(MusicLibraryPickerEvent::Mood(v.clone())))
+  playlist().label(copy::MU_LIST).tracks(props.tracks).durations(props.lengths).value(Prop::bind(move || chosen.get())).count(copy::MU_COUNT).current_label(copy::MU_CURRENT)
+    .variant(Prop::bind(move || match props.variant.get() { MusicLibraryPickerVariant::Ruled => PlaylistVariant::Ruled, MusicLibraryPickerVariant::Blocks => PlaylistVariant::Blocks }))
+    .on_select(move |i: &u32| { chosen.set(*i); cx.emit(MusicLibraryPickerEvent::Select(*i)) })
+  button().label(copy::MU_USE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(MusicLibraryPickerEvent::Use(chosen.get())))
+'''
+probe = 'scroll().h(px(1600.0)).child(music_library_picker().moods(vec!["Calm".into()]).tracks(vec!["Low Tide".into(), "Gull Song".into()]).lengths(vec!["3:05".into(), "2:40".into()]).on_use(move |i: &u32| said.set(format!("use {i}").into())))'
+checks = ["press text:@^MU_USE", "shows text:said:use 0"]
+demo = '''
+<MusicLibraryPicker moods={sample.moods} tracks={sample.music_tracks} lengths={sample.music_lengths} />
+<MusicLibraryPicker moods={sample.moods} tracks={sample.music_tracks} lengths={sample.music_lengths} variant="blocks" />
+'''
+
+[[component]]
+number = "1443"
+name = "RightsStatus"
+doc = "whether a clip may be used: the clearance tag, the license, territory and expiry, and a warning with a key to ask for more."
+props = [
+  "status: u32 # The clearance: 0 cleared, 1 pending, 2 expiring, 3 expired.",
+  "terms: Vec<SharedString> # The license, territory and expiry, as shown.",
+  "variant: RightsStatusVariant # Rows or cells.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+events = ["Request # Ask for an extension was pressed."]
+body = '''
+let tag = move || SharedString::from(copy::RS_STATES.split(" | ").nth(props.status.get() as usize).unwrap_or_default());
+let warn = dynamic(move || (props.status.get() >= 2).then(|| alert().title(copy::RS_WARN_TITLE).body(copy::RS_WARN_BODY).action(copy::RS_REQUEST).dismiss(copy::RS_DISMISS).variant(AlertVariant::Warning).on_action(move || cx.emit(RightsStatusEvent::Request))));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  badge().label(Prop::bind(tag)).announce(copy::RS_ANNOUNCE).variant(Prop::bind(move || if props.status.get() == 0 { BadgeVariant::Ink } else { BadgeVariant::Accent })).size(Size::Small)
+  description_list().title(copy::RS_TITLE).terms(Prop::bind(move || copy::RS_TERMS.split(" | ").map(SharedString::from).collect::<Vec<_>>())).details(props.terms)
+    .variant(Prop::bind(move || match props.variant.get() { RightsStatusVariant::Rows => DescriptionListVariant::Rows, RightsStatusVariant::Cells => DescriptionListVariant::Cells }))
+  warn
+'''
+probe = 'scroll().h(px(1600.0)).child(rights_status().status(2).terms(vec!["Editorial".into(), "Worldwide".into(), "Dec 31".into()]).on_request(move || said.set("request".into())))'
+checks = ["shows text:Worldwide", "press text:@^RS_REQUEST", "shows text:said:request"]
+demo = '''
+<RightsStatus status={0} terms={sample.rights_terms} />
+<RightsStatus status={2} terms={sample.rights_terms} variant="cells" />
+'''

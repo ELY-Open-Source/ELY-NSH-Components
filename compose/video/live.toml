@@ -1,0 +1,550 @@
+# 视频/影像 · 直播与推流 1482–1500
+
+[[component]]
+number = "1482"
+name = "GoLiveButton"
+doc = "the key to go live, held to the end so it is not hit by chance; while live it turns into a held key to end the stream, with the live tag."
+props = [
+  "live: bool # The stream is live.",
+  "variant: GoLiveButtonVariant # Accent or ink live tag.",
+]
+variants = ["Accent # An accent tag.", "Ink # An ink tag."]
+events = ["Live(bool) on # The stream was started or ended."]
+body = '''
+let live = signal(props.live.get_untracked());
+let key = dynamic(move || if live.get() {
+  hold_button().label(copy::GL_END).variant(HoldButtonVariant::Erase).on_confirm(move || { live.set(false); cx.emit(GoLiveButtonEvent::Live(false)) }).into_element()
+} else {
+  hold_button().label(copy::GL_START).variant(HoldButtonVariant::Confirm).on_confirm(move || { live.set(true); cx.emit(GoLiveButtonEvent::Live(true)) }).into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  key
+  badge().label(Prop::bind(move || SharedString::from(if live.get() { copy::GL_LIVE } else { copy::GL_OFF }))).announce(copy::GL_ANNOUNCE).size(Size::Small)
+    .variant(Prop::bind(move || if !live.get() { BadgeVariant::Outline } else { match props.variant.get() { GoLiveButtonVariant::Accent => BadgeVariant::Live, GoLiveButtonVariant::Ink => BadgeVariant::Ink } }))
+'''
+probe = 'scroll().h(px(1600.0)).child(go_live_button().live(true))'
+checks = ["shows text:@^GL_END", "shows text:@^GL_LIVE"]
+demo = '''
+<GoLiveButton />
+<GoLiveButton live variant="ink" />
+'''
+
+[[component]]
+number = "1483"
+name = "StreamHealth"
+doc = "how the stream is holding up: the link bars with a health lamp, and the bitrate, frame rate, dropped frames and round trip."
+props = [
+  "bars: u32 # The link bars lit, 0 to 5.",
+  "figures: Vec<SharedString> # The bitrate, frame rate, dropped frames and round trip, as shown.",
+  "variant: StreamHealthVariant # Signal or ink bars.",
+]
+variants = ["Signal # Signal bars.", "Ink # Ink bars."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    signal_bars().label(copy::HE_LINK).value(props.bars).total(5).labels(split(copy::HE_BAR_WORDS)).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { StreamHealthVariant::Signal => SignalBarsVariant::Signal, StreamHealthVariant::Ink => SignalBarsVariant::Ink }))
+    led_indicator().label(copy::HE_HEALTH).lit(Prop::bind(move || props.bars.get() >= 3)).on(copy::HE_GOOD).off(copy::HE_POOR).variant(LedIndicatorVariant::Signal).size(Size::Small)
+  kpi_strip().label(copy::HE_FIGURES).items(split(copy::HE_NAMES)).values(props.figures).variant(KpiStripVariant::Strip)
+'''
+probe = 'scroll().h(px(1600.0)).child(stream_health().bars(4).figures(vec!["6000 kbps".into(), "60".into(), "0.1%".into(), "38 ms".into()]))'
+checks = ["shows text:/6000 kbps/i"]
+demo = '''
+<StreamHealth bars={4} figures={sample.health_figures} />
+<StreamHealth bars={2} figures={sample.health_figures} variant="ink" />
+'''
+
+[[component]]
+number = "1484"
+name = "BitrateGraph"
+doc = "the bitrate over the last minutes as a trace, with the rate now against the target."
+props = [
+  "rates: Vec<f64> # The bitrate each tick, in kbps.",
+  "ticks: Vec<SharedString> # The tick names along the bottom.",
+  "target: f64 # The target bitrate in kbps.",
+  "variant: BitrateGraphVariant # A line or area.",
+]
+variants = ["Line # A line.", "Area # An area."]
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    number_display().label(copy::BR_NOW).value(Prop::bind(move || props.rates.with(|r| r.last().copied().unwrap_or(0.0)))).decimals(0).unit(copy::BR_UNIT).variant(NumberDisplayVariant::Plain)
+    number_display().label(copy::BR_TARGET).value(props.target).decimals(0).unit(copy::BR_UNIT).variant(NumberDisplayVariant::Plain).size(Size::Small)
+  line_chart().label(copy::BR_CHART).series(Prop::bind(move || vec![SharedString::from(copy::BR_SERIES)])).values(Prop::bind(move || vec![props.rates.get()])).ticks(props.ticks).unit(copy::BR_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { BitrateGraphVariant::Line => LineChartVariant::Line, BitrateGraphVariant::Area => LineChartVariant::Area }))
+'''
+probe = 'scroll().h(px(1600.0)).child(bitrate_graph().rates(vec![5800.0, 6020.0]).ticks(vec!["-1 min".into(), "now".into()]).target(6000.0))'
+checks = ["shows label:/6020/"]
+demo = '''
+<BitrateGraph rates={sample.bitrates} ticks={sample.bitrate_ticks} target={6000} />
+<BitrateGraph rates={sample.bitrates} ticks={sample.bitrate_ticks} target={4500} variant="area" />
+'''
+
+[[component]]
+number = "1485"
+name = "SceneSwitcher"
+doc = "the scenes to put on air, eight to a bank, and keys to cut or fade to the chosen scene."
+props = [
+  "scenes: Vec<SharedString> # The scenes.",
+  "live: u32 # The scene on air.",
+  "variant: SceneSwitcherVariant # Ink or bone cells.",
+]
+variants = ["Ink # Ink cells.", "Bone # Bone cells."]
+events = ["Preview(u32) scene # A scene was chosen for preview.", "Take(u32, u32) scene, transition # The scene went on air: 0 cut, 1 fade."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let next = signal(props.live.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  grid_label_strip().label(copy::SW_SCENES).names(props.scenes).value(Prop::bind(move || next.get())).labels(split(copy::SW_BANK_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { SceneSwitcherVariant::Ink => GridLabelStripVariant::Ink, SceneSwitcherVariant::Bone => GridLabelStripVariant::Bone }))
+    .on_select(move |i: &u32| { next.set(*i); cx.emit(SceneSwitcherEvent::Preview(*i)) })
+  button_group().label(copy::SW_TAKE).items(split(copy::SW_KEYS)).variant(ButtonGroupVariant::Primary).size(Size::Small).on_press(move |k: &u32| cx.emit(SceneSwitcherEvent::Take(next.get(), *k)))
+'''
+probe = 'scroll().h(px(1600.0)).child(scene_switcher().scenes(vec!["Intro".into(), "Talk".into()]).live(1).on_take(move |e: &SceneSwitcherEvent| if let SceneSwitcherEvent::Take(s, t) = e { said.set(format!("take {s} {t}").into()) }))'
+checks = ["press text:@^SW_KEYS#1", "shows text:said:take 1 1"]
+demo = '''
+<SceneSwitcher scenes={sample.scenes} live={1} />
+<SceneSwitcher scenes={sample.scenes} live={3} variant="bone" />
+'''
+
+[[component]]
+number = "1486"
+name = "SourceList"
+doc = "the sources in the scene with their kind, ticked while they show, and keys to add or remove one."
+props = [
+  "sources: Vec<SharedString> # The sources, top first.",
+  "kinds: Vec<SharedString> # A line under each, its kind.",
+  "shown: Vec<SharedString> # The sources showing.",
+  "variant: SourceListVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Show(Vec<String>) sources # The sources showing changed.", "Edit(u32) action # A key was pressed: 0 add, 1 remove."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  checkbox_group().label(copy::SO_LIST).items(props.sources).hints(props.kinds).value(props.shown).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { SourceListVariant::List => CheckboxGroupVariant::List, SourceListVariant::Card => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| cx.emit(SourceListEvent::Show(v.clone())))
+  button_group().label(copy::SO_ACTIONS).items(split(copy::SO_KEYS)).size(Size::Small).on_press(move |k: &u32| cx.emit(SourceListEvent::Edit(*k)))
+'''
+probe = 'scroll().h(px(1600.0)).child(source_list().sources(vec!["Camera 1".into(), "Slides".into()]).kinds(vec!["Video".into(), "Window".into()]).on_edit(move |k: &u32| said.set(format!("edit {k}").into())))'
+checks = ["press text:@^SO_KEYS#0", "shows text:said:edit 0"]
+demo = '''
+<SourceList sources={sample.sources} kinds={sample.source_kinds} shown={sample.sources_shown} />
+<SourceList sources={sample.sources} kinds={sample.source_kinds} shown={sample.sources_shown} variant="card" />
+'''
+
+[[component]]
+number = "1487"
+name = "AudioMixerLive"
+doc = "the live sound: a meter per input over a fader per input and the program fader."
+props = [
+  "inputs: Vec<SharedString> # The inputs.",
+  "levels: Vec<f32> # Each input's level now in dBFS.",
+  "gains: Vec<f32> # Each fader in dB, then the program fader.",
+  "variant: AudioMixerLiveVariant # Strips or flush faders.",
+]
+variants = ["Strips # Strips.", "Flush # Flush faders."]
+events = ["Change(u32, f32) fader, db # A fader moved; the program fader comes after the inputs."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  peak_meter().label(copy::AM_METERS).channels(props.inputs).values(props.levels).labels(split(copy::AM_METER_WORDS)).variant(PeakMeterVariant::Zones).size(Size::Small)
+  fader_bank().label(copy::AM_FADERS).channels(props.inputs).labels(split(copy::AM_WORDS)).values(props.gains).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { AudioMixerLiveVariant::Strips => FaderBankVariant::Strips, AudioMixerLiveVariant::Flush => FaderBankVariant::Flush }))
+    .on_change(move |e: &FaderBankEvent| { let FaderBankEvent::Change(i, v) = e; cx.emit(AudioMixerLiveEvent::Change(*i, *v)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(audio_mixer_live().inputs(vec!["Host".into(), "Guest".into()]).levels(vec![-12.0, -18.0]).gains(vec![0.0, -3.0, 0.0]))'
+checks = ["shows text:/host/i"]
+demo = '''
+<AudioMixerLive inputs={sample.live_inputs} levels={sample.live_levels} gains={sample.live_gains} />
+<AudioMixerLive inputs={sample.live_inputs} levels={sample.live_levels} gains={sample.live_gains} variant="flush" />
+'''
+
+[[component]]
+number = "1488"
+name = "LiveChatOverlay"
+doc = "the chat over the stream: the latest messages with their author, a chip for slow mode, and the box to write as the host."
+props = [
+  "authors: Vec<SharedString> # Each message's author.",
+  "messages: Vec<SharedString> # The messages, oldest first.",
+  "variant: LiveChatOverlayVariant # Bar or card box.",
+]
+variants = ["Bar # A bar.", "Card # A card."]
+events = ["Send(String) text # The host sent a message.", "Slow(bool) on # Slow mode was switched."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let lines = dynamic(move || { let n = props.messages.with(|m| m.len()); stack().variant(StackVariant::Column).children(props.messages.get().into_iter().enumerate().skip(n.saturating_sub(6)).map(move |(i, m)| message_bubble().text(m).author(props.authors.with(|a| a.get(i).cloned().unwrap_or_default())).variant(MessageBubbleVariant::Incoming).size(Size::Small).into_element()).collect::<Vec<_>>()) });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  lines
+  toggle_chip().label(copy::LC_SLOW).variant(ToggleChipVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(LiveChatOverlayEvent::Slow(*v)))
+  composer().label(copy::LC_BOX).placeholder(copy::LC_PLACEHOLDER).max(200).labels(split(copy::LC_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { LiveChatOverlayVariant::Bar => ComposerVariant::Bar, LiveChatOverlayVariant::Card => ComposerVariant::Card }))
+    .on_send(move |t: &String| cx.emit(LiveChatOverlayEvent::Send(t.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(live_chat_overlay().authors(vec!["mira".into()]).messages(vec!["Hello from Oslo".into()]).on_slow(move |v: &bool| said.set(format!("slow {v}").into())))'
+checks = ["shows text:/hello from oslo/i", "press text:@^LC_SLOW", "shows text:said:slow true"]
+demo = '''
+<LiveChatOverlay authors={sample.chat_authors} messages={sample.chat_messages} />
+<LiveChatOverlay authors={sample.chat_authors} messages={sample.chat_messages} variant="card" />
+'''
+
+[[component]]
+number = "1489"
+name = "ViewerCount"
+doc = "who is watching: the count with its change and trend, and the latest people to join."
+props = [
+  "count: SharedString # The viewers now, as shown.",
+  "change: SharedString # The change against an hour ago, signed.",
+  "trend: Vec<f32> # The count over the stream.",
+  "joined: Vec<SharedString> # The latest people to join.",
+  "variant: ViewerCountVariant # Plate or ink card.",
+]
+variants = ["Plate # A plate.", "Ink # Ink."]
+tree = '''
+stack().variant(StackVariant::Row)
+  stat_card().label(copy::VW_LABEL).value(props.count).delta(props.change).up(copy::VW_UP).down(copy::VW_DOWN).period(copy::VW_PERIOD).trend(props.trend)
+    .variant(Prop::bind(move || match props.variant.get() { ViewerCountVariant::Plate => StatCardVariant::Plate, ViewerCountVariant::Ink => StatCardVariant::Ink }))
+  avatar_group().names(props.joined).label(copy::VW_JOINED).max(4).overflow(copy::VW_OVERFLOW).more(copy::VW_MORE).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(viewer_count().count("1,284").change("+12%").joined(vec!["Ana".into()]))'
+checks = ["shows text:1,284"]
+demo = '''
+<ViewerCount count="1,284" change="+12%" trend={sample.viewer_trend} joined={sample.chat_authors} />
+<ViewerCount count="312" change="-4%" trend={sample.viewer_trend} joined={sample.chat_authors} variant="ink" />
+'''
+
+[[component]]
+number = "1490"
+name = "StreamKeyField"
+doc = "the stream key: hidden until shown, a key to copy it, and a key to make a new one after a check."
+props = [
+  "value: SharedString # The stream key.",
+  "variant: StreamKeyFieldVariant # Danger or plain reset.",
+]
+variants = ["Danger # A danger reset.", "Plain # A plain reset."]
+events = ["Reset # A new key was asked for."]
+tree = '''
+stack().variant(StackVariant::Column)
+  password_field().label(copy::KF_LABEL).value(props.value).hint(copy::KF_HINT).reveal(copy::KF_REVEAL).variant(PasswordFieldVariant::Current).size(Size::Small)
+  stack().variant(StackVariant::Row)
+    copy_button().value(props.value).label(copy::KF_COPY).variant(CopyButtonVariant::Outline).size(Size::Small)
+    inline_confirm().action(copy::KF_RESET).prompt(copy::KF_PROMPT).confirm(copy::KF_CONFIRM).cancel(copy::KF_CANCEL).done(copy::KF_DONE).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { StreamKeyFieldVariant::Danger => InlineConfirmVariant::Danger, StreamKeyFieldVariant::Plain => InlineConfirmVariant::Plain }))
+      .on_confirm(move || cx.emit(StreamKeyFieldEvent::Reset))
+'''
+probe = 'scroll().h(px(1600.0)).child(stream_key_field().value("live_8f2k-91x0").on_reset(move || said.set("reset".into())))'
+checks = ["press text:@^KF_RESET", "press text:@^KF_CONFIRM", "shows text:said:reset"]
+demo = '''
+<StreamKeyField value="live_8f2k-91x0-a7qe" />
+<StreamKeyField value="live_3jd0-77ab-c1mz" variant="plain" />
+'''
+
+[[component]]
+number = "1491"
+name = "OutputSettings"
+doc = "the encoder output in one section: the encoder, the bitrate, and the keyframe interval."
+props = [
+  "encoders: Vec<SharedString> # The encoders.",
+  "bitrate: f64 # The bitrate in kbps.",
+  "expanded: bool # The section is open.",
+  "variant: OutputSettingsVariant # Ruled or card section.",
+]
+variants = ["Rule # A ruled section.", "Card # A card section."]
+events = ["Encoder(u32) encoder # Another encoder was chosen.", "Bitrate(f64) kbps # The bitrate changed.", "Keyframes(u32) seconds # The keyframe interval changed: 0 one second, 1 two, 2 four."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+form_section().title(copy::OS_TITLE).description(copy::OS_DESCRIPTION).expanded(props.expanded).expand(copy::OS_EXPAND).collapse(copy::OS_COLLAPSE)
+  .variant(Prop::bind(move || match props.variant.get() { OutputSettingsVariant::Rule => FormSectionVariant::Rule, OutputSettingsVariant::Card => FormSectionVariant::Card }))
+  dropdown_menu().label(copy::OS_ENCODER).trigger(copy::OS_PICK).checked(copy::OS_CHECKED).items(props.encoders).size(Size::Small).on_change(move |i: &u32| cx.emit(OutputSettingsEvent::Encoder(*i)))
+  number_field().label(copy::OS_BITRATE).value(props.bitrate).range(NumberRange::new(500.0, 50000.0, 500.0)).units(split(copy::OS_UNITS)).variant(NumberFieldVariant::Unit).size(Size::Small).on_change(move |v: &f64| cx.emit(OutputSettingsEvent::Bitrate(*v)))
+  segmented_control().label(copy::OS_KEYFRAMES).items(split(copy::OS_INTERVALS)).value(1).size(Size::Small).on_change(move |i: &u32| cx.emit(OutputSettingsEvent::Keyframes(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(output_settings().encoders(vec!["x264".into(), "NVENC".into()]).bitrate(6000.0).expanded(true).on_keyframes(move |i: &u32| said.set(format!("keyframes {i}").into())))'
+checks = ["press text:@^OS_INTERVALS#2", "shows text:said:keyframes 2"]
+demo = '''
+<OutputSettings encoders={sample.encoders} bitrate={6000} expanded />
+<OutputSettings encoders={sample.encoders} bitrate={4500} expanded variant="card" />
+'''
+
+[[component]]
+number = "1492"
+name = "MultistreamTargets"
+doc = "the platforms the stream goes to: a switch and a state dot for each, and a key to add another."
+props = [
+  "targets: Vec<SharedString> # The platforms.",
+  "on: Vec<u32> # The platforms switched on, by index.",
+  "states: Vec<u32> # Each platform: 0 sending, 1 connecting, 2 failing, 3 off.",
+  "variant: MultistreamTargetsVariant # Fill or dot switches.",
+]
+variants = ["Fill # Filled switches.", "Dot # Dot switches."]
+events = ["Toggle(u32, bool) target, on # A platform was switched.", "Add # Add was pressed."]
+body = '''
+let look = move || match props.variant.get() { MultistreamTargetsVariant::Fill => SwitchVariant::Fill, MultistreamTargetsVariant::Dot => SwitchVariant::Dot };
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.targets.get().into_iter().enumerate().map(move |(i, n)| { let at = i as u32; let state = props.states.with(|s| s.get(i).copied().unwrap_or(3));
+  stack().variant(StackVariant::Row)
+    .child(switch().label(n).on(copy::MT_ON).off(copy::MT_OFF).checked(props.on.with(|o| o.contains(&at))).variant(Prop::bind(look)).size(Size::Small).on_change(move |v: &bool| cx.emit(MultistreamTargetsEvent::Toggle(at, *v))))
+    .child(status_dot().label(SharedString::from(copy::MT_STATES.split(" | ").nth(state as usize).unwrap_or_default())).variant(match state { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline }).size(Size::Small))
+    .into_element() }).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  rows
+  button().label(copy::MT_ADD).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(MultistreamTargetsEvent::Add))
+'''
+probe = 'scroll().h(px(1600.0)).child(multistream_targets().targets(vec!["Twitch".into(), "YouTube".into()]).on(vec![0]).states(vec![0, 3]).on_toggle(move |e: &MultistreamTargetsEvent| if let MultistreamTargetsEvent::Toggle(i, v) = e { said.set(format!("toggle {i} {v}").into()) }))'
+checks = ["press label:/YouTube/", "shows text:said:toggle 1 true"]
+demo = '''
+<MultistreamTargets targets={sample.platforms} on={[0, 1]} states={[0, 1, 3]} />
+<MultistreamTargets targets={sample.platforms} on={[2]} states={[3, 3, 2]} variant="dot" />
+'''
+
+[[component]]
+number = "1493"
+name = "ReplayBuffer"
+doc = "the replay buffer: a switch to keep the last moments, a lamp while it records, how many seconds it keeps, and a key to save a replay."
+props = [
+  "checked: bool # The buffer runs.",
+  "seconds: f64 # The seconds it keeps.",
+  "variant: ReplayBufferVariant # Steps or bar rail.",
+]
+variants = ["Steps # A stepped rail.", "Bar # A bar rail."]
+events = ["Enable(bool) on # The buffer was switched.", "Seconds(f64) seconds # The length changed.", "Save # Save replay was pressed."]
+body = '''
+let on = signal(props.checked.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    switch().label(copy::RB_ENABLE).on(copy::RB_ON).off(copy::RB_OFF).checked(Prop::bind(move || on.get())).size(Size::Small).on_change(move |v: &bool| { on.set(*v); cx.emit(ReplayBufferEvent::Enable(*v)) })
+    led_indicator().label(copy::RB_LAMP).lit(Prop::bind(move || on.get())).on(copy::RB_RECORDING).off(copy::RB_IDLE).variant(LedIndicatorVariant::Accent).size(Size::Small)
+  slider().label(copy::RB_LENGTH).format(copy::RB_SECONDS).value(Prop::bind(move || vec![props.seconds.get()])).range(NumberRange::new(10.0, 300.0, 10.0)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ReplayBufferVariant::Steps => SliderVariant::Steps, ReplayBufferVariant::Bar => SliderVariant::Bar }))
+    .on_change(move |v: &Vec<f64>| cx.emit(ReplayBufferEvent::Seconds(v.first().copied().unwrap_or(0.0))))
+  button().label(copy::RB_SAVE).variant(ButtonVariant::Primary).size(Size::Small).disabled(Prop::bind(move || !on.get())).on_press(move || cx.emit(ReplayBufferEvent::Save))
+'''
+probe = 'scroll().h(px(1600.0)).child(replay_buffer().checked(true).seconds(30.0).on_save(move || said.set("save".into())))'
+checks = ["press text:@^RB_SAVE", "shows text:said:save"]
+demo = '''
+<ReplayBuffer checked seconds={30} />
+<ReplayBuffer seconds={120} variant="bar" />
+'''
+
+[[component]]
+number = "1494"
+name = "ClipCreator"
+doc = "making a clip from the stream: the picture, the stretch of the last two minutes to keep, a title, and a key to make it."
+props = [
+  "src: SharedString # The stream.",
+  "variant: ClipCreatorVariant # Monitor or bare picture.",
+]
+variants = ["Monitor # A monitor.", "Bare # A bare picture."]
+events = ["Create(String, f64, f64) title, start, end # Make clip was pressed: seconds before now."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let span = signal((90.0_f64, 120.0_f64));
+let title = signal(String::new());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  video_frame().src(props.src).title(copy::CC_SOURCE).timecode(copy::CC_TIMECODE).live(copy::CC_LIVE).paused(copy::CC_PAUSED).play(copy::CC_PLAY).pause(copy::CC_PAUSE)
+    .variant(Prop::bind(move || match props.variant.get() { ClipCreatorVariant::Monitor => VideoFrameVariant::Monitor, ClipCreatorVariant::Bare => VideoFrameVariant::Bare }))
+  slider().label(copy::CC_RANGE).format(copy::CC_SECONDS).thumbs(split(copy::CC_THUMBS)).value(Prop::bind(move || { let (a, b) = span.get(); vec![a, b] })).range(NumberRange::new(0.0, 120.0, 1.0)).variant(SliderVariant::Range).size(Size::Small)
+    .on_change(move |v: &Vec<f64>| span.set((v.first().copied().unwrap_or(0.0), v.get(1).copied().unwrap_or(120.0))))
+  text_field().label(copy::CC_TITLE).placeholder(copy::CC_PLACEHOLDER).size(Size::Small).on_change(move |t: &String| title.set(t.clone()))
+  button().label(copy::CC_CREATE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || { let (a, b) = span.get(); cx.emit(ClipCreatorEvent::Create(title.get(), 120.0 - a, 120.0 - b)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(clip_creator().on_create(move |e: &ClipCreatorEvent| if let ClipCreatorEvent::Create(_, a, b) = e { said.set(format!("create {a} {b}").into()) }))'
+checks = ["press text:@^CC_CREATE", "shows text:said:create 30 0"]
+demo = '''
+<ClipCreator src={sample.clip_src} />
+<ClipCreator src={sample.clip_src} variant="bare" />
+'''
+
+[[component]]
+number = "1495"
+name = "DonationAlert"
+doc = "a tip coming in as a notice on stream, the least tip that raises one, and a chip to read the message aloud."
+props = [
+  "open: bool # The notice shows.",
+  "donor: SharedString # Who tipped and how much, as shown.",
+  "message: SharedString # Their message.",
+  "minimum: f64 # The least tip that raises a notice.",
+  "variant: DonationAlertVariant # Ink or snack notice.",
+]
+variants = ["Ink # An ink notice.", "Snack # A snack bar."]
+events = ["Close # The notice closed.", "Minimum(f64) amount # The least tip changed.", "Speak(bool) on # Reading aloud was switched."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  toast().open(props.open).title(props.donor).body(props.message).dismiss(copy::DA_DISMISS)
+    .variant(Prop::bind(move || match props.variant.get() { DonationAlertVariant::Ink => ToastVariant::Ink, DonationAlertVariant::Snack => ToastVariant::Snack }))
+    .on_close(move || cx.emit(DonationAlertEvent::Close))
+  stack().variant(StackVariant::Row)
+    number_field().label(copy::DA_MINIMUM).value(props.minimum).range(NumberRange::new(1.0, 500.0, 1.0)).units(split(copy::DA_CURRENCY)).variant(NumberFieldVariant::Currency).size(Size::Small).on_change(move |v: &f64| cx.emit(DonationAlertEvent::Minimum(*v)))
+    toggle_chip().label(copy::DA_SPEAK).variant(ToggleChipVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(DonationAlertEvent::Speak(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(donation_alert().minimum(5.0).on_speak(move |v: &bool| said.set(format!("speak {v}").into())))'
+checks = ["press text:@^DA_SPEAK", "shows text:said:speak true"]
+demo = '''
+<DonationAlert open donor="mira tipped $10" message="Loved the harbour segment!" minimum={5} />
+<DonationAlert open donor="kai tipped $3" message="Hi from Bergen" minimum={2} variant="snack" />
+'''
+
+[[component]]
+number = "1496"
+name = "GuestInvite"
+doc = "inviting a guest onto the stream: the invite form with their role, and the join link as a code to scan or copy."
+props = [
+  "link: SharedString # The join link.",
+  "variant: GuestInviteVariant # Inline or a dialog.",
+]
+variants = ["Inline # Inline.", "Dialog # A dialog."]
+events = ["Send(String, u32) emails, role # The invites went out.", "Cancel # The invite was closed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  invite_dialog().title(copy::GI_TITLE).body(copy::GI_BODY).open(true).labels(split(copy::GI_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { GuestInviteVariant::Inline => InviteDialogVariant::Inline, GuestInviteVariant::Dialog => InviteDialogVariant::Dialog }))
+    .on_send(move |e: &InviteDialogEvent| if let InviteDialogEvent::Send(m, r) = e { cx.emit(GuestInviteEvent::Send(m.clone(), *r)) })
+    .on_cancel(move || cx.emit(GuestInviteEvent::Cancel))
+  stack().variant(StackVariant::Row)
+    qr_code().value(props.link).label(copy::GI_CODE).caption(copy::GI_SCAN).size(Size::Small)
+    copy_button().value(props.link).label(copy::GI_COPY).variant(CopyButtonVariant::Outline).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(guest_invite().link("https://live.example/join/h3"))'
+checks = ["shows text:@^GI_SCAN"]
+demo = '''
+<GuestInvite link="https://live.example/join/harbour-talk" />
+'''
+
+[[component]]
+number = "1497"
+name = "LiveCountdown"
+doc = "the count down to going live: the show's title, the time left, and a key to start now."
+props = [
+  "title: SharedString # The show.",
+  "target: f64 # When it goes live, in milliseconds since 1970.",
+  "variant: LiveCountdownVariant # Segments or inline.",
+]
+variants = ["Segments # Segments.", "Inline # Inline."]
+events = ["Start # Start now was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.title).variant(HeadingVariant::Title)
+  countdown().label(copy::CD_LABEL).target(props.target).units(split(copy::CD_UNITS)).done(copy::CD_DONE)
+    .variant(Prop::bind(move || match props.variant.get() { LiveCountdownVariant::Segments => CountdownVariant::Segments, LiveCountdownVariant::Inline => CountdownVariant::Inline }))
+  button().label(copy::CD_START).variant(ButtonVariant::Accent).size(Size::Small).on_press(move || cx.emit(LiveCountdownEvent::Start))
+'''
+probe = 'scroll().h(px(1600.0)).child(live_countdown().title("Harbour Talk").target(1.0).on_start(move || said.set("start".into())))'
+checks = ["shows text:@^CD_DONE", "press text:@^CD_START", "shows text:said:start"]
+demo = '''
+<LiveCountdown title="Harbour Talk" target={sample.show_time} />
+<LiveCountdown title="Night Market" target={sample.show_time} variant="inline" />
+'''
+
+[[component]]
+number = "1498"
+name = "ProducerNotes"
+doc = "the producer's running notes for the show, with a lamp while on air."
+props = [
+  "notes: SharedString # The notes, a paragraph per line.",
+  "live: bool # The show is on air.",
+  "variant: ProducerNotesVariant # Docked or floating tools.",
+]
+variants = ["Docked # Docked tools.", "Floating # Floating tools."]
+events = ["Change(String) notes # The notes changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  led_indicator().label(copy::PN_AIR).lit(props.live).on(copy::PN_ON).off(copy::PN_OFF).variant(LedIndicatorVariant::Accent).size(Size::Small)
+  rich_text_editor().label(copy::PN_LABEL).value(props.notes).placeholder(copy::PN_PLACEHOLDER).tools(split(copy::PN_TOOLS)).names(split(copy::PN_NAMES)).count(copy::PN_COUNT)
+    .variant(Prop::bind(move || match props.variant.get() { ProducerNotesVariant::Docked => RichTextEditorVariant::Docked, ProducerNotesVariant::Floating => RichTextEditorVariant::Floating }))
+    .on_change(move |t: &String| cx.emit(ProducerNotesEvent::Change(t.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(producer_notes().notes("Cue guest at 12:30.").live(true))'
+checks = ["shows text:/cue guest/i"]
+demo = '''
+<ProducerNotes notes={sample.producer_notes} live />
+<ProducerNotes notes={sample.producer_notes} variant="floating" />
+'''
+
+[[component]]
+number = "1499"
+name = "TallyLight"
+doc = "a camera's tally: the program and preview lamps and the camera number."
+props = [
+  "camera: u32 # The camera number.",
+  "state: u32 # The tally: 0 off, 1 preview, 2 program.",
+  "variant: TallyLightVariant # LED or LCD number.",
+]
+variants = ["Led # An LED number.", "Lcd # An LCD number."]
+tree = '''
+stack().variant(StackVariant::Row)
+  led_indicator().label(copy::TL_PROGRAM).lit(Prop::bind(move || props.state.get() == 2)).on(copy::TL_ON).off(copy::TL_OFF).variant(LedIndicatorVariant::Accent).size(Size::Large)
+  led_indicator().label(copy::TL_PREVIEW).lit(Prop::bind(move || props.state.get() == 1)).on(copy::TL_ON).off(copy::TL_OFF).variant(LedIndicatorVariant::Signal).size(Size::Large)
+  segment_display().label(copy::TL_CAMERA).value(Prop::bind(move || SharedString::from(props.camera.get().to_string()))).places(2)
+    .variant(Prop::bind(move || match props.variant.get() { TallyLightVariant::Led => SegmentDisplayVariant::Led, TallyLightVariant::Lcd => SegmentDisplayVariant::Lcd }))
+'''
+probe = 'scroll().h(px(1600.0)).child(tally_light().camera(3).state(2))'
+checks = ["shows label:/@TL_PROGRAM @TL_ON/i"]
+demo = '''
+<TallyLight camera={1} state={2} />
+<TallyLight camera={3} state={1} variant="lcd" />
+'''
+
+[[component]]
+number = "1500"
+name = "PictureInPicture"
+doc = "a second picture over the first: the inset, the corner it sits in, its size, and a key to close it."
+props = [
+  "src: SharedString # The inset's video.",
+  "name: SharedString # The inset's name.",
+  "share: f64 # The inset's width as a share of the screen, 10 to 50.",
+  "variant: PictureInPictureVariant # Monitor or bare inset.",
+]
+variants = ["Monitor # A monitor.", "Bare # A bare inset."]
+events = ["Corner(u32) corner # The corner changed: 0 top left, 1 top right, 2 bottom left, 3 bottom right.", "Share(f64) share # The width moved.", "Close # The inset was closed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    video_frame().src(props.src).title(props.name).timecode(copy::PP_TIMECODE).live(copy::PP_LIVE).paused(copy::PP_PAUSED).play(copy::PP_PLAY).pause(copy::PP_PAUSE)
+      .variant(Prop::bind(move || match props.variant.get() { PictureInPictureVariant::Monitor => VideoFrameVariant::Monitor, PictureInPictureVariant::Bare => VideoFrameVariant::Bare }))
+    icon_button().glyph(IconGlyph::Close).label(copy::PP_CLOSE).variant(IconButtonVariant::Close).size(Size::Small).on_press(move || cx.emit(PictureInPictureEvent::Close))
+  segmented_control().label(copy::PP_CORNER).items(split(copy::PP_CORNERS)).value(3).size(Size::Small).on_change(move |i: &u32| cx.emit(PictureInPictureEvent::Corner(*i)))
+  slider().label(copy::PP_SIZE).format(copy::PP_PERCENT).value(Prop::bind(move || vec![props.share.get()])).range(NumberRange::new(10.0, 50.0, 5.0)).variant(SliderVariant::Steps).size(Size::Small)
+    .on_change(move |v: &Vec<f64>| cx.emit(PictureInPictureEvent::Share(v.first().copied().unwrap_or(0.0))))
+'''
+probe = 'scroll().h(px(1600.0)).child(picture_in_picture().name("Guest").share(25.0).on_close(move || said.set("close".into())))'
+checks = ["press label:/@PP_CLOSE/", "shows text:said:close"]
+demo = '''
+<PictureInPicture src={sample.clip_src} name="Guest cam" share={25} />
+<PictureInPicture src={sample.clip_src} name="Slides" share={40} variant="bare" />
+'''

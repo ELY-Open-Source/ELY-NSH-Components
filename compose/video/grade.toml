@@ -1,0 +1,577 @@
+# 视频/影像 · 调色与特效 1406–1424
+
+[[component]]
+number = "1406"
+name = "ColorWheels"
+doc = "the lift, gamma and gain wheels: a pad to push each one's color and a knob under it for its level."
+props = [
+  "values: Vec<f32> # Each wheel's push as x, y pairs, 0.5 neutral.",
+  "levels: Vec<f32> # Each wheel's level, -1 to 1.",
+  "variant: ColorWheelsVariant # Grid or scope pads.",
+]
+variants = ["Grid # Grid pads.", "Scope # Scope pads."]
+events = ["Wheel(u32, f32, f32) wheel, x, y # A wheel's color moved.", "Level(u32, f32) wheel, level # A wheel's level moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let pad = move || match props.variant.get() { ColorWheelsVariant::Grid => XYPadVariant::Grid, ColorWheelsVariant::Scope => XYPadVariant::Scope };
+let wheels = dynamic(move || stack().variant(StackVariant::Row).children(copy::CW_WHEELS.split(" | ").enumerate().map(move |(i, n)| { let at = i as u32;
+  stack().variant(StackVariant::Column)
+    .child(xy_pad().label(SharedString::from(n)).labels(split(copy::CW_WORDS)).value(props.values.with(|v| vec![v.get(i * 2).copied().unwrap_or(0.5), v.get(i * 2 + 1).copied().unwrap_or(0.5)])).variant(Prop::bind(pad)).size(Size::Small)
+      .on_change(move |e: &XYPadEvent| { let XYPadEvent::Change(x, y) = e; cx.emit(ColorWheelsEvent::Wheel(at, *x, *y)) }))
+    .child(knob().label(SharedString::from(copy::CW_LEVEL.replace("{wheel}", n))).value(props.levels.with(|l| l.get(i).copied().unwrap_or(0.0))).min(-1.0).max(1.0).step(0.01).size(Size::Small)
+      .on_change(move |v: &f32| cx.emit(ColorWheelsEvent::Level(at, *v))))
+    .into_element() }).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  wheels
+'''
+probe = 'scroll().h(px(1600.0)).child(color_wheels().values(vec![0.5, 0.5, 0.5, 0.5, 0.5, 0.5]).levels(vec![0.0, 0.0, 0.0]).on_level(move |e: &ColorWheelsEvent| if let ColorWheelsEvent::Level(i, _) = e { said.set(format!("level {i}").into()) }))'
+checks = ["shows label:/@CW_WHEELS#0/"]
+demo = '''
+<ColorWheels values={[0.46, 0.52, 0.5, 0.5, 0.55, 0.47]} levels={[-0.1, 0.05, 0.2]} />
+<ColorWheels values={[0.5, 0.5, 0.48, 0.53, 0.5, 0.5]} levels={[0, 0, 0]} variant="scope" />
+'''
+
+[[component]]
+number = "1407"
+name = "CurvesPanel"
+doc = "the grade's curves: the channel to shape, its curve, and a key to reset it."
+props = [
+  "points: Vec<f64> # The chosen channel's curve as x, y pairs from 0 to 1.",
+  "variant: CurvesPanelVariant # A grid or dot plot.",
+]
+variants = ["Grid # A grid plot.", "Dots # A dot plot."]
+events = ["Channel(u32) channel # Another channel was chosen: 0 luma, 1 red, 2 green, 3 blue.", "Change(Vec<f64>) points # The curve changed.", "Reset # Reset was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let curve = signal(props.points.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::CV_CHANNEL).items(split(copy::CV_CHANNELS)).variant(SegmentedControlVariant::Solid).size(Size::Small).on_change(move |i: &u32| cx.emit(CurvesPanelEvent::Channel(*i)))
+  curve_editor().label(copy::CV_CURVE).points(Prop::bind(move || curve.get())).presets(split(copy::CV_PRESETS)).labels(split(copy::CV_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { CurvesPanelVariant::Grid => CurveEditorVariant::Grid, CurvesPanelVariant::Dots => CurveEditorVariant::Dots }))
+    .on_change(move |v: &Vec<f64>| { curve.set(v.clone()); cx.emit(CurvesPanelEvent::Change(v.clone())) })
+  button().label(copy::CV_RESET).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || { curve.set(vec![0.0, 0.0, 1.0, 1.0]); cx.emit(CurvesPanelEvent::Reset) })
+'''
+probe = 'scroll().h(px(1600.0)).child(curves_panel().points(vec![0.0, 0.1, 1.0, 0.9]).on_channel(move |i: &u32| said.set(format!("channel {i}").into())))'
+checks = ["press text:@^CV_CHANNELS#2", "shows text:said:channel 2"]
+demo = '''
+<CurvesPanel points={[0, 0.04, 0.25, 0.2, 0.75, 0.82, 1, 0.97]} />
+<CurvesPanel points={[0, 0, 1, 1]} variant="dots" />
+'''
+
+[[component]]
+number = "1408"
+name = "HslQualifier"
+doc = "the qualifier that picks a color range: hue, saturation and lightness ranges, and chips to show the matte or turn it over."
+props = [
+  "ranges: Vec<f64> # The hue, saturation and lightness ranges as low, high pairs, 0 to 100.",
+  "variant: HslQualifierVariant # Range or bar rails.",
+]
+variants = ["Range # Range rails.", "Bar # Bar rails."]
+events = ["Range(u32, f64, f64) channel, low, high # A range moved: 0 hue, 1 saturation, 2 lightness.", "Matte(bool) on # The matte view was switched.", "Invert(bool) on # The selection was turned over."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rails = dynamic(move || stack().variant(StackVariant::Column).children(copy::HQ_CHANNELS.split(" | ").enumerate().map(move |(i, n)| { let at = i as u32;
+  slider().label(SharedString::from(n)).format(copy::HQ_VALUE).thumbs(split(copy::HQ_THUMBS)).value(props.ranges.with(|r| vec![r.get(i * 2).copied().unwrap_or(0.0), r.get(i * 2 + 1).copied().unwrap_or(100.0)])).range(NumberRange::new(0.0, 100.0, 1.0)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { HslQualifierVariant::Range => SliderVariant::Range, HslQualifierVariant::Bar => SliderVariant::Bar }))
+    .on_change(move |v: &Vec<f64>| cx.emit(HslQualifierEvent::Range(at, v.first().copied().unwrap_or(0.0), v.get(1).copied().unwrap_or(100.0)))).into_element() }).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  rails
+  stack().variant(StackVariant::Row)
+    toggle_chip().label(copy::HQ_MATTE).variant(ToggleChipVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(HslQualifierEvent::Matte(*v)))
+    toggle_chip().label(copy::HQ_INVERT).variant(ToggleChipVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(HslQualifierEvent::Invert(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(hsl_qualifier().ranges(vec![10.0, 40.0, 20.0, 90.0, 15.0, 85.0]).on_matte(move |v: &bool| said.set(format!("matte {v}").into())))'
+checks = ["press text:@^HQ_MATTE", "shows text:said:matte true"]
+demo = '''
+<HslQualifier ranges={[18, 42, 25, 80, 30, 90]} />
+<HslQualifier ranges={[55, 70, 10, 60, 20, 75]} variant="bar" />
+'''
+
+[[component]]
+number = "1409"
+name = "LutBrowser"
+doc = "the looks to load: a search, the LUTs with their source, the picture before and after, and the strength."
+props = [
+  "luts: Vec<SharedString> # The LUT names.",
+  "sources: Vec<SharedString> # A line under each, where it comes from.",
+  "before: SharedString # The picture before.",
+  "after: SharedString # The picture with the LUT.",
+  "variant: LutBrowserVariant # A wipe or fade compare.",
+]
+variants = ["Wipe # A wipe compare.", "Fade # A fade compare."]
+events = ["Search(String) query # The search changed.", "Apply(u32) lut # A LUT was chosen.", "Strength(f64) share # The strength moved, 0 to 1."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let query = signal(SharedString::default());
+let shown = move || { let q = query.get().to_lowercase(); props.luts.with(|l| l.iter().filter(|n| n.to_lowercase().contains(&q)).cloned().collect::<Vec<_>>()) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::LB_SEARCH).placeholder(copy::LB_PLACEHOLDER).clear(copy::LB_CLEAR).size(Size::Small).on_change(move |q: &String| { query.set(q.clone().into()); cx.emit(LutBrowserEvent::Search(q.clone())) })
+  list().label(copy::LB_LIST).items(Prop::bind(shown)).descriptions(props.sources).empty(copy::LB_EMPTY).size(Size::Small).on_select(move |i: &u32| cx.emit(LutBrowserEvent::Apply(*i)))
+  image_compare().before(props.before).after(props.after).labels(split(copy::LB_SIDES)).value(0.5).ratio(1.78)
+    .variant(Prop::bind(move || match props.variant.get() { LutBrowserVariant::Wipe => ImageCompareVariant::Wipe, LutBrowserVariant::Fade => ImageCompareVariant::Fade }))
+  slider().label(copy::LB_STRENGTH).format(copy::LB_PERCENT).value(vec![100.0]).range(NumberRange::new(0.0, 100.0, 1.0)).variant(SliderVariant::Bar).size(Size::Small)
+    .on_change(move |v: &Vec<f64>| cx.emit(LutBrowserEvent::Strength(v.first().copied().unwrap_or(100.0) / 100.0)))
+'''
+probe = 'scroll().h(px(1600.0)).child(lut_browser().luts(vec!["Kodak 2383".into(), "Bleach bypass".into()]).sources(vec!["Film print".into(), "Look".into()]).on_apply(move |i: &u32| said.set(format!("lut {i}").into())))'
+checks = ["press text:/bleach bypass/i", "shows text:said:lut 1"]
+demo = '''
+<LutBrowser luts={sample.luts} sources={sample.lut_sources} before={sample.still} after={sample.still_graded} />
+<LutBrowser luts={sample.luts} sources={sample.lut_sources} before={sample.still} after={sample.still_graded} variant="fade" />
+'''
+
+[[component]]
+number = "1410"
+name = "Vectorscope"
+doc = "the vectorscope: the frame's color spread toward each target hue, a zoom, and the skin tone line."
+props = [
+  "values: Vec<f64> # The spread toward each target hue, 0 to 100.",
+  "variant: VectorscopeVariant # Filled or outline trace.",
+]
+variants = ["Filled # A filled trace.", "Outline # An outline trace."]
+events = ["Zoom(u32) zoom # The zoom changed: 0 one times, 1 two times.", "Skin(bool) on # The skin tone line was switched."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let zoom = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  radar_chart().label(copy::VS_SCOPE).axes(split(copy::VS_TARGETS)).series(split(copy::VS_SERIES)).values(Prop::bind(move || vec![props.values.with(|v| v.iter().map(|x| (x * (zoom.get() + 1) as f64).min(100.0)).collect::<Vec<_>>())]))
+    .variant(Prop::bind(move || match props.variant.get() { VectorscopeVariant::Filled => RadarChartVariant::Filled, VectorscopeVariant::Outline => RadarChartVariant::Outline }))
+  stack().variant(StackVariant::Row)
+    segmented_control().label(copy::VS_ZOOM).items(split(copy::VS_ZOOMS)).value(Prop::bind(move || zoom.get())).size(Size::Small).on_change(move |i: &u32| { zoom.set(*i); cx.emit(VectorscopeEvent::Zoom(*i)) })
+    toggle_chip().label(copy::VS_SKIN).variant(ToggleChipVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(VectorscopeEvent::Skin(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(vectorscope().values(vec![30.0, 12.0, 8.0, 20.0, 15.0, 40.0]).on_zoom(move |i: &u32| said.set(format!("zoom {i}").into())))'
+checks = ["press text:@^VS_ZOOMS#1", "shows text:said:zoom 1"]
+demo = '''
+<Vectorscope values={[42, 14, 9, 18, 22, 36]} />
+<Vectorscope values={[20, 30, 25, 12, 10, 15]} variant="outline" />
+'''
+
+[[component]]
+number = "1411"
+name = "WaveformScope"
+doc = "the waveform scope: the frame's levels as a trace, the view to show, and the brightest level in IRE."
+props = [
+  "samples: Vec<f32> # The level trace across the frame, -1 to 1.",
+  "peak: f32 # The brightest level in IRE.",
+  "variant: WaveformScopeVariant # Inverse or outline screen.",
+]
+variants = ["Inverse # A dark screen.", "Outline # A light screen."]
+events = ["View(u32) view # The view changed: 0 luma, 1 RGB parade, 2 overlay."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  oscilloscope().samples(props.samples).rate(0.0).label(copy::WS_SCOPE)
+    .variant(Prop::bind(move || match props.variant.get() { WaveformScopeVariant::Inverse => OscilloscopeVariant::Inverse, WaveformScopeVariant::Outline => OscilloscopeVariant::Outline }))
+  stack().variant(StackVariant::Row)
+    segmented_control().label(copy::WS_VIEW).items(split(copy::WS_VIEWS)).size(Size::Small).on_change(move |i: &u32| cx.emit(WaveformScopeEvent::View(*i)))
+    mono_readout().label(copy::WS_PEAK).value(Prop::bind(move || SharedString::from(format!("{:.0}", props.peak.get())))).unit(copy::WS_IRE).places(4).variant(MonoReadoutVariant::Lcd).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(waveform_scope().samples(vec![-0.4, 0.2, 0.7, 0.1]).peak(98.0).on_view(move |i: &u32| said.set(format!("view {i}").into())))'
+checks = ["shows label:/98/", "press text:@^WS_VIEWS#1", "shows text:said:view 1"]
+demo = '''
+<WaveformScope samples={sample.luma_trace} peak={96} />
+<WaveformScope samples={sample.luma_trace} peak={104} variant="outline" />
+'''
+
+[[component]]
+number = "1412"
+name = "HistogramScope"
+doc = "the histogram: the red, green and blue counts across the levels, with how much is clipped in the shadows and highlights."
+props = [
+  "values: Vec<Vec<f64>> # The red, green and blue counts, one per level band.",
+  "bands: Vec<SharedString> # The level band names along the bottom.",
+  "clipped: Vec<SharedString> # The shadows and highlights clipped, as shown.",
+  "variant: HistogramScopeVariant # Filled or line traces.",
+]
+variants = ["Area # Filled traces.", "Line # Line traces."]
+tree = '''
+stack().variant(StackVariant::Column)
+  line_chart().label(copy::HS_CHART).series(Prop::bind(move || copy::HS_CHANNELS.split(" | ").map(SharedString::from).collect::<Vec<_>>())).values(props.values).ticks(props.bands).unit(copy::HS_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { HistogramScopeVariant::Area => LineChartVariant::Area, HistogramScopeVariant::Line => LineChartVariant::Line }))
+  status_bar().label(copy::HS_CLIP).items(Prop::bind(move || copy::HS_ENDS.split(" | ").map(SharedString::from).collect::<Vec<_>>())).values(props.clipped).variant(StatusBarVariant::Ink)
+'''
+probe = 'scroll().h(px(1600.0)).child(histogram_scope().values(vec![vec![4.0, 9.0], vec![3.0, 8.0], vec![5.0, 7.0]]).bands(vec!["Low".into(), "High".into()]).clipped(vec!["0.4%".into(), "2.1%".into()]))'
+checks = ["shows text:2.1%"]
+demo = '''
+<HistogramScope values={sample.histogram} bands={sample.level_bands} clipped={["0.2%", "1.8%"]} />
+<HistogramScope values={sample.histogram} bands={sample.level_bands} clipped={["3.5%", "0%"]} variant="line" />
+'''
+
+[[component]]
+number = "1413"
+name = "NodeGraph"
+doc = "the grade as a node graph: correctors patched in a chain to drag and cable, with the count of nodes and links."
+props = [
+  "nodes: Vec<SharedString> # The node kinds the add key cycles through.",
+  "variant: NodeGraphVariant # Board or blueprint.",
+]
+variants = ["Board # A board.", "Blueprint # A blueprint."]
+events = ["Connect(u32, u32, u32, u32) from, output, to, input # A link was patched.", "Change(u32, u32) nodes, links # The graph changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let counts = signal((props.nodes.with_untracked(|n| n.len() as u32), props.nodes.with_untracked(|n| n.len().saturating_sub(1) as u32)));
+let readout = move || { let (n, l) = counts.get(); SharedString::from(copy::NG_COUNT.replace("{nodes}", &n.to_string()).replace("{links}", &l.to_string())) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  node_editor().label(copy::NG_LABEL).nodes(props.nodes).ports(split(copy::NG_PORTS)).labels(split(copy::NG_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { NodeGraphVariant::Board => NodeEditorVariant::Board, NodeGraphVariant::Blueprint => NodeEditorVariant::Blueprint }))
+    .on_connect(move |e: &NodeEditorEvent| if let NodeEditorEvent::Connect(a, b, c, d) = e { cx.emit(NodeGraphEvent::Connect(*a, *b, *c, *d)) })
+    .on_change(move |e: &NodeEditorEvent| if let NodeEditorEvent::Change(n, l) = e { counts.set((*n, *l)); cx.emit(NodeGraphEvent::Change(*n, *l)) })
+  text().variant(TextVariant::Muted).text(Prop::bind(readout))
+'''
+probe = 'scroll().h(px(1600.0)).child(node_graph().nodes(vec!["Primary".into(), "Curves".into(), "Key".into()]))'
+checks = ["shows text:/3/"]
+demo = '''
+<NodeGraph nodes={sample.grade_nodes} />
+<NodeGraph nodes={sample.grade_nodes} variant="blueprint" />
+'''
+
+[[component]]
+number = "1414"
+name = "MaskTool"
+doc = "a mask on the picture: the shape to draw, its feather and opacity, and a chip to turn it over."
+props = [
+  "feather: f64 # The feather in pixels.",
+  "opacity: f64 # The opacity, 0 to 100.",
+  "variant: MaskToolVariant # Outline or solid shape keys.",
+]
+variants = ["Outline # Outline shape keys.", "Solid # Solid shape keys."]
+events = ["Shape(u32) shape # The shape changed: 0 ellipse, 1 rectangle, 2 pen.", "Feather(f64) pixels # The feather moved.", "Opacity(f64) share # The opacity moved.", "Invert(bool) on # The mask was turned over."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::MK_SHAPE).items(split(copy::MK_SHAPES)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { MaskToolVariant::Outline => SegmentedControlVariant::Outline, MaskToolVariant::Solid => SegmentedControlVariant::Solid }))
+    .on_change(move |i: &u32| cx.emit(MaskToolEvent::Shape(*i)))
+  slider().label(copy::MK_FEATHER).format(copy::MK_PIXELS).value(Prop::bind(move || vec![props.feather.get()])).range(NumberRange::new(0.0, 200.0, 1.0)).variant(SliderVariant::Bar).size(Size::Small)
+    .on_change(move |v: &Vec<f64>| cx.emit(MaskToolEvent::Feather(v.first().copied().unwrap_or(0.0))))
+  slider().label(copy::MK_OPACITY).format(copy::MK_PERCENT).value(Prop::bind(move || vec![props.opacity.get()])).range(NumberRange::new(0.0, 100.0, 1.0)).variant(SliderVariant::Steps).size(Size::Small)
+    .on_change(move |v: &Vec<f64>| cx.emit(MaskToolEvent::Opacity(v.first().copied().unwrap_or(0.0))))
+  toggle_chip().label(copy::MK_INVERT).variant(ToggleChipVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(MaskToolEvent::Invert(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(mask_tool().feather(24.0).opacity(80.0).on_shape(move |i: &u32| said.set(format!("shape {i}").into())))'
+checks = ["press text:@^MK_SHAPES#2", "shows text:said:shape 2"]
+demo = '''
+<MaskTool feather={24} opacity={100} />
+<MaskTool feather={80} opacity={60} variant="solid" />
+'''
+
+[[component]]
+number = "1415"
+name = "TrackingPanel"
+doc = "the tracker: keys to track back or on, by a frame or to the end, how far it has tracked, and a lamp while it runs."
+props = [
+  "progress: f64 # How far the track has run, 0 to 100.",
+  "running: bool # It tracks now.",
+  "variant: TrackingPanelVariant # Fill or cells bar.",
+]
+variants = ["Fill # A filled bar.", "Cells # A bar of cells."]
+events = ["Track(u32) action # A key was pressed: 0 back to the start, 1 one frame back, 2 one frame on, 3 on to the end."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  button_group().label(copy::TK_KEYS_LABEL).items(split(copy::TK_KEYS)).variant(ButtonGroupVariant::Primary).size(Size::Small).on_press(move |k: &u32| cx.emit(TrackingPanelEvent::Track(*k)))
+  progress_bar().label(copy::TK_PROGRESS).value(props.progress).format(copy::TK_PERCENT)
+    .variant(Prop::bind(move || match props.variant.get() { TrackingPanelVariant::Fill => ProgressBarVariant::Fill, TrackingPanelVariant::Cells => ProgressBarVariant::Cells }))
+  led_indicator().label(copy::TK_LAMP).lit(props.running).on(copy::TK_TRACKING).off(copy::TK_IDLE).variant(LedIndicatorVariant::Signal).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(tracking_panel().progress(40.0).on_track(move |k: &u32| said.set(format!("track {k}").into())))'
+checks = ["press text:@^TK_KEYS#3", "shows text:said:track 3"]
+demo = '''
+<TrackingPanel progress={62} running />
+<TrackingPanel progress={100} variant="cells" />
+'''
+
+[[component]]
+number = "1416"
+name = "ChromaKey"
+doc = "the green screen key: the key color, knobs for tolerance, softness and spill, and the picture against its matte."
+props = [
+  "color: SharedString # The key color.",
+  "values: Vec<f32> # Tolerance, softness and spill, 0 to 1.",
+  "src: SharedString # The picture.",
+  "matte: SharedString # The matte.",
+  "variant: ChromaKeyVariant # Outline or inverse knobs.",
+]
+variants = ["Outline # Outline knobs.", "Inverse # Inverse knobs."]
+events = ["Color(String) color # The key color changed.", "Change(u32, f32) knob, value # A knob moved: 0 tolerance, 1 softness, 2 spill."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let knobs = dynamic(move || stack().variant(StackVariant::Row).children(copy::CK_KNOBS.split(" | ").enumerate().map(move |(i, n)| { let at = i as u32;
+  knob().label(SharedString::from(n)).value(props.values.with(|v| v.get(i).copied().unwrap_or(0.5))).min(0.0).max(1.0).step(0.01).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ChromaKeyVariant::Outline => KnobVariant::Outline, ChromaKeyVariant::Inverse => KnobVariant::Inverse }))
+    .on_change(move |v: &f32| cx.emit(ChromaKeyEvent::Change(at, *v))).into_element() }).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    color_picker().label(copy::CK_COLOR).value(props.color).labels(split(copy::CK_PICKER_WORDS)).variant(ColorPickerVariant::Compact).on_change(move |c: &String| cx.emit(ChromaKeyEvent::Color(c.clone())))
+    knobs
+  image_compare().before(props.src).after(props.matte).labels(split(copy::CK_SIDES)).value(0.5).ratio(1.78).variant(ImageCompareVariant::Wipe)
+'''
+probe = 'scroll().h(px(1600.0)).child(chroma_key().color("#2bd14b").values(vec![0.4, 0.2, 0.6]))'
+checks = ["shows label:/@CK_COLOR/i"]
+demo = '''
+<ChromaKey color="#2bd14b" values={[0.42, 0.18, 0.6]} src={sample.still} matte={sample.matte} />
+<ChromaKey color="#2b5bd1" values={[0.3, 0.3, 0.4]} src={sample.still} matte={sample.matte} variant="inverse" />
+'''
+
+[[component]]
+number = "1417"
+name = "TextTitleEditor"
+doc = "a title's text and type: the words, the font and size, and the alignment."
+props = [
+  "text: SharedString # The title words.",
+  "fonts: Vec<SharedString> # The fonts to choose.",
+  "points: f64 # The type size in points.",
+  "variant: TextTitleEditorVariant # Outline or solid alignment keys.",
+]
+variants = ["Outline # Outline alignment keys.", "Solid # Solid alignment keys."]
+events = ["Text(String) text # The words changed.", "Font(u32) font # Another font was chosen.", "Size(f64) points # The size changed.", "Align(u32) align # The alignment changed: 0 left, 1 center, 2 right."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  text_area().label(copy::TT_TEXT).value(props.text).placeholder(copy::TT_PLACEHOLDER).max(120).variant(TextAreaVariant::Grow).on_change(move |t: &String| cx.emit(TextTitleEditorEvent::Text(t.clone())))
+  stack().variant(StackVariant::Row)
+    dropdown_menu().label(copy::TT_FONT).trigger(copy::TT_PICK).checked(copy::TT_CHECKED).items(props.fonts).size(Size::Small).on_change(move |i: &u32| cx.emit(TextTitleEditorEvent::Font(*i)))
+    number_field().label(copy::TT_SIZE).value(props.points).range(NumberRange::new(6.0, 400.0, 1.0)).units(split(copy::TT_UNITS)).variant(NumberFieldVariant::Stepper).size(Size::Small).on_change(move |v: &f64| cx.emit(TextTitleEditorEvent::Size(*v)))
+  segmented_control().label(copy::TT_ALIGN).items(split(copy::TT_ALIGNS)).value(1).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { TextTitleEditorVariant::Outline => SegmentedControlVariant::Outline, TextTitleEditorVariant::Solid => SegmentedControlVariant::Solid }))
+    .on_change(move |i: &u32| cx.emit(TextTitleEditorEvent::Align(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(text_title_editor().text("The Long Shore").fonts(vec!["Inter".into(), "Garamond".into()]).points(72.0).on_align(move |i: &u32| said.set(format!("align {i}").into())))'
+checks = ["press text:@^TT_ALIGNS#2", "shows text:said:align 2"]
+demo = '''
+<TextTitleEditor text="The Long Shore" fonts={sample.fonts} points={96} />
+<TextTitleEditor text="Chapter Two" fonts={sample.fonts} points={48} variant="solid" />
+'''
+
+[[component]]
+number = "1418"
+name = "LowerThird"
+doc = "a lower third: the name and role as they show on screen, how it comes in, and how long it stays."
+props = [
+  "name: SharedString # The person's name.",
+  "role: SharedString # Their role or place.",
+  "seconds: f64 # How long it stays on screen.",
+  "variant: LowerThirdVariant # Bracket or ruler frame.",
+]
+variants = ["Bracket # A bracket frame.", "Ruler # A ruler frame."]
+events = ["Entry(u32) entry # The way in changed: 0 slide, 1 wipe, 2 fade.", "Seconds(f64) seconds # The time on screen moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  frame().tag(copy::LT_PREVIEW).variant(Prop::bind(move || match props.variant.get() { LowerThirdVariant::Bracket => FrameVariant::Bracket, LowerThirdVariant::Ruler => FrameVariant::Ruler }))
+    heading().text(props.name).variant(HeadingVariant::Section)
+    text().variant(TextVariant::Muted).text(props.role)
+  segmented_control().label(copy::LT_ENTRY).items(split(copy::LT_ENTRIES)).size(Size::Small).on_change(move |i: &u32| cx.emit(LowerThirdEvent::Entry(*i)))
+  slider().label(copy::LT_HOLD).format(copy::LT_SECONDS).value(Prop::bind(move || vec![props.seconds.get()])).range(NumberRange::new(1.0, 15.0, 0.5)).variant(SliderVariant::Steps).size(Size::Small)
+    .on_change(move |v: &Vec<f64>| cx.emit(LowerThirdEvent::Seconds(v.first().copied().unwrap_or(0.0))))
+'''
+probe = 'scroll().h(px(1600.0)).child(lower_third().name("Ines Okafor").role("Harbour master").seconds(5.0).on_entry(move |i: &u32| said.set(format!("entry {i}").into())))'
+checks = ["shows text:/ines okafor/i", "press text:@^LT_ENTRIES#1", "shows text:said:entry 1"]
+demo = '''
+<LowerThird name="Ines Okafor" role="Harbour master" seconds={5} />
+<LowerThird name="Tomas Reyes" role="Lighthouse keeper" seconds={4} variant="ruler" />
+'''
+
+[[component]]
+number = "1419"
+name = "MotionPresets"
+doc = "ready-made moves for a clip as cards with what each does, and how long the move takes."
+props = [
+  "presets: Vec<SharedString> # The moves.",
+  "hints: Vec<SharedString> # A line under each, what it does.",
+  "seconds: f64 # How long the move takes.",
+  "variant: MotionPresetsVariant # Cards or a list.",
+]
+variants = ["Card # Cards.", "List # A list."]
+events = ["Preset(u32) preset # A move was chosen.", "Seconds(f64) seconds # The length moved."]
+tree = '''
+stack().variant(StackVariant::Column)
+  radio_group().label(copy::MP_PRESETS).items(props.presets).hints(props.hints).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { MotionPresetsVariant::Card => RadioGroupVariant::Card, MotionPresetsVariant::List => RadioGroupVariant::List }))
+    .on_change(move |i: &u32| cx.emit(MotionPresetsEvent::Preset(*i)))
+  scrubbable_number().label(copy::MP_LENGTH).format(copy::MP_SECONDS).value(props.seconds).range(NumberRange::new(0.2, 10.0, 0.1)).size(Size::Small).on_change(move |v: &f64| cx.emit(MotionPresetsEvent::Seconds(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(motion_presets().presets(vec!["Slow push".into(), "Drift left".into()]).hints(vec!["Scale in".into(), "Pan".into()]).seconds(2.0).on_preset(move |i: &u32| said.set(format!("preset {i}").into())))'
+checks = ["press label:/drift left/i", "shows text:said:preset 1"]
+demo = '''
+<MotionPresets presets={sample.moves} hints={sample.move_hints} seconds={3} />
+<MotionPresets presets={sample.moves} hints={sample.move_hints} seconds={1.5} variant="list" />
+'''
+
+[[component]]
+number = "1420"
+name = "EffectsBrowser"
+doc = "the effects to add: a search, the groups with their counts, and the effects in the group with what each does."
+props = [
+  "groups: Vec<SharedString> # The effect groups.",
+  "counts: Vec<SharedString> # How many effects each group holds, as shown.",
+  "effects: Vec<SharedString> # The effects in the group on show.",
+  "details: Vec<SharedString> # A line under each effect.",
+  "variant: EffectsBrowserVariant # Strip or open groups.",
+]
+variants = ["Strip # A strip of groups.", "Open # Open groups."]
+events = ["Search(String) query # The search changed.", "Group(u32) group # Another group was shown.", "Add(u32) effect # An effect was added."]
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::EB_SEARCH).placeholder(copy::EB_PLACEHOLDER).clear(copy::EB_CLEAR).variant(SearchFieldVariant::Quiet).size(Size::Small).on_change(move |q: &String| cx.emit(EffectsBrowserEvent::Search(q.clone())))
+  segmented_nav().label(copy::EB_GROUPS).items(props.groups).counts(props.counts).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { EffectsBrowserVariant::Strip => SegmentedNavVariant::Strip, EffectsBrowserVariant::Open => SegmentedNavVariant::Open }))
+    .on_change(move |i: &u32| cx.emit(EffectsBrowserEvent::Group(*i)))
+  list().label(copy::EB_LIST).items(props.effects).descriptions(props.details).empty(copy::EB_EMPTY).variant(ListVariant::Index).size(Size::Small).on_select(move |i: &u32| cx.emit(EffectsBrowserEvent::Add(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(effects_browser().groups(vec!["Blur".into(), "Color".into()]).counts(vec!["4".into(), "9".into()]).effects(vec!["Lens blur".into()]).details(vec!["Bokeh".into()]).on_add(move |i: &u32| said.set(format!("add {i}").into())))'
+checks = ["press text:/lens blur/i", "shows text:said:add 0"]
+demo = '''
+<EffectsBrowser groups={sample.effect_groups} counts={sample.effect_counts} effects={sample.effects} details={sample.effect_details} />
+<EffectsBrowser groups={sample.effect_groups} counts={sample.effect_counts} effects={sample.effects} details={sample.effect_details} variant="open" />
+'''
+
+[[component]]
+number = "1421"
+name = "StabilizePanel"
+doc = "the stabilizer: the method, the smoothing, how far the analysis has run, and a key to analyse."
+props = [
+  "smoothing: f64 # The smoothing, 0 to 100.",
+  "progress: f64 # How far the analysis has run, 0 to 100.",
+  "variant: StabilizePanelVariant # Ticks or segments ring.",
+]
+variants = ["Ticks # A ticked ring.", "Segments # A segmented ring."]
+events = ["Method(u32) method # The method changed: 0 smooth motion, 1 no motion.", "Smoothing(f64) share # The smoothing moved.", "Analyze # Analyse was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::SB_METHOD).items(split(copy::SB_METHODS)).size(Size::Small).on_change(move |i: &u32| cx.emit(StabilizePanelEvent::Method(*i)))
+  slider().label(copy::SB_SMOOTHING).format(copy::SB_PERCENT).value(Prop::bind(move || vec![props.smoothing.get()])).range(NumberRange::new(0.0, 100.0, 1.0)).variant(SliderVariant::Bar).size(Size::Small)
+    .on_change(move |v: &Vec<f64>| cx.emit(StabilizePanelEvent::Smoothing(v.first().copied().unwrap_or(0.0))))
+  stack().variant(StackVariant::Row)
+    progress_ring().label(copy::SB_ANALYSIS).value(props.progress).format(copy::SB_RING).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { StabilizePanelVariant::Ticks => ProgressRingVariant::Ticks, StabilizePanelVariant::Segments => ProgressRingVariant::Segments }))
+    button().label(copy::SB_ANALYZE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(StabilizePanelEvent::Analyze))
+'''
+probe = 'scroll().h(px(1600.0)).child(stabilize_panel().smoothing(50.0).progress(30.0).on_analyze(move || said.set("analyze".into())))'
+checks = ["press text:@^SB_ANALYZE", "shows text:said:analyze"]
+demo = '''
+<StabilizePanel smoothing={40} progress={72} />
+<StabilizePanel smoothing={80} progress={100} variant="segments" />
+'''
+
+[[component]]
+number = "1422"
+name = "NoiseReduction"
+doc = "the denoiser: one ring for luma and its cap for chroma, the frames to look across, motion estimation, and the picture before and after."
+props = [
+  "luma: f32 # The luma strength, 0 to 1.",
+  "chroma: f32 # The chroma strength, 0 to 1.",
+  "before: SharedString # The picture before.",
+  "after: SharedString # The picture denoised.",
+  "variant: NoiseReductionVariant # Outline or inverse ring.",
+]
+variants = ["Outline # An outline ring.", "Inverse # An inverse ring."]
+events = ["Change(u32, f32) ring, value # A strength moved: 0 luma, 1 chroma.", "Frames(u32) frames # The frames to look across changed.", "Motion(bool) on # Motion estimation was switched."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    dual_knob().labels(split(copy::NR_RINGS)).outer(props.luma).inner(props.chroma).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { NoiseReductionVariant::Outline => DualKnobVariant::Outline, NoiseReductionVariant::Inverse => DualKnobVariant::Inverse }))
+      .on_change(move |e: &DualKnobEvent| { let DualKnobEvent::Change(i, v) = e; cx.emit(NoiseReductionEvent::Change(*i, *v)) })
+    stack().variant(StackVariant::Column)
+      segmented_control().label(copy::NR_FRAMES).items(split(copy::NR_FRAME_COUNTS)).size(Size::Small).on_change(move |i: &u32| cx.emit(NoiseReductionEvent::Frames(*i)))
+      toggle_chip().label(copy::NR_MOTION).variant(ToggleChipVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(NoiseReductionEvent::Motion(*v)))
+  image_compare().before(props.before).after(props.after).labels(split(copy::NR_SIDES)).value(0.5).ratio(1.78).variant(ImageCompareVariant::Fade)
+'''
+probe = 'scroll().h(px(1600.0)).child(noise_reduction().luma(0.4).chroma(0.6).on_frames(move |i: &u32| said.set(format!("frames {i}").into())))'
+checks = ["press text:@^NR_FRAME_COUNTS#2", "shows text:said:frames 2"]
+demo = '''
+<NoiseReduction luma={0.35} chroma={0.6} before={sample.still_noisy} after={sample.still} />
+<NoiseReduction luma={0.7} chroma={0.3} before={sample.still_noisy} after={sample.still} variant="inverse" />
+'''
+
+[[component]]
+number = "1423"
+name = "BlurPanel"
+doc = "the blur: its kind, knobs for the radius and angle, and a chip to repeat the edges."
+props = [
+  "radius: f32 # The radius in pixels.",
+  "angle: f32 # The angle in degrees, for a directional blur.",
+  "variant: BlurPanelVariant # Outline or inverse knobs.",
+]
+variants = ["Outline # Outline knobs.", "Inverse # Inverse knobs."]
+events = ["Kind(u32) kind # The kind changed: 0 gaussian, 1 box, 2 lens, 3 directional.", "Radius(f32) pixels # The radius moved.", "Angle(f32) degrees # The angle moved.", "Edges(bool) on # Repeating the edges was switched."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let kind = signal(0u32);
+let look = move || match props.variant.get() { BlurPanelVariant::Outline => KnobVariant::Outline, BlurPanelVariant::Inverse => KnobVariant::Inverse };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::BP_KIND).items(split(copy::BP_KINDS)).value(Prop::bind(move || kind.get())).size(Size::Small).on_change(move |i: &u32| { kind.set(*i); cx.emit(BlurPanelEvent::Kind(*i)) })
+  stack().variant(StackVariant::Row)
+    knob().label(copy::BP_RADIUS).value(props.radius).min(0.0).max(250.0).step(0.5).variant(Prop::bind(look)).on_change(move |v: &f32| cx.emit(BlurPanelEvent::Radius(*v)))
+    knob().label(copy::BP_ANGLE).value(props.angle).min(0.0).max(360.0).step(1.0).variant(Prop::bind(look)).disabled(Prop::bind(move || kind.get() != 3)).on_change(move |v: &f32| cx.emit(BlurPanelEvent::Angle(*v)))
+  toggle_chip().label(copy::BP_EDGES).variant(ToggleChipVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(BlurPanelEvent::Edges(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(blur_panel().radius(12.0).angle(45.0).on_kind(move |i: &u32| said.set(format!("kind {i}").into())))'
+checks = ["press text:@^BP_KINDS#3", "shows text:said:kind 3"]
+demo = '''
+<BlurPanel radius={12} angle={0} />
+<BlurPanel radius={40} angle={30} variant="inverse" />
+'''
+
+[[component]]
+number = "1424"
+name = "CropTransform"
+doc = "the crop and scale of a clip: a frame to drag over the picture with aspect choices, and the scale to drag."
+props = [
+  "src: SharedString # The picture.",
+  "crop: Vec<f64> # The frame as shares: left, top, width, height.",
+  "scale: f64 # The scale in percent.",
+  "variant: CropTransformVariant # Thirds or plain frame.",
+]
+variants = ["Thirds # A frame with thirds.", "Plain # A plain frame."]
+events = ["Crop(Vec<f64>) frame # The frame moved.", "Rotate(u32) turns # The picture turned, quarter turns.", "Scale(f64) percent # The scale moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  image_cropper().src(props.src).label(copy::CT_ASPECT).aspects(split(copy::CT_ASPECTS)).labels(split(copy::CT_WORDS)).value(props.crop)
+    .variant(Prop::bind(move || match props.variant.get() { CropTransformVariant::Thirds => ImageCropperVariant::Thirds, CropTransformVariant::Plain => ImageCropperVariant::Plain }))
+    .on_change(move |v: &Vec<f64>| cx.emit(CropTransformEvent::Crop(v.clone())))
+    .on_rotate(move |t: &u32| cx.emit(CropTransformEvent::Rotate(*t)))
+  scrubbable_number().label(copy::CT_SCALE).format(copy::CT_PERCENT).value(props.scale).range(NumberRange::new(10.0, 400.0, 1.0)).size(Size::Small).on_change(move |v: &f64| cx.emit(CropTransformEvent::Scale(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(crop_transform().crop(vec![0.1, 0.1, 0.8, 0.8]).scale(100.0))'
+checks = ["shows text:/100/"]
+demo = '''
+<CropTransform src={sample.still} crop={[0.05, 0.1, 0.9, 0.8]} scale={110} />
+<CropTransform src={sample.still} crop={[0, 0, 1, 1]} scale={100} variant="plain" />
+'''

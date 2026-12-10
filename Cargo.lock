@@ -1019,9 +1019,18 @@ dependencies = [
  "ely-logistics",
  "ely-medical",
  "ely-saas",
+ "ely-video",
  "nsh-core",
  "nsh-engine",
  "nsh-testing",
+]
+
+[[package]]
+name = "ely-video"
+version = "0.1.0"
+dependencies = [
+ "ely-base",
+ "nsh-core",
 ]
 
 [[package]]

@@ -1,0 +1,610 @@
+# 视频/影像 · 剪辑时间线 1387–1405
+
+[[component]]
+number = "1387"
+name = "VideoTimeline"
+doc = "the edit's timeline: the playhead timecode and zoom keys, a rail to move the playhead, and the clips as blocks on their tracks."
+props = [
+  "tracks: Vec<SharedString> # The track names, top to bottom.",
+  "clips: Vec<SharedString> # The clip names; a block's color follows its clip.",
+  "blocks: Vec<u32> # The blocks as flat quads: clip, track, first second from 0, length in seconds.",
+  "at: f64 # The playhead in seconds.",
+  "duration: f64 # The edit's length in seconds.",
+  "variant: VideoTimelineVariant # Paper or ink lanes.",
+]
+variants = ["Paper # Paper lanes.", "Ink # Ink lanes."]
+events = ["Seek(f64) seconds # The playhead moved.", "Select(u32) block # A block was chosen.", "Zoom(u32) step # The zoom changed, 0 the whole edit."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let head = signal(props.at.get_untracked());
+let tc = |t: f64| { let f = (t * 24.0).round() as u64; format!("{:02}:{:02}:{:02}:{:02}", f / 86400, f / 1440 % 60, f / 24 % 60, f % 24) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    mono_readout().label(copy::VT_TIMECODE).value(Prop::bind(move || SharedString::from(tc(head.get())))).places(11).variant(MonoReadoutVariant::Lcd).size(Size::Small)
+    segmented_control().label(copy::VT_ZOOM).items(split(copy::VT_ZOOMS)).size(Size::Small).on_change(move |i: &u32| cx.emit(VideoTimelineEvent::Zoom(*i)))
+  scrubber().label(copy::VT_RULER).value(Prop::bind(move || head.get())).duration(props.duration).buffered(props.duration).buffer_label(copy::VT_LOADED).variant(ScrubberVariant::Rail).on_seek(move |s: &f64| { head.set(*s); cx.emit(VideoTimelineEvent::Seek(*s)) })
+  song_arranger().label(copy::VT_TRACKS).sections(props.clips).tracks(props.tracks).values(props.blocks).labels(split(copy::VT_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { VideoTimelineVariant::Paper => SongArrangerVariant::Paper, VideoTimelineVariant::Ink => SongArrangerVariant::Ink }))
+    .on_select(move |i: &u32| cx.emit(VideoTimelineEvent::Select(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(video_timeline().tracks(vec!["V1".into(), "A1".into()]).clips(vec!["Intro".into()]).blocks(vec![0, 0, 0, 8]).at(30.0).duration(120.0).on_zoom(move |i: &u32| said.set(format!("zoom {i}").into())))'
+checks = ["shows label:/00:00:30:00/", "press text:@^VT_ZOOMS#1", "shows text:said:zoom 1"]
+demo = '''
+<VideoTimeline tracks={sample.edit_tracks} clips={sample.edit_clips} blocks={sample.edit_blocks} at={42} duration={180} />
+<VideoTimeline tracks={sample.edit_tracks} clips={sample.edit_clips} blocks={sample.edit_blocks} at={96} duration={180} variant="ink" />
+'''
+
+[[component]]
+number = "1388"
+name = "VideoTrack"
+doc = "one picture track: its name with lock and hide chips, and its clips as bars along the seconds with the playhead rule."
+props = [
+  "name: SharedString # The track name.",
+  "clips: Vec<SharedString> # The clip names, in order.",
+  "starts: Vec<u32> # Each clip's first second, from 1.",
+  "lengths: Vec<u32> # Each clip's length in seconds.",
+  "at: u32 # The playhead second; 0 draws none.",
+  "variant: VideoTrackVariant # Bars or ruled lane.",
+]
+variants = ["Bars # Plain bars.", "Ruled # A ruled lane."]
+events = ["Select(u32) clip # A clip was chosen.", "Lock(bool) on # The track was locked or freed.", "Hide(bool) on # The track was hidden or shown."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    silkscreen_label().text(props.name).variant(SilkscreenLabelVariant::Boxed).size(Size::Small)
+    toggle_chip().label(copy::VK_LOCK).variant(ToggleChipVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(VideoTrackEvent::Lock(*v)))
+    toggle_chip().label(copy::VK_HIDE).variant(ToggleChipVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(VideoTrackEvent::Hide(*v)))
+  gantt_chart().label(props.name).tasks(props.clips).starts(props.starts).durations(props.lengths).today(props.at).marks(split(copy::VK_MARKS)).bar(copy::VK_BAR)
+    .variant(Prop::bind(move || match props.variant.get() { VideoTrackVariant::Bars => GanttChartVariant::Bars, VideoTrackVariant::Ruled => GanttChartVariant::Ruled }))
+    .on_select(move |i: &u32| cx.emit(VideoTrackEvent::Select(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(video_track().name("V1").clips(vec!["Intro".into(), "Pier".into()]).starts(vec![1, 9]).lengths(vec![8, 6]).at(4).on_lock(move |v: &bool| said.set(format!("lock {v}").into())))'
+checks = ["shows text:V1", "press text:@^VK_LOCK", "shows text:said:lock true"]
+demo = '''
+<VideoTrack name="V1" clips={sample.edit_clips} starts={sample.clip_starts} lengths={sample.clip_lengths} at={12} />
+<VideoTrack name="V2" clips={sample.edit_clips} starts={sample.clip_starts} lengths={sample.clip_lengths} at={20} variant="ruled" />
+'''
+
+[[component]]
+number = "1389"
+name = "AudioTrackLane"
+doc = "one sound track under the picture: its name, mute and clip lamp, the wave with the playhead, and a meter."
+props = [
+  "name: SharedString # The track name.",
+  "peaks: Vec<f32> # The sound's peaks, 0 to 1.",
+  "at: f32 # The playhead in seconds.",
+  "duration: f32 # The length in seconds.",
+  "level: f32 # The level now in dBFS, -60 to 0.",
+  "variant: AudioTrackLaneVariant # Paper or ink wave.",
+]
+variants = ["Paper # A paper wave.", "Ink # An ink wave."]
+events = ["Mute(bool) on # The track was muted or let through.", "Seek(f32) seconds # The playhead moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    silkscreen_label().text(props.name).variant(SilkscreenLabelVariant::Arrow).size(Size::Small)
+    rocker_switch().label(copy::AT_MUTE).on(copy::AT_MUTED).off(copy::AT_OPEN).variant(RockerSwitchVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(AudioTrackLaneEvent::Mute(*v)))
+    led_indicator().label(copy::AT_CLIP).lit(Prop::bind(move || props.level.get() > -1.0)).on(copy::AT_CLIPPING).off(copy::AT_CLEAN).variant(LedIndicatorVariant::Signal).size(Size::Small)
+  waveform().label(props.name).peaks(props.peaks).value(props.at).duration(props.duration).labels(split(copy::AT_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { AudioTrackLaneVariant::Paper => WaveformVariant::Paper, AudioTrackLaneVariant::Ink => WaveformVariant::Ink }))
+    .on_seek(move |s: &f32| cx.emit(AudioTrackLaneEvent::Seek(*s)))
+  peak_meter().label(copy::AT_LEVEL).channels(Prop::bind(move || vec![props.name.get()])).values(Prop::bind(move || vec![props.level.get()])).labels(split(copy::AT_METER_WORDS)).variant(PeakMeterVariant::Mono).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(audio_track_lane().name("A1").peaks(vec![0.2, 0.8, 0.4]).at(2.0).duration(12.0).level(-12.0).on_mute(move |v: &bool| said.set(format!("mute {v}").into())))'
+checks = ["shows text:A1", "press label:/@AT_MUTE/i", "shows text:said:mute true"]
+demo = '''
+<AudioTrackLane name="A1" peaks={sample.dialog_peaks} at={6} duration={24} level={-14} />
+<AudioTrackLane name="A2" peaks={sample.dialog_peaks} at={18} duration={24} level={-0.5} variant="ink" />
+'''
+
+[[component]]
+number = "1390"
+name = "ClipThumbnailStrip"
+doc = "a clip's frames in a strip: one picture every few seconds with its timecode, and the count of frames."
+props = [
+  "frames: Vec<SharedString> # The frame pictures, in order.",
+  "times: Vec<SharedString> # Each frame's timecode, as shown.",
+  "variant: ClipThumbnailStripVariant # A strip or a grid.",
+]
+variants = ["Strip # One strip.", "Grid # A grid."]
+events = ["Open(u32) frame # A frame was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let count = move || SharedString::from(copy::CS_COUNT.replace("{n}", &props.frames.with(|f| f.len()).to_string()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  image_gallery().label(copy::CS_LABEL).images(props.frames).captions(props.times).labels(split(copy::CS_KEYS))
+    .variant(Prop::bind(move || match props.variant.get() { ClipThumbnailStripVariant::Strip => ImageGalleryVariant::Strip, ClipThumbnailStripVariant::Grid => ImageGalleryVariant::Grid }))
+    .on_open(move |i: &u32| cx.emit(ClipThumbnailStripEvent::Open(*i)))
+  text().variant(TextVariant::Muted).text(Prop::bind(count))
+'''
+probe = 'scroll().h(px(1600.0)).child(clip_thumbnail_strip().frames(vec!["a.png".into(), "b.png".into(), "c.png".into()]).times(vec!["00:00".into(), "00:04".into(), "00:08".into()]))'
+checks = ["shows text:00:04"]
+demo = '''
+<ClipThumbnailStrip frames={sample.frames} times={sample.frame_times} />
+<ClipThumbnailStrip frames={sample.frames} times={sample.frame_times} variant="grid" />
+'''
+
+[[component]]
+number = "1391"
+name = "Playhead"
+doc = "the playhead's own control: its timecode, a rail with the marks, and keys to step one frame back or on."
+props = [
+  "at: f64 # The playhead in seconds.",
+  "duration: f64 # The length in seconds.",
+  "fps: f64 # Frames per second.",
+  "marks: Vec<f64> # The marks, in seconds.",
+  "variant: PlayheadVariant # A plain rail or chapter rail.",
+]
+variants = ["Rail # A plain rail.", "Chapters # A rail cut at the marks."]
+events = ["Seek(f64) seconds # The playhead moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let head = signal(props.at.get_untracked());
+let rate = move || props.fps.get().max(1.0);
+let tc = move |t: f64| { let r = rate(); let f = (t * r).round() as u64; let r = r.round() as u64; format!("{:02}:{:02}:{:02}:{:02}", f / (r * 3600), f / (r * 60) % 60, f / r % 60, f % r) };
+let go = move |t: f64| { let t = t.clamp(0.0, props.duration.get()); head.set(t); cx.emit(PlayheadEvent::Seek(t)) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  mono_readout().label(copy::PH_TIMECODE).value(Prop::bind(move || SharedString::from(tc(head.get())))).places(11).variant(MonoReadoutVariant::Frame).size(Size::Small)
+  scrubber().label(copy::PH_RAIL).value(Prop::bind(move || head.get())).duration(props.duration).marks(props.marks).buffer_label(copy::PH_LOADED)
+    .variant(Prop::bind(move || match props.variant.get() { PlayheadVariant::Rail => ScrubberVariant::Rail, PlayheadVariant::Chapters => ScrubberVariant::Chapters }))
+    .on_seek(move |s: &f64| go(*s))
+  button_group().label(copy::PH_STEP).items(split(copy::PH_KEYS)).size(Size::Small).on_press(move |k: &u32| go(head.get() + if *k == 0 { -1.0 } else { 1.0 } / rate()))
+'''
+probe = 'scroll().h(px(1600.0)).child(playhead().at(10.0).duration(60.0).fps(25.0).on_seek(move |s: &f64| said.set(format!("seek {s:.2}").into())))'
+checks = ["shows label:/00:00:10:00/", "press text:@^PH_KEYS#1", "shows text:said:seek 10.04"]
+demo = '''
+<Playhead at={12.5} duration={90} fps={24} marks={sample.mark_times} />
+<Playhead at={40} duration={90} fps={25} marks={sample.mark_times} variant="chapters" />
+'''
+
+[[component]]
+number = "1392"
+name = "InOutPoints"
+doc = "the in and out points of a clip: a range rail, the in, out and length as a list, and keys to mark or clear them."
+props = [
+  "duration: f64 # The clip length in seconds.",
+  "points: Vec<f64> # The in and out points in seconds.",
+  "variant: InOutPointsVariant # Rows or cells.",
+]
+variants = ["Rows # The figures in rows.", "Cells # The figures in cells."]
+events = ["Change(f64, f64) start, end # The points moved.", "Clear # The points were cleared."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let span = signal(props.points.with_untracked(|p| (p.first().copied().unwrap_or(0.0), p.get(1).copied().unwrap_or(props.duration.get_untracked()))));
+let facts = move || { let (a, b) = span.get(); vec![SharedString::from(format!("{a:.2} s")), SharedString::from(format!("{b:.2} s")), SharedString::from(format!("{:.2} s", b - a))] };
+let act = move |k: u32| { let (a, b) = span.get(); if k == 0 { cx.emit(InOutPointsEvent::Change(a, b)) } else { span.set((0.0, props.duration.get())); cx.emit(InOutPointsEvent::Clear) } };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  slider().label(copy::IO_RANGE).format(copy::IO_SECONDS).thumbs(split(copy::IO_THUMBS)).value(Prop::bind(move || { let (a, b) = span.get(); vec![a, b] })).range(Prop::bind(move || NumberRange::new(0.0, props.duration.get().max(0.1), 0.04))).variant(SliderVariant::Range).size(Size::Small)
+    .on_change(move |v: &Vec<f64>| { let (a, b) = (v.first().copied().unwrap_or(0.0), v.get(1).copied().unwrap_or(0.0)); span.set((a, b)); cx.emit(InOutPointsEvent::Change(a, b)) })
+  description_list().title(copy::IO_FACTS).terms(split(copy::IO_TERMS)).details(Prop::bind(facts))
+    .variant(Prop::bind(move || match props.variant.get() { InOutPointsVariant::Rows => DescriptionListVariant::Rows, InOutPointsVariant::Cells => DescriptionListVariant::Cells }))
+  button_group().label(copy::IO_ACTIONS).items(split(copy::IO_KEYS)).size(Size::Small).on_press(move |k: &u32| act(*k))
+'''
+probe = 'scroll().h(px(1600.0)).child(in_out_points().duration(20.0).points(vec![2.0, 8.0]).on_clear(move || said.set("clear".into())))'
+checks = ["shows text:6.00 s", "press text:@^IO_KEYS#1", "shows text:said:clear"]
+demo = '''
+<InOutPoints duration={42} points={[3.5, 18.25]} />
+<InOutPoints duration={42} points={[10, 30]} variant="cells" />
+'''
+
+[[component]]
+number = "1393"
+name = "RippleTrimHandle"
+doc = "the trim between two clips: the trim mode, the clip out and clip in either side of a frame count to drag, and a lamp for a ripple."
+props = [
+  "outgoing: SharedString # The clip before the cut.",
+  "incoming: SharedString # The clip after the cut.",
+  "frames: f64 # The trim in frames, minus to the left.",
+  "variant: RippleTrimHandleVariant # Outline or solid modes.",
+]
+variants = ["Outline # Outline mode keys.", "Solid # Solid mode keys."]
+events = ["Mode(u32) mode # The trim mode changed: 0 ripple, 1 roll, 2 slip, 3 slide.", "Trim(f64) frames # The trim moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let mode = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::RT_MODE).items(split(copy::RT_MODES)).value(Prop::bind(move || mode.get())).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { RippleTrimHandleVariant::Outline => SegmentedControlVariant::Outline, RippleTrimHandleVariant::Solid => SegmentedControlVariant::Solid }))
+    .on_change(move |i: &u32| { mode.set(*i); cx.emit(RippleTrimHandleEvent::Mode(*i)) })
+  stack().variant(StackVariant::Row)
+    text().variant(TextVariant::Muted).text(props.outgoing)
+    scrubbable_number().label(copy::RT_TRIM).format(copy::RT_FRAMES).value(props.frames).range(NumberRange::new(-240.0, 240.0, 1.0)).size(Size::Small).on_change(move |v: &f64| cx.emit(RippleTrimHandleEvent::Trim(*v)))
+    text().variant(TextVariant::Muted).text(props.incoming)
+  led_indicator().label(copy::RT_RIPPLE).lit(Prop::bind(move || mode.get() == 0)).on(copy::RT_SHIFTS).off(copy::RT_HOLDS).variant(LedIndicatorVariant::Accent).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(ripple_trim_handle().outgoing("Pier wide").incoming("Gull close").frames(-6.0).on_mode(move |i: &u32| said.set(format!("mode {i}").into())))'
+checks = ["shows text:Pier wide", "press text:@^RT_MODES#2", "shows text:said:mode 2"]
+demo = '''
+<RippleTrimHandle outgoing={sample.edit_clips[0]} incoming={sample.edit_clips[1]} frames={-6} />
+<RippleTrimHandle outgoing={sample.edit_clips[1]} incoming={sample.edit_clips[2]} frames={12} variant="solid" />
+'''
+
+[[component]]
+number = "1394"
+name = "RazorTool"
+doc = "the razor: a key to arm it with its shortcut, the count of cuts, and the clip's wave with the cut marks to move."
+props = [
+  "peaks: Vec<f32> # The clip's peaks, 0 to 1.",
+  "cuts: Vec<f32> # The cuts as shares of the clip, 0 to 1.",
+  "duration: f32 # The clip length in seconds.",
+  "pressed: bool # The razor is armed.",
+  "variant: RazorToolVariant # Paper or ink lane.",
+]
+variants = ["Paper # A paper lane.", "Ink # An ink lane."]
+events = ["Arm(bool) on # The razor was armed or put away.", "Move(u32, f32) cut, share # A cut moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let count = move || SharedString::from(copy::RZ_COUNT.replace("{n}", &props.cuts.with(|c| c.len()).to_string()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    toggle_button().label(copy::RZ_TOOL).pressed(props.pressed).variant(ToggleButtonVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(RazorToolEvent::Arm(*v)))
+    kbd().keys(split(copy::RZ_SHORTCUT)).action(copy::RZ_ACTION).size(Size::Small)
+    text().variant(TextVariant::Muted).text(Prop::bind(count))
+  sample_slicer().label(copy::RZ_LANE).peaks(props.peaks).values(props.cuts).duration(props.duration).modes(split(copy::RZ_SNAPS)).labels(split(copy::RZ_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { RazorToolVariant::Paper => SampleSlicerVariant::Paper, RazorToolVariant::Ink => SampleSlicerVariant::Ink }))
+    .on_move(move |e: &SampleSlicerEvent| if let SampleSlicerEvent::Move(i, s) = e { cx.emit(RazorToolEvent::Move(*i, *s)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(razor_tool().peaks(vec![0.3, 0.9, 0.5]).cuts(vec![0.25, 0.5]).duration(12.0).on_arm(move |v: &bool| said.set(format!("arm {v}").into())))'
+checks = ["press text:@^RZ_TOOL", "shows text:said:arm true"]
+demo = '''
+<RazorTool peaks={sample.dialog_peaks} cuts={[0.2, 0.45, 0.8]} duration={24} pressed />
+<RazorTool peaks={sample.dialog_peaks} cuts={[0.5]} duration={24} variant="ink" />
+'''
+
+[[component]]
+number = "1395"
+name = "TransitionPicker"
+doc = "the transitions to put on a cut as cards with their kind, the length to drag, and where it sits on the cut."
+props = [
+  "names: Vec<SharedString> # The transitions.",
+  "kinds: Vec<SharedString> # A line under each, its kind.",
+  "seconds: f64 # The length in seconds.",
+  "variant: TransitionPickerVariant # A grid or masonry of cards.",
+]
+variants = ["Grid # A grid.", "Masonry # Masonry."]
+events = ["Select(u32) transition # A transition was chosen.", "Length(f64) seconds # The length moved.", "Align(u32) place # It moved: 0 before, 1 centered, 2 after the cut."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  card_grid().label(copy::TP_LABEL).titles(props.names).meta(props.kinds)
+    .variant(Prop::bind(move || match props.variant.get() { TransitionPickerVariant::Grid => CardGridVariant::Grid, TransitionPickerVariant::Masonry => CardGridVariant::Masonry }))
+    .on_select(move |i: &u32| cx.emit(TransitionPickerEvent::Select(*i)))
+  slider().label(copy::TP_LENGTH).format(copy::TP_SECONDS).value(Prop::bind(move || vec![props.seconds.get()])).range(NumberRange::new(0.1, 5.0, 0.1)).variant(SliderVariant::Bar).size(Size::Small)
+    .on_change(move |v: &Vec<f64>| cx.emit(TransitionPickerEvent::Length(v.first().copied().unwrap_or(0.0))))
+  segmented_control().label(copy::TP_ALIGN).items(split(copy::TP_PLACES)).value(1).size(Size::Small).on_change(move |i: &u32| cx.emit(TransitionPickerEvent::Align(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(transition_picker().names(vec!["Cross dissolve".into(), "Dip to black".into()]).kinds(vec!["Dissolve".into(), "Dip".into()]).seconds(1.0).on_select(move |i: &u32| said.set(format!("pick {i}").into())))'
+checks = ["press text:/dip to black/i", "shows text:said:pick 1"]
+demo = '''
+<TransitionPicker names={sample.transitions} kinds={sample.transition_kinds} seconds={1} />
+<TransitionPicker names={sample.transitions} kinds={sample.transition_kinds} seconds={0.5} variant="masonry" />
+'''
+
+[[component]]
+number = "1396"
+name = "SpeedRampEditor"
+doc = "a clip's speed over its length as a curve to shape, the new length, and chips for frame blending and keeping the pitch."
+props = [
+  "points: Vec<f64> # The speed curve as x, y pairs from 0 to 1; y 0.5 is normal speed.",
+  "seconds: f64 # The clip length at normal speed.",
+  "variant: SpeedRampEditorVariant # A grid or dot plot.",
+]
+variants = ["Grid # A grid plot.", "Dots # A dot plot."]
+events = ["Change(Vec<f64>) points # The curve changed.", "Blend(bool) on # Frame blending was switched.", "Pitch(bool) on # Keeping the pitch was switched."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let curve = signal(props.points.get_untracked());
+let length = move || { let p = curve.get(); let n = (p.len() / 2).max(1); let mean = (0..n).map(|i| p.get(i * 2 + 1).copied().unwrap_or(0.5) * 2.0).sum::<f64>() / n as f64; SharedString::from(format!("{:.1}", props.seconds.get() / mean.max(0.05))) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  curve_editor().label(copy::SR_CURVE).points(Prop::bind(move || curve.get())).presets(split(copy::SR_PRESETS)).labels(split(copy::SR_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { SpeedRampEditorVariant::Grid => CurveEditorVariant::Grid, SpeedRampEditorVariant::Dots => CurveEditorVariant::Dots }))
+    .on_change(move |v: &Vec<f64>| { curve.set(v.clone()); cx.emit(SpeedRampEditorEvent::Change(v.clone())) })
+  stack().variant(StackVariant::Row)
+    mono_readout().label(copy::SR_LENGTH).value(Prop::bind(length)).unit(copy::SR_UNIT).places(6).variant(MonoReadoutVariant::Frame).size(Size::Small)
+    toggle_chip().label(copy::SR_BLEND).variant(ToggleChipVariant::Ink).size(Size::Small).on_change(move |v: &bool| cx.emit(SpeedRampEditorEvent::Blend(*v)))
+    toggle_chip().label(copy::SR_PITCH).variant(ToggleChipVariant::Accent).size(Size::Small).on_change(move |v: &bool| cx.emit(SpeedRampEditorEvent::Pitch(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(speed_ramp_editor().points(vec![0.0, 0.25, 1.0, 0.25]).seconds(10.0).on_blend(move |v: &bool| said.set(format!("blend {v}").into())))'
+checks = ["shows label:/20.0/", "press text:@^SR_BLEND", "shows text:said:blend true"]
+demo = '''
+<SpeedRampEditor points={[0, 0.5, 0.4, 0.5, 0.5, 0.15, 0.7, 0.5, 1, 0.5]} seconds={8} />
+<SpeedRampEditor points={[0, 0.5, 1, 1]} seconds={8} variant="dots" />
+'''
+
+[[component]]
+number = "1397"
+name = "KeyframeLane"
+doc = "keyframes for one setting: the setting to show, its value over the clip as a line, and keys to step between keyframes or add one."
+props = [
+  "parameters: Vec<SharedString> # The settings with keyframes.",
+  "values: Vec<f64> # The setting's value at each keyframe.",
+  "times: Vec<SharedString> # Each keyframe's timecode, as shown.",
+  "variant: KeyframeLaneVariant # A line or area.",
+]
+variants = ["Line # A line.", "Area # A filled area."]
+events = ["Parameter(u32) index # Another setting was shown.", "Key(u32) action # A key was pressed: 0 previous, 1 add or remove, 2 next."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let shown = signal(0u32);
+let name = move || props.parameters.with(|p| p.get(shown.get() as usize).cloned().unwrap_or_default());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  dropdown_menu().label(copy::KL_PARAMETER).trigger(copy::KL_PICK).checked(copy::KL_CHECKED).items(props.parameters).value(Prop::bind(move || shown.get())).size(Size::Small)
+    .on_change(move |i: &u32| { shown.set(*i); cx.emit(KeyframeLaneEvent::Parameter(*i)) })
+  line_chart().label(Prop::bind(name)).series(Prop::bind(move || vec![name()])).values(Prop::bind(move || vec![props.values.get()])).ticks(props.times).unit(copy::KL_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { KeyframeLaneVariant::Line => LineChartVariant::Line, KeyframeLaneVariant::Area => LineChartVariant::Area }))
+  button_group().label(copy::KL_KEYS_LABEL).items(split(copy::KL_KEYS)).size(Size::Small).on_press(move |k: &u32| cx.emit(KeyframeLaneEvent::Key(*k)))
+'''
+probe = 'scroll().h(px(1600.0)).child(keyframe_lane().parameters(vec!["Opacity".into(), "Scale".into()]).values(vec![0.0, 100.0]).times(vec!["00:00".into(), "00:02".into()]).on_key(move |k: &u32| said.set(format!("key {k}").into())))'
+checks = ["press text:@^KL_KEYS#2", "shows text:said:key 2"]
+demo = '''
+<KeyframeLane parameters={sample.key_parameters} values={sample.key_values} times={sample.key_times} />
+<KeyframeLane parameters={sample.key_parameters} values={sample.key_values} times={sample.key_times} variant="area" />
+'''
+
+[[component]]
+number = "1398"
+name = "MarkerList"
+doc = "the edit's markers as a table of timecode, name and note, with the color for a new marker."
+props = [
+  "markers: Vec<Vec<SharedString>> # The rows: timecode, name, note.",
+  "variant: MarkerListVariant # Outline or striped rows.",
+]
+variants = ["Outline # Outline rows.", "Striped # Striped rows."]
+events = ["Select(u32) marker # A marker was chosen.", "Color(u32) swatch # The marker color changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  data_table().label(copy::ML_TABLE).columns(split(copy::ML_COLUMNS)).rows(props.markers).empty(copy::ML_EMPTY).sort(copy::ML_SORT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { MarkerListVariant::Outline => DataTableVariant::Outline, MarkerListVariant::Striped => DataTableVariant::Striped }))
+    .on_select(move |i: &u32| cx.emit(MarkerListEvent::Select(*i)))
+  color_swatch_picker().label(copy::ML_COLOR).names(split(copy::ML_SWATCHES)).size(Size::Small).on_change(move |i: &u32| cx.emit(MarkerListEvent::Color(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(marker_list().markers(vec![vec!["00:00:04:12".into(), "Cue music".into(), "".into()]]).on_select(move |i: &u32| said.set(format!("marker {i}").into())))'
+checks = ["press text:/cue music/i", "shows text:said:marker 0"]
+demo = '''
+<MarkerList markers={sample.edit_markers} />
+<MarkerList markers={sample.edit_markers} variant="striped" />
+'''
+
+[[component]]
+number = "1399"
+name = "SourceMonitor"
+doc = "the source clip before it goes in: the picture with its timecode, a rail with the in and out, and keys to insert or overwrite."
+props = [
+  "src: SharedString # The clip file.",
+  "name: SharedString # The clip name.",
+  "duration: f64 # The clip length in seconds.",
+  "points: Vec<f64> # The in and out points in seconds.",
+  "variant: SourceMonitorVariant # A monitor or bare picture.",
+]
+variants = ["Monitor # A monitor.", "Bare # A bare picture."]
+events = ["Seek(f64) seconds # The playhead moved.", "Edit(u32) kind # A key was pressed: 0 insert, 1 overwrite."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  video_frame().src(props.src).title(props.name).timecode(copy::SM_TIMECODE).live(copy::SM_LIVE).paused(copy::SM_PAUSED).play(copy::SM_PLAY).pause(copy::SM_PAUSE)
+    .variant(Prop::bind(move || match props.variant.get() { SourceMonitorVariant::Monitor => VideoFrameVariant::Monitor, SourceMonitorVariant::Bare => VideoFrameVariant::Bare }))
+  scrubber().label(copy::SM_RAIL).duration(props.duration).marks(props.points).buffer_label(copy::SM_LOADED).variant(ScrubberVariant::Chapters).on_seek(move |s: &f64| cx.emit(SourceMonitorEvent::Seek(*s)))
+  button_group().label(copy::SM_EDITS).items(split(copy::SM_KEYS)).variant(ButtonGroupVariant::Primary).size(Size::Small).on_press(move |k: &u32| cx.emit(SourceMonitorEvent::Edit(*k)))
+'''
+probe = 'scroll().h(px(1600.0)).child(source_monitor().name("Pier wide").duration(20.0).points(vec![2.0, 8.0]).on_edit(move |k: &u32| said.set(format!("edit {k}").into())))'
+checks = ["shows text:/pier wide/i", "press text:@^SM_KEYS#1", "shows text:said:edit 1"]
+demo = '''
+<SourceMonitor src={sample.clip_src} name={sample.edit_clips[0]} duration={42} points={[4, 16]} />
+<SourceMonitor src={sample.clip_src} name={sample.edit_clips[1]} duration={30} points={[2, 12]} variant="bare" />
+'''
+
+[[component]]
+number = "1400"
+name = "ProgramMonitor"
+doc = "the edit as it plays: the picture, the transport keys, the timecode, and the view size."
+props = [
+  "src: SharedString # The render or stream.",
+  "name: SharedString # The sequence name.",
+  "at: f64 # The playhead in seconds.",
+  "playing: bool # It plays.",
+  "variant: ProgramMonitorVariant # Transport keys or strip.",
+]
+variants = ["Keys # Transport keys.", "Strip # A transport strip."]
+events = ["Play(bool) on # Play or pause was pressed.", "Stop # Stop was pressed.", "Fit(u32) size # The view size changed: 0 fit, 1 half, 2 full."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let tc = |t: f64| { let f = (t * 24.0).round() as u64; format!("{:02}:{:02}:{:02}:{:02}", f / 86400, f / 1440 % 60, f / 24 % 60, f % 24) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  video_frame().src(props.src).title(props.name).timecode(copy::PM_TIMECODE).live(copy::PM_LIVE).paused(copy::PM_PAUSED).play(copy::PM_PLAY).pause(copy::PM_PAUSE).variant(VideoFrameVariant::Monitor)
+  stack().variant(StackVariant::Row)
+    transport_key().labels(split(copy::PM_KEYS)).playing(props.playing).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { ProgramMonitorVariant::Keys => TransportKeyVariant::Keys, ProgramMonitorVariant::Strip => TransportKeyVariant::Strip }))
+      .on_play(move || cx.emit(ProgramMonitorEvent::Play(true))).on_pause(move || cx.emit(ProgramMonitorEvent::Play(false))).on_stop(move || cx.emit(ProgramMonitorEvent::Stop))
+    mono_readout().label(copy::PM_POSITION).value(Prop::bind(move || SharedString::from(tc(props.at.get())))).places(11).variant(MonoReadoutVariant::Lcd).size(Size::Small)
+  segmented_control().label(copy::PM_VIEW).items(split(copy::PM_FITS)).size(Size::Small).on_change(move |i: &u32| cx.emit(ProgramMonitorEvent::Fit(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(program_monitor().name("Main edit").at(61.0).on_fit(move |i: &u32| said.set(format!("fit {i}").into())))'
+checks = ["shows label:/00:01:01:00/", "press text:@^PM_FITS#2", "shows text:said:fit 2"]
+demo = '''
+<ProgramMonitor src={sample.clip_src} name="Main edit" at={61} playing />
+<ProgramMonitor src={sample.clip_src} name="Teaser" at={12} variant="strip" />
+'''
+
+[[component]]
+number = "1401"
+name = "SafeAreaOverlay"
+doc = "the title safe and action safe frames over the picture, with a choice of which to show."
+props = [
+  "src: SharedString # The picture under the frames.",
+  "ratio: f32 # Width over height.",
+  "variant: SafeAreaOverlayVariant # Bracket or ruler frames.",
+]
+variants = ["Bracket # Bracket frames.", "Ruler # Ruler frames."]
+events = ["Show(u32) frames # The frames shown: 0 both, 1 action, 2 title, 3 none."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let shown = signal(0u32);
+let look = move || match props.variant.get() { SafeAreaOverlayVariant::Bracket => FrameVariant::Bracket, SafeAreaOverlayVariant::Ruler => FrameVariant::Ruler };
+let action = move || SharedString::from(if shown.get() < 2 { copy::SA_ACTION } else { "" });
+let title = move || SharedString::from(if shown.get() % 2 == 0 && shown.get() < 3 { copy::SA_TITLE } else { "" });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  aspect_ratio().ratio(props.ratio).label(copy::SA_RATIO).variant(AspectRatioVariant::Frame)
+    frame().tag(Prop::bind(action)).variant(Prop::bind(look))
+      frame().tag(Prop::bind(title)).variant(Prop::bind(look))
+        image().src(props.src).alt(copy::SA_PICTURE).ratio(props.ratio).variant(ImageVariant::Bleed)
+  segmented_control().label(copy::SA_SHOW).items(split(copy::SA_CHOICES)).value(Prop::bind(move || shown.get())).size(Size::Small).on_change(move |i: &u32| { shown.set(*i); cx.emit(SafeAreaOverlayEvent::Show(*i)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(safe_area_overlay().ratio(1.78).on_show(move |i: &u32| said.set(format!("show {i}").into())))'
+checks = ["shows text:@^SA_ACTION", "press text:@^SA_CHOICES#3", "shows text:said:show 3", "hides text:@^SA_ACTION"]
+demo = '''
+<SafeAreaOverlay src={sample.still} ratio={1.78} />
+<SafeAreaOverlay src={sample.still} ratio={2.39} variant="ruler" />
+'''
+
+[[component]]
+number = "1402"
+name = "TimecodeDisplay"
+doc = "a big timecode readout with the frame rate to pick and a key to copy the timecode."
+props = [
+  "frames: u32 # The position in frames.",
+  "rate: u32 # The frame rate chosen.",
+  "variant: TimecodeDisplayVariant # LED or LCD digits.",
+]
+variants = ["Led # LED digits.", "Lcd # LCD digits."]
+events = ["Rate(u32) rate # Another frame rate was chosen."]
+items = '''
+const RATES: [u64; 5] = [24, 24, 25, 30, 30];
+'''
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rate = signal(props.rate.get_untracked());
+let code = move || { let r = RATES.get(rate.get() as usize).copied().unwrap_or(24); let f = props.frames.get() as u64; SharedString::from(format!("{:02}:{:02}:{:02}:{:02}", f / (r * 3600), f / (r * 60) % 60, f / r % 60, f % r)) };
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  segment_display().label(copy::TC_LABEL).value(Prop::bind(code)).places(11)
+    .variant(Prop::bind(move || match props.variant.get() { TimecodeDisplayVariant::Led => SegmentDisplayVariant::Led, TimecodeDisplayVariant::Lcd => SegmentDisplayVariant::Lcd }))
+  stack().variant(StackVariant::Column)
+    dropdown_menu().label(copy::TC_RATE).trigger(copy::TC_PICK).checked(copy::TC_CHECKED).items(split(copy::TC_RATES)).value(Prop::bind(move || rate.get())).size(Size::Small)
+      .on_change(move |i: &u32| { rate.set(*i); cx.emit(TimecodeDisplayEvent::Rate(*i)) })
+    copy_button().value(Prop::bind(code)).label(copy::TC_COPY).variant(CopyButtonVariant::Quiet).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(timecode_display().frames(1500).rate(2))'
+checks = ["shows label:/00:01:00:00/"]
+demo = '''
+<TimecodeDisplay frames={86400} rate={1} />
+<TimecodeDisplay frames={4520} rate={3} variant="lcd" />
+'''
+
+[[component]]
+number = "1403"
+name = "JklControls"
+doc = "the J, K and L keys for shuttling: back faster, stop, on faster, with the speed shown."
+props = [
+  "speed: f64 # The shuttle speed now; minus plays back.",
+  "variant: JklControlsVariant # Outline or primary keys.",
+]
+variants = ["Outline # Outline keys.", "Primary # Primary keys."]
+events = ["Shuttle(f64) speed # The shuttle speed changed."]
+body = '''
+let speed = signal(props.speed.get_untracked());
+let push = move |k: usize| { let s = speed.get(); let n = match k { 0 => if s >= 0.0 { -1.0 } else { (s * 2.0).max(-8.0) }, 1 => 0.0, _ => if s <= 0.0 { 1.0 } else { (s * 2.0).min(8.0) } }; speed.set(n); cx.emit(JklControlsEvent::Shuttle(n)) };
+let look = move || match props.variant.get() { JklControlsVariant::Outline => KeyCapVariant::Outline, JklControlsVariant::Primary => KeyCapVariant::Primary };
+let keys = dynamic(move || stack().variant(StackVariant::Row).children(copy::JK_KEYS.split(" | ").enumerate().map(move |(i, k)| key_cap().label(SharedString::from(k)).variant(Prop::bind(look)).on_press(move || push(i)).into_element()).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  keys
+  number_display().label(copy::JK_SPEED).value(Prop::bind(move || speed.get())).decimals(0).unit(copy::JK_UNIT).variant(NumberDisplayVariant::Delta)
+'''
+probe = 'scroll().h(px(1600.0)).child(jkl_controls().on_shuttle(move |s: &f64| said.set(format!("shuttle {s}").into())))'
+checks = ["press text:@^JK_KEYS#2", "shows text:said:shuttle 1", "press text:@^JK_KEYS#2", "shows text:said:shuttle 2"]
+demo = '''
+<JklControls speed={2} />
+<JklControls speed={-4} variant="primary" />
+'''
+
+[[component]]
+number = "1404"
+name = "MulticamAngles"
+doc = "the camera angles playing side by side with the live angle marked, and keys to cut to an angle."
+props = [
+  "angles: Vec<SharedString> # The angle names.",
+  "sources: Vec<SharedString> # Each angle's video.",
+  "live: u32 # The angle in the cut now.",
+  "variant: MulticamAnglesVariant # A grid or spotlight.",
+]
+variants = ["Grid # A grid.", "Spotlight # The live angle large."]
+events = ["Cut(u32) angle # The edit cut to an angle."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let live = signal(props.live.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  video_grid().label(copy::MA_GRID).names(props.angles).sources(props.sources).speaker(Prop::bind(move || live.get())).labels(split(copy::MA_WORDS)).max(9)
+    .variant(Prop::bind(move || match props.variant.get() { MulticamAnglesVariant::Grid => VideoGridVariant::Grid, MulticamAnglesVariant::Spotlight => VideoGridVariant::Spotlight }))
+  segmented_control().label(copy::MA_CUT).items(props.angles).value(Prop::bind(move || live.get())).variant(SegmentedControlVariant::Solid).size(Size::Small)
+    .on_change(move |i: &u32| { live.set(*i); cx.emit(MulticamAnglesEvent::Cut(*i)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(multicam_angles().angles(vec!["Wide".into(), "Close".into()]).on_cut(move |i: &u32| said.set(format!("cut {i}").into())))'
+checks = ["press text:CLOSE", "shows text:said:cut 1"]
+demo = '''
+<MulticamAngles angles={sample.angles} sources={sample.angle_sources} live={0} />
+<MulticamAngles angles={sample.angles} sources={sample.angle_sources} live={2} variant="spotlight" />
+'''
+
+[[component]]
+number = "1405"
+name = "NestedSequence"
+doc = "a sequence inside another: the trail of sequences above it, its clips as a list, and a key to flatten it into its parent."
+props = [
+  "path: Vec<SharedString> # The sequences from the top down to this one.",
+  "clips: Vec<SharedString> # The clips inside.",
+  "lengths: Vec<SharedString> # Each clip's length, as shown.",
+  "variant: NestedSequenceVariant # Rows or an index.",
+]
+variants = ["Rows # Rows.", "Index # Numbered rows."]
+events = ["Navigate(u32) level # A sequence above was opened.", "Open(u32) clip # A clip was opened.", "Flatten # Flatten was pressed."]
+tree = '''
+panel().title(Prop::bind(move || props.path.with(|p| p.last().cloned().unwrap_or_default()))).meta(copy::NS_META).variant(PanelVariant::Ruled)
+  breadcrumb().items(props.path).label(copy::NS_TRAIL).expand(copy::NS_EXPAND).variant(BreadcrumbVariant::Arrow).on_navigate(move |i: &u32| cx.emit(NestedSequenceEvent::Navigate(*i)))
+  list().label(copy::NS_LIST).items(props.clips).descriptions(props.lengths).empty(copy::NS_EMPTY).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { NestedSequenceVariant::Rows => ListVariant::Rows, NestedSequenceVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| cx.emit(NestedSequenceEvent::Open(*i)))
+  button().label(copy::NS_FLATTEN).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(NestedSequenceEvent::Flatten))
+'''
+probe = 'scroll().h(px(1600.0)).child(nested_sequence().path(vec!["Main edit".into(), "Opening".into()]).clips(vec!["Pier wide".into()]).lengths(vec!["0:08".into()]).on_flatten(move || said.set("flatten".into())))'
+checks = ["shows text:/opening/i", "press text:@^NS_FLATTEN", "shows text:said:flatten"]
+demo = '''
+<NestedSequence path={sample.sequence_path} clips={sample.edit_clips} lengths={sample.clip_lengths_shown} />
+<NestedSequence path={sample.sequence_path} clips={sample.edit_clips} lengths={sample.clip_lengths_shown} variant="index" />
+'''

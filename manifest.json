@@ -22232,10 +22232,16 @@
   "name": "VideoTimeline",
   "zh": "视频时间线",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/video_timeline.rs",
+  "dependencies": [
+   "0033",
+   "0072",
+   "0098",
+   "0242",
+   "0342"
+  ],
+  "demo": "gallery/demos/VideoTimeline.tsx",
+  "test": "crates/ely-ui/tests/ui/video_timeline.rs",
   "aliasOf": null
  },
  {
@@ -22243,10 +22249,15 @@
   "name": "VideoTrack",
   "zh": "视频轨",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/video_track.rs",
+  "dependencies": [
+   "0046",
+   "0098",
+   "0162",
+   "0358"
+  ],
+  "demo": "gallery/demos/VideoTrack.tsx",
+  "test": "crates/ely-ui/tests/ui/video_track.rs",
   "aliasOf": null
  },
  {
@@ -22254,10 +22265,17 @@
   "name": "AudioTrackLane",
   "zh": "音频轨",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/audio_track_lane.rs",
+  "dependencies": [
+   "0047",
+   "0085",
+   "0098",
+   "0321",
+   "0343",
+   "0358"
+  ],
+  "demo": "gallery/demos/AudioTrackLane.tsx",
+  "test": "crates/ely-ui/tests/ui/audio_track_lane.rs",
   "aliasOf": null
  },
  {
@@ -22265,10 +22283,14 @@
   "name": "ClipThumbnailStrip",
   "zh": "片段缩略条",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/clip_thumbnail_strip.rs",
+  "dependencies": [
+   "0059",
+   "0098",
+   "0236"
+  ],
+  "demo": "gallery/demos/ClipThumbnailStrip.tsx",
+  "test": "crates/ely-ui/tests/ui/clip_thumbnail_strip.rs",
   "aliasOf": null
  },
  {
@@ -22276,10 +22298,15 @@
   "name": "Playhead",
   "zh": "播放头",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/playhead.rs",
+  "dependencies": [
+   "0004",
+   "0072",
+   "0098",
+   "0242"
+  ],
+  "demo": "gallery/demos/Playhead.tsx",
+  "test": "crates/ely-ui/tests/ui/playhead.rs",
   "aliasOf": null
  },
  {
@@ -22287,10 +22314,15 @@
   "name": "InOutPoints",
   "zh": "出入点",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/in_out_points.rs",
+  "dependencies": [
+   "0004",
+   "0051",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/InOutPoints.tsx",
+  "test": "crates/ely-ui/tests/ui/in_out_points.rs",
   "aliasOf": null
  },
  {
@@ -22298,10 +22330,16 @@
   "name": "RippleTrimHandle",
   "zh": "波纹修剪手柄",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/ripple_trim_handle.rs",
+  "dependencies": [
+   "0033",
+   "0058",
+   "0059",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/RippleTrimHandle.tsx",
+  "test": "crates/ely-ui/tests/ui/ripple_trim_handle.rs",
   "aliasOf": null
  },
  {
@@ -22309,10 +22347,16 @@
   "name": "RazorTool",
   "zh": "剃刀工具",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/razor_tool.rs",
+  "dependencies": [
+   "0003",
+   "0059",
+   "0065",
+   "0098",
+   "0351"
+  ],
+  "demo": "gallery/demos/RazorTool.tsx",
+  "test": "crates/ely-ui/tests/ui/razor_tool.rs",
   "aliasOf": null
  },
  {
@@ -22320,10 +22364,15 @@
   "name": "TransitionPicker",
   "zh": "转场选择",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/transition_picker.rs",
+  "dependencies": [
+   "0033",
+   "0051",
+   "0098",
+   "0154"
+  ],
+  "demo": "gallery/demos/TransitionPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/transition_picker.rs",
   "aliasOf": null
  },
  {
@@ -22331,10 +22380,15 @@
   "name": "SpeedRampEditor",
   "zh": "变速曲线",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/speed_ramp_editor.rs",
+  "dependencies": [
+   "0046",
+   "0072",
+   "0098",
+   "0261"
+  ],
+  "demo": "gallery/demos/SpeedRampEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/speed_ramp_editor.rs",
   "aliasOf": null
  },
  {
@@ -22342,10 +22396,15 @@
   "name": "KeyframeLane",
   "zh": "关键帧道",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/keyframe_lane.rs",
+  "dependencies": [
+   "0004",
+   "0098",
+   "0170",
+   "0211"
+  ],
+  "demo": "gallery/demos/KeyframeLane.tsx",
+  "test": "crates/ely-ui/tests/ui/keyframe_lane.rs",
   "aliasOf": null
  },
  {
@@ -22353,10 +22412,14 @@
   "name": "MarkerList",
   "zh": "标记列表",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/marker_list.rs",
+  "dependencies": [
+   "0039",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/MarkerList.tsx",
+  "test": "crates/ely-ui/tests/ui/marker_list.rs",
   "aliasOf": null
  },
  {
@@ -22364,10 +22427,15 @@
   "name": "SourceMonitor",
   "zh": "源监视器",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/source_monitor.rs",
+  "dependencies": [
+   "0004",
+   "0096",
+   "0098",
+   "0242"
+  ],
+  "demo": "gallery/demos/SourceMonitor.tsx",
+  "test": "crates/ely-ui/tests/ui/source_monitor.rs",
   "aliasOf": null
  },
  {
@@ -22375,10 +22443,16 @@
   "name": "ProgramMonitor",
   "zh": "节目监视器",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/program_monitor.rs",
+  "dependencies": [
+   "0033",
+   "0072",
+   "0096",
+   "0098",
+   "0315"
+  ],
+  "demo": "gallery/demos/ProgramMonitor.tsx",
+  "test": "crates/ely-ui/tests/ui/program_monitor.rs",
   "aliasOf": null
  },
  {
@@ -22386,10 +22460,16 @@
   "name": "SafeAreaOverlay",
   "zh": "安全框",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/safe_area_overlay.rs",
+  "dependencies": [
+   "0033",
+   "0087",
+   "0092",
+   "0098",
+   "0110"
+  ],
+  "demo": "gallery/demos/SafeAreaOverlay.tsx",
+  "test": "crates/ely-ui/tests/ui/safe_area_overlay.rs",
   "aliasOf": null
  },
  {
@@ -22397,10 +22477,15 @@
   "name": "TimecodeDisplay",
   "zh": "时间码显示",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/timecode_display.rs",
+  "dependencies": [
+   "0008",
+   "0098",
+   "0170",
+   "0317"
+  ],
+  "demo": "gallery/demos/TimecodeDisplay.tsx",
+  "test": "crates/ely-ui/tests/ui/timecode_display.rs",
   "aliasOf": null
  },
  {
@@ -22408,10 +22493,14 @@
   "name": "JklControls",
   "zh": "JKL 控制",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/jkl_controls.rs",
+  "dependencies": [
+   "0011",
+   "0070",
+   "0098"
+  ],
+  "demo": "gallery/demos/JklControls.tsx",
+  "test": "crates/ely-ui/tests/ui/jkl_controls.rs",
   "aliasOf": null
  },
  {
@@ -22419,10 +22508,14 @@
   "name": "MulticamAngles",
   "zh": "多机位视角",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/multicam_angles.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0281"
+  ],
+  "demo": "gallery/demos/MulticamAngles.tsx",
+  "test": "crates/ely-ui/tests/ui/multicam_angles.rs",
   "aliasOf": null
  },
  {
@@ -22430,10 +22523,15 @@
   "name": "NestedSequence",
   "zh": "嵌套序列",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/nested_sequence.rs",
+  "dependencies": [
+   "0001",
+   "0108",
+   "0111",
+   "0146"
+  ],
+  "demo": "gallery/demos/NestedSequence.tsx",
+  "test": "crates/ely-ui/tests/ui/nested_sequence.rs",
   "aliasOf": null
  },
  {
@@ -22441,10 +22539,13 @@
   "name": "ColorWheels",
   "zh": "色轮",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/color_wheels.rs",
+  "dependencies": [
+   "0098",
+   "0301"
+  ],
+  "demo": "gallery/demos/ColorWheels.tsx",
+  "test": "crates/ely-ui/tests/ui/color_wheels.rs",
   "aliasOf": null
  },
  {
@@ -22452,10 +22553,15 @@
   "name": "CurvesPanel",
   "zh": "曲线面板",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/curves_panel.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0098",
+   "0261"
+  ],
+  "demo": "gallery/demos/CurvesPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/curves_panel.rs",
   "aliasOf": null
  },
  {
@@ -22463,10 +22569,14 @@
   "name": "HslQualifier",
   "zh": "HSL 限定",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/hsl_qualifier.rs",
+  "dependencies": [
+   "0046",
+   "0051",
+   "0098"
+  ],
+  "demo": "gallery/demos/HslQualifier.tsx",
+  "test": "crates/ely-ui/tests/ui/hsl_qualifier.rs",
   "aliasOf": null
  },
  {
@@ -22474,10 +22584,16 @@
   "name": "LutBrowser",
   "zh": "LUT 浏览",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/lut_browser.rs",
+  "dependencies": [
+   "0016",
+   "0051",
+   "0098",
+   "0146",
+   "0238"
+  ],
+  "demo": "gallery/demos/LutBrowser.tsx",
+  "test": "crates/ely-ui/tests/ui/lut_browser.rs",
   "aliasOf": null
  },
  {
@@ -22485,10 +22601,15 @@
   "name": "Vectorscope",
   "zh": "矢量示波器",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/vectorscope.rs",
+  "dependencies": [
+   "0033",
+   "0046",
+   "0098",
+   "0220"
+  ],
+  "demo": "gallery/demos/Vectorscope.tsx",
+  "test": "crates/ely-ui/tests/ui/vectorscope.rs",
   "aliasOf": null
  },
  {
@@ -22496,10 +22617,15 @@
   "name": "WaveformScope",
   "zh": "波形示波器",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/waveform_scope.rs",
+  "dependencies": [
+   "0033",
+   "0072",
+   "0098",
+   "0344"
+  ],
+  "demo": "gallery/demos/WaveformScope.tsx",
+  "test": "crates/ely-ui/tests/ui/waveform_scope.rs",
   "aliasOf": null
  },
  {
@@ -22507,10 +22633,14 @@
   "name": "HistogramScope",
   "zh": "直方图示波器",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/histogram_scope.rs",
+  "dependencies": [
+   "0098",
+   "0211",
+   "0285"
+  ],
+  "demo": "gallery/demos/HistogramScope.tsx",
+  "test": "crates/ely-ui/tests/ui/histogram_scope.rs",
   "aliasOf": null
  },
  {
@@ -22518,10 +22648,14 @@
   "name": "NodeGraph",
   "zh": "节点图",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/node_graph.rs",
+  "dependencies": [
+   "0059",
+   "0098",
+   "0266"
+  ],
+  "demo": "gallery/demos/NodeGraph.tsx",
+  "test": "crates/ely-ui/tests/ui/node_graph.rs",
   "aliasOf": null
  },
  {
@@ -22529,10 +22663,15 @@
   "name": "MaskTool",
   "zh": "遮罩工具",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/mask_tool.rs",
+  "dependencies": [
+   "0033",
+   "0046",
+   "0051",
+   "0098"
+  ],
+  "demo": "gallery/demos/MaskTool.tsx",
+  "test": "crates/ely-ui/tests/ui/mask_tool.rs",
   "aliasOf": null
  },
  {
@@ -22540,10 +22679,15 @@
   "name": "TrackingPanel",
   "zh": "跟踪面板",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/tracking_panel.rs",
+  "dependencies": [
+   "0004",
+   "0077",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/TrackingPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/tracking_panel.rs",
   "aliasOf": null
  },
  {
@@ -22551,10 +22695,15 @@
   "name": "ChromaKey",
   "zh": "抠像",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/chroma_key.rs",
+  "dependencies": [
+   "0098",
+   "0238",
+   "0260",
+   "0301"
+  ],
+  "demo": "gallery/demos/ChromaKey.tsx",
+  "test": "crates/ely-ui/tests/ui/chroma_key.rs",
   "aliasOf": null
  },
  {
@@ -22562,10 +22711,16 @@
   "name": "TextTitleEditor",
   "zh": "字幕标题编辑",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/text_title_editor.rs",
+  "dependencies": [
+   "0014",
+   "0033",
+   "0049",
+   "0098",
+   "0170"
+  ],
+  "demo": "gallery/demos/TextTitleEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/text_title_editor.rs",
   "aliasOf": null
  },
  {
@@ -22573,10 +22728,17 @@
   "name": "LowerThird",
   "zh": "下三分之一字幕",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/lower_third.rs",
+  "dependencies": [
+   "0033",
+   "0051",
+   "0059",
+   "0060",
+   "0098",
+   "0110"
+  ],
+  "demo": "gallery/demos/LowerThird.tsx",
+  "test": "crates/ely-ui/tests/ui/lower_third.rs",
   "aliasOf": null
  },
  {
@@ -22584,10 +22746,14 @@
   "name": "MotionPresets",
   "zh": "动画预设",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/motion_presets.rs",
+  "dependencies": [
+   "0031",
+   "0058",
+   "0098"
+  ],
+  "demo": "gallery/demos/MotionPresets.tsx",
+  "test": "crates/ely-ui/tests/ui/motion_presets.rs",
   "aliasOf": null
  },
  {
@@ -22595,10 +22761,15 @@
   "name": "EffectsBrowser",
   "zh": "特效浏览",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/effects_browser.rs",
+  "dependencies": [
+   "0016",
+   "0098",
+   "0146",
+   "0176"
+  ],
+  "demo": "gallery/demos/EffectsBrowser.tsx",
+  "test": "crates/ely-ui/tests/ui/effects_browser.rs",
   "aliasOf": null
  },
  {
@@ -22606,10 +22777,16 @@
   "name": "StabilizePanel",
   "zh": "防抖面板",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/stabilize_panel.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0051",
+   "0078",
+   "0098"
+  ],
+  "demo": "gallery/demos/StabilizePanel.tsx",
+  "test": "crates/ely-ui/tests/ui/stabilize_panel.rs",
   "aliasOf": null
  },
  {
@@ -22617,10 +22794,16 @@
   "name": "NoiseReduction",
   "zh": "降噪面板",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/noise_reduction.rs",
+  "dependencies": [
+   "0033",
+   "0046",
+   "0098",
+   "0238",
+   "0304"
+  ],
+  "demo": "gallery/demos/NoiseReduction.tsx",
+  "test": "crates/ely-ui/tests/ui/noise_reduction.rs",
   "aliasOf": null
  },
  {
@@ -22628,10 +22811,15 @@
   "name": "BlurPanel",
   "zh": "模糊面板",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/blur_panel.rs",
+  "dependencies": [
+   "0033",
+   "0046",
+   "0098",
+   "0301"
+  ],
+  "demo": "gallery/demos/BlurPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/blur_panel.rs",
   "aliasOf": null
  },
  {
@@ -22639,10 +22827,14 @@
   "name": "CropTransform",
   "zh": "裁剪变换",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/crop_transform.rs",
+  "dependencies": [
+   "0058",
+   "0098",
+   "0237"
+  ],
+  "demo": "gallery/demos/CropTransform.tsx",
+  "test": "crates/ely-ui/tests/ui/crop_transform.rs",
   "aliasOf": null
  },
  {
@@ -22650,10 +22842,14 @@
   "name": "MediaBin",
   "zh": "素材箱",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/media_bin.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0250"
+  ],
+  "demo": "gallery/demos/MediaBin.tsx",
+  "test": "crates/ely-ui/tests/ui/media_bin.rs",
   "aliasOf": null
  },
  {
@@ -22661,10 +22857,13 @@
   "name": "MediaGrid",
   "zh": "素材网格",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/media_grid.rs",
+  "dependencies": [
+   "0093",
+   "0098"
+  ],
+  "demo": "gallery/demos/MediaGrid.tsx",
+  "test": "crates/ely-ui/tests/ui/media_grid.rs",
   "aliasOf": null
  },
  {
@@ -22672,10 +22871,12 @@
   "name": "ClipMetadata",
   "zh": "片段元数据",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/clip_metadata.rs",
+  "dependencies": [
+   "0149"
+  ],
+  "demo": "gallery/demos/ClipMetadata.tsx",
+  "test": "crates/ely-ui/tests/ui/clip_metadata.rs",
   "aliasOf": null
  },
  {
@@ -22683,10 +22884,14 @@
   "name": "ProxyStatus",
   "zh": "代理状态",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/proxy_status.rs",
+  "dependencies": [
+   "0043",
+   "0098",
+   "0249"
+  ],
+  "demo": "gallery/demos/ProxyStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/proxy_status.rs",
   "aliasOf": null
  },
  {
@@ -22694,10 +22899,15 @@
   "name": "ImportQueue",
   "zh": "导入队列",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/import_queue.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0246",
+   "0247"
+  ],
+  "demo": "gallery/demos/ImportQueue.tsx",
+  "test": "crates/ely-ui/tests/ui/import_queue.rs",
   "aliasOf": null
  },
  {
@@ -22705,10 +22915,16 @@
   "name": "IngestCard",
   "zh": "卡片导入",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/ingest_card.rs",
+  "dependencies": [
+   "0001",
+   "0041",
+   "0077",
+   "0109",
+   "0148"
+  ],
+  "demo": "gallery/demos/IngestCard.tsx",
+  "test": "crates/ely-ui/tests/ui/ingest_card.rs",
   "aliasOf": null
  },
  {
@@ -22716,10 +22932,15 @@
   "name": "FaceTagging",
   "zh": "人脸标记",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/face_tagging.rs",
+  "dependencies": [
+   "0013",
+   "0034",
+   "0087",
+   "0098"
+  ],
+  "demo": "gallery/demos/FaceTagging.tsx",
+  "test": "crates/ely-ui/tests/ui/face_tagging.rs",
   "aliasOf": null
  },
  {
@@ -22727,10 +22948,14 @@
   "name": "SmartCollections",
   "zh": "智能收藏",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/smart_collections.rs",
+  "dependencies": [
+   "0098",
+   "0135",
+   "0146"
+  ],
+  "demo": "gallery/demos/SmartCollections.tsx",
+  "test": "crates/ely-ui/tests/ui/smart_collections.rs",
   "aliasOf": null
  },
  {
@@ -22738,10 +22963,14 @@
   "name": "RatingFlags",
   "zh": "评级旗标",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/rating_flags.rs",
+  "dependencies": [
+   "0033",
+   "0054",
+   "0098"
+  ],
+  "demo": "gallery/demos/RatingFlags.tsx",
+  "test": "crates/ely-ui/tests/ui/rating_flags.rs",
   "aliasOf": null
  },
  {
@@ -22749,10 +22978,15 @@
   "name": "ColorLabels",
   "zh": "颜色标签",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/color_labels.rs",
+  "dependencies": [
+   "0039",
+   "0046",
+   "0059",
+   "0098"
+  ],
+  "demo": "gallery/demos/ColorLabels.tsx",
+  "test": "crates/ely-ui/tests/ui/color_labels.rs",
   "aliasOf": null
  },
  {
@@ -22760,10 +22994,14 @@
   "name": "FilmstripView",
   "zh": "胶片视图",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/filmstrip_view.rs",
+  "dependencies": [
+   "0072",
+   "0098",
+   "0235"
+  ],
+  "demo": "gallery/demos/FilmstripView.tsx",
+  "test": "crates/ely-ui/tests/ui/filmstrip_view.rs",
   "aliasOf": null
  },
  {
@@ -22771,10 +23009,16 @@
   "name": "SearchByTranscript",
   "zh": "按转录搜索",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/search_by_transcript.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0059",
+   "0069",
+   "0098"
+  ],
+  "demo": "gallery/demos/SearchByTranscript.tsx",
+  "test": "crates/ely-ui/tests/ui/search_by_transcript.rs",
   "aliasOf": null
  },
  {
@@ -22782,10 +23026,15 @@
   "name": "DuplicateFinder",
   "zh": "重复检测",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/duplicate_finder.rs",
+  "dependencies": [
+   "0004",
+   "0059",
+   "0098",
+   "0144"
+  ],
+  "demo": "gallery/demos/DuplicateFinder.tsx",
+  "test": "crates/ely-ui/tests/ui/duplicate_finder.rs",
   "aliasOf": null
  },
  {
@@ -22793,10 +23042,14 @@
   "name": "StorageUsage",
   "zh": "存储用量",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/storage_usage.rs",
+  "dependencies": [
+   "0098",
+   "0156",
+   "0215"
+  ],
+  "demo": "gallery/demos/StorageUsage.tsx",
+  "test": "crates/ely-ui/tests/ui/storage_usage.rs",
   "aliasOf": null
  },
  {
@@ -22804,10 +23057,15 @@
   "name": "RelinkMedia",
   "zh": "重新链接",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/relink_media.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0098",
+   "0126"
+  ],
+  "demo": "gallery/demos/RelinkMedia.tsx",
+  "test": "crates/ely-ui/tests/ui/relink_media.rs",
   "aliasOf": null
  },
  {
@@ -22815,10 +23073,15 @@
   "name": "ArchiveBrowser",
   "zh": "归档浏览",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/archive_browser.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0141",
+   "0204"
+  ],
+  "demo": "gallery/demos/ArchiveBrowser.tsx",
+  "test": "crates/ely-ui/tests/ui/archive_browser.rs",
   "aliasOf": null
  },
  {
@@ -22826,10 +23089,14 @@
   "name": "StockFootageSearch",
   "zh": "素材库搜索",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/stock_footage_search.rs",
+  "dependencies": [
+   "0098",
+   "0131",
+   "0236"
+  ],
+  "demo": "gallery/demos/StockFootageSearch.tsx",
+  "test": "crates/ely-ui/tests/ui/stock_footage_search.rs",
   "aliasOf": null
  },
  {
@@ -22837,10 +23104,15 @@
   "name": "MusicLibraryPicker",
   "zh": "配乐库选择",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/music_library_picker.rs",
+  "dependencies": [
+   "0001",
+   "0034",
+   "0098",
+   "0234"
+  ],
+  "demo": "gallery/demos/MusicLibraryPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/music_library_picker.rs",
   "aliasOf": null
  },
  {
@@ -22848,10 +23120,15 @@
   "name": "RightsStatus",
   "zh": "版权状态",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/rights_status.rs",
+  "dependencies": [
+   "0073",
+   "0081",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/RightsStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/rights_status.rs",
   "aliasOf": null
  },
  {
@@ -22859,10 +23136,14 @@
   "name": "Viewfinder",
   "zh": "取景器",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/viewfinder.rs",
+  "dependencies": [
+   "0098",
+   "0244",
+   "0285"
+  ],
+  "demo": "gallery/demos/Viewfinder.tsx",
+  "test": "crates/ely-ui/tests/ui/viewfinder.rs",
   "aliasOf": null
  },
  {
@@ -22870,10 +23151,15 @@
   "name": "ShutterButton",
   "zh": "快门按钮",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/shutter_button.rs",
+  "dependencies": [
+   "0011",
+   "0085",
+   "0086",
+   "0098"
+  ],
+  "demo": "gallery/demos/ShutterButton.tsx",
+  "test": "crates/ely-ui/tests/ui/shutter_button.rs",
   "aliasOf": null
  },
  {
@@ -22881,10 +23167,15 @@
   "name": "ExposureControls",
   "zh": "曝光控制",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/exposure_controls.rs",
+  "dependencies": [
+   "0033",
+   "0046",
+   "0051",
+   "0098"
+  ],
+  "demo": "gallery/demos/ExposureControls.tsx",
+  "test": "crates/ely-ui/tests/ui/exposure_controls.rs",
   "aliasOf": null
  },
  {
@@ -22892,10 +23183,14 @@
   "name": "IsoDial",
   "zh": "ISO 拨盘",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/iso_dial.rs",
+  "dependencies": [
+   "0046",
+   "0098",
+   "0303"
+  ],
+  "demo": "gallery/demos/IsoDial.tsx",
+  "test": "crates/ely-ui/tests/ui/iso_dial.rs",
   "aliasOf": null
  },
  {
@@ -22903,10 +23198,14 @@
   "name": "ShutterSpeedDial",
   "zh": "快门速度拨盘",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/shutter_speed_dial.rs",
+  "dependencies": [
+   "0072",
+   "0098",
+   "0297"
+  ],
+  "demo": "gallery/demos/ShutterSpeedDial.tsx",
+  "test": "crates/ely-ui/tests/ui/shutter_speed_dial.rs",
   "aliasOf": null
  },
  {
@@ -22914,10 +23213,14 @@
   "name": "ApertureDial",
   "zh": "光圈拨盘",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/aperture_dial.rs",
+  "dependencies": [
+   "0059",
+   "0098",
+   "0302"
+  ],
+  "demo": "gallery/demos/ApertureDial.tsx",
+  "test": "crates/ely-ui/tests/ui/aperture_dial.rs",
   "aliasOf": null
  },
  {
@@ -22925,10 +23228,14 @@
   "name": "WhiteBalanceSelector",
   "zh": "白平衡选择",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/white_balance_selector.rs",
+  "dependencies": [
+   "0058",
+   "0098",
+   "0360"
+  ],
+  "demo": "gallery/demos/WhiteBalanceSelector.tsx",
+  "test": "crates/ely-ui/tests/ui/white_balance_selector.rs",
   "aliasOf": null
  },
  {
@@ -22936,10 +23243,15 @@
   "name": "FocusPeaking",
   "zh": "峰值对焦",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/focus_peaking.rs",
+  "dependencies": [
+   "0033",
+   "0039",
+   "0043",
+   "0098"
+  ],
+  "demo": "gallery/demos/FocusPeaking.tsx",
+  "test": "crates/ely-ui/tests/ui/focus_peaking.rs",
   "aliasOf": null
  },
  {
@@ -22947,10 +23259,15 @@
   "name": "ZebraOverlay",
   "zh": "斑马纹",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/zebra_overlay.rs",
+  "dependencies": [
+   "0047",
+   "0049",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/ZebraOverlay.tsx",
+  "test": "crates/ely-ui/tests/ui/zebra_overlay.rs",
   "aliasOf": null
  },
  {
@@ -22958,10 +23275,14 @@
   "name": "GridOverlay",
   "zh": "构图网格",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/grid_overlay.rs",
+  "dependencies": [
+   "0046",
+   "0098",
+   "0170"
+  ],
+  "demo": "gallery/demos/GridOverlay.tsx",
+  "test": "crates/ely-ui/tests/ui/grid_overlay.rs",
   "aliasOf": null
  },
  {
@@ -22969,10 +23290,15 @@
   "name": "LevelIndicator",
   "zh": "水平仪",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/level_indicator.rs",
+  "dependencies": [
+   "0001",
+   "0072",
+   "0098",
+   "0324"
+  ],
+  "demo": "gallery/demos/LevelIndicator.tsx",
+  "test": "crates/ely-ui/tests/ui/level_indicator.rs",
   "aliasOf": null
  },
  {
@@ -22980,10 +23306,15 @@
   "name": "RecordTimer",
   "zh": "录制计时",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/record_timer.rs",
+  "dependencies": [
+   "0059",
+   "0085",
+   "0098",
+   "0329"
+  ],
+  "demo": "gallery/demos/RecordTimer.tsx",
+  "test": "crates/ely-ui/tests/ui/record_timer.rs",
   "aliasOf": null
  },
  {
@@ -22991,10 +23322,15 @@
   "name": "BatteryMediaStatus",
   "zh": "电量卡容量",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/battery_media_status.rs",
+  "dependencies": [
+   "0059",
+   "0077",
+   "0098",
+   "0327"
+  ],
+  "demo": "gallery/demos/BatteryMediaStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/battery_media_status.rs",
   "aliasOf": null
  },
  {
@@ -23002,10 +23338,15 @@
   "name": "FormatResolution",
   "zh": "格式分辨率",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/format_resolution.rs",
+  "dependencies": [
+   "0031",
+   "0033",
+   "0098",
+   "0170"
+  ],
+  "demo": "gallery/demos/FormatResolution.tsx",
+  "test": "crates/ely-ui/tests/ui/format_resolution.rs",
   "aliasOf": null
  },
  {
@@ -23013,10 +23354,15 @@
   "name": "LensSelector",
   "zh": "镜头选择",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/lens_selector.rs",
+  "dependencies": [
+   "0033",
+   "0051",
+   "0072",
+   "0098"
+  ],
+  "demo": "gallery/demos/LensSelector.tsx",
+  "test": "crates/ely-ui/tests/ui/lens_selector.rs",
   "aliasOf": null
  },
  {
@@ -23024,10 +23370,12 @@
   "name": "CameraModeSwitch",
   "zh": "拍摄模式切换",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/camera_mode_switch.rs",
+  "dependencies": [
+   "0312"
+  ],
+  "demo": "gallery/demos/CameraModeSwitch.tsx",
+  "test": "crates/ely-ui/tests/ui/camera_mode_switch.rs",
   "aliasOf": null
  },
  {
@@ -23035,10 +23383,14 @@
   "name": "HistogramOverlay",
   "zh": "实时直方图",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/histogram_overlay.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0221"
+  ],
+  "demo": "gallery/demos/HistogramOverlay.tsx",
+  "test": "crates/ely-ui/tests/ui/histogram_overlay.rs",
   "aliasOf": null
  },
  {
@@ -23046,10 +23398,15 @@
   "name": "SlateClapper",
   "zh": "场记板",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/slate_clapper.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0148",
+   "0317"
+  ],
+  "demo": "gallery/demos/SlateClapper.tsx",
+  "test": "crates/ely-ui/tests/ui/slate_clapper.rs",
   "aliasOf": null
  },
  {
@@ -23057,10 +23414,14 @@
   "name": "ShotList",
   "zh": "分镜清单",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/shot_list.rs",
+  "dependencies": [
+   "0042",
+   "0098",
+   "0322"
+  ],
+  "demo": "gallery/demos/ShotList.tsx",
+  "test": "crates/ely-ui/tests/ui/shot_list.rs",
   "aliasOf": null
  },
  {
@@ -23068,10 +23429,14 @@
   "name": "ReviewPlayer",
   "zh": "审片播放器",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/review_player.rs",
+  "dependencies": [
+   "0098",
+   "0232",
+   "0240"
+  ],
+  "demo": "gallery/demos/ReviewPlayer.tsx",
+  "test": "crates/ely-ui/tests/ui/review_player.rs",
   "aliasOf": null
  },
  {
@@ -23079,10 +23444,15 @@
   "name": "FrameComment",
   "zh": "逐帧评论",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/frame_comment.rs",
+  "dependencies": [
+   "0087",
+   "0098",
+   "0110",
+   "0271"
+  ],
+  "demo": "gallery/demos/FrameComment.tsx",
+  "test": "crates/ely-ui/tests/ui/frame_comment.rs",
   "aliasOf": null
  },
  {
@@ -23090,10 +23460,14 @@
   "name": "DrawOnFrame",
   "zh": "帧上画笔",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/draw_on_frame.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0265"
+  ],
+  "demo": "gallery/demos/DrawOnFrame.tsx",
+  "test": "crates/ely-ui/tests/ui/draw_on_frame.rs",
   "aliasOf": null
  },
  {
@@ -23101,10 +23475,14 @@
   "name": "CommentThreadTimeline",
   "zh": "评论时间轴",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/comment_thread_timeline.rs",
+  "dependencies": [
+   "0098",
+   "0242",
+   "0274"
+  ],
+  "demo": "gallery/demos/CommentThreadTimeline.tsx",
+  "test": "crates/ely-ui/tests/ui/comment_thread_timeline.rs",
   "aliasOf": null
  },
  {
@@ -23112,10 +23490,14 @@
   "name": "VersionStack",
   "zh": "版本堆叠",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/version_stack.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0151"
+  ],
+  "demo": "gallery/demos/VersionStack.tsx",
+  "test": "crates/ely-ui/tests/ui/version_stack.rs",
   "aliasOf": null
  },
  {
@@ -23123,10 +23505,14 @@
   "name": "VersionCompare",
   "zh": "版本对比",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/version_compare.rs",
+  "dependencies": [
+   "0098",
+   "0170",
+   "0238"
+  ],
+  "demo": "gallery/demos/VersionCompare.tsx",
+  "test": "crates/ely-ui/tests/ui/version_compare.rs",
   "aliasOf": null
  },
  {
@@ -23134,10 +23520,14 @@
   "name": "ApprovalStatus",
   "zh": "审批状态",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/approval_status.rs",
+  "dependencies": [
+   "0004",
+   "0098",
+   "0118"
+  ],
+  "demo": "gallery/demos/ApprovalStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/approval_status.rs",
   "aliasOf": null
  },
  {
@@ -23145,10 +23535,15 @@
   "name": "ShareLinkDialog",
   "zh": "分享链接",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/share_link_dialog.rs",
+  "dependencies": [
+   "0015",
+   "0043",
+   "0098",
+   "0277"
+  ],
+  "demo": "gallery/demos/ShareLinkDialog.tsx",
+  "test": "crates/ely-ui/tests/ui/share_link_dialog.rs",
   "aliasOf": null
  },
  {
@@ -23156,10 +23551,16 @@
   "name": "WatermarkSettings",
   "zh": "水印设置",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/watermark_settings.rs",
+  "dependencies": [
+   "0013",
+   "0033",
+   "0046",
+   "0051",
+   "0098"
+  ],
+  "demo": "gallery/demos/WatermarkSettings.tsx",
+  "test": "crates/ely-ui/tests/ui/watermark_settings.rs",
   "aliasOf": null
  },
  {
@@ -23167,10 +23568,14 @@
   "name": "ReviewerList",
   "zh": "审阅人列表",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/reviewer_list.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0276"
+  ],
+  "demo": "gallery/demos/ReviewerList.tsx",
+  "test": "crates/ely-ui/tests/ui/reviewer_list.rs",
   "aliasOf": null
  },
  {
@@ -23178,10 +23583,15 @@
   "name": "TaskFromComment",
   "zh": "评论转任务",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/task_from_comment.rs",
+  "dependencies": [
+   "0001",
+   "0109",
+   "0170",
+   "0200"
+  ],
+  "demo": "gallery/demos/TaskFromComment.tsx",
+  "test": "crates/ely-ui/tests/ui/task_from_comment.rs",
   "aliasOf": null
  },
  {
@@ -23189,10 +23599,15 @@
   "name": "DeliverySpec",
   "zh": "交付规格",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/delivery_spec.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0148",
+   "0196"
+  ],
+  "demo": "gallery/demos/DeliverySpec.tsx",
+  "test": "crates/ely-ui/tests/ui/delivery_spec.rs",
   "aliasOf": null
  },
  {
@@ -23200,10 +23615,14 @@
   "name": "ExportPresetList",
   "zh": "导出预设",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/export_preset_list.rs",
+  "dependencies": [
+   "0005",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/ExportPresetList.tsx",
+  "test": "crates/ely-ui/tests/ui/export_preset_list.rs",
   "aliasOf": null
  },
  {
@@ -23211,10 +23630,14 @@
   "name": "RenderQueue",
   "zh": "渲染队列",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/render_queue.rs",
+  "dependencies": [
+   "0004",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/RenderQueue.tsx",
+  "test": "crates/ely-ui/tests/ui/render_queue.rs",
   "aliasOf": null
  },
  {
@@ -23222,10 +23645,15 @@
   "name": "RenderProgress",
   "zh": "渲染进度",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/render_progress.rs",
+  "dependencies": [
+   "0001",
+   "0078",
+   "0098",
+   "0157"
+  ],
+  "demo": "gallery/demos/RenderProgress.tsx",
+  "test": "crates/ely-ui/tests/ui/render_progress.rs",
   "aliasOf": null
  },
  {
@@ -23233,10 +23661,15 @@
   "name": "CaptionEditor",
   "zh": "字幕编辑器",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/caption_editor.rs",
+  "dependencies": [
+   "0004",
+   "0014",
+   "0098",
+   "0241"
+  ],
+  "demo": "gallery/demos/CaptionEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/caption_editor.rs",
   "aliasOf": null
  },
  {
@@ -23244,10 +23677,14 @@
   "name": "TranscriptPanel",
   "zh": "转录面板",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/transcript_panel.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0269"
+  ],
+  "demo": "gallery/demos/TranscriptPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/transcript_panel.rs",
   "aliasOf": null
  },
  {
@@ -23255,10 +23692,14 @@
   "name": "ProjectStatusBoard",
   "zh": "项目状态板",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/project_status_board.rs",
+  "dependencies": [
+   "0098",
+   "0153",
+   "0157"
+  ],
+  "demo": "gallery/demos/ProjectStatusBoard.tsx",
+  "test": "crates/ely-ui/tests/ui/project_status_board.rs",
   "aliasOf": null
  },
  {
@@ -23266,10 +23707,14 @@
   "name": "ClientPortal",
   "zh": "客户门户",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/client_portal.rs",
+  "dependencies": [
+   "0152",
+   "0154",
+   "0295"
+  ],
+  "demo": "gallery/demos/ClientPortal.tsx",
+  "test": "crates/ely-ui/tests/ui/client_portal.rs",
   "aliasOf": null
  },
  {
@@ -23277,10 +23722,14 @@
   "name": "GoLiveButton",
   "zh": "开播按钮",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/go_live_button.rs",
+  "dependencies": [
+   "0009",
+   "0073",
+   "0098"
+  ],
+  "demo": "gallery/demos/GoLiveButton.tsx",
+  "test": "crates/ely-ui/tests/ui/go_live_button.rs",
   "aliasOf": null
  },
  {
@@ -23288,10 +23737,15 @@
   "name": "StreamHealth",
   "zh": "推流健康度",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/stream_health.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0157",
+   "0328"
+  ],
+  "demo": "gallery/demos/StreamHealth.tsx",
+  "test": "crates/ely-ui/tests/ui/stream_health.rs",
   "aliasOf": null
  },
  {
@@ -23299,10 +23753,14 @@
   "name": "BitrateGraph",
   "zh": "码率图",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/bitrate_graph.rs",
+  "dependencies": [
+   "0070",
+   "0098",
+   "0211"
+  ],
+  "demo": "gallery/demos/BitrateGraph.tsx",
+  "test": "crates/ely-ui/tests/ui/bitrate_graph.rs",
   "aliasOf": null
  },
  {
@@ -23310,10 +23768,14 @@
   "name": "SceneSwitcher",
   "zh": "场景切换",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/scene_switcher.rs",
+  "dependencies": [
+   "0004",
+   "0098",
+   "0357"
+  ],
+  "demo": "gallery/demos/SceneSwitcher.tsx",
+  "test": "crates/ely-ui/tests/ui/scene_switcher.rs",
   "aliasOf": null
  },
  {
@@ -23321,10 +23783,14 @@
   "name": "SourceList",
   "zh": "信号源列表",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/source_list.rs",
+  "dependencies": [
+   "0004",
+   "0042",
+   "0098"
+  ],
+  "demo": "gallery/demos/SourceList.tsx",
+  "test": "crates/ely-ui/tests/ui/source_list.rs",
   "aliasOf": null
  },
  {
@@ -23332,10 +23798,14 @@
   "name": "AudioMixerLive",
   "zh": "直播混音",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/audio_mixer_live.rs",
+  "dependencies": [
+   "0098",
+   "0307",
+   "0321"
+  ],
+  "demo": "gallery/demos/AudioMixerLive.tsx",
+  "test": "crates/ely-ui/tests/ui/audio_mixer_live.rs",
   "aliasOf": null
  },
  {
@@ -23343,10 +23813,15 @@
   "name": "LiveChatOverlay",
   "zh": "直播弹幕",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/live_chat_overlay.rs",
+  "dependencies": [
+   "0046",
+   "0098",
+   "0270",
+   "0271"
+  ],
+  "demo": "gallery/demos/LiveChatOverlay.tsx",
+  "test": "crates/ely-ui/tests/ui/live_chat_overlay.rs",
   "aliasOf": null
  },
  {
@@ -23354,10 +23829,14 @@
   "name": "ViewerCount",
   "zh": "观看人数",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/viewer_count.rs",
+  "dependencies": [
+   "0089",
+   "0098",
+   "0156"
+  ],
+  "demo": "gallery/demos/ViewerCount.tsx",
+  "test": "crates/ely-ui/tests/ui/viewer_count.rs",
   "aliasOf": null
  },
  {
@@ -23365,10 +23844,15 @@
   "name": "StreamKeyField",
   "zh": "推流密钥",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/stream_key_field.rs",
+  "dependencies": [
+   "0008",
+   "0015",
+   "0098",
+   "0197"
+  ],
+  "demo": "gallery/demos/StreamKeyField.tsx",
+  "test": "crates/ely-ui/tests/ui/stream_key_field.rs",
   "aliasOf": null
  },
  {
@@ -23376,10 +23860,15 @@
   "name": "OutputSettings",
   "zh": "输出设置",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/output_settings.rs",
+  "dependencies": [
+   "0033",
+   "0049",
+   "0124",
+   "0170"
+  ],
+  "demo": "gallery/demos/OutputSettings.tsx",
+  "test": "crates/ely-ui/tests/ui/output_settings.rs",
   "aliasOf": null
  },
  {
@@ -23387,10 +23876,15 @@
   "name": "MultistreamTargets",
   "zh": "多平台推流",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/multistream_targets.rs",
+  "dependencies": [
+   "0001",
+   "0043",
+   "0075",
+   "0098"
+  ],
+  "demo": "gallery/demos/MultistreamTargets.tsx",
+  "test": "crates/ely-ui/tests/ui/multistream_targets.rs",
   "aliasOf": null
  },
  {
@@ -23398,10 +23892,16 @@
   "name": "ReplayBuffer",
   "zh": "回放缓存",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/replay_buffer.rs",
+  "dependencies": [
+   "0001",
+   "0043",
+   "0051",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/ReplayBuffer.tsx",
+  "test": "crates/ely-ui/tests/ui/replay_buffer.rs",
   "aliasOf": null
  },
  {
@@ -23409,10 +23909,16 @@
   "name": "ClipCreator",
   "zh": "切片生成",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/clip_creator.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0051",
+   "0096",
+   "0098"
+  ],
+  "demo": "gallery/demos/ClipCreator.tsx",
+  "test": "crates/ely-ui/tests/ui/clip_creator.rs",
   "aliasOf": null
  },
  {
@@ -23420,10 +23926,15 @@
   "name": "DonationAlert",
   "zh": "打赏提醒",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/donation_alert.rs",
+  "dependencies": [
+   "0046",
+   "0049",
+   "0082",
+   "0098"
+  ],
+  "demo": "gallery/demos/DonationAlert.tsx",
+  "test": "crates/ely-ui/tests/ui/donation_alert.rs",
   "aliasOf": null
  },
  {
@@ -23431,10 +23942,15 @@
   "name": "GuestInvite",
   "zh": "连麦邀请",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/guest_invite.rs",
+  "dependencies": [
+   "0008",
+   "0094",
+   "0098",
+   "0278"
+  ],
+  "demo": "gallery/demos/GuestInvite.tsx",
+  "test": "crates/ely-ui/tests/ui/guest_invite.rs",
   "aliasOf": null
  },
  {
@@ -23442,10 +23958,15 @@
   "name": "LiveCountdown",
   "zh": "开播倒计时",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/live_countdown.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0098",
+   "0210"
+  ],
+  "demo": "gallery/demos/LiveCountdown.tsx",
+  "test": "crates/ely-ui/tests/ui/live_countdown.rs",
   "aliasOf": null
  },
  {
@@ -23453,10 +23974,14 @@
   "name": "ProducerNotes",
   "zh": "导播备注",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/producer_notes.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0255"
+  ],
+  "demo": "gallery/demos/ProducerNotes.tsx",
+  "test": "crates/ely-ui/tests/ui/producer_notes.rs",
   "aliasOf": null
  },
  {
@@ -23464,10 +23989,14 @@
   "name": "TallyLight",
   "zh": "Tally 灯",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/tally_light.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0317"
+  ],
+  "demo": "gallery/demos/TallyLight.tsx",
+  "test": "crates/ely-ui/tests/ui/tally_light.rs",
   "aliasOf": null
  },
  {
@@ -23475,10 +24004,16 @@
   "name": "PictureInPicture",
   "zh": "画中画",
   "domain": "视频/影像",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-video/src/picture_in_picture.rs",
+  "dependencies": [
+   "0002",
+   "0033",
+   "0051",
+   "0096",
+   "0098"
+  ],
+  "demo": "gallery/demos/PictureInPicture.tsx",
+  "test": "crates/ely-ui/tests/ui/picture_in_picture.rs",
   "aliasOf": null
  },
  {

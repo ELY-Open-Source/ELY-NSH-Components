@@ -16,6 +16,7 @@ ely-base.workspace = true
 nsh-engine.workspace = true
 nsh-testing.workspace = true
 ely-audio.workspace = true
+ely-video.workspace = true
 ely-banking.workspace = true
 ely-commerce.workspace = true
 ely-devtools.workspace = true
