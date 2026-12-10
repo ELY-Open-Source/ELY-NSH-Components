@@ -1,0 +1,683 @@
+# 教育 · 课堂互动 0950–0968
+
+[[component]]
+number = "0950"
+name = "LiveClassroom"
+doc = "a class in session: the teacher and students as video tiles, who is here on a roster, a key to raise a hand, and the call keys to mute, share or leave."
+props = [
+  "title: SharedString # The class.",
+  "names: Vec<SharedString> # Who is in it, the teacher first.",
+  "sources: Vec<SharedString> # Each person's video; empty shows their avatar.",
+  "statuses: Vec<u32> # Each person's status: 0 here, 1 away, 2 busy, 3 dropped.",
+  "speaker: u32 # Who is speaking.",
+  "variant: LiveClassroomVariant # Spotlight or grid.",
+]
+variants = ["Spotlight # The speaker large.", "Grid # Even tiles."]
+events = ["Hand(bool) raised # A hand was raised or lowered.", "Mute(bool) muted # The microphone was muted or unmuted.", "Leave # Leaving was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let raised = signal(false);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(props.title).variant(HeadingVariant::Section)
+    toggle_button().label(copy::LC_HAND).pressed(Prop::bind(move || raised.get())).variant(ToggleButtonVariant::Accent).size(Size::Small)
+      .on_change(move |v: &bool| { raised.set(*v); cx.emit(LiveClassroomEvent::Hand(*v)) })
+  stack().variant(StackVariant::Row)
+    video_grid().label(copy::LC_LABEL).names(props.names).sources(props.sources).speaker(props.speaker).labels(split(copy::LC_TILES)).max(6)
+      .variant(Prop::bind(move || match props.variant.get() { LiveClassroomVariant::Spotlight => VideoGridVariant::Spotlight, LiveClassroomVariant::Grid => VideoGridVariant::Grid }))
+    presence_avatars().label(copy::LC_ROSTER).names(props.names).statuses(props.statuses).labels(split(copy::LC_STATUSES)).max(8).variant(PresenceAvatarsVariant::Roster).size(Size::Small)
+  call_controls().label(copy::LC_CONTROLS).labels(split(copy::LC_KEYS)).variant(CallControlsVariant::Floating)
+    .on_mute(move |b: &bool| cx.emit(LiveClassroomEvent::Mute(*b)))
+    .on_end(move || cx.emit(LiveClassroomEvent::Leave))
+'''
+probe = 'live_classroom().title("Algebra 2").names(vec!["Ms Lund".into(), "Omar".into()]).statuses(vec![0, 1]).on_hand(move |b: &bool| said.set(format!("hand {b}").into()))'
+checks = ["press text:@^LC_HAND", "shows text:said:hand true"]
+demo = '''
+<LiveClassroom title={sample.class_title} names={sample.class_names} sources={sample.class_sources} statuses={sample.class_statuses} speaker={0} />
+<LiveClassroom title={sample.class_title} names={sample.class_names} sources={sample.class_sources} statuses={sample.class_statuses} speaker={2} variant="grid" />
+'''
+
+[[component]]
+number = "0951"
+name = "TeachingWhiteboard"
+doc = "the shared board: who is drawing on it, the board pages as dots, the canvas with its tools and a pinned prompt, and keys to add a page, save it or hand it out."
+props = [
+  "prompt: SharedString # The prompt pinned to the board.",
+  "editors: Vec<SharedString> # Who is drawing.",
+  "pages: u32 # How many board pages there are.",
+  "variant: TeachingWhiteboardVariant # Dotted or ruled board.",
+]
+variants = ["Dots # A dotted board.", "Ruled # A ruled board."]
+events = ["Page(u32) page # Another page was opened.", "Action(u32) key # Add page (0), save (1) or hand out (2) was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let page = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    avatar_group().names(props.editors).label(copy::TW_EDITORS).max(4).overflow(copy::TW_OVERFLOW).more(copy::TW_MORE).variant(AvatarGroupVariant::Stack).size(Size::Small)
+    page_dots().total(props.pages).value(Prop::bind(move || page.get())).label(copy::TW_PAGES).item_label(copy::TW_PAGE).variant(PageDotsVariant::Dots)
+      .on_change(move |i: &u32| { page.set(*i); cx.emit(TeachingWhiteboardEvent::Page(*i)) })
+  whiteboard_canvas().label(copy::TW_LABEL).tools(split(copy::TW_TOOLS)).names(split(copy::TW_TOOL_NAMES)).labels(split(copy::TW_WORDS)).note(props.prompt)
+    .variant(Prop::bind(move || match props.variant.get() { TeachingWhiteboardVariant::Dots => WhiteboardCanvasVariant::Dots, TeachingWhiteboardVariant::Ruled => WhiteboardCanvasVariant::Ruled }))
+  button_group().label(copy::TW_ACTIONS).items(split(copy::TW_KEYS)).size(Size::Small).on_press(move |i: &u32| cx.emit(TeachingWhiteboardEvent::Action(*i)))
+'''
+probe = 'teaching_whiteboard().prompt("Factor x² − 9").editors(vec!["Ms Lund".into()]).pages(3).on_action(move |i: &u32| said.set(format!("key {i}").into()))'
+checks = ["press text:@^TW_KEYS#1", "shows text:said:key 1"]
+demo = '''
+<TeachingWhiteboard prompt={sample.board_prompt} editors={sample.board_editors} pages={3} />
+<TeachingWhiteboard prompt={sample.board_prompt} editors={sample.board_editors} pages={2} variant="ruled" />
+'''
+
+[[component]]
+number = "0952"
+name = "RaiseHand"
+doc = "hands up, in the order raised: the count on a lamp, each student with how long they have waited, a key to call on the next one, and a key to lower them all."
+props = [
+  "names: Vec<SharedString> # Who has a hand up, first raised first.",
+  "waits: Vec<SharedString> # How long each has waited.",
+  "variant: RaiseHandVariant # Rows or numbered.",
+]
+variants = ["Rows # Rows.", "Index # Numbered."]
+events = ["Call(u32) student # A student was called on.", "Clear # All hands were lowered."]
+body = '''
+let queue = signal(Vec::<(SharedString, SharedString)>::new());
+effect(move || queue.set(props.names.with(|n| props.waits.with(|w| n.iter().cloned().zip(w.iter().cloned().chain(std::iter::repeat(SharedString::default()))).collect()))));
+let call = move |i: u32| { cx.emit(RaiseHandEvent::Call(i)); queue.update(|q| { if (i as usize) < q.len() { q.remove(i as usize); } }) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    indicator().label(copy::RH_COUNT).count(Prop::bind(move || queue.with(|q| q.len() as u32))).max(99).announce(copy::RH_ANNOUNCE).variant(IndicatorVariant::Count)
+    button().label(copy::RH_NEXT).variant(ButtonVariant::Primary).size(Size::Small).disabled(Prop::bind(move || queue.with(|q| q.is_empty()))).on_press(move || call(0))
+    button().label(copy::RH_CLEAR).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || { queue.set(Vec::new()); cx.emit(RaiseHandEvent::Clear) })
+  list().label(copy::RH_LABEL).empty(copy::RH_EMPTY)
+    .items(Prop::bind(move || queue.with(|q| q.iter().map(|x| x.0.clone()).collect::<Vec<_>>())))
+    .descriptions(Prop::bind(move || queue.with(|q| q.iter().map(|x| x.1.clone()).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { RaiseHandVariant::Rows => ListVariant::Rows, RaiseHandVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| call(*i))
+'''
+probe = 'raise_hand().names(vec!["Omar".into(), "Lina".into()]).waits(vec!["2 min".into(), "1 min".into()]).on_call(move |i: &u32| said.set(format!("call {i}").into()))'
+checks = ["press text:@^RH_NEXT", "shows text:said:call 0", "hides text:OMAR", "shows text:LINA"]
+demo = '''
+<RaiseHand names={sample.hands} waits={sample.hand_waits} />
+<RaiseHand names={sample.hands} waits={sample.hand_waits} variant="index" />
+'''
+
+[[component]]
+number = "0953"
+name = "LivePoll"
+doc = "a question put to the class: the choices to vote on, a vote key, then the running tally as bars with the turnout; the vote can be changed until the poll closes."
+props = [
+  "question: SharedString # The question.",
+  "options: Vec<SharedString> # The choices.",
+  "votes: Vec<f64> # Votes for each choice so far.",
+  "done: bool # The poll is over: no more voting.",
+  "variant: LivePollVariant # Choice list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Vote(u32) choice # A vote was cast."]
+body = '''
+let choice = signal(None::<u32>);
+let mine = signal(None::<u32>);
+let tally = move || props.votes.with(|v| { let mut t = v.clone(); if let Some(i) = mine.get() { if let Some(x) = t.get_mut(i as usize) { *x += 1.0 } } t });
+let turnout = move || SharedString::from(copy::LV_TURNOUT.replace("{n}", &(tally().iter().sum::<f64>() as u64).to_string()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.question).variant(HeadingVariant::Title)
+  radio_group().label(copy::LV_CHOICES).items(props.options).value(Prop::bind(move || choice.get().unwrap_or(u32::MAX))).disabled(props.done)
+    .variant(Prop::bind(move || match props.variant.get() { LivePollVariant::List => RadioGroupVariant::List, LivePollVariant::Card => RadioGroupVariant::Card }))
+    .on_change(move |i: &u32| choice.set(Some(*i)))
+  button().label(Prop::bind(move || SharedString::from(if mine.get().is_some() { copy::LV_CHANGE } else { copy::LV_VOTE })))
+    .variant(ButtonVariant::Primary).disabled(Prop::bind(move || props.done.get() || choice.get().is_none() || choice.get() == mine.get()))
+    .on_press(move || { if let Some(i) = choice.get() { mine.set(Some(i)); cx.emit(LivePollEvent::Vote(i)) } })
+  bar_chart().label(copy::LV_RESULTS).series(vec![SharedString::from(copy::LV_SERIES)]).categories(props.options).values(Prop::bind(move || vec![tally()])).unit(copy::LV_UNIT).variant(BarChartVariant::Grouped)
+  caption().text(Prop::bind(turnout)).index(copy::LV_LIVE).variant(CaptionVariant::Note)
+'''
+probe = 'live_poll().question("Best first step?").options(vec!["Graph it".into(), "Factor".into()]).votes(vec![3.0, 5.0]).on_vote(move |i: &u32| said.set(format!("vote {i}").into()))'
+checks = ["press text:FACTOR", "press text:@^LV_VOTE", "shows text:said:vote 1"]
+demo = '''
+<LivePoll question={sample.poll_question} options={sample.poll_options} votes={sample.poll_votes} />
+<LivePoll question={sample.poll_question} options={sample.poll_options} votes={sample.poll_votes} done={true} variant="card" />
+'''
+
+[[component]]
+number = "0954"
+name = "QuizBuzzer"
+doc = "first to answer: the question, one big buzzer key, the place the learner buzzed in on a digit window, and who buzzed in and when, in order."
+props = [
+  "question: SharedString # The question being raced.",
+  "names: Vec<SharedString> # Who has buzzed, first first.",
+  "times: Vec<SharedString> # How long after the question each buzzed.",
+  "variant: QuizBuzzerVariant # Lit or liquid-crystal digits.",
+]
+variants = ["Led # Lit digits.", "Lcd # Liquid-crystal digits."]
+events = ["Buzz # The learner buzzed in."]
+body = '''
+let place = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  blockquote().text(props.question).cite(copy::QB_ROUND).variant(BlockquoteVariant::Rail)
+  stack().variant(StackVariant::Row)
+    button().label(copy::QB_BUZZ).variant(ButtonVariant::Primary).size(Size::Large).disabled(Prop::bind(move || place.get() > 0))
+      .on_press(move || { place.set(props.names.with(|n| n.len() as u32) + 1); cx.emit(QuizBuzzerEvent::Buzz) })
+    segment_display().label(copy::QB_PLACE).value(Prop::bind(move || SharedString::from(if place.get() == 0 { "--".to_string() } else { place.get().to_string() }))).places(2)
+      .variant(Prop::bind(move || match props.variant.get() { QuizBuzzerVariant::Led => SegmentDisplayVariant::Led, QuizBuzzerVariant::Lcd => SegmentDisplayVariant::Lcd }))
+  description_list().title(copy::QB_ORDER).terms(props.names).details(props.times).variant(DescriptionListVariant::Rows)
+'''
+probe = 'quiz_buzzer().question("Capital of Peru?").names(vec!["Lina".into()]).times(vec!["1.2 s".into()]).on_buzz(move || said.set("buzz".into()))'
+checks = ["press text:@^QB_BUZZ", "shows text:said:buzz"]
+demo = '''
+<QuizBuzzer question={sample.buzz_question} names={sample.buzz_names} times={sample.buzz_times} />
+<QuizBuzzer question={sample.buzz_question} names={sample.buzz_names} times={sample.buzz_times} variant="lcd" />
+'''
+
+[[component]]
+number = "0955"
+name = "BreakoutRooms"
+doc = "splitting the class into rooms: each room a column with its students as cards that can be moved between rooms, the time the rooms run for, and keys to shuffle and open them."
+props = [
+  "rooms: Vec<SharedString> # The room names.",
+  "students: Vec<SharedString> # The students.",
+  "lanes: Vec<u32> # Each student's room.",
+  "minutes: f64 # How long the rooms run.",
+  "variant: BreakoutRoomsVariant # Board or lanes.",
+]
+variants = ["Board # A board.", "Lanes # Lanes."]
+events = ["Move(u32, u32) student, room # A student was moved.", "Shuffle # Shuffling was asked for.", "Open(f64) minutes # The rooms were opened."]
+body = '''
+let minutes = signal(10.0f64);
+effect(move || minutes.set(props.minutes.get()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kanban().label(copy::BR_LABEL).columns(props.rooms).cards(props.students).lanes(props.lanes).add("").shift(copy::BR_SHIFT).empty(copy::BR_EMPTY)
+    .variant(Prop::bind(move || match props.variant.get() { BreakoutRoomsVariant::Board => KanbanVariant::Board, BreakoutRoomsVariant::Lanes => KanbanVariant::Lanes }))
+    .on_move(move |e: &KanbanEvent| { if let KanbanEvent::Move(s, r) = e { cx.emit(BreakoutRoomsEvent::Move(*s, *r)) } })
+  stack().variant(StackVariant::Row)
+    number_field().label(copy::BR_MINUTES).value(Prop::bind(move || minutes.get())).range(NumberRange::new(1.0, 60.0, 1.0)).units(vec![SharedString::from(copy::BR_UNIT)]).variant(NumberFieldVariant::Stepper).size(Size::Small)
+      .on_change(move |v: &f64| minutes.set(*v))
+    button().label(copy::BR_SHUFFLE).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(BreakoutRoomsEvent::Shuffle))
+    button().label(copy::BR_OPEN).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(BreakoutRoomsEvent::Open(minutes.get())))
+'''
+probe = 'breakout_rooms().rooms(vec!["Room A".into(), "Room B".into()]).students(vec!["Omar".into(), "Lina".into()]).lanes(vec![0, 1]).minutes(15.0).on_open(move |m: &f64| said.set(format!("open {m}").into()))'
+checks = ["press text:@^BR_OPEN", "shows text:said:open 15"]
+demo = '''
+<BreakoutRooms rooms={sample.rooms} students={sample.room_students} lanes={sample.room_lanes} minutes={12} />
+<BreakoutRooms rooms={sample.rooms} students={sample.room_students} lanes={sample.room_lanes} minutes={20} variant="lanes" />
+'''
+
+[[component]]
+number = "0956"
+name = "AttendanceRoll"
+doc = "taking the register: the date, present, absent and total counts, every student with their number to tick, keys to mark all present, and a key that submits the roll."
+props = [
+  "date: SharedString # The session date.",
+  "names: Vec<SharedString> # The students.",
+  "numbers: Vec<SharedString> # Each student's number.",
+  "present: Vec<SharedString> # Who is marked present.",
+  "variant: AttendanceRollVariant # List or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Submit(Vec<String>) present # The roll was submitted with these present."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let here = signal(Vec::<String>::new());
+effect(move || here.set(props.present.with(|p| p.iter().map(|s| s.to_string()).collect())));
+let counts = move || { let n = props.names.with(|n| n.len()); let h = here.with(|h| h.len()); vec![h.to_string().into(), (n.saturating_sub(h)).to_string().into(), n.to_string().into()] };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.date).index(copy::AR_INDEX).variant(HeadingVariant::Section)
+  kpi_strip().label(copy::AR_TOTALS).items(split(copy::AR_COUNTS)).values(Prop::bind(counts)).variant(KpiStripVariant::Strip)
+  checkbox_group().label(copy::AR_LABEL).items(props.names).hints(props.numbers).value(Prop::bind(move || here.with(|h| h.iter().map(|s| SharedString::from(s.clone())).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { AttendanceRollVariant::List => CheckboxGroupVariant::List, AttendanceRollVariant::Card => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| here.set(v.clone()))
+  stack().variant(StackVariant::Row)
+    button().label(copy::AR_ALL).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || here.set(props.names.with(|n| n.iter().map(|s| s.to_string()).collect())))
+    button().label(copy::AR_SUBMIT).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(AttendanceRollEvent::Submit(here.get())))
+'''
+probe = 'attendance_roll().date("Mon 12 Jan").names(vec!["Omar".into(), "Lina".into()]).numbers(vec!["01".into(), "02".into()]).on_submit(move |v: &Vec<String>| said.set(format!("submit {}", v.len()).into()))'
+checks = ["press text:@^AR_ALL", "press text:@^AR_SUBMIT", "shows text:said:submit 2"]
+demo = '''
+<AttendanceRoll date={sample.roll_date} names={sample.roll_names} numbers={sample.roll_numbers} present={sample.roll_present} />
+<AttendanceRoll date={sample.roll_date} names={sample.roll_names} numbers={sample.roll_numbers} present={sample.roll_present} variant="card" />
+'''
+
+[[component]]
+number = "0957"
+name = "SeatingChart"
+doc = "the room from above: the front marked, every desk in rows with the student sitting there or empty, the chosen desk lit, and a key to clear it."
+props = [
+  "seats: Vec<SharedString> # Who sits at each desk, row by row; empty for a free desk.",
+  "columns: u16 # Desks per row.",
+  "variant: SeatingChartVariant # Outline or ink desks.",
+]
+variants = ["Outline # Outlined desks.", "Ink # Ink desks."]
+events = ["Select(u32) desk # A desk was chosen.", "Clear(u32) desk # A desk was cleared."]
+body = '''
+let picked = signal(None::<u32>);
+let desks = dynamic(move || {
+    let at = picked.get();
+    let ink = props.variant.get() == SeatingChartVariant::Ink;
+    stack().variant(StackVariant::Grid).columns(props.columns)
+        .children(props.seats.get().into_iter().enumerate().map(move |(i, s)| {
+            let name = if s.is_empty() { SharedString::from(copy::SE_FREE) } else { s };
+            button().label(name).size(Size::Small)
+                .variant(if at == Some(i as u32) { ButtonVariant::Primary } else if ink { ButtonVariant::Accent } else { ButtonVariant::Outline })
+                .on_press(move || { picked.set(Some(i as u32)); cx.emit(SeatingChartEvent::Select(i as u32)) })
+        }))
+        .into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  divider().label(copy::SE_FRONT).variant(DividerVariant::Heavy)
+  desks
+  button().label(copy::SE_CLEAR).variant(ButtonVariant::Outline).size(Size::Small).disabled(Prop::bind(move || picked.get().is_none()))
+    .on_press(move || { if let Some(i) = picked.get() { cx.emit(SeatingChartEvent::Clear(i)) } })
+'''
+probe = 'seating_chart().seats(vec!["Omar".into(), "".into()]).columns(2).on_select(move |i: &u32| said.set(format!("desk {i}").into()))'
+checks = ["press text:OMAR", "shows text:said:desk 0"]
+demo = '''
+<SeatingChart seats={sample.seats} columns={4} />
+<SeatingChart seats={sample.seats} columns={4} variant="ink" />
+'''
+
+[[component]]
+number = "0958"
+name = "ClassChat"
+doc = "the class's chat: a switch between everyone and the teacher only, the messages with their times, who is typing, and a box to write and send."
+props = [
+  "authors: Vec<SharedString> # Each message's author.",
+  "messages: Vec<SharedString> # The messages, oldest first.",
+  "times: Vec<SharedString> # Each message's time.",
+  "me: SharedString # The learner's own name.",
+  "typing: Vec<SharedString> # Who is writing.",
+  "variant: ClassChatVariant # Bubbles or log.",
+]
+variants = ["Bubbles # Bubbles.", "Log # A log."]
+events = ["Channel(u32) channel # Everyone (0) or teacher only (1) was chosen.", "Send(String) text # A message was sent."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let channel = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::CH_CHANNEL).items(split(copy::CH_CHANNELS)).value(Prop::bind(move || channel.get())).size(Size::Small)
+    .on_change(move |i: &u32| { channel.set(*i); cx.emit(ClassChatEvent::Channel(*i)) })
+  chat_thread().label(copy::CH_LABEL).authors(props.authors).messages(props.messages).times(props.times).me(props.me).labels(split(copy::CH_THREAD)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ClassChatVariant::Bubbles => ChatThreadVariant::Bubbles, ClassChatVariant::Log => ChatThreadVariant::Log }))
+  typing_indicator().names(props.typing).labels(split(copy::CH_TYPING)).variant(TypingIndicatorVariant::Dots).size(Size::Small)
+  composer().label(Prop::bind(move || SharedString::from(if channel.get() == 0 { copy::CH_TO_ALL } else { copy::CH_TO_TEACHER }))).placeholder(copy::CH_PLACEHOLDER).max(500).labels(split(copy::CH_COMPOSER)).variant(ComposerVariant::Bar)
+    .on_send(move |t: &String| cx.emit(ClassChatEvent::Send(t.clone())))
+'''
+probe = 'class_chat().authors(vec!["Ms Lund".into()]).messages(vec!["Open page 42.".into()]).times(vec!["09:02".into()]).me("Omar").on_channel(move |i: &u32| said.set(format!("channel {i}").into()))'
+checks = ["shows text:Open page 42.", "press text:@^CH_CHANNELS#1", "shows text:said:channel 1"]
+demo = '''
+<ClassChat authors={sample.chat_authors} messages={sample.chat_messages} times={sample.chat_times} me={sample.chat_me} typing={sample.chat_typing} />
+<ClassChat authors={sample.chat_authors} messages={sample.chat_messages} times={sample.chat_times} me={sample.chat_me} typing={[]} variant="log" />
+'''
+
+[[component]]
+number = "0959"
+name = "ScreenShareStage"
+doc = "what the presenter is sharing: the shared screen live, who is presenting, how many are watching, and keys to ask for control or stop the share."
+props = [
+  "src: SharedString # The shared screen's stream.",
+  "title: SharedString # What is shared.",
+  "presenter: SharedString # Who is presenting.",
+  "viewers: Vec<SharedString> # Who is watching.",
+  "live: bool # This side is sharing its screen.",
+  "variant: ScreenShareStageVariant # Monitor or bare frame.",
+]
+variants = ["Monitor # A monitor frame.", "Bare # Bare."]
+events = ["Request # Control was asked for.", "Stop # Sharing was stopped."]
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    avatar().name(props.presenter).variant(AvatarVariant::Square).size(Size::Small)
+    text().text(Prop::bind(move || SharedString::from(copy::SS_PRESENTING.replace("{name}", &props.presenter.get())))).variant(TextVariant::Body)
+    avatar_group().names(props.viewers).label(copy::SS_VIEWERS).max(5).overflow(copy::SS_OVERFLOW).more(copy::SS_MORE).variant(AvatarGroupVariant::Row).size(Size::Small)
+  video_frame().src(props.src).title(props.title).timecode(copy::SS_TIMECODE).live(copy::SS_LIVE).paused(copy::SS_PAUSED).play(copy::SS_PLAY).pause(copy::SS_PAUSE)
+    .variant(Prop::bind(move || match props.variant.get() { ScreenShareStageVariant::Monitor => VideoFrameVariant::Monitor, ScreenShareStageVariant::Bare => VideoFrameVariant::Bare }))
+  button().label(Prop::bind(move || SharedString::from(if props.live.get() { copy::SS_STOP } else { copy::SS_REQUEST })))
+    .variant(Prop::bind(move || if props.live.get() { ButtonVariant::Accent } else { ButtonVariant::Outline }))
+    .on_press(move || cx.emit(if props.live.get() { ScreenShareStageEvent::Stop } else { ScreenShareStageEvent::Request }))
+'''
+probe = 'screen_share_stage().title("Slides").presenter("Ms Lund").on_request(move || said.set("request".into()))'
+checks = ["press text:@^SS_REQUEST", "shows text:said:request"]
+demo = '''
+<ScreenShareStage src={sample.stream} title={sample.share_title} presenter={sample.class_names[0]} viewers={sample.class_names} />
+<ScreenShareStage src={sample.stream} title={sample.share_title} presenter={sample.class_names[0]} viewers={sample.class_names} live={true} variant="bare" />
+'''
+
+[[component]]
+number = "0960"
+name = "ReactionsBar"
+doc = "quick feedback during a lesson: emoji reactions with their counts, the learner's own lit, and a pace switch to tell the teacher it is too slow, right or too fast."
+props = [
+  "counts: Vec<u32> # How many sent each reaction.",
+  "mine: Vec<u32> # The reactions this learner sent.",
+  "pace: u32 # The pace picked: too slow, right, too fast.",
+  "variant: ReactionsBarVariant # Pills or a strip.",
+]
+variants = ["Pills # Pills.", "Strip # A strip."]
+events = ["React(u32, bool) reaction, on # A reaction was sent or taken back.", "Pace(u32) pace # The pace was set."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let pace = signal(1u32);
+effect(move || pace.set(props.pace.get()));
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  reaction_bar().label(copy::RB_LABEL).emojis(split(copy::RB_EMOJIS)).counts(props.counts).mine(props.mine).labels(split(copy::RB_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ReactionsBarVariant::Pills => ReactionBarVariant::Pills, ReactionsBarVariant::Strip => ReactionBarVariant::Strip }))
+    .on_toggle(move |e: &ReactionBarEvent| { if let ReactionBarEvent::Toggle(i, on) = e { cx.emit(ReactionsBarEvent::React(*i, *on)) } })
+  segmented_control().label(copy::RB_PACE).items(split(copy::RB_PACES)).value(Prop::bind(move || pace.get())).size(Size::Small)
+    .on_change(move |i: &u32| { pace.set(*i); cx.emit(ReactionsBarEvent::Pace(*i)) })
+'''
+probe = 'reactions_bar().counts(vec![4, 1, 0, 2]).on_pace(move |i: &u32| said.set(format!("pace {i}").into()))'
+checks = ["press text:@^RB_PACES#2", "shows text:said:pace 2"]
+demo = '''
+<ReactionsBar counts={sample.reaction_counts} mine={[0]} pace={1} />
+<ReactionsBar counts={sample.reaction_counts} mine={[]} pace={2} variant="strip" />
+'''
+
+[[component]]
+number = "0961"
+name = "ClassTimer"
+doc = "a timer for an activity: what it is for, the time left in large keycaps, keys for common lengths that start it, and a key to stop it early."
+props = [
+  "activity: SharedString # What the time is for.",
+  "ends: f64 # When it runs out, in milliseconds since the Unix epoch; 0 for not running.",
+  "variant: ClassTimerVariant # Keycaps or one line.",
+]
+variants = ["Segments # Keycaps.", "Inline # One line."]
+events = ["Start(u32) minutes # The timer was started.", "Stop # The timer was stopped."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let ends = signal(0.0f64);
+effect(move || ends.set(props.ends.get()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.activity).variant(HeadingVariant::Section)
+  countdown().label(copy::TM_LEFT).target(Prop::bind(move || ends.get())).units(split(copy::TM_UNITS)).done(copy::TM_DONE)
+    .variant(Prop::bind(move || match props.variant.get() { ClassTimerVariant::Segments => CountdownVariant::Segments, ClassTimerVariant::Inline => CountdownVariant::Inline }))
+  stack().variant(StackVariant::Row)
+    button_group().label(copy::TM_PRESETS).items(split(copy::TM_LENGTHS)).size(Size::Small)
+      .on_press(move |i: &u32| { let m = [1u32, 3, 5, 10][(*i as usize).min(3)]; ends.set(nsh_core::time::unix_ms() + m as f64 * 60_000.0); cx.emit(ClassTimerEvent::Start(m)) })
+    button().label(copy::TM_STOP).variant(ButtonVariant::Outline).size(Size::Small).disabled(Prop::bind(move || ends.get() == 0.0))
+      .on_press(move || { ends.set(0.0); cx.emit(ClassTimerEvent::Stop) })
+'''
+probe = 'class_timer().activity("Pair work").on_start(move |m: &u32| said.set(format!("start {m}").into()))'
+checks = ["press text:@^TM_LENGTHS#2", "shows text:said:start 5"]
+demo = '''
+<ClassTimer activity={sample.timer_activities[0]} ends={Date.now() + 300000} />
+<ClassTimer activity={sample.timer_activities[1]} ends={0} variant="inline" />
+'''
+
+[[component]]
+number = "0962"
+name = "RandomPicker"
+doc = "picking a student at random: the class on a wheel, a key that spins it, the name it lands on large, and a switch that leaves out anyone already picked."
+props = [
+  "names: Vec<SharedString> # The class.",
+  "variant: RandomPickerVariant # A drum or flat wheel.",
+]
+variants = ["Drum # A drum.", "Flat # Flat."]
+events = ["Pick(u32) student # A student was picked."]
+body = '''
+let at = signal(0u32);
+let done = signal(Vec::<u32>::new());
+let skip = signal(true);
+let spin = move || {
+    let n = props.names.with(|n| n.len() as u32);
+    let left: Vec<u32> = (0..n).filter(|i| !skip.get() || !done.with(|d| d.contains(i))).collect();
+    if left.is_empty() { return; }
+    let seed = nsh_core::time::unix_ms() as u64;
+    let i = left[(seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407) >> 33) as usize % left.len()];
+    at.set(i);
+    done.update(|d| d.push(i));
+    cx.emit(RandomPickerEvent::Pick(i));
+};
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  picker_wheel().label(copy::RP_WHEEL).names(vec![SharedString::from(copy::RP_CLASS)]).columns(Prop::bind(move || vec![props.names.get()])).values(Prop::bind(move || vec![at.get()]))
+    .variant(Prop::bind(move || match props.variant.get() { RandomPickerVariant::Drum => PickerWheelVariant::Drum, RandomPickerVariant::Flat => PickerWheelVariant::Flat }))
+    .on_change(move |e: &PickerWheelEvent| { let PickerWheelEvent::Change(_, i) = e; at.set(*i) })
+  heading().text(Prop::bind(move || props.names.with(|n| n.get(at.get() as usize).cloned().unwrap_or_default()))).index(copy::RP_PICKED).variant(HeadingVariant::Display)
+  stack().variant(StackVariant::Row)
+    button().label(copy::RP_SPIN).variant(ButtonVariant::Primary).on_press(move || spin())
+    switch().label(copy::RP_SKIP).on(copy::RP_ON).off(copy::RP_OFF).checked(Prop::bind(move || skip.get())).size(Size::Small).on_change(move |v: &bool| skip.set(*v))
+'''
+probe = 'random_picker().names(vec!["Omar".into(), "Lina".into()]).on_pick(move |_: &u32| said.set("picked".into()))'
+checks = ["press text:@^RP_SPIN", "shows text:said:picked"]
+demo = '''
+<RandomPicker names={sample.class_names} />
+<RandomPicker names={sample.class_names} variant="flat" />
+'''
+
+[[component]]
+number = "0963"
+name = "WordCloud"
+doc = "the words a class answers with: the prompt, each word as a tile sized by how many gave it, and a field to add one's own word."
+props = [
+  "prompt: SharedString # The prompt.",
+  "words: Vec<SharedString> # The words given.",
+  "counts: Vec<f64> # How many gave each.",
+  "variant: WordCloudVariant # Filled or outlined tiles.",
+]
+variants = ["Tiles # Filled tiles.", "Outline # Outlined tiles."]
+events = ["Submit(String) word # A word was sent."]
+body = '''
+let word = signal(String::new());
+let sent = signal(false);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.prompt).variant(HeadingVariant::Title)
+  treemap().label(copy::WC_LABEL).items(props.words).values(props.counts).unit(copy::WC_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { WordCloudVariant::Tiles => TreemapVariant::Tiles, WordCloudVariant::Outline => TreemapVariant::Outline }))
+  stack().variant(StackVariant::Row)
+    text_field().label(copy::WC_FIELD).placeholder(copy::WC_HINT).hint(Prop::bind(move || SharedString::from(if sent.get() { copy::WC_SENT } else { "" }))).size(Size::Small)
+      .on_change(move |v: &String| { word.set(v.clone()); sent.set(false) })
+    button().label(copy::WC_SEND).variant(ButtonVariant::Primary).size(Size::Small).disabled(Prop::bind(move || word.with(|w| w.trim().is_empty()) || sent.get()))
+      .on_press(move || { cx.emit(WordCloudEvent::Submit(word.with(|w| w.trim().to_string()))); sent.set(true) })
+'''
+probe = 'word_cloud().prompt("One word for photosynthesis").words(vec!["light".into(), "sugar".into()]).counts(vec![9.0, 4.0])'
+checks = ["shows text:One word for photosynthesis"]
+demo = '''
+<WordCloud prompt={sample.cloud_prompt} words={sample.cloud_words} counts={sample.cloud_counts} />
+<WordCloud prompt={sample.cloud_prompt} words={sample.cloud_words} counts={sample.cloud_counts} variant="outline" />
+'''
+
+[[component]]
+number = "0964"
+name = "DiscussionBoard"
+doc = "a course forum thread: the topic, a sort by newest or most replied, the posts with their authors and times, a key that shows new ones, and a box to post a reply."
+props = [
+  "topic: SharedString # The topic.",
+  "authors: Vec<SharedString> # Each post's author.",
+  "posts: Vec<SharedString> # The posts, newest first.",
+  "times: Vec<SharedString> # Each post's time.",
+  "unread: u32 # New posts waiting.",
+  "variant: DiscussionBoardVariant # Stream or cards.",
+]
+variants = ["Stream # A stream.", "Cards # Cards."]
+events = ["Sort(u32) order # Another order was chosen.", "Post(String) text # A reply was posted.", "More # Older posts were asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let order = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(props.topic).variant(HeadingVariant::Section)
+    segmented_control().label(copy::DB_SORT).items(split(copy::DB_ORDERS)).value(Prop::bind(move || order.get())).size(Size::Small)
+      .on_change(move |i: &u32| { order.set(*i); cx.emit(DiscussionBoardEvent::Sort(*i)) })
+  feed().label(copy::DB_LABEL).authors(props.authors).posts(props.posts).times(props.times).more(copy::DB_MORE).fresh(copy::DB_FRESH).unread(props.unread)
+    .variant(Prop::bind(move || match props.variant.get() { DiscussionBoardVariant::Stream => FeedVariant::Stream, DiscussionBoardVariant::Cards => FeedVariant::Cards }))
+    .on_more(move || cx.emit(DiscussionBoardEvent::More))
+  composer().label(copy::DB_REPLY).placeholder(copy::DB_PLACEHOLDER).max(2000).labels(split(copy::DB_COMPOSER)).variant(ComposerVariant::Card)
+    .on_send(move |t: &String| cx.emit(DiscussionBoardEvent::Post(t.clone())))
+'''
+probe = 'discussion_board().topic("Is Pluto a planet?").authors(vec!["Lina".into()]).posts(vec!["No, a dwarf planet.".into()]).times(vec!["2 h".into()]).on_sort(move |i: &u32| said.set(format!("sort {i}").into()))'
+checks = ["shows text:No, a dwarf planet.", "press text:@^DB_ORDERS#1", "shows text:said:sort 1"]
+demo = '''
+<DiscussionBoard topic={sample.forum_topic} authors={sample.forum_authors} posts={sample.forum_posts} times={sample.forum_times} unread={2} />
+<DiscussionBoard topic={sample.forum_topic} authors={sample.forum_authors} posts={sample.forum_posts} times={sample.forum_times} unread={0} variant="cards" />
+'''
+
+[[component]]
+number = "0965"
+name = "PeerReview"
+doc = "reviewing a classmate's work: the piece and its author, a score for each criterion on a row of steps, a comment box, and a key that sends the review once every criterion is scored."
+props = [
+  "title: SharedString # The work under review.",
+  "author: SharedString # Who made it; hidden for blind reviews.",
+  "criteria: Vec<SharedString> # What it is scored on.",
+  "variant: PeerReviewVariant # Pads or bars.",
+]
+variants = ["Pads # Pads.", "Bars # Bars."]
+events = ["Submit(Vec<u32>, String) scores, comment # The review was sent."]
+body = '''
+let scores = signal(Vec::<u32>::new());
+let note = signal(String::new());
+effect(move || scores.set(vec![0; props.criteria.with(|c| c.len())]));
+let rows = dynamic(move || {
+    let look = match props.variant.get() { PeerReviewVariant::Pads => RatingVariant::Pads, PeerReviewVariant::Bars => RatingVariant::Bars };
+    stack().variant(StackVariant::Column)
+        .children(props.criteria.get().into_iter().enumerate().map(move |(i, c)| rating().label(c).total(5).step(copy::PR_STEP).format(copy::PR_FORMAT).variant(look).size(Size::Small)
+            .on_change(move |v: &u32| scores.update(|s| { if let Some(x) = s.get_mut(i) { *x = *v } }))))
+        .into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.title).index(Prop::bind(move || SharedString::from(if props.author.with(|a| a.is_empty()) { copy::PR_BLIND.to_string() } else { copy::PR_BY.replace("{name}", &props.author.get()) }))).variant(HeadingVariant::Section)
+  rows
+  text_area().label(copy::PR_COMMENT).placeholder(copy::PR_HINT).max(1000).variant(TextAreaVariant::Grow).on_change(move |v: &String| note.set(v.clone()))
+  button().label(copy::PR_SEND).variant(ButtonVariant::Primary).disabled(Prop::bind(move || scores.with(|s| s.iter().any(|x| *x == 0))))
+    .on_press(move || cx.emit(PeerReviewEvent::Submit(scores.get(), note.get())))
+'''
+probe = 'peer_review().title("Lab report 3").criteria(vec!["Clarity".into()]).on_submit(move |e: &PeerReviewEvent| { if let PeerReviewEvent::Submit(s, _) = e { said.set(format!("scores {s:?}").into()) } })'
+checks = ["press label:4 of 5", "press text:@^PR_SEND", "shows text:said:scores [4]"]
+demo = '''
+<PeerReview title={sample.review_title} author={sample.review_author} criteria={sample.review_criteria} />
+<PeerReview title={sample.review_title} author="" criteria={sample.review_criteria} variant="bars" />
+'''
+
+[[component]]
+number = "0966"
+name = "GroupProjectBoard"
+doc = "a group's project tasks: the team, how much is done, and the tasks in to do, doing and done columns that move as work goes on, with a key under each column to add one."
+props = [
+  "project: SharedString # The project.",
+  "members: Vec<SharedString> # The team.",
+  "tasks: Vec<SharedString> # The tasks.",
+  "lanes: Vec<u32> # Each task's column: to do, doing, done.",
+  "variant: GroupProjectBoardVariant # Board or lanes.",
+]
+variants = ["Board # A board.", "Lanes # Lanes."]
+events = ["Move(u32, u32) task, column # A task was moved.", "Add(u32) column # A new task was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let lanes = signal(Vec::<u32>::new());
+effect(move || lanes.set(props.lanes.get()));
+let share = move || lanes.with(|l| if l.is_empty() { 0.0 } else { l.iter().filter(|x| **x == 2).count() as f64 / l.len() as f64 * 100.0 });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(props.project).variant(HeadingVariant::Section)
+    avatar_group().names(props.members).label(copy::GP_TEAM).max(5).overflow(copy::GP_OVERFLOW).more(copy::GP_MORE).variant(AvatarGroupVariant::Stack).size(Size::Small)
+  progress_bar().label(copy::GP_DONE).value(Prop::bind(share)).format(copy::GP_FORMAT).variant(ProgressBarVariant::Cells)
+  kanban().label(copy::GP_LABEL).columns(split(copy::GP_COLUMNS)).cards(props.tasks).lanes(props.lanes).add(copy::GP_ADD).shift(copy::GP_SHIFT).empty(copy::GP_EMPTY)
+    .variant(Prop::bind(move || match props.variant.get() { GroupProjectBoardVariant::Board => KanbanVariant::Board, GroupProjectBoardVariant::Lanes => KanbanVariant::Lanes }))
+    .on_move(move |e: &KanbanEvent| { if let KanbanEvent::Move(t, c) = e { lanes.update(|l| { if let Some(x) = l.get_mut(*t as usize) { *x = *c } }); cx.emit(GroupProjectBoardEvent::Move(*t, *c)) } })
+    .on_add(move |c: &u32| cx.emit(GroupProjectBoardEvent::Add(*c)))
+'''
+probe = 'group_project_board().project("River study").members(vec!["Omar".into()]).tasks(vec!["Collect samples".into(), "Write intro".into()]).lanes(vec![2, 0])'
+checks = ["shows text:COLLECT SAMPLES", "shows text:WRITE INTRO"]
+demo = '''
+<GroupProjectBoard project={sample.project} members={sample.project_members} tasks={sample.project_tasks} lanes={sample.project_lanes} />
+<GroupProjectBoard project={sample.project} members={sample.project_members} tasks={sample.project_tasks} lanes={sample.project_lanes} variant="lanes" />
+'''
+
+[[component]]
+number = "0967"
+name = "StudentSpotlight"
+doc = "one student's good work shown to the class: the student with their figures, the piece of work, a line from it quoted, and the class's reactions."
+props = [
+  "name: SharedString # The student.",
+  "note: SharedString # Why they are in the spotlight.",
+  "values: Vec<SharedString> # Their streak, points and badges.",
+  "work: SharedString # A picture of the work.",
+  "quote: SharedString # A line from the work.",
+  "counts: Vec<u32> # How many sent each reaction.",
+  "variant: StudentSpotlightVariant # Card or hover card.",
+]
+variants = ["Card # A card.", "Hover # A hover card."]
+events = ["React(u32, bool) reaction, on # A reaction was sent or taken back.", "Message # Messaging the student was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  user_card().name(props.name).bio(props.note).stats(split(copy::SP_STATS)).values(props.values).labels(split(copy::SP_WORDS)).presence(0)
+    .variant(Prop::bind(move || match props.variant.get() { StudentSpotlightVariant::Card => UserCardVariant::Card, StudentSpotlightVariant::Hover => UserCardVariant::Hover }))
+    .on_message(move || cx.emit(StudentSpotlightEvent::Message))
+  image().src(props.work).alt(props.quote).caption(copy::SP_WORK).fallback(copy::SP_NO_WORK).ratio(1.5).variant(ImageVariant::Frame)
+  blockquote().text(props.quote).cite(props.name).variant(BlockquoteVariant::Mark)
+  reaction_bar().label(copy::SP_REACTIONS).emojis(split(copy::SP_EMOJIS)).counts(props.counts).labels(split(copy::SP_REACT_WORDS)).variant(ReactionBarVariant::Pills).size(Size::Small)
+    .on_toggle(move |e: &ReactionBarEvent| { if let ReactionBarEvent::Toggle(i, on) = e { cx.emit(StudentSpotlightEvent::React(*i, *on)) } })
+'''
+probe = 'student_spotlight().name("Lina Haddad").note("Best lab write-up").quote("The leaf gained mass in light.")'
+checks = ["shows text:The leaf gained mass in light."]
+demo = '''
+<StudentSpotlight name={sample.spot_name} note={sample.spot_note} values={sample.spot_values} work={sample.photos[1]} quote={sample.spot_quote} counts={sample.reaction_counts} />
+<StudentSpotlight name={sample.spot_name} note={sample.spot_note} values={sample.spot_values} work={sample.photos[1]} quote={sample.spot_quote} counts={sample.reaction_counts} variant="hover" />
+'''
+
+[[component]]
+number = "0968"
+name = "ExitTicket"
+doc = "a check at the end of a lesson: how well the learner understood on a scale, one thing they learned, one question they still have, and a key that hands it in."
+props = [
+  "lesson: SharedString # The lesson just taught.",
+  "variant: ExitTicketVariant # A sheet or bare form.",
+]
+variants = ["Sheet # A sheet.", "Bare # Bare."]
+events = ["Submit(u32, String, String) understood, learned, question # The ticket was handed in."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let level = signal(None::<u32>);
+let learned = signal(String::new());
+let asked = signal(String::new());
+let missing = signal(false);
+let sent = signal(false);
+'''
+tree = '''
+form().title(props.lesson).submit(copy::ET_SUBMIT).reset(copy::ET_RESET).message(Prop::bind(move || SharedString::from(if sent.get() { copy::ET_THANKS } else { "" }))).invalid(Prop::bind(move || missing.get()))
+  .variant(Prop::bind(move || match props.variant.get() { ExitTicketVariant::Sheet => FormVariant::Sheet, ExitTicketVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || { match level.get() { Some(l) => { missing.set(false); sent.set(true); cx.emit(ExitTicketEvent::Submit(l, learned.get(), asked.get())) } None => missing.set(true) } })
+  .on_reset(move || { level.set(None); learned.set(String::new()); asked.set(String::new()); missing.set(false); sent.set(false) })
+  survey_question().question(copy::ET_SCALE).options(split(copy::ET_ANCHORS)).required(copy::ET_REQUIRED).error(copy::ET_ERROR).invalid(Prop::bind(move || missing.get())).variant(SurveyQuestionVariant::Scale)
+    .on_change(move |v: &Vec<u32>| { level.set(v.first().copied()); missing.set(false) })
+  text_area().label(copy::ET_LEARNED).placeholder(copy::ET_LEARNED_HINT).max(280).variant(TextAreaVariant::Fixed).on_change(move |v: &String| learned.set(v.clone()))
+  text_area().label(copy::ET_QUESTION).placeholder(copy::ET_QUESTION_HINT).max(280).variant(TextAreaVariant::Fixed).on_change(move |v: &String| asked.set(v.clone()))
+'''
+probe = 'exit_ticket().lesson("Fractions 4")'
+checks = ["press text:@^ET_SUBMIT", "shows text:@ET_ERROR"]
+demo = '''
+<ExitTicket lesson={sample.lessons[3]} />
+<ExitTicket lesson={sample.lessons[4]} variant="bare" />
+'''

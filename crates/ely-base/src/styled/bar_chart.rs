@@ -104,7 +104,7 @@ pub fn BarChart(props: BarChartProps, cx: Scope<BarChartEvent>) -> impl IntoElem
                     .gap(space::S1)
                     .child(view().size(space::S2).rounded(radius::NONE).bg(ink(i)))
                     .child(typeset(text(move || if histogram() { props.unit.get() } else { props.series.with(|s| s.get(i).cloned().unwrap_or_default()) }), text::MICRO).uppercase().text_color(color::muted_foreground))
-                    .child(typeset(text(move || if histogram() { format!("{:.0}", value()) } else { reading(value(), &unit()) }), text::LABEL).text_color(color::foreground))
+                    .child(typeset(text(move || if histogram() && value().is_finite() { format!("{:.0}", value()) } else { reading(value(), &unit()) }), text::LABEL).text_color(color::foreground))
             }))
     });
     let chart = dynamic(move || {

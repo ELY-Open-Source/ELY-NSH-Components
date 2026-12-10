@@ -1,0 +1,718 @@
+# 教育 · 校务管理 1007–1025
+
+[[component]]
+number = "1007"
+name = "TimetableGrid"
+doc = "a week's timetable: the class picked from a menu, periods down and weekdays across with the subject and room in each cell, and the period chosen read out day by day."
+props = [
+  "classes: Vec<SharedString> # The classes whose timetables can be shown.",
+  "periods: Vec<SharedString> # The periods with their times.",
+  "cells: Vec<Vec<Vec<SharedString>>> # Each class's cells: per period, one subject and room per weekday.",
+  "variant: TimetableGridVariant # Outline, striped or ledger grid.",
+]
+variants = ["Outline # Outlined.", "Striped # Striped.", "Ledger # A ledger."]
+events = ["Class(u32) class # Another class was shown.", "Select(u32) period # A period was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let class = signal(0u32);
+let period = signal(None::<u32>);
+let grid = move || props.cells.with(|c| c.get(class.get() as usize).cloned().unwrap_or_default());
+let rows = move || { let g = grid(); props.periods.with(|p| p.iter().enumerate().map(|(i, name)| { let mut row = vec![name.clone()]; row.extend(g.get(i).cloned().unwrap_or_default()); row }).collect::<Vec<_>>()) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  select().label(copy::TT_CLASS).items(Prop::bind(move || props.classes.get().into_iter().enumerate().map(|(i, c)| SelectItem::new(i.to_string(), c)).collect::<Vec<_>>()))
+    .value(Prop::bind(move || Some(SharedString::from(class.get().to_string())))).placeholder(copy::TT_PICK).size(Size::Small)
+    .on_change(move |v: &String| { if let Ok(i) = v.parse() { class.set(i); period.set(None); cx.emit(TimetableGridEvent::Class(i)) } })
+  data_table().label(copy::TT_LABEL).columns(split(copy::TT_COLUMNS)).rows(Prop::bind(rows)).empty(copy::TT_EMPTY).sort(copy::TT_SORT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { TimetableGridVariant::Outline => DataTableVariant::Outline, TimetableGridVariant::Striped => DataTableVariant::Striped, TimetableGridVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| { period.set(Some(*i)); cx.emit(TimetableGridEvent::Select(*i)) })
+  description_list().title(Prop::bind(move || period.get().and_then(|i| props.periods.with(|p| p.get(i as usize).cloned())).unwrap_or_else(|| SharedString::from(copy::TT_CHOOSE))))
+    .terms(split(copy::TT_DAYS)).details(Prop::bind(move || period.get().and_then(|i| grid().get(i as usize).cloned()).unwrap_or_default())).variant(DescriptionListVariant::Cells)
+'''
+probe = 'timetable_grid().classes(vec!["7A".into(), "7B".into()]).periods(vec!["1 · 08:30".into()]).cells(vec![vec![vec!["Maths 12".into()]], vec![vec!["Art 3".into()]]]).on_select(move |i: &u32| said.set(format!("period {i}").into()))'
+checks = ["shows text:Maths 12", "press text:Maths 12", "shows text:said:period 0"]
+demo = '''
+<TimetableGrid classes={sample.class_list} periods={sample.periods} cells={sample.timetable} />
+<TimetableGrid classes={sample.class_list} periods={sample.periods} cells={sample.timetable} variant="ledger" />
+'''
+
+[[component]]
+number = "1008"
+name = "EnrollmentForm"
+doc = "enrolling a new student in four steps: the student's details, the guardian's, the programme and start date, then a review with a consent tick before it is sent."
+props = [
+  "programmes: Vec<SharedString> # The programmes on offer.",
+  "variant: EnrollmentFormVariant # Stops or numbered steps.",
+]
+variants = ["Stops # Stops on a rail.", "Numbered # Numbered steps."]
+events = ["Submit(String, String, u32, String) student, guardian, programme, start # The enrolment was sent."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let step = signal(0u32);
+let student = signal(String::new());
+let born = signal(String::new());
+let guardian = signal(String::new());
+let phone = signal(String::new());
+let programme = signal(0u32);
+let start = signal(String::new());
+let agreed = signal(false);
+let fields = dynamic(move || match step.get() {
+    0 => stack().variant(StackVariant::Column)
+        .child(text_field().label(copy::EF_STUDENT).value(SharedString::from(student.get())).on_change(move |v: &String| student.set(v.clone())))
+        .child(date_picker().label(copy::EF_BORN).value(SharedString::from(born.get())).keys(split(copy::EF_DATE_KEYS)).weekdays(split(copy::EF_WEEKDAYS)).months(split(copy::EF_MONTHS)).on_change(move |v: &String| born.set(v.clone())))
+        .into_element(),
+    1 => stack().variant(StackVariant::Column)
+        .child(text_field().label(copy::EF_GUARDIAN).value(SharedString::from(guardian.get())).on_change(move |v: &String| guardian.set(v.clone())))
+        .child(masked_input().label(copy::EF_PHONE).value(SharedString::from(phone.get())).mask(copy::EF_PHONE_MASK).on_change(move |v: &String| phone.set(v.clone())))
+        .into_element(),
+    2 => stack().variant(StackVariant::Column)
+        .child(radio_group().label(copy::EF_PROGRAMME).items(props.programmes.get()).value(programme.get()).variant(RadioGroupVariant::Card).on_change(move |i: &u32| programme.set(*i)))
+        .child(date_picker().label(copy::EF_START).value(SharedString::from(start.get())).keys(split(copy::EF_DATE_KEYS)).weekdays(split(copy::EF_WEEKDAYS)).months(split(copy::EF_MONTHS)).on_change(move |v: &String| start.set(v.clone())))
+        .into_element(),
+    _ => stack().variant(StackVariant::Column)
+        .child(description_list().title(copy::EF_REVIEW).terms(split(copy::EF_REVIEW_NAMES)).variant(DescriptionListVariant::Rows)
+            .details(vec![student.get().into(), born.get().into(), guardian.get().into(), phone.get().into(), props.programmes.with(|p| p.get(programme.get() as usize).cloned().unwrap_or_default()), start.get().into()]))
+        .child(checkbox().label(copy::EF_CONSENT).hint(copy::EF_CONSENT_HINT).checked(agreed.get()).on_change(move |v: &bool| agreed.set(*v)))
+        .into_element(),
+});
+'''
+tree = '''
+form_wizard().steps(split(copy::EF_STEPS)).value(Prop::bind(move || step.get())).next(copy::EF_NEXT).back(copy::EF_BACK).finish(copy::EF_SEND).step_label(copy::EF_STEP)
+  .variant(Prop::bind(move || match props.variant.get() { EnrollmentFormVariant::Stops => FormWizardVariant::Stops, EnrollmentFormVariant::Numbered => FormWizardVariant::Numbered }))
+  .on_change(move |i: &u32| step.set(*i))
+  .on_finish(move || if agreed.get() { cx.emit(EnrollmentFormEvent::Submit(student.get(), guardian.get(), programme.get(), start.get())) })
+  fields
+'''
+probe = 'scroll().h(px(600.0)).child(enrollment_form().programmes(vec!["Day school".into()]))'
+checks = ["shows text:@^EF_STUDENT", "press text:@^EF_NEXT", "shows text:@^EF_GUARDIAN"]
+demo = '''
+<EnrollmentForm programmes={sample.programmes} />
+<EnrollmentForm programmes={sample.programmes} variant="numbered" />
+'''
+
+[[component]]
+number = "1009"
+name = "AdmissionsPipeline"
+doc = "applicants on their way in: how many reached each stage as a funnel, a filter by stage, and the applicants at that stage with their programme and date."
+props = [
+  "stages: Vec<SharedString> # The stages: applied to enrolled.",
+  "names: Vec<SharedString> # The applicants.",
+  "details: Vec<SharedString> # Each applicant's programme and date.",
+  "at: Vec<u32> # Each applicant's stage.",
+  "variant: AdmissionsPipelineVariant # Centred or stepped funnel.",
+]
+variants = ["Centered # A centred funnel.", "Steps # A stepped funnel."]
+events = ["Open(u32) applicant # An applicant was opened, by index in the full list."]
+body = '''
+let stage = signal(0u32);
+let reached = move || props.stages.with(|s| props.at.with(|a| (0..s.len() as u32).map(|k| a.iter().filter(|x| **x >= k).count() as f64).collect::<Vec<_>>()));
+let keep = move || props.at.with(|a| (0..a.len()).filter(|i| a[*i] == stage.get()).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  funnel_chart().label(copy::AP_FUNNEL).stages(props.stages).values(Prop::bind(reached)).unit(copy::AP_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { AdmissionsPipelineVariant::Centered => FunnelChartVariant::Centered, AdmissionsPipelineVariant::Steps => FunnelChartVariant::Steps }))
+  segmented_nav().label(copy::AP_STAGE).items(props.stages).current(Prop::bind(move || stage.get())).size(Size::Small)
+    .counts(Prop::bind(move || props.stages.with(|s| props.at.with(|a| (0..s.len() as u32).map(|k| SharedString::from(a.iter().filter(|x| **x == k).count().to_string())).collect::<Vec<_>>()))))
+    .on_change(move |i: &u32| stage.set(*i))
+  list().label(copy::AP_LABEL).empty(copy::AP_EMPTY)
+    .items(Prop::bind(move || { let k = keep(); props.names.with(|n| k.iter().filter_map(|i| n.get(*i).cloned()).collect::<Vec<_>>()) }))
+    .descriptions(Prop::bind(move || { let k = keep(); props.details.with(|d| k.iter().filter_map(|i| d.get(*i).cloned()).collect::<Vec<_>>()) }))
+    .on_select(move |i: &u32| { if let Some(x) = keep().get(*i as usize) { cx.emit(AdmissionsPipelineEvent::Open(*x as u32)) } })
+'''
+probe = 'admissions_pipeline().stages(vec!["Applied".into(), "Offered".into()]).names(vec!["Ana".into(), "Ben".into()]).details(vec!["Day · 2 Dec".into(), "Day · 3 Dec".into()]).at(vec![0, 1]).on_open(move |i: &u32| said.set(format!("open {i}").into()))'
+checks = ["shows text:ANA", "hides text:BEN", "press text:ANA", "shows text:said:open 0"]
+demo = '''
+<AdmissionsPipeline stages={sample.adm_stages} names={sample.adm_names} details={sample.adm_details} at={sample.adm_at} />
+<AdmissionsPipeline stages={sample.adm_stages} names={sample.adm_names} details={sample.adm_details} at={sample.adm_at} variant="steps" />
+'''
+
+[[component]]
+number = "1010"
+name = "TuitionInvoice"
+doc = "a term's fees: who and which term it is for and its number, each charge and discount, the balance, the plan's instalments on a step line, and keys to pay or download."
+props = [
+  "facts: Vec<SharedString> # Student, term, invoice number and due date.",
+  "rows: Vec<Vec<SharedString>> # Each charge: item, amount.",
+  "balance: SharedString # The balance due.",
+  "instalments: Vec<SharedString> # The payment plan's instalments.",
+  "paid: u32 # How many instalments are paid.",
+  "variant: TuitionInvoiceVariant # Plate or ink balance.",
+]
+variants = ["Plate # A plate.", "Ink # Ink."]
+events = ["Action(u32) key # Pay (0) or download (1) was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  description_list().title(copy::TI_TITLE).terms(split(copy::TI_TERMS)).details(props.facts).variant(DescriptionListVariant::Cells)
+  data_table().label(copy::TI_CHARGES).columns(split(copy::TI_COLUMNS)).rows(props.rows).empty(copy::TI_EMPTY).sort(copy::TI_SORT).variant(DataTableVariant::Ledger).size(Size::Small)
+  stat_card().label(copy::TI_BALANCE).value(props.balance).period(copy::TI_PERIOD)
+    .variant(Prop::bind(move || match props.variant.get() { TuitionInvoiceVariant::Plate => StatCardVariant::Plate, TuitionInvoiceVariant::Ink => StatCardVariant::Ink }))
+  step_indicator().items(props.instalments).value(props.paid).step_label(copy::TI_STEP).complete(copy::TI_PAID).current(copy::TI_NEXT).upcoming(copy::TI_LATER).variant(StepIndicatorVariant::Stops).size(Size::Small)
+  button_group().label(copy::TI_ACTIONS).items(split(copy::TI_KEYS)).on_press(move |i: &u32| cx.emit(TuitionInvoiceEvent::Action(*i)))
+'''
+probe = 'tuition_invoice().balance("$4,200.00").on_action(move |i: &u32| said.set(format!("key {i}").into()))'
+checks = ["shows text:$4,200.00", "press text:@^TI_KEYS#0", "shows text:said:key 0"]
+demo = '''
+<TuitionInvoice facts={sample.invoice_facts} rows={sample.invoice_rows} balance={sample.invoice_balance} instalments={sample.instalments} paid={1} />
+<TuitionInvoice facts={sample.invoice_facts} rows={sample.invoice_rows} balance={sample.invoice_balance} instalments={sample.instalments} paid={0} variant="ink" />
+'''
+
+[[component]]
+number = "1011"
+name = "ScholarshipCard"
+doc = "one scholarship to apply for: its name and sponsor, the award in large figures, who can apply, the time left to the deadline, and a key to apply."
+props = [
+  "name: SharedString # The scholarship.",
+  "sponsor: SharedString # Who funds it.",
+  "amount: f64 # The award.",
+  "currency: SharedString # The award's currency.",
+  "rules: Vec<SharedString> # Who can apply.",
+  "deadline: f64 # The deadline, in milliseconds since the Unix epoch.",
+  "variant: ScholarshipCardVariant # Outline or ink card.",
+]
+variants = ["Outline # An outlined card.", "Ink # An ink card."]
+events = ["Apply # Applying was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+card().title(props.name).meta(props.sponsor).action(copy::SH_APPLY)
+  .variant(Prop::bind(move || match props.variant.get() { ScholarshipCardVariant::Outline => CardVariant::Outline, ScholarshipCardVariant::Ink => CardVariant::Ink }))
+  .on_action(move || cx.emit(ScholarshipCardEvent::Apply))
+  number_display().label(copy::SH_AWARD).value(props.amount).decimals(0).unit(props.currency).size(Size::Large)
+  list().label(copy::SH_RULES).items(props.rules).empty(copy::SH_OPEN).variant(ListVariant::Index).size(Size::Small)
+  countdown().label(copy::SH_CLOSES).target(props.deadline).units(split(copy::SH_UNITS)).done(copy::SH_CLOSED).variant(CountdownVariant::Inline).size(Size::Small)
+'''
+probe = 'scholarship_card().name("STEM Futures").sponsor("Lund Trust").amount(5000.0).currency("USD").on_apply(move || said.set("apply".into()))'
+checks = ["press text:@^SH_APPLY", "shows text:said:apply"]
+demo = '''
+<ScholarshipCard name={sample.scholarships[0]} sponsor={sample.sponsors[0]} amount={5000} currency="USD" rules={sample.scholarship_rules} deadline={Date.now() + 1209600000} />
+<ScholarshipCard name={sample.scholarships[1]} sponsor={sample.sponsors[1]} amount={1200} currency="USD" rules={sample.scholarship_rules} deadline={Date.now() + 259200000} variant="ink" />
+'''
+
+[[component]]
+number = "1012"
+name = "CourseRegistration"
+doc = "picking next term's courses: the sections to tick with their times and seats left, the credits picked against the cap on a lamp bar, a warning when times clash, and a key to register."
+props = [
+  "sections: Vec<SharedString> # The course sections.",
+  "times: Vec<SharedString> # Each section's meeting times and seats left.",
+  "credits: Vec<f64> # Each section's credits.",
+  "slots: Vec<u32> # Each section's time slot; the same slot clashes.",
+  "cap: f64 # The most credits allowed.",
+  "variant: CourseRegistrationVariant # List or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Register(Vec<u32>) sections # Registering for these was asked for."]
+body = '''
+let ticked = signal(Vec::<String>::new());
+let chosen = move || props.sections.with(|s| ticked.with(|t| (0..s.len() as u32).filter(|i| t.iter().any(|x| x.as_str() == s[*i as usize].as_ref())).collect::<Vec<_>>()));
+let total = move || { let c = chosen(); props.credits.with(|cr| c.iter().filter_map(|i| cr.get(*i as usize)).sum::<f64>()) };
+let clash = move || { let c = chosen(); props.slots.with(|s| c.iter().enumerate().any(|(k, i)| c[k + 1..].iter().any(|j| s.get(*i as usize) == s.get(*j as usize)))) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  checkbox_group().label(copy::CR_LABEL).items(props.sections).hints(props.times)
+    .variant(Prop::bind(move || match props.variant.get() { CourseRegistrationVariant::List => CheckboxGroupVariant::List, CourseRegistrationVariant::Card => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| ticked.set(v.clone()))
+  led_bar().label(copy::CR_CREDITS).value(Prop::bind(move || (total() / props.cap.get().max(1.0)).min(1.0) as f32))
+    .readout(Prop::bind(move || SharedString::from(copy::CR_READOUT.replace("{n}", &format!("{:.0}", total())).replace("{cap}", &format!("{:.0}", props.cap.get())))))
+    .segments(10).variant(LedBarVariant::Dot)
+  alert().title(Prop::bind(move || SharedString::from(if clash() { copy::CR_CLASH } else if total() > props.cap.get() { copy::CR_OVER } else { "" }))).body(Prop::bind(move || SharedString::from(if clash() { copy::CR_CLASH_BODY } else if total() > props.cap.get() { copy::CR_OVER_BODY } else { "" }))).variant(AlertVariant::Warning)
+  button().label(copy::CR_REGISTER).variant(ButtonVariant::Primary).disabled(Prop::bind(move || chosen().is_empty() || clash() || total() > props.cap.get()))
+    .on_press(move || cx.emit(CourseRegistrationEvent::Register(chosen())))
+'''
+probe = 'course_registration().sections(vec!["BIO 101-A".into(), "CHEM 110-B".into()]).times(vec!["Mon 9:00".into(), "Mon 9:00".into()]).credits(vec![4.0, 4.0]).slots(vec![1, 1]).cap(18.0)'
+checks = ["press text:BIO 101-A", "press text:CHEM 110-B", "shows text:@^CR_CLASH"]
+demo = '''
+<CourseRegistration sections={sample.reg_sections} times={sample.reg_times} credits={[4, 3, 4, 3, 2]} slots={[1, 2, 1, 3, 4]} cap={16} />
+<CourseRegistration sections={sample.reg_sections} times={sample.reg_times} credits={[4, 3, 4, 3, 2]} slots={[1, 2, 1, 3, 4]} cap={16} variant="card" />
+'''
+
+[[component]]
+number = "1013"
+name = "WaitlistStatus"
+doc = "a place on a course waitlist: the course, the place in line in large digits, how the place moved over recent days, the seats freed so far, and a key to leave the list after a confirm."
+props = [
+  "course: SharedString # The course section.",
+  "place: u32 # The place in line.",
+  "history: Vec<f64> # The place each recent day.",
+  "freed: Vec<SharedString> # Seats freed: one line each.",
+  "variant: WaitlistStatusVariant # Lit or liquid-crystal digits.",
+]
+variants = ["Led # Lit digits.", "Lcd # Liquid-crystal digits."]
+events = ["Leave # Leaving the list was confirmed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.course).index(copy::WL_INDEX).variant(HeadingVariant::Section)
+  stack().variant(StackVariant::Row)
+    segment_display().label(copy::WL_PLACE).value(Prop::bind(move || SharedString::from(props.place.get().to_string()))).places(3).size(Size::Large)
+      .variant(Prop::bind(move || match props.variant.get() { WaitlistStatusVariant::Led => SegmentDisplayVariant::Led, WaitlistStatusVariant::Lcd => SegmentDisplayVariant::Lcd }))
+    sparkline().label(copy::WL_TREND).values(props.history).unit(copy::WL_UNIT).variant(SparklineVariant::Line)
+  list().label(copy::WL_FREED).items(props.freed).empty(copy::WL_NONE).variant(ListVariant::Rows).size(Size::Small)
+  inline_confirm().action(copy::WL_LEAVE).prompt(copy::WL_PROMPT).confirm(copy::WL_CONFIRM).cancel(copy::WL_CANCEL).done(copy::WL_LEFT).variant(InlineConfirmVariant::Danger).size(Size::Small)
+    .on_confirm(move || cx.emit(WaitlistStatusEvent::Leave))
+'''
+probe = 'waitlist_status().course("BIO 101-A").place(4).on_leave(move || said.set("leave".into()))'
+checks = ["press text:@^WL_LEAVE", "press text:@^WL_CONFIRM", "shows text:said:leave"]
+demo = '''
+<WaitlistStatus course={sample.reg_sections[0]} place={4} history={[11, 9, 9, 7, 4]} freed={sample.waitlist_freed} />
+<WaitlistStatus course={sample.reg_sections[2]} place={12} history={[14, 14, 13, 12, 12]} freed={[]} variant="lcd" />
+'''
+
+[[component]]
+number = "1014"
+name = "TranscriptView"
+doc = "a student's academic record: the terms as tabs, the courses taken that term with credits and grades, the term and overall grade point average with credits earned, and a key to download it."
+props = [
+  "terms: Vec<SharedString> # The terms.",
+  "courses: Vec<Vec<Vec<SharedString>>> # Each term's courses: code, title, credits, grade.",
+  "values: Vec<Vec<SharedString>> # Each term's figures: term average, overall average, credits.",
+  "variant: TranscriptViewVariant # Plain or striped rows.",
+]
+variants = ["Outline # Outlined.", "Striped # Striped."]
+events = ["Term(u32) term # Another term was shown.", "Download # Downloading was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let term = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    segmented_nav().label(copy::TV_TERMS).items(props.terms).current(Prop::bind(move || term.get())).variant(SegmentedNavVariant::Strip).size(Size::Small).on_change(move |i: &u32| { term.set(*i); cx.emit(TranscriptViewEvent::Term(*i)) })
+    icon_button().glyph(IconGlyph::Download).label(copy::TV_DOWNLOAD).variant(IconButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(TranscriptViewEvent::Download))
+  data_table().label(copy::TV_LABEL).columns(split(copy::TV_COLUMNS)).rows(Prop::bind(move || props.courses.with(|c| c.get(term.get() as usize).cloned().unwrap_or_default()))).empty(copy::TV_EMPTY).sort(copy::TV_SORT)
+    .variant(Prop::bind(move || match props.variant.get() { TranscriptViewVariant::Outline => DataTableVariant::Outline, TranscriptViewVariant::Striped => DataTableVariant::Striped }))
+  kpi_strip().label(copy::TV_FIGURES).items(split(copy::TV_ITEMS)).values(Prop::bind(move || props.values.with(|v| v.get(term.get() as usize).cloned().unwrap_or_default()))).variant(KpiStripVariant::Strip)
+'''
+probe = 'transcript_view().terms(vec!["Fall 25".into(), "Spring 26".into()]).courses(vec![vec![vec!["BIO 101".into(), "Biology".into(), "4".into(), "A".into()]], vec![vec!["CHEM 110".into(), "Chemistry".into(), "4".into(), "B+".into()]]])'
+checks = ["shows text:Biology", "press text:SPRING 26", "shows text:Chemistry"]
+demo = '''
+<TranscriptView terms={sample.terms} courses={sample.transcript} values={sample.transcript_values} />
+<TranscriptView terms={sample.terms} courses={sample.transcript} values={sample.transcript_values} variant="striped" />
+'''
+
+[[component]]
+number = "1015"
+name = "DegreeAudit"
+doc = "how close a student is to graduating: the share of credits done on a ring, each requirement with its credits done against needed as a bar, and the courses still to take."
+props = [
+  "programme: SharedString # The degree.",
+  "requirements: Vec<SharedString> # The requirement groups.",
+  "done: Vec<f64> # Credits done in each.",
+  "needed: Vec<f64> # Credits needed in each.",
+  "remaining: Vec<SharedString> # The courses still to take.",
+  "variant: DegreeAuditVariant # Fill or cell bars.",
+]
+variants = ["Fill # Filled bars.", "Cells # Cell bars."]
+events = ["Select(u32) course # A remaining course was chosen."]
+body = '''
+let share = move || { let n: f64 = props.needed.with(|n| n.iter().sum()); if n > 0.0 { props.done.with(|d| d.iter().zip(props.needed.get()).map(|(a, b)| a.min(b)).sum::<f64>()) / n * 100.0 } else { 0.0 } };
+let bars = dynamic(move || {
+    let look = match props.variant.get() { DegreeAuditVariant::Fill => ProgressBarVariant::Fill, DegreeAuditVariant::Cells => ProgressBarVariant::Cells };
+    let done = props.done.get();
+    let needed = props.needed.get();
+    stack().variant(StackVariant::Column)
+        .children(props.requirements.get().into_iter().enumerate().map(move |(i, r)| { let (d, n) = (done.get(i).copied().unwrap_or(0.0), needed.get(i).copied().unwrap_or(0.0));
+            progress_bar().label(r).value(if n > 0.0 { (d / n * 100.0).min(100.0) } else { 100.0 }).format(SharedString::from(copy::DA_FORMAT.replace("{done}", &format!("{d:.0}")).replace("{needed}", &format!("{n:.0}")))).variant(look).size(Size::Small) }))
+        .into_element()
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    progress_ring().label(copy::DA_RING).value(Prop::bind(share)).format(copy::DA_RING_FORMAT).variant(ProgressRingVariant::Ticks)
+    heading().text(props.programme).variant(HeadingVariant::Section)
+  bars
+  list().label(copy::DA_REMAINING).items(props.remaining).empty(copy::DA_NONE).variant(ListVariant::Index).size(Size::Small)
+    .on_select(move |i: &u32| cx.emit(DegreeAuditEvent::Select(*i)))
+'''
+probe = 'degree_audit().programme("BSc Biology").requirements(vec!["Core".into()]).done(vec![30.0]).needed(vec![60.0]).remaining(vec!["BIO 301".into()])'
+checks = ["shows text:BIO 301", "shows text:CORE"]
+demo = '''
+<DegreeAudit programme={sample.degree} requirements={sample.requirements} done={[48, 12, 9, 20]} needed={[60, 24, 12, 24]} remaining={sample.remaining} />
+<DegreeAudit programme={sample.degree} requirements={sample.requirements} done={[48, 12, 9, 20]} needed={[60, 24, 12, 24]} remaining={sample.remaining} variant="cells" />
+'''
+
+[[component]]
+number = "1016"
+name = "CampusMap"
+doc = "finding a place on campus: the campus plan, a search over places, chips for buildings, food, sport and services, the places that match, and the one chosen with its hours and directions."
+props = [
+  "src: SharedString # The campus plan.",
+  "places: Vec<SharedString> # The places.",
+  "kinds: Vec<SharedString> # Each place's kind.",
+  "notes: Vec<SharedString> # Each place's hours and how to get there.",
+  "variant: CampusMapVariant # Framed or bleeding plan.",
+]
+variants = ["Frame # A framed plan.", "Bleed # An edge-to-edge plan."]
+events = ["Select(u32) place # A place was chosen, by index in the full list."]
+body = '''
+let query = signal(String::new());
+let picked = signal(Vec::<String>::new());
+let at = signal(None::<usize>);
+let kinds = move || { let mut k: Vec<SharedString> = Vec::new(); for x in props.kinds.get() { if !k.contains(&x) { k.push(x) } } k };
+let keep = move || props.places.with(|p| props.kinds.with(|k| { let q = query.with(|q| q.trim().to_lowercase());
+    (0..p.len()).filter(|i| (q.is_empty() || p[*i].to_lowercase().contains(&q)) && picked.with(|s| s.is_empty() || k.get(*i).is_some_and(|x| s.iter().any(|y| y.as_str() == x.as_ref())))).collect::<Vec<_>>() }));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  image().src(props.src).alt(copy::CM_PLAN).fallback(copy::CM_NO_PLAN).ratio(1.6)
+    .variant(Prop::bind(move || match props.variant.get() { CampusMapVariant::Frame => ImageVariant::Frame, CampusMapVariant::Bleed => ImageVariant::Bleed }))
+  search_field().label(copy::CM_SEARCH).placeholder(copy::CM_PLACEHOLDER).clear(copy::CM_CLEAR).size(Size::Small).on_change(move |v: &String| query.set(v.clone())).on_clear(move || query.set(String::new()))
+  chip_select().label(copy::CM_KINDS).items(Prop::bind(kinds)).variant(ChipSelectVariant::Outline).size(Size::Small).on_change(move |v: &Vec<String>| picked.set(v.clone()))
+  list().label(copy::CM_LABEL).empty(copy::CM_EMPTY).size(Size::Small)
+    .items(Prop::bind(move || { let k = keep(); props.places.with(|p| k.iter().map(|i| p[*i].clone()).collect::<Vec<_>>()) }))
+    .on_select(move |i: &u32| { if let Some(x) = keep().get(*i as usize) { at.set(Some(*x)); cx.emit(CampusMapEvent::Select(*x as u32)) } })
+  callout().title(Prop::bind(move || at.get().and_then(|i| props.places.with(|p| p.get(i).cloned())).unwrap_or_else(|| SharedString::from(copy::CM_PICK))))
+    .body(Prop::bind(move || at.get().and_then(|i| props.notes.with(|n| n.get(i).cloned())).unwrap_or_default())).variant(CalloutVariant::Note)
+'''
+probe = 'campus_map().places(vec!["Library".into(), "Gym".into()]).kinds(vec!["Buildings".into(), "Sport".into()]).notes(vec!["08:00–22:00 · Main square".into(), "06:00–21:00 · East gate".into()])'
+checks = ["press text:GYM", "shows text:06:00–21:00 · East gate"]
+demo = '''
+<CampusMap src={sample.photos[0]} places={sample.places} kinds={sample.place_kinds} notes={sample.place_notes} />
+<CampusMap src={sample.photos[0]} places={sample.places} kinds={sample.place_kinds} notes={sample.place_notes} variant="bleed" />
+'''
+
+[[component]]
+number = "1017"
+name = "ClassroomBooking"
+doc = "booking a room: the room from a menu, the day on a calendar, the period, the number of people, the equipment needed, and a key that books it once a room and day are set."
+props = [
+  "rooms: Vec<SharedString> # The rooms that can be booked.",
+  "taken: Vec<u32> # The periods already booked that day.",
+  "variant: ClassroomBookingVariant # Ruled or plain calendar.",
+]
+variants = ["Ruled # A ruled calendar.", "Plain # A plain calendar."]
+events = ["Day(String) day # Another day was chosen.", "Book(u32, String, u32, f64) room, day, period, people # A booking was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let room = signal(None::<u32>);
+let day = signal(String::new());
+let period = signal(0u32);
+let people = signal(20.0f64);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  select().label(copy::CK_ROOM).items(Prop::bind(move || props.rooms.get().into_iter().enumerate().map(|(i, r)| SelectItem::new(i.to_string(), r)).collect::<Vec<_>>())).placeholder(copy::CK_PICK).clear(copy::CK_CLEAR).size(Size::Small)
+    .on_change(move |v: &String| room.set(v.parse().ok()))
+  calendar().label(copy::CK_DAY).controls(split(copy::CK_CONTROLS)).weekdays(split(copy::CK_WEEKDAYS)).months(split(copy::CK_MONTHS))
+    .variant(Prop::bind(move || match props.variant.get() { ClassroomBookingVariant::Ruled => CalendarVariant::Ruled, ClassroomBookingVariant::Plain => CalendarVariant::Plain }))
+    .on_change(move |v: &String| { day.set(v.clone()); cx.emit(ClassroomBookingEvent::Day(v.clone())) })
+  radio_group().label(copy::CK_PERIOD).items(split(copy::CK_PERIODS)).value(Prop::bind(move || period.get())).variant(RadioGroupVariant::Card).size(Size::Small)
+    .meta(Prop::bind(move || props.taken.with(|t| (0..split(copy::CK_PERIODS).len() as u32).map(|i| SharedString::from(if t.contains(&i) { copy::CK_TAKEN } else { "" })).collect::<Vec<_>>())))
+    .on_change(move |i: &u32| period.set(*i))
+  number_field().label(copy::CK_PEOPLE).value(Prop::bind(move || people.get())).range(NumberRange::new(1.0, 200.0, 1.0)).variant(NumberFieldVariant::Stepper).size(Size::Small).on_change(move |v: &f64| people.set(*v))
+  checkbox_group().label(copy::CK_KIT).items(split(copy::CK_KIT_ITEMS)).variant(CheckboxGroupVariant::List).size(Size::Small)
+  button().label(copy::CK_BOOK).variant(ButtonVariant::Primary).disabled(Prop::bind(move || room.get().is_none() || day.with(|d| d.is_empty()) || props.taken.with(|t| t.contains(&period.get()))))
+    .on_press(move || { if let Some(r) = room.get() { cx.emit(ClassroomBookingEvent::Book(r, day.get(), period.get(), people.get())) } })
+'''
+probe = 'classroom_booking().rooms(vec!["Lab 2".into()]).taken(vec![0])'
+checks = ["shows text:@CK_TAKEN"]
+demo = '''
+<ClassroomBooking rooms={sample.rooms_list} taken={[1, 4]} />
+<ClassroomBooking rooms={sample.rooms_list} taken={[]} variant="plain" />
+'''
+
+[[component]]
+number = "1018"
+name = "StaffDirectory"
+doc = "finding a member of staff: a search, a filter by department, the staff with role and room, and the one chosen on a card with keys to message or call."
+props = [
+  "names: Vec<SharedString> # The staff.",
+  "roles: Vec<SharedString> # Each one's role and room.",
+  "departments: Vec<SharedString> # Each one's department.",
+  "variant: StaffDirectoryVariant # Card or hover card.",
+]
+variants = ["Card # A card.", "Hover # A hover card."]
+events = ["Message(u32) person # Messaging was asked for.", "Call(u32) person # Calling was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let query = signal(String::new());
+let dept = signal(0u32);
+let at = signal(None::<usize>);
+let depts = move || { let mut d = vec![SharedString::from(copy::SD_ALL)]; for x in props.departments.get() { if !d.contains(&x) { d.push(x) } } d };
+let keep = move || props.names.with(|n| props.departments.with(|d| { let q = query.with(|q| q.trim().to_lowercase()); let want = depts().get(dept.get() as usize).cloned();
+    (0..n.len()).filter(|i| (q.is_empty() || n[*i].to_lowercase().contains(&q)) && (dept.get() == 0 || d.get(*i) == want.as_ref())).collect::<Vec<_>>() }));
+let shown = move || { let k = keep(); at.get().filter(|i| k.contains(i)).or_else(|| k.first().copied()) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::SD_SEARCH).placeholder(copy::SD_PLACEHOLDER).clear(copy::SD_CLEAR).size(Size::Small).on_change(move |v: &String| query.set(v.clone())).on_clear(move || query.set(String::new()))
+  segmented_control().label(copy::SD_DEPARTMENT).items(Prop::bind(depts)).value(Prop::bind(move || dept.get())).size(Size::Small).on_change(move |i: &u32| dept.set(*i))
+  list().label(copy::SD_LABEL).empty(copy::SD_EMPTY)
+    .items(Prop::bind(move || { let k = keep(); props.names.with(|n| k.iter().map(|i| n[*i].clone()).collect::<Vec<_>>()) }))
+    .descriptions(Prop::bind(move || { let k = keep(); props.roles.with(|r| k.iter().filter_map(|i| r.get(*i).cloned()).collect::<Vec<_>>()) }))
+    .on_select(move |i: &u32| at.set(keep().get(*i as usize).copied()))
+  user_card().name(Prop::bind(move || shown().and_then(|i| props.names.with(|n| n.get(i).cloned())).unwrap_or_default())).bio(Prop::bind(move || shown().and_then(|i| props.roles.with(|r| r.get(i).cloned())).unwrap_or_default())).labels(split(copy::SD_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { StaffDirectoryVariant::Card => UserCardVariant::Card, StaffDirectoryVariant::Hover => UserCardVariant::Hover }))
+    .on_message(move || { if let Some(i) = shown() { cx.emit(StaffDirectoryEvent::Message(i as u32)) } })
+    .on_call(move || { if let Some(i) = shown() { cx.emit(StaffDirectoryEvent::Call(i as u32)) } })
+'''
+probe = 'staff_directory().names(vec!["Ms Lund".into(), "Mr Berg".into()]).roles(vec!["Maths · B12".into(), "Science · Lab 2".into()]).departments(vec!["Maths".into(), "Science".into()])'
+checks = ["press text:SCIENCE", "hides text:Maths · B12", "shows text:Science · Lab 2"]
+demo = '''
+<StaffDirectory names={sample.staff} roles={sample.staff_roles} departments={sample.staff_departments} />
+<StaffDirectory names={sample.staff} roles={sample.staff_roles} departments={sample.staff_departments} variant="hover" />
+'''
+
+[[component]]
+number = "1019"
+name = "EventCalendar"
+doc = "what is on at school: the month with a day to pick, chips for the kinds of event, and the events from that day on as an agenda."
+props = [
+  "events: Vec<Vec<SharedString>> # Each event: date, from, to, title, place.",
+  "kinds: Vec<SharedString> # Each event's kind.",
+  "variant: EventCalendarVariant # Ruled or compact agenda.",
+]
+variants = ["Ruled # Ruled.", "Compact # Compact."]
+events = ["Day(String) day # A day was picked.", "Open(u32) event # An event was opened, by index in the full list."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let day = signal(String::new());
+let picked = signal(Vec::<String>::new());
+let kinds = move || { let mut k: Vec<SharedString> = Vec::new(); for x in props.kinds.get() { if !k.contains(&x) { k.push(x) } } k };
+let keep = move || props.events.with(|e| props.kinds.with(|k| (0..e.len()).filter(|i| day.with(|d| d.is_empty() || e[*i].first().is_some_and(|x| x.as_ref() >= d.as_str()))
+    && picked.with(|p| p.is_empty() || k.get(*i).is_some_and(|x| p.iter().any(|y| y.as_str() == x.as_ref())))).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  calendar().label(copy::EC_MONTH).controls(split(copy::EC_CONTROLS)).weekdays(split(copy::EC_WEEKDAYS)).months(split(copy::EC_MONTHS)).variant(CalendarVariant::Plain)
+    .on_change(move |v: &String| { day.set(v.clone()); cx.emit(EventCalendarEvent::Day(v.clone())) })
+  chip_select().label(copy::EC_KINDS).items(Prop::bind(kinds)).variant(ChipSelectVariant::Accent).size(Size::Small).on_change(move |v: &Vec<String>| picked.set(v.clone()))
+  agenda_view().label(copy::EC_LABEL).weekdays(split(copy::EC_WEEKDAYS)).months(split(copy::EC_MONTHS)).today(copy::EC_TODAY).empty(copy::EC_EMPTY)
+    .events(Prop::bind(move || { let k = keep(); props.events.with(|e| k.iter().map(|i| e[*i].clone()).collect::<Vec<_>>()) }))
+    .variant(Prop::bind(move || match props.variant.get() { EventCalendarVariant::Ruled => AgendaViewVariant::Ruled, EventCalendarVariant::Compact => AgendaViewVariant::Compact }))
+    .on_select(move |i: &u32| { if let Some(x) = keep().get(*i as usize) { cx.emit(EventCalendarEvent::Open(*x as u32)) } })
+'''
+probe = 'event_calendar().events(vec![vec!["2026-12-18".into(), "18:00".into(), "20:00".into(), "Winter concert".into(), "Hall".into()]]).kinds(vec!["Arts".into()])'
+checks = ["shows text:WINTER CONCERT"]
+demo = '''
+<EventCalendar events={sample.school_events} kinds={sample.event_kinds} />
+<EventCalendar events={sample.school_events} kinds={sample.event_kinds} variant="compact" />
+'''
+
+[[component]]
+number = "1020"
+name = "LibraryLoan"
+doc = "a reader's library account: the card's barcode, the books out with due dates and renewals used, fines owed, and keys to renew one book or all of them."
+props = [
+  "card: SharedString # The library card number.",
+  "rows: Vec<Vec<SharedString>> # Each book: title, due, renewals used.",
+  "fines: SharedString # Fines owed.",
+  "variant: LibraryLoanVariant # Ink or plate barcode.",
+]
+variants = ["Ink # Ink.", "Plate # A plate."]
+events = ["Renew(u32) book # Renewing a book was asked for.", "RenewAll # Renewing every book was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(None::<u32>);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    barcode().value(props.card).label(copy::LL_CARD).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { LibraryLoanVariant::Ink => BarcodeVariant::Ink, LibraryLoanVariant::Plate => BarcodeVariant::Plate }))
+    number_display().label(copy::LL_FINES).value(Prop::bind(move || props.fines.get().trim_start_matches(|c: char| !c.is_ascii_digit()).parse().unwrap_or(0.0))).decimals(2).unit(copy::LL_CURRENCY).size(Size::Small)
+  data_table().label(copy::LL_LABEL).columns(split(copy::LL_COLUMNS)).rows(props.rows).empty(copy::LL_EMPTY).sort(copy::LL_SORT).variant(DataTableVariant::Striped).size(Size::Small)
+    .on_select(move |i: &u32| at.set(Some(*i)))
+  stack().variant(StackVariant::Row)
+    button().label(copy::LL_RENEW).variant(ButtonVariant::Outline).size(Size::Small).disabled(Prop::bind(move || at.get().is_none())).on_press(move || { if let Some(i) = at.get() { cx.emit(LibraryLoanEvent::Renew(i)) } })
+    button().label(copy::LL_RENEW_ALL).variant(ButtonVariant::Primary).size(Size::Small).disabled(Prop::bind(move || props.rows.with(|r| r.is_empty()))).on_press(move || cx.emit(LibraryLoanEvent::RenewAll))
+'''
+probe = 'library_loan().card("2900112345").rows(vec![vec!["Dune".into(), "12 Dec".into(), "1 of 3".into()]]).on_renew(move |i: &u32| said.set(format!("renew {i}").into()))'
+checks = ["press text:Dune", "press text:@^LL_RENEW", "shows text:said:renew 0"]
+demo = '''
+<LibraryLoan card="2900112345" rows={sample.loans} fines="1.50" />
+<LibraryLoan card="2900112345" rows={sample.loans} fines="0" variant="plate" />
+'''
+
+[[component]]
+number = "1021"
+name = "DormAssignment"
+doc = "a student's room in residence: the hall, room and move-in date, the roommates and whether they are in, a photo of the room, the move-in steps to tick, and a key to ask for a change."
+props = [
+  "facts: Vec<SharedString> # Hall, room, floor and move-in date.",
+  "roommates: Vec<SharedString> # The roommates.",
+  "statuses: Vec<u32> # Each roommate's status: 0 in, 1 away, 2 busy, 3 not arrived.",
+  "src: SharedString # A photo of the room.",
+  "variant: DormAssignmentVariant # Rows or cells.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+events = ["Steps(Vec<String>) done # The ticked move-in steps changed.", "Change # A room change was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  description_list().title(copy::DM_TITLE).terms(split(copy::DM_TERMS)).details(props.facts)
+    .variant(Prop::bind(move || match props.variant.get() { DormAssignmentVariant::Rows => DescriptionListVariant::Rows, DormAssignmentVariant::Cells => DescriptionListVariant::Cells }))
+  presence_avatars().label(copy::DM_ROOMMATES).names(props.roommates).statuses(props.statuses).labels(split(copy::DM_STATUSES)).max(4).variant(PresenceAvatarsVariant::Roster).size(Size::Small)
+  image().src(props.src).alt(copy::DM_PHOTO).fallback(copy::DM_NO_PHOTO).ratio(1.5).variant(ImageVariant::Plate)
+  checkbox_group().label(copy::DM_STEPS).items(split(copy::DM_STEP_NAMES)).variant(CheckboxGroupVariant::List).size(Size::Small).on_change(move |v: &Vec<String>| cx.emit(DormAssignmentEvent::Steps(v.clone())))
+  button().label(copy::DM_CHANGE).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(DormAssignmentEvent::Change))
+'''
+probe = 'dorm_assignment().facts(vec!["North Hall".into(), "214".into()]).roommates(vec!["Ana".into()]).statuses(vec![3]).on_change(move || said.set("change".into()))'
+checks = ["shows text:North Hall", "press text:@^DM_CHANGE", "shows text:said:change"]
+demo = '''
+<DormAssignment facts={sample.dorm_facts} roommates={sample.roommates} statuses={[0, 3]} src={sample.photos[3]} />
+<DormAssignment facts={sample.dorm_facts} roommates={sample.roommates} statuses={[1, 0]} src={sample.photos[3]} variant="cells" />
+'''
+
+[[component]]
+number = "1022"
+name = "StudentIdCard"
+doc = "a student's ID on screen: the school, the photo, name and number, the programme and expiry, a lamp showing it is valid, the barcode for doors and loans, and a key to add it to a wallet."
+props = [
+  "school: SharedString # The school.",
+  "name: SharedString # The student.",
+  "number: SharedString # The student number.",
+  "src: SharedString # The ID photo.",
+  "facts: Vec<SharedString> # Programme and expiry.",
+  "lit: bool # The card is valid.",
+  "variant: StudentIdCardVariant # Inset or ruled panel.",
+]
+variants = ["Inset # An inset panel.", "Ruled # A ruled panel."]
+events = ["Wallet # Adding it to a wallet was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(props.school).meta(copy::ID_KIND)
+  .variant(Prop::bind(move || match props.variant.get() { StudentIdCardVariant::Inset => PanelVariant::Inset, StudentIdCardVariant::Ruled => PanelVariant::Ruled }))
+  stack().variant(StackVariant::Row)
+    avatar().name(props.name).src(props.src).variant(AvatarVariant::Square).size(Size::Large)
+    stack().variant(StackVariant::Column)
+      heading().text(props.name).index(props.number).variant(HeadingVariant::Title)
+      description_list().title(copy::ID_DETAILS).terms(split(copy::ID_TERMS)).details(props.facts).variant(DescriptionListVariant::Rows)
+      led_indicator().label(copy::ID_STATUS).lit(props.lit).on(copy::ID_VALID).off(copy::ID_EXPIRED).variant(LedIndicatorVariant::Signal).size(Size::Small)
+  barcode().value(props.number).label(copy::ID_BARCODE).variant(BarcodeVariant::Ink)
+  button().label(copy::ID_WALLET).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(StudentIdCardEvent::Wallet))
+'''
+probe = 'student_id_card().school("Fjord Academy").name("Lina Haddad").number("S0713").lit(true).on_wallet(move || said.set("wallet".into()))'
+checks = ["shows text:S0713", "press text:@^ID_WALLET", "shows text:said:wallet"]
+demo = '''
+<StudentIdCard school={sample.school} name={sample.spot_name} number="S2026-0713" src={sample.photos[0]} facts={sample.id_facts} lit={true} />
+<StudentIdCard school={sample.school} name={sample.spot_name} number="S2026-0713" src="" facts={sample.id_facts} lit={false} variant="ruled" />
+'''
+
+[[component]]
+number = "1023"
+name = "ClubDirectory"
+doc = "clubs to join: a switch between club kinds, the clubs of that kind with when they meet, and the one chosen with its members, a line about it and a key to join or leave."
+props = [
+  "clubs: Vec<SharedString> # The clubs.",
+  "kinds: Vec<SharedString> # Each club's kind.",
+  "meets: Vec<SharedString> # When each meets.",
+  "blurbs: Vec<SharedString> # A line about each.",
+  "members: Vec<Vec<SharedString>> # Each club's members.",
+  "joined: Vec<u32> # The clubs the student is in.",
+  "variant: ClubDirectoryVariant # Rows or numbered.",
+]
+variants = ["Rows # Rows.", "Index # Numbered."]
+events = ["Join(u32, bool) club, joined # A club was joined or left."]
+body = '''
+let kind = signal(0u32);
+let at = signal(None::<usize>);
+let mine = signal(Vec::<u32>::new());
+effect(move || mine.set(props.joined.get()));
+let kinds = move || { let mut k: Vec<SharedString> = Vec::new(); for x in props.kinds.get() { if !k.contains(&x) { k.push(x) } } k };
+let keep = move || props.kinds.with(|k| { let want = kinds().get(kind.get() as usize).cloned(); (0..k.len()).filter(|i| Some(&k[*i]) == want.as_ref()).collect::<Vec<_>>() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::CD_KIND).items(Prop::bind(kinds)).value(Prop::bind(move || kind.get())).size(Size::Small).on_change(move |i: &u32| { kind.set(*i); at.set(None) })
+  list().label(copy::CD_LABEL).empty(copy::CD_EMPTY)
+    .items(Prop::bind(move || { let k = keep(); props.clubs.with(|c| k.iter().map(|i| c[*i].clone()).collect::<Vec<_>>()) }))
+    .descriptions(Prop::bind(move || { let k = keep(); props.meets.with(|m| k.iter().filter_map(|i| m.get(*i).cloned()).collect::<Vec<_>>()) }))
+    .variant(Prop::bind(move || match props.variant.get() { ClubDirectoryVariant::Rows => ListVariant::Rows, ClubDirectoryVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| at.set(keep().get(*i as usize).copied()))
+  text().text(Prop::bind(move || at.get().and_then(|i| props.blurbs.with(|b| b.get(i).cloned())).unwrap_or_else(|| SharedString::from(copy::CD_PICK)))).variant(TextVariant::Card)
+  avatar_group().names(Prop::bind(move || at.get().and_then(|i| props.members.with(|m| m.get(i).cloned())).unwrap_or_default())).label(copy::CD_MEMBERS).max(5).overflow(copy::CD_OVERFLOW).more(copy::CD_MORE).variant(AvatarGroupVariant::Row).size(Size::Small)
+  toggle_button().label(copy::CD_JOIN).pressed(Prop::bind(move || at.get().is_some_and(|i| mine.with(|m| m.contains(&(i as u32)))))).disabled(Prop::bind(move || at.get().is_none())).variant(ToggleButtonVariant::Accent).size(Size::Small)
+    .on_change(move |v: &bool| { if let Some(i) = at.get() { let i = i as u32; mine.update(|m| { m.retain(|x| *x != i); if *v { m.push(i) } }); cx.emit(ClubDirectoryEvent::Join(i, *v)) } })
+'''
+probe = 'club_directory().clubs(vec!["Chess".into(), "Robotics".into()]).kinds(vec!["Games".into(), "STEM".into()]).meets(vec!["Tue 15:30".into(), "Thu 15:30".into()]).blurbs(vec!["Play and learn openings.".into(), "Build a rover.".into()])'
+checks = ["press text:STEM", "press text:ROBOTICS", "shows text:Build a rover."]
+demo = '''
+<ClubDirectory clubs={sample.clubs} kinds={sample.club_kinds} meets={sample.club_meets} blurbs={sample.club_blurbs} members={sample.club_members} joined={[1]} />
+<ClubDirectory clubs={sample.clubs} kinds={sample.club_kinds} meets={sample.club_meets} blurbs={sample.club_blurbs} members={sample.club_members} joined={[]} variant="index" />
+'''
+
+[[component]]
+number = "1024"
+name = "TransportRoute"
+doc = "a school bus route: the bus number in lit digits, the time to the student's stop, the stops in order with their times and where the bus is now, and a switch for an alert when it is near."
+props = [
+  "bus: SharedString # The bus number.",
+  "stops: Vec<SharedString> # The stops in order.",
+  "times: Vec<SharedString> # Each stop's time.",
+  "notes: Vec<SharedString> # Each stop's note.",
+  "current: u32 # The stop the bus is at or leaving.",
+  "arrives: f64 # When it reaches the student's stop, in milliseconds since the Unix epoch.",
+  "variant: TransportRouteVariant # Rail or ledger.",
+]
+variants = ["Rail # A rail.", "Ledger # A ledger."]
+events = ["Stop(u32) stop # A stop was chosen.", "Alert(bool) on # The near alert was switched."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    segment_display().label(copy::TR_BUS).value(props.bus).places(3).variant(SegmentDisplayVariant::Led)
+    countdown().label(copy::TR_ARRIVES).target(props.arrives).units(split(copy::TR_UNITS)).done(copy::TR_HERE).variant(CountdownVariant::Inline).size(Size::Small)
+  timeline().label(copy::TR_LABEL).events(props.stops).times(props.times).details(props.notes).now(copy::TR_NOW).current(props.current)
+    .variant(Prop::bind(move || match props.variant.get() { TransportRouteVariant::Rail => TimelineVariant::Rail, TransportRouteVariant::Ledger => TimelineVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(TransportRouteEvent::Stop(*i)))
+  switch().label(copy::TR_ALERT).hint(copy::TR_ALERT_HINT).on(copy::TR_ON).off(copy::TR_OFF).size(Size::Small).on_change(move |v: &bool| cx.emit(TransportRouteEvent::Alert(*v)))
+'''
+probe = 'transport_route().bus("12").stops(vec!["Depot".into(), "Elm St".into()]).times(vec!["07:10".into(), "07:22".into()]).current(0).on_alert(move |b: &bool| said.set(format!("alert {b}").into()))'
+checks = ["shows text:ELM ST", "press label:@TR_ALERT", "shows text:said:alert true"]
+demo = '''
+<TransportRoute bus="12" stops={sample.bus_stops} times={sample.bus_times} notes={sample.bus_notes} current={2} arrives={Date.now() + 540000} />
+<TransportRoute bus="7" stops={sample.bus_stops} times={sample.bus_times} notes={sample.bus_notes} current={0} arrives={Date.now() + 1500000} variant="ledger" />
+'''
+
+[[component]]
+number = "1025"
+name = "IncidentReport"
+doc = "reporting something that happened at school: what kind, how serious, when and where, who was involved, what happened, photos, and a key that files the report once the kind and account are given."
+props = [
+  "variant: IncidentReportVariant # A sheet or bare form.",
+  "size: Size # The fields' size.",
+]
+variants = ["Sheet # A sheet.", "Bare # Bare."]
+events = ["File(u32, u32, String, String) kind, severity, place, account # The report was filed.", "Photos # Adding photos was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let kind = signal(None::<u32>);
+let severity = signal(0u32);
+let place = signal(String::new());
+let account = signal(String::new());
+let missing = signal(false);
+'''
+tree = '''
+form().title(copy::IR_TITLE).submit(copy::IR_FILE).reset(copy::IR_RESET).message(Prop::bind(move || SharedString::from(if missing.get() { copy::IR_MISSING } else { "" }))).invalid(Prop::bind(move || missing.get()))
+  .variant(Prop::bind(move || match props.variant.get() { IncidentReportVariant::Sheet => FormVariant::Sheet, IncidentReportVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || { match kind.get() { Some(k) if account.with(|a| !a.trim().is_empty()) => { missing.set(false); cx.emit(IncidentReportEvent::File(k, severity.get(), place.get(), account.get())) } _ => missing.set(true) } })
+  .on_reset(move || { kind.set(None); severity.set(0); place.set(String::new()); account.set(String::new()); missing.set(false) })
+  select().label(copy::IR_KIND).items(split(copy::IR_KINDS).into_iter().enumerate().map(|(i, k)| SelectItem::new(i.to_string(), k)).collect::<Vec<_>>()).placeholder(copy::IR_PICK).clear(copy::IR_CLEAR).size(props.size)
+    .on_change(move |v: &String| kind.set(v.parse().ok()))
+  segmented_control().label(copy::IR_SEVERITY).items(split(copy::IR_SEVERITIES)).value(Prop::bind(move || severity.get())).size(props.size).on_change(move |i: &u32| severity.set(*i))
+  date_picker().label(copy::IR_WHEN).keys(split(copy::IR_DATE_KEYS)).weekdays(split(copy::IR_WEEKDAYS)).months(split(copy::IR_MONTHS)).variant(DatePickerVariant::Time).size(props.size)
+  text_field().label(copy::IR_WHERE).placeholder(copy::IR_WHERE_HINT).size(props.size).on_change(move |v: &String| place.set(v.clone()))
+  tag_input().label(copy::IR_PEOPLE).add(copy::IR_ADD).placeholder(copy::IR_PEOPLE_HINT).remove(copy::IR_REMOVE).variant(TagInputVariant::Outline).size(props.size)
+  text_area().label(copy::IR_ACCOUNT).placeholder(copy::IR_ACCOUNT_HINT).max(2000).variant(TextAreaVariant::Grow).on_change(move |v: &String| account.set(v.clone()))
+  file_upload().label(copy::IR_PHOTOS).labels(split(copy::IR_PHOTO_WORDS)).limit(10_000_000.0).variant(FileUploadVariant::Compact).size(props.size).on_choose(move || cx.emit(IncidentReportEvent::Photos))
+'''
+probe = 'scroll().h(px(600.0)).child(incident_report())'
+checks = ["press text:@^IR_FILE", "shows text:@IR_MISSING"]
+demo = '''
+<IncidentReport />
+<IncidentReport variant="bare" size="small" />
+'''

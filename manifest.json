@@ -14606,10 +14606,15 @@
   "name": "CourseCard",
   "zh": "课程卡",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/course_card.rs",
+  "dependencies": [
+   "0074",
+   "0077",
+   "0087",
+   "0109"
+  ],
+  "demo": "gallery/demos/CourseCard.tsx",
+  "test": "crates/ely-ui/tests/ui/course_card.rs",
   "aliasOf": null
  },
  {
@@ -14617,10 +14622,16 @@
   "name": "CourseCatalog",
   "zh": "课程目录",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/course_catalog.rs",
+  "dependencies": [
+   "0016",
+   "0034",
+   "0073",
+   "0098",
+   "0154"
+  ],
+  "demo": "gallery/demos/CourseCatalog.tsx",
+  "test": "crates/ely-ui/tests/ui/course_catalog.rs",
   "aliasOf": null
  },
  {
@@ -14628,10 +14639,15 @@
   "name": "CourseSyllabus",
   "zh": "课程大纲",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/course_syllabus.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0144",
+   "0157"
+  ],
+  "demo": "gallery/demos/CourseSyllabus.tsx",
+  "test": "crates/ely-ui/tests/ui/course_syllabus.rs",
   "aliasOf": null
  },
  {
@@ -14639,10 +14655,16 @@
   "name": "LessonPlayer",
   "zh": "课时播放器",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/lesson_player.rs",
+  "dependencies": [
+   "0003",
+   "0098",
+   "0232",
+   "0240",
+   "0241"
+  ],
+  "demo": "gallery/demos/LessonPlayer.tsx",
+  "test": "crates/ely-ui/tests/ui/lesson_player.rs",
   "aliasOf": null
  },
  {
@@ -14650,10 +14672,14 @@
   "name": "LessonOutline",
   "zh": "课时目录",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/lesson_outline.rs",
+  "dependencies": [
+   "0078",
+   "0098",
+   "0172"
+  ],
+  "demo": "gallery/demos/LessonOutline.tsx",
+  "test": "crates/ely-ui/tests/ui/lesson_outline.rs",
   "aliasOf": null
  },
  {
@@ -14661,10 +14687,15 @@
   "name": "ProgressTracker",
   "zh": "学习进度",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/progress_tracker.rs",
+  "dependencies": [
+   "0078",
+   "0098",
+   "0118",
+   "0213"
+  ],
+  "demo": "gallery/demos/ProgressTracker.tsx",
+  "test": "crates/ely-ui/tests/ui/progress_tracker.rs",
   "aliasOf": null
  },
  {
@@ -14672,10 +14703,17 @@
   "name": "ContinueLearning",
   "zh": "继续学习",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/continue_learning.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0077",
+   "0093",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/ContinueLearning.tsx",
+  "test": "crates/ely-ui/tests/ui/continue_learning.rs",
   "aliasOf": null
  },
  {
@@ -14683,10 +14721,17 @@
   "name": "ReadingView",
   "zh": "阅读视图",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/reading_view.rs",
+  "dependencies": [
+   "0033",
+   "0059",
+   "0060",
+   "0098",
+   "0112",
+   "0177"
+  ],
+  "demo": "gallery/demos/ReadingView.tsx",
+  "test": "crates/ely-ui/tests/ui/reading_view.rs",
   "aliasOf": null
  },
  {
@@ -14694,10 +14739,16 @@
   "name": "NoteTaking",
   "zh": "学习笔记",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/note_taking.rs",
+  "dependencies": [
+   "0001",
+   "0025",
+   "0062",
+   "0098",
+   "0256"
+  ],
+  "demo": "gallery/demos/NoteTaking.tsx",
+  "test": "crates/ely-ui/tests/ui/note_taking.rs",
   "aliasOf": null
  },
  {
@@ -14705,10 +14756,16 @@
   "name": "HighlightAnnotator",
   "zh": "划线批注",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/highlight_annotator.rs",
+  "dependencies": [
+   "0013",
+   "0039",
+   "0069",
+   "0098",
+   "0274"
+  ],
+  "demo": "gallery/demos/HighlightAnnotator.tsx",
+  "test": "crates/ely-ui/tests/ui/highlight_annotator.rs",
   "aliasOf": null
  },
  {
@@ -14716,10 +14773,15 @@
   "name": "FlashcardDeck",
   "zh": "记忆卡组",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/flashcard_deck.rs",
+  "dependencies": [
+   "0004",
+   "0098",
+   "0109",
+   "0119"
+  ],
+  "demo": "gallery/demos/FlashcardDeck.tsx",
+  "test": "crates/ely-ui/tests/ui/flashcard_deck.rs",
   "aliasOf": null
  },
  {
@@ -14727,10 +14789,15 @@
   "name": "SpacedRepetition",
   "zh": "间隔复习",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/spaced_repetition.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0157",
+   "0219"
+  ],
+  "demo": "gallery/demos/SpacedRepetition.tsx",
+  "test": "crates/ely-ui/tests/ui/spaced_repetition.rs",
   "aliasOf": null
  },
  {
@@ -14738,10 +14805,17 @@
   "name": "VocabularyCard",
   "zh": "单词卡",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/vocabulary_card.rs",
+  "dependencies": [
+   "0002",
+   "0046",
+   "0060",
+   "0063",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/VocabularyCard.tsx",
+  "test": "crates/ely-ui/tests/ui/vocabulary_card.rs",
   "aliasOf": null
  },
  {
@@ -14749,10 +14823,16 @@
   "name": "PronunciationPractice",
   "zh": "发音练习",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/pronunciation_practice.rs",
+  "dependencies": [
+   "0009",
+   "0067",
+   "0098",
+   "0322",
+   "0343"
+  ],
+  "demo": "gallery/demos/PronunciationPractice.tsx",
+  "test": "crates/ely-ui/tests/ui/pronunciation_practice.rs",
   "aliasOf": null
  },
  {
@@ -14760,10 +14840,17 @@
   "name": "CodeExercise",
   "zh": "编程练习",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/code_exercise.rs",
+  "dependencies": [
+   "0001",
+   "0085",
+   "0098",
+   "0196",
+   "0257",
+   "0268"
+  ],
+  "demo": "gallery/demos/CodeExercise.tsx",
+  "test": "crates/ely-ui/tests/ui/code_exercise.rs",
   "aliasOf": null
  },
  {
@@ -14771,10 +14858,15 @@
   "name": "InteractiveSimulation",
   "zh": "交互仿真",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/interactive_simulation.rs",
+  "dependencies": [
+   "0051",
+   "0098",
+   "0157",
+   "0211"
+  ],
+  "demo": "gallery/demos/InteractiveSimulation.tsx",
+  "test": "crates/ely-ui/tests/ui/interactive_simulation.rs",
   "aliasOf": null
  },
  {
@@ -14782,10 +14874,16 @@
   "name": "Glossary",
   "zh": "术语表",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/glossary.rs",
+  "dependencies": [
+   "0016",
+   "0034",
+   "0098",
+   "0196",
+   "0299"
+  ],
+  "demo": "gallery/demos/Glossary.tsx",
+  "test": "crates/ely-ui/tests/ui/glossary.rs",
   "aliasOf": null
  },
  {
@@ -14793,10 +14891,19 @@
   "name": "CertificateCard",
   "zh": "证书卡",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/certificate_card.rs",
+  "dependencies": [
+   "0004",
+   "0059",
+   "0060",
+   "0091",
+   "0094",
+   "0098",
+   "0110",
+   "0148"
+  ],
+  "demo": "gallery/demos/CertificateCard.tsx",
+  "test": "crates/ely-ui/tests/ui/certificate_card.rs",
   "aliasOf": null
  },
  {
@@ -14804,10 +14911,15 @@
   "name": "LearningPath",
   "zh": "学习路径",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/learning_path.rs",
+  "dependencies": [
+   "0060",
+   "0077",
+   "0098",
+   "0151"
+  ],
+  "demo": "gallery/demos/LearningPath.tsx",
+  "test": "crates/ely-ui/tests/ui/learning_path.rs",
   "aliasOf": null
  },
  {
@@ -14815,10 +14927,17 @@
   "name": "LiveClassroom",
   "zh": "直播课堂",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/live_classroom.rs",
+  "dependencies": [
+   "0003",
+   "0060",
+   "0098",
+   "0276",
+   "0280",
+   "0281"
+  ],
+  "demo": "gallery/demos/LiveClassroom.tsx",
+  "test": "crates/ely-ui/tests/ui/live_classroom.rs",
   "aliasOf": null
  },
  {
@@ -14826,10 +14945,16 @@
   "name": "TeachingWhiteboard",
   "zh": "教学白板",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/teaching_whiteboard.rs",
+  "dependencies": [
+   "0004",
+   "0089",
+   "0098",
+   "0119",
+   "0265"
+  ],
+  "demo": "gallery/demos/TeachingWhiteboard.tsx",
+  "test": "crates/ely-ui/tests/ui/teaching_whiteboard.rs",
   "aliasOf": null
  },
  {
@@ -14837,10 +14962,15 @@
   "name": "RaiseHand",
   "zh": "举手",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/raise_hand.rs",
+  "dependencies": [
+   "0001",
+   "0084",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/RaiseHand.tsx",
+  "test": "crates/ely-ui/tests/ui/raise_hand.rs",
   "aliasOf": null
  },
  {
@@ -14848,10 +14978,17 @@
   "name": "LivePoll",
   "zh": "课堂投票",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/live_poll.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0060",
+   "0062",
+   "0098",
+   "0213"
+  ],
+  "demo": "gallery/demos/LivePoll.tsx",
+  "test": "crates/ely-ui/tests/ui/live_poll.rs",
   "aliasOf": null
  },
  {
@@ -14859,10 +14996,16 @@
   "name": "QuizBuzzer",
   "zh": "抢答器",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/quiz_buzzer.rs",
+  "dependencies": [
+   "0001",
+   "0067",
+   "0098",
+   "0148",
+   "0317"
+  ],
+  "demo": "gallery/demos/QuizBuzzer.tsx",
+  "test": "crates/ely-ui/tests/ui/quiz_buzzer.rs",
   "aliasOf": null
  },
  {
@@ -14870,10 +15013,15 @@
   "name": "BreakoutRooms",
   "zh": "分组讨论",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/breakout_rooms.rs",
+  "dependencies": [
+   "0001",
+   "0049",
+   "0098",
+   "0153"
+  ],
+  "demo": "gallery/demos/BreakoutRooms.tsx",
+  "test": "crates/ely-ui/tests/ui/breakout_rooms.rs",
   "aliasOf": null
  },
  {
@@ -14881,10 +15029,16 @@
   "name": "AttendanceRoll",
   "zh": "点名签到",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/attendance_roll.rs",
+  "dependencies": [
+   "0001",
+   "0042",
+   "0060",
+   "0098",
+   "0157"
+  ],
+  "demo": "gallery/demos/AttendanceRoll.tsx",
+  "test": "crates/ely-ui/tests/ui/attendance_roll.rs",
   "aliasOf": null
  },
  {
@@ -14892,10 +15046,14 @@
   "name": "SeatingChart",
   "zh": "座位表",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/seating_chart.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0103"
+  ],
+  "demo": "gallery/demos/SeatingChart.tsx",
+  "test": "crates/ely-ui/tests/ui/seating_chart.rs",
   "aliasOf": null
  },
  {
@@ -14903,10 +15061,16 @@
   "name": "ClassChat",
   "zh": "课堂聊天",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/class_chat.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0269",
+   "0271",
+   "0273"
+  ],
+  "demo": "gallery/demos/ClassChat.tsx",
+  "test": "crates/ely-ui/tests/ui/class_chat.rs",
   "aliasOf": null
  },
  {
@@ -14914,10 +15078,17 @@
   "name": "ScreenShareStage",
   "zh": "共享屏幕区",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/screen_share_stage.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0088",
+   "0089",
+   "0096",
+   "0098"
+  ],
+  "demo": "gallery/demos/ScreenShareStage.tsx",
+  "test": "crates/ely-ui/tests/ui/screen_share_stage.rs",
   "aliasOf": null
  },
  {
@@ -14925,10 +15096,14 @@
   "name": "ReactionsBar",
   "zh": "课堂表情",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/reactions_bar.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0275"
+  ],
+  "demo": "gallery/demos/ReactionsBar.tsx",
+  "test": "crates/ely-ui/tests/ui/reactions_bar.rs",
   "aliasOf": null
  },
  {
@@ -14936,10 +15111,16 @@
   "name": "ClassTimer",
   "zh": "课堂计时",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/class_timer.rs",
+  "dependencies": [
+   "0001",
+   "0004",
+   "0060",
+   "0098",
+   "0210"
+  ],
+  "demo": "gallery/demos/ClassTimer.tsx",
+  "test": "crates/ely-ui/tests/ui/class_timer.rs",
   "aliasOf": null
  },
  {
@@ -14947,10 +15128,16 @@
   "name": "RandomPicker",
   "zh": "随机点名",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/random_picker.rs",
+  "dependencies": [
+   "0001",
+   "0043",
+   "0060",
+   "0098",
+   "0297"
+  ],
+  "demo": "gallery/demos/RandomPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/random_picker.rs",
   "aliasOf": null
  },
  {
@@ -14958,10 +15145,16 @@
   "name": "WordCloud",
   "zh": "词云",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/word_cloud.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0060",
+   "0098",
+   "0225"
+  ],
+  "demo": "gallery/demos/WordCloud.tsx",
+  "test": "crates/ely-ui/tests/ui/word_cloud.rs",
   "aliasOf": null
  },
  {
@@ -14969,10 +15162,16 @@
   "name": "DiscussionBoard",
   "zh": "讨论区",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/discussion_board.rs",
+  "dependencies": [
+   "0033",
+   "0060",
+   "0098",
+   "0152",
+   "0271"
+  ],
+  "demo": "gallery/demos/DiscussionBoard.tsx",
+  "test": "crates/ely-ui/tests/ui/discussion_board.rs",
   "aliasOf": null
  },
  {
@@ -14980,10 +15179,16 @@
   "name": "PeerReview",
   "zh": "同伴互评",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/peer_review.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0054",
+   "0060",
+   "0098"
+  ],
+  "demo": "gallery/demos/PeerReview.tsx",
+  "test": "crates/ely-ui/tests/ui/peer_review.rs",
   "aliasOf": null
  },
  {
@@ -14991,10 +15196,16 @@
   "name": "GroupProjectBoard",
   "zh": "小组项目板",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/group_project_board.rs",
+  "dependencies": [
+   "0060",
+   "0077",
+   "0089",
+   "0098",
+   "0153"
+  ],
+  "demo": "gallery/demos/GroupProjectBoard.tsx",
+  "test": "crates/ely-ui/tests/ui/group_project_board.rs",
   "aliasOf": null
  },
  {
@@ -15002,10 +15213,16 @@
   "name": "StudentSpotlight",
   "zh": "学生展示",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/student_spotlight.rs",
+  "dependencies": [
+   "0067",
+   "0087",
+   "0098",
+   "0275",
+   "0282"
+  ],
+  "demo": "gallery/demos/StudentSpotlight.tsx",
+  "test": "crates/ely-ui/tests/ui/student_spotlight.rs",
   "aliasOf": null
  },
  {
@@ -15013,10 +15230,14 @@
   "name": "ExitTicket",
   "zh": "课后小测卡",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/exit_ticket.rs",
+  "dependencies": [
+   "0014",
+   "0121",
+   "0139"
+  ],
+  "demo": "gallery/demos/ExitTicket.tsx",
+  "test": "crates/ely-ui/tests/ui/exit_ticket.rs",
   "aliasOf": null
  },
  {
@@ -15024,10 +15245,16 @@
   "name": "AssignmentCard",
   "zh": "作业卡",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/assignment_card.rs",
+  "dependencies": [
+   "0074",
+   "0098",
+   "0109",
+   "0148",
+   "0210"
+  ],
+  "demo": "gallery/demos/AssignmentCard.tsx",
+  "test": "crates/ely-ui/tests/ui/assignment_card.rs",
   "aliasOf": null
  },
  {
@@ -15035,10 +15262,18 @@
   "name": "AssignmentSubmit",
   "zh": "作业提交",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/assignment_submit.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0041",
+   "0060",
+   "0098",
+   "0246",
+   "0247"
+  ],
+  "demo": "gallery/demos/AssignmentSubmit.tsx",
+  "test": "crates/ely-ui/tests/ui/assignment_submit.rs",
   "aliasOf": null
  },
  {
@@ -15046,10 +15281,16 @@
   "name": "QuestionMultipleChoice",
   "zh": "单选题",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/question_multiple_choice.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0062",
+   "0081",
+   "0098"
+  ],
+  "demo": "gallery/demos/QuestionMultipleChoice.tsx",
+  "test": "crates/ely-ui/tests/ui/question_multiple_choice.rs",
   "aliasOf": null
  },
  {
@@ -15057,10 +15298,17 @@
   "name": "QuestionMultiSelect",
   "zh": "多选题",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/question_multi_select.rs",
+  "dependencies": [
+   "0001",
+   "0042",
+   "0059",
+   "0060",
+   "0073",
+   "0098"
+  ],
+  "demo": "gallery/demos/QuestionMultiSelect.tsx",
+  "test": "crates/ely-ui/tests/ui/question_multi_select.rs",
   "aliasOf": null
  },
  {
@@ -15068,10 +15316,16 @@
   "name": "QuestionFillBlank",
   "zh": "填空题",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/question_fill_blank.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0059",
+   "0062",
+   "0098"
+  ],
+  "demo": "gallery/demos/QuestionFillBlank.tsx",
+  "test": "crates/ely-ui/tests/ui/question_fill_blank.rs",
   "aliasOf": null
  },
  {
@@ -15079,10 +15333,16 @@
   "name": "QuestionMatching",
   "zh": "连线题",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/question_matching.rs",
+  "dependencies": [
+   "0001",
+   "0027",
+   "0059",
+   "0062",
+   "0098"
+  ],
+  "demo": "gallery/demos/QuestionMatching.tsx",
+  "test": "crates/ely-ui/tests/ui/question_matching.rs",
   "aliasOf": null
  },
  {
@@ -15090,10 +15350,16 @@
   "name": "QuestionOrdering",
   "zh": "排序题",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/question_ordering.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0059",
+   "0060",
+   "0098"
+  ],
+  "demo": "gallery/demos/QuestionOrdering.tsx",
+  "test": "crates/ely-ui/tests/ui/question_ordering.rs",
   "aliasOf": null
  },
  {
@@ -15101,10 +15367,15 @@
   "name": "QuestionEssay",
   "zh": "问答题",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/question_essay.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0060",
+   "0098"
+  ],
+  "demo": "gallery/demos/QuestionEssay.tsx",
+  "test": "crates/ely-ui/tests/ui/question_essay.rs",
   "aliasOf": null
  },
  {
@@ -15112,10 +15383,17 @@
   "name": "QuestionMath",
   "zh": "公式题",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/question_math.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0070",
+   "0085",
+   "0098",
+   "0262"
+  ],
+  "demo": "gallery/demos/QuestionMath.tsx",
+  "test": "crates/ely-ui/tests/ui/question_math.rs",
   "aliasOf": null
  },
  {
@@ -15123,10 +15401,15 @@
   "name": "ExamTimer",
   "zh": "考试计时",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/exam_timer.rs",
+  "dependencies": [
+   "0098",
+   "0192",
+   "0210",
+   "0322"
+  ],
+  "demo": "gallery/demos/ExamTimer.tsx",
+  "test": "crates/ely-ui/tests/ui/exam_timer.rs",
   "aliasOf": null
  },
  {
@@ -15134,10 +15417,15 @@
   "name": "ExamNavigator",
   "zh": "题号导航",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/exam_navigator.rs",
+  "dependencies": [
+   "0046",
+   "0098",
+   "0112",
+   "0157"
+  ],
+  "demo": "gallery/demos/ExamNavigator.tsx",
+  "test": "crates/ely-ui/tests/ui/exam_navigator.rs",
   "aliasOf": null
  },
  {
@@ -15145,10 +15433,16 @@
   "name": "ProctoringStatus",
   "zh": "监考状态",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/proctoring_status.rs",
+  "dependencies": [
+   "0001",
+   "0085",
+   "0096",
+   "0098",
+   "0328"
+  ],
+  "demo": "gallery/demos/ProctoringStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/proctoring_status.rs",
   "aliasOf": null
  },
  {
@@ -15156,10 +15450,14 @@
   "name": "AnswerReview",
   "zh": "答案解析",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/answer_review.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0196"
+  ],
+  "demo": "gallery/demos/AnswerReview.tsx",
+  "test": "crates/ely-ui/tests/ui/answer_review.rs",
   "aliasOf": null
  },
  {
@@ -15167,10 +15465,16 @@
   "name": "ScoreReport",
   "zh": "成绩单",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/score_report.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0157",
+   "0220",
+   "0228"
+  ],
+  "demo": "gallery/demos/ScoreReport.tsx",
+  "test": "crates/ely-ui/tests/ui/score_report.rs",
   "aliasOf": null
  },
  {
@@ -15178,10 +15482,17 @@
   "name": "RubricGrader",
   "zh": "评分量规",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/rubric_grader.rs",
+  "dependencies": [
+   "0001",
+   "0024",
+   "0033",
+   "0060",
+   "0070",
+   "0098"
+  ],
+  "demo": "gallery/demos/RubricGrader.tsx",
+  "test": "crates/ely-ui/tests/ui/rubric_grader.rs",
   "aliasOf": null
  },
  {
@@ -15189,10 +15500,16 @@
   "name": "AutoGradeResult",
   "zh": "自动评分结果",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/auto_grade_result.rs",
+  "dependencies": [
+   "0001",
+   "0078",
+   "0098",
+   "0141",
+   "0161"
+  ],
+  "demo": "gallery/demos/AutoGradeResult.tsx",
+  "test": "crates/ely-ui/tests/ui/auto_grade_result.rs",
   "aliasOf": null
  },
  {
@@ -15200,10 +15517,16 @@
   "name": "PlagiarismReport",
   "zh": "查重报告",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/plagiarism_report.rs",
+  "dependencies": [
+   "0033",
+   "0069",
+   "0098",
+   "0213",
+   "0228"
+  ],
+  "demo": "gallery/demos/PlagiarismReport.tsx",
+  "test": "crates/ely-ui/tests/ui/plagiarism_report.rs",
   "aliasOf": null
  },
  {
@@ -15211,10 +15534,16 @@
   "name": "MistakeBook",
   "zh": "错题本",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/mistake_book.rs",
+  "dependencies": [
+   "0001",
+   "0034",
+   "0098",
+   "0146",
+   "0148"
+  ],
+  "demo": "gallery/demos/MistakeBook.tsx",
+  "test": "crates/ely-ui/tests/ui/mistake_book.rs",
   "aliasOf": null
  },
  {
@@ -15222,10 +15551,16 @@
   "name": "PracticeGenerator",
   "zh": "练习生成",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/practice_generator.rs",
+  "dependencies": [
+   "0027",
+   "0033",
+   "0042",
+   "0049",
+   "0121"
+  ],
+  "demo": "gallery/demos/PracticeGenerator.tsx",
+  "test": "crates/ely-ui/tests/ui/practice_generator.rs",
   "aliasOf": null
  },
  {
@@ -15233,10 +15568,15 @@
   "name": "TeacherDashboard",
   "zh": "教师看板",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/teacher_dashboard.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0157",
+   "0208"
+  ],
+  "demo": "gallery/demos/TeacherDashboard.tsx",
+  "test": "crates/ely-ui/tests/ui/teacher_dashboard.rs",
   "aliasOf": null
  },
  {
@@ -15244,10 +15584,16 @@
   "name": "ClassRoster",
   "zh": "班级名册",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/class_roster.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0060",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/ClassRoster.tsx",
+  "test": "crates/ely-ui/tests/ui/class_roster.rs",
   "aliasOf": null
  },
  {
@@ -15255,10 +15601,14 @@
   "name": "Gradebook",
   "zh": "成绩册",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/gradebook.rs",
+  "dependencies": [
+   "0059",
+   "0098",
+   "0143"
+  ],
+  "demo": "gallery/demos/Gradebook.tsx",
+  "test": "crates/ely-ui/tests/ui/gradebook.rs",
   "aliasOf": null
  },
  {
@@ -15266,10 +15616,18 @@
   "name": "LessonPlanner",
   "zh": "备课计划",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/lesson_planner.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0025",
+   "0060",
+   "0098",
+   "0137",
+   "0200"
+  ],
+  "demo": "gallery/demos/LessonPlanner.tsx",
+  "test": "crates/ely-ui/tests/ui/lesson_planner.rs",
   "aliasOf": null
  },
  {
@@ -15277,10 +15635,16 @@
   "name": "QuestionBank",
   "zh": "题库",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/question_bank.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0034",
+   "0042",
+   "0098"
+  ],
+  "demo": "gallery/demos/QuestionBank.tsx",
+  "test": "crates/ely-ui/tests/ui/question_bank.rs",
   "aliasOf": null
  },
  {
@@ -15288,10 +15652,16 @@
   "name": "ExamBuilder",
   "zh": "组卷器",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/exam_builder.rs",
+  "dependencies": [
+   "0001",
+   "0038",
+   "0060",
+   "0098",
+   "0157"
+  ],
+  "demo": "gallery/demos/ExamBuilder.tsx",
+  "test": "crates/ely-ui/tests/ui/exam_builder.rs",
   "aliasOf": null
  },
  {
@@ -15299,10 +15669,20 @@
   "name": "AssignmentCreator",
   "zh": "布置作业",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/assignment_creator.rs",
+  "dependencies": [
+   "0005",
+   "0013",
+   "0030",
+   "0031",
+   "0043",
+   "0049",
+   "0098",
+   "0200",
+   "0255"
+  ],
+  "demo": "gallery/demos/AssignmentCreator.tsx",
+  "test": "crates/ely-ui/tests/ui/assignment_creator.rs",
   "aliasOf": null
  },
  {
@@ -15310,10 +15690,16 @@
   "name": "GradingQueue",
   "zh": "批改队列",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/grading_queue.rs",
+  "dependencies": [
+   "0001",
+   "0077",
+   "0098",
+   "0146",
+   "0176"
+  ],
+  "demo": "gallery/demos/GradingQueue.tsx",
+  "test": "crates/ely-ui/tests/ui/grading_queue.rs",
   "aliasOf": null
  },
  {
@@ -15321,10 +15707,15 @@
   "name": "InlineFeedback",
   "zh": "批注反馈",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/inline_feedback.rs",
+  "dependencies": [
+   "0098",
+   "0159",
+   "0271",
+   "0274"
+  ],
+  "demo": "gallery/demos/InlineFeedback.tsx",
+  "test": "crates/ely-ui/tests/ui/inline_feedback.rs",
   "aliasOf": null
  },
  {
@@ -15332,10 +15723,16 @@
   "name": "StudentProfile",
   "zh": "学生档案",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/student_profile.rs",
+  "dependencies": [
+   "0074",
+   "0098",
+   "0148",
+   "0221",
+   "0282"
+  ],
+  "demo": "gallery/demos/StudentProfile.tsx",
+  "test": "crates/ely-ui/tests/ui/student_profile.rs",
   "aliasOf": null
  },
  {
@@ -15343,10 +15740,17 @@
   "name": "ParentMessage",
   "zh": "家校消息",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/parent_message.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0027",
+   "0041",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/ParentMessage.tsx",
+  "test": "crates/ely-ui/tests/ui/parent_message.rs",
   "aliasOf": null
  },
  {
@@ -15354,10 +15758,18 @@
   "name": "AnnouncementComposer",
   "zh": "通知发布",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/announcement_composer.rs",
+  "dependencies": [
+   "0005",
+   "0013",
+   "0034",
+   "0043",
+   "0098",
+   "0200",
+   "0255"
+  ],
+  "demo": "gallery/demos/AnnouncementComposer.tsx",
+  "test": "crates/ely-ui/tests/ui/announcement_composer.rs",
   "aliasOf": null
  },
  {
@@ -15365,10 +15777,15 @@
   "name": "ResourceLibrary",
   "zh": "教学资源库",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/resource_library.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0098",
+   "0250"
+  ],
+  "demo": "gallery/demos/ResourceLibrary.tsx",
+  "test": "crates/ely-ui/tests/ui/resource_library.rs",
   "aliasOf": null
  },
  {
@@ -15376,10 +15793,14 @@
   "name": "StandardsAlignment",
   "zh": "课标对齐",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/standards_alignment.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0219"
+  ],
+  "demo": "gallery/demos/StandardsAlignment.tsx",
+  "test": "crates/ely-ui/tests/ui/standards_alignment.rs",
   "aliasOf": null
  },
  {
@@ -15387,10 +15808,15 @@
   "name": "DifferentiationGroups",
   "zh": "分层分组",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/differentiation_groups.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0153",
+   "0217"
+  ],
+  "demo": "gallery/demos/DifferentiationGroups.tsx",
+  "test": "crates/ely-ui/tests/ui/differentiation_groups.rs",
   "aliasOf": null
  },
  {
@@ -15398,10 +15824,16 @@
   "name": "BehaviorTracker",
   "zh": "行为记录",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/behavior_tracker.rs",
+  "dependencies": [
+   "0004",
+   "0033",
+   "0098",
+   "0221",
+   "0279"
+  ],
+  "demo": "gallery/demos/BehaviorTracker.tsx",
+  "test": "crates/ely-ui/tests/ui/behavior_tracker.rs",
   "aliasOf": null
  },
  {
@@ -15409,10 +15841,16 @@
   "name": "OfficeHours",
   "zh": "答疑时段",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/office_hours.rs",
+  "dependencies": [
+   "0008",
+   "0043",
+   "0063",
+   "0098",
+   "0206"
+  ],
+  "demo": "gallery/demos/OfficeHours.tsx",
+  "test": "crates/ely-ui/tests/ui/office_hours.rs",
   "aliasOf": null
  },
  {
@@ -15420,10 +15858,16 @@
   "name": "CourseBuilder",
   "zh": "课程搭建",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/course_builder.rs",
+  "dependencies": [
+   "0043",
+   "0098",
+   "0146",
+   "0170",
+   "0172"
+  ],
+  "demo": "gallery/demos/CourseBuilder.tsx",
+  "test": "crates/ely-ui/tests/ui/course_builder.rs",
   "aliasOf": null
  },
  {
@@ -15431,10 +15875,17 @@
   "name": "ContentImport",
   "zh": "内容导入",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/content_import.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0098",
+   "0126",
+   "0246",
+   "0249"
+  ],
+  "demo": "gallery/demos/ContentImport.tsx",
+  "test": "crates/ely-ui/tests/ui/content_import.rs",
   "aliasOf": null
  },
  {
@@ -15442,10 +15893,15 @@
   "name": "TimetableGrid",
   "zh": "课表",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/timetable_grid.rs",
+  "dependencies": [
+   "0027",
+   "0098",
+   "0141",
+   "0148"
+  ],
+  "demo": "gallery/demos/TimetableGrid.tsx",
+  "test": "crates/ely-ui/tests/ui/timetable_grid.rs",
   "aliasOf": null
  },
  {
@@ -15453,10 +15909,19 @@
   "name": "EnrollmentForm",
   "zh": "报名表单",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/enrollment_form.rs",
+  "dependencies": [
+   "0013",
+   "0022",
+   "0031",
+   "0041",
+   "0098",
+   "0125",
+   "0148",
+   "0200"
+  ],
+  "demo": "gallery/demos/EnrollmentForm.tsx",
+  "test": "crates/ely-ui/tests/ui/enrollment_form.rs",
   "aliasOf": null
  },
  {
@@ -15464,10 +15929,15 @@
   "name": "AdmissionsPipeline",
   "zh": "招生流程",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/admissions_pipeline.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0176",
+   "0227"
+  ],
+  "demo": "gallery/demos/AdmissionsPipeline.tsx",
+  "test": "crates/ely-ui/tests/ui/admissions_pipeline.rs",
   "aliasOf": null
  },
  {
@@ -15475,10 +15945,17 @@
   "name": "TuitionInvoice",
   "zh": "学费账单",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/tuition_invoice.rs",
+  "dependencies": [
+   "0004",
+   "0098",
+   "0118",
+   "0141",
+   "0148",
+   "0156"
+  ],
+  "demo": "gallery/demos/TuitionInvoice.tsx",
+  "test": "crates/ely-ui/tests/ui/tuition_invoice.rs",
   "aliasOf": null
  },
  {
@@ -15486,10 +15963,15 @@
   "name": "ScholarshipCard",
   "zh": "奖学金卡",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/scholarship_card.rs",
+  "dependencies": [
+   "0070",
+   "0109",
+   "0146",
+   "0210"
+  ],
+  "demo": "gallery/demos/ScholarshipCard.tsx",
+  "test": "crates/ely-ui/tests/ui/scholarship_card.rs",
   "aliasOf": null
  },
  {
@@ -15497,10 +15979,16 @@
   "name": "CourseRegistration",
   "zh": "选课",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/course_registration.rs",
+  "dependencies": [
+   "0001",
+   "0042",
+   "0081",
+   "0098",
+   "0322"
+  ],
+  "demo": "gallery/demos/CourseRegistration.tsx",
+  "test": "crates/ely-ui/tests/ui/course_registration.rs",
   "aliasOf": null
  },
  {
@@ -15508,10 +15996,17 @@
   "name": "WaitlistStatus",
   "zh": "候补状态",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/waitlist_status.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0146",
+   "0197",
+   "0221",
+   "0317"
+  ],
+  "demo": "gallery/demos/WaitlistStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/waitlist_status.rs",
   "aliasOf": null
  },
  {
@@ -15519,10 +16014,16 @@
   "name": "TranscriptView",
   "zh": "成绩档案",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/transcript_view.rs",
+  "dependencies": [
+   "0002",
+   "0098",
+   "0141",
+   "0157",
+   "0176"
+  ],
+  "demo": "gallery/demos/TranscriptView.tsx",
+  "test": "crates/ely-ui/tests/ui/transcript_view.rs",
   "aliasOf": null
  },
  {
@@ -15530,10 +16031,16 @@
   "name": "DegreeAudit",
   "zh": "学位审核",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/degree_audit.rs",
+  "dependencies": [
+   "0060",
+   "0077",
+   "0078",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/DegreeAudit.tsx",
+  "test": "crates/ely-ui/tests/ui/degree_audit.rs",
   "aliasOf": null
  },
  {
@@ -15541,10 +16048,17 @@
   "name": "CampusMap",
   "zh": "校园地图",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/campus_map.rs",
+  "dependencies": [
+   "0016",
+   "0034",
+   "0087",
+   "0098",
+   "0146",
+   "0196"
+  ],
+  "demo": "gallery/demos/CampusMap.tsx",
+  "test": "crates/ely-ui/tests/ui/campus_map.rs",
   "aliasOf": null
  },
  {
@@ -15552,10 +16066,18 @@
   "name": "ClassroomBooking",
   "zh": "教室预约",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/classroom_booking.rs",
+  "dependencies": [
+   "0001",
+   "0027",
+   "0031",
+   "0042",
+   "0049",
+   "0098",
+   "0199"
+  ],
+  "demo": "gallery/demos/ClassroomBooking.tsx",
+  "test": "crates/ely-ui/tests/ui/classroom_booking.rs",
   "aliasOf": null
  },
  {
@@ -15563,10 +16085,16 @@
   "name": "StaffDirectory",
   "zh": "教职工通讯录",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/staff_directory.rs",
+  "dependencies": [
+   "0016",
+   "0033",
+   "0098",
+   "0146",
+   "0282"
+  ],
+  "demo": "gallery/demos/StaffDirectory.tsx",
+  "test": "crates/ely-ui/tests/ui/staff_directory.rs",
   "aliasOf": null
  },
  {
@@ -15574,10 +16102,15 @@
   "name": "EventCalendar",
   "zh": "校园日历",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/event_calendar.rs",
+  "dependencies": [
+   "0034",
+   "0098",
+   "0199",
+   "0208"
+  ],
+  "demo": "gallery/demos/EventCalendar.tsx",
+  "test": "crates/ely-ui/tests/ui/event_calendar.rs",
   "aliasOf": null
  },
  {
@@ -15585,10 +16118,16 @@
   "name": "LibraryLoan",
   "zh": "图书借阅",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/library_loan.rs",
+  "dependencies": [
+   "0001",
+   "0070",
+   "0095",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/LibraryLoan.tsx",
+  "test": "crates/ely-ui/tests/ui/library_loan.rs",
   "aliasOf": null
  },
  {
@@ -15596,10 +16135,17 @@
   "name": "DormAssignment",
   "zh": "宿舍分配",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/dorm_assignment.rs",
+  "dependencies": [
+   "0001",
+   "0042",
+   "0087",
+   "0098",
+   "0148",
+   "0276"
+  ],
+  "demo": "gallery/demos/DormAssignment.tsx",
+  "test": "crates/ely-ui/tests/ui/dorm_assignment.rs",
   "aliasOf": null
  },
  {
@@ -15607,10 +16153,19 @@
   "name": "StudentIdCard",
   "zh": "学生证",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/student_id_card.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0085",
+   "0088",
+   "0095",
+   "0098",
+   "0108",
+   "0148"
+  ],
+  "demo": "gallery/demos/StudentIdCard.tsx",
+  "test": "crates/ely-ui/tests/ui/student_id_card.rs",
   "aliasOf": null
  },
  {
@@ -15618,10 +16173,17 @@
   "name": "ClubDirectory",
   "zh": "社团目录",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/club_directory.rs",
+  "dependencies": [
+   "0003",
+   "0033",
+   "0059",
+   "0089",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/ClubDirectory.tsx",
+  "test": "crates/ely-ui/tests/ui/club_directory.rs",
   "aliasOf": null
  },
  {
@@ -15629,10 +16191,16 @@
   "name": "TransportRoute",
   "zh": "校车路线",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/transport_route.rs",
+  "dependencies": [
+   "0043",
+   "0098",
+   "0151",
+   "0210",
+   "0317"
+  ],
+  "demo": "gallery/demos/TransportRoute.tsx",
+  "test": "crates/ely-ui/tests/ui/transport_route.rs",
   "aliasOf": null
  },
  {
@@ -15640,10 +16208,19 @@
   "name": "IncidentReport",
   "zh": "事件上报",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/incident_report.rs",
+  "dependencies": [
+   "0013",
+   "0014",
+   "0025",
+   "0027",
+   "0033",
+   "0121",
+   "0200",
+   "0245"
+  ],
+  "demo": "gallery/demos/IncidentReport.tsx",
+  "test": "crates/ely-ui/tests/ui/incident_report.rs",
   "aliasOf": null
  },
  {
@@ -15651,10 +16228,15 @@
   "name": "MasteryHeatmap",
   "zh": "掌握度热力图",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/mastery_heatmap.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0196",
+   "0219"
+  ],
+  "demo": "gallery/demos/MasteryHeatmap.tsx",
+  "test": "crates/ely-ui/tests/ui/mastery_heatmap.rs",
   "aliasOf": null
  },
  {
@@ -15662,10 +16244,16 @@
   "name": "SkillTree",
   "zh": "技能树",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/skill_tree.rs",
+  "dependencies": [
+   "0001",
+   "0037",
+   "0077",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/SkillTree.tsx",
+  "test": "crates/ely-ui/tests/ui/skill_tree.rs",
   "aliasOf": null
  },
  {
@@ -15673,10 +16261,16 @@
   "name": "StreakCounter",
   "zh": "连续学习天数",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/streak_counter.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0085",
+   "0086",
+   "0098"
+  ],
+  "demo": "gallery/demos/StreakCounter.tsx",
+  "test": "crates/ely-ui/tests/ui/streak_counter.rs",
   "aliasOf": null
  },
  {
@@ -15684,10 +16278,15 @@
   "name": "XpProgress",
   "zh": "经验值进度",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/xp_progress.rs",
+  "dependencies": [
+   "0098",
+   "0148",
+   "0317",
+   "0322"
+  ],
+  "demo": "gallery/demos/XpProgress.tsx",
+  "test": "crates/ely-ui/tests/ui/xp_progress.rs",
   "aliasOf": null
  },
  {
@@ -15695,10 +16294,15 @@
   "name": "Leaderboard",
   "zh": "排行榜",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/leaderboard.rs",
+  "dependencies": [
+   "0033",
+   "0073",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/Leaderboard.tsx",
+  "test": "crates/ely-ui/tests/ui/leaderboard.rs",
   "aliasOf": null
  },
  {
@@ -15706,10 +16310,16 @@
   "name": "BadgeShelf",
   "zh": "徽章墙",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/badge_shelf.rs",
+  "dependencies": [
+   "0046",
+   "0060",
+   "0077",
+   "0098",
+   "0196"
+  ],
+  "demo": "gallery/demos/BadgeShelf.tsx",
+  "test": "crates/ely-ui/tests/ui/badge_shelf.rs",
   "aliasOf": null
  },
  {
@@ -15717,10 +16327,15 @@
   "name": "TimeOnTask",
   "zh": "学习时长",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/time_on_task.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0213",
+   "0215"
+  ],
+  "demo": "gallery/demos/TimeOnTask.tsx",
+  "test": "crates/ely-ui/tests/ui/time_on_task.rs",
   "aliasOf": null
  },
  {
@@ -15728,10 +16343,15 @@
   "name": "CompletionFunnel",
   "zh": "完课漏斗",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/completion_funnel.rs",
+  "dependencies": [
+   "0098",
+   "0213",
+   "0227",
+   "0228"
+  ],
+  "demo": "gallery/demos/CompletionFunnel.tsx",
+  "test": "crates/ely-ui/tests/ui/completion_funnel.rs",
   "aliasOf": null
  },
  {
@@ -15739,10 +16359,15 @@
   "name": "AtRiskStudents",
   "zh": "预警学生",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/at_risk_students.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0141",
+   "0176"
+  ],
+  "demo": "gallery/demos/AtRiskStudents.tsx",
+  "test": "crates/ely-ui/tests/ui/at_risk_students.rs",
   "aliasOf": null
  },
  {
@@ -15750,10 +16375,14 @@
   "name": "ClassAverageChart",
   "zh": "班级均分图",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/class_average_chart.rs",
+  "dependencies": [
+   "0098",
+   "0211",
+   "0229"
+  ],
+  "demo": "gallery/demos/ClassAverageChart.tsx",
+  "test": "crates/ely-ui/tests/ui/class_average_chart.rs",
   "aliasOf": null
  },
  {
@@ -15761,10 +16390,15 @@
   "name": "ScoreDistribution",
   "zh": "分数分布",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/score_distribution.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0213",
+   "0223"
+  ],
+  "demo": "gallery/demos/ScoreDistribution.tsx",
+  "test": "crates/ely-ui/tests/ui/score_distribution.rs",
   "aliasOf": null
  },
  {
@@ -15772,10 +16406,16 @@
   "name": "LearningGoals",
   "zh": "学习目标",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/learning_goals.rs",
+  "dependencies": [
+   "0001",
+   "0013",
+   "0042",
+   "0078",
+   "0098"
+  ],
+  "demo": "gallery/demos/LearningGoals.tsx",
+  "test": "crates/ely-ui/tests/ui/learning_goals.rs",
   "aliasOf": null
  },
  {
@@ -15783,10 +16423,16 @@
   "name": "WeeklyReport",
   "zh": "学习周报",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/weekly_report.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0067",
+   "0098",
+   "0156"
+  ],
+  "demo": "gallery/demos/WeeklyReport.tsx",
+  "test": "crates/ely-ui/tests/ui/weekly_report.rs",
   "aliasOf": null
  },
  {
@@ -15794,10 +16440,17 @@
   "name": "ParentReport",
   "zh": "家长报告",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/parent_report.rs",
+  "dependencies": [
+   "0004",
+   "0060",
+   "0067",
+   "0098",
+   "0141",
+   "0228"
+  ],
+  "demo": "gallery/demos/ParentReport.tsx",
+  "test": "crates/ely-ui/tests/ui/parent_report.rs",
   "aliasOf": null
  },
  {
@@ -15805,10 +16458,15 @@
   "name": "CohortCompare",
   "zh": "班级对比",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/cohort_compare.rs",
+  "dependencies": [
+   "0027",
+   "0098",
+   "0157",
+   "0220"
+  ],
+  "demo": "gallery/demos/CohortCompare.tsx",
+  "test": "crates/ely-ui/tests/ui/cohort_compare.rs",
   "aliasOf": null
  },
  {
@@ -15816,10 +16474,14 @@
   "name": "EngagementTimeline",
   "zh": "参与度时间线",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/engagement_timeline.rs",
+  "dependencies": [
+   "0098",
+   "0151",
+   "0211"
+  ],
+  "demo": "gallery/demos/EngagementTimeline.tsx",
+  "test": "crates/ely-ui/tests/ui/engagement_timeline.rs",
   "aliasOf": null
  },
  {
@@ -15827,10 +16489,14 @@
   "name": "ItemAnalysis",
   "zh": "试题分析",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/item_analysis.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0217"
+  ],
+  "demo": "gallery/demos/ItemAnalysis.tsx",
+  "test": "crates/ely-ui/tests/ui/item_analysis.rs",
   "aliasOf": null
  },
  {
@@ -15838,10 +16504,15 @@
   "name": "StudyPlanCalendar",
   "zh": "学习计划日历",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/study_plan_calendar.rs",
+  "dependencies": [
+   "0004",
+   "0098",
+   "0206",
+   "0322"
+  ],
+  "demo": "gallery/demos/StudyPlanCalendar.tsx",
+  "test": "crates/ely-ui/tests/ui/study_plan_calendar.rs",
   "aliasOf": null
  },
  {
@@ -15849,10 +16520,16 @@
   "name": "AiTutorPanel",
   "zh": "AI 辅导面板",
   "domain": "教育",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-education/src/ai_tutor_panel.rs",
+  "dependencies": [
+   "0004",
+   "0043",
+   "0108",
+   "0269",
+   "0271"
+  ],
+  "demo": "gallery/demos/AiTutorPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/ai_tutor_panel.rs",
   "aliasOf": null
  },
  {

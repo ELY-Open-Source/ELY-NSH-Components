@@ -1,0 +1,660 @@
+# 教育 · 课程学习 0931–0949
+
+[[component]]
+number = "0931"
+name = "CourseCard"
+doc = "one course on a shelf: its cover, title and summary, who teaches it and how long it runs, its level on a tag, how far the learner has got, and a key to enrol or continue."
+props = [
+  "title: SharedString # The course title.",
+  "summary: SharedString # One line on what it covers.",
+  "teacher: SharedString # Who teaches it and how long it runs.",
+  "src: SharedString # The cover picture.",
+  "level: SharedString # Its level.",
+  "progress: f64 # How far the learner has got, 0 to 100; 0 means not enrolled.",
+  "variant: CourseCardVariant # Outline or ink card.",
+]
+variants = ["Outline # An outlined card.", "Ink # An ink card."]
+events = ["Enroll # Enrolling was asked for.", "Resume # Continuing was asked for."]
+tree = '''
+card().title(props.title).body(props.summary).meta(props.teacher)
+  .action(Prop::bind(move || SharedString::from(if props.progress.get() > 0.0 { copy::CC_RESUME } else { copy::CC_ENROLL })))
+  .variant(Prop::bind(move || match props.variant.get() { CourseCardVariant::Outline => CardVariant::Outline, CourseCardVariant::Ink => CardVariant::Ink }))
+  .on_action(move || cx.emit(if props.progress.get() > 0.0 { CourseCardEvent::Resume } else { CourseCardEvent::Enroll }))
+  image().src(props.src).alt(props.title).fallback(copy::CC_NO_COVER).ratio(1.78).variant(ImageVariant::Plate)
+  tag().label(props.level).variant(TagVariant::Rail).size(Size::Small)
+  progress_bar().label(copy::CC_PROGRESS).value(props.progress).format(copy::CC_FORMAT).variant(ProgressBarVariant::Cells).size(Size::Small)
+'''
+probe = 'course_card().title("Data Basics").summary("Tables and charts").progress(40.0).on_resume(move || said.set("resume".into()))'
+checks = ["press text:@^CC_RESUME", "shows text:said:resume"]
+demo = '''
+<CourseCard title={sample.courses[0]} summary={sample.course_summaries[0]} teacher={sample.course_teachers[0]} src={sample.photos[2]} level={sample.levels[0]} progress={0} />
+<CourseCard title={sample.courses[1]} summary={sample.course_summaries[1]} teacher={sample.course_teachers[1]} src={sample.photos[3]} level={sample.levels[1]} progress={45} variant="ink" />
+'''
+
+[[component]]
+number = "0932"
+name = "CourseCatalog"
+doc = "every course on offer: a search over titles, topic chips that narrow the shelf, the count found, and the matching courses as cards that open their page."
+props = [
+  "courses: Vec<SharedString> # The course titles.",
+  "topics: Vec<SharedString> # Each course's topic.",
+  "details: Vec<SharedString> # Each course's level and length.",
+  "variant: CourseCatalogVariant # A grid or masonry shelf.",
+]
+variants = ["Grid # A grid.", "Masonry # Masonry."]
+events = ["Open(u32) course # A course was opened, by index in the full list."]
+body = '''
+let query = signal(String::new());
+let picked = signal(Vec::<String>::new());
+let topics = move || { let mut t: Vec<SharedString> = Vec::new(); for x in props.topics.get() { if !t.contains(&x) { t.push(x) } } t };
+let found = move || props.courses.with(|c| props.topics.with(|t| (0..c.len()).filter(|i| {
+    let q = query.with(|q| q.trim().to_lowercase());
+    (q.is_empty() || c[*i].to_lowercase().contains(&q)) && picked.with(|p| p.is_empty() || t.get(*i).is_some_and(|x| p.iter().any(|s| s.as_str() == x.as_ref())))
+}).collect::<Vec<_>>()));
+let count = move || SharedString::from(copy::CT_FOUND.replace("{n}", &found().len().to_string()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::CT_SEARCH).placeholder(copy::CT_PLACEHOLDER).clear(copy::CT_CLEAR).on_change(move |v: &String| query.set(v.clone())).on_clear(move || query.set(String::new()))
+  chip_select().label(copy::CT_TOPICS).items(Prop::bind(topics)).size(Size::Small).on_change(move |v: &Vec<String>| picked.set(v.clone()))
+  badge().label(Prop::bind(count)).announce(Prop::bind(count)).variant(BadgeVariant::Outline)
+  card_grid().label(copy::CT_LABEL)
+    .titles(Prop::bind(move || { let keep = found(); props.courses.with(|c| keep.iter().map(|i| c[*i].clone()).collect::<Vec<_>>()) }))
+    .meta(Prop::bind(move || { let keep = found(); props.details.with(|d| keep.iter().filter_map(|i| d.get(*i).cloned()).collect::<Vec<_>>()) }))
+    .variant(Prop::bind(move || match props.variant.get() { CourseCatalogVariant::Grid => CardGridVariant::Grid, CourseCatalogVariant::Masonry => CardGridVariant::Masonry }))
+    .on_select(move |i: &u32| { if let Some(at) = found().get(*i as usize) { cx.emit(CourseCatalogEvent::Open(*at as u32)) } })
+'''
+probe = 'course_catalog().courses(vec!["Data Basics".into(), "Poetry Now".into()]).topics(vec!["Science".into(), "Arts".into()]).details(vec!["Beginner".into(), "Advanced".into()])'
+checks = ["shows text:POETRY NOW", "press text:SCIENCE", "hides text:POETRY NOW"]
+demo = '''
+<CourseCatalog courses={sample.courses} topics={sample.course_topics} details={sample.course_details} />
+<CourseCatalog courses={sample.courses} topics={sample.course_topics} details={sample.course_details} variant="masonry" />
+'''
+
+[[component]]
+number = "0933"
+name = "CourseSyllabus"
+doc = "a course's plan, week by week: the totals on a strip, then each week with its lessons and due work nested under it in an outline table."
+props = [
+  "title: SharedString # The course title.",
+  "rows: Vec<Vec<SharedString>> # Each row: name, kind, due.",
+  "depths: Vec<u32> # Each row's depth: 0 for a week, 1 for what sits in it.",
+  "totals: Vec<SharedString> # Weeks, lessons and hours.",
+  "variant: CourseSyllabusVariant # Table or outline.",
+]
+variants = ["Table # A table.", "Outline # An outline."]
+events = ["Select(u32) row # A row was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.title).variant(HeadingVariant::Section)
+  kpi_strip().label(copy::SY_TOTALS_LABEL).items(split(copy::SY_TOTALS)).values(props.totals).variant(KpiStripVariant::Ink)
+  tree_table().label(copy::SY_LABEL).columns(split(copy::SY_COLUMNS)).rows(props.rows).depths(props.depths)
+    .variant(Prop::bind(move || match props.variant.get() { CourseSyllabusVariant::Table => TreeTableVariant::Table, CourseSyllabusVariant::Outline => TreeTableVariant::Outline }))
+    .on_select(move |i: &u32| cx.emit(CourseSyllabusEvent::Select(*i)))
+'''
+probe = 'course_syllabus().title("Data Basics").rows(vec![vec!["Week 1".into(), "".into(), "".into()], vec!["Tables".into(), "Video".into(), "Mon".into()]]).depths(vec![0, 1])'
+checks = ["shows text:WEEK 1", "shows text:TABLES"]
+demo = '''
+<CourseSyllabus title={sample.courses[0]} rows={sample.syllabus_rows} depths={sample.syllabus_depths} totals={sample.syllabus_totals} />
+<CourseSyllabus title={sample.courses[0]} rows={sample.syllabus_rows} depths={sample.syllabus_depths} totals={sample.syllabus_totals} variant="outline" />
+'''
+
+[[component]]
+number = "0934"
+name = "LessonPlayer"
+doc = "a video lesson: the player with its captions, a speed control under it, the transcript that follows the playhead, and a key that marks the lesson done."
+props = [
+  "src: SharedString # The lesson video.",
+  "title: SharedString # The lesson title.",
+  "cues: Vec<SharedString> # The transcript lines.",
+  "times: Vec<f64> # Each line's start, in seconds.",
+  "variant: LessonPlayerVariant # Inline or theater player.",
+]
+variants = ["Inline # Inline.", "Theater # Theater."]
+events = ["Speed(f64) rate # The speed changed.", "Done # The lesson was marked done."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rate = signal(1.0f64);
+let done = signal(false);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  video_player().src(props.src).title(props.title).labels(split(copy::LP_PLAYER)).cues(props.cues).times(props.times)
+    .variant(Prop::bind(move || match props.variant.get() { LessonPlayerVariant::Inline => VideoPlayerVariant::Inline, LessonPlayerVariant::Theater => VideoPlayerVariant::Theater }))
+  stack().variant(StackVariant::Row)
+    playback_speed().label(copy::LP_SPEED).value(Prop::bind(move || rate.get())).normal(copy::LP_NORMAL).variant(PlaybackSpeedVariant::Segments).size(Size::Small)
+      .on_change(move |v: &f64| { rate.set(*v); cx.emit(LessonPlayerEvent::Speed(*v)) })
+    toggle_button().label(copy::LP_DONE).pressed(Prop::bind(move || done.get())).variant(ToggleButtonVariant::Accent).size(Size::Small)
+      .on_change(move |v: &bool| { done.set(*v); if *v { cx.emit(LessonPlayerEvent::Done) } })
+  subtitle_track().label(copy::LP_TRANSCRIPT).off(copy::LP_OFF).tracks(split(copy::LP_TRACKS)).cues(props.cues).times(props.times).value(1).variant(SubtitleTrackVariant::Transcript)
+'''
+probe = 'lesson_player().title("Tables").cues(vec!["Welcome back.".into()]).times(vec![0.0]).on_done(move || said.set("done".into()))'
+checks = ["press text:@^LP_DONE", "shows text:said:done"]
+demo = '''
+<LessonPlayer src={sample.stream} title={sample.lessons[0]} cues={sample.lesson_cues} times={sample.lesson_times} />
+<LessonPlayer src={sample.stream} title={sample.lessons[1]} cues={sample.lesson_cues} times={sample.lesson_times} variant="theater" />
+'''
+
+[[component]]
+number = "0935"
+name = "LessonOutline"
+doc = "the lessons in a module down the side: each with its length, the ones done ticked, the one in progress marked, and a ring with how much of the module is finished."
+props = [
+  "lessons: Vec<SharedString> # The lessons.",
+  "lengths: Vec<SharedString> # Each lesson's kind and length.",
+  "current: u32 # The lesson in progress; earlier ones are done.",
+  "variant: LessonOutlineVariant # A column or row of steps.",
+]
+variants = ["Column # A column.", "Row # A row."]
+events = ["Jump(u32) lesson # A lesson was opened."]
+body = '''
+let at = signal(0u32);
+effect(move || at.set(props.current.get()));
+let share = move || { let n = props.lessons.with(|l| l.len()).max(1) as f64; (props.current.get() as f64 / n * 100.0).min(100.0) };
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  progress_ring().label(copy::LO_RING).value(Prop::bind(share)).format(copy::LO_FORMAT).variant(ProgressRingVariant::Segments).size(Size::Small)
+  steps_nav().label(copy::LO_LABEL).steps(props.lessons).descriptions(props.lengths).current(Prop::bind(move || at.get())).step(copy::LO_STEP).done(copy::LO_DONE)
+    .variant(Prop::bind(move || match props.variant.get() { LessonOutlineVariant::Column => StepsNavVariant::Column, LessonOutlineVariant::Row => StepsNavVariant::Row }))
+    .on_change(move |i: &u32| { at.set(*i); cx.emit(LessonOutlineEvent::Jump(*i)) })
+'''
+probe = 'lesson_outline().lessons(vec!["Intro".into(), "Tables".into()]).lengths(vec!["Video · 6 min".into(), "Video · 9 min".into()]).current(1)'
+checks = ["shows text:Video · 9 min"]
+demo = '''
+<LessonOutline lessons={sample.lessons} lengths={sample.lesson_lengths} current={2} />
+<LessonOutline lessons={sample.lessons} lengths={sample.lesson_lengths} current={1} variant="row" />
+'''
+
+[[component]]
+number = "0936"
+name = "ProgressTracker"
+doc = "how far a learner is through a course: the overall share on a ring, the module they are in on a step line, and each module's lessons done against its total as bars."
+props = [
+  "modules: Vec<SharedString> # The modules.",
+  "done: Vec<f64> # Lessons done in each module.",
+  "totals: Vec<f64> # Lessons in each module.",
+  "variant: ProgressTrackerVariant # Grouped or stacked bars.",
+]
+variants = ["Grouped # Grouped bars.", "Stacked # Stacked bars."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let share = move || { let t: f64 = props.totals.with(|t| t.iter().sum()); if t > 0.0 { props.done.with(|d| d.iter().sum::<f64>()) / t * 100.0 } else { 0.0 } };
+let current = move || props.done.with(|d| props.totals.with(|t| d.iter().zip(t).position(|(a, b)| a < b).unwrap_or(d.len().saturating_sub(1)) as u32));
+let left = move || props.done.with(|d| props.totals.with(|t| t.iter().zip(d).map(|(a, b)| (a - b).max(0.0)).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    progress_ring().label(copy::PT_RING).value(Prop::bind(share)).format(copy::PT_FORMAT).variant(ProgressRingVariant::Ticks)
+    step_indicator().items(props.modules).value(Prop::bind(current)).step_label(copy::PT_STEP).complete(copy::PT_COMPLETE).current(copy::PT_CURRENT).upcoming(copy::PT_UPCOMING).variant(StepIndicatorVariant::Numbered)
+  bar_chart().label(copy::PT_CHART).series(split(copy::PT_SERIES)).categories(props.modules).unit(copy::PT_UNIT)
+    .values(Prop::bind(move || vec![props.done.get(), left()]))
+    .variant(Prop::bind(move || match props.variant.get() { ProgressTrackerVariant::Grouped => BarChartVariant::Grouped, ProgressTrackerVariant::Stacked => BarChartVariant::Stacked }))
+'''
+probe = 'progress_tracker().modules(vec!["Tables".into(), "Charts".into()]).done(vec![4.0, 1.0]).totals(vec![4.0, 5.0])'
+checks = ["shows text:Tables"]
+demo = '''
+<ProgressTracker modules={sample.modules} done={sample.module_done} totals={sample.module_totals} />
+<ProgressTracker modules={sample.modules} done={sample.module_done} totals={sample.module_totals} variant="stacked" />
+'''
+
+[[component]]
+number = "0937"
+name = "ContinueLearning"
+doc = "where the learner left off: the lesson's frame with its length, the course it belongs to, how much of it is watched, and a key that picks up from there."
+props = [
+  "course: SharedString # The course.",
+  "lesson: SharedString # The lesson left off.",
+  "src: SharedString # The lesson's frame.",
+  "length: SharedString # The lesson's length.",
+  "watched: f64 # How much is watched, 0 to 100.",
+  "variant: ContinueLearningVariant # Ruled or ink panel.",
+]
+variants = ["Ruled # A ruled panel.", "Ink # An ink panel."]
+events = ["Resume # Picking up was asked for."]
+tree = '''
+panel().title(copy::CL_TITLE).meta(props.course)
+  .variant(Prop::bind(move || match props.variant.get() { ContinueLearningVariant::Ruled => PanelVariant::Ruled, ContinueLearningVariant::Ink => PanelVariant::Ink }))
+  stack().variant(StackVariant::Row)
+    thumbnail().src(props.src).label(props.lesson).duration(props.length).announce(copy::CL_THUMB).variant(ThumbnailVariant::Film).on_press(move || cx.emit(ContinueLearningEvent::Resume))
+    stack().variant(StackVariant::Column)
+      text().text(props.lesson).variant(TextVariant::Body)
+      progress_bar().label(copy::CL_WATCHED).value(props.watched).format(copy::CL_FORMAT).variant(ProgressBarVariant::Fill).size(Size::Small)
+      button().label(copy::CL_RESUME).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ContinueLearningEvent::Resume))
+'''
+probe = 'continue_learning().course("Data Basics").lesson("Pivot tables").watched(60.0).on_resume(move || said.set("resume".into()))'
+checks = ["shows text:Pivot tables", "press text:@^CL_RESUME", "shows text:said:resume"]
+demo = '''
+<ContinueLearning course={sample.courses[0]} lesson={sample.lessons[2]} src={sample.photos[4]} length={sample.lesson_lengths[2]} watched={62} />
+<ContinueLearning course={sample.courses[1]} lesson={sample.lessons[1]} src={sample.photos[3]} length={sample.lesson_lengths[1]} watched={20} variant="ink" />
+'''
+
+[[component]]
+number = "0938"
+name = "ReadingView"
+doc = "a reading, one section at a time: its contents down the side, the section's heading and text, a page or card look for the text, and keys to turn the page."
+props = [
+  "title: SharedString # The reading's title.",
+  "headings: Vec<SharedString> # The section headings.",
+  "bodies: Vec<SharedString> # Each section's text.",
+  "variant: ReadingViewVariant # Rail or numbered contents.",
+]
+variants = ["Rail # A rail.", "Numbered # Numbered."]
+events = ["Page(u32) section # Another section was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(0u32);
+let look = signal(0u32);
+let go = move |i: u32| { at.set(i); cx.emit(ReadingViewEvent::Page(i)) };
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  table_of_contents().title(props.title).headings(props.headings).levels(Prop::bind(move || props.headings.with(|h| vec![0u32; h.len()]))).current(Prop::bind(move || at.get())).label(copy::RV_CONTENTS)
+    .variant(Prop::bind(move || match props.variant.get() { ReadingViewVariant::Rail => TableOfContentsVariant::Rail, ReadingViewVariant::Numbered => TableOfContentsVariant::Numbered }))
+    .on_jump(move |i: &u32| go(*i))
+  stack().variant(StackVariant::Column)
+    segmented_control().label(copy::RV_LOOK).items(split(copy::RV_LOOKS)).value(Prop::bind(move || look.get())).size(Size::Small).on_change(move |i: &u32| look.set(*i))
+    heading().text(Prop::bind(move || props.headings.with(|h| h.get(at.get() as usize).cloned().unwrap_or_default()))).variant(HeadingVariant::Title)
+    text().text(Prop::bind(move || props.bodies.with(|b| b.get(at.get() as usize).cloned().unwrap_or_default()))).variant(Prop::bind(move || if look.get() == 0 { TextVariant::Body } else { TextVariant::Card }))
+    pagination().page(Prop::bind(move || at.get() + 1)).total(Prop::bind(move || props.headings.with(|h| h.len() as u32))).label(copy::RV_PAGES).previous(copy::RV_PREVIOUS).next(copy::RV_NEXT).page_label(copy::RV_PAGE).ellipsis(copy::RV_ELLIPSIS).variant(PaginationVariant::Compact)
+      .on_change(move |p: &u32| go(p.saturating_sub(1)))
+'''
+probe = 'reading_view().title("Why charts").headings(vec!["Start".into(), "Scale".into()]).bodies(vec!["Charts show shape.".into(), "Axes set scale.".into()]).on_page(move |i: &u32| said.set(format!("page {i}").into()))'
+checks = ["shows text:Charts show shape.", "press label:@RV_NEXT", "shows text:Axes set scale.", "shows text:said:page 1"]
+demo = '''
+<ReadingView title={sample.reading_title} headings={sample.reading_headings} bodies={sample.reading_bodies} />
+<ReadingView title={sample.reading_title} headings={sample.reading_headings} bodies={sample.reading_bodies} variant="numbered" />
+'''
+
+[[component]]
+number = "0939"
+name = "NoteTaking"
+doc = "a learner's notes on a lesson: a Markdown editor with edit and preview, tags that file the note, the lesson it hangs on, and a key that saves it."
+props = [
+  "lesson: SharedString # The lesson the note is on.",
+  "value: SharedString # The note, in Markdown.",
+  "tags: Vec<SharedString> # The note's tags.",
+  "variant: NoteTakingVariant # Split or tabbed editor.",
+]
+variants = ["Split # Split panes.", "Tabs # Tabs."]
+events = ["Save(String) note # The note was saved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let note = signal(String::new());
+effect(move || note.set(props.value.get().to_string()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  caption().text(props.lesson).index(copy::NT_ON).variant(CaptionVariant::Note)
+  markdown_editor().label(copy::NT_LABEL).value(props.value).labels(split(copy::NT_MODES))
+    .variant(Prop::bind(move || match props.variant.get() { NoteTakingVariant::Split => MarkdownEditorVariant::Split, NoteTakingVariant::Tabs => MarkdownEditorVariant::Tabs }))
+    .on_change(move |v: &String| note.set(v.clone()))
+  tag_input().label(copy::NT_TAGS).tags(props.tags).add(copy::NT_ADD).placeholder(copy::NT_TAG_HINT).remove(copy::NT_REMOVE).variant(TagInputVariant::Outline).size(Size::Small)
+  button().label(copy::NT_SAVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(NoteTakingEvent::Save(note.get())))
+'''
+probe = 'note_taking().lesson("Pivot tables").value("Rows become groups.").on_save(move |v: &String| said.set(format!("save {v}").into()))'
+checks = ["press text:@^NT_SAVE", "shows text:said:save Rows become groups."]
+demo = '''
+<NoteTaking lesson={sample.lessons[2]} value={sample.note} tags={sample.note_tags} />
+<NoteTaking lesson={sample.lessons[2]} value={sample.note} tags={sample.note_tags} variant="tabs" />
+'''
+
+[[component]]
+number = "0940"
+name = "HighlightAnnotator"
+doc = "marking up a passage: the words being studied lit in the passage, a field to change them, a pen colour for the marks, and the notes left on the passage as a thread."
+props = [
+  "passage: SharedString # The passage.",
+  "marked: SharedString # The words lit in it.",
+  "authors: Vec<SharedString> # Each note's author.",
+  "notes: Vec<SharedString> # The notes on the passage.",
+  "times: Vec<SharedString> # Each note's time.",
+  "variant: HighlightAnnotatorVariant # Filled or underlined marks.",
+]
+variants = ["Fill # Filled marks.", "Underline # Underlined marks."]
+events = ["Mark(String) words # The marked words changed.", "Pen(u32) colour # Another pen colour was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let words = signal(String::new());
+effect(move || words.set(props.marked.get().to_string()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  highlight().text(props.passage).query(Prop::bind(move || SharedString::from(words.get())))
+    .variant(Prop::bind(move || match props.variant.get() { HighlightAnnotatorVariant::Fill => HighlightVariant::Fill, HighlightAnnotatorVariant::Underline => HighlightVariant::Underline }))
+  stack().variant(StackVariant::Row)
+    text_field().label(copy::HA_MARK).value(props.marked).placeholder(copy::HA_MARK_HINT).size(Size::Small).on_change(move |v: &String| { words.set(v.clone()); cx.emit(HighlightAnnotatorEvent::Mark(v.clone())) })
+    color_swatch_picker().label(copy::HA_PEN).names(split(copy::HA_SWATCHES)).value(2).variant(ColorSwatchPickerVariant::Strip).size(Size::Small).on_change(move |i: &u32| cx.emit(HighlightAnnotatorEvent::Pen(*i)))
+  comment_thread().label(copy::HA_NOTES).authors(props.authors).comments(props.notes).times(props.times).labels(split(copy::HA_THREAD)).variant(CommentThreadVariant::Thread)
+'''
+probe = 'highlight_annotator().passage("Mean is the sum over the count.").marked("sum").authors(vec!["Ada".into()]).notes(vec!["Add an example.".into()]).times(vec!["09:10".into()])'
+checks = ["shows text:Add an example."]
+demo = '''
+<HighlightAnnotator passage={sample.passage} marked={sample.marked} authors={sample.note_authors} notes={sample.annotations} times={sample.note_times} />
+<HighlightAnnotator passage={sample.passage} marked={sample.marked} authors={sample.note_authors} notes={sample.annotations} times={sample.note_times} variant="underline" />
+'''
+
+[[component]]
+number = "0941"
+name = "FlashcardDeck"
+doc = "studying a deck card by card: the prompt on the card, a key that turns it to the answer, grade keys once it is turned, and dots for where the learner is in the deck."
+props = [
+  "fronts: Vec<SharedString> # Each card's prompt.",
+  "backs: Vec<SharedString> # Each card's answer.",
+  "variant: FlashcardDeckVariant # Outline or ink cards.",
+]
+variants = ["Outline # Outlined cards.", "Ink # Ink cards."]
+events = ["Grade(u32) grade # The turned card was graded: again, hard, good or easy."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(0u32);
+let turned = signal(false);
+let total = move || props.fronts.with(|f| f.len() as u32);
+let face = move || { let i = at.get() as usize; if turned.get() { props.backs.with(|b| b.get(i).cloned().unwrap_or_default()) } else { props.fronts.with(|f| f.get(i).cloned().unwrap_or_default()) } };
+let place = move || SharedString::from(copy::FD_PLACE.replace("{n}", &(at.get() + 1).to_string()).replace("{total}", &total().to_string()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  card().title(Prop::bind(move || SharedString::from(if turned.get() { copy::FD_ANSWER } else { copy::FD_PROMPT }))).body(Prop::bind(face)).meta(Prop::bind(place))
+    .action(Prop::bind(move || SharedString::from(if turned.get() { "" } else { copy::FD_TURN })))
+    .variant(Prop::bind(move || match props.variant.get() { FlashcardDeckVariant::Outline => CardVariant::Outline, FlashcardDeckVariant::Ink => CardVariant::Ink }))
+    .on_action(move || turned.set(true))
+  button_group().label(copy::FD_GRADES_LABEL).items(split(copy::FD_GRADES)).size(Size::Small).disabled(Prop::bind(move || !turned.get()))
+    .on_press(move |g: &u32| { cx.emit(FlashcardDeckEvent::Grade(*g)); turned.set(false); if at.get() + 1 < total() { at.set(at.get() + 1) } })
+  page_dots().total(Prop::bind(total)).value(Prop::bind(move || at.get())).label(copy::FD_DOTS).item_label(copy::FD_DOT).variant(PageDotsVariant::Bars).on_change(move |i: &u32| { at.set(*i); turned.set(false) })
+'''
+probe = 'flashcard_deck().fronts(vec!["Median".into(), "Mode".into()]).backs(vec!["The middle value".into(), "The most common value".into()]).on_grade(move |g: &u32| said.set(format!("grade {g}").into()))'
+checks = ["press text:@^FD_TURN", "shows text:The middle value", "press text:@^FD_GRADES#2", "shows text:said:grade 2", "shows text:Mode"]
+demo = '''
+<FlashcardDeck fronts={sample.card_fronts} backs={sample.card_backs} />
+<FlashcardDeck fronts={sample.card_fronts} backs={sample.card_backs} variant="ink" />
+'''
+
+[[component]]
+number = "0942"
+name = "SpacedRepetition"
+doc = "today's review queue: new, learning and due counts on a strip, the reviews done each day of recent weeks as a heat grid, and a key that starts the session."
+props = [
+  "counts: Vec<SharedString> # New, learning and due today.",
+  "weeks: Vec<SharedString> # The week names, oldest first.",
+  "reviews: Vec<Vec<f64>> # Reviews done each day, one row per week.",
+  "variant: SpacedRepetitionVariant # Cells or dots.",
+]
+variants = ["Cells # Cells.", "Dots # Dots."]
+events = ["Start # A review session was started."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::SR_TODAY).items(split(copy::SR_COUNTS)).values(props.counts).variant(KpiStripVariant::Strip)
+  heatmap().label(copy::SR_HISTORY).rows(props.weeks).columns(split(copy::SR_DAYS)).values(props.reviews).legend(split(copy::SR_LEGEND))
+    .variant(Prop::bind(move || match props.variant.get() { SpacedRepetitionVariant::Cells => HeatmapVariant::Cells, SpacedRepetitionVariant::Dots => HeatmapVariant::Dots }))
+  button().label(copy::SR_START).variant(ButtonVariant::Primary).on_press(move || cx.emit(SpacedRepetitionEvent::Start))
+'''
+probe = 'spaced_repetition().counts(vec!["12".into(), "4".into(), "31".into()]).on_start(move || said.set("start".into()))'
+checks = ["shows text:31", "press text:@^SR_START", "shows text:said:start"]
+demo = '''
+<SpacedRepetition counts={sample.review_counts} weeks={sample.review_weeks} reviews={sample.reviews} />
+<SpacedRepetition counts={sample.review_counts} weeks={sample.review_weeks} reviews={sample.reviews} variant="dots" />
+'''
+
+[[component]]
+number = "0943"
+name = "VocabularyCard"
+doc = "one word to learn: the word large, how it sounds, a key that plays it, its part of speech, meaning and an example in a list, and a key that saves it to the learner's list."
+props = [
+  "word: SharedString # The word.",
+  "sound: SharedString # How it sounds, in IPA.",
+  "facts: Vec<SharedString> # Part of speech, meaning, example.",
+  "saved: bool # Whether it is on the learner's list.",
+  "variant: VocabularyCardVariant # Rows or cells.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+events = ["Listen # Hearing the word was asked for.", "Save(bool) saved # The word was saved or removed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let kept = signal(false);
+effect(move || kept.set(props.saved.get()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(props.word).variant(HeadingVariant::Display)
+    icon_button().glyph(IconGlyph::Play).label(copy::VC_LISTEN).variant(IconButtonVariant::Outline).on_press(move || cx.emit(VocabularyCardEvent::Listen))
+  code().text(props.sound).variant(CodeVariant::Muted)
+  description_list().title(copy::VC_TITLE).terms(split(copy::VC_TERMS)).details(props.facts)
+    .variant(Prop::bind(move || match props.variant.get() { VocabularyCardVariant::Rows => DescriptionListVariant::Rows, VocabularyCardVariant::Cells => DescriptionListVariant::Cells }))
+  toggle_chip().label(copy::VC_SAVE).pressed(Prop::bind(move || kept.get())).variant(ToggleChipVariant::Accent).on_change(move |v: &bool| { kept.set(*v); cx.emit(VocabularyCardEvent::Save(*v)) })
+'''
+probe = 'vocabulary_card().word("ephemeral").sound("/ɪˈfem(ə)rəl/").facts(vec!["adjective".into(), "lasting a short time".into()]).on_listen(move || said.set("listen".into()))'
+checks = ["shows text:EPHEMERAL", "press label:@VC_LISTEN", "shows text:said:listen"]
+demo = '''
+<VocabularyCard word={sample.words[0]} sound={sample.word_sounds[0]} facts={sample.word_facts} />
+<VocabularyCard word={sample.words[0]} sound={sample.word_sounds[0]} facts={sample.word_facts} saved={true} variant="cells" />
+'''
+
+[[component]]
+number = "0944"
+name = "PronunciationPractice"
+doc = "saying a phrase aloud: the phrase and how it sounds, the learner's last take as a waveform, a key held to record, and the match score on a lamp bar."
+props = [
+  "phrase: SharedString # The phrase to say.",
+  "sound: SharedString # How it sounds, in IPA.",
+  "peaks: Vec<f32> # The last take's peaks, 0 to 1.",
+  "score: f32 # How close the last take was, 0 to 1.",
+  "variant: PronunciationPracticeVariant # Paper or ink lane.",
+]
+variants = ["Paper # A paper lane.", "Ink # An ink lane."]
+events = ["Record # A take was recorded."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  blockquote().text(props.phrase).cite(props.sound).variant(BlockquoteVariant::Mark)
+  waveform().label(copy::PP_TAKE).peaks(props.peaks).duration(Prop::bind(move || props.peaks.with(|p| p.len() as f32 / 20.0))).labels(split(copy::PP_WAVE))
+    .variant(Prop::bind(move || match props.variant.get() { PronunciationPracticeVariant::Paper => WaveformVariant::Paper, PronunciationPracticeVariant::Ink => WaveformVariant::Ink }))
+  stack().variant(StackVariant::Row)
+    hold_button().label(copy::PP_RECORD).variant(HoldButtonVariant::Confirm).on_confirm(move || cx.emit(PronunciationPracticeEvent::Record))
+    led_bar().label(copy::PP_SCORE).value(props.score).readout(copy::PP_READOUT).segments(10).variant(LedBarVariant::Block)
+'''
+probe = 'pronunciation_practice().phrase("Bonjour, ça va ?").sound("/bɔ̃ʒuʁ sa va/").peaks(vec![0.2, 0.6, 0.4]).score(0.8)'
+checks = ["shows text:Bonjour, ça va ?"]
+demo = '''
+<PronunciationPractice phrase={sample.phrases[0]} sound={sample.phrase_sounds[0]} peaks={sample.take_peaks} score={0.72} />
+<PronunciationPractice phrase={sample.phrases[1]} sound={sample.phrase_sounds[1]} peaks={sample.take_peaks} score={0.41} variant="ink" />
+'''
+
+[[component]]
+number = "0945"
+name = "CodeExercise"
+doc = "a coding task: the brief, the learner's code in an editor, a key that runs the checks, their output in a console, and a lamp that lights once every check passes."
+props = [
+  "brief: SharedString # What to write.",
+  "filename: SharedString # The file name; its extension picks the highlighting.",
+  "value: SharedString # The starting code.",
+  "output: Vec<SharedString> # The last run's output, a line each.",
+  "done: bool # Every check passed on the last run.",
+  "variant: CodeExerciseVariant # Panel or bare editor.",
+]
+variants = ["Panel # A panel.", "Bare # Bare."]
+events = ["Run(String) code # The checks were run on this code."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let code = signal(String::new());
+effect(move || code.set(props.value.get().to_string()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  callout().title(copy::CE_TASK).body(props.brief).variant(CalloutVariant::Note)
+  code_editor().label(copy::CE_EDITOR).value(props.value).filename(props.filename).labels(split(copy::CE_EDITOR_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { CodeExerciseVariant::Panel => CodeEditorVariant::Panel, CodeExerciseVariant::Bare => CodeEditorVariant::Bare }))
+    .on_change(move |v: &String| code.set(v.clone()))
+  stack().variant(StackVariant::Row)
+    button().label(copy::CE_RUN).variant(ButtonVariant::Primary).on_press(move || cx.emit(CodeExerciseEvent::Run(code.get())))
+    led_indicator().label(copy::CE_PASSED).lit(props.done).on(copy::CE_ON).off(copy::CE_OFF).variant(LedIndicatorVariant::Signal)
+  terminal_view().label(copy::CE_OUTPUT).prompt(copy::CE_PROMPT).lines(props.output).labels(split(copy::CE_CONSOLE)).size(Size::Small).variant(TerminalViewVariant::Bare)
+'''
+probe = 'code_exercise().brief("Return the mean.").filename("mean.py").value("def mean(xs):").output(vec!["2 of 3 checks passed".into()]).on_run(move |c: &String| said.set(format!("run {c}").into()))'
+checks = ["shows text:2 of 3 checks passed", "press text:@^CE_RUN", "shows text:said:run def mean(xs):"]
+demo = '''
+<CodeExercise brief={sample.code_brief} filename="mean.py" value={sample.code_start} output={sample.code_output} />
+<CodeExercise brief={sample.code_brief} filename="mean.py" value={sample.code_start} output={sample.code_output} done={true} variant="bare" />
+'''
+
+[[component]]
+number = "0946"
+name = "InteractiveSimulation"
+doc = "a thrown ball to experiment with: sliders for launch angle and speed, the path it takes drawn as it changes, and its range, height and flight time read out."
+props = [
+  "angle: f64 # The launch angle in degrees, 5 to 85.",
+  "speed: f64 # The launch speed in m/s, 5 to 40.",
+  "variant: InteractiveSimulationVariant # Line or area path.",
+]
+variants = ["Line # A line.", "Area # An area."]
+events = ["Change(f64, f64) angle, speed # The launch changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let angle = signal(45.0f64);
+let speed = signal(20.0f64);
+effect(move || angle.set(props.angle.get()));
+effect(move || speed.set(props.speed.get()));
+let flight = move || { let (a, v) = (angle.get().to_radians(), speed.get()); 2.0 * v * a.sin() / 9.81 };
+let path = move || { let (a, v, t) = (angle.get().to_radians(), speed.get(), flight()); (0..=12).map(|k| { let s = t * k as f64 / 12.0; (v * a.sin() * s - 4.905 * s * s).max(0.0) }).collect::<Vec<_>>() };
+let ticks = move || { let (a, v, t) = (angle.get().to_radians(), speed.get(), flight()); (0..=12).map(|k| SharedString::from(format!("{:.0}", v * a.cos() * t * k as f64 / 12.0))).collect::<Vec<_>>() };
+let facts = move || { let (a, v, t) = (angle.get().to_radians(), speed.get(), flight()); vec![format!("{:.1} m", v * a.cos() * t).into(), format!("{:.1} m", (v * a.sin()).powi(2) / 19.62).into(), format!("{:.2} s", t).into()] };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  slider().label(copy::IS_ANGLE).value(Prop::bind(move || vec![angle.get()])).range(NumberRange::new(5.0, 85.0, 1.0)).format(copy::IS_DEGREES).variant(SliderVariant::Bar)
+    .on_change(move |v: &Vec<f64>| { angle.set(v[0]); cx.emit(InteractiveSimulationEvent::Change(v[0], speed.get())) })
+  slider().label(copy::IS_SPEED).value(Prop::bind(move || vec![speed.get()])).range(NumberRange::new(5.0, 40.0, 1.0)).format(copy::IS_MPS).variant(SliderVariant::Bar)
+    .on_change(move |v: &Vec<f64>| { speed.set(v[0]); cx.emit(InteractiveSimulationEvent::Change(angle.get(), v[0])) })
+  line_chart().label(copy::IS_PATH).series(split(copy::IS_SERIES)).values(Prop::bind(move || vec![path()])).ticks(Prop::bind(ticks)).unit(copy::IS_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { InteractiveSimulationVariant::Line => LineChartVariant::Line, InteractiveSimulationVariant::Area => LineChartVariant::Area }))
+  kpi_strip().label(copy::IS_RESULTS).items(split(copy::IS_FACTS)).values(Prop::bind(facts)).variant(KpiStripVariant::Ink)
+'''
+probe = 'interactive_simulation().angle(45.0).speed(20.0)'
+checks = ["shows text:40.8 M"]
+demo = '''
+<InteractiveSimulation angle={45} speed={20} />
+<InteractiveSimulation angle={30} speed={25} variant="area" />
+'''
+
+[[component]]
+number = "0947"
+name = "Glossary"
+doc = "a course's terms A to Z: a search and letter chips that narrow them, the terms filed under their first letter with sticky letter bands, and the term chosen with its meaning."
+props = [
+  "terms: Vec<SharedString> # The terms.",
+  "meanings: Vec<SharedString> # Each term's meaning.",
+  "variant: GlossaryVariant # Band or rule headers.",
+]
+variants = ["Band # Bands.", "Rule # Rules."]
+events = ["Select(u32) term # A term was chosen, by index in the full list."]
+body = '''
+let query = signal(String::new());
+let letters = signal(Vec::<String>::new());
+let at = signal(None::<usize>);
+let letter = |s: &str| s.chars().next().map(|c| c.to_uppercase().to_string()).unwrap_or_default();
+let order = move || props.terms.with(|t| props.meanings.with(|m| {
+    let q = query.with(|q| q.trim().to_lowercase());
+    let mut keep: Vec<usize> = (0..t.len()).filter(|i| (q.is_empty() || t[*i].to_lowercase().contains(&q) || m.get(*i).is_some_and(|x| x.to_lowercase().contains(&q)))
+        && letters.with(|l| l.is_empty() || l.contains(&letter(&t[*i])))).collect();
+    keep.sort_by_key(|i| t[*i].to_lowercase());
+    keep
+}));
+let all = move || props.terms.with(|t| { let mut l: Vec<String> = t.iter().map(|x| letter(x)).collect(); l.sort(); l.dedup(); l.into_iter().map(SharedString::from).collect::<Vec<_>>() });
+let groups = move || props.terms.with(|t| { let mut g: Vec<(String, u32)> = Vec::new(); for i in order() { let l = letter(&t[i]); match g.last_mut() { Some(last) if last.0 == l => last.1 += 1, _ => g.push((l, 1)) } } g });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::GL_SEARCH).placeholder(copy::GL_PLACEHOLDER).clear(copy::GL_CLEAR).on_change(move |v: &String| query.set(v.clone())).on_clear(move || query.set(String::new()))
+  chip_select().label(copy::GL_LETTERS).items(Prop::bind(all)).variant(ChipSelectVariant::Outline).size(Size::Small).on_change(move |v: &Vec<String>| letters.set(v.clone()))
+  sticky_header().label(copy::GL_LABEL)
+    .sections(Prop::bind(move || groups().into_iter().map(|(l, _)| SharedString::from(l)).collect::<Vec<_>>()))
+    .counts(Prop::bind(move || groups().into_iter().map(|(_, n)| n).collect::<Vec<_>>()))
+    .rows(Prop::bind(move || props.terms.with(|t| order().into_iter().map(|i| t[i].clone()).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { GlossaryVariant::Band => StickyHeaderVariant::Band, GlossaryVariant::Rule => StickyHeaderVariant::Rule }))
+    .on_select(move |i: &u32| { if let Some(x) = order().get(*i as usize) { at.set(Some(*x)); cx.emit(GlossaryEvent::Select(*x as u32)) } })
+  callout().title(Prop::bind(move || at.get().and_then(|i| props.terms.with(|t| t.get(i).cloned())).unwrap_or_else(|| SharedString::from(copy::GL_PICK))))
+    .body(Prop::bind(move || at.get().and_then(|i| props.meanings.with(|m| m.get(i).cloned())).unwrap_or_default())).variant(CalloutVariant::Note)
+'''
+probe = 'glossary().terms(vec!["Median".into(), "Axis".into()]).meanings(vec!["The middle value".into(), "A reference line".into()])'
+checks = ["press text:Median", "shows text:The middle value"]
+demo = '''
+<Glossary terms={sample.terms} meanings={sample.meanings} />
+<Glossary terms={sample.terms} meanings={sample.meanings} variant="rule" />
+'''
+
+[[component]]
+number = "0948"
+name = "CertificateCard"
+doc = "proof a course was finished: the school's mark, the learner's name and the course, the date and certificate number, a code that checks it online, and keys to download or share it."
+props = [
+  "school: SharedString # The school's name.",
+  "name: SharedString # The learner's name.",
+  "course: SharedString # The course finished.",
+  "facts: Vec<SharedString> # The date, the certificate number and the grade.",
+  "link: SharedString # The address that checks it.",
+  "variant: CertificateCardVariant # Bracket or ruler frame.",
+]
+variants = ["Bracket # A bracket frame.", "Ruler # A ruler frame."]
+events = ["Action(u32) key # Download (0) or share (1) was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+frame().tag(copy::CF_TAG).variant(Prop::bind(move || match props.variant.get() { CertificateCardVariant::Bracket => FrameVariant::Bracket, CertificateCardVariant::Ruler => FrameVariant::Ruler }))
+  stack().variant(StackVariant::Center)
+    logo().mark(props.school).label(props.school).variant(LogoVariant::Stamp).size(Size::Small)
+    text().text(copy::CF_AWARDED).variant(TextVariant::Muted)
+    heading().text(props.name).variant(HeadingVariant::Display)
+    text().text(props.course).variant(TextVariant::Body)
+    description_list().title(copy::CF_DETAILS).terms(split(copy::CF_TERMS)).details(props.facts).variant(DescriptionListVariant::Cells)
+    qr_code().value(props.link).label(copy::CF_QR).caption(props.link).variant(QrCodeVariant::Ink).size(Size::Small)
+    button_group().label(copy::CF_ACTIONS).items(split(copy::CF_KEYS)).size(Size::Small).on_press(move |i: &u32| cx.emit(CertificateCardEvent::Action(*i)))
+'''
+probe = 'certificate_card().school("Fjord Academy").name("Mia Holm").course("Data Basics").link("https://example.org/c/1").on_action(move |i: &u32| said.set(format!("key {i}").into()))'
+checks = ["shows text:MIA HOLM", "press text:@^CF_KEYS#1", "shows text:said:key 1"]
+demo = '''
+<CertificateCard school={sample.school} name={sample.learner} course={sample.courses[0]} facts={sample.certificate_facts} link={sample.certificate_link} />
+<CertificateCard school={sample.school} name={sample.learner} course={sample.courses[1]} facts={sample.certificate_facts} link={sample.certificate_link} variant="ruler" />
+'''
+
+[[component]]
+number = "0949"
+name = "LearningPath"
+doc = "a track of courses toward a goal: the goal and how far along it is, then each course in order on a rail with its length, the one being taken marked, and its state when opened."
+props = [
+  "goal: SharedString # The goal the path leads to.",
+  "courses: Vec<SharedString> # The courses in order.",
+  "lengths: Vec<SharedString> # Each course's length.",
+  "states: Vec<SharedString> # Each course's state.",
+  "current: u32 # The course being taken.",
+  "variant: LearningPathVariant # Rail or ledger.",
+]
+variants = ["Rail # A rail.", "Ledger # A ledger."]
+events = ["Select(u32) course # A course was opened."]
+body = '''
+let share = move || { let n = props.courses.with(|c| c.len()).max(1) as f64; props.current.get() as f64 / n * 100.0 };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.goal).variant(HeadingVariant::Title)
+  progress_bar().label(copy::PA_PROGRESS).value(Prop::bind(share)).format(copy::PA_FORMAT).variant(ProgressBarVariant::Scan)
+  timeline().label(copy::PA_LABEL).events(props.courses).times(props.lengths).details(props.states).now(copy::PA_NOW).current(props.current)
+    .variant(Prop::bind(move || match props.variant.get() { LearningPathVariant::Rail => TimelineVariant::Rail, LearningPathVariant::Ledger => TimelineVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(LearningPathEvent::Select(*i)))
+'''
+probe = 'learning_path().goal("Data analyst").courses(vec!["Data Basics".into(), "SQL".into()]).lengths(vec!["4 weeks".into(), "6 weeks".into()]).states(vec!["Done".into(), "In progress".into()]).current(1)'
+checks = ["shows text:Data analyst"]
+demo = '''
+<LearningPath goal={sample.path_goal} courses={sample.path_courses} lengths={sample.path_lengths} states={sample.path_states} current={2} />
+<LearningPath goal={sample.path_goal} courses={sample.path_courses} lengths={sample.path_lengths} states={sample.path_states} current={1} variant="ledger" />
+'''

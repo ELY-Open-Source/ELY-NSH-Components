@@ -94,9 +94,9 @@ pub(crate) fn tick_style() -> Style {
     Style::from(StyleRefinement::default().font_family(t.font).font_weight(FontWeight(t.weight)).text_size(t.size).text_color(color::muted_foreground()))
 }
 
-/// A value with one decimal and its unit, if any.
+/// A value with one decimal and its unit, if any; a dash when there is none.
 pub(crate) fn reading(value: f64, unit: &str) -> String {
-    if unit.is_empty() { format!("{value:.1}") } else { format!("{value:.1} {unit}") }
+    if !value.is_finite() { "–".into() } else if unit.is_empty() { format!("{value:.1}") } else { format!("{value:.1} {unit}") }
 }
 
 /// The row of `n` evenly placed rows (`banded`: in bands) nearest to `share` of the width, and its center's share.
