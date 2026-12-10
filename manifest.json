@@ -4631,10 +4631,12 @@
   "name": "SegmentDisplay",
   "zh": "七段数码显示",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/segment_display.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/SegmentDisplay.tsx",
+  "test": "crates/ely-ui/tests/ui/segment_display.rs",
   "aliasOf": null
  },
  {
@@ -4642,10 +4644,10 @@
   "name": "DotMatrixDisplay",
   "zh": "点阵屏",
   "domain": "硬件控件",
-  "source": null,
+  "source": "crates/ely-base/src/styled/dot_matrix_display.rs",
   "dependencies": [],
-  "demo": null,
-  "test": null,
+  "demo": "gallery/demos/DotMatrixDisplay.tsx",
+  "test": "crates/ely-ui/tests/ui/dot_matrix_display.rs",
   "aliasOf": null
  },
  {
@@ -4653,10 +4655,12 @@
   "name": "LcdReadout",
   "zh": "LCD 读数屏",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/lcd_readout.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/LcdReadout.tsx",
+  "test": "crates/ely-ui/tests/ui/lcd_readout.rs",
   "aliasOf": null
  },
  {
@@ -4664,10 +4668,12 @@
   "name": "VuMeter",
   "zh": "VU 电平表",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/vu_meter.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/VuMeter.tsx",
+  "test": "crates/ely-ui/tests/ui/vu_meter.rs",
   "aliasOf": null
  },
  {
@@ -4675,10 +4681,12 @@
   "name": "PeakMeter",
   "zh": "峰值电平表",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/peak_meter.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/PeakMeter.tsx",
+  "test": "crates/ely-ui/tests/ui/peak_meter.rs",
   "aliasOf": null
  },
  {
@@ -4686,10 +4694,12 @@
   "name": "LedBar",
   "zh": "LED 灯条",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/led_bar.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/LedBar.tsx",
+  "test": "crates/ely-ui/tests/ui/led_bar.rs",
   "aliasOf": null
  },
  {
@@ -4697,10 +4707,12 @@
   "name": "LedRing",
   "zh": "LED 环",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/led_ring.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/LedRing.tsx",
+  "test": "crates/ely-ui/tests/ui/led_ring.rs",
   "aliasOf": null
  },
  {
@@ -4708,10 +4720,12 @@
   "name": "AnalogGauge",
   "zh": "指针表",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/analog_gauge.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/AnalogGauge.tsx",
+  "test": "crates/ely-ui/tests/ui/analog_gauge.rs",
   "aliasOf": null
  },
  {
@@ -4719,10 +4733,12 @@
   "name": "TapeCounter",
   "zh": "磁带计数器",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/tape_counter.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/TapeCounter.tsx",
+  "test": "crates/ely-ui/tests/ui/tape_counter.rs",
   "aliasOf": null
  },
  {
@@ -4730,10 +4746,13 @@
   "name": "BpmDisplay",
   "zh": "BPM 显示",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/bpm_display.rs",
+  "dependencies": [
+   "0059",
+   "0317"
+  ],
+  "demo": "gallery/demos/BpmDisplay.tsx",
+  "test": "crates/ely-ui/tests/ui/bpm_display.rs",
   "aliasOf": null
  },
  {
@@ -4741,10 +4760,12 @@
   "name": "BatteryGauge",
   "zh": "电量格",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/battery_gauge.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/BatteryGauge.tsx",
+  "test": "crates/ely-ui/tests/ui/battery_gauge.rs",
   "aliasOf": null
  },
  {
@@ -4752,10 +4773,12 @@
   "name": "SignalBars",
   "zh": "信号格",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/signal_bars.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/SignalBars.tsx",
+  "test": "crates/ely-ui/tests/ui/signal_bars.rs",
   "aliasOf": null
  },
  {
@@ -4763,10 +4786,13 @@
   "name": "ClockDisplay",
   "zh": "时钟显示",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/clock_display.rs",
+  "dependencies": [
+   "0059",
+   "0317"
+  ],
+  "demo": "gallery/demos/ClockDisplay.tsx",
+  "test": "crates/ely-ui/tests/ui/clock_display.rs",
   "aliasOf": null
  },
  {
@@ -4774,10 +4800,12 @@
   "name": "ParameterReadout",
   "zh": "参数读数",
   "domain": "硬件控件",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-base/src/styled/parameter_readout.rs",
+  "dependencies": [
+   "0059"
+  ],
+  "demo": "gallery/demos/ParameterReadout.tsx",
+  "test": "crates/ely-ui/tests/ui/parameter_readout.rs",
   "aliasOf": null
  },
  {
