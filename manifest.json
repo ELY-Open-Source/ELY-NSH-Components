@@ -27547,10 +27547,15 @@
   "name": "PickupPin",
   "zh": "上车点",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/pickup_pin.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0148",
+   "0217"
+  ],
+  "demo": "gallery/demos/PickupPin.tsx",
+  "test": "crates/ely-ui/tests/ui/pickup_pin.rs",
   "aliasOf": null
  },
  {
@@ -27558,10 +27563,14 @@
   "name": "DestinationSheet",
   "zh": "目的地面板",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/destination_sheet.rs",
+  "dependencies": [
+   "0016",
+   "0146",
+   "0183"
+  ],
+  "demo": "gallery/demos/DestinationSheet.tsx",
+  "test": "crates/ely-ui/tests/ui/destination_sheet.rs",
   "aliasOf": null
  },
  {
@@ -27569,10 +27578,15 @@
   "name": "RideTypeSelector",
   "zh": "车型选择",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/ride_type_selector.rs",
+  "dependencies": [
+   "0031",
+   "0059",
+   "0073",
+   "0098"
+  ],
+  "demo": "gallery/demos/RideTypeSelector.tsx",
+  "test": "crates/ely-ui/tests/ui/ride_type_selector.rs",
   "aliasOf": null
  },
  {
@@ -27580,10 +27594,15 @@
   "name": "FareEstimate",
   "zh": "价格预估",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/fare_estimate.rs",
+  "dependencies": [
+   "0062",
+   "0108",
+   "0148",
+   "0317"
+  ],
+  "demo": "gallery/demos/FareEstimate.tsx",
+  "test": "crates/ely-ui/tests/ui/fare_estimate.rs",
   "aliasOf": null
  },
  {
@@ -27591,10 +27610,14 @@
   "name": "RideRequestButton",
   "zh": "呼叫按钮",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/ride_request_button.rs",
+  "dependencies": [
+   "0002",
+   "0010",
+   "0098"
+  ],
+  "demo": "gallery/demos/RideRequestButton.tsx",
+  "test": "crates/ely-ui/tests/ui/ride_request_button.rs",
   "aliasOf": null
  },
  {
@@ -27602,10 +27625,16 @@
   "name": "MatchingAnimation",
   "zh": "匹配中动画",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/matching_animation.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0076",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/MatchingAnimation.tsx",
+  "test": "crates/ely-ui/tests/ui/matching_animation.rs",
   "aliasOf": null
  },
  {
@@ -27613,10 +27642,14 @@
   "name": "DriverArrivingCard",
   "zh": "司机接驾卡",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/driver_arriving_card.rs",
+  "dependencies": [
+   "0004",
+   "0109",
+   "0210"
+  ],
+  "demo": "gallery/demos/DriverArrivingCard.tsx",
+  "test": "crates/ely-ui/tests/ui/driver_arriving_card.rs",
   "aliasOf": null
  },
  {
@@ -27624,10 +27657,15 @@
   "name": "DriverInfo",
   "zh": "司机信息",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/driver_info.rs",
+  "dependencies": [
+   "0059",
+   "0073",
+   "0098",
+   "0282"
+  ],
+  "demo": "gallery/demos/DriverInfo.tsx",
+  "test": "crates/ely-ui/tests/ui/driver_info.rs",
   "aliasOf": null
  },
  {
@@ -27635,10 +27673,16 @@
   "name": "VehiclePlate",
   "zh": "车牌显示",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/vehicle_plate.rs",
+  "dependencies": [
+   "0085",
+   "0095",
+   "0098",
+   "0110",
+   "0358"
+  ],
+  "demo": "gallery/demos/VehiclePlate.tsx",
+  "test": "crates/ely-ui/tests/ui/vehicle_plate.rs",
   "aliasOf": null
  },
  {
@@ -27646,10 +27690,15 @@
   "name": "InRideMap",
   "zh": "行程中地图",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/in_ride_map.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0196",
+   "0211"
+  ],
+  "demo": "gallery/demos/InRideMap.tsx",
+  "test": "crates/ely-ui/tests/ui/in_ride_map.rs",
   "aliasOf": null
  },
  {
@@ -27657,10 +27706,15 @@
   "name": "TripShare",
   "zh": "行程分享",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/trip_share.rs",
+  "dependencies": [
+   "0043",
+   "0089",
+   "0098",
+   "0277"
+  ],
+  "demo": "gallery/demos/TripShare.tsx",
+  "test": "crates/ely-ui/tests/ui/trip_share.rs",
   "aliasOf": null
  },
  {
@@ -27668,10 +27722,15 @@
   "name": "SafetyToolkit",
   "zh": "安全工具",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/safety_toolkit.rs",
+  "dependencies": [
+   "0009",
+   "0081",
+   "0108",
+   "0146"
+  ],
+  "demo": "gallery/demos/SafetyToolkit.tsx",
+  "test": "crates/ely-ui/tests/ui/safety_toolkit.rs",
   "aliasOf": null
  },
  {
@@ -27679,10 +27738,15 @@
   "name": "RideRating",
   "zh": "行程评价",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/ride_rating.rs",
+  "dependencies": [
+   "0014",
+   "0034",
+   "0054",
+   "0121"
+  ],
+  "demo": "gallery/demos/RideRating.tsx",
+  "test": "crates/ely-ui/tests/ui/ride_rating.rs",
   "aliasOf": null
  },
  {
@@ -27690,10 +27754,15 @@
   "name": "TipDriver",
   "zh": "给司机小费",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/tip_driver.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0049",
+   "0098"
+  ],
+  "demo": "gallery/demos/TipDriver.tsx",
+  "test": "crates/ely-ui/tests/ui/tip_driver.rs",
   "aliasOf": null
  },
  {
@@ -27701,10 +27770,17 @@
   "name": "RideReceipt",
   "zh": "行程收据",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/ride_receipt.rs",
+  "dependencies": [
+   "0002",
+   "0072",
+   "0098",
+   "0103",
+   "0141",
+   "0148"
+  ],
+  "demo": "gallery/demos/RideReceipt.tsx",
+  "test": "crates/ely-ui/tests/ui/ride_receipt.rs",
   "aliasOf": null
  },
  {
@@ -27712,10 +27788,15 @@
   "name": "ScheduledRide",
   "zh": "预约用车",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/scheduled_ride.rs",
+  "dependencies": [
+   "0001",
+   "0123",
+   "0200",
+   "0202"
+  ],
+  "demo": "gallery/demos/ScheduledRide.tsx",
+  "test": "crates/ely-ui/tests/ui/scheduled_ride.rs",
   "aliasOf": null
  },
  {
@@ -27723,10 +27804,15 @@
   "name": "SplitFare",
   "zh": "分摊车费",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/split_fare.rs",
+  "dependencies": [
+   "0001",
+   "0025",
+   "0098",
+   "0215"
+  ],
+  "demo": "gallery/demos/SplitFare.tsx",
+  "test": "crates/ely-ui/tests/ui/split_fare.rs",
   "aliasOf": null
  },
  {
@@ -27734,10 +27820,16 @@
   "name": "PromoApply",
   "zh": "优惠应用",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/promo_apply.rs",
+  "dependencies": [
+   "0001",
+   "0020",
+   "0074",
+   "0081",
+   "0098"
+  ],
+  "demo": "gallery/demos/PromoApply.tsx",
+  "test": "crates/ely-ui/tests/ui/promo_apply.rs",
   "aliasOf": null
  },
  {
@@ -27745,10 +27837,16 @@
   "name": "SurgeIndicator",
   "zh": "动态加价提示",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/surge_indicator.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0098",
+   "0156",
+   "0228"
+  ],
+  "demo": "gallery/demos/SurgeIndicator.tsx",
+  "test": "crates/ely-ui/tests/ui/surge_indicator.rs",
   "aliasOf": null
  },
  {
@@ -27756,10 +27854,15 @@
   "name": "TransitRouteCard",
   "zh": "公交路线卡",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/transit_route_card.rs",
+  "dependencies": [
+   "0062",
+   "0074",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/TransitRouteCard.tsx",
+  "test": "crates/ely-ui/tests/ui/transit_route_card.rs",
   "aliasOf": null
  },
  {
@@ -27767,10 +27870,16 @@
   "name": "DeparturesBoard",
   "zh": "发车时刻板",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/departures_board.rs",
+  "dependencies": [
+   "0060",
+   "0073",
+   "0098",
+   "0141",
+   "0318"
+  ],
+  "demo": "gallery/demos/DeparturesBoard.tsx",
+  "test": "crates/ely-ui/tests/ui/departures_board.rs",
   "aliasOf": null
  },
  {
@@ -27778,10 +27887,16 @@
   "name": "LineStatus",
   "zh": "线路状态",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/line_status.rs",
+  "dependencies": [
+   "0059",
+   "0066",
+   "0075",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/LineStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/line_status.rs",
   "aliasOf": null
  },
  {
@@ -27789,10 +27904,15 @@
   "name": "StopDetail",
   "zh": "站点详情",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/stop_detail.rs",
+  "dependencies": [
+   "0002",
+   "0060",
+   "0098",
+   "0151"
+  ],
+  "demo": "gallery/demos/StopDetail.tsx",
+  "test": "crates/ely-ui/tests/ui/stop_detail.rs",
   "aliasOf": null
  },
  {
@@ -27800,10 +27920,15 @@
   "name": "TransitMap",
   "zh": "线路图",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/transit_map.rs",
+  "dependencies": [
+   "0098",
+   "0110",
+   "0118",
+   "0176"
+  ],
+  "demo": "gallery/demos/TransitMap.tsx",
+  "test": "crates/ely-ui/tests/ui/transit_map.rs",
   "aliasOf": null
  },
  {
@@ -27811,10 +27936,17 @@
   "name": "VehicleRealtime",
   "zh": "实时车辆",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/vehicle_realtime.rs",
+  "dependencies": [
+   "0073",
+   "0077",
+   "0098",
+   "0108",
+   "0210",
+   "0322"
+  ],
+  "demo": "gallery/demos/VehicleRealtime.tsx",
+  "test": "crates/ely-ui/tests/ui/vehicle_realtime.rs",
   "aliasOf": null
  },
  {
@@ -27822,10 +27954,14 @@
   "name": "TransferSteps",
   "zh": "换乘步骤",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/transfer_steps.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0172"
+  ],
+  "demo": "gallery/demos/TransferSteps.tsx",
+  "test": "crates/ely-ui/tests/ui/transfer_steps.rs",
   "aliasOf": null
  },
  {
@@ -27833,10 +27969,15 @@
   "name": "FareCalculator",
   "zh": "票价计算",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/fare_calculator.rs",
+  "dependencies": [
+   "0033",
+   "0070",
+   "0098",
+   "0297"
+  ],
+  "demo": "gallery/demos/FareCalculator.tsx",
+  "test": "crates/ely-ui/tests/ui/fare_calculator.rs",
   "aliasOf": null
  },
  {
@@ -27844,10 +27985,16 @@
   "name": "TransitPass",
   "zh": "乘车码",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/transit_pass.rs",
+  "dependencies": [
+   "0059",
+   "0094",
+   "0098",
+   "0110",
+   "0210"
+  ],
+  "demo": "gallery/demos/TransitPass.tsx",
+  "test": "crates/ely-ui/tests/ui/transit_pass.rs",
   "aliasOf": null
  },
  {
@@ -27855,10 +28002,14 @@
   "name": "TicketPurchase",
   "zh": "购票",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/ticket_purchase.rs",
+  "dependencies": [
+   "0031",
+   "0049",
+   "0121"
+  ],
+  "demo": "gallery/demos/TicketPurchase.tsx",
+  "test": "crates/ely-ui/tests/ui/ticket_purchase.rs",
   "aliasOf": null
  },
  {
@@ -27866,10 +28017,17 @@
   "name": "TapCardBalance",
   "zh": "交通卡余额",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/tap_card_balance.rs",
+  "dependencies": [
+   "0004",
+   "0043",
+   "0070",
+   "0085",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/TapCardBalance.tsx",
+  "test": "crates/ely-ui/tests/ui/tap_card_balance.rs",
   "aliasOf": null
  },
  {
@@ -27877,10 +28035,15 @@
   "name": "Crowdedness",
   "zh": "拥挤度",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/crowdedness.rs",
+  "dependencies": [
+   "0059",
+   "0073",
+   "0098",
+   "0213"
+  ],
+  "demo": "gallery/demos/Crowdedness.tsx",
+  "test": "crates/ely-ui/tests/ui/crowdedness.rs",
   "aliasOf": null
  },
  {
@@ -27888,10 +28051,15 @@
   "name": "AccessibilityInfo",
   "zh": "无障碍信息",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/accessibility_info.rs",
+  "dependencies": [
+   "0060",
+   "0085",
+   "0098",
+   "0196"
+  ],
+  "demo": "gallery/demos/AccessibilityInfo.tsx",
+  "test": "crates/ely-ui/tests/ui/accessibility_info.rs",
   "aliasOf": null
  },
  {
@@ -27899,10 +28067,15 @@
   "name": "ServiceAlert",
   "zh": "运营通知",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/service_alert.rs",
+  "dependencies": [
+   "0071",
+   "0074",
+   "0081",
+   "0098"
+  ],
+  "demo": "gallery/demos/ServiceAlert.tsx",
+  "test": "crates/ely-ui/tests/ui/service_alert.rs",
   "aliasOf": null
  },
  {
@@ -27910,10 +28083,15 @@
   "name": "NearbyStops",
   "zh": "附近站点",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/nearby_stops.rs",
+  "dependencies": [
+   "0033",
+   "0060",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/NearbyStops.tsx",
+  "test": "crates/ely-ui/tests/ui/nearby_stops.rs",
   "aliasOf": null
  },
  {
@@ -27921,10 +28099,15 @@
   "name": "WalkingSegment",
   "zh": "步行段",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/walking_segment.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0157",
+   "0221"
+  ],
+  "demo": "gallery/demos/WalkingSegment.tsx",
+  "test": "crates/ely-ui/tests/ui/walking_segment.rs",
   "aliasOf": null
  },
  {
@@ -27932,10 +28115,17 @@
   "name": "PlatformInfo",
   "zh": "站台信息",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/platform_info.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0102",
+   "0111",
+   "0192",
+   "0317"
+  ],
+  "demo": "gallery/demos/PlatformInfo.tsx",
+  "test": "crates/ely-ui/tests/ui/platform_info.rs",
   "aliasOf": null
  },
  {
@@ -27943,10 +28133,15 @@
   "name": "LastTrainWarning",
   "zh": "末班车提醒",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/last_train_warning.rs",
+  "dependencies": [
+   "0066",
+   "0081",
+   "0108",
+   "0210"
+  ],
+  "demo": "gallery/demos/LastTrainWarning.tsx",
+  "test": "crates/ely-ui/tests/ui/last_train_warning.rs",
   "aliasOf": null
  },
  {
@@ -27954,10 +28149,18 @@
   "name": "TripPlannerForm",
   "zh": "出行规划表单",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/trip_planner_form.rs",
+  "dependencies": [
+   "0002",
+   "0013",
+   "0033",
+   "0034",
+   "0098",
+   "0121",
+   "0202"
+  ],
+  "demo": "gallery/demos/TripPlannerForm.tsx",
+  "test": "crates/ely-ui/tests/ui/trip_planner_form.rs",
   "aliasOf": null
  },
  {
@@ -27965,10 +28168,15 @@
   "name": "BikeMap",
   "zh": "单车地图",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/bike_map.rs",
+  "dependencies": [
+   "0098",
+   "0176",
+   "0217",
+   "0229"
+  ],
+  "demo": "gallery/demos/BikeMap.tsx",
+  "test": "crates/ely-ui/tests/ui/bike_map.rs",
   "aliasOf": null
  },
  {
@@ -27976,10 +28184,15 @@
   "name": "ScooterCard",
   "zh": "滑板车卡",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/scooter_card.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0109",
+   "0327"
+  ],
+  "demo": "gallery/demos/ScooterCard.tsx",
+  "test": "crates/ely-ui/tests/ui/scooter_card.rs",
   "aliasOf": null
  },
  {
@@ -27987,10 +28200,15 @@
   "name": "UnlockScanner",
   "zh": "扫码解锁",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/unlock_scanner.rs",
+  "dependencies": [
+   "0022",
+   "0098",
+   "0103",
+   "0244"
+  ],
+  "demo": "gallery/demos/UnlockScanner.tsx",
+  "test": "crates/ely-ui/tests/ui/unlock_scanner.rs",
   "aliasOf": null
  },
  {
@@ -27998,10 +28216,16 @@
   "name": "RentalTimer",
   "zh": "骑行计时",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/rental_timer.rs",
+  "dependencies": [
+   "0003",
+   "0009",
+   "0085",
+   "0098",
+   "0317"
+  ],
+  "demo": "gallery/demos/RentalTimer.tsx",
+  "test": "crates/ely-ui/tests/ui/rental_timer.rs",
   "aliasOf": null
  },
  {
@@ -28009,10 +28233,15 @@
   "name": "RideCostMeter",
   "zh": "骑行计费",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/ride_cost_meter.rs",
+  "dependencies": [
+   "0072",
+   "0078",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/RideCostMeter.tsx",
+  "test": "crates/ely-ui/tests/ui/ride_cost_meter.rs",
   "aliasOf": null
  },
  {
@@ -28020,10 +28249,15 @@
   "name": "EndRidePhoto",
   "zh": "还车拍照",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/end_ride_photo.rs",
+  "dependencies": [
+   "0001",
+   "0042",
+   "0098",
+   "0253"
+  ],
+  "demo": "gallery/demos/EndRidePhoto.tsx",
+  "test": "crates/ely-ui/tests/ui/end_ride_photo.rs",
   "aliasOf": null
  },
  {
@@ -28031,10 +28265,14 @@
   "name": "ParkingZones",
   "zh": "停车区域",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/parking_zones.rs",
+  "dependencies": [
+   "0098",
+   "0196",
+   "0219"
+  ],
+  "demo": "gallery/demos/ParkingZones.tsx",
+  "test": "crates/ely-ui/tests/ui/parking_zones.rs",
   "aliasOf": null
  },
  {
@@ -28042,10 +28280,15 @@
   "name": "NoRideZones",
   "zh": "禁行区域",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/no_ride_zones.rs",
+  "dependencies": [
+   "0059",
+   "0073",
+   "0098",
+   "0324"
+  ],
+  "demo": "gallery/demos/NoRideZones.tsx",
+  "test": "crates/ely-ui/tests/ui/no_ride_zones.rs",
   "aliasOf": null
  },
  {
@@ -28053,10 +28296,17 @@
   "name": "BatteryRangeCard",
   "zh": "电量续航",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/battery_range_card.rs",
+  "dependencies": [
+   "0098",
+   "0102",
+   "0108",
+   "0148",
+   "0196",
+   "0327"
+  ],
+  "demo": "gallery/demos/BatteryRangeCard.tsx",
+  "test": "crates/ely-ui/tests/ui/battery_range_card.rs",
   "aliasOf": null
  },
  {
@@ -28064,10 +28314,14 @@
   "name": "ReservationHold",
   "zh": "预留车辆",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/reservation_hold.rs",
+  "dependencies": [
+   "0109",
+   "0197",
+   "0210"
+  ],
+  "demo": "gallery/demos/ReservationHold.tsx",
+  "test": "crates/ely-ui/tests/ui/reservation_hold.rs",
   "aliasOf": null
  },
  {
@@ -28075,10 +28329,16 @@
   "name": "CarShareBooking",
   "zh": "共享汽车预约",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/car_share_booking.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0098",
+   "0154",
+   "0200"
+  ],
+  "demo": "gallery/demos/CarShareBooking.tsx",
+  "test": "crates/ely-ui/tests/ui/car_share_booking.rs",
   "aliasOf": null
  },
  {
@@ -28086,10 +28346,15 @@
   "name": "VehicleCheckPhotos",
   "zh": "车况拍照",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/vehicle_check_photos.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0118",
+   "0236"
+  ],
+  "demo": "gallery/demos/VehicleCheckPhotos.tsx",
+  "test": "crates/ely-ui/tests/ui/vehicle_check_photos.rs",
   "aliasOf": null
  },
  {
@@ -28097,10 +28362,15 @@
   "name": "FuelPolicy",
   "zh": "加油政策",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/fuel_policy.rs",
+  "dependencies": [
+   "0098",
+   "0148",
+   "0196",
+   "0322"
+  ],
+  "demo": "gallery/demos/FuelPolicy.tsx",
+  "test": "crates/ely-ui/tests/ui/fuel_policy.rs",
   "aliasOf": null
  },
  {
@@ -28108,10 +28378,14 @@
   "name": "RentalAgreement",
   "zh": "租车协议",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/rental_agreement.rs",
+  "dependencies": [
+   "0098",
+   "0138",
+   "0140"
+  ],
+  "demo": "gallery/demos/RentalAgreement.tsx",
+  "test": "crates/ely-ui/tests/ui/rental_agreement.rs",
   "aliasOf": null
  },
  {
@@ -28119,10 +28393,15 @@
   "name": "DepositHold",
   "zh": "押金冻结",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/deposit_hold.rs",
+  "dependencies": [
+   "0059",
+   "0098",
+   "0118",
+   "0156"
+  ],
+  "demo": "gallery/demos/DepositHold.tsx",
+  "test": "crates/ely-ui/tests/ui/deposit_hold.rs",
   "aliasOf": null
  },
  {
@@ -28130,10 +28409,16 @@
   "name": "DamageReport",
   "zh": "损坏上报",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/damage_report.rs",
+  "dependencies": [
+   "0014",
+   "0033",
+   "0034",
+   "0121",
+   "0254"
+  ],
+  "demo": "gallery/demos/DamageReport.tsx",
+  "test": "crates/ely-ui/tests/ui/damage_report.rs",
   "aliasOf": null
  },
  {
@@ -28141,10 +28426,15 @@
   "name": "PassPlans",
   "zh": "骑行卡套餐",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/pass_plans.rs",
+  "dependencies": [
+   "0060",
+   "0062",
+   "0098",
+   "0158"
+  ],
+  "demo": "gallery/demos/PassPlans.tsx",
+  "test": "crates/ely-ui/tests/ui/pass_plans.rs",
   "aliasOf": null
  },
  {
@@ -28152,10 +28442,15 @@
   "name": "GroupRide",
   "zh": "多人骑行",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/group_ride.rs",
+  "dependencies": [
+   "0004",
+   "0059",
+   "0098",
+   "0276"
+  ],
+  "demo": "gallery/demos/GroupRide.tsx",
+  "test": "crates/ely-ui/tests/ui/group_ride.rs",
   "aliasOf": null
  },
  {
@@ -28163,10 +28458,14 @@
   "name": "HelmetReminder",
   "zh": "头盔提醒",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/helmet_reminder.rs",
+  "dependencies": [
+   "0041",
+   "0098",
+   "0194"
+  ],
+  "demo": "gallery/demos/HelmetReminder.tsx",
+  "test": "crates/ely-ui/tests/ui/helmet_reminder.rs",
   "aliasOf": null
  },
  {
@@ -28174,10 +28473,20 @@
   "name": "FlightSearch",
   "zh": "航班搜索",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/flight_search.rs",
+  "dependencies": [
+   "0001",
+   "0002",
+   "0029",
+   "0033",
+   "0049",
+   "0098",
+   "0108",
+   "0170",
+   "0200"
+  ],
+  "demo": "gallery/demos/FlightSearch.tsx",
+  "test": "crates/ely-ui/tests/ui/flight_search.rs",
   "aliasOf": null
  },
  {
@@ -28185,10 +28494,15 @@
   "name": "FlightResultCard",
   "zh": "航班结果卡",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/flight_result_card.rs",
+  "dependencies": [
+   "0073",
+   "0098",
+   "0109",
+   "0111"
+  ],
+  "demo": "gallery/demos/FlightResultCard.tsx",
+  "test": "crates/ely-ui/tests/ui/flight_result_card.rs",
   "aliasOf": null
  },
  {
@@ -28196,10 +28510,15 @@
   "name": "FareCalendar",
   "zh": "低价日历",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/fare_calendar.rs",
+  "dependencies": [
+   "0059",
+   "0098",
+   "0199",
+   "0221"
+  ],
+  "demo": "gallery/demos/FareCalendar.tsx",
+  "test": "crates/ely-ui/tests/ui/fare_calendar.rs",
   "aliasOf": null
  },
  {
@@ -28207,10 +28526,15 @@
   "name": "SeatMap",
   "zh": "选座图",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/seat_map.rs",
+  "dependencies": [
+   "0046",
+   "0059",
+   "0098",
+   "0229"
+  ],
+  "demo": "gallery/demos/SeatMap.tsx",
+  "test": "crates/ely-ui/tests/ui/seat_map.rs",
   "aliasOf": null
  },
  {
@@ -28218,10 +28542,15 @@
   "name": "BaggageOptions",
   "zh": "行李选项",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/baggage_options.rs",
+  "dependencies": [
+   "0042",
+   "0098",
+   "0196",
+   "0358"
+  ],
+  "demo": "gallery/demos/BaggageOptions.tsx",
+  "test": "crates/ely-ui/tests/ui/baggage_options.rs",
   "aliasOf": null
  },
  {
@@ -28229,10 +28558,17 @@
   "name": "BoardingPass",
   "zh": "登机牌",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/boarding_pass.rs",
+  "dependencies": [
+   "0060",
+   "0094",
+   "0098",
+   "0103",
+   "0110",
+   "0148"
+  ],
+  "demo": "gallery/demos/BoardingPass.tsx",
+  "test": "crates/ely-ui/tests/ui/boarding_pass.rs",
   "aliasOf": null
  },
  {
@@ -28240,10 +28576,15 @@
   "name": "FlightStatus",
   "zh": "航班状态",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/flight_status.rs",
+  "dependencies": [
+   "0060",
+   "0075",
+   "0098",
+   "0151"
+  ],
+  "demo": "gallery/demos/FlightStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/flight_status.rs",
   "aliasOf": null
  },
  {
@@ -28251,10 +28592,15 @@
   "name": "HotelSearch",
   "zh": "酒店搜索",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/hotel_search.rs",
+  "dependencies": [
+   "0034",
+   "0098",
+   "0131",
+   "0200"
+  ],
+  "demo": "gallery/demos/HotelSearch.tsx",
+  "test": "crates/ely-ui/tests/ui/hotel_search.rs",
   "aliasOf": null
  },
  {
@@ -28262,10 +28608,14 @@
   "name": "HotelCard",
   "zh": "酒店卡",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/hotel_card.rs",
+  "dependencies": [
+   "0054",
+   "0109",
+   "0235"
+  ],
+  "demo": "gallery/demos/HotelCard.tsx",
+  "test": "crates/ely-ui/tests/ui/hotel_card.rs",
   "aliasOf": null
  },
  {
@@ -28273,10 +28623,15 @@
   "name": "RoomSelector",
   "zh": "房型选择",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/room_selector.rs",
+  "dependencies": [
+   "0001",
+   "0070",
+   "0098",
+   "0166"
+  ],
+  "demo": "gallery/demos/RoomSelector.tsx",
+  "test": "crates/ely-ui/tests/ui/room_selector.rs",
   "aliasOf": null
  },
  {
@@ -28284,10 +28639,16 @@
   "name": "AmenityIcons",
   "zh": "设施图标",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/amenity_icons.rs",
+  "dependencies": [
+   "0059",
+   "0060",
+   "0062",
+   "0090",
+   "0098"
+  ],
+  "demo": "gallery/demos/AmenityIcons.tsx",
+  "test": "crates/ely-ui/tests/ui/amenity_icons.rs",
   "aliasOf": null
  },
  {
@@ -28295,10 +28656,13 @@
   "name": "GuestCountPicker",
   "zh": "人数选择",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/guest_count_picker.rs",
+  "dependencies": [
+   "0049",
+   "0186"
+  ],
+  "demo": "gallery/demos/GuestCountPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/guest_count_picker.rs",
   "aliasOf": null
  },
  {
@@ -28306,10 +28670,18 @@
   "name": "TrainSearch",
   "zh": "火车票搜索",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/train_search.rs",
+  "dependencies": [
+   "0013",
+   "0027",
+   "0043",
+   "0098",
+   "0121",
+   "0200",
+   "0202"
+  ],
+  "demo": "gallery/demos/TrainSearch.tsx",
+  "test": "crates/ely-ui/tests/ui/train_search.rs",
   "aliasOf": null
  },
  {
@@ -28317,10 +28689,16 @@
   "name": "TrainSeatClass",
   "zh": "座席选择",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/train_seat_class.rs",
+  "dependencies": [
+   "0033",
+   "0059",
+   "0098",
+   "0146",
+   "0358"
+  ],
+  "demo": "gallery/demos/TrainSeatClass.tsx",
+  "test": "crates/ely-ui/tests/ui/train_seat_class.rs",
   "aliasOf": null
  },
  {
@@ -28328,10 +28706,18 @@
   "name": "CarRentalSearch",
   "zh": "租车搜索",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/car_rental_search.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0043",
+   "0049",
+   "0098",
+   "0123",
+   "0200"
+  ],
+  "demo": "gallery/demos/CarRentalSearch.tsx",
+  "test": "crates/ely-ui/tests/ui/car_rental_search.rs",
   "aliasOf": null
  },
  {
@@ -28339,10 +28725,15 @@
   "name": "BookingSummary",
   "zh": "预订汇总",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/booking_summary.rs",
+  "dependencies": [
+   "0010",
+   "0108",
+   "0144",
+   "0157"
+  ],
+  "demo": "gallery/demos/BookingSummary.tsx",
+  "test": "crates/ely-ui/tests/ui/booking_summary.rs",
   "aliasOf": null
  },
  {
@@ -28350,10 +28741,15 @@
   "name": "CancellationPolicy",
   "zh": "取消政策",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/cancellation_policy.rs",
+  "dependencies": [
+   "0078",
+   "0098",
+   "0148",
+   "0197"
+  ],
+  "demo": "gallery/demos/CancellationPolicy.tsx",
+  "test": "crates/ely-ui/tests/ui/cancellation_policy.rs",
   "aliasOf": null
  },
  {
@@ -28361,10 +28757,18 @@
   "name": "TravelerDetails",
   "zh": "旅客信息",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/traveler_details.rs",
+  "dependencies": [
+   "0013",
+   "0022",
+   "0098",
+   "0102",
+   "0121",
+   "0126",
+   "0200"
+  ],
+  "demo": "gallery/demos/TravelerDetails.tsx",
+  "test": "crates/ely-ui/tests/ui/traveler_details.rs",
   "aliasOf": null
  },
  {
@@ -28372,10 +28776,15 @@
   "name": "PriceAlertTravel",
   "zh": "机票降价提醒",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/price_alert_travel.rs",
+  "dependencies": [
+   "0043",
+   "0051",
+   "0098",
+   "0156"
+  ],
+  "demo": "gallery/demos/PriceAlertTravel.tsx",
+  "test": "crates/ely-ui/tests/ui/price_alert_travel.rs",
   "aliasOf": null
  },
  {
@@ -28383,10 +28792,16 @@
   "name": "MapCanvas",
   "zh": "地图画布",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/map_canvas.rs",
+  "dependencies": [
+   "0049",
+   "0063",
+   "0087",
+   "0092",
+   "0098"
+  ],
+  "demo": "gallery/demos/MapCanvas.tsx",
+  "test": "crates/ely-ui/tests/ui/map_canvas.rs",
   "aliasOf": null
  },
  {
@@ -28394,10 +28809,14 @@
   "name": "MapControls",
   "zh": "地图控件",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/map_controls.rs",
+  "dependencies": [
+   "0098",
+   "0175",
+   "0322"
+  ],
+  "demo": "gallery/demos/MapControls.tsx",
+  "test": "crates/ely-ui/tests/ui/map_controls.rs",
   "aliasOf": null
  },
  {
@@ -28405,10 +28824,15 @@
   "name": "LocateMe",
   "zh": "定位按钮",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/locate_me.rs",
+  "dependencies": [
+   "0002",
+   "0003",
+   "0062",
+   "0098"
+  ],
+  "demo": "gallery/demos/LocateMe.tsx",
+  "test": "crates/ely-ui/tests/ui/locate_me.rs",
   "aliasOf": null
  },
  {
@@ -28416,10 +28840,15 @@
   "name": "CompassControl",
   "zh": "指北针",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/compass_control.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0098",
+   "0323"
+  ],
+  "demo": "gallery/demos/CompassControl.tsx",
+  "test": "crates/ely-ui/tests/ui/compass_control.rs",
   "aliasOf": null
  },
  {
@@ -28427,10 +28856,14 @@
   "name": "ScaleBar",
   "zh": "比例尺",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/scale_bar.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0103"
+  ],
+  "demo": "gallery/demos/ScaleBar.tsx",
+  "test": "crates/ely-ui/tests/ui/scale_bar.rs",
   "aliasOf": null
  },
  {
@@ -28438,10 +28871,16 @@
   "name": "PlaceCard",
   "zh": "地点卡",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/place_card.rs",
+  "dependencies": [
+   "0054",
+   "0075",
+   "0093",
+   "0098",
+   "0109"
+  ],
+  "demo": "gallery/demos/PlaceCard.tsx",
+  "test": "crates/ely-ui/tests/ui/place_card.rs",
   "aliasOf": null
  },
  {
@@ -28449,10 +28888,14 @@
   "name": "PlaceDetailSheet",
   "zh": "地点详情面板",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/place_detail_sheet.rs",
+  "dependencies": [
+   "0004",
+   "0166",
+   "0183"
+  ],
+  "demo": "gallery/demos/PlaceDetailSheet.tsx",
+  "test": "crates/ely-ui/tests/ui/place_detail_sheet.rs",
   "aliasOf": null
  },
  {
@@ -28460,10 +28903,15 @@
   "name": "OpeningHours",
   "zh": "营业时间",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/opening_hours.rs",
+  "dependencies": [
+   "0062",
+   "0085",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/OpeningHours.tsx",
+  "test": "crates/ely-ui/tests/ui/opening_hours.rs",
   "aliasOf": null
  },
  {
@@ -28471,10 +28919,14 @@
   "name": "PhotoCarousel",
   "zh": "照片轮播",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/photo_carousel.rs",
+  "dependencies": [
+   "0098",
+   "0235",
+   "0236"
+  ],
+  "demo": "gallery/demos/PhotoCarousel.tsx",
+  "test": "crates/ely-ui/tests/ui/photo_carousel.rs",
   "aliasOf": null
  },
  {
@@ -28482,10 +28934,14 @@
   "name": "DirectionsButton",
   "zh": "导航按钮",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/directions_button.rs",
+  "dependencies": [
+   "0005",
+   "0073",
+   "0098"
+  ],
+  "demo": "gallery/demos/DirectionsButton.tsx",
+  "test": "crates/ely-ui/tests/ui/directions_button.rs",
   "aliasOf": null
  },
  {
@@ -28493,10 +28949,15 @@
   "name": "SavedPlaces",
   "zh": "收藏地点",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/saved_places.rs",
+  "dependencies": [
+   "0002",
+   "0108",
+   "0146",
+   "0176"
+  ],
+  "demo": "gallery/demos/SavedPlaces.tsx",
+  "test": "crates/ely-ui/tests/ui/saved_places.rs",
   "aliasOf": null
  },
  {
@@ -28504,10 +28965,15 @@
   "name": "ListsCollection",
   "zh": "地点清单",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/lists_collection.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0098",
+   "0154"
+  ],
+  "demo": "gallery/demos/ListsCollection.tsx",
+  "test": "crates/ely-ui/tests/ui/lists_collection.rs",
   "aliasOf": null
  },
  {
@@ -28515,10 +28981,14 @@
   "name": "NearbyCategories",
   "zh": "附近分类",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/nearby_categories.rs",
+  "dependencies": [
+   "0016",
+   "0098",
+   "0360"
+  ],
+  "demo": "gallery/demos/NearbyCategories.tsx",
+  "test": "crates/ely-ui/tests/ui/nearby_categories.rs",
   "aliasOf": null
  },
  {
@@ -28526,10 +28996,15 @@
   "name": "StreetViewEntry",
   "zh": "街景入口",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/street_view_entry.rs",
+  "dependencies": [
+   "0002",
+   "0087",
+   "0098",
+   "0358"
+  ],
+  "demo": "gallery/demos/StreetViewEntry.tsx",
+  "test": "crates/ely-ui/tests/ui/street_view_entry.rs",
   "aliasOf": null
  },
  {
@@ -28537,10 +29012,16 @@
   "name": "MeasureDistance",
   "zh": "测距",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/measure_distance.rs",
+  "dependencies": [
+   "0004",
+   "0098",
+   "0110",
+   "0146",
+   "0157"
+  ],
+  "demo": "gallery/demos/MeasureDistance.tsx",
+  "test": "crates/ely-ui/tests/ui/measure_distance.rs",
   "aliasOf": null
  },
  {
@@ -28548,10 +29029,14 @@
   "name": "ElevationProfile",
   "zh": "海拔剖面",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/elevation_profile.rs",
+  "dependencies": [
+   "0098",
+   "0148",
+   "0211"
+  ],
+  "demo": "gallery/demos/ElevationProfile.tsx",
+  "test": "crates/ely-ui/tests/ui/elevation_profile.rs",
   "aliasOf": null
  },
  {
@@ -28559,10 +29044,14 @@
   "name": "OfflineRegion",
   "zh": "离线区域",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/offline_region.rs",
+  "dependencies": [
+   "0077",
+   "0098",
+   "0249"
+  ],
+  "demo": "gallery/demos/OfflineRegion.tsx",
+  "test": "crates/ely-ui/tests/ui/offline_region.rs",
   "aliasOf": null
  },
  {
@@ -28570,10 +29059,14 @@
   "name": "LayerPicker",
   "zh": "图层选择",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/layer_picker.rs",
+  "dependencies": [
+   "0033",
+   "0042",
+   "0098"
+  ],
+  "demo": "gallery/demos/LayerPicker.tsx",
+  "test": "crates/ely-ui/tests/ui/layer_picker.rs",
   "aliasOf": null
  },
  {
@@ -28581,10 +29074,16 @@
   "name": "ShareLocation",
   "zh": "分享位置",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/share_location.rs",
+  "dependencies": [
+   "0008",
+   "0033",
+   "0094",
+   "0098",
+   "0210"
+  ],
+  "demo": "gallery/demos/ShareLocation.tsx",
+  "test": "crates/ely-ui/tests/ui/share_location.rs",
   "aliasOf": null
  },
  {
@@ -28592,10 +29091,14 @@
   "name": "ItineraryTimeline",
   "zh": "行程时间线",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/itinerary_timeline.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0208"
+  ],
+  "demo": "gallery/demos/ItineraryTimeline.tsx",
+  "test": "crates/ely-ui/tests/ui/itinerary_timeline.rs",
   "aliasOf": null
  },
  {
@@ -28603,10 +29106,16 @@
   "name": "TripCard",
   "zh": "旅程卡",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/trip_card.rs",
+  "dependencies": [
+   "0087",
+   "0089",
+   "0098",
+   "0109",
+   "0210"
+  ],
+  "demo": "gallery/demos/TripCard.tsx",
+  "test": "crates/ely-ui/tests/ui/trip_card.rs",
   "aliasOf": null
  },
  {
@@ -28614,10 +29123,15 @@
   "name": "DayPlan",
   "zh": "每日计划",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/day_plan.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0157",
+   "0206"
+  ],
+  "demo": "gallery/demos/DayPlan.tsx",
+  "test": "crates/ely-ui/tests/ui/day_plan.rs",
   "aliasOf": null
  },
  {
@@ -28625,10 +29139,18 @@
   "name": "ReservationCard",
   "zh": "预订卡",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/reservation_card.rs",
+  "dependencies": [
+   "0004",
+   "0008",
+   "0063",
+   "0073",
+   "0098",
+   "0108",
+   "0148"
+  ],
+  "demo": "gallery/demos/ReservationCard.tsx",
+  "test": "crates/ely-ui/tests/ui/reservation_card.rs",
   "aliasOf": null
  },
  {
@@ -28636,10 +29158,16 @@
   "name": "TravelDocuments",
   "zh": "旅行证件",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/travel_documents.rs",
+  "dependencies": [
+   "0001",
+   "0081",
+   "0098",
+   "0102",
+   "0247"
+  ],
+  "demo": "gallery/demos/TravelDocuments.tsx",
+  "test": "crates/ely-ui/tests/ui/travel_documents.rs",
   "aliasOf": null
  },
  {
@@ -28647,10 +29175,15 @@
   "name": "ExpenseSplit",
   "zh": "旅行分账",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/expense_split.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0141",
+   "0213"
+  ],
+  "demo": "gallery/demos/ExpenseSplit.tsx",
+  "test": "crates/ely-ui/tests/ui/expense_split.rs",
   "aliasOf": null
  },
  {
@@ -28658,10 +29191,18 @@
   "name": "CurrencyConverter",
   "zh": "汇率换算",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/currency_converter.rs",
+  "dependencies": [
+   "0002",
+   "0023",
+   "0062",
+   "0063",
+   "0070",
+   "0098",
+   "0170"
+  ],
+  "demo": "gallery/demos/CurrencyConverter.tsx",
+  "test": "crates/ely-ui/tests/ui/currency_converter.rs",
   "aliasOf": null
  },
  {
@@ -28669,10 +29210,15 @@
   "name": "PackingList",
   "zh": "行李清单",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/packing_list.rs",
+  "dependencies": [
+   "0013",
+   "0042",
+   "0078",
+   "0098"
+  ],
+  "demo": "gallery/demos/PackingList.tsx",
+  "test": "crates/ely-ui/tests/ui/packing_list.rs",
   "aliasOf": null
  },
  {
@@ -28680,10 +29226,15 @@
   "name": "WeatherForecastTrip",
   "zh": "目的地天气",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/weather_forecast_trip.rs",
+  "dependencies": [
+   "0059",
+   "0098",
+   "0211",
+   "0317"
+  ],
+  "demo": "gallery/demos/WeatherForecastTrip.tsx",
+  "test": "crates/ely-ui/tests/ui/weather_forecast_trip.rs",
   "aliasOf": null
  },
  {
@@ -28691,10 +29242,15 @@
   "name": "TimeZoneClock",
   "zh": "时区时钟",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/time_zone_clock.rs",
+  "dependencies": [
+   "0059",
+   "0098",
+   "0209",
+   "0329"
+  ],
+  "demo": "gallery/demos/TimeZoneClock.tsx",
+  "test": "crates/ely-ui/tests/ui/time_zone_clock.rs",
   "aliasOf": null
  },
  {
@@ -28702,10 +29258,14 @@
   "name": "CheckInReminder",
   "zh": "值机提醒",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/check_in_reminder.rs",
+  "dependencies": [
+   "0098",
+   "0190",
+   "0210"
+  ],
+  "demo": "gallery/demos/CheckInReminder.tsx",
+  "test": "crates/ely-ui/tests/ui/check_in_reminder.rs",
   "aliasOf": null
  },
  {
@@ -28713,10 +29273,15 @@
   "name": "VisaRequirement",
   "zh": "签证要求",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/visa_requirement.rs",
+  "dependencies": [
+   "0066",
+   "0081",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/VisaRequirement.tsx",
+  "test": "crates/ely-ui/tests/ui/visa_requirement.rs",
   "aliasOf": null
  },
  {
@@ -28724,10 +29289,15 @@
   "name": "EmergencyInfo",
   "zh": "紧急信息",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/emergency_info.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0108",
+   "0148"
+  ],
+  "demo": "gallery/demos/EmergencyInfo.tsx",
+  "test": "crates/ely-ui/tests/ui/emergency_info.rs",
   "aliasOf": null
  },
  {
@@ -28735,10 +29305,14 @@
   "name": "TravelInsurance",
   "zh": "旅行保险",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/travel_insurance.rs",
+  "dependencies": [
+   "0109",
+   "0141",
+   "0196"
+  ],
+  "demo": "gallery/demos/TravelInsurance.tsx",
+  "test": "crates/ely-ui/tests/ui/travel_insurance.rs",
   "aliasOf": null
  },
  {
@@ -28746,10 +29320,15 @@
   "name": "LoyaltyPrograms",
   "zh": "会员计划",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/loyalty_programs.rs",
+  "dependencies": [
+   "0066",
+   "0077",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/LoyaltyPrograms.tsx",
+  "test": "crates/ely-ui/tests/ui/loyalty_programs.rs",
   "aliasOf": null
  },
  {
@@ -28757,10 +29336,14 @@
   "name": "TripCollaborators",
   "zh": "同行人",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/trip_collaborators.rs",
+  "dependencies": [
+   "0098",
+   "0276",
+   "0278"
+  ],
+  "demo": "gallery/demos/TripCollaborators.tsx",
+  "test": "crates/ely-ui/tests/ui/trip_collaborators.rs",
   "aliasOf": null
  },
  {
@@ -28768,10 +29351,15 @@
   "name": "PhotoJournal",
   "zh": "旅行相册",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/photo_journal.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0188",
+   "0236"
+  ],
+  "demo": "gallery/demos/PhotoJournal.tsx",
+  "test": "crates/ely-ui/tests/ui/photo_journal.rs",
   "aliasOf": null
  },
  {
@@ -28779,10 +29367,15 @@
   "name": "TripStats",
   "zh": "旅行统计",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/trip_stats.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0213",
+   "0225"
+  ],
+  "demo": "gallery/demos/TripStats.tsx",
+  "test": "crates/ely-ui/tests/ui/trip_stats.rs",
   "aliasOf": null
  },
  {
@@ -28790,10 +29383,15 @@
   "name": "CarbonOffset",
   "zh": "碳补偿",
   "domain": "出行/地图",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-travel/src/carbon_offset.rs",
+  "dependencies": [
+   "0010",
+   "0031",
+   "0098",
+   "0228"
+  ],
+  "demo": "gallery/demos/CarbonOffset.tsx",
+  "test": "crates/ely-ui/tests/ui/carbon_offset.rs",
   "aliasOf": null
  },
  {

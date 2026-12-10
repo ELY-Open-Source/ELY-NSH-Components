@@ -1,0 +1,604 @@
+# 出行/地图 · 公共交通 1748–1766
+
+[[component]]
+number = "1748"
+name = "TransitRouteCard"
+doc = "one way to get there by transit: the leave and arrive times, the lines to ride as tags in order, the walk, the fare, and a key to take it."
+props = [
+  "times: SharedString # Leave and arrive, as shown.",
+  "duration: SharedString # How long it takes, as shown.",
+  "lines: Vec<SharedString> # The lines to ride, in order.",
+  "walk: SharedString # The walking in total, as shown.",
+  "fare: SharedString # The fare, as shown.",
+  "variant: TransitRouteCardVariant # Outline or ink card.",
+]
+variants = ["Outline # An outline card.", "Ink # An ink card."]
+events = ["Go # Go was pressed."]
+body = '''
+let legs = dynamic(move || stack().variant(StackVariant::Row).children(props.lines.get().into_iter().map(|l| tag().label(l).variant(TagVariant::Ink).size(Size::Small).into_element()).collect::<Vec<_>>()));
+'''
+tree = '''
+card().title(props.times).body(props.duration).meta(props.fare).action(copy::TR_GO)
+  .variant(Prop::bind(move || match props.variant.get() { TransitRouteCardVariant::Outline => CardVariant::Outline, TransitRouteCardVariant::Ink => CardVariant::Ink }))
+  .on_action(move || cx.emit(TransitRouteCardEvent::Go))
+  legs
+  caption().text(Prop::bind(move || SharedString::from(copy::TR_WALK.replace("{walk}", &props.walk.get())))).variant(CaptionVariant::Figure)
+'''
+probe = 'scroll().h(px(1600.0)).child(transit_route_card().times("08:12 – 08:49").on_go(move || said.set("go".into())))'
+checks = ["press text:@^TR_GO", "shows text:said:go"]
+demo = '''
+<TransitRouteCard times={sample.route_times} duration={sample.route_duration} lines={sample.route_lines} walk={sample.route_walk} fare={sample.route_fare} />
+<TransitRouteCard times={sample.route_times} duration={sample.route_duration} lines={sample.route_lines} walk={sample.route_walk} fare={sample.route_fare} variant="ink" />
+'''
+
+[[component]]
+number = "1749"
+name = "DeparturesBoard"
+doc = "a station's departure board: the next departures scrolling on a dot matrix over a table of line, destination, due time and platform."
+props = [
+  "station: SharedString # The station's name.",
+  "rows: Vec<Vec<SharedString>> # Each departure: line, destination, due and platform.",
+  "variant: DeparturesBoardVariant # Ink or paper dots.",
+]
+variants = ["Ink # Ink dots.", "Paper # Paper dots."]
+events = ["Select(u32) row # A departure was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let shown = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(props.station).variant(HeadingVariant::Display)
+    badge().label(copy::DB_LIVE).variant(BadgeVariant::Live)
+  dot_matrix_display().label(copy::DB_NEXT).messages(Prop::bind(move || props.rows.get().iter().map(|r| SharedString::from(r.iter().take(3).map(|c| c.to_uppercase()).collect::<Vec<_>>().join(" "))).collect::<Vec<_>>())).value(Prop::bind(move || shown.get()))
+    .variant(Prop::bind(move || match props.variant.get() { DeparturesBoardVariant::Ink => DotMatrixDisplayVariant::Ink, DeparturesBoardVariant::Paper => DotMatrixDisplayVariant::Paper }))
+    .on_change(move |i: &u32| shown.set(*i))
+  data_table().label(copy::DB_TITLE).columns(split(copy::DB_COLUMNS)).rows(props.rows).empty(copy::DB_EMPTY).sort(copy::DB_SORT).variant(DataTableVariant::Ledger)
+    .on_select(move |i: &u32| cx.emit(DeparturesBoardEvent::Select(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(departures_board().rows(vec![vec!["N4".into(), "Harbour".into(), "2 min".into(), "3".into()]]))'
+checks = ["shows text:/harbour/i"]
+demo = '''
+<DeparturesBoard station={sample.station} rows={sample.departures} />
+<DeparturesBoard station={sample.station} rows={sample.departures} variant="paper" />
+'''
+
+[[component]]
+number = "1750"
+name = "LineStatus"
+doc = "how each line is running: a lamp and state word per line in a grid, when it was checked, and a link to the full report."
+props = [
+  "lines: Vec<SharedString> # The lines.",
+  "states: Vec<u32> # Each line's state: 0 good, 1 minor delays, 2 severe delays, 3 closed.",
+  "updated: SharedString # When it was checked, as shown.",
+  "variant: LineStatusVariant # Ruled or inset panel.",
+]
+variants = ["Ruled # A ruled panel.", "Inset # An inset panel."]
+events = ["Report # The report link was pressed."]
+body = '''
+let rows = dynamic(move || {
+  let states = props.states.get();
+  stack().variant(StackVariant::Grid).columns(2).children(props.lines.get().into_iter().enumerate().map(|(i, l)| {
+    let s = states.get(i).copied().unwrap_or(0).min(3);
+    let look = [StatusDotVariant::Online, StatusDotVariant::Idle, StatusDotVariant::Busy, StatusDotVariant::Offline][s as usize];
+    stack().variant(StackVariant::Row).child(text().text(l).variant(TextVariant::Body)).child(status_dot().label(copy::LS_STATES.split(" | ").nth(s as usize).unwrap_or_default()).variant(look)).into_element()
+  }).collect::<Vec<_>>())
+});
+'''
+tree = '''
+panel().title(copy::LS_TITLE).meta(props.updated)
+  .variant(Prop::bind(move || match props.variant.get() { LineStatusVariant::Ruled => PanelVariant::Ruled, LineStatusVariant::Inset => PanelVariant::Inset }))
+  rows
+  link().text(copy::LS_REPORT).variant(LinkVariant::External).on_press(move || cx.emit(LineStatusEvent::Report))
+'''
+probe = 'scroll().h(px(1600.0)).child(line_status().lines(vec!["Central".into()]).states(vec![2]).on_report(move || said.set("report".into())))'
+checks = ["shows text:@^LS_STATES#2", "press text:@^LS_REPORT", "shows text:said:report"]
+demo = '''
+<LineStatus lines={sample.status_lines} states={sample.status_states} updated={sample.status_updated} />
+<LineStatus lines={sample.status_lines} states={sample.status_states} updated={sample.status_updated} variant="inset" />
+'''
+
+[[component]]
+number = "1751"
+name = "StopDetail"
+doc = "one stop: its name and code, the next departures on a rail with the first marked due, and a key to save the stop."
+props = [
+  "name: SharedString # The stop's name.",
+  "code: SharedString # The stop's code.",
+  "destinations: Vec<SharedString> # Where the next departures go.",
+  "times: Vec<SharedString> # When each leaves.",
+  "lines: Vec<SharedString> # The line of each.",
+  "variant: StopDetailVariant # Rail or ledger.",
+]
+variants = ["Rail # A rail.", "Ledger # A ledger."]
+events = ["Save # Save stop was pressed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    heading().text(props.name).index(props.code).variant(HeadingVariant::Title)
+    icon_button().glyph(IconGlyph::Plus).label(copy::SD_SAVE).variant(IconButtonVariant::Outline).on_press(move || cx.emit(StopDetailEvent::Save))
+  timeline().label(copy::SD_NEXT).events(props.destinations).times(props.times).details(props.lines).now(copy::SD_DUE).current(0u32)
+    .variant(Prop::bind(move || match props.variant.get() { StopDetailVariant::Rail => TimelineVariant::Rail, StopDetailVariant::Ledger => TimelineVariant::Ledger }))
+'''
+probe = 'scroll().h(px(1600.0)).child(stop_detail().name("Mill Lane").on_save(move || said.set("save".into())))'
+checks = ["press label:/@SD_SAVE/i", "shows text:said:save"]
+demo = '''
+<StopDetail name={sample.stop_name} code={sample.stop_code} destinations={sample.stop_destinations} times={sample.stop_times} lines={sample.stop_lines} />
+<StopDetail name={sample.stop_name} code={sample.stop_code} destinations={sample.stop_destinations} times={sample.stop_times} lines={sample.stop_lines} variant="ledger" />
+'''
+
+[[component]]
+number = "1752"
+name = "TransitMap"
+doc = "a line drawn as its stations on a ticked track, the train's station filled, with tabs to switch line."
+props = [
+  "lines: Vec<SharedString> # The lines.",
+  "line: u32 # The line shown.",
+  "stations: Vec<SharedString> # The line's stations, in order.",
+  "value: u32 # The station the train is at.",
+  "variant: TransitMapVariant # Stops or numbered stops.",
+]
+variants = ["Stops # Stops.", "Numbered # Numbered stops."]
+events = ["Line(u32) line # Another line was picked."]
+tree = '''
+frame().tag(copy::TM_TAG).variant(FrameVariant::Ruler)
+  stack().variant(StackVariant::Column)
+    segmented_nav().label(copy::TM_LINES).items(props.lines).current(props.line).variant(SegmentedNavVariant::Open)
+      .on_change(move |i: &u32| cx.emit(TransitMapEvent::Line(*i)))
+    step_indicator().items(props.stations).value(props.value).step_label(copy::TM_STEP).complete(copy::TM_PASSED).current(copy::TM_HERE).upcoming(copy::TM_AHEAD)
+      .variant(Prop::bind(move || match props.variant.get() { TransitMapVariant::Stops => StepIndicatorVariant::Stops, TransitMapVariant::Numbered => StepIndicatorVariant::Numbered }))
+'''
+probe = 'scroll().h(px(1600.0)).child(transit_map().lines(vec!["Red".into(), "Blue".into()]).on_line(move |i: &u32| said.set(format!("line {i}").into())))'
+checks = ["press text:/blue/i", "shows text:said:line 1"]
+demo = '''
+<TransitMap lines={sample.map_lines} stations={sample.map_stations} value={2} />
+<TransitMap lines={sample.map_lines} line={1} stations={sample.map_stations} value={4} variant="numbered" />
+'''
+
+[[component]]
+number = "1753"
+name = "VehicleRealtime"
+doc = "a bus or train live: a LIVE tag, how far it is between stops, the next stop, the time to arrive, and how full it is."
+props = [
+  "progress: f64 # How far to the next stop, 0 to 100.",
+  "next: SharedString # The next stop.",
+  "arrives: f64 # When it reaches the user's stop, in milliseconds since the Unix epoch.",
+  "full: f32 # How full it is, 0 to 1.",
+  "variant: VehicleRealtimeVariant # Filled or cell progress.",
+]
+variants = ["Fill # A filled bar.", "Cells # A bar of cells."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::VR_TITLE).meta(props.next).variant(PanelVariant::Ink)
+  stack().variant(StackVariant::Row)
+    badge().label(copy::VR_LIVE).variant(BadgeVariant::Live)
+    countdown().label(copy::VR_DUE).target(props.arrives).units(split(copy::VR_UNITS)).done(copy::VR_HERE).variant(CountdownVariant::Inline)
+  progress_bar().label(copy::VR_TO_NEXT).value(props.progress).format(copy::VR_PERCENT)
+    .variant(Prop::bind(move || match props.variant.get() { VehicleRealtimeVariant::Fill => ProgressBarVariant::Fill, VehicleRealtimeVariant::Cells => ProgressBarVariant::Cells }))
+  led_bar().label(copy::VR_FULL).value(props.full).readout(copy::VR_FULL_READ).segments(10u32).variant(LedBarVariant::Block)
+'''
+probe = 'scroll().h(px(1600.0)).child(vehicle_realtime().next("Mill Lane").progress(40.0))'
+checks = ["shows text:/mill lane/i"]
+demo = '''
+<VehicleRealtime progress={45} next={sample.vehicle_next} arrives={sample.vehicle_arrives} full={0.6} />
+<VehicleRealtime progress={80} next={sample.vehicle_next} arrives={sample.vehicle_arrives} full={0.9} variant="cells" />
+'''
+
+[[component]]
+number = "1754"
+name = "TransferSteps"
+doc = "the legs of a journey as steps to follow: walk, ride, change; the current one described, with the changes, walking and total time over them."
+props = [
+  "steps: Vec<SharedString> # The steps.",
+  "details: Vec<SharedString> # What each step involves.",
+  "current: u32 # The step the user is on.",
+  "figures: Vec<SharedString> # Changes, walking and total time, as shown.",
+  "variant: TransferStepsVariant # A column or a row.",
+]
+variants = ["Column # A column.", "Row # A row."]
+events = ["Change(u32) step # A step was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::TX_FIGURES).items(split(copy::TX_ITEMS)).values(props.figures).variant(KpiStripVariant::Strip)
+  steps_nav().label(copy::TX_LABEL).steps(props.steps).descriptions(props.details).current(props.current).step(copy::TX_STEP).done(copy::TX_DONE)
+    .variant(Prop::bind(move || match props.variant.get() { TransferStepsVariant::Column => StepsNavVariant::Column, TransferStepsVariant::Row => StepsNavVariant::Row }))
+    .on_change(move |i: &u32| cx.emit(TransferStepsEvent::Change(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(transfer_steps().steps(vec!["Walk to Mill Lane".into()]))'
+checks = ["shows text:/walk to mill lane/i"]
+demo = '''
+<TransferSteps steps={sample.transfer_steps} details={sample.transfer_details} current={1} figures={sample.transfer_figures} />
+<TransferSteps steps={sample.transfer_steps} details={sample.transfer_details} current={2} figures={sample.transfer_figures} variant="row" />
+'''
+
+[[component]]
+number = "1755"
+name = "FareCalculator"
+doc = "what a trip costs: drums for the start and end zones, who is riding, and the fare worked out on a readout."
+props = [
+  "zones: Vec<SharedString> # The zones, in order.",
+  "from: u32 # The start zone.",
+  "to: u32 # The end zone.",
+  "base: f64 # The fare within one zone.",
+  "per_zone: f64 # The fare for each zone crossed.",
+  "variant: FareCalculatorVariant # Drum or flat wheels.",
+]
+variants = ["Drum # Drum wheels.", "Flat # Flat wheels."]
+events = ["Change(f64) fare # The fare changed."]
+items = '''
+const DISCOUNT: [f64; 3] = [1.0, 0.5, 0.7];
+'''
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let ends = signal((props.from.get_untracked(), props.to.get_untracked()));
+let rider = signal(0u32);
+let fare = move || { let (a, b) = ends.get(); ((props.base.get() + props.per_zone.get() * a.abs_diff(b) as f64) * DISCOUNT[(rider.get() as usize).min(2)] * 100.0).round() / 100.0 };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  picker_wheel().label(copy::FC_ZONES).names(split(copy::FC_ENDS)).columns(Prop::bind(move || vec![props.zones.get(), props.zones.get()])).values(Prop::bind(move || { let (a, b) = ends.get(); vec![a, b] }))
+    .variant(Prop::bind(move || match props.variant.get() { FareCalculatorVariant::Drum => PickerWheelVariant::Drum, FareCalculatorVariant::Flat => PickerWheelVariant::Flat }))
+    .on_change(move |e: &PickerWheelEvent| { let PickerWheelEvent::Change(c, i) = e; ends.update(|v| if *c == 0 { v.0 = *i } else { v.1 = *i }); cx.emit(FareCalculatorEvent::Change(fare())) })
+  segmented_control().label(copy::FC_RIDER).items(split(copy::FC_RIDERS)).value(Prop::bind(move || rider.get())).variant(SegmentedControlVariant::Outline)
+    .on_change(move |i: &u32| { rider.set(*i); cx.emit(FareCalculatorEvent::Change(fare())) })
+  number_display().label(copy::FC_FARE).value(Prop::bind(fare)).decimals(2u32).unit(copy::FC_CURRENCY).variant(NumberDisplayVariant::Plain).size(Size::Large)
+'''
+probe = 'scroll().h(px(1600.0)).child(fare_calculator().zones(vec!["1".into(), "2".into(), "3".into()]).to(2).base(2.0).per_zone(1.0).on_change(move |v: &f64| said.set(format!("fare {v}").into())))'
+checks = ["press text:@^FC_RIDERS#1", "shows text:said:fare 2"]
+demo = '''
+<FareCalculator zones={sample.fare_zones} from={0} to={2} base={2.4} perZone={0.9} />
+<FareCalculator zones={sample.fare_zones} from={1} to={4} base={2.4} perZone={0.9} variant="flat" />
+'''
+
+[[component]]
+number = "1756"
+name = "TransitPass"
+doc = "the pass to scan at the gate: a QR code with the holder under it, the time it stays valid, and a line to turn the screen up."
+props = [
+  "code: SharedString # What the QR code holds.",
+  "holder: SharedString # Who the pass is for.",
+  "until: f64 # When it stops working, in milliseconds since the Unix epoch.",
+  "variant: TransitPassVariant # Ink or accent code.",
+]
+variants = ["Ink # An ink code.", "Accent # An accent code."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+frame().tag(copy::TP_TAG).variant(FrameVariant::Bracket)
+  stack().variant(StackVariant::Center)
+    qr_code().value(props.code).label(copy::TP_LABEL).caption(props.holder).size(Size::Large)
+      .variant(Prop::bind(move || match props.variant.get() { TransitPassVariant::Ink => QrCodeVariant::Ink, TransitPassVariant::Accent => QrCodeVariant::Accent }))
+    countdown().label(copy::TP_VALID).target(props.until).units(split(copy::TP_UNITS)).done(copy::TP_EXPIRED).variant(CountdownVariant::Segments)
+    text().text(copy::TP_BRIGHT).variant(TextVariant::Muted)
+'''
+probe = 'scroll().h(px(1600.0)).child(transit_pass().code("PASS-2041").holder("A. Rahman"))'
+checks = ["shows text:/a\\. rahman/i"]
+demo = '''
+<TransitPass code={sample.pass_code} holder={sample.pass_holder} until={sample.pass_until} />
+<TransitPass code={sample.pass_code} holder={sample.pass_holder} until={sample.pass_until} variant="accent" />
+'''
+
+[[component]]
+number = "1757"
+name = "TicketPurchase"
+doc = "buying tickets: the kinds with their prices, how many, and a pay key that spins while it pays."
+props = [
+  "tickets: Vec<SharedString> # The ticket kinds.",
+  "rules: Vec<SharedString> # A line under each kind.",
+  "prices: Vec<SharedString> # Each kind's price, as shown.",
+  "loading: bool # Payment is under way.",
+  "variant: TicketPurchaseVariant # Cards or a list.",
+]
+variants = ["Cards # Cards.", "List # A list."]
+events = ["Kind(u32) ticket # A kind was chosen.", "Buy(u32) count # Pay was pressed with the count."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let count = signal(1u32);
+'''
+tree = '''
+form().title(copy::TK_TITLE).submit(copy::TK_PAY).reset(copy::TK_RESET).loading(props.loading).variant(FormVariant::Sheet)
+  .on_submit(move || cx.emit(TicketPurchaseEvent::Buy(count.get_untracked())))
+  radio_group().label(copy::TK_KIND).items(props.tickets).hints(props.rules).meta(props.prices).value(0u32)
+    .variant(Prop::bind(move || match props.variant.get() { TicketPurchaseVariant::Cards => RadioGroupVariant::Card, TicketPurchaseVariant::List => RadioGroupVariant::List }))
+    .on_change(move |i: &u32| cx.emit(TicketPurchaseEvent::Kind(*i)))
+  number_field().label(copy::TK_COUNT).value(1.0).range(NumberRange::new(1.0, 10.0, 1.0)).units(split(copy::TK_UNIT)).variant(NumberFieldVariant::Stepper)
+    .on_change(move |v: &f64| count.set(*v as u32))
+'''
+probe = 'scroll().h(px(1600.0)).child(ticket_purchase().on_buy(move |n: &u32| said.set(format!("buy {n}").into())))'
+checks = ["press text:@^TK_PAY", "shows text:said:buy 1"]
+demo = '''
+<TicketPurchase tickets={sample.ticket_kinds} rules={sample.ticket_rules} prices={sample.ticket_prices} />
+<TicketPurchase tickets={sample.ticket_kinds} rules={sample.ticket_rules} prices={sample.ticket_prices} variant="list" />
+'''
+
+[[component]]
+number = "1758"
+name = "TapCardBalance"
+doc = "the travel card's balance: the money left, a lamp when it runs low, keys to top up set amounts, and a switch to top up by itself."
+props = [
+  "balance: f64 # The money left.",
+  "card: SharedString # The card's number, as shown.",
+  "checked: bool # It tops up by itself.",
+  "variant: TapCardBalanceVariant # Plain or signed readout.",
+]
+variants = ["Plain # A plain readout.", "Delta # A signed readout."]
+events = ["TopUp(u32) amount # A top-up key was pressed.", "Auto(bool) on # Auto top-up was switched."]
+items = '''
+const LOW: f64 = 5.0;
+'''
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::TB_TITLE).meta(props.card).variant(PanelVariant::Inset)
+  stack().variant(StackVariant::Row)
+    number_display().label(copy::TB_BALANCE).value(props.balance).decimals(2u32).unit(copy::TB_CURRENCY).size(Size::Large)
+      .variant(Prop::bind(move || match props.variant.get() { TapCardBalanceVariant::Plain => NumberDisplayVariant::Plain, TapCardBalanceVariant::Delta => NumberDisplayVariant::Delta }))
+    led_indicator().label(copy::TB_LOW).lit(Prop::bind(move || props.balance.get() < LOW)).on(copy::TB_LOW_ON).off(copy::TB_LOW_OFF).variant(LedIndicatorVariant::Signal)
+  button_group().label(copy::TB_TOP_UP).items(split(copy::TB_AMOUNTS)).variant(ButtonGroupVariant::Primary).on_press(move |i: &u32| cx.emit(TapCardBalanceEvent::TopUp(*i)))
+  switch().label(copy::TB_AUTO).hint(copy::TB_AUTO_HINT).on(copy::TB_ON).off(copy::TB_OFF).checked(props.checked).variant(SwitchVariant::Fill)
+    .on_change(move |v: &bool| cx.emit(TapCardBalanceEvent::Auto(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(tap_card_balance().balance(3.2).on_top_up(move |i: &u32| said.set(format!("top {i}").into())))'
+checks = ["press text:@^TB_AMOUNTS#2", "shows text:said:top 2"]
+demo = '''
+<TapCardBalance balance={23.4} card={sample.card_number} checked />
+<TapCardBalance balance={3.1} card={sample.card_number} variant="delta" />
+'''
+
+[[component]]
+number = "1759"
+name = "Crowdedness"
+doc = "how full each carriage is as bars along the train, with the quietest carriage named under them."
+props = [
+  "carriages: Vec<SharedString> # The carriages, front first.",
+  "values: Vec<f64> # How full each is, 0 to 100.",
+  "variant: CrowdednessVariant # Bars or a histogram.",
+]
+variants = ["Bars # Bars.", "Histogram # A histogram."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let quietest = move || { let v = props.values.get(); let i = v.iter().enumerate().min_by(|a, b| a.1.total_cmp(b.1)).map_or(0, |(i, _)| i); props.carriages.with(|c| c.get(i).cloned().unwrap_or_default()) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  bar_chart().label(copy::CR_LABEL).series(split(copy::CR_SERIES)).values(Prop::bind(move || vec![props.values.get()])).categories(props.carriages).unit(copy::CR_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { CrowdednessVariant::Bars => BarChartVariant::Grouped, CrowdednessVariant::Histogram => BarChartVariant::Histogram }))
+  stack().variant(StackVariant::Row)
+    badge().label(copy::CR_BEST).variant(BadgeVariant::Accent)
+    text().text(Prop::bind(move || SharedString::from(copy::CR_QUIETEST.replace("{car}", &quietest())))).variant(TextVariant::Body)
+'''
+probe = 'scroll().h(px(1600.0)).child(crowdedness().carriages(vec!["Coach A".into(), "Coach B".into()]).values(vec![80.0, 20.0]))'
+checks = ["shows text:/coach b/i"]
+demo = '''
+<Crowdedness carriages={sample.carriages} values={sample.carriage_load} />
+<Crowdedness carriages={sample.carriages} values={sample.carriage_load} variant="histogram" />
+'''
+
+[[component]]
+number = "1760"
+name = "AccessibilityInfo"
+doc = "getting through a station without steps: a lamp for each access feature, lit while it works, and a note on where to find help."
+props = [
+  "features: Vec<SharedString> # The access features.",
+  "working: Vec<u32> # The features that work, by index.",
+  "note: SharedString # Where to find help.",
+  "variant: AccessibilityInfoVariant # Signal or ink lamps.",
+]
+variants = ["Signal # Signal lamps.", "Ink # Ink lamps."]
+body = '''
+let lamps = dynamic(move || {
+  let on = props.working.get();
+  let look = match props.variant.get() { AccessibilityInfoVariant::Signal => LedIndicatorVariant::Signal, AccessibilityInfoVariant::Ink => LedIndicatorVariant::Ink };
+  stack().variant(StackVariant::Grid).columns(2).children(props.features.get().into_iter().enumerate().map(|(i, f)| led_indicator().label(f).lit(on.contains(&(i as u32))).on(copy::AI_OK).off(copy::AI_OUT).variant(look).into_element()).collect::<Vec<_>>())
+});
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::AI_TITLE).variant(HeadingVariant::Section)
+  lamps
+  callout().title(copy::AI_HELP).body(props.note).variant(CalloutVariant::Note)
+'''
+probe = 'scroll().h(px(1600.0)).child(accessibility_info().note("Ask staff at the ticket hall"))'
+checks = ["shows text:/ask staff at the ticket hall/i"]
+demo = '''
+<AccessibilityInfo features={sample.access_features} working={[0, 1, 3]} note={sample.access_note} />
+<AccessibilityInfo features={sample.access_features} working={[0, 2]} note={sample.access_note} variant="ink" />
+'''
+
+[[component]]
+number = "1761"
+name = "ServiceAlert"
+doc = "a notice about service: what is wrong and since when, the lines it hits as tags, and keys to see detours or dismiss it."
+props = [
+  "title: SharedString # What is wrong.",
+  "body: SharedString # The detail.",
+  "lines: Vec<SharedString> # The lines hit.",
+  "since: f64 # When it started, in milliseconds since the Unix epoch.",
+  "variant: ServiceAlertVariant # Warning or danger.",
+]
+variants = ["Warning # A warning.", "Danger # A closure."]
+events = ["Detours # See detours was pressed.", "Dismiss # It was dismissed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let hit = dynamic(move || stack().variant(StackVariant::Row).children(props.lines.get().into_iter().map(|l| tag().label(l).variant(TagVariant::Outline).into_element()).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  alert().title(props.title).body(props.body).action(copy::SA_DETOURS).dismiss(copy::SA_DISMISS)
+    .variant(Prop::bind(move || match props.variant.get() { ServiceAlertVariant::Warning => AlertVariant::Warning, ServiceAlertVariant::Danger => AlertVariant::Danger }))
+    .on_action(move || cx.emit(ServiceAlertEvent::Detours)).on_dismiss(move || cx.emit(ServiceAlertEvent::Dismiss))
+  stack().variant(StackVariant::Row)
+    hit
+    relative_time().time(props.since).label(copy::SA_SINCE).units(split(copy::SA_UNITS)).variant(RelativeTimeVariant::Stamp)
+'''
+probe = 'scroll().h(px(1600.0)).child(service_alert().title("Signal fault").on_detours(move || said.set("detours".into())))'
+checks = ["press text:@^SA_DETOURS", "shows text:said:detours"]
+demo = '''
+<ServiceAlert title={sample.alert_title} body={sample.alert_body} lines={sample.alert_lines} since={sample.alert_since} />
+<ServiceAlert title={sample.alert_title} body={sample.alert_body} lines={sample.alert_lines} since={sample.alert_since} variant="danger" />
+'''
+
+[[component]]
+number = "1762"
+name = "NearbyStops"
+doc = "stops near the user: keys to show bus, tram or rail, and the stops with their distance and lines."
+props = [
+  "stops: Vec<SharedString> # The stops, nearest first.",
+  "details: Vec<SharedString> # Each stop's distance and lines.",
+  "mode: u32 # The mode shown.",
+  "variant: NearbyStopsVariant # Rows or an index.",
+]
+variants = ["Rows # Rows.", "Index # An index."]
+events = ["Mode(u32) mode # Another mode was picked.", "Select(u32) stop # A stop was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::NS_TITLE).variant(HeadingVariant::Section)
+  segmented_control().label(copy::NS_MODE).items(split(copy::NS_MODES)).value(props.mode).variant(SegmentedControlVariant::Solid).size(Size::Small)
+    .on_change(move |i: &u32| cx.emit(NearbyStopsEvent::Mode(*i)))
+  list().label(copy::NS_STOPS).items(props.stops).descriptions(props.details).empty(copy::NS_EMPTY)
+    .variant(Prop::bind(move || match props.variant.get() { NearbyStopsVariant::Rows => ListVariant::Rows, NearbyStopsVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| cx.emit(NearbyStopsEvent::Select(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(nearby_stops().on_mode(move |i: &u32| said.set(format!("mode {i}").into())))'
+checks = ["press text:@^NS_MODES#2", "shows text:said:mode 2"]
+demo = '''
+<NearbyStops stops={sample.nearby_stops} details={sample.nearby_details} />
+<NearbyStops stops={sample.nearby_stops} details={sample.nearby_details} mode={1} variant="index" />
+'''
+
+[[component]]
+number = "1763"
+name = "WalkingSegment"
+doc = "a walk between rides: its time, distance and climb, the climb as a small trace, and the turns in order."
+props = [
+  "figures: Vec<SharedString> # Time, distance and climb, as shown.",
+  "climb: Vec<f64> # Height along the walk, in metres.",
+  "turns: Vec<SharedString> # The turns, in order.",
+  "variant: WalkingSegmentVariant # A line or bars.",
+]
+variants = ["Line # A line.", "Bars # Bars."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  stack().variant(StackVariant::Column)
+    kpi_strip().label(copy::WS_FIGURES).items(split(copy::WS_ITEMS)).values(props.figures).variant(KpiStripVariant::Ink)
+    sparkline().label(copy::WS_CLIMB).values(props.climb).unit(copy::WS_UNIT)
+      .variant(Prop::bind(move || match props.variant.get() { WalkingSegmentVariant::Line => SparklineVariant::Line, WalkingSegmentVariant::Bars => SparklineVariant::Bars }))
+  list().label(copy::WS_TURNS).items(props.turns).empty(copy::WS_EMPTY).variant(ListVariant::Index)
+'''
+probe = 'scroll().h(px(1600.0)).child(walking_segment().turns(vec!["Right at the bakery".into()]))'
+checks = ["shows text:/right at the bakery/i"]
+demo = '''
+<WalkingSegment figures={sample.walk_figures} climb={sample.walk_climb} turns={sample.walk_turns} />
+<WalkingSegment figures={sample.walk_figures} climb={sample.walk_climb} turns={sample.walk_turns} variant="bars" />
+'''
+
+[[component]]
+number = "1764"
+name = "PlatformInfo"
+doc = "the platform to stand on: its number on a segment readout, where the train goes and stops, and a banner when the platform has changed."
+props = [
+  "platform: SharedString # The platform number.",
+  "towards: SharedString # Where the train goes.",
+  "calling: Vec<SharedString> # The stops it calls at.",
+  "message: SharedString # The change notice; empty shows none.",
+  "variant: PlatformInfoVariant # A lit or LCD readout.",
+]
+variants = ["Led # A lit readout.", "Lcd # An LCD readout."]
+body = '''
+let notice = dynamic(move || if props.message.with(|m| m.is_empty()) { spacer().variant(SpacerVariant::Blank).into_element() } else { banner().message(props.message).variant(BannerVariant::Warning).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  notice
+  stack().variant(StackVariant::Row)
+    segment_display().label(copy::PI_PLATFORM).value(props.platform).places(2u32).size(Size::Large)
+      .variant(Prop::bind(move || match props.variant.get() { PlatformInfoVariant::Led => SegmentDisplayVariant::Led, PlatformInfoVariant::Lcd => SegmentDisplayVariant::Lcd }))
+    stack().variant(StackVariant::Column)
+      heading().text(props.towards).variant(HeadingVariant::Title)
+      breadcrumb().items(props.calling).label(copy::PI_CALLING).expand(copy::PI_MORE).variant(BreadcrumbVariant::Arrow)
+'''
+probe = 'scroll().h(px(1600.0)).child(platform_info().platform("4").towards("Airport"))'
+checks = ["shows text:/airport/i"]
+demo = '''
+<PlatformInfo platform={sample.platform} towards={sample.towards} calling={sample.calling} />
+<PlatformInfo platform={sample.platform} towards={sample.towards} calling={sample.calling} message={sample.platform_change} variant="lcd" />
+'''
+
+[[component]]
+number = "1765"
+name = "LastTrainWarning"
+doc = "the last train home: how long until it leaves, a warning to set off, and a link to the night bus."
+props = [
+  "departs: f64 # When it leaves, in milliseconds since the Unix epoch.",
+  "line: SharedString # The line and where it goes.",
+  "variant: LastTrainWarningVariant # Keycap or inline countdown.",
+]
+variants = ["Keys # A keycap countdown.", "Inline # An inline countdown."]
+events = ["NightBus # The night bus link was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::LT_TITLE).meta(props.line).variant(PanelVariant::Ink)
+  countdown().label(copy::LT_LEAVES).target(props.departs).units(split(copy::LT_UNITS)).done(copy::LT_GONE)
+    .variant(Prop::bind(move || match props.variant.get() { LastTrainWarningVariant::Keys => CountdownVariant::Segments, LastTrainWarningVariant::Inline => CountdownVariant::Inline }))
+  alert().title(copy::LT_WARN).body(copy::LT_WARN_BODY).variant(AlertVariant::Warning)
+  link().text(copy::LT_NIGHT_BUS).variant(LinkVariant::Inline).on_press(move || cx.emit(LastTrainWarningEvent::NightBus))
+'''
+probe = 'scroll().h(px(1600.0)).child(last_train_warning().line("Red line to Airport").on_night_bus(move || said.set("night".into())))'
+checks = ["press text:@LT_NIGHT_BUS", "shows text:said:night"]
+demo = '''
+<LastTrainWarning departs={sample.last_train} line={sample.last_line} />
+<LastTrainWarning departs={sample.last_train} line={sample.last_line} variant="inline" />
+'''
+
+[[component]]
+number = "1766"
+name = "TripPlannerForm"
+doc = "planning a trip: from and to with a key to swap them, leave now, depart at or arrive by, the time, the modes to use, and a key to plan."
+props = [
+  "from: SharedString # Where from.",
+  "to: SharedString # Where to.",
+  "time: SharedString # The time, `09:30`.",
+  "modes: Vec<SharedString> # The modes to use.",
+  "variant: TripPlannerFormVariant # A sheet or bare form.",
+]
+variants = ["Sheet # A sheet.", "Bare # A bare form."]
+events = ["Plan(String) route # Plan was pressed: `from > to`."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let start = signal(props.from.get_untracked().to_string());
+let end = signal(props.to.get_untracked().to_string());
+'''
+tree = '''
+form().title(copy::TF_TITLE).submit(copy::TF_PLAN).reset(copy::TF_RESET)
+  .variant(Prop::bind(move || match props.variant.get() { TripPlannerFormVariant::Sheet => FormVariant::Sheet, TripPlannerFormVariant::Bare => FormVariant::Bare }))
+  .on_submit(move || cx.emit(TripPlannerFormEvent::Plan(format!("{} > {}", start.get_untracked(), end.get_untracked()))))
+  stack().variant(StackVariant::Row)
+    text_field().label(copy::TF_FROM).value(Prop::bind(move || SharedString::from(start.get()))).placeholder(copy::TF_FROM_HINT).on_change(move |v: &String| start.set(v.clone()))
+    icon_button().glyph(IconGlyph::Turn).label(copy::TF_SWAP).variant(IconButtonVariant::Quiet).on_press(move || { let a = start.get_untracked(); start.set(end.get_untracked()); end.set(a) })
+    text_field().label(copy::TF_TO).value(Prop::bind(move || SharedString::from(end.get()))).placeholder(copy::TF_TO_HINT).on_change(move |v: &String| end.set(v.clone()))
+  segmented_control().label(copy::TF_WHEN).items(split(copy::TF_WHENS)).value(0u32).variant(SegmentedControlVariant::Outline)
+  time_picker().label(copy::TF_TIME).value(props.time).variant(TimePickerVariant::Box)
+  chip_select().label(copy::TF_MODES).items(split(copy::TF_MODE_LIST)).value(props.modes).variant(ChipSelectVariant::Outline)
+'''
+probe = 'scroll().h(px(1600.0)).child(trip_planner_form().from("Kings Cross").to("Airport").on_plan(move |v: &String| said.set(format!("plan {v}").into())))'
+checks = ["press label:/@TF_SWAP/i", "press text:@^TF_PLAN", "shows text:said:plan Airport > Kings Cross"]
+demo = '''
+<TripPlannerForm from={sample.plan_from} to={sample.plan_to} time={sample.plan_time} modes={sample.plan_modes} />
+<TripPlannerForm from={sample.plan_from} to={sample.plan_to} time={sample.plan_time} modes={sample.plan_modes} variant="bare" />
+'''

@@ -1,0 +1,566 @@
+# 出行/地图 · 共享出行 1767–1785
+
+[[component]]
+number = "1767"
+name = "BikeMap"
+doc = "bikes and docks around the user: views for bikes, e-bikes and docks with their counts, the points plotted, and a legend to hide a kind."
+props = [
+  "points: Vec<Vec<f64>> # The bikes, docks and user: `[series, x, y, size]`, metres east and north.",
+  "counts: Vec<SharedString> # How many of each kind, as shown.",
+  "mode: u32 # The view shown.",
+  "variant: BikeMapVariant # Dots or sized dots.",
+]
+variants = ["Dots # Dots.", "Sized # Dots sized by bikes free."]
+events = ["Mode(u32) mode # Another view was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_nav().label(copy::BM_VIEWS).items(split(copy::BM_KINDS)).counts(props.counts).current(props.mode).variant(SegmentedNavVariant::Strip)
+    .on_change(move |i: &u32| cx.emit(BikeMapEvent::Mode(*i)))
+  scatter_chart().label(copy::BM_MAP).series(split(copy::BM_SERIES)).points(props.points).units(split(copy::BM_UNITS))
+    .variant(Prop::bind(move || match props.variant.get() { BikeMapVariant::Dots => ScatterChartVariant::Scatter, BikeMapVariant::Sized => ScatterChartVariant::Bubble }))
+  chart_legend().label(copy::BM_LEGEND).items(split(copy::BM_SERIES)).hidden(copy::BM_HIDDEN).variant(ChartLegendVariant::Row)
+'''
+probe = 'scroll().h(px(1600.0)).child(bike_map().on_mode(move |i: &u32| said.set(format!("mode {i}").into())))'
+checks = ["press text:/@BM_KINDS#2/i >> nth=0", "shows text:said:mode 2"]
+demo = '''
+<BikeMap points={sample.bike_points} counts={sample.bike_counts} />
+<BikeMap points={sample.bike_points} counts={sample.bike_counts} mode={1} variant="sized" />
+'''
+
+[[component]]
+number = "1768"
+name = "ScooterCard"
+doc = "one scooter: its number, the battery in cells, the range and price, a key to ring it and a key to unlock it."
+props = [
+  "id: SharedString # The scooter's number.",
+  "charge: f32 # The battery, 0 to 1.",
+  "range: SharedString # The range, as shown.",
+  "price: SharedString # The price, as shown.",
+  "variant: ScooterCardVariant # Cells or a bar.",
+]
+variants = ["Cells # Battery cells.", "Bar # A battery bar."]
+events = ["Ring # Ring was pressed.", "Unlock # Unlock was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+card().title(props.id).body(props.range).meta(props.price).action(copy::SC_UNLOCK).variant(CardVariant::Outline)
+  .on_action(move || cx.emit(ScooterCardEvent::Unlock))
+  stack().variant(StackVariant::Row)
+    battery_gauge().label(copy::SC_BATTERY).value(props.charge).labels(split(copy::SC_WORDS))
+      .variant(Prop::bind(move || match props.variant.get() { ScooterCardVariant::Cells => BatteryGaugeVariant::Cells, ScooterCardVariant::Bar => BatteryGaugeVariant::Bar }))
+    button().label(copy::SC_RING).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(ScooterCardEvent::Ring))
+'''
+probe = 'scroll().h(px(1600.0)).child(scooter_card().id("SC-2041").on_ring(move || said.set("ring".into())))'
+checks = ["press text:@^SC_RING", "shows text:said:ring"]
+demo = '''
+<ScooterCard id={sample.scooter_id} charge={0.72} range={sample.scooter_range} price={sample.scooter_price} />
+<ScooterCard id={sample.scooter_id} charge={0.18} range={sample.scooter_range} price={sample.scooter_price} variant="bar" />
+'''
+
+[[component]]
+number = "1769"
+name = "UnlockScanner"
+doc = "unlocking by its code: a viewfinder that scans the QR code, the flash, and a field to type the code instead."
+props = [
+  "src: SharedString # The camera feed.",
+  "flash: u32 # The flash: 0 off, 1 on, 2 auto.",
+  "variant: UnlockScannerVariant # Scan window or photo frame.",
+]
+variants = ["Scan # A scan window.", "Photo # A photo frame."]
+events = ["Code(String) code # A typed code was complete.", "Flash(u32) mode # The flash changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  camera_capture().label(copy::US_VIEW).src(props.src).labels(split(copy::US_WORDS)).value(props.flash)
+    .variant(Prop::bind(move || match props.variant.get() { UnlockScannerVariant::Scan => CameraCaptureVariant::Scan, UnlockScannerVariant::Photo => CameraCaptureVariant::Photo }))
+    .on_flash(move |m: &u32| cx.emit(UnlockScannerEvent::Flash(*m)))
+  divider().label(copy::US_OR).variant(DividerVariant::Dotted)
+  masked_input().label(copy::US_CODE).mask("### ###").hint(copy::US_CODE_HINT).on_complete(move |c: &String| cx.emit(UnlockScannerEvent::Code(c.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(unlock_scanner())'
+checks = ["shows label:/@US_CODE/i"]
+demo = '''
+<UnlockScanner />
+<UnlockScanner flash={2} variant="photo" />
+'''
+
+[[component]]
+number = "1770"
+name = "RentalTimer"
+doc = "how long the ride has run, in minutes and seconds on a segment readout, a lamp for riding or paused, a pause key and a key held to end."
+props = [
+  "elapsed: u32 # Seconds ridden.",
+  "running: bool # The ride is running.",
+  "variant: RentalTimerVariant # A lit or LCD readout.",
+]
+variants = ["Led # A lit readout.", "Lcd # An LCD readout."]
+events = ["Pause(bool) paused # Pause was switched.", "End # End was held."]
+tree = '''
+stack().variant(StackVariant::Column)
+  segment_display().label(copy::RT_TIME).value(Prop::bind(move || { let s = props.elapsed.get(); SharedString::from(format!("{:02}:{:02}", s / 60, s % 60)) })).places(5u32).size(Size::Large)
+    .variant(Prop::bind(move || match props.variant.get() { RentalTimerVariant::Led => SegmentDisplayVariant::Led, RentalTimerVariant::Lcd => SegmentDisplayVariant::Lcd }))
+  stack().variant(StackVariant::Row)
+    led_indicator().label(copy::RT_STATE).lit(props.running).on(copy::RT_RIDING).off(copy::RT_PAUSED).variant(LedIndicatorVariant::Accent)
+    toggle_button().label(copy::RT_PAUSE).pressed(Prop::bind(move || !props.running.get())).variant(ToggleButtonVariant::Ink).on_change(move |v: &bool| cx.emit(RentalTimerEvent::Pause(*v)))
+  hold_button().label(copy::RT_END).variant(HoldButtonVariant::Confirm).on_confirm(move || cx.emit(RentalTimerEvent::End))
+'''
+probe = 'scroll().h(px(1600.0)).child(rental_timer().elapsed(754).running(true).on_pause(move |v: &bool| said.set(format!("pause {v}").into())))'
+checks = ["press text:@^RT_PAUSE", "shows text:said:pause true"]
+demo = '''
+<RentalTimer elapsed={754} running />
+<RentalTimer elapsed={1830} variant="lcd" />
+'''
+
+[[component]]
+number = "1771"
+name = "RideCostMeter"
+doc = "what the ride costs so far: the amount on a readout, the unlock fee, the minute rate and the daily cap, and a ring of how close the cap is."
+props = [
+  "minutes: f64 # Minutes ridden.",
+  "unlock: f64 # The unlock fee.",
+  "per_minute: f64 # The price a minute.",
+  "cap: f64 # The most a day costs.",
+  "variant: RideCostMeterVariant # LCD or framed readout.",
+]
+variants = ["Lcd # An LCD readout.", "Frame # A framed readout."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let cost = move || (props.unlock.get() + props.minutes.get() * props.per_minute.get()).min(props.cap.get().max(props.unlock.get()));
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  mono_readout().label(copy::CM_COST).value(Prop::bind(move || SharedString::from(format!("{:.2}", cost())))).unit(copy::CM_CURRENCY).places(6u32)
+    .variant(Prop::bind(move || match props.variant.get() { RideCostMeterVariant::Lcd => MonoReadoutVariant::Lcd, RideCostMeterVariant::Frame => MonoReadoutVariant::Frame }))
+  stack().variant(StackVariant::Column)
+    description_list().title(copy::CM_RATES).terms(split(copy::CM_TERMS)).details(Prop::bind(move || vec![format!("{:.2}", props.unlock.get()).into(), format!("{:.2}", props.per_minute.get()).into(), format!("{:.2}", props.cap.get()).into()])).variant(DescriptionListVariant::Rows)
+    progress_ring().label(copy::CM_CAP).value(Prop::bind(move || if props.cap.get() > 0.0 { cost() / props.cap.get() * 100.0 } else { 0.0 })).format(copy::CM_CAP_READ).variant(ProgressRingVariant::Ticks)
+'''
+probe = 'scroll().h(px(1600.0)).child(ride_cost_meter().minutes(10.0).unlock(1.0).per_minute(0.25).cap(12.0))'
+checks = ["shows text:/0\\.25/"]
+demo = '''
+<RideCostMeter minutes={14} unlock={1} perMinute={0.22} cap={15} />
+<RideCostMeter minutes={52} unlock={1} perMinute={0.22} cap={15} variant="frame" />
+'''
+
+[[component]]
+number = "1772"
+name = "EndRidePhoto"
+doc = "ending the ride with proof: a frame for the parked scooter's photo, the parking checks to tick, and an end key that wakes once both are done."
+props = [
+  "src: SharedString # The photo taken; empty while none.",
+  "checks: Vec<SharedString> # The checks ticked.",
+  "variant: EndRidePhotoVariant # A wide or square frame.",
+]
+variants = ["Wide # A wide frame.", "Square # A square frame."]
+events = ["Photo # Take photo was pressed.", "End # End ride was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let ticked = signal(props.checks.get_untracked().len());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  image_uploader().label(copy::EP_PHOTO).src(props.src).labels(split(copy::EP_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { EndRidePhotoVariant::Wide => ImageUploaderVariant::Wide, EndRidePhotoVariant::Square => ImageUploaderVariant::Square }))
+    .on_choose(move || cx.emit(EndRidePhotoEvent::Photo))
+  checkbox_group().label(copy::EP_CHECKS).items(split(copy::EP_ITEMS)).value(props.checks).variant(CheckboxGroupVariant::List)
+    .on_change(move |v: &Vec<String>| ticked.set(v.len()))
+  button().label(copy::EP_END).variant(ButtonVariant::Primary).disabled(Prop::bind(move || props.src.with(|s| s.is_empty()) || ticked.get() < copy::EP_ITEMS.split(" | ").count()))
+    .on_press(move || cx.emit(EndRidePhotoEvent::End))
+'''
+probe = 'scroll().h(px(1600.0)).child(end_ride_photo())'
+checks = ["shows text:@^EP_END"]
+demo = '''
+<EndRidePhoto src={sample.parked_photo} checks={sample.parked_checks} />
+<EndRidePhoto variant="square" />
+'''
+
+[[component]]
+number = "1773"
+name = "ParkingZones"
+doc = "where to leave a bike: each zone near the user by the hour as cells darker where more spaces are free, and a line on parking only inside a zone."
+props = [
+  "zones: Vec<SharedString> # The zones.",
+  "hours: Vec<SharedString> # The hours across.",
+  "values: Vec<Vec<f64>> # Spaces free in each zone each hour, 0 to 1.",
+  "variant: ParkingZonesVariant # Cells or dots.",
+]
+variants = ["Cells # Cells.", "Dots # Dots."]
+events = ["Select(u32) zone # A zone was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heatmap().label(copy::PZ_LABEL).rows(props.zones).columns(props.hours).values(props.values).legend(split(copy::PZ_LEGEND))
+    .variant(Prop::bind(move || match props.variant.get() { ParkingZonesVariant::Cells => HeatmapVariant::Cells, ParkingZonesVariant::Dots => HeatmapVariant::Dots }))
+    .on_select(move |i: &u32| cx.emit(ParkingZonesEvent::Select(*i)))
+  callout().title(copy::PZ_RULE).body(copy::PZ_RULE_BODY).variant(CalloutVariant::Warning)
+'''
+probe = 'scroll().h(px(1600.0)).child(parking_zones().zones(vec!["Station Square".into()]).hours(vec!["8".into()]).values(vec![vec![0.4]]))'
+checks = ["shows text:/station square/i"]
+demo = '''
+<ParkingZones zones={sample.bike_zones} hours={sample.bike_hours} values={sample.bike_free} />
+<ParkingZones zones={sample.bike_zones} hours={sample.bike_hours} values={sample.bike_free} variant="dots" />
+'''
+
+[[component]]
+number = "1774"
+name = "NoRideZones"
+doc = "where riding stops or slows: each area with its rule on a badge, and the speed allowed in slow areas on a needle gauge."
+props = [
+  "areas: Vec<SharedString> # The areas.",
+  "rules: Vec<u32> # Each area's rule: 0 no riding, 1 slow, 2 no parking.",
+  "limit: f32 # The speed allowed in slow areas, km/h.",
+  "variant: NoRideZonesVariant # Panel or ink gauge.",
+]
+variants = ["Panel # A panel gauge.", "Ink # An ink gauge."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rows = dynamic(move || {
+  let rules = props.rules.get();
+  stack().variant(StackVariant::Column).children(props.areas.get().into_iter().enumerate().map(|(i, a)| {
+    let r = rules.get(i).copied().unwrap_or(0).min(2);
+    let look = [BadgeVariant::Accent, BadgeVariant::Outline, BadgeVariant::Ink][r as usize];
+    stack().variant(StackVariant::Row).child(badge().label(copy::NZ_RULES.split(" | ").nth(r as usize).unwrap_or_default()).variant(look)).child(text().text(a).variant(TextVariant::Body)).into_element()
+  }).collect::<Vec<_>>())
+});
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  analog_gauge().label(copy::NZ_LIMIT).value(props.limit).min(0.0).max(25.0).labels(split(copy::NZ_DIAL))
+    .variant(Prop::bind(move || match props.variant.get() { NoRideZonesVariant::Panel => AnalogGaugeVariant::Panel, NoRideZonesVariant::Ink => AnalogGaugeVariant::Ink }))
+  rows
+'''
+probe = 'scroll().h(px(1600.0)).child(no_ride_zones().areas(vec!["Market Square".into()]).rules(vec![1]))'
+checks = ["shows text:/market square/i", "shows text:@^NZ_RULES#1"]
+demo = '''
+<NoRideZones areas={sample.restricted_areas} rules={sample.restricted_rules} limit={8} />
+<NoRideZones areas={sample.restricted_areas} rules={sample.restricted_rules} limit={12} variant="ink" />
+'''
+
+[[component]]
+number = "1775"
+name = "BatteryRangeCard"
+doc = "how far the charge will go: the battery charging or not, the range and ride time left, and a warning when it is low."
+props = [
+  "charge: f32 # The battery, 0 to 1.",
+  "charging: bool # The battery is charging.",
+  "details: Vec<SharedString> # Range and ride time left, as shown.",
+  "variant: BatteryRangeCardVariant # Cells or a bar.",
+]
+variants = ["Cells # Battery cells.", "Bar # A battery bar."]
+items = '''
+const LOW: f32 = 0.2;
+'''
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let warn = dynamic(move || if props.charge.get() < LOW { callout().title(copy::BR_LOW).body(copy::BR_LOW_BODY).variant(CalloutVariant::Warning).into_element() } else { spacer().variant(SpacerVariant::Blank).into_element() });
+'''
+tree = '''
+panel().title(copy::BR_TITLE).meta(Prop::bind(move || SharedString::from(copy::BR_PERCENT.replace("{value}", &format!("{:.0}", props.charge.get() * 100.0))))).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Row)
+    battery_gauge().label(copy::BR_BATTERY).value(props.charge).charging(props.charging).labels(split(copy::BR_WORDS)).size(Size::Large)
+      .variant(Prop::bind(move || match props.variant.get() { BatteryRangeCardVariant::Cells => BatteryGaugeVariant::Cells, BatteryRangeCardVariant::Bar => BatteryGaugeVariant::Bar }))
+    description_list().title(copy::BR_LEFT).terms(split(copy::BR_TERMS)).details(props.details).variant(DescriptionListVariant::Rows)
+  warn
+'''
+probe = 'scroll().h(px(1600.0)).child(battery_range_card().charge(0.1))'
+checks = ["shows text:@^BR_LOW"]
+demo = '''
+<BatteryRangeCard charge={0.64} details={sample.range_details} />
+<BatteryRangeCard charge={0.12} charging details={sample.range_details} variant="bar" />
+'''
+
+[[component]]
+number = "1776"
+name = "ReservationHold"
+doc = "a vehicle held for the user: what is held, the time left to reach it, a key to hold it longer, and a cancel that asks first."
+props = [
+  "vehicle: SharedString # The vehicle held.",
+  "until: f64 # When the hold ends, in milliseconds since the Unix epoch.",
+  "variant: ReservationHoldVariant # Keycap or inline countdown.",
+]
+variants = ["Keys # A keycap countdown.", "Inline # An inline countdown."]
+events = ["Extend # Hold longer was pressed.", "Cancel # The cancel was confirmed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+card().title(copy::RH_TITLE).body(props.vehicle).action(copy::RH_EXTEND).variant(CardVariant::Rail)
+  .on_action(move || cx.emit(ReservationHoldEvent::Extend))
+  countdown().label(copy::RH_LEFT).target(props.until).units(split(copy::RH_UNITS)).done(copy::RH_EXPIRED)
+    .variant(Prop::bind(move || match props.variant.get() { ReservationHoldVariant::Keys => CountdownVariant::Segments, ReservationHoldVariant::Inline => CountdownVariant::Inline }))
+  inline_confirm().action(copy::RH_CANCEL).prompt(copy::RH_SURE).confirm(copy::RH_YES).cancel(copy::RH_NO).done(copy::RH_CANCELLED).variant(InlineConfirmVariant::Danger)
+    .on_confirm(move || cx.emit(ReservationHoldEvent::Cancel))
+'''
+probe = 'scroll().h(px(1600.0)).child(reservation_hold().vehicle("Bike 4471").on_extend(move || said.set("extend".into())))'
+checks = ["press text:@^RH_EXTEND", "shows text:said:extend"]
+demo = '''
+<ReservationHold vehicle={sample.held_vehicle} until={sample.held_until} />
+<ReservationHold vehicle={sample.held_vehicle} until={sample.held_until} variant="inline" />
+'''
+
+[[component]]
+number = "1777"
+name = "CarShareBooking"
+doc = "booking a shared car: the cars free nearby as cards, the pickup and return dates, the price, and a key to book."
+props = [
+  "cars: Vec<SharedString> # The cars free nearby.",
+  "details: Vec<SharedString> # A line under each car: where and the price.",
+  "dates: SharedString # Pickup and return, `start/end`.",
+  "price: SharedString # The total, as shown.",
+  "variant: CarShareBookingVariant # A grid or masonry.",
+]
+variants = ["Grid # A grid.", "Masonry # Masonry."]
+events = ["Car(u32) car # A car was picked.", "Book(String) dates # Book was pressed with the dates."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let when = signal(props.dates.get_untracked().to_string());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  card_grid().label(copy::CB_CARS).titles(props.cars).meta(props.details)
+    .variant(Prop::bind(move || match props.variant.get() { CarShareBookingVariant::Grid => CardGridVariant::Grid, CarShareBookingVariant::Masonry => CardGridVariant::Masonry }))
+    .on_select(move |i: &u32| cx.emit(CarShareBookingEvent::Car(*i)))
+  date_picker().label(copy::CB_WHEN).value(props.dates).keys(split(copy::CB_KEYS)).weekdays(split(copy::CB_WEEKDAYS)).months(split(copy::CB_MONTHS)).variant(DatePickerVariant::Range)
+    .on_change(move |v: &String| when.set(v.clone()))
+  stack().variant(StackVariant::Row)
+    text().text(Prop::bind(move || SharedString::from(copy::CB_TOTAL.replace("{price}", &props.price.get())))).variant(TextVariant::Body)
+    button().label(copy::CB_BOOK).variant(ButtonVariant::Primary).on_press(move || cx.emit(CarShareBookingEvent::Book(when.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(car_share_booking().dates("2026-12-12/2026-12-13").on_book(move |v: &String| said.set(format!("book {v}").into())))'
+checks = ["press text:@^CB_BOOK", "shows text:said:book 2026-12-12/2026-12-13"]
+demo = '''
+<CarShareBooking cars={sample.share_cars} details={sample.share_car_details} dates={sample.share_dates} price={sample.share_price} />
+<CarShareBooking cars={sample.share_cars} details={sample.share_car_details} dates={sample.share_dates} price={sample.share_price} variant="masonry" />
+'''
+
+[[component]]
+number = "1778"
+name = "VehicleCheckPhotos"
+doc = "photos of the car before driving: the sides to shoot as steps, the photos taken so far, and a key to add the next."
+props = [
+  "images: Vec<SharedString> # The photos taken, in side order.",
+  "variant: VehicleCheckPhotosVariant # A grid or a strip.",
+]
+variants = ["Grid # A grid.", "Strip # A strip."]
+events = ["Add # Add photo was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  step_indicator().items(split(copy::VC_SIDES)).value(Prop::bind(move || props.images.with(|i| i.len() as u32))).step_label(copy::VC_STEP).complete(copy::VC_TAKEN).current(copy::VC_NOW).upcoming(copy::VC_LATER).variant(StepIndicatorVariant::Numbered)
+  image_gallery().label(copy::VC_PHOTOS).images(props.images).captions(split(copy::VC_SIDES)).labels(split(copy::VC_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { VehicleCheckPhotosVariant::Grid => ImageGalleryVariant::Grid, VehicleCheckPhotosVariant::Strip => ImageGalleryVariant::Strip }))
+  button().label(copy::VC_ADD).variant(ButtonVariant::Outline).on_press(move || cx.emit(VehicleCheckPhotosEvent::Add))
+'''
+probe = 'scroll().h(px(1600.0)).child(vehicle_check_photos().on_add(move || said.set("add".into())))'
+checks = ["press text:@^VC_ADD", "shows text:said:add"]
+demo = '''
+<VehicleCheckPhotos images={sample.check_photos} />
+<VehicleCheckPhotos images={sample.check_photos} variant="strip" />
+'''
+
+[[component]]
+number = "1779"
+name = "FuelPolicy"
+doc = "the fuel rule for the rental: the policy, the level at pickup and the refuel fee, the level on a row of lamps, and a note on returning it full."
+props = [
+  "details: Vec<SharedString> # The policy, the level at pickup and the fee, as shown.",
+  "level: f32 # The fuel at pickup, 0 to 1.",
+  "variant: FuelPolicyVariant # Rows or cells.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  description_list().title(copy::FP_TITLE).terms(split(copy::FP_TERMS)).details(props.details)
+    .variant(Prop::bind(move || match props.variant.get() { FuelPolicyVariant::Rows => DescriptionListVariant::Rows, FuelPolicyVariant::Cells => DescriptionListVariant::Cells }))
+  led_bar().label(copy::FP_LEVEL).value(props.level).readout(copy::FP_LEVEL_READ).segments(8u32).variant(LedBarVariant::Dot)
+  callout().title(copy::FP_NOTE).body(copy::FP_NOTE_BODY).variant(CalloutVariant::Warning)
+'''
+probe = 'scroll().h(px(1600.0)).child(fuel_policy().details(vec!["Full to full".into()]))'
+checks = ["shows text:/full to full/i"]
+demo = '''
+<FuelPolicy details={sample.fuel_details} level={1} />
+<FuelPolicy details={sample.fuel_details} level={0.5} variant="cells" />
+'''
+
+[[component]]
+number = "1780"
+name = "RentalAgreement"
+doc = "the rental agreement: the clauses to read through, the boxes to accept, and a pad to sign on."
+props = [
+  "clauses: Vec<SharedString> # The agreement, one paragraph each.",
+  "variant: RentalAgreementVariant # A sheet or ink.",
+]
+variants = ["Sheet # A sheet.", "Ink # Ink."]
+events = ["Accept(bool) offers # Accept was pressed; true when the optional box was ticked.", "Decline # Decline was pressed.", "Sign(u32) strokes # The signature changed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  consent_form().title(copy::AG_TITLE).terms(props.clauses).required(copy::AG_REQUIRED).optional(copy::AG_OPTIONAL).accept(copy::AG_ACCEPT).decline(copy::AG_DECLINE).hint(copy::AG_HINT)
+    .variant(Prop::bind(move || match props.variant.get() { RentalAgreementVariant::Sheet => ConsentFormVariant::Sheet, RentalAgreementVariant::Ink => ConsentFormVariant::Ink }))
+    .on_accept(move |b: &bool| cx.emit(RentalAgreementEvent::Accept(*b))).on_decline(move || cx.emit(RentalAgreementEvent::Decline))
+  signature_pad().label(copy::AG_SIGN).prompt(copy::AG_SIGN_HINT).clear(copy::AG_CLEAR).undo(copy::AG_UNDO).signed(copy::AG_SIGNED).baseline(copy::AG_BASELINE).variant(SignaturePadVariant::Line)
+    .on_change(move |n: &u32| cx.emit(RentalAgreementEvent::Sign(*n)))
+'''
+probe = 'scroll().h(px(1600.0)).child(rental_agreement().on_decline(move || said.set("decline".into())))'
+checks = ["press text:@^AG_DECLINE", "shows text:said:decline"]
+demo = '''
+<RentalAgreement clauses={sample.agreement} />
+<RentalAgreement clauses={sample.agreement} variant="ink" />
+'''
+
+[[component]]
+number = "1781"
+name = "DepositHold"
+doc = "the deposit held on the card: the amount and card on a stat plate, where the hold stands as stops, and why it is held."
+props = [
+  "amount: SharedString # The amount held, as shown.",
+  "card: SharedString # The card it is held on, as shown.",
+  "stage: u32 # Where it stands: 0 held, 1 ride ended, 2 released.",
+  "variant: DepositHoldVariant # Stops or numbered stops.",
+]
+variants = ["Stops # Stops.", "Numbered # Numbered stops."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stat_card().label(copy::DH_HELD).value(props.amount).period(props.card).variant(StatCardVariant::Plate)
+  step_indicator().items(split(copy::DH_STAGES)).value(props.stage).step_label(copy::DH_STEP).complete(copy::DH_DONE).current(copy::DH_NOW).upcoming(copy::DH_NEXT)
+    .variant(Prop::bind(move || match props.variant.get() { DepositHoldVariant::Stops => StepIndicatorVariant::Stops, DepositHoldVariant::Numbered => StepIndicatorVariant::Numbered }))
+  text().text(copy::DH_WHY).variant(TextVariant::Muted)
+'''
+probe = 'scroll().h(px(1600.0)).child(deposit_hold().amount("£150.00").card("Visa ending 4417"))'
+checks = ["shows text:/150\\.00/"]
+demo = '''
+<DepositHold amount={sample.deposit_amount} card={sample.deposit_card} />
+<DepositHold amount={sample.deposit_amount} card={sample.deposit_card} stage={2} variant="numbered" />
+'''
+
+[[component]]
+number = "1782"
+name = "DamageReport"
+doc = "reporting damage: the parts hit as chips, how bad it is, photos attached, a line on what happened, and a key to send."
+props = [
+  "parts: Vec<SharedString> # The parts chosen.",
+  "files: Vec<SharedString> # The photos attached.",
+  "sizes: Vec<f64> # Each photo's size in bytes.",
+  "loading: bool # The report is sending.",
+  "variant: DamageReportVariant # Outline or accent chips.",
+]
+variants = ["Outline # Outline chips.", "Accent # Accent chips."]
+events = ["Attach # Attach was pressed.", "Send(Vec<String>) parts # Send was pressed with the parts."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let hit = signal(props.parts.get_untracked().iter().map(|s| s.to_string()).collect::<Vec<String>>());
+'''
+tree = '''
+form().title(copy::DR_TITLE).submit(copy::DR_SEND).loading(props.loading).variant(FormVariant::Sheet)
+  .on_submit(move || cx.emit(DamageReportEvent::Send(hit.get_untracked())))
+  chip_select().label(copy::DR_PARTS).items(split(copy::DR_PART_LIST)).value(props.parts)
+    .variant(Prop::bind(move || match props.variant.get() { DamageReportVariant::Outline => ChipSelectVariant::Outline, DamageReportVariant::Accent => ChipSelectVariant::Accent }))
+    .on_change(move |v: &Vec<String>| hit.set(v.clone()))
+  segmented_control().label(copy::DR_SEVERITY).items(split(copy::DR_LEVELS)).value(0u32).variant(SegmentedControlVariant::Solid)
+  attachment_bar().label(copy::DR_PHOTOS).files(props.files).sizes(props.sizes).max(4u32).labels(split(copy::DR_ATTACH)).variant(AttachmentBarVariant::Rail)
+    .on_add(move || cx.emit(DamageReportEvent::Attach))
+  text_area().label(copy::DR_WHAT).placeholder(copy::DR_WHAT_HINT).max(400u32).variant(TextAreaVariant::Fixed)
+'''
+probe = 'scroll().h(px(1600.0)).child(damage_report().on_send(move |v: &Vec<String>| said.set(format!("send {}", v.len()).into())))'
+checks = ["press text:@^DR_SEND", "shows text:said:send 0"]
+demo = '''
+<DamageReport parts={sample.damage_parts} files={sample.damage_files} sizes={sample.damage_sizes} />
+<DamageReport parts={[]} files={[]} sizes={[]} variant="accent" />
+'''
+
+[[component]]
+number = "1783"
+name = "PassPlans"
+doc = "ride passes side by side: each plan's price, rides and minutes in rows, the best value tagged, and the plan picked."
+props = [
+  "plans: Vec<SharedString> # The plans.",
+  "values: Vec<Vec<SharedString>> # One row per feature, one cell per plan.",
+  "pick: u32 # The plan tagged best value.",
+  "variant: PassPlansVariant # A table or columns.",
+]
+variants = ["Table # A table.", "Columns # Columns."]
+events = ["Select(u32) plan # A plan was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::PP_TITLE).variant(HeadingVariant::Section)
+  comparison().label(copy::PP_LABEL).products(props.plans).features(split(copy::PP_FEATURES)).values(props.values).recommended(copy::PP_BEST).pick(props.pick)
+    .variant(Prop::bind(move || match props.variant.get() { PassPlansVariant::Table => ComparisonVariant::Table, PassPlansVariant::Columns => ComparisonVariant::Columns }))
+    .on_select(move |i: &u32| cx.emit(PassPlansEvent::Select(*i)))
+  caption().text(copy::PP_NOTE).variant(CaptionVariant::Note)
+'''
+probe = 'scroll().h(px(1600.0)).child(pass_plans().plans(vec!["Day Pass".into()]))'
+checks = ["shows text:/day pass/i"]
+demo = '''
+<PassPlans plans={sample.pass_plans} values={sample.pass_values} pick={1} />
+<PassPlans plans={sample.pass_plans} values={sample.pass_values} pick={2} variant="columns" />
+'''
+
+[[component]]
+number = "1784"
+name = "GroupRide"
+doc = "riding with friends on one account: who is riding and their state, keys to add a rider or unlock all, and the limit on riders."
+props = [
+  "riders: Vec<SharedString> # The riders.",
+  "statuses: Vec<u32> # Each rider's state: 0 riding, 1 paused, 2 waiting, 3 done.",
+  "variant: GroupRideVariant # A stack or a roster.",
+]
+variants = ["Stack # A stack.", "Roster # A roster."]
+events = ["Action(u32) key # 0 add rider, 1 unlock all."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  presence_avatars().label(copy::GR_RIDERS).names(props.riders).statuses(props.statuses).labels(split(copy::GR_WORDS)).max(5u32)
+    .variant(Prop::bind(move || match props.variant.get() { GroupRideVariant::Stack => PresenceAvatarsVariant::Stack, GroupRideVariant::Roster => PresenceAvatarsVariant::Roster }))
+  button_group().label(copy::GR_ACTIONS).items(split(copy::GR_KEYS)).variant(ButtonGroupVariant::Outline).on_press(move |i: &u32| cx.emit(GroupRideEvent::Action(*i)))
+  text().text(copy::GR_LIMIT).variant(TextVariant::Muted)
+'''
+probe = 'scroll().h(px(1600.0)).child(group_ride().on_action(move |i: &u32| said.set(format!("action {i}").into())))'
+checks = ["press text:@^GR_KEYS#1", "shows text:said:action 1"]
+demo = '''
+<GroupRide riders={sample.group_riders} statuses={sample.group_states} />
+<GroupRide riders={sample.group_riders} statuses={sample.group_states} variant="roster" />
+'''
+
+[[component]]
+number = "1785"
+name = "HelmetReminder"
+doc = "a reminder to wear a helmet: a beacon on the start key with why, and a box to say one is on."
+props = [
+  "checked: bool # A helmet is on.",
+  "variant: HelmetReminderVariant # A card or ink bubble.",
+]
+variants = ["Card # A card bubble.", "Ink # An ink bubble."]
+events = ["Wearing(bool) on # The box changed.", "Dismiss # The reminder was acknowledged."]
+tree = '''
+stack().variant(StackVariant::Column)
+  coachmark().target(copy::HR_TARGET).title(copy::HR_TITLE).body(copy::HR_BODY).dismiss(copy::HR_OK)
+    .variant(Prop::bind(move || match props.variant.get() { HelmetReminderVariant::Card => CoachmarkVariant::Card, HelmetReminderVariant::Ink => CoachmarkVariant::Ink }))
+    .on_dismiss(move || cx.emit(HelmetReminderEvent::Dismiss))
+  checkbox().label(copy::HR_WEARING).hint(copy::HR_WEARING_HINT).checked(props.checked).on_change(move |v: &bool| cx.emit(HelmetReminderEvent::Wearing(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(helmet_reminder().on_wearing(move |v: &bool| said.set(format!("wearing {v}").into())))'
+checks = ["press label:/@HR_WEARING/i", "shows text:said:wearing true"]
+demo = '''
+<HelmetReminder />
+<HelmetReminder checked variant="ink" />
+'''

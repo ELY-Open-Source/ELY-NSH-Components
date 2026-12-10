@@ -1,0 +1,562 @@
+# 出行/地图 · 打车网约车 1729–1747
+
+[[component]]
+number = "1729"
+name = "PickupPin"
+doc = "where to be picked up: the nearby spots plotted around the rider, the chosen spot's address and walk, and a key to confirm it."
+props = [
+  "points: Vec<Vec<f64>> # The rider and the spots: `[series, x, y, size]`, metres east and north.",
+  "address: SharedString # The chosen spot's address.",
+  "walk: SharedString # The walk to it, as shown.",
+  "variant: PickupPinVariant # Dots or sized dots.",
+]
+variants = ["Dots # Dots.", "Sized # Dots sized by how busy the spot is."]
+events = ["Confirm # Confirm was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  scatter_chart().label(copy::PU_MAP).series(split(copy::PU_SERIES)).points(props.points).units(split(copy::PU_UNITS))
+    .variant(Prop::bind(move || match props.variant.get() { PickupPinVariant::Dots => ScatterChartVariant::Scatter, PickupPinVariant::Sized => ScatterChartVariant::Bubble }))
+  description_list().title(copy::PU_TITLE).terms(split(copy::PU_TERMS)).details(Prop::bind(move || vec![props.address.get(), props.walk.get()])).variant(DescriptionListVariant::Rows)
+  button().label(copy::PU_CONFIRM).variant(ButtonVariant::Primary).on_press(move || cx.emit(PickupPinEvent::Confirm))
+'''
+probe = 'scroll().h(px(1600.0)).child(pickup_pin().address("Gate 3").on_confirm(move || said.set("confirm".into())))'
+checks = ["press text:@^PU_CONFIRM", "shows text:said:confirm"]
+demo = '''
+<PickupPin points={sample.pickup_points} address={sample.pickup_address} walk={sample.pickup_walk} />
+<PickupPin points={sample.pickup_points} address={sample.pickup_address} walk={sample.pickup_walk} variant="sized" />
+'''
+
+[[component]]
+number = "1730"
+name = "DestinationSheet"
+doc = "where to go: a sheet that rises with a search box and the recent places under it."
+props = [
+  "open: bool # The sheet is up.",
+  "places: Vec<SharedString> # The recent places.",
+  "addresses: Vec<SharedString> # Each place's address.",
+  "variant: DestinationSheetVariant # From the bottom or the side.",
+]
+variants = ["Bottom # From the bottom.", "Side # From the right side."]
+events = ["Search(String) query # A search was sent.", "Pick(u32) place # A recent place was picked.", "Close # The sheet was closed."]
+tree = '''
+drawer().open(props.open).title(copy::DT_TITLE).close(copy::DT_CLOSE).grabber(copy::DT_GRABBER)
+  .variant(Prop::bind(move || match props.variant.get() { DestinationSheetVariant::Bottom => DrawerVariant::Bottom, DestinationSheetVariant::Side => DrawerVariant::Right }))
+  .on_close(move || cx.emit(DestinationSheetEvent::Close))
+  search_field().label(copy::DT_SEARCH).placeholder(copy::DT_PLACEHOLDER).clear(copy::DT_CLEAR).on_submit(move |q: &String| cx.emit(DestinationSheetEvent::Search(q.clone())))
+  list().label(copy::DT_RECENT).items(props.places).descriptions(props.addresses).empty(copy::DT_EMPTY).variant(ListVariant::Rows)
+    .on_select(move |i: &u32| cx.emit(DestinationSheetEvent::Pick(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(destination_sheet().open(true).places(vec!["Harbour Road".into()]).on_pick(move |i: &u32| said.set(format!("pick {i}").into())))'
+checks = ["press text:/harbour road/i", "shows text:said:pick 0"]
+demo = '''
+const open = signal(false);
+return (<View class="gap-4"><Button label={sample.destination_open} onPress={() => open.set(true)} /> <DestinationSheet open={open()} places={sample.recent_places} addresses={sample.recent_addresses} onPick={() => open.set(false)} onClose={() => open.set(false)} /></View>);
+'''
+
+[[component]]
+number = "1731"
+name = "RideTypeSelector"
+doc = "which ride to take: a card per ride type with its seats and price, a tag on the fastest, and a line on what the price covers."
+props = [
+  "types: Vec<SharedString> # The ride types.",
+  "seats: Vec<SharedString> # A line under each type: seats and wait.",
+  "prices: Vec<SharedString> # Each type's price, as shown.",
+  "value: u32 # The type chosen.",
+  "variant: RideTypeSelectorVariant # Cards or a list.",
+]
+variants = ["Cards # Cards.", "List # A list."]
+events = ["Change(u32) kind # Another type was chosen."]
+tree = '''
+stack().variant(StackVariant::Column)
+  radio_group().label(copy::RY_LABEL).items(props.types).hints(props.seats).meta(props.prices).value(props.value)
+    .variant(Prop::bind(move || match props.variant.get() { RideTypeSelectorVariant::Cards => RadioGroupVariant::Card, RideTypeSelectorVariant::List => RadioGroupVariant::List }))
+    .on_change(move |i: &u32| cx.emit(RideTypeSelectorEvent::Change(*i)))
+  stack().variant(StackVariant::Row)
+    badge().label(copy::RY_FASTEST).variant(BadgeVariant::Accent)
+    text().text(copy::RY_NOTE).variant(TextVariant::Muted)
+'''
+probe = 'scroll().h(px(1600.0)).child(ride_type_selector().types(vec!["Saver".into(), "Comfort".into()]).on_change(move |i: &u32| said.set(format!("type {i}").into())))'
+checks = ["press text:/comfort/i", "shows text:said:type 1"]
+demo = '''
+<RideTypeSelector types={sample.ride_types} seats={sample.ride_seats} prices={sample.ride_prices} value={1} />
+<RideTypeSelector types={sample.ride_types} seats={sample.ride_seats} prices={sample.ride_prices} variant="list" />
+'''
+
+[[component]]
+number = "1732"
+name = "FareEstimate"
+doc = "what the ride should cost: the low and high fare on a segment readout, the parts of the fare, and a note that it may change."
+props = [
+  "low: f64 # The lowest fare.",
+  "high: f64 # The highest fare.",
+  "parts: Vec<SharedString> # The parts of the fare.",
+  "amounts: Vec<SharedString> # Each part's amount, as shown.",
+  "variant: FareEstimateVariant # A lit or LCD readout.",
+]
+variants = ["Led # A lit readout.", "Lcd # An LCD readout."]
+tree = '''
+panel().title(copy::FE_TITLE).meta(Prop::bind(move || SharedString::from(copy::FE_RANGE.replace("{low}", &format!("{:.2}", props.low.get())).replace("{high}", &format!("{:.2}", props.high.get()))))).variant(PanelVariant::Inset)
+  segment_display().label(copy::FE_READ).value(Prop::bind(move || SharedString::from(format!("{:.0}-{:.0}", props.low.get(), props.high.get())))).unit(copy::FE_CURRENCY).places(7)
+    .variant(Prop::bind(move || match props.variant.get() { FareEstimateVariant::Led => SegmentDisplayVariant::Led, FareEstimateVariant::Lcd => SegmentDisplayVariant::Lcd }))
+  description_list().title(copy::FE_PARTS).terms(props.parts).details(props.amounts).variant(DescriptionListVariant::Cells)
+  caption().text(copy::FE_NOTE).variant(CaptionVariant::Note)
+'''
+probe = 'scroll().h(px(1600.0)).child(fare_estimate().low(12.0).high(18.0).parts(vec!["Base fare".into()]).amounts(vec!["£4.00".into()]))'
+checks = ["shows text:/base fare/i"]
+demo = '''
+<FareEstimate low={12.4} high={17.9} parts={sample.fare_parts} amounts={sample.fare_amounts} />
+<FareEstimate low={21} high={26.5} parts={sample.fare_parts} amounts={sample.fare_amounts} variant="lcd" />
+'''
+
+[[component]]
+number = "1733"
+name = "RideRequestButton"
+doc = "the key that calls a ride, with the fare on it; it shows dots while the request goes out, beside a key to cancel."
+props = [
+  "loading: bool # The request is going out.",
+  "fare: SharedString # The fare, as shown.",
+  "variant: RideRequestButtonVariant # Primary or accent key.",
+]
+variants = ["Primary # A primary key.", "Accent # An accent key."]
+events = ["Request # The key was pressed.", "Cancel # Cancel was pressed."]
+tree = '''
+stack().variant(StackVariant::Row)
+  loading_button().label(Prop::bind(move || SharedString::from(copy::RR_REQUEST.replace("{fare}", &props.fare.get())))).loading(props.loading).size(Size::Large)
+    .variant(Prop::bind(move || match props.variant.get() { RideRequestButtonVariant::Primary => LoadingButtonVariant::Primary, RideRequestButtonVariant::Accent => LoadingButtonVariant::Accent }))
+    .on_press(move || cx.emit(RideRequestButtonEvent::Request))
+  icon_button().glyph(IconGlyph::Close).label(copy::RR_CANCEL).variant(IconButtonVariant::Quiet).size(Size::Large).on_press(move || cx.emit(RideRequestButtonEvent::Cancel))
+'''
+probe = 'scroll().h(px(1600.0)).child(ride_request_button().fare("£14").on_cancel(move || said.set("cancel".into())))'
+checks = ["press label:/@RR_CANCEL/i", "shows text:said:cancel"]
+demo = '''
+<RideRequestButton fare={sample.ride_fare} />
+<RideRequestButton fare={sample.ride_fare} loading variant="accent" />
+'''
+
+[[component]]
+number = "1734"
+name = "MatchingAnimation"
+doc = "finding a driver: a ring of blocks turning, a scanning bar, how long the search has run, and a key to stop looking."
+props = [
+  "searched: f64 # How far the search has gone, 0 to 100.",
+  "drivers: u32 # Drivers asked so far.",
+  "variant: MatchingAnimationVariant # Blocks or dots.",
+]
+variants = ["Blocks # Turning blocks.", "Dots # Scanning dots."]
+events = ["Stop # Stop looking was pressed."]
+tree = '''
+stack().variant(StackVariant::Center)
+  spinner().label(copy::MA_LOOKING).size(Size::Large)
+    .variant(Prop::bind(move || match props.variant.get() { MatchingAnimationVariant::Blocks => SpinnerVariant::Blocks, MatchingAnimationVariant::Dots => SpinnerVariant::Dots }))
+  heading().text(copy::MA_TITLE).variant(HeadingVariant::Title)
+  progress_bar().label(Prop::bind(move || SharedString::from(copy::MA_ASKED.replace("{n}", &props.drivers.get().to_string())))).value(props.searched).format(copy::MA_PERCENT).variant(ProgressBarVariant::Scan)
+  button().label(copy::MA_STOP).variant(ButtonVariant::Quiet).on_press(move || cx.emit(MatchingAnimationEvent::Stop))
+'''
+probe = 'scroll().h(px(1600.0)).child(matching_animation().searched(40.0).on_stop(move || said.set("stop".into())))'
+checks = ["press text:@^MA_STOP", "shows text:said:stop"]
+demo = '''
+<MatchingAnimation searched={35} drivers={4} />
+<MatchingAnimation searched={70} drivers={9} variant="dots" />
+'''
+
+[[component]]
+number = "1735"
+name = "DriverArrivingCard"
+doc = "the driver on the way: a countdown to the pickup, the driver and car in a line, and keys to message or call."
+props = [
+  "arrives: f64 # When the driver arrives, in milliseconds since the Unix epoch.",
+  "driver: SharedString # The driver's name.",
+  "car: SharedString # The car and its colour.",
+  "plate: SharedString # The number plate.",
+  "variant: DriverArrivingCardVariant # Keycap or inline countdown.",
+]
+variants = ["Keys # A keycap countdown.", "Inline # An inline countdown."]
+events = ["Contact(u32) way # 0 message, 1 call."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+card().title(copy::DA_TITLE).body(Prop::bind(move || SharedString::from(format!("{} · {}", props.driver.get(), props.car.get())))).meta(props.plate).variant(CardVariant::Rail)
+  countdown().label(copy::DA_IN).target(props.arrives).units(split(copy::DA_UNITS)).done(copy::DA_HERE)
+    .variant(Prop::bind(move || match props.variant.get() { DriverArrivingCardVariant::Keys => CountdownVariant::Segments, DriverArrivingCardVariant::Inline => CountdownVariant::Inline }))
+  button_group().label(copy::DA_CONTACT).items(split(copy::DA_KEYS)).variant(ButtonGroupVariant::Outline).on_press(move |i: &u32| cx.emit(DriverArrivingCardEvent::Contact(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(driver_arriving_card().driver("Sam").on_contact(move |i: &u32| said.set(format!("contact {i}").into())))'
+checks = ["press text:@^DA_KEYS#1", "shows text:said:contact 1"]
+demo = '''
+<DriverArrivingCard arrives={sample.driver_arrives} driver={sample.driver_name} car={sample.driver_car} plate={sample.driver_plate} />
+<DriverArrivingCard arrives={sample.driver_arrives} driver={sample.driver_name} car={sample.driver_car} plate={sample.driver_plate} variant="inline" />
+'''
+
+[[component]]
+number = "1736"
+name = "DriverInfo"
+doc = "who is driving: the photo, a line about them, their rating, trips and years, and keys to message or call."
+props = [
+  "name: SharedString # The driver's name.",
+  "bio: SharedString # A line about them.",
+  "src: SharedString # Their photo.",
+  "values: Vec<SharedString> # Rating, trips and years, as shown.",
+  "languages: SharedString # The languages they speak.",
+  "variant: DriverInfoVariant # A card or a hover card.",
+]
+variants = ["Card # A card.", "Hover # A hover card."]
+events = ["Message # Message was pressed.", "Call # Call was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  user_card().name(props.name).bio(props.bio).src(props.src).stats(split(copy::DI_STATS)).values(props.values).labels(split(copy::DI_WORDS)).presence(0u32)
+    .variant(Prop::bind(move || match props.variant.get() { DriverInfoVariant::Card => UserCardVariant::Card, DriverInfoVariant::Hover => UserCardVariant::Hover }))
+    .on_message(move || cx.emit(DriverInfoEvent::Message)).on_call(move || cx.emit(DriverInfoEvent::Call))
+  stack().variant(StackVariant::Row)
+    badge().label(copy::DI_TOP).variant(BadgeVariant::Outline)
+    text().text(Prop::bind(move || SharedString::from(copy::DI_SPEAKS.replace("{languages}", &props.languages.get())))).variant(TextVariant::Muted)
+'''
+probe = 'scroll().h(px(1600.0)).child(driver_info().name("Sam Okafor").bio("Five years on the road"))'
+checks = ["shows text:/five years on the road/i"]
+demo = '''
+<DriverInfo name={sample.driver_name} bio={sample.driver_bio} src={sample.driver_photo} values={sample.driver_values} languages={sample.driver_languages} />
+<DriverInfo name={sample.driver_name} bio={sample.driver_bio} src={sample.driver_photo} values={sample.driver_values} languages={sample.driver_languages} variant="hover" />
+'''
+
+[[component]]
+number = "1737"
+name = "VehiclePlate"
+doc = "the number plate to look for, set large on a plate, with the car's make, colour and a lamp that blinks when it is near."
+props = [
+  "plate: SharedString # The number plate.",
+  "car: SharedString # The make and colour.",
+  "checked: bool # The car is near.",
+  "variant: VehiclePlateVariant # An ink or plate barcode look.",
+]
+variants = ["Ink # Ink.", "Plate # A plate."]
+tree = '''
+frame().tag(copy::VP_TAG).variant(FrameVariant::Bracket)
+  stack().variant(StackVariant::Column)
+    barcode().value(props.plate).label(copy::VP_LABEL).size(Size::Large)
+      .variant(Prop::bind(move || match props.variant.get() { VehiclePlateVariant::Ink => BarcodeVariant::Ink, VehiclePlateVariant::Plate => BarcodeVariant::Plate }))
+    stack().variant(StackVariant::Row)
+      silkscreen_label().text(props.car).variant(SilkscreenLabelVariant::Boxed)
+      led_indicator().label(copy::VP_NEAR).lit(props.checked).on(copy::VP_HERE).off(copy::VP_AWAY).variant(LedIndicatorVariant::Accent)
+'''
+probe = 'scroll().h(px(1600.0)).child(vehicle_plate().plate("LK24 ZRT").car("Blue saloon"))'
+checks = ["shows text:/blue saloon/i"]
+demo = '''
+<VehiclePlate plate={sample.driver_plate} car={sample.driver_car} checked />
+<VehiclePlate plate={sample.driver_plate} car={sample.driver_car} variant="plate" />
+'''
+
+[[component]]
+number = "1738"
+name = "InRideMap"
+doc = "the ride under way: the route drawn as a trace of distance left, the time and distance to go, and the next turn."
+props = [
+  "left: Vec<f64> # Distance left at each minute so far, in km.",
+  "figures: Vec<SharedString> # Time left, distance left and arrival, as shown.",
+  "turn: SharedString # The next turn.",
+  "variant: InRideMapVariant # A line or an area.",
+]
+variants = ["Line # A line.", "Area # A filled area."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  line_chart().label(copy::IR_ROUTE).series(split(copy::IR_SERIES)).values(Prop::bind(move || vec![props.left.get()])).unit(copy::IR_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { InRideMapVariant::Line => LineChartVariant::Line, InRideMapVariant::Area => LineChartVariant::Area }))
+  kpi_strip().label(copy::IR_FIGURES).items(split(copy::IR_ITEMS)).values(props.figures).variant(KpiStripVariant::Ink)
+  callout().title(copy::IR_NEXT).body(props.turn).variant(CalloutVariant::Note)
+'''
+probe = 'scroll().h(px(1600.0)).child(in_ride_map().turn("Left onto Mill Lane"))'
+checks = ["shows text:/left onto mill lane/i"]
+demo = '''
+<InRideMap left={sample.ride_left} figures={sample.ride_figures} turn={sample.ride_turn} />
+<InRideMap left={sample.ride_left} figures={sample.ride_figures} turn={sample.ride_turn} variant="area" />
+'''
+
+[[component]]
+number = "1739"
+name = "TripShare"
+doc = "sharing the ride live: a switch to share, who sees it, and a sheet with the link and where to send it."
+props = [
+  "checked: bool # The ride is shared.",
+  "contacts: Vec<SharedString> # Who sees it.",
+  "link: SharedString # The live link.",
+  "open: bool # The share sheet is up.",
+  "variant: TripShareVariant # A sheet or inline targets.",
+]
+variants = ["Sheet # A sheet.", "Inline # Inline targets."]
+events = ["Change(bool) on # Sharing was switched.", "Share(u32) target # A target was pressed.", "Close # The sheet was closed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  switch().label(copy::TS_LABEL).hint(copy::TS_HINT).on(copy::TS_ON).off(copy::TS_OFF).checked(props.checked).variant(SwitchVariant::Dot)
+    .on_change(move |v: &bool| cx.emit(TripShareEvent::Change(*v)))
+  avatar_group().names(props.contacts).label(copy::TS_SEES).max(4u32).overflow(copy::TS_MORE).more(copy::TS_ALL).variant(AvatarGroupVariant::Row)
+  share_sheet().title(copy::TS_TITLE).open(props.open).targets(split(copy::TS_TARGETS)).link(props.link).labels(split(copy::TS_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { TripShareVariant::Sheet => ShareSheetVariant::Sheet, TripShareVariant::Inline => ShareSheetVariant::Inline }))
+    .on_share(move |i: &u32| cx.emit(TripShareEvent::Share(*i))).on_close(move || cx.emit(TripShareEvent::Close))
+'''
+probe = 'scroll().h(px(1600.0)).child(trip_share().on_change(move |v: &bool| said.set(format!("share {v}").into())))'
+checks = ["press label:/@TS_LABEL/i", "shows text:said:share true"]
+demo = '''
+<TripShare checked contacts={sample.share_contacts} link={sample.share_link} variant="inline" />
+<TripShare contacts={sample.share_contacts} link={sample.share_link} variant="inline" />
+'''
+
+[[component]]
+number = "1740"
+name = "SafetyToolkit"
+doc = "help during a ride: an emergency key held to call, a check-in line, and the safety tools in a list."
+props = [
+  "tools: Vec<SharedString> # The safety tools.",
+  "details: Vec<SharedString> # A line under each tool.",
+  "variant: SafetyToolkitVariant # Rows or an index.",
+]
+variants = ["Rows # Rows.", "Index # An index."]
+events = ["Emergency # The emergency key was held.", "Tool(u32) tool # A tool was picked."]
+tree = '''
+panel().title(copy::SK_TITLE).meta(copy::SK_META).variant(PanelVariant::Ruled)
+  hold_button().label(copy::SK_EMERGENCY).variant(HoldButtonVariant::Emergency).size(Size::Large).on_confirm(move || cx.emit(SafetyToolkitEvent::Emergency))
+  alert().title(copy::SK_CHECK).body(copy::SK_CHECK_BODY).variant(AlertVariant::Info)
+  list().label(copy::SK_TOOLS).items(props.tools).descriptions(props.details).empty(copy::SK_EMPTY)
+    .variant(Prop::bind(move || match props.variant.get() { SafetyToolkitVariant::Rows => ListVariant::Rows, SafetyToolkitVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| cx.emit(SafetyToolkitEvent::Tool(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(safety_toolkit().tools(vec!["Record audio".into()]).on_tool(move |i: &u32| said.set(format!("tool {i}").into())))'
+checks = ["press text:/record audio/i", "shows text:said:tool 0"]
+demo = '''
+<SafetyToolkit tools={sample.safety_tools} details={sample.safety_details} />
+<SafetyToolkit tools={sample.safety_tools} details={sample.safety_details} variant="index" />
+'''
+
+[[component]]
+number = "1741"
+name = "RideRating"
+doc = "rating the ride: five pads to light, chips for what went well, a note, and a key to send."
+props = [
+  "value: u32 # Pads lit, 0 to 5.",
+  "praise: Vec<SharedString> # The chips chosen.",
+  "variant: RideRatingVariant # Pads or bars.",
+]
+variants = ["Pads # Pads.", "Bars # Rising bars."]
+events = ["Rate(u32) stars # The rating changed.", "Send(Vec<String>) praise # Send was pressed with the chosen chips."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let chosen = signal(props.praise.get_untracked().iter().map(|s| s.to_string()).collect::<Vec<String>>());
+'''
+tree = '''
+form().title(copy::RA_TITLE).submit(copy::RA_SEND).reset(copy::RA_CLEAR).variant(FormVariant::Bare)
+  .on_submit(move || cx.emit(RideRatingEvent::Send(chosen.get_untracked())))
+  rating().label(copy::RA_STARS).value(props.value).total(5u32).step(copy::RA_STEP).format(copy::RA_FORMAT).size(Size::Large)
+    .variant(Prop::bind(move || match props.variant.get() { RideRatingVariant::Pads => RatingVariant::Pads, RideRatingVariant::Bars => RatingVariant::Bars }))
+    .on_change(move |n: &u32| cx.emit(RideRatingEvent::Rate(*n)))
+  chip_select().label(copy::RA_PRAISE).items(split(copy::RA_CHIPS)).value(props.praise).variant(ChipSelectVariant::Accent)
+    .on_change(move |v: &Vec<String>| chosen.set(v.clone()))
+  text_area().label(copy::RA_NOTE).placeholder(copy::RA_NOTE_HINT).max(200u32).variant(TextAreaVariant::Grow)
+'''
+probe = 'scroll().h(px(1600.0)).child(ride_rating().value(4).on_send(move |v: &Vec<String>| said.set(format!("send {}", v.len()).into())))'
+checks = ["press text:@^RA_SEND", "shows text:said:send 0"]
+demo = '''
+<RideRating value={4} praise={sample.ride_praise} />
+<RideRating value={2} praise={[]} variant="bars" />
+'''
+
+[[component]]
+number = "1742"
+name = "TipDriver"
+doc = "a tip for the driver: set shares of the fare, a custom amount in the currency, and a key to add it."
+props = [
+  "fare: f64 # The fare the shares come from.",
+  "value: u32 # The share chosen; the last is custom.",
+  "amount: f64 # The custom tip.",
+  "variant: TipDriverVariant # Outline or solid segments.",
+]
+variants = ["Outline # Outline segments.", "Solid # Solid segments."]
+events = ["Tip(f64) amount # Add tip was pressed with the tip."]
+items = '''
+const SHARES: [f64; 3] = [0.10, 0.15, 0.20];
+'''
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let pick = signal(props.value.get_untracked());
+let custom = signal(props.amount.get_untracked());
+let tip = move || { let i = pick.get() as usize; if i < SHARES.len() { (props.fare.get() * SHARES[i] * 100.0).round() / 100.0 } else { custom.get() } };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::TD_LABEL).items(split(copy::TD_SHARES)).value(Prop::bind(move || pick.get()))
+    .variant(Prop::bind(move || match props.variant.get() { TipDriverVariant::Outline => SegmentedControlVariant::Outline, TipDriverVariant::Solid => SegmentedControlVariant::Solid }))
+    .on_change(move |i: &u32| pick.set(*i))
+  number_field().label(copy::TD_CUSTOM).value(props.amount).range(NumberRange::new(0.0, 100.0, 0.5)).units(split(copy::TD_CURRENCY)).variant(NumberFieldVariant::Currency)
+    .on_change(move |v: &f64| { custom.set(*v); pick.set(SHARES.len() as u32) })
+  button().label(Prop::bind(move || SharedString::from(copy::TD_ADD.replace("{amount}", &format!("{:.2}", tip()))))).variant(ButtonVariant::Primary)
+    .on_press(move || cx.emit(TipDriverEvent::Tip(tip())))
+'''
+probe = 'scroll().h(px(1600.0)).child(tip_driver().fare(20.0).on_tip(move |v: &f64| said.set(format!("tip {v}").into())))'
+checks = ["press text:@^TD_SHARES#1", "press text:/3\\.00/", "shows text:said:tip 3"]
+demo = '''
+<TipDriver fare={18.6} value={1} />
+<TipDriver fare={42} value={3} amount={5} variant="solid" />
+'''
+
+[[component]]
+number = "1743"
+name = "RideReceipt"
+doc = "the ride's receipt: the route from and to, each line of the charge in a table, the total, and a key to download it."
+props = [
+  "route: Vec<SharedString> # From, to and the date, as shown.",
+  "rows: Vec<Vec<SharedString>> # Each charge: item and amount.",
+  "total: SharedString # The total, as shown.",
+  "variant: RideReceiptVariant # Ledger or striped rows.",
+]
+variants = ["Ledger # Ledger rows.", "Striped # Striped rows."]
+events = ["Download # Download was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  description_list().title(copy::RC_TITLE).terms(split(copy::RC_TERMS)).details(props.route).variant(DescriptionListVariant::Cells)
+  data_table().label(copy::RC_CHARGES).columns(split(copy::RC_COLUMNS)).rows(props.rows).empty(copy::RC_EMPTY).sort(copy::RC_SORT)
+    .variant(Prop::bind(move || match props.variant.get() { RideReceiptVariant::Ledger => DataTableVariant::Ledger, RideReceiptVariant::Striped => DataTableVariant::Striped }))
+  divider().variant(DividerVariant::Heavy)
+  stack().variant(StackVariant::Row)
+    mono_readout().label(copy::RC_TOTAL).value(props.total).places(9u32).variant(MonoReadoutVariant::Frame)
+    icon_button().glyph(IconGlyph::Download).label(copy::RC_DOWNLOAD).variant(IconButtonVariant::Outline).on_press(move || cx.emit(RideReceiptEvent::Download))
+'''
+probe = 'scroll().h(px(1600.0)).child(ride_receipt().total("£14.20").on_download(move || said.set("download".into())))'
+checks = ["press label:/@RC_DOWNLOAD/i", "shows text:said:download"]
+demo = '''
+<RideReceipt route={sample.receipt_route} rows={sample.receipt_rows} total={sample.receipt_total} />
+<RideReceipt route={sample.receipt_route} rows={sample.receipt_rows} total={sample.receipt_total} variant="striped" />
+'''
+
+[[component]]
+number = "1744"
+name = "ScheduledRide"
+doc = "booking a ride for later: the day, the pickup time, a line on how early to book, and a key to schedule it."
+props = [
+  "date: SharedString # The day, `2026-12-09`.",
+  "time: SharedString # The pickup time, `09:30`.",
+  "variant: ScheduledRideVariant # Boxed or period time.",
+]
+variants = ["Box # Boxed time.", "Period # Time with AM and PM."]
+events = ["Schedule(String) at # Schedule was pressed: `date time`."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let day = signal(props.date.get_untracked().to_string());
+let at = signal(props.time.get_untracked().to_string());
+'''
+tree = '''
+field_set().legend(copy::SR_TITLE).note(copy::SR_NOTE).variant(FieldSetVariant::Frame)
+  date_picker().label(copy::SR_DAY).value(props.date).keys(split(copy::SR_KEYS)).weekdays(split(copy::SR_WEEKDAYS)).months(split(copy::SR_MONTHS)).variant(DatePickerVariant::Single)
+    .on_change(move |v: &String| day.set(v.clone()))
+  time_picker().label(copy::SR_TIME).value(props.time)
+    .variant(Prop::bind(move || match props.variant.get() { ScheduledRideVariant::Box => TimePickerVariant::Box, ScheduledRideVariant::Period => TimePickerVariant::Period }))
+    .on_change(move |v: &String| at.set(v.clone()))
+  button().label(copy::SR_SCHEDULE).variant(ButtonVariant::Primary).on_press(move || cx.emit(ScheduledRideEvent::Schedule(format!("{} {}", day.get_untracked(), at.get_untracked()))))
+'''
+probe = 'scroll().h(px(1600.0)).child(scheduled_ride().date("2026-12-12").time("07:45").on_schedule(move |v: &String| said.set(format!("at {v}").into())))'
+checks = ["press text:@^SR_SCHEDULE", "shows text:said:at 2026-12-12 07:45"]
+demo = '''
+<ScheduledRide date={sample.ride_date} time={sample.ride_time} />
+<ScheduledRide date={sample.ride_date} time={sample.ride_time} variant="period" />
+'''
+
+[[component]]
+number = "1745"
+name = "SplitFare"
+doc = "splitting the fare: the riders to split with, each one's share on a pie, and a key to send the requests."
+props = [
+  "riders: Vec<SharedString> # The riders, the user first.",
+  "fare: f64 # The fare.",
+  "variant: SplitFareVariant # A pie or a donut.",
+]
+variants = ["Pie # A pie.", "Donut # A donut."]
+events = ["Send(Vec<String>) riders # Send was pressed with the riders."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let people = signal(props.riders.get_untracked().iter().map(|s| s.to_string()).collect::<Vec<String>>());
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  tag_input().label(copy::SF_RIDERS).tags(Prop::bind(move || people.get().into_iter().map(SharedString::from).collect::<Vec<_>>())).add(copy::SF_ADD).placeholder(copy::SF_PLACEHOLDER).remove(copy::SF_REMOVE).variant(TagInputVariant::Outline)
+    .on_add(move |t: &String| people.update(|p| p.push(t.clone()))).on_remove(move |i: &u32| people.update(|p| { if (*i as usize) < p.len() { p.remove(*i as usize); } }))
+  stack().variant(StackVariant::Column)
+    pie_chart().label(copy::SF_SHARES).slices(Prop::bind(move || people.get().into_iter().map(SharedString::from).collect::<Vec<_>>())).values(Prop::bind(move || { let n = people.with(|p| p.len()).max(1); vec![props.fare.get() / n as f64; n] })).unit(copy::SF_CURRENCY).total(copy::SF_TOTAL)
+      .variant(Prop::bind(move || match props.variant.get() { SplitFareVariant::Pie => PieChartVariant::Pie, SplitFareVariant::Donut => PieChartVariant::Donut }))
+    button().label(copy::SF_SEND).variant(ButtonVariant::Accent).on_press(move || cx.emit(SplitFareEvent::Send(people.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(split_fare().riders(vec!["Me".into(), "Ana".into()]).fare(20.0).on_send(move |v: &Vec<String>| said.set(format!("send {}", v.len()).into())))'
+checks = ["press text:@^SF_SEND", "shows text:said:send 2"]
+demo = '''
+<SplitFare riders={sample.split_riders} fare={24} />
+<SplitFare riders={sample.split_riders} fare={24} variant="donut" />
+'''
+
+[[component]]
+number = "1746"
+name = "PromoApply"
+doc = "a promo code: a field to type it, a key to apply it, and the saving or the reason it failed."
+props = [
+  "code: SharedString # The code typed.",
+  "saving: SharedString # The saving, as shown; empty while none is applied.",
+  "invalid: bool # The code was refused.",
+  "variant: PromoApplyVariant # Letters or a code box.",
+]
+variants = ["Letters # Letter cells.", "Code # A code box."]
+events = ["Apply(String) code # Apply was pressed with the code."]
+body = '''
+let typed = signal(props.code.get_untracked().to_string());
+let result = dynamic(move || if props.invalid.get() { alert().title(copy::PA_FAILED).body(copy::PA_FAILED_BODY).variant(AlertVariant::Danger).into_element() } else { tag().label(Prop::bind(move || SharedString::from(copy::PA_SAVED.replace("{saving}", &props.saving.get())))).variant(TagVariant::Rail).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    otp_input().label(copy::PA_LABEL).value(props.code).length(6u32).invalid(props.invalid)
+      .variant(Prop::bind(move || match props.variant.get() { PromoApplyVariant::Letters => OtpInputVariant::Letters, PromoApplyVariant::Code => OtpInputVariant::Code }))
+      .on_change(move |v: &String| typed.set(v.clone()))
+    button().label(copy::PA_APPLY).variant(ButtonVariant::Outline).on_press(move || cx.emit(PromoApplyEvent::Apply(typed.get_untracked())))
+  result
+'''
+probe = 'scroll().h(px(1600.0)).child(promo_apply().code("SAVE10").on_apply(move |v: &String| said.set(format!("apply {v}").into())))'
+checks = ["press text:@^PA_APPLY", "shows text:said:apply SAVE10"]
+demo = '''
+<PromoApply code={sample.promo_code} saving={sample.promo_saving} />
+<PromoApply code={sample.promo_code} invalid variant="code" />
+'''
+
+[[component]]
+number = "1747"
+name = "SurgeIndicator"
+doc = "busy pricing: the multiplier on a gauge, why prices are up, how demand has moved, and a key to be told when it falls."
+props = [
+  "value: f64 # The multiplier, 1 to 3.",
+  "demand: Vec<f32> # Demand over the last hour, oldest first.",
+  "variant: SurgeIndicatorVariant # An arc or a meter.",
+]
+variants = ["Arc # An arc.", "Meter # A meter."]
+events = ["Notify # Tell me was pressed."]
+tree = '''
+stack().variant(StackVariant::Row)
+  gauge_chart().label(copy::SU_LABEL).value(props.value).max(3.0).unit(copy::SU_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { SurgeIndicatorVariant::Arc => GaugeChartVariant::Arc, SurgeIndicatorVariant::Meter => GaugeChartVariant::Meter }))
+  stack().variant(StackVariant::Column)
+    stat_card().label(copy::SU_DEMAND).value(Prop::bind(move || SharedString::from(copy::SU_TIMES.replace("{value}", &format!("{:.1}", props.value.get()))))).period(copy::SU_PERIOD).trend(props.demand).variant(StatCardVariant::Ink)
+    text().text(copy::SU_WHY).variant(TextVariant::Muted)
+    button().label(copy::SU_NOTIFY).variant(ButtonVariant::Link).on_press(move || cx.emit(SurgeIndicatorEvent::Notify))
+'''
+probe = 'scroll().h(px(1600.0)).child(surge_indicator().value(1.8).on_notify(move || said.set("notify".into())))'
+checks = ["press text:@^SU_NOTIFY", "shows text:said:notify"]
+demo = '''
+<SurgeIndicator value={1.6} demand={sample.surge_demand} />
+<SurgeIndicator value={2.4} demand={sample.surge_demand} variant="meter" />
+'''

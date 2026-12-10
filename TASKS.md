@@ -71,6 +71,7 @@
 - A64 T53：视频与影像 1387–1500 全部由 `compose/video/*.toml` 生成（ely-video crate），分 edit、grade、media、camera、review、live 六个文件，按 docs/compose.md 清单接入。与已有组件相似度 > 0.8 的四对改结构：HistogramScope 用 line_chart（Area/Line）加 status_bar，ShotList 用 led_bar（每镜头一格），StorageUsage 用 pie_chart（Pie/Donut），ProjectStatusBoard 在看板上方加各阶段项目数 kpi_strip（新文案 SU_TOTAL、PB_COUNTS 由 writer 补写）。PictureInPicture 的宽度占比 prop 叫 `share`，`size` 只给 Size 档位。RelinkMedia 的 validation_summary `fields` 传缺失文件名。NumberDisplay 按位滚动，文字读不到整数，检查用 label。demo 的媒体只用 gallery/assets 现有文件。ShareLinkDialog 原先 share_sheet 恒 open，sheet 无法关闭且挡住画廊主题键；加 `open` prop 与 Close 事件，sheet demo 由按钮打开，按钮名用 SK_TITLE 原文（`share_open`）。
 - A65 T54：智能家居 1501–1614 全部由 `compose/home/*.toml` 生成（ely-home crate），分 control、rooms、security、energy、automation、manage 六个文件，按 docs/compose.md 清单接入。copy 前缀在 crate 内唯一，冲突的改为 DV、DH、PR。prop 名避开歧义：PackageDetection 用 `spot`，CostEstimate 用 `parts`。ColorTempSlider 的 kelvin 不是预设值时，分段控件取 `u32::MAX`，即无选中，与既有约定一致。Countdown 仅在 target > 0 且归零时显示 done 文案，ArmDisarm 检查用 until=1。DeviceSharing 的 share_sheet 由 `open` prop 控制，demo 由按钮打开（`share_open`）。
 - A66 T55：汽车/车机 1615–1728 全部由 `compose/car/*.toml` 生成（ely-car crate），分 cluster、nav、media、control、charge、owner 六个文件，按 docs/compose.md 清单接入。copy 前缀在 crate 内唯一。EnergyConsumption、ParkingFinder、RecentDestinations、WallpaperPicker、SeatPosition 改换结构，消除与 GrowthChart、PositionsTable、AlertList、ClipThumbnailStrip、CurtainControl 的相似度。TripComputer 的四行 LCD 文案各不超过 16 字符。SeatPosition 靠背角用 knob。弹层 demo 由按钮打开（warning_open、voice_open、drawer_open、share_key_open）。
+- A67 T56：出行/地图 1729–1842 全部由 `compose/travel/*.toml` 生成（ely-travel crate），分 ride、transit、share、booking、map、trip 六个文件，按 docs/compose.md 清单接入。copy 前缀在 crate 内唯一。DeparturesBoard 加站名标题与 LIVE 徽标，DriverInfo 加语言行与徽标行，消除与 WaitingRoomScreen、UserCard 类组件的相似度。BikeMap 的分段导航与图例同名，check 用 `>> nth=0` 指定第一项。弹层 demo 由按钮打开（destination_open、place_open 等）。
 
 ## §0 准备
 
@@ -205,7 +206,8 @@
   - 完成：1501–1614 共 114 条，全部生成（ely-home）；`python tools/gate.py 1501-1614` 门禁通过（3193 TSX/帧测场景）；Rust UI 测试 1617 个全过；相似度 0 对 > 0.8；假设见 A65。
 - [x] T55 汽车/车机
   - 完成：1615–1728 共 114 条，全部生成（ely-car）；`python tools/gate.py 1615-1728` 门禁通过（3421 TSX/帧测场景）；Rust UI 测试 1731 个全过；相似度 0 对 > 0.8；假设见 A66。
-- [ ] T56 出行/地图
+- [x] T56 出行/地图
+  - 完成：1729–1842 共 114 条，全部生成（ely-travel）；`python tools/gate.py 1729-1842` 门禁通过（3649 TSX/帧测场景）；Rust UI 测试 1845 个全过；相似度 0 对 > 0.8；假设见 A67。
 - [ ] T57 社交/IM
 - [ ] T58 内容/媒体
 - [ ] T59 游戏
