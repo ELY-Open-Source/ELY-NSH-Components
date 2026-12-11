@@ -2,7 +2,7 @@ import { View } from "nsh";
 import { ReelsPlayer } from "ely/social";
 import { sample } from "../samples/social";
 
-/** 1874 ReelsPlayer: a short upright video: the player, a rail of like, comment and share keys with counts, the author, the caption and the sound it uses. */
+/** 1874 ReelsPlayer: a short upright video: the player, a row of like, comment and share keys with counts under it, the author, the caption and the sound it uses. */
 export function Demo() {
   return (
     <View class="gap-6">
