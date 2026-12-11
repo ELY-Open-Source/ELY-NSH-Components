@@ -122,14 +122,16 @@ light（5）：catppuccin-latte、flexoki-light、lupine、rose-pine、white。
 
 ### T65 验收（2026-12-11，`tools/omarchy.py`，默认 `omarchy-theme-set`）
 
-| 切换 | Omarchy 明暗 | 应用显示 | theme.name 写入 → 新颜色 | 帧最大 |
-|---|---|---|---|---|
-| catppuccin | dark | dark | 33 ms | 11.96 ms |
-| catppuccin-latte | light | light | 49 ms | 35.37 ms |
-| gruvbox | dark | dark | 61 ms | 52.24 ms |
-| flexoki-light | light | light | 93 ms | 52.24 ms |
-| nord | dark | dark | 28 ms | 52.24 ms |
-| rose-pine | light | light | 44 ms | 52.24 ms |
-| ortho | dark | dark | 38 ms | 52.24 ms |
+| 切换 | Omarchy 明暗 | 应用 `colorScheme()` | theme.name 写入 → 新颜色 | 标题/页面对比度 | 本次帧最大 |
+|---|---|---|---|---|---|
+| catppuccin | dark | dark | 35 ms | 11.34 | 14.41 ms |
+| catppuccin-latte | light | light | 32 ms | 7.06 | 27.36 ms |
+| gruvbox | dark | dark | 53 ms | 8.16 | 43.44 ms |
+| flexoki-light | light | light | 91 ms | 18.62 | 不可归属（≤43.44 ms） |
+| nord | dark | dark | 60 ms | 9.25 | 50.36 ms |
+| rose-pine | light | light | 40 ms | 6.66 | 不可归属（≤50.36 ms） |
+| ortho | dark | dark | 52 ms | 14.05 | 54.40 ms |
 
-跟随 7 次全部 ≤ 500 ms，明暗一致，`PRESSED: 1` 每次仍在，主题错误 0。帧耗时未通过：明暗互切那一帧 drain 20–45 ms（L24，GTK 样式重算），暗到暗切换最大 12 ms（L6 软件渲染、L23 合成器重载）。窗口统计跨越切换前的帧，帧最大值沿用到之后各次。
+跟随 7 次全部 ≤ 500 ms；明暗取应用的 `colorScheme()`，与 `omarchy-theme-color mode` 一致；标题与页面对比度 ≥ 4.5；`PRESSED: 1` 每次仍在；主题错误 0。帧耗时未通过：7 次均为明暗互切，切换帧 drain 22–44 ms（L24，GTK 样式重算），另有 L6 软件渲染与 L23 合成器重载。
+
+NSH 的 `--fps` 每秒一行，统计最近 120 帧；空闲时窗口保留之前的帧。每次切换只有 1–6 帧，脚本按窗口上界计数：超限帧数与掉帧数上限为本次帧数。窗口最大值高于标记前的值时，该最大值属于本次切换；未升高时记为不可归属，只给上界。
