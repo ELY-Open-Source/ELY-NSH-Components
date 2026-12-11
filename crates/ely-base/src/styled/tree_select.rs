@@ -150,8 +150,7 @@ pub fn TreeSelect(props: TreeSelectProps, cx: Scope<TreeSelectEvent>) -> impl In
                     .item_style(move |s| row(s, at))
                     .render_item(move |e: &TreeEntry| {
                         let id = e.id.clone();
-                        let content = if e.folder { view() } else { view().on_press(move |_: &PressEvent| choose(&id)) };
-                        content
+                        let content = view()
                             .flex_row()
                             .items_center()
                             .gap(space::S1)
@@ -166,7 +165,8 @@ pub fn TreeSelect(props: TreeSelectProps, cx: Scope<TreeSelectEvent>) -> impl In
                             } else {
                                 view().w(space::S4).into_element()
                             })
-                            .child(text(e.label.clone()).number_of_lines(1))
+                            .child(text(e.label.clone()).number_of_lines(1));
+                        if e.folder { content } else { content.on_press(move |_: &PressEvent| choose(&id)) }
                     })
                     .on_action(move |id: &SharedString| choose(id)),
             )
