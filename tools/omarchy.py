@@ -1,6 +1,6 @@
 """Omarchy theme following (PRD §14 item 10, T65): sets official themes, light and dark, while the gallery follows; per switch
-the time from `theme.name` written to the new colors shown, the frame work around it, the kept state and the theme errors,
-as JSON in perf/results/omarchy-themes.json.
+the time from `theme.name` written to the new colors shown, Omarchy's mode and the one the title's ink shows, the frame work
+around it, the kept state and the theme errors, as JSON in perf/results/omarchy-themes.json; the test's lines in LOG.
 usage (on Omarchy): python tools/omarchy.py
 """
 import json
@@ -19,18 +19,26 @@ LIMIT_MS = 500
 MIN_SWITCHES = 5
 TEST = ".omarchy/follow.test.ts"
 RESULT = perf.RESULTS / "omarchy-themes.json"
+LOG = source.ROOT / ".nsh" / "omarchy" / "test.log"
 STATE = Path.home() / ".local" / "state" / "omarchy" / "current"
 HOOK = Path.home() / ".config" / "omarchy" / "hooks" / "theme-set.d" / "90-ely-nsh-ui"
-SHOWN = re.compile(r"switch (?P<i>\d+) at (?P<at>\d+)")
-MODE = re.compile(r"ely::theme omarchy (?P<slug>[\w-]+) (?P<mode>dark|light)\s*$")
+SHOWN = re.compile(r"switch (?P<i>\d+) at (?P<at>\d+): title #(?P<ink>[0-9a-fA-F]{6})")
 THEME_ERROR = re.compile(r"error\b.*ely::theme")
 PASSED = re.compile(r"✓ .*omarchy: the app follows")
 
 
-def report(themes, written, lines, code):
-    """The acceptance record from the themes set, when each `theme.name` was written (ms), the test's lines and its exit."""
-    shown = {int(m["i"]): int(m["at"]) for line in lines if (m := SHOWN.search(line))}
-    modes = {m["slug"]: m["mode"] for line in lines if (m := MODE.search(line))}
+def mode(ink):
+    """The mode text in `ink` (`rrggbb`) is drawn for: light ink (relative luminance over 0.179, where black and white
+    contrast with it alike) is dark mode's."""
+    channel = lambda c: c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (channel(int(ink[i:i + 2], 16) / 255) for i in (0, 2, 4))
+    return "dark" if 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 else "light"
+
+
+def report(themes, written, modes, lines, code):
+    """The acceptance record from the themes set, when each `theme.name` was written (ms), Omarchy's mode of each, the
+    test's lines and its exit."""
+    shown = {int(m["i"]): (int(m["at"]), mode(m["ink"])) for line in lines if (m := SHOWN.search(line))}
     frames = {}
     collector = perf.Seconds()
     for line in lines:
@@ -45,10 +53,11 @@ def report(themes, written, lines, code):
     if done := collector.close():
         frames[done["name"]] = done
     switches = []
-    for i, (theme, at) in enumerate(zip(themes, written), 1):
+    for i, (theme, at, set_mode) in enumerate(zip(themes, written, modes), 1):
         name = f"omarchy switch {i}"
         r = frames.get(name, {"name": name, "exact": True, "error": "no frame lines"})
-        switches.append({"theme": theme, "mode": modes.get(theme), "ms": shown[i] - at if i in shown else None,
+        seen, ink = shown.get(i, (None, None))
+        switches.append({"theme": theme, "mode": set_mode, "shown": ink, "ms": seen - at if seen else None,
                          "frames": {**r, "pass": "error" not in r and perf.passes(r)}})
     return {"switches": switches, "state_kept": code == 0 and any(PASSED.search(line) for line in lines),
             "theme_errors": [line.strip() for line in lines if THEME_ERROR.search(line)]}
@@ -57,6 +66,7 @@ def report(themes, written, lines, code):
 def failures(record):
     """What keeps `record` from passing item 10."""
     out = [f"{s['theme']}: {s['ms']} ms" for s in record["switches"] if s["ms"] is None or s["ms"] > LIMIT_MS]
+    out += [f"{s['theme']}: {s['mode']}，应用显示 {s['shown']}" for s in record["switches"] if s["shown"] != s["mode"]]
     out += [f"{s['theme']}: {perf.describe(s['frames'])}" for s in record["switches"] if not s["frames"]["pass"]]
     modes = {s["mode"] for s in record["switches"]}
     if len(record["switches"]) < MIN_SWITCHES or not {"dark", "light"} <= modes:
@@ -89,22 +99,24 @@ def main():
 
     reader = threading.Thread(target=read)
     reader.start()
-    written = []
+    written, modes = [], []
     for theme in themes:
         marks.acquire()
         if proc.poll() is not None:
             break
         subprocess.run(["omarchy-theme-set", theme], check=True, capture_output=True)
         written.append(round((STATE / "theme.name").stat().st_mtime * 1000))
+        modes.append("light" if (STATE / "theme" / "light.mode").is_file() else "dark")
         print(f"set {theme}", file=sys.stderr, flush=True)
     code = proc.wait()
     reader.join()
+    LOG.write_text("".join(lines), encoding="utf-8")
     if code:
         sys.stderr.write("".join(lines[-40:]))
-    record = report(themes[:len(written)], written, lines, code)
+    record = report(themes[:len(written)], written, modes, lines, code)
     RESULT.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for s in record["switches"]:
-        print(f"{s['theme']} {s['mode']} {s['ms']} ms; {perf.describe(s['frames'])}")
+        print(f"{s['theme']} {s['mode']}/{s['shown']} {s['ms']} ms; {perf.describe(s['frames'])}")
     for f in failures(record):
         print(f"FAIL {f}")
     sys.exit(1 if failures(record) or HOOK.exists() else 0)

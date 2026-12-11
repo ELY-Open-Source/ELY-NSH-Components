@@ -114,7 +114,7 @@ class CiTest(unittest.TestCase):
         self.assertEqual(ci.check_omarchy(path), ["无 Omarchy 主题切换记录 test-omarchy.json"])
         frames = {"name": "omarchy switch 1", "exact": True, "frames": 30, "p95": 2.0, "p99": 3.0, "dropped": 0.0,
                   "pass": True}
-        switches = [{"theme": t, "mode": m, "ms": 120, "frames": frames}
+        switches = [{"theme": t, "mode": m, "shown": m, "ms": 120, "frames": frames}
                     for t, m in zip("abcde", ["dark", "light", "dark", "light", "dark"])]
         path.parent.mkdir(exist_ok=True)
         try:
