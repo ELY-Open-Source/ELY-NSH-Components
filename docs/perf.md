@@ -15,10 +15,11 @@ PRD §9、§14 第 8 项。`tools/perf.py` 采集每帧工作耗时，输出 p95
 python tools/perf.py --target windows|macos|linux|ios|android|web [--device D] [--serial S] [perf/x.test.ts ...]
 ```
 
+- 不给文件时从项目根一次跑完全部测试（`nsh test` 的目录须含 App.tsx），每完成一个场景写一次结果；失败的测试记为该组件的错误。
 - 结果按场景名合入 `perf/results/<device>.json`；`--device` 默认取 target，Omarchy 上用 `--target linux --device omarchy`。
 - 第 8 项检查 ios、android、macos、windows、omarchy 五台测试设备；web 结果写入 `web.json`，不计入。
 - 判定：p95 ≤ 8.33ms，p99 ≤ 11ms，掉帧率 < 1%（帧工作超过一个刷新周期即计为掉帧）。
-- `nsh test` 只构建 dev profile。`perf.py` 设 `CARGO_PROFILE_DEV_OPT_LEVEL=3`，关闭 debug assertions 与 overflow checks，按 release 优化等级测量。web 用 NSH 生成的 `web-dev` profile。
+- `nsh test` 只构建 dev profile。`perf.py` 设 `CARGO_PROFILE_DEV_OPT_LEVEL=3`，关闭 debug assertions 与 overflow checks，按 release 优化等级测量。web 用 NSH 生成的 `web-dev` profile；全库的 web-dev 运行时含 1.5 GB 调试段，页面超过 60 s 连接时限，`perf.py` 另设 `CARGO_PROFILE_WEB_DEV_STRIP=debuginfo`（剩 136 MB，代码不变）。
 - 帧测在全部组件完成后统一执行（T64）；`tools/gate.py` 只检查本批场景文件存在。
 
 ## 各 target 口径
