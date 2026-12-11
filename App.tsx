@@ -1,4 +1,4 @@
-import { colorScheme, computed, effect, List, mount, Scroll, signal, Storage, Text, View, windowSize, type JSX, type ListRef } from "nsh";
+import { colorScheme, computed, effect, List, mount, Scroll, signal, Storage, Text, untracked, View, windowSize, type JSX, type ListRef } from "nsh";
 import { Button, Themes } from "ely/ui";
 import { copy, fill } from "./gallery/copy";
 import { pages } from "./gallery/pages";
@@ -78,33 +78,44 @@ function App() {
     open(i);
     return Storage.setItem(PAGE, pages[i].number);
   };
-  let entries: ListRef | undefined;
+  const restored = signal<number | null>(null);
   Storage.getItem(PAGE).then((number) => {
     const i = Math.max(0, pages.findIndex((page) => page.number === number));
     open(i);
-    entries?.scrollToIndex({ index: i, animated: false });
+    restored.set(i);
   });
   effect(() => console.log(`appearance ${colorScheme()} at ${Date.now()}`));
   const wide = computed(() => windowSize().width >= WIDE);
-  const list = (
-    <List
-      ref={(node) => (entries = node)}
-      each={pages}
-      keyExtractor={(page) => page.number}
-      horizontal={!wide()}
-      class={wide() ? "flex-1" : "h-8"}
-      contentClass="gap-2"
-    >
-      {(page, i) => (
-        <Button
-          label={`${page().number} ${page().name}`}
-          size="small"
-          variant={selected() === i() ? "primary" : "outline"}
-          onPress={() => show(i())}
-        />
-      )}
-    </List>
-  );
+  let entries: ListRef | undefined;
+  // The list turns from a row to a column at WIDE, which scrolls it back to its start: keep the page's row in view.
+  effect(() => {
+    wide();
+    entries?.scrollToIndex({ index: untracked(selected), animated: false });
+  });
+  // Built once the stored page is read, so it opens at that row before its first frame.
+  const list = () => {
+    const start = restored();
+    return start === null ? null : (
+      <List
+        ref={(node) => (entries = node)}
+        each={pages}
+        keyExtractor={(page) => page.number}
+        initialScrollIndex={start}
+        horizontal={!wide()}
+        class={wide() ? "flex-1" : "h-8"}
+        contentClass="gap-2"
+      >
+        {(page, i) => (
+          <Button
+            label={`${page().number} ${page().name}`}
+            size="small"
+            variant={selected() === i() ? "primary" : "outline"}
+            onPress={() => show(i())}
+          />
+        )}
+      </List>
+    );
+  };
   return (
     <View testID="gallery" class="flex-1 bg-background">
       <View class="gap-3 border-b-2 border-border p-4">
@@ -117,7 +128,7 @@ function App() {
             <Text class="font-mono text-xs font-medium uppercase text-muted-foreground">{copy.components}</Text>
             <Text class="font-mono text-xs text-muted-foreground">{fill(copy.count, { n: pages.length })}</Text>
           </View>
-          {list}
+          {list()}
         </View>
         <Scroll class="flex-1">
           <View class="gap-4 p-6">
