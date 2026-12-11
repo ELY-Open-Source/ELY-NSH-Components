@@ -1,4 +1,4 @@
-//! 2052 CmsArticleList: the newsroom's stories: a search, a state filter and a sort over a ledger of title, author, section, state and time, paged. (compose 0cd58c86)
+//! 2052 CmsArticleList: the newsroom's stories: a search, a state filter and a sort over a ledger of title, author, section, state and time, paged. (compose d8e4d21b)
 
 use ely_base::{DataTableVariant, PaginationVariant, SearchFieldVariant, SegmentedControlVariant, Size, StackVariant, data_table, pagination, search_field, segmented_control, stack};
 use nsh_core::prelude::*;

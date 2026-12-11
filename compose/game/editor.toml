@@ -495,7 +495,7 @@ stack().variant(StackVariant::Column)
     .label(Prop::bind(move || SharedString::from(copy::BT_BUILD.replace("{n}", &picked.with(|p| p.len()).to_string()))))
     .on_press(move || cx.emit(BuildTargetPickerEvent::Build(picked.get_untracked(), config.get_untracked())))
 '''
-probe = 'scroll().h(px(1600.0)).child(build_target_picker().on_build(move |e: &BuildTargetPickerEvent| if let BuildTargetPickerEvent::Build(p, c) = e { said.set(format!("build {} {c}", p.len()).into()) }))'
+probe = 'scroll().h(px(1600.0)).child(build_target_picker().on_build(move |e: &BuildTargetPickerEvent| { let BuildTargetPickerEvent::Build(p, c) = e; said.set(format!("build {} {c}", p.len()).into()) }))'
 checks = ["press text:@^BT_PLATFORMS#5", "press text:/1/", "shows text:said:build 1 0"]
 demo = '''
 <BuildTargetPicker targets={sample.targets_on} config={1} />

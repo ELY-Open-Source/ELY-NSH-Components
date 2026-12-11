@@ -1,4 +1,4 @@
-//! 2090 TitleScreen: the first screen: the key art, the game's wordmark with its tagline, a press-start key, and the build in the corner. (compose deedd77b)
+//! 2090 TitleScreen: the first screen: the key art, the game's wordmark with its tagline, a press-start key, and the build in the corner. (compose f262715d)
 
 use ely_base::{ButtonVariant, CaptionVariant, ImageVariant, LogoVariant, Size, StackVariant, button, caption, image, logo, stack};
 use nsh_core::prelude::*;

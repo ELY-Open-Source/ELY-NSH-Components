@@ -1,4 +1,4 @@
-//! 1449 ApertureDial: the aperture ring stepping through the f-stops, with a line on how deep the focus runs. (compose 6fc3ff56)
+//! 1449 ApertureDial: the aperture ring stepping through the f-stops, with a line on how deep the focus runs. (compose 32bef21a)
 
 use ely_base::{EndlessEncoderVariant, StackVariant, TextVariant, endless_encoder, stack, text};
 use nsh_core::prelude::*;

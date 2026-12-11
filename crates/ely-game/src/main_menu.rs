@@ -1,4 +1,4 @@
-//! 2091 MainMenu: the main menu: continue, new game, load, settings, credits and quit as a column of keys, continue only with a save, and the key hints under them. (compose deedd77b)
+//! 2091 MainMenu: the main menu: continue, new game, load, settings, credits and quit as a column of keys, continue only with a save, and the key hints under them. (compose f262715d)
 
 use ely_base::{ButtonVariant, CaptionVariant, Size, StackVariant, button, caption, kbd, stack};
 use nsh_core::prelude::*;

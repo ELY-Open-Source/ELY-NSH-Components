@@ -1,4 +1,4 @@
-//! 1990 SeasonPicker: choosing a season: a list of the seasons with the year each aired, and the episode count of the one chosen. (compose 0cd58c86)
+//! 1990 SeasonPicker: choosing a season: a list of the seasons with the year each aired, and the episode count of the one chosen. (compose d8e4d21b)
 
 use ely_base::{BadgeVariant, SelectItem, SelectVariant, Size, StackVariant, badge, select, stack};
 use nsh_core::prelude::*;

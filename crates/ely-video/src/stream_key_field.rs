@@ -1,4 +1,4 @@
-//! 1490 StreamKeyField: the stream key: hidden until shown, a key to copy it, and a key to make a new one after a check. (compose 6fc3ff56)
+//! 1490 StreamKeyField: the stream key: hidden until shown, a key to copy it, and a key to make a new one after a check. (compose 32bef21a)
 
 use ely_base::{CopyButtonVariant, InlineConfirmVariant, PasswordFieldVariant, Size, StackVariant, copy_button, inline_confirm, password_field, stack};
 use nsh_core::prelude::*;

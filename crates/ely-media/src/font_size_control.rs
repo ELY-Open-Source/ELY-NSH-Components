@@ -1,4 +1,4 @@
-//! 1969 FontSizeControl: the reader's text size: a stepped slider from small to huge with smaller and larger keys and a sample line set at the chosen size. (compose 0cd58c86)
+//! 1969 FontSizeControl: the reader's text size: a stepped slider from small to huge with smaller and larger keys and a sample line set at the chosen size. (compose d8e4d21b)
 
 use ely_base::{IconButtonVariant, IconGlyph, NumberRange, Size, SliderVariant, StackVariant, TextVariant, icon_button, slider, stack, text};
 use nsh_core::prelude::*;

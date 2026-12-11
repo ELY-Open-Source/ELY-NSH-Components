@@ -1,4 +1,4 @@
-//! 2039 GiftSubscription: giving a membership: who it is for, how many months, a note, the total, and a send key. (compose 0cd58c86)
+//! 2039 GiftSubscription: giving a membership: who it is for, how many months, a note, the total, and a send key. (compose d8e4d21b)
 
 use ely_base::{FormVariant, SegmentedControlVariant, TextAreaVariant, TextFieldVariant, form, segmented_control, text_area, text_field};
 use nsh_core::prelude::*;

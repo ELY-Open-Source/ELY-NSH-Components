@@ -1,4 +1,4 @@
-//! 2099 ControllerLayout: what each controller button does under the chosen scheme, the schemes to pick from, and the stick sensitivity. (compose deedd77b)
+//! 2099 ControllerLayout: what each controller button does under the chosen scheme, the schemes to pick from, and the stick sensitivity. (compose f262715d)
 
 use ely_base::{DescriptionListVariant, NumberRange, SliderVariant, StackVariant, description_list, segmented_control, slider, stack};
 use nsh_core::prelude::*;

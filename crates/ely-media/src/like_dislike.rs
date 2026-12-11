@@ -1,4 +1,4 @@
-//! 1985 LikeDislike: liking or disliking a video: two keys that fill when chosen, each with its count, and a bar of the share of likes. (compose 0cd58c86)
+//! 1985 LikeDislike: liking or disliking a video: two keys that fill when chosen, each with its count, and a bar of the share of likes. (compose d8e4d21b)
 
 use ely_base::{ProgressBarVariant, Size, StackVariant, ToggleButtonVariant, progress_bar, stack, toggle_button};
 use nsh_core::prelude::*;

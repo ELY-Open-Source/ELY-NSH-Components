@@ -1,4 +1,4 @@
-//! 1001 StandardsAlignment: which standards a unit's lessons cover: lessons down, standards across, how strongly each lesson teaches each standard as a heat grid, and the standards no lesson covers yet. (compose 1dfc4926)
+//! 1001 StandardsAlignment: which standards a unit's lessons cover: lessons down, standards across, how strongly each lesson teaches each standard as a heat grid, and the standards no lesson covers yet. (compose a58f14b3)
 
 use ely_base::{HeatmapVariant, ListVariant, Size, StackVariant, heatmap, list, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2093 SaveSlots: the save slots: each with its shot, the place, time played and when it was saved, a load key and a delete that asks first; empty slots offer a new game. (compose deedd77b)
+//! 2093 SaveSlots: the save slots: each with its shot, the place, time played and when it was saved, a load key and a delete that asks first; empty slots offer a new game. (compose f262715d)
 
 use ely_base::{ButtonVariant, HeadingVariant, Size, StackVariant, ThumbnailVariant, button, heading, inline_confirm, label, stack, thumbnail};
 use nsh_core::prelude::*;

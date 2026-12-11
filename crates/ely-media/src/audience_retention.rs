@@ -1,4 +1,4 @@
-//! 2023 AudienceRetention: how long viewers stay: the share still watching across the video as a trace against the channel's usual, with the average view length. (compose 0cd58c86)
+//! 2023 AudienceRetention: how long viewers stay: the share still watching across the video as a trace against the channel's usual, with the average view length. (compose d8e4d21b)
 
 use ely_base::{BadgeVariant, HeadingVariant, LineChartVariant, Size, StackVariant, badge, heading, line_chart, stack};
 use nsh_core::prelude::*;

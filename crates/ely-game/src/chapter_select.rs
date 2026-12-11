@@ -1,4 +1,4 @@
-//! 2103 ChapterSelect: the chapters to replay as shots in a grid, the locked ones held back, the collectibles found in each, and how far the story is. (compose deedd77b)
+//! 2103 ChapterSelect: the chapters to replay as shots in a grid, the locked ones held back, the collectibles found in each, and how far the story is. (compose f262715d)
 
 use ely_base::{CaptionVariant, ProgressBarVariant, Size, StackVariant, ThumbnailVariant, caption, progress_bar, stack, thumbnail};
 use nsh_core::prelude::*;

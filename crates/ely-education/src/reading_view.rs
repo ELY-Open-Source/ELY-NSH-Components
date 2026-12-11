@@ -1,4 +1,4 @@
-//! 0938 ReadingView: a reading, one section at a time: its contents down the side, the section's heading and text, a page or card look for the text, and keys to turn the page. (compose 1dfc4926)
+//! 0938 ReadingView: a reading, one section at a time: its contents down the side, the section's heading and text, a page or card look for the text, and keys to turn the page. (compose a58f14b3)
 
 use ely_base::{HeadingVariant, PaginationVariant, Size, StackVariant, TableOfContentsVariant, TextVariant, heading, pagination, segmented_control, stack, table_of_contents, text};
 use nsh_core::prelude::*;

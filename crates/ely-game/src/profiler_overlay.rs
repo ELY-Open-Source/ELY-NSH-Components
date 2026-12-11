@@ -1,4 +1,4 @@
-//! 2180 ProfilerOverlay: where the frame goes: the main numbers in a strip, each system's share of the frame as tiles, and a key to hold the capture still. (compose deedd77b)
+//! 2180 ProfilerOverlay: where the frame goes: the main numbers in a strip, each system's share of the frame as tiles, and a key to hold the capture still. (compose f262715d)
 
 use ely_base::{KpiStripVariant, Size, StackVariant, TreemapVariant, kpi_strip, stack, toggle_button, treemap};
 use nsh_core::prelude::*;

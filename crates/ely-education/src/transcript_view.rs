@@ -1,4 +1,4 @@
-//! 1014 TranscriptView: a student's academic record: the terms as tabs, the courses taken that term with credits and grades, the term and overall grade point average with credits earned, and a key to download it. (compose 1dfc4926)
+//! 1014 TranscriptView: a student's academic record: the terms as tabs, the courses taken that term with credits and grades, the term and overall grade point average with credits earned, and a key to download it. (compose a58f14b3)
 
 use ely_base::{DataTableVariant, IconButtonVariant, IconGlyph, KpiStripVariant, SegmentedNavVariant, Size, StackVariant, data_table, icon_button, kpi_strip, segmented_nav, stack};
 use nsh_core::prelude::*;

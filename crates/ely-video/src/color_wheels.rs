@@ -1,4 +1,4 @@
-//! 1406 ColorWheels: the lift, gamma and gain wheels: a pad to push each one's color and a knob under it for its level. (compose 6fc3ff56)
+//! 1406 ColorWheels: the lift, gamma and gain wheels: a pad to push each one's color and a knob under it for its level. (compose 32bef21a)
 
 use ely_base::{Size, StackVariant, XYPadEvent, XYPadVariant, knob, stack, xy_pad};
 use nsh_core::prelude::*;

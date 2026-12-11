@@ -1,0 +1,585 @@
+# AI/Agent 工作台 · Agent 执行 2546–2564
+
+[[component]]
+number = "2546"
+name = "AgentRunTimeline"
+doc = "an agent run step by step: the run with its time so far, how many steps are done of the total, and each step on a timeline opening to its detail."
+props = [
+  "run: SharedString # The run.",
+  "elapsed: SharedString # Time so far.",
+  "steps: Vec<SharedString> # Each step.",
+  "times: Vec<SharedString> # When each started.",
+  "details: Vec<SharedString> # What each did.",
+  "current: u32 # The step running now.",
+  "variant: AgentRunTimelineVariant # A rail or a ledger.",
+]
+variants = ["Rail # A rail.", "Ledger # A ledger."]
+events = ["Open(u32) step # A step was opened."]
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.run).index(props.elapsed).variant(HeadingVariant::Section)
+  progress_bar().label(copy::RT_DONE).format(copy::RT_PERCENT).variant(ProgressBarVariant::Scan).size(Size::Small)
+    .value(Prop::bind(move || { let n = props.steps.with(|s| s.len()) as f64; if n <= 0.0 { 0.0 } else { (props.current.get() as f64 / n * 100.0).clamp(0.0, 100.0) } }))
+  timeline().label(copy::RT_TITLE).events(props.steps).times(props.times).details(props.details).now(copy::RT_NOW).current(props.current)
+    .variant(Prop::bind(move || match props.variant.get() { AgentRunTimelineVariant::Rail => TimelineVariant::Rail, AgentRunTimelineVariant::Ledger => TimelineVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(AgentRunTimelineEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(agent_run_timeline().run("Run 42").elapsed("1:12").steps(vec!["Plan".into(), "Search".into()]).times(vec!["09:00".into(), "09:01".into()]).details(vec!["".into(), "".into()]).current(1).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:/^Plan$/i", "shows text:said:open 0", "shows text:/Run 42/i"]
+demo = '''
+<AgentRunTimeline run={sample.run_name} elapsed="2:48" steps={sample.run_steps} times={sample.run_times} details={sample.run_details} current={3} />
+<AgentRunTimeline run={sample.run_name} elapsed="4:05" steps={sample.run_steps} times={sample.run_times} details={sample.run_details} current={5} variant="ledger" />
+'''
+
+[[component]]
+number = "2547"
+name = "ToolCallCard"
+doc = "one tool call: the tool and how long it took, a tag for running, done or failed, the arguments as a tree, and a key to run it again."
+props = [
+  "tool: SharedString # The tool called.",
+  "args: SharedString # The arguments as JSON.",
+  "state: u32 # 0 running, 1 done, 2 failed.",
+  "duration: SharedString # How long it took.",
+  "variant: ToolCallCardVariant # A tree or text.",
+]
+variants = ["Tree # A tree.", "Text # Text."]
+events = ["Rerun # Run again was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+card().title(props.tool).meta(props.duration).action(copy::TC_RERUN).variant(CardVariant::Outline).on_action(move || cx.emit(ToolCallCardEvent::Rerun))
+  badge().size(Size::Small)
+    .label(Prop::bind(move || split(copy::TC_STATES).get(props.state.get() as usize).cloned().unwrap_or_default()))
+    .variant(Prop::bind(move || match props.state.get() { 0 => BadgeVariant::Live, 1 => BadgeVariant::Ink, _ => BadgeVariant::Accent }))
+  json_viewer().label(copy::TC_ARGS).source(props.args).expand(copy::TC_EXPAND).collapse(copy::TC_COLLAPSE).copy(copy::TC_COPY).copied(copy::TC_COPIED)
+    .variant(Prop::bind(move || match props.variant.get() { ToolCallCardVariant::Tree => JsonViewerVariant::Tree, ToolCallCardVariant::Text => JsonViewerVariant::Text }))
+'''
+probe = 'scroll().h(px(1600.0)).child(tool_call_card().tool("search_web").args("{\"q\": \"fares\"}").state(1).duration("0.8 s").on_rerun(move || said.set("rerun".into())))'
+checks = ["shows text:/search_web/i", "press text:@^TC_RERUN", "shows text:said:rerun"]
+demo = '''
+<ToolCallCard tool="search_web" args={sample.tool_args} state={1} duration="0.8 s" />
+<ToolCallCard tool="read_file" args={sample.tool_args_2} state={0} duration="…" variant="text" />
+'''
+
+[[component]]
+number = "2548"
+name = "ToolResultView"
+doc = "what a tool returned: the tool and its status, the result as a tree or as text by a switch, and the facts on it: status, size and time."
+props = [
+  "tool: SharedString # The tool.",
+  "status: SharedString # Its status.",
+  "source: SharedString # The result as JSON.",
+  "facts: Vec<SharedString> # The status code, size and time.",
+  "variant: ToolResultViewVariant # Rows or cells.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let view = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.tool).index(props.status).variant(HeadingVariant::Section)
+  segmented_control().label(copy::RV_VIEW).items(split(copy::RV_VIEWS)).value(Prop::bind(move || view.get())).size(Size::Small).on_change(move |i: &u32| view.set(*i))
+  json_viewer().label(copy::RV_RESULT).source(props.source).expand(copy::RV_EXPAND).collapse(copy::RV_COLLAPSE).copy(copy::RV_COPY).copied(copy::RV_COPIED)
+    .variant(Prop::bind(move || if view.get() == 0 { JsonViewerVariant::Tree } else { JsonViewerVariant::Text }))
+  description_list().title(copy::RV_FACTS).terms(split(copy::RV_TERMS)).details(props.facts)
+    .variant(Prop::bind(move || match props.variant.get() { ToolResultViewVariant::Rows => DescriptionListVariant::Rows, ToolResultViewVariant::Cells => DescriptionListVariant::Cells }))
+'''
+probe = 'scroll().h(px(1600.0)).child(tool_result_view().tool("search_web").status("200").source("{\"hits\": 3}").facts(vec!["200".into(), "1.2 KB".into(), "640 ms".into()]))'
+checks = ["shows text:/640 ms/i", "press text:@^RV_VIEWS#1", "shows text:/search_web/i"]
+demo = '''
+<ToolResultView tool="search_web" status="200" source={sample.tool_result} facts={sample.tool_facts} />
+<ToolResultView tool="search_web" status="200" source={sample.tool_result} facts={sample.tool_facts} variant="cells" />
+'''
+
+[[component]]
+number = "2549"
+name = "PlanChecklist"
+doc = "the agent's plan: a ring for the share done, each step to tick, and a key to approve the plan."
+props = [
+  "steps: Vec<SharedString> # Each step.",
+  "done: Vec<SharedString> # The steps done.",
+  "variant: PlanChecklistVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Change(Vec<String>) done # Steps were ticked.", "Approve # The plan was approved."]
+tree = '''
+stack().variant(StackVariant::Column)
+  progress_ring().label(copy::PL_DONE).format(copy::PL_PERCENT).size(Size::Small)
+    .value(Prop::bind(move || { let n = props.steps.with(|s| s.len()) as f64; if n <= 0.0 { 0.0 } else { props.done.with(|d| d.len()) as f64 / n * 100.0 } }))
+  checkbox_group().label(copy::PL_TITLE).items(props.steps).value(props.done)
+    .variant(Prop::bind(move || match props.variant.get() { PlanChecklistVariant::List => CheckboxGroupVariant::List, PlanChecklistVariant::Card => CheckboxGroupVariant::Card }))
+    .on_change(move |v: &Vec<String>| cx.emit(PlanChecklistEvent::Change(v.clone())))
+  button().label(copy::PL_APPROVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(PlanChecklistEvent::Approve))
+'''
+probe = 'scroll().h(px(1600.0)).child(plan_checklist().steps(vec!["Find fares".into(), "Book seat".into()]).done(vec!["Find fares".into()]).on_approve(move || said.set("approve".into())))'
+checks = ["shows text:/Book seat/i", "press text:@^PL_APPROVE", "shows text:said:approve"]
+demo = '''
+<PlanChecklist steps={sample.plan_steps} done={sample.plan_done} />
+<PlanChecklist steps={sample.plan_steps} done={sample.plan_done} variant="card" />
+'''
+
+[[component]]
+number = "2550"
+name = "TaskProgressList"
+doc = "the agent's tasks in flight: how many are queued, running, done and failed, then each task with its state and how far along it is."
+props = [
+  "tasks: Vec<SharedString> # Each task.",
+  "progress: Vec<f64> # How far each is, 0 to 100.",
+  "states: Vec<u32> # Each task's state: 0 queued, 1 running, 2 done, 3 failed.",
+  "variant: TaskProgressListVariant # A scan or a fill.",
+]
+variants = ["Scan # A scan.", "Fill # A fill."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.tasks.get().into_iter().enumerate().map(move |(i, t)| { let s = props.states.with(|v| v.get(i).copied().unwrap_or(0));
+  stack().variant(StackVariant::Row)
+    .child(badge().size(Size::Small).label(split(copy::TP_STATES).get(s as usize).cloned().unwrap_or_default()).variant(match s { 1 => BadgeVariant::Live, 3 => BadgeVariant::Accent, 2 => BadgeVariant::Ink, _ => BadgeVariant::Outline }))
+    .child(progress_bar().label(t).value(props.progress.with(|p| p.get(i).copied().unwrap_or(0.0))).format(copy::TP_PERCENT).size(Size::Small)
+      .variant(match props.variant.get() { TaskProgressListVariant::Scan => ProgressBarVariant::Scan, TaskProgressListVariant::Fill => ProgressBarVariant::Fill })).into_element() }).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::TP_TITLE).items(split(copy::TP_STATES)).variant(KpiStripVariant::Strip)
+    .values(Prop::bind(move || props.states.with(|s| (0..4u32).map(|k| SharedString::from(s.iter().filter(|&&x| x == k).count().to_string())).collect::<Vec<_>>())))
+  rows
+'''
+probe = 'scroll().h(px(1600.0)).child(task_progress_list().tasks(vec!["Read inbox".into(), "Draft reply".into()]).progress(vec![100.0, 40.0]).states(vec![2, 1]))'
+checks = ["shows text:/Draft reply/i", "shows text:@^TP_STATES#1 >> nth=0"]
+demo = '''
+<TaskProgressList tasks={sample.task_names} progress={[100, 100, 64, 12, 0]} states={[2, 2, 1, 1, 0]} />
+<TaskProgressList tasks={sample.task_names} progress={[100, 30, 100, 0, 0]} states={[2, 3, 2, 0, 0]} variant="fill" />
+'''
+
+[[component]]
+number = "2551"
+name = "SubagentTree"
+doc = "the agents a run spawned as an outline: each agent under the one that started it, with its task, its state and the tokens it used."
+props = [
+  "agents: Vec<SharedString> # Each agent, in outline order.",
+  "depths: Vec<u32> # Each agent's depth: 0 for the lead.",
+  "tasks: Vec<SharedString> # Each agent's task.",
+  "states: Vec<SharedString> # Each agent's state.",
+  "tokens: Vec<SharedString> # Tokens each used.",
+  "variant: SubagentTreeVariant # A table or an outline.",
+]
+variants = ["Table # A table.", "Outline # An outline."]
+events = ["Open(u32) agent # An agent was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = move |v: Prop<Vec<SharedString>>, i: usize| v.with(|l| l.get(i).cloned().unwrap_or_default());
+'''
+tree = '''
+panel().title(copy::SA_TITLE).meta(Prop::bind(move || SharedString::from(props.agents.with(|a| a.len()).to_string()))).variant(PanelVariant::Ruled)
+  tree_table().label(copy::SA_TITLE).columns(split(copy::SA_COLUMNS)).depths(props.depths)
+    .rows(Prop::bind(move || props.agents.with(|a| a.iter().enumerate().map(|(i, n)| vec![n.clone(), at(props.tasks, i), at(props.states, i), at(props.tokens, i)]).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { SubagentTreeVariant::Table => TreeTableVariant::Table, SubagentTreeVariant::Outline => TreeTableVariant::Outline }))
+    .on_select(move |i: &u32| cx.emit(SubagentTreeEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(subagent_tree().agents(vec!["Lead".into(), "Researcher".into()]).depths(vec![0, 1]).tasks(vec!["Plan".into(), "Find fares".into()]).states(vec!["Running".into(), "Done".into()]).tokens(vec!["12K".into(), "4K".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:/^Researcher$/i", "shows text:said:open 1"]
+demo = '''
+<SubagentTree agents={sample.sub_agents} depths={[0, 1, 1, 2, 1]} tasks={sample.sub_tasks} states={sample.sub_states} tokens={sample.sub_tokens} />
+<SubagentTree agents={sample.sub_agents} depths={[0, 1, 1, 2, 1]} tasks={sample.sub_tasks} states={sample.sub_states} tokens={sample.sub_tokens} variant="outline" />
+'''
+
+[[component]]
+number = "2552"
+name = "ApprovalRequest"
+doc = "an action waiting on you: what the agent wants to do at what risk, the tool, target and cost, a key to deny and a key held down to approve."
+props = [
+  "action: SharedString # What the agent wants to do.",
+  "detail: SharedString # Why.",
+  "risk: u32 # 0 low, 1 medium, 2 high.",
+  "facts: Vec<SharedString> # The tool, the target and the cost.",
+  "variant: ApprovalRequestVariant # Rows or cells.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+events = ["Approve # It was approved.", "Deny # It was denied."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  alert().title(props.action).body(props.detail)
+    .variant(Prop::bind(move || match props.risk.get() { 0 => AlertVariant::Info, 1 => AlertVariant::Warning, _ => AlertVariant::Danger }))
+  description_list().title(copy::AR_TITLE).terms(split(copy::AR_TERMS)).details(props.facts)
+    .variant(Prop::bind(move || match props.variant.get() { ApprovalRequestVariant::Rows => DescriptionListVariant::Rows, ApprovalRequestVariant::Cells => DescriptionListVariant::Cells }))
+  stack().variant(StackVariant::Row)
+    button().label(copy::AR_DENY).variant(ButtonVariant::Outline).on_press(move || cx.emit(ApprovalRequestEvent::Deny))
+    hold_button().label(copy::AR_APPROVE).on_confirm(move || cx.emit(ApprovalRequestEvent::Approve))
+      .variant(Prop::bind(move || if props.risk.get() >= 2 { HoldButtonVariant::Emergency } else { HoldButtonVariant::Confirm }))
+'''
+probe = 'scroll().h(px(1600.0)).child(approval_request().action("Send 3 emails").detail("To the trip group").risk(1).facts(vec!["gmail.send".into(), "3 people".into(), "Free".into()]).on_deny(move || said.set("deny".into())))'
+checks = ["shows text:/Send 3 emails/i", "press text:@^AR_DENY", "shows text:said:deny"]
+demo = '''
+<ApprovalRequest action={sample.approve_action} detail={sample.approve_detail} risk={1} facts={sample.approve_facts} />
+<ApprovalRequest action={sample.approve_action_2} detail={sample.approve_detail_2} risk={2} facts={sample.approve_facts_2} variant="cells" />
+'''
+
+[[component]]
+number = "2553"
+name = "PermissionPrompt"
+doc = "a tool asking for access: which tool and what it may reach, the choice to allow once, always or deny, and a key to answer."
+props = [
+  "tool: SharedString # The tool asking.",
+  "scope: SharedString # What it may reach.",
+  "variant: PermissionPromptVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Decide(u32) choice # 0 once, 1 always, 2 deny."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let pick = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().variant(HeadingVariant::Section).text(Prop::bind(move || SharedString::from(copy::PM_TITLE.replace("{tool}", &props.tool.get()))))
+  text().text(props.scope).variant(TextVariant::Muted)
+  radio_group().label(copy::PM_CHOICE).items(split(copy::PM_CHOICES)).hints(split(copy::PM_HINTS)).value(Prop::bind(move || pick.get())).on_change(move |i: &u32| pick.set(*i))
+    .variant(Prop::bind(move || match props.variant.get() { PermissionPromptVariant::List => RadioGroupVariant::List, PermissionPromptVariant::Card => RadioGroupVariant::Card }))
+  button().label(copy::PM_ANSWER).variant(ButtonVariant::Primary).on_press(move || cx.emit(PermissionPromptEvent::Decide(pick.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(permission_prompt().tool("Calendar").scope("Read your events").on_decide(move |i: &u32| said.set(format!("decide {i}").into())))'
+checks = ["press text:@^PM_CHOICES#1", "press text:@^PM_ANSWER", "shows text:said:decide 1"]
+demo = '''
+<PermissionPrompt tool={sample.perm_tool} scope={sample.perm_scope} />
+<PermissionPrompt tool={sample.perm_tool_2} scope={sample.perm_scope_2} variant="card" />
+'''
+
+[[component]]
+number = "2554"
+name = "StepRetry"
+doc = "a failed step: the step and its error, the attempts made of the most allowed, a retry key that asks first, and a key to skip it."
+props = [
+  "step: SharedString # The step.",
+  "error: SharedString # What went wrong.",
+  "attempt: u32 # Attempts made.",
+  "max: u32 # The most attempts allowed.",
+  "variant: StepRetryVariant # Danger or plain.",
+]
+variants = ["Danger # Danger.", "Plain # Plain."]
+events = ["Retry # Retry was confirmed.", "Skip # Skip was pressed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  alert().title(props.step).body(props.error).variant(AlertVariant::Danger)
+  counter().places(2u32).value(props.attempt).variant(CounterVariant::Cells).size(Size::Small)
+    .label(Prop::bind(move || SharedString::from(copy::SR_ATTEMPTS.replace("{max}", &props.max.get().to_string()))))
+  stack().variant(StackVariant::Row)
+    inline_confirm().action(copy::SR_RETRY).prompt(copy::SR_ASK).confirm(copy::SR_YES).cancel(copy::SR_NO).done(copy::SR_DONE).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { StepRetryVariant::Danger => InlineConfirmVariant::Danger, StepRetryVariant::Plain => InlineConfirmVariant::Plain }))
+      .on_confirm(move || cx.emit(StepRetryEvent::Retry))
+    button().label(copy::SR_SKIP).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(StepRetryEvent::Skip))
+'''
+probe = 'scroll().h(px(1600.0)).child(step_retry().step("Fetch fares").error("Timed out after 30 s").attempt(2).max(3).on_skip(move || said.set("skip".into())))'
+checks = ["shows text:Timed out after 30 s", "press text:@^SR_SKIP", "shows text:said:skip"]
+demo = '''
+<StepRetry step={sample.retry_step} error={sample.retry_error} attempt={1} max={3} />
+<StepRetry step={sample.retry_step} error={sample.retry_error} attempt={3} max={3} variant="plain" />
+'''
+
+[[component]]
+number = "2555"
+name = "InterruptButton"
+doc = "stopping a running agent: a lamp lit while it runs with the seconds so far, a key held down to stop it, and the shortcut that does the same."
+props = [
+  "running: bool # The agent is running.",
+  "elapsed: f64 # Seconds it has run.",
+  "variant: InterruptButtonVariant # Confirm, erase or emergency.",
+]
+variants = ["Emergency # Emergency.", "Confirm # Confirm.", "Erase # Erase."]
+events = ["Interrupt # The agent was stopped."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  led_indicator().label(copy::IB_STATE).lit(props.running).on(copy::IB_RUNNING).off(copy::IB_IDLE).variant(LedIndicatorVariant::Signal)
+  mono_readout().label(copy::IB_ELAPSED).unit(copy::IB_SECONDS).places(5u32).variant(MonoReadoutVariant::Lcd).size(Size::Small)
+    .value(Prop::bind(move || SharedString::from(format!("{:.1}", props.elapsed.get()))))
+  hold_button().label(copy::IB_HOLD).disabled(Prop::bind(move || !props.running.get())).on_confirm(move || cx.emit(InterruptButtonEvent::Interrupt))
+    .variant(Prop::bind(move || match props.variant.get() { InterruptButtonVariant::Emergency => HoldButtonVariant::Emergency, InterruptButtonVariant::Confirm => HoldButtonVariant::Confirm, InterruptButtonVariant::Erase => HoldButtonVariant::Erase }))
+  kbd().keys(split(copy::IB_KEYS)).action(copy::IB_HOLD).variant(KbdVariant::Outline).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(interrupt_button().running(true).elapsed(12.4))'
+checks = ["shows label:/@IB_STATE @IB_RUNNING/i", "shows text:12.4"]
+demo = '''
+<InterruptButton running elapsed={12.4} />
+<InterruptButton elapsed={0} variant="confirm" />
+'''
+
+[[component]]
+number = "2556"
+name = "LiveBrowserView"
+doc = "the agent's browser live: the address it is on, the page as it streams with what the agent is doing, and keys to take over or stop."
+props = [
+  "url: SharedString # The address.",
+  "src: SharedString # The page stream.",
+  "action: SharedString # What the agent is doing.",
+  "variant: LiveBrowserViewVariant # A monitor or bare.",
+]
+variants = ["Monitor # A monitor.", "Bare # Bare."]
+events = ["TakeOver # Take over was pressed.", "Stop # Stop was pressed.", "Pause(bool) paused # The view was paused or resumed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    icon().glyph(IconGlyph::Pointer).label(Some(SharedString::from(copy::LB_DRIVING))).variant(IconVariant::Muted).size(Size::Small)
+    code().text(props.url).variant(CodeVariant::Muted)
+  video_frame().src(props.src).title(props.action).timecode(copy::LB_TIME).live(copy::LB_LIVE).paused(copy::LB_PAUSED).play(copy::LB_PLAY).pause(copy::LB_PAUSE)
+    .variant(Prop::bind(move || match props.variant.get() { LiveBrowserViewVariant::Monitor => VideoFrameVariant::Monitor, LiveBrowserViewVariant::Bare => VideoFrameVariant::Bare }))
+    .on_pause(move |p: &bool| cx.emit(LiveBrowserViewEvent::Pause(*p)))
+  stack().variant(StackVariant::Row)
+    button().label(copy::LB_TAKE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(LiveBrowserViewEvent::TakeOver))
+    button().label(copy::LB_STOP).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(LiveBrowserViewEvent::Stop))
+'''
+probe = 'scroll().h(px(1600.0)).child(live_browser_view().url("rail.example/fares").action("Filling the form").on_take_over(move || said.set("take".into())))'
+checks = ["shows text:rail.example/fares", "press text:@^LB_TAKE", "shows text:said:take"]
+demo = '''
+<LiveBrowserView url={sample.browser_url} src={sample.browser_src} action={sample.browser_action} />
+<LiveBrowserView url={sample.browser_url} src={sample.browser_src} action={sample.browser_action_2} variant="bare" />
+'''
+
+[[component]]
+number = "2557"
+name = "TerminalTrace"
+doc = "the commands an agent ran: the console with each command and its output, live while the session runs, and the last exit code and time."
+props = [
+  "lines: Vec<SharedString> # The console lines.",
+  "running: bool # The session is live.",
+  "exit: SharedString # The last exit code.",
+  "duration: SharedString # How long the last command took.",
+  "variant: TerminalTraceVariant # A panel or bare.",
+]
+variants = ["Panel # A panel.", "Bare # Bare."]
+events = ["Command(String) command # A command was typed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  terminal_view().label(copy::TT_TITLE).prompt(copy::TT_PROMPT).lines(props.lines).connected(props.running).labels(split(copy::TT_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { TerminalTraceVariant::Panel => TerminalViewVariant::Panel, TerminalTraceVariant::Bare => TerminalViewVariant::Bare }))
+    .on_command(move |c: &String| cx.emit(TerminalTraceEvent::Command(c.clone())))
+  kpi_strip().label(copy::TT_LAST).items(split(copy::TT_TERMS)).values(Prop::bind(move || vec![props.exit.get(), props.duration.get()])).variant(KpiStripVariant::Ink)
+'''
+probe = 'scroll().h(px(1600.0)).child(terminal_trace().lines(vec!["npm test".into(), "42 passed".into()]).exit("0").duration("3.1 s"))'
+checks = ["shows text:42 passed", "shows text:/3\\.1 s/i"]
+demo = '''
+<TerminalTrace lines={sample.term_lines} running exit="0" duration="3.1 s" />
+<TerminalTrace lines={sample.term_lines_2} exit="1" duration="0.4 s" variant="bare" />
+'''
+
+[[component]]
+number = "2558"
+name = "FileDiffApproval"
+doc = "a file change to approve: the file, its lines before and after split or unified with the lines added and removed, and keys to reject or approve."
+props = [
+  "file: SharedString # The file changed.",
+  "before: Vec<SharedString> # The lines before.",
+  "after: Vec<SharedString> # The lines after.",
+  "variant: FileDiffApprovalVariant # Split or unified.",
+]
+variants = ["Split # Split.", "Unified # Unified."]
+events = ["Approve # The change was approved.", "Reject # The change was rejected."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.file).index(copy::FD_PENDING).variant(HeadingVariant::Section)
+  diff_viewer().label(copy::FD_TITLE).titles(split(copy::FD_SIDES)).before(props.before).after(props.after).counts(split(copy::FD_COUNTS)).modes(split(copy::FD_MODES))
+    .variant(Prop::bind(move || match props.variant.get() { FileDiffApprovalVariant::Split => DiffViewerVariant::Split, FileDiffApprovalVariant::Unified => DiffViewerVariant::Unified }))
+  stack().variant(StackVariant::Row)
+    button().label(copy::FD_REJECT).variant(ButtonVariant::Outline).on_press(move || cx.emit(FileDiffApprovalEvent::Reject))
+    button().label(copy::FD_APPROVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(FileDiffApprovalEvent::Approve))
+'''
+probe = 'scroll().h(px(1600.0)).child(file_diff_approval().file("fares.py").before(vec!["rate = 1.0".into()]).after(vec!["rate = 1.04".into()]).on_approve(move || said.set("approve".into())))'
+checks = ["shows text:/fares\\.py/i", "press text:@^FD_APPROVE", "shows text:said:approve"]
+demo = '''
+<FileDiffApproval file="fares.py" before={sample.diff_before} after={sample.diff_after} />
+<FileDiffApproval file="fares.py" before={sample.diff_before} after={sample.diff_after} variant="unified" />
+'''
+
+[[component]]
+number = "2559"
+name = "ScratchpadView"
+doc = "the agent's scratchpad: its working notes in Markdown to read or edit, with when they last changed."
+props = [
+  "value: SharedString # The notes in Markdown.",
+  "updated: SharedString # When they last changed.",
+  "variant: ScratchpadViewVariant # Split or tabs.",
+]
+variants = ["Split # Split.", "Tabs # Tabs."]
+events = ["Change(String) notes # The notes were edited."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  markdown_editor().label(copy::SC_TITLE).value(props.value).labels(split(copy::SC_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ScratchpadViewVariant::Split => MarkdownEditorVariant::Split, ScratchpadViewVariant::Tabs => MarkdownEditorVariant::Tabs }))
+    .on_change(move |v: &String| cx.emit(ScratchpadViewEvent::Change(v.clone())))
+  caption().index(copy::SC_UPDATED).text(props.updated).variant(CaptionVariant::Note)
+'''
+probe = 'scroll().h(px(1600.0)).child(scratchpad_view().value("- fares up 4%").updated("2 min ago"))'
+checks = ["shows text:2 min ago"]
+demo = '''
+<ScratchpadView value={sample.scratch_notes} updated={sample.scratch_updated} />
+<ScratchpadView value={sample.scratch_notes} updated={sample.scratch_updated} variant="tabs" />
+'''
+
+[[component]]
+number = "2560"
+name = "AgentStatusPill"
+doc = "an agent's state at a glance: a dot for idle, running, waiting or failed, and a key that shows what it is doing."
+props = [
+  "state: u32 # 0 idle, 1 running, 2 waiting, 3 failed.",
+  "task: SharedString # What it is doing.",
+  "variant: AgentStatusPillVariant # Ink or outline.",
+]
+variants = ["Ink # Ink.", "Outline # Outline."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let word = move || split(copy::AS_STATES).get(props.state.get() as usize).cloned().unwrap_or_default();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  status_dot().label(Prop::bind(word)).size(Size::Small)
+    .variant(Prop::bind(move || match props.state.get() { 1 => StatusDotVariant::Online, 2 => StatusDotVariant::Busy, 3 => StatusDotVariant::Offline, _ => StatusDotVariant::Idle }))
+  tooltip().label(Prop::bind(word)).text(props.task).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { AgentStatusPillVariant::Ink => TooltipVariant::Ink, AgentStatusPillVariant::Outline => TooltipVariant::Outline }))
+'''
+probe = 'scroll().h(px(1600.0)).child(agent_status_pill().state(1).task("Booking seats"))'
+checks = ["shows text:@^AS_STATES#1"]
+demo = '''
+<AgentStatusPill state={1} task={sample.pill_task} />
+<AgentStatusPill state={2} task={sample.pill_task_2} variant="outline" />
+'''
+
+[[component]]
+number = "2561"
+name = "RunSummaryCard"
+doc = "a finished run: its title and outcome, the steps, tool calls, tokens, cost and time, a summary, and a key to open the full log."
+props = [
+  "title: SharedString # The run.",
+  "outcome: SharedString # How it ended.",
+  "figures: Vec<SharedString> # Steps, tool calls, tokens, cost and time.",
+  "summary: SharedString # What it did.",
+  "variant: RunSummaryCardVariant # A strip or ink.",
+]
+variants = ["Strip # A strip.", "Ink # Ink."]
+events = ["Open # The log was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.title).index(props.outcome).variant(HeadingVariant::Section)
+  kpi_strip().label(copy::RS_FIGURES).items(split(copy::RS_TERMS)).values(props.figures)
+    .variant(Prop::bind(move || match props.variant.get() { RunSummaryCardVariant::Strip => KpiStripVariant::Strip, RunSummaryCardVariant::Ink => KpiStripVariant::Ink }))
+  text().text(props.summary).variant(TextVariant::Body)
+  button().label(copy::RS_OPEN).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(RunSummaryCardEvent::Open))
+'''
+probe = 'scroll().h(px(1600.0)).child(run_summary_card().title("Run 42").outcome("Done").figures(vec!["9".into(), "14".into(), "48K".into(), "$0.31".into(), "4:05".into()]).summary("Booked two seats.").on_open(move || said.set("open".into())))'
+checks = ["shows text:$0.31", "press text:@^RS_OPEN", "shows text:said:open"]
+demo = '''
+<RunSummaryCard title={sample.run_name} outcome={sample.run_outcome} figures={sample.run_figures} summary={sample.run_summary} />
+<RunSummaryCard title={sample.run_name} outcome={sample.run_outcome} figures={sample.run_figures} summary={sample.run_summary} variant="ink" />
+'''
+
+[[component]]
+number = "2562"
+name = "ErrorRecovery"
+doc = "an error the agent cannot get past: what went wrong and its code, the ways to go on, and a key to go on that way."
+props = [
+  "error: SharedString # What went wrong.",
+  "code: SharedString # The error code.",
+  "variant: ErrorRecoveryVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Recover(u32) choice # A way on was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let pick = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  callout().title(copy::ER_TITLE).body(props.error).variant(CalloutVariant::Warning)
+  code().text(props.code).variant(CodeVariant::Ink)
+  radio_group().label(copy::ER_CHOICE).items(split(copy::ER_CHOICES)).value(Prop::bind(move || pick.get())).on_change(move |i: &u32| pick.set(*i))
+    .variant(Prop::bind(move || match props.variant.get() { ErrorRecoveryVariant::List => RadioGroupVariant::List, ErrorRecoveryVariant::Card => RadioGroupVariant::Card }))
+  button().label(copy::ER_GO).variant(ButtonVariant::Primary).on_press(move || cx.emit(ErrorRecoveryEvent::Recover(pick.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(error_recovery().error("The site blocked the agent").code("HTTP 403").on_recover(move |i: &u32| said.set(format!("go {i}").into())))'
+checks = ["shows text:HTTP 403", "press text:@^ER_CHOICES#2", "press text:@^ER_GO", "shows text:said:go 2"]
+demo = '''
+<ErrorRecovery error={sample.recover_error} code="HTTP 403" />
+<ErrorRecovery error={sample.recover_error_2} code="E_RATE_LIMIT" variant="card" />
+'''
+
+[[component]]
+number = "2563"
+name = "BackgroundJobs"
+doc = "jobs the agent runs in the background: how many are running, then each job with its state, progress and time left, to retry or cancel."
+props = [
+  "jobs: Vec<SharedString> # Each job.",
+  "progress: Vec<f64> # How far each is, 0 to 1.",
+  "states: Vec<u32> # 0 queued, 1 running, 2 done, 3 failed.",
+  "etas: Vec<f64> # Seconds left for each.",
+  "variant: BackgroundJobsVariant # A stack or a summary.",
+]
+variants = ["Stack # A stack.", "Summary # A summary."]
+events = ["Retry(u32) job # A job was retried.", "Cancel(u32) job # A job was cancelled."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::BJ_TITLE).variant(HeadingVariant::Section)
+    .index(Prop::bind(move || SharedString::from(copy::BJ_RUNNING.replace("{n}", &props.states.with(|s| s.iter().filter(|&&x| x == 1).count()).to_string()))))
+  upload_progress().label(copy::BJ_TITLE).files(props.jobs).progress(props.progress).states(props.states).etas(props.etas).labels(split(copy::BJ_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { BackgroundJobsVariant::Stack => UploadProgressVariant::Stack, BackgroundJobsVariant::Summary => UploadProgressVariant::Summary }))
+    .on_retry(move |i: &u32| cx.emit(BackgroundJobsEvent::Retry(*i)))
+    .on_cancel(move |i: &u32| cx.emit(BackgroundJobsEvent::Cancel(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(background_jobs().jobs(vec!["Index docs".into()]).progress(vec![0.4]).states(vec![1]).etas(vec![90.0]))'
+checks = ["shows text:/Index docs/i"]
+demo = '''
+<BackgroundJobs jobs={sample.job_names} progress={[1, 0.62, 0.18, 0, 0.4]} states={[2, 1, 1, 0, 3]} etas={[0, 140, 600, 0, 0]} />
+<BackgroundJobs jobs={sample.job_names} progress={[1, 0.62, 0.18, 0, 0.4]} states={[2, 1, 1, 0, 3]} etas={[0, 140, 600, 0, 0]} variant="summary" />
+'''
+
+[[component]]
+number = "2564"
+name = "HandoffToHuman"
+doc = "handing a conversation to a person: why the agent is handing off, who is on hand and their status, your place in the queue, and keys to hand off or stay."
+props = [
+  "reason: SharedString # Why it hands off.",
+  "people: Vec<SharedString> # Who is on hand.",
+  "statuses: Vec<u32> # Each person's status: 0 online, 1 away, 2 busy, 3 offline.",
+  "queue: u32 # Your place in the queue.",
+  "variant: HandoffToHumanVariant # A stack or a roster.",
+]
+variants = ["Stack # A stack.", "Roster # A roster."]
+events = ["Handoff # Hand off was pressed.", "Stay # Stay was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  callout().title(copy::HH_TITLE).body(props.reason).variant(CalloutVariant::Note)
+  presence_avatars().label(copy::HH_TEAM).names(props.people).statuses(props.statuses).labels(split(copy::HH_WORDS)).max(4u32)
+    .variant(Prop::bind(move || match props.variant.get() { HandoffToHumanVariant::Stack => PresenceAvatarsVariant::Stack, HandoffToHumanVariant::Roster => PresenceAvatarsVariant::Roster }))
+  counter().label(copy::HH_QUEUE).value(props.queue).places(2u32).variant(CounterVariant::Ink).size(Size::Small)
+  stack().variant(StackVariant::Row)
+    button().label(copy::HH_HANDOFF).variant(ButtonVariant::Primary).on_press(move || cx.emit(HandoffToHumanEvent::Handoff))
+    button().label(copy::HH_STAY).variant(ButtonVariant::Link).on_press(move || cx.emit(HandoffToHumanEvent::Stay))
+'''
+probe = 'scroll().h(px(1600.0)).child(handoff_to_human().reason("Refunds need a person").people(vec!["Maya".into()]).statuses(vec![0]).queue(3).on_handoff(move || said.set("handoff".into())))'
+checks = ["shows text:Refunds need a person", "press text:@^HH_HANDOFF", "shows text:said:handoff"]
+demo = '''
+<HandoffToHuman reason={sample.handoff_reason} people={sample.handoff_people} statuses={[0, 1, 2, 0]} queue={3} />
+<HandoffToHuman reason={sample.handoff_reason} people={sample.handoff_people} statuses={[0, 1, 2, 0]} queue={1} variant="roster" />
+'''

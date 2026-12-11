@@ -1,4 +1,4 @@
-//! 1007 TimetableGrid: a week's timetable: the class picked from a menu, periods down and weekdays across with the subject and room in each cell, and the period chosen read out day by day. (compose 1dfc4926)
+//! 1007 TimetableGrid: a week's timetable: the class picked from a menu, periods down and weekdays across with the subject and room in each cell, and the period chosen read out day by day. (compose a58f14b3)
 
 use ely_base::{DataTableVariant, DescriptionListVariant, SelectItem, Size, StackVariant, data_table, description_list, select, stack};
 use nsh_core::prelude::*;

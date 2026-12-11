@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(rubric_grader().student("Omar Said").criteria(vec!["Thesis".into()]).levels(vec!["Weak".into(), "Strong".into()]).on_save(move |e: &RubricGraderEvent| { if let RubricGraderEvent::Save(l, _) = e { said.set(format!("save {l:?}").into()) } })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(rubric_grader().student("Omar Said").criteria(vec!["Thesis".into()]).levels(vec!["Weak".into(), "Strong".into()]).on_save(move |e: &RubricGraderEvent| { let RubricGraderEvent::Save(l, _) = e; said.set(format!("save {l:?}").into()) })))
 }
 
 #[test]

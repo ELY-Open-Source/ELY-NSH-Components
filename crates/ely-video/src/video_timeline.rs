@@ -1,4 +1,4 @@
-//! 1387 VideoTimeline: the edit's timeline: the playhead timecode and zoom keys, a rail to move the playhead, and the clips as blocks on their tracks. (compose 6fc3ff56)
+//! 1387 VideoTimeline: the edit's timeline: the playhead timecode and zoom keys, a rail to move the playhead, and the clips as blocks on their tracks. (compose 32bef21a)
 
 use ely_base::{MonoReadoutVariant, ScrubberVariant, Size, SongArrangerVariant, StackVariant, mono_readout, scrubber, segmented_control, song_arranger, stack};
 use nsh_core::prelude::*;

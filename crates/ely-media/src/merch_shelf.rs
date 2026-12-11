@@ -1,4 +1,4 @@
-//! 2044 MerchShelf: the creator's shop: the goods in a carousel with names and prices, the one shown with its sizes, and a key to add it to the bag. (compose 0cd58c86)
+//! 2044 MerchShelf: the creator's shop: the goods in a carousel with names and prices, the one shown with its sizes, and a key to add it to the bag. (compose d8e4d21b)
 
 use ely_base::{ButtonVariant, CarouselVariant, SegmentedControlVariant, Size, StackVariant, button, carousel, segmented_control, stack};
 use nsh_core::prelude::*;

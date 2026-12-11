@@ -1,4 +1,4 @@
-//! 2022 CreatorAnalytics: a channel's numbers: views, watch time, subscribers and revenue as readings with their change and trace, over a span chosen at the top. (compose 0cd58c86)
+//! 2022 CreatorAnalytics: a channel's numbers: views, watch time, subscribers and revenue as readings with their change and trace, over a span chosen at the top. (compose d8e4d21b)
 
 use ely_base::{SegmentedControlVariant, Size, StackVariant, StatCardVariant, segmented_control, stack, stat_card};
 use nsh_core::prelude::*;

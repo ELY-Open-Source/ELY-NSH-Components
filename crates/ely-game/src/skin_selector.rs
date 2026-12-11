@@ -1,4 +1,4 @@
-//! 2121 SkinSelector: skins for a hero: each one's picture to swipe through, its name and rarity, owned or its price, and a key to wear or buy it. (compose deedd77b)
+//! 2121 SkinSelector: skins for a hero: each one's picture to swipe through, its name and rarity, owned or its price, and a key to wear or buy it. (compose f262715d)
 
 use ely_base::{ButtonVariant, CarouselVariant, StackVariant, button, carousel, label, stack};
 use nsh_core::prelude::*;

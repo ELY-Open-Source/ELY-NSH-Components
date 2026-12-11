@@ -1,4 +1,4 @@
-//! 1995 PodcastCard: a show on a card: its square art, the host, a description folded to three lines, its category and episode count, and a follow key. (compose 0cd58c86)
+//! 1995 PodcastCard: a show on a card: its square art, the host, a description folded to three lines, its category and episode count, and a follow key. (compose d8e4d21b)
 
 use ely_base::{ButtonVariant, CaptionVariant, CardVariant, ImageVariant, Size, StackVariant, TagVariant, button, caption, card, image, stack, tag, truncate};
 use nsh_core::prelude::*;

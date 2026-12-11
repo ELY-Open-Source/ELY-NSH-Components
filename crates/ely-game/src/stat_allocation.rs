@@ -1,4 +1,4 @@
-//! 2118 StatAllocation: spending points on attributes: the points left, each attribute with keys to add or take back a point, and keys to confirm or start over. (compose deedd77b)
+//! 2118 StatAllocation: spending points on attributes: the points left, each attribute with keys to add or take back a point, and keys to confirm or start over. (compose f262715d)
 
 use ely_base::{ButtonVariant, CounterVariant, HeadingVariant, IconButtonVariant, IconGlyph, Size, StackVariant, button, counter, heading, icon_button, label, stack};
 use nsh_core::prelude::*;

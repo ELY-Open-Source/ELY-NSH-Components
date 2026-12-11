@@ -1,4 +1,4 @@
-//! 2164 ParentalSpendLimit: a guardian's spending limit: the monthly cap, what has been spent this month against it, whether each purchase needs approval, and a PIN to save the change. (compose deedd77b)
+//! 2164 ParentalSpendLimit: a guardian's spending limit: the monthly cap, what has been spent this month against it, whether each purchase needs approval, and a PIN to save the change. (compose f262715d)
 
 use ely_base::{ButtonVariant, NumberFieldVariant, NumberRange, OtpInputVariant, button, checkbox, form, number_field, otp_input, progress_bar};
 use nsh_core::prelude::*;

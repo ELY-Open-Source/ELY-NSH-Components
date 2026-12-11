@@ -1,4 +1,4 @@
-//! 2064 EmbedBuilder: making embed code for a story or clip: the width, whether it autoplays and starts muted, the code it makes, and a copy key. (compose 0cd58c86)
+//! 2064 EmbedBuilder: making embed code for a story or clip: the width, whether it autoplays and starts muted, the code it makes, and a copy key. (compose d8e4d21b)
 
 use ely_base::{ChipSelectVariant, CodeBlockVariant, SegmentedControlVariant, Size, StackVariant, chip_select, code_block, segmented_control, stack};
 use nsh_core::prelude::*;

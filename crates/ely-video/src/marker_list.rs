@@ -1,4 +1,4 @@
-//! 1398 MarkerList: the edit's markers as a table of timecode, name and note, with the color for a new marker. (compose 6fc3ff56)
+//! 1398 MarkerList: the edit's markers as a table of timecode, name and note, with the color for a new marker. (compose 32bef21a)
 
 use ely_base::{DataTableVariant, Size, StackVariant, color_swatch_picker, data_table, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0984 AutoGradeResult: what the auto-marker found: the share of tests passed, each test with what it expected and got, the marker's log, and a key to run it again. (compose 1dfc4926)
+//! 0984 AutoGradeResult: what the auto-marker found: the share of tests passed, each test with what it expected and got, the marker's log, and a key to run it again. (compose a58f14b3)
 
 use ely_base::{ButtonVariant, DataTableVariant, LogViewerVariant, ProgressRingVariant, Size, StackVariant, button, data_table, log_viewer, progress_ring, stack};
 use nsh_core::prelude::*;

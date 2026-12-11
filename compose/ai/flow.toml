@@ -1,0 +1,593 @@
+# AI/Agent 工作台 · 工作流编排 2603–2621
+
+[[component]]
+number = "2603"
+name = "WorkflowCanvas"
+doc = "the workflow board: a key to run it, the nodes patched into a chain to wire and rearrange, and a status line with the node count and the last run."
+props = [
+  "kinds: Vec<SharedString> # The node kinds on the board.",
+  "status: Vec<SharedString> # The node count, the last run and its result.",
+  "running: bool # A run is in progress.",
+  "variant: WorkflowCanvasVariant # A board or a blueprint.",
+]
+variants = ["Board # A board.", "Blueprint # A blueprint."]
+events = ["Run # Run was pressed.", "Connect(u32, u32) from, to # Two nodes were wired."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  loading_button().label(copy::WC_RUN).loading(props.running).variant(LoadingButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(WorkflowCanvasEvent::Run))
+  node_editor().label(copy::WC_BOARD).nodes(props.kinds).ports(split(copy::WC_PORTS)).labels(split(copy::WC_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { WorkflowCanvasVariant::Board => NodeEditorVariant::Board, WorkflowCanvasVariant::Blueprint => NodeEditorVariant::Blueprint }))
+    .on_connect(move |e: &NodeEditorEvent| if let NodeEditorEvent::Connect(a, _, b, _) = e { cx.emit(WorkflowCanvasEvent::Connect(*a, *b)) })
+  status_bar().label(copy::WC_STATUS).items(split(copy::WC_TERMS)).values(props.status).variant(StatusBarVariant::Ink)
+'''
+probe = 'scroll().h(px(1600.0)).child(workflow_canvas().kinds(vec!["Trigger".into(), "LLM".into()]).status(vec!["2".into(), "09:40".into(), "OK".into()]).on_run(move || said.set("run".into())))'
+checks = ["press text:@^WC_RUN", "shows text:said:run"]
+demo = '''
+<WorkflowCanvas kinds={sample.flow_kinds} status={sample.flow_status} />
+<WorkflowCanvas kinds={sample.flow_kinds} status={sample.flow_status} running variant="blueprint" />
+'''
+
+[[component]]
+number = "2604"
+name = "NodePalette"
+doc = "the nodes to add: a search, and the node kinds grouped by category, each added to the board when picked."
+props = [
+  "groups: Vec<SharedString> # The categories.",
+  "nodes: Vec<SharedString> # The node kinds.",
+  "members: Vec<u32> # Each node's category.",
+  "variant: NodePaletteVariant # A panel or ink.",
+]
+variants = ["Panel # A panel.", "Ink # Ink."]
+events = ["Add(u32) node # A node was added.", "Search(String) query # A search was run."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::NP_SEARCH).placeholder(copy::NP_HINT).clear(copy::NP_CLEAR).size(Size::Small).on_submit(move |q: &String| cx.emit(NodePaletteEvent::Search(q.clone())))
+  side_bar().label(copy::NP_TITLE).sections(props.groups).items(props.nodes).members(props.members).current(u32::MAX).toggle(split(copy::NP_TOGGLE)).footer(copy::NP_FOOTER)
+    .variant(Prop::bind(move || match props.variant.get() { NodePaletteVariant::Panel => SideBarVariant::Panel, NodePaletteVariant::Ink => SideBarVariant::Ink }))
+    .on_navigate(move |i: &u32| cx.emit(NodePaletteEvent::Add(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(node_palette().groups(vec!["AI".into(), "Logic".into()]).nodes(vec!["LLM".into(), "If".into()]).members(vec![0, 1]).on_add(move |i: &u32| said.set(format!("add {i}").into())))'
+checks = ["press text:/^If$/i", "shows text:said:add 1"]
+demo = '''
+<NodePalette groups={sample.palette_groups} nodes={sample.palette_nodes} members={[0, 0, 1, 1, 1, 2, 2, 3]} />
+<NodePalette groups={sample.palette_groups} nodes={sample.palette_nodes} members={[0, 0, 1, 1, 1, 2, 2, 3]} variant="ink" />
+'''
+
+[[component]]
+number = "2605"
+name = "LlmNode"
+doc = "an LLM step on the board: its name and model, the prompt it sends, its tokens in and out and its time on the last run, and a key to edit it."
+props = [
+  "name: SharedString # The step's name.",
+  "model: SharedString # The model it calls.",
+  "prompt: SharedString # The prompt it sends.",
+  "figures: Vec<SharedString> # Tokens in, tokens out and time.",
+  "variant: LlmNodeVariant # Ruled, ink or inset.",
+]
+variants = ["Ruled # Ruled.", "Ink # Ink.", "Inset # Inset."]
+events = ["Edit # Edit was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(props.name).meta(props.model)
+  .variant(Prop::bind(move || match props.variant.get() { LlmNodeVariant::Ruled => PanelVariant::Ruled, LlmNodeVariant::Ink => PanelVariant::Ink, LlmNodeVariant::Inset => PanelVariant::Inset }))
+  code().text(props.prompt).variant(CodeVariant::Muted)
+  kpi_strip().label(copy::LN_LAST).items(split(copy::LN_TERMS)).values(props.figures).variant(KpiStripVariant::Strip)
+  button().label(copy::LN_EDIT).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(LlmNodeEvent::Edit))
+'''
+probe = 'scroll().h(px(1600.0)).child(llm_node().name("Summarize").model("Atlas").prompt("Sum up {{text}}").figures(vec!["1.2K".into(), "180".into(), "1.4 s".into()]).on_edit(move || said.set("edit".into())))'
+checks = ["shows text:Sum up {{text}}", "press text:@^LN_EDIT", "shows text:said:edit"]
+demo = '''
+<LlmNode name={sample.node_llm} model={sample.card_model} prompt={sample.node_prompt} figures={sample.node_figures} />
+<LlmNode name={sample.node_llm} model={sample.card_model} prompt={sample.node_prompt} figures={sample.node_figures} variant="ink" />
+'''
+
+[[component]]
+number = "2606"
+name = "ToolNode"
+doc = "a tool step on the board: the tool, a dot for its last result, each parameter with the value fed to it, and a key to test it."
+props = [
+  "tool: SharedString # The tool.",
+  "params: Vec<SharedString> # Each parameter.",
+  "values: Vec<SharedString> # The value fed to each.",
+  "state: u32 # The last result: 0 none, 1 ok, 2 failed.",
+  "variant: ToolNodeVariant # Rows or cells.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+events = ["Test # Test was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(props.tool).meta(copy::TN_KIND).variant(PanelVariant::Ruled)
+  status_dot().size(Size::Small)
+    .label(Prop::bind(move || split(copy::TN_STATES).get(props.state.get() as usize).cloned().unwrap_or_default()))
+    .variant(Prop::bind(move || match props.state.get() { 1 => StatusDotVariant::Online, 2 => StatusDotVariant::Offline, _ => StatusDotVariant::Idle }))
+  description_list().title(copy::TN_PARAMS).terms(props.params).details(props.values)
+    .variant(Prop::bind(move || match props.variant.get() { ToolNodeVariant::Rows => DescriptionListVariant::Rows, ToolNodeVariant::Cells => DescriptionListVariant::Cells }))
+  button().label(copy::TN_TEST).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ToolNodeEvent::Test))
+'''
+probe = 'scroll().h(px(1600.0)).child(tool_node().tool("send_email").params(vec!["to".into()]).values(vec!["{{lead.email}}".into()]).state(1).on_test(move || said.set("test".into())))'
+checks = ["shows text:{{lead.email}}", "press text:@^TN_TEST", "shows text:said:test"]
+demo = '''
+<ToolNode tool="send_email" params={sample.tool_params} values={sample.tool_values} state={1} />
+<ToolNode tool="send_email" params={sample.tool_params} values={sample.tool_values} state={2} variant="cells" />
+'''
+
+[[component]]
+number = "2607"
+name = "ConditionNode"
+doc = "a branch on the board: rules on the data joined by all or any, and lamps for which way the last run went."
+props = [
+  "fields: Vec<SharedString> # The fields a rule can test.",
+  "result: u32 # The last run: 0 none, 1 true, 2 false.",
+  "variant: ConditionNodeVariant # Accent, signal or ink lamps.",
+]
+variants = ["Accent # Accent.", "Signal # Signal.", "Ink # Ink."]
+events = ["Change(String) rule # The rule changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let lamp = move || match props.variant.get() { ConditionNodeVariant::Accent => LedIndicatorVariant::Accent, ConditionNodeVariant::Signal => LedIndicatorVariant::Signal, ConditionNodeVariant::Ink => LedIndicatorVariant::Ink };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  query_builder().title(copy::CO_TITLE).fields(props.fields).operators(split(copy::CO_OPERATORS)).placeholder(copy::CO_HINT).combinators(split(copy::CO_JOINS)).add(copy::CO_ADD).remove(copy::CO_REMOVE).preview(copy::CO_PREVIEW)
+    .on_change(move |v: &String| cx.emit(ConditionNodeEvent::Change(v.clone())))
+  stack().variant(StackVariant::Row)
+    led_indicator().label(copy::CO_TRUE).lit(Prop::bind(move || props.result.get() == 1)).on(copy::CO_TAKEN).off(copy::CO_IDLE).variant(Prop::bind(lamp))
+    led_indicator().label(copy::CO_FALSE).lit(Prop::bind(move || props.result.get() == 2)).on(copy::CO_TAKEN).off(copy::CO_IDLE).variant(Prop::bind(lamp))
+'''
+probe = 'scroll().h(px(1600.0)).child(condition_node().fields(vec!["score".into()]).result(1))'
+checks = ["shows label:/@CO_TRUE @CO_TAKEN/i"]
+demo = '''
+<ConditionNode fields={sample.cond_fields} result={1} />
+<ConditionNode fields={sample.cond_fields} result={2} variant="signal" />
+'''
+
+[[component]]
+number = "2608"
+name = "LoopNode"
+doc = "a loop on the board: the list it walks, the most passes allowed, the pass it is on and how far through the list it is."
+props = [
+  "lists: Vec<SharedString> # The lists it can walk.",
+  "list: u32 # The list it walks.",
+  "max: f64 # The most passes.",
+  "pass: u32 # The pass it is on.",
+  "total: u32 # Items in the list.",
+  "variant: LoopNodeVariant # Spin or stepper.",
+]
+variants = ["Stepper # A stepper.", "Spin # A spin box."]
+events = ["List(u32) list # A list was picked.", "Max(f64) max # The most passes changed."]
+tree = '''
+panel().title(copy::LO_TITLE).variant(PanelVariant::Inset)
+  .meta(Prop::bind(move || SharedString::from(copy::LO_PASS.replace("{n}", &props.pass.get().to_string()).replace("{total}", &props.total.get().to_string()))))
+  dropdown_menu().label(copy::LO_LIST).items(props.lists).value(props.list).checked(copy::LO_CHECKED).size(Size::Small)
+    .trigger(Prop::bind(move || props.lists.with(|l| l.get(props.list.get() as usize).cloned().unwrap_or_default())))
+    .on_change(move |i: &u32| cx.emit(LoopNodeEvent::List(*i)))
+  number_field().label(copy::LO_MAX).hint(copy::LO_MAX_HINT).value(props.max).range(NumberRange::new(1.0, 1000.0, 1.0)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { LoopNodeVariant::Stepper => NumberFieldVariant::Stepper, LoopNodeVariant::Spin => NumberFieldVariant::Spin }))
+    .on_change(move |v: &f64| cx.emit(LoopNodeEvent::Max(*v)))
+  progress_bar().label(copy::LO_DONE).format(copy::LO_PERCENT).variant(ProgressBarVariant::Cells).size(Size::Small)
+    .value(Prop::bind(move || { let t = props.total.get() as f64; if t <= 0.0 { 0.0 } else { (props.pass.get() as f64 / t * 100.0).clamp(0.0, 100.0) } }))
+'''
+probe = 'scroll().h(px(1600.0)).child(loop_node().lists(vec!["leads".into()]).max(50.0).pass(3).total(12))'
+checks = ["shows text:/3/", "shows label:/@LO_DONE/i"]
+demo = '''
+<LoopNode lists={sample.loop_lists} list={0} max={100} pass={37} total={120} />
+<LoopNode lists={sample.loop_lists} list={1} max={10} pass={2} total={8} variant="spin" />
+'''
+
+[[component]]
+number = "2609"
+name = "HumanInLoopNode"
+doc = "a step that waits for a person: what they are asked, who is asked, the time left to answer, and keys to approve or send back."
+props = [
+  "message: SharedString # What the person is asked.",
+  "people: Vec<SharedString> # Who can be asked.",
+  "assignee: u32 # Who is asked.",
+  "deadline: f64 # When the answer is due, in milliseconds since 1970.",
+  "variant: HumanInLoopNodeVariant # Segments or inline.",
+]
+variants = ["Segments # Segments.", "Inline # Inline."]
+events = ["Assign(u32) person # Someone was asked.", "Approve # Approve was pressed.", "Return # Send back was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::HL_TITLE).variant(PanelVariant::Ruled)
+  text().text(props.message).variant(TextVariant::Card)
+  dropdown_menu().label(copy::HL_WHO).items(props.people).value(props.assignee).checked(copy::HL_CHECKED).size(Size::Small)
+    .trigger(Prop::bind(move || props.people.with(|p| p.get(props.assignee.get() as usize).cloned().unwrap_or_default())))
+    .on_change(move |i: &u32| cx.emit(HumanInLoopNodeEvent::Assign(*i)))
+  countdown().label(copy::HL_LEFT).target(props.deadline).units(split(copy::HL_UNITS)).done(copy::HL_LATE).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { HumanInLoopNodeVariant::Segments => CountdownVariant::Segments, HumanInLoopNodeVariant::Inline => CountdownVariant::Inline }))
+  stack().variant(StackVariant::Row)
+    button().label(copy::HL_RETURN).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(HumanInLoopNodeEvent::Return))
+    button().label(copy::HL_APPROVE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(HumanInLoopNodeEvent::Approve))
+'''
+probe = 'scroll().h(px(1600.0)).child(human_in_loop_node().message("Approve the refund?").people(vec!["Maya".into()]).deadline(0.0).on_approve(move || said.set("approve".into())))'
+checks = ["shows text:Approve the refund?", "press text:@^HL_APPROVE", "shows text:said:approve"]
+demo = '''
+<HumanInLoopNode message={sample.hil_message} people={sample.handoff_people} assignee={0} deadline={Date.now() + 5400000} />
+<HumanInLoopNode message={sample.hil_message} people={sample.handoff_people} assignee={1} deadline={Date.now() + 600000} variant="inline" />
+'''
+
+[[component]]
+number = "2610"
+name = "TriggerNode"
+doc = "what starts a workflow: the trigger kind, a switch to listen for it, and when it next fires."
+props = [
+  "kind: u32 # Manual, schedule, webhook or event.",
+  "live: bool # Listening for the trigger.",
+  "next: SharedString # When it next fires.",
+  "variant: TriggerNodeVariant # A fill or a dot.",
+]
+variants = ["Fill # A fill.", "Dot # A dot."]
+events = ["Kind(u32) kind # A kind was picked.", "Live(bool) live # Listening was turned on or off."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::TG_TITLE).variant(PanelVariant::Ink)
+  segmented_control().label(copy::TG_KIND).items(split(copy::TG_KINDS)).value(props.kind).size(Size::Small).on_change(move |i: &u32| cx.emit(TriggerNodeEvent::Kind(*i)))
+  switch().label(copy::TG_LISTEN).hint(copy::TG_LISTEN_HINT).on(copy::TG_ON).off(copy::TG_OFF).checked(props.live)
+    .variant(Prop::bind(move || match props.variant.get() { TriggerNodeVariant::Fill => SwitchVariant::Fill, TriggerNodeVariant::Dot => SwitchVariant::Dot }))
+    .on_change(move |on: &bool| cx.emit(TriggerNodeEvent::Live(*on)))
+  caption().index(copy::TG_NEXT).text(props.next).variant(CaptionVariant::Note)
+'''
+probe = 'scroll().h(px(1600.0)).child(trigger_node().kind(1).live(true).next("Mon 09:00").on_kind(move |i: &u32| said.set(format!("kind {i}").into())))'
+checks = ["shows text:/^Mon 09:00$/i", "press text:@^TG_KINDS#2", "shows text:said:kind 2"]
+demo = '''
+<TriggerNode kind={1} live next={sample.trigger_next} />
+<TriggerNode kind={2} next={sample.trigger_next_2} variant="dot" />
+'''
+
+[[component]]
+number = "2611"
+name = "VariableInspector"
+doc = "the variables of a run: a search, and the variables grouped as inputs, step outputs and globals, each with its value to edit."
+props = [
+  "sections: Vec<SharedString> # The groups.",
+  "counts: Vec<u32> # How many variables each group holds.",
+  "fields: Vec<SharedString> # The variables.",
+  "values: Vec<SharedString> # Each variable's value.",
+  "variant: VariableInspectorVariant # A panel or flush.",
+]
+variants = ["Panel # A panel.", "Flush # Flush."]
+events = ["Change(u32, SharedString) variable, value # A value was edited.", "Search(String) query # A search was run."]
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::VI_SEARCH).placeholder(copy::VI_HINT).clear(copy::VI_CLEAR).size(Size::Small).on_submit(move |q: &String| cx.emit(VariableInspectorEvent::Search(q.clone())))
+  inspector().label(copy::VI_TITLE).sections(props.sections).counts(props.counts).fields(props.fields).values(props.values).empty(copy::VI_EMPTY)
+    .variant(Prop::bind(move || match props.variant.get() { VariableInspectorVariant::Panel => InspectorVariant::Panel, VariableInspectorVariant::Flush => InspectorVariant::Flush }))
+    .on_change(move |e: &InspectorEvent| { let InspectorEvent::Change(i, v) = e; cx.emit(VariableInspectorEvent::Change(*i, v.clone())) })
+'''
+probe = 'scroll().h(px(1600.0)).child(variable_inspector().sections(vec!["Inputs".into()]).counts(vec![1]).fields(vec!["city".into()]).values(vec!["Lisbon".into()]))'
+checks = ["shows text:/Lisbon/"]
+demo = '''
+<VariableInspector sections={sample.var_sections} counts={[2, 3, 1]} fields={sample.var_fields} values={sample.var_values} />
+<VariableInspector sections={sample.var_sections} counts={[2, 3, 1]} fields={sample.var_fields} values={sample.var_values} variant="flush" />
+'''
+
+[[component]]
+number = "2612"
+name = "RunInspector"
+doc = "one workflow run: the nodes it passed in order with their times, the output of the node picked, and the run's total time."
+props = [
+  "nodes: Vec<SharedString> # The nodes in run order.",
+  "times: Vec<SharedString> # How long each took.",
+  "outputs: Vec<SharedString> # Each node's output as JSON.",
+  "total: SharedString # The run's total time.",
+  "variant: RunInspectorVariant # A rail or a ledger.",
+]
+variants = ["Rail # A rail.", "Ledger # A ledger."]
+body = '''
+let pick = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  mono_readout().label(copy::RI_TOTAL).value(props.total).places(7u32).variant(MonoReadoutVariant::Frame).size(Size::Small)
+  timeline().label(copy::RI_TITLE).events(props.nodes).times(props.times).now(copy::RI_PICKED).current(Prop::bind(move || pick.get()))
+    .variant(Prop::bind(move || match props.variant.get() { RunInspectorVariant::Rail => TimelineVariant::Rail, RunInspectorVariant::Ledger => TimelineVariant::Ledger }))
+    .on_select(move |i: &u32| pick.set(*i))
+  json_viewer().label(copy::RI_OUTPUT).expand(copy::RI_EXPAND).collapse(copy::RI_COLLAPSE).copy(copy::RI_COPY).copied(copy::RI_COPIED).variant(JsonViewerVariant::Tree)
+    .source(Prop::bind(move || props.outputs.with(|o| o.get(pick.get() as usize).cloned().unwrap_or_default())))
+'''
+probe = 'scroll().h(px(1600.0)).child(run_inspector().nodes(vec!["Trigger".into(), "LLM".into()]).times(vec!["0.1 s".into(), "1.4 s".into()]).outputs(vec!["{}".into(), "{\"text\": \"Booked\"}".into()]).total("1.5 s"))'
+checks = ["press text:/^LLM$/i", "shows text:/Booked/"]
+demo = '''
+<RunInspector nodes={sample.run_nodes} times={sample.run_node_times} outputs={sample.run_outputs} total="3.8 s" />
+<RunInspector nodes={sample.run_nodes} times={sample.run_node_times} outputs={sample.run_outputs} total="3.8 s" variant="ledger" />
+'''
+
+[[component]]
+number = "2613"
+name = "NodeLogDrawer"
+doc = "a node's log in a drawer: the node's name, its log lines filtered by level, and a key to copy them."
+props = [
+  "open: bool # Shown.",
+  "node: SharedString # The node.",
+  "lines: Vec<SharedString> # The log lines, each LEVEL: text.",
+  "variant: NodeLogDrawerVariant # Right, left or bottom.",
+]
+variants = ["Bottom # From the bottom.", "Right # From the right.", "Left # From the left."]
+events = ["Close # The drawer was closed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+drawer().open(props.open).title(props.node).close(copy::ND_CLOSE).grabber(copy::ND_GRAB)
+  .variant(Prop::bind(move || match props.variant.get() { NodeLogDrawerVariant::Bottom => DrawerVariant::Bottom, NodeLogDrawerVariant::Right => DrawerVariant::Right, NodeLogDrawerVariant::Left => DrawerVariant::Left }))
+  .on_close(move || cx.emit(NodeLogDrawerEvent::Close))
+  log_viewer().label(copy::ND_LOG).lines(props.lines).placeholder(copy::ND_FILTER).levels(split(copy::ND_LEVELS)).follow(copy::ND_FOLLOW).paused(copy::ND_PAUSED).variant(LogViewerVariant::Console)
+  copy_button().label(copy::ND_COPY).variant(CopyButtonVariant::Outline).size(Size::Small).value(Prop::bind(move || SharedString::from(props.lines.with(|l| l.join("\n")))))
+'''
+probe = 'scroll().h(px(1600.0)).child(node_log_drawer().open(true).node("Summarize").lines(vec!["INFO: 180 tokens".into()]))'
+checks = ["shows text:/180 tokens/"]
+demo = '''
+const open = signal(false);
+return (<View class="gap-4"><Button label={sample.log_open} onPress={() => open.set(true)} /> <NodeLogDrawer open={open()} node={sample.node_llm} lines={sample.node_log} onClose={() => open.set(false)} /></View>);
+'''
+
+[[component]]
+number = "2614"
+name = "VersionDeploy"
+doc = "shipping a workflow version: the version to ship with its notes, where it has got from draft to production, and keys held down to deploy or press to roll back."
+props = [
+  "versions: Vec<SharedString> # The versions, newest first.",
+  "notes: Vec<SharedString> # Each version's notes.",
+  "stage: u32 # 0 draft, 1 staging, 2 production.",
+  "variant: VersionDeployVariant # Stops or numbered.",
+]
+variants = ["Stops # Stops.", "Numbered # Numbered."]
+events = ["Deploy(u32) version # A version was deployed.", "Rollback # Roll back was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let pick = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  list().label(copy::VD_VERSIONS).items(props.versions).descriptions(props.notes).empty(copy::VD_EMPTY).variant(ListVariant::Rows).size(Size::Small).on_select(move |i: &u32| pick.set(*i))
+  step_indicator().items(split(copy::VD_STAGES)).value(props.stage).step_label(copy::VD_STEP).complete(copy::VD_COMPLETE).current(copy::VD_CURRENT).upcoming(copy::VD_UPCOMING)
+    .variant(Prop::bind(move || match props.variant.get() { VersionDeployVariant::Stops => StepIndicatorVariant::Stops, VersionDeployVariant::Numbered => StepIndicatorVariant::Numbered }))
+  stack().variant(StackVariant::Row)
+    button().label(copy::VD_ROLLBACK).variant(ButtonVariant::Outline).on_press(move || cx.emit(VersionDeployEvent::Rollback))
+    hold_button().label(copy::VD_DEPLOY).variant(HoldButtonVariant::Confirm).on_confirm(move || cx.emit(VersionDeployEvent::Deploy(pick.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(version_deploy().versions(vec!["v12".into(), "v11".into()]).notes(vec!["".into(), "".into()]).stage(1).on_rollback(move || said.set("rollback".into())))'
+checks = ["shows text:/^v12$/i", "press text:@^VD_ROLLBACK", "shows text:said:rollback"]
+demo = '''
+<VersionDeploy versions={sample.deploy_versions} notes={sample.deploy_notes} stage={1} />
+<VersionDeploy versions={sample.deploy_versions} notes={sample.deploy_notes} stage={2} variant="numbered" />
+'''
+
+[[component]]
+number = "2615"
+name = "ScheduleTrigger"
+doc = "running a workflow on a schedule: how often, the time of day, the weekdays, and the next runs it will make."
+props = [
+  "time: SharedString # The time of day.",
+  "days: Vec<SharedString> # The weekdays it runs.",
+  "next: Vec<SharedString> # The next runs.",
+  "variant: ScheduleTriggerVariant # A box or a period.",
+]
+variants = ["Box # A box.", "Period # A period."]
+events = ["Change(u32, String, Vec<String>) every, time, days # The schedule changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let every = signal(1u32);
+let time = signal(props.time.get_untracked().to_string());
+let days = signal(props.days.get_untracked().iter().map(|d| d.to_string()).collect::<Vec<String>>());
+let send = move || cx.emit(ScheduleTriggerEvent::Change(every.get_untracked(), time.get_untracked(), days.get_untracked()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::ST_EVERY).items(split(copy::ST_PERIODS)).value(Prop::bind(move || every.get())).size(Size::Small).on_change(move |i: &u32| { every.set(*i); send() })
+  time_picker().label(copy::ST_TIME).value(Prop::bind(move || SharedString::from(time.get())))
+    .variant(Prop::bind(move || match props.variant.get() { ScheduleTriggerVariant::Box => TimePickerVariant::Box, ScheduleTriggerVariant::Period => TimePickerVariant::Period }))
+    .on_change(move |v: &String| { time.set(v.clone()); send() })
+  chip_select().label(copy::ST_DAYS).items(split(copy::ST_WEEKDAYS)).size(Size::Small)
+    .value(Prop::bind(move || days.with(|d| d.iter().map(|s| SharedString::from(s.clone())).collect::<Vec<_>>()))).on_change(move |v: &Vec<String>| { days.set(v.clone()); send() })
+  list().label(copy::ST_NEXT).items(props.next).empty(copy::ST_NONE).variant(ListVariant::Index).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(schedule_trigger().time("09:00").next(vec!["Mon 09:00".into()]).on_change(move |e: &ScheduleTriggerEvent| { let ScheduleTriggerEvent::Change(k, _, _) = e; said.set(format!("every {k}").into()) }))'
+checks = ["shows text:/^Mon 09:00$/i", "press text:@^ST_PERIODS#2", "shows text:said:every 2"]
+demo = '''
+<ScheduleTrigger time="09:00" days={sample.trigger_days} next={sample.trigger_runs} />
+<ScheduleTrigger time="18:30" days={sample.trigger_days} next={sample.trigger_runs} variant="period" />
+'''
+
+[[component]]
+number = "2616"
+name = "WebhookTrigger"
+doc = "starting a workflow from a webhook: the address to call with a key to copy it, the signing secret, the recent calls with status and time, and a key to send a test call."
+props = [
+  "url: SharedString # The webhook address.",
+  "secret: SharedString # The signing secret.",
+  "rows: Vec<Vec<SharedString>> # Each recent call: time, status, milliseconds.",
+  "variant: WebhookTriggerVariant # Outline or striped.",
+]
+variants = ["Outline # Outline.", "Striped # Striped."]
+events = ["Test # Send test was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    input_affix().label(copy::WH_URL).value(props.url).prefix(copy::WH_METHOD).disabled(true).size(Size::Small)
+    copy_button().value(props.url).label(copy::WH_COPY).variant(CopyButtonVariant::Outline).size(Size::Small)
+  password_field().label(copy::WH_SECRET).value(props.secret).hint(copy::WH_SECRET_HINT).reveal(copy::WH_REVEAL).variant(PasswordFieldVariant::Current).size(Size::Small).disabled(true)
+  data_table().label(copy::WH_CALLS).columns(split(copy::WH_COLUMNS)).rows(props.rows).empty(copy::WH_EMPTY).sort(copy::WH_SORT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { WebhookTriggerVariant::Outline => DataTableVariant::Outline, WebhookTriggerVariant::Striped => DataTableVariant::Striped }))
+  button().label(copy::WH_TEST).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(WebhookTriggerEvent::Test))
+'''
+probe = 'scroll().h(px(1600.0)).child(webhook_trigger().url("hooks.example/wf/42").secret("s3cr3t").rows(vec![vec!["09:40".into(), "200".into(), "84".into()]]).on_test(move || said.set("test".into())))'
+checks = ["shows text:84", "press text:@^WH_TEST", "shows text:said:test"]
+demo = '''
+<WebhookTrigger url={sample.hook_url} secret={sample.hook_secret} rows={sample.hook_rows} />
+<WebhookTrigger url={sample.hook_url} secret={sample.hook_secret} rows={sample.hook_rows} variant="striped" />
+'''
+
+[[component]]
+number = "2617"
+name = "TemplateMarketplace"
+doc = "workflow templates to start from: a search by category, a card for each template with its uses, and pages of more."
+props = [
+  "categories: Vec<SharedString> # The categories.",
+  "titles: Vec<SharedString> # Each template.",
+  "uses: Vec<SharedString> # How often each is used.",
+  "pages: u32 # How many pages there are.",
+  "variant: TemplateMarketplaceVariant # A grid or masonry.",
+]
+variants = ["Grid # A grid.", "Masonry # Masonry."]
+events = ["Open(u32) template # A template was opened.", "Search(u32, String) category, query # A search was run.", "Page(u32) page # A page was picked."]
+body = '''
+let page = signal(1u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_bar().placeholder(copy::TM_HINT).scopes(props.categories).scope_label(copy::TM_SCOPES).submit(copy::TM_SEARCH).recent_heading(copy::TM_RECENT).clear(copy::TM_CLEAR).variant(SearchBarVariant::Inset)
+    .on_search(move |e: &SearchBarEvent| { let SearchBarEvent::Search(c, q) = e; cx.emit(TemplateMarketplaceEvent::Search(*c, q.clone())) })
+  card_grid().label(copy::TM_TITLE).titles(props.titles).meta(props.uses)
+    .variant(Prop::bind(move || match props.variant.get() { TemplateMarketplaceVariant::Grid => CardGridVariant::Grid, TemplateMarketplaceVariant::Masonry => CardGridVariant::Masonry }))
+    .on_select(move |i: &u32| cx.emit(TemplateMarketplaceEvent::Open(*i)))
+  pagination().page(Prop::bind(move || page.get())).total(props.pages).label(copy::TM_PAGES).previous(copy::TM_PREVIOUS).next(copy::TM_NEXT).page_label(copy::TM_PAGE).ellipsis(copy::TM_ELLIPSIS)
+    .variant(PaginationVariant::Cells).on_change(move |p: &u32| { page.set(*p); cx.emit(TemplateMarketplaceEvent::Page(*p)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(template_marketplace().categories(vec!["Sales".into()]).titles(vec!["Lead triage".into(), "Invoice chase".into()]).uses(vec!["".into(), "".into()]).pages(3).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:/^Invoice chase$/i", "shows text:said:open 1"]
+demo = '''
+<TemplateMarketplace categories={sample.tpl_categories} titles={sample.tpl_titles} uses={sample.tpl_uses} pages={6} />
+<TemplateMarketplace categories={sample.tpl_categories} titles={sample.tpl_titles} uses={sample.tpl_uses} pages={6} variant="masonry" />
+'''
+
+[[component]]
+number = "2618"
+name = "EnvironmentVars"
+doc = "a workflow's environment variables: the environment to edit, its variables as key and value rows, and a key to save them."
+props = [
+  "pairs: Vec<SharedString> # The variables as KEY=VALUE.",
+  "environment: u32 # Development, staging or production.",
+  "variant: EnvironmentVarsVariant # A table or ink.",
+]
+variants = ["Table # A table.", "Ink # Ink."]
+events = ["Environment(u32) environment # An environment was picked.", "Save(Vec<String>) pairs # The variables were saved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let pairs = signal(props.pairs.get_untracked().iter().map(|p| p.to_string()).collect::<Vec<String>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::EN_ENV).items(split(copy::EN_ENVS)).value(props.environment).size(Size::Small).on_change(move |i: &u32| cx.emit(EnvironmentVarsEvent::Environment(*i)))
+  key_value_editor().title(copy::EN_TITLE).key_label(copy::EN_KEY).value_label(copy::EN_VALUE).pairs(props.pairs).add(copy::EN_ADD).remove(copy::EN_REMOVE).duplicate(copy::EN_DUPLICATE)
+    .variant(Prop::bind(move || match props.variant.get() { EnvironmentVarsVariant::Table => KeyValueEditorVariant::Table, EnvironmentVarsVariant::Ink => KeyValueEditorVariant::Ink }))
+    .on_change(move |v: &Vec<String>| pairs.set(v.clone()))
+  button().label(copy::EN_SAVE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(EnvironmentVarsEvent::Save(pairs.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(environment_vars().pairs(vec!["REGION=eu".into()]).on_save(move |v: &Vec<String>| said.set(format!("save {}", v.len()).into())))'
+checks = ["press text:@^EN_SAVE", "shows text:said:save 1"]
+demo = '''
+<EnvironmentVars pairs={sample.env_pairs} environment={0} />
+<EnvironmentVars pairs={sample.env_pairs_prod} environment={2} variant="ink" />
+'''
+
+[[component]]
+number = "2619"
+name = "TestInputPanel"
+doc = "testing a workflow by hand: the input as JSON to edit, a key to run it with a lamp while it runs, and the output it gave."
+props = [
+  "input: SharedString # The test input as JSON.",
+  "output: SharedString # The output as JSON.",
+  "running: bool # Running now.",
+  "variant: TestInputPanelVariant # A panel or bare.",
+]
+variants = ["Panel # A panel.", "Bare # Bare."]
+events = ["Run(String) input # The test was run."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let draft = signal(props.input.get_untracked().to_string());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  code_editor().label(copy::TX_INPUT).value(props.input).filename(copy::TX_FILE).labels(split(copy::TX_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { TestInputPanelVariant::Panel => CodeEditorVariant::Panel, TestInputPanelVariant::Bare => CodeEditorVariant::Bare }))
+    .on_change(move |v: &String| draft.set(v.clone()))
+  stack().variant(StackVariant::Row)
+    loading_button().label(copy::TX_RUN).loading(props.running).variant(LoadingButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(TestInputPanelEvent::Run(draft.get_untracked())))
+    led_indicator().label(copy::TX_STATE).lit(props.running).on(copy::TX_BUSY).off(copy::TX_READY).variant(LedIndicatorVariant::Signal).size(Size::Small)
+  json_viewer().label(copy::TX_OUTPUT).source(props.output).expand(copy::TX_EXPAND).collapse(copy::TX_COLLAPSE).copy(copy::TX_COPY).copied(copy::TX_COPIED).variant(JsonViewerVariant::Tree)
+'''
+probe = 'scroll().h(px(1600.0)).child(test_input_panel().input("{\"city\": \"Lisbon\"}").output("{\"ok\": true}").on_run(move |v: &String| said.set(format!("run {}", v.len()).into())))'
+checks = ["press text:@^TX_RUN", "shows text:said:run 18"]
+demo = '''
+<TestInputPanel input={sample.test_input} output={sample.test_output} />
+<TestInputPanel input={sample.test_input} output="{}" running variant="bare" />
+'''
+
+[[component]]
+number = "2620"
+name = "OutputSchemaView"
+doc = "what a workflow returns: a switch between the schema and an example, the JSON as a tree, and whether the last output matched."
+props = [
+  "schema: SharedString # The output schema as JSON.",
+  "example: SharedString # An example output as JSON.",
+  "invalid: bool # The last output did not match.",
+  "variant: OutputSchemaViewVariant # A tree or text.",
+]
+variants = ["Tree # A tree.", "Text # Text."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let view = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::OS_VIEW).items(split(copy::OS_VIEWS)).value(Prop::bind(move || view.get())).size(Size::Small).on_change(move |i: &u32| view.set(*i))
+  json_viewer().label(copy::OS_TITLE).expand(copy::OS_EXPAND).collapse(copy::OS_COLLAPSE).copy(copy::OS_COPY).copied(copy::OS_COPIED)
+    .source(Prop::bind(move || if view.get() == 0 { props.schema.get() } else { props.example.get() }))
+    .variant(Prop::bind(move || match props.variant.get() { OutputSchemaViewVariant::Tree => JsonViewerVariant::Tree, OutputSchemaViewVariant::Text => JsonViewerVariant::Text }))
+  led_indicator().label(copy::OS_LAST).lit(Prop::bind(move || !props.invalid.get())).on(copy::OS_MATCH).off(copy::OS_MISMATCH).variant(LedIndicatorVariant::Signal).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(output_schema_view().schema("{\"type\": \"object\"}").example("{\"booked\": 2}"))'
+checks = ["press text:@^OS_VIEWS#1", "shows text:/booked/"]
+demo = '''
+<OutputSchemaView schema={sample.out_schema} example={sample.out_example} />
+<OutputSchemaView schema={sample.out_schema} example={sample.out_example} invalid variant="text" />
+'''
+
+[[component]]
+number = "2621"
+name = "WorkflowAnalytics"
+doc = "how a workflow is doing: runs, success rate, p95 time and cost, runs each day, and failures by node."
+props = [
+  "figures: Vec<SharedString> # Runs, success rate, p95 time and cost.",
+  "days: Vec<SharedString> # The days.",
+  "runs: Vec<f64> # Runs each day.",
+  "nodes: Vec<SharedString> # The nodes that failed.",
+  "failures: Vec<f64> # Failures at each node.",
+  "variant: WorkflowAnalyticsVariant # A line or an area.",
+]
+variants = ["Line # A line.", "Area # An area."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::WA_TITLE).items(split(copy::WA_TERMS)).values(props.figures).variant(KpiStripVariant::Ink)
+  line_chart().label(copy::WA_RUNS).series(split(copy::WA_RUN_SERIES)).ticks(props.days).unit(copy::WA_RUN_UNIT).values(Prop::bind(move || vec![props.runs.get()]))
+    .variant(Prop::bind(move || match props.variant.get() { WorkflowAnalyticsVariant::Line => LineChartVariant::Line, WorkflowAnalyticsVariant::Area => LineChartVariant::Area }))
+  bar_chart().label(copy::WA_FAILS).series(split(copy::WA_FAIL_SERIES)).categories(props.nodes).values(Prop::bind(move || vec![props.failures.get()])).unit(copy::WA_FAIL_UNIT).variant(BarChartVariant::Grouped)
+'''
+probe = 'scroll().h(px(1600.0)).child(workflow_analytics().figures(vec!["1,240".into(), "97%".into(), "4.1 s".into(), "$18".into()]).days(vec!["Mon".into()]).runs(vec![180.0]).nodes(vec!["Fetch".into()]).failures(vec![12.0]))'
+checks = ["shows text:97%", "shows text:$18"]
+demo = '''
+<WorkflowAnalytics figures={sample.wa_figures} days={sample.week_days} runs={[160, 182, 201, 176, 220, 90, 64]} nodes={sample.wa_nodes} failures={[14, 6, 3, 1]} />
+<WorkflowAnalytics figures={sample.wa_figures} days={sample.week_days} runs={[160, 182, 201, 176, 220, 90, 64]} nodes={sample.wa_nodes} failures={[14, 6, 3, 1]} variant="area" />
+'''

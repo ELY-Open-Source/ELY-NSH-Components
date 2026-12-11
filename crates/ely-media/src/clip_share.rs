@@ -1,4 +1,4 @@
-//! 2004 ClipShare: sharing a moment: the waveform where a drag marks the clip, the clip's start and length, and a share key opening where to send it. (compose 0cd58c86)
+//! 2004 ClipShare: sharing a moment: the waveform where a drag marks the clip, the clip's start and length, and a share key opening where to send it. (compose d8e4d21b)
 
 use ely_base::{ButtonVariant, CaptionVariant, ShareSheetVariant, Size, StackVariant, WaveformEvent, WaveformVariant, button, caption, share_sheet, stack, waveform};
 use nsh_core::prelude::*;

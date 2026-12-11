@@ -1,4 +1,4 @@
-//! 1468 VersionCompare: two versions side by side: the versions to set left and right, and a divider to wipe between their frames. (compose 6fc3ff56)
+//! 1468 VersionCompare: two versions side by side: the versions to set left and right, and a divider to wipe between their frames. (compose 32bef21a)
 
 use ely_base::{ImageCompareVariant, Size, StackVariant, dropdown_menu, image_compare, stack};
 use nsh_core::prelude::*;

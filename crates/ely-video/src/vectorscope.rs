@@ -1,4 +1,4 @@
-//! 1410 Vectorscope: the vectorscope: the frame's color spread toward each target hue, a zoom, and the skin tone line. (compose 6fc3ff56)
+//! 1410 Vectorscope: the vectorscope: the frame's color spread toward each target hue, a zoom, and the skin tone line. (compose 32bef21a)
 
 use ely_base::{RadarChartVariant, Size, StackVariant, ToggleChipVariant, radar_chart, segmented_control, stack, toggle_chip};
 use nsh_core::prelude::*;

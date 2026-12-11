@@ -1,4 +1,4 @@
-//! 0947 Glossary: a course's terms A to Z: a search and letter chips that narrow them, the terms filed under their first letter with sticky letter bands, and the term chosen with its meaning. (compose 1dfc4926)
+//! 0947 Glossary: a course's terms A to Z: a search and letter chips that narrow them, the terms filed under their first letter with sticky letter bands, and the term chosen with its meaning. (compose a58f14b3)
 
 use ely_base::{CalloutVariant, ChipSelectVariant, Size, StackVariant, StickyHeaderVariant, callout, chip_select, search_field, stack, sticky_header};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1496 GuestInvite: inviting a guest onto the stream: the invite form with their role, and the join link as a code to scan or copy. (compose 6fc3ff56)
+//! 1496 GuestInvite: inviting a guest onto the stream: the invite form with their role, and the join link as a code to scan or copy. (compose 32bef21a)
 
 use ely_base::{CopyButtonVariant, InviteDialogEvent, InviteDialogVariant, Size, StackVariant, copy_button, invite_dialog, qr_code, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2013 PlayCountBadge: how often something was played: a play glyph, the count shortened to K or M in a badge, and a spark of the last weeks. (compose 0cd58c86)
+//! 2013 PlayCountBadge: how often something was played: a play glyph, the count shortened to K or M in a badge, and a spark of the last weeks. (compose d8e4d21b)
 
 use ely_base::{BadgeVariant, IconGlyph, IconVariant, Size, SparklineVariant, StackVariant, badge, icon, sparkline, stack};
 use nsh_core::prelude::*;

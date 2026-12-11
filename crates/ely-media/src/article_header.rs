@@ -1,4 +1,4 @@
-//! 1957 ArticleHeader: the top of a story: the section tag, the headline over a heavy rule, the standfirst, and the author with the time it was published. (compose 0cd58c86)
+//! 1957 ArticleHeader: the top of a story: the section tag, the headline over a heavy rule, the standfirst, and the author with the time it was published. (compose d8e4d21b)
 
 use ely_base::{AvatarVariant, ButtonVariant, HeadingVariant, Size, StackVariant, TextVariant, avatar, button, heading, label, stack, text};
 use nsh_core::prelude::*;

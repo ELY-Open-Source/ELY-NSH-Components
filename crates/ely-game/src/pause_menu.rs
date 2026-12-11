@@ -1,4 +1,4 @@
-//! 2092 PauseMenu: the game paused: a dialog with the time played, resume, settings, restart from checkpoint and quit to the menu. (compose deedd77b)
+//! 2092 PauseMenu: the game paused: a dialog with the time played, resume, settings, restart from checkpoint and quit to the menu. (compose f262715d)
 
 use ely_base::{ButtonVariant, CaptionVariant, DialogVariant, ListVariant, Size, StackVariant, button, caption, dialog, list, stack};
 use nsh_core::prelude::*;

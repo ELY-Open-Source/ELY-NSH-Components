@@ -1,4 +1,4 @@
-//! 1979 SubscribeButton: subscribing to a channel: a key that fills once subscribed, and beside it a bell list for how often to hear of new videos. (compose 0cd58c86)
+//! 1979 SubscribeButton: subscribing to a channel: a key that fills once subscribed, and beside it a bell list for how often to hear of new videos. (compose d8e4d21b)
 
 use ely_base::{DropdownMenuVariant, Size, StackVariant, ToggleButtonVariant, dropdown_menu, stack, toggle_button};
 use nsh_core::prelude::*;

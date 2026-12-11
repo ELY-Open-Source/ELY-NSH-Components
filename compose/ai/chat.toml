@@ -1,0 +1,618 @@
+# AI/Agent 工作台 · 对话界面 2527–2545
+
+[[component]]
+number = "2527"
+name = "ChatTranscript"
+doc = "a conversation with an agent: the thread's title with its message count, the messages under a day rule with your own on the right, and who is writing now."
+props = [
+  "title: SharedString # The conversation's title.",
+  "authors: Vec<SharedString> # Each message's author.",
+  "messages: Vec<SharedString> # The messages, oldest first.",
+  "times: Vec<SharedString> # When each was sent.",
+  "me: SharedString # The author whose messages are yours.",
+  "typing: Vec<SharedString> # Who is writing now.",
+  "variant: ChatTranscriptVariant # Bubbles or a log.",
+]
+variants = ["Bubbles # Message bubbles.", "Log # Console lines."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.title).variant(HeadingVariant::Section)
+    .index(Prop::bind(move || SharedString::from(copy::CR_COUNT.replace("{n}", &props.messages.with(|m| m.len()).to_string()))))
+  chat_thread().label(copy::CR_THREAD).authors(props.authors).messages(props.messages).times(props.times).me(props.me).labels(split(copy::CR_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { ChatTranscriptVariant::Bubbles => ChatThreadVariant::Bubbles, ChatTranscriptVariant::Log => ChatThreadVariant::Log }))
+  typing_indicator().names(props.typing).labels(split(copy::CR_TYPING)).variant(TypingIndicatorVariant::Dots)
+'''
+probe = 'scroll().h(px(1600.0)).child(chat_transcript().title("Trip plan").authors(vec!["You".into(), "Agent".into()]).messages(vec!["Find trains".into(), "Three options found".into()]).times(vec!["09:01".into(), "09:02".into()]).me("You").typing(vec!["Agent".into()]))'
+checks = ["shows text:Three options found", "shows text:/Trip plan/i"]
+demo = '''
+<ChatTranscript title={sample.chat_title} authors={sample.chat_authors} messages={sample.chat_messages} times={sample.chat_times} me={sample.chat_me} typing={sample.chat_typing} />
+<ChatTranscript title={sample.chat_title} authors={sample.chat_authors} messages={sample.chat_messages} times={sample.chat_times} me={sample.chat_me} variant="log" />
+'''
+
+[[component]]
+number = "2528"
+name = "PromptComposer"
+doc = "the prompt box: a mode to pick between chat, search and agent, the box with its hint for that mode, and the key that sends."
+props = [
+  "value: SharedString # The prompt.",
+  "max: u32 # The most characters; 0 sets no limit.",
+  "variant: PromptComposerVariant # A bar or a card.",
+]
+variants = ["Bar # A bar.", "Card # A card."]
+events = ["Send(String) prompt # The prompt was sent.", "Mode(u32) mode # A mode was picked.", "Attach # Attach was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let mode = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::PC_MODE).items(split(copy::PC_MODES)).value(Prop::bind(move || mode.get())).size(Size::Small)
+    .on_change(move |i: &u32| { mode.set(*i); cx.emit(PromptComposerEvent::Mode(*i)) })
+  composer().label(copy::PC_LABEL).value(props.value).max(props.max).labels(split(copy::PC_WORDS))
+    .placeholder(Prop::bind(move || split(copy::PC_HINTS).get(mode.get() as usize).cloned().unwrap_or_default()))
+    .variant(Prop::bind(move || match props.variant.get() { PromptComposerVariant::Bar => ComposerVariant::Bar, PromptComposerVariant::Card => ComposerVariant::Card }))
+    .on_send(move |v: &String| cx.emit(PromptComposerEvent::Send(v.clone())))
+    .on_attach(move || cx.emit(PromptComposerEvent::Attach))
+  kbd().keys(split(copy::PC_KEYS)).action(copy::PC_NEWLINE).variant(KbdVariant::Outline).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(prompt_composer().max(500).on_mode(move |i: &u32| said.set(format!("mode {i}").into())))'
+checks = ["press text:@^PC_MODES#2", "shows text:said:mode 2"]
+demo = '''
+<PromptComposer max={4000} />
+<PromptComposer value={sample.prompt_draft} max={4000} variant="card" />
+'''
+
+[[component]]
+number = "2529"
+name = "StreamingMessage"
+doc = "a reply still being written: the text so far with the speed in tokens a second, a lamp lit while it streams, and a key to stop it."
+props = [
+  "author: SharedString # Who writes it.",
+  "text: SharedString # The text so far.",
+  "running: bool # Still streaming.",
+  "tokens: f64 # Tokens a second.",
+  "variant: StreamingMessageVariant # A bubble or a note.",
+]
+variants = ["Bubble # A bubble.", "Note # A system note."]
+events = ["Stop # Stop was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  message_bubble().text(props.text).author(props.author)
+    .time(Prop::bind(move || SharedString::from(copy::SM_RATE.replace("{n}", &format!("{:.0}", props.tokens.get())))))
+    .variant(Prop::bind(move || match props.variant.get() { StreamingMessageVariant::Bubble => MessageBubbleVariant::Incoming, StreamingMessageVariant::Note => MessageBubbleVariant::System }))
+  stack().variant(StackVariant::Row)
+    typing_indicator().names(Prop::bind(move || if props.running.get() { vec![props.author.get()] } else { Vec::new() })).labels(split(copy::SM_TYPING)).size(Size::Small)
+    led_indicator().label(copy::SM_STATE).lit(props.running).on(copy::SM_LIVE).off(copy::SM_DONE).variant(LedIndicatorVariant::Signal).size(Size::Small)
+    button().label(copy::SM_STOP).variant(ButtonVariant::Outline).size(Size::Small).disabled(Prop::bind(move || !props.running.get()))
+      .on_press(move || cx.emit(StreamingMessageEvent::Stop))
+'''
+probe = 'scroll().h(px(1600.0)).child(streaming_message().author("Agent").text("Drafting the summary").running(true).tokens(42.0).on_stop(move || said.set("stop".into())))'
+checks = ["shows text:Drafting the summary", "press text:@^SM_STOP", "shows text:said:stop"]
+demo = '''
+<StreamingMessage author={sample.agent_name} text={sample.stream_text} running tokens={48} />
+<StreamingMessage author={sample.agent_name} text={sample.stream_done} tokens={51} variant="note" />
+'''
+
+[[component]]
+number = "2530"
+name = "ThinkingIndicator"
+doc = "the agent at work: a spinner, the step it is on, and the seconds it has spent."
+props = [
+  "phase: SharedString # The step it is on.",
+  "elapsed: f64 # Seconds spent.",
+  "variant: ThinkingIndicatorVariant # Blocks, bars or dots.",
+]
+variants = ["Blocks # Blocks.", "Bars # Bars.", "Dots # Dots."]
+tree = '''
+stack().variant(StackVariant::Row)
+  spinner().label(copy::TI_LABEL).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ThinkingIndicatorVariant::Blocks => SpinnerVariant::Blocks, ThinkingIndicatorVariant::Bars => SpinnerVariant::Bars, ThinkingIndicatorVariant::Dots => SpinnerVariant::Dots }))
+  label().text(copy::TI_THINKING).note(props.phase)
+  mono_readout().label(copy::TI_ELAPSED).value(Prop::bind(move || SharedString::from(format!("{:.1}", props.elapsed.get())))).unit(copy::TI_SECONDS).places(4u32).variant(MonoReadoutVariant::Frame).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(thinking_indicator().phase("Reading 3 files").elapsed(4.2))'
+checks = ["shows text:/^Reading 3 files$/i", "shows text:4.2"]
+demo = '''
+<ThinkingIndicator phase={sample.think_phase} elapsed={4.2} />
+<ThinkingIndicator phase={sample.think_phase_2} elapsed={12.8} variant="dots" />
+'''
+
+[[component]]
+number = "2531"
+name = "ReasoningCollapse"
+doc = "the agent's reasoning folded away: a header with the seconds it thought and a one-line summary, opening to the steps in order."
+props = [
+  "summary: SharedString # One line on what it reasoned.",
+  "steps: Vec<SharedString> # Each step.",
+  "seconds: f64 # Seconds it thought.",
+  "expanded: bool # Open.",
+  "variant: ReasoningCollapseVariant # A rule or a card.",
+]
+variants = ["Rule # A rule.", "Card # A card."]
+events = ["Toggle(bool) open # It was opened or closed."]
+tree = '''
+form_section().description(props.summary).expanded(props.expanded).expand(copy::RC_EXPAND).collapse(copy::RC_COLLAPSE)
+  .title(Prop::bind(move || SharedString::from(copy::RC_TITLE.replace("{s}", &format!("{:.0}", props.seconds.get())))))
+  .variant(Prop::bind(move || match props.variant.get() { ReasoningCollapseVariant::Rule => FormSectionVariant::Rule, ReasoningCollapseVariant::Card => FormSectionVariant::Card }))
+  .on_toggle(move |o: &bool| cx.emit(ReasoningCollapseEvent::Toggle(*o)))
+  list().label(copy::RC_STEPS).items(props.steps).empty(copy::RC_EMPTY).variant(ListVariant::Index).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(reasoning_collapse().summary("Compared two fares").steps(vec!["Read the fare table".into()]).seconds(12.0).expanded(true))'
+checks = ["shows text:/^Read the fare table$/i", "shows text:Compared two fares"]
+demo = '''
+<ReasoningCollapse summary={sample.reason_summary} steps={sample.reason_steps} seconds={12} expanded />
+<ReasoningCollapse summary={sample.reason_summary} steps={sample.reason_steps} seconds={7} variant="card" />
+'''
+
+[[component]]
+number = "2532"
+name = "CitationChips"
+doc = "an answer with its sources: the text, then a numbered chip for each source that opens a card with its title, site and the quoted passage."
+props = [
+  "text: SharedString # The answer.",
+  "titles: Vec<SharedString> # Each source's title.",
+  "domains: Vec<SharedString> # Each source's site.",
+  "snippets: Vec<SharedString> # The passage quoted from each.",
+  "variant: CitationChipsVariant # A card or compact.",
+]
+variants = ["Card # A card.", "Compact # Compact."]
+events = ["Open(u32) source # A source was opened."]
+body = '''
+let at = move |v: Prop<Vec<SharedString>>, i: usize| v.with(|l| l.get(i).cloned().unwrap_or_default());
+let chips = dynamic(move || stack().variant(StackVariant::Row).children(props.titles.get().into_iter().enumerate().map(move |(i, t)|
+  hover_card().title(t).subtitle(at(props.domains, i)).body(at(props.snippets, i))
+    .trigger(SharedString::from(copy::CC_MARK.replace("{n}", &(i + 1).to_string()).replace("{site}", &at(props.domains, i))))
+    .variant(match props.variant.get() { CitationChipsVariant::Card => HoverCardVariant::Card, CitationChipsVariant::Compact => HoverCardVariant::Compact })
+    .on_press(move || cx.emit(CitationChipsEvent::Open(i as u32))).into_element()).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  text().text(props.text).variant(TextVariant::Body)
+  chips
+'''
+probe = 'scroll().h(px(1600.0)).child(citation_chips().text("Fares rose 4%.").titles(vec!["Fare table 2026".into()]).domains(vec!["rail.example".into()]).snippets(vec!["Peak fares up".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:/rail\\.example/i", "shows text:said:open 0"]
+demo = '''
+<CitationChips text={sample.cite_text} titles={sample.cite_titles} domains={sample.cite_domains} snippets={sample.cite_snippets} />
+<CitationChips text={sample.cite_text} titles={sample.cite_titles} domains={sample.cite_domains} snippets={sample.cite_snippets} variant="compact" />
+'''
+
+[[component]]
+number = "2533"
+name = "SourcePanel"
+doc = "the sources behind an answer: a count, a filter for web pages and files with how many of each, and the list to open one."
+props = [
+  "titles: Vec<SharedString> # Each source's title.",
+  "domains: Vec<SharedString> # Each source's site or folder.",
+  "kinds: Vec<u32> # Each source's kind: 0 web, 1 file.",
+  "variant: SourcePanelVariant # Rows or an index.",
+]
+variants = ["Rows # Rows.", "Index # An index."]
+events = ["Open(u32) source # A source was opened.", "Filter(u32) kind # A filter was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let view = signal(0u32);
+let shown = move || props.kinds.with(|k| (0..props.titles.with(|t| t.len())).filter(|&i| { let v = view.get(); v == 0 || k.get(i).copied().unwrap_or(0) + 1 == v }).collect::<Vec<usize>>());
+let pick = move |v: Prop<Vec<SharedString>>| v.with(|l| shown().into_iter().map(|i| l.get(i).cloned().unwrap_or_default()).collect::<Vec<_>>());
+'''
+tree = '''
+panel().title(copy::SP_TITLE).variant(PanelVariant::Ruled)
+  .meta(Prop::bind(move || SharedString::from(copy::SP_COUNT.replace("{n}", &props.titles.with(|t| t.len()).to_string()))))
+  segmented_nav().label(copy::SP_FILTER).items(split(copy::SP_KINDS)).current(Prop::bind(move || view.get())).variant(SegmentedNavVariant::Strip)
+    .counts(Prop::bind(move || props.kinds.with(|k| vec![SharedString::from(k.len().to_string()), SharedString::from(k.iter().filter(|&&x| x == 0).count().to_string()), SharedString::from(k.iter().filter(|&&x| x == 1).count().to_string())])))
+    .on_change(move |i: &u32| { view.set(*i); cx.emit(SourcePanelEvent::Filter(*i)) })
+  list().label(copy::SP_LIST).items(Prop::bind(move || pick(props.titles))).descriptions(Prop::bind(move || pick(props.domains))).empty(copy::SP_EMPTY)
+    .variant(Prop::bind(move || match props.variant.get() { SourcePanelVariant::Rows => ListVariant::Rows, SourcePanelVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| if let Some(&n) = shown().get(*i as usize) { cx.emit(SourcePanelEvent::Open(n as u32)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(source_panel().titles(vec!["Fare table".into(), "Notes.pdf".into()]).domains(vec!["rail.example".into(), "Files".into()]).kinds(vec![0, 1]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:@^SP_KINDS#2", "press text:/^Notes.pdf$/i", "shows text:said:open 1"]
+demo = '''
+<SourcePanel titles={sample.source_titles} domains={sample.source_domains} kinds={[0, 0, 1, 0, 1]} />
+<SourcePanel titles={sample.source_titles} domains={sample.source_domains} kinds={[0, 0, 1, 0, 1]} variant="index" />
+'''
+
+[[component]]
+number = "2534"
+name = "AttachmentChips"
+doc = "the files attached to a prompt: a chip for each with its size, how much of the upload limit they fill, and the total."
+props = [
+  "files: Vec<SharedString> # Each file's name.",
+  "sizes: Vec<f64> # Each file's size in bytes.",
+  "limit: f64 # The upload limit in bytes.",
+  "max: u32 # Chips shown before the rest fold.",
+  "variant: AttachmentChipsVariant # Chips or a rail.",
+]
+variants = ["Chips # Chips.", "Rail # A rail."]
+events = ["Add # Attach was pressed.", "Open(u32) file # A file was opened.", "Remove(u32) file # A file was removed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let total = move || props.sizes.with(|s| s.iter().sum::<f64>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  attachment_bar().label(copy::AT_LABEL).files(props.files).sizes(props.sizes).max(props.max).labels(split(copy::AT_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { AttachmentChipsVariant::Chips => AttachmentBarVariant::Chips, AttachmentChipsVariant::Rail => AttachmentBarVariant::Rail }))
+    .on_add(move || cx.emit(AttachmentChipsEvent::Add))
+    .on_open(move |i: &u32| cx.emit(AttachmentChipsEvent::Open(*i)))
+    .on_remove(move |i: &u32| cx.emit(AttachmentChipsEvent::Remove(*i)))
+  progress_bar().label(copy::AT_LIMIT).format(copy::AT_PERCENT).variant(ProgressBarVariant::Cells).size(Size::Small)
+    .value(Prop::bind(move || { let l = props.limit.get(); if l <= 0.0 { 0.0 } else { (total() / l * 100.0).clamp(0.0, 100.0) } }))
+'''
+probe = 'scroll().h(px(1600.0)).child(attachment_chips().files(vec!["brief.pdf".into()]).sizes(vec![2048.0]).limit(10240.0))'
+checks = ["shows text:/brief\\.pdf/i", "shows label:/@AT_LIMIT/i"]
+demo = '''
+<AttachmentChips files={sample.attach_files} sizes={[184320, 2516582, 40960]} limit={20971520} />
+<AttachmentChips files={sample.attach_files} sizes={[184320, 2516582, 40960]} limit={5242880} max={2} variant="rail" />
+'''
+
+[[component]]
+number = "2535"
+name = "ModelSwitcher"
+doc = "the model picker: a menu of models, and for the one picked its context window, speed and price."
+props = [
+  "models: Vec<SharedString> # Each model.",
+  "contexts: Vec<SharedString> # Each model's context window.",
+  "speeds: Vec<SharedString> # Each model's speed.",
+  "prices: Vec<SharedString> # Each model's price.",
+  "value: u32 # The model picked.",
+  "variant: ModelSwitcherVariant # A field or quiet.",
+]
+variants = ["Field # A field.", "Quiet # Quiet."]
+events = ["Change(u32) model # A model was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = move |v: Prop<Vec<SharedString>>| v.with(|l| l.get(props.value.get() as usize).cloned().unwrap_or_default());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  dropdown_menu().label(copy::MS_LABEL).trigger(Prop::bind(move || at(props.models))).items(props.models).value(props.value).checked(copy::MS_CHECKED)
+    .variant(Prop::bind(move || match props.variant.get() { ModelSwitcherVariant::Field => DropdownMenuVariant::Field, ModelSwitcherVariant::Quiet => DropdownMenuVariant::Quiet }))
+    .on_change(move |i: &u32| cx.emit(ModelSwitcherEvent::Change(*i)))
+  description_list().title(copy::MS_SPECS).terms(split(copy::MS_TERMS)).variant(DescriptionListVariant::Cells)
+    .details(Prop::bind(move || vec![at(props.contexts), at(props.speeds), at(props.prices)]))
+'''
+probe = 'scroll().h(px(1600.0)).child(model_switcher().models(vec!["Atlas".into(), "Atlas Mini".into()]).contexts(vec!["200K".into(), "64K".into()]).speeds(vec!["Fast".into(), "Fastest".into()]).prices(vec!["$3".into(), "$0.4".into()]).value(1))'
+checks = ["shows text:64K", "shows text:/Atlas Mini/i"]
+demo = '''
+<ModelSwitcher models={sample.models} contexts={sample.model_contexts} speeds={sample.model_speeds} prices={sample.model_prices} value={0} />
+<ModelSwitcher models={sample.models} contexts={sample.model_contexts} speeds={sample.model_speeds} prices={sample.model_prices} value={2} variant="quiet" />
+'''
+
+[[component]]
+number = "2536"
+name = "ConversationSidebar"
+doc = "the list of past conversations: a key for a new one, a search, and the conversations under today, yesterday and earlier."
+props = [
+  "rows: Vec<SharedString> # Each conversation's title, newest first.",
+  "counts: Vec<u32> # How many fall under today, yesterday and earlier.",
+  "variant: ConversationSidebarVariant # Bands or rules.",
+]
+variants = ["Band # Bands.", "Rule # Rules."]
+events = ["New # New was pressed.", "Open(u32) conversation # A conversation was opened.", "Search(String) query # A search was run."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  button().label(copy::CS_NEW).variant(ButtonVariant::Primary).on_press(move || cx.emit(ConversationSidebarEvent::New))
+  search_field().label(copy::CS_SEARCH).placeholder(copy::CS_HINT).clear(copy::CS_CLEAR).variant(SearchFieldVariant::Quiet).size(Size::Small)
+    .on_submit(move |q: &String| cx.emit(ConversationSidebarEvent::Search(q.clone())))
+  sticky_header().label(copy::CS_LIST).sections(split(copy::CS_SECTIONS)).counts(props.counts).rows(props.rows)
+    .variant(Prop::bind(move || match props.variant.get() { ConversationSidebarVariant::Band => StickyHeaderVariant::Band, ConversationSidebarVariant::Rule => StickyHeaderVariant::Rule }))
+    .on_select(move |i: &u32| cx.emit(ConversationSidebarEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(conversation_sidebar().rows(vec!["Trip plan".into(), "Tax memo".into()]).counts(vec![1, 1, 0]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:Tax memo", "shows text:said:open 1"]
+demo = '''
+<ConversationSidebar rows={sample.chat_rows} counts={[3, 2, 4]} />
+<ConversationSidebar rows={sample.chat_rows} counts={[3, 2, 4]} variant="rule" />
+'''
+
+[[component]]
+number = "2537"
+name = "RegenerateControls"
+doc = "the controls under a reply: which version of it you are on, a key to write it again or rewrite it shorter, longer or plainer, and a key to copy it."
+props = [
+  "text: SharedString # The reply.",
+  "version: u32 # The version shown, from 1.",
+  "versions: u32 # How many versions there are.",
+  "variant: RegenerateControlsVariant # Outline, primary or accent.",
+]
+variants = ["Outline # Outline.", "Primary # Primary.", "Accent # Accent."]
+events = ["Regenerate # Regenerate was pressed.", "Rewrite(u32) style # A rewrite was picked.", "Version(u32) version # A version was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  pagination().page(props.version).total(props.versions).label(copy::RG_VERSIONS).previous(copy::RG_PREVIOUS).next(copy::RG_NEXT).page_label(copy::RG_PAGE).ellipsis(copy::RG_ELLIPSIS)
+    .variant(PaginationVariant::Compact).on_change(move |i: &u32| cx.emit(RegenerateControlsEvent::Version(*i)))
+  split_button().label(copy::RG_AGAIN).items(split(copy::RG_STYLES)).more(copy::RG_OPTIONS).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { RegenerateControlsVariant::Outline => SplitButtonVariant::Outline, RegenerateControlsVariant::Primary => SplitButtonVariant::Primary, RegenerateControlsVariant::Accent => SplitButtonVariant::Accent }))
+    .on_press(move || cx.emit(RegenerateControlsEvent::Regenerate))
+    .on_select(move |i: &u32| cx.emit(RegenerateControlsEvent::Rewrite(*i)))
+  copy_button().value(props.text).label(copy::RG_COPY).variant(CopyButtonVariant::Quiet).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(regenerate_controls().text("Answer").version(2).versions(3).on_regenerate(move || said.set("again".into())))'
+checks = ["press text:@^RG_AGAIN", "shows text:said:again"]
+demo = '''
+<RegenerateControls text={sample.stream_done} version={2} versions={3} />
+<RegenerateControls text={sample.stream_done} version={1} versions={1} variant="primary" />
+'''
+
+[[component]]
+number = "2538"
+name = "FeedbackThumbs"
+doc = "rating a reply: a good and a bad key, and after bad, the reasons to tick, a note and a key to send it."
+props = [
+  "variant: FeedbackThumbsVariant # Ink or accent.",
+]
+variants = ["Ink # Ink.", "Accent # Accent."]
+events = ["Rate(u32) rating # A rating was set: 0 none, 1 good, 2 bad.", "Report(Vec<String>, String) reasons, note # The reasons and note were sent."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rate = signal(0u32);
+let note = signal(String::new());
+let picked = signal(Vec::<String>::new());
+let look = move || match props.variant.get() { FeedbackThumbsVariant::Ink => ToggleButtonVariant::Ink, FeedbackThumbsVariant::Accent => ToggleButtonVariant::Accent };
+let set = move |v: u32, on: bool| { let r = if on { v } else { 0 }; rate.set(r); cx.emit(FeedbackThumbsEvent::Rate(r)) };
+let detail = dynamic(move || if rate.get() == 2 { stack().variant(StackVariant::Column)
+  .child(chip_select().label(copy::FT_WHY).items(split(copy::FT_REASONS)).size(Size::Small)
+    .value(Prop::bind(move || picked.with(|p| p.iter().map(|s| SharedString::from(s.clone())).collect::<Vec<_>>()))).on_change(move |v: &Vec<String>| picked.set(v.clone())))
+  .child(text_area().label(copy::FT_NOTE).placeholder(copy::FT_HINT).max(500u32).value(Prop::bind(move || SharedString::from(note.get()))).on_change(move |v: &String| note.set(v.clone())))
+  .child(button().label(copy::FT_SEND).variant(ButtonVariant::Primary).size(Size::Small)
+    .on_press(move || cx.emit(FeedbackThumbsEvent::Report(picked.get_untracked(), note.get_untracked())))).into_element()
+  } else { text().variant(TextVariant::Muted).text(if rate.get() == 1 { copy::FT_THANKS } else { copy::FT_ASK }).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    toggle_button().label(copy::FT_GOOD).pressed(Prop::bind(move || rate.get() == 1)).variant(Prop::bind(look)).size(Size::Small).on_change(move |on: &bool| set(1, *on))
+    toggle_button().label(copy::FT_BAD).pressed(Prop::bind(move || rate.get() == 2)).variant(Prop::bind(look)).size(Size::Small).on_change(move |on: &bool| set(2, *on))
+  detail
+'''
+probe = 'scroll().h(px(1600.0)).child(feedback_thumbs().on_rate(move |v: &u32| said.set(format!("rate {v}").into())))'
+checks = ["press text:@^FT_BAD", "shows text:said:rate 2", "shows text:@^FT_WHY"]
+demo = '''
+<FeedbackThumbs />
+<FeedbackThumbs variant="accent" />
+'''
+
+[[component]]
+number = "2539"
+name = "CodeOutputBlock"
+doc = "code the agent wrote with what it printed: the code with its file name and marked lines, a key to run it with a lamp while it runs, and the output filtered by level."
+props = [
+  "code: SharedString # The code.",
+  "file: SharedString # The file name.",
+  "marked: Vec<u32> # Lines to mark, from 1.",
+  "output: Vec<SharedString> # The printed lines, each LEVEL: text.",
+  "running: bool # Running now.",
+  "variant: CodeOutputBlockVariant # A panel or bare.",
+]
+variants = ["Panel # A panel.", "Bare # Bare."]
+events = ["Run # Run was pressed.", "Copy # The code was copied."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  code_block().code(props.code).title(props.file).copy(copy::CB_COPY).marked(props.marked)
+    .variant(Prop::bind(move || match props.variant.get() { CodeOutputBlockVariant::Panel => CodeBlockVariant::Panel, CodeOutputBlockVariant::Bare => CodeBlockVariant::Bare }))
+    .on_copy(move || cx.emit(CodeOutputBlockEvent::Copy))
+  stack().variant(StackVariant::Row)
+    loading_button().label(copy::CB_RUN).loading(props.running).variant(LoadingButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(CodeOutputBlockEvent::Run))
+    status_dot().size(Size::Small)
+      .label(Prop::bind(move || SharedString::from(if props.running.get() { copy::CB_BUSY } else { copy::CB_IDLE })))
+      .variant(Prop::bind(move || if props.running.get() { StatusDotVariant::Busy } else { StatusDotVariant::Online }))
+  log_viewer().label(copy::CB_OUTPUT).lines(props.output).placeholder(copy::CB_FILTER).levels(split(copy::CB_LEVELS)).follow(copy::CB_FOLLOW).paused(copy::CB_PAUSED).variant(LogViewerVariant::Console)
+'''
+probe = 'scroll().h(px(1600.0)).child(code_output_block().code("print(42)").file("main.py").output(vec!["INFO: 42".into()]).on_run(move || said.set("run".into())))'
+checks = ["press text:@^CB_RUN", "shows text:said:run", "shows text:/main\\.py/i"]
+demo = '''
+<CodeOutputBlock code={sample.code_py} file="fares.py" marked={[3]} output={sample.code_output} />
+<CodeOutputBlock code={sample.code_py} file="fares.py" output={sample.code_output} running variant="bare" />
+'''
+
+[[component]]
+number = "2540"
+name = "ArtifactPreview"
+doc = "a file the agent made: its title and version, a switch between the rendered preview and its source, and a key to download it."
+props = [
+  "title: SharedString # The artifact's title.",
+  "version: SharedString # Its version.",
+  "src: SharedString # Where the preview loads from.",
+  "code: SharedString # Its source.",
+  "file: SharedString # Its file name.",
+  "variant: ArtifactPreviewVariant # A frame or a plate.",
+]
+variants = ["Frame # A frame.", "Plate # A plate."]
+events = ["View(u32) view # Preview or source was picked.", "Download # Download was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let view = signal(0u32);
+let pane = dynamic(move || if view.get() == 0 {
+  image().src(props.src.get()).alt(props.title.get()).fallback(copy::AP_MISSING)
+    .variant(match props.variant.get() { ArtifactPreviewVariant::Frame => ImageVariant::Frame, ArtifactPreviewVariant::Plate => ImageVariant::Plate }).into_element()
+  } else { code_block().code(props.code.get()).title(props.file.get()).copy(copy::AP_COPY).variant(CodeBlockVariant::Panel).into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.title).index(props.version).variant(HeadingVariant::Section)
+  segmented_control().label(copy::AP_VIEW).items(split(copy::AP_VIEWS)).value(Prop::bind(move || view.get())).size(Size::Small)
+    .on_change(move |i: &u32| { view.set(*i); cx.emit(ArtifactPreviewEvent::View(*i)) })
+  pane
+  button().label(copy::AP_DOWNLOAD).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(ArtifactPreviewEvent::Download))
+'''
+probe = 'scroll().h(px(1600.0)).child(artifact_preview().title("Fare chart").version("v3").code("<svg/>").file("chart.svg").on_view(move |i: &u32| said.set(format!("view {i}").into())))'
+checks = ["press text:@^AP_VIEWS#1", "shows text:said:view 1", "shows text:/chart\\.svg/i"]
+demo = '''
+<ArtifactPreview title={sample.artifact_title} version="v3" src={sample.artifact_src} code={sample.artifact_code} file="fares.svg" />
+<ArtifactPreview title={sample.artifact_title} version="v4" src={sample.artifact_src} code={sample.artifact_code} file="fares.svg" variant="plate" />
+'''
+
+[[component]]
+number = "2541"
+name = "SuggestedPrompts"
+doc = "prompts to start from: a heading, a card for each prompt with its topic, and a key for other ideas."
+props = [
+  "prompts: Vec<SharedString> # Each prompt.",
+  "topics: Vec<SharedString> # Each prompt's topic.",
+  "variant: SuggestedPromptsVariant # A grid or masonry.",
+]
+variants = ["Grid # A grid.", "Masonry # Masonry."]
+events = ["Pick(u32) prompt # A prompt was picked.", "Shuffle # More ideas was pressed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::SG_TITLE).variant(HeadingVariant::Title)
+  card_grid().label(copy::SG_TITLE).titles(props.prompts).meta(props.topics)
+    .variant(Prop::bind(move || match props.variant.get() { SuggestedPromptsVariant::Grid => CardGridVariant::Grid, SuggestedPromptsVariant::Masonry => CardGridVariant::Masonry }))
+    .on_select(move |i: &u32| cx.emit(SuggestedPromptsEvent::Pick(*i)))
+  button().label(copy::SG_MORE).variant(ButtonVariant::Link).size(Size::Small).on_press(move || cx.emit(SuggestedPromptsEvent::Shuffle))
+'''
+probe = 'scroll().h(px(1600.0)).child(suggested_prompts().prompts(vec!["Plan a trip".into(), "Explain a bill".into()]).topics(vec!["Travel".into(), "Money".into()]).on_pick(move |i: &u32| said.set(format!("pick {i}").into())))'
+checks = ["press text:/^Explain a bill$/i", "shows text:said:pick 1"]
+demo = '''
+<SuggestedPrompts prompts={sample.prompt_ideas} topics={sample.prompt_topics} />
+<SuggestedPrompts prompts={sample.prompt_ideas} topics={sample.prompt_topics} variant="masonry" />
+'''
+
+[[component]]
+number = "2542"
+name = "VoiceModeOrb"
+doc = "voice mode: a ring that swells with the voice level, the live waveform, whether the agent is listening, thinking or speaking, and keys to mute and end."
+props = [
+  "samples: Vec<f32> # One period of the voice, -1 to 1.",
+  "level: f32 # The voice level, 0 to 1.",
+  "phase: u32 # 0 listening, 1 thinking, 2 speaking.",
+  "muted: bool # The microphone is muted.",
+  "variant: VoiceModeOrbVariant # Signal or ink.",
+]
+variants = ["Signal # Signal.", "Ink # Ink."]
+events = ["Mute(bool) muted # Mute was turned on or off.", "End # The session ended."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  led_ring().label(copy::VO_LEVEL).modes(split(copy::VO_RING)).value(props.level).readout(copy::VO_READOUT).size(Size::Large)
+    .mode(Prop::bind(move || if props.phase.get() == 2 { 1u32 } else { 2u32 }))
+    .variant(Prop::bind(move || match props.variant.get() { VoiceModeOrbVariant::Signal => LedRingVariant::Signal, VoiceModeOrbVariant::Ink => LedRingVariant::Ink }))
+  oscilloscope().samples(props.samples).label(copy::VO_WAVE).variant(OscilloscopeVariant::Outline).size(Size::Small)
+    .rate(Prop::bind(move || if props.muted.get() { 0.0 } else { 1.0 }))
+  label().note(copy::VO_HINT).text(Prop::bind(move || split(copy::VO_PHASES).get(props.phase.get() as usize).cloned().unwrap_or_default()))
+  stack().variant(StackVariant::Row)
+    toggle_button().label(copy::VO_MUTE).pressed(props.muted).variant(ToggleButtonVariant::Accent).on_change(move |on: &bool| cx.emit(VoiceModeOrbEvent::Mute(*on)))
+    button().label(copy::VO_END).variant(ButtonVariant::Accent).on_press(move || cx.emit(VoiceModeOrbEvent::End))
+'''
+probe = 'scroll().h(px(1600.0)).child(voice_mode_orb().samples(vec![0.0, 0.8, -0.6, 0.2]).level(0.6).phase(2).on_end(move || said.set("end".into())))'
+checks = ["press text:@^VO_END", "shows text:said:end"]
+demo = '''
+<VoiceModeOrb samples={[0, 0.4, 0.9, 0.3, -0.5, -0.8, -0.2, 0.1]} level={0.62} phase={2} />
+<VoiceModeOrb samples={[0, 0.2, 0.3, 0.1, -0.2, -0.3, -0.1, 0]} level={0.2} phase={0} muted variant="ink" />
+'''
+
+[[component]]
+number = "2543"
+name = "SystemPromptEditor"
+doc = "the system prompt: the text with an estimate of its tokens, the variables it fills in, whether it is saved, and a key to save it."
+props = [
+  "value: SharedString # The prompt as saved.",
+  "variables: Vec<SharedString> # The variables it uses.",
+  "max: u32 # The most characters.",
+  "saved: bool # The text on screen is saved.",
+  "variant: SystemPromptEditorVariant # Fixed or growing.",
+]
+variants = ["Fixed # A fixed height.", "Grow # Grows with the text."]
+events = ["Save(String) prompt # The prompt was saved.", "Variable(String) name # A variable was added."]
+body = '''
+let draft = signal(props.value.get_untracked().to_string());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  text_area().label(copy::SY_LABEL).placeholder(copy::SY_HINT).max(props.max).value(Prop::bind(move || SharedString::from(draft.get())))
+    .hint(Prop::bind(move || SharedString::from(copy::SY_TOKENS.replace("{n}", &(draft.with(|d| d.chars().count()) / 4).to_string()))))
+    .variant(Prop::bind(move || match props.variant.get() { SystemPromptEditorVariant::Fixed => TextAreaVariant::Fixed, SystemPromptEditorVariant::Grow => TextAreaVariant::Grow }))
+    .on_change(move |v: &String| draft.set(v.clone()))
+  tag_input().label(copy::SY_VARS).tags(props.variables).add(copy::SY_ADD).placeholder(copy::SY_VAR_HINT).remove(copy::SY_REMOVE).variant(TagInputVariant::Outline).size(Size::Small)
+    .on_add(move |t: &String| cx.emit(SystemPromptEditorEvent::Variable(t.clone())))
+  stack().variant(StackVariant::Row)
+    led_indicator().label(copy::SY_STATE).lit(props.saved).on(copy::SY_SAVED).off(copy::SY_DIRTY).variant(LedIndicatorVariant::Signal).size(Size::Small)
+    button().label(copy::SY_SAVE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(SystemPromptEditorEvent::Save(draft.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(system_prompt_editor().value("You are a travel agent.").variables(vec!["city".into()]).max(4000).on_save(move |v: &String| said.set(format!("save {}", v.len()).into())))'
+checks = ["press text:@^SY_SAVE", "shows text:said:save 23", "shows text:/city/i"]
+demo = '''
+<SystemPromptEditor value={sample.system_prompt} variables={sample.prompt_vars} max={8000} saved />
+<SystemPromptEditor value={sample.system_prompt} variables={sample.prompt_vars} max={8000} variant="grow" />
+'''
+
+[[component]]
+number = "2544"
+name = "ContextWindowMeter"
+doc = "how full the context window is: tokens used of the limit, the share as cells, what fills it in tiles, and a lamp when it is near the limit."
+props = [
+  "used: f64 # Tokens used.",
+  "limit: f64 # The window's size in tokens.",
+  "sizes: Vec<f64> # Thousands of tokens for system, tools, history and files.",
+  "variant: ContextWindowMeterVariant # Tiles or outlines.",
+]
+variants = ["Tiles # Tiles.", "Outline # Outlines."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let share = move || { let l = props.limit.get(); if l <= 0.0 { 0.0 } else { (props.used.get() / l * 100.0).clamp(0.0, 100.0) } };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  mono_readout().label(copy::CW_USED).unit(copy::CW_TOKENS).places(9u32).variant(MonoReadoutVariant::Lcd)
+    .value(Prop::bind(move || SharedString::from(copy::CW_OF.replace("{used}", &format!("{:.0}", props.used.get() / 1000.0)).replace("{limit}", &format!("{:.0}", props.limit.get() / 1000.0)))))
+  progress_bar().label(copy::CW_TITLE).value(Prop::bind(share)).format(copy::CW_PERCENT).variant(ProgressBarVariant::Cells)
+  treemap().label(copy::CW_PARTS).items(split(copy::CW_PART_NAMES)).values(props.sizes).unit(copy::CW_K)
+    .variant(Prop::bind(move || match props.variant.get() { ContextWindowMeterVariant::Tiles => TreemapVariant::Tiles, ContextWindowMeterVariant::Outline => TreemapVariant::Outline }))
+  led_indicator().label(copy::CW_STATE).lit(Prop::bind(move || share() >= 80.0)).on(copy::CW_NEAR).off(copy::CW_ROOM).variant(LedIndicatorVariant::Accent).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(context_window_meter().used(170000.0).limit(200000.0).sizes(vec![4.0, 12.0, 140.0, 14.0]))'
+checks = ["shows label:/@CW_STATE @CW_NEAR/i"]
+demo = '''
+<ContextWindowMeter used={86000} limit={200000} sizes={[4, 12, 58, 12]} />
+<ContextWindowMeter used={182000} limit={200000} sizes={[4, 18, 132, 28]} variant="outline" />
+'''
+
+[[component]]
+number = "2545"
+name = "BranchConversation"
+doc = "branches of a reply: your prompt, the reply on the branch shown with which branch of how many, dots to move between them, and a key to start a branch."
+props = [
+  "prompt: SharedString # Your prompt.",
+  "branches: Vec<SharedString> # The reply on each branch.",
+  "value: u32 # The branch shown.",
+  "author: SharedString # Who replied.",
+  "variant: BranchConversationVariant # Dots or bars.",
+]
+variants = ["Dots # Dots.", "Bars # Bars."]
+events = ["Switch(u32) branch # A branch was picked.", "Fork # A new branch was started."]
+tree = '''
+stack().variant(StackVariant::Column)
+  message_bubble().text(props.prompt).author(copy::BC_YOU).variant(MessageBubbleVariant::Outgoing)
+  message_bubble().author(props.author).variant(MessageBubbleVariant::Incoming)
+    .text(Prop::bind(move || props.branches.with(|b| b.get(props.value.get() as usize).cloned().unwrap_or_default())))
+    .time(Prop::bind(move || SharedString::from(copy::BC_OF.replace("{n}", &(props.value.get() + 1).to_string()).replace("{total}", &props.branches.with(|b| b.len()).to_string()))))
+  stack().variant(StackVariant::Row)
+    page_dots().total(Prop::bind(move || props.branches.with(|b| b.len()) as u32)).value(props.value).label(copy::BC_BRANCHES).item_label(copy::BC_BRANCH)
+      .variant(Prop::bind(move || match props.variant.get() { BranchConversationVariant::Dots => PageDotsVariant::Dots, BranchConversationVariant::Bars => PageDotsVariant::Bars }))
+      .on_change(move |i: &u32| cx.emit(BranchConversationEvent::Switch(*i)))
+    button().label(copy::BC_FORK).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(BranchConversationEvent::Fork))
+'''
+probe = 'scroll().h(px(1600.0)).child(branch_conversation().prompt("Shorter please").branches(vec!["Take the 9:10.".into(), "Fly at noon.".into()]).value(1).author("Agent").on_fork(move || said.set("fork".into())))'
+checks = ["shows text:Fly at noon.", "press text:@^BC_FORK", "shows text:said:fork"]
+demo = '''
+<BranchConversation prompt={sample.branch_prompt} branches={sample.branch_replies} value={1} author={sample.agent_name} />
+<BranchConversation prompt={sample.branch_prompt} branches={sample.branch_replies} value={0} author={sample.agent_name} variant="bars" />
+'''

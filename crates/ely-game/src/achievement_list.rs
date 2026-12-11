@@ -1,4 +1,4 @@
-//! 2124 AchievementList: achievements: a filter for all, earned and still to earn, each one with how far along it is and how rare it is among players. (compose deedd77b)
+//! 2124 AchievementList: achievements: a filter for all, earned and still to earn, each one with how far along it is and how rare it is among players. (compose f262715d)
 
 use ely_base::{ProgressBarVariant, Size, StackVariant, label, progress_bar, segmented_control, stack};
 use nsh_core::prelude::*;

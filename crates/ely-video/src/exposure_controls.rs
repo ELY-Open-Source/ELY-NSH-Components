@@ -1,4 +1,4 @@
-//! 1446 ExposureControls: exposure: compensation in thirds of a stop, the metering mode, and a chip to lock the exposure. (compose 6fc3ff56)
+//! 1446 ExposureControls: exposure: compensation in thirds of a stop, the metering mode, and a chip to lock the exposure. (compose 32bef21a)
 
 use ely_base::{NumberRange, Size, SliderVariant, StackVariant, ToggleChipVariant, segmented_control, slider, stack, toggle_chip};
 use nsh_core::prelude::*;

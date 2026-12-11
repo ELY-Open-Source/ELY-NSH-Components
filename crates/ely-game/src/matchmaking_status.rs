@@ -1,4 +1,4 @@
-//! 2131 MatchmakingStatus: searching for a match: a turning mark, the time searched, the usual wait, the mode and region, and a key to stop searching. (compose deedd77b)
+//! 2131 MatchmakingStatus: searching for a match: a turning mark, the time searched, the usual wait, the mode and region, and a key to stop searching. (compose f262715d)
 
 use ely_base::{ButtonVariant, CaptionVariant, CardVariant, SegmentDisplayVariant, Size, SpinnerVariant, StackVariant, button, caption, card, segment_display, spinner, stack};
 use nsh_core::prelude::*;

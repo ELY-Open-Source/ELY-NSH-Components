@@ -1,4 +1,4 @@
-//! 0973 QuestionFillBlank: a sentence with gaps: the text runs with a field in each gap, a key checks them, and each wrong gap shows its answer under it. (compose 1dfc4926)
+//! 0973 QuestionFillBlank: a sentence with gaps: the text runs with a field in each gap, a key checks them, and each wrong gap shows its answer under it. (compose a58f14b3)
 
 use ely_base::{ButtonVariant, CaptionVariant, Size, StackVariant, TextVariant, button, caption, stack, text, text_field};
 use nsh_core::prelude::*;

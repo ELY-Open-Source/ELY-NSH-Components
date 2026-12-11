@@ -1,4 +1,4 @@
-//! 2001 SleepTimerAudio: stopping playback later: a choice of minutes or the end of the episode, then a ring of the time left and a cancel key. (compose 0cd58c86)
+//! 2001 SleepTimerAudio: stopping playback later: a choice of minutes or the end of the episode, then a ring of the time left and a cancel key. (compose d8e4d21b)
 
 use ely_base::{ButtonVariant, ProgressRingVariant, RadioGroupVariant, Size, StackVariant, button, progress_ring, radio_group, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2096 GraphicsSettings: graphics settings: a quality preset, render scale and field of view on sliders, the effects to turn on, a frame cap, and an apply key. (compose deedd77b)
+//! 2096 GraphicsSettings: graphics settings: a quality preset, render scale and field of view on sliders, the effects to turn on, a frame cap, and an apply key. (compose f262715d)
 
 use ely_base::{ButtonVariant, DropdownMenuVariant, NumberRange, SegmentedControlVariant, button, chip_select, dropdown_menu, form, segmented_control, slider};
 use nsh_core::prelude::*;

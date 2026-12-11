@@ -1,4 +1,4 @@
-//! 2181 BuildTargetPicker: building the game: the platforms to build for with what each needs, debug or release, and a build key that names how many targets it will make. (compose deedd77b)
+//! 2181 BuildTargetPicker: building the game: the platforms to build for with what each needs, debug or release, and a build key that names how many targets it will make. (compose f262715d)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, Size, StackVariant, button, checkbox_group, segmented_control, stack};
 use nsh_core::prelude::*;

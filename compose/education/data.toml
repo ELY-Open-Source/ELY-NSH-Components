@@ -646,7 +646,7 @@ panel().title(copy::AT_TITLE).meta(props.topic).variant(PanelVariant::Ruled)
   composer().label(copy::AT_ASK).placeholder(copy::AT_PLACEHOLDER).max(500).labels(split(copy::AT_COMPOSER)).variant(ComposerVariant::Bar)
     .on_send(move |t: &String| cx.emit(AiTutorPanelEvent::Ask(t.clone(), hints.get())))
 '''
-probe = 'ai_tutor_panel().topic("Fractions").me("Lina").on_ask(move |e: &AiTutorPanelEvent| { if let AiTutorPanelEvent::Ask(_, h) = e { said.set(format!("ask {h}").into()) } })'
+probe = 'ai_tutor_panel().topic("Fractions").me("Lina").on_ask(move |e: &AiTutorPanelEvent| { let AiTutorPanelEvent::Ask(_, h) = e; said.set(format!("ask {h}").into()) })'
 checks = ["press text:@^AT_SUGGESTIONS#0", "shows text:said:ask true"]
 demo = '''
 <AiTutorPanel topic={sample.lessons[3]} authors={sample.tutor_authors} messages={sample.tutor_messages} times={sample.tutor_times} me={sample.chat_me} />

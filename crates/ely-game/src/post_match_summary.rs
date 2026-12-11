@@ -1,4 +1,4 @@
-//! 2140 PostMatchSummary: after the match: won or lost with the final score, the player's numbers in a strip, their damage round by round, experience gained, and keys to play again or leave. (compose deedd77b)
+//! 2140 PostMatchSummary: after the match: won or lost with the final score, the player's numbers in a strip, their damage round by round, experience gained, and keys to play again or leave. (compose f262715d)
 
 use ely_base::{BarChartVariant, ButtonVariant, HeadingVariant, LineChartVariant, StackVariant, bar_chart, button, heading, kpi_strip, line_chart, progress_bar, stack};
 use nsh_core::prelude::*;

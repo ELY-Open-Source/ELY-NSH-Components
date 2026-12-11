@@ -1,4 +1,4 @@
-//! 1989 EpisodeList: a season's episodes: each with its still, number and title, length, and a synopsis that folds open, the watched ones ticked. (compose 0cd58c86)
+//! 1989 EpisodeList: a season's episodes: each with its still, number and title, length, and a synopsis that folds open, the watched ones ticked. (compose d8e4d21b)
 
 use ely_base::{CardVariant, Size, StackVariant, card, stack, thumbnail, truncate};
 use nsh_core::prelude::*;

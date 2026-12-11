@@ -1,4 +1,4 @@
-//! 1418 LowerThird: a lower third: the name and role as they show on screen, how it comes in, and how long it stays. (compose 6fc3ff56)
+//! 1418 LowerThird: a lower third: the name and role as they show on screen, how it comes in, and how long it stays. (compose 32bef21a)
 
 use ely_base::{FrameVariant, HeadingVariant, NumberRange, Size, SliderVariant, StackVariant, TextVariant, frame, heading, segmented_control, slider, stack, text};
 use nsh_core::prelude::*;

@@ -1,0 +1,631 @@
+# AI/Agent 工作台 · 工具与知识 2565–2583
+
+[[component]]
+number = "2565"
+name = "ToolRegistry"
+doc = "the tools an agent can call: a search over them, each tool with where it comes from, its calls this week and its state, and a key to add one."
+props = [
+  "tools: Vec<SharedString> # Each tool.",
+  "sources: Vec<SharedString> # Where each comes from.",
+  "calls: Vec<SharedString> # Each tool's calls this week.",
+  "states: Vec<SharedString> # Each tool's state.",
+  "variant: ToolRegistryVariant # Outline, striped or ledger.",
+]
+variants = ["Outline # Outline.", "Striped # Striped.", "Ledger # A ledger."]
+events = ["Open(u32) tool # A tool was opened.", "Add # Add was pressed.", "Search(String) query # A search was run."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = move |v: Prop<Vec<SharedString>>, i: usize| v.with(|l| l.get(i).cloned().unwrap_or_default());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    search_field().label(copy::TR_SEARCH).placeholder(copy::TR_HINT).clear(copy::TR_CLEAR).size(Size::Small).on_submit(move |q: &String| cx.emit(ToolRegistryEvent::Search(q.clone())))
+    button().label(copy::TR_ADD).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ToolRegistryEvent::Add))
+  data_table().label(copy::TR_TITLE).columns(split(copy::TR_COLUMNS)).empty(copy::TR_EMPTY).sort(copy::TR_SORT).size(Size::Small)
+    .rows(Prop::bind(move || props.tools.with(|t| t.iter().enumerate().map(|(i, n)| vec![n.clone(), at(props.sources, i), at(props.calls, i), at(props.states, i)]).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { ToolRegistryVariant::Outline => DataTableVariant::Outline, ToolRegistryVariant::Striped => DataTableVariant::Striped, ToolRegistryVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(ToolRegistryEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(tool_registry().tools(vec!["search_web".into(), "read_file".into()]).sources(vec!["Built in".into(), "MCP".into()]).calls(vec!["1,204".into(), "88".into()]).states(vec!["On".into(), "Off".into()]).on_add(move || said.set("add".into())))'
+checks = ["shows text:1,204", "press text:@^TR_ADD", "shows text:said:add"]
+demo = '''
+<ToolRegistry tools={sample.tool_names} sources={sample.tool_sources} calls={sample.tool_calls} states={sample.tool_states} />
+<ToolRegistry tools={sample.tool_names} sources={sample.tool_sources} calls={sample.tool_calls} states={sample.tool_states} variant="ledger" />
+'''
+
+[[component]]
+number = "2566"
+name = "ToolSchemaEditor"
+doc = "a tool's input schema: the JSON in an editor, the errors found in it each linked to its field, and a key to save it."
+props = [
+  "value: SharedString # The schema as JSON.",
+  "errors: Vec<SharedString> # Each error.",
+  "fields: Vec<SharedString> # The field each error is on.",
+  "variant: ToolSchemaEditorVariant # A panel or bare.",
+]
+variants = ["Panel # A panel.", "Bare # Bare."]
+events = ["Change(String) schema # The schema was edited.", "Save # Save was pressed.", "Jump(u32) error # An error was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  code_editor().label(copy::TS_TITLE).value(props.value).filename(copy::TS_FILE).labels(split(copy::TS_WORDS)).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ToolSchemaEditorVariant::Panel => CodeEditorVariant::Panel, ToolSchemaEditorVariant::Bare => CodeEditorVariant::Bare }))
+    .on_change(move |v: &String| cx.emit(ToolSchemaEditorEvent::Change(v.clone())))
+  stack().variant(StackVariant::Column)
+    validation_summary().heading(copy::TS_ERRORS).items(props.errors).fields(props.fields).label(copy::TS_CHECK).jump(copy::TS_JUMP).variant(ValidationSummaryVariant::Box)
+      .on_jump(move |i: &u32| cx.emit(ToolSchemaEditorEvent::Jump(*i)))
+    button().label(copy::TS_SAVE).variant(ButtonVariant::Primary).size(Size::Small).disabled(Prop::bind(move || props.errors.with(|e| !e.is_empty())))
+      .on_press(move || cx.emit(ToolSchemaEditorEvent::Save))
+'''
+probe = 'scroll().h(px(1600.0)).child(tool_schema_editor().value("{\"type\": \"object\"}").on_save(move || said.set("save".into())))'
+checks = ["press text:@^TS_SAVE", "shows text:said:save"]
+demo = '''
+<ToolSchemaEditor value={sample.schema_json} />
+<ToolSchemaEditor value={sample.schema_json_bad} errors={sample.schema_errors} fields={sample.schema_fields} variant="bare" />
+'''
+
+[[component]]
+number = "2567"
+name = "McpServerList"
+doc = "the MCP servers connected: each server with its address, a dot for connected, connecting or failed, and a switch to turn it on, with a key to add a server."
+props = [
+  "servers: Vec<SharedString> # Each server.",
+  "urls: Vec<SharedString> # Each server's address.",
+  "states: Vec<u32> # 0 connected, 1 connecting, 2 failed.",
+  "enabled: Vec<u32> # The servers turned on.",
+  "variant: McpServerListVariant # A fill or a dot.",
+]
+variants = ["Fill # A fill.", "Dot # A dot."]
+events = ["Toggle(u32, bool) server, on # A server was turned on or off.", "Add # Add was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.servers.get().into_iter().enumerate().map(move |(i, s)| { let st = props.states.with(|v| v.get(i).copied().unwrap_or(2));
+  stack().variant(StackVariant::Row)
+    .child(status_dot().size(Size::Small).label(split(copy::MC_STATES).get(st as usize).cloned().unwrap_or_default())
+      .variant(match st { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline }))
+    .child(switch().label(s).hint(props.urls.with(|u| u.get(i).cloned().unwrap_or_default())).on(copy::MC_ON).off(copy::MC_OFF).size(Size::Small)
+      .checked(props.enabled.with(|e| e.contains(&(i as u32))))
+      .variant(match props.variant.get() { McpServerListVariant::Fill => SwitchVariant::Fill, McpServerListVariant::Dot => SwitchVariant::Dot })
+      .on_change(move |on: &bool| cx.emit(McpServerListEvent::Toggle(i as u32, *on)))).into_element() }).collect::<Vec<_>>()));
+'''
+tree = '''
+panel().title(copy::MC_TITLE).meta(Prop::bind(move || SharedString::from(props.enabled.with(|e| e.len()).to_string()))).variant(PanelVariant::Ruled)
+  rows
+  button().label(copy::MC_ADD).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(McpServerListEvent::Add))
+'''
+probe = 'scroll().h(px(1600.0)).child(mcp_server_list().servers(vec!["github".into()]).urls(vec!["stdio".into()]).states(vec![0]).enabled(vec![0]).on_add(move || said.set("add".into())))'
+checks = ["shows text:stdio", "press text:@^MC_ADD", "shows text:said:add"]
+demo = '''
+<McpServerList servers={sample.mcp_servers} urls={sample.mcp_urls} states={[0, 0, 1, 2]} enabled={[0, 1, 2]} />
+<McpServerList servers={sample.mcp_servers} urls={sample.mcp_urls} states={[0, 0, 1, 2]} enabled={[0, 1, 2]} variant="dot" />
+'''
+
+[[component]]
+number = "2568"
+name = "ConnectorCard"
+doc = "one connector: its name and what it reaches, whether it is connected, the scopes it may use to tick, and a key to connect or disconnect."
+props = [
+  "name: SharedString # The connector.",
+  "about: SharedString # What it reaches.",
+  "connected: bool # It is connected.",
+  "scopes: Vec<SharedString> # The scopes it can ask for.",
+  "granted: Vec<SharedString> # The scopes granted.",
+  "variant: ConnectorCardVariant # Outline, ink or a rail.",
+]
+variants = ["Outline # Outline.", "Ink # Ink.", "Rail # A rail."]
+events = ["Connect(bool) connect # Connect or disconnect was pressed.", "Scopes(Vec<String>) scopes # The scopes were changed."]
+tree = '''
+card().title(props.name).body(props.about)
+  .meta(Prop::bind(move || SharedString::from(if props.connected.get() { copy::CN_CONNECTED } else { copy::CN_OFF })))
+  .action(Prop::bind(move || SharedString::from(if props.connected.get() { copy::CN_DISCONNECT } else { copy::CN_CONNECT })))
+  .variant(Prop::bind(move || match props.variant.get() { ConnectorCardVariant::Outline => CardVariant::Outline, ConnectorCardVariant::Ink => CardVariant::Ink, ConnectorCardVariant::Rail => CardVariant::Rail }))
+  .on_action(move || cx.emit(ConnectorCardEvent::Connect(!props.connected.get_untracked())))
+  checkbox_group().label(copy::CN_SCOPES).items(props.scopes).value(props.granted).size(Size::Small).disabled(Prop::bind(move || !props.connected.get()))
+    .on_change(move |v: &Vec<String>| cx.emit(ConnectorCardEvent::Scopes(v.clone())))
+'''
+probe = 'scroll().h(px(1600.0)).child(connector_card().name("Drive").about("Files and folders").connected(false).scopes(vec!["Read".into()]).on_connect(move |c: &bool| said.set(format!("connect {c}").into())))'
+checks = ["press text:@^CN_CONNECT", "shows text:said:connect true"]
+demo = '''
+<ConnectorCard name={sample.conn_name} about={sample.conn_about} connected scopes={sample.conn_scopes} granted={sample.conn_granted} />
+<ConnectorCard name={sample.conn_name_2} about={sample.conn_about_2} scopes={sample.conn_scopes} variant="rail" />
+'''
+
+[[component]]
+number = "2569"
+name = "KnowledgeBaseList"
+doc = "the knowledge bases: totals of bases, documents and chunks, each base with its documents and last update, and a key to make a new one."
+props = [
+  "names: Vec<SharedString> # Each base.",
+  "notes: Vec<SharedString> # Each base's documents and last update.",
+  "totals: Vec<SharedString> # Bases, documents and chunks.",
+  "variant: KnowledgeBaseListVariant # Rows or an index.",
+]
+variants = ["Rows # Rows.", "Index # An index."]
+events = ["Open(u32) base # A base was opened.", "New # New was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::KB_TOTALS).items(split(copy::KB_TERMS)).values(props.totals).variant(KpiStripVariant::Strip)
+  list().label(copy::KB_TITLE).items(props.names).descriptions(props.notes).empty(copy::KB_EMPTY)
+    .variant(Prop::bind(move || match props.variant.get() { KnowledgeBaseListVariant::Rows => ListVariant::Rows, KnowledgeBaseListVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| cx.emit(KnowledgeBaseListEvent::Open(*i)))
+  button().label(copy::KB_NEW).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(KnowledgeBaseListEvent::New))
+'''
+probe = 'scroll().h(px(1600.0)).child(knowledge_base_list().names(vec!["Handbook".into(), "Contracts".into()]).notes(vec!["".into(), "".into()]).totals(vec!["2".into(), "140".into(), "9,812".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:/^Contracts$/i", "shows text:said:open 1", "shows text:9,812"]
+demo = '''
+<KnowledgeBaseList names={sample.kb_names} notes={sample.kb_notes} totals={sample.kb_totals} />
+<KnowledgeBaseList names={sample.kb_names} notes={sample.kb_notes} totals={sample.kb_totals} variant="index" />
+'''
+
+[[component]]
+number = "2570"
+name = "DocumentChunkView"
+doc = "a document as the chunks it was split into: the document and its chunk count, keys to page through the chunks, the chunk with a search term marked, and its tokens."
+props = [
+  "document: SharedString # The document.",
+  "chunks: Vec<SharedString> # Each chunk's text.",
+  "tokens: Vec<u32> # Each chunk's tokens.",
+  "query: SharedString # A term to mark.",
+  "variant: DocumentChunkViewVariant # A fill or an underline.",
+]
+variants = ["Fill # A fill.", "Underline # An underline."]
+events = ["Page(u32) chunk # A chunk was shown."]
+body = '''
+let page = signal(1u32);
+let chunk = move || page.get().saturating_sub(1) as usize;
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.document).variant(HeadingVariant::Section)
+    .index(Prop::bind(move || SharedString::from(copy::DC_COUNT.replace("{n}", &props.chunks.with(|c| c.len()).to_string()))))
+  pagination().page(Prop::bind(move || page.get())).total(Prop::bind(move || props.chunks.with(|c| c.len()) as u32)).label(copy::DC_PAGES).previous(copy::DC_PREVIOUS).next(copy::DC_NEXT).page_label(copy::DC_PAGE).ellipsis(copy::DC_ELLIPSIS)
+    .variant(PaginationVariant::Cells).on_change(move |p: &u32| { page.set(*p); cx.emit(DocumentChunkViewEvent::Page(*p)) })
+  highlight().query(props.query).text(Prop::bind(move || props.chunks.with(|c| c.get(chunk()).cloned().unwrap_or_default())))
+    .variant(Prop::bind(move || match props.variant.get() { DocumentChunkViewVariant::Fill => HighlightVariant::Fill, DocumentChunkViewVariant::Underline => HighlightVariant::Underline }))
+  mono_readout().label(copy::DC_TOKENS).places(5u32).variant(MonoReadoutVariant::Frame).size(Size::Small)
+    .value(Prop::bind(move || SharedString::from(props.tokens.with(|t| t.get(chunk()).copied().unwrap_or(0)).to_string())))
+'''
+probe = 'scroll().h(px(1600.0)).child(document_chunk_view().document("Handbook.pdf").chunks(vec!["Leave starts".into(), "Refunds take 5 days".into()]).tokens(vec![120, 96]).query("refund").on_page(move |p: &u32| said.set(format!("page {p}").into())))'
+checks = ["shows text:Leave starts", "press text:02", "shows text:said:page 2"]
+demo = '''
+<DocumentChunkView document="Handbook.pdf" chunks={sample.doc_chunks} tokens={[412, 388, 401, 120]} query={sample.doc_query} />
+<DocumentChunkView document="Handbook.pdf" chunks={sample.doc_chunks} tokens={[412, 388, 401, 120]} query={sample.doc_query} variant="underline" />
+'''
+
+[[component]]
+number = "2571"
+name = "EmbeddingStatus"
+doc = "embedding a knowledge base: a ring for the share embedded, the documents, chunks, vectors and failures, a lamp while it runs, and a key to embed again."
+props = [
+  "done: f64 # Chunks embedded.",
+  "total: f64 # Chunks in all.",
+  "figures: Vec<SharedString> # Documents, chunks, vectors and failures.",
+  "running: bool # Embedding now.",
+  "variant: EmbeddingStatusVariant # Ticks or segments.",
+]
+variants = ["Ticks # Ticks.", "Segments # Segments."]
+events = ["Rebuild # Embed again was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    progress_ring().label(copy::EM_TITLE).format(copy::EM_PERCENT)
+      .value(Prop::bind(move || { let t = props.total.get(); if t <= 0.0 { 0.0 } else { (props.done.get() / t * 100.0).clamp(0.0, 100.0) } }))
+      .variant(Prop::bind(move || match props.variant.get() { EmbeddingStatusVariant::Ticks => ProgressRingVariant::Ticks, EmbeddingStatusVariant::Segments => ProgressRingVariant::Segments }))
+    led_indicator().label(copy::EM_STATE).lit(props.running).on(copy::EM_RUNNING).off(copy::EM_IDLE).variant(LedIndicatorVariant::Signal)
+  kpi_strip().label(copy::EM_FIGURES).items(split(copy::EM_TERMS)).values(props.figures).variant(KpiStripVariant::Ink)
+  button().label(copy::EM_REBUILD).variant(ButtonVariant::Outline).size(Size::Small).disabled(props.running).on_press(move || cx.emit(EmbeddingStatusEvent::Rebuild))
+'''
+probe = 'scroll().h(px(1600.0)).child(embedding_status().done(50.0).total(200.0).figures(vec!["12".into(), "200".into(), "50".into(), "0".into()]).on_rebuild(move || said.set("rebuild".into())))'
+checks = ["shows label:/@EM_STATE @EM_IDLE/i", "press text:@^EM_REBUILD", "shows text:said:rebuild"]
+demo = '''
+<EmbeddingStatus done={6120} total={9812} figures={sample.embed_figures} running />
+<EmbeddingStatus done={9812} total={9812} figures={sample.embed_figures_done} variant="segments" />
+'''
+
+[[component]]
+number = "2572"
+name = "RetrievalDebugger"
+doc = "why retrieval found what it found: the query, each chunk's score as a bar against the cut-off, a slider to move the cut-off, and the chunks kept and dropped."
+props = [
+  "query: SharedString # The query.",
+  "chunks: Vec<SharedString> # Each chunk found.",
+  "scores: Vec<f64> # Each chunk's score, 0 to 1.",
+  "threshold: f64 # The cut-off score.",
+  "variant: RetrievalDebuggerVariant # Grouped or stacked bars.",
+]
+variants = ["Grouped # Grouped.", "Stacked # Stacked."]
+events = ["Query(String) query # The query was run.", "Threshold(f64) cutoff # The cut-off was moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let cut = signal(props.threshold.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::RD_QUERY).value(props.query).placeholder(copy::RD_HINT).clear(copy::RD_CLEAR).size(Size::Small)
+    .on_submit(move |q: &String| cx.emit(RetrievalDebuggerEvent::Query(q.clone())))
+  bar_chart().label(copy::RD_SCORES).series(split(copy::RD_SERIES)).unit(copy::RD_UNIT)
+    .categories(Prop::bind(move || props.chunks.with(|c| (1..=c.len()).map(|n| SharedString::from(copy::RD_RANK.replace("{n}", &n.to_string()))).collect::<Vec<_>>())))
+    .values(Prop::bind(move || { let t = cut.get(); vec![props.scores.get(), props.scores.with(|s| s.iter().map(|_| t).collect::<Vec<_>>())] }))
+    .variant(Prop::bind(move || match props.variant.get() { RetrievalDebuggerVariant::Grouped => BarChartVariant::Grouped, RetrievalDebuggerVariant::Stacked => BarChartVariant::Stacked }))
+  slider().label(copy::RD_CUT).value(Prop::bind(move || vec![cut.get()])).range(NumberRange::new(0.0, 1.0, 0.01)).format(copy::RD_FORMAT)
+    .on_change(move |v: &Vec<f64>| if let Some(&t) = v.first() { cut.set(t); cx.emit(RetrievalDebuggerEvent::Threshold(t)) })
+  data_table().label(copy::RD_TABLE).columns(split(copy::RD_COLUMNS)).empty(copy::RD_EMPTY).sort(copy::RD_SORT).size(Size::Small)
+    .rows(Prop::bind(move || { let t = cut.get(); props.chunks.with(|c| c.iter().enumerate().map(|(i, x)| { let s = props.scores.with(|v| v.get(i).copied().unwrap_or(0.0));
+      vec![SharedString::from((i + 1).to_string()), x.clone(), SharedString::from(format!("{s:.2}")), SharedString::from(if s >= t { copy::RD_KEPT } else { copy::RD_DROPPED })] }).collect::<Vec<_>>()) }))
+'''
+probe = 'scroll().h(px(1600.0)).child(retrieval_debugger().query("refund window").chunks(vec!["Refunds take 5 days".into()]).scores(vec![0.82]).threshold(0.5))'
+checks = ["shows text:0.82", "shows text:Refunds take 5 days"]
+demo = '''
+<RetrievalDebugger query={sample.rag_query} chunks={sample.rag_chunks} scores={[0.86, 0.79, 0.61, 0.44, 0.31]} threshold={0.5} />
+<RetrievalDebugger query={sample.rag_query} chunks={sample.rag_chunks} scores={[0.86, 0.79, 0.61, 0.44, 0.31]} threshold={0.7} variant="stacked" />
+'''
+
+[[component]]
+number = "2573"
+name = "VectorSearchTest"
+doc = "trying a vector search: a query against a picked collection, the nearest results plotted near the query, and the results with their scores."
+props = [
+  "collections: Vec<SharedString> # The collections to search.",
+  "points: Vec<Vec<f64>> # Each point: series, x, y.",
+  "results: Vec<SharedString> # The nearest results.",
+  "scores: Vec<SharedString> # Each result's score.",
+  "variant: VectorSearchTestVariant # Points or bubbles.",
+]
+variants = ["Scatter # Points.", "Bubble # Bubbles."]
+events = ["Search(u32, String) collection, query # A search was run."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_bar().placeholder(copy::VS_HINT).scopes(props.collections).scope_label(copy::VS_SCOPES).submit(copy::VS_SEARCH).recent_heading(copy::VS_RECENT).clear(copy::VS_CLEAR).variant(SearchBarVariant::Docked)
+    .on_search(move |e: &SearchBarEvent| { let SearchBarEvent::Search(c, q) = e; cx.emit(VectorSearchTestEvent::Search(*c, q.clone())) })
+  scatter_chart().label(copy::VS_MAP).series(split(copy::VS_SERIES)).points(props.points).units(split(copy::VS_AXES))
+    .variant(Prop::bind(move || match props.variant.get() { VectorSearchTestVariant::Scatter => ScatterChartVariant::Scatter, VectorSearchTestVariant::Bubble => ScatterChartVariant::Bubble }))
+  list().label(copy::VS_RESULTS).items(props.results).descriptions(props.scores).empty(copy::VS_EMPTY).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(vector_search_test().collections(vec!["docs".into()]).points(vec![vec![0.0, 0.1, 0.2], vec![1.0, 0.3, 0.1]]).results(vec!["Refund policy".into()]).scores(vec!["0.91".into()]))'
+checks = ["shows text:/^Refund policy$/i", "shows text:0.91"]
+demo = '''
+<VectorSearchTest collections={sample.vec_collections} points={[[0, 0.1, 0.2], [1, 0.3, 0.12], [1, 0.22, 0.31], [1, 0.4, 0.28], [2, 0.8, 0.7], [2, 0.7, 0.9]]} results={sample.vec_results} scores={sample.vec_scores} />
+<VectorSearchTest collections={sample.vec_collections} points={[[0, 0.1, 0.2, 4], [1, 0.3, 0.12, 3], [1, 0.22, 0.31, 2], [2, 0.8, 0.7, 1]]} results={sample.vec_results} scores={sample.vec_scores} variant="bubble" />
+'''
+
+[[component]]
+number = "2574"
+name = "MemoryViewer"
+doc = "what the agent remembers: a search, a switch between all, your and project memories, and each memory with when it was saved."
+props = [
+  "memories: Vec<SharedString> # Each memory.",
+  "scopes: Vec<u32> # Each memory's scope: 0 you, 1 project.",
+  "dates: Vec<SharedString> # When each was saved.",
+  "variant: MemoryViewerVariant # Rows or an index.",
+]
+variants = ["Rows # Rows.", "Index # An index."]
+events = ["Open(u32) memory # A memory was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let scope = signal(0u32);
+let query = signal(String::new());
+let shown = move || { let v = scope.get(); let q = query.get().to_lowercase(); props.memories.with(|m| props.scopes.with(|s| (0..m.len()).filter(|&i| (v == 0 || s.get(i).copied().unwrap_or(0) + 1 == v) && m[i].to_lowercase().contains(&q)).collect::<Vec<usize>>())) };
+let pick = move |v: Prop<Vec<SharedString>>| v.with(|l| shown().into_iter().map(|i| l.get(i).cloned().unwrap_or_default()).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::MV_SEARCH).placeholder(copy::MV_HINT).clear(copy::MV_CLEAR).size(Size::Small).on_change(move |q: &String| query.set(q.clone()))
+  segmented_control().label(copy::MV_SCOPE).items(split(copy::MV_SCOPES)).value(Prop::bind(move || scope.get())).size(Size::Small).on_change(move |i: &u32| scope.set(*i))
+  list().label(copy::MV_TITLE).items(Prop::bind(move || pick(props.memories))).descriptions(Prop::bind(move || pick(props.dates))).empty(copy::MV_EMPTY)
+    .variant(Prop::bind(move || match props.variant.get() { MemoryViewerVariant::Rows => ListVariant::Rows, MemoryViewerVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| if let Some(&n) = shown().get(*i as usize) { cx.emit(MemoryViewerEvent::Open(n as u32)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(memory_viewer().memories(vec!["Prefers aisle seats".into(), "Repo uses pnpm".into()]).scopes(vec![0, 1]).dates(vec!["May 2".into(), "May 9".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:@^MV_SCOPES#2", "press text:/^Repo uses pnpm$/i", "shows text:said:open 1"]
+demo = '''
+<MemoryViewer memories={sample.memories} scopes={[0, 0, 1, 1, 0]} dates={sample.memory_dates} />
+<MemoryViewer memories={sample.memories} scopes={[0, 0, 1, 1, 0]} dates={sample.memory_dates} variant="index" />
+'''
+
+[[component]]
+number = "2575"
+name = "MemoryEditor"
+doc = "editing one memory: its title, whether it is about you or the project, the memory itself, its tags, and keys to save or forget it."
+props = [
+  "title: SharedString # The memory's title.",
+  "text: SharedString # The memory.",
+  "tags: Vec<SharedString> # Its tags.",
+  "scope: u32 # 0 you, 1 project.",
+  "variant: MemoryEditorVariant # A sheet or bare.",
+]
+variants = ["Sheet # A sheet.", "Bare # Bare."]
+events = ["Save(String, String, u32) title, text, scope # The memory was saved.", "Forget # The memory was forgotten."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let title = signal(props.title.get_untracked().to_string());
+let text = signal(props.text.get_untracked().to_string());
+let scope = signal(props.scope.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  form().title(copy::ME_TITLE).submit(copy::ME_SAVE)
+    .variant(Prop::bind(move || match props.variant.get() { MemoryEditorVariant::Sheet => FormVariant::Sheet, MemoryEditorVariant::Bare => FormVariant::Bare }))
+    .on_submit(move || cx.emit(MemoryEditorEvent::Save(title.get_untracked(), text.get_untracked(), scope.get_untracked())))
+    text_field().label(copy::ME_NAME).value(Prop::bind(move || SharedString::from(title.get()))).on_change(move |v: &String| title.set(v.clone()))
+    segmented_control().label(copy::ME_SCOPE).items(split(copy::ME_SCOPES)).value(Prop::bind(move || scope.get())).size(Size::Small).on_change(move |i: &u32| scope.set(*i))
+    text_area().label(copy::ME_TEXT).placeholder(copy::ME_HINT).max(1000u32).value(Prop::bind(move || SharedString::from(text.get()))).on_change(move |v: &String| text.set(v.clone()))
+    tag_input().label(copy::ME_TAGS).tags(props.tags).add(copy::ME_ADD).placeholder(copy::ME_TAG_HINT).remove(copy::ME_REMOVE).size(Size::Small)
+  inline_confirm().action(copy::ME_FORGET).prompt(copy::ME_ASK).confirm(copy::ME_YES).cancel(copy::ME_NO).done(copy::ME_DONE).variant(InlineConfirmVariant::Danger).size(Size::Small)
+    .on_confirm(move || cx.emit(MemoryEditorEvent::Forget))
+'''
+probe = 'scroll().h(px(1600.0)).child(memory_editor().title("Seats").text("Prefers aisle seats").on_save(move |e: &MemoryEditorEvent| { let MemoryEditorEvent::Save(t, _, s) = e else { return }; said.set(format!("save {t} {s}").into()) }))'
+checks = ["press text:@^ME_SCOPES#1", "press text:@^ME_SAVE", "shows text:said:save Seats 1"]
+demo = '''
+<MemoryEditor title={sample.mem_title} text={sample.mem_text} tags={sample.mem_tags} />
+<MemoryEditor title={sample.mem_title} text={sample.mem_text} tags={sample.mem_tags} scope={1} variant="bare" />
+'''
+
+[[component]]
+number = "2576"
+name = "SkillLibrary"
+doc = "the skills an agent can load: a search, the categories to filter by, and a card for each skill with what it does."
+props = [
+  "names: Vec<SharedString> # Each skill.",
+  "notes: Vec<SharedString> # What each does.",
+  "categories: Vec<SharedString> # The categories.",
+  "variant: SkillLibraryVariant # A grid or masonry.",
+]
+variants = ["Grid # A grid.", "Masonry # Masonry."]
+events = ["Open(u32) skill # A skill was opened.", "Filter(Vec<String>) categories # The categories were picked.", "Search(String) query # A search was run."]
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::SL_SEARCH).placeholder(copy::SL_HINT).clear(copy::SL_CLEAR).size(Size::Small).on_submit(move |q: &String| cx.emit(SkillLibraryEvent::Search(q.clone())))
+  chip_select().label(copy::SL_CATEGORIES).items(props.categories).size(Size::Small).on_change(move |v: &Vec<String>| cx.emit(SkillLibraryEvent::Filter(v.clone())))
+  card_grid().label(copy::SL_TITLE).titles(props.names).meta(props.notes)
+    .variant(Prop::bind(move || match props.variant.get() { SkillLibraryVariant::Grid => CardGridVariant::Grid, SkillLibraryVariant::Masonry => CardGridVariant::Masonry }))
+    .on_select(move |i: &u32| cx.emit(SkillLibraryEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(skill_library().names(vec!["PDF tools".into(), "Slide maker".into()]).notes(vec!["".into(), "".into()]).categories(vec!["Docs".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:/^Slide maker$/i", "shows text:said:open 1"]
+demo = '''
+<SkillLibrary names={sample.skill_names} notes={sample.skill_notes} categories={sample.skill_categories} />
+<SkillLibrary names={sample.skill_names} notes={sample.skill_notes} categories={sample.skill_categories} variant="masonry" />
+'''
+
+[[component]]
+number = "2577"
+name = "PromptLibrary"
+doc = "saved prompts: each prompt with its version, the one picked shown in full, and a key to use it."
+props = [
+  "names: Vec<SharedString> # Each prompt's name.",
+  "versions: Vec<SharedString> # Each prompt's version.",
+  "texts: Vec<SharedString> # Each prompt's text.",
+  "variant: PromptLibraryVariant # A panel or bare.",
+]
+variants = ["Panel # A panel.", "Bare # Bare."]
+events = ["Use(u32) prompt # A prompt was used."]
+body = '''
+let pick = signal(0u32);
+let at = move |v: Prop<Vec<SharedString>>| v.with(|l| l.get(pick.get() as usize).cloned().unwrap_or_default());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  list().label(copy::PY_TITLE).items(props.names).descriptions(props.versions).empty(copy::PY_EMPTY).variant(ListVariant::Rows).size(Size::Small).on_select(move |i: &u32| pick.set(*i))
+  code_block().code(Prop::bind(move || at(props.texts))).copy(copy::PY_COPY)
+    .title(Prop::bind(move || SharedString::from(copy::PY_FILE.replace("{name}", &at(props.names)).replace("{version}", &at(props.versions)))))
+    .variant(Prop::bind(move || match props.variant.get() { PromptLibraryVariant::Panel => CodeBlockVariant::Panel, PromptLibraryVariant::Bare => CodeBlockVariant::Bare }))
+  button().label(copy::PY_USE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(PromptLibraryEvent::Use(pick.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(prompt_library().names(vec!["Summarize".into(), "Translate".into()]).versions(vec!["v2".into(), "v5".into()]).texts(vec!["Sum up {text}".into(), "Translate {text}".into()]).on_use(move |i: &u32| said.set(format!("use {i}").into())))'
+checks = ["press text:/^Translate$/i", "press text:@^PY_USE", "shows text:said:use 1"]
+demo = '''
+<PromptLibrary names={sample.prompt_names} versions={sample.prompt_versions} texts={sample.prompt_texts} />
+<PromptLibrary names={sample.prompt_names} versions={sample.prompt_versions} texts={sample.prompt_texts} variant="bare" />
+'''
+
+[[component]]
+number = "2578"
+name = "PromptVariables"
+doc = "filling a prompt template: the variables as key and value rows, and the prompt as it reads with them filled in."
+props = [
+  "template: SharedString # The template, with {{name}} where a variable goes.",
+  "pairs: Vec<SharedString> # The variables as KEY=VALUE.",
+  "variant: PromptVariablesVariant # A table or ink.",
+]
+variants = ["Table # A table.", "Ink # Ink."]
+events = ["Change(Vec<String>) pairs # The variables changed."]
+body = '''
+let pairs = signal(props.pairs.get_untracked().iter().map(|p| p.to_string()).collect::<Vec<String>>());
+let filled = move || pairs.with(|ps| ps.iter().fold(props.template.get().to_string(), |t, p| match p.split_once('=') { Some((k, v)) => t.replace(&format!("{{{{{k}}}}}"), v), None => t }));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  key_value_editor().title(copy::PV_TITLE).key_label(copy::PV_KEY).value_label(copy::PV_VALUE).pairs(props.pairs).add(copy::PV_ADD).remove(copy::PV_REMOVE).duplicate(copy::PV_DUPLICATE)
+    .variant(Prop::bind(move || match props.variant.get() { PromptVariablesVariant::Table => KeyValueEditorVariant::Table, PromptVariablesVariant::Ink => KeyValueEditorVariant::Ink }))
+    .on_change(move |v: &Vec<String>| { pairs.set(v.clone()); cx.emit(PromptVariablesEvent::Change(v.clone())) })
+  caption().index(copy::PV_PREVIEW).text(Prop::bind(move || SharedString::from(filled()))).variant(CaptionVariant::Figure)
+'''
+probe = 'scroll().h(px(1600.0)).child(prompt_variables().template("Plan a trip to {{city}}").pairs(vec!["city=Lisbon".into()]))'
+checks = ["shows text:Plan a trip to Lisbon"]
+demo = '''
+<PromptVariables template={sample.var_template} pairs={sample.var_pairs} />
+<PromptVariables template={sample.var_template} pairs={sample.var_pairs} variant="ink" />
+'''
+
+[[component]]
+number = "2579"
+name = "OntologyBrowser"
+doc = "an ontology: the path to the class open, the classes as an outline with their instances and properties, to open one."
+props = [
+  "path: Vec<SharedString> # The classes above the one open.",
+  "classes: Vec<SharedString> # Each class, in outline order.",
+  "depths: Vec<u32> # Each class's depth.",
+  "instances: Vec<SharedString> # Each class's instances.",
+  "properties: Vec<SharedString> # Each class's properties.",
+  "variant: OntologyBrowserVariant # A table or an outline.",
+]
+variants = ["Table # A table.", "Outline # An outline."]
+events = ["Open(u32) class # A class was opened.", "Up(u32) level # A level of the path was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = move |v: Prop<Vec<SharedString>>, i: usize| v.with(|l| l.get(i).cloned().unwrap_or_default());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  breadcrumb().items(props.path).label(copy::OB_PATH).expand(copy::OB_EXPAND).variant(BreadcrumbVariant::Arrow).on_navigate(move |i: &u32| cx.emit(OntologyBrowserEvent::Up(*i)))
+  tree_table().label(copy::OB_TITLE).columns(split(copy::OB_COLUMNS)).depths(props.depths)
+    .rows(Prop::bind(move || props.classes.with(|c| c.iter().enumerate().map(|(i, n)| vec![n.clone(), at(props.instances, i), at(props.properties, i)]).collect::<Vec<_>>())))
+    .variant(Prop::bind(move || match props.variant.get() { OntologyBrowserVariant::Table => TreeTableVariant::Table, OntologyBrowserVariant::Outline => TreeTableVariant::Outline }))
+    .on_select(move |i: &u32| cx.emit(OntologyBrowserEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(ontology_browser().path(vec!["Thing".into(), "Place".into()]).classes(vec!["City".into(), "Station".into()]).depths(vec![0, 1]).instances(vec!["412".into(), "88".into()]).properties(vec!["6".into(), "4".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:/^Station$/i", "shows text:said:open 1"]
+demo = '''
+<OntologyBrowser path={sample.onto_path} classes={sample.onto_classes} depths={[0, 1, 1, 2, 0]} instances={sample.onto_instances} properties={sample.onto_properties} />
+<OntologyBrowser path={sample.onto_path} classes={sample.onto_classes} depths={[0, 1, 1, 2, 0]} instances={sample.onto_instances} properties={sample.onto_properties} variant="outline" />
+'''
+
+[[component]]
+number = "2580"
+name = "EntityGraph"
+doc = "entities and how they relate: a search, the entities plotted by kind and how linked they are, and each relation as subject, relation and object."
+props = [
+  "kinds: Vec<SharedString> # The entity kinds.",
+  "points: Vec<Vec<f64>> # Each entity: kind, x, y, links.",
+  "relations: Vec<Vec<SharedString>> # Each relation: subject, relation, object.",
+  "variant: EntityGraphVariant # Bubbles or points.",
+]
+variants = ["Bubble # Bubbles.", "Scatter # Points."]
+events = ["Open(u32) relation # A relation was opened.", "Search(String) query # A search was run."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::EG_SEARCH).placeholder(copy::EG_HINT).clear(copy::EG_CLEAR).size(Size::Small).on_submit(move |q: &String| cx.emit(EntityGraphEvent::Search(q.clone())))
+  scatter_chart().label(copy::EG_MAP).series(props.kinds).points(props.points).units(split(copy::EG_AXES))
+    .variant(Prop::bind(move || match props.variant.get() { EntityGraphVariant::Bubble => ScatterChartVariant::Bubble, EntityGraphVariant::Scatter => ScatterChartVariant::Scatter }))
+  data_table().label(copy::EG_TABLE).columns(split(copy::EG_COLUMNS)).rows(props.relations).empty(copy::EG_EMPTY).sort(copy::EG_SORT).variant(DataTableVariant::Ledger).size(Size::Small)
+    .on_select(move |i: &u32| cx.emit(EntityGraphEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(entity_graph().kinds(vec!["Person".into()]).points(vec![vec![0.0, 0.2, 0.4, 3.0]]).relations(vec![vec!["Ada".into(), "works at".into(), "Acme".into()]]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:works at", "shows text:said:open 0"]
+demo = '''
+<EntityGraph kinds={sample.entity_kinds} points={[[0, 0.2, 0.6, 5], [0, 0.35, 0.4, 2], [1, 0.7, 0.5, 6], [2, 0.5, 0.15, 3], [2, 0.85, 0.85, 1]]} relations={sample.entity_relations} />
+<EntityGraph kinds={sample.entity_kinds} points={[[0, 0.2, 0.6], [0, 0.35, 0.4], [1, 0.7, 0.5], [2, 0.5, 0.15], [2, 0.85, 0.85]]} relations={sample.entity_relations} variant="scatter" />
+'''
+
+[[component]]
+number = "2581"
+name = "DataSourceSync"
+doc = "keeping sources in sync: how often they sync, then each source with its state, when it last synced, and a key to sync it now."
+props = [
+  "sources: Vec<SharedString> # Each source.",
+  "last: Vec<SharedString> # When each last synced.",
+  "states: Vec<u32> # 0 synced, 1 syncing, 2 failed.",
+  "schedule: u32 # How often they sync.",
+  "variant: DataSourceSyncVariant # Outline, primary or accent.",
+]
+variants = ["Outline # Outline.", "Primary # Primary.", "Accent # Accent."]
+events = ["Sync(u32) source # A source was synced.", "Schedule(u32) schedule # A schedule was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.sources.get().into_iter().enumerate().map(move |(i, s)| { let st = props.states.with(|v| v.get(i).copied().unwrap_or(0));
+  stack().variant(StackVariant::Row)
+    .child(status_dot().size(Size::Small).label(split(copy::DS_STATES).get(st as usize).cloned().unwrap_or_default())
+      .variant(match st { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline }))
+    .child(label().text(s).note(props.last.with(|l| l.get(i).cloned().unwrap_or_default())))
+    .child(loading_button().label(copy::DS_SYNC).loading(st == 1).size(Size::Small)
+      .variant(match props.variant.get() { DataSourceSyncVariant::Outline => LoadingButtonVariant::Outline, DataSourceSyncVariant::Primary => LoadingButtonVariant::Primary, DataSourceSyncVariant::Accent => LoadingButtonVariant::Accent })
+      .on_press(move || cx.emit(DataSourceSyncEvent::Sync(i as u32)))).into_element() }).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  dropdown_menu().label(copy::DS_SCHEDULE).items(split(copy::DS_SCHEDULES)).value(props.schedule).checked(copy::DS_CHECKED).size(Size::Small)
+    .trigger(Prop::bind(move || split(copy::DS_SCHEDULES).get(props.schedule.get() as usize).cloned().unwrap_or_default()))
+    .on_change(move |i: &u32| cx.emit(DataSourceSyncEvent::Schedule(*i)))
+  rows
+'''
+probe = 'scroll().h(px(1600.0)).child(data_source_sync().sources(vec!["Drive".into(), "Notion".into()]).last(vec!["5 min ago".into(), "1 h ago".into()]).states(vec![0, 2]).on_sync(move |i: &u32| said.set(format!("sync {i}").into())))'
+checks = ["shows text:/^1 h ago$/i", "press text:@^DS_SYNC >> nth=1", "shows text:said:sync 1"]
+demo = '''
+<DataSourceSync sources={sample.sync_sources} last={sample.sync_last} states={[0, 1, 0, 2]} schedule={1} />
+<DataSourceSync sources={sample.sync_sources} last={sample.sync_last} states={[0, 0, 0, 2]} schedule={0} variant="primary" />
+'''
+
+[[component]]
+number = "2582"
+name = "WebSearchResults"
+doc = "what a web search found: the query, then each result with its title as a link, its address and a passage from it."
+props = [
+  "query: SharedString # The query.",
+  "titles: Vec<SharedString> # Each result's title.",
+  "urls: Vec<SharedString> # Each result's address.",
+  "snippets: Vec<SharedString> # A passage from each.",
+  "variant: WebSearchResultsVariant # Inline or external links.",
+]
+variants = ["External # External links.", "Inline # Inline links."]
+events = ["Open(u32) result # A result was opened.", "Search(String) query # A search was run."]
+body = '''
+let at = move |v: Prop<Vec<SharedString>>, i: usize| v.with(|l| l.get(i).cloned().unwrap_or_default());
+let hits = dynamic(move || stack().variant(StackVariant::Column).children(props.titles.get().into_iter().enumerate().map(move |(i, t)|
+  stack().variant(StackVariant::Column)
+    .child(link().text(t).href(at(props.urls, i))
+      .variant(match props.variant.get() { WebSearchResultsVariant::External => LinkVariant::External, WebSearchResultsVariant::Inline => LinkVariant::Inline })
+      .on_press(move || cx.emit(WebSearchResultsEvent::Open(i as u32))))
+    .child(code().text(at(props.urls, i)).variant(CodeVariant::Muted))
+    .child(highlight().text(at(props.snippets, i)).query(props.query.get()).variant(HighlightVariant::Underline)).into_element()).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::WS_SEARCH).value(props.query).placeholder(copy::WS_HINT).clear(copy::WS_CLEAR).size(Size::Small).on_submit(move |q: &String| cx.emit(WebSearchResultsEvent::Search(q.clone())))
+  heading().text(copy::WS_TITLE).variant(HeadingVariant::Section)
+    .index(Prop::bind(move || SharedString::from(props.titles.with(|t| t.len()).to_string())))
+  hits
+'''
+probe = 'scroll().h(px(1600.0)).child(web_search_results().query("rail fares").titles(vec!["Fares 2026".into()]).urls(vec![String::new().into()]).snippets(vec!["Rail fares rise".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:/^Fares 2026$/i", "shows text:said:open 0"]
+demo = '''
+<WebSearchResults query={sample.web_query} titles={sample.web_titles} urls={sample.web_urls} snippets={sample.web_snippets} />
+<WebSearchResults query={sample.web_query} titles={sample.web_titles} urls={sample.web_urls} snippets={sample.web_snippets} variant="inline" />
+'''
+
+[[component]]
+number = "2583"
+name = "FileIngestQueue"
+doc = "files going into a knowledge base: a drop area for the file types taken, then each file with its state, progress, speed and time left, to retry or cancel."
+props = [
+  "files: Vec<SharedString> # Each file.",
+  "progress: Vec<f64> # How far each is, 0 to 1.",
+  "states: Vec<u32> # 0 queued, 1 ingesting, 2 done, 3 failed.",
+  "rates: Vec<f64> # Bytes a second for each.",
+  "etas: Vec<f64> # Seconds left for each.",
+  "variant: FileIngestQueueVariant # A plate or a strip.",
+]
+variants = ["Plate # A plate.", "Strip # A strip."]
+events = ["Drop(Vec<SharedString>) files # Files were dropped.", "Retry(u32) file # A file was retried.", "Cancel(u32) file # A file was cancelled."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::FI_TITLE).meta(Prop::bind(move || SharedString::from(props.files.with(|f| f.len()).to_string()))).variant(PanelVariant::Inset)
+  dropzone().label(copy::FI_DROP).labels(split(copy::FI_DROP_WORDS)).accept(split(copy::FI_TYPES))
+    .variant(Prop::bind(move || match props.variant.get() { FileIngestQueueVariant::Plate => DropzoneVariant::Plate, FileIngestQueueVariant::Strip => DropzoneVariant::Strip }))
+    .on_drop(move |f: &Vec<SharedString>| cx.emit(FileIngestQueueEvent::Drop(f.clone())))
+  upload_progress().label(copy::FI_TITLE).files(props.files).progress(props.progress).states(props.states).rates(props.rates).etas(props.etas).labels(split(copy::FI_WORDS)).variant(UploadProgressVariant::Stack)
+    .on_retry(move |i: &u32| cx.emit(FileIngestQueueEvent::Retry(*i)))
+    .on_cancel(move |i: &u32| cx.emit(FileIngestQueueEvent::Cancel(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(file_ingest_queue().files(vec!["handbook.pdf".into()]).progress(vec![0.5]).states(vec![1]).rates(vec![2048.0]).etas(vec![12.0]))'
+checks = ["shows text:/handbook\\.pdf/i"]
+demo = '''
+<FileIngestQueue files={sample.ingest_files} progress={[1, 0.64, 0.2, 0]} states={[2, 1, 1, 0]} rates={[0, 1048576, 524288, 0]} etas={[0, 8, 31, 0]} />
+<FileIngestQueue files={sample.ingest_files} progress={[1, 1, 0.3, 0]} states={[2, 2, 3, 0]} rates={[0, 0, 0, 0]} etas={[0, 0, 0, 0]} variant="strip" />
+'''

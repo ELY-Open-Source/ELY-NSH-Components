@@ -1,4 +1,4 @@
-//! 0945 CodeExercise: a coding task: the brief, the learner's code in an editor, a key that runs the checks, their output in a console, and a lamp that lights once every check passes. (compose 1dfc4926)
+//! 0945 CodeExercise: a coding task: the brief, the learner's code in an editor, a key that runs the checks, their output in a console, and a lamp that lights once every check passes. (compose a58f14b3)
 
 use ely_base::{ButtonVariant, CalloutVariant, CodeEditorVariant, LedIndicatorVariant, Size, StackVariant, TerminalViewVariant, button, callout, code_editor, led_indicator, stack, terminal_view};
 use nsh_core::prelude::*;

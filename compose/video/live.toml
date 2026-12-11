@@ -369,7 +369,7 @@ stack().variant(StackVariant::Column)
   text_field().label(copy::CC_TITLE).placeholder(copy::CC_PLACEHOLDER).size(Size::Small).on_change(move |t: &String| title.set(t.clone()))
   button().label(copy::CC_CREATE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || { let (a, b) = span.get(); cx.emit(ClipCreatorEvent::Create(title.get(), 120.0 - a, 120.0 - b)) })
 '''
-probe = 'scroll().h(px(1600.0)).child(clip_creator().on_create(move |e: &ClipCreatorEvent| if let ClipCreatorEvent::Create(_, a, b) = e { said.set(format!("create {a} {b}").into()) }))'
+probe = 'scroll().h(px(1600.0)).child(clip_creator().on_create(move |e: &ClipCreatorEvent| { let ClipCreatorEvent::Create(_, a, b) = e; said.set(format!("create {a} {b}").into()) }))'
 checks = ["press text:@^CC_CREATE", "shows text:said:create 30 0"]
 demo = '''
 <ClipCreator src={sample.clip_src} />

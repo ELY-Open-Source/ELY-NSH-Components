@@ -1,4 +1,4 @@
-//! 2076 GameMinimap: the map around the player: allies, foes and goals as points on a grid, with keys to zoom in and out. (compose deedd77b)
+//! 2076 GameMinimap: the map around the player: allies, foes and goals as points on a grid, with keys to zoom in and out. (compose f262715d)
 
 use ely_base::{CaptionVariant, IconButtonVariant, IconGlyph, ScatterChartVariant, Size, StackVariant, caption, icon_button, scatter_chart, stack};
 use nsh_core::prelude::*;

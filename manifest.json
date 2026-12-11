@@ -39515,10 +39515,15 @@
   "name": "ChatTranscript",
   "zh": "对话记录",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/chat_transcript.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0269",
+   "0273"
+  ],
+  "demo": "gallery/demos/ChatTranscript.tsx",
+  "test": "crates/ely-ui/tests/ui/chat_transcript.rs",
   "aliasOf": null
  },
  {
@@ -39526,10 +39531,15 @@
   "name": "PromptComposer",
   "zh": "提示输入框",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/prompt_composer.rs",
+  "dependencies": [
+   "0033",
+   "0065",
+   "0098",
+   "0271"
+  ],
+  "demo": "gallery/demos/PromptComposer.tsx",
+  "test": "crates/ely-ui/tests/ui/prompt_composer.rs",
   "aliasOf": null
  },
  {
@@ -39537,10 +39547,16 @@
   "name": "StreamingMessage",
   "zh": "流式消息",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/streaming_message.rs",
+  "dependencies": [
+   "0001",
+   "0085",
+   "0098",
+   "0270",
+   "0273"
+  ],
+  "demo": "gallery/demos/StreamingMessage.tsx",
+  "test": "crates/ely-ui/tests/ui/streaming_message.rs",
   "aliasOf": null
  },
  {
@@ -39548,10 +39564,15 @@
   "name": "ThinkingIndicator",
   "zh": "思考中指示",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/thinking_indicator.rs",
+  "dependencies": [
+   "0061",
+   "0072",
+   "0076",
+   "0098"
+  ],
+  "demo": "gallery/demos/ThinkingIndicator.tsx",
+  "test": "crates/ely-ui/tests/ui/thinking_indicator.rs",
   "aliasOf": null
  },
  {
@@ -39559,10 +39580,13 @@
   "name": "ReasoningCollapse",
   "zh": "推理折叠",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/reasoning_collapse.rs",
+  "dependencies": [
+   "0124",
+   "0146"
+  ],
+  "demo": "gallery/demos/ReasoningCollapse.tsx",
+  "test": "crates/ely-ui/tests/ui/reasoning_collapse.rs",
   "aliasOf": null
  },
  {
@@ -39570,10 +39594,14 @@
   "name": "CitationChips",
   "zh": "引用标记",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/citation_chips.rs",
+  "dependencies": [
+   "0059",
+   "0098",
+   "0187"
+  ],
+  "demo": "gallery/demos/CitationChips.tsx",
+  "test": "crates/ely-ui/tests/ui/citation_chips.rs",
   "aliasOf": null
  },
  {
@@ -39581,10 +39609,14 @@
   "name": "SourcePanel",
   "zh": "来源面板",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/source_panel.rs",
+  "dependencies": [
+   "0108",
+   "0146",
+   "0176"
+  ],
+  "demo": "gallery/demos/SourcePanel.tsx",
+  "test": "crates/ely-ui/tests/ui/source_panel.rs",
   "aliasOf": null
  },
  {
@@ -39592,10 +39624,14 @@
   "name": "AttachmentChips",
   "zh": "附件标签",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/attachment_chips.rs",
+  "dependencies": [
+   "0077",
+   "0098",
+   "0254"
+  ],
+  "demo": "gallery/demos/AttachmentChips.tsx",
+  "test": "crates/ely-ui/tests/ui/attachment_chips.rs",
   "aliasOf": null
  },
  {
@@ -39603,10 +39639,14 @@
   "name": "ModelSwitcher",
   "zh": "模型切换",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/model_switcher.rs",
+  "dependencies": [
+   "0098",
+   "0148",
+   "0170"
+  ],
+  "demo": "gallery/demos/ModelSwitcher.tsx",
+  "test": "crates/ely-ui/tests/ui/model_switcher.rs",
   "aliasOf": null
  },
  {
@@ -39614,10 +39654,15 @@
   "name": "ConversationSidebar",
   "zh": "对话侧栏",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/conversation_sidebar.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0098",
+   "0299"
+  ],
+  "demo": "gallery/demos/ConversationSidebar.tsx",
+  "test": "crates/ely-ui/tests/ui/conversation_sidebar.rs",
   "aliasOf": null
  },
  {
@@ -39625,10 +39670,15 @@
   "name": "RegenerateControls",
   "zh": "重新生成",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/regenerate_controls.rs",
+  "dependencies": [
+   "0005",
+   "0008",
+   "0098",
+   "0112"
+  ],
+  "demo": "gallery/demos/RegenerateControls.tsx",
+  "test": "crates/ely-ui/tests/ui/regenerate_controls.rs",
   "aliasOf": null
  },
  {
@@ -39636,10 +39686,17 @@
   "name": "FeedbackThumbs",
   "zh": "点赞点踩",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/feedback_thumbs.rs",
+  "dependencies": [
+   "0001",
+   "0003",
+   "0014",
+   "0034",
+   "0059",
+   "0098"
+  ],
+  "demo": "gallery/demos/FeedbackThumbs.tsx",
+  "test": "crates/ely-ui/tests/ui/feedback_thumbs.rs",
   "aliasOf": null
  },
  {
@@ -39647,10 +39704,16 @@
   "name": "CodeOutputBlock",
   "zh": "代码输出块",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/code_output_block.rs",
+  "dependencies": [
+   "0010",
+   "0064",
+   "0075",
+   "0098",
+   "0161"
+  ],
+  "demo": "gallery/demos/CodeOutputBlock.tsx",
+  "test": "crates/ely-ui/tests/ui/code_output_block.rs",
   "aliasOf": null
  },
  {
@@ -39658,10 +39721,17 @@
   "name": "ArtifactPreview",
   "zh": "产物预览",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/artifact_preview.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0060",
+   "0064",
+   "0087",
+   "0098"
+  ],
+  "demo": "gallery/demos/ArtifactPreview.tsx",
+  "test": "crates/ely-ui/tests/ui/artifact_preview.rs",
   "aliasOf": null
  },
  {
@@ -39669,10 +39739,15 @@
   "name": "SuggestedPrompts",
   "zh": "推荐提示",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/suggested_prompts.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0098",
+   "0154"
+  ],
+  "demo": "gallery/demos/SuggestedPrompts.tsx",
+  "test": "crates/ely-ui/tests/ui/suggested_prompts.rs",
   "aliasOf": null
  },
  {
@@ -39680,10 +39755,17 @@
   "name": "VoiceModeOrb",
   "zh": "语音模式球",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/voice_mode_orb.rs",
+  "dependencies": [
+   "0001",
+   "0003",
+   "0061",
+   "0098",
+   "0323",
+   "0344"
+  ],
+  "demo": "gallery/demos/VoiceModeOrb.tsx",
+  "test": "crates/ely-ui/tests/ui/voice_mode_orb.rs",
   "aliasOf": null
  },
  {
@@ -39691,10 +39773,16 @@
   "name": "SystemPromptEditor",
   "zh": "系统提示编辑",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/system_prompt_editor.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0025",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/SystemPromptEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/system_prompt_editor.rs",
   "aliasOf": null
  },
  {
@@ -39702,10 +39790,16 @@
   "name": "ContextWindowMeter",
   "zh": "上下文用量",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/context_window_meter.rs",
+  "dependencies": [
+   "0072",
+   "0077",
+   "0085",
+   "0098",
+   "0225"
+  ],
+  "demo": "gallery/demos/ContextWindowMeter.tsx",
+  "test": "crates/ely-ui/tests/ui/context_window_meter.rs",
   "aliasOf": null
  },
  {
@@ -39713,10 +39807,15 @@
   "name": "BranchConversation",
   "zh": "对话分支",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/branch_conversation.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0119",
+   "0270"
+  ],
+  "demo": "gallery/demos/BranchConversation.tsx",
+  "test": "crates/ely-ui/tests/ui/branch_conversation.rs",
   "aliasOf": null
  },
  {
@@ -39724,10 +39823,15 @@
   "name": "AgentRunTimeline",
   "zh": "运行时间线",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/agent_run_timeline.rs",
+  "dependencies": [
+   "0060",
+   "0077",
+   "0098",
+   "0151"
+  ],
+  "demo": "gallery/demos/AgentRunTimeline.tsx",
+  "test": "crates/ely-ui/tests/ui/agent_run_timeline.rs",
   "aliasOf": null
  },
  {
@@ -39735,10 +39839,14 @@
   "name": "ToolCallCard",
   "zh": "工具调用卡",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/tool_call_card.rs",
+  "dependencies": [
+   "0073",
+   "0109",
+   "0160"
+  ],
+  "demo": "gallery/demos/ToolCallCard.tsx",
+  "test": "crates/ely-ui/tests/ui/tool_call_card.rs",
   "aliasOf": null
  },
  {
@@ -39746,10 +39854,16 @@
   "name": "ToolResultView",
   "zh": "工具结果视图",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/tool_result_view.rs",
+  "dependencies": [
+   "0033",
+   "0060",
+   "0098",
+   "0148",
+   "0160"
+  ],
+  "demo": "gallery/demos/ToolResultView.tsx",
+  "test": "crates/ely-ui/tests/ui/tool_result_view.rs",
   "aliasOf": null
  },
  {
@@ -39757,10 +39871,15 @@
   "name": "PlanChecklist",
   "zh": "计划清单",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/plan_checklist.rs",
+  "dependencies": [
+   "0001",
+   "0042",
+   "0078",
+   "0098"
+  ],
+  "demo": "gallery/demos/PlanChecklist.tsx",
+  "test": "crates/ely-ui/tests/ui/plan_checklist.rs",
   "aliasOf": null
  },
  {
@@ -39768,10 +39887,15 @@
   "name": "TaskProgressList",
   "zh": "任务进度列表",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/task_progress_list.rs",
+  "dependencies": [
+   "0073",
+   "0077",
+   "0098",
+   "0157"
+  ],
+  "demo": "gallery/demos/TaskProgressList.tsx",
+  "test": "crates/ely-ui/tests/ui/task_progress_list.rs",
   "aliasOf": null
  },
  {
@@ -39779,10 +39903,13 @@
   "name": "SubagentTree",
   "zh": "子代理树",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/subagent_tree.rs",
+  "dependencies": [
+   "0108",
+   "0144"
+  ],
+  "demo": "gallery/demos/SubagentTree.tsx",
+  "test": "crates/ely-ui/tests/ui/subagent_tree.rs",
   "aliasOf": null
  },
  {
@@ -39790,10 +39917,16 @@
   "name": "ApprovalRequest",
   "zh": "审批请求",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/approval_request.rs",
+  "dependencies": [
+   "0001",
+   "0009",
+   "0081",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/ApprovalRequest.tsx",
+  "test": "crates/ely-ui/tests/ui/approval_request.rs",
   "aliasOf": null
  },
  {
@@ -39801,10 +39934,16 @@
   "name": "PermissionPrompt",
   "zh": "权限请求",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/permission_prompt.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0059",
+   "0060",
+   "0098"
+  ],
+  "demo": "gallery/demos/PermissionPrompt.tsx",
+  "test": "crates/ely-ui/tests/ui/permission_prompt.rs",
   "aliasOf": null
  },
  {
@@ -39812,10 +39951,16 @@
   "name": "StepRetry",
   "zh": "步骤重试",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/step_retry.rs",
+  "dependencies": [
+   "0001",
+   "0081",
+   "0086",
+   "0098",
+   "0197"
+  ],
+  "demo": "gallery/demos/StepRetry.tsx",
+  "test": "crates/ely-ui/tests/ui/step_retry.rs",
   "aliasOf": null
  },
  {
@@ -39823,10 +39968,16 @@
   "name": "InterruptButton",
   "zh": "中断按钮",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/interrupt_button.rs",
+  "dependencies": [
+   "0009",
+   "0065",
+   "0072",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/InterruptButton.tsx",
+  "test": "crates/ely-ui/tests/ui/interrupt_button.rs",
   "aliasOf": null
  },
  {
@@ -39834,10 +39985,16 @@
   "name": "LiveBrowserView",
   "zh": "实时浏览器视图",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/live_browser_view.rs",
+  "dependencies": [
+   "0001",
+   "0063",
+   "0090",
+   "0096",
+   "0098"
+  ],
+  "demo": "gallery/demos/LiveBrowserView.tsx",
+  "test": "crates/ely-ui/tests/ui/live_browser_view.rs",
   "aliasOf": null
  },
  {
@@ -39845,10 +40002,14 @@
   "name": "TerminalTrace",
   "zh": "终端轨迹",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/terminal_trace.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0268"
+  ],
+  "demo": "gallery/demos/TerminalTrace.tsx",
+  "test": "crates/ely-ui/tests/ui/terminal_trace.rs",
   "aliasOf": null
  },
  {
@@ -39856,10 +40017,15 @@
   "name": "FileDiffApproval",
   "zh": "文件改动审批",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/file_diff_approval.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0098",
+   "0159"
+  ],
+  "demo": "gallery/demos/FileDiffApproval.tsx",
+  "test": "crates/ely-ui/tests/ui/file_diff_approval.rs",
   "aliasOf": null
  },
  {
@@ -39867,10 +40033,14 @@
   "name": "ScratchpadView",
   "zh": "草稿区",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/scratchpad_view.rs",
+  "dependencies": [
+   "0062",
+   "0098",
+   "0256"
+  ],
+  "demo": "gallery/demos/ScratchpadView.tsx",
+  "test": "crates/ely-ui/tests/ui/scratchpad_view.rs",
   "aliasOf": null
  },
  {
@@ -39878,10 +40048,14 @@
   "name": "AgentStatusPill",
   "zh": "代理状态",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/agent_status_pill.rs",
+  "dependencies": [
+   "0075",
+   "0080",
+   "0098"
+  ],
+  "demo": "gallery/demos/AgentStatusPill.tsx",
+  "test": "crates/ely-ui/tests/ui/agent_status_pill.rs",
   "aliasOf": null
  },
  {
@@ -39889,10 +40063,16 @@
   "name": "RunSummaryCard",
   "zh": "运行总结卡",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/run_summary_card.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0060",
+   "0098",
+   "0157"
+  ],
+  "demo": "gallery/demos/RunSummaryCard.tsx",
+  "test": "crates/ely-ui/tests/ui/run_summary_card.rs",
   "aliasOf": null
  },
  {
@@ -39900,10 +40080,16 @@
   "name": "ErrorRecovery",
   "zh": "错误恢复",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/error_recovery.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0063",
+   "0098",
+   "0196"
+  ],
+  "demo": "gallery/demos/ErrorRecovery.tsx",
+  "test": "crates/ely-ui/tests/ui/error_recovery.rs",
   "aliasOf": null
  },
  {
@@ -39911,10 +40097,14 @@
   "name": "BackgroundJobs",
   "zh": "后台任务",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/background_jobs.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0249"
+  ],
+  "demo": "gallery/demos/BackgroundJobs.tsx",
+  "test": "crates/ely-ui/tests/ui/background_jobs.rs",
   "aliasOf": null
  },
  {
@@ -39922,10 +40112,16 @@
   "name": "HandoffToHuman",
   "zh": "转人工",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/handoff_to_human.rs",
+  "dependencies": [
+   "0001",
+   "0086",
+   "0098",
+   "0196",
+   "0276"
+  ],
+  "demo": "gallery/demos/HandoffToHuman.tsx",
+  "test": "crates/ely-ui/tests/ui/handoff_to_human.rs",
   "aliasOf": null
  },
  {
@@ -39933,10 +40129,15 @@
   "name": "ToolRegistry",
   "zh": "工具注册表",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/tool_registry.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/ToolRegistry.tsx",
+  "test": "crates/ely-ui/tests/ui/tool_registry.rs",
   "aliasOf": null
  },
  {
@@ -39944,10 +40145,15 @@
   "name": "ToolSchemaEditor",
   "zh": "工具 Schema 编辑",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/tool_schema_editor.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0126",
+   "0257"
+  ],
+  "demo": "gallery/demos/ToolSchemaEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/tool_schema_editor.rs",
   "aliasOf": null
  },
  {
@@ -39955,10 +40161,16 @@
   "name": "McpServerList",
   "zh": "MCP 服务列表",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/mcp_server_list.rs",
+  "dependencies": [
+   "0001",
+   "0043",
+   "0075",
+   "0098",
+   "0108"
+  ],
+  "demo": "gallery/demos/McpServerList.tsx",
+  "test": "crates/ely-ui/tests/ui/mcp_server_list.rs",
   "aliasOf": null
  },
  {
@@ -39966,10 +40178,13 @@
   "name": "ConnectorCard",
   "zh": "连接器卡",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/connector_card.rs",
+  "dependencies": [
+   "0042",
+   "0109"
+  ],
+  "demo": "gallery/demos/ConnectorCard.tsx",
+  "test": "crates/ely-ui/tests/ui/connector_card.rs",
   "aliasOf": null
  },
  {
@@ -39977,10 +40192,15 @@
   "name": "KnowledgeBaseList",
   "zh": "知识库列表",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/knowledge_base_list.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0146",
+   "0157"
+  ],
+  "demo": "gallery/demos/KnowledgeBaseList.tsx",
+  "test": "crates/ely-ui/tests/ui/knowledge_base_list.rs",
   "aliasOf": null
  },
  {
@@ -39988,10 +40208,16 @@
   "name": "DocumentChunkView",
   "zh": "文档分块视图",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/document_chunk_view.rs",
+  "dependencies": [
+   "0060",
+   "0069",
+   "0072",
+   "0098",
+   "0112"
+  ],
+  "demo": "gallery/demos/DocumentChunkView.tsx",
+  "test": "crates/ely-ui/tests/ui/document_chunk_view.rs",
   "aliasOf": null
  },
  {
@@ -39999,10 +40225,16 @@
   "name": "EmbeddingStatus",
   "zh": "向量化状态",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/embedding_status.rs",
+  "dependencies": [
+   "0001",
+   "0078",
+   "0085",
+   "0098",
+   "0157"
+  ],
+  "demo": "gallery/demos/EmbeddingStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/embedding_status.rs",
   "aliasOf": null
  },
  {
@@ -40010,10 +40242,16 @@
   "name": "RetrievalDebugger",
   "zh": "检索调试",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/retrieval_debugger.rs",
+  "dependencies": [
+   "0016",
+   "0051",
+   "0098",
+   "0141",
+   "0213"
+  ],
+  "demo": "gallery/demos/RetrievalDebugger.tsx",
+  "test": "crates/ely-ui/tests/ui/retrieval_debugger.rs",
   "aliasOf": null
  },
  {
@@ -40021,10 +40259,15 @@
   "name": "VectorSearchTest",
   "zh": "向量检索测试",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/vector_search_test.rs",
+  "dependencies": [
+   "0098",
+   "0131",
+   "0146",
+   "0217"
+  ],
+  "demo": "gallery/demos/VectorSearchTest.tsx",
+  "test": "crates/ely-ui/tests/ui/vector_search_test.rs",
   "aliasOf": null
  },
  {
@@ -40032,10 +40275,15 @@
   "name": "MemoryViewer",
   "zh": "记忆查看",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/memory_viewer.rs",
+  "dependencies": [
+   "0016",
+   "0033",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/MemoryViewer.tsx",
+  "test": "crates/ely-ui/tests/ui/memory_viewer.rs",
   "aliasOf": null
  },
  {
@@ -40043,10 +40291,18 @@
   "name": "MemoryEditor",
   "zh": "记忆编辑",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/memory_editor.rs",
+  "dependencies": [
+   "0013",
+   "0014",
+   "0025",
+   "0033",
+   "0098",
+   "0121",
+   "0197"
+  ],
+  "demo": "gallery/demos/MemoryEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/memory_editor.rs",
   "aliasOf": null
  },
  {
@@ -40054,10 +40310,15 @@
   "name": "SkillLibrary",
   "zh": "技能库",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/skill_library.rs",
+  "dependencies": [
+   "0016",
+   "0034",
+   "0098",
+   "0154"
+  ],
+  "demo": "gallery/demos/SkillLibrary.tsx",
+  "test": "crates/ely-ui/tests/ui/skill_library.rs",
   "aliasOf": null
  },
  {
@@ -40065,10 +40326,15 @@
   "name": "PromptLibrary",
   "zh": "提示词库",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/prompt_library.rs",
+  "dependencies": [
+   "0001",
+   "0064",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/PromptLibrary.tsx",
+  "test": "crates/ely-ui/tests/ui/prompt_library.rs",
   "aliasOf": null
  },
  {
@@ -40076,10 +40342,14 @@
   "name": "PromptVariables",
   "zh": "提示变量",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/prompt_variables.rs",
+  "dependencies": [
+   "0062",
+   "0098",
+   "0136"
+  ],
+  "demo": "gallery/demos/PromptVariables.tsx",
+  "test": "crates/ely-ui/tests/ui/prompt_variables.rs",
   "aliasOf": null
  },
  {
@@ -40087,10 +40357,14 @@
   "name": "OntologyBrowser",
   "zh": "本体浏览",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/ontology_browser.rs",
+  "dependencies": [
+   "0098",
+   "0111",
+   "0144"
+  ],
+  "demo": "gallery/demos/OntologyBrowser.tsx",
+  "test": "crates/ely-ui/tests/ui/ontology_browser.rs",
   "aliasOf": null
  },
  {
@@ -40098,10 +40372,15 @@
   "name": "EntityGraph",
   "zh": "实体图谱",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/entity_graph.rs",
+  "dependencies": [
+   "0016",
+   "0098",
+   "0141",
+   "0217"
+  ],
+  "demo": "gallery/demos/EntityGraph.tsx",
+  "test": "crates/ely-ui/tests/ui/entity_graph.rs",
   "aliasOf": null
  },
  {
@@ -40109,10 +40388,16 @@
   "name": "DataSourceSync",
   "zh": "数据源同步",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/data_source_sync.rs",
+  "dependencies": [
+   "0010",
+   "0061",
+   "0075",
+   "0098",
+   "0170"
+  ],
+  "demo": "gallery/demos/DataSourceSync.tsx",
+  "test": "crates/ely-ui/tests/ui/data_source_sync.rs",
   "aliasOf": null
  },
  {
@@ -40120,10 +40405,17 @@
   "name": "WebSearchResults",
   "zh": "网页搜索结果",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/web_search_results.rs",
+  "dependencies": [
+   "0016",
+   "0060",
+   "0063",
+   "0066",
+   "0069",
+   "0098"
+  ],
+  "demo": "gallery/demos/WebSearchResults.tsx",
+  "test": "crates/ely-ui/tests/ui/web_search_results.rs",
   "aliasOf": null
  },
  {
@@ -40131,10 +40423,14 @@
   "name": "FileIngestQueue",
   "zh": "文件入库队列",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/file_ingest_queue.rs",
+  "dependencies": [
+   "0108",
+   "0246",
+   "0249"
+  ],
+  "demo": "gallery/demos/FileIngestQueue.tsx",
+  "test": "crates/ely-ui/tests/ui/file_ingest_queue.rs",
   "aliasOf": null
  },
  {
@@ -40142,10 +40438,15 @@
   "name": "ModelCatalog",
   "zh": "模型目录",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/model_catalog.rs",
+  "dependencies": [
+   "0034",
+   "0098",
+   "0134",
+   "0141"
+  ],
+  "demo": "gallery/demos/ModelCatalog.tsx",
+  "test": "crates/ely-ui/tests/ui/model_catalog.rs",
   "aliasOf": null
  },
  {
@@ -40153,10 +40454,17 @@
   "name": "ModelCard",
   "zh": "模型卡",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/model_card.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0060",
+   "0098",
+   "0148",
+   "0220"
+  ],
+  "demo": "gallery/demos/ModelCard.tsx",
+  "test": "crates/ely-ui/tests/ui/model_card.rs",
   "aliasOf": null
  },
  {
@@ -40164,10 +40472,14 @@
   "name": "ParameterSliders",
   "zh": "采样参数",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/parameter_sliders.rs",
+  "dependencies": [
+   "0001",
+   "0051",
+   "0098"
+  ],
+  "demo": "gallery/demos/ParameterSliders.tsx",
+  "test": "crates/ely-ui/tests/ui/parameter_sliders.rs",
   "aliasOf": null
  },
  {
@@ -40175,10 +40487,15 @@
   "name": "PlaygroundCompare",
   "zh": "模型对比台",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/playground_compare.rs",
+  "dependencies": [
+   "0098",
+   "0213",
+   "0271",
+   "0286"
+  ],
+  "demo": "gallery/demos/PlaygroundCompare.tsx",
+  "test": "crates/ely-ui/tests/ui/playground_compare.rs",
   "aliasOf": null
  },
  {
@@ -40186,10 +40503,16 @@
   "name": "EvalSuiteList",
   "zh": "评测集列表",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/eval_suite_list.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0061",
+   "0098",
+   "0221"
+  ],
+  "demo": "gallery/demos/EvalSuiteList.tsx",
+  "test": "crates/ely-ui/tests/ui/eval_suite_list.rs",
   "aliasOf": null
  },
  {
@@ -40197,10 +40520,14 @@
   "name": "EvalRunTable",
   "zh": "评测运行表",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/eval_run_table.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0156"
+  ],
+  "demo": "gallery/demos/EvalRunTable.tsx",
+  "test": "crates/ely-ui/tests/ui/eval_run_table.rs",
   "aliasOf": null
  },
  {
@@ -40208,10 +40535,13 @@
   "name": "ScoreMatrix",
   "zh": "分数矩阵",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/score_matrix.rs",
+  "dependencies": [
+   "0108",
+   "0145"
+  ],
+  "demo": "gallery/demos/ScoreMatrix.tsx",
+  "test": "crates/ely-ui/tests/ui/score_matrix.rs",
   "aliasOf": null
  },
  {
@@ -40219,10 +40549,16 @@
   "name": "GraderConfig",
   "zh": "评分器配置",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/grader_config.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0031",
+   "0051",
+   "0098"
+  ],
+  "demo": "gallery/demos/GraderConfig.tsx",
+  "test": "crates/ely-ui/tests/ui/grader_config.rs",
   "aliasOf": null
  },
  {
@@ -40230,10 +40566,16 @@
   "name": "SampleInspector",
   "zh": "样本检查",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/sample_inspector.rs",
+  "dependencies": [
+   "0001",
+   "0073",
+   "0098",
+   "0112",
+   "0148"
+  ],
+  "demo": "gallery/demos/SampleInspector.tsx",
+  "test": "crates/ely-ui/tests/ui/sample_inspector.rs",
   "aliasOf": null
  },
  {
@@ -40241,10 +40583,15 @@
   "name": "RegressionAlert",
   "zh": "回归告警",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/regression_alert.rs",
+  "dependencies": [
+   "0001",
+   "0081",
+   "0098",
+   "0211"
+  ],
+  "demo": "gallery/demos/RegressionAlert.tsx",
+  "test": "crates/ely-ui/tests/ui/regression_alert.rs",
   "aliasOf": null
  },
  {
@@ -40252,10 +40599,14 @@
   "name": "LatencyHistogram",
   "zh": "延迟分布",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/latency_histogram.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0213"
+  ],
+  "demo": "gallery/demos/LatencyHistogram.tsx",
+  "test": "crates/ely-ui/tests/ui/latency_histogram.rs",
   "aliasOf": null
  },
  {
@@ -40263,10 +40614,15 @@
   "name": "TokenUsageChart",
   "zh": "Token 用量图",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/token_usage_chart.rs",
+  "dependencies": [
+   "0033",
+   "0072",
+   "0098",
+   "0213"
+  ],
+  "demo": "gallery/demos/TokenUsageChart.tsx",
+  "test": "crates/ely-ui/tests/ui/token_usage_chart.rs",
   "aliasOf": null
  },
  {
@@ -40274,10 +40630,16 @@
   "name": "FineTuneJob",
   "zh": "微调任务",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/fine_tune_job.rs",
+  "dependencies": [
+   "0001",
+   "0077",
+   "0098",
+   "0118",
+   "0211"
+  ],
+  "demo": "gallery/demos/FineTuneJob.tsx",
+  "test": "crates/ely-ui/tests/ui/fine_tune_job.rs",
   "aliasOf": null
  },
  {
@@ -40285,10 +40647,15 @@
   "name": "DatasetEditor",
   "zh": "数据集编辑",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/dataset_editor.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0098",
+   "0143"
+  ],
+  "demo": "gallery/demos/DatasetEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/dataset_editor.rs",
   "aliasOf": null
  },
  {
@@ -40296,10 +40663,16 @@
   "name": "LabelingQueue",
   "zh": "标注队列",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/labeling_queue.rs",
+  "dependencies": [
+   "0001",
+   "0078",
+   "0098",
+   "0109",
+   "0139"
+  ],
+  "demo": "gallery/demos/LabelingQueue.tsx",
+  "test": "crates/ely-ui/tests/ui/labeling_queue.rs",
   "aliasOf": null
  },
  {
@@ -40307,10 +40680,17 @@
   "name": "PreferencePair",
   "zh": "偏好对比",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/preference_pair.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0033",
+   "0059",
+   "0098",
+   "0286"
+  ],
+  "demo": "gallery/demos/PreferencePair.tsx",
+  "test": "crates/ely-ui/tests/ui/preference_pair.rs",
   "aliasOf": null
  },
  {
@@ -40318,10 +40698,16 @@
   "name": "HallucinationFlag",
   "zh": "幻觉标记",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/hallucination_flag.rs",
+  "dependencies": [
+   "0001",
+   "0042",
+   "0069",
+   "0098",
+   "0196"
+  ],
+  "demo": "gallery/demos/HallucinationFlag.tsx",
+  "test": "crates/ely-ui/tests/ui/hallucination_flag.rs",
   "aliasOf": null
  },
  {
@@ -40329,10 +40715,14 @@
   "name": "ArenaVote",
   "zh": "竞技场投票",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/arena_vote.rs",
+  "dependencies": [
+   "0004",
+   "0098",
+   "0270"
+  ],
+  "demo": "gallery/demos/ArenaVote.tsx",
+  "test": "crates/ely-ui/tests/ui/arena_vote.rs",
   "aliasOf": null
  },
  {
@@ -40340,10 +40730,15 @@
   "name": "BenchmarkLeaderboard",
   "zh": "基准排行榜",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/benchmark_leaderboard.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0176",
+   "0213"
+  ],
+  "demo": "gallery/demos/BenchmarkLeaderboard.tsx",
+  "test": "crates/ely-ui/tests/ui/benchmark_leaderboard.rs",
   "aliasOf": null
  },
  {
@@ -40351,10 +40746,15 @@
   "name": "WorkflowCanvas",
   "zh": "工作流画布",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/workflow_canvas.rs",
+  "dependencies": [
+   "0010",
+   "0098",
+   "0266",
+   "0285"
+  ],
+  "demo": "gallery/demos/WorkflowCanvas.tsx",
+  "test": "crates/ely-ui/tests/ui/workflow_canvas.rs",
   "aliasOf": null
  },
  {
@@ -40362,10 +40762,14 @@
   "name": "NodePalette",
   "zh": "节点面板",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/node_palette.rs",
+  "dependencies": [
+   "0016",
+   "0098",
+   "0164"
+  ],
+  "demo": "gallery/demos/NodePalette.tsx",
+  "test": "crates/ely-ui/tests/ui/node_palette.rs",
   "aliasOf": null
  },
  {
@@ -40373,10 +40777,15 @@
   "name": "LlmNode",
   "zh": "LLM 节点",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/llm_node.rs",
+  "dependencies": [
+   "0001",
+   "0063",
+   "0108",
+   "0157"
+  ],
+  "demo": "gallery/demos/LlmNode.tsx",
+  "test": "crates/ely-ui/tests/ui/llm_node.rs",
   "aliasOf": null
  },
  {
@@ -40384,10 +40793,15 @@
   "name": "ToolNode",
   "zh": "工具节点",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/tool_node.rs",
+  "dependencies": [
+   "0001",
+   "0075",
+   "0108",
+   "0148"
+  ],
+  "demo": "gallery/demos/ToolNode.tsx",
+  "test": "crates/ely-ui/tests/ui/tool_node.rs",
   "aliasOf": null
  },
  {
@@ -40395,10 +40809,14 @@
   "name": "ConditionNode",
   "zh": "条件节点",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/condition_node.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0135"
+  ],
+  "demo": "gallery/demos/ConditionNode.tsx",
+  "test": "crates/ely-ui/tests/ui/condition_node.rs",
   "aliasOf": null
  },
  {
@@ -40406,10 +40824,15 @@
   "name": "LoopNode",
   "zh": "循环节点",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/loop_node.rs",
+  "dependencies": [
+   "0049",
+   "0077",
+   "0108",
+   "0170"
+  ],
+  "demo": "gallery/demos/LoopNode.tsx",
+  "test": "crates/ely-ui/tests/ui/loop_node.rs",
   "aliasOf": null
  },
  {
@@ -40417,10 +40840,17 @@
   "name": "HumanInLoopNode",
   "zh": "人工节点",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/human_in_loop_node.rs",
+  "dependencies": [
+   "0001",
+   "0059",
+   "0098",
+   "0108",
+   "0170",
+   "0210"
+  ],
+  "demo": "gallery/demos/HumanInLoopNode.tsx",
+  "test": "crates/ely-ui/tests/ui/human_in_loop_node.rs",
   "aliasOf": null
  },
  {
@@ -40428,10 +40858,15 @@
   "name": "TriggerNode",
   "zh": "触发节点",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/trigger_node.rs",
+  "dependencies": [
+   "0033",
+   "0043",
+   "0062",
+   "0108"
+  ],
+  "demo": "gallery/demos/TriggerNode.tsx",
+  "test": "crates/ely-ui/tests/ui/trigger_node.rs",
   "aliasOf": null
  },
  {
@@ -40439,10 +40874,14 @@
   "name": "VariableInspector",
   "zh": "变量检查",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/variable_inspector.rs",
+  "dependencies": [
+   "0016",
+   "0098",
+   "0289"
+  ],
+  "demo": "gallery/demos/VariableInspector.tsx",
+  "test": "crates/ely-ui/tests/ui/variable_inspector.rs",
   "aliasOf": null
  },
  {
@@ -40450,10 +40889,15 @@
   "name": "RunInspector",
   "zh": "运行检查",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/run_inspector.rs",
+  "dependencies": [
+   "0072",
+   "0098",
+   "0151",
+   "0160"
+  ],
+  "demo": "gallery/demos/RunInspector.tsx",
+  "test": "crates/ely-ui/tests/ui/run_inspector.rs",
   "aliasOf": null
  },
  {
@@ -40461,10 +40905,14 @@
   "name": "NodeLogDrawer",
   "zh": "节点日志抽屉",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/node_log_drawer.rs",
+  "dependencies": [
+   "0008",
+   "0161",
+   "0183"
+  ],
+  "demo": "gallery/demos/NodeLogDrawer.tsx",
+  "test": "crates/ely-ui/tests/ui/node_log_drawer.rs",
   "aliasOf": null
  },
  {
@@ -40472,10 +40920,16 @@
   "name": "VersionDeploy",
   "zh": "版本发布",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/version_deploy.rs",
+  "dependencies": [
+   "0001",
+   "0009",
+   "0098",
+   "0118",
+   "0146"
+  ],
+  "demo": "gallery/demos/VersionDeploy.tsx",
+  "test": "crates/ely-ui/tests/ui/version_deploy.rs",
   "aliasOf": null
  },
  {
@@ -40483,10 +40937,16 @@
   "name": "ScheduleTrigger",
   "zh": "定时触发",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/schedule_trigger.rs",
+  "dependencies": [
+   "0033",
+   "0034",
+   "0098",
+   "0146",
+   "0202"
+  ],
+  "demo": "gallery/demos/ScheduleTrigger.tsx",
+  "test": "crates/ely-ui/tests/ui/schedule_trigger.rs",
   "aliasOf": null
  },
  {
@@ -40494,10 +40954,17 @@
   "name": "WebhookTrigger",
   "zh": "Webhook 触发",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/webhook_trigger.rs",
+  "dependencies": [
+   "0001",
+   "0008",
+   "0015",
+   "0023",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/WebhookTrigger.tsx",
+  "test": "crates/ely-ui/tests/ui/webhook_trigger.rs",
   "aliasOf": null
  },
  {
@@ -40505,10 +40972,15 @@
   "name": "TemplateMarketplace",
   "zh": "模板市场",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/template_marketplace.rs",
+  "dependencies": [
+   "0098",
+   "0112",
+   "0131",
+   "0154"
+  ],
+  "demo": "gallery/demos/TemplateMarketplace.tsx",
+  "test": "crates/ely-ui/tests/ui/template_marketplace.rs",
   "aliasOf": null
  },
  {
@@ -40516,10 +40988,15 @@
   "name": "EnvironmentVars",
   "zh": "环境变量",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/environment_vars.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0098",
+   "0136"
+  ],
+  "demo": "gallery/demos/EnvironmentVars.tsx",
+  "test": "crates/ely-ui/tests/ui/environment_vars.rs",
   "aliasOf": null
  },
  {
@@ -40527,10 +41004,16 @@
   "name": "TestInputPanel",
   "zh": "测试输入",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/test_input_panel.rs",
+  "dependencies": [
+   "0010",
+   "0085",
+   "0098",
+   "0160",
+   "0257"
+  ],
+  "demo": "gallery/demos/TestInputPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/test_input_panel.rs",
   "aliasOf": null
  },
  {
@@ -40538,10 +41021,15 @@
   "name": "OutputSchemaView",
   "zh": "输出结构",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/output_schema_view.rs",
+  "dependencies": [
+   "0033",
+   "0085",
+   "0098",
+   "0160"
+  ],
+  "demo": "gallery/demos/OutputSchemaView.tsx",
+  "test": "crates/ely-ui/tests/ui/output_schema_view.rs",
   "aliasOf": null
  },
  {
@@ -40549,10 +41037,15 @@
   "name": "WorkflowAnalytics",
   "zh": "工作流分析",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/workflow_analytics.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0211",
+   "0213"
+  ],
+  "demo": "gallery/demos/WorkflowAnalytics.tsx",
+  "test": "crates/ely-ui/tests/ui/workflow_analytics.rs",
   "aliasOf": null
  },
  {
@@ -40560,10 +41053,14 @@
   "name": "CostDashboard",
   "zh": "成本看板",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/cost_dashboard.rs",
+  "dependencies": [
+   "0098",
+   "0156",
+   "0225"
+  ],
+  "demo": "gallery/demos/CostDashboard.tsx",
+  "test": "crates/ely-ui/tests/ui/cost_dashboard.rs",
   "aliasOf": null
  },
  {
@@ -40571,10 +41068,17 @@
   "name": "BudgetCaps",
   "zh": "预算上限",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/budget_caps.rs",
+  "dependencies": [
+   "0001",
+   "0049",
+   "0060",
+   "0077",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/BudgetCaps.tsx",
+  "test": "crates/ely-ui/tests/ui/budget_caps.rs",
   "aliasOf": null
  },
  {
@@ -40582,10 +41086,14 @@
   "name": "UsageByTeam",
   "zh": "团队用量",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/usage_by_team.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0215"
+  ],
+  "demo": "gallery/demos/UsageByTeam.tsx",
+  "test": "crates/ely-ui/tests/ui/usage_by_team.rs",
   "aliasOf": null
  },
  {
@@ -40593,10 +41101,15 @@
   "name": "RateLimitConfig",
   "zh": "限流配置",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/rate_limit_config.rs",
+  "dependencies": [
+   "0001",
+   "0049",
+   "0051",
+   "0098"
+  ],
+  "demo": "gallery/demos/RateLimitConfig.tsx",
+  "test": "crates/ely-ui/tests/ui/rate_limit_config.rs",
   "aliasOf": null
  },
  {
@@ -40604,10 +41117,15 @@
   "name": "GuardrailRules",
   "zh": "护栏规则",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/guardrail_rules.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0042",
+   "0098"
+  ],
+  "demo": "gallery/demos/GuardrailRules.tsx",
+  "test": "crates/ely-ui/tests/ui/guardrail_rules.rs",
   "aliasOf": null
  },
  {
@@ -40615,10 +41133,15 @@
   "name": "PiiRedaction",
   "zh": "PII 脱敏",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/pii_redaction.rs",
+  "dependencies": [
+   "0034",
+   "0086",
+   "0098",
+   "0286"
+  ],
+  "demo": "gallery/demos/PiiRedaction.tsx",
+  "test": "crates/ely-ui/tests/ui/pii_redaction.rs",
   "aliasOf": null
  },
  {
@@ -40626,10 +41149,14 @@
   "name": "ContentPolicyLog",
   "zh": "内容策略日志",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/content_policy_log.rs",
+  "dependencies": [
+   "0098",
+   "0132",
+   "0141"
+  ],
+  "demo": "gallery/demos/ContentPolicyLog.tsx",
+  "test": "crates/ely-ui/tests/ui/content_policy_log.rs",
   "aliasOf": null
  },
  {
@@ -40637,10 +41164,15 @@
   "name": "AuditTrailAi",
   "zh": "AI 审计轨迹",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/audit_trail_ai.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0098",
+   "0151"
+  ],
+  "demo": "gallery/demos/AuditTrailAi.tsx",
+  "test": "crates/ely-ui/tests/ui/audit_trail_ai.rs",
   "aliasOf": null
  },
  {
@@ -40648,10 +41180,15 @@
   "name": "AccessPolicies",
   "zh": "访问策略",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/access_policies.rs",
+  "dependencies": [
+   "0001",
+   "0042",
+   "0098",
+   "0176"
+  ],
+  "demo": "gallery/demos/AccessPolicies.tsx",
+  "test": "crates/ely-ui/tests/ui/access_policies.rs",
   "aliasOf": null
  },
  {
@@ -40659,10 +41196,17 @@
   "name": "ApiKeyScopes",
   "zh": "密钥权限范围",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/api_key_scopes.rs",
+  "dependencies": [
+   "0008",
+   "0034",
+   "0063",
+   "0098",
+   "0197",
+   "0200"
+  ],
+  "demo": "gallery/demos/ApiKeyScopes.tsx",
+  "test": "crates/ely-ui/tests/ui/api_key_scopes.rs",
   "aliasOf": null
  },
  {
@@ -40670,10 +41214,15 @@
   "name": "ModelAllowlist",
   "zh": "模型白名单",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/model_allowlist.rs",
+  "dependencies": [
+   "0001",
+   "0042",
+   "0073",
+   "0098"
+  ],
+  "demo": "gallery/demos/ModelAllowlist.tsx",
+  "test": "crates/ely-ui/tests/ui/model_allowlist.rs",
   "aliasOf": null
  },
  {
@@ -40681,10 +41230,15 @@
   "name": "DataResidency",
   "zh": "数据驻留",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/data_residency.rs",
+  "dependencies": [
+   "0031",
+   "0098",
+   "0148",
+   "0196"
+  ],
+  "demo": "gallery/demos/DataResidency.tsx",
+  "test": "crates/ely-ui/tests/ui/data_residency.rs",
   "aliasOf": null
  },
  {
@@ -40692,10 +41246,16 @@
   "name": "PromptInjectionAlert",
   "zh": "提示注入告警",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/prompt_injection_alert.rs",
+  "dependencies": [
+   "0001",
+   "0069",
+   "0081",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/PromptInjectionAlert.tsx",
+  "test": "crates/ely-ui/tests/ui/prompt_injection_alert.rs",
   "aliasOf": null
  },
  {
@@ -40703,10 +41263,14 @@
   "name": "TraceExplorer",
   "zh": "Trace 浏览",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/trace_explorer.rs",
+  "dependencies": [
+   "0098",
+   "0160",
+   "0162"
+  ],
+  "demo": "gallery/demos/TraceExplorer.tsx",
+  "test": "crates/ely-ui/tests/ui/trace_explorer.rs",
   "aliasOf": null
  },
  {
@@ -40714,10 +41278,14 @@
   "name": "SessionReplay",
   "zh": "会话回放",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/session_replay.rs",
+  "dependencies": [
+   "0098",
+   "0242",
+   "0269"
+  ],
+  "demo": "gallery/demos/SessionReplay.tsx",
+  "test": "crates/ely-ui/tests/ui/session_replay.rs",
   "aliasOf": null
  },
  {
@@ -40725,10 +41293,15 @@
   "name": "QualityMonitor",
   "zh": "质量监控",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/quality_monitor.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0157",
+   "0211"
+  ],
+  "demo": "gallery/demos/QualityMonitor.tsx",
+  "test": "crates/ely-ui/tests/ui/quality_monitor.rs",
   "aliasOf": null
  },
  {
@@ -40736,10 +41309,15 @@
   "name": "DriftDetection",
   "zh": "漂移检测",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/drift_detection.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0223",
+   "0228"
+  ],
+  "demo": "gallery/demos/DriftDetection.tsx",
+  "test": "crates/ely-ui/tests/ui/drift_detection.rs",
   "aliasOf": null
  },
  {
@@ -40747,10 +41325,16 @@
   "name": "IncidentReview",
   "zh": "事件复盘",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/incident_review.rs",
+  "dependencies": [
+   "0014",
+   "0042",
+   "0060",
+   "0098",
+   "0151"
+  ],
+  "demo": "gallery/demos/IncidentReview.tsx",
+  "test": "crates/ely-ui/tests/ui/incident_review.rs",
   "aliasOf": null
  },
  {
@@ -40758,10 +41342,16 @@
   "name": "ComplianceReport",
   "zh": "合规报告",
   "domain": "AI/Agent 工作台",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-ai/src/compliance_report.rs",
+  "dependencies": [
+   "0001",
+   "0078",
+   "0098",
+   "0141",
+   "0157"
+  ],
+  "demo": "gallery/demos/ComplianceReport.tsx",
+  "test": "crates/ely-ui/tests/ui/compliance_report.rs",
   "aliasOf": null
  }
 ]

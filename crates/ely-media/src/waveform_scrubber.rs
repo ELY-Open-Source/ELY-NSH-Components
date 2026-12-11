@@ -1,4 +1,4 @@
-//! 2010 WaveformScrubber: seeking by the sound itself: the waveform painted as it plays, a drag moving the playhead, with the time gone and the time left at its ends. (compose 0cd58c86)
+//! 2010 WaveformScrubber: seeking by the sound itself: the waveform painted as it plays, a drag moving the playhead, with the time gone and the time left at its ends. (compose d8e4d21b)
 
 use ely_base::{CaptionVariant, StackVariant, WaveformVariant, caption, stack, waveform};
 use nsh_core::prelude::*;

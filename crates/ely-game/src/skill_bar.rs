@@ -1,4 +1,4 @@
-//! 2081 SkillBar: the skills on number keys: each key with its skill, the key to press, and the ones cooling down dimmed with seconds left. (compose deedd77b)
+//! 2081 SkillBar: the skills on number keys: each key with its skill, the key to press, and the ones cooling down dimmed with seconds left. (compose f262715d)
 
 use ely_base::{CaptionVariant, KeyCapVariant, PanelVariant, Size, StackVariant, caption, key_cap, panel, stack};
 use nsh_core::prelude::*;

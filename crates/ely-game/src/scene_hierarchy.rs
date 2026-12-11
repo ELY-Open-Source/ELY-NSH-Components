@@ -1,4 +1,4 @@
-//! 2170 SceneHierarchy: the scene's objects as an outline: each with its kind and whether it shows, children folded under parents, a filter, and a key to add an object. (compose deedd77b)
+//! 2170 SceneHierarchy: the scene's objects as an outline: each with its kind and whether it shows, children folded under parents, a filter, and a key to add an object. (compose f262715d)
 
 use ely_base::{HeadingVariant, IconButtonVariant, IconGlyph, Size, StackVariant, TreeTableVariant, heading, icon_button, stack, tree_table};
 use nsh_core::prelude::*;

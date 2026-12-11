@@ -1,4 +1,4 @@
-//! 1010 TuitionInvoice: a term's fees: who and which term it is for and its number, each charge and discount, the balance, the plan's instalments on a step line, and keys to pay or download. (compose 1dfc4926)
+//! 1010 TuitionInvoice: a term's fees: who and which term it is for and its number, each charge and discount, the balance, the plan's instalments on a step line, and keys to pay or download. (compose a58f14b3)
 
 use ely_base::{DataTableVariant, DescriptionListVariant, Size, StackVariant, StatCardVariant, StepIndicatorVariant, button_group, data_table, description_list, stack, stat_card, step_indicator};
 use nsh_core::prelude::*;

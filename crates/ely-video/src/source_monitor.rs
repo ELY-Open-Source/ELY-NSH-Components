@@ -1,4 +1,4 @@
-//! 1399 SourceMonitor: the source clip before it goes in: the picture with its timecode, a rail with the in and out, and keys to insert or overwrite. (compose 6fc3ff56)
+//! 1399 SourceMonitor: the source clip before it goes in: the picture with its timecode, a rail with the in and out, and keys to insert or overwrite. (compose 32bef21a)
 
 use ely_base::{ButtonGroupVariant, ScrubberVariant, Size, StackVariant, VideoFrameVariant, button_group, scrubber, stack, video_frame};
 use nsh_core::prelude::*;

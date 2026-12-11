@@ -1,4 +1,4 @@
-//! 2137 PingIndicator: the connection: bars for its quality, the round trip in milliseconds, and the packets being lost. (compose deedd77b)
+//! 2137 PingIndicator: the connection: bars for its quality, the round trip in milliseconds, and the packets being lost. (compose f262715d)
 
 use ely_base::{CaptionVariant, SignalBarsVariant, Size, StackVariant, caption, mono_readout, signal_bars, stack};
 use nsh_core::prelude::*;

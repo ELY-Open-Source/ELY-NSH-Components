@@ -40,6 +40,10 @@ def run(title, command):
 
 def main():
     batch = similarity.batch_of(sys.argv[1])
+    cargo = subprocess.run(["cargo", "-V"], capture_output=True, text=True, check=True).stdout.strip()
+    print(f"== cargo: {cargo}", flush=True)
+    if "huacnlee/cargo" not in cargo:
+        sys.exit("cargo 不是 huacnlee/cargo（https://huacnlee.github.io/cargo/）；重跑其 install.ps1 或 install.sh")
     failed = [] if run("组合生成", [sys.executable, "tools/compose.py", "--check"]) else ["组合生成"]
     failed += [] if run("manifest", [sys.executable, "tools/manifest.py"]) else ["manifest"]
     records = json.loads(source.MANIFEST.read_text(encoding="utf-8"))

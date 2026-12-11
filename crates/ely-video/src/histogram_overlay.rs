@@ -1,4 +1,4 @@
-//! 1460 HistogramOverlay: a small live histogram over the picture, with lamps when the shadows or highlights clip. (compose 6fc3ff56)
+//! 1460 HistogramOverlay: a small live histogram over the picture, with lamps when the shadows or highlights clip. (compose 32bef21a)
 
 use ely_base::{LedIndicatorVariant, Size, SparklineVariant, StackVariant, led_indicator, sparkline, stack};
 use nsh_core::prelude::*;

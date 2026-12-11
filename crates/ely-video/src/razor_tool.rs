@@ -1,4 +1,4 @@
-//! 1394 RazorTool: the razor: a key to arm it with its shortcut, the count of cuts, and the clip's wave with the cut marks to move. (compose 6fc3ff56)
+//! 1394 RazorTool: the razor: a key to arm it with its shortcut, the count of cuts, and the clip's wave with the cut marks to move. (compose 32bef21a)
 
 use ely_base::{SampleSlicerEvent, SampleSlicerVariant, Size, StackVariant, TextVariant, ToggleButtonVariant, kbd, sample_slicer, stack, text, toggle_button};
 use nsh_core::prelude::*;

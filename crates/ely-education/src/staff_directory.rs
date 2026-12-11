@@ -1,4 +1,4 @@
-//! 1018 StaffDirectory: finding a member of staff: a search, a filter by department, the staff with role and room, and the one chosen on a card with keys to message or call. (compose 1dfc4926)
+//! 1018 StaffDirectory: finding a member of staff: a search, a filter by department, the staff with role and room, and the one chosen on a card with keys to message or call. (compose a58f14b3)
 
 use ely_base::{Size, StackVariant, UserCardVariant, list, search_field, segmented_control, stack, user_card};
 use nsh_core::prelude::*;

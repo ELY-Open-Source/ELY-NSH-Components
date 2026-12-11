@@ -285,7 +285,7 @@ stack().variant(StackVariant::Column)
   bars
   button().label(copy::LO_EQUIP).variant(ButtonVariant::Primary).on_press(move || cx.emit(LoadoutSelectEvent::Equip(slot.get_untracked(), pick.get_untracked())))
 '''
-probe = 'scroll().h(px(1600.0)).child(loadout_select().choices(vec![vec!["Bow".into(), "Spear".into()]]).on_equip(move |e: &LoadoutSelectEvent| if let LoadoutSelectEvent::Equip(s, c) = e { said.set(format!("equip {s} {c}").into()) }))'
+probe = 'scroll().h(px(1600.0)).child(loadout_select().choices(vec![vec!["Bow".into(), "Spear".into()]]).on_equip(move |e: &LoadoutSelectEvent| { let LoadoutSelectEvent::Equip(s, c) = e; said.set(format!("equip {s} {c}").into()) }))'
 checks = ["press text:@^LO_EQUIP", "shows text:said:equip 0 0"]
 demo = '''
 <LoadoutSelect choices={sample.loadout} notes={sample.loadout_notes} stats={sample.loadout_stats} />

@@ -1,4 +1,4 @@
-//! 2117 CharacterSheet: a character at a glance: portrait, name, class and level, the six attributes on a radar, and the stats they lead to. (compose deedd77b)
+//! 2117 CharacterSheet: a character at a glance: portrait, name, class and level, the six attributes on a radar, and the stats they lead to. (compose f262715d)
 
 use ely_base::{AvatarVariant, DescriptionListVariant, HeadingVariant, RadarChartVariant, Size, StackVariant, avatar, description_list, heading, radar_chart, stack};
 use nsh_core::prelude::*;

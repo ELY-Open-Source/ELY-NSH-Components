@@ -1,4 +1,4 @@
-//! 1413 NodeGraph: the grade as a node graph: correctors patched in a chain to drag and cable, with the count of nodes and links. (compose 6fc3ff56)
+//! 1413 NodeGraph: the grade as a node graph: correctors patched in a chain to drag and cable, with the count of nodes and links. (compose 32bef21a)
 
 use ely_base::{NodeEditorEvent, NodeEditorVariant, StackVariant, TextVariant, node_editor, stack, text};
 use nsh_core::prelude::*;

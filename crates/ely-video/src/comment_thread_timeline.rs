@@ -1,4 +1,4 @@
-//! 1466 CommentThreadTimeline: comments along the cut: a rail with a mark at each comment, and the thread of the one chosen with reply and resolve. (compose 6fc3ff56)
+//! 1466 CommentThreadTimeline: comments along the cut: a rail with a mark at each comment, and the thread of the one chosen with reply and resolve. (compose 32bef21a)
 
 use ely_base::{CommentThreadVariant, ScrubberVariant, StackVariant, comment_thread, scrubber, stack};
 use nsh_core::prelude::*;

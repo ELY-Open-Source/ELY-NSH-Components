@@ -1,4 +1,4 @@
-//! 2166 LevelEditorCanvas: laying out a level: the board to draw on with select, brush, line, box, ellipse, label and eraser, the layers to draw on, and the grid's snap. (compose deedd77b)
+//! 2166 LevelEditorCanvas: laying out a level: the board to draw on with select, brush, line, box, ellipse, label and eraser, the layers to draw on, and the grid's snap. (compose f262715d)
 
 use ely_base::{DropdownMenuVariant, Size, StackVariant, WhiteboardCanvasVariant, dropdown_menu, segmented_control, stack, whiteboard_canvas};
 use nsh_core::prelude::*;

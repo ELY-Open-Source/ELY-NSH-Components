@@ -1,4 +1,4 @@
-//! 1966 LiveBlog: a story told as it happens: a live badge and update count, the updates on a rail newest first with the latest pulsing, and a key for new ones waiting. (compose 0cd58c86)
+//! 1966 LiveBlog: a story told as it happens: a live badge and update count, the updates on a rail newest first with the latest pulsing, and a key for new ones waiting. (compose d8e4d21b)
 
 use ely_base::{BadgeVariant, ButtonVariant, CaptionVariant, Size, StackVariant, TimelineVariant, badge, button, caption, stack, timeline};
 use nsh_core::prelude::*;

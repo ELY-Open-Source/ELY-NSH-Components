@@ -1,4 +1,4 @@
-//! 1438 StorageUsage: where the space goes: the space free as a reading with its trend, and the media, proxies, cache and renders as slices by size. (compose 6fc3ff56)
+//! 1438 StorageUsage: where the space goes: the space free as a reading with its trend, and the media, proxies, cache and renders as slices by size. (compose 32bef21a)
 
 use ely_base::{PieChartVariant, StackVariant, StatCardVariant, pie_chart, stack, stat_card};
 use nsh_core::prelude::*;

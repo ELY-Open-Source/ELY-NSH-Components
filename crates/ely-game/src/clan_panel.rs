@@ -1,4 +1,4 @@
-//! 2145 ClanPanel: a clan: its mark and tag, its creed, members online of all, the roster by rank, and keys to invite or leave. (compose deedd77b)
+//! 2145 ClanPanel: a clan: its mark and tag, its creed, members online of all, the roster by rank, and keys to invite or leave. (compose f262715d)
 
 use ely_base::{ButtonVariant, DataTableVariant, HeadingVariant, LogoVariant, Size, StackVariant, button, data_table, heading, logo, stack, truncate};
 use nsh_core::prelude::*;

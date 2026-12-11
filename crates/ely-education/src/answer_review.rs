@@ -1,4 +1,4 @@
-//! 0981 AnswerReview: going back over a marked test: each question with the learner's answer, the right one and the mark in a table; the row chosen shows why the answer is right. (compose 1dfc4926)
+//! 0981 AnswerReview: going back over a marked test: each question with the learner's answer, the right one and the mark in a table; the row chosen shows why the answer is right. (compose a58f14b3)
 
 use ely_base::{CalloutVariant, DataTableVariant, StackVariant, callout, data_table, stack};
 use nsh_core::prelude::*;

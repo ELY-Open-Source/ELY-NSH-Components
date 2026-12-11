@@ -1,4 +1,4 @@
-//! 2058 HeadlineAbTest: two or more headlines run against each other: each with its share of readers, clicks and click rate, the leader marked, the confidence, and a key to keep a winner. (compose 0cd58c86)
+//! 2058 HeadlineAbTest: two or more headlines run against each other: each with its share of readers, clicks and click rate, the leader marked, the confidence, and a key to keep a winner. (compose d8e4d21b)
 
 use ely_base::{ButtonVariant, NumberDisplayVariant, ProgressBarVariant, Size, StackVariant, TagVariant, TextVariant, button, number_display, progress_bar, stack, tag, text};
 use nsh_core::prelude::*;

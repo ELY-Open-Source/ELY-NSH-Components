@@ -1,4 +1,4 @@
-//! 2138 VoiceChatIndicator: voice chat: who is talking now, the player's own mic with a mute key, and the push-to-talk key. (compose deedd77b)
+//! 2138 VoiceChatIndicator: voice chat: who is talking now, the player's own mic with a mute key, and the push-to-talk key. (compose f262715d)
 
 use ely_base::{IconButtonVariant, IconGlyph, Size, StackVariant, TypingIndicatorVariant, icon_button, kbd, label, stack, typing_indicator};
 use nsh_core::prelude::*;

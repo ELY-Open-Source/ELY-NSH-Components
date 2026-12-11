@@ -1,4 +1,4 @@
-//! 2045 PayoutDashboard: what a creator is owed: the balance, how near it is to the payout floor, the past payouts in a ledger, and a withdraw key once the floor is met. (compose 0cd58c86)
+//! 2045 PayoutDashboard: what a creator is owed: the balance, how near it is to the payout floor, the past payouts in a ledger, and a withdraw key once the floor is met. (compose d8e4d21b)
 
 use ely_base::{ButtonVariant, DataTableVariant, NumberDisplayVariant, ProgressBarVariant, Size, StackVariant, button, data_table, number_display, progress_bar, stack};
 use nsh_core::prelude::*;

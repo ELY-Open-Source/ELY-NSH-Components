@@ -1,4 +1,4 @@
-//! 2037 PaidPostLock: a post behind a paywall: its first lines, then hatched placeholder lines where the rest would be, the price and an unlock key. (compose 0cd58c86)
+//! 2037 PaidPostLock: a post behind a paywall: its first lines, then hatched placeholder lines where the rest would be, the price and an unlock key. (compose d8e4d21b)
 
 use ely_base::{ButtonVariant, CalloutVariant, HeadingVariant, SkeletonVariant, StackVariant, TextVariant, button, callout, heading, skeleton, stack, text};
 use nsh_core::prelude::*;

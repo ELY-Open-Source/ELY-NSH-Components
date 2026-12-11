@@ -1,4 +1,4 @@
-//! 2017 TagsInput: a video's tags: chips with remove keys and an add field, suggested tags to add with one press, and how many of the limit are used. (compose 0cd58c86)
+//! 2017 TagsInput: a video's tags: chips with remove keys and an add field, suggested tags to add with one press, and how many of the limit are used. (compose d8e4d21b)
 
 use ely_base::{CaptionVariant, DividerVariant, Size, StackVariant, TagInputVariant, ToggleChipVariant, caption, divider, stack, tag_input, toggle_chip};
 use nsh_core::prelude::*;

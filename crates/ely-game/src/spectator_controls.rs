@@ -1,4 +1,4 @@
-//! 2146 SpectatorControls: watching a match: the player followed, the camera mode, the replay's transport with its rail, and the playback speed. (compose deedd77b)
+//! 2146 SpectatorControls: watching a match: the player followed, the camera mode, the replay's transport with its rail, and the playback speed. (compose f262715d)
 
 use ely_base::{DropdownMenuVariant, MediaControlsVariant, Size, StackVariant, dropdown_menu, media_controls, playback_speed, segmented_control, stack};
 use nsh_core::prelude::*;

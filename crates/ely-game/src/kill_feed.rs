@@ -1,4 +1,4 @@
-//! 2085 KillFeed: who took down whom, newest on top, each line with the two players, the weapon, and the player's own lines marked. (compose deedd77b)
+//! 2085 KillFeed: who took down whom, newest on top, each line with the two players, the weapon, and the player's own lines marked. (compose f262715d)
 
 use ely_base::{MessageBubbleVariant, SilkscreenLabelVariant, Size, StackVariant, message_bubble, silkscreen_label, stack};
 use nsh_core::prelude::*;

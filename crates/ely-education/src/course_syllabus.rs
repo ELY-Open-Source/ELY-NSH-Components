@@ -1,4 +1,4 @@
-//! 0933 CourseSyllabus: a course's plan, week by week: the totals on a strip, then each week with its lessons and due work nested under it in an outline table. (compose 1dfc4926)
+//! 0933 CourseSyllabus: a course's plan, week by week: the totals on a strip, then each week with its lessons and due work nested under it in an outline table. (compose a58f14b3)
 
 use ely_base::{HeadingVariant, KpiStripVariant, StackVariant, TreeTableVariant, heading, kpi_strip, stack, tree_table};
 use nsh_core::prelude::*;

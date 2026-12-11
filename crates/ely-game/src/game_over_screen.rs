@@ -1,4 +1,4 @@
-//! 2105 GameOverScreen: the run has ended: the defeat in large type, how long the player lasted with the foes beaten and score, and keys to retry, load the last save or quit. (compose deedd77b)
+//! 2105 GameOverScreen: the run has ended: the defeat in large type, how long the player lasted with the foes beaten and score, and keys to retry, load the last save or quit. (compose f262715d)
 
 use ely_base::{ButtonVariant, FullscreenModalVariant, HeadingVariant, button, fullscreen_modal, heading, kpi_strip};
 use nsh_core::prelude::*;

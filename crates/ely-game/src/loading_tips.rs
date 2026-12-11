@@ -1,4 +1,4 @@
-//! 2095 LoadingTips: tips shown while loading: the tip, its place in the run, dots to pick one, and a key for the next, a spinner turning beside them. (compose deedd77b)
+//! 2095 LoadingTips: tips shown while loading: the tip, its place in the run, dots to pick one, and a key for the next, a spinner turning beside them. (compose f262715d)
 
 use ely_base::{ButtonVariant, PageDotsVariant, PanelVariant, Size, SpinnerVariant, StackVariant, TextVariant, button, page_dots, panel, spinner, stack, text};
 use nsh_core::prelude::*;

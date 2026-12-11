@@ -1,4 +1,4 @@
-//! 1992 AutoplayToggle: what plays next on its own: the autoplay switch, the next video's frame and title, the seconds until it starts, and a cancel key. (compose 0cd58c86)
+//! 1992 AutoplayToggle: what plays next on its own: the autoplay switch, the next video's frame and title, the seconds until it starts, and a cancel key. (compose d8e4d21b)
 
 use ely_base::{ButtonVariant, Size, StackVariant, SwitchVariant, button, label, stack, switch, thumbnail};
 use nsh_core::prelude::*;

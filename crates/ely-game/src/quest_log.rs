@@ -1,4 +1,4 @@
-//! 2122 QuestLog: the quest log: main, side and finished quests with their counts, the quests in the chosen group, the chosen one's account, and a key to track it. (compose deedd77b)
+//! 2122 QuestLog: the quest log: main, side and finished quests with their counts, the quests in the chosen group, the chosen one's account, and a key to track it. (compose f262715d)
 
 use ely_base::{ButtonVariant, ListVariant, SegmentedNavVariant, StackVariant, TextVariant, button, list, segmented_nav, stack, text};
 use nsh_core::prelude::*;

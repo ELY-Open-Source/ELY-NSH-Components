@@ -1,4 +1,4 @@
-//! 1983 CaptionsToggle: captions on a video: a CC key that turns them on or off, the track picker, and the cue at the playhead on an ink plate. (compose 0cd58c86)
+//! 1983 CaptionsToggle: captions on a video: a CC key that turns them on or off, the track picker, and the cue at the playhead on an ink plate. (compose d8e4d21b)
 
 use ely_base::{Size, StackVariant, SubtitleTrackVariant, ToggleButtonVariant, stack, subtitle_track, toggle_button};
 use nsh_core::prelude::*;

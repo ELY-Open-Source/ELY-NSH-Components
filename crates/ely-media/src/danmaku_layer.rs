@@ -1,4 +1,4 @@
-//! 1984 DanmakuLayer: comments that run over a video: the frame with the latest comments laid in lanes over it, a switch to hide them, their density, and a line to send one. (compose 0cd58c86)
+//! 1984 DanmakuLayer: comments that run over a video: the frame with the latest comments laid in lanes over it, a switch to hide them, their density, and a line to send one. (compose d8e4d21b)
 
 use ely_base::{ComposerVariant, NumberRange, Size, SliderVariant, StackVariant, SwitchVariant, TagVariant, VideoFrameVariant, composer, slider, stack, switch, tag, video_frame};
 use nsh_core::prelude::*;

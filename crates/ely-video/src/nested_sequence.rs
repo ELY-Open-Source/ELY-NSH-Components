@@ -1,4 +1,4 @@
-//! 1405 NestedSequence: a sequence inside another: the trail of sequences above it, its clips as a list, and a key to flatten it into its parent. (compose 6fc3ff56)
+//! 1405 NestedSequence: a sequence inside another: the trail of sequences above it, its clips as a list, and a key to flatten it into its parent. (compose 32bef21a)
 
 use ely_base::{BreadcrumbVariant, ButtonVariant, ListVariant, PanelVariant, Size, breadcrumb, button, list, panel};
 use nsh_core::prelude::*;

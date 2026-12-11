@@ -1,4 +1,4 @@
-//! 1016 CampusMap: finding a place on campus: the campus plan, a search over places, chips for buildings, food, sport and services, the places that match, and the one chosen with its hours and directions. (compose 1dfc4926)
+//! 1016 CampusMap: finding a place on campus: the campus plan, a search over places, chips for buildings, food, sport and services, the places that match, and the one chosen with its hours and directions. (compose a58f14b3)
 
 use ely_base::{CalloutVariant, ChipSelectVariant, ImageVariant, Size, StackVariant, callout, chip_select, image, list, search_field, stack};
 use nsh_core::prelude::*;

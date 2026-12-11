@@ -1,4 +1,4 @@
-//! 1492 MultistreamTargets: the platforms the stream goes to: a switch and a state dot for each, and a key to add another. (compose 6fc3ff56)
+//! 1492 MultistreamTargets: the platforms the stream goes to: a switch and a state dot for each, and a key to add another. (compose 32bef21a)
 
 use ely_base::{ButtonVariant, Size, StackVariant, StatusDotVariant, SwitchVariant, button, stack, status_dot, switch};
 use nsh_core::prelude::*;

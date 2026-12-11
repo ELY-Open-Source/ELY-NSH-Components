@@ -1,4 +1,4 @@
-//! 2097 GameAudioSettings: the game's volumes: music, effects, voice and interface on faders with the master beside them, the output device, and a key to play a test sound. (compose deedd77b)
+//! 2097 GameAudioSettings: the game's volumes: music, effects, voice and interface on faders with the master beside them, the output device, and a key to play a test sound. (compose f262715d)
 
 use ely_base::{ButtonVariant, DropdownMenuVariant, FaderBankEvent, FaderBankVariant, Size, StackVariant, button, dropdown_menu, fader_bank, stack};
 use nsh_core::prelude::*;

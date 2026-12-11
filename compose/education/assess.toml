@@ -101,7 +101,7 @@ stack().variant(StackVariant::Column)
   alert().title(Prop::bind(move || SharedString::from(if !checked.get() { "" } else if right() { copy::MC_RIGHT } else { copy::MC_WRONG }))).body(Prop::bind(move || if checked.get() { props.reason.get() } else { SharedString::default() }))
     .variant(Prop::bind(move || if right() { AlertVariant::Success } else { AlertVariant::Danger }))
 '''
-probe = 'question_multiple_choice().question("2 + 2?").options(vec!["3".into(), "4".into()]).answer(1).reason("Two pairs make four.").on_answer(move |e: &QuestionMultipleChoiceEvent| { if let QuestionMultipleChoiceEvent::Answer(i, r) = e { said.set(format!("answer {i} {r}").into()) } })'
+probe = 'question_multiple_choice().question("2 + 2?").options(vec!["3".into(), "4".into()]).answer(1).reason("Two pairs make four.").on_answer(move |e: &QuestionMultipleChoiceEvent| { let QuestionMultipleChoiceEvent::Answer(i, r) = e; said.set(format!("answer {i} {r}").into()) })'
 checks = ["press text:4", "press text:@^MC_CHECK", "shows text:said:answer 1 true", "shows text:Two pairs make four."]
 demo = '''
 <QuestionMultipleChoice progress={sample.q_progress[0]} question={sample.mc_question} options={sample.mc_options} answer={2} reason={sample.mc_reason} />
@@ -188,7 +188,7 @@ stack().variant(StackVariant::Column)
   button().label(copy::FB_CHECK).variant(ButtonVariant::Primary).disabled(Prop::bind(move || checked.get()))
     .on_press(move || { checked.set(true); let n = props.answers.with(|a| (0..a.len()).filter(|i| right(*i)).count() as u32); cx.emit(QuestionFillBlankEvent::Answer(given.get(), n)) })
 '''
-probe = 'question_fill_blank().parts(vec!["Water boils at".into(), "degrees.".into()]).answers(vec!["100".into()]).on_answer(move |e: &QuestionFillBlankEvent| { if let QuestionFillBlankEvent::Answer(_, n) = e { said.set(format!("right {n}").into()) } })'
+probe = 'question_fill_blank().parts(vec!["Water boils at".into(), "degrees.".into()]).answers(vec!["100".into()]).on_answer(move |e: &QuestionFillBlankEvent| { let QuestionFillBlankEvent::Answer(_, n) = e; said.set(format!("right {n}").into()) })'
 checks = ["press text:@^FB_CHECK", "shows text:said:right 0"]
 demo = '''
 <QuestionFillBlank progress={sample.q_progress[2]} parts={sample.blank_parts} answers={sample.blank_answers} />
@@ -277,7 +277,7 @@ stack().variant(StackVariant::Column)
       .on_press(move || { checked.set(true); cx.emit(QuestionOrderingEvent::Answer(order.get(), right())) })
     text().text(Prop::bind(move || SharedString::from(if checked.get() { copy::QO_SCORE.replace("{n}", &right().to_string()).replace("{total}", &order.with(|o| o.len()).to_string()) } else { String::new() }))).variant(TextVariant::Muted)
 '''
-probe = 'question_ordering().question("Order the water cycle").steps(vec!["Evaporation".into(), "Condensation".into()]).on_answer(move |e: &QuestionOrderingEvent| { if let QuestionOrderingEvent::Answer(o, _) = e { said.set(format!("order {o:?}").into()) } })'
+probe = 'question_ordering().question("Order the water cycle").steps(vec!["Evaporation".into(), "Condensation".into()]).on_answer(move |e: &QuestionOrderingEvent| { let QuestionOrderingEvent::Answer(o, _) = e; said.set(format!("order {o:?}").into()) })'
 checks = ["press text:@^QO_CHECK", "shows text:said:order [1, 0]"]
 demo = '''
 <QuestionOrdering progress={sample.q_progress[4]} question={sample.order_question} steps={sample.order_steps} />
@@ -570,7 +570,7 @@ stack().variant(StackVariant::Column)
   button().label(copy::RG_SAVE).variant(ButtonVariant::Primary).disabled(Prop::bind(move || picks.with(|p| p.iter().any(|x| x.is_none()))))
     .on_press(move || cx.emit(RubricGraderEvent::Save(picks.with(|p| p.iter().map(|x| x.unwrap_or(0)).collect()), note.get())))
 '''
-probe = 'rubric_grader().student("Omar Said").criteria(vec!["Thesis".into()]).levels(vec!["Weak".into(), "Strong".into()]).on_save(move |e: &RubricGraderEvent| { if let RubricGraderEvent::Save(l, _) = e { said.set(format!("save {l:?}").into()) } })'
+probe = 'rubric_grader().student("Omar Said").criteria(vec!["Thesis".into()]).levels(vec!["Weak".into(), "Strong".into()]).on_save(move |e: &RubricGraderEvent| { let RubricGraderEvent::Save(l, _) = e; said.set(format!("save {l:?}").into()) })'
 checks = ["press text:STRONG", "press text:@^RG_SAVE", "shows text:said:save [1]"]
 demo = '''
 <RubricGrader student={sample.student} criteria={sample.rubric_criteria} levels={sample.rubric_levels} />

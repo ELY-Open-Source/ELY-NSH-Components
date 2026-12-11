@@ -1,4 +1,4 @@
-//! 2018 ScheduledPublish: setting when a video goes live: the date and time, the time zone in use, the count to that moment, and a schedule key. (compose 0cd58c86)
+//! 2018 ScheduledPublish: setting when a video goes live: the date and time, the time zone in use, the count to that moment, and a schedule key. (compose d8e4d21b)
 
 use ely_base::{ButtonVariant, CaptionVariant, CountdownVariant, DatePickerVariant, Size, StackVariant, button, caption, countdown, date_picker, stack};
 use nsh_core::prelude::*;

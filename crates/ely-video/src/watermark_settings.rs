@@ -1,4 +1,4 @@
-//! 1471 WatermarkSettings: the watermark on review copies: its words, where it sits, how strong it is, and a chip to burn in each viewer's name. (compose 6fc3ff56)
+//! 1471 WatermarkSettings: the watermark on review copies: its words, where it sits, how strong it is, and a chip to burn in each viewer's name. (compose 32bef21a)
 
 use ely_base::{NumberRange, SegmentedControlVariant, Size, SliderVariant, StackVariant, ToggleChipVariant, segmented_control, slider, stack, text_field, toggle_chip};
 use nsh_core::prelude::*;

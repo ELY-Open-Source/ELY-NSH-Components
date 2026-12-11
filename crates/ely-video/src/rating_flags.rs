@@ -1,4 +1,4 @@
-//! 1433 RatingFlags: a clip's star rating and its flag: none, pick or reject. (compose 6fc3ff56)
+//! 1433 RatingFlags: a clip's star rating and its flag: none, pick or reject. (compose 32bef21a)
 
 use ely_base::{RatingVariant, Size, StackVariant, rating, segmented_control, stack};
 use nsh_core::prelude::*;

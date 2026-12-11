@@ -1,4 +1,4 @@
-//! 2167 TilePalette: the tiles to paint with: sixteen tiles of the chosen tileset on pads, the tilesets as banks, and the tile in hand named. (compose deedd77b)
+//! 2167 TilePalette: the tiles to paint with: sixteen tiles of the chosen tileset on pads, the tilesets as banks, and the tile in hand named. (compose f262715d)
 
 use ely_base::{PadGridEvent, PadGridVariant, StackVariant, label, pad_grid, stack};
 use nsh_core::prelude::*;

@@ -657,7 +657,7 @@ stack().variant(StackVariant::Column)
       .disabled(Prop::bind(move || pick.get() == u32::MAX || (mode.get() == 0 && cost() > props.coin.get())))
       .on_press(move || cx.emit(ShopKeeperEvent::Deal(mode.get_untracked(), pick.get_untracked(), qty.get_untracked() as u32)))
 '''
-probe = 'scroll().h(px(1600.0)).child(shop_keeper().trader("Oda").rows(vec![vec!["Rope".into(), "5".into(), "9".into()]]).prices(vec![5.0]).coin(50.0).on_deal(move |e: &ShopKeeperEvent| if let ShopKeeperEvent::Deal(m, g, n) = e { said.set(format!("deal {m} {g} {n}").into()) }))'
+probe = 'scroll().h(px(1600.0)).child(shop_keeper().trader("Oda").rows(vec![vec!["Rope".into(), "5".into(), "9".into()]]).prices(vec![5.0]).coin(50.0).on_deal(move |e: &ShopKeeperEvent| { let ShopKeeperEvent::Deal(m, g, n) = e; said.set(format!("deal {m} {g} {n}").into()) }))'
 checks = ["press text:Rope", "press text:@^SO_DEAL", "shows text:said:deal 0 0 1"]
 demo = '''
 <ShopKeeper trader={sample.traders[0]} rows={sample.goods} prices={[12, 40, 250, 6]} coin={320} />
@@ -696,7 +696,7 @@ stack().variant(StackVariant::Column)
   heading().text(copy::CN_TITLE).variant(HeadingVariant::Section)
   rows
 '''
-probe = 'scroll().h(px(1600.0)).child(companion_panel().names(vec!["Oda".into()]).on_order(move |e: &CompanionPanelEvent| if let CompanionPanelEvent::Order(i, o) = e { said.set(format!("order {i} {o}").into()) }))'
+probe = 'scroll().h(px(1600.0)).child(companion_panel().names(vec!["Oda".into()]).on_order(move |e: &CompanionPanelEvent| { let CompanionPanelEvent::Order(i, o) = e; said.set(format!("order {i} {o}").into()) }))'
 checks = ["press text:@^CN_ORDERS#2", "shows text:said:order 0 2"]
 demo = '''
 <CompanionPanel names={sample.companions} roles={sample.companion_roles} trust={[82, 40, 65]} orders={[0, 1, 2]} />

@@ -1,4 +1,4 @@
-//! 0965 PeerReview: reviewing a classmate's work: the piece and its author, a score for each criterion on a row of steps, a comment box, and a key that sends the review once every criterion is scored. (compose 1dfc4926)
+//! 0965 PeerReview: reviewing a classmate's work: the piece and its author, a score for each criterion on a row of steps, a comment box, and a key that sends the review once every criterion is scored. (compose a58f14b3)
 
 use ely_base::{ButtonVariant, HeadingVariant, RatingVariant, Size, StackVariant, TextAreaVariant, button, heading, rating, stack, text_area};
 use nsh_core::prelude::*;

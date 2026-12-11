@@ -97,7 +97,7 @@ stack().variant(StackVariant::Column)
     .label(Prop::bind(move || SharedString::from(copy::TJ_SEND.replace("{amount}", &format!("{}{:.0}", props.currency.get(), sum.get())))))
     .on_press(move || cx.emit(TipJarEvent::Tip(sum.get_untracked(), note.get_untracked().to_string())))
 '''
-probe = 'scroll().h(px(1600.0)).child(tip_jar().amounts(vec!["$2".into(), "$5".into()]).currency("$").on_tip(move |e: &TipJarEvent| if let TipJarEvent::Tip(a, _) = e { said.set(format!("tip {a}").into()) }))'
+probe = 'scroll().h(px(1600.0)).child(tip_jar().amounts(vec!["$2".into(), "$5".into()]).currency("$").on_tip(move |e: &TipJarEvent| { let TipJarEvent::Tip(a, _) = e; said.set(format!("tip {a}").into()) }))'
 checks = ["press text:$5", "press text:/\\$5/ >> nth=1", "shows text:said:tip 5"]
 demo = '''
 <TipJar amounts={["$2", "$5", "$10", "$20"]} currency="$" creator={sample.creators[0]} />
@@ -233,7 +233,7 @@ form().submit(copy::GS_SEND).reset(copy::GS_CLEAR)
   text_area().label(copy::GS_NOTE).placeholder(copy::GS_NOTE_HINT).value(Prop::bind(move || note.get())).max(200u32).variant(TextAreaVariant::Fixed)
     .on_change(move |v: &String| note.set(v.clone().into()))
 '''
-probe = 'scroll().h(px(1600.0)).child(gift_subscription().creator("Sky").monthly(5.0).currency("$").on_gift(move |e: &GiftSubscriptionEvent| if let GiftSubscriptionEvent::Gift(_, m) = e { said.set(format!("gift {m}").into()) }))'
+probe = 'scroll().h(px(1600.0)).child(gift_subscription().creator("Sky").monthly(5.0).currency("$").on_gift(move |e: &GiftSubscriptionEvent| { let GiftSubscriptionEvent::Gift(_, m) = e; said.set(format!("gift {m}").into()) }))'
 checks = ["press text:@^GS_SPANS#2", "press text:@^GS_SEND", "shows text:said:gift 6"]
 demo = '''
 <GiftSubscription creator={sample.creators[0]} monthly={4.99} currency="$" />
@@ -395,7 +395,7 @@ stack().variant(StackVariant::Column)
     .on_change(move |i: &u32| size.set(*i))
   button().label(copy::MS_ADD).variant(ButtonVariant::Primary).on_press(move || cx.emit(MerchShelfEvent::Add(at.get_untracked(), size.get_untracked())))
 '''
-probe = 'scroll().h(px(1600.0)).child(merch_shelf().names(vec!["Tee".into()]).sizes(vec!["S".into(), "M".into()]).on_add(move |e: &MerchShelfEvent| if let MerchShelfEvent::Add(i, s) = e { said.set(format!("add {i} {s}").into()) }))'
+probe = 'scroll().h(px(1600.0)).child(merch_shelf().names(vec!["Tee".into()]).sizes(vec!["S".into(), "M".into()]).on_add(move |e: &MerchShelfEvent| { let MerchShelfEvent::Add(i, s) = e; said.set(format!("add {i} {s}").into()) }))'
 checks = ["press text:M", "press text:@^MS_ADD", "shows text:said:add 0 1"]
 demo = '''
 <MerchShelf images={sample.merch} names={sample.merch_names} prices={sample.merch_prices} sizes={["S", "M", "L", "XL"]} />

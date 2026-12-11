@@ -8,7 +8,7 @@ use crate::start;
 #[component]
 fn Probe() -> impl IntoElement {
     let said = signal(SharedString::from("-"));
-    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(question_multiple_choice().question("2 + 2?").options(vec!["3".into(), "4".into()]).answer(1).reason("Two pairs make four.").on_answer(move |e: &QuestionMultipleChoiceEvent| { if let QuestionMultipleChoiceEvent::Answer(i, r) = e { said.set(format!("answer {i} {r}").into()) } })))
+    scroll().child(view().child(text(move || format!("said:{}", said.get()))).child(question_multiple_choice().question("2 + 2?").options(vec!["3".into(), "4".into()]).answer(1).reason("Two pairs make four.").on_answer(move |e: &QuestionMultipleChoiceEvent| { let QuestionMultipleChoiceEvent::Answer(i, r) = e; said.set(format!("answer {i} {r}").into()) })))
 }
 
 #[test]

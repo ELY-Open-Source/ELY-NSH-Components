@@ -1,4 +1,4 @@
-//! 1960 PullQuote: a line lifted out of a story and set large between rules, with who said it and a key to share it. (compose 0cd58c86)
+//! 1960 PullQuote: a line lifted out of a story and set large between rules, with who said it and a key to share it. (compose d8e4d21b)
 
 use ely_base::{BlockquoteVariant, CopyButtonVariant, DividerVariant, IconButtonVariant, IconGlyph, Size, StackVariant, blockquote, copy_button, divider, icon_button, stack};
 use nsh_core::prelude::*;

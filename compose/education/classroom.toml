@@ -568,7 +568,7 @@ stack().variant(StackVariant::Column)
   button().label(copy::PR_SEND).variant(ButtonVariant::Primary).disabled(Prop::bind(move || scores.with(|s| s.iter().any(|x| *x == 0))))
     .on_press(move || cx.emit(PeerReviewEvent::Submit(scores.get(), note.get())))
 '''
-probe = 'peer_review().title("Lab report 3").criteria(vec!["Clarity".into()]).on_submit(move |e: &PeerReviewEvent| { if let PeerReviewEvent::Submit(s, _) = e { said.set(format!("scores {s:?}").into()) } })'
+probe = 'peer_review().title("Lab report 3").criteria(vec!["Clarity".into()]).on_submit(move |e: &PeerReviewEvent| { let PeerReviewEvent::Submit(s, _) = e; said.set(format!("scores {s:?}").into()) })'
 checks = ["press label:4 of 5", "press text:@^PR_SEND", "shows text:said:scores [4]"]
 demo = '''
 <PeerReview title={sample.review_title} author={sample.review_author} criteria={sample.review_criteria} />

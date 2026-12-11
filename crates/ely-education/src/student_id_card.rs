@@ -1,4 +1,4 @@
-//! 1022 StudentIdCard: a student's ID on screen: the school, the photo, name and number, the programme and expiry, a lamp showing it is valid, the barcode for doors and loans, and a key to add it to a wallet. (compose 1dfc4926)
+//! 1022 StudentIdCard: a student's ID on screen: the school, the photo, name and number, the programme and expiry, a lamp showing it is valid, the barcode for doors and loans, and a key to add it to a wallet. (compose a58f14b3)
 
 use ely_base::{AvatarVariant, BarcodeVariant, ButtonVariant, DescriptionListVariant, HeadingVariant, LedIndicatorVariant, PanelVariant, Size, StackVariant, avatar, barcode, button, description_list, heading, led_indicator, panel, stack};
 use nsh_core::prelude::*;

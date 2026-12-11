@@ -1,4 +1,4 @@
-//! 2053 ArticleEditor: writing a story: the headline, the standfirst, the body in a formatted editor, the section and tags, and keys to save a draft or send for edit. (compose 0cd58c86)
+//! 2053 ArticleEditor: writing a story: the headline, the standfirst, the body in a formatted editor, the section and tags, and keys to save a draft or send for edit. (compose d8e4d21b)
 
 use ely_base::{ButtonVariant, RichTextEditorVariant, SelectItem, Size, StackVariant, TagInputVariant, TextAreaVariant, button, rich_text_editor, select, stack, tag_input, text_area, text_field};
 use nsh_core::prelude::*;

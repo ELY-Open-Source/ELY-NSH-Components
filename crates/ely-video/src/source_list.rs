@@ -1,4 +1,4 @@
-//! 1486 SourceList: the sources in the scene with their kind, ticked while they show, and keys to add or remove one. (compose 6fc3ff56)
+//! 1486 SourceList: the sources in the scene with their kind, ticked while they show, and keys to add or remove one. (compose 32bef21a)
 
 use ely_base::{CheckboxGroupVariant, Size, StackVariant, button_group, checkbox_group, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2065 TaxonomyManager: the site's sections and topics as an outline: each with its story count, a field to add a topic, and the topic chosen with keys to rename or merge it. (compose 0cd58c86)
+//! 2065 TaxonomyManager: the site's sections and topics as an outline: each with its story count, a field to add a topic, and the topic chosen with keys to rename or merge it. (compose d8e4d21b)
 
 use ely_base::{ButtonVariant, Size, StackVariant, TreeTableVariant, button, stack, text_field, tree_table};
 use nsh_core::prelude::*;

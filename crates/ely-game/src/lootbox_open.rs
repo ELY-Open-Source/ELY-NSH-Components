@@ -1,4 +1,4 @@
-//! 2152 LootboxOpen: opening a crate: the sealed crate with an open key, then the item inside revealed with its rarity, and a key to open another. (compose deedd77b)
+//! 2152 LootboxOpen: opening a crate: the sealed crate with an open key, then the item inside revealed with its rarity, and a key to open another. (compose f262715d)
 
 use ely_base::{ButtonVariant, FrameVariant, HeadingVariant, ImageVariant, Size, StackVariant, button, frame, heading, image, stack};
 use nsh_core::prelude::*;

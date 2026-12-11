@@ -1,0 +1,608 @@
+# AI/Agent 工作台 · 模型与评测 2584–2602
+
+[[component]]
+number = "2584"
+name = "ModelCatalog"
+doc = "the models to choose from: the input kinds to filter by, a sort, and a table of models with provider, context window and price."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each model: name, provider, context, price.",
+  "kinds: Vec<SharedString> # The input kinds to filter by.",
+  "variant: ModelCatalogVariant # Outline, striped or ledger.",
+]
+variants = ["Outline # Outline.", "Striped # Striped.", "Ledger # A ledger."]
+events = ["Open(u32) model # A model was opened.", "Filter(Vec<String>) kinds # Kinds were picked.", "Sort(u32, bool) key, descending # The sort changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  chip_select().label(copy::MO_KINDS).items(props.kinds).size(Size::Small).on_change(move |v: &Vec<String>| cx.emit(ModelCatalogEvent::Filter(v.clone())))
+  sort_menu().label(copy::MO_SORT).keys(split(copy::MO_KEYS)).ascending(copy::MO_UP).descending(copy::MO_DOWN).trigger(copy::MO_TRIGGER).variant(SortMenuVariant::Field)
+    .on_change(move |e: &SortMenuEvent| { let SortMenuEvent::Change(k, d) = e; cx.emit(ModelCatalogEvent::Sort(*k, *d)) })
+  data_table().label(copy::MO_TITLE).columns(split(copy::MO_COLUMNS)).rows(props.rows).empty(copy::MO_EMPTY).sort(copy::MO_COLUMN_SORT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { ModelCatalogVariant::Outline => DataTableVariant::Outline, ModelCatalogVariant::Striped => DataTableVariant::Striped, ModelCatalogVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(ModelCatalogEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(model_catalog().rows(vec![vec!["Atlas".into(), "Acme".into(), "200K".into(), "$3".into()], vec!["Lumen".into(), "Orbit".into(), "128K".into(), "$1".into()]]).kinds(vec!["Text".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:/^Lumen$/i", "shows text:said:open 1"]
+demo = '''
+<ModelCatalog rows={sample.catalog_rows} kinds={sample.catalog_kinds} />
+<ModelCatalog rows={sample.catalog_rows} kinds={sample.catalog_kinds} variant="striped" />
+'''
+
+[[component]]
+number = "2585"
+name = "ModelCard"
+doc = "one model: its name and version, what it is for, its strengths on a radar, its limits and prices, and a key to try it."
+props = [
+  "name: SharedString # The model.",
+  "version: SharedString # Its version.",
+  "about: SharedString # What it is for.",
+  "scores: Vec<f64> # Reasoning, coding, vision, speed and cost, 0 to 10.",
+  "facts: Vec<SharedString> # Context, output, input price, output price, cutoff.",
+  "variant: ModelCardVariant # Filled or outline.",
+]
+variants = ["Filled # Filled.", "Outline # Outline."]
+events = ["Try # Try was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.name).index(props.version).variant(HeadingVariant::Title)
+  text().text(props.about).variant(TextVariant::Body)
+  radar_chart().label(copy::MK_STRENGTHS).axes(split(copy::MK_AXES)).series(Prop::bind(move || vec![props.name.get()])).values(Prop::bind(move || vec![props.scores.get()]))
+    .variant(Prop::bind(move || match props.variant.get() { ModelCardVariant::Filled => RadarChartVariant::Filled, ModelCardVariant::Outline => RadarChartVariant::Outline }))
+  description_list().title(copy::MK_SPECS).terms(split(copy::MK_TERMS)).details(props.facts).variant(DescriptionListVariant::Rows)
+  button().label(copy::MK_TRY).variant(ButtonVariant::Primary).on_press(move || cx.emit(ModelCardEvent::Try))
+'''
+probe = 'scroll().h(px(1600.0)).child(model_card().name("Atlas").version("2.1").about("Long documents").scores(vec![9.0, 8.0, 6.0, 5.0, 4.0]).facts(vec!["200K".into(), "8K".into(), "$3".into(), "$15".into(), "2026-03".into()]).on_try(move || said.set("try".into())))'
+checks = ["shows text:2026-03", "press text:@^MK_TRY", "shows text:said:try"]
+demo = '''
+<ModelCard name={sample.card_model} version="2.1" about={sample.card_about} scores={[9, 8.5, 6, 5, 4]} facts={sample.card_facts} />
+<ModelCard name={sample.card_model_2} version="1.4" about={sample.card_about_2} scores={[6, 6.5, 7, 9, 9]} facts={sample.card_facts_2} variant="outline" />
+'''
+
+[[component]]
+number = "2586"
+name = "ParameterSliders"
+doc = "the sampling settings: temperature, top p, the most tokens and the repeat penalty each on a slider, and a key to put them back."
+props = [
+  "temperature: f64 # The temperature, 0 to 2.",
+  "top: f64 # Top p, 0 to 1.",
+  "tokens: f64 # The most tokens to write.",
+  "penalty: f64 # The repeat penalty, -2 to 2.",
+  "variant: ParameterSlidersVariant # A bar or steps.",
+]
+variants = ["Bar # A bar.", "Steps # Steps."]
+events = ["Change(u32, f64) setting, value # A setting changed.", "Reset # Reset was pressed."]
+body = '''
+let look = move || match props.variant.get() { ParameterSlidersVariant::Bar => SliderVariant::Bar, ParameterSlidersVariant::Steps => SliderVariant::Steps };
+let send = move |k: u32, v: &Vec<f64>| if let Some(&x) = v.first() { cx.emit(ParameterSlidersEvent::Change(k, x)) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  slider().label(copy::PS_TEMPERATURE).value(Prop::bind(move || vec![props.temperature.get()])).range(NumberRange::new(0.0, 2.0, 0.05)).format(copy::PS_DECIMAL).variant(Prop::bind(look)).on_change(move |v: &Vec<f64>| send(0, v))
+  slider().label(copy::PS_TOP).value(Prop::bind(move || vec![props.top.get()])).range(NumberRange::new(0.0, 1.0, 0.05)).format(copy::PS_DECIMAL).variant(Prop::bind(look)).on_change(move |v: &Vec<f64>| send(1, v))
+  slider().label(copy::PS_TOKENS).value(Prop::bind(move || vec![props.tokens.get()])).range(NumberRange::new(256.0, 8192.0, 256.0)).format(copy::PS_WHOLE).variant(Prop::bind(look)).on_change(move |v: &Vec<f64>| send(2, v))
+  slider().label(copy::PS_PENALTY).value(Prop::bind(move || vec![props.penalty.get()])).range(NumberRange::new(-2.0, 2.0, 0.1)).format(copy::PS_DECIMAL).variant(Prop::bind(look)).on_change(move |v: &Vec<f64>| send(3, v))
+  button().label(copy::PS_RESET).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(ParameterSlidersEvent::Reset))
+'''
+probe = 'scroll().h(px(1600.0)).child(parameter_sliders().temperature(0.7).top(0.9).tokens(1024.0).on_reset(move || said.set("reset".into())))'
+checks = ["press text:@^PS_RESET", "shows text:said:reset"]
+demo = '''
+<ParameterSliders temperature={0.7} top={0.9} tokens={2048} penalty={0} />
+<ParameterSliders temperature={1.2} top={0.95} tokens={4096} penalty={0.4} variant="steps" />
+'''
+
+[[component]]
+number = "2587"
+name = "PlaygroundCompare"
+doc = "one prompt to several models: the prompt box, the answers side by side, and how long each model took."
+props = [
+  "models: Vec<SharedString> # The two models.",
+  "outputs: Vec<SharedString> # Each model's answer.",
+  "latencies: Vec<f64> # Seconds each took.",
+  "variant: PlaygroundCompareVariant # Columns or rows.",
+]
+variants = ["Columns # Columns.", "Rows # Rows."]
+events = ["Run(String) prompt # The prompt was run."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  composer().label(copy::PG_PROMPT).placeholder(copy::PG_HINT).labels(split(copy::PG_WORDS)).variant(ComposerVariant::Bar)
+    .on_send(move |v: &String| cx.emit(PlaygroundCompareEvent::Run(v.clone())))
+  split_pane().label(copy::PG_HANDLE).panes(props.models).bodies(props.outputs)
+    .variant(Prop::bind(move || match props.variant.get() { PlaygroundCompareVariant::Columns => SplitPaneVariant::Columns, PlaygroundCompareVariant::Rows => SplitPaneVariant::Rows }))
+  bar_chart().label(copy::PG_LATENCY).series(split(copy::PG_SERIES)).categories(props.models).values(Prop::bind(move || vec![props.latencies.get()])).unit(copy::PG_SECONDS).variant(BarChartVariant::Grouped)
+'''
+probe = 'scroll().h(px(1600.0)).child(playground_compare().models(vec!["Atlas".into(), "Lumen".into()]).outputs(vec!["Take the 9:10".into(), "Fly at noon".into()]).latencies(vec![1.2, 0.8]))'
+checks = ["shows text:Fly at noon", "shows text:/Lumen/i >> nth=0"]
+demo = '''
+<PlaygroundCompare models={sample.pg_models} outputs={sample.pg_outputs} latencies={[2.4, 1.1]} />
+<PlaygroundCompare models={sample.pg_models} outputs={sample.pg_outputs} latencies={[2.4, 1.1]} variant="rows" />
+'''
+
+[[component]]
+number = "2588"
+name = "EvalSuiteList"
+doc = "the eval suites: each suite with its cases, its scores over recent runs as a trace, and a key to run it."
+props = [
+  "suites: Vec<SharedString> # Each suite.",
+  "cases: Vec<SharedString> # Each suite's case count.",
+  "trends: Vec<Vec<f64>> # Each suite's recent scores.",
+  "variant: EvalSuiteListVariant # A line or bars.",
+]
+variants = ["Line # A line.", "Bars # Bars."]
+events = ["Run(u32) suite # A suite was run."]
+body = '''
+let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.suites.get().into_iter().enumerate().map(move |(i, s)|
+  stack().variant(StackVariant::Row)
+    .child(label().text(s.clone()).note(props.cases.with(|c| c.get(i).cloned().unwrap_or_default())))
+    .child(sparkline().label(s).values(props.trends.with(|t| t.get(i).cloned().unwrap_or_default())).unit(copy::ES_UNIT).size(Size::Small)
+      .variant(match props.variant.get() { EvalSuiteListVariant::Line => SparklineVariant::Line, EvalSuiteListVariant::Bars => SparklineVariant::Bars }))
+    .child(button().label(copy::ES_RUN).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(EvalSuiteListEvent::Run(i as u32)))).into_element()).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::ES_TITLE).variant(HeadingVariant::Section)
+    .index(Prop::bind(move || SharedString::from(props.suites.with(|s| s.len()).to_string())))
+  rows
+'''
+probe = 'scroll().h(px(1600.0)).child(eval_suite_list().suites(vec!["Refunds".into(), "Tone".into()]).cases(vec!["120".into(), "40".into()]).trends(vec![vec![0.8, 0.82], vec![0.7, 0.74]]).on_run(move |i: &u32| said.set(format!("run {i}").into())))'
+checks = ["press text:@^ES_RUN >> nth=1", "shows text:said:run 1"]
+demo = '''
+<EvalSuiteList suites={sample.eval_suites} cases={sample.eval_cases} trends={[[0.71, 0.74, 0.78, 0.81], [0.9, 0.88, 0.91, 0.92], [0.55, 0.6, 0.58, 0.66]]} />
+<EvalSuiteList suites={sample.eval_suites} cases={sample.eval_cases} trends={[[0.71, 0.74, 0.78, 0.81], [0.9, 0.88, 0.91, 0.92], [0.55, 0.6, 0.58, 0.66]]} variant="bars" />
+'''
+
+[[component]]
+number = "2589"
+name = "EvalRunTable"
+doc = "the runs of an eval: the latest score with its change and trend, then each run with its model, score, pass rate and date."
+props = [
+  "score: SharedString # The latest score.",
+  "delta: SharedString # The change from the run before.",
+  "trend: Vec<f32> # Recent scores.",
+  "rows: Vec<Vec<SharedString>> # Each run: run, model, score, pass rate, date.",
+  "variant: EvalRunTableVariant # A plate or ink.",
+]
+variants = ["Plate # A plate.", "Ink # Ink."]
+events = ["Open(u32) run # A run was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stat_card().label(copy::EV_LATEST).value(props.score).delta(props.delta).up(copy::EV_UP).down(copy::EV_DOWN).period(copy::EV_PERIOD).trend(props.trend)
+    .variant(Prop::bind(move || match props.variant.get() { EvalRunTableVariant::Plate => StatCardVariant::Plate, EvalRunTableVariant::Ink => StatCardVariant::Ink }))
+  data_table().label(copy::EV_TITLE).columns(split(copy::EV_COLUMNS)).rows(props.rows).empty(copy::EV_EMPTY).sort(copy::EV_SORT).variant(DataTableVariant::Striped).size(Size::Small)
+    .on_select(move |i: &u32| cx.emit(EvalRunTableEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(eval_run_table().score("0.84").delta("+0.03").trend(vec![0.8, 0.84]).rows(vec![vec!["R-12".into(), "Atlas".into(), "0.84".into(), "91%".into(), "May 9".into()]]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:R-12", "shows text:said:open 0"]
+demo = '''
+<EvalRunTable score="0.84" delta="+0.03" trend={[0.76, 0.79, 0.81, 0.84]} rows={sample.eval_rows} />
+<EvalRunTable score="0.79" delta="-0.02" trend={[0.82, 0.81, 0.79]} rows={sample.eval_rows} variant="ink" />
+'''
+
+[[component]]
+number = "2590"
+name = "ScoreMatrix"
+doc = "scores of models across evals: a heading, then a model by eval table shaded by score with totals."
+props = [
+  "models: Vec<SharedString> # The models, down the side.",
+  "evals: Vec<SharedString> # The evals, across the top.",
+  "values: Vec<Vec<f64>> # Each model's score on each eval.",
+  "variant: ScoreMatrixVariant # Heat or plain.",
+]
+variants = ["Heat # Heat.", "Plain # Plain."]
+events = ["Open(u32) model # A model was opened."]
+tree = '''
+panel().title(copy::SX_TITLE).variant(PanelVariant::Inset)
+  pivot_table().label(copy::SX_TITLE).row_field(copy::SX_MODEL).column_field(copy::SX_EVAL).rows(props.models).columns(props.evals).values(props.values).total(copy::SX_TOTAL)
+    .variant(Prop::bind(move || match props.variant.get() { ScoreMatrixVariant::Heat => PivotTableVariant::Heat, ScoreMatrixVariant::Plain => PivotTableVariant::Plain }))
+    .on_select(move |i: &u32| cx.emit(ScoreMatrixEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(score_matrix().models(vec!["Atlas".into(), "Lumen".into()]).evals(vec!["Math".into()]).values(vec![vec![81.0], vec![74.0]]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:/^Lumen$/i", "shows text:said:open 1"]
+demo = '''
+<ScoreMatrix models={sample.pg_models} evals={sample.matrix_evals} values={[[81, 77, 90, 68], [74, 80, 85, 71]]} />
+<ScoreMatrix models={sample.pg_models} evals={sample.matrix_evals} values={[[81, 77, 90, 68], [74, 80, 85, 71]]} variant="plain" />
+'''
+
+[[component]]
+number = "2591"
+name = "GraderConfig"
+doc = "how answers are graded: the grader kind, the rubric a judge follows, the score to pass, and a key to save it."
+props = [
+  "rubric: SharedString # The rubric.",
+  "kind: u32 # Exact match, contains, judge or code.",
+  "pass: f64 # The score to pass, 0 to 1.",
+  "variant: GraderConfigVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Save(u32, String, f64) kind, rubric, pass # The grader was saved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let kind = signal(props.kind.get_untracked());
+let rubric = signal(props.rubric.get_untracked().to_string());
+let pass = signal(props.pass.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  radio_group().label(copy::GC_KIND).items(split(copy::GC_KINDS)).hints(split(copy::GC_HINTS)).value(Prop::bind(move || kind.get())).on_change(move |i: &u32| kind.set(*i))
+    .variant(Prop::bind(move || match props.variant.get() { GraderConfigVariant::List => RadioGroupVariant::List, GraderConfigVariant::Card => RadioGroupVariant::Card }))
+  text_area().label(copy::GC_RUBRIC).placeholder(copy::GC_RUBRIC_HINT).max(2000u32).disabled(Prop::bind(move || kind.get() != 2))
+    .value(Prop::bind(move || SharedString::from(rubric.get()))).on_change(move |v: &String| rubric.set(v.clone()))
+  slider().label(copy::GC_PASS).value(Prop::bind(move || vec![pass.get()])).range(NumberRange::new(0.0, 1.0, 0.05)).format(copy::GC_FORMAT)
+    .on_change(move |v: &Vec<f64>| if let Some(&x) = v.first() { pass.set(x) })
+  button().label(copy::GC_SAVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(GraderConfigEvent::Save(kind.get_untracked(), rubric.get_untracked(), pass.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(grader_config().pass(0.7).on_save(move |e: &GraderConfigEvent| { let GraderConfigEvent::Save(k, _, p) = e; said.set(format!("save {k} {p}").into()) }))'
+checks = ["press text:@^GC_KINDS#2", "press text:@^GC_SAVE", "shows text:said:save 2 0.7"]
+demo = '''
+<GraderConfig rubric={sample.grader_rubric} kind={2} pass={0.7} />
+<GraderConfig kind={0} pass={1} variant="card" />
+'''
+
+[[component]]
+number = "2592"
+name = "SampleInspector"
+doc = "one eval sample: keys to page through the samples, a pass or fail tag, the input, the expected answer and the model's answer, and a key to flag it."
+props = [
+  "inputs: Vec<SharedString> # Each sample's input.",
+  "expected: Vec<SharedString> # Each expected answer.",
+  "outputs: Vec<SharedString> # Each model answer.",
+  "passed: Vec<u32> # The samples that passed.",
+  "variant: SampleInspectorVariant # Rows or cells.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+events = ["Flag(u32) sample # A sample was flagged."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let page = signal(1u32);
+let at = move |v: Prop<Vec<SharedString>>| v.with(|l| l.get(page.get().saturating_sub(1) as usize).cloned().unwrap_or_default());
+let ok = move || props.passed.with(|p| p.contains(&page.get().saturating_sub(1)));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    pagination().page(Prop::bind(move || page.get())).total(Prop::bind(move || props.inputs.with(|i| i.len()) as u32)).label(copy::SI_PAGES).previous(copy::SI_PREVIOUS).next(copy::SI_NEXT).page_label(copy::SI_PAGE).ellipsis(copy::SI_ELLIPSIS)
+      .variant(PaginationVariant::Compact).on_change(move |p: &u32| page.set(*p))
+    badge().size(Size::Small).label(Prop::bind(move || SharedString::from(if ok() { copy::SI_PASS } else { copy::SI_FAIL }))).variant(Prop::bind(move || if ok() { BadgeVariant::Ink } else { BadgeVariant::Accent }))
+  description_list().title(copy::SI_TITLE).terms(split(copy::SI_TERMS)).details(Prop::bind(move || vec![at(props.inputs), at(props.expected), at(props.outputs)]))
+    .variant(Prop::bind(move || match props.variant.get() { SampleInspectorVariant::Rows => DescriptionListVariant::Rows, SampleInspectorVariant::Cells => DescriptionListVariant::Cells }))
+  button().label(copy::SI_FLAG).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(SampleInspectorEvent::Flag(page.get_untracked().saturating_sub(1))))
+'''
+probe = 'scroll().h(px(1600.0)).child(sample_inspector().inputs(vec!["2+2".into()]).expected(vec!["4".into()]).outputs(vec!["5".into()]).on_flag(move |i: &u32| said.set(format!("flag {i}").into())))'
+checks = ["shows text:@^SI_FAIL", "press text:@^SI_FLAG", "shows text:said:flag 0"]
+demo = '''
+<SampleInspector inputs={sample.si_inputs} expected={sample.si_expected} outputs={sample.si_outputs} passed={[0, 2]} />
+<SampleInspector inputs={sample.si_inputs} expected={sample.si_expected} outputs={sample.si_outputs} passed={[0, 2]} variant="cells" />
+'''
+
+[[component]]
+number = "2593"
+name = "RegressionAlert"
+doc = "a score that fell: the suite and the drop, the score across runs against the baseline, and keys to open the run or mute the alert."
+props = [
+  "suite: SharedString # The suite.",
+  "drop: SharedString # How far it fell.",
+  "ticks: Vec<SharedString> # The runs.",
+  "scores: Vec<f64> # The score on each run.",
+  "baseline: f64 # The baseline score.",
+  "variant: RegressionAlertVariant # A line or an area.",
+]
+variants = ["Line # A line.", "Area # An area."]
+events = ["Open # Open run was pressed.", "Mute # Mute was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  alert().body(props.drop).variant(AlertVariant::Danger).title(Prop::bind(move || SharedString::from(copy::RA_TITLE.replace("{suite}", &props.suite.get()))))
+  line_chart().label(copy::RA_CHART).series(split(copy::RA_SERIES)).ticks(props.ticks).unit(copy::RA_UNIT)
+    .values(Prop::bind(move || { let b = props.baseline.get(); vec![props.scores.get(), props.scores.with(|s| s.iter().map(|_| b).collect::<Vec<_>>())] }))
+    .variant(Prop::bind(move || match props.variant.get() { RegressionAlertVariant::Line => LineChartVariant::Line, RegressionAlertVariant::Area => LineChartVariant::Area }))
+  stack().variant(StackVariant::Row)
+    button().label(copy::RA_OPEN).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(RegressionAlertEvent::Open))
+    button().label(copy::RA_MUTE).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(RegressionAlertEvent::Mute))
+'''
+probe = 'scroll().h(px(1600.0)).child(regression_alert().suite("Refunds").drop("0.84 to 0.71").ticks(vec!["R-11".into(), "R-12".into()]).scores(vec![0.84, 0.71]).baseline(0.82).on_mute(move || said.set("mute".into())))'
+checks = ["shows text:0.84 to 0.71", "press text:@^RA_MUTE", "shows text:said:mute"]
+demo = '''
+<RegressionAlert suite={sample.reg_suite} drop={sample.reg_drop} ticks={sample.reg_ticks} scores={[0.83, 0.84, 0.82, 0.71]} baseline={0.82} />
+<RegressionAlert suite={sample.reg_suite} drop={sample.reg_drop} ticks={sample.reg_ticks} scores={[0.83, 0.84, 0.82, 0.71]} baseline={0.82} variant="area" />
+'''
+
+[[component]]
+number = "2594"
+name = "LatencyHistogram"
+doc = "how long requests take: the median, p95 and p99, and every request's time as a histogram."
+props = [
+  "samples: Vec<f64> # Each request's time in milliseconds.",
+  "variant: LatencyHistogramVariant # A strip or ink.",
+]
+variants = ["Strip # A strip.", "Ink # Ink."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let rank = move |q: f64| props.samples.with(|s| { let mut v = s.clone(); v.sort_by(|a, b| a.total_cmp(b)); v.get(((v.len() as f64 - 1.0) * q).round().max(0.0) as usize).copied().unwrap_or(0.0) });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::LH_TITLE).items(split(copy::LH_TERMS))
+    .values(Prop::bind(move || [0.5, 0.95, 0.99].iter().map(|&q| SharedString::from(copy::LH_MS.replace("{n}", &format!("{:.0}", rank(q))))).collect::<Vec<_>>()))
+    .variant(Prop::bind(move || match props.variant.get() { LatencyHistogramVariant::Strip => KpiStripVariant::Strip, LatencyHistogramVariant::Ink => KpiStripVariant::Ink }))
+  bar_chart().label(copy::LH_CHART).series(split(copy::LH_SERIES)).values(Prop::bind(move || vec![props.samples.get()])).unit(copy::LH_UNIT).variant(BarChartVariant::Histogram)
+'''
+probe = 'scroll().h(px(1600.0)).child(latency_histogram().samples(vec![100.0, 120.0, 140.0, 900.0]))'
+checks = ["shows label:/@LH_TITLE/i"]
+demo = '''
+<LatencyHistogram samples={[220, 240, 260, 250, 310, 280, 300, 270, 340, 390, 420, 260, 245, 1180, 230, 290, 310, 330, 2050, 275]} />
+<LatencyHistogram samples={[120, 140, 150, 160, 180, 175, 165, 190, 210, 640, 155, 170]} variant="ink" />
+'''
+
+[[component]]
+number = "2595"
+name = "TokenUsageChart"
+doc = "tokens used over time: the total for the range picked, and input and output tokens each day as bars."
+props = [
+  "days: Vec<SharedString> # The days.",
+  "input: Vec<f64> # Input tokens each day, in thousands.",
+  "output: Vec<f64> # Output tokens each day, in thousands.",
+  "variant: TokenUsageChartVariant # Stacked or grouped bars.",
+]
+variants = ["Stacked # Stacked.", "Grouped # Grouped."]
+events = ["Range(u32) range # A range was picked."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let range = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::TU_RANGE).items(split(copy::TU_RANGES)).value(Prop::bind(move || range.get())).size(Size::Small)
+    .on_change(move |i: &u32| { range.set(*i); cx.emit(TokenUsageChartEvent::Range(*i)) })
+  mono_readout().label(copy::TU_TOTAL).unit(copy::TU_K).places(8u32).variant(MonoReadoutVariant::Lcd)
+    .value(Prop::bind(move || SharedString::from(format!("{:.0}", props.input.with(|i| i.iter().sum::<f64>()) + props.output.with(|o| o.iter().sum::<f64>())))))
+  bar_chart().label(copy::TU_CHART).series(split(copy::TU_SERIES)).categories(props.days).unit(copy::TU_K)
+    .values(Prop::bind(move || vec![props.input.get(), props.output.get()]))
+    .variant(Prop::bind(move || match props.variant.get() { TokenUsageChartVariant::Stacked => BarChartVariant::Stacked, TokenUsageChartVariant::Grouped => BarChartVariant::Grouped }))
+'''
+probe = 'scroll().h(px(1600.0)).child(token_usage_chart().days(vec!["Mon".into()]).input(vec![120.0]).output(vec![30.0]).on_range(move |i: &u32| said.set(format!("range {i}").into())))'
+checks = ["shows text:150", "press text:@^TU_RANGES#1", "shows text:said:range 1"]
+demo = '''
+<TokenUsageChart days={sample.week_days} input={[820, 940, 1210, 760, 1380, 410, 300]} output={[210, 260, 330, 190, 402, 96, 70]} />
+<TokenUsageChart days={sample.week_days} input={[820, 940, 1210, 760, 1380, 410, 300]} output={[210, 260, 330, 190, 402, 96, 70]} variant="grouped" />
+'''
+
+[[component]]
+number = "2596"
+name = "FineTuneJob"
+doc = "a fine-tuning job: its stage from queued to done, how far training is, the training and validation loss by step, and a key to cancel it."
+props = [
+  "stage: u32 # 0 queued, 1 validating, 2 training, 3 done.",
+  "progress: f64 # Training progress, 0 to 100.",
+  "steps: Vec<SharedString> # The training steps logged.",
+  "train: Vec<f64> # Training loss at each step.",
+  "valid: Vec<f64> # Validation loss at each step.",
+  "variant: FineTuneJobVariant # A line or an area.",
+]
+variants = ["Line # A line.", "Area # An area."]
+events = ["Cancel # Cancel was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  step_indicator().items(split(copy::FJ_STAGES)).value(props.stage).step_label(copy::FJ_STEP).complete(copy::FJ_COMPLETE).current(copy::FJ_CURRENT).upcoming(copy::FJ_UPCOMING).variant(StepIndicatorVariant::Stops)
+  progress_bar().label(copy::FJ_TRAINING).value(props.progress).format(copy::FJ_PERCENT).variant(ProgressBarVariant::Scan)
+  line_chart().label(copy::FJ_LOSS).series(split(copy::FJ_SERIES)).ticks(props.steps).unit(copy::FJ_UNIT).values(Prop::bind(move || vec![props.train.get(), props.valid.get()]))
+    .variant(Prop::bind(move || match props.variant.get() { FineTuneJobVariant::Line => LineChartVariant::Line, FineTuneJobVariant::Area => LineChartVariant::Area }))
+  button().label(copy::FJ_CANCEL).variant(ButtonVariant::Outline).size(Size::Small).disabled(Prop::bind(move || props.stage.get() >= 3)).on_press(move || cx.emit(FineTuneJobEvent::Cancel))
+'''
+probe = 'scroll().h(px(1600.0)).child(fine_tune_job().stage(2).progress(40.0).steps(vec!["100".into(), "200".into()]).train(vec![1.2, 0.9]).valid(vec![1.3, 1.0]).on_cancel(move || said.set("cancel".into())))'
+checks = ["press text:@^FJ_CANCEL", "shows text:said:cancel"]
+demo = '''
+<FineTuneJob stage={2} progress={62} steps={sample.ft_steps} train={[2.1, 1.6, 1.2, 0.98, 0.85, 0.79]} valid={[2.2, 1.7, 1.35, 1.12, 1.04, 1.01]} />
+<FineTuneJob stage={3} progress={100} steps={sample.ft_steps} train={[2.1, 1.6, 1.2, 0.98, 0.85, 0.79]} valid={[2.2, 1.7, 1.35, 1.12, 1.04, 1.01]} variant="area" />
+'''
+
+[[component]]
+number = "2597"
+name = "DatasetEditor"
+doc = "a training dataset to edit: the row count, each example's input, ideal output and split in an editable table, and a key to add a row."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each example: id, input, output, split.",
+  "variant: DatasetEditorVariant # A grid or a sheet.",
+]
+variants = ["Grid # A grid.", "Sheet # A sheet."]
+events = ["Change(u32, u32, String) row, column, text # A cell was edited.", "Add # Add row was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::DE_TITLE).variant(HeadingVariant::Section)
+    .index(Prop::bind(move || SharedString::from(copy::DE_COUNT.replace("{n}", &props.rows.with(|r| r.len()).to_string()))))
+  editable_table().label(copy::DE_TITLE).columns(split(copy::DE_COLUMNS)).rows(props.rows).edit(copy::DE_EDIT).invalid(copy::DE_INVALID)
+    .variant(Prop::bind(move || match props.variant.get() { DatasetEditorVariant::Grid => EditableTableVariant::Grid, DatasetEditorVariant::Sheet => EditableTableVariant::Sheet }))
+    .on_change(move |e: &EditableTableEvent| { let EditableTableEvent::Change(r, c, v) = e; cx.emit(DatasetEditorEvent::Change(*r, *c, v.clone())) })
+  button().label(copy::DE_ADD).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(DatasetEditorEvent::Add))
+'''
+probe = 'scroll().h(px(1600.0)).child(dataset_editor().rows(vec![vec!["1".into(), "Hi".into(), "Hello!".into(), "train".into()]]).on_add(move || said.set("add".into())))'
+checks = ["shows text:Hello!", "press text:@^DE_ADD", "shows text:said:add"]
+demo = '''
+<DatasetEditor rows={sample.ds_rows} />
+<DatasetEditor rows={sample.ds_rows} variant="sheet" />
+'''
+
+[[component]]
+number = "2598"
+name = "LabelingQueue"
+doc = "labeling one item after another: how many are done of the queue, the item, the labels to pick, and keys to skip or submit."
+props = [
+  "item: SharedString # The item to label.",
+  "labels: Vec<SharedString> # The labels.",
+  "done: u32 # Items done.",
+  "total: u32 # Items in the queue.",
+  "variant: LabelingQueueVariant # One label or many.",
+]
+variants = ["Single # One label.", "Multi # Many labels."]
+events = ["Submit(Vec<u32>) labels # Labels were submitted.", "Skip # Skip was pressed."]
+body = '''
+let picked = signal(Vec::<u32>::new());
+'''
+tree = '''
+card().title(copy::LQ_DONE).variant(CardVariant::Outline)
+  progress_ring().label(copy::LQ_DONE).format(copy::LQ_PERCENT).variant(ProgressRingVariant::Segments).size(Size::Small)
+    .value(Prop::bind(move || { let t = props.total.get() as f64; if t <= 0.0 { 0.0 } else { props.done.get() as f64 / t * 100.0 } }))
+  survey_question().question(props.item).options(props.labels).value(Prop::bind(move || picked.get())).on_change(move |v: &Vec<u32>| picked.set(v.clone()))
+    .progress(Prop::bind(move || SharedString::from(copy::LQ_OF.replace("{n}", &(props.done.get() + 1).to_string()).replace("{total}", &props.total.get().to_string()))))
+    .variant(Prop::bind(move || match props.variant.get() { LabelingQueueVariant::Single => SurveyQuestionVariant::Single, LabelingQueueVariant::Multi => SurveyQuestionVariant::Multi }))
+  stack().variant(StackVariant::Row)
+    button().label(copy::LQ_SKIP).variant(ButtonVariant::Quiet).on_press(move || { picked.set(Vec::new()); cx.emit(LabelingQueueEvent::Skip) })
+    button().label(copy::LQ_SUBMIT).variant(ButtonVariant::Primary).disabled(Prop::bind(move || picked.with(|p| p.is_empty())))
+      .on_press(move || { cx.emit(LabelingQueueEvent::Submit(picked.get_untracked())); picked.set(Vec::new()) })
+'''
+probe = 'scroll().h(px(1600.0)).child(labeling_queue().item("Is this a refund request?").labels(vec!["Yes".into(), "No".into()]).done(4).total(10).on_skip(move || said.set("skip".into())))'
+checks = ["shows text:/^Is this a refund request.$/i", "press text:@^LQ_SKIP", "shows text:said:skip"]
+demo = '''
+<LabelingQueue item={sample.lq_item} labels={sample.lq_labels} done={41} total={200} />
+<LabelingQueue item={sample.lq_item_2} labels={sample.lq_tags} done={12} total={80} variant="multi" />
+'''
+
+[[component]]
+number = "2599"
+name = "PreferencePair"
+doc = "picking the better of two answers: both side by side, the choice of A, a tie or B, a reason, and a key to submit."
+props = [
+  "prompt: SharedString # The prompt.",
+  "answers: Vec<SharedString> # Answers A and B.",
+  "variant: PreferencePairVariant # Columns or rows.",
+]
+variants = ["Columns # Columns.", "Rows # Rows."]
+events = ["Prefer(u32, String) choice, reason # A preference was submitted."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let choice = signal(1u32);
+let why = signal(String::new());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  text().text(props.prompt).variant(TextVariant::Card)
+  split_pane().label(copy::PP_HANDLE).panes(split(copy::PP_SIDES)).bodies(props.answers)
+    .variant(Prop::bind(move || match props.variant.get() { PreferencePairVariant::Columns => SplitPaneVariant::Columns, PreferencePairVariant::Rows => SplitPaneVariant::Rows }))
+  segmented_control().label(copy::PP_CHOICE).items(split(copy::PP_CHOICES)).value(Prop::bind(move || choice.get())).on_change(move |i: &u32| choice.set(*i))
+  text_area().label(copy::PP_REASON).placeholder(copy::PP_HINT).max(500u32).value(Prop::bind(move || SharedString::from(why.get()))).on_change(move |v: &String| why.set(v.clone()))
+  button().label(copy::PP_SUBMIT).variant(ButtonVariant::Primary).on_press(move || cx.emit(PreferencePairEvent::Prefer(choice.get_untracked(), why.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(preference_pair().prompt("Name a cat").answers(vec!["Miso".into(), "Cat".into()]).on_prefer(move |e: &PreferencePairEvent| { let PreferencePairEvent::Prefer(c, _) = e; said.set(format!("prefer {c}").into()) }))'
+checks = ["press text:@^PP_CHOICES#0", "press text:@^PP_SUBMIT", "shows text:said:prefer 0"]
+demo = '''
+<PreferencePair prompt={sample.pp_prompt} answers={sample.pp_answers} />
+<PreferencePair prompt={sample.pp_prompt} answers={sample.pp_answers} variant="rows" />
+'''
+
+[[component]]
+number = "2600"
+name = "HallucinationFlag"
+doc = "flagging a made-up claim: the answer with the claim marked, what the sources say, the kinds of error to tick, and a key to flag it."
+props = [
+  "text: SharedString # The answer.",
+  "claim: SharedString # The claim to mark.",
+  "evidence: SharedString # What the sources say.",
+  "variant: HallucinationFlagVariant # A fill or an underline.",
+]
+variants = ["Fill # A fill.", "Underline # An underline."]
+events = ["Flag(Vec<String>) kinds # The claim was flagged."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let kinds = signal(Vec::<String>::new());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  highlight().text(props.text).query(props.claim)
+    .variant(Prop::bind(move || match props.variant.get() { HallucinationFlagVariant::Fill => HighlightVariant::Fill, HallucinationFlagVariant::Underline => HighlightVariant::Underline }))
+  callout().title(copy::HF_SOURCES).body(props.evidence).variant(CalloutVariant::Note)
+  checkbox_group().label(copy::HF_KINDS).items(split(copy::HF_KIND_NAMES)).size(Size::Small)
+    .value(Prop::bind(move || kinds.with(|k| k.iter().map(|s| SharedString::from(s.clone())).collect::<Vec<_>>()))).on_change(move |v: &Vec<String>| kinds.set(v.clone()))
+  button().label(copy::HF_FLAG).variant(ButtonVariant::Accent).disabled(Prop::bind(move || kinds.with(|k| k.is_empty()))).on_press(move || cx.emit(HallucinationFlagEvent::Flag(kinds.get_untracked())))
+'''
+probe = 'scroll().h(px(1600.0)).child(hallucination_flag().text("The bridge opened in 1820.").claim("1820").evidence("It opened in 1883."))'
+checks = ["shows text:It opened in 1883."]
+demo = '''
+<HallucinationFlag text={sample.hf_text} claim={sample.hf_claim} evidence={sample.hf_evidence} />
+<HallucinationFlag text={sample.hf_text} claim={sample.hf_claim} evidence={sample.hf_evidence} variant="underline" />
+'''
+
+[[component]]
+number = "2601"
+name = "ArenaVote"
+doc = "a blind vote between two models: the prompt, two unnamed answers, keys to vote, and after the vote the models named."
+props = [
+  "prompt: SharedString # The prompt.",
+  "answers: Vec<SharedString> # Answers A and B.",
+  "models: Vec<SharedString> # The models behind A and B.",
+  "variant: ArenaVoteVariant # Outline or primary keys.",
+]
+variants = ["Outline # Outline.", "Primary # Primary."]
+events = ["Vote(u32) vote # A vote was cast: A, tie, B or both bad."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let voted = signal(false);
+let side = move |i: usize| if voted.get() { props.models.with(|m| m.get(i).cloned().unwrap_or_default()) } else { split(copy::AV_SIDES).get(i).cloned().unwrap_or_default() };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  message_bubble().text(props.prompt).author(copy::AV_YOU).variant(MessageBubbleVariant::Outgoing)
+  message_bubble().author(Prop::bind(move || side(0))).text(Prop::bind(move || props.answers.with(|a| a.first().cloned().unwrap_or_default()))).variant(MessageBubbleVariant::Incoming)
+  message_bubble().author(Prop::bind(move || side(1))).text(Prop::bind(move || props.answers.with(|a| a.get(1).cloned().unwrap_or_default()))).variant(MessageBubbleVariant::Incoming)
+  button_group().label(copy::AV_VOTE).items(split(copy::AV_VOTES)).disabled(Prop::bind(move || voted.get()))
+    .variant(Prop::bind(move || match props.variant.get() { ArenaVoteVariant::Outline => ButtonGroupVariant::Outline, ArenaVoteVariant::Primary => ButtonGroupVariant::Primary }))
+    .on_press(move |i: &u32| { voted.set(true); cx.emit(ArenaVoteEvent::Vote(*i)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(arena_vote().prompt("Name a cat").answers(vec!["Miso".into(), "Cat".into()]).models(vec!["Atlas".into(), "Lumen".into()]).on_vote(move |i: &u32| said.set(format!("vote {i}").into())))'
+checks = ["press text:@^AV_VOTES#0", "shows text:said:vote 0", "shows text:/^Lumen$/i"]
+demo = '''
+<ArenaVote prompt={sample.pp_prompt} answers={sample.pp_answers} models={sample.pg_models} />
+<ArenaVote prompt={sample.pp_prompt} answers={sample.pp_answers} models={sample.pg_models} variant="primary" />
+'''
+
+[[component]]
+number = "2602"
+name = "BenchmarkLeaderboard"
+doc = "a benchmark leaderboard: the benchmark to rank by, the top models' scores as bars, and every model ranked with its score."
+props = [
+  "benchmarks: Vec<SharedString> # The benchmarks.",
+  "models: Vec<SharedString> # The models.",
+  "scores: Vec<Vec<f64>> # Each model's score on each benchmark.",
+  "variant: BenchmarkLeaderboardVariant # Strip or open.",
+]
+variants = ["Strip # A strip.", "Open # Open."]
+events = ["Bench(u32) benchmark # A benchmark was picked.", "Open(u32) model # A model was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let bench = signal(0u32);
+let ranked = move || { let b = bench.get() as usize; let mut r = props.models.with(|m| m.iter().enumerate().map(|(i, n)| (n.clone(), props.scores.with(|s| s.get(i).and_then(|v| v.get(b)).copied().unwrap_or(0.0)), i)).collect::<Vec<_>>()); r.sort_by(|a, c| c.1.total_cmp(&a.1)); r };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_nav().label(copy::BL_BENCH).items(props.benchmarks).current(Prop::bind(move || bench.get()))
+    .variant(Prop::bind(move || match props.variant.get() { BenchmarkLeaderboardVariant::Strip => SegmentedNavVariant::Strip, BenchmarkLeaderboardVariant::Open => SegmentedNavVariant::Open }))
+    .on_change(move |i: &u32| { bench.set(*i); cx.emit(BenchmarkLeaderboardEvent::Bench(*i)) })
+  bar_chart().label(copy::BL_TOP).series(split(copy::BL_SERIES)).unit(copy::BL_UNIT).variant(BarChartVariant::Grouped)
+    .categories(Prop::bind(move || ranked().into_iter().take(5).map(|r| r.0).collect::<Vec<_>>()))
+    .values(Prop::bind(move || vec![ranked().into_iter().take(5).map(|r| r.1).collect::<Vec<_>>()]))
+  data_table().label(copy::BL_TITLE).columns(split(copy::BL_COLUMNS)).empty(copy::BL_EMPTY).sort(copy::BL_SORT).variant(DataTableVariant::Ledger).size(Size::Small)
+    .rows(Prop::bind(move || ranked().into_iter().enumerate().map(|(k, r)| vec![SharedString::from((k + 1).to_string()), r.0, SharedString::from(format!("{:.1}", r.1))]).collect::<Vec<_>>()))
+    .on_select(move |i: &u32| if let Some(r) = ranked().get(*i as usize) { cx.emit(BenchmarkLeaderboardEvent::Open(r.2 as u32)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(benchmark_leaderboard().benchmarks(vec!["Math".into(), "Code".into()]).models(vec!["Atlas".into(), "Lumen".into()]).scores(vec![vec![81.0, 60.0], vec![74.0, 88.0]]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["shows text:81.0", "press text:/^2$/", "shows text:said:open 1"]
+demo = '''
+<BenchmarkLeaderboard benchmarks={sample.bench_names} models={sample.bench_models} scores={[[81, 60, 72], [74, 88, 70], [69, 71, 90], [77, 65, 61], [58, 54, 66]]} />
+<BenchmarkLeaderboard benchmarks={sample.bench_names} models={sample.bench_models} scores={[[81, 60, 72], [74, 88, 70], [69, 71, 90], [77, 65, 61], [58, 54, 66]]} variant="open" />
+'''

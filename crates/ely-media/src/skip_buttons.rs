@@ -1,4 +1,4 @@
-//! 1999 SkipButtons: jumping back or ahead: a back key and an ahead key, each naming its seconds, around the time in an LCD window. (compose 0cd58c86)
+//! 1999 SkipButtons: jumping back or ahead: a back key and an ahead key, each naming its seconds, around the time in an LCD window. (compose d8e4d21b)
 
 use ely_base::{IconButtonVariant, IconGlyph, MonoReadoutVariant, Size, StackVariant, icon_button, mono_readout, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1977 VideoWatchPage: watching a video: the player in theater mode, the title, the channel with a subscribe key, the description folded to three lines, and what plays next. (compose 0cd58c86)
+//! 1977 VideoWatchPage: watching a video: the player in theater mode, the title, the channel with a subscribe key, the description folded to three lines, and what plays next. (compose d8e4d21b)
 
 use ely_base::{AvatarVariant, ButtonVariant, HeadingVariant, PlaylistVariant, Size, StackVariant, VideoPlayerVariant, avatar, button, heading, label, playlist, stack, truncate, video_player};
 use nsh_core::prelude::*;

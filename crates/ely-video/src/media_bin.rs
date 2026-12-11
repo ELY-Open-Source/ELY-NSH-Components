@@ -1,4 +1,4 @@
-//! 1425 MediaBin: the project's media bin: the folder trail, the bins and clips in it with size, date and kind, and a key to import. (compose 6fc3ff56)
+//! 1425 MediaBin: the project's media bin: the folder trail, the bins and clips in it with size, date and kind, and a key to import. (compose 32bef21a)
 
 use ely_base::{ButtonVariant, FileBrowserVariant, Size, StackVariant, button, file_browser, stack};
 use nsh_core::prelude::*;

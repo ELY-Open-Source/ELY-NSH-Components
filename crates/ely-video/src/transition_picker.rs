@@ -1,4 +1,4 @@
-//! 1395 TransitionPicker: the transitions to put on a cut as cards with their kind, the length to drag, and where it sits on the cut. (compose 6fc3ff56)
+//! 1395 TransitionPicker: the transitions to put on a cut as cards with their kind, the length to drag, and where it sits on the cut. (compose 32bef21a)
 
 use ely_base::{CardGridVariant, NumberRange, Size, SliderVariant, StackVariant, card_grid, segmented_control, slider, stack};
 use nsh_core::prelude::*;

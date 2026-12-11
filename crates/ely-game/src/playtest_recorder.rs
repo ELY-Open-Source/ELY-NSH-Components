@@ -1,4 +1,4 @@
-//! 2177 PlaytestRecorder: recording a playtest: the game feed with a live tag, the recording time, a record key, a key to drop a marker, and the markers dropped so far. (compose deedd77b)
+//! 2177 PlaytestRecorder: recording a playtest: the game feed with a live tag, the recording time, a record key, a key to drop a marker, and the markers dropped so far. (compose f262715d)
 
 use ely_base::{ButtonVariant, StackVariant, TimelineVariant, ToggleButtonVariant, VideoFrameVariant, button, stack, timeline, toggle_button, video_frame};
 use nsh_core::prelude::*;

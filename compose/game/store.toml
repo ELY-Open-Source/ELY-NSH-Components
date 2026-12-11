@@ -384,7 +384,7 @@ stack().variant(StackVariant::Column)
   scroll_area().label(copy::BP_TITLE)
     columns
 '''
-probe = 'scroll().h(px(1600.0)).child(battle_pass_track().free(vec!["Coins".into()]).paid(vec!["Cape".into()]).level(1).premium(true).on_claim(move |e: &BattlePassTrackEvent| if let BattlePassTrackEvent::Claim(l, t) = e { said.set(format!("claim {l} {t}").into()) }))'
+probe = 'scroll().h(px(1600.0)).child(battle_pass_track().free(vec!["Coins".into()]).paid(vec!["Cape".into()]).level(1).premium(true).on_claim(move |e: &BattlePassTrackEvent| { let BattlePassTrackEvent::Claim(l, t) = e; said.set(format!("claim {l} {t}").into()) }))'
 checks = ["press text:CAPE", "shows text:said:claim 0 1"]
 demo = '''
 <BattlePassTrack free={sample.free_rewards} paid={sample.paid_rewards} level={4} claimed={[0, 1]} premium />

@@ -1,4 +1,4 @@
-//! 1441 StockFootageSearch: searching stock footage: a search with scopes and recent searches, and the results as pictures with their length. (compose 6fc3ff56)
+//! 1441 StockFootageSearch: searching stock footage: a search with scopes and recent searches, and the results as pictures with their length. (compose 32bef21a)
 
 use ely_base::{ImageGalleryVariant, SearchBarEvent, SearchBarVariant, StackVariant, image_gallery, search_bar, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0966 GroupProjectBoard: a group's project tasks: the team, how much is done, and the tasks in to do, doing and done columns that move as work goes on, with a key under each column to add one. (compose 1dfc4926)
+//! 0966 GroupProjectBoard: a group's project tasks: the team, how much is done, and the tasks in to do, doing and done columns that move as work goes on, with a key under each column to add one. (compose a58f14b3)
 
 use ely_base::{AvatarGroupVariant, HeadingVariant, KanbanEvent, KanbanVariant, ProgressBarVariant, Size, StackVariant, avatar_group, heading, kanban, progress_bar, stack};
 use nsh_core::prelude::*;

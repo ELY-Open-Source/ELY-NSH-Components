@@ -1,4 +1,4 @@
-//! 2173 DialogueTreeEditor: writing branching dialogue: lines, choices, conditions and ends as nodes on a board, patched from one to the next, with the node count and a check for dead ends. (compose deedd77b)
+//! 2173 DialogueTreeEditor: writing branching dialogue: lines, choices, conditions and ends as nodes on a board, patched from one to the next, with the node count and a check for dead ends. (compose f262715d)
 
 use ely_base::{ButtonVariant, CaptionVariant, HeadingVariant, NodeEditorEvent, NodeEditorVariant, Size, StackVariant, button, caption, heading, node_editor, stack};
 use nsh_core::prelude::*;

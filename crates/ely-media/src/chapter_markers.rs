@@ -1,4 +1,4 @@
-//! 1981 ChapterMarkers: a video's chapters: gaps cut in the seek rail at each chapter, and the chapters listed with their start times to jump to. (compose 0cd58c86)
+//! 1981 ChapterMarkers: a video's chapters: gaps cut in the seek rail at each chapter, and the chapters listed with their start times to jump to. (compose d8e4d21b)
 
 use ely_base::{ListVariant, ScrubberVariant, StackVariant, list, scrubber, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0948 CertificateCard: proof a course was finished: the school's mark, the learner's name and the course, the date and certificate number, a code that checks it online, and keys to download or share it. (compose 1dfc4926)
+//! 0948 CertificateCard: proof a course was finished: the school's mark, the learner's name and the course, the date and certificate number, a code that checks it online, and keys to download or share it. (compose a58f14b3)
 
 use ely_base::{DescriptionListVariant, FrameVariant, HeadingVariant, LogoVariant, QrCodeVariant, Size, StackVariant, TextVariant, button_group, description_list, frame, heading, logo, qr_code, stack, text};
 use nsh_core::prelude::*;

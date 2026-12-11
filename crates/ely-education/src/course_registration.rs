@@ -1,4 +1,4 @@
-//! 1012 CourseRegistration: picking next term's courses: the sections to tick with their times and seats left, the credits picked against the cap on a lamp bar, a warning when times clash, and a key to register. (compose 1dfc4926)
+//! 1012 CourseRegistration: picking next term's courses: the sections to tick with their times and seats left, the credits picked against the cap on a lamp bar, a warning when times clash, and a key to register. (compose a58f14b3)
 
 use ely_base::{AlertVariant, ButtonVariant, CheckboxGroupVariant, LedBarVariant, StackVariant, alert, button, checkbox_group, led_bar, stack};
 use nsh_core::prelude::*;

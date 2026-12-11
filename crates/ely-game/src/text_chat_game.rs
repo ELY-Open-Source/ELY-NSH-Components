@@ -1,4 +1,4 @@
-//! 2139 TextChatGame: chat in a match: all, team and party channels, the messages with system lines for game events, and a line to write in. (compose deedd77b)
+//! 2139 TextChatGame: chat in a match: all, team and party channels, the messages with system lines for game events, and a line to write in. (compose f262715d)
 
 use ely_base::{ChatThreadVariant, ComposerVariant, Size, StackVariant, chat_thread, composer, segmented_control, stack};
 use nsh_core::prelude::*;

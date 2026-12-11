@@ -1,4 +1,4 @@
-//! 2034 MemberBenefits: what members get: each benefit with a tick and a line, those of higher tiers locked with the tier that opens them. (compose 0cd58c86)
+//! 2034 MemberBenefits: what members get: each benefit with a tick and a line, those of higher tiers locked with the tier that opens them. (compose d8e4d21b)
 
 use ely_base::{ButtonVariant, CaptionVariant, HeadingVariant, IconGlyph, IconVariant, Size, StackVariant, TextVariant, button, caption, heading, icon, stack, text};
 use nsh_core::prelude::*;

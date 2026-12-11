@@ -1,4 +1,4 @@
-//! 2047 ExclusiveContentBadge: the mark on members-only work: a lock and the tier it is for, in an ink or accent badge. (compose 0cd58c86)
+//! 2047 ExclusiveContentBadge: the mark on members-only work: a lock and the tier it is for, in an ink or accent badge. (compose d8e4d21b)
 
 use ely_base::{BadgeVariant, IconGlyph, IconVariant, Size, StackVariant, badge, icon, stack};
 use nsh_core::prelude::*;

@@ -139,7 +139,7 @@ stack().variant(StackVariant::Column)
   tag_input().label(copy::LN_MATERIALS).tags(props.materials).add(copy::LN_ADD_TAG).placeholder(copy::LN_TAG_HINT).remove(copy::LN_REMOVE).variant(TagInputVariant::Outline).size(Size::Small)
   button().label(copy::LN_SAVE).variant(ButtonVariant::Primary).on_press(move || cx.emit(LessonPlannerEvent::Save(date.get(), goal.get(), steps.get())))
 '''
-probe = 'lesson_planner().title("Fractions 4").date("2026-12-14").objective("Add fractions with unlike denominators.").steps(vec!["Warm-up".into()]).on_save(move |e: &LessonPlannerEvent| { if let LessonPlannerEvent::Save(d, _, s) = e { said.set(format!("save {d} {}", s.len()).into()) } })'
+probe = 'lesson_planner().title("Fractions 4").date("2026-12-14").objective("Add fractions with unlike denominators.").steps(vec!["Warm-up".into()]).on_save(move |e: &LessonPlannerEvent| { let LessonPlannerEvent::Save(d, _, s) = e; said.set(format!("save {d} {}", s.len()).into()) })'
 checks = ["press text:@^LN_SAVE", "shows text:said:save 2026-12-14 1"]
 demo = '''
 <LessonPlanner title={sample.lessons[3]} date="2026-12-14" objective={sample.plan_objective} steps={sample.plan_steps} materials={sample.plan_materials} />

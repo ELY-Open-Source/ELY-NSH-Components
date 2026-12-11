@@ -1,4 +1,4 @@
-//! 0999 AnnouncementComposer: a notice to classes: the headline, the text in a rich editor, which classes see it, when it goes out, whether it stays pinned, and keys to post now or schedule. (compose 1dfc4926)
+//! 0999 AnnouncementComposer: a notice to classes: the headline, the text in a rich editor, which classes see it, when it goes out, whether it stays pinned, and keys to post now or schedule. (compose a58f14b3)
 
 use ely_base::{ChipSelectVariant, DatePickerVariant, RichTextEditorVariant, Size, SplitButtonVariant, StackVariant, chip_select, date_picker, rich_text_editor, split_button, stack, switch, text_field};
 use nsh_core::prelude::*;

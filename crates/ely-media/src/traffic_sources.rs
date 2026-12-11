@@ -1,4 +1,4 @@
-//! 2024 TrafficSources: where viewers come from: search, suggested, external, browse and direct as a ring with the total views, and a legend that hides a source. (compose 0cd58c86)
+//! 2024 TrafficSources: where viewers come from: search, suggested, external, browse and direct as a ring with the total views, and a legend that hides a source. (compose d8e4d21b)
 
 use ely_base::{ChartLegendEvent, ChartLegendVariant, PieChartVariant, StackVariant, chart_legend, pie_chart, stack};
 use nsh_core::prelude::*;

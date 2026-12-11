@@ -1,4 +1,4 @@
-//! 2079 DamageNumbers: the hits just dealt as numbers, critical ones marked in vermilion, the run of hits as bars, and the total. (compose deedd77b)
+//! 2079 DamageNumbers: the hits just dealt as numbers, critical ones marked in vermilion, the run of hits as bars, and the total. (compose f262715d)
 
 use ely_base::{BadgeVariant, NumberDisplayVariant, Size, SparklineVariant, StackVariant, badge, number_display, sparkline, stack};
 use nsh_core::prelude::*;

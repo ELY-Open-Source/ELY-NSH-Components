@@ -1,4 +1,4 @@
-//! 2153 GachaBanner: a summoning banner: the featured character's art and name, the boosted rate, when the banner ends, and keys to summon once or ten times with what each costs. (compose deedd77b)
+//! 2153 GachaBanner: a summoning banner: the featured character's art and name, the boosted rate, when the banner ends, and keys to summon once or ten times with what each costs. (compose f262715d)
 
 use ely_base::{ButtonVariant, CountdownVariant, HeadingVariant, ImageVariant, Size, StackVariant, TagVariant, button, countdown, heading, image, stack, tag};
 use nsh_core::prelude::*;

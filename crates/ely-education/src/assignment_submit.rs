@@ -1,4 +1,4 @@
-//! 0970 AssignmentSubmit: handing work in: the assignment, a drop area for files, the files added with their sizes, a note to the teacher, a pledge that the work is one's own, and a key that hands it in once the pledge is ticked. (compose 1dfc4926)
+//! 0970 AssignmentSubmit: handing work in: the assignment, a drop area for files, the files added with their sizes, a note to the teacher, a pledge that the work is one's own, and a key that hands it in once the pledge is ticked. (compose a58f14b3)
 
 use ely_base::{ButtonVariant, DropzoneVariant, FileListVariant, HeadingVariant, StackVariant, TextAreaVariant, button, checkbox, dropzone, file_list, heading, stack, text_area};
 use nsh_core::prelude::*;

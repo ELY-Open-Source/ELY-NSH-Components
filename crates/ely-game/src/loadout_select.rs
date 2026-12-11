@@ -1,4 +1,4 @@
-//! 2135 LoadoutSelect: the gear to take in: a tab for each slot, the choices for that slot as cards with what they do, the chosen one's damage, range and handling compared on bars, and an equip key. (compose deedd77b)
+//! 2135 LoadoutSelect: the gear to take in: a tab for each slot, the choices for that slot as cards with what they do, the chosen one's damage, range and handling compared on bars, and an equip key. (compose f262715d)
 
 use ely_base::{ButtonVariant, ProgressBarVariant, RadioGroupVariant, Size, StackVariant, TabsVariant, button, progress_bar, radio_group, stack, tabs};
 use nsh_core::prelude::*;

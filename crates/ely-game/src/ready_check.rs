@@ -1,4 +1,4 @@
-//! 2132 ReadyCheck: a match is found: a ring running out the seconds to answer, how many have accepted as lamps, and keys to accept or decline. (compose deedd77b)
+//! 2132 ReadyCheck: a match is found: a ring running out the seconds to answer, how many have accepted as lamps, and keys to accept or decline. (compose f262715d)
 
 use ely_base::{ButtonVariant, PageIndicatorLedsVariant, PanelVariant, Size, StackVariant, button, page_indicator_leds, panel, progress_ring, stack};
 use nsh_core::prelude::*;

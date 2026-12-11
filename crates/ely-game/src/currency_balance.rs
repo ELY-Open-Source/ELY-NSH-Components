@@ -1,4 +1,4 @@
-//! 2149 CurrencyBalance: the coin held: each currency's amount on its own readout with a key to add more. (compose deedd77b)
+//! 2149 CurrencyBalance: the coin held: each currency's amount on its own readout with a key to add more. (compose f262715d)
 
 use ely_base::{IconButtonVariant, IconGlyph, MonoReadoutVariant, SilkscreenLabelVariant, Size, StackVariant, icon_button, mono_readout, silkscreen_label, stack};
 use nsh_core::prelude::*;

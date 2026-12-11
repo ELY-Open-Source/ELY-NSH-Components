@@ -1,4 +1,4 @@
-//! 2068 ArchiveSearch: searching past coverage: a query, a date span, filters by section and kind, the hits with date and section, and how many were found. (compose 0cd58c86)
+//! 2068 ArchiveSearch: searching past coverage: a query, a date span, filters by section and kind, the hits with date and section, and how many were found. (compose d8e4d21b)
 
 use ely_base::{CaptionVariant, ChipSelectVariant, DatePickerVariant, ListVariant, SearchFieldVariant, Size, StackVariant, caption, chip_select, date_picker, list, search_field, stack};
 use nsh_core::prelude::*;

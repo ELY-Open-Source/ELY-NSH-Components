@@ -1,4 +1,4 @@
-//! 0996 InlineFeedback: suggested edits on a student's draft: the draft and the suggested version side by side or merged with the changes counted, the teacher's notes on it as a thread, and a box for a general comment. (compose 1dfc4926)
+//! 0996 InlineFeedback: suggested edits on a student's draft: the draft and the suggested version side by side or merged with the changes counted, the teacher's notes on it as a thread, and a box for a general comment. (compose a58f14b3)
 
 use ely_base::{CommentThreadVariant, ComposerVariant, DiffViewerVariant, StackVariant, comment_thread, composer, diff_viewer, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1423 BlurPanel: the blur: its kind, knobs for the radius and angle, and a chip to repeat the edges. (compose 6fc3ff56)
+//! 1423 BlurPanel: the blur: its kind, knobs for the radius and angle, and a chip to repeat the edges. (compose 32bef21a)
 
 use ely_base::{KnobVariant, Size, StackVariant, ToggleChipVariant, knob, segmented_control, stack, toggle_chip};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2074 AmmoCounter: rounds in the magazine on a segment readout, the rounds held in reserve, the magazine as LEDs, and a reload key. (compose deedd77b)
+//! 2074 AmmoCounter: rounds in the magazine on a segment readout, the rounds held in reserve, the magazine as LEDs, and a reload key. (compose f262715d)
 
 use ely_base::{CaptionVariant, IconButtonVariant, IconGlyph, SegmentDisplayVariant, Size, StackVariant, caption, icon_button, led_bar, segment_display, stack};
 use nsh_core::prelude::*;

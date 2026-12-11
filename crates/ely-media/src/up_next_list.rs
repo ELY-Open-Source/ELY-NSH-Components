@@ -1,4 +1,4 @@
-//! 1980 UpNextList: the queue after this video: an autoplay switch over the list, the playing one ruled vermilion with bouncing bars. (compose 0cd58c86)
+//! 1980 UpNextList: the queue after this video: an autoplay switch over the list, the playing one ruled vermilion with bouncing bars. (compose d8e4d21b)
 
 use ely_base::{PlaylistVariant, Size, StackVariant, SwitchVariant, playlist, stack, switch};
 use nsh_core::prelude::*;
