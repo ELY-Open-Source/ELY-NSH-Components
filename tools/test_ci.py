@@ -67,7 +67,7 @@ class CiTest(unittest.TestCase):
         results, lints = ci.run()
         self.assertEqual(lints, [])
         for r in results:
-            if r.number not in ci.NOT_YET and r.number not in (4, 6, 8):
+            if r.number not in (4, 6, 8, 10):
                 self.assertEqual(r.failures, [], r.number)
 
     def test_coverage(self):
@@ -108,6 +108,20 @@ class CiTest(unittest.TestCase):
                                     "windows 0002 IconButton press: 约 300 帧 4 个 120 帧窗口（上界） 超 8.33ms ≤0 帧（容许 15）"
                                     " 超 11ms ≤6 帧（容许 3） 掉帧 ≤0.00% max 20.00ms",
                                     "omarchy 无帧测报告"])
+
+    def test_omarchy_needs_its_run_record(self):
+        path = source.ROOT / ".nsh" / "test-omarchy.json"
+        self.assertEqual(ci.check_omarchy(path), ["无 Omarchy 主题切换记录 test-omarchy.json"])
+        frames = {"name": "omarchy switch 1", "exact": True, "frames": 30, "p95": 2.0, "p99": 3.0, "dropped": 0.0,
+                  "pass": True}
+        switches = [{"theme": t, "mode": m, "ms": 120, "frames": frames}
+                    for t, m in zip("abcde", ["dark", "light", "dark", "light", "dark"])]
+        path.parent.mkdir(exist_ok=True)
+        try:
+            path.write_text(json.dumps({"switches": switches, "state_kept": True, "theme_errors": []}))
+            self.assertEqual(ci.check_omarchy(path), [])
+        finally:
+            path.unlink()
 
     def test_similar_components_fail(self):
         twin = BASE.replace("0001 Button", "0002 Twin").replace("fn Button(", "fn Twin(")

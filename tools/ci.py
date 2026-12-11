@@ -10,6 +10,7 @@ from pathlib import Path
 
 import contrast
 import manifest as manifests
+import omarchy
 import perf
 import similarity
 import snapshots
@@ -26,9 +27,6 @@ STATE_FLAGS = {"disabled", "checked", "selected", "open", "expanded", "pressed",
                "breached", "frozen", "saved", "verified", "private", "muted", "following", "subscribed", "autoplay",
                "trim", "boost", "pinned", "host", "won", "premium", "alerts", "locked", "called", "contrast", "speech",
                "still"}
-NOT_YET = {
-    10: "未实现：Omarchy 主题跟随在 T13–T14",
-}
 TITLES = {
     1: "manifest 条目 2640，与清单差集为空",
     2: "0361–2640 不直接用非基础组件的底层控件",
@@ -141,6 +139,13 @@ def check_perf(manifest, results=perf.RESULTS):
             failures.append(f"{device} 缺 {len(missing)} 个组件的帧测，首个 {missing[0]['number']} {missing[0]['name']}")
         failures += [f"{device} {perf.describe(s)}" for s in scenarios if not perf.passes(s)]
     return failures
+
+
+def check_omarchy(path=omarchy.RESULT):
+    """The Omarchy run of `tools/omarchy.py` (T65) passes."""
+    if not path.exists():
+        return [f"无 Omarchy 主题切换记录 {path.name}"]
+    return omarchy.failures(json.loads(path.read_text(encoding="utf-8")))
 
 
 def metadata():
@@ -284,9 +289,9 @@ def run():
         Result(7, check_access(found)),
         Result(8, check_perf(manifest)),
         Result(9, check_props(found)),
+        Result(10, check_omarchy()),
     ]
-    results += [Result(n, [reason]) for n, reason in NOT_YET.items()]
-    return sorted(results, key=lambda r: r.number), check_lints(source_files() + app_files())
+    return results, check_lints(source_files() + app_files())
 
 
 def report(title, failures):
