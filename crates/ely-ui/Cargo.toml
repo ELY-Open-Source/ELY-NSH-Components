@@ -29,6 +29,7 @@ ely-banking.workspace = true
 ely-commerce.workspace = true
 ely-devtools.workspace = true
 ely-education.workspace = true
+ely-energy.workspace = true
 ely-finance.workspace = true
 ely-logistics.workspace = true
 ely-medical.workspace = true

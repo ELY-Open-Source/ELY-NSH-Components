@@ -1,0 +1,13 @@
+import { open, test } from "nsh/test";
+import { measure } from "./measure";
+
+test("2318 SolarFarmLayout: mounts and switches themes", async () => {
+  const app = await open("../App.tsx");
+  await measure(app, "2318 SolarFarmLayout mount and theme", async () => {
+    for (const theme of ["AMBER", "VOLT", "AMBER", "VOLT"]) {
+      await app.press("2318 SOLARFARMLAYOUT");
+      await app.press(theme);
+      await app.wait(200);
+    }
+  });
+}, 60_000);

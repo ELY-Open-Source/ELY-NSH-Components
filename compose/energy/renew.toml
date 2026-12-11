@@ -1,0 +1,564 @@
+# 能源 · 新能源场站 2318–2336
+
+[[component]]
+number = "2318"
+name = "SolarFarmLayout"
+doc = "the solar farm by block: each block as a tile with its output, to open."
+props = [
+  "blocks: Vec<SharedString> # Each block.",
+  "outputs: Vec<SharedString> # Each block's output.",
+  "variant: SolarFarmLayoutVariant # A grid or masonry.",
+]
+variants = ["Grid # A grid.", "Masonry # Masonry."]
+events = ["Open(u32) block # A block was opened."]
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::SF_TITLE).variant(HeadingVariant::Section)
+  card_grid().label(copy::SF_BLOCKS).titles(props.blocks).meta(props.outputs)
+    .variant(Prop::bind(move || match props.variant.get() { SolarFarmLayoutVariant::Grid => CardGridVariant::Grid, SolarFarmLayoutVariant::Masonry => CardGridVariant::Masonry }))
+    .on_select(move |i: &u32| cx.emit(SolarFarmLayoutEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(solar_farm_layout().blocks(vec!["Block A3".into()]).outputs(vec!["4.2 MW".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["shows text:4.2 MW", "press text:/^Block A3$/i", "shows text:said:open 0"]
+demo = '''
+<SolarFarmLayout blocks={sample.blocks} outputs={sample.block_outputs} />
+<SolarFarmLayout blocks={sample.blocks} outputs={sample.block_outputs} variant="masonry" />
+'''
+
+[[component]]
+number = "2319"
+name = "InverterStatus"
+doc = "one inverter: its state lamp, AC output, DC and AC readings, and a power key to run or stop it."
+props = [
+  "name: SharedString # The inverter.",
+  "state: u32 # Its state: 0 producing, 1 standby, 2 derated, 3 fault.",
+  "power: f64 # AC output, in kW.",
+  "readings: Vec<SharedString> # DC voltage, DC current, AC voltage and temperature.",
+  "running: bool # Running.",
+  "variant: InverterStatusVariant # A plain or delta readout.",
+]
+variants = ["Plain # A plain readout.", "Delta # A delta readout."]
+events = ["Run(bool) run # Run was switched."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let word = move || split(copy::IN_STATES).get(props.state.get() as usize).cloned().unwrap_or_default();
+let dot = move || match props.state.get() { 0 => StatusDotVariant::Online, 1 => StatusDotVariant::Idle, 2 => StatusDotVariant::Busy, _ => StatusDotVariant::Offline };
+'''
+tree = '''
+panel().title(props.name).meta(copy::IN_META).variant(PanelVariant::Inset)
+  stack().variant(StackVariant::Row)
+    status_dot().label(Prop::bind(word)).variant(Prop::bind(dot))
+    number_display().value(props.power).decimals(1).label(copy::IN_OUTPUT).unit(copy::IN_KW)
+      .variant(Prop::bind(move || match props.variant.get() { InverterStatusVariant::Plain => NumberDisplayVariant::Plain, InverterStatusVariant::Delta => NumberDisplayVariant::Delta }))
+  description_list().title(copy::IN_READINGS).terms(split(copy::IN_TERMS)).details(props.readings).variant(DescriptionListVariant::Cells)
+  power_toggle().label(copy::IN_RUN).on(copy::IN_ON).off(copy::IN_OFF).checked(props.running).on_change(move |b: &bool| cx.emit(InverterStatusEvent::Run(*b)))
+'''
+probe = 'scroll().h(px(1600.0)).child(inverter_status().name("INV-07").state(3).running(true).on_run(move |b: &bool| said.set(format!("run {b}").into())))'
+checks = ["shows text:/^@IN_STATES#3$/i", "press label:@IN_RUN", "shows text:said:run false"]
+demo = '''
+<InverterStatus name="INV-07" state={0} power={1842.6} readings={sample.inverter_readings} running={true} />
+<InverterStatus name="INV-12" state={3} power={0} readings={sample.inverter_readings} variant="delta" />
+'''
+
+[[component]]
+number = "2320"
+name = "StringCurrent"
+doc = "string currents in a combiner box: each string's current against what it should carry, and the strings running low."
+props = [
+  "strings: Vec<SharedString> # Each string.",
+  "current: Vec<f64> # Each string's current.",
+  "expected: Vec<f64> # The current each should carry.",
+  "variant: StringCurrentVariant # Rows or an index.",
+]
+variants = ["Rows # Rows.", "Index # An index."]
+events = ["Open(u32) string # A low string was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let low = move || props.strings.with(|s| s.iter().enumerate().filter(|(i, _)| { let a = props.current.with(|c| c.get(*i).copied().unwrap_or(0.0)); let e = props.expected.with(|x| x.get(*i).copied().unwrap_or(0.0)); a < e * 0.8 }).map(|(i, n)| (i, n.clone())).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  bar_chart().label(copy::ST_TITLE).series(split(copy::ST_SERIES)).values(Prop::bind(move || vec![props.current.get(), props.expected.get()])).categories(props.strings).unit(copy::ST_AMPS).variant(BarChartVariant::Grouped)
+  list().label(copy::ST_LOW).items(Prop::bind(move || low().into_iter().map(|(_, n)| n).collect::<Vec<_>>())).empty(copy::ST_NONE)
+    .variant(Prop::bind(move || match props.variant.get() { StringCurrentVariant::Rows => ListVariant::Rows, StringCurrentVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| if let Some((n, _)) = low().get(*i as usize) { cx.emit(StringCurrentEvent::Open(*n as u32)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(string_current().strings(vec!["S1".into(), "S2".into()]).current(vec![9.1, 4.2]).expected(vec![9.0, 9.0]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:/^S2$/", "shows text:said:open 1"]
+demo = '''
+<StringCurrent strings={sample.strings} current={[9.2, 9.0, 8.9, 5.1, 9.1, 8.8]} expected={[9.1, 9.1, 9.1, 9.1, 9.1, 9.1]} />
+<StringCurrent strings={sample.strings} current={[9.2, 9.0, 8.9, 9.0, 3.4, 8.8]} expected={[9.1, 9.1, 9.1, 9.1, 9.1, 9.1]} variant="index" />
+'''
+
+[[component]]
+number = "2321"
+name = "IrradianceChart"
+doc = "sunlight on the site: the irradiance now on a dial, and global and plane-of-array irradiance through the day."
+props = [
+  "now: f64 # Plane-of-array irradiance now, W/m².",
+  "hours: Vec<SharedString> # The hours.",
+  "global: Vec<f64> # Global horizontal irradiance each hour.",
+  "plane: Vec<f64> # Plane-of-array irradiance each hour.",
+  "variant: IrradianceChartVariant # Lines or areas.",
+]
+variants = ["Line # Lines.", "Area # Areas."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  gauge_chart().label(copy::IR_NOW).value(props.now).max(1400.0).unit(copy::IR_UNIT).marks(split(copy::IR_MARKS)).variant(GaugeChartVariant::Arc)
+  line_chart().label(copy::IR_TITLE).series(split(copy::IR_SERIES)).values(Prop::bind(move || vec![props.global.get(), props.plane.get()])).ticks(props.hours).unit(copy::IR_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { IrradianceChartVariant::Line => LineChartVariant::Line, IrradianceChartVariant::Area => LineChartVariant::Area }))
+'''
+probe = 'scroll().h(px(1600.0)).child(irradiance_chart().now(860.0).hours(vec!["10".into(), "11".into()]).global(vec![610.0, 720.0]).plane(vec![780.0, 860.0]))'
+checks = ["shows text:/860/"]
+demo = '''
+<IrradianceChart now={860} hours={sample.hours} global={[120, 380, 610, 720, 690, 450, 160]} plane={[150, 470, 780, 860, 820, 540, 190]} />
+<IrradianceChart now={312} hours={sample.hours} global={[80, 210, 290, 330, 300, 190, 70]} plane={[95, 260, 340, 312, 350, 220, 85]} variant="area" />
+'''
+
+[[component]]
+number = "2322"
+name = "PerformanceRatio"
+doc = "the performance ratio: today's ratio in a ring, expected and actual yield, and the ratio day by day."
+props = [
+  "ratio: f64 # Today's performance ratio, in percent.",
+  "yields: Vec<SharedString> # Expected and actual yield.",
+  "days: Vec<SharedString> # The days.",
+  "history: Vec<f64> # The ratio each day.",
+  "variant: PerformanceRatioVariant # Ticks or segments.",
+]
+variants = ["Ticks # Ticks.", "Segments # Segments."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    progress_ring().label(copy::PR_TODAY).value(props.ratio).format(copy::PR_FORMAT)
+      .variant(Prop::bind(move || match props.variant.get() { PerformanceRatioVariant::Ticks => ProgressRingVariant::Ticks, PerformanceRatioVariant::Segments => ProgressRingVariant::Segments }))
+    description_list().title(copy::PR_YIELD).terms(split(copy::PR_TERMS)).details(props.yields).variant(DescriptionListVariant::Rows)
+  bar_chart().label(copy::PR_HISTORY).series(split(copy::PR_SERIES)).values(Prop::bind(move || vec![props.history.get()])).categories(props.days).unit(copy::PR_PERCENT).variant(BarChartVariant::Grouped)
+'''
+probe = 'scroll().h(px(1600.0)).child(performance_ratio().ratio(81.4).yields(vec!["52.1 MWh".into(), "42.4 MWh".into()]))'
+checks = ["shows text:42.4 MWh"]
+demo = '''
+<PerformanceRatio ratio={81.4} yields={sample.pr_yields} days={sample.weekdays} history={[82.1, 80.6, 79.9, 83.0, 81.4, 78.2, 80.8]} />
+<PerformanceRatio ratio={74.2} yields={sample.pr_yields} days={sample.weekdays} history={[79.3, 77.8, 76.1, 75.4, 74.2, 73.9, 74.6]} variant="segments" />
+'''
+
+[[component]]
+number = "2323"
+name = "SoilingLoss"
+doc = "dirt on the panels: the energy lost to soiling this month, the soiling ratio since the last clean, and a key to book a clean."
+props = [
+  "lost: SharedString # Energy lost this month.",
+  "delta: SharedString # The change from last month.",
+  "days: Vec<SharedString> # The days since the last clean.",
+  "ratio: Vec<f64> # The soiling ratio each day, in percent.",
+  "variant: SoilingLossVariant # A plate or ink.",
+]
+variants = ["Plate # A plate.", "Ink # Ink."]
+events = ["Clean # Book a clean was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stat_card().label(copy::SO_LOST).value(props.lost).delta(props.delta).up(copy::SO_UP).down(copy::SO_DOWN).period(copy::SO_PERIOD)
+    .variant(Prop::bind(move || match props.variant.get() { SoilingLossVariant::Plate => StatCardVariant::Plate, SoilingLossVariant::Ink => StatCardVariant::Ink }))
+  line_chart().label(copy::SO_TITLE).series(split(copy::SO_SERIES)).values(Prop::bind(move || vec![props.ratio.get()])).ticks(props.days).unit(copy::SO_PERCENT).variant(LineChartVariant::Line)
+  button().label(copy::SO_CLEAN).variant(ButtonVariant::Primary).on_press(move || cx.emit(SoilingLossEvent::Clean))
+'''
+probe = 'scroll().h(px(1600.0)).child(soiling_loss().lost("38.2 MWh").on_clean(move || said.set("clean".into())))'
+checks = ["shows text:38.2 MWh", "press text:@^SO_CLEAN", "shows text:said:clean"]
+demo = '''
+<SoilingLoss lost="38.2 MWh" delta="+11%" days={sample.days} ratio={[99.6, 99.1, 98.4, 97.8, 97.0, 96.1]} />
+<SoilingLoss lost="12.5 MWh" delta="-6%" days={sample.days} ratio={[99.9, 99.7, 99.5, 99.2, 98.9, 98.7]} variant="ink" />
+'''
+
+[[component]]
+number = "2324"
+name = "WindFarmMap"
+doc = "the wind farm laid out: each turbine at its place sized by output, coloured by state, with a legend to hide a state."
+props = [
+  "turbines: Vec<Vec<f64>> # Each turbine: state, east, north and output.",
+  "variant: WindFarmMapVariant # Dots or bubbles.",
+]
+variants = ["Scatter # Dots.", "Bubble # Bubbles."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let hidden = signal(Vec::<u32>::new());
+let shown = move || props.turbines.with(|t| t.iter().filter(|p| !hidden.with(|h| h.contains(&(p.first().copied().unwrap_or(0.0) as u32)))).cloned().collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::WF_TITLE).variant(HeadingVariant::Section)
+  scatter_chart().label(copy::WF_MAP).series(split(copy::WF_STATES)).points(Prop::bind(shown)).units(split(copy::WF_UNITS))
+    .variant(Prop::bind(move || match props.variant.get() { WindFarmMapVariant::Scatter => ScatterChartVariant::Scatter, WindFarmMapVariant::Bubble => ScatterChartVariant::Bubble }))
+  chart_legend().label(copy::WF_LEGEND).items(split(copy::WF_STATES)).hidden(copy::WF_HIDDEN).variant(ChartLegendVariant::Row)
+    .on_toggle(move |e: &ChartLegendEvent| { let ChartLegendEvent::Toggle(i, off) = e; hidden.update(|h| { h.retain(|x| x != i); if *off { h.push(*i) } }) })
+'''
+probe = 'scroll().h(px(1600.0)).child(wind_farm_map().turbines(vec![vec![0.0, 1.0, 2.0, 3.2]]))'
+checks = ["shows label:/@WF_STATES#0/i"]
+demo = '''
+<WindFarmMap turbines={sample.turbines} />
+<WindFarmMap turbines={sample.turbines} variant="bubble" />
+'''
+
+[[component]]
+number = "2325"
+name = "TurbineCard"
+doc = "one wind turbine: its output against rating on a ring, its state, wind, rotor speed, pitch and yaw, and a key to open it."
+props = [
+  "name: SharedString # The turbine.",
+  "state: SharedString # Its state.",
+  "load: f32 # Output over rating, 0 to 1.",
+  "readings: Vec<SharedString> # Wind speed, rotor speed, pitch and yaw.",
+  "variant: TurbineCardVariant # An outline or ink.",
+]
+variants = ["Outline # An outline.", "Ink # Ink."]
+events = ["Open # Open was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+card().title(props.name).meta(props.state).action(copy::TC_OPEN)
+  .variant(Prop::bind(move || match props.variant.get() { TurbineCardVariant::Outline => CardVariant::Outline, TurbineCardVariant::Ink => CardVariant::Ink }))
+  .on_action(move || cx.emit(TurbineCardEvent::Open))
+  led_ring().label(copy::TC_LOAD).modes(split(copy::TC_MODES)).value(props.load).mode(1).readout(copy::TC_READOUT).variant(LedRingVariant::Signal).size(Size::Small)
+  description_list().terms(split(copy::TC_TERMS)).details(props.readings).variant(DescriptionListVariant::Cells)
+'''
+probe = 'scroll().h(px(1600.0)).child(turbine_card().name("WTG-14").state("Producing").load(0.72).on_open(move || said.set("open".into())))'
+checks = ["press text:@^TC_OPEN", "shows text:said:open"]
+demo = '''
+<TurbineCard name="WTG-14" state={sample.turbine_state} load={0.72} readings={sample.turbine_readings} />
+<TurbineCard name="WTG-03" state={sample.turbine_state} load={0.18} readings={sample.turbine_readings} variant="ink" />
+'''
+
+[[component]]
+number = "2326"
+name = "WindRose"
+doc = "a wind rose: how often the wind blows from each direction in each speed band, and the prevailing direction."
+props = [
+  "bands: Vec<SharedString> # The speed bands.",
+  "values: Vec<Vec<f64>> # Each band's share from each direction, north first, clockwise.",
+  "prevailing: SharedString # The prevailing direction.",
+  "variant: WindRoseVariant # Filled or outline.",
+]
+variants = ["Filled # Filled.", "Outline # Outline."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  radar_chart().label(copy::WR_TITLE).axes(split(copy::WR_DIRECTIONS)).series(props.bands).values(props.values)
+    .variant(Prop::bind(move || match props.variant.get() { WindRoseVariant::Filled => RadarChartVariant::Filled, WindRoseVariant::Outline => RadarChartVariant::Outline }))
+  mono_readout().label(copy::WR_PREVAILING).value(props.prevailing).places(4).variant(MonoReadoutVariant::Frame)
+'''
+probe = 'scroll().h(px(1600.0)).child(wind_rose().bands(vec!["0–5".into()]).values(vec![vec![4.0, 6.0, 9.0, 3.0, 2.0, 5.0, 12.0, 7.0]]).prevailing("WSW"))'
+checks = ["shows text:WSW"]
+demo = '''
+<WindRose bands={sample.speed_bands} values={sample.rose} prevailing="WSW" />
+<WindRose bands={sample.speed_bands} values={sample.rose} prevailing="WSW" variant="outline" />
+'''
+
+[[component]]
+number = "2327"
+name = "PowerCurve"
+doc = "the power curve: the warranted curve and measured ten-minute points by wind speed, and how far the measured energy runs from the curve."
+props = [
+  "speeds: Vec<f64> # The wind speeds on the warranted curve.",
+  "warranted: Vec<f64> # The warranted output at each speed.",
+  "measured: Vec<Vec<f64>> # Each measured point: wind speed and output.",
+  "deviation: SharedString # Measured energy against the curve.",
+  "variant: PowerCurveVariant # Dots or bubbles.",
+]
+variants = ["Scatter # Dots.", "Bubble # Bubbles."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let points = move || { let mut p = props.speeds.with(|s| s.iter().zip(props.warranted.get()).map(|(x, y)| vec![0.0, *x, y, 1.0]).collect::<Vec<_>>());
+  p.extend(props.measured.with(|m| m.iter().map(|v| vec![1.0, v.first().copied().unwrap_or(0.0), v.get(1).copied().unwrap_or(0.0), 1.0]).collect::<Vec<_>>())); p };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  scatter_chart().label(copy::PC_TITLE).series(split(copy::PC_SERIES)).points(Prop::bind(points)).units(split(copy::PC_UNITS))
+    .variant(Prop::bind(move || match props.variant.get() { PowerCurveVariant::Scatter => ScatterChartVariant::Scatter, PowerCurveVariant::Bubble => ScatterChartVariant::Bubble }))
+  kpi_strip().label(copy::PC_SUMMARY).items(split(copy::PC_ITEMS)).values(Prop::bind(move || vec![props.deviation.get()])).variant(KpiStripVariant::Strip)
+'''
+probe = 'scroll().h(px(1600.0)).child(power_curve().speeds(vec![4.0, 8.0]).warranted(vec![120.0, 1450.0]).measured(vec![vec![8.1, 1390.0]]).deviation("-3.1%"))'
+checks = ["shows text:-3.1%"]
+demo = '''
+<PowerCurve speeds={[3, 5, 7, 9, 11, 13]} warranted={[30, 410, 1180, 2280, 3050, 3300]} measured={sample.curve_points} deviation="-3.1%" />
+<PowerCurve speeds={[3, 5, 7, 9, 11, 13]} warranted={[30, 410, 1180, 2280, 3050, 3300]} measured={sample.curve_points} deviation="+0.6%" variant="bubble" />
+'''
+
+[[component]]
+number = "2328"
+name = "CurtailmentLog"
+doc = "curtailment: the energy lost in total, and each curtailment with when, how long, the energy lost and why, each to open."
+props = [
+  "times: Vec<SharedString> # When each began.",
+  "durations: Vec<SharedString> # How long each lasted.",
+  "lost: Vec<f64> # The energy each lost, in MWh.",
+  "reasons: Vec<SharedString> # Why each happened.",
+  "variant: CurtailmentLogVariant # Striped or a ledger.",
+]
+variants = ["Striped # Striped.", "Ledger # A ledger."]
+events = ["Open(u32) entry # An entry was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let cell = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
+let rows = move || props.times.with(|t| t.iter().enumerate().map(|(i, x)| vec![x.clone(), props.durations.with(|d| cell(d, i)),
+  SharedString::from(format!("{:.1}", props.lost.with(|l| l.get(i).copied().unwrap_or(0.0)))), props.reasons.with(|r| cell(r, i))]).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  number_display().value(Prop::bind(move || props.lost.with(|l| l.iter().sum::<f64>()))).decimals(1).label(copy::CU_TOTAL).unit(copy::CU_MWH).variant(NumberDisplayVariant::Plain)
+  data_table().label(copy::CU_TITLE).columns(split(copy::CU_COLUMNS)).rows(Prop::bind(rows)).empty(copy::CU_EMPTY).sort(copy::CU_SORT)
+    .variant(Prop::bind(move || match props.variant.get() { CurtailmentLogVariant::Striped => DataTableVariant::Striped, CurtailmentLogVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(CurtailmentLogEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(curtailment_log().times(vec!["12-04 13:10".into()]).durations(vec!["45 min".into()]).lost(vec![18.4]).reasons(vec!["Grid limit".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["shows text:18.4", "press text:Grid limit", "shows text:said:open 0"]
+demo = '''
+<CurtailmentLog times={sample.curtail_times} durations={sample.curtail_durations} lost={[18.4, 6.2, 31.0, 4.8]} reasons={sample.curtail_reasons} />
+<CurtailmentLog times={sample.curtail_times} durations={sample.curtail_durations} lost={[18.4, 6.2, 31.0, 4.8]} reasons={sample.curtail_reasons} variant="ledger" />
+'''
+
+[[component]]
+number = "2329"
+name = "GenerationForecast"
+doc = "the generation forecast: the horizon to show, and the P90, P50 and P10 forecasts across it."
+props = [
+  "ticks: Vec<SharedString> # The intervals.",
+  "values: Vec<Vec<f64>> # The P90, P50 and P10 forecasts, one value per interval.",
+  "horizon: u32 # The horizon shown.",
+  "variant: GenerationForecastVariant # Lines or areas.",
+]
+variants = ["Line # Lines.", "Area # Areas."]
+events = ["Horizon(u32) horizon # The horizon changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::GF_TITLE).variant(PanelVariant::Inset)
+  line_chart().label(copy::GF_TITLE).series(split(copy::GF_SERIES)).values(props.values).ticks(props.ticks).unit(copy::GF_MW)
+    .variant(Prop::bind(move || match props.variant.get() { GenerationForecastVariant::Line => LineChartVariant::Line, GenerationForecastVariant::Area => LineChartVariant::Area }))
+  segmented_control().label(copy::GF_HORIZON).items(split(copy::GF_HORIZONS)).value(props.horizon).size(Size::Small).on_change(move |i: &u32| cx.emit(GenerationForecastEvent::Horizon(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(generation_forecast().on_horizon(move |i: &u32| said.set(format!("horizon {i}").into())))'
+checks = ["press label:@GF_HORIZONS#1", "shows text:said:horizon 1"]
+demo = '''
+<GenerationForecast ticks={sample.hours} values={sample.gen_forecast} />
+<GenerationForecast ticks={sample.hours} values={sample.gen_forecast} horizon={1} variant="area" />
+'''
+
+[[component]]
+number = "2330"
+name = "AvailabilityChart"
+doc = "plant availability: the share available this month on a bar of lamps, and the hours available, curtailed and down each day."
+props = [
+  "availability: f32 # The share available this month, 0 to 1.",
+  "days: Vec<SharedString> # The days.",
+  "hours: Vec<Vec<f64>> # Hours available, curtailed and down, one value per day.",
+  "variant: AvailabilityChartVariant # Blocks or dots.",
+]
+variants = ["Block # Blocks.", "Dot # Dots."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  led_bar().label(copy::AV_MONTH).value(props.availability).readout(copy::AV_READOUT).segments(20)
+    .variant(Prop::bind(move || match props.variant.get() { AvailabilityChartVariant::Block => LedBarVariant::Block, AvailabilityChartVariant::Dot => LedBarVariant::Dot }))
+  bar_chart().label(copy::AV_TITLE).series(split(copy::AV_SERIES)).values(props.hours).categories(props.days).unit(copy::AV_HOURS).variant(BarChartVariant::Stacked)
+'''
+probe = 'scroll().h(px(1600.0)).child(availability_chart().availability(0.974).days(vec!["Mon".into()]).hours(vec![vec![22.0], vec![1.5], vec![0.5]]))'
+checks = ["shows label:/@AV_MONTH/i"]
+demo = '''
+<AvailabilityChart availability={0.974} days={sample.weekdays} hours={sample.availability_hours} />
+<AvailabilityChart availability={0.912} days={sample.weekdays} hours={sample.availability_hours} variant="dot" />
+'''
+
+[[component]]
+number = "2331"
+name = "DegradationTrend"
+doc = "module degradation: the yearly rate, a note once capacity falls below the warranty, and capacity against the warranty line by year."
+props = [
+  "rate: f64 # The degradation each year, in percent.",
+  "years: Vec<SharedString> # The years.",
+  "measured: Vec<f64> # Capacity each year, in percent of new.",
+  "warranty: Vec<f64> # The warranted capacity each year.",
+  "variant: DegradationTrendVariant # Lines or areas.",
+]
+variants = ["Line # Lines.", "Area # Areas."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let below = move || props.measured.with(|m| m.iter().zip(props.warranty.get()).any(|(a, w)| *a < w));
+let note = dynamic(move || if below() { callout().title(copy::DG_BELOW).body(copy::DG_BELOW_BODY).variant(CalloutVariant::Warning).into_element() } else { stack().into_element() });
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  number_display().value(props.rate).decimals(2).label(copy::DG_RATE).unit(copy::DG_PER_YEAR).variant(NumberDisplayVariant::Delta)
+  note
+  line_chart().label(copy::DG_TITLE).series(split(copy::DG_SERIES)).values(Prop::bind(move || vec![props.measured.get(), props.warranty.get()])).ticks(props.years).unit(copy::DG_PERCENT)
+    .variant(Prop::bind(move || match props.variant.get() { DegradationTrendVariant::Line => LineChartVariant::Line, DegradationTrendVariant::Area => LineChartVariant::Area }))
+'''
+probe = 'scroll().h(px(1600.0)).child(degradation_trend().rate(-0.62).years(vec!["2024".into()]).measured(vec![96.0]).warranty(vec![97.0]))'
+checks = ["shows text:/^@DG_BELOW$/i"]
+demo = '''
+<DegradationTrend rate={-0.48} years={sample.years} measured={[100, 99.5, 99.0, 98.6, 98.1]} warranty={[100, 97.5, 96.8, 96.1, 95.4]} />
+<DegradationTrend rate={-0.91} years={sample.years} measured={[100, 98.4, 97.1, 95.9, 94.6]} warranty={[100, 97.5, 96.8, 96.1, 95.4]} variant="area" />
+'''
+
+[[component]]
+number = "2332"
+name = "IcingAlert"
+doc = "ice on the blades: an alert with a key to start de-icing, and each iced turbine with its blade temperature."
+props = [
+  "turbines: Vec<SharedString> # The iced turbines.",
+  "temperatures: Vec<SharedString> # Each one's blade temperature.",
+  "variant: IcingAlertVariant # A warning or danger.",
+]
+variants = ["Warning # A warning.", "Danger # Danger."]
+events = ["DeIce # De-icing was started.", "Dismiss # The alert was dismissed."]
+tree = '''
+stack().variant(StackVariant::Column)
+  alert().title(copy::IC_TITLE).body(copy::IC_BODY).action(copy::IC_DEICE).dismiss(copy::IC_DISMISS)
+    .variant(Prop::bind(move || match props.variant.get() { IcingAlertVariant::Warning => AlertVariant::Warning, IcingAlertVariant::Danger => AlertVariant::Danger }))
+    .on_action(move || cx.emit(IcingAlertEvent::DeIce)).on_dismiss(move || cx.emit(IcingAlertEvent::Dismiss))
+  list().label(copy::IC_LIST).items(props.turbines).descriptions(props.temperatures).empty(copy::IC_NONE).variant(ListVariant::Rows).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(icing_alert().turbines(vec!["WTG-09".into()]).temperatures(vec!["-6.2 °C".into()]).on_de_ice(move || said.set("deice".into())))'
+checks = ["shows text:WTG-09", "press text:@^IC_DEICE", "shows text:said:deice"]
+demo = '''
+<IcingAlert turbines={sample.iced_turbines} temperatures={sample.blade_temps} />
+<IcingAlert turbines={sample.iced_turbines} temperatures={sample.blade_temps} variant="danger" />
+'''
+
+[[component]]
+number = "2333"
+name = "YawPitchStatus"
+doc = "yaw and pitch: a knob to set the nacelle's heading, a lamp while it is misaligned with the wind, and each blade's pitch on a dial."
+props = [
+  "yaw: f32 # The nacelle's heading, in degrees.",
+  "wind: f32 # The wind direction, in degrees.",
+  "pitch: Vec<f32> # Each blade's pitch, in degrees.",
+  "variant: YawPitchStatusVariant # Outline or inverse.",
+]
+variants = ["Outline # Outline.", "Inverse # Inverse."]
+events = ["Yaw(f32) heading # The heading was set."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let off = move || { let d = (props.yaw.get() - props.wind.get()).rem_euclid(360.0); d.min(360.0 - d) > 8.0 };
+let blades = dynamic(move || stack().variant(StackVariant::Row).children(split(copy::YP_BLADES).into_iter().enumerate().map(move |(i, b)|
+  analog_gauge().label(b).value(props.pitch.with(|p| p.get(i).copied().unwrap_or(0.0))).min(-5.0).max(90.0).labels(split(copy::YP_GAUGE)).size(Size::Small).into_element()).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    knob().value(props.yaw).min(0.0).max(360.0).step(1.0).label(copy::YP_YAW)
+      .variant(Prop::bind(move || match props.variant.get() { YawPitchStatusVariant::Outline => KnobVariant::Outline, YawPitchStatusVariant::Inverse => KnobVariant::Inverse }))
+      .on_change(move |v: &f32| cx.emit(YawPitchStatusEvent::Yaw(*v)))
+    led_indicator().label(copy::YP_ALIGN).lit(Prop::bind(off)).on(copy::YP_OFF).off(copy::YP_ON).variant(LedIndicatorVariant::Accent)
+  blades
+'''
+probe = 'scroll().h(px(1600.0)).child(yaw_pitch_status().yaw(250.0).wind(232.0).pitch(vec![4.0, 4.1, 3.9]))'
+checks = ["shows label:/@YP_ALIGN @YP_OFF/i"]
+demo = '''
+<YawPitchStatus yaw={246} wind={243} pitch={[2.1, 2.0, 2.2]} />
+<YawPitchStatus yaw={250} wind={232} pitch={[14.6, 14.9, 14.2]} variant="inverse" />
+'''
+
+[[component]]
+number = "2334"
+name = "HydroReservoir"
+doc = "a reservoir: the level between its floor and crest on a bar of lamps, inflow, outflow and head, and the level over the coming days."
+props = [
+  "level: f32 # The level between floor and crest, 0 to 1.",
+  "flows: Vec<SharedString> # Inflow, outflow and head.",
+  "days: Vec<SharedString> # The days ahead.",
+  "forecast: Vec<f64> # The forecast level each day, in metres.",
+  "variant: HydroReservoirVariant # Blocks or dots.",
+]
+variants = ["Block # Blocks.", "Dot # Dots."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::HR_TITLE).variant(HeadingVariant::Section)
+  led_bar().label(copy::HR_LEVEL).value(props.level).readout(copy::HR_READOUT).segments(24)
+    .variant(Prop::bind(move || match props.variant.get() { HydroReservoirVariant::Block => LedBarVariant::Block, HydroReservoirVariant::Dot => LedBarVariant::Dot }))
+  kpi_strip().label(copy::HR_FLOWS).items(split(copy::HR_ITEMS)).values(props.flows).variant(KpiStripVariant::Strip)
+  line_chart().label(copy::HR_FORECAST).series(split(copy::HR_SERIES)).values(Prop::bind(move || vec![props.forecast.get()])).ticks(props.days).unit(copy::HR_METRES).variant(LineChartVariant::Area)
+'''
+probe = 'scroll().h(px(1600.0)).child(hydro_reservoir().level(0.64).flows(vec!["412 m³/s".into()]))'
+checks = ["shows text:/^412 m³.s$/i"]
+demo = '''
+<HydroReservoir level={0.64} flows={sample.reservoir_flows} days={sample.weekdays} forecast={[612.4, 612.9, 613.3, 613.6, 613.8, 614.1, 614.2]} />
+<HydroReservoir level={0.21} flows={sample.reservoir_flows} days={sample.weekdays} forecast={[598.2, 597.9, 597.5, 597.0, 596.8, 596.5, 596.1]} variant="dot" />
+'''
+
+[[component]]
+number = "2335"
+name = "SiteWeather"
+doc = "weather at the site: temperature, wind, gusts, humidity and irradiance now, a lamp while wind passes the cut-out speed, and wind through the day."
+props = [
+  "now: Vec<SharedString> # Temperature, wind, gusts, humidity and irradiance now.",
+  "gust: f64 # The gust speed now, m/s.",
+  "hours: Vec<SharedString> # The hours.",
+  "wind: Vec<f64> # Wind speed each hour.",
+  "variant: SiteWeatherVariant # Rows or cells.",
+]
+variants = ["Rows # Rows.", "Cells # Cells."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  description_list().title(copy::WX_NOW).terms(split(copy::WX_TERMS)).details(props.now)
+    .variant(Prop::bind(move || match props.variant.get() { SiteWeatherVariant::Rows => DescriptionListVariant::Rows, SiteWeatherVariant::Cells => DescriptionListVariant::Cells }))
+  led_indicator().label(copy::WX_CUTOUT).lit(Prop::bind(move || props.gust.get() >= 25.0)).on(copy::WX_ABOVE).off(copy::WX_BELOW).variant(LedIndicatorVariant::Accent)
+  sparkline().label(copy::WX_WIND).values(props.wind).unit(copy::WX_MS).variant(SparklineVariant::Line).size(Size::Large)
+'''
+probe = 'scroll().h(px(1600.0)).child(site_weather().now(vec!["-2 °C".into()]).gust(27.0))'
+checks = ["shows text:-2 °C", "shows label:/@WX_CUTOUT @WX_ABOVE/i"]
+demo = '''
+<SiteWeather now={sample.weather_now} gust={14.2} hours={sample.hours} wind={[6.1, 7.4, 9.8, 11.2, 12.6, 10.4, 8.0]} />
+<SiteWeather now={sample.weather_now} gust={27.3} hours={sample.hours} wind={[14.0, 17.2, 21.5, 24.8, 22.1, 19.6, 15.3]} variant="cells" />
+'''
+
+[[component]]
+number = "2336"
+name = "ScadaSummary"
+doc = "the SCADA overview: fleet totals, a view per technology with its count, and each site with output, availability and alarms, to open."
+props = [
+  "totals: Vec<SharedString> # Output, capacity, availability and active alarms.",
+  "counts: Vec<SharedString> # Sites of each technology.",
+  "view: u32 # The technology shown.",
+  "rows: Vec<Vec<SharedString>> # Each site shown: name, output, availability and alarms.",
+  "variant: ScadaSummaryVariant # A strip or open.",
+]
+variants = ["Strip # A strip.", "Open # Open."]
+events = ["View(u32) view # The view changed.", "Open(u32) site # A site was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::SC_TOTALS).items(split(copy::SC_ITEMS)).values(props.totals).variant(KpiStripVariant::Ink)
+  segmented_nav().label(copy::SC_VIEWS).items(split(copy::SC_TECH)).counts(props.counts).current(props.view)
+    .variant(Prop::bind(move || match props.variant.get() { ScadaSummaryVariant::Strip => SegmentedNavVariant::Strip, ScadaSummaryVariant::Open => SegmentedNavVariant::Open }))
+    .on_change(move |i: &u32| cx.emit(ScadaSummaryEvent::View(*i)))
+  data_table().label(copy::SC_SITES).columns(split(copy::SC_COLUMNS)).rows(props.rows).empty(copy::SC_EMPTY).sort(copy::SC_SORT).size(Size::Small)
+    .on_select(move |i: &u32| cx.emit(ScadaSummaryEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(scada_summary().rows(vec![vec!["Ridge Wind".into(), "84 MW".into(), "98%".into(), "2".into()]]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:Ridge Wind", "shows text:said:open 0"]
+demo = '''
+<ScadaSummary totals={sample.scada_totals} counts={sample.scada_counts} rows={sample.scada_rows} />
+<ScadaSummary totals={sample.scada_totals} counts={sample.scada_counts} view={1} rows={sample.scada_rows} variant="open" />
+'''

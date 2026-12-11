@@ -1,0 +1,572 @@
+# 能源 · 油气与管网 2394–2412
+
+[[component]]
+number = "2394"
+name = "WellheadStatus"
+doc = "a wellhead: tubing and casing pressure, a lamp for each valve while it is open, the choke to set, and a held key to shut the well in."
+props = [
+  "well: SharedString # The well.",
+  "pressures: Vec<SharedString> # Tubing and casing pressure.",
+  "flowing: Vec<u32> # The valves open, by place.",
+  "choke: u32 # The choke setting.",
+  "variant: WellheadStatusVariant # Outline or inverse.",
+]
+variants = ["Outline # Outline.", "Inverse # Inverse."]
+events = ["Choke(u32) setting # The choke changed.", "ShutIn # Shut in was held."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let valves = dynamic(move || stack().variant(StackVariant::Row).children(split(copy::WH_VALVES).into_iter().enumerate().map(move |(i, v)|
+  led_indicator().label(v).lit(props.flowing.with(|o| o.contains(&(i as u32)))).on(copy::WH_OPEN).off(copy::WH_SHUT).variant(LedIndicatorVariant::Signal).into_element()).collect::<Vec<_>>()));
+'''
+tree = '''
+panel().title(props.well).meta(copy::WH_META).variant(PanelVariant::Ruled)
+  description_list().terms(split(copy::WH_TERMS)).details(props.pressures).variant(DescriptionListVariant::Cells)
+  valves
+  stepped_knob().label(copy::WH_CHOKE).positions(split(copy::WH_CHOKES)).value(props.choke)
+    .variant(Prop::bind(move || match props.variant.get() { WellheadStatusVariant::Outline => SteppedKnobVariant::Outline, WellheadStatusVariant::Inverse => SteppedKnobVariant::Inverse }))
+    .on_change(move |i: &u32| cx.emit(WellheadStatusEvent::Choke(*i)))
+  hold_button().label(copy::WH_SHUT_IN).variant(HoldButtonVariant::Emergency).on_confirm(move || cx.emit(WellheadStatusEvent::ShutIn))
+'''
+probe = 'scroll().h(px(1600.0)).child(wellhead_status().well("W-17").pressures(vec!["1840 psi".into()]).flowing(vec![0]))'
+checks = ["shows text:1840 psi", "shows label:/@WH_VALVES#0 @WH_OPEN/i"]
+demo = '''
+<WellheadStatus well="W-17" pressures={sample.wellhead_pressures} flowing={[0, 1, 2]} choke={3} />
+<WellheadStatus well="W-22" pressures={sample.wellhead_pressures} flowing={[0]} choke={0} variant="inverse" />
+'''
+
+[[component]]
+number = "2395"
+name = "ProductionCurve"
+doc = "well production: cumulative oil, gas and water, and the daily rates of each over time."
+props = [
+  "totals: Vec<SharedString> # Cumulative oil, gas and water.",
+  "days: Vec<SharedString> # The days.",
+  "rates: Vec<Vec<f64>> # Oil, gas and water rates, one value per day.",
+  "variant: ProductionCurveVariant # Lines or areas.",
+]
+variants = ["Line # Lines.", "Area # Areas."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  description_list().title(copy::PD_TOTALS).terms(split(copy::PD_SERIES)).details(props.totals).variant(DescriptionListVariant::Cells)
+  line_chart().label(copy::PD_TITLE).series(split(copy::PD_SERIES)).values(props.rates).ticks(props.days).unit(copy::PD_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { ProductionCurveVariant::Line => LineChartVariant::Line, ProductionCurveVariant::Area => LineChartVariant::Area }))
+'''
+probe = 'scroll().h(px(1600.0)).child(production_curve().totals(vec!["412 kbbl".into()]))'
+checks = ["shows text:412 kbbl"]
+demo = '''
+<ProductionCurve totals={sample.production_totals} days={sample.months} rates={sample.production_rates} />
+<ProductionCurve totals={sample.production_totals} days={sample.months} rates={sample.production_rates} variant="area" />
+'''
+
+[[component]]
+number = "2396"
+name = "ReservoirMap"
+doc = "the reservoir in plan: the property to show, its value across the grid, and a cell to open."
+props = [
+  "property: u32 # The property shown.",
+  "rows: Vec<SharedString> # The grid rows, north to south.",
+  "columns: Vec<SharedString> # The grid columns, west to east.",
+  "values: Vec<Vec<f64>> # The property in each cell, one list per row.",
+  "variant: ReservoirMapVariant # Cells or dots.",
+]
+variants = ["Cells # Cells.", "Dots # Dots."]
+events = ["Property(u32) property # The property changed.", "Open(u32) cell # A cell was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::RV_PROPERTY).items(split(copy::RV_PROPERTIES)).value(props.property).size(Size::Small).on_change(move |i: &u32| cx.emit(ReservoirMapEvent::Property(*i)))
+  heatmap().label(copy::RV_TITLE).rows(props.rows).columns(props.columns).values(props.values).legend(split(copy::RV_LEGEND))
+    .variant(Prop::bind(move || match props.variant.get() { ReservoirMapVariant::Cells => HeatmapVariant::Cells, ReservoirMapVariant::Dots => HeatmapVariant::Dots }))
+    .on_select(move |i: &u32| cx.emit(ReservoirMapEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(reservoir_map().on_property(move |i: &u32| said.set(format!("property {i}").into())))'
+checks = ["press label:@RV_PROPERTIES#2", "shows text:said:property 2"]
+demo = '''
+<ReservoirMap rows={sample.grid_rows} columns={sample.grid_columns} values={sample.reservoir_grid} />
+<ReservoirMap property={1} rows={sample.grid_rows} columns={sample.grid_columns} values={sample.reservoir_grid} variant="dots" />
+'''
+
+[[component]]
+number = "2397"
+name = "DrillingProgress"
+doc = "drilling a well: the hole section reached, the bit depth now, and the depth drilled against the plan by day."
+props = [
+  "section: u32 # The hole section reached.",
+  "depth: SharedString # The bit depth now.",
+  "days: Vec<SharedString> # The days.",
+  "depths: Vec<Vec<f64>> # Planned and actual depth, one value per day.",
+  "variant: DrillingProgressVariant # Stops or numbers.",
+]
+variants = ["Stops # Stops.", "Numbered # Numbers."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  step_indicator().items(split(copy::DP_SECTIONS)).value(props.section).step_label(copy::DP_STEP).complete(copy::DP_COMPLETE).current(copy::DP_CURRENT).upcoming(copy::DP_UPCOMING)
+    .variant(Prop::bind(move || match props.variant.get() { DrillingProgressVariant::Stops => StepIndicatorVariant::Stops, DrillingProgressVariant::Numbered => StepIndicatorVariant::Numbered }))
+  mono_readout().label(copy::DP_DEPTH).value(props.depth).unit(copy::DP_M).places(6).variant(MonoReadoutVariant::Lcd)
+  line_chart().label(copy::DP_TITLE).series(split(copy::DP_SERIES)).values(props.depths).ticks(props.days).unit(copy::DP_M).variant(LineChartVariant::Line)
+'''
+probe = 'scroll().h(px(1600.0)).child(drilling_progress().section(2).depth("3412"))'
+checks = ["shows text:3412"]
+demo = '''
+<DrillingProgress section={2} depth="3412" days={sample.drill_days} depths={sample.drill_depths} />
+<DrillingProgress section={3} depth="4870" days={sample.drill_days} depths={sample.drill_depths} variant="numbered" />
+'''
+
+[[component]]
+number = "2398"
+name = "MudLog"
+doc = "the mud log: total gas down the hole, and each depth interval with its rock, gas and shows, to open."
+props = [
+  "gas: Vec<f64> # Total gas at each interval, top first.",
+  "intervals: Vec<Vec<SharedString>> # Each interval: depths, lithology, gas and shows.",
+  "variant: MudLogVariant # A ledger or an outline.",
+]
+variants = ["Ledger # A ledger.", "Outline # An outline."]
+events = ["Open(u32) interval # An interval was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  sparkline().label(copy::ML_GAS).values(props.gas).unit(copy::ML_UNITS).variant(SparklineVariant::Line).size(Size::Large)
+  data_table().label(copy::ML_TITLE).columns(split(copy::ML_COLUMNS)).rows(props.intervals).empty(copy::ML_EMPTY).sort(copy::ML_SORT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { MudLogVariant::Ledger => DataTableVariant::Ledger, MudLogVariant::Outline => DataTableVariant::Outline }))
+    .on_select(move |i: &u32| cx.emit(MudLogEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(mud_log().intervals(vec![vec!["2410–2420".into(), "Sandstone".into(), "84".into(), "Fluor.".into()]]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:Sandstone", "shows text:said:open 0"]
+demo = '''
+<MudLog gas={[12, 18, 44, 96, 61, 23]} intervals={sample.mud_intervals} />
+<MudLog gas={[12, 18, 44, 96, 61, 23]} intervals={sample.mud_intervals} variant="outline" />
+'''
+
+[[component]]
+number = "2399"
+name = "PipelineMap"
+doc = "a pipeline end to end: each segment laid out at its length, and each station with its pressure."
+props = [
+  "segments: Vec<SharedString> # Each segment, upstream first.",
+  "lengths: Vec<u32> # Each segment's length, in km.",
+  "stations: Vec<SharedString> # Each station.",
+  "pressures: Vec<SharedString> # Each station's pressure.",
+  "variant: PipelineMapVariant # Bone or ink.",
+]
+variants = ["Bone # Bone.", "Ink # Ink."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  module_rack().label(copy::PM_TITLE).modules(props.segments).values(props.lengths).total(Prop::bind(move || props.lengths.with(|l| l.iter().sum::<u32>()))).labels(split(copy::PM_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { PipelineMapVariant::Bone => ModuleRackVariant::Bone, PipelineMapVariant::Ink => ModuleRackVariant::Ink }))
+  description_list().title(copy::PM_STATIONS).terms(props.stations).details(props.pressures).variant(DescriptionListVariant::Rows)
+'''
+probe = 'scroll().h(px(1600.0)).child(pipeline_map().segments(vec!["North leg".into()]).lengths(vec![84]).stations(vec!["CS-2".into()]).pressures(vec!["71.4 bar".into()]))'
+checks = ["shows text:71.4 bar"]
+demo = '''
+<PipelineMap segments={sample.segments} lengths={[84, 132, 61, 97]} stations={sample.stations} pressures={sample.station_pressures} />
+<PipelineMap segments={sample.segments} lengths={[84, 132, 61, 97]} stations={sample.stations} pressures={sample.station_pressures} variant="ink" />
+'''
+
+[[component]]
+number = "2400"
+name = "PressureProfile"
+doc = "pressure along the line: operating pressure against the maximum allowed by distance, and a lamp once it runs over anywhere."
+props = [
+  "posts: Vec<SharedString> # The distances along the line.",
+  "operating: Vec<f64> # Operating pressure at each.",
+  "allowed: Vec<f64> # The maximum allowed at each.",
+  "variant: PressureProfileVariant # Lines or areas.",
+]
+variants = ["Line # Lines.", "Area # Areas."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  led_indicator().label(copy::PF_OVER).lit(Prop::bind(move || props.operating.with(|o| o.iter().zip(props.allowed.get()).any(|(a, m)| *a > m)))).on(copy::PF_YES).off(copy::PF_NO).variant(LedIndicatorVariant::Accent)
+  line_chart().label(copy::PF_TITLE).series(split(copy::PF_SERIES)).values(Prop::bind(move || vec![props.operating.get(), props.allowed.get()])).ticks(props.posts).unit(copy::PF_BAR)
+    .variant(Prop::bind(move || match props.variant.get() { PressureProfileVariant::Line => LineChartVariant::Line, PressureProfileVariant::Area => LineChartVariant::Area }))
+'''
+probe = 'scroll().h(px(1600.0)).child(pressure_profile().posts(vec!["0".into()]).operating(vec![72.0]).allowed(vec![70.0]))'
+checks = ["shows label:/@PF_OVER @PF_YES/i"]
+demo = '''
+<PressureProfile posts={sample.kilometres} operating={[71, 68, 64, 60, 57, 70, 66]} allowed={[75, 75, 75, 72, 72, 72, 72]} />
+<PressureProfile posts={sample.kilometres} operating={[74, 72, 69, 66, 63, 74, 70]} allowed={[75, 75, 75, 72, 72, 72, 72]} variant="area" />
+'''
+
+[[component]]
+number = "2401"
+name = "FlowMeterPanel"
+doc = "a flow meter on its panel: the flow rate, the totalizer in a backlit window, a lamp while it is in calibration, and a power key."
+props = [
+  "serial: u32 # The serial number.",
+  "rate: SharedString # The flow rate.",
+  "totals: Vec<SharedString> # The totalizer lines, up to 16 characters each.",
+  "lit: bool # In calibration.",
+  "variant: FlowMeterPanelVariant # Bone or ink.",
+]
+variants = ["Bone # Bone.", "Ink # Ink."]
+events = ["Power(bool) on # The power key was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+device_panel().label(copy::FM_LABEL).value(props.serial).labels(split(copy::FM_LEGENDS))
+  .variant(Prop::bind(move || match props.variant.get() { FlowMeterPanelVariant::Bone => DevicePanelVariant::Bone, FlowMeterPanelVariant::Ink => DevicePanelVariant::Ink }))
+  .on_power(move |b: &bool| cx.emit(FlowMeterPanelEvent::Power(*b)))
+  segment_display().label(copy::FM_RATE).value(props.rate).unit(copy::FM_UNIT).places(7).variant(SegmentDisplayVariant::Led)
+  lcd_readout().label(copy::FM_TOTAL).lines(props.totals).labels(split(copy::FM_BACKLIGHT)).variant(LcdReadoutVariant::Backlit)
+  led_indicator().label(copy::FM_CAL).lit(props.lit).on(copy::FM_CAL_ON).off(copy::FM_CAL_OFF).variant(LedIndicatorVariant::Signal)
+'''
+probe = 'scroll().h(px(1600.0)).child(flow_meter_panel().serial(4471).rate("1284.6").lit(true))'
+checks = ["shows label:/@FM_CAL @FM_CAL_ON/i"]
+demo = '''
+<FlowMeterPanel serial={4471} rate="1284.6" totals={sample.totalizer} />
+<FlowMeterPanel serial={5120} rate="0.0" totals={sample.totalizer} lit={true} variant="ink" />
+'''
+
+[[component]]
+number = "2402"
+name = "LeakDetection"
+doc = "leak detection: an alarm with a key to send a patrol, the estimated leak site, and the line's mass balance over the last hours."
+props = [
+  "site: Vec<SharedString> # The estimated distance, segment and confidence.",
+  "hours: Vec<SharedString> # The hours.",
+  "imbalance: Vec<f64> # Inflow less outflow each hour, in percent.",
+  "variant: LeakDetectionVariant # Danger or a warning.",
+]
+variants = ["Danger # Danger.", "Warning # A warning."]
+events = ["Patrol # Send a patrol was pressed.", "Dismiss # The alarm was dismissed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  alert().title(copy::LD_TITLE).body(copy::LD_BODY).action(copy::LD_PATROL).dismiss(copy::LD_DISMISS)
+    .variant(Prop::bind(move || match props.variant.get() { LeakDetectionVariant::Danger => AlertVariant::Danger, LeakDetectionVariant::Warning => AlertVariant::Warning }))
+    .on_action(move || cx.emit(LeakDetectionEvent::Patrol)).on_dismiss(move || cx.emit(LeakDetectionEvent::Dismiss))
+  description_list().title(copy::LD_SITE).terms(split(copy::LD_TERMS)).details(props.site).variant(DescriptionListVariant::Rows)
+  line_chart().label(copy::LD_BALANCE).series(split(copy::LD_SERIES)).values(Prop::bind(move || vec![props.imbalance.get()])).ticks(props.hours).unit(copy::LD_PERCENT).variant(LineChartVariant::Line)
+'''
+probe = 'scroll().h(px(1600.0)).child(leak_detection().site(vec!["KP 118.4".into()]).on_patrol(move || said.set("patrol".into())))'
+checks = ["shows text:KP 118.4", "press text:@^LD_PATROL", "shows text:said:patrol"]
+demo = '''
+<LeakDetection site={sample.leak_site} hours={sample.hours} imbalance={[0.1, 0.2, 0.1, 0.9, 1.6, 1.8, 1.7]} />
+<LeakDetection site={sample.leak_site} hours={sample.hours} imbalance={[0.1, 0.1, 0.3, 0.4, 0.6, 0.5, 0.6]} variant="warning" />
+'''
+
+[[component]]
+number = "2403"
+name = "CompressorStation"
+doc = "a compressor station: suction and discharge pressure and throughput, and a lever for each unit to run, hold or stop it."
+props = [
+  "readings: Vec<SharedString> # Suction pressure, discharge pressure and throughput.",
+  "units: Vec<SharedString> # The compressor units.",
+  "states: Vec<u32> # Each unit's lever: 0 run, 1 standby, 2 stop.",
+  "variant: CompressorStationVariant # Bats or rockers.",
+]
+variants = ["Bat # Bats.", "Rocker # Rockers."]
+events = ["Unit(u32, u32) unit, state # A unit's lever moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::CO_READINGS).items(split(copy::CO_ITEMS)).values(props.readings).variant(KpiStripVariant::Strip)
+  toggle_lever().labels(props.units).positions(Prop::bind(move || vec![split(copy::CO_STATES); props.units.with(|u| u.len())])).values(props.states)
+    .variant(Prop::bind(move || match props.variant.get() { CompressorStationVariant::Bat => ToggleLeverVariant::Bat, CompressorStationVariant::Rocker => ToggleLeverVariant::Rocker }))
+    .on_change(move |e: &ToggleLeverEvent| { let ToggleLeverEvent::Change(u, s) = e; cx.emit(CompressorStationEvent::Unit(*u, *s)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(compressor_station().readings(vec!["48.2 bar".into()]).units(vec!["C-1".into()]).states(vec![0]))'
+checks = ["shows text:/^48.2 bar$/i", "shows label:/C-1/i"]
+demo = '''
+<CompressorStation readings={sample.compressor_readings} units={sample.compressors} states={[0, 0, 1, 2]} />
+<CompressorStation readings={sample.compressor_readings} units={sample.compressors} states={[0, 1, 1, 0]} variant="rocker" />
+'''
+
+[[component]]
+number = "2404"
+name = "PigTracking"
+doc = "a pig in the line: where it is on the run past each valve and station, and when it reaches the receiver."
+props = [
+  "position: f64 # Where the pig is, in km from the launcher.",
+  "length: f64 # The run's length, in km.",
+  "marks: Vec<f64> # Each valve or station, in km.",
+  "names: Vec<SharedString> # Each one's name.",
+  "arrival: f64 # When it reaches the receiver, in milliseconds since the Unix epoch.",
+  "variant: PigTrackingVariant # Chapters or a rail.",
+]
+variants = ["Chapters # Chapters.", "Rail # A rail."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::PT_TITLE).variant(HeadingVariant::Section)
+  scrubber().label(copy::PT_RUN).value(props.position).duration(props.length).buffered(props.position).marks(props.marks).chapters(props.names).buffer_label(copy::PT_TRAVELLED)
+    .variant(Prop::bind(move || match props.variant.get() { PigTrackingVariant::Chapters => ScrubberVariant::Chapters, PigTrackingVariant::Rail => ScrubberVariant::Rail }))
+  countdown().label(copy::PT_ARRIVAL).target(props.arrival).units(split(copy::PT_UNITS)).done(copy::PT_ARRIVED).variant(CountdownVariant::Inline).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(pig_tracking().position(42.0).length(120.0).marks(vec![0.0, 60.0]).names(vec!["Launcher".into(), "MLV-3".into()]))'
+checks = ["shows label:/@PT_RUN/i"]
+demo = '''
+<PigTracking position={42} length={120} marks={[0, 28, 60, 94]} names={sample.pig_marks} arrival={1765112400000} />
+<PigTracking position={101} length={120} marks={[0, 28, 60, 94]} names={sample.pig_marks} arrival={1765099800000} variant="rail" />
+'''
+
+[[component]]
+number = "2405"
+name = "TankFarm"
+doc = "the tank farm: each tank's fill in a ring with its product beneath."
+props = [
+  "tanks: Vec<SharedString> # Each tank.",
+  "products: Vec<SharedString> # Each tank's product.",
+  "fill: Vec<f64> # Each tank's fill, in percent.",
+  "variant: TankFarmVariant # Ticks or segments.",
+]
+variants = ["Ticks # Ticks.", "Segments # Segments."]
+body = '''
+let rings = dynamic(move || stack().variant(StackVariant::Grid).columns(3).children(props.tanks.get().into_iter().enumerate().map(move |(i, t)|
+  stack().variant(StackVariant::Column)
+    .child(progress_ring().label(t).value(props.fill.with(|f| f.get(i).copied().unwrap_or(0.0))).format(copy::TF_FORMAT)
+      .variant(match props.variant.get() { TankFarmVariant::Ticks => ProgressRingVariant::Ticks, TankFarmVariant::Segments => ProgressRingVariant::Segments }))
+    .child(text().text(props.products.with(|p| p.get(i).cloned().unwrap_or_default())).variant(TextVariant::Muted)).into_element()).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::TF_TITLE).variant(HeadingVariant::Section)
+  rings
+'''
+probe = 'scroll().h(px(1600.0)).child(tank_farm().tanks(vec!["TK-101".into()]).products(vec!["Diesel".into()]).fill(vec![72.0]))'
+checks = ["shows text:Diesel"]
+demo = '''
+<TankFarm tanks={sample.tanks} products={sample.tank_products} fill={[72, 41, 88, 15, 63, 97]} />
+<TankFarm tanks={sample.tanks} products={sample.tank_products} fill={[72, 41, 88, 15, 63, 97]} variant="segments" />
+'''
+
+[[component]]
+number = "2406"
+name = "TerminalLoading"
+doc = "the loading rack: each bay's trucks booked by hour on a chart, and a key to call the next truck."
+props = [
+  "trucks: Vec<SharedString> # Each truck booked.",
+  "starts: Vec<u32> # Each booking's first hour, from 1.",
+  "hours: Vec<u32> # Each booking's length in hours.",
+  "now: u32 # The hour now.",
+  "variant: TerminalLoadingVariant # Bars or ruled.",
+]
+variants = ["Bars # Bars.", "Ruled # Ruled."]
+events = ["Open(u32) booking # A booking was opened.", "Call # Call next was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  gantt_chart().label(copy::TL_TITLE).tasks(props.trucks).starts(props.starts).durations(props.hours).today(props.now).marks(split(copy::TL_MARKS)).bar(copy::TL_BAR)
+    .variant(Prop::bind(move || match props.variant.get() { TerminalLoadingVariant::Bars => GanttChartVariant::Bars, TerminalLoadingVariant::Ruled => GanttChartVariant::Ruled }))
+    .on_select(move |i: &u32| cx.emit(TerminalLoadingEvent::Open(*i)))
+  button().label(copy::TL_CALL).variant(ButtonVariant::Primary).on_press(move || cx.emit(TerminalLoadingEvent::Call))
+'''
+probe = 'scroll().h(px(1600.0)).child(terminal_loading().trucks(vec!["TRK 48".into()]).starts(vec![2]).hours(vec![1]).on_call(move || said.set("call".into())))'
+checks = ["press text:@^TL_CALL", "shows text:said:call"]
+demo = '''
+<TerminalLoading trucks={sample.trucks} starts={[1, 1, 2, 3, 3, 5]} hours={[1, 2, 1, 2, 1, 1]} now={3} />
+<TerminalLoading trucks={sample.trucks} starts={[1, 1, 2, 3, 3, 5]} hours={[1, 2, 1, 2, 1, 1]} now={4} variant="ruled" />
+'''
+
+[[component]]
+number = "2407"
+name = "GasComposition"
+doc = "gas quality: the heating value, Wobbe index and density, and the share of each component in a donut."
+props = [
+  "quality: Vec<SharedString> # Heating value, Wobbe index and relative density.",
+  "components: Vec<SharedString> # The components.",
+  "shares: Vec<f64> # Each component's share, in mol %.",
+  "variant: GasCompositionVariant # A donut or a pie.",
+]
+variants = ["Donut # A donut.", "Pie # A pie."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  pie_chart().label(copy::GC_TITLE).slices(props.components).values(props.shares).unit(copy::GC_MOL).total(copy::GC_TOTAL)
+    .variant(Prop::bind(move || match props.variant.get() { GasCompositionVariant::Donut => PieChartVariant::Donut, GasCompositionVariant::Pie => PieChartVariant::Pie }))
+  description_list().title(copy::GC_QUALITY).terms(split(copy::GC_TERMS)).details(props.quality).variant(DescriptionListVariant::Rows)
+'''
+probe = 'scroll().h(px(1600.0)).child(gas_composition().quality(vec!["39.8 MJ/m³".into()]))'
+checks = ["shows text:39.8 MJ/m³"]
+demo = '''
+<GasComposition quality={sample.gas_quality} components={sample.gas_components} shares={[92.1, 4.3, 1.1, 0.6, 1.4, 0.5]} />
+<GasComposition quality={sample.gas_quality} components={sample.gas_components} shares={[88.7, 6.2, 2.0, 0.9, 1.6, 0.6]} variant="pie" />
+'''
+
+[[component]]
+number = "2408"
+name = "OdorantLevel"
+doc = "the odorant tank: its level on a ring of lamps, a lamp once it runs low, and the injection rate to set."
+props = [
+  "level: f32 # The tank level, 0 to 1.",
+  "rate: f64 # The injection rate, in mg/m³.",
+  "variant: OdorantLevelVariant # Signal or ink.",
+]
+variants = ["Signal # Signal.", "Ink # Ink."]
+events = ["Rate(f64) rate # The injection rate changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  led_ring().label(copy::OL_LEVEL).modes(split(copy::OL_MODES)).value(props.level).mode(1).readout(copy::OL_READOUT)
+    .variant(Prop::bind(move || match props.variant.get() { OdorantLevelVariant::Signal => LedRingVariant::Signal, OdorantLevelVariant::Ink => LedRingVariant::Ink }))
+  stack().variant(StackVariant::Column)
+    led_indicator().label(copy::OL_LOW).lit(Prop::bind(move || props.level.get() < 0.2)).on(copy::OL_REFILL).off(copy::OL_OK).variant(LedIndicatorVariant::Accent)
+    number_field().label(copy::OL_RATE).value(props.rate).range(NumberRange::new(0.0, 40.0, 0.5)).units(vec![SharedString::from(copy::OL_UNIT)]).variant(NumberFieldVariant::Unit)
+      .on_change(move |v: &f64| cx.emit(OdorantLevelEvent::Rate(*v)))
+'''
+probe = 'scroll().h(px(1600.0)).child(odorant_level().level(0.12).rate(16.0))'
+checks = ["shows label:/@OL_LOW @OL_REFILL/i"]
+demo = '''
+<OdorantLevel level={0.64} rate={16} />
+<OdorantLevel level={0.12} rate={18.5} variant="ink" />
+'''
+
+[[component]]
+number = "2409"
+name = "CathodicProtection"
+doc = "cathodic protection: on and off potentials at each test post along the line, and the posts that miss the protection criterion, to open."
+props = [
+  "posts: Vec<SharedString> # The test posts, upstream first.",
+  "energized: Vec<f64> # Each post's on potential, in mV.",
+  "instant: Vec<f64> # Each post's instant-off potential, in mV.",
+  "variant: CathodicProtectionVariant # Lines or areas.",
+]
+variants = ["Line # Lines.", "Area # Areas."]
+events = ["Open(u32) post # A failing post was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let failing = move || props.instant.with(|o| o.iter().enumerate().filter(|(_, v)| **v > -850.0).map(|(i, v)| (i, *v)).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  line_chart().label(copy::CX_TITLE).series(split(copy::CX_SERIES)).values(Prop::bind(move || vec![props.energized.get(), props.instant.get()])).ticks(props.posts).unit(copy::CX_MV)
+    .variant(Prop::bind(move || match props.variant.get() { CathodicProtectionVariant::Line => LineChartVariant::Line, CathodicProtectionVariant::Area => LineChartVariant::Area }))
+  data_table().label(copy::CX_FAILING).columns(split(copy::CX_COLUMNS)).empty(copy::CX_EMPTY).sort(copy::CX_SORT).variant(DataTableVariant::Outline).size(Size::Small)
+    .rows(Prop::bind(move || failing().into_iter().map(|(i, v)| vec![props.posts.with(|p| p.get(i).cloned().unwrap_or_default()), SharedString::from(format!("{v:.0}"))]).collect::<Vec<_>>()))
+    .on_select(move |i: &u32| if let Some((n, _)) = failing().get(*i as usize) { cx.emit(CathodicProtectionEvent::Open(*n as u32)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(cathodic_protection().posts(vec!["TP-12".into(), "TP-13".into()]).energized(vec![-1120.0, -980.0]).instant(vec![-910.0, -812.0]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:-812", "shows text:said:open 1"]
+demo = '''
+<CathodicProtection posts={sample.test_posts} energized={[-1180, -1120, -1060, -990, -1150, -1210]} instant={[-940, -905, -862, -818, -921, -968]} />
+<CathodicProtection posts={sample.test_posts} energized={[-1180, -1120, -1060, -990, -1150, -1210]} instant={[-940, -905, -862, -818, -921, -968]} variant="area" />
+'''
+
+[[component]]
+number = "2410"
+name = "RightOfWayPatrol"
+doc = "a right-of-way patrol: photos from the walk, the findings to tick, notes, and a key to file the report."
+props = [
+  "photos: Vec<SharedString> # The photos taken.",
+  "captions: Vec<SharedString> # Each photo's caption.",
+  "variant: RightOfWayPatrolVariant # A grid or a strip.",
+]
+variants = ["Grid # A grid.", "Strip # A strip."]
+events = ["File(Vec<String>, String) findings, notes # The report was filed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let found = signal(Vec::<SharedString>::new());
+let notes = signal(SharedString::default());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  image_gallery().label(copy::RW_PHOTOS).images(props.photos).captions(props.captions).labels(split(copy::RW_GALLERY))
+    .variant(Prop::bind(move || match props.variant.get() { RightOfWayPatrolVariant::Grid => ImageGalleryVariant::Grid, RightOfWayPatrolVariant::Strip => ImageGalleryVariant::Strip }))
+  checkbox_group().label(copy::RW_FINDINGS).items(split(copy::RW_ITEMS)).value(Prop::bind(move || found.get())).variant(CheckboxGroupVariant::List)
+    .on_change(move |v: &Vec<String>| found.set(v.iter().map(|s| SharedString::from(s.clone())).collect()))
+  text_area().label(copy::RW_NOTES).value(Prop::bind(move || notes.get())).placeholder(copy::RW_NOTES_HINT).max(800).on_change(move |v: &String| notes.set(SharedString::from(v.clone())))
+  button().label(copy::RW_FILE).variant(ButtonVariant::Primary)
+    .on_press(move || cx.emit(RightOfWayPatrolEvent::File(found.get_untracked().iter().map(|s| s.to_string()).collect(), notes.get_untracked().to_string())))
+'''
+probe = 'scroll().h(px(1600.0)).child(right_of_way_patrol().on_file(move |e: &RightOfWayPatrolEvent| { let RightOfWayPatrolEvent::File(f, _) = e; said.set(format!("file {}", f.len()).into()) }))'
+checks = ["press label:@RW_ITEMS#0", "press text:@^RW_FILE", "shows text:said:file 1"]
+demo = '''
+<RightOfWayPatrol photos={sample.patrol_photos} captions={sample.patrol_captions} />
+<RightOfWayPatrol photos={sample.patrol_photos} captions={sample.patrol_captions} variant="strip" />
+'''
+
+[[component]]
+number = "2411"
+name = "LngTerminal"
+doc = "an LNG terminal: each storage tank's level on a dial, the send-out rate, the ship at the berth and how far its unloading has come."
+props = [
+  "tanks: Vec<SharedString> # Each storage tank.",
+  "levels: Vec<f64> # Each tank's level, in percent.",
+  "sendout: SharedString # The send-out rate.",
+  "ship: SharedString # The ship at the berth.",
+  "unloaded: f64 # How much of its cargo is unloaded, in percent.",
+  "variant: LngTerminalVariant # Arcs or meters.",
+]
+variants = ["Arc # Arcs.", "Meter # Meters."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let dials = dynamic(move || stack().variant(StackVariant::Row).children(props.tanks.get().into_iter().enumerate().map(move |(i, t)|
+  gauge_chart().label(t).value(props.levels.with(|l| l.get(i).copied().unwrap_or(0.0))).max(100.0).unit(copy::LN_PERCENT).marks(split(copy::LN_MARKS)).size(Size::Small)
+    .variant(match props.variant.get() { LngTerminalVariant::Arc => GaugeChartVariant::Arc, LngTerminalVariant::Meter => GaugeChartVariant::Meter }).into_element()).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(copy::LN_TITLE).variant(HeadingVariant::Section)
+  dials
+  mono_readout().label(copy::LN_SENDOUT).value(props.sendout).unit(copy::LN_UNIT).places(6).variant(MonoReadoutVariant::Frame)
+  progress_bar().label(Prop::bind(move || SharedString::from(copy::LN_UNLOADING.replace("{ship}", &props.ship.get())))).value(props.unloaded).format(copy::LN_FORMAT).variant(ProgressBarVariant::Scan)
+'''
+probe = 'scroll().h(px(1600.0)).child(lng_terminal().tanks(vec!["T-1".into()]).levels(vec![64.0]).ship("Arctic Dawn").unloaded(40.0))'
+checks = ["shows label:/Arctic Dawn/i"]
+demo = '''
+<LngTerminal tanks={sample.lng_tanks} levels={[64, 81, 37]} sendout="1180" ship={sample.lng_ship} unloaded={40} />
+<LngTerminal tanks={sample.lng_tanks} levels={[22, 18, 30]} sendout="420" ship={sample.lng_ship} unloaded={92} variant="meter" />
+'''
+
+[[component]]
+number = "2412"
+name = "HseDashboard"
+doc = "health, safety and environment: the injury rates, days since a lost-time injury, incidents by type, and the open actions, each to open."
+props = [
+  "rates: Vec<SharedString> # The recordable rate, lost-time rate and near misses.",
+  "days: u32 # Days since the last lost-time injury.",
+  "kinds: Vec<SharedString> # The incident types.",
+  "incidents: Vec<f64> # Incidents of each type this year.",
+  "actions: Vec<SharedString> # The open actions.",
+  "variant: HseDashboardVariant # Cells or ink.",
+]
+variants = ["Cells # Cells.", "Ink # Ink."]
+events = ["Open(u32) action # An action was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    counter().label(copy::HS_DAYS).value(props.days).places(4)
+      .variant(Prop::bind(move || match props.variant.get() { HseDashboardVariant::Cells => CounterVariant::Cells, HseDashboardVariant::Ink => CounterVariant::Ink }))
+    kpi_strip().label(copy::HS_RATES).items(split(copy::HS_ITEMS)).values(props.rates).variant(KpiStripVariant::Strip)
+  bar_chart().label(copy::HS_INCIDENTS).series(split(copy::HS_SERIES)).values(Prop::bind(move || vec![props.incidents.get()])).categories(props.kinds).unit(copy::HS_UNIT).variant(BarChartVariant::Grouped)
+  list().label(copy::HS_ACTIONS).items(props.actions).empty(copy::HS_NONE).variant(ListVariant::Index).size(Size::Small)
+    .on_select(move |i: &u32| cx.emit(HseDashboardEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(hse_dashboard().days(214).actions(vec!["Replace guard on P-104".into()]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:/^Replace guard on P-104$/i", "shows text:said:open 0"]
+demo = '''
+<HseDashboard rates={sample.hse_rates} days={214} kinds={sample.incident_kinds} incidents={[3, 7, 12, 2, 1]} actions={sample.hse_actions} />
+<HseDashboard rates={sample.hse_rates} days={9} kinds={sample.incident_kinds} incidents={[5, 9, 14, 4, 2]} actions={sample.hse_actions} variant="ink" />
+'''

@@ -37007,10 +37007,14 @@
   "name": "GridSingleLine",
   "zh": "电网单线图",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/grid_single_line.rs",
+  "dependencies": [
+   "0098",
+   "0148",
+   "0266"
+  ],
+  "demo": "gallery/demos/GridSingleLine.tsx",
+  "test": "crates/ely-ui/tests/ui/grid_single_line.rs",
   "aliasOf": null
  },
  {
@@ -37018,10 +37022,14 @@
   "name": "SubstationView",
   "zh": "变电站视图",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/substation_view.rs",
+  "dependencies": [
+   "0108",
+   "0144",
+   "0157"
+  ],
+  "demo": "gallery/demos/SubstationView.tsx",
+  "test": "crates/ely-ui/tests/ui/substation_view.rs",
   "aliasOf": null
  },
  {
@@ -37029,10 +37037,16 @@
   "name": "BreakerStatus",
   "zh": "开关状态",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/breaker_status.rs",
+  "dependencies": [
+   "0009",
+   "0071",
+   "0085",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/BreakerStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/breaker_status.rs",
   "aliasOf": null
  },
  {
@@ -37040,10 +37054,14 @@
   "name": "LoadForecast",
   "zh": "负荷预测",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/load_forecast.rs",
+  "dependencies": [
+   "0072",
+   "0098",
+   "0211"
+  ],
+  "demo": "gallery/demos/LoadForecast.tsx",
+  "test": "crates/ely-ui/tests/ui/load_forecast.rs",
   "aliasOf": null
  },
  {
@@ -37051,10 +37069,15 @@
   "name": "FrequencyGauge",
   "zh": "频率表",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/frequency_gauge.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0317",
+   "0324"
+  ],
+  "demo": "gallery/demos/FrequencyGauge.tsx",
+  "test": "crates/ely-ui/tests/ui/frequency_gauge.rs",
   "aliasOf": null
  },
  {
@@ -37062,10 +37085,14 @@
   "name": "VoltageProfile",
   "zh": "电压分布",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/voltage_profile.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0213"
+  ],
+  "demo": "gallery/demos/VoltageProfile.tsx",
+  "test": "crates/ely-ui/tests/ui/voltage_profile.rs",
   "aliasOf": null
  },
  {
@@ -37073,10 +37100,15 @@
   "name": "LineFlowMap",
   "zh": "潮流图",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/line_flow_map.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0141",
+   "0226"
+  ],
+  "demo": "gallery/demos/LineFlowMap.tsx",
+  "test": "crates/ely-ui/tests/ui/line_flow_map.rs",
   "aliasOf": null
  },
  {
@@ -37084,10 +37116,15 @@
   "name": "OutageMap",
   "zh": "停电地图",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/outage_map.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0157",
+   "0219"
+  ],
+  "demo": "gallery/demos/OutageMap.tsx",
+  "test": "crates/ely-ui/tests/ui/outage_map.rs",
   "aliasOf": null
  },
  {
@@ -37095,10 +37132,16 @@
   "name": "OutageTicket",
   "zh": "停电工单",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/outage_ticket.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0098",
+   "0118",
+   "0148"
+  ],
+  "demo": "gallery/demos/OutageTicket.tsx",
+  "test": "crates/ely-ui/tests/ui/outage_ticket.rs",
   "aliasOf": null
  },
  {
@@ -37106,10 +37149,15 @@
   "name": "SwitchingOrder",
   "zh": "倒闸操作票",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/switching_order.rs",
+  "dependencies": [
+   "0009",
+   "0060",
+   "0098",
+   "0172"
+  ],
+  "demo": "gallery/demos/SwitchingOrder.tsx",
+  "test": "crates/ely-ui/tests/ui/switching_order.rs",
   "aliasOf": null
  },
  {
@@ -37117,10 +37165,16 @@
   "name": "DispatchInstruction",
   "zh": "调度指令",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/dispatch_instruction.rs",
+  "dependencies": [
+   "0001",
+   "0072",
+   "0098",
+   "0109",
+   "0210"
+  ],
+  "demo": "gallery/demos/DispatchInstruction.tsx",
+  "test": "crates/ely-ui/tests/ui/dispatch_instruction.rs",
   "aliasOf": null
  },
  {
@@ -37128,10 +37182,15 @@
   "name": "ReserveMargin",
   "zh": "备用容量",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/reserve_margin.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0221",
+   "0228"
+  ],
+  "demo": "gallery/demos/ReserveMargin.tsx",
+  "test": "crates/ely-ui/tests/ui/reserve_margin.rs",
   "aliasOf": null
  },
  {
@@ -37139,10 +37198,14 @@
   "name": "ContingencyList",
   "zh": "N-1 故障列表",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/contingency_list.rs",
+  "dependencies": [
+   "0033",
+   "0108",
+   "0141"
+  ],
+  "demo": "gallery/demos/ContingencyList.tsx",
+  "test": "crates/ely-ui/tests/ui/contingency_list.rs",
   "aliasOf": null
  },
  {
@@ -37150,10 +37213,15 @@
   "name": "RelayEvents",
   "zh": "保护动作事件",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/relay_events.rs",
+  "dependencies": [
+   "0060",
+   "0073",
+   "0098",
+   "0161"
+  ],
+  "demo": "gallery/demos/RelayEvents.tsx",
+  "test": "crates/ely-ui/tests/ui/relay_events.rs",
   "aliasOf": null
  },
  {
@@ -37161,10 +37229,14 @@
   "name": "PmuWaveform",
   "zh": "PMU 波形",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/pmu_waveform.rs",
+  "dependencies": [
+   "0098",
+   "0319",
+   "0344"
+  ],
+  "demo": "gallery/demos/PmuWaveform.tsx",
+  "test": "crates/ely-ui/tests/ui/pmu_waveform.rs",
   "aliasOf": null
  },
  {
@@ -37172,10 +37244,15 @@
   "name": "DemandResponseEvent",
   "zh": "需求响应事件",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/demand_response_event.rs",
+  "dependencies": [
+   "0043",
+   "0077",
+   "0109",
+   "0213"
+  ],
+  "demo": "gallery/demos/DemandResponseEvent.tsx",
+  "test": "crates/ely-ui/tests/ui/demand_response_event.rs",
   "aliasOf": null
  },
  {
@@ -37183,10 +37260,14 @@
   "name": "CrewLocations",
   "zh": "抢修队位置",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/crew_locations.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0276"
+  ],
+  "demo": "gallery/demos/CrewLocations.tsx",
+  "test": "crates/ely-ui/tests/ui/crew_locations.rs",
   "aliasOf": null
  },
  {
@@ -37194,10 +37275,15 @@
   "name": "SystemLambda",
   "zh": "边际电价",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/system_lambda.rs",
+  "dependencies": [
+   "0059",
+   "0098",
+   "0213",
+   "0317"
+  ],
+  "demo": "gallery/demos/SystemLambda.tsx",
+  "test": "crates/ely-ui/tests/ui/system_lambda.rs",
   "aliasOf": null
  },
  {
@@ -37205,10 +37291,15 @@
   "name": "GridAlarmPanel",
   "zh": "电网告警面板",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/grid_alarm_panel.rs",
+  "dependencies": [
+   "0004",
+   "0060",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/GridAlarmPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/grid_alarm_panel.rs",
   "aliasOf": null
  },
  {
@@ -37216,10 +37307,14 @@
   "name": "SolarFarmLayout",
   "zh": "光伏阵列布局",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/solar_farm_layout.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0154"
+  ],
+  "demo": "gallery/demos/SolarFarmLayout.tsx",
+  "test": "crates/ely-ui/tests/ui/solar_farm_layout.rs",
   "aliasOf": null
  },
  {
@@ -37227,10 +37322,17 @@
   "name": "InverterStatus",
   "zh": "逆变器状态",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/inverter_status.rs",
+  "dependencies": [
+   "0048",
+   "0070",
+   "0075",
+   "0098",
+   "0108",
+   "0148"
+  ],
+  "demo": "gallery/demos/InverterStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/inverter_status.rs",
   "aliasOf": null
  },
  {
@@ -37238,10 +37340,14 @@
   "name": "StringCurrent",
   "zh": "组串电流",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/string_current.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0213"
+  ],
+  "demo": "gallery/demos/StringCurrent.tsx",
+  "test": "crates/ely-ui/tests/ui/string_current.rs",
   "aliasOf": null
  },
  {
@@ -37249,10 +37355,14 @@
   "name": "IrradianceChart",
   "zh": "辐照度图",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/irradiance_chart.rs",
+  "dependencies": [
+   "0098",
+   "0211",
+   "0228"
+  ],
+  "demo": "gallery/demos/IrradianceChart.tsx",
+  "test": "crates/ely-ui/tests/ui/irradiance_chart.rs",
   "aliasOf": null
  },
  {
@@ -37260,10 +37370,15 @@
   "name": "PerformanceRatio",
   "zh": "PR 值",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/performance_ratio.rs",
+  "dependencies": [
+   "0078",
+   "0098",
+   "0148",
+   "0213"
+  ],
+  "demo": "gallery/demos/PerformanceRatio.tsx",
+  "test": "crates/ely-ui/tests/ui/performance_ratio.rs",
   "aliasOf": null
  },
  {
@@ -37271,10 +37386,15 @@
   "name": "SoilingLoss",
   "zh": "积灰损失",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/soiling_loss.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0156",
+   "0211"
+  ],
+  "demo": "gallery/demos/SoilingLoss.tsx",
+  "test": "crates/ely-ui/tests/ui/soiling_loss.rs",
   "aliasOf": null
  },
  {
@@ -37282,10 +37402,15 @@
   "name": "WindFarmMap",
   "zh": "风电场地图",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/wind_farm_map.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0217",
+   "0229"
+  ],
+  "demo": "gallery/demos/WindFarmMap.tsx",
+  "test": "crates/ely-ui/tests/ui/wind_farm_map.rs",
   "aliasOf": null
  },
  {
@@ -37293,10 +37418,14 @@
   "name": "TurbineCard",
   "zh": "风机卡",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/turbine_card.rs",
+  "dependencies": [
+   "0109",
+   "0148",
+   "0323"
+  ],
+  "demo": "gallery/demos/TurbineCard.tsx",
+  "test": "crates/ely-ui/tests/ui/turbine_card.rs",
   "aliasOf": null
  },
  {
@@ -37304,10 +37433,14 @@
   "name": "WindRose",
   "zh": "风玫瑰图",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/wind_rose.rs",
+  "dependencies": [
+   "0072",
+   "0098",
+   "0220"
+  ],
+  "demo": "gallery/demos/WindRose.tsx",
+  "test": "crates/ely-ui/tests/ui/wind_rose.rs",
   "aliasOf": null
  },
  {
@@ -37315,10 +37448,14 @@
   "name": "PowerCurve",
   "zh": "功率曲线",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/power_curve.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0217"
+  ],
+  "demo": "gallery/demos/PowerCurve.tsx",
+  "test": "crates/ely-ui/tests/ui/power_curve.rs",
   "aliasOf": null
  },
  {
@@ -37326,10 +37463,14 @@
   "name": "CurtailmentLog",
   "zh": "弃电记录",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/curtailment_log.rs",
+  "dependencies": [
+   "0070",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/CurtailmentLog.tsx",
+  "test": "crates/ely-ui/tests/ui/curtailment_log.rs",
   "aliasOf": null
  },
  {
@@ -37337,10 +37478,14 @@
   "name": "GenerationForecast",
   "zh": "发电预测",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/generation_forecast.rs",
+  "dependencies": [
+   "0033",
+   "0108",
+   "0211"
+  ],
+  "demo": "gallery/demos/GenerationForecast.tsx",
+  "test": "crates/ely-ui/tests/ui/generation_forecast.rs",
   "aliasOf": null
  },
  {
@@ -37348,10 +37493,14 @@
   "name": "AvailabilityChart",
   "zh": "可用率图",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/availability_chart.rs",
+  "dependencies": [
+   "0098",
+   "0213",
+   "0322"
+  ],
+  "demo": "gallery/demos/AvailabilityChart.tsx",
+  "test": "crates/ely-ui/tests/ui/availability_chart.rs",
   "aliasOf": null
  },
  {
@@ -37359,10 +37508,15 @@
   "name": "DegradationTrend",
   "zh": "衰减趋势",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/degradation_trend.rs",
+  "dependencies": [
+   "0070",
+   "0098",
+   "0196",
+   "0211"
+  ],
+  "demo": "gallery/demos/DegradationTrend.tsx",
+  "test": "crates/ely-ui/tests/ui/degradation_trend.rs",
   "aliasOf": null
  },
  {
@@ -37370,10 +37524,14 @@
   "name": "IcingAlert",
   "zh": "结冰告警",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/icing_alert.rs",
+  "dependencies": [
+   "0081",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/IcingAlert.tsx",
+  "test": "crates/ely-ui/tests/ui/icing_alert.rs",
   "aliasOf": null
  },
  {
@@ -37381,10 +37539,15 @@
   "name": "YawPitchStatus",
   "zh": "偏航变桨",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/yaw_pitch_status.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0301",
+   "0324"
+  ],
+  "demo": "gallery/demos/YawPitchStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/yaw_pitch_status.rs",
   "aliasOf": null
  },
  {
@@ -37392,10 +37555,16 @@
   "name": "HydroReservoir",
   "zh": "水库水位",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/hydro_reservoir.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0157",
+   "0211",
+   "0322"
+  ],
+  "demo": "gallery/demos/HydroReservoir.tsx",
+  "test": "crates/ely-ui/tests/ui/hydro_reservoir.rs",
   "aliasOf": null
  },
  {
@@ -37403,10 +37572,15 @@
   "name": "SiteWeather",
   "zh": "场站气象",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/site_weather.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0148",
+   "0221"
+  ],
+  "demo": "gallery/demos/SiteWeather.tsx",
+  "test": "crates/ely-ui/tests/ui/site_weather.rs",
   "aliasOf": null
  },
  {
@@ -37414,10 +37588,15 @@
   "name": "ScadaSummary",
   "zh": "SCADA 汇总",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/scada_summary.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0157",
+   "0176"
+  ],
+  "demo": "gallery/demos/ScadaSummary.tsx",
+  "test": "crates/ely-ui/tests/ui/scada_summary.rs",
   "aliasOf": null
  },
  {
@@ -37425,10 +37604,15 @@
   "name": "BmsOverview",
   "zh": "BMS 总览",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/bms_overview.rs",
+  "dependencies": [
+   "0108",
+   "0146",
+   "0157",
+   "0327"
+  ],
+  "demo": "gallery/demos/BmsOverview.tsx",
+  "test": "crates/ely-ui/tests/ui/bms_overview.rs",
   "aliasOf": null
  },
  {
@@ -37436,10 +37620,14 @@
   "name": "CellVoltageMap",
   "zh": "电芯电压图",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/cell_voltage_map.rs",
+  "dependencies": [
+   "0098",
+   "0148",
+   "0219"
+  ],
+  "demo": "gallery/demos/CellVoltageMap.tsx",
+  "test": "crates/ely-ui/tests/ui/cell_voltage_map.rs",
   "aliasOf": null
  },
  {
@@ -37447,10 +37635,14 @@
   "name": "CellTemperatureMap",
   "zh": "电芯温度图",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/cell_temperature_map.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0145"
+  ],
+  "demo": "gallery/demos/CellTemperatureMap.tsx",
+  "test": "crates/ely-ui/tests/ui/cell_temperature_map.rs",
   "aliasOf": null
  },
  {
@@ -37458,10 +37650,14 @@
   "name": "SocSohGauge",
   "zh": "SOC/SOH 仪表",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/soc_soh_gauge.rs",
+  "dependencies": [
+   "0098",
+   "0228",
+   "0322"
+  ],
+  "demo": "gallery/demos/SocSohGauge.tsx",
+  "test": "crates/ely-ui/tests/ui/soc_soh_gauge.rs",
   "aliasOf": null
  },
  {
@@ -37469,10 +37665,16 @@
   "name": "RackStatus",
   "zh": "电池簇状态",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/rack_status.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0075",
+   "0077",
+   "0098"
+  ],
+  "demo": "gallery/demos/RackStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/rack_status.rs",
   "aliasOf": null
  },
  {
@@ -37480,10 +37682,17 @@
   "name": "PcsControl",
   "zh": "PCS 控制",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/pcs_control.rs",
+  "dependencies": [
+   "0001",
+   "0048",
+   "0049",
+   "0051",
+   "0098",
+   "0360"
+  ],
+  "demo": "gallery/demos/PcsControl.tsx",
+  "test": "crates/ely-ui/tests/ui/pcs_control.rs",
   "aliasOf": null
  },
  {
@@ -37491,10 +37700,14 @@
   "name": "ChargeDischargePlan",
   "zh": "充放电计划",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/charge_discharge_plan.rs",
+  "dependencies": [
+   "0098",
+   "0143",
+   "0213"
+  ],
+  "demo": "gallery/demos/ChargeDischargePlan.tsx",
+  "test": "crates/ely-ui/tests/ui/charge_discharge_plan.rs",
   "aliasOf": null
  },
  {
@@ -37502,10 +37715,15 @@
   "name": "CycleCounter",
   "zh": "循环次数",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/cycle_counter.rs",
+  "dependencies": [
+   "0077",
+   "0086",
+   "0098",
+   "0221"
+  ],
+  "demo": "gallery/demos/CycleCounter.tsx",
+  "test": "crates/ely-ui/tests/ui/cycle_counter.rs",
   "aliasOf": null
  },
  {
@@ -37513,10 +37731,16 @@
   "name": "ThermalRunawayAlert",
   "zh": "热失控告警",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/thermal_runaway_alert.rs",
+  "dependencies": [
+   "0009",
+   "0085",
+   "0098",
+   "0148",
+   "0192"
+  ],
+  "demo": "gallery/demos/ThermalRunawayAlert.tsx",
+  "test": "crates/ely-ui/tests/ui/thermal_runaway_alert.rs",
   "aliasOf": null
  },
  {
@@ -37524,10 +37748,15 @@
   "name": "HvacContainer",
   "zh": "集装箱温控",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/hvac_container.rs",
+  "dependencies": [
+   "0043",
+   "0049",
+   "0098",
+   "0157"
+  ],
+  "demo": "gallery/demos/HvacContainer.tsx",
+  "test": "crates/ely-ui/tests/ui/hvac_container.rs",
   "aliasOf": null
  },
  {
@@ -37535,10 +37764,15 @@
   "name": "ArbitrageSchedule",
   "zh": "套利策略",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/arbitrage_schedule.rs",
+  "dependencies": [
+   "0070",
+   "0098",
+   "0211",
+   "0213"
+  ],
+  "demo": "gallery/demos/ArbitrageSchedule.tsx",
+  "test": "crates/ely-ui/tests/ui/arbitrage_schedule.rs",
   "aliasOf": null
  },
  {
@@ -37546,10 +37780,14 @@
   "name": "AncillaryServices",
   "zh": "辅助服务",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/ancillary_services.rs",
+  "dependencies": [
+   "0042",
+   "0098",
+   "0156"
+  ],
+  "demo": "gallery/demos/AncillaryServices.tsx",
+  "test": "crates/ely-ui/tests/ui/ancillary_services.rs",
   "aliasOf": null
  },
  {
@@ -37557,10 +37795,15 @@
   "name": "DispatchSignal",
   "zh": "调度信号",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/dispatch_signal.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0317",
+   "0344"
+  ],
+  "demo": "gallery/demos/DispatchSignal.tsx",
+  "test": "crates/ely-ui/tests/ui/dispatch_signal.rs",
   "aliasOf": null
  },
  {
@@ -37568,10 +37811,15 @@
   "name": "EnergyThroughput",
   "zh": "能量吞吐",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/energy_throughput.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0157",
+   "0226"
+  ],
+  "demo": "gallery/demos/EnergyThroughput.tsx",
+  "test": "crates/ely-ui/tests/ui/energy_throughput.rs",
   "aliasOf": null
  },
  {
@@ -37579,10 +37827,14 @@
   "name": "RoundTripEfficiency",
   "zh": "往返效率",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/round_trip_efficiency.rs",
+  "dependencies": [
+   "0070",
+   "0098",
+   "0223"
+  ],
+  "demo": "gallery/demos/RoundTripEfficiency.tsx",
+  "test": "crates/ely-ui/tests/ui/round_trip_efficiency.rs",
   "aliasOf": null
  },
  {
@@ -37590,10 +37842,14 @@
   "name": "WarrantyTracker",
   "zh": "质保追踪",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/warranty_tracker.rs",
+  "dependencies": [
+   "0077",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/WarrantyTracker.tsx",
+  "test": "crates/ely-ui/tests/ui/warranty_tracker.rs",
   "aliasOf": null
  },
  {
@@ -37601,10 +37857,16 @@
   "name": "FireSuppression",
   "zh": "消防抑制",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/fire_suppression.rs",
+  "dependencies": [
+   "0009",
+   "0047",
+   "0060",
+   "0085",
+   "0098"
+  ],
+  "demo": "gallery/demos/FireSuppression.tsx",
+  "test": "crates/ely-ui/tests/ui/fire_suppression.rs",
   "aliasOf": null
  },
  {
@@ -37612,10 +37874,15 @@
   "name": "IsolationStatus",
   "zh": "绝缘状态",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/isolation_status.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0151",
+   "0324"
+  ],
+  "demo": "gallery/demos/IsolationStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/isolation_status.rs",
   "aliasOf": null
  },
  {
@@ -37623,10 +37890,16 @@
   "name": "BalancingStatus",
   "zh": "均衡状态",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/balancing_status.rs",
+  "dependencies": [
+   "0043",
+   "0072",
+   "0085",
+   "0098",
+   "0213"
+  ],
+  "demo": "gallery/demos/BalancingStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/balancing_status.rs",
   "aliasOf": null
  },
  {
@@ -37634,10 +37907,14 @@
   "name": "PowerPriceChart",
   "zh": "电价曲线",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/power_price_chart.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0224"
+  ],
+  "demo": "gallery/demos/PowerPriceChart.tsx",
+  "test": "crates/ely-ui/tests/ui/power_price_chart.rs",
   "aliasOf": null
  },
  {
@@ -37645,10 +37922,15 @@
   "name": "DayAheadBids",
   "zh": "日前报价",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/day_ahead_bids.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0143",
+   "0210"
+  ],
+  "demo": "gallery/demos/DayAheadBids.tsx",
+  "test": "crates/ely-ui/tests/ui/day_ahead_bids.rs",
   "aliasOf": null
  },
  {
@@ -37656,10 +37938,17 @@
   "name": "IntradayTrading",
   "zh": "日内交易",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/intraday_trading.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0049",
+   "0060",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/IntradayTrading.tsx",
+  "test": "crates/ely-ui/tests/ui/intraday_trading.rs",
   "aliasOf": null
  },
  {
@@ -37667,10 +37956,15 @@
   "name": "BidCurveEditor",
   "zh": "报价曲线编辑",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/bid_curve_editor.rs",
+  "dependencies": [
+   "0001",
+   "0060",
+   "0098",
+   "0261"
+  ],
+  "demo": "gallery/demos/BidCurveEditor.tsx",
+  "test": "crates/ely-ui/tests/ui/bid_curve_editor.rs",
   "aliasOf": null
  },
  {
@@ -37678,10 +37972,14 @@
   "name": "PositionLedger",
   "zh": "头寸台账",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/position_ledger.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0148"
+  ],
+  "demo": "gallery/demos/PositionLedger.tsx",
+  "test": "crates/ely-ui/tests/ui/position_ledger.rs",
   "aliasOf": null
  },
  {
@@ -37689,10 +37987,16 @@
   "name": "SettlementStatement",
   "zh": "结算单",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/settlement_statement.rs",
+  "dependencies": [
+   "0001",
+   "0070",
+   "0108",
+   "0141",
+   "0148"
+  ],
+  "demo": "gallery/demos/SettlementStatement.tsx",
+  "test": "crates/ely-ui/tests/ui/settlement_statement.rs",
   "aliasOf": null
  },
  {
@@ -37700,10 +38004,14 @@
   "name": "NodalPriceMap",
   "zh": "节点电价图",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/nodal_price_map.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0217"
+  ],
+  "demo": "gallery/demos/NodalPriceMap.tsx",
+  "test": "crates/ely-ui/tests/ui/nodal_price_map.rs",
   "aliasOf": null
  },
  {
@@ -37711,10 +38019,14 @@
   "name": "PpaContracts",
   "zh": "购电协议",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/ppa_contracts.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0176"
+  ],
+  "demo": "gallery/demos/PpaContracts.tsx",
+  "test": "crates/ely-ui/tests/ui/ppa_contracts.rs",
   "aliasOf": null
  },
  {
@@ -37722,10 +38034,15 @@
   "name": "RecCertificates",
   "zh": "绿证",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/rec_certificates.rs",
+  "dependencies": [
+   "0001",
+   "0042",
+   "0070",
+   "0098"
+  ],
+  "demo": "gallery/demos/RecCertificates.tsx",
+  "test": "crates/ely-ui/tests/ui/rec_certificates.rs",
   "aliasOf": null
  },
  {
@@ -37733,10 +38050,15 @@
   "name": "CarbonCredits",
   "zh": "碳配额",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/carbon_credits.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0156",
+   "0213"
+  ],
+  "demo": "gallery/demos/CarbonCredits.tsx",
+  "test": "crates/ely-ui/tests/ui/carbon_credits.rs",
   "aliasOf": null
  },
  {
@@ -37744,10 +38066,14 @@
   "name": "HedgeBook",
   "zh": "套保簿",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/hedge_book.rs",
+  "dependencies": [
+   "0078",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/HedgeBook.tsx",
+  "test": "crates/ely-ui/tests/ui/hedge_book.rs",
   "aliasOf": null
  },
  {
@@ -37755,10 +38081,15 @@
   "name": "ImbalanceCost",
   "zh": "偏差考核",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/imbalance_cost.rs",
+  "dependencies": [
+   "0098",
+   "0148",
+   "0156",
+   "0213"
+  ],
+  "demo": "gallery/demos/ImbalanceCost.tsx",
+  "test": "crates/ely-ui/tests/ui/imbalance_cost.rs",
   "aliasOf": null
  },
  {
@@ -37766,10 +38097,14 @@
   "name": "ForecastErrorChart",
   "zh": "预测误差图",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/forecast_error_chart.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0211"
+  ],
+  "demo": "gallery/demos/ForecastErrorChart.tsx",
+  "test": "crates/ely-ui/tests/ui/forecast_error_chart.rs",
   "aliasOf": null
  },
  {
@@ -37777,10 +38112,14 @@
   "name": "MarketCalendar",
   "zh": "市场日历",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/market_calendar.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0206"
+  ],
+  "demo": "gallery/demos/MarketCalendar.tsx",
+  "test": "crates/ely-ui/tests/ui/market_calendar.rs",
   "aliasOf": null
  },
  {
@@ -37788,10 +38127,16 @@
   "name": "TradeTicketEnergy",
   "zh": "能源交易单",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/trade_ticket_energy.rs",
+  "dependencies": [
+   "0027",
+   "0031",
+   "0049",
+   "0121",
+   "0200"
+  ],
+  "demo": "gallery/demos/TradeTicketEnergy.tsx",
+  "test": "crates/ely-ui/tests/ui/trade_ticket_energy.rs",
   "aliasOf": null
  },
  {
@@ -37799,10 +38144,14 @@
   "name": "CounterpartyList",
   "zh": "交易对手列表",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/counterparty_list.rs",
+  "dependencies": [
+   "0016",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/CounterpartyList.tsx",
+  "test": "crates/ely-ui/tests/ui/counterparty_list.rs",
   "aliasOf": null
  },
  {
@@ -37810,10 +38159,14 @@
   "name": "RiskLimitsEnergy",
   "zh": "能源风险限额",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/risk_limits_energy.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0228"
+  ],
+  "demo": "gallery/demos/RiskLimitsEnergy.tsx",
+  "test": "crates/ely-ui/tests/ui/risk_limits_energy.rs",
   "aliasOf": null
  },
  {
@@ -37821,10 +38174,15 @@
   "name": "PnlByPortfolio",
   "zh": "分组合损益",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/pnl_by_portfolio.rs",
+  "dependencies": [
+   "0070",
+   "0098",
+   "0141",
+   "0213"
+  ],
+  "demo": "gallery/demos/PnlByPortfolio.tsx",
+  "test": "crates/ely-ui/tests/ui/pnl_by_portfolio.rs",
   "aliasOf": null
  },
  {
@@ -37832,10 +38190,17 @@
   "name": "CapacityAuction",
   "zh": "容量拍卖",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/capacity_auction.rs",
+  "dependencies": [
+   "0001",
+   "0049",
+   "0098",
+   "0118",
+   "0210",
+   "0317"
+  ],
+  "demo": "gallery/demos/CapacityAuction.tsx",
+  "test": "crates/ely-ui/tests/ui/capacity_auction.rs",
   "aliasOf": null
  },
  {
@@ -37843,10 +38208,16 @@
   "name": "SmartMeterCard",
   "zh": "智能电表卡",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/smart_meter_card.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0109",
+   "0317",
+   "0328"
+  ],
+  "demo": "gallery/demos/SmartMeterCard.tsx",
+  "test": "crates/ely-ui/tests/ui/smart_meter_card.rs",
   "aliasOf": null
  },
  {
@@ -37854,10 +38225,14 @@
   "name": "UsageByHour",
   "zh": "分时用电",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/usage_by_hour.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0213"
+  ],
+  "demo": "gallery/demos/UsageByHour.tsx",
+  "test": "crates/ely-ui/tests/ui/usage_by_hour.rs",
   "aliasOf": null
  },
  {
@@ -37865,10 +38240,15 @@
   "name": "BillPrediction",
   "zh": "账单预测",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/bill_prediction.rs",
+  "dependencies": [
+   "0077",
+   "0098",
+   "0156",
+   "0211"
+  ],
+  "demo": "gallery/demos/BillPrediction.tsx",
+  "test": "crates/ely-ui/tests/ui/bill_prediction.rs",
   "aliasOf": null
  },
  {
@@ -37876,10 +38256,14 @@
   "name": "RatePlanCompare",
   "zh": "电价套餐对比",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/rate_plan_compare.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0158"
+  ],
+  "demo": "gallery/demos/RatePlanCompare.tsx",
+  "test": "crates/ely-ui/tests/ui/rate_plan_compare.rs",
   "aliasOf": null
  },
  {
@@ -37887,10 +38271,15 @@
   "name": "SolarSavings",
   "zh": "光伏收益",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/solar_savings.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0213",
+   "0215"
+  ],
+  "demo": "gallery/demos/SolarSavings.tsx",
+  "test": "crates/ely-ui/tests/ui/solar_savings.rs",
   "aliasOf": null
  },
  {
@@ -37898,10 +38287,15 @@
   "name": "NetMetering",
   "zh": "净计量",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/net_metering.rs",
+  "dependencies": [
+   "0070",
+   "0098",
+   "0148",
+   "0211"
+  ],
+  "demo": "gallery/demos/NetMetering.tsx",
+  "test": "crates/ely-ui/tests/ui/net_metering.rs",
   "aliasOf": null
  },
  {
@@ -37909,10 +38303,15 @@
   "name": "HomeBatteryMode",
   "zh": "家储模式",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/home_battery_mode.rs",
+  "dependencies": [
+   "0031",
+   "0051",
+   "0098",
+   "0327"
+  ],
+  "demo": "gallery/demos/HomeBatteryMode.tsx",
+  "test": "crates/ely-ui/tests/ui/home_battery_mode.rs",
   "aliasOf": null
  },
  {
@@ -37920,10 +38319,16 @@
   "name": "EvChargingSchedule",
   "zh": "电车充电计划",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/ev_charging_schedule.rs",
+  "dependencies": [
+   "0043",
+   "0051",
+   "0098",
+   "0202",
+   "0213"
+  ],
+  "demo": "gallery/demos/EvChargingSchedule.tsx",
+  "test": "crates/ely-ui/tests/ui/ev_charging_schedule.rs",
   "aliasOf": null
  },
  {
@@ -37931,10 +38336,15 @@
   "name": "HeatPumpControl",
   "zh": "热泵控制",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/heat_pump_control.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0157",
+   "0301"
+  ],
+  "demo": "gallery/demos/HeatPumpControl.tsx",
+  "test": "crates/ely-ui/tests/ui/heat_pump_control.rs",
   "aliasOf": null
  },
  {
@@ -37942,10 +38352,14 @@
   "name": "DemandChargeAlert",
   "zh": "需量电费提醒",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/demand_charge_alert.rs",
+  "dependencies": [
+   "0098",
+   "0190",
+   "0228"
+  ],
+  "demo": "gallery/demos/DemandChargeAlert.tsx",
+  "test": "crates/ely-ui/tests/ui/demand_charge_alert.rs",
   "aliasOf": null
  },
  {
@@ -37953,10 +38367,15 @@
   "name": "EnergyAudit",
   "zh": "能耗诊断",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/energy_audit.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0146",
+   "0220"
+  ],
+  "demo": "gallery/demos/EnergyAudit.tsx",
+  "test": "crates/ely-ui/tests/ui/energy_audit.rs",
   "aliasOf": null
  },
  {
@@ -37964,10 +38383,14 @@
   "name": "RebatesFinder",
   "zh": "补贴查询",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/rebates_finder.rs",
+  "dependencies": [
+   "0034",
+   "0098",
+   "0154"
+  ],
+  "demo": "gallery/demos/RebatesFinder.tsx",
+  "test": "crates/ely-ui/tests/ui/rebates_finder.rs",
   "aliasOf": null
  },
  {
@@ -37975,10 +38398,16 @@
   "name": "OutageReport",
   "zh": "停电报修",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/outage_report.rs",
+  "dependencies": [
+   "0013",
+   "0014",
+   "0031",
+   "0041",
+   "0121"
+  ],
+  "demo": "gallery/demos/OutageReport.tsx",
+  "test": "crates/ely-ui/tests/ui/outage_report.rs",
   "aliasOf": null
  },
  {
@@ -37986,10 +38415,15 @@
   "name": "ServiceRequest",
   "zh": "业务办理",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/service_request.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0151",
+   "0176"
+  ],
+  "demo": "gallery/demos/ServiceRequest.tsx",
+  "test": "crates/ely-ui/tests/ui/service_request.rs",
   "aliasOf": null
  },
  {
@@ -37997,10 +38431,15 @@
   "name": "PaymentHistoryEnergy",
   "zh": "缴费记录",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/payment_history_energy.rs",
+  "dependencies": [
+   "0001",
+   "0070",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/PaymentHistoryEnergy.tsx",
+  "test": "crates/ely-ui/tests/ui/payment_history_energy.rs",
   "aliasOf": null
  },
  {
@@ -38008,10 +38447,14 @@
   "name": "CommunitySolar",
   "zh": "社区光伏",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/community_solar.rs",
+  "dependencies": [
+   "0078",
+   "0109",
+   "0148"
+  ],
+  "demo": "gallery/demos/CommunitySolar.tsx",
+  "test": "crates/ely-ui/tests/ui/community_solar.rs",
   "aliasOf": null
  },
  {
@@ -38019,10 +38462,16 @@
   "name": "VppEnrollment",
   "zh": "虚拟电厂加入",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/vpp_enrollment.rs",
+  "dependencies": [
+   "0001",
+   "0041",
+   "0042",
+   "0098",
+   "0118"
+  ],
+  "demo": "gallery/demos/VppEnrollment.tsx",
+  "test": "crates/ely-ui/tests/ui/vpp_enrollment.rs",
   "aliasOf": null
  },
  {
@@ -38030,10 +38479,14 @@
   "name": "GreenEnergyMix",
   "zh": "绿电比例",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/green_energy_mix.rs",
+  "dependencies": [
+   "0098",
+   "0225",
+   "0322"
+  ],
+  "demo": "gallery/demos/GreenEnergyMix.tsx",
+  "test": "crates/ely-ui/tests/ui/green_energy_mix.rs",
   "aliasOf": null
  },
  {
@@ -38041,10 +38494,16 @@
   "name": "NeighborCompare",
   "zh": "邻里对比",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/neighbor_compare.rs",
+  "dependencies": [
+   "0060",
+   "0085",
+   "0098",
+   "0148",
+   "0213"
+  ],
+  "demo": "gallery/demos/NeighborCompare.tsx",
+  "test": "crates/ely-ui/tests/ui/neighbor_compare.rs",
   "aliasOf": null
  },
  {
@@ -38052,10 +38511,17 @@
   "name": "WellheadStatus",
   "zh": "井口状态",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/wellhead_status.rs",
+  "dependencies": [
+   "0009",
+   "0085",
+   "0098",
+   "0108",
+   "0148",
+   "0303"
+  ],
+  "demo": "gallery/demos/WellheadStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/wellhead_status.rs",
   "aliasOf": null
  },
  {
@@ -38063,10 +38529,14 @@
   "name": "ProductionCurve",
   "zh": "产量曲线",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/production_curve.rs",
+  "dependencies": [
+   "0098",
+   "0148",
+   "0211"
+  ],
+  "demo": "gallery/demos/ProductionCurve.tsx",
+  "test": "crates/ely-ui/tests/ui/production_curve.rs",
   "aliasOf": null
  },
  {
@@ -38074,10 +38544,14 @@
   "name": "ReservoirMap",
   "zh": "油藏图",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/reservoir_map.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0219"
+  ],
+  "demo": "gallery/demos/ReservoirMap.tsx",
+  "test": "crates/ely-ui/tests/ui/reservoir_map.rs",
   "aliasOf": null
  },
  {
@@ -38085,10 +38559,15 @@
   "name": "DrillingProgress",
   "zh": "钻井进度",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/drilling_progress.rs",
+  "dependencies": [
+   "0072",
+   "0098",
+   "0118",
+   "0211"
+  ],
+  "demo": "gallery/demos/DrillingProgress.tsx",
+  "test": "crates/ely-ui/tests/ui/drilling_progress.rs",
   "aliasOf": null
  },
  {
@@ -38096,10 +38575,14 @@
   "name": "MudLog",
   "zh": "录井图",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/mud_log.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0221"
+  ],
+  "demo": "gallery/demos/MudLog.tsx",
+  "test": "crates/ely-ui/tests/ui/mud_log.rs",
   "aliasOf": null
  },
  {
@@ -38107,10 +38590,14 @@
   "name": "PipelineMap",
   "zh": "管网地图",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/pipeline_map.rs",
+  "dependencies": [
+   "0098",
+   "0148",
+   "0354"
+  ],
+  "demo": "gallery/demos/PipelineMap.tsx",
+  "test": "crates/ely-ui/tests/ui/pipeline_map.rs",
   "aliasOf": null
  },
  {
@@ -38118,10 +38605,14 @@
   "name": "PressureProfile",
   "zh": "压力剖面",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/pressure_profile.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0211"
+  ],
+  "demo": "gallery/demos/PressureProfile.tsx",
+  "test": "crates/ely-ui/tests/ui/pressure_profile.rs",
   "aliasOf": null
  },
  {
@@ -38129,10 +38620,15 @@
   "name": "FlowMeterPanel",
   "zh": "流量计面板",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/flow_meter_panel.rs",
+  "dependencies": [
+   "0085",
+   "0317",
+   "0319",
+   "0353"
+  ],
+  "demo": "gallery/demos/FlowMeterPanel.tsx",
+  "test": "crates/ely-ui/tests/ui/flow_meter_panel.rs",
   "aliasOf": null
  },
  {
@@ -38140,10 +38636,15 @@
   "name": "LeakDetection",
   "zh": "泄漏检测",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/leak_detection.rs",
+  "dependencies": [
+   "0081",
+   "0098",
+   "0148",
+   "0211"
+  ],
+  "demo": "gallery/demos/LeakDetection.tsx",
+  "test": "crates/ely-ui/tests/ui/leak_detection.rs",
   "aliasOf": null
  },
  {
@@ -38151,10 +38652,14 @@
   "name": "CompressorStation",
   "zh": "压气站",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/compressor_station.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0311"
+  ],
+  "demo": "gallery/demos/CompressorStation.tsx",
+  "test": "crates/ely-ui/tests/ui/compressor_station.rs",
   "aliasOf": null
  },
  {
@@ -38162,10 +38667,15 @@
   "name": "PigTracking",
   "zh": "清管器追踪",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/pig_tracking.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0210",
+   "0242"
+  ],
+  "demo": "gallery/demos/PigTracking.tsx",
+  "test": "crates/ely-ui/tests/ui/pig_tracking.rs",
   "aliasOf": null
  },
  {
@@ -38173,10 +38683,15 @@
   "name": "TankFarm",
   "zh": "罐区",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/tank_farm.rs",
+  "dependencies": [
+   "0059",
+   "0060",
+   "0078",
+   "0098"
+  ],
+  "demo": "gallery/demos/TankFarm.tsx",
+  "test": "crates/ely-ui/tests/ui/tank_farm.rs",
   "aliasOf": null
  },
  {
@@ -38184,10 +38699,14 @@
   "name": "TerminalLoading",
   "zh": "装车站",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/terminal_loading.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0162"
+  ],
+  "demo": "gallery/demos/TerminalLoading.tsx",
+  "test": "crates/ely-ui/tests/ui/terminal_loading.rs",
   "aliasOf": null
  },
  {
@@ -38195,10 +38714,14 @@
   "name": "GasComposition",
   "zh": "气质组分",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/gas_composition.rs",
+  "dependencies": [
+   "0098",
+   "0148",
+   "0215"
+  ],
+  "demo": "gallery/demos/GasComposition.tsx",
+  "test": "crates/ely-ui/tests/ui/gas_composition.rs",
   "aliasOf": null
  },
  {
@@ -38206,10 +38729,15 @@
   "name": "OdorantLevel",
   "zh": "加臭剂液位",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/odorant_level.rs",
+  "dependencies": [
+   "0049",
+   "0085",
+   "0098",
+   "0323"
+  ],
+  "demo": "gallery/demos/OdorantLevel.tsx",
+  "test": "crates/ely-ui/tests/ui/odorant_level.rs",
   "aliasOf": null
  },
  {
@@ -38217,10 +38745,14 @@
   "name": "CathodicProtection",
   "zh": "阴极保护",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/cathodic_protection.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0211"
+  ],
+  "demo": "gallery/demos/CathodicProtection.tsx",
+  "test": "crates/ely-ui/tests/ui/cathodic_protection.rs",
   "aliasOf": null
  },
  {
@@ -38228,10 +38760,16 @@
   "name": "RightOfWayPatrol",
   "zh": "管道巡线",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/right_of_way_patrol.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0042",
+   "0098",
+   "0236"
+  ],
+  "demo": "gallery/demos/RightOfWayPatrol.tsx",
+  "test": "crates/ely-ui/tests/ui/right_of_way_patrol.rs",
   "aliasOf": null
  },
  {
@@ -38239,10 +38777,16 @@
   "name": "LngTerminal",
   "zh": "LNG 接收站",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/lng_terminal.rs",
+  "dependencies": [
+   "0060",
+   "0072",
+   "0077",
+   "0098",
+   "0228"
+  ],
+  "demo": "gallery/demos/LngTerminal.tsx",
+  "test": "crates/ely-ui/tests/ui/lng_terminal.rs",
   "aliasOf": null
  },
  {
@@ -38250,10 +38794,16 @@
   "name": "HseDashboard",
   "zh": "HSE 看板",
   "domain": "能源",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-energy/src/hse_dashboard.rs",
+  "dependencies": [
+   "0086",
+   "0098",
+   "0146",
+   "0157",
+   "0213"
+  ],
+  "demo": "gallery/demos/HseDashboard.tsx",
+  "test": "crates/ely-ui/tests/ui/hse_dashboard.rs",
   "aliasOf": null
  },
  {

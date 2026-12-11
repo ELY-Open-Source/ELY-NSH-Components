@@ -79,6 +79,7 @@
 - A72 用户要求优先 AI/Agent：T63 提到 T61 之前执行，其余顺序不变。
 - A73 T63：AI/Agent 2527–2640 全部由 `compose/ai/*.toml` 生成（ely-ai crate），分 agent、chat、flow、govern、models、tools 六个文件。String 转 SharedString 用 `clone()`：`SharedString::from(&str)` 要求 `'static`，借用的 `as_str()` 编译不过。基础组件大写显示的标签，检查用 `/^…$/i` 或 `@^KEY`。VectorSearchTest 结果列表改用 Rows，Index 外观不显示分数。为消除相似对：SubagentTree、ScoreMatrix、McpServerList、FileIngestQueue 改由 Panel 承载；LabelingQueue 改为 Card 加 ProgressRing；ToolSchemaEditor 改为编辑器与校验并排。
 - A74 Windows cargo 在 2026-12-09 被换回 stock（rustup 代理），项目 `target/` 涨到 262 GB；替换原因未定位（信息不足，时间与 NSH v0.9.0 升级同日）。重装 huacnlee cargo、删 `target/`，gate 开头校验 `cargo -V` 含 `huacnlee/cargo`。见 docs/environment.md。
+- A75 T61：能源电力 2299–2412 全部由 `compose/energy/*.toml` 生成（ely-energy crate），分 grid、renew、storage、oil、market、home 六个文件。闭包内字符串用 `clone()` 转 SharedString；checks 按渲染文字大小写不敏感匹配（`/^…$/i`），分段屏与滚动数字读 label（PmuWaveform、ArbitrageSchedule、RoundTripEfficiency），GridAlarmPanel 按键用 `@^GA_KEYS#0`。ContingencyList 改为 Panel（Ruled，meta 为越限数），GenerationForecast 改为 Panel（Inset）且图在前、时段切换在后，消除与 PositionsTable、TrendLabChart 的相似对。
 
 ## §0 准备
 
@@ -225,7 +226,8 @@
   - 完成：2185–2298 共 114 条，全部生成（ely-industry）；`python tools/gate.py 2185-2298` 门禁通过（4557 TSX/帧测场景）；Rust UI 测试 2299 个全过；相似度 0 对 > 0.8；假设见 A71。tools 的 snake 按缩写分词，XYPad 单测与帧测改名 xy_pad。
 - [x] T63 AI/Agent 工作台（A72：用户要求优先）
   - 完成：2527–2640 共 114 条，全部生成（ely-ai）；`python tools/gate.py 2527-2640` 门禁通过（4785 TSX/帧测场景）；Rust UI 测试 2413 个全过；相似度 0 对 > 0.8；假设见 A73。16 处单事件 probe 的 `if let` 改为 `let`，ely-ui 测试 0 警告；Windows cargo 恢复 huacnlee（A74）。
-- [ ] T61 能源
+- [x] T61 能源
+  - 完成：2299–2412 共 114 条，全部生成（ely-energy）；`python tools/gate.py 2299-2412` 门禁通过（5013 TSX/帧测场景）；Rust UI 测试 2527 个全过；相似度 0 对 > 0.8；假设见 A75。ContingencyList、GenerationForecast 改为 Panel，消除相似对。
 - [ ] T62 政务/城市
 
 ## §13 交付与 §14 验收
