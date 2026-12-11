@@ -148,6 +148,8 @@ pub fn MultiSelect(props: MultiSelectProps, cx: Scope<MultiSelectEvent>) -> impl
             .items_center()
             .gap(space::S1)
             .flex_grow(1.0)
+            .flex_shrink(1.0)
+            .min_w(space::S0)
             .py(space::S1)
             .disabled(disabled)
             .items(props.items)

@@ -36,4 +36,7 @@ fn rows_toggle_chips_and_a_chip_key_removes() {
     app.press("label:remove alpha").unwrap();
     assert!(app.settle());
     assert!(app.shows("value:b"), "{:?}", app.screen().texts());
+    app.press("label:clear channels").unwrap();
+    assert!(app.settle());
+    assert!(app.shows("value:"), "{:?}", app.screen().texts());
 }

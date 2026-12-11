@@ -1,4 +1,4 @@
-//! 0037 TreeSelect: a press folds a folder open without choosing it; a press on a leaf's label chooses it; the list reopens on that leaf.
+//! 0037 TreeSelect: a press on a folder's text folds it open without choosing it; a press on a leaf's label chooses it; the list reopens on that leaf.
 
 use ely_base::tree_select;
 use ely_base::TreeItem;
@@ -25,7 +25,7 @@ fn a_folder_opens_and_a_leaf_chooses() {
     let (mut app, _) = start::<Probe>();
     app.press("label:bus").unwrap();
     assert!(app.settle(), "the app never settled");
-    app.press("label:mix bus").unwrap();
+    app.press("text:MIX BUS").unwrap();
     assert!(app.settle());
     assert!(app.shows("value:none"));
     app.press("text:MIX R").unwrap();

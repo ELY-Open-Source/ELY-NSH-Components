@@ -98,10 +98,6 @@ pub fn MaskedInput(props: MaskedInputProps, cx: Scope<MaskedInputEvent>) -> impl
     });
     let field = nsh_base::input()
         .value(move || shown.get())
-        .selected_range(move || {
-            let end = shown.with(|s| s.encode_utf16().count()) as u32;
-            (end, end)
-        })
         .label(props.label)
         .disabled(props.disabled)
         .keyboard_type(KeyboardType::Number)

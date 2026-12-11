@@ -150,9 +150,8 @@ pub fn TreeSelect(props: TreeSelectProps, cx: Scope<TreeSelectEvent>) -> impl In
                     .item_style(move |s| row(s, at))
                     .render_item(move |e: &TreeEntry| {
                         let id = e.id.clone();
-                        let leaf = !e.folder;
-                        view()
-                            .on_press(move |_: &PressEvent| if leaf { choose(&id) })
+                        let content = if e.folder { view() } else { view().on_press(move |_: &PressEvent| choose(&id)) };
+                        content
                             .flex_row()
                             .items_center()
                             .gap(space::S1)
