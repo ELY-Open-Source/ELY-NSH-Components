@@ -84,7 +84,7 @@ function App() {
     open(i);
     entries?.scrollToIndex({ index: i, animated: false });
   });
-  effect(() => console.log(`appearance ${colorScheme()}`));
+  effect(() => console.log(`appearance ${colorScheme()} at ${Date.now()}`));
   const wide = computed(() => windowSize().width >= WIDE);
   const list = (
     <List

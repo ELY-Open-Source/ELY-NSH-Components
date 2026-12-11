@@ -11,8 +11,7 @@ test("omarchy: the app follows each theme set and keeps its state", async () => 
   await app.waitFor("OMARCHY", { timeout: 30_000 });
   await app.press("CONFIRM ACTION");
   await app.waitFor("PRESSED: 1");
-  await app.press("THEME HOOK: OFF");
-  await app.waitFor("THEME HOOK: ON");
+  expect(app.shows("THEME HOOK: OFF")).toBe(true);
   for (let i = 1; i <= SWITCHES; i++) {
     const before = app.spanStyle(TITLE).color;
     console.log(`@@perf omarchy switch ${i}`);
@@ -24,6 +23,4 @@ test("omarchy: the app follows each theme set and keeps its state", async () => 
     await app.wait(COLLECT);
     await app.screenshot(`.nsh/omarchy/${i}.png`);
   }
-  await app.press("THEME HOOK: ON");
-  await app.waitFor("THEME HOOK: OFF");
 }, 900_000);

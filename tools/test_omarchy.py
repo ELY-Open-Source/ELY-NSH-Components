@@ -11,14 +11,17 @@ def fps(p95="0.90", max="1.00", over=0):
 INK = {"dark": ("cdd6f4", "1e1e2e"), "light": ("4c4f69", "eff1f5")}
 
 
-def run(shown, modes, slow=None, passed=True, schemes=None, page=None):
-    lines = ["appearance dark\n"]
+def run(shown, modes, slow=None, passed=True, schemes=None, page=None, late=None):
+    lines, scheme = ["appearance light at 0\n"], "light"
     for i, (at, m) in enumerate(zip(shown, modes), 1):
-        late = ("9.00", "12.00", 2) if slow == i else ()
+        slower = ("9.00", "12.00", 2) if slow == i else ()
         ink, background = INK[m]
-        lines += [f"@@perf omarchy switch {i}\n", fps(), fps(), f"appearance {(schemes or modes)[i - 1]}\n",
-                  f"switch {i} at {at}: title #{ink}ff on #{page or background}ff\n", fps(*late), "@@perf -\n",
-                  fps(*late)]
+        lines += [f"@@perf omarchy switch {i}\n", fps(), fps()]
+        if (schemes or modes)[i - 1] != scheme:
+            scheme = (schemes or modes)[i - 1]
+            lines.append(f"appearance {scheme} at {at + (late or {}).get(i, 0)}\n")
+        lines += [f"switch {i} at {at}: title #{ink}ff on #{page or background}ff\n", fps(*slower), "@@perf -\n",
+                  fps(*slower)]
     if passed:
         lines.append("✓ follow.test.ts › omarchy: the app follows each theme set and keeps its state\n")
     return lines
@@ -54,12 +57,26 @@ class OmarchyTest(unittest.TestCase):
         self.assertIn("catppuccin-latte: light，应用显示 dark", found)
         self.assertIn("catppuccin: 标题对比度 3.1", found)
 
-    def test_a_max_the_window_held_before_the_switch_is_not_its_own(self):
+    def test_a_late_scheme_change_counts_and_a_missing_one_fails(self):
+        record = omarchy.report(THEMES, [1000, 2000, 3000, 4000, 5000], DARK_LIGHT,
+                                run([1100, 2100, 3100, 4100, 5100], DARK_LIGHT, late={2: 900}), 0)
+        second = record["switches"][1]
+        self.assertEqual((second["title_ms"], second["scheme_ms"], second["ms"]), (100, 1000, 1000))
+        self.assertIn("catppuccin-latte: 1000 ms", omarchy.failures(record))
+        lines = [line for line in run([1100, 2100, 3100, 4100, 5100], DARK_LIGHT) if line != "appearance light at 2100\n"]
+        found = omarchy.failures(omarchy.report(THEMES, [1000, 2000, 3000, 4000, 5000], DARK_LIGHT, lines, 0))
+        self.assertIn("catppuccin-latte: 明暗 dark→light 无 appearance 日志", found)
+
+    def test_a_time_before_the_write_fails(self):
+        record = omarchy.report(THEMES, [1000, 2000, 3000, 4000, 5000], DARK_LIGHT,
+                                run([1100, 2100, 3100, 4100, 5100], DARK_LIGHT, late={3: -200}), 0)
+        self.assertIn("gruvbox: 时刻早于写入（标题 100 ms，明暗 -100 ms）", omarchy.failures(record))
+
+    def test_frames_are_the_upper_bound_of_the_switch_lines(self):
         record = omarchy.report(THEMES, [1000, 2000, 3000, 4000, 5000], DARK_LIGHT,
                                 run([1100, 2100, 3100, 4100, 5100], DARK_LIGHT, slow=3), 0)
-        frames = [s["frames"] for s in record["switches"]]
-        self.assertEqual([f["own_max"] for f in frames], [1.0, None, 12.0, None, None])
-        self.assertIn("max 不可归属（标记前窗口已有 12.00ms）", omarchy.frames_text(frames[3]))
+        self.assertEqual([s["frames"]["max"] for s in record["switches"]], [1.0, 1.0, 12.0, 1.0, 1.0])
+        self.assertIn("（上界）", omarchy.failures(record)[0])
 
     def test_fewer_than_five_switches_or_one_mode_fails(self):
         record = omarchy.report(THEMES[:4:2], [1000, 2000], ["dark", "dark"], run([1100, 2100], ["dark", "dark"]), 0)
