@@ -1,0 +1,634 @@
+# 政务/城市 · 应急管理 2451–2469
+
+[[component]]
+number = "2451"
+name = "EmergencyCommand"
+doc = "the emergency command board: the incident and its response level, the headline figures, and the response tasks moved across a board."
+props = [
+  "incident: SharedString # The incident.",
+  "level: u32 # The response level: 0 level IV up to 3 level I.",
+  "figures: Vec<SharedString> # Units out, people moved, injured, shelters open.",
+  "tasks: Vec<SharedString> # The response tasks.",
+  "lanes: Vec<u32> # Each task's column.",
+  "variant: EmergencyCommandVariant # A board or lanes.",
+]
+variants = ["Board # A board.", "Lanes # Lanes."]
+events = ["Move(u32, u32) task, column # A task was moved."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let nth = |s: &'static str, i: u32| SharedString::from(s.split(" | ").nth(i as usize).unwrap_or_default());
+'''
+tree = '''
+panel().title(props.incident).meta(Prop::bind(move || nth(copy::EM_LEVELS, props.level.get()))).variant(PanelVariant::Ink)
+  kpi_strip().label(copy::EM_FIGURES).items(split(copy::EM_TERMS)).values(props.figures).variant(KpiStripVariant::Ink)
+  kanban().label(copy::EM_TASKS).columns(split(copy::EM_COLUMNS)).cards(props.tasks).lanes(props.lanes).shift(copy::EM_SHIFT).empty(copy::EM_EMPTY)
+    .variant(Prop::bind(move || match props.variant.get() { EmergencyCommandVariant::Board => KanbanVariant::Board, EmergencyCommandVariant::Lanes => KanbanVariant::Lanes }))
+    .on_move(move |e: &KanbanEvent| if let KanbanEvent::Move(t, c) = e { cx.emit(EmergencyCommandEvent::Move(*t, *c)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(emergency_command().incident("Riverside flood").level(2).figures(vec!["46".into()]).tasks(vec!["Open shelter 3".into()]).lanes(vec![0]))'
+checks = ["shows text:/^Riverside flood$/i", "shows text:/^Open shelter 3$/i", "shows text:@EM_LEVELS#2"]
+demo = '''
+<EmergencyCommand incident={sample.incident} level={2} figures={sample.command_figures} tasks={sample.response_tasks} lanes={[0, 1, 1, 2, 3, 0]} />
+<EmergencyCommand incident={sample.incident} level={3} figures={sample.command_figures} tasks={sample.response_tasks} lanes={[0, 1, 1, 2, 3, 0]} variant="lanes" />
+'''
+
+[[component]]
+number = "2452"
+name = "IncidentMapGov"
+doc = "the incident map: incidents plotted by kind with a legend to read them, and every incident with its place, time and level in a table."
+props = [
+  "kinds: Vec<SharedString> # The incident kinds.",
+  "points: Vec<Vec<f64>> # Each incident: kind, east, north, size.",
+  "rows: Vec<Vec<SharedString>> # Each incident: what, where, when, level.",
+  "variant: IncidentMapGovVariant # Dots or bubbles.",
+]
+variants = ["Scatter # Dots.", "Bubble # Bubbles."]
+events = ["Select(u32) incident # An incident was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  scatter_chart().label(copy::IM_MAP).series(props.kinds).points(props.points).units(split(copy::IM_UNITS))
+    .variant(Prop::bind(move || match props.variant.get() { IncidentMapGovVariant::Scatter => ScatterChartVariant::Scatter, IncidentMapGovVariant::Bubble => ScatterChartVariant::Bubble }))
+  chart_legend().label(copy::IM_LEGEND).items(props.kinds).hidden(copy::IM_HIDDEN).variant(ChartLegendVariant::Row)
+  data_table().label(copy::IM_TABLE).columns(split(copy::IM_COLUMNS)).rows(props.rows).empty(copy::IM_NONE).sort(copy::IM_SORT).variant(DataTableVariant::Striped).size(Size::Small)
+    .on_select(move |i: &u32| cx.emit(IncidentMapGovEvent::Select(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(incident_map_gov().kinds(vec!["Fire".into()]).points(vec![vec![0.0, 1.0, 2.0, 3.0]]).rows(vec![vec!["Warehouse fire".into(), "Dock 4".into()]]).on_select(move |i: &u32| said.set(format!("incident {i}").into())))'
+checks = ["press text:/^Warehouse fire$/i", "shows text:said:incident 0"]
+demo = '''
+<IncidentMapGov kinds={sample.incident_kinds} points={sample.incident_points} rows={sample.incident_rows} />
+<IncidentMapGov kinds={sample.incident_kinds} points={sample.incident_points} rows={sample.incident_rows} variant="bubble" />
+'''
+
+[[component]]
+number = "2453"
+name = "ResourceDeployment"
+doc = "sending resources: what is free and out for each kind in bars, then the kind, how many and where to send them, and a send key."
+props = [
+  "resources: Vec<SharedString> # The resource kinds.",
+  "free: Vec<f64> # How many of each are free.",
+  "out: Vec<f64> # How many of each are out.",
+  "sites: Vec<SharedString> # Where they can go.",
+  "variant: ResourceDeploymentVariant # Grouped or stacked bars.",
+]
+variants = ["Grouped # Grouped bars.", "Stacked # Stacked bars."]
+events = ["Send(u32, u32, u32) resource, count, site # Resources were sent."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let kind = signal(0u32);
+let count = signal(1.0f64);
+let site = signal(0u32);
+let room = move || props.free.with(|f| f.get(kind.get() as usize).copied().unwrap_or(0.0));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  bar_chart().label(copy::RD_STOCK).series(split(copy::RD_SERIES)).values(Prop::bind(move || vec![props.free.get(), props.out.get()])).categories(props.resources).unit(copy::RD_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { ResourceDeploymentVariant::Grouped => BarChartVariant::Grouped, ResourceDeploymentVariant::Stacked => BarChartVariant::Stacked }))
+  segmented_control().label(copy::RD_KIND).items(props.resources).value(Prop::bind(move || kind.get())).size(Size::Small).on_change(move |i: &u32| kind.set(*i))
+  number_field().label(copy::RD_COUNT).hint(Prop::bind(move || SharedString::from(copy::RD_FREE.replace("{n}", &format!("{:.0}", room()))))).value(Prop::bind(move || count.get()))
+    .range(Prop::bind(move || NumberRange::new(1.0, room().max(1.0), 1.0))).variant(NumberFieldVariant::Stepper).on_change(move |v: &f64| count.set(*v))
+  segmented_control().label(copy::RD_SITE).items(props.sites).value(Prop::bind(move || site.get())).size(Size::Small).on_change(move |i: &u32| site.set(*i))
+  button().label(copy::RD_SEND).variant(ButtonVariant::Primary).disabled(Prop::bind(move || room() < 1.0))
+    .on_press(move || cx.emit(ResourceDeploymentEvent::Send(kind.get(), count.get() as u32, site.get())))
+'''
+probe = 'scroll().h(px(1600.0)).child(resource_deployment().resources(vec!["Pumps".into()]).free(vec![6.0]).out(vec![2.0]).sites(vec!["Dock 4".into()]).on_send(move |e: &ResourceDeploymentEvent| { let ResourceDeploymentEvent::Send(r, n, s) = e; said.set(format!("send {r} {n} {s}").into()) }))'
+checks = ["shows text:/^Dock 4$/i", "press text:@^RD_SEND", "shows text:said:send 0 1 0"]
+demo = '''
+<ResourceDeployment resources={sample.resources} free={[6, 12, 3, 40]} out={[2, 4, 1, 25]} sites={sample.deploy_sites} />
+<ResourceDeployment resources={sample.resources} free={[6, 12, 3, 40]} out={[2, 4, 1, 25]} sites={sample.deploy_sites} variant="stacked" />
+'''
+
+[[component]]
+number = "2454"
+name = "ShelterLocations"
+doc = "the emergency shelters: how full they are together, and each shelter as a card with its free places and address, to open."
+props = [
+  "shelters: Vec<SharedString> # The shelters.",
+  "addresses: Vec<SharedString> # Each shelter's address.",
+  "capacity: Vec<u32> # Each shelter's places.",
+  "taken: Vec<u32> # Each shelter's places taken.",
+  "variant: ShelterLocationsVariant # A grid or masonry.",
+]
+variants = ["Grid # A grid.", "Masonry # Masonry."]
+events = ["Open(u32) shelter # A shelter was opened."]
+body = '''
+let sum = |v: &Vec<u32>| v.iter().sum::<u32>() as f64;
+let meta = move || props.shelters.with(|s| (0..s.len()).map(|i| { let cap = props.capacity.with(|c| c.get(i).copied().unwrap_or(0)); let t = props.taken.with(|t| t.get(i).copied().unwrap_or(0)); SharedString::from(copy::SL_META.replace("{free}", &cap.saturating_sub(t).to_string()).replace("{address}", &props.addresses.with(|a| a.get(i).cloned().unwrap_or_default()))) }).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  progress_bar().label(copy::SL_FULL).value(Prop::bind(move || props.taken.with(sum) / props.capacity.with(sum).max(1.0) * 100.0)).format(copy::SL_FORMAT).variant(ProgressBarVariant::Cells)
+  card_grid().label(copy::SL_TITLE).titles(props.shelters).meta(Prop::bind(meta))
+    .variant(Prop::bind(move || match props.variant.get() { ShelterLocationsVariant::Grid => CardGridVariant::Grid, ShelterLocationsVariant::Masonry => CardGridVariant::Masonry }))
+    .on_select(move |i: &u32| cx.emit(ShelterLocationsEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(shelter_locations().shelters(vec!["North School".into()]).addresses(vec!["1 Elm Rd".into()]).capacity(vec![400]).taken(vec![150]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["press text:/^North School$/i", "shows text:said:open 0"]
+demo = '''
+<ShelterLocations shelters={sample.shelters} addresses={sample.shelter_addresses} capacity={[400, 250, 800, 120]} taken={[150, 240, 310, 20]} />
+<ShelterLocations shelters={sample.shelters} addresses={sample.shelter_addresses} capacity={[400, 250, 800, 120]} taken={[150, 240, 310, 20]} variant="masonry" />
+'''
+
+[[component]]
+number = "2455"
+name = "EvacuationRoutes"
+doc = "choosing an evacuation route: each route with its walk time and whether it is open, and the chosen route's turns in order."
+props = [
+  "routes: Vec<SharedString> # The routes.",
+  "times: Vec<SharedString> # Each route's walk time.",
+  "states: Vec<u32> # Each route: 0 open, 1 busy, 2 closed.",
+  "turns: Vec<Vec<SharedString>> # Each route's turns, in order.",
+  "variant: EvacuationRoutesVariant # A list or cards.",
+]
+variants = ["List # A list.", "Card # Cards."]
+events = ["Choose(u32) route # A route was chosen."]
+body = '''
+let nth = |s: &'static str, i: u32| SharedString::from(s.split(" | ").nth(i as usize).unwrap_or_default());
+let at = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  radio_group().label(copy::ER_ROUTES).items(props.routes).hints(props.times).meta(Prop::bind(move || props.states.with(|s| s.iter().map(|x| nth(copy::ER_STATES, *x)).collect::<Vec<_>>()))).value(Prop::bind(move || at.get()))
+    .variant(Prop::bind(move || match props.variant.get() { EvacuationRoutesVariant::List => RadioGroupVariant::List, EvacuationRoutesVariant::Card => RadioGroupVariant::Card }))
+    .on_change(move |i: &u32| { at.set(*i); cx.emit(EvacuationRoutesEvent::Choose(*i)) })
+  list().label(copy::ER_TURNS).items(Prop::bind(move || props.turns.with(|t| t.get(at.get() as usize).cloned().unwrap_or_default()))).empty(copy::ER_NO_TURNS).variant(ListVariant::Index).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(evacuation_routes().routes(vec!["Route A".into(), "Route B".into()]).times(vec!["8 min".into(), "12 min".into()]).states(vec![0, 2]).turns(vec![vec!["Left on Elm".into()], vec!["Up the hill".into()]]).on_choose(move |i: &u32| said.set(format!("route {i}").into())))'
+checks = ["shows text:/^Left on Elm$/i", "press text:/^Route B$/i", "shows text:/^Up the hill$/i", "shows text:said:route 1"]
+demo = '''
+<EvacuationRoutes routes={sample.routes} times={sample.route_times} states={[0, 1, 2]} turns={sample.route_turns} />
+<EvacuationRoutes routes={sample.routes} times={sample.route_times} states={[0, 1, 2]} turns={sample.route_turns} variant="card" />
+'''
+
+[[component]]
+number = "2456"
+name = "AlertBroadcast"
+doc = "issuing a public warning: the warning level, the areas it covers, the message, the channels to send on, and a confirm before sending."
+props = [
+  "areas: Vec<SharedString> # The areas that can be warned.",
+  "variant: AlertBroadcastVariant # A sheet or bare.",
+]
+variants = ["Sheet # A sheet.", "Bare # Bare."]
+events = ["Send(u32, Vec<String>, String, Vec<String>) level, areas, message, channels # The warning was sent."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let level = signal(0u32);
+let picked = signal(Vec::<SharedString>::new());
+let words = signal(SharedString::default());
+let ways = signal(Vec::<SharedString>::new());
+let missing = move || if picked.with(|p| p.is_empty()) { copy::AB_NEED_AREA } else if words.get().trim().is_empty() { copy::AB_NEED_TEXT } else if ways.with(|w| w.is_empty()) { copy::AB_NEED_WAY } else { "" };
+let owned = |v: &Vec<SharedString>| v.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+'''
+tree = '''
+form().title(copy::AB_TITLE).message(Prop::bind(move || SharedString::from(missing()))).invalid(Prop::bind(move || !missing().is_empty()))
+  .variant(Prop::bind(move || match props.variant.get() { AlertBroadcastVariant::Sheet => FormVariant::Sheet, AlertBroadcastVariant::Bare => FormVariant::Bare }))
+  segmented_control().label(copy::AB_LEVEL).items(split(copy::AB_LEVELS)).value(Prop::bind(move || level.get())).variant(SegmentedControlVariant::Solid).on_change(move |i: &u32| level.set(*i))
+  chip_select().label(copy::AB_AREAS).items(props.areas).value(Prop::bind(move || picked.get())).variant(ChipSelectVariant::Accent)
+    .on_change(move |v: &Vec<String>| picked.set(v.iter().map(|x| SharedString::from(x.clone())).collect()))
+  text_area().label(copy::AB_TEXT).value(Prop::bind(move || words.get())).placeholder(copy::AB_TEXT_HINT).hint(copy::AB_TEXT_NOTE).max(140).on_change(move |v: &String| words.set(SharedString::from(v.clone())))
+  checkbox_group().label(copy::AB_WAYS).items(split(copy::AB_CHANNELS)).value(Prop::bind(move || ways.get()))
+    .on_change(move |v: &Vec<String>| ways.set(v.iter().map(|x| SharedString::from(x.clone())).collect()))
+  inline_confirm().action(copy::AB_SEND).prompt(copy::AB_ASK).confirm(copy::AB_YES).cancel(copy::AB_NO).done(copy::AB_SENT).variant(InlineConfirmVariant::Danger)
+    .on_confirm(move || if missing().is_empty() { cx.emit(AlertBroadcastEvent::Send(level.get(), picked.with(owned), words.get().to_string(), ways.with(owned))) })
+'''
+probe = 'scroll().h(px(1600.0)).child(alert_broadcast().areas(vec!["Riverside".into()]))'
+checks = ["shows text:/^Riverside$/i", "shows text:@AB_NEED_AREA", "press text:/^Riverside$/i", "shows text:@AB_NEED_TEXT"]
+demo = '''
+<AlertBroadcast areas={sample.districts} />
+<AlertBroadcast areas={sample.districts} variant="bare" />
+'''
+
+[[component]]
+number = "2457"
+name = "RiskZoneLayer"
+doc = "the risk zones: the risk level to show, the zones at that level in a table, and how the people at risk split by level."
+props = [
+  "zones: Vec<SharedString> # The zones.",
+  "levels: Vec<u32> # Each zone's risk: 0 low up to 3 extreme.",
+  "kinds: Vec<SharedString> # Each zone's hazard.",
+  "people: Vec<f64> # People living in each zone.",
+  "variant: RiskZoneLayerVariant # A pie or a donut.",
+]
+variants = ["Pie # A pie.", "Donut # A donut."]
+events = ["Select(u32) zone # A zone was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let nth = |s: &'static str, i: u32| SharedString::from(s.split(" | ").nth(i as usize).unwrap_or_default());
+let show = signal(0u32);
+let level = move |i: usize| props.levels.with(|l| l.get(i).copied().unwrap_or(0));
+let shown = move || props.zones.with(|z| (0..z.len()).filter(|i| show.get() == 0 || level(*i) + 1 == show.get()).collect::<Vec<_>>());
+let rows = move || shown().into_iter().map(|i| vec![props.zones.with(|z| z[i].clone()), props.kinds.with(|k| k.get(i).cloned().unwrap_or_default()), nth(copy::RZ_RISKS, level(i)), SharedString::from(format!("{:.0}", props.people.with(|p| p.get(i).copied().unwrap_or(0.0))))]).collect::<Vec<_>>();
+let shares = move || (0..4u32).map(|k| props.people.with(|p| p.iter().enumerate().filter(|(i, _)| level(*i) == k).map(|(_, v)| *v).sum::<f64>())).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::RZ_SHOW).items(split(copy::RZ_FILTERS)).value(Prop::bind(move || show.get())).size(Size::Small).on_change(move |i: &u32| show.set(*i))
+  data_table().label(copy::RZ_ZONES).columns(split(copy::RZ_COLUMNS)).rows(Prop::bind(rows)).empty(copy::RZ_NONE).sort(copy::RZ_SORT).size(Size::Small)
+    .on_select(move |i: &u32| if let Some(n) = shown().get(*i as usize) { cx.emit(RiskZoneLayerEvent::Select(*n as u32)) })
+  pie_chart().label(copy::RZ_PEOPLE).slices(split(copy::RZ_RISKS)).values(Prop::bind(shares)).unit(copy::RZ_UNIT).total(copy::RZ_TOTAL)
+    .variant(Prop::bind(move || match props.variant.get() { RiskZoneLayerVariant::Pie => PieChartVariant::Pie, RiskZoneLayerVariant::Donut => PieChartVariant::Donut }))
+'''
+probe = 'scroll().h(px(1600.0)).child(risk_zone_layer().zones(vec!["Low bank".into(), "Hill slope".into()]).levels(vec![3, 0]).kinds(vec!["Flood".into(), "Landslide".into()]).people(vec![1200.0, 300.0]).on_select(move |i: &u32| said.set(format!("zone {i}").into())))'
+checks = ["shows text:/^Hill slope$/i", "press text:@^RZ_FILTERS#4 >> nth=0", "hides text:/^Hill slope$/i", "press text:/^Low bank$/i", "shows text:said:zone 0"]
+demo = '''
+<RiskZoneLayer zones={sample.risk_zones} levels={[3, 2, 1, 0, 2]} kinds={sample.hazards} people={[1200, 3400, 800, 5000, 2100]} />
+<RiskZoneLayer zones={sample.risk_zones} levels={[3, 2, 1, 0, 2]} kinds={sample.hazards} people={[1200, 3400, 800, 5000, 2100]} variant="donut" />
+'''
+
+[[component]]
+number = "2458"
+name = "FloodGauge"
+doc = "a river gauge: the water level on a dial and in digits, and the level through the day against the warning and danger lines."
+props = [
+  "station: SharedString # The gauge station.",
+  "level: f64 # The level now, in metres.",
+  "warning: f64 # The warning level, in metres.",
+  "danger: f64 # The danger level, in metres.",
+  "history: Vec<f64> # The level through the day.",
+  "hours: Vec<SharedString> # The hour of each reading.",
+  "variant: FloodGaugeVariant # An arc or a meter.",
+]
+variants = ["Arc # An arc.", "Meter # A meter."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let state = move || if props.level.get() >= props.danger.get() { copy::FG_DANGER } else if props.level.get() >= props.warning.get() { copy::FG_WARNING } else { copy::FG_NORMAL };
+'''
+tree = '''
+panel().title(props.station).meta(Prop::bind(move || SharedString::from(state()))).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Row)
+    gauge_chart().label(copy::FG_DIAL).value(props.level).max(Prop::bind(move || props.danger.get() * 1.25)).unit(copy::FG_UNIT).marks(split(copy::FG_ENDS)).size(Size::Small)
+      .variant(Prop::bind(move || match props.variant.get() { FloodGaugeVariant::Arc => GaugeChartVariant::Arc, FloodGaugeVariant::Meter => GaugeChartVariant::Meter }))
+    mono_readout().label(copy::FG_NOW).value(Prop::bind(move || SharedString::from(format!("{:.2}", props.level.get())))).unit(copy::FG_UNIT).places(5)
+  line_chart().label(copy::FG_DAY).series(split(copy::FG_SERIES)).ticks(props.hours).unit(copy::FG_UNIT)
+    .values(Prop::bind(move || { let h = props.history.get(); let n = h.len(); vec![h, vec![props.warning.get(); n], vec![props.danger.get(); n]] }))
+'''
+probe = 'scroll().h(px(1600.0)).child(flood_gauge().station("East Bridge").level(4.82).warning(4.5).danger(5.5).history(vec![4.1, 4.8]).hours(vec!["06".into(), "07".into()]))'
+checks = ["shows text:/^East Bridge$/i", "shows text:/^4.82$/i", "shows text:@FG_WARNING"]
+demo = '''
+<FloodGauge station="East Bridge" level={4.82} warning={4.5} danger={5.5} history={[3.9, 4.1, 4.3, 4.6, 4.7, 4.8, 4.82]} hours={sample.hours} />
+<FloodGauge station="Mill Weir" level={2.1} warning={3} danger={4} history={[2.4, 2.3, 2.2, 2.2, 2.1, 2.1, 2.1]} hours={sample.hours} variant="meter" />
+'''
+
+[[component]]
+number = "2459"
+name = "EarthquakeFeed"
+doc = "earthquake alerts: the latest quake as a notice with its magnitude and place, and all recent quakes with depth and time in a table."
+props = [
+  "places: Vec<SharedString> # Where each quake was, newest first.",
+  "magnitudes: Vec<f64> # Each quake's magnitude.",
+  "depths: Vec<f64> # Each quake's depth, in km.",
+  "times: Vec<SharedString> # When each quake was.",
+  "variant: EarthquakeFeedVariant # A card or a row notice.",
+]
+variants = ["Card # A card notice.", "Row # A row notice."]
+events = ["Open(u32) quake # A quake was opened.", "Safety # Safety advice was asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let cell = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
+let mag = move |i: usize| props.magnitudes.with(|m| m.get(i).copied().unwrap_or(0.0));
+let rows = move || props.places.with(|p| (0..p.len()).map(|i| vec![SharedString::from(format!("{:.1}", mag(i))), p[i].clone(), SharedString::from(format!("{:.0}", props.depths.with(|d| d.get(i).copied().unwrap_or(0.0)))), props.times.with(|t| cell(t, i))]).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  notification().title(Prop::bind(move || SharedString::from(copy::EQ_LATEST.replace("{m}", &format!("{:.1}", mag(0))).replace("{place}", &props.places.with(|p| cell(p, 0))))))
+    .body(copy::EQ_BODY).time(Prop::bind(move || props.times.with(|t| cell(t, 0)))).actions(split(copy::EQ_ACTIONS)).unread(copy::EQ_NEW).lit(true)
+    .variant(Prop::bind(move || match props.variant.get() { EarthquakeFeedVariant::Card => NotificationVariant::Card, EarthquakeFeedVariant::Row => NotificationVariant::Row }))
+    .on_action(move |i: &u32| if *i == 0 { cx.emit(EarthquakeFeedEvent::Open(0)) } else { cx.emit(EarthquakeFeedEvent::Safety) })
+  data_table().label(copy::EQ_RECENT).columns(split(copy::EQ_COLUMNS)).rows(Prop::bind(rows)).empty(copy::EQ_NONE).sort(copy::EQ_SORT).variant(DataTableVariant::Ledger).size(Size::Small)
+    .on_select(move |i: &u32| cx.emit(EarthquakeFeedEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(earthquake_feed().places(vec!["Coast 40 km E".into()]).magnitudes(vec![4.6]).depths(vec![10.0]).times(vec!["09:41".into()]).on_safety(move || said.set("safety".into())))'
+checks = ["shows text:/^Coast 40 km E$/i", "press text:@^EQ_ACTIONS#1", "shows text:said:safety"]
+demo = '''
+<EarthquakeFeed places={sample.quake_places} magnitudes={[4.6, 2.9, 3.4, 2.1]} depths={[10, 8, 22, 5]} times={sample.quake_times} />
+<EarthquakeFeed places={sample.quake_places} magnitudes={[4.6, 2.9, 3.4, 2.1]} depths={[10, 8, 22, 5]} times={sample.quake_times} variant="row" />
+'''
+
+[[component]]
+number = "2460"
+name = "FireSpreadModel"
+doc = "a wildfire spread forecast: the weather driving it, the chance of fire reaching each sector by hour in a grid, and the burned area over the hours."
+props = [
+  "conditions: Vec<SharedString> # Wind, direction, humidity and temperature.",
+  "sectors: Vec<SharedString> # The sectors, one row each.",
+  "hours: Vec<SharedString> # The forecast hours.",
+  "chance: Vec<Vec<f64>> # The chance of fire, 0 to 100, one list per sector.",
+  "burned: Vec<f64> # The burned area at each hour, in hectares.",
+  "variant: FireSpreadModelVariant # Cells or dots.",
+]
+variants = ["Cells # Cells.", "Dots # Dots."]
+events = ["Select(u32) sector # A sector was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  kpi_strip().label(copy::FS_WEATHER).items(split(copy::FS_TERMS)).values(props.conditions).variant(KpiStripVariant::Strip)
+  heatmap().label(copy::FS_GRID).rows(props.sectors).columns(props.hours).values(props.chance).legend(split(copy::FS_LEGEND))
+    .variant(Prop::bind(move || match props.variant.get() { FireSpreadModelVariant::Cells => HeatmapVariant::Cells, FireSpreadModelVariant::Dots => HeatmapVariant::Dots }))
+    .on_select(move |i: &u32| cx.emit(FireSpreadModelEvent::Select(*i)))
+  line_chart().label(copy::FS_AREA).series(split(copy::FS_SERIES)).values(Prop::bind(move || vec![props.burned.get()])).ticks(props.hours).unit(copy::FS_UNIT).variant(LineChartVariant::Area)
+'''
+probe = 'scroll().h(px(1600.0)).child(fire_spread_model().conditions(vec!["32 km/h".into()]).sectors(vec!["North ridge".into()]).hours(vec!["+1h".into(), "+2h".into()]).chance(vec![vec![20.0, 60.0]]).burned(vec![40.0, 95.0]))'
+checks = ["shows text:/^32 km/h$/i", "shows text:/^North ridge$/i"]
+demo = '''
+<FireSpreadModel conditions={sample.fire_conditions} sectors={sample.fire_sectors} hours={sample.forecast_hours} chance={sample.fire_chance} burned={[40, 95, 160, 240, 310, 380]} />
+<FireSpreadModel conditions={sample.fire_conditions} sectors={sample.fire_sectors} hours={sample.forecast_hours} chance={sample.fire_chance} burned={[40, 95, 160, 240, 310, 380]} variant="dots" />
+'''
+
+[[component]]
+number = "2461"
+name = "CasualtyCount"
+doc = "the casualty count: dead, injured, missing and rescued in counters, the time of the last update, and the count by area in bars."
+props = [
+  "counts: Vec<u32> # Dead, injured, missing and rescued.",
+  "areas: Vec<SharedString> # The areas.",
+  "by_area: Vec<Vec<f64>> # Each kind's count per area.",
+  "updated: SharedString # When the count was updated.",
+  "variant: CasualtyCountVariant # Cells or ink counters.",
+]
+variants = ["Cells # Cells.", "Ink # Ink."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let nth = |s: &'static str, i: u32| SharedString::from(s.split(" | ").nth(i as usize).unwrap_or_default());
+let look = move || match props.variant.get() { CasualtyCountVariant::Cells => CounterVariant::Cells, CasualtyCountVariant::Ink => CounterVariant::Ink };
+let n = move |i: usize| props.counts.with(|c| c.get(i).copied().unwrap_or(0));
+'''
+tree = '''
+panel().title(copy::CY_TITLE).meta(Prop::bind(move || SharedString::from(copy::CY_UPDATED.replace("{time}", &props.updated.get())))).variant(PanelVariant::Ruled)
+  stack().variant(StackVariant::Row)
+    counter().label(nth(copy::CY_KINDS, 0)).value(Prop::bind(move || n(0))).places(4).variant(Prop::bind(look))
+    counter().label(nth(copy::CY_KINDS, 1)).value(Prop::bind(move || n(1))).places(4).variant(Prop::bind(look))
+    counter().label(nth(copy::CY_KINDS, 2)).value(Prop::bind(move || n(2))).places(4).variant(Prop::bind(look))
+    counter().label(nth(copy::CY_KINDS, 3)).value(Prop::bind(move || n(3))).places(4).variant(Prop::bind(look))
+  bar_chart().label(copy::CY_AREAS).series(split(copy::CY_KINDS)).values(props.by_area).categories(props.areas).variant(BarChartVariant::Stacked)
+'''
+probe = 'scroll().h(px(1600.0)).child(casualty_count().counts(vec![0, 14, 3, 120]).areas(vec!["Riverside".into()]).by_area(vec![vec![0.0], vec![14.0], vec![3.0], vec![120.0]]).updated("10:30"))'
+checks = ["shows text:/^Riverside$/i", "shows text:/10:30/i"]
+demo = '''
+<CasualtyCount counts={[0, 14, 3, 120]} areas={sample.districts} byArea={sample.casualties_by_area} updated="10:30" />
+<CasualtyCount counts={[2, 41, 7, 365]} areas={sample.districts} byArea={sample.casualties_by_area} updated="16:05" variant="ink" />
+'''
+
+[[component]]
+number = "2462"
+name = "SupplyInventory"
+doc = "relief supplies: the warehouse to show, each item's stock, need and gap in a ledger, and stock against need in bars."
+props = [
+  "warehouses: Vec<SharedString> # The warehouses.",
+  "warehouse: u32 # The warehouse shown.",
+  "items: Vec<SharedString> # The supplies.",
+  "stock: Vec<f64> # Each supply in stock.",
+  "need: Vec<f64> # Each supply needed.",
+  "variant: SupplyInventoryVariant # Outline or ledger rows.",
+]
+variants = ["Outline # Outline rows.", "Ledger # Ledger rows."]
+events = ["Warehouse(u32) warehouse # Another warehouse was chosen.", "Select(u32) item # A supply was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let num = |v: &Vec<f64>, i: usize| v.get(i).copied().unwrap_or(0.0);
+let rows = move || props.items.with(|it| (0..it.len()).map(|i| { let s = props.stock.with(|v| num(v, i)); let n = props.need.with(|v| num(v, i)); vec![it[i].clone(), SharedString::from(format!("{s:.0}")), SharedString::from(format!("{n:.0}")), SharedString::from(format!("{:.0}", (n - s).max(0.0)))] }).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_nav().label(copy::SI_WAREHOUSES).items(props.warehouses).current(props.warehouse).variant(SegmentedNavVariant::Open)
+    .on_change(move |i: &u32| cx.emit(SupplyInventoryEvent::Warehouse(*i)))
+  data_table().label(copy::SI_TABLE).columns(split(copy::SI_COLUMNS)).rows(Prop::bind(rows)).empty(copy::SI_NONE).sort(copy::SI_SORT)
+    .variant(Prop::bind(move || match props.variant.get() { SupplyInventoryVariant::Outline => DataTableVariant::Outline, SupplyInventoryVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| cx.emit(SupplyInventoryEvent::Select(*i)))
+  bar_chart().label(copy::SI_CHART).series(split(copy::SI_SERIES)).values(Prop::bind(move || vec![props.stock.get(), props.need.get()])).categories(props.items).variant(BarChartVariant::Grouped)
+'''
+probe = 'scroll().h(px(1600.0)).child(supply_inventory().warehouses(vec!["Depot 1".into(), "Depot 2".into()]).items(vec!["Water (L)".into()]).stock(vec![8000.0]).need(vec![12000.0]).on_warehouse(move |i: &u32| said.set(format!("warehouse {i}").into())))'
+checks = ["shows text:/^4000$/i", "press text:/^Depot 2$/i", "shows text:said:warehouse 1"]
+demo = '''
+<SupplyInventory warehouses={sample.warehouses} warehouse={0} items={sample.supplies} stock={[8000, 1200, 300, 950, 60]} need={[12000, 1000, 450, 900, 120]} />
+<SupplyInventory warehouses={sample.warehouses} warehouse={1} items={sample.supplies} stock={[8000, 1200, 300, 950, 60]} need={[12000, 1000, 450, 900, 120]} variant="ledger" />
+'''
+
+[[component]]
+number = "2463"
+name = "VolunteerRoster"
+doc = "the volunteer roster: a field to find a volunteer, the volunteers with their skill, and the chosen volunteer's card with their hours and a call key."
+props = [
+  "names: Vec<SharedString> # The volunteers.",
+  "skills: Vec<SharedString> # Each volunteer's skill.",
+  "hours: Vec<SharedString> # Each volunteer's hours this month.",
+  "presence: Vec<u32> # Each volunteer: 0 free, 1 away, 2 on a task, 3 off.",
+  "variant: VolunteerRosterVariant # A card or a hover card.",
+]
+variants = ["Card # A card.", "Hover # A hover card."]
+events = ["Call(u32) volunteer # A volunteer was called."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let query = signal(SharedString::default());
+let at = signal(0usize);
+let cell = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
+let shown = move || { let q = query.get().to_lowercase(); props.names.with(|n| (0..n.len()).filter(|i| n[*i].to_lowercase().contains(&q) || props.skills.with(|s| cell(s, *i).to_lowercase().contains(&q))).collect::<Vec<_>>()) };
+let pick = |v: &Vec<SharedString>, ix: Vec<usize>| ix.into_iter().map(|i| v.get(i).cloned().unwrap_or_default()).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::VR_FIND).value(Prop::bind(move || query.get())).placeholder(copy::VR_FIND_HINT).clear(copy::VR_CLEAR).size(Size::Small)
+    .on_change(move |v: &String| query.set(SharedString::from(v.clone())))
+  list().label(copy::VR_LIST).items(Prop::bind(move || props.names.with(|n| pick(n, shown())))).descriptions(Prop::bind(move || props.skills.with(|s| pick(s, shown())))).empty(copy::VR_NONE).size(Size::Small)
+    .on_select(move |i: &u32| if let Some(n) = shown().get(*i as usize) { at.set(*n) })
+  user_card().name(Prop::bind(move || props.names.with(|n| cell(n, at.get())))).bio(Prop::bind(move || props.skills.with(|s| cell(s, at.get())))).stats(split(copy::VR_STATS))
+    .values(Prop::bind(move || vec![props.hours.with(|h| cell(h, at.get()))])).labels(split(copy::VR_CARD)).presence(Prop::bind(move || props.presence.with(|p| p.get(at.get()).copied().unwrap_or(3))))
+    .variant(Prop::bind(move || match props.variant.get() { VolunteerRosterVariant::Card => UserCardVariant::Card, VolunteerRosterVariant::Hover => UserCardVariant::Hover }))
+    .on_call(move || cx.emit(VolunteerRosterEvent::Call(at.get() as u32)))
+'''
+probe = 'scroll().h(px(1600.0)).child(volunteer_roster().names(vec!["Ada Wu".into(), "Ben Li".into()]).skills(vec!["First aid".into(), "Driver".into()]).hours(vec!["12".into(), "30".into()]).presence(vec![0, 2]))'
+checks = ["press text:/^Ben Li$/i", "shows text:/^30$/i"]
+demo = '''
+<VolunteerRoster names={sample.volunteers} skills={sample.skills} hours={sample.volunteer_hours} presence={[0, 2, 1, 0, 3]} />
+<VolunteerRoster names={sample.volunteers} skills={sample.skills} hours={sample.volunteer_hours} presence={[0, 2, 1, 0, 3]} variant="hover" />
+'''
+
+[[component]]
+number = "2464"
+name = "SituationReport"
+doc = "a situation report: its title and issue time, the headline figures, its sections as tabs, and a key to export it."
+props = [
+  "title: SharedString # The report.",
+  "issued: SharedString # When it was issued.",
+  "items: Vec<SharedString> # The figure names.",
+  "values: Vec<SharedString> # The figures.",
+  "sections: Vec<SharedString> # The section names.",
+  "texts: Vec<SharedString> # Each section's text.",
+  "variant: SituationReportVariant # Underlined or folder tabs.",
+]
+variants = ["Underline # Underlined tabs.", "Folder # Folder tabs."]
+events = ["Export # Export was pressed."]
+tree = '''
+panel().title(props.title).meta(props.issued).variant(PanelVariant::Ruled)
+  kpi_strip().label(copy::SR_FIGURES).items(props.items).values(props.values).variant(KpiStripVariant::Strip)
+  tabs().label(copy::SR_SECTIONS).tabs(props.sections).panels(props.texts).current(0)
+    .variant(Prop::bind(move || match props.variant.get() { SituationReportVariant::Underline => TabsVariant::Underline, SituationReportVariant::Folder => TabsVariant::Folder }))
+  button().label(copy::SR_EXPORT).variant(ButtonVariant::Outline).on_press(move || cx.emit(SituationReportEvent::Export))
+'''
+probe = 'scroll().h(px(1600.0)).child(situation_report().title("Flood report 6").issued("Dec 9 18:00").sections(vec!["Summary".into(), "Needs".into()]).texts(vec!["Water falling.".into(), "More pumps.".into()]).on_export(move || said.set("export".into())))'
+checks = ["shows text:/^Water falling.$/i", "press text:/^Needs$/i", "shows text:/^More pumps.$/i", "press text:@^SR_EXPORT", "shows text:said:export"]
+demo = '''
+<SituationReport title={sample.report_title} issued="Dec 9 18:00" items={sample.report_items} values={sample.report_values} sections={sample.report_sections} texts={sample.report_texts} />
+<SituationReport title={sample.report_title} issued="Dec 9 18:00" items={sample.report_items} values={sample.report_values} sections={sample.report_sections} texts={sample.report_texts} variant="folder" />
+'''
+
+[[component]]
+number = "2465"
+name = "CommunicationLog"
+doc = "the command communication log: a field to search it, every message with time, sender, receiver and channel in a ledger, and the channels busy now."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each message: time, from, to, channel, text.",
+  "channels: Vec<SharedString> # The channels.",
+  "busy: Vec<SharedString> # Messages in the last hour on each channel.",
+  "variant: CommunicationLogVariant # Outline or ledger rows.",
+]
+variants = ["Outline # Outline rows.", "Ledger # Ledger rows."]
+events = ["Select(u32) message # A message was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let query = signal(SharedString::default());
+let shown = move || { let q = query.get().to_lowercase(); props.rows.with(|r| r.iter().enumerate().filter(|(_, row)| row.iter().any(|c| c.to_lowercase().contains(&q))).map(|(i, _)| i).collect::<Vec<_>>()) };
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  search_field().label(copy::CM_FIND).value(Prop::bind(move || query.get())).placeholder(copy::CM_FIND_HINT).clear(copy::CM_CLEAR).variant(SearchFieldVariant::Quiet)
+    .on_change(move |v: &String| query.set(SharedString::from(v.clone())))
+  data_table().label(copy::CM_LOG).columns(split(copy::CM_COLUMNS)).rows(Prop::bind(move || shown().into_iter().map(|i| props.rows.with(|r| r[i].clone())).collect::<Vec<_>>())).empty(copy::CM_NONE).sort(copy::CM_SORT).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { CommunicationLogVariant::Outline => DataTableVariant::Outline, CommunicationLogVariant::Ledger => DataTableVariant::Ledger }))
+    .on_select(move |i: &u32| if let Some(n) = shown().get(*i as usize) { cx.emit(CommunicationLogEvent::Select(*n as u32)) })
+  status_bar().label(copy::CM_CHANNELS).items(props.channels).values(props.busy).variant(StatusBarVariant::Ink)
+'''
+probe = 'scroll().h(px(1600.0)).child(communication_log().rows(vec![vec!["09:02".into(), "Command".into(), "Unit 7".into(), "CH 2".into(), "Hold the bridge".into()], vec!["09:05".into(), "Unit 3".into(), "Command".into(), "CH 1".into(), "Road clear".into()]]).on_select(move |i: &u32| said.set(format!("message {i}").into())))'
+checks = ["shows text:/^Hold the bridge$/i", "press text:/^Road clear$/i", "shows text:said:message 1"]
+demo = '''
+<CommunicationLog rows={sample.radio_rows} channels={sample.channels} busy={["14", "6", "2"]} />
+<CommunicationLog rows={sample.radio_rows} channels={sample.channels} busy={["14", "6", "2"]} variant="ledger" />
+'''
+
+[[component]]
+number = "2466"
+name = "ContingencyPlan"
+doc = "a contingency plan: its name and version, the response level to read, that level's actions with who owns each, and a guarded key to activate it."
+props = [
+  "plan: SharedString # The plan.",
+  "version: SharedString # Its version.",
+  "actions: Vec<Vec<SharedString>> # Each level's actions, level IV first.",
+  "owners: Vec<Vec<SharedString>> # Who owns each action, per level.",
+  "variant: ContingencyPlanVariant # A danger or plain confirm.",
+]
+variants = ["Danger # A danger confirm.", "Plain # A plain confirm."]
+events = ["Activate(u32) level # The plan was activated at a level."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let level = signal(0u32);
+let at = |v: &Vec<Vec<SharedString>>, i: u32| v.get(i as usize).cloned().unwrap_or_default();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  heading().text(props.plan).index(props.version).variant(HeadingVariant::Section)
+  segmented_control().label(copy::CP_LEVEL).items(split(copy::CP_LEVELS)).value(Prop::bind(move || level.get())).on_change(move |i: &u32| level.set(*i))
+  list().label(copy::CP_ACTIONS).items(Prop::bind(move || props.actions.with(|a| at(a, level.get())))).descriptions(Prop::bind(move || props.owners.with(|o| at(o, level.get())))).empty(copy::CP_NONE).variant(ListVariant::Index)
+  inline_confirm().action(copy::CP_ACTIVATE).prompt(copy::CP_ASK).confirm(copy::CP_YES).cancel(copy::CP_NO).done(copy::CP_ACTIVE)
+    .variant(Prop::bind(move || match props.variant.get() { ContingencyPlanVariant::Danger => InlineConfirmVariant::Danger, ContingencyPlanVariant::Plain => InlineConfirmVariant::Plain }))
+    .on_confirm(move || cx.emit(ContingencyPlanEvent::Activate(level.get())))
+'''
+probe = 'scroll().h(px(1600.0)).child(contingency_plan().plan("Flood plan").version("v4").actions(vec![vec!["Watch gauges".into()], vec!["Close underpasses".into()]]).owners(vec![vec!["Water office".into()], vec!["Traffic police".into()]]))'
+checks = ["shows text:/^Watch gauges$/i", "press text:@^CP_LEVELS#1", "shows text:/^Close underpasses$/i"]
+demo = '''
+<ContingencyPlan plan={sample.plan} version="v4" actions={sample.plan_actions} owners={sample.plan_owners} />
+<ContingencyPlan plan={sample.plan} version="v4" actions={sample.plan_actions} owners={sample.plan_owners} variant="plain" />
+'''
+
+[[component]]
+number = "2467"
+name = "DrillSchedule"
+doc = "the drill schedule: planned drills by day with their time and place, and a key to plan another."
+props = [
+  "drills: Vec<Vec<SharedString>> # Each drill: date, from, to, title and place.",
+  "variant: DrillScheduleVariant # Ruled or compact days.",
+]
+variants = ["Ruled # Ruled days.", "Compact # Compact days."]
+events = ["Select(u32) drill # A drill was chosen.", "Plan # Plan was pressed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::DS_TITLE).meta(Prop::bind(move || SharedString::from(copy::DS_COUNT.replace("{n}", &props.drills.with(|d| d.len()).to_string())))).variant(PanelVariant::Inset)
+  agenda_view().label(copy::DS_AGENDA).events(props.drills).weekdays(split(copy::DS_WEEKDAYS)).months(split(copy::DS_MONTHS)).today(copy::DS_TODAY).empty(copy::DS_NONE)
+    .variant(Prop::bind(move || match props.variant.get() { DrillScheduleVariant::Ruled => AgendaViewVariant::Ruled, DrillScheduleVariant::Compact => AgendaViewVariant::Compact }))
+    .on_select(move |i: &u32| cx.emit(DrillScheduleEvent::Select(*i)))
+  button().label(copy::DS_PLAN).variant(ButtonVariant::Primary).on_press(move || cx.emit(DrillScheduleEvent::Plan))
+'''
+probe = 'scroll().h(px(1600.0)).child(drill_schedule().drills(vec![vec!["2026-12-12".into(), "10:00".into(), "11:30".into(), "Fire drill".into(), "City Hall".into()]]).on_select(move |i: &u32| said.set(format!("drill {i}").into())))'
+checks = ["press text:/^Fire drill$/i", "shows text:said:drill 0"]
+demo = '''
+<DrillSchedule drills={sample.drills} />
+<DrillSchedule drills={sample.drills} variant="compact" />
+'''
+
+[[component]]
+number = "2468"
+name = "HospitalCapacity"
+doc = "hospital capacity: beds and intensive care in use at each hospital in bars, and each hospital's emergency wait."
+props = [
+  "hospitals: Vec<SharedString> # The hospitals.",
+  "beds: Vec<f64> # Beds in use, in percent.",
+  "icu: Vec<f64> # Intensive care in use, in percent.",
+  "waits: Vec<SharedString> # Each emergency room's wait.",
+  "variant: HospitalCapacityVariant # Grouped or stacked bars.",
+]
+variants = ["Grouped # Grouped bars.", "Stacked # Stacked bars."]
+events = ["Select(u32) hospital # A hospital was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let full = move || props.icu.with(|v| v.iter().filter(|x| **x >= 95.0).count() as u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  bar_chart().label(copy::HC_USE).series(split(copy::HC_SERIES)).values(Prop::bind(move || vec![props.beds.get(), props.icu.get()])).categories(props.hospitals).unit(copy::HC_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { HospitalCapacityVariant::Grouped => BarChartVariant::Grouped, HospitalCapacityVariant::Stacked => BarChartVariant::Stacked }))
+  indicator().label(copy::HC_FULL).count(Prop::bind(full)).max(99).announce(copy::HC_FULL_SAY).variant(IndicatorVariant::Count)
+  list().label(copy::HC_WAITS).items(props.hospitals).descriptions(props.waits).empty(copy::HC_NONE).size(Size::Small)
+    .on_select(move |i: &u32| cx.emit(HospitalCapacityEvent::Select(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(hospital_capacity().hospitals(vec!["General".into()]).beds(vec![88.0]).icu(vec![97.0]).waits(vec!["45 min".into()]).on_select(move |i: &u32| said.set(format!("hospital {i}").into())))'
+checks = ["shows text:/^45 min$/i", "press text:/^45 min$/i", "shows text:said:hospital 0"]
+demo = '''
+<HospitalCapacity hospitals={sample.hospitals} beds={[88, 72, 95, 64]} icu={[97, 80, 100, 55]} waits={sample.er_waits} />
+<HospitalCapacity hospitals={sample.hospitals} beds={[88, 72, 95, 64]} icu={[97, 80, 100, 55]} waits={sample.er_waits} variant="stacked" />
+'''
+
+[[component]]
+number = "2469"
+name = "DamageAssessment"
+doc = "assessing damage to a building: before and after pictures with a divider to compare, the damage grade, notes, and a key to record it."
+props = [
+  "address: SharedString # The building assessed.",
+  "before: SharedString # The picture before.",
+  "after: SharedString # The picture after.",
+  "variant: DamageAssessmentVariant # Wipe or fade compare.",
+]
+variants = ["Wipe # A wipe.", "Fade # A fade."]
+events = ["Record(u32, String) grade, notes # The assessment was recorded."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let grade = signal(0u32);
+let notes = signal(SharedString::default());
+'''
+tree = '''
+card().title(props.address).meta(copy::DA_META).variant(CardVariant::Rail)
+  image_compare().before(props.before).after(props.after).labels(split(copy::DA_LABELS)).value(0.5).ratio(1.5)
+    .variant(Prop::bind(move || match props.variant.get() { DamageAssessmentVariant::Wipe => ImageCompareVariant::Wipe, DamageAssessmentVariant::Fade => ImageCompareVariant::Fade }))
+  segmented_control().label(copy::DA_GRADE).items(split(copy::DA_GRADES)).value(Prop::bind(move || grade.get())).on_change(move |i: &u32| grade.set(*i))
+  text_area().label(copy::DA_NOTES).value(Prop::bind(move || notes.get())).placeholder(copy::DA_NOTES_HINT).max(500).on_change(move |v: &String| notes.set(SharedString::from(v.clone())))
+  button().label(copy::DA_RECORD).variant(ButtonVariant::Primary).on_press(move || cx.emit(DamageAssessmentEvent::Record(grade.get(), notes.get().to_string())))
+'''
+probe = 'scroll().h(px(1600.0)).child(damage_assessment().address("12 Mill Lane").on_record(move |e: &DamageAssessmentEvent| { let DamageAssessmentEvent::Record(g, _) = e; said.set(format!("grade {g}").into()) }))'
+checks = ["shows text:/^12 Mill Lane$/i", "press text:@^DA_GRADES#2", "press text:@^DA_RECORD", "shows text:said:grade 2"]
+demo = '''
+<DamageAssessment address="12 Mill Lane" before="asset:/gallery/assets/take1.png" after="asset:/gallery/assets/take2.png" />
+<DamageAssessment address="12 Mill Lane" before="asset:/gallery/assets/take1.png" after="asset:/gallery/assets/take2.png" variant="fade" />
+'''

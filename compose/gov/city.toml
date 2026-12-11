@@ -1,0 +1,609 @@
+# 政务/城市 · 城市运行 2432–2450
+
+[[component]]
+number = "2432"
+name = "CityOperationsWall"
+doc = "the city operations wall: the headline readings in a strip, a trend of today's events, and the latest alerts in a log."
+props = [
+  "items: Vec<SharedString> # The reading names.",
+  "values: Vec<SharedString> # The readings with their units.",
+  "trend: Vec<f64> # Events per hour today.",
+  "hours: Vec<SharedString> # The hour of each trend point.",
+  "alerts: Vec<SharedString> # Alert lines, oldest first, each `LEVEL: message`.",
+  "variant: CityOperationsWallVariant # A strip or ink readings.",
+]
+variants = ["Strip # A strip.", "Ink # Ink."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::CO_TITLE).meta(copy::CO_META).variant(PanelVariant::Ink)
+  kpi_strip().label(copy::CO_READINGS).items(props.items).values(props.values)
+    .variant(Prop::bind(move || match props.variant.get() { CityOperationsWallVariant::Strip => KpiStripVariant::Strip, CityOperationsWallVariant::Ink => KpiStripVariant::Ink }))
+  line_chart().label(copy::CO_TREND).series(split(copy::CO_SERIES)).values(Prop::bind(move || vec![props.trend.get()])).ticks(props.hours).unit(copy::CO_UNIT).variant(LineChartVariant::Area)
+  log_viewer().label(copy::CO_ALERTS).lines(props.alerts).placeholder(copy::CO_FILTER).levels(split(copy::CO_LEVELS)).follow(copy::CO_FOLLOW).paused(copy::CO_PAUSED).variant(LogViewerVariant::Console)
+'''
+probe = 'scroll().h(px(1600.0)).child(city_operations_wall().items(vec!["Open cases".into()]).values(vec!["128".into()]).trend(vec![4.0, 9.0]).hours(vec!["08".into(), "09".into()]).alerts(vec!["WARN: Water main pressure low".into()]))'
+checks = ["shows text:/^128$/i", "shows text:/Water main pressure low/i"]
+demo = '''
+<CityOperationsWall items={sample.wall_items} values={sample.wall_values} trend={[12, 18, 31, 44, 39, 52, 47]} hours={sample.hours} alerts={sample.wall_alerts} />
+<CityOperationsWall items={sample.wall_items} values={sample.wall_values} trend={[12, 18, 31, 44, 39, 52, 47]} hours={sample.hours} alerts={sample.wall_alerts} variant="ink" />
+'''
+
+[[component]]
+number = "2433"
+name = "DistrictMap"
+doc = "the district map: districts as tabs, every district centre plotted with the chosen one marked, and the chosen district's figures."
+props = [
+  "districts: Vec<SharedString> # The districts.",
+  "centres: Vec<Vec<f64>> # Each district's centre: east and north, in km.",
+  "figures: Vec<Vec<SharedString>> # Each district's population, area, streets and grids.",
+  "variant: DistrictMapVariant # Dots or bubbles.",
+]
+variants = ["Scatter # Dots.", "Bubble # Bubbles."]
+events = ["Select(u32) district # A district was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(0u32);
+let marks = move || props.centres.with(|c| c.iter().enumerate().map(|(i, xy)| vec![if i as u32 == at.get() { 1.0 } else { 0.0 }, xy.first().copied().unwrap_or(0.0), xy.get(1).copied().unwrap_or(0.0), 2.0]).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_nav().label(copy::DM_DISTRICTS).items(props.districts).current(Prop::bind(move || at.get())).variant(SegmentedNavVariant::Strip)
+    .on_change(move |i: &u32| { at.set(*i); cx.emit(DistrictMapEvent::Select(*i)) })
+  scatter_chart().label(copy::DM_MAP).series(split(copy::DM_SERIES)).points(Prop::bind(marks)).units(split(copy::DM_UNITS))
+    .variant(Prop::bind(move || match props.variant.get() { DistrictMapVariant::Scatter => ScatterChartVariant::Scatter, DistrictMapVariant::Bubble => ScatterChartVariant::Bubble }))
+  kpi_strip().label(copy::DM_FIGURES).items(split(copy::DM_TERMS)).values(Prop::bind(move || props.figures.with(|f| f.get(at.get() as usize).cloned().unwrap_or_default()))).variant(KpiStripVariant::Strip)
+'''
+probe = 'scroll().h(px(1600.0)).child(district_map().districts(vec!["Old Town".into(), "Riverside".into()]).centres(vec![vec![1.0, 1.0], vec![4.0, 2.0]]).figures(vec![vec!["210k".into()], vec!["340k".into()]]).on_select(move |i: &u32| said.set(format!("district {i}").into())))'
+checks = ["shows text:/^210k$/i", "press text:/^Riverside$/i", "shows text:/^340k$/i", "shows text:said:district 1"]
+demo = '''
+<DistrictMap districts={sample.districts} centres={sample.district_centres} figures={sample.district_figures} />
+<DistrictMap districts={sample.districts} centres={sample.district_centres} figures={sample.district_figures} variant="bubble" />
+'''
+
+[[component]]
+number = "2434"
+name = "KpiTicker"
+doc = "a scrolling ticker of city readings on a dot matrix: one reading at a time with its change, and lamps for which reading is up."
+props = [
+  "lines: Vec<SharedString> # The readings as ticker lines: capitals, digits and `. - : / % +`.",
+  "value: u32 # The line shown.",
+  "variant: KpiTickerVariant # Ink or paper dots.",
+]
+variants = ["Ink # Ink dots.", "Paper # Paper dots."]
+events = ["Change(u32) line # Another line was shown."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  dot_matrix_display().label(copy::KT_TICKER).messages(props.lines).value(props.value).size(Size::Small)
+    .variant(Prop::bind(move || match props.variant.get() { KpiTickerVariant::Ink => DotMatrixDisplayVariant::Ink, KpiTickerVariant::Paper => DotMatrixDisplayVariant::Paper }))
+    .on_change(move |i: &u32| cx.emit(KpiTickerEvent::Change(*i)))
+  page_indicator_leds().label(copy::KT_PAGES).total(Prop::bind(move || props.lines.with(|l| l.len() as u32))).value(props.value).labels(split(copy::KT_LED_WORDS)).size(Size::Small)
+    .on_change(move |i: &u32| cx.emit(KpiTickerEvent::Change(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(kpi_ticker().lines(vec!["AQI 42 -3".into(), "BUS 96% +1".into()]).on_change(move |i: &u32| said.set(format!("line {i}").into())))'
+checks = ["shows label:@KT_TICKER: AQI 42 -3"]
+demo = '''
+<KpiTicker lines={["AQI 42 -3", "BUS ON TIME 96% +1", "CASES OPEN 128 +6", "POWER 3.2 GW"]} value={0} />
+<KpiTicker lines={["AQI 42 -3", "BUS ON TIME 96% +1", "CASES OPEN 128 +6", "POWER 3.2 GW"]} value={2} variant="paper" />
+'''
+
+[[component]]
+number = "2435"
+name = "PopulationHeatmap"
+doc = "where people are through the day: districts by hour in a heat grid, switched between weekday and weekend."
+props = [
+  "districts: Vec<SharedString> # The districts, one row each.",
+  "hours: Vec<SharedString> # The hours, one column each.",
+  "values: Vec<Vec<f64>> # People in thousands, one list per district.",
+  "day: u32 # 0 weekday, 1 weekend.",
+  "variant: PopulationHeatmapVariant # Cells or dots.",
+]
+variants = ["Cells # Cells.", "Dots # Dots."]
+events = ["Day(u32) day # The day kind was switched.", "Select(u32) district # A district row was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::PH_MAP).variant(PanelVariant::Inset)
+  heatmap().label(copy::PH_MAP).rows(props.districts).columns(props.hours).values(props.values).legend(split(copy::PH_LEGEND))
+    .variant(Prop::bind(move || match props.variant.get() { PopulationHeatmapVariant::Cells => HeatmapVariant::Cells, PopulationHeatmapVariant::Dots => HeatmapVariant::Dots }))
+    .on_select(move |i: &u32| cx.emit(PopulationHeatmapEvent::Select(*i)))
+  segmented_control().label(copy::PH_DAY).items(split(copy::PH_DAYS)).value(props.day).size(Size::Small).on_change(move |i: &u32| cx.emit(PopulationHeatmapEvent::Day(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(population_heatmap().districts(vec!["Old Town".into()]).hours(vec!["08".into(), "12".into()]).values(vec![vec![12.0, 30.0]]).on_day(move |i: &u32| said.set(format!("day {i}").into())))'
+checks = ["shows text:/^Old Town$/i", "press text:@^PH_DAYS#1", "shows text:said:day 1"]
+demo = '''
+<PopulationHeatmap districts={sample.districts} hours={sample.hours} values={sample.population_grid} day={0} />
+<PopulationHeatmap districts={sample.districts} hours={sample.hours} values={sample.population_grid} day={1} variant="dots" />
+'''
+
+[[component]]
+number = "2436"
+name = "EventStream"
+doc = "the live stream of city events: a lamp while the feed is live, and each event with its source, kind and time, filtered by kind."
+props = [
+  "sources: Vec<SharedString> # Who reported each event.",
+  "events: Vec<SharedString> # What happened.",
+  "kinds: Vec<SharedString> # Each event's kind, one of the filter words after the first.",
+  "times: Vec<SharedString> # Each event's time.",
+  "live: bool # The feed is live.",
+  "variant: EventStreamVariant # A ledger or lines.",
+]
+variants = ["Ledger # A ledger.", "Lines # Lines."]
+events = ["Filter(u32) kind # A kind filter was chosen.", "Earlier # Earlier events were asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  led_indicator().label(copy::ES_FEED).lit(props.live).on(copy::ES_LIVE).off(copy::ES_HELD).variant(LedIndicatorVariant::Accent).size(Size::Small)
+  activity_log().label(copy::ES_LOG).actors(props.sources).actions(props.events).kinds(props.kinds).times(props.times).labels(split(copy::ES_WORDS))
+    .variant(Prop::bind(move || match props.variant.get() { EventStreamVariant::Ledger => ActivityLogVariant::Ledger, EventStreamVariant::Lines => ActivityLogVariant::Lines }))
+    .on_filter(move |i: &u32| cx.emit(EventStreamEvent::Filter(*i)))
+    .on_earlier(move || cx.emit(EventStreamEvent::Earlier))
+'''
+probe = 'scroll().h(px(1600.0)).child(event_stream().sources(vec!["Sensor 14".into()]).events(vec!["Manhole cover lifted".into()]).kinds(vec!["Roads".into()]).times(vec!["09:12".into()]).live(true))'
+checks = ["shows text:/^Manhole cover lifted$/i", "shows label:/@ES_FEED @ES_LIVE/i"]
+demo = '''
+<EventStream sources={sample.event_sources} events={sample.event_lines} kinds={sample.event_kinds} times={sample.event_times} live={true} />
+<EventStream sources={sample.event_sources} events={sample.event_lines} kinds={sample.event_kinds} times={sample.event_times} live={false} variant="lines" />
+'''
+
+[[component]]
+number = "2437"
+name = "CaseDispatch"
+doc = "dispatching a city case: the waiting cases, the chosen case's details, the team to send, and a dispatch key."
+props = [
+  "cases: Vec<SharedString> # The waiting cases.",
+  "places: Vec<SharedString> # Where each case is.",
+  "details: Vec<Vec<SharedString>> # Each case's kind, reporter and time.",
+  "teams: Vec<SharedString> # The teams that can be sent.",
+  "variant: CaseDispatchVariant # Rows or an index.",
+]
+variants = ["Rows # Rows.", "Index # An index."]
+events = ["Dispatch(u32, u32) case, team # A team was sent."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(0u32);
+let team = signal(Option::<SharedString>::None);
+let items = move || props.teams.with(|t| t.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
+let picked = move || team.with(|t| t.as_ref().and_then(|v| v.parse::<u32>().ok()));
+'''
+tree = '''
+stack().variant(StackVariant::Row)
+  list().label(copy::CD_WAITING).items(props.cases).descriptions(props.places).empty(copy::CD_NONE)
+    .variant(Prop::bind(move || match props.variant.get() { CaseDispatchVariant::Rows => ListVariant::Rows, CaseDispatchVariant::Index => ListVariant::Index }))
+    .on_select(move |i: &u32| at.set(*i))
+  stack().variant(StackVariant::Column)
+    description_list().title(Prop::bind(move || props.cases.with(|c| c.get(at.get() as usize).cloned().unwrap_or_default()))).terms(split(copy::CD_TERMS))
+      .details(Prop::bind(move || props.details.with(|d| d.get(at.get() as usize).cloned().unwrap_or_default()))).variant(DescriptionListVariant::Rows)
+    select().label(copy::CD_TEAM).items(Prop::bind(items)).value(Prop::bind(move || team.get())).placeholder(copy::CD_PICK).on_change(move |v: &String| team.set(Some(SharedString::from(v.clone()))))
+    button().label(copy::CD_SEND).variant(ButtonVariant::Primary).disabled(Prop::bind(move || picked().is_none()))
+      .on_press(move || if let Some(t) = picked() { cx.emit(CaseDispatchEvent::Dispatch(at.get(), t)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(case_dispatch().cases(vec!["Blocked drain".into(), "Fallen tree".into()]).places(vec!["Elm Rd".into(), "Park Ave".into()]).details(vec![vec!["Drainage".into()], vec!["Greenery".into()]]).teams(vec!["Crew 3".into()]))'
+checks = ["press text:/^Fallen tree$/i", "shows text:/^Greenery$/i", "shows text:@^CD_SEND"]
+demo = '''
+<CaseDispatch cases={sample.city_cases} places={sample.case_places} details={sample.case_details} teams={sample.teams} />
+<CaseDispatch cases={sample.city_cases} places={sample.case_places} details={sample.case_details} teams={sample.teams} variant="index" />
+'''
+
+[[component]]
+number = "2438"
+name = "CaseLifecycle"
+doc = "a case's closed loop: the six stages from report to closing with when each was reached, and a ring of how far the case has come."
+props = [
+  "case: SharedString # The case.",
+  "times: Vec<SharedString> # When each stage was reached.",
+  "current: u32 # The stage the case is in.",
+  "variant: CaseLifecycleVariant # A column or a row.",
+]
+variants = ["Column # A column.", "Row # A row."]
+events = ["Open(u32) stage # A stage was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+card().title(props.case).meta(copy::CL_META).variant(CardVariant::Outline)
+  progress_ring().label(copy::CL_LOOP).value(Prop::bind(move || props.current.get().min(5) as f64 / 5.0 * 100.0)).format(copy::CL_FORMAT).variant(ProgressRingVariant::Segments).size(Size::Small)
+  steps_nav().label(copy::CL_STAGES).steps(split(copy::CL_STEPS)).descriptions(props.times).current(props.current).step(copy::CL_STEP).done(copy::CL_DONE)
+    .variant(Prop::bind(move || match props.variant.get() { CaseLifecycleVariant::Column => StepsNavVariant::Column, CaseLifecycleVariant::Row => StepsNavVariant::Row }))
+    .on_change(move |i: &u32| cx.emit(CaseLifecycleEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(case_lifecycle().case("Case 20412").times(vec!["Dec 2 09:10".into()]).current(2).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["shows text:/^Case 20412$/i", "press text:@^CL_STEPS#0", "shows text:said:open 0"]
+demo = '''
+<CaseLifecycle case={sample.case_title} times={sample.loop_times} current={3} />
+<CaseLifecycle case={sample.case_title} times={sample.loop_times} current={3} variant="row" />
+'''
+
+[[component]]
+number = "2439"
+name = "GridManagerList"
+doc = "the grid managers: who is on duty as a row of avatars, and every manager with their grid, state and open cases in a table."
+props = [
+  "names: Vec<SharedString> # The managers.",
+  "grids: Vec<SharedString> # Each manager's grid.",
+  "states: Vec<u32> # Each manager's state: 0 on patrol, 1 at a case, 2 off duty.",
+  "cases: Vec<u32> # Each manager's open cases.",
+  "variant: GridManagerListVariant # Outline or striped rows.",
+]
+variants = ["Outline # Outline rows.", "Striped # Striped rows."]
+events = ["Open(u32) manager # A manager was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let nth = |s: &'static str, i: u32| SharedString::from(s.split(" | ").nth(i as usize).unwrap_or_default());
+let cell = |v: &Vec<SharedString>, i: usize| v.get(i).cloned().unwrap_or_default();
+let on = move || props.names.with(|n| props.states.with(|s| n.iter().zip(s.iter()).filter(|(_, x)| **x < 2).map(|(a, _)| a.clone()).collect::<Vec<_>>()));
+let rows = move || props.names.with(|n| (0..n.len()).map(|i| vec![n[i].clone(), props.grids.with(|g| cell(g, i)), nth(copy::GM_STATES, props.states.with(|s| s.get(i).copied().unwrap_or(2))), SharedString::from(props.cases.with(|c| c.get(i).copied().unwrap_or(0)).to_string())]).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  avatar_group().names(Prop::bind(on)).label(copy::GM_ON_DUTY).max(6).overflow(copy::GM_OVERFLOW).more(copy::GM_MORE).size(Size::Small)
+  data_table().label(copy::GM_TABLE).columns(split(copy::GM_COLUMNS)).rows(Prop::bind(rows)).empty(copy::GM_NONE).sort(copy::GM_SORT)
+    .variant(Prop::bind(move || match props.variant.get() { GridManagerListVariant::Outline => DataTableVariant::Outline, GridManagerListVariant::Striped => DataTableVariant::Striped }))
+    .on_select(move |i: &u32| cx.emit(GridManagerListEvent::Open(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(grid_manager_list().names(vec!["Zhou Min".into()]).grids(vec!["Grid 12".into()]).states(vec![1]).cases(vec![3]).on_open(move |i: &u32| said.set(format!("open {i}").into())))'
+checks = ["shows text:/^Grid 12$/i", "shows text:@GM_STATES#1", "press text:/^Grid 12$/i", "shows text:said:open 0"]
+demo = '''
+<GridManagerList names={sample.managers} grids={sample.grids} states={[0, 1, 0, 2, 1]} cases={[2, 4, 0, 0, 3]} />
+<GridManagerList names={sample.managers} grids={sample.grids} states={[0, 1, 0, 2, 1]} cases={[2, 4, 0, 0, 3]} variant="striped" />
+'''
+
+[[component]]
+number = "2440"
+name = "IotSensorMap"
+doc = "the city's sensors on a map grid: sensor kinds to show or hide, the sensors plotted by kind, and how many are online, offline and alarming."
+props = [
+  "kinds: Vec<SharedString> # The sensor kinds.",
+  "points: Vec<Vec<f64>> # Each sensor: kind, east, north, reading.",
+  "counts: Vec<SharedString> # Online, offline and alarming counts.",
+  "variant: IotSensorMapVariant # Dots or bubbles.",
+]
+variants = ["Scatter # Dots.", "Bubble # Bubbles."]
+events = ["Show(Vec<String>) kinds # The kinds shown changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let shown = signal(props.kinds.get_untracked());
+let on = move |k: f64| props.kinds.with(|n| n.get(k as usize).is_some_and(|x| shown.with(|s| s.contains(x))));
+let visible = move || props.points.with(|p| p.iter().filter(|r| on(r.first().copied().unwrap_or(0.0))).cloned().collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  chip_select().label(copy::IS_KINDS).items(props.kinds).value(Prop::bind(move || shown.get())).variant(ChipSelectVariant::Outline).size(Size::Small)
+    .on_change(move |v: &Vec<String>| { shown.set(v.iter().map(|x| SharedString::from(x.clone())).collect()); cx.emit(IotSensorMapEvent::Show(v.clone())) })
+  scatter_chart().label(copy::IS_MAP).series(props.kinds).points(Prop::bind(visible)).units(split(copy::IS_UNITS))
+    .variant(Prop::bind(move || match props.variant.get() { IotSensorMapVariant::Scatter => ScatterChartVariant::Scatter, IotSensorMapVariant::Bubble => ScatterChartVariant::Bubble }))
+  status_bar().label(copy::IS_HEALTH).items(split(copy::IS_STATES)).values(props.counts).variant(StatusBarVariant::Bar)
+'''
+probe = 'scroll().h(px(1600.0)).child(iot_sensor_map().kinds(vec!["Water".into(), "Air".into()]).points(vec![vec![0.0, 1.0, 1.0, 2.0]]).counts(vec!["412".into(), "9".into(), "3".into()]).on_show(move |v: &Vec<String>| said.set(format!("show {}", v.len()).into())))'
+checks = ["shows text:/^412$/i", "press text:/^Air$/i", "shows text:said:show 1"]
+demo = '''
+<IotSensorMap kinds={sample.sensor_kinds} points={sample.sensor_points} counts={["412", "9", "3"]} />
+<IotSensorMap kinds={sample.sensor_kinds} points={sample.sensor_points} counts={["412", "9", "3"]} variant="bubble" />
+'''
+
+[[component]]
+number = "2441"
+name = "CctvWall"
+doc = "the camera wall: the layout of 4, 9 or 16 tiles, and the camera feeds in a grid with one pinned large."
+props = [
+  "cameras: Vec<SharedString> # The camera names.",
+  "sources: Vec<SharedString> # Each camera's stream.",
+  "focus: u32 # The camera marked as active.",
+  "variant: CctvWallVariant # A grid or a spotlight.",
+]
+variants = ["Grid # A grid.", "Spotlight # A spotlight."]
+events = ["Pin(u32, bool) camera, pinned # A camera was pinned or unpinned."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let layout = signal(0u32);
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::CC_LAYOUT).items(split(copy::CC_LAYOUTS)).value(Prop::bind(move || layout.get())).size(Size::Small).on_change(move |i: &u32| layout.set(*i))
+  video_grid().label(copy::CC_WALL).names(props.cameras).sources(props.sources).speaker(props.focus).labels(split(copy::CC_WORDS)).max(Prop::bind(move || [4u32, 9, 16][layout.get().min(2) as usize]))
+    .variant(Prop::bind(move || match props.variant.get() { CctvWallVariant::Grid => VideoGridVariant::Grid, CctvWallVariant::Spotlight => VideoGridVariant::Spotlight }))
+    .on_pin(move |e: &VideoGridEvent| { let VideoGridEvent::Pin(i, b) = e; cx.emit(CctvWallEvent::Pin(*i, *b)) })
+'''
+probe = 'scroll().h(px(1600.0)).child(cctv_wall().cameras(vec!["Gate 1".into(), "Square".into()]).sources(vec!["".into(), "".into()]))'
+checks = ["shows text:/^Gate 1$/i", "press text:@^CC_LAYOUTS#1", "shows text:/^Square$/i"]
+demo = '''
+<CctvWall cameras={sample.cameras} sources={sample.camera_sources} focus={0} />
+<CctvWall cameras={sample.cameras} sources={sample.camera_sources} focus={2} variant="spotlight" />
+'''
+
+[[component]]
+number = "2442"
+name = "WeatherRadar"
+doc = "the weather radar loop: radar frames to step through with their times, and the rain scale beside them."
+props = [
+  "frames: Vec<SharedString> # The radar frames, oldest first.",
+  "times: Vec<SharedString> # Each frame's time.",
+  "value: u32 # The frame shown.",
+  "variant: WeatherRadarVariant # Full or peeking frames.",
+]
+variants = ["Full # Full frames.", "Peek # Peeking frames."]
+events = ["Change(u32) frame # Another frame was shown."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::WR_TITLE).meta(Prop::bind(move || props.times.with(|t| t.get(props.value.get() as usize).cloned().unwrap_or_default()))).variant(PanelVariant::Ruled)
+  carousel().label(copy::WR_LOOP).images(props.frames).captions(props.times).value(props.value).labels(split(copy::WR_KEYS))
+    .variant(Prop::bind(move || match props.variant.get() { WeatherRadarVariant::Full => CarouselVariant::Full, WeatherRadarVariant::Peek => CarouselVariant::Peek }))
+    .on_change(move |i: &u32| cx.emit(WeatherRadarEvent::Change(*i)))
+  chart_legend().label(copy::WR_SCALE).items(split(copy::WR_LEVELS)).hidden(copy::WR_HIDDEN).variant(ChartLegendVariant::Row)
+'''
+probe = 'scroll().h(px(1600.0)).child(weather_radar().frames(vec!["asset:/gallery/assets/take1.png".into()]).times(vec!["14:20".into()]))'
+checks = ["shows text:/^14:20$/i", "shows text:@^WR_LEVELS#0"]
+demo = '''
+<WeatherRadar frames={sample.radar_frames} times={sample.radar_times} value={0} />
+<WeatherRadar frames={sample.radar_frames} times={sample.radar_times} value={1} variant="peek" />
+'''
+
+[[component]]
+number = "2443"
+name = "AirQualityMap"
+doc = "air quality across the city: the pollutant to show, the stations plotted by reading, and each station's reading in bars."
+props = [
+  "stations: Vec<SharedString> # The stations.",
+  "points: Vec<Vec<f64>> # Each station: east, north, in km.",
+  "readings: Vec<f64> # Each station's reading of the pollutant shown.",
+  "pollutant: u32 # The pollutant shown.",
+  "variant: AirQualityMapVariant # Dots or bubbles.",
+]
+variants = ["Scatter # Dots.", "Bubble # Bubbles."]
+events = ["Pollutant(u32) pollutant # Another pollutant was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let marks = move || props.points.with(|p| props.readings.with(|r| p.iter().enumerate().map(|(i, xy)| { let v = r.get(i).copied().unwrap_or(0.0); vec![if v > 100.0 { 1.0 } else { 0.0 }, xy.first().copied().unwrap_or(0.0), xy.get(1).copied().unwrap_or(0.0), v] }).collect::<Vec<_>>()));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::AQ_POLLUTANT).items(split(copy::AQ_POLLUTANTS)).value(props.pollutant).size(Size::Small).on_change(move |i: &u32| cx.emit(AirQualityMapEvent::Pollutant(*i)))
+  scatter_chart().label(copy::AQ_MAP).series(split(copy::AQ_BANDS)).points(Prop::bind(marks)).units(split(copy::AQ_UNITS))
+    .variant(Prop::bind(move || match props.variant.get() { AirQualityMapVariant::Scatter => ScatterChartVariant::Scatter, AirQualityMapVariant::Bubble => ScatterChartVariant::Bubble }))
+  bar_chart().label(copy::AQ_STATIONS).series(split(copy::AQ_SERIES)).values(Prop::bind(move || vec![props.readings.get()])).categories(props.stations).unit(copy::AQ_UNIT).variant(BarChartVariant::Grouped)
+'''
+probe = 'scroll().h(px(1600.0)).child(air_quality_map().stations(vec!["Port".into()]).points(vec![vec![1.0, 1.0]]).readings(vec![62.0]).on_pollutant(move |i: &u32| said.set(format!("pollutant {i}").into())))'
+checks = ["shows text:/^Port$/i", "press text:@^AQ_POLLUTANTS#1", "shows text:said:pollutant 1"]
+demo = '''
+<AirQualityMap stations={sample.stations} points={sample.station_points} readings={[38, 62, 115, 44, 71]} pollutant={0} />
+<AirQualityMap stations={sample.stations} points={sample.station_points} readings={[38, 62, 115, 44, 71]} pollutant={0} variant="bubble" />
+'''
+
+[[component]]
+number = "2444"
+name = "NoiseMap"
+doc = "noise at the monitoring sites: the sites as tabs with their level, the chosen site's level on a lamp bar, and its day against the limit."
+props = [
+  "sites: Vec<SharedString> # The monitoring sites.",
+  "levels: Vec<f64> # Each site's level now, in dB.",
+  "history: Vec<Vec<f64>> # Each site's level through the day, in dB.",
+  "hours: Vec<SharedString> # The hour of each history point.",
+  "limit: f64 # The limit, in dB.",
+  "variant: NoiseMapVariant # Block or dot lamps.",
+]
+variants = ["Block # Block lamps.", "Dot # Dot lamps."]
+events = ["Site(u32) site # A site was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let at = signal(0u32);
+let level = move || props.levels.with(|l| l.get(at.get() as usize).copied().unwrap_or(0.0));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_nav().label(copy::NM_SITES).items(props.sites).counts(Prop::bind(move || props.levels.with(|l| l.iter().map(|v| SharedString::from(format!("{v:.0}"))).collect::<Vec<_>>()))).current(Prop::bind(move || at.get())).variant(SegmentedNavVariant::Strip)
+    .on_change(move |i: &u32| { at.set(*i); cx.emit(NoiseMapEvent::Site(*i)) })
+  led_bar().label(copy::NM_NOW).value(Prop::bind(move || (level() / 120.0) as f32)).readout(Prop::bind(move || SharedString::from(copy::NM_READOUT.replace("{db}", &format!("{:.0}", level()))))).segments(24)
+    .variant(Prop::bind(move || match props.variant.get() { NoiseMapVariant::Block => LedBarVariant::Block, NoiseMapVariant::Dot => LedBarVariant::Dot }))
+  line_chart().label(copy::NM_DAY).series(split(copy::NM_SERIES)).ticks(props.hours).unit(copy::NM_UNIT)
+    .values(Prop::bind(move || { let h = props.history.with(|h| h.get(at.get() as usize).cloned().unwrap_or_default()); let n = h.len(); vec![h, vec![props.limit.get(); n]] }))
+'''
+probe = 'scroll().h(px(1600.0)).child(noise_map().sites(vec!["School".into(), "Market".into()]).levels(vec![48.0, 71.0]).history(vec![vec![40.0], vec![70.0]]).hours(vec!["08".into()]).limit(65.0).on_site(move |i: &u32| said.set(format!("site {i}").into())))'
+checks = ["shows text:/^Market$/i", "press text:/^Market$/i", "shows text:said:site 1"]
+demo = '''
+<NoiseMap sites={sample.noise_sites} levels={[48, 71, 55, 62]} history={sample.noise_history} hours={sample.hours} limit={65} />
+<NoiseMap sites={sample.noise_sites} levels={[48, 71, 55, 62]} history={sample.noise_history} hours={sample.hours} limit={65} variant="dot" />
+'''
+
+[[component]]
+number = "2445"
+name = "BuildingInfo"
+doc = "a building's record: its photo, name and address, its key facts, and tabs for owners, inspections and permits."
+props = [
+  "name: SharedString # The building.",
+  "address: SharedString # Its address.",
+  "photo: SharedString # Its photo.",
+  "facts: Vec<SharedString> # Floors, height, built and use.",
+  "records: Vec<SharedString> # The owners, inspections and permits text.",
+  "variant: BuildingInfoVariant # An outline or ink card.",
+]
+variants = ["Outline # An outline card.", "Ink # An ink card."]
+events = ["Tab(u32) tab # A tab was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+card().title(props.name).meta(props.address)
+  .variant(Prop::bind(move || match props.variant.get() { BuildingInfoVariant::Outline => CardVariant::Outline, BuildingInfoVariant::Ink => CardVariant::Ink }))
+  image().src(props.photo).alt(copy::BI_PHOTO).fallback(copy::BI_NO_PHOTO).ratio(1.6).variant(ImageVariant::Plate)
+  description_list().title(copy::BI_FACTS).terms(split(copy::BI_TERMS)).details(props.facts).variant(DescriptionListVariant::Cells)
+  tabs().label(copy::BI_RECORDS).tabs(split(copy::BI_TABS)).panels(props.records).current(0).variant(TabsVariant::Folder)
+    .on_change(move |i: &u32| cx.emit(BuildingInfoEvent::Tab(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(building_info().name("Harbor Tower").address("8 Quay St").facts(vec!["32".into()]).records(vec!["City Estates Ltd".into(), "Fire check passed".into()]).on_tab(move |i: &u32| said.set(format!("tab {i}").into())))'
+checks = ["shows text:/^Harbor Tower$/i", "press text:@^BI_TABS#1", "shows text:said:tab 1"]
+demo = '''
+<BuildingInfo name="Harbor Tower" address="8 Quay St" photo="asset:/gallery/assets/take2.png" facts={sample.building_facts} records={sample.building_records} />
+<BuildingInfo name="Harbor Tower" address="8 Quay St" photo="asset:/gallery/assets/take2.png" facts={sample.building_facts} records={sample.building_records} variant="ink" />
+'''
+
+[[component]]
+number = "2446"
+name = "LandUseLayer"
+doc = "the land use layer: the uses to show as chips, the shown uses as tiles sized by area, and the shown total."
+props = [
+  "uses: Vec<SharedString> # The land uses.",
+  "areas: Vec<f64> # Each use's area, in hectares.",
+  "variant: LandUseLayerVariant # Filled or outlined tiles.",
+]
+variants = ["Tiles # Filled tiles.", "Outline # Outlined tiles."]
+events = ["Show(Vec<String>) uses # The uses shown changed."]
+body = '''
+let shown = signal(props.uses.get_untracked());
+let on = move || props.uses.with(|u| u.iter().enumerate().filter(|(_, n)| shown.with(|s| s.contains(n))).map(|(i, _)| i).collect::<Vec<_>>());
+let area = move |i: usize| props.areas.with(|a| a.get(i).copied().unwrap_or(0.0));
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  chip_select().label(copy::LU_LAYERS).items(props.uses).value(Prop::bind(move || shown.get())).variant(ChipSelectVariant::Accent).size(Size::Small)
+    .on_change(move |v: &Vec<String>| { shown.set(v.iter().map(|x| SharedString::from(x.clone())).collect()); cx.emit(LandUseLayerEvent::Show(v.clone())) })
+  treemap().label(copy::LU_MAP).items(Prop::bind(move || on().into_iter().map(|i| props.uses.with(|u| u[i].clone())).collect::<Vec<_>>())).values(Prop::bind(move || on().into_iter().map(area).collect::<Vec<_>>())).unit(copy::LU_UNIT)
+    .variant(Prop::bind(move || match props.variant.get() { LandUseLayerVariant::Tiles => TreemapVariant::Tiles, LandUseLayerVariant::Outline => TreemapVariant::Outline }))
+  number_display().value(Prop::bind(move || on().into_iter().map(area).sum::<f64>())).decimals(0).label(copy::LU_TOTAL).unit(copy::LU_UNIT).size(Size::Small)
+'''
+probe = 'scroll().h(px(1600.0)).child(land_use_layer().uses(vec!["Housing".into(), "Parks".into()]).areas(vec![1200.0, 300.0]).on_show(move |v: &Vec<String>| said.set(format!("show {}", v.len()).into())))'
+checks = ["shows label:/1500/", "press text:/^Parks$/i >> nth=0", "shows text:said:show 1"]
+demo = '''
+<LandUseLayer uses={sample.land_uses} areas={[4200, 1850, 960, 1300, 2400]} />
+<LandUseLayer uses={sample.land_uses} areas={[4200, 1850, 960, 1300, 2400]} variant="outline" />
+'''
+
+[[component]]
+number = "2447"
+name = "CityModel3D"
+doc = "the 3D city model: the camera view to show, the rendered view, a dial for the heading, and the layers drawn."
+props = [
+  "renders: Vec<SharedString> # The rendered aerial, street and section views.",
+  "layers: Vec<SharedString> # The model layers.",
+  "heading: f64 # The camera heading, in degrees.",
+  "variant: CityModel3DVariant # A framed or plated render.",
+]
+variants = ["Frame # A framed render.", "Plate # A plated render."]
+events = ["Turn(f64) heading # The heading was turned.", "Layers(Vec<String>) layers # The layers drawn changed."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let view = signal(0u32);
+let drawn = signal(props.layers.get_untracked());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  segmented_control().label(copy::C3_VIEW).items(split(copy::C3_VIEWS)).value(Prop::bind(move || view.get())).size(Size::Small).on_change(move |i: &u32| view.set(*i))
+  image().src(Prop::bind(move || props.renders.with(|r| r.get(view.get() as usize).cloned().unwrap_or_default()))).alt(copy::C3_RENDER).fallback(copy::C3_NO_RENDER).ratio(1.78)
+    .variant(Prop::bind(move || match props.variant.get() { CityModel3DVariant::Frame => ImageVariant::Frame, CityModel3DVariant::Plate => ImageVariant::Plate }))
+  stack().variant(StackVariant::Row)
+    knob().label(copy::C3_HEADING).value(Prop::bind(move || props.heading.get() as f32)).min(0.0).max(359.0).step(1.0).size(Size::Small)
+      .on_change(move |v: &f32| cx.emit(CityModel3DEvent::Turn(*v as f64)))
+    chip_select().label(copy::C3_LAYERS).items(props.layers).value(Prop::bind(move || drawn.get())).variant(ChipSelectVariant::Outline).size(Size::Small)
+      .on_change(move |v: &Vec<String>| { drawn.set(v.iter().map(|x| SharedString::from(x.clone())).collect()); cx.emit(CityModel3DEvent::Layers(v.clone())) })
+'''
+probe = 'scroll().h(px(1600.0)).child(city_model3_d().layers(vec!["Buildings".into(), "Roads".into()]).heading(90.0).on_layers(move |v: &Vec<String>| said.set(format!("layers {}", v.len()).into())))'
+checks = ["shows label:@C3_HEADING", "press text:/^Roads$/i", "shows text:said:layers 1"]
+demo = '''
+<CityModel3D renders={sample.city_renders} layers={sample.model_layers} heading={45} />
+<CityModel3D renders={sample.city_renders} layers={sample.model_layers} heading={210} variant="plate" />
+'''
+
+[[component]]
+number = "2448"
+name = "UtilityNetwork"
+doc = "the underground utility network: the open leak count in a badge, and the networks broken down into their lines with size, depth and state."
+props = [
+  "rows: Vec<Vec<SharedString>> # Each line: name, kind, size, depth, state.",
+  "depths: Vec<u32> # Each row's depth in the outline.",
+  "leaks: u32 # Open leaks.",
+  "variant: UtilityNetworkVariant # A table or an outline.",
+]
+variants = ["Table # A table.", "Outline # An outline."]
+events = ["Select(u32) line # A line was chosen."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+panel().title(copy::UN_TITLE).meta(copy::UN_META).variant(PanelVariant::Ruled)
+  badge().label(Prop::bind(move || SharedString::from(copy::UN_LEAKS.replace("{n}", &props.leaks.get().to_string()))))
+    .variant(Prop::bind(move || if props.leaks.get() > 0 { BadgeVariant::Live } else { BadgeVariant::Outline }))
+  tree_table().label(copy::UN_LINES).columns(split(copy::UN_COLUMNS)).rows(props.rows).depths(props.depths)
+    .variant(Prop::bind(move || match props.variant.get() { UtilityNetworkVariant::Table => TreeTableVariant::Table, UtilityNetworkVariant::Outline => TreeTableVariant::Outline }))
+    .on_select(move |i: &u32| cx.emit(UtilityNetworkEvent::Select(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(utility_network().rows(vec![vec!["Water".into()], vec!["Main W-12".into()]]).depths(vec![0, 1]).leaks(2).on_select(move |i: &u32| said.set(format!("line {i}").into())))'
+checks = ["shows text:/^Main W-12$/i", "press text:/^Water$/i", "shows text:said:line 0"]
+demo = '''
+<UtilityNetwork rows={sample.network_rows} depths={[0, 1, 1, 0, 1, 0, 1]} leaks={2} />
+<UtilityNetwork rows={sample.network_rows} depths={[0, 1, 1, 0, 1, 0, 1]} leaks={0} variant="outline" />
+'''
+
+[[component]]
+number = "2449"
+name = "ConstructionSites"
+doc = "the city's building sites: their schedules on a chart with today marked, and the open site notices."
+props = [
+  "sites: Vec<SharedString> # The sites.",
+  "starts: Vec<u32> # Each site's first day.",
+  "durations: Vec<u32> # Each site's length in days.",
+  "today: u32 # Today's day.",
+  "notices: Vec<SharedString> # Open notices on dust, noise or safety.",
+  "places: Vec<SharedString> # The site each notice is for.",
+  "variant: ConstructionSitesVariant # Bars or a ruled chart.",
+]
+variants = ["Bars # Bars.", "Ruled # A ruled chart."]
+events = ["Select(u32) site # A site was chosen.", "Notice(u32) notice # A notice was opened."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  gantt_chart().label(copy::CS_PLAN).tasks(props.sites).starts(props.starts).durations(props.durations).today(props.today).marks(split(copy::CS_MARKS)).bar(copy::CS_BAR)
+    .variant(Prop::bind(move || match props.variant.get() { ConstructionSitesVariant::Bars => GanttChartVariant::Bars, ConstructionSitesVariant::Ruled => GanttChartVariant::Ruled }))
+    .on_select(move |i: &u32| cx.emit(ConstructionSitesEvent::Select(*i)))
+  list().label(copy::CS_NOTICES).items(props.notices).descriptions(props.places).empty(copy::CS_CLEAR).size(Size::Small)
+    .on_select(move |i: &u32| cx.emit(ConstructionSitesEvent::Notice(*i)))
+'''
+probe = 'scroll().h(px(1600.0)).child(construction_sites().sites(vec!["Metro Line 9".into()]).starts(vec![1]).durations(vec![90]).today(30).notices(vec!["Dust over limit".into()]).places(vec!["Metro Line 9".into()]).on_notice(move |i: &u32| said.set(format!("notice {i}").into())))'
+checks = ["press text:/^Dust over limit$/i", "shows text:said:notice 0"]
+demo = '''
+<ConstructionSites sites={sample.building_sites} starts={[1, 12, 30, 45]} durations={[120, 60, 90, 40]} today={52} notices={sample.site_notices} places={sample.notice_places} />
+<ConstructionSites sites={sample.building_sites} starts={[1, 12, 30, 45]} durations={[120, 60, 90, 40]} today={52} notices={sample.site_notices} places={sample.notice_places} variant="ruled" />
+'''
+
+[[component]]
+number = "2450"
+name = "PublicSentiment"
+doc = "public sentiment on city matters: the mood over the last days, today's share of each mood, and the latest posts."
+props = [
+  "moods: Vec<Vec<f64>> # Positive, neutral and negative posts per day.",
+  "days: Vec<SharedString> # The days.",
+  "authors: Vec<SharedString> # Each post's author.",
+  "posts: Vec<SharedString> # The latest posts, newest first.",
+  "times: Vec<SharedString> # Each post's time.",
+  "variant: PublicSentimentVariant # Lines or areas.",
+]
+variants = ["Line # Lines.", "Area # Areas."]
+events = ["More # Older posts were asked for."]
+body = '''
+let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let today = move || props.moods.with(|m| m.iter().map(|s| s.last().copied().unwrap_or(0.0)).collect::<Vec<_>>());
+'''
+tree = '''
+stack().variant(StackVariant::Column)
+  stack().variant(StackVariant::Row)
+    line_chart().label(copy::PT_TREND).series(split(copy::PT_MOODS)).values(props.moods).ticks(props.days).unit(copy::PT_UNIT)
+      .variant(Prop::bind(move || match props.variant.get() { PublicSentimentVariant::Line => LineChartVariant::Line, PublicSentimentVariant::Area => LineChartVariant::Area }))
+    pie_chart().label(copy::PT_TODAY).slices(split(copy::PT_MOODS)).values(Prop::bind(today)).unit(copy::PT_UNIT).total(copy::PT_TOTAL).variant(PieChartVariant::Donut)
+  feed().label(copy::PT_POSTS).authors(props.authors).posts(props.posts).times(props.times).more(copy::PT_MORE).variant(FeedVariant::Stream)
+    .on_more(move || cx.emit(PublicSentimentEvent::More))
+'''
+probe = 'scroll().h(px(1600.0)).child(public_sentiment().moods(vec![vec![30.0], vec![50.0], vec![20.0]]).days(vec!["Mon".into()]).authors(vec!["@riverside".into()]).posts(vec!["New bus lane works well".into()]).times(vec!["10:02".into()]).on_more(move || said.set("more".into())))'
+checks = ["shows text:/^New bus lane works well$/i", "press text:@^PT_MORE", "shows text:said:more"]
+demo = '''
+<PublicSentiment moods={sample.mood_days} days={sample.days} authors={sample.post_authors} posts={sample.posts} times={sample.post_times} />
+<PublicSentiment moods={sample.mood_days} days={sample.days} authors={sample.post_authors} posts={sample.posts} times={sample.post_times} variant="area" />
+'''

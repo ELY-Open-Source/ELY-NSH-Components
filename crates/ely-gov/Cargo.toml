@@ -1,0 +1,13 @@
+[package]
+name = "ely-gov"
+description = "ELY government and city components, composed of ely-base."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+nsh-core.workspace = true
+ely-base.workspace = true

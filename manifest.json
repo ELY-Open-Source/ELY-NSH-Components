@@ -38811,10 +38811,14 @@
   "name": "ServiceDirectory",
   "zh": "办事指南",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/service_directory.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0176"
+  ],
+  "demo": "gallery/demos/ServiceDirectory.tsx",
+  "test": "crates/ely-ui/tests/ui/service_directory.rs",
   "aliasOf": null
  },
  {
@@ -38822,10 +38826,14 @@
   "name": "ServiceSearch",
   "zh": "事项搜索",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/service_search.rs",
+  "dependencies": [
+   "0098",
+   "0131",
+   "0141"
+  ],
+  "demo": "gallery/demos/ServiceSearch.tsx",
+  "test": "crates/ely-ui/tests/ui/service_search.rs",
   "aliasOf": null
  },
  {
@@ -38833,10 +38841,18 @@
   "name": "ApplicationForm",
   "zh": "申请表单",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/application_form.rs",
+  "dependencies": [
+   "0013",
+   "0014",
+   "0031",
+   "0041",
+   "0098",
+   "0125",
+   "0148"
+  ],
+  "demo": "gallery/demos/ApplicationForm.tsx",
+  "test": "crates/ely-ui/tests/ui/application_form.rs",
   "aliasOf": null
  },
  {
@@ -38844,10 +38860,16 @@
   "name": "DocumentUploadGov",
   "zh": "材料上传",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/document_upload_gov.rs",
+  "dependencies": [
+   "0077",
+   "0098",
+   "0146",
+   "0246",
+   "0247"
+  ],
+  "demo": "gallery/demos/DocumentUploadGov.tsx",
+  "test": "crates/ely-ui/tests/ui/document_upload_gov.rs",
   "aliasOf": null
  },
  {
@@ -38855,10 +38877,16 @@
   "name": "EligibilityChecker",
   "zh": "资格自测",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/eligibility_checker.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0108",
+   "0139",
+   "0196"
+  ],
+  "demo": "gallery/demos/EligibilityChecker.tsx",
+  "test": "crates/ely-ui/tests/ui/eligibility_checker.rs",
   "aliasOf": null
  },
  {
@@ -38866,10 +38894,14 @@
   "name": "ApplicationTracker",
   "zh": "办件进度",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/application_tracker.rs",
+  "dependencies": [
+   "0077",
+   "0108",
+   "0151"
+  ],
+  "demo": "gallery/demos/ApplicationTracker.tsx",
+  "test": "crates/ely-ui/tests/ui/application_tracker.rs",
   "aliasOf": null
  },
  {
@@ -38877,10 +38909,16 @@
   "name": "AppointmentGov",
   "zh": "预约办事",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/appointment_gov.rs",
+  "dependencies": [
+   "0001",
+   "0027",
+   "0033",
+   "0098",
+   "0199"
+  ],
+  "demo": "gallery/demos/AppointmentGov.tsx",
+  "test": "crates/ely-ui/tests/ui/appointment_gov.rs",
   "aliasOf": null
  },
  {
@@ -38888,10 +38926,18 @@
   "name": "QueueTicketGov",
   "zh": "取号",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/queue_ticket_gov.rs",
+  "dependencies": [
+   "0085",
+   "0086",
+   "0098",
+   "0108",
+   "0148",
+   "0197",
+   "0317"
+  ],
+  "demo": "gallery/demos/QueueTicketGov.tsx",
+  "test": "crates/ely-ui/tests/ui/queue_ticket_gov.rs",
   "aliasOf": null
  },
  {
@@ -38899,10 +38945,17 @@
   "name": "DigitalIdCard",
   "zh": "电子证照",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/digital_id_card.rs",
+  "dependencies": [
+   "0001",
+   "0087",
+   "0094",
+   "0098",
+   "0109",
+   "0148"
+  ],
+  "demo": "gallery/demos/DigitalIdCard.tsx",
+  "test": "crates/ely-ui/tests/ui/digital_id_card.rs",
   "aliasOf": null
  },
  {
@@ -38910,10 +38963,15 @@
   "name": "CertificateWallet",
   "zh": "证照夹",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/certificate_wallet.rs",
+  "dependencies": [
+   "0016",
+   "0059",
+   "0098",
+   "0154"
+  ],
+  "demo": "gallery/demos/CertificateWallet.tsx",
+  "test": "crates/ely-ui/tests/ui/certificate_wallet.rs",
   "aliasOf": null
  },
  {
@@ -38921,10 +38979,19 @@
   "name": "FeePayment",
   "zh": "缴费",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/fee_payment.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0059",
+   "0070",
+   "0098",
+   "0108",
+   "0130",
+   "0141"
+  ],
+  "demo": "gallery/demos/FeePayment.tsx",
+  "test": "crates/ely-ui/tests/ui/fee_payment.rs",
   "aliasOf": null
  },
  {
@@ -38932,10 +38999,17 @@
   "name": "PermitStatus",
   "zh": "许可状态",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/permit_status.rs",
+  "dependencies": [
+   "0001",
+   "0073",
+   "0077",
+   "0095",
+   "0109",
+   "0146"
+  ],
+  "demo": "gallery/demos/PermitStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/permit_status.rs",
   "aliasOf": null
  },
  {
@@ -38943,10 +39017,17 @@
   "name": "ComplaintForm",
   "zh": "投诉建议",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/complaint_form.rs",
+  "dependencies": [
+   "0013",
+   "0014",
+   "0027",
+   "0033",
+   "0043",
+   "0121"
+  ],
+  "demo": "gallery/demos/ComplaintForm.tsx",
+  "test": "crates/ely-ui/tests/ui/complaint_form.rs",
   "aliasOf": null
  },
  {
@@ -38954,10 +39035,17 @@
   "name": "PolicyArticle",
   "zh": "政策文件",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/policy_article.rs",
+  "dependencies": [
+   "0059",
+   "0060",
+   "0098",
+   "0108",
+   "0148",
+   "0177"
+  ],
+  "demo": "gallery/demos/PolicyArticle.tsx",
+  "test": "crates/ely-ui/tests/ui/policy_article.rs",
   "aliasOf": null
  },
  {
@@ -38965,10 +39053,15 @@
   "name": "PolicyQa",
   "zh": "政策问答",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/policy_qa.rs",
+  "dependencies": [
+   "0004",
+   "0098",
+   "0269",
+   "0271"
+  ],
+  "demo": "gallery/demos/PolicyQa.tsx",
+  "test": "crates/ely-ui/tests/ui/policy_qa.rs",
   "aliasOf": null
  },
  {
@@ -38976,10 +39069,16 @@
   "name": "FeedbackRating",
   "zh": "办事评价",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/feedback_rating.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0034",
+   "0054",
+   "0108"
+  ],
+  "demo": "gallery/demos/FeedbackRating.tsx",
+  "test": "crates/ely-ui/tests/ui/feedback_rating.rs",
   "aliasOf": null
  },
  {
@@ -38987,10 +39086,16 @@
   "name": "OfficeLocator",
   "zh": "办事大厅地图",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/office_locator.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0146",
+   "0148",
+   "0217"
+  ],
+  "demo": "gallery/demos/OfficeLocator.tsx",
+  "test": "crates/ely-ui/tests/ui/office_locator.rs",
   "aliasOf": null
  },
  {
@@ -38998,10 +39103,14 @@
   "name": "AccessibilityToolbar",
   "zh": "无障碍工具栏",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/accessibility_toolbar.rs",
+  "dependencies": [
+   "0003",
+   "0033",
+   "0098"
+  ],
+  "demo": "gallery/demos/AccessibilityToolbar.tsx",
+  "test": "crates/ely-ui/tests/ui/accessibility_toolbar.rs",
   "aliasOf": null
  },
  {
@@ -39009,10 +39118,15 @@
   "name": "LanguageSwitcher",
   "zh": "语言切换",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/language_switcher.rs",
+  "dependencies": [
+   "0016",
+   "0031",
+   "0059",
+   "0098"
+  ],
+  "demo": "gallery/demos/LanguageSwitcher.tsx",
+  "test": "crates/ely-ui/tests/ui/language_switcher.rs",
   "aliasOf": null
  },
  {
@@ -39020,10 +39134,15 @@
   "name": "CityOperationsWall",
   "zh": "城市运行大屏",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/city_operations_wall.rs",
+  "dependencies": [
+   "0108",
+   "0157",
+   "0161",
+   "0211"
+  ],
+  "demo": "gallery/demos/CityOperationsWall.tsx",
+  "test": "crates/ely-ui/tests/ui/city_operations_wall.rs",
   "aliasOf": null
  },
  {
@@ -39031,10 +39150,15 @@
   "name": "DistrictMap",
   "zh": "区划地图",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/district_map.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0176",
+   "0217"
+  ],
+  "demo": "gallery/demos/DistrictMap.tsx",
+  "test": "crates/ely-ui/tests/ui/district_map.rs",
   "aliasOf": null
  },
  {
@@ -39042,10 +39166,14 @@
   "name": "KpiTicker",
   "zh": "指标滚动条",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/kpi_ticker.rs",
+  "dependencies": [
+   "0098",
+   "0318",
+   "0359"
+  ],
+  "demo": "gallery/demos/KpiTicker.tsx",
+  "test": "crates/ely-ui/tests/ui/kpi_ticker.rs",
   "aliasOf": null
  },
  {
@@ -39053,10 +39181,14 @@
   "name": "PopulationHeatmap",
   "zh": "人口热力图",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/population_heatmap.rs",
+  "dependencies": [
+   "0033",
+   "0108",
+   "0219"
+  ],
+  "demo": "gallery/demos/PopulationHeatmap.tsx",
+  "test": "crates/ely-ui/tests/ui/population_heatmap.rs",
   "aliasOf": null
  },
  {
@@ -39064,10 +39196,14 @@
   "name": "EventStream",
   "zh": "事件流",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/event_stream.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0279"
+  ],
+  "demo": "gallery/demos/EventStream.tsx",
+  "test": "crates/ely-ui/tests/ui/event_stream.rs",
   "aliasOf": null
  },
  {
@@ -39075,10 +39211,16 @@
   "name": "CaseDispatch",
   "zh": "案件派遣",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/case_dispatch.rs",
+  "dependencies": [
+   "0001",
+   "0027",
+   "0098",
+   "0146",
+   "0148"
+  ],
+  "demo": "gallery/demos/CaseDispatch.tsx",
+  "test": "crates/ely-ui/tests/ui/case_dispatch.rs",
   "aliasOf": null
  },
  {
@@ -39086,10 +39228,14 @@
   "name": "CaseLifecycle",
   "zh": "案件闭环",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/case_lifecycle.rs",
+  "dependencies": [
+   "0078",
+   "0109",
+   "0172"
+  ],
+  "demo": "gallery/demos/CaseLifecycle.tsx",
+  "test": "crates/ely-ui/tests/ui/case_lifecycle.rs",
   "aliasOf": null
  },
  {
@@ -39097,10 +39243,14 @@
   "name": "GridManagerList",
   "zh": "网格员列表",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/grid_manager_list.rs",
+  "dependencies": [
+   "0089",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/GridManagerList.tsx",
+  "test": "crates/ely-ui/tests/ui/grid_manager_list.rs",
   "aliasOf": null
  },
  {
@@ -39108,10 +39258,15 @@
   "name": "IotSensorMap",
   "zh": "物联感知地图",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/iot_sensor_map.rs",
+  "dependencies": [
+   "0034",
+   "0098",
+   "0217",
+   "0285"
+  ],
+  "demo": "gallery/demos/IotSensorMap.tsx",
+  "test": "crates/ely-ui/tests/ui/iot_sensor_map.rs",
   "aliasOf": null
  },
  {
@@ -39119,10 +39274,14 @@
   "name": "CctvWall",
   "zh": "视频墙",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/cctv_wall.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0281"
+  ],
+  "demo": "gallery/demos/CctvWall.tsx",
+  "test": "crates/ely-ui/tests/ui/cctv_wall.rs",
   "aliasOf": null
  },
  {
@@ -39130,10 +39289,14 @@
   "name": "WeatherRadar",
   "zh": "气象雷达",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/weather_radar.rs",
+  "dependencies": [
+   "0108",
+   "0229",
+   "0235"
+  ],
+  "demo": "gallery/demos/WeatherRadar.tsx",
+  "test": "crates/ely-ui/tests/ui/weather_radar.rs",
   "aliasOf": null
  },
  {
@@ -39141,10 +39304,15 @@
   "name": "AirQualityMap",
   "zh": "空气质量地图",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/air_quality_map.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0213",
+   "0217"
+  ],
+  "demo": "gallery/demos/AirQualityMap.tsx",
+  "test": "crates/ely-ui/tests/ui/air_quality_map.rs",
   "aliasOf": null
  },
  {
@@ -39152,10 +39320,15 @@
   "name": "NoiseMap",
   "zh": "噪声地图",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/noise_map.rs",
+  "dependencies": [
+   "0098",
+   "0176",
+   "0211",
+   "0322"
+  ],
+  "demo": "gallery/demos/NoiseMap.tsx",
+  "test": "crates/ely-ui/tests/ui/noise_map.rs",
   "aliasOf": null
  },
  {
@@ -39163,10 +39336,15 @@
   "name": "BuildingInfo",
   "zh": "楼宇信息",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/building_info.rs",
+  "dependencies": [
+   "0087",
+   "0109",
+   "0148",
+   "0166"
+  ],
+  "demo": "gallery/demos/BuildingInfo.tsx",
+  "test": "crates/ely-ui/tests/ui/building_info.rs",
   "aliasOf": null
  },
  {
@@ -39174,10 +39352,15 @@
   "name": "LandUseLayer",
   "zh": "用地图层",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/land_use_layer.rs",
+  "dependencies": [
+   "0034",
+   "0070",
+   "0098",
+   "0225"
+  ],
+  "demo": "gallery/demos/LandUseLayer.tsx",
+  "test": "crates/ely-ui/tests/ui/land_use_layer.rs",
   "aliasOf": null
  },
  {
@@ -39185,10 +39368,16 @@
   "name": "CityModel3D",
   "zh": "城市三维模型",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/city_model3_d.rs",
+  "dependencies": [
+   "0033",
+   "0034",
+   "0087",
+   "0098",
+   "0301"
+  ],
+  "demo": "gallery/demos/CityModel3D.tsx",
+  "test": "crates/ely-ui/tests/ui/city_model3_d.rs",
   "aliasOf": null
  },
  {
@@ -39196,10 +39385,14 @@
   "name": "UtilityNetwork",
   "zh": "地下管网",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/utility_network.rs",
+  "dependencies": [
+   "0073",
+   "0108",
+   "0144"
+  ],
+  "demo": "gallery/demos/UtilityNetwork.tsx",
+  "test": "crates/ely-ui/tests/ui/utility_network.rs",
   "aliasOf": null
  },
  {
@@ -39207,10 +39400,14 @@
   "name": "ConstructionSites",
   "zh": "在建工地",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/construction_sites.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0162"
+  ],
+  "demo": "gallery/demos/ConstructionSites.tsx",
+  "test": "crates/ely-ui/tests/ui/construction_sites.rs",
   "aliasOf": null
  },
  {
@@ -39218,10 +39415,15 @@
   "name": "PublicSentiment",
   "zh": "舆情监测",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/public_sentiment.rs",
+  "dependencies": [
+   "0098",
+   "0152",
+   "0211",
+   "0215"
+  ],
+  "demo": "gallery/demos/PublicSentiment.tsx",
+  "test": "crates/ely-ui/tests/ui/public_sentiment.rs",
   "aliasOf": null
  },
  {
@@ -39229,10 +39431,14 @@
   "name": "EmergencyCommand",
   "zh": "应急指挥",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/emergency_command.rs",
+  "dependencies": [
+   "0108",
+   "0153",
+   "0157"
+  ],
+  "demo": "gallery/demos/EmergencyCommand.tsx",
+  "test": "crates/ely-ui/tests/ui/emergency_command.rs",
   "aliasOf": null
  },
  {
@@ -39240,10 +39446,15 @@
   "name": "IncidentMapGov",
   "zh": "突发事件地图",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/incident_map_gov.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0217",
+   "0229"
+  ],
+  "demo": "gallery/demos/IncidentMapGov.tsx",
+  "test": "crates/ely-ui/tests/ui/incident_map_gov.rs",
   "aliasOf": null
  },
  {
@@ -39251,10 +39462,16 @@
   "name": "ResourceDeployment",
   "zh": "资源调度",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/resource_deployment.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0049",
+   "0098",
+   "0213"
+  ],
+  "demo": "gallery/demos/ResourceDeployment.tsx",
+  "test": "crates/ely-ui/tests/ui/resource_deployment.rs",
   "aliasOf": null
  },
  {
@@ -39262,10 +39479,14 @@
   "name": "ShelterLocations",
   "zh": "避难场所",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/shelter_locations.rs",
+  "dependencies": [
+   "0077",
+   "0098",
+   "0154"
+  ],
+  "demo": "gallery/demos/ShelterLocations.tsx",
+  "test": "crates/ely-ui/tests/ui/shelter_locations.rs",
   "aliasOf": null
  },
  {
@@ -39273,10 +39494,14 @@
   "name": "EvacuationRoutes",
   "zh": "疏散路线",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/evacuation_routes.rs",
+  "dependencies": [
+   "0031",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/EvacuationRoutes.tsx",
+  "test": "crates/ely-ui/tests/ui/evacuation_routes.rs",
   "aliasOf": null
  },
  {
@@ -39284,10 +39509,17 @@
   "name": "AlertBroadcast",
   "zh": "预警发布",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/alert_broadcast.rs",
+  "dependencies": [
+   "0014",
+   "0033",
+   "0034",
+   "0042",
+   "0121",
+   "0197"
+  ],
+  "demo": "gallery/demos/AlertBroadcast.tsx",
+  "test": "crates/ely-ui/tests/ui/alert_broadcast.rs",
   "aliasOf": null
  },
  {
@@ -39295,10 +39527,15 @@
   "name": "RiskZoneLayer",
   "zh": "风险区图层",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/risk_zone_layer.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0141",
+   "0215"
+  ],
+  "demo": "gallery/demos/RiskZoneLayer.tsx",
+  "test": "crates/ely-ui/tests/ui/risk_zone_layer.rs",
   "aliasOf": null
  },
  {
@@ -39306,10 +39543,16 @@
   "name": "FloodGauge",
   "zh": "水位监测",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/flood_gauge.rs",
+  "dependencies": [
+   "0072",
+   "0098",
+   "0108",
+   "0211",
+   "0228"
+  ],
+  "demo": "gallery/demos/FloodGauge.tsx",
+  "test": "crates/ely-ui/tests/ui/flood_gauge.rs",
   "aliasOf": null
  },
  {
@@ -39317,10 +39560,14 @@
   "name": "EarthquakeFeed",
   "zh": "地震速报",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/earthquake_feed.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0190"
+  ],
+  "demo": "gallery/demos/EarthquakeFeed.tsx",
+  "test": "crates/ely-ui/tests/ui/earthquake_feed.rs",
   "aliasOf": null
  },
  {
@@ -39328,10 +39575,15 @@
   "name": "FireSpreadModel",
   "zh": "火势蔓延",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/fire_spread_model.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0211",
+   "0219"
+  ],
+  "demo": "gallery/demos/FireSpreadModel.tsx",
+  "test": "crates/ely-ui/tests/ui/fire_spread_model.rs",
   "aliasOf": null
  },
  {
@@ -39339,10 +39591,15 @@
   "name": "CasualtyCount",
   "zh": "伤亡统计",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/casualty_count.rs",
+  "dependencies": [
+   "0086",
+   "0098",
+   "0108",
+   "0213"
+  ],
+  "demo": "gallery/demos/CasualtyCount.tsx",
+  "test": "crates/ely-ui/tests/ui/casualty_count.rs",
   "aliasOf": null
  },
  {
@@ -39350,10 +39607,15 @@
   "name": "SupplyInventory",
   "zh": "物资库存",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/supply_inventory.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0176",
+   "0213"
+  ],
+  "demo": "gallery/demos/SupplyInventory.tsx",
+  "test": "crates/ely-ui/tests/ui/supply_inventory.rs",
   "aliasOf": null
  },
  {
@@ -39361,10 +39623,15 @@
   "name": "VolunteerRoster",
   "zh": "志愿者名册",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/volunteer_roster.rs",
+  "dependencies": [
+   "0016",
+   "0098",
+   "0146",
+   "0282"
+  ],
+  "demo": "gallery/demos/VolunteerRoster.tsx",
+  "test": "crates/ely-ui/tests/ui/volunteer_roster.rs",
   "aliasOf": null
  },
  {
@@ -39372,10 +39639,15 @@
   "name": "SituationReport",
   "zh": "态势报告",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/situation_report.rs",
+  "dependencies": [
+   "0001",
+   "0108",
+   "0157",
+   "0166"
+  ],
+  "demo": "gallery/demos/SituationReport.tsx",
+  "test": "crates/ely-ui/tests/ui/situation_report.rs",
   "aliasOf": null
  },
  {
@@ -39383,10 +39655,15 @@
   "name": "CommunicationLog",
   "zh": "通信记录",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/communication_log.rs",
+  "dependencies": [
+   "0016",
+   "0098",
+   "0141",
+   "0285"
+  ],
+  "demo": "gallery/demos/CommunicationLog.tsx",
+  "test": "crates/ely-ui/tests/ui/communication_log.rs",
   "aliasOf": null
  },
  {
@@ -39394,10 +39671,16 @@
   "name": "ContingencyPlan",
   "zh": "应急预案",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/contingency_plan.rs",
+  "dependencies": [
+   "0033",
+   "0060",
+   "0098",
+   "0146",
+   "0197"
+  ],
+  "demo": "gallery/demos/ContingencyPlan.tsx",
+  "test": "crates/ely-ui/tests/ui/contingency_plan.rs",
   "aliasOf": null
  },
  {
@@ -39405,10 +39688,14 @@
   "name": "DrillSchedule",
   "zh": "演练计划",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/drill_schedule.rs",
+  "dependencies": [
+   "0001",
+   "0108",
+   "0208"
+  ],
+  "demo": "gallery/demos/DrillSchedule.tsx",
+  "test": "crates/ely-ui/tests/ui/drill_schedule.rs",
   "aliasOf": null
  },
  {
@@ -39416,10 +39703,15 @@
   "name": "HospitalCapacity",
   "zh": "医院容量",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/hospital_capacity.rs",
+  "dependencies": [
+   "0084",
+   "0098",
+   "0146",
+   "0213"
+  ],
+  "demo": "gallery/demos/HospitalCapacity.tsx",
+  "test": "crates/ely-ui/tests/ui/hospital_capacity.rs",
   "aliasOf": null
  },
  {
@@ -39427,10 +39719,16 @@
   "name": "DamageAssessment",
   "zh": "灾损评估",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/damage_assessment.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0033",
+   "0109",
+   "0238"
+  ],
+  "demo": "gallery/demos/DamageAssessment.tsx",
+  "test": "crates/ely-ui/tests/ui/damage_assessment.rs",
   "aliasOf": null
  },
  {
@@ -39438,10 +39736,15 @@
   "name": "TrafficFlowMap",
   "zh": "交通流量图",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/traffic_flow_map.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0217",
+   "0229"
+  ],
+  "demo": "gallery/demos/TrafficFlowMap.tsx",
+  "test": "crates/ely-ui/tests/ui/traffic_flow_map.rs",
   "aliasOf": null
  },
  {
@@ -39449,10 +39752,16 @@
   "name": "SignalTiming",
   "zh": "信号配时",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/signal_timing.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0051",
+   "0108",
+   "0213"
+  ],
+  "demo": "gallery/demos/SignalTiming.tsx",
+  "test": "crates/ely-ui/tests/ui/signal_timing.rs",
   "aliasOf": null
  },
  {
@@ -39460,10 +39769,15 @@
   "name": "IntersectionView",
   "zh": "路口视图",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/intersection_view.rs",
+  "dependencies": [
+   "0096",
+   "0098",
+   "0148",
+   "0220"
+  ],
+  "demo": "gallery/demos/IntersectionView.tsx",
+  "test": "crates/ely-ui/tests/ui/intersection_view.rs",
   "aliasOf": null
  },
  {
@@ -39471,10 +39785,15 @@
   "name": "CongestionIndex",
   "zh": "拥堵指数",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/congestion_index.rs",
+  "dependencies": [
+   "0073",
+   "0098",
+   "0156",
+   "0211"
+  ],
+  "demo": "gallery/demos/CongestionIndex.tsx",
+  "test": "crates/ely-ui/tests/ui/congestion_index.rs",
   "aliasOf": null
  },
  {
@@ -39482,10 +39801,15 @@
   "name": "IncidentDetection",
   "zh": "事件检测",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/incident_detection.rs",
+  "dependencies": [
+   "0004",
+   "0087",
+   "0108",
+   "0148"
+  ],
+  "demo": "gallery/demos/IncidentDetection.tsx",
+  "test": "crates/ely-ui/tests/ui/incident_detection.rs",
   "aliasOf": null
  },
  {
@@ -39493,10 +39817,16 @@
   "name": "VmsBoard",
   "zh": "可变情报板",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/vms_board.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0098",
+   "0176",
+   "0318"
+  ],
+  "demo": "gallery/demos/VmsBoard.tsx",
+  "test": "crates/ely-ui/tests/ui/vms_board.rs",
   "aliasOf": null
  },
  {
@@ -39504,10 +39834,15 @@
   "name": "ParkingOccupancy",
   "zh": "停车占用",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/parking_occupancy.rs",
+  "dependencies": [
+   "0078",
+   "0098",
+   "0146",
+   "0317"
+  ],
+  "demo": "gallery/demos/ParkingOccupancy.tsx",
+  "test": "crates/ely-ui/tests/ui/parking_occupancy.rs",
   "aliasOf": null
  },
  {
@@ -39515,10 +39850,15 @@
   "name": "TransitFleet",
   "zh": "公交车队",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/transit_fleet.rs",
+  "dependencies": [
+   "0098",
+   "0109",
+   "0146",
+   "0176"
+  ],
+  "demo": "gallery/demos/TransitFleet.tsx",
+  "test": "crates/ely-ui/tests/ui/transit_fleet.rs",
   "aliasOf": null
  },
  {
@@ -39526,10 +39866,14 @@
   "name": "BikeLaneUsage",
   "zh": "自行车道使用",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/bike_lane_usage.rs",
+  "dependencies": [
+   "0098",
+   "0211",
+   "0213"
+  ],
+  "demo": "gallery/demos/BikeLaneUsage.tsx",
+  "test": "crates/ely-ui/tests/ui/bike_lane_usage.rs",
   "aliasOf": null
  },
  {
@@ -39537,10 +39881,15 @@
   "name": "PedestrianCount",
   "zh": "行人计数",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/pedestrian_count.rs",
+  "dependencies": [
+   "0086",
+   "0109",
+   "0148",
+   "0221"
+  ],
+  "demo": "gallery/demos/PedestrianCount.tsx",
+  "test": "crates/ely-ui/tests/ui/pedestrian_count.rs",
   "aliasOf": null
  },
  {
@@ -39548,10 +39897,16 @@
   "name": "ViolationReview",
   "zh": "违章审核",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/violation_review.rs",
+  "dependencies": [
+   "0004",
+   "0031",
+   "0108",
+   "0148",
+   "0236"
+  ],
+  "demo": "gallery/demos/ViolationReview.tsx",
+  "test": "crates/ely-ui/tests/ui/violation_review.rs",
   "aliasOf": null
  },
  {
@@ -39559,10 +39914,16 @@
   "name": "SpeedCamera",
   "zh": "测速",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/speed_camera.rs",
+  "dependencies": [
+   "0098",
+   "0108",
+   "0146",
+   "0223",
+   "0324"
+  ],
+  "demo": "gallery/demos/SpeedCamera.tsx",
+  "test": "crates/ely-ui/tests/ui/speed_camera.rs",
   "aliasOf": null
  },
  {
@@ -39570,10 +39931,15 @@
   "name": "TollPlaza",
   "zh": "收费站",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/toll_plaza.rs",
+  "dependencies": [
+   "0042",
+   "0070",
+   "0098",
+   "0213"
+  ],
+  "demo": "gallery/demos/TollPlaza.tsx",
+  "test": "crates/ely-ui/tests/ui/toll_plaza.rs",
   "aliasOf": null
  },
  {
@@ -39581,10 +39947,14 @@
   "name": "RoadWorks",
   "zh": "道路施工",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/road_works.rs",
+  "dependencies": [
+   "0081",
+   "0098",
+   "0151"
+  ],
+  "demo": "gallery/demos/RoadWorks.tsx",
+  "test": "crates/ely-ui/tests/ui/road_works.rs",
   "aliasOf": null
  },
  {
@@ -39592,10 +39962,15 @@
   "name": "SnowPlowTracker",
   "zh": "除雪车追踪",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/snow_plow_tracker.rs",
+  "dependencies": [
+   "0071",
+   "0098",
+   "0141",
+   "0217"
+  ],
+  "demo": "gallery/demos/SnowPlowTracker.tsx",
+  "test": "crates/ely-ui/tests/ui/snow_plow_tracker.rs",
   "aliasOf": null
  },
  {
@@ -39603,10 +39978,15 @@
   "name": "TrafficForecast",
   "zh": "交通预测",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/traffic_forecast.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0196",
+   "0211"
+  ],
+  "demo": "gallery/demos/TrafficForecast.tsx",
+  "test": "crates/ely-ui/tests/ui/traffic_forecast.rs",
   "aliasOf": null
  },
  {
@@ -39614,10 +39994,14 @@
   "name": "OdMatrix",
   "zh": "OD 矩阵",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/od_matrix.rs",
+  "dependencies": [
+   "0098",
+   "0145",
+   "0226"
+  ],
+  "demo": "gallery/demos/OdMatrix.tsx",
+  "test": "crates/ely-ui/tests/ui/od_matrix.rs",
   "aliasOf": null
  },
  {
@@ -39625,10 +40009,14 @@
   "name": "CorridorTravelTime",
   "zh": "走廊通行时间",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/corridor_travel_time.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0223"
+  ],
+  "demo": "gallery/demos/CorridorTravelTime.tsx",
+  "test": "crates/ely-ui/tests/ui/corridor_travel_time.rs",
   "aliasOf": null
  },
  {
@@ -39636,10 +40024,17 @@
   "name": "SchoolZone",
   "zh": "学校区域",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/school_zone.rs",
+  "dependencies": [
+   "0085",
+   "0098",
+   "0109",
+   "0146",
+   "0221",
+   "0317"
+  ],
+  "demo": "gallery/demos/SchoolZone.tsx",
+  "test": "crates/ely-ui/tests/ui/school_zone.rs",
   "aliasOf": null
  },
  {
@@ -39647,10 +40042,15 @@
   "name": "PatrolMap",
   "zh": "巡逻地图",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/patrol_map.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0217",
+   "0229"
+  ],
+  "demo": "gallery/demos/PatrolMap.tsx",
+  "test": "crates/ely-ui/tests/ui/patrol_map.rs",
   "aliasOf": null
  },
  {
@@ -39658,10 +40058,15 @@
   "name": "DispatchQueue",
   "zh": "接警队列",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/dispatch_queue.rs",
+  "dependencies": [
+   "0084",
+   "0098",
+   "0134",
+   "0141"
+  ],
+  "demo": "gallery/demos/DispatchQueue.tsx",
+  "test": "crates/ely-ui/tests/ui/dispatch_queue.rs",
   "aliasOf": null
  },
  {
@@ -39669,10 +40074,17 @@
   "name": "CallTaking",
   "zh": "接警录入",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/call_taking.rs",
+  "dependencies": [
+   "0013",
+   "0014",
+   "0029",
+   "0033",
+   "0041",
+   "0121"
+  ],
+  "demo": "gallery/demos/CallTaking.tsx",
+  "test": "crates/ely-ui/tests/ui/call_taking.rs",
   "aliasOf": null
  },
  {
@@ -39680,10 +40092,15 @@
   "name": "UnitStatus",
   "zh": "警力状态",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/unit_status.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0146",
+   "0285"
+  ],
+  "demo": "gallery/demos/UnitStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/unit_status.rs",
   "aliasOf": null
  },
  {
@@ -39691,10 +40108,15 @@
   "name": "CaseFile",
   "zh": "案件卷宗",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/case_file.rs",
+  "dependencies": [
+   "0060",
+   "0098",
+   "0247",
+   "0289"
+  ],
+  "demo": "gallery/demos/CaseFile.tsx",
+  "test": "crates/ely-ui/tests/ui/case_file.rs",
   "aliasOf": null
  },
  {
@@ -39702,10 +40124,15 @@
   "name": "EvidenceLog",
   "zh": "证据登记",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/evidence_log.rs",
+  "dependencies": [
+   "0001",
+   "0095",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/EvidenceLog.tsx",
+  "test": "crates/ely-ui/tests/ui/evidence_log.rs",
   "aliasOf": null
  },
  {
@@ -39713,10 +40140,16 @@
   "name": "LicensePlateHits",
   "zh": "车牌比对",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/license_plate_hits.rs",
+  "dependencies": [
+   "0001",
+   "0084",
+   "0093",
+   "0098",
+   "0146"
+  ],
+  "demo": "gallery/demos/LicensePlateHits.tsx",
+  "test": "crates/ely-ui/tests/ui/license_plate_hits.rs",
   "aliasOf": null
  },
  {
@@ -39724,10 +40157,15 @@
   "name": "CrowdDensity",
   "zh": "人群密度",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/crowd_density.rs",
+  "dependencies": [
+   "0081",
+   "0098",
+   "0213",
+   "0228"
+  ],
+  "demo": "gallery/demos/CrowdDensity.tsx",
+  "test": "crates/ely-ui/tests/ui/crowd_density.rs",
   "aliasOf": null
  },
  {
@@ -39735,10 +40173,16 @@
   "name": "EventSecurityPlan",
   "zh": "活动安保方案",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/event_security_plan.rs",
+  "dependencies": [
+   "0042",
+   "0077",
+   "0108",
+   "0141",
+   "0148"
+  ],
+  "demo": "gallery/demos/EventSecurityPlan.tsx",
+  "test": "crates/ely-ui/tests/ui/event_security_plan.rs",
   "aliasOf": null
  },
  {
@@ -39746,10 +40190,14 @@
   "name": "CheckpointList",
   "zh": "卡口列表",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/checkpoint_list.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0154"
+  ],
+  "demo": "gallery/demos/CheckpointList.tsx",
+  "test": "crates/ely-ui/tests/ui/checkpoint_list.rs",
   "aliasOf": null
  },
  {
@@ -39757,10 +40205,15 @@
   "name": "LostAndFound",
   "zh": "失物招领",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/lost_and_found.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0131",
+   "0236"
+  ],
+  "demo": "gallery/demos/LostAndFound.tsx",
+  "test": "crates/ely-ui/tests/ui/lost_and_found.rs",
   "aliasOf": null
  },
  {
@@ -39768,10 +40221,16 @@
   "name": "MissingPersonAlert",
   "zh": "走失人员预警",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/missing_person_alert.rs",
+  "dependencies": [
+   "0004",
+   "0081",
+   "0087",
+   "0098",
+   "0148"
+  ],
+  "demo": "gallery/demos/MissingPersonAlert.tsx",
+  "test": "crates/ely-ui/tests/ui/missing_person_alert.rs",
   "aliasOf": null
  },
  {
@@ -39779,10 +40238,14 @@
   "name": "ShiftRoster",
   "zh": "勤务排班",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/shift_roster.rs",
+  "dependencies": [
+   "0089",
+   "0098",
+   "0206"
+  ],
+  "demo": "gallery/demos/ShiftRoster.tsx",
+  "test": "crates/ely-ui/tests/ui/shift_roster.rs",
   "aliasOf": null
  },
  {
@@ -39790,10 +40253,15 @@
   "name": "BodycamFootage",
   "zh": "执法记录仪",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/bodycam_footage.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0146",
+   "0232"
+  ],
+  "demo": "gallery/demos/BodycamFootage.tsx",
+  "test": "crates/ely-ui/tests/ui/bodycam_footage.rs",
   "aliasOf": null
  },
  {
@@ -39801,10 +40269,15 @@
   "name": "RadioChannels",
   "zh": "电台频道",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/radio_channels.rs",
+  "dependencies": [
+   "0009",
+   "0031",
+   "0098",
+   "0328"
+  ],
+  "demo": "gallery/demos/RadioChannels.tsx",
+  "test": "crates/ely-ui/tests/ui/radio_channels.rs",
   "aliasOf": null
  },
  {
@@ -39812,10 +40285,15 @@
   "name": "HotspotMap",
   "zh": "警情热点",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/hotspot_map.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0176",
+   "0219"
+  ],
+  "demo": "gallery/demos/HotspotMap.tsx",
+  "test": "crates/ely-ui/tests/ui/hotspot_map.rs",
   "aliasOf": null
  },
  {
@@ -39823,10 +40301,13 @@
   "name": "CommunityReports",
   "zh": "群众举报",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/community_reports.rs",
+  "dependencies": [
+   "0108",
+   "0272"
+  ],
+  "demo": "gallery/demos/CommunityReports.tsx",
+  "test": "crates/ely-ui/tests/ui/community_reports.rs",
   "aliasOf": null
  },
  {
@@ -39834,10 +40315,14 @@
   "name": "SafetyAnnouncement",
   "zh": "安全公告",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/safety_announcement.rs",
+  "dependencies": [
+   "0098",
+   "0109",
+   "0146"
+  ],
+  "demo": "gallery/demos/SafetyAnnouncement.tsx",
+  "test": "crates/ely-ui/tests/ui/safety_announcement.rs",
   "aliasOf": null
  },
  {
@@ -39845,10 +40330,18 @@
   "name": "PublicCameraRequest",
   "zh": "视频调阅申请",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/public_camera_request.rs",
+  "dependencies": [
+   "0013",
+   "0014",
+   "0027",
+   "0098",
+   "0121",
+   "0200",
+   "0202"
+  ],
+  "demo": "gallery/demos/PublicCameraRequest.tsx",
+  "test": "crates/ely-ui/tests/ui/public_camera_request.rs",
   "aliasOf": null
  },
  {
@@ -39856,10 +40349,15 @@
   "name": "WaterSupplyStatus",
   "zh": "供水状态",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/water_supply_status.rs",
+  "dependencies": [
+   "0098",
+   "0141",
+   "0146",
+   "0322"
+  ],
+  "demo": "gallery/demos/WaterSupplyStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/water_supply_status.rs",
   "aliasOf": null
  },
  {
@@ -39867,10 +40365,15 @@
   "name": "WasteCollection",
   "zh": "垃圾清运",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/waste_collection.rs",
+  "dependencies": [
+   "0043",
+   "0109",
+   "0146",
+   "0210"
+  ],
+  "demo": "gallery/demos/WasteCollection.tsx",
+  "test": "crates/ely-ui/tests/ui/waste_collection.rs",
   "aliasOf": null
  },
  {
@@ -39878,10 +40381,15 @@
   "name": "RecyclingGuide",
   "zh": "垃圾分类",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/recycling_guide.rs",
+  "dependencies": [
+   "0016",
+   "0098",
+   "0146",
+   "0176"
+  ],
+  "demo": "gallery/demos/RecyclingGuide.tsx",
+  "test": "crates/ely-ui/tests/ui/recycling_guide.rs",
   "aliasOf": null
  },
  {
@@ -39889,10 +40397,15 @@
   "name": "StreetlightStatus",
   "zh": "路灯状态",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/streetlight_status.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0141",
+   "0215"
+  ],
+  "demo": "gallery/demos/StreetlightStatus.tsx",
+  "test": "crates/ely-ui/tests/ui/streetlight_status.rs",
   "aliasOf": null
  },
  {
@@ -39900,10 +40413,16 @@
   "name": "PotholeReport",
   "zh": "坑洼上报",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/pothole_report.rs",
+  "dependencies": [
+   "0013",
+   "0014",
+   "0033",
+   "0121",
+   "0246"
+  ],
+  "demo": "gallery/demos/PotholeReport.tsx",
+  "test": "crates/ely-ui/tests/ui/pothole_report.rs",
   "aliasOf": null
  },
  {
@@ -39911,10 +40430,15 @@
   "name": "ParkFacilities",
   "zh": "公园设施",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/park_facilities.rs",
+  "dependencies": [
+   "0087",
+   "0098",
+   "0146",
+   "0176"
+  ],
+  "demo": "gallery/demos/ParkFacilities.tsx",
+  "test": "crates/ely-ui/tests/ui/park_facilities.rs",
   "aliasOf": null
  },
  {
@@ -39922,10 +40446,16 @@
   "name": "LibraryCatalog",
   "zh": "图书馆目录",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/library_catalog.rs",
+  "dependencies": [
+   "0001",
+   "0016",
+   "0098",
+   "0146",
+   "0148"
+  ],
+  "demo": "gallery/demos/LibraryCatalog.tsx",
+  "test": "crates/ely-ui/tests/ui/library_catalog.rs",
   "aliasOf": null
  },
  {
@@ -39933,10 +40463,15 @@
   "name": "CommunityCenter",
   "zh": "社区中心",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/community_center.rs",
+  "dependencies": [
+   "0001",
+   "0033",
+   "0108",
+   "0206"
+  ],
+  "demo": "gallery/demos/CommunityCenter.tsx",
+  "test": "crates/ely-ui/tests/ui/community_center.rs",
   "aliasOf": null
  },
  {
@@ -39944,10 +40479,15 @@
   "name": "ElderlyCare",
   "zh": "养老服务",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/elderly_care.rs",
+  "dependencies": [
+   "0001",
+   "0031",
+   "0098",
+   "0199"
+  ],
+  "demo": "gallery/demos/ElderlyCare.tsx",
+  "test": "crates/ely-ui/tests/ui/elderly_care.rs",
   "aliasOf": null
  },
  {
@@ -39955,10 +40495,14 @@
   "name": "ChildcareFinder",
   "zh": "托育查询",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/childcare_finder.rs",
+  "dependencies": [
+   "0098",
+   "0133",
+   "0146"
+  ],
+  "demo": "gallery/demos/ChildcareFinder.tsx",
+  "test": "crates/ely-ui/tests/ui/childcare_finder.rs",
   "aliasOf": null
  },
  {
@@ -39966,10 +40510,16 @@
   "name": "HousingApplication",
   "zh": "住房申请",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/housing_application.rs",
+  "dependencies": [
+   "0031",
+   "0041",
+   "0049",
+   "0121",
+   "0124"
+  ],
+  "demo": "gallery/demos/HousingApplication.tsx",
+  "test": "crates/ely-ui/tests/ui/housing_application.rs",
   "aliasOf": null
  },
  {
@@ -39977,10 +40527,15 @@
   "name": "JobBoardGov",
   "zh": "就业岗位",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/job_board_gov.rs",
+  "dependencies": [
+   "0001",
+   "0034",
+   "0098",
+   "0141"
+  ],
+  "demo": "gallery/demos/JobBoardGov.tsx",
+  "test": "crates/ely-ui/tests/ui/job_board_gov.rs",
   "aliasOf": null
  },
  {
@@ -39988,10 +40543,14 @@
   "name": "SocialBenefits",
   "zh": "社会福利",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/social_benefits.rs",
+  "dependencies": [
+   "0098",
+   "0158",
+   "0196"
+  ],
+  "demo": "gallery/demos/SocialBenefits.tsx",
+  "test": "crates/ely-ui/tests/ui/social_benefits.rs",
   "aliasOf": null
  },
  {
@@ -39999,10 +40558,17 @@
   "name": "PublicNotice",
   "zh": "公示公告",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/public_notice.rs",
+  "dependencies": [
+   "0001",
+   "0014",
+   "0098",
+   "0109",
+   "0146",
+   "0210"
+  ],
+  "demo": "gallery/demos/PublicNotice.tsx",
+  "test": "crates/ely-ui/tests/ui/public_notice.rs",
   "aliasOf": null
  },
  {
@@ -40010,10 +40576,15 @@
   "name": "BudgetTransparency",
   "zh": "预算公开",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/budget_transparency.rs",
+  "dependencies": [
+   "0033",
+   "0098",
+   "0213",
+   "0225"
+  ],
+  "demo": "gallery/demos/BudgetTransparency.tsx",
+  "test": "crates/ely-ui/tests/ui/budget_transparency.rs",
   "aliasOf": null
  },
  {
@@ -40021,10 +40592,14 @@
   "name": "OpenDataPortal",
   "zh": "开放数据",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/open_data_portal.rs",
+  "dependencies": [
+   "0098",
+   "0157",
+   "0178"
+  ],
+  "demo": "gallery/demos/OpenDataPortal.tsx",
+  "test": "crates/ely-ui/tests/ui/open_data_portal.rs",
   "aliasOf": null
  },
  {
@@ -40032,10 +40607,15 @@
   "name": "CitizenSurvey",
   "zh": "市民调查",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/citizen_survey.rs",
+  "dependencies": [
+   "0001",
+   "0098",
+   "0118",
+   "0139"
+  ],
+  "demo": "gallery/demos/CitizenSurvey.tsx",
+  "test": "crates/ely-ui/tests/ui/citizen_survey.rs",
   "aliasOf": null
  },
  {
@@ -40043,10 +40623,14 @@
   "name": "TownHallEvents",
   "zh": "议事活动",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/town_hall_events.rs",
+  "dependencies": [
+   "0003",
+   "0098",
+   "0151"
+  ],
+  "demo": "gallery/demos/TownHallEvents.tsx",
+  "test": "crates/ely-ui/tests/ui/town_hall_events.rs",
   "aliasOf": null
  },
  {
@@ -40054,10 +40638,14 @@
   "name": "CivicCalendar",
   "zh": "市政日历",
   "domain": "政务/城市",
-  "source": null,
-  "dependencies": [],
-  "demo": null,
-  "test": null,
+  "source": "crates/ely-gov/src/civic_calendar.rs",
+  "dependencies": [
+   "0098",
+   "0146",
+   "0199"
+  ],
+  "demo": "gallery/demos/CivicCalendar.tsx",
+  "test": "crates/ely-ui/tests/ui/civic_calendar.rs",
   "aliasOf": null
  },
  {
