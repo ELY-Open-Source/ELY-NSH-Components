@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("2159 ItemPreview3D: mounts and switches themes", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "2159" } });
   await measure(app, "2159 ItemPreview3D mount and theme", async () => {
     for (const theme of ["AMBER", "VOLT", "AMBER", "VOLT"]) {
       await app.press("2159 ITEMPREVIEW3D");

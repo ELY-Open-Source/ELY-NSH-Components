@@ -5,7 +5,7 @@ import { measure } from "./measure";
 const THEMES = ["AMBER", "VOLT", "PHOSPHOR", "ORTHOGRAPHIC", "AMBER", "VOLT", "PHOSPHOR", "ORTHOGRAPHIC"];
 
 test("0001 Button: presses and theme switches", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0001" } });
   await measure(app, "0001 Button press and theme", async () => {
     for (const theme of THEMES) {
       await app.press("CREATE NEW");

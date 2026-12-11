@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("0027 Select: opens and chooses", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0027" } });
   await app.press("0027 SELECT");
   await measure(app, "0027 Select open and choose", async () => {
     for (let i = 0; i < 4; i++) {

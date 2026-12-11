@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("0040 IconPicker: filters and chooses", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0040" } });
   await app.press("0040 ICONPICKER");
   await measure(app, "0040 IconPicker filter and choose", async () => {
     for (let i = 0; i < 4; i++) {

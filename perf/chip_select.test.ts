@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("0034 ChipSelect: latches and releases chips", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0034" } });
   await app.press("0034 CHIPSELECT");
   await measure(app, "0034 ChipSelect toggle", async () => {
     for (let i = 0; i < 4; i++) {

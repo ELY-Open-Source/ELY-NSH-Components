@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("0015 PasswordField: fills the strength bar and reveals", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0015" } });
   await app.press("0015 PASSWORDFIELD");
   await measure(app, "0015 PasswordField strength", async () => {
     for (let i = 0; i < 4; i++) {

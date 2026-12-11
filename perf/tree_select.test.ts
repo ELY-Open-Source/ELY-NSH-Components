@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("0037 TreeSelect: folds a bus open and chooses a leg", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0037" } });
   await app.press("0037 TREESELECT");
   await measure(app, "0037 TreeSelect fold and choose", async () => {
     await app.press("label:SIGNAL BUS >> nth=0");

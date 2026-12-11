@@ -23,6 +23,8 @@ FPS_TARGETS = {"windows", "macos", "linux", "ios"}
 P95 = 8.33
 P99 = 11.0
 DROPPED = 0.01
+# Frames each `--fps` line's statistics cover (NSH `PerfMonitor` CAPACITY).
+WINDOW = 120
 MARK = re.compile(r"@@perf (?P<name>.+?)\s*$")
 LINE = re.compile(r"nsh::fps fps (?P<fps>\d+)/(?P<hz>\d+) frame (?P<frame>[\d./]+) gap [\d./]+ over (?P<over>\d+)%")
 HOST = "com.longbridge.nsh.host"
@@ -50,18 +52,24 @@ def exact(name, work, intervals):
 
 
 def bounded(name, lines):
-    """A scenario's result from `--fps` lines: each line's 120-frame window bounds the frames it covers."""
-    held = [(m, [float(v) for v in m["frame"].split("/")]) for m in lines]
-    held = [(m, stat) for m, stat in held if stat[3] > 0]
-    if not held:
-        raise ValueError(f"{name}: no frames")
-    return {"name": name, "frames": sum(int(m["fps"]) for m, _ in held), "exact": False,
-            "p95": max(stat[2] for _, stat in held), "p99": max(stat[3] for _, stat in held),
-            "dropped": max(int(m["over"]) for m, _ in held) / 100, "hz": int(held[-1][0]["hz"])}
+    """A scenario's result from `--fps` lines (the first is the second its start mark fell in). Each line's statistics
+    cover the last WINDOW frames, which reach back before the scenario until WINDOW frames followed the first line:
+    only the windows after that bound it; its first WINDOW frames are warm-up."""
+    windows, after = [], 0
+    for m in lines[1:]:
+        after += int(m["fps"])
+        if after >= WINDOW:
+            windows.append((m, [float(v) for v in m["frame"].split("/")]))
+    if not windows:
+        return {"name": name, "frames": after, "exact": False,
+                "error": f"{after} frames after its first second, fewer than one window of {WINDOW}"}
+    return {"name": name, "frames": after, "exact": False, "p95": max(stat[2] for _, stat in windows),
+            "p99": max(stat[3] for _, stat in windows), "dropped": max(int(m["over"]) for m, _ in windows) / 100,
+            "hz": int(windows[-1][0]["hz"])}
 
 
 def passes(result):
-    return result["p95"] <= P95 and result["p99"] <= P99 and result["dropped"] < DROPPED
+    return "error" not in result and result["p95"] <= P95 and result["p99"] <= P99 and result["dropped"] < DROPPED
 
 
 class Seconds:
@@ -171,9 +179,17 @@ def trace_result(name, events):
              and threads.get((e["pid"], e["tid"])) == "CrRendererMain"]
     work = [sum(max(0, min(end, te) - max(start, ts)) for ts, te in tasks if te > start and ts < end) / 1000
             for start, end in spans]
-    gaps = sorted((b[0] - a[0]) / 1000 for a, b in zip(spans, spans[1:]))
-    interval = gaps[len(gaps) // 2] if gaps else 1000 / 60
-    return exact(name, work, [interval] * len(work))
+    return exact(name, work, [refresh(name, events, page)] * len(work))
+
+
+def refresh(name, events, page):
+    """The display's refresh interval (ms): the median gap between the compositor's `BeginFrame`s, one per vsync
+    whether or not the page drew in it."""
+    begins = sorted(e["ts"] for e in events if e.get("name") == "BeginFrame" and e.get("pid") == page)
+    if len(begins) < 2:
+        raise ValueError(f"{name}: no BeginFrame in the trace")
+    gaps = sorted((b - a) / 1000 for a, b in zip(begins, begins[1:]))
+    return gaps[len(gaps) // 2]
 
 
 class Web:
@@ -227,9 +243,9 @@ def adb_for(serial):
     return ["adb", "-P", ADB_PORT, "-s", serial], env
 
 
-def measure(target, tests, serial):
-    """Runs `tests` with `nsh test` on `target` and returns each scenario's result."""
-    command = [source.nsh(), "-v", "test", *tests, "--target", target] + (["--fps"] if target in FPS_TARGETS else [])
+def measure(target, path, serial):
+    """Runs the tests at `path` (a file or a directory) with `nsh test` on `target` and returns each scenario's result."""
+    command = [source.nsh(), "-v", "test", path, "--target", target] + (["--fps"] if target in FPS_TARGETS else [])
     env = {**os.environ, **OPTIMIZED}
     if target == "android":
         adb, extra = adb_for(serial)
@@ -241,14 +257,19 @@ def measure(target, tests, serial):
     results, log = [], []
     for line in proc.stdout:
         log.append(line)
-        if m := MARK.search(line):
-            if m["name"] == "-":
-                done = collector.stop()
+        try:
+            if m := MARK.search(line):
+                if m["name"] == "-":
+                    done = collector.stop()
+                else:
+                    done = collector.close()
+                    collector.start(m["name"])
             else:
-                done = collector.close()
-                collector.start(m["name"])
-        else:
-            done = collector.line(line)
+                done = collector.line(line)
+        except ValueError as e:
+            name = str(e).split(": ", 1)[0]
+            print(f"!! {e}", file=sys.stderr, flush=True)
+            done = {"name": name, "frames": 0, "exact": True, "error": str(e).split(": ", 1)[1]}
         if done:
             results.append(done)
     if done := collector.close():
@@ -257,6 +278,13 @@ def measure(target, tests, serial):
         sys.stderr.write("".join(log[-40:]))
         raise RuntimeError(f"nsh test exited with {proc.returncode}")
     return results
+
+
+def describe(r):
+    if "error" in r:
+        return f"{r['name']}: {r['error']}"
+    return (f"{r['name']}: {r['frames']} 帧 p95 {r['p95']:.2f}ms p99 {r['p99']:.2f}ms 掉帧 {r['dropped']:.2%}"
+            f"{'' if r['exact'] else '（每秒窗口上界）'}")
 
 
 def merge(path, device, target, results):
@@ -275,14 +303,12 @@ def main():
     parser.add_argument("--target", required=True, choices=TARGETS)
     parser.add_argument("--device", help="the report's device (default: the target; Omarchy: omarchy)")
     parser.add_argument("--serial", default="emulator-5554", help="the Android emulator")
-    parser.add_argument("tests", nargs="*", help="scenario files (default: perf/*.test.ts)")
+    parser.add_argument("tests", nargs="*", help="scenario files, one `nsh test` each (default: perf/ in one run)")
     args = parser.parse_args()
-    tests = args.tests or [p.relative_to(source.ROOT).as_posix() for p in sorted(PERF.glob("*.test.ts"))]
     device = args.device or args.target
-    results = measure(args.target, tests, args.serial)
+    results = [r for path in args.tests or ["perf"] for r in measure(args.target, path, args.serial)]
     for r in results:
-        print(f"{'PASS' if passes(r) else 'FAIL'}  {r['name']}: {r['frames']} 帧 p95 {r['p95']:.2f}ms p99 {r['p99']:.2f}ms "
-              f"掉帧 {r['dropped']:.2%}{'' if r['exact'] else '（每秒窗口上界）'}")
+        print(f"{'PASS' if passes(r) else 'FAIL'}  {describe(r)}")
     path = RESULTS / f"{device}.json"
     RESULTS.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(merge(path, device, args.target, results), ensure_ascii=False, indent=2) + "\n",

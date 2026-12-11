@@ -221,7 +221,7 @@ def perf(c):
     title = f"{c['number']} {c['name']}"
     return "\n".join([
         'import { open, test } from "nsh/test";', 'import { measure } from "./measure";', "",
-        f'test("{title}: mounts and switches themes", async () => {{', '  const app = await open("../App.tsx");',
+        f'test("{title}: mounts and switches themes", async () => {{', f'  const app = await open("../App.tsx", {{ storage: {{ page: "{c["number"]}" }} }});',
         f'  await measure(app, "{title} mount and theme", async () => {{', '    for (const theme of ["AMBER", "VOLT", "AMBER", "VOLT"]) {',
         f'      await app.press("{c["number"]} {c["name"].upper()}");', "      await app.press(theme);", "      await app.wait(200);",
         "    }", "  });", "}, 60_000);", ""])

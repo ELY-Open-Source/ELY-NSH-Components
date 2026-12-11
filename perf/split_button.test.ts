@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("0005 SplitButton: opens its menu and picks", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0005" } });
   await app.press("0005 SPLITBUTTON");
   await measure(app, "0005 SplitButton menu", async () => {
     for (let i = 0; i < 4; i++) {

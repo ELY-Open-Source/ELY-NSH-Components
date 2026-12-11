@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("2452 IncidentMapGov: mounts and switches themes", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "2452" } });
   await measure(app, "2452 IncidentMapGov mount and theme", async () => {
     for (const theme of ["AMBER", "VOLT", "AMBER", "VOLT"]) {
       await app.press("2452 INCIDENTMAPGOV");

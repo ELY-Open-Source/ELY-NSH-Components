@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("0036 Cascader: walks to a unit, then reopens on its rack", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0036" } });
   await app.press("0036 CASCADER");
   await measure(app, "0036 Cascader choose", async () => {
     await app.press("label:HARDWARE UNIT >> nth=0");

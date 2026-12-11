@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("0022 MaskedInput: fills the pattern", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0022" } });
   await app.press("0022 MASKEDINPUT");
   await measure(app, "0022 MaskedInput fill", async () => {
     for (let i = 0; i < 4; i++) {

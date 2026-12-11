@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("0035 ListBox: moves the choice", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0035" } });
   await app.press("0035 LISTBOX");
   await measure(app, "0035 ListBox choose", async () => {
     for (let i = 0; i < 4; i++) {

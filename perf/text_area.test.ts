@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("0014 TextArea: types lines and grows", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0014" } });
   await app.press("0014 TEXTAREA");
   await measure(app, "0014 TextArea type", async () => {
     for (let i = 0; i < 3; i++) {

@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("0043 Switch: slides the thumb", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0043" } });
   await app.press("0043 SWITCH");
   await measure(app, "0043 Switch slide", async () => {
     for (let i = 0; i < 4; i++) {

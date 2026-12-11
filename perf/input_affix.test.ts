@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("0023 InputAffix: types between the affixes", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0023" } });
   await app.press("0023 INPUTAFFIX");
   await measure(app, "0023 InputAffix type", async () => {
     for (let i = 0; i < 4; i++) {

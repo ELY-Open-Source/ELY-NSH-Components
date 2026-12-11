@@ -133,11 +133,13 @@ def check_perf(manifest, results=perf.RESULTS):
             failures.append(f"{device} 无帧测报告")
             continue
         scenarios = json.loads(path.read_text(encoding="utf-8"))["scenarios"]
-        measured = {s["name"][:4] for s in scenarios}
-        if missing := [r for r in mains if r["number"] not in measured]:
+        named = {(r["number"], r["name"]) for r in mains}
+        measured = {tuple(s["name"].split()[:2]) for s in scenarios}
+        failures += [f"{device} {s['name']}: 编号与名称不对应主组件" for s in scenarios
+                     if tuple(s["name"].split()[:2]) not in named]
+        if missing := [r for r in mains if (r["number"], r["name"]) not in measured]:
             failures.append(f"{device} 缺 {len(missing)} 个组件的帧测，首个 {missing[0]['number']} {missing[0]['name']}")
-        failures += [f"{device} {s['name']}: p95 {s['p95']}ms p99 {s['p99']}ms 掉帧 {s['dropped']:.2%}"
-                     for s in scenarios if not perf.passes(s)]
+        failures += [f"{device} {perf.describe(s)}" for s in scenarios if not perf.passes(s)]
     return failures
 
 

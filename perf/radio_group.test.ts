@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("0031 RadioGroup: moves the check", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0031" } });
   await app.press("0031 RADIOGROUP");
   await measure(app, "0031 RadioGroup check", async () => {
     for (let i = 0; i < 4; i++) {

@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("0024 InlineEdit: opens, saves and cancels", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0024" } });
   await app.press("0024 INLINEEDIT");
   await measure(app, "0024 InlineEdit edit", async () => {
     for (let i = 0; i < 4; i++) {

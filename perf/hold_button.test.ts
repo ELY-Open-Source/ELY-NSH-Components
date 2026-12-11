@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("0009 HoldButton: holds to the end and lets go early", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0009" } });
   await app.press("0009 HOLDBUTTON");
   await measure(app, "0009 HoldButton hold", async () => {
     for (let i = 0; i < 3; i++) {

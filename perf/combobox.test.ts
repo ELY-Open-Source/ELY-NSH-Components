@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("0029 Combobox: filters and chooses", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0029" } });
   await app.press("0029 COMBOBOX");
   await measure(app, "0029 Combobox filter and choose", async () => {
     for (let i = 0; i < 4; i++) {

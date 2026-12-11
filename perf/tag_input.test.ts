@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("0025 TagInput: adds and removes chips", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0025" } });
   await app.press("0025 TAGINPUT");
   await measure(app, "0025 TagInput chips", async () => {
     for (let i = 0; i < 4; i++) {

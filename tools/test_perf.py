@@ -34,17 +34,21 @@ class PerfTest(unittest.TestCase):
         self.assertEqual(perf.nearest(values, 0.99), 99)
         self.assertEqual(perf.nearest([3.0], 0.99), 3.0)
 
-    def test_fps_lines_with_frames_in_their_window_bound_the_scenario_and_the_line_after_its_end_counts(self):
-        result, = seconds(LINE.format(fps=60, p95="1.20", max="2.00", over=0),
-                          LINE.format(fps=0, p95="0.00", max="0.00", over=5),
+    def test_only_windows_of_scenario_frames_alone_bound_it(self):
+        result, = seconds(LINE.format(fps=60, p95="9.00", max="30.00", over=50),
+                          LINE.format(fps=60, p95="7.00", max="12.00", over=4),
+                          LINE.format(fps=60, p95="1.20", max="2.00", over=0),
                           LINE.format(fps=0, p95="2.40", max="3.50", over=1))
-        self.assertEqual((result["frames"], result["p95"], result["p99"], result["dropped"]), (60, 2.4, 3.5, 0.01))
+        self.assertEqual((result["frames"], result["p95"], result["p99"], result["dropped"]), (120, 2.4, 3.5, 0.01))
         self.assertFalse(result["exact"])
         self.assertFalse(perf.passes(result))
 
-    def test_a_scenario_without_frames_is_an_error(self):
-        with self.assertRaisesRegex(ValueError, "no frames"):
-            seconds(LINE.format(fps=0, p95="0.00", max="0.00", over=0))
+    def test_a_window_reaching_back_before_the_scenario_does_not_count(self):
+        result, = seconds(LINE.format(fps=60, p95="1.00", max="9.00", over=0),
+                          LINE.format(fps=5, p95="1.00", max="9.00", over=0))
+        self.assertEqual(result["frames"], 5)
+        self.assertIn("fewer than one window of 120", result["error"])
+        self.assertFalse(perf.passes(result))
 
     def test_framestats_keep_normal_frames(self):
         text = "\n".join(["---PROFILEDATA---", HEADER, row(1, 1000 * MS, 30, 9), row(0, 2000 * MS, 1, 3),
@@ -60,19 +64,29 @@ class PerfTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not completed"):
             perf.android_result("0001 Button", rows)
 
-    def test_trace_frames_sum_the_page_main_thread_tasks(self):
+    def test_trace_frames_sum_the_page_main_thread_tasks_against_the_vsync_interval(self):
         def frame(ph, ts, pid=7):
             return {"name": "AnimationFrame", "ph": ph, "ts": ts, "pid": pid, "tid": 1}
 
         def task(ts, dur, tid=1):
             return {"name": "ThreadControllerImpl::RunTask", "ph": "X", "ts": ts, "dur": dur, "pid": 7, "tid": tid}
 
+        def vsync(ts):
+            return {"name": "BeginFrame", "ph": "I", "ts": ts, "pid": 7, "tid": 3}
+
         events = [{"name": "thread_name", "pid": 7, "tid": 1, "args": {"name": "CrRendererMain"}},
                   {"name": "thread_name", "pid": 7, "tid": 2, "args": {"name": "Compositor"}},
-                  frame("b", 0), frame("e", 16_000), frame("b", 16_667), frame("e", 33_000), frame("b", 1, pid=9),
-                  task(1_000, 2_000), task(15_000, 3_000), task(17_000, 20_000), task(17_000, 9_000, tid=2)]
+                  frame("b", 0), frame("e", 16_000), frame("b", 33_333), frame("e", 52_000), frame("b", 1, pid=9),
+                  task(1_000, 2_000), task(15_000, 3_000), task(34_000, 20_000), task(34_000, 9_000, tid=2),
+                  vsync(0), vsync(16_667), vsync(33_333), vsync(50_000)]
         result = perf.trace_result("0001 Button", events)
-        self.assertEqual((result["frames"], result["p95"], result["dropped"]), (2, 17.333, 0.5))
+        self.assertEqual((result["frames"], result["p95"], result["dropped"]), (2, 18.0, 0.5))
+
+    def test_a_trace_without_vsyncs_is_an_error(self):
+        events = [{"name": "AnimationFrame", "ph": "b", "ts": 0, "pid": 7, "tid": 1},
+                  {"name": "AnimationFrame", "ph": "e", "ts": 5, "pid": 7, "tid": 1}]
+        with self.assertRaisesRegex(ValueError, "no BeginFrame"):
+            perf.trace_result("0001 Button", events)
 
     def test_merge_replaces_scenarios_of_the_same_name(self):
         old = {"name": "0001 Button", "frames": 1, "exact": True, "p95": 9.0, "p99": 9.0, "dropped": 0.0}

@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("0038 TransferList: moves rows across and back", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0038" } });
   await app.press("0038 TRANSFERLIST");
   await measure(app, "0038 TransferList move", async () => {
     for (let i = 0; i < 4; i++) {

@@ -2,6 +2,7 @@
 usage: python tools/gate.py NNNN-NNNN[,NNNN…]
 """
 import json
+import re
 import subprocess
 import sys
 
@@ -20,13 +21,21 @@ def scenario(record):
     return None if record["aliasOf"] else path
 
 
+def names(path, record):
+    """Scenarios in `path` named for `record` ("NNNN Name …"); none if the file is missing."""
+    if not path.exists():
+        return []
+    return [n for n in re.findall(r'measure\(app, "([^"]+)"', path.read_text(encoding="utf-8"))
+            if n.split()[:2] == [record["number"], record["name"]]]
+
+
 def check_batch(batch, records):
     """Members of `batch` the manifest lacks a source, demo or test for, or main components without a perf scenario."""
     by_number, failures = {int(r["number"]): r for r in records}, []
     for n in sorted(batch):
         record = by_number[n]
         lacks = [k for k in ("source", "demo", "test") if not record[k]]
-        if (path := scenario(record)) and not path.exists():
+        if (path := scenario(record)) and not names(path, record):
             lacks.append("perf")
         if lacks:
             failures.append(f"{n:04} {record['name']} 缺 {'、'.join(lacks)}")

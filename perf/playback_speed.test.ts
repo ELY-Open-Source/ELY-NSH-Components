@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("0240 PlaybackSpeed: mounts and switches themes", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0240" } });
   await measure(app, "0240 PlaybackSpeed mount and theme", async () => {
     for (const theme of ["AMBER", "VOLT", "AMBER", "VOLT"]) {
       await app.press("0240 PLAYBACKSPEED");

@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("0047 RockerSwitch: rocks between faces", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0047" } });
   await app.press("0047 ROCKERSWITCH");
   await measure(app, "0047 RockerSwitch rock", async () => {
     for (let i = 0; i < 4; i++) {

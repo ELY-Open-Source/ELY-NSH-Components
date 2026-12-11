@@ -1,4 +1,4 @@
-import { computed, mount, Scroll, signal, Storage, Text, View, windowSize, type JSX } from "nsh";
+import { computed, List, mount, Scroll, signal, Storage, Text, View, windowSize, type JSX, type ListRef } from "nsh";
 import { Button, Themes } from "ely/ui";
 import { copy, fill } from "./gallery/copy";
 import { pages } from "./gallery/pages";
@@ -78,22 +78,31 @@ function App() {
     open(i);
     return Storage.setItem(PAGE, pages[i].number);
   };
+  let entries: ListRef | undefined;
   Storage.getItem(PAGE).then((number) => {
-    const i = pages.findIndex((page) => page.number === number);
-    open(i >= 0 ? i : 0);
+    const i = Math.max(0, pages.findIndex((page) => page.number === number));
+    open(i);
+    entries?.scrollToIndex({ index: i, animated: false });
   });
   const wide = computed(() => windowSize().width >= WIDE);
   const list = (
-    <View class={wide() ? "gap-2" : "flex-row gap-2"}>
-      {pages.map((page, i) => (
+    <List
+      ref={(node) => (entries = node)}
+      each={pages}
+      keyExtractor={(page) => page.number}
+      horizontal={!wide()}
+      class={wide() ? "flex-1" : "h-8"}
+      contentClass="gap-2"
+    >
+      {(page, i) => (
         <Button
-          label={`${page.number} ${page.name}`}
+          label={`${page().number} ${page().name}`}
           size="small"
-          variant={selected() === i ? "primary" : "outline"}
-          onPress={() => show(i)}
+          variant={selected() === i() ? "primary" : "outline"}
+          onPress={() => show(i())}
         />
-      ))}
-    </View>
+      )}
+    </List>
   );
   return (
     <View class="flex-1 bg-background">
@@ -107,7 +116,7 @@ function App() {
             <Text class="font-mono text-xs font-medium uppercase text-muted-foreground">{copy.components}</Text>
             <Text class="font-mono text-xs text-muted-foreground">{fill(copy.count, { n: pages.length })}</Text>
           </View>
-          {wide() ? <Scroll class="flex-1">{list}</Scroll> : <Scroll horizontal>{list}</Scroll>}
+          {list}
         </View>
         <Scroll class="flex-1">
           <View class="gap-4 p-6">

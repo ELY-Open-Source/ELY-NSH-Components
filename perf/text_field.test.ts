@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("0013 TextField: types, submits and turns invalid", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0013" } });
   await app.press("0013 TEXTFIELD");
   await measure(app, "0013 TextField type", async () => {
     for (let i = 0; i < 4; i++) {

@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("0392 PositionCloseDialog: opens, sets the share and cancels", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0392" } });
   await app.press("0392 POSITIONCLOSEDIALOG");
   await measure(app, "0392 PositionCloseDialog open and drag", async () => {
     for (let i = 0; i < 3; i++) {

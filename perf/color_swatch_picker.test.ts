@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("0039 ColorSwatchPicker: moves the frame", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0039" } });
   await app.press("0039 COLORSWATCHPICKER");
   await measure(app, "0039 ColorSwatchPicker choose", async () => {
     for (let i = 0; i < 4; i++) {

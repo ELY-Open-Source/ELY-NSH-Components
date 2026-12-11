@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
 test("0030 MultiSelect: adds chips and clears", async () => {
-  const app = await open("../App.tsx");
+  const app = await open("../App.tsx", { storage: { page: "0030" } });
   await app.press("0030 MULTISELECT");
   await measure(app, "0030 MultiSelect chips", async () => {
     for (let i = 0; i < 4; i++) {
