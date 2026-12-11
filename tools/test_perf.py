@@ -88,6 +88,10 @@ class PerfTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no BeginFrame"):
             perf.trace_result("0001 Button", events)
 
+    def test_a_failed_test_names_its_component(self):
+        line = "✗ perf\\two_step_verify.test.ts › 1955 TwoStepVerify: mounts and switches themes (1m 3s)"
+        self.assertEqual(perf.FAILED.search(line)["name"], "1955 TwoStepVerify")
+
     def test_merge_replaces_scenarios_of_the_same_name(self):
         old = {"name": "0001 Button", "frames": 1, "exact": True, "p95": 9.0, "p99": 9.0, "dropped": 0.0}
         new = {**old, "p95": 1.0, "p99": 1.0}

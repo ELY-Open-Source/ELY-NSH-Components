@@ -26,6 +26,7 @@ DROPPED = 0.01
 # Frames each `--fps` line's statistics cover (NSH `PerfMonitor` CAPACITY).
 WINDOW = 120
 MARK = re.compile(r"@@perf (?P<name>.+?)\s*$")
+FAILED = re.compile(r"✗ \S+ › (?P<name>\d{4} [^:]+):")
 LINE = re.compile(r"nsh::fps fps (?P<fps>\d+)/(?P<hz>\d+) frame (?P<frame>[\d./]+) gap [\d./]+ over (?P<over>\d+)%")
 HOST = "com.longbridge.nsh.host"
 ADB_PORT = "5039"
@@ -244,7 +245,7 @@ def adb_for(serial):
 
 
 def measure(target, path, serial):
-    """Runs the tests at `path` (a file or a directory) with `nsh test` on `target` and returns each scenario's result."""
+    """Runs the tests at `path` (a file or a directory) with `nsh test` on `target` and yields each scenario's result; a failed test is an error result."""
     command = [source.nsh(), "-v", "test", path, "--target", target] + (["--fps"] if target in FPS_TARGETS else [])
     env = {**os.environ, **OPTIMIZED}
     if target == "android":
@@ -254,9 +255,14 @@ def measure(target, path, serial):
     proc = subprocess.Popen(command, cwd=source.ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True, encoding="utf-8", errors="replace")
     collector = Seconds() if target in FPS_TARGETS else Android(adb) if target == "android" else Web(proc.pid)
-    results, log = [], []
+    log, failed = [], False
     for line in proc.stdout:
         log.append(line)
+        if f := FAILED.search(line):
+            failed = True
+            print(f"!! {line.strip()}", file=sys.stderr, flush=True)
+            yield {"name": f["name"], "frames": 0, "exact": True, "error": line.strip()}
+            continue
         try:
             if m := MARK.search(line):
                 if m["name"] == "-":
@@ -271,13 +277,12 @@ def measure(target, path, serial):
             print(f"!! {e}", file=sys.stderr, flush=True)
             done = {"name": name, "frames": 0, "exact": True, "error": str(e).split(": ", 1)[1]}
         if done:
-            results.append(done)
+            yield done
     if done := collector.close():
-        results.append(done)
-    if proc.wait() != 0:
+        yield done
+    if proc.wait() != 0 and not failed:
         sys.stderr.write("".join(log[-40:]))
         raise RuntimeError(f"nsh test exited with {proc.returncode}")
-    return results
 
 
 def describe(r):
@@ -306,13 +311,15 @@ def main():
     parser.add_argument("tests", nargs="*", help="scenario files, one `nsh test` each (default: perf/ in one run)")
     args = parser.parse_args()
     device = args.device or args.target
-    results = [r for path in args.tests or ["perf"] for r in measure(args.target, path, args.serial)]
-    for r in results:
-        print(f"{'PASS' if passes(r) else 'FAIL'}  {describe(r)}")
     path = RESULTS / f"{device}.json"
     RESULTS.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(merge(path, device, args.target, results), ensure_ascii=False, indent=2) + "\n",
-                    encoding="utf-8", newline="\n")
+    results = []
+    for test in args.tests or ["perf"]:
+        for r in measure(args.target, test, args.serial):
+            results.append(r)
+            print(f"{'PASS' if passes(r) else 'FAIL'}  {describe(r)}", flush=True)
+            path.write_text(json.dumps(merge(path, device, args.target, [r]), ensure_ascii=False, indent=2) + "\n",
+                            encoding="utf-8", newline="\n")
     print(f"报告：{path.relative_to(source.ROOT).as_posix()}")
     sys.exit(0 if results and all(passes(r) for r in results) else 1)
 
