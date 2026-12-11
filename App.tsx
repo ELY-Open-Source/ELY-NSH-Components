@@ -1,4 +1,4 @@
-import { computed, List, mount, Scroll, signal, Storage, Text, View, windowSize, type JSX, type ListRef } from "nsh";
+import { colorScheme, computed, effect, List, mount, Scroll, signal, Storage, Text, View, windowSize, type JSX, type ListRef } from "nsh";
 import { Button, Themes } from "ely/ui";
 import { copy, fill } from "./gallery/copy";
 import { pages } from "./gallery/pages";
@@ -84,6 +84,7 @@ function App() {
     open(i);
     entries?.scrollToIndex({ index: i, animated: false });
   });
+  effect(() => console.log(`appearance ${colorScheme()}`));
   const wide = computed(() => windowSize().width >= WIDE);
   const list = (
     <List
@@ -105,7 +106,7 @@ function App() {
     </List>
   );
   return (
-    <View class="flex-1 bg-background">
+    <View testID="gallery" class="flex-1 bg-background">
       <View class="gap-3 border-b-2 border-border p-4">
         <Text class="font-mono text-lg font-medium uppercase text-foreground">{copy.title}</Text>
         <ThemeSwitcher />

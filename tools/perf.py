@@ -69,8 +69,8 @@ def bounded(name, lines):
     second apart (NSH `fps.rs` PERIOD) and each covers the last WINDOW frames; a line's fps is its estimate of the
     frames since the line before. From the last line back, each chosen line is the earliest whose frames since it the
     chosen window still holds, so the chosen windows cover every frame of the scenario. Every frame over a limit in
-    them counts against the scenario, the frames before its start mark included; the scenario's frames are the fps of
-    its lines after the first."""
+    them counts against the scenario, the frames before its start mark included, at most the scenario's frames; the
+    scenario's frames are the fps of its lines after the first."""
     stats = [(int(m["fps"]), [float(v) for v in m["frame"].split("/")], int(m["over"])) for m in lines]
     if full := [k for k, (fps, _, _) in enumerate(stats) if fps >= WINDOW]:
         return {"name": name, "exact": False, "error": f"line {full[0]}: {stats[full[0]][0]} frames in a second, more "
@@ -88,9 +88,9 @@ def bounded(name, lines):
         j = k
     windows = [stats[k] for k in chosen]
     return {"name": name, "exact": False, "frames": frames, "windows": len(windows),
-            "over_p95": sum(over(stat, P95) for _, stat, _ in windows),
-            "over_p99": sum(over(stat, P99) for _, stat, _ in windows),
-            "dropped": round(sum(math.floor((o + 0.5) / 100 * WINDOW) for _, _, o in windows) / frames, 4),
+            "over_p95": min(frames, sum(over(stat, P95) for _, stat, _ in windows)),
+            "over_p99": min(frames, sum(over(stat, P99) for _, stat, _ in windows)),
+            "dropped": round(min(frames, sum(math.floor((o + 0.5) / 100 * WINDOW) for _, _, o in windows)) / frames, 4),
             "max": max(stat[3] for _, stat, _ in windows)}
 
 
@@ -351,7 +351,7 @@ def describe(r):
         return f"{r['name']}: {r['frames']} 帧 p95 {r['p95']:.2f}ms p99 {r['p99']:.2f}ms 掉帧 {r['dropped']:.2%}"
     return (f"{r['name']}: 约 {r['frames']} 帧 {r['windows']} 个 {WINDOW} 帧窗口（上界） 超 {P95}ms ≤{r['over_p95']} 帧"
             f"（容许 {allowed(r['frames'], 0.95)}） 超 {P99:g}ms ≤{r['over_p99']} 帧（容许 {allowed(r['frames'], 0.99)}）"
-            f" 掉帧 ≤{r['dropped']:.2%} max {r['max']:.2f}ms")
+            f" 掉帧 ≤{r['dropped']:.2%} max ≤{r['max']:.2f}ms")
 
 
 def merge(path, device, target, results):

@@ -48,11 +48,16 @@ class PerfTest(unittest.TestCase):
         self.assertEqual((steady["over_p95"], steady["over_p99"], steady["dropped"]), (0, 0, 0.0))
         self.assertTrue(perf.passes(steady))
         busy = seconds(*[line("9.00", "9.50")] * 6)[0]
-        self.assertEqual((busy["over_p95"], busy["over_p99"]), (480, 0))
+        self.assertEqual((busy["over_p95"], busy["over_p99"]), (300, 0))
         self.assertFalse(perf.passes(busy))
         late = seconds(*[line("1.00", "2.00", over=1)] * 6)[0]
         self.assertEqual(late["dropped"], round(4 / 300, 4))
         self.assertFalse(perf.passes(late))
+
+    def test_counts_over_a_limit_are_at_most_the_scenario_frames(self):
+        result = seconds(LINE.format(fps=60, p95="20.00", max="30.00", over=40, gap="16.67"),
+                         LINE.format(fps=2, p95="20.00", max="30.00", over=40, gap="16.67"))[0]
+        self.assertEqual((result["frames"], result["over_p95"], result["over_p99"], result["dropped"]), (2, 2, 2, 1.0))
 
     def test_chosen_windows_cover_every_frame(self):
         result = seconds(*[LINE.format(fps=fps, p95="1.00", max="2.00", over=0, gap="16.67")

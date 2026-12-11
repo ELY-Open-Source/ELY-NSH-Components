@@ -17,7 +17,7 @@ test("omarchy: the app follows each theme set and keeps its state", async () => 
     const before = app.spanStyle(TITLE).color;
     console.log(`@@perf omarchy switch ${i}`);
     await app.waitUntil(() => app.spanStyle(TITLE).color !== before, { timeout: 120_000 });
-    console.log(`switch ${i} at ${Date.now()}: title ${app.spanStyle(TITLE).color}`);
+    console.log(`switch ${i} at ${Date.now()}: title ${app.spanStyle(TITLE).color} on ${app.viewStyle("id:gallery")?.backgroundColor}`);
     expect(app.shows("PRESSED: 1")).toBe(true);
     await app.wait(SETTLE);
     console.log("@@perf -");

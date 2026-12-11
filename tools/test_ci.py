@@ -106,7 +106,7 @@ class CiTest(unittest.TestCase):
         self.assertEqual(failures, ["ios 0002 Button press: 编号与名称不对应主组件", "ios 缺 1 个组件的帧测，首个 0002 IconButton",
                                     "android 无帧测报告", "macos 0002 IconButton press: no frames in its 5 lines",
                                     "windows 0002 IconButton press: 约 300 帧 4 个 120 帧窗口（上界） 超 8.33ms ≤0 帧（容许 15）"
-                                    " 超 11ms ≤6 帧（容许 3） 掉帧 ≤0.00% max 20.00ms",
+                                    " 超 11ms ≤6 帧（容许 3） 掉帧 ≤0.00% max ≤20.00ms",
                                     "omarchy 无帧测报告"])
 
     def test_omarchy_needs_its_run_record(self):
@@ -114,7 +114,7 @@ class CiTest(unittest.TestCase):
         self.assertEqual(ci.check_omarchy(path), ["无 Omarchy 主题切换记录 test-omarchy.json"])
         frames = {"name": "omarchy switch 1", "exact": True, "frames": 30, "p95": 2.0, "p99": 3.0, "dropped": 0.0,
                   "pass": True}
-        switches = [{"theme": t, "mode": m, "shown": m, "ms": 120, "frames": frames}
+        switches = [{"theme": t, "mode": m, "shown": m, "contrast": 12.0, "ms": 120, "frames": frames}
                     for t, m in zip("abcde", ["dark", "light", "dark", "light", "dark"])]
         path.parent.mkdir(exist_ok=True)
         try:
