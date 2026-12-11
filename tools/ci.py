@@ -230,7 +230,7 @@ def access(c, accessible_base):
         lacks.append("label")
     if not native and "on_key" not in text:
         lacks.append("键盘")
-    if "touch_slop(" not in text and "touch_height(" not in text:
+    if not any(f"{name}(" in text for name in ("touch_slop", "touch_height", "touch_min")):
         lacks.append("44pt 触控目标")
     return lacks
 

@@ -1,4 +1,4 @@
-//! 1918 SlowModeIndicator: slow mode in a channel: its lamp, how often one may post, a ring that drains until the next message is allowed, and a key that says why. (compose 9f6218dd)
+//! 1918 SlowModeIndicator: slow mode in a channel: its lamp, how often one may post, a ring that drains until the next message is allowed, and a key that says why. (compose e178489d)
 
 use ely_base::{CaptionVariant, LedIndicatorVariant, ProgressRingVariant, Size, StackVariant, TooltipVariant, caption, led_indicator, progress_ring, stack, tooltip};
 use nsh_core::prelude::*;

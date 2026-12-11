@@ -427,7 +427,7 @@ return (<View class="gap-4"><Button label={sample.story_open} onPress={() => ope
 [[component]]
 number = "1874"
 name = "ReelsPlayer"
-doc = "a short upright video: the player, a rail of like, comment and share keys with counts, the author, the caption and the sound it uses."
+doc = "a short upright video: the player, a row of like, comment and share keys with counts under it, the author, the caption and the sound it uses."
 props = [
   "src: SharedString # The video.",
   "author: SharedString # Who posted it.",
@@ -439,12 +439,12 @@ props = [
 variants = ["Inline # Inline.", "Theater # Theatre."]
 events = ["Act(u32) action # A key was pressed: 0 like, 1 comment, 2 share."]
 body = '''
-let rail = dynamic(move || stack().variant(StackVariant::Column).children(copy::RP_ACTIONS.split(" | ").enumerate().map(move |(i, k)| stack().variant(StackVariant::Column)
+let rail = dynamic(move || stack().variant(StackVariant::Row).children(copy::RP_ACTIONS.split(" | ").enumerate().map(move |(i, k)| stack().variant(StackVariant::Column)
   .child(icon_button().glyph([IconGlyph::Check, IconGlyph::Chat, IconGlyph::Upload][i.min(2)]).label(SharedString::from(k)).variant(IconButtonVariant::Floating).on_press(move || cx.emit(ReelsPlayerEvent::Act(i as u32))))
   .child(code().variant(CodeVariant::Muted).text(SharedString::from(props.counts.with(|c| c.get(i).copied().unwrap_or(0)).to_string()))))).into_element());
 '''
 tree = '''
-stack().variant(StackVariant::Row)
+stack().variant(StackVariant::Column)
   stack().variant(StackVariant::Column)
     aspect_ratio().ratio(0.5625).label(copy::RP_LABEL).variant(AspectRatioVariant::Plain)
       video_player().src(props.src).title(props.caption)

@@ -1,4 +1,4 @@
-//! 1871 ShareButton: a share key that opens the share sheet: where to send it, the link with its copy key, and who may open it. (compose 9f6218dd)
+//! 1871 ShareButton: a share key that opens the share sheet: where to send it, the link with its copy key, and who may open it. (compose e178489d)
 
 use ely_base::{IconButtonVariant, IconGlyph, ShareSheetVariant, StackVariant, icon_button, share_sheet, stack};
 use nsh_core::prelude::*;

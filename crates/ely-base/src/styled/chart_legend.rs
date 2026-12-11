@@ -3,7 +3,7 @@
 use nsh_core::{TransformKind, prelude::*};
 
 use crate::{
-    adaptive::{touch_height, touch_slop},
+    adaptive::{touch_height, touch_min, touch_slop},
     motion::{animate, state_transition},
     styled::{line_chart::ink, text::typeset},
     tokens::{color, motion, radius, size, space, stroke, text},
@@ -62,6 +62,8 @@ pub fn ChartLegend(props: ChartLegendProps, cx: Scope<ChartLegendEvent>) -> impl
                     cx.emit(ChartLegendEvent::Toggle(i as u32, *next));
                 })
                 .hit_slop(touch_slop(nsh_core::Size::new(space::S9, size::CONTROL_SMALL)))
+                .min_w(touch_min())
+                .justify_center()
                 .flex_row()
                 .items_center()
                 .gap(space::S2)

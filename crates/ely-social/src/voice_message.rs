@@ -1,4 +1,4 @@
-//! 1848 VoiceMessage: a voice note: a play key, its waveform with the playhead, the length, and a speed key that steps 1x, 1.5x and 2x. (compose 9f6218dd)
+//! 1848 VoiceMessage: a voice note: a play key, its waveform with the playhead, the length, and a speed key that steps 1x, 1.5x and 2x. (compose e178489d)
 
 use ely_base::{ButtonVariant, CodeVariant, IconButtonVariant, IconGlyph, Size, StackVariant, WaveformVariant, button, code, icon_button, stack, waveform};
 use nsh_core::prelude::*;

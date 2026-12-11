@@ -1,4 +1,4 @@
-//! 1890 AvatarEditor: where a profile photo is set: the crop frame over the picture, the avatar it makes in both shapes, and choose, remove and save keys. (compose 9f6218dd)
+//! 1890 AvatarEditor: where a profile photo is set: the crop frame over the picture, the avatar it makes in both shapes, and choose, remove and save keys. (compose e178489d)
 
 use ely_base::{AvatarVariant, ButtonVariant, ImageCropperVariant, Size, StackVariant, avatar, button, image_cropper, stack};
 use nsh_core::prelude::*;

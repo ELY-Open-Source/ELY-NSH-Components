@@ -75,7 +75,7 @@ pub fn Tag(props: TagProps, cx: Scope<TagEvent>) -> impl IntoElement {
                 animate(&gone, 0.0, motion::FAST, motion::IN);
                 set_timeout(std::time::Duration::from_millis(motion::FAST as u64), move || cx.emit(TagEvent::Remove));
             })
-            .hit_slop(move || touch_slop(nsh_core::Size::new(metrics(size.get()).0, metrics(size.get()).0)))
+            .hit_slop(move || touch_slop(nsh_core::Size::new(metrics(size.get()).0 - stroke::BORDER, metrics(size.get()).0 - stroke::BORDER)))
             .size(move || metrics(size.get()).0 - stroke::BORDER)
             .items_center()
             .justify_center()

@@ -232,8 +232,8 @@ pub fn EqCurve(props: EqCurveProps, cx: Scope<EqCurveEvent>) -> impl IntoElement
             })
             .on_blur(move || focus.set(None))
             .absolute()
-            .left(px(-dot / 2.0))
-            .top(px(-dot / 2.0))
+            .left(px(-dot / 2.0) + stroke::BORDER)
+            .top(px(-dot / 2.0) + stroke::BORDER)
             .size(px(dot))
             .rounded(radius::PILL)
             .border(stroke::BORDER)
@@ -253,7 +253,7 @@ pub fn EqCurve(props: EqCurveProps, cx: Scope<EqCurveEvent>) -> impl IntoElement
                 commit(i, nx / wide.get_untracked().max(1.0), 1.0 - ny / (tall() / 2.0));
             })
     };
-    let screen = view()
+    let plot = view()
         .relative()
         .w_full()
         .h(move || px(tall()))
@@ -264,8 +264,8 @@ pub fn EqCurve(props: EqCurveProps, cx: Scope<EqCurveEvent>) -> impl IntoElement
         .bg(move || if inverse() { color::inverse() } else { color::card() })
         .on_layout(move |b: &Bounds<Points>| wide.set(b.size.width.0))
         .child(grid)
-        .child(view().absolute().inset(space::S0).origin_center().bind_transform(TransformKind::ScaleY, &live).child(dynamic(move || view().absolute().inset(space::S0).children((0..BANDS).map(lobe)).into_element())).child(sum))
-        .children((0..BANDS).map(node));
+        .child(view().absolute().inset(space::S0).origin_center().bind_transform(TransformKind::ScaleY, &live).child(dynamic(move || view().absolute().inset(space::S0).children((0..BANDS).map(lobe)).into_element())).child(sum));
+    let screen = view().relative().w_full().child(plot).children((0..BANDS).map(node));
     view()
         .role(AccessibilityRole::Group)
         .label(props.label)

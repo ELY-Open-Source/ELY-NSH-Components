@@ -4,7 +4,7 @@ use nsh_core::{TransformKind, prelude::*};
 
 use crate::{
     Size,
-    adaptive::touch_slop,
+    adaptive::touch_min,
     motion::state_transition,
     styled::{text::typeset, text_field::caption},
     tokens::{color, motion, radius, space, stroke, text},
@@ -91,6 +91,8 @@ pub fn Rating(props: RatingProps, cx: Scope<RatingEvent>) -> impl IntoElement {
             let side = pad(size.get());
             if bars() { side * (n() as f32 / props.total.get().max(1) as f32) + space::S1 } else { side }
         };
+        let wide = move || if bars() { pad(size.get()) / 2.0 } else { pad(size.get()) };
+        let ink = move || if disabled.get() { color::disabled() } else { color::foreground() };
         state_transition(
             nsh_base::radio()
                 .checked(move || chosen.get() == n())
@@ -98,32 +100,41 @@ pub fn Rating(props: RatingProps, cx: Scope<RatingEvent>) -> impl IntoElement {
                 .accessibility_label(move || {
                     Some(SharedString::from(props.step.with(|s| s.replace("{n}", &n().to_string()).replace("{total}", &props.total.get().to_string()))))
                 })
-                .hit_slop(move || touch_slop(nsh_core::Size::new(pad(size.get()), pad(size.get()))))
                 .on_change(move |_: &bool| {
                     before.set(chosen.get_untracked());
                     chosen.set(n());
                     cx.emit(RatingEvent::Change(n()));
                 })
-                .relative()
-                .w(move || if bars() { pad(size.get()) / 2.0 } else { pad(size.get()) })
-                .h(high)
+                .w(move || wide().max(touch_min()))
+                .h(move || high().max(touch_min()))
+                .items_center()
+                .justify_end()
                 .rounded(move || if bars() { radius::NONE } else { radius::KEY })
                 .border(stroke::BORDER)
-                .border_color(move || if disabled.get() { color::disabled() } else { color::foreground() })
-                .bg(color::card)
-                .overflow_hidden()
+                .border_color(AdaptiveColor::TRANSPARENT)
+                .bg(move || if touch_min().0 > 0.0 { AdaptiveColor::TRANSPARENT } else { color::card() })
                 .hover(|s| s.bg(color::muted))
                 .focus_visible(|s| s.border_color(color::ring))
                 .child(
                     view()
-                        .absolute()
-                        .left(space::S0)
-                        .right(space::S0)
-                        .top(space::S0)
-                        .bottom(space::S0)
-                        .bg(move || if disabled.get() { color::disabled() } else { color::accent() })
-                        .origin_bottom()
-                        .bind_transform(TransformKind::ScaleY, &fill),
+                        .relative()
+                        .w(wide)
+                        .h(high)
+                        .rounded(move || if bars() { radius::NONE } else { radius::KEY })
+                        .border(stroke::BORDER)
+                        .border_color(ink)
+                        .overflow_hidden()
+                        .child(
+                            view()
+                                .absolute()
+                                .left(space::S0)
+                                .right(space::S0)
+                                .top(space::S0)
+                                .bottom(space::S0)
+                                .bg(move || if disabled.get() { color::disabled() } else { color::accent() })
+                                .origin_bottom()
+                                .bind_transform(TransformKind::ScaleY, &fill),
+                        ),
                 ),
         )
     };
@@ -138,7 +149,7 @@ pub fn Rating(props: RatingProps, cx: Scope<RatingEvent>) -> impl IntoElement {
                     .accessibility_label(move || Some(props.label.get()))
                     .flex_row()
                     .items_end()
-                    .gap(move || if bars() { space::S1 } else { space::S2 })
+                    .gap(move || if touch_min().0 > 0.0 { space::S0 } else if bars() { space::S1 } else { space::S2 })
                     .child(each(move || (0..props.total.get() as usize).collect::<Vec<_>>(), |i: &usize| *i, step)),
             )
             .child(typeset(text(readout), text::LABEL).accessibility_elements_hidden(true).text_color(move || if disabled.get() { color::disabled() } else { color::foreground() })),

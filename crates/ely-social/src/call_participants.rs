@@ -1,4 +1,4 @@
-//! 1930 CallParticipants: who is in a call: each person with their microphone state and a mute key, then mute-all and invite keys for the host. (compose 9f6218dd)
+//! 1930 CallParticipants: who is in a call: each person with their microphone state and a mute key, then mute-all and invite keys for the host. (compose e178489d)
 
 use ely_base::{AvatarVariant, ButtonVariant, IconGlyph, IconVariant, PanelVariant, Size, StackVariant, TextVariant, avatar, button, icon, panel, stack, text};
 use nsh_core::prelude::*;

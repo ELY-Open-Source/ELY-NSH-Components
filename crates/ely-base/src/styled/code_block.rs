@@ -105,6 +105,6 @@ pub fn CodeBlock(props: CodeBlockProps, cx: Scope<CodeBlockEvent>) -> impl IntoE
                 .py(space::S3)
                 .bg(move || if panel() { color::card() } else { color::muted() })
                 .child(each(move || props.code.with(|c| c.split('\n').map(str::to_string).enumerate().collect::<Vec<_>>()), |row: &(usize, String)| row.clone(), line))
-                .child(dynamic(move || (!panel()).then(|| view().absolute().top(space::S2).right(space::S2).child(copier(true))))),
+                .child(dynamic(move || (!panel()).then(|| view().absolute().top(space::S1).right(space::S1).child(copier(true))))),
         )
 }

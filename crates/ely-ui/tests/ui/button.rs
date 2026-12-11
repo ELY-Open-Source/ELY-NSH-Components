@@ -36,7 +36,6 @@ fn touch_idiom_widens_a_narrow_button_to_44pt_both_ways() {
     let (app, seen) = start::<Probe>();
     let size = frame(&seen, app.screen().press_target("I").unwrap().unwrap()).size;
     let slop = slop(&app, &seen, "I");
-    assert!(size.width.0 < 44.0, "the probe button is not narrow: {size:?}");
-    assert_eq!(size.width + slop.left + slop.right, px(44.0));
+    assert_eq!((size.width, slop.left, slop.right), (px(44.0), px(0.0), px(0.0)));
     assert_eq!(size.height + slop.top + slop.bottom, px(44.0));
 }

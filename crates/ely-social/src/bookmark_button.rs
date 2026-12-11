@@ -1,4 +1,4 @@
-//! 1880 BookmarkButton: a save key that fills while saved and a folder key opening the collections; saving drops a notice with an undo key. (compose 9f6218dd)
+//! 1880 BookmarkButton: a save key that fills while saved and a folder key opening the collections; saving drops a notice with an undo key. (compose e178489d)
 
 use ely_base::{ActionSheetVariant, IconButtonVariant, IconGlyph, Size, StackVariant, ToastVariant, ToggleButtonVariant, action_sheet, icon_button, stack, toast, toggle_button};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1860 PinnedMessage: the pinned messages at the top of a chat: a pin, which of them is shown, its author and line, a press that steps to the next, and an unpin key. (compose 9f6218dd)
+//! 1860 PinnedMessage: the pinned messages at the top of a chat: a pin, which of them is shown, its author and line, a press that steps to the next, and an unpin key. (compose e178489d)
 
 use ely_base::{ButtonVariant, DividerVariant, IconButtonVariant, IconGlyph, IconVariant, Size, StackVariant, button, divider, icon, icon_button, label, stack};
 use nsh_core::prelude::*;

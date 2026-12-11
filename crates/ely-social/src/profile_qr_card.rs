@@ -1,4 +1,4 @@
-//! 1893 ProfileQrCard: a card to be scanned: the profile's QR code printing in, the avatar, name and handle, the link with its copy key, and a share key. (compose 9f6218dd)
+//! 1893 ProfileQrCard: a card to be scanned: the profile's QR code printing in, the avatar, name and handle, the link with its copy key, and a share key. (compose e178489d)
 
 use ely_base::{AvatarVariant, ButtonVariant, CodeVariant, CopyButtonVariant, PanelVariant, QrCodeVariant, Size, StackVariant, avatar, button, code, copy_button, label, panel, qr_code, stack};
 use nsh_core::prelude::*;

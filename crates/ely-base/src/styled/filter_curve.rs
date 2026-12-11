@@ -198,8 +198,8 @@ pub fn FilterCurve(props: FilterCurveProps, cx: Scope<FilterCurveEvent>) -> impl
         .on_focus(move || focused.set(true))
         .on_blur(move || focused.set(false))
         .absolute()
-        .left(px(-dot / 2.0))
-        .top(px(-dot / 2.0))
+        .left(px(-dot / 2.0) + stroke::BORDER)
+        .top(px(-dot / 2.0) + stroke::BORDER)
         .size(px(dot))
         .rounded(radius::PILL)
         .border(stroke::BORDER)
@@ -214,7 +214,7 @@ pub fn FilterCurve(props: FilterCurveProps, cx: Scope<FilterCurveEvent>) -> impl
             let (x, y) = (e.value_x.expect("the cutoff node's pan binds X"), e.value_y.expect("the cutoff node's pan binds Y"));
             commit(x / wide.get_untracked().max(1.0), 1.0 - y / tall());
         });
-    let screen = view()
+    let plot = view()
         .relative()
         .w_full()
         .h(move || px(tall()))
@@ -226,8 +226,8 @@ pub fn FilterCurve(props: FilterCurveProps, cx: Scope<FilterCurveEvent>) -> impl
         .on_layout(move |b: &Bounds<Points>| wide.set(b.size.width.0))
         .child(grid)
         .child(dynamic(curve))
-        .child(view().absolute().top(space::S0).bottom(space::S0).left(space::S0).w(stroke::HAIRLINE).bg(lit).bind_transform(TransformKind::TranslateX, &node_x))
-        .child(node);
+        .child(view().absolute().top(space::S0).bottom(space::S0).left(space::S0).w(stroke::HAIRLINE).bg(lit).bind_transform(TransformKind::TranslateX, &node_x));
+    let screen = view().relative().w_full().child(plot).child(node);
     let dial = move |legend: usize, value: Signal<f32>, other: Signal<f32>, cut: bool| {
         knob()
             .label(Prop::bind(move || word(legend)))

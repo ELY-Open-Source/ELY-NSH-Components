@@ -4,7 +4,7 @@ use nsh_core::{TransformKind, prelude::*};
 
 use crate::{
     Size,
-    adaptive::touch_slop,
+    adaptive::touch_min,
     motion::{animate, state_transition},
     styled::{
         icon::{IconGlyph, icon},
@@ -84,7 +84,10 @@ pub fn Breadcrumb(props: BreadcrumbProps, cx: Scope<BreadcrumbEvent>) -> impl In
                             state_transition(nsh_base::button())
                                 .accessibility_label(move || Some(props.expand.get()))
                                 .on_press(move || open.set(true))
-                                .hit_slop(touch_slop(nsh_core::Size::new(space::S6, text::LABEL.line_height)))
+                                .min_w(touch_min())
+                                .min_h(touch_min())
+                                .items_center()
+                                .justify_center()
                                 .px(space::S1)
                                 .border(stroke::HAIRLINE)
                                 .border_color(color::border)
@@ -103,7 +106,9 @@ pub fn Breadcrumb(props: BreadcrumbProps, cx: Scope<BreadcrumbEvent>) -> impl In
                                         cx.emit(BreadcrumbEvent::Navigate(at as u32));
                                     }
                                 })
-                                .hit_slop(touch_slop(nsh_core::Size::new(space::S6, text::LABEL.line_height)))
+                                .min_w(touch_min())
+                                .min_h(touch_min())
+                                .justify_center()
                                 .flex_row()
                                 .items_center()
                                 .gap(space::S1)

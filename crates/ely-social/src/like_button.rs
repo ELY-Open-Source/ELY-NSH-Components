@@ -1,4 +1,4 @@
-//! 1870 LikeButton: a like key: a chip that lights when pressed, beside a count in digit cells that rolls one on or off. (compose 9f6218dd)
+//! 1870 LikeButton: a like key: a chip that lights when pressed, beside a count in digit cells that rolls one on or off. (compose e178489d)
 
 use ely_base::{CounterVariant, Size, StackVariant, ToggleChipVariant, counter, stack, toggle_chip};
 use nsh_core::prelude::*;

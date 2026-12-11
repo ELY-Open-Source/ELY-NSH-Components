@@ -1,4 +1,4 @@
-//! 1869 CommentItem: one comment: the avatar on a rail, name and time, the text, a like key with its count, a reply key, and a link to its replies. (compose 9f6218dd)
+//! 1869 CommentItem: one comment: the avatar on a rail, name and time, the text, a like key with its count, a reply key, and a link to its replies. (compose e178489d)
 
 use ely_base::{AvatarVariant, ButtonVariant, CaptionVariant, Size, StackVariant, TextVariant, ToggleButtonVariant, avatar, button, caption, label, stack, text, toggle_button};
 use nsh_core::prelude::*;

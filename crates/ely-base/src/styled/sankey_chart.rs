@@ -7,7 +7,7 @@ use nsh_core::{
 };
 
 use crate::{
-    adaptive::{touch_height, touch_slop},
+    adaptive::{touch_height, touch_min, touch_slop},
     motion::state_transition,
     styled::{
         line_chart::{HEIGHT, fill_class, ink, plot_motion, reading, rows},
@@ -124,6 +124,8 @@ pub fn SankeyChart(props: SankeyChartProps, cx: Scope<SankeyChartEvent>) -> impl
                 .accessibility_label(move || Some(name(i)))
                 .on_change(move |next: &bool| report(next.then_some(i as u32)))
                 .hit_slop(touch_slop(nsh_core::Size::new(space::S9, size::CONTROL_SMALL)))
+                .min_w(touch_min())
+                .justify_center()
                 .flex_row()
                 .items_center()
                 .gap(space::S1)

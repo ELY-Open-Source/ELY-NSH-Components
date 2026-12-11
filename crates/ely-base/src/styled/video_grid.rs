@@ -136,7 +136,7 @@ pub fn VideoGrid(props: VideoGridProps, cx: Scope<VideoGridEvent>) -> impl IntoE
             )
             .child(when(move || pinned.get() == Some(i), move || view().absolute().top(space::S0).left(space::S2).w(space::S2).h(space::S4).bg(color::accent)))
             .child(
-                view().absolute().top(space::S1).right(space::S1).rounded(radius::KEY).bg(color::inverse).text_color(color::inverse_foreground).child(
+                view().absolute().top(space::S2).right(space::S2).rounded(radius::KEY).bg(color::inverse).text_color(color::inverse_foreground).child(
                     icon_button()
                         .glyph(IconGlyph::Pin)
                         .label(Prop::bind(move || SharedString::from(format!("{} {}", if pinned.get() == Some(i) { word(3) } else { word(2) }, name(i)))))

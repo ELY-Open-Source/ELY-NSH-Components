@@ -1,4 +1,4 @@
-//! 1926 CameraFlip: the key that turns the camera round: the preview at its ratio, which camera is in use, and the turn key. (compose 9f6218dd)
+//! 1926 CameraFlip: the key that turns the camera round: the preview at its ratio, which camera is in use, and the turn key. (compose e178489d)
 
 use ely_base::{AspectRatioVariant, CaptionVariant, IconButtonVariant, IconGlyph, ImageVariant, StackVariant, aspect_ratio, caption, icon_button, image, stack};
 use nsh_core::prelude::*;

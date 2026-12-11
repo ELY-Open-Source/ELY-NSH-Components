@@ -194,7 +194,7 @@ pub fn CameraCapture(props: CameraCaptureProps, cx: Scope<CameraCaptureEvent>) -
         .bg(color::inverse)
         .child(
             view()
-                .w(space::S9)
+                .flex_1()
                 .child(
                     icon_button()
                         .glyph(IconGlyph::Flash)
@@ -208,7 +208,7 @@ pub fn CameraCapture(props: CameraCaptureProps, cx: Scope<CameraCaptureEvent>) -
                 ),
         )
         .child(shutter)
-        .child(view().w(space::S9).items_end().child(icon_button().glyph(IconGlyph::Turn).label(Prop::bind(move || name(1))).variant(IconButtonVariant::Primary).on_press(move || cx.emit(CameraCaptureEvent::Switch))));
+        .child(view().flex_1().items_end().child(icon_button().glyph(IconGlyph::Turn).label(Prop::bind(move || name(1))).variant(IconButtonVariant::Primary).on_press(move || cx.emit(CameraCaptureEvent::Switch))));
     view()
         .w_full()
         .rounded(radius::MICRO)

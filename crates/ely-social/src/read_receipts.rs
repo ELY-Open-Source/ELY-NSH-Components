@@ -1,4 +1,4 @@
-//! 1854 ReadReceipts: who has read a message: a delivery line with ticks, the readers' avatars in a stack, and a key that lists each reader with the time. (compose 9f6218dd)
+//! 1854 ReadReceipts: who has read a message: a delivery line with ticks, the readers' avatars in a stack, and a key that lists each reader with the time. (compose e178489d)
 
 use ely_base::{AvatarGroupVariant, CaptionVariant, DescriptionListVariant, IconGlyph, IconVariant, Size, StackVariant, avatar_group, caption, description_list, icon, spacer, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1906 RoleBadges: the roles a member holds as tags, each removable by those allowed, with a key that adds one from the roles not yet held. (compose 9f6218dd)
+//! 1906 RoleBadges: the roles a member holds as tags, each removable by those allowed, with a key that adds one from the roles not yet held. (compose e178489d)
 
 use ely_base::{Size, SplitButtonVariant, StackVariant, TagVariant, label, split_button, stack, tag};
 use nsh_core::prelude::*;

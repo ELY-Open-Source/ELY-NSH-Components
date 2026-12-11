@@ -3,7 +3,7 @@
 use nsh_core::prelude::*;
 
 use crate::{
-    Size, adaptive::touch_slop, motion::state_transition,
+    Size, adaptive::{touch_min, touch_slop}, motion::state_transition,
     tokens::{color, radius, size, space, stroke, text},
 };
 
@@ -108,10 +108,10 @@ pub(crate) fn face<E: ComponentBuilder + Styled>(element: E, variant: impl Fn() 
 #[component]
 pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
     let variant = props.variant;
-    let width = signal(px(0.0));
     let button = nsh_base::button()
         .disabled(props.disabled)
-        .hit_slop(move || touch_slop(nsh_core::Size::new(width.get(), height(props.size.get()))))
+        .hit_slop(move || touch_slop(nsh_core::Size::new(size::TOUCH_MIN, height(props.size.get()))))
+        .min_w(touch_min())
         .on_press(move || cx.emit(ButtonEvent::Press))
         .flex_row()
         .items_center()
@@ -123,7 +123,6 @@ pub fn Button(props: ButtonProps, cx: Scope<ButtonEvent>) -> impl IntoElement {
                 .h_full()
                 .justify_center()
                 .px(move || if props.size.get() == Size::Small { space::S3 } else { space::S4 })
-                .on_layout(move |bounds: &Bounds<Points>| width.set(bounds.size.width + stroke::BORDER + stroke::BORDER))
                 .child(
                     text(props.label)
                         .number_of_lines(1)

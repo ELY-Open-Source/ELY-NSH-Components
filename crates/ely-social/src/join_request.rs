@@ -1,4 +1,4 @@
-//! 1912 JoinRequest: one request to join a group: the person and how long they have had an account, their answers to the entry questions, and approve and decline keys. (compose 9f6218dd)
+//! 1912 JoinRequest: one request to join a group: the person and how long they have had an account, their answers to the entry questions, and approve and decline keys. (compose e178489d)
 
 use ely_base::{AvatarVariant, ButtonVariant, DescriptionListVariant, StackVariant, avatar, button, description_list, label, stack};
 use nsh_core::prelude::*;

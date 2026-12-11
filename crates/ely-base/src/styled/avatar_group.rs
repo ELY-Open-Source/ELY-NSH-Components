@@ -4,7 +4,7 @@ use nsh_core::{TransformKind, prelude::*};
 
 use crate::{
     Size,
-    adaptive::touch_slop,
+    adaptive::{touch_min, touch_slop},
     motion::{animate, state_transition},
     styled::{
         avatar::{AvatarVariant, avatar, metrics},
@@ -111,6 +111,7 @@ pub fn AvatarGroup(props: AvatarGroupProps, cx: Scope<AvatarGroupEvent>) -> impl
         .on_mouse_enter(move |_: &MouseEvent| hovered.set(true))
         .on_mouse_leave(move |_: &MouseEvent| hovered.set(false))
         .hit_slop(move || touch_slop(nsh_core::Size::new(side(), side())))
+        .min_w(touch_min())
         .self_start()
         .rounded(radius::KEY)
         .focus_visible(|s| s.border_color(color::ring))

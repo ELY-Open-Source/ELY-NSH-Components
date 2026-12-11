@@ -1,4 +1,4 @@
-//! 1921 ActiveCallBar: the bar that holds a call while you look elsewhere: a live lamp, who you are with and for how long, a press that returns to the call, and an end key. (compose 9f6218dd)
+//! 1921 ActiveCallBar: the bar that holds a call while you look elsewhere: a live lamp, who you are with and for how long, a press that returns to the call, and an end key. (compose e178489d)
 
 use ely_base::{ButtonVariant, CodeVariant, IconButtonVariant, IconGlyph, LedIndicatorVariant, Size, StackVariant, button, code, icon_button, led_indicator, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1865 PollPost: a poll: the question, the choices until a vote is cast, then each choice's share on a bar, the vote count and when it closes. (compose 9f6218dd)
+//! 1865 PollPost: a poll: the question, the choices until a vote is cast, then each choice's share on a bar, the vote count and when it closes. (compose e178489d)
 
 use ely_base::{CaptionVariant, HeadingVariant, ProgressBarVariant, RadioGroupVariant, StackVariant, caption, heading, progress_bar, radio_group, stack};
 use nsh_core::prelude::*;

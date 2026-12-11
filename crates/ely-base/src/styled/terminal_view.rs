@@ -196,7 +196,7 @@ pub fn TerminalView(props: TerminalViewProps, cx: Scope<TerminalViewEvent>) -> i
                 .bind_transform(TransformKind::TranslateY, &sweep),
         )
         .child(view().absolute().inset(space::S0).pointer_events(PointerEvents::None).bind_opacity(&dim).child(crate::styled::dialog::hatched().absolute().inset(space::S0)))
-        .child(when(move || !panel(), move || view().absolute().top(space::S1).right(space::S1).flex_row().items_center().gap(space::S2).child(lamp()).child(keys(true))));
+        .child(when(move || !panel(), move || view().absolute().top(space::S2).right(space::S2).flex_row().items_center().gap(space::S2).child(lamp()).child(keys(true))));
     view()
         .w_full()
         .rounded(radius::MICRO)

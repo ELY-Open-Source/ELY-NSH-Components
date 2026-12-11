@@ -1,4 +1,4 @@
-//! 1858 StickerPicker: sticker packs in tabs over a grid of stickers, a search line on top, and the recent ones first. (compose 9f6218dd)
+//! 1858 StickerPicker: sticker packs in tabs over a grid of stickers, a search line on top, and the recent ones first. (compose e178489d)
 
 use ely_base::{ImageGalleryVariant, SearchFieldVariant, SegmentedNavVariant, Size, StackVariant, image_gallery, search_field, segmented_nav, stack};
 use nsh_core::prelude::*;

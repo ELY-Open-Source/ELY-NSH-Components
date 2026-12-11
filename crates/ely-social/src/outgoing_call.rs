@@ -1,4 +1,4 @@
-//! 1920 OutgoingCall: a call going out: who is called, stops for calling, ringing and connected, and the call keys with the red end key. (compose 9f6218dd)
+//! 1920 OutgoingCall: a call going out: who is called, stops for calling, ringing and connected, and the call keys with the red end key. (compose e178489d)
 
 use ely_base::{AvatarVariant, CallControlsVariant, HeadingVariant, Size, StackVariant, StepIndicatorVariant, avatar, call_controls, heading, stack, step_indicator};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1874 ReelsPlayer: a short upright video: the player, a rail of like, comment and share keys with counts, the author, the caption and the sound it uses. (compose 9f6218dd)
+//! 1874 ReelsPlayer: a short upright video: the player, a row of like, comment and share keys with counts under it, the author, the caption and the sound it uses. (compose e178489d)
 
 use ely_base::{AspectRatioVariant, CaptionVariant, CodeVariant, IconButtonVariant, IconGlyph, StackVariant, TextVariant, VideoPlayerVariant, aspect_ratio, caption, code, icon_button, label, stack, text, video_player};
 use nsh_core::prelude::*;
@@ -46,13 +46,13 @@ pub enum ReelsPlayerEvent {
     Act(u32),
 }
 
-/// a short upright video: the player, a rail of like, comment and share keys with counts, the author, the caption and the sound it uses.
+/// a short upright video: the player, a row of like, comment and share keys with counts under it, the author, the caption and the sound it uses.
 #[component]
 pub fn ReelsPlayer(props: ReelsPlayerProps, cx: Scope<ReelsPlayerEvent>) -> impl IntoElement {
-    let rail = dynamic(move || stack().variant(StackVariant::Column).children(copy::RP_ACTIONS.split(" | ").enumerate().map(move |(i, k)| stack().variant(StackVariant::Column)
+    let rail = dynamic(move || stack().variant(StackVariant::Row).children(copy::RP_ACTIONS.split(" | ").enumerate().map(move |(i, k)| stack().variant(StackVariant::Column)
       .child(icon_button().glyph([IconGlyph::Check, IconGlyph::Chat, IconGlyph::Upload][i.min(2)]).label(SharedString::from(k)).variant(IconButtonVariant::Floating).on_press(move || cx.emit(ReelsPlayerEvent::Act(i as u32))))
       .child(code().variant(CodeVariant::Muted).text(SharedString::from(props.counts.with(|c| c.get(i).copied().unwrap_or(0)).to_string()))))).into_element());
-    stack().variant(StackVariant::Row)
+    stack().variant(StackVariant::Column)
         .child(
             stack().variant(StackVariant::Column)
                 .child(

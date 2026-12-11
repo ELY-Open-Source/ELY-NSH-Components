@@ -1,4 +1,4 @@
-//! 1947 SensitiveMediaBlur: a picture that may upset, laid under a hatched veil with why it is hidden and a view key; a switch shows such pictures always. (compose 9f6218dd)
+//! 1947 SensitiveMediaBlur: a picture that may upset, laid under a hatched veil with why it is hidden and a view key; a switch shows such pictures always. (compose e178489d)
 
 use ely_base::{AspectRatioVariant, IconGlyph, IconVariant, ImageVariant, OverlayVariant, Size, StackVariant, SwitchVariant, aspect_ratio, icon, image, overlay, stack, switch};
 use nsh_core::prelude::*;

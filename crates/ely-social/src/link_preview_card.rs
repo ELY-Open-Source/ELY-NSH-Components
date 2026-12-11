@@ -1,4 +1,4 @@
-//! 1866 LinkPreviewCard: a link pasted into a post: the page's picture, its site, title and summary folded to two lines, and the address as an outside link. (compose 9f6218dd)
+//! 1866 LinkPreviewCard: a link pasted into a post: the page's picture, its site, title and summary folded to two lines, and the address as an outside link. (compose e178489d)
 
 use ely_base::{CaptionVariant, HeadingVariant, ImageVariant, LinkVariant, StackVariant, caption, heading, image, link, stack, truncate};
 use nsh_core::prelude::*;

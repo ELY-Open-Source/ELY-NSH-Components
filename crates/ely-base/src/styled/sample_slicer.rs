@@ -229,7 +229,6 @@ pub fn SampleSlicer(props: SampleSlicerProps, cx: Scope<SampleSlicerEvent>) -> i
         .relative()
         .w_full()
         .h(move || touch_height(px(tall())))
-        .overflow_hidden()
         .rounded(radius::MICRO)
         .border(stroke::BORDER)
         .border_color(color::foreground)

@@ -242,6 +242,9 @@ use nsh_core::{EdgeInsets, MountBatch, MountItem, NodeId, Size, element::{Compon
 use nsh_engine::EngineConfig;
 use nsh_testing::Headless;
 
+/// The phone-sized surface the tests render on.
+const SCREEN: Size<Points> = Size { width: Points(390.0), height: Points(844.0) };
+
 /// The mount items an app sent.
 type Seen = Arc<Mutex<Vec<MountItem>>>;
 
@@ -259,22 +262,93 @@ where
     C::Props: Default,
 {
     let root = Root::of::<C>().tokens(ely_base::theme::tokens("orthographic").unwrap());
-    let config = EngineConfig { viewport: Size::new(px(390.0), px(844.0)), clock, ..EngineConfig::new(root) };
+    let config = EngineConfig { viewport: SCREEN, clock, ..EngineConfig::new(root) };
     let mut app = Headless::start(config).unwrap();
     let seen = Seen::default();
     let log = seen.clone();
     app.observe(move |_: &str, batch: &MountBatch| log.lock().unwrap().extend(batch.items.iter().cloned()));
     app.first_render().unwrap();
     assert!(app.settle(), "the app never settled");
+    let short = short_targets(&seen.lock().unwrap());
+    assert!(short.is_empty(), "touch targets under {:?} on a phone: {short:?}", ely_base::tokens::size::TOUCH_MIN);
     (app, seen)
+}
+
+/// The views with a hit slop a touch reaches in less than `TOUCH_MIN` along an axis, none inside them reaching that much
+/// on both: role, label and reach ([`reach`]).
+fn short_targets(items: &[MountItem]) -> Vec<(String, Size<Points>)> {
+    let mut ids: Vec<NodeId> = items.iter().filter_map(|item| match item {
+        MountItem::ViewProps { id, .. } => Some(*id),
+        _ => None,
+    }).collect();
+    ids.sort_unstable();
+    ids.dedup();
+    let min = ely_base::tokens::size::TOUCH_MIN;
+    ids.into_iter()
+        .filter(|&id| slop_of(items, id) != EdgeInsets::default() && attached(items, id))
+        .filter(|&id| frame_of(items, id).is_some_and(|f| f.size.width > px(0.0) && f.size.height > px(0.0)))
+        .map(|id| (id, reach(items, id)))
+        .filter(|(_, size)| size.width > px(0.0) && size.height > px(0.0))
+        .filter(|(_, size)| size.width < min - px(0.01) || size.height < min - px(0.01))
+        .filter(|&(id, _)| !inside(items, id).into_iter().any(|d| attached(items, d) && frame_of(items, d).is_some() && reach(items, d).width >= min - px(0.01) && reach(items, d).height >= min - px(0.01)))
+        .map(|(id, size)| {
+            let a11y = items.iter().rev().find_map(|item| match item {
+                MountItem::ViewProps { id: of, props } if *of == id => Some(props.accessibility.clone()),
+                _ => None,
+            });
+            (a11y.map(|a| format!("{:?} {:?}", a.role, a.label)).unwrap_or_default(), size)
+        })
+        .collect()
+}
+
+/// The views inside view `id`, a touch on which goes to it.
+fn inside(items: &[MountItem], id: NodeId) -> Vec<NodeId> {
+    let mut found = vec![id];
+    let mut at = 0;
+    while at < found.len() {
+        let of = found[at];
+        let children: Vec<NodeId> = items.iter().filter_map(|item| match item {
+            MountItem::Insert { parent, child, .. } if *parent == of && !found.contains(child) => Some(*child),
+            _ => None,
+        }).collect();
+        for child in children {
+            if !found.contains(&child) {
+                found.push(child);
+            }
+        }
+        at += 1;
+    }
+    found.split_off(1)
+}
+
+/// Whether view `id` is in the tree: no `Remove` or `Delete` of it or an ancestor after it was last inserted.
+fn attached(items: &[MountItem], id: NodeId) -> bool {
+    let gone = |id: NodeId, after: usize| items[after..].iter().any(|item| matches!(item, MountItem::Remove { id: of } | MountItem::Delete { id: of } if *of == id));
+    let mut at = id;
+    loop {
+        let last = items.iter().enumerate().rev().find_map(|(i, item)| match item {
+            MountItem::Insert { parent, child, .. } if *child == at => Some((i, *parent)),
+            _ => None,
+        });
+        match last {
+            Some((i, parent)) if !gone(at, i) => at = parent,
+            Some(_) => return false,
+            None => return !gone(at, 0),
+        }
+    }
 }
 
 /// The last frame the platforms got for view `id`.
 fn frame(seen: &Seen, id: NodeId) -> Bounds<Points> {
-    seen.lock().unwrap().iter().rev().find_map(|item| match item {
+    frame_of(&seen.lock().unwrap(), id).unwrap()
+}
+
+/// The last frame among `items` for view `id`.
+fn frame_of(items: &[MountItem], id: NodeId) -> Option<Bounds<Points>> {
+    items.iter().rev().find_map(|item| match item {
         MountItem::Frame { id: of, frame } if *of == id => Some(*frame),
         _ => None,
-    }).unwrap()
+    })
 }
 
 /// The hit slop the platforms last got for the pressable view showing `label`.
@@ -288,17 +362,15 @@ fn touch_target(app: &Headless, seen: &Seen, label: &str) -> Size<Points> {
 }
 
 /// The area a touch reaches view `id` in: its frame grown by its hit slop, cut to what each ancestor looks into (its
-/// bounds and the area its descendants cover, `MountItem::Overflow`; a clipping one covers none). Scroll views and
-/// the root cut what is off screen, not the target: they are passed.
+/// bounds and the area its descendants cover, `MountItem::Overflow`; a clipping one covers none), up to the first scroll
+/// view, one covering the screen (a sheet's or a dialog's layer) or the root: those cut only what is off screen, and the
+/// tests put components at the screen's edge. Empty ancestors (the anchors of sheets and popovers) are passed.
 fn reach(items: &[MountItem], id: NodeId) -> Size<Points> {
     let parent = |id: NodeId| items.iter().rev().find_map(|item| match item {
         MountItem::Insert { parent, child, .. } if *child == id => Some(*parent),
         _ => None,
     });
-    let frame_of = |id: NodeId| items.iter().rev().find_map(|item| match item {
-        MountItem::Frame { id: of, frame } if *of == id => Some(*frame),
-        _ => None,
-    });
+    let frame_of = |id: NodeId| frame_of(items, id);
     let origin = |mut id: NodeId| {
         let mut at = Point::new(px(0.0), px(0.0));
         while let Some(frame) = frame_of(id) {
@@ -320,14 +392,20 @@ fn reach(items: &[MountItem], id: NodeId) -> Size<Points> {
     while let Some(view) = up {
         up = parent(view);
         if up.is_none() || scrolls(view) {
-            continue;
+            break;
         }
         let Some(bounds) = frame_of(view) else { break };
+        if bounds.size.width <= px(0.0) || bounds.size.height <= px(0.0) {
+            continue;
+        }
+        let o = origin(view);
+        if o.x <= px(0.0) && o.y <= px(0.0) && o.x + bounds.size.width >= SCREEN.width && o.y + bounds.size.height >= SCREEN.height {
+            break;
+        }
         let area = items.iter().rev().find_map(|item| match item {
             MountItem::Overflow { id: of, extent } if *of == view => Some(*extent),
             _ => None,
         }).flatten().unwrap_or(Bounds::new(Point::new(px(0.0), px(0.0)), bounds.size));
-        let o = origin(view);
         left = left.max(o.x + area.origin.x);
         top = top.max(o.y + area.origin.y);
         right = right.min(o.x + area.origin.x + area.size.width);

@@ -4,7 +4,7 @@ use nsh_core::{TransformKind, prelude::*};
 
 use crate::{
     Size,
-    adaptive::touch_slop,
+    adaptive::touch_min,
     motion::{animate, state_transition},
     styled::{
         icon::{IconGlyph, icon},
@@ -65,7 +65,8 @@ pub fn Link(props: LinkProps, cx: Scope<LinkEvent>) -> impl IntoElement {
         .on_press(move || cx.emit(LinkEvent::Press))
         .on_mouse_enter(move |_: &MouseEvent| hot.set(true))
         .on_mouse_leave(move |_: &MouseEvent| hot.set(false))
-        .hit_slop(touch_slop(nsh_core::Size::new(space::S9, text::BODY.line_height)))
+        .min_w(touch_min())
+        .min_h(touch_min())
         .flex_row()
         .items_center()
         .gap(space::S1)

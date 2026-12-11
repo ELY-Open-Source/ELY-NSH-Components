@@ -90,7 +90,7 @@ pub fn SplitPane(props: SplitPaneProps, cx: Scope<SplitPaneEvent>) -> impl IntoE
                     .border(stroke::BORDER)
                     .border_color(if hot { color::accent() } else { color::foreground() })
                     .bg(if held { color::accent() } else { color::card() })
-                    .hit_slop(touch_slop(nsh_core::Size::new(space::S2, space::S6))),
+                    .hit_slop(touch_slop(if row { nsh_core::Size::new(space::S2, space::S6) } else { nsh_core::Size::new(space::S6, space::S2) })),
             )
     };
     let report = move |_: &Vec<Points>| cx.emit(SplitPaneEvent::Resize(share(0)));

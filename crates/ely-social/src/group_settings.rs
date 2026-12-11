@@ -1,4 +1,4 @@
-//! 1902 GroupSettings: a group's settings: its name, who can find and join it, what members may do, and a delete key held down to confirm. (compose 9f6218dd)
+//! 1902 GroupSettings: a group's settings: its name, who can find and join it, what members may do, and a delete key held down to confirm. (compose e178489d)
 
 use ely_base::{CalloutVariant, CheckboxGroupVariant, HoldButtonVariant, RadioGroupVariant, StackVariant, callout, checkbox_group, hold_button, radio_group, stack, text_field};
 use nsh_core::prelude::*;
