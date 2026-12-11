@@ -95,14 +95,15 @@ pub fn IconPicker(props: IconPickerProps, cx: Scope<IconPickerEvent>) -> impl In
     let label = text::LABEL;
     let tile_of = move |index: ReadSignal<usize>, _at: ReadSignal<usize>| {
         let on = move || chosen.get() as usize == index.get();
+        let gone = move || !shown.with(|s| s.contains(&index.get()));
         let (lit, pop) = (animated_value(0.0), animated_value(0.0));
         effect(move || animate(&lit, if on() { 1.0 } else { 0.0 }, motion::FAST, motion::OUT));
-        animate(&pop, 1.0, motion::FAST, motion::OUT);
+        effect(move || if gone() { pop.set(0.0) } else { animate(&pop, 1.0, motion::FAST, motion::OUT) });
         let name = move || props.names.with(|n| n.get(index.get()).cloned());
         state_transition(
             nsh_base::radio()
                 .checked(move || on())
-                .disabled(disabled)
+                .disabled(move || disabled.get() || gone())
                 .accessibility_label(name)
                 .on_change(move |_: &bool| {
                     let at = index.get_untracked() as u32;
@@ -121,6 +122,7 @@ pub fn IconPicker(props: IconPickerProps, cx: Scope<IconPickerEvent>) -> impl In
                 .text_color(move || if disabled.get() { color::disabled() } else if on() { color::primary_foreground() } else { color::card_foreground() })
                 .hover(|s| s.border_color(color::foreground))
                 .focus_visible(|s| s.border_color(color::ring))
+                .style_when(gone, |s| s.hidden())
                 .bind_transform(TransformKind::Scale, &pop),
         )
         .child(view().absolute().top(space::S0).bottom(space::S0).left(space::S0).right(space::S0).rounded(radius::KEY).bg(color::primary).bind_transform(TransformKind::Scale, &lit))
@@ -149,7 +151,7 @@ pub fn IconPicker(props: IconPickerProps, cx: Scope<IconPickerEvent>) -> impl In
                 .flex_row()
                 .flex_wrap()
                 .gap(space::S1)
-                .child(each(move || shown.get(), |i: &usize| *i, tile_of)),
+                .child(each(move || (0..GLYPHS.len()).collect::<Vec<usize>>(), |i: &usize| *i, tile_of)),
         )
         .child(dynamic(move || {
             shown.with(Vec::is_empty).then(|| {

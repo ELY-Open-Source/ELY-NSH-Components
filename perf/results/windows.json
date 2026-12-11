@@ -352,14 +352,14 @@
     {
       "name": "0040 IconPicker filter and choose",
       "exact": false,
-      "frames": 176,
+      "frames": 222,
       "windows": 3,
-      "over_p95": 176,
-      "over_p99": 176,
-      "dropped": 0.2273,
-      "max": 202.49,
+      "over_p95": 6,
+      "over_p99": 0,
+      "dropped": 0.0,
+      "max": 9.25,
       "target": "windows",
-      "pass": false
+      "pass": true
     },
     {
       "name": "0041 Checkbox flip",
@@ -14476,12 +14476,12 @@
     {
       "name": "1249 IamPolicyEditor mount and theme",
       "exact": false,
-      "frames": 164,
-      "windows": 3,
-      "over_p95": 164,
-      "over_p99": 126,
-      "dropped": 0.0671,
-      "max": 200.25,
+      "frames": 299,
+      "windows": 4,
+      "over_p95": 18,
+      "over_p99": 6,
+      "dropped": 0.0033,
+      "max": 17.37,
       "target": "windows",
       "pass": false
     },
@@ -27472,14 +27472,14 @@
     {
       "name": "2334 HydroReservoir mount and theme",
       "exact": false,
-      "frames": 194,
+      "frames": 225,
       "windows": 3,
-      "over_p95": 126,
-      "over_p99": 126,
-      "dropped": 0.0206,
-      "max": 61.75,
+      "over_p95": 0,
+      "over_p99": 0,
+      "dropped": 0.0,
+      "max": 3.27,
       "target": "windows",
-      "pass": false
+      "pass": true
     },
     {
       "name": "2335 SiteWeather mount and theme",
