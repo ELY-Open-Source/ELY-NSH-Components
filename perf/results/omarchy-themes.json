@@ -3,89 +3,96 @@
     {
       "theme": "catppuccin",
       "mode": "dark",
+      "before": "dark",
       "shown": "dark",
       "contrast": 11.34,
-      "ms": 35,
+      "title_ms": 21,
+      "scheme_ms": null,
+      "ms": 21,
       "frames": {
         "name": "omarchy switch 1",
         "exact": false,
-        "frames": 1,
+        "frames": 11,
         "windows": 2,
-        "over_p95": 1,
-        "over_p99": 1,
-        "dropped": 1.0,
-        "max": 14.41,
-        "pass": false,
-        "before": 4.91,
-        "own_max": 14.41
+        "over_p95": 11,
+        "over_p99": 0,
+        "dropped": 0.0,
+        "max": 9.8,
+        "pass": false
       }
     },
     {
       "theme": "catppuccin-latte",
       "mode": "light",
+      "before": "dark",
       "shown": "light",
       "contrast": 7.06,
-      "ms": 32,
+      "title_ms": 40,
+      "scheme_ms": 2,
+      "ms": 40,
       "frames": {
         "name": "omarchy switch 2",
-        "exact": false,
-        "frames": 6,
-        "windows": 2,
-        "over_p95": 6,
-        "over_p99": 6,
-        "dropped": 1.0,
-        "max": 27.36,
-        "pass": false,
-        "before": 14.41,
-        "own_max": 27.36
-      }
-    },
-    {
-      "theme": "gruvbox",
-      "mode": "dark",
-      "shown": "dark",
-      "contrast": 8.16,
-      "ms": 53,
-      "frames": {
-        "name": "omarchy switch 3",
         "exact": false,
         "frames": 1,
         "windows": 2,
         "over_p95": 1,
         "over_p99": 1,
         "dropped": 1.0,
-        "max": 43.44,
-        "pass": false,
-        "before": 27.36,
-        "own_max": 43.44
+        "max": 28.95,
+        "pass": false
+      }
+    },
+    {
+      "theme": "gruvbox",
+      "mode": "dark",
+      "before": "light",
+      "shown": "dark",
+      "contrast": 8.16,
+      "title_ms": 38,
+      "scheme_ms": 2,
+      "ms": 38,
+      "frames": {
+        "name": "omarchy switch 3",
+        "exact": false,
+        "frames": 3,
+        "windows": 2,
+        "over_p95": 3,
+        "over_p99": 3,
+        "dropped": 1.0,
+        "max": 43.7,
+        "pass": false
       }
     },
     {
       "theme": "flexoki-light",
       "mode": "light",
+      "before": "dark",
       "shown": "light",
       "contrast": 18.62,
-      "ms": 91,
+      "title_ms": 53,
+      "scheme_ms": 2,
+      "ms": 53,
       "frames": {
         "name": "omarchy switch 4",
         "exact": false,
-        "frames": 2,
+        "frames": 1,
         "windows": 2,
-        "over_p95": 2,
-        "over_p99": 2,
+        "over_p95": 1,
+        "over_p99": 1,
         "dropped": 1.0,
-        "max": 43.44,
-        "pass": false,
-        "before": 43.44,
-        "own_max": null
+        "max": 43.7,
+        "pass": false
       }
     },
     {
       "theme": "nord",
       "mode": "dark",
+      "before": "light",
       "shown": "dark",
       "contrast": 9.25,
-      "ms": 60,
+      "title_ms": 49,
+      "scheme_ms": 2,
+      "ms": 49,
       "frames": {
         "name": "omarchy switch 5",
         "exact": false,
@@ -94,18 +101,19 @@
         "over_p95": 1,
         "over_p99": 1,
         "dropped": 1.0,
-        "max": 50.36,
-        "pass": false,
-        "before": 43.44,
-        "own_max": 50.36
+        "max": 43.7,
+        "pass": false
       }
     },
     {
       "theme": "rose-pine",
       "mode": "light",
+      "before": "dark",
       "shown": "light",
       "contrast": 6.66,
-      "ms": 40,
+      "title_ms": 47,
+      "scheme_ms": 3,
+      "ms": 47,
       "frames": {
         "name": "omarchy switch 6",
         "exact": false,
@@ -114,18 +122,19 @@
         "over_p95": 1,
         "over_p99": 1,
         "dropped": 1.0,
-        "max": 50.36,
-        "pass": false,
-        "before": 50.36,
-        "own_max": null
+        "max": 43.7,
+        "pass": false
       }
     },
     {
       "theme": "ortho",
       "mode": "dark",
+      "before": "light",
       "shown": "dark",
       "contrast": 14.05,
-      "ms": 52,
+      "title_ms": 31,
+      "scheme_ms": 2,
+      "ms": 31,
       "frames": {
         "name": "omarchy switch 7",
         "exact": false,
@@ -134,10 +143,8 @@
         "over_p95": 1,
         "over_p99": 1,
         "dropped": 1.0,
-        "max": 54.4,
-        "pass": false,
-        "before": 50.36,
-        "own_max": 54.4
+        "max": 43.7,
+        "pass": false
       }
     }
   ],
