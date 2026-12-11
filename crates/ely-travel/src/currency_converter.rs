@@ -1,4 +1,4 @@
-//! 1830 CurrencyConverter: changing money: the amount in one currency, the currencies from and to with a swap key, the amount it makes, and the rate used. (compose 0170bce4)
+//! 1830 CurrencyConverter: changing money: the amount in one currency, the currencies from and to with a swap key, the amount it makes, and the rate used. (compose d00ae30b)
 
 use ely_base::{CaptionVariant, DropdownMenuVariant, IconButtonVariant, IconGlyph, NumberDisplayVariant, Size, StackVariant, caption, dropdown_menu, icon_button, input_affix, number_display, stack};
 use nsh_core::prelude::*;
@@ -47,6 +47,7 @@ pub fn CurrencyConverter(props: CurrencyConverterProps, cx: Scope<CurrencyConver
     let from = signal(0u32);
     let to = signal(1u32);
     let sum = signal(props.amount.get_untracked());
+    effect(move || sum.set(props.amount.get()));
     let cur = move |i: u32| props.currencies.with(|c| c.get(i as usize).cloned().unwrap_or_default());
     let rate = move || props.rates.with(|r| { let a = r.get(from.get() as usize).copied().unwrap_or(1.0); let b = r.get(to.get() as usize).copied().unwrap_or(1.0); if a == 0.0 { 0.0 } else { b / a } });
     stack().variant(StackVariant::Column)

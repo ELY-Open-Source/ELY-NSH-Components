@@ -1,4 +1,4 @@
-//! 1831 PackingList: what to pack: a ring of how much is packed, the items to tick, and a field to add one. (compose 0170bce4)
+//! 1831 PackingList: what to pack: a ring of how much is packed, the items to tick, and a field to add one. (compose d00ae30b)
 
 use ely_base::{CheckboxGroupVariant, ProgressRingVariant, StackVariant, checkbox_group, progress_ring, stack, text_field};
 use nsh_core::prelude::*;
@@ -44,6 +44,7 @@ pub enum PackingListEvent {
 #[component]
 pub fn PackingList(props: PackingListProps, cx: Scope<PackingListEvent>) -> impl IntoElement {
     let done = signal(props.packed.get_untracked().len());
+    effect(move || done.set(props.packed.get().len()));
     stack().variant(StackVariant::Column)
         .child(
             progress_ring().label(copy::PK_DONE).value(Prop::bind(move || { let n = props.items.with(|i| i.len()); if n == 0 { 0.0 } else { done.get() as f64 / n as f64 * 100.0 } })).format(copy::PK_READ).variant(ProgressRingVariant::Segments)

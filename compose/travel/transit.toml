@@ -582,7 +582,9 @@ events = ["Plan(String) route # Plan was pressed: `from > to`."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let start = signal(props.from.get_untracked().to_string());
+effect(move || start.set(props.from.get().to_string()));
 let end = signal(props.to.get_untracked().to_string());
+effect(move || end.set(props.to.get().to_string()));
 '''
 tree = '''
 form().title(copy::TF_TITLE).submit(copy::TF_PLAN).reset(copy::TF_RESET)

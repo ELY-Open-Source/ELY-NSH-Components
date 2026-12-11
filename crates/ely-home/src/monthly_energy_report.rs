@@ -1,4 +1,4 @@
-//! 1576 MonthlyEnergyReport: the month's energy report: the totals, where the energy went as a pie, and a key to download it. (compose 6562c330)
+//! 1576 MonthlyEnergyReport: the month's energy report: the totals, where the energy went as a pie, and a key to download it. (compose 20c8315f)
 
 use ely_base::{ButtonVariant, HeadingVariant, KpiStripVariant, PieChartVariant, Size, StackVariant, button, heading, kpi_strip, pie_chart, stack};
 use nsh_core::prelude::*;

@@ -247,6 +247,7 @@ events = ["Query(String) query # The query was run.", "Threshold(f64) cutoff # T
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let cut = signal(props.threshold.get_untracked());
+effect(move || cut.set(props.threshold.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -350,8 +351,11 @@ events = ["Save(String, String, u32) title, text, scope # The memory was saved."
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let title = signal(props.title.get_untracked().to_string());
+effect(move || title.set(props.title.get().to_string()));
 let text = signal(props.text.get_untracked().to_string());
+effect(move || text.set(props.text.get().to_string()));
 let scope = signal(props.scope.get_untracked());
+effect(move || scope.set(props.scope.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -443,6 +447,7 @@ variants = ["Table # A table.", "Ink # Ink."]
 events = ["Change(Vec<String>) pairs # The variables changed."]
 body = '''
 let pairs = signal(props.pairs.get_untracked().iter().map(|p| p.to_string()).collect::<Vec<String>>());
+effect(move || pairs.set(props.pairs.get().iter().map(|p| p.to_string()).collect::<Vec<String>>()));
 let filled = move || pairs.with(|ps| ps.iter().fold(props.template.get().to_string(), |t, p| match p.split_once('=') { Some((k, v)) => t.replace(&format!("{{{{{k}}}}}"), v), None => t }));
 '''
 tree = '''

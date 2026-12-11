@@ -1,4 +1,4 @@
-//! 1351 DelayPanel: an echo: the note length synced to the song or a tapped tempo, the feedback, ping-pong between sides, and the mix. (compose 0928de4f)
+//! 1351 DelayPanel: an echo: the note length synced to the song or a tapped tempo, the feedback, ping-pong between sides, and the mix. (compose d98b8628)
 
 use ely_base::{Size, StackVariant, TempoTapVariant, ToggleButtonVariant, knob, segmented_control, stack, tempo_tap, toggle_button};
 use nsh_core::prelude::*;

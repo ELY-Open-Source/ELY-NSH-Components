@@ -1,4 +1,4 @@
-//! 2575 MemoryEditor: editing one memory: its title, whether it is about you or the project, the memory itself, its tags, and keys to save or forget it. (compose c0acdf35)
+//! 2575 MemoryEditor: editing one memory: its title, whether it is about you or the project, the memory itself, its tags, and keys to save or forget it. (compose 8db43213)
 
 use ely_base::{FormVariant, InlineConfirmVariant, Size, StackVariant, form, inline_confirm, segmented_control, stack, tag_input, text_area, text_field};
 use nsh_core::prelude::*;
@@ -50,8 +50,11 @@ pub enum MemoryEditorEvent {
 pub fn MemoryEditor(props: MemoryEditorProps, cx: Scope<MemoryEditorEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let title = signal(props.title.get_untracked().to_string());
+    effect(move || title.set(props.title.get().to_string()));
     let text = signal(props.text.get_untracked().to_string());
+    effect(move || text.set(props.text.get().to_string()));
     let scope = signal(props.scope.get_untracked());
+    effect(move || scope.set(props.scope.get()));
     stack().variant(StackVariant::Column)
         .child(
             form().title(copy::ME_TITLE).submit(copy::ME_SAVE)

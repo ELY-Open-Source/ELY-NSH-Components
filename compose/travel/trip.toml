@@ -204,6 +204,7 @@ let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<V
 let from = signal(0u32);
 let to = signal(1u32);
 let sum = signal(props.amount.get_untracked());
+effect(move || sum.set(props.amount.get()));
 let cur = move |i: u32| props.currencies.with(|c| c.get(i as usize).cloned().unwrap_or_default());
 let rate = move || props.rates.with(|r| { let a = r.get(from.get() as usize).copied().unwrap_or(1.0); let b = r.get(to.get() as usize).copied().unwrap_or(1.0); if a == 0.0 { 0.0 } else { b / a } });
 '''
@@ -241,6 +242,7 @@ variants = ["List # A list.", "Cards # Cards."]
 events = ["Packed(Vec<String>) items # The packed set changed.", "Add(String) item # An item was added."]
 body = '''
 let done = signal(props.packed.get_untracked().len());
+effect(move || done.set(props.packed.get().len()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)

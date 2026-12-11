@@ -106,6 +106,7 @@ events = ["Change(Vec<f64>) points # The curve was edited.", "Submit(Vec<f64>) p
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let curve = signal(props.points.get_untracked());
+effect(move || curve.set(props.points.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -561,6 +562,7 @@ events = ["Offer(f64) capacity # An offer was submitted."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let mw = signal(props.offer.get_untracked());
+effect(move || mw.set(props.offer.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)

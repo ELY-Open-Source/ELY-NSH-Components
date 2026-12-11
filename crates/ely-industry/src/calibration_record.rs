@@ -1,4 +1,4 @@
-//! 2217 CalibrationRecord: an instrument's calibration: what it is and when it is next due, readings as found and as left at each test point, and whether it passed. (compose 0345928a)
+//! 2217 CalibrationRecord: an instrument's calibration: what it is and when it is next due, readings as found and as left at each test point, and whether it passed. (compose ce9730c6)
 
 use ely_base::{DataTableVariant, DescriptionListVariant, HeadingVariant, Size, StackVariant, TagVariant, data_table, description_list, heading, stack, tag};
 use nsh_core::prelude::*;

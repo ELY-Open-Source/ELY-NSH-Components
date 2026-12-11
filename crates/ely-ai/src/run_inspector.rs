@@ -1,4 +1,4 @@
-//! 2612 RunInspector: one workflow run: the nodes it passed in order with their times, the output of the node picked, and the run's total time. (compose c0acdf35)
+//! 2612 RunInspector: one workflow run: the nodes it passed in order with their times, the output of the node picked, and the run's total time. (compose 8db43213)
 
 use ely_base::{JsonViewerVariant, MonoReadoutVariant, Size, StackVariant, TimelineVariant, json_viewer, mono_readout, stack, timeline};
 use nsh_core::prelude::*;

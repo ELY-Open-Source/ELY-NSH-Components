@@ -1,4 +1,4 @@
-//! 2006 ChapterList: a book's chapters down a column: the heard ones done, the one playing current, each with its length, a press jumping there. (compose d8e4d21b)
+//! 2006 ChapterList: a book's chapters down a column: the heard ones done, the one playing current, each with its length, a press jumping there. (compose f58a6b00)
 
 use ely_base::{HeadingVariant, ProgressBarVariant, Size, StackVariant, StepsNavVariant, heading, progress_bar, stack, steps_nav};
 use nsh_core::prelude::*;
@@ -44,6 +44,7 @@ pub enum ChapterListEvent {
 #[component]
 pub fn ChapterList(props: ChapterListProps, cx: Scope<ChapterListEvent>) -> impl IntoElement {
     let at = signal(props.current.get_untracked());
+    effect(move || at.set(props.current.get()));
     stack().variant(StackVariant::Column)
         .child(
             heading().text(copy::CL_TITLE).variant(HeadingVariant::Section)

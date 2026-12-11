@@ -1,4 +1,4 @@
-//! 1724 RoadsideAssist: help at the roadside: what went wrong, where the car is, and a key held to call for help. (compose ba80d896)
+//! 1724 RoadsideAssist: help at the roadside: what went wrong, where the car is, and a key held to call for help. (compose 8def29a6)
 
 use ely_base::{HoldButtonVariant, RadioGroupVariant, StackVariant, TextVariant, hold_button, radio_group, stack, text};
 use nsh_core::prelude::*;
@@ -42,6 +42,7 @@ pub enum RoadsideAssistEvent {
 pub fn RoadsideAssist(props: RoadsideAssistProps, cx: Scope<RoadsideAssistEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let problem = signal(props.value.get_untracked());
+    effect(move || problem.set(props.value.get()));
     stack().variant(StackVariant::Column)
         .child(
             radio_group().label(copy::RA_PROBLEM).items(split(copy::RA_PROBLEMS)).value(Prop::bind(move || problem.get()))

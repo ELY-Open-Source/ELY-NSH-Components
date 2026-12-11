@@ -1,4 +1,4 @@
-//! 1420 EffectsBrowser: the effects to add: a search, the groups with their counts, and the effects in the group with what each does. (compose 32bef21a)
+//! 1420 EffectsBrowser: the effects to add: a search, the groups with their counts, and the effects in the group with what each does. (compose 72cadf7e)
 
 use ely_base::{ListVariant, SearchFieldVariant, SegmentedNavVariant, Size, StackVariant, list, search_field, segmented_nav, stack};
 use nsh_core::prelude::*;

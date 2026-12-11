@@ -1,4 +1,4 @@
-//! 1267 TerminalSplit: two terminals side by side or stacked: a switch between the two layouts, and each terminal under its title. (compose 8ca5179c)
+//! 1267 TerminalSplit: two terminals side by side or stacked: a switch between the two layouts, and each terminal under its title. (compose 0c817e23)
 
 use ely_base::{HeadingVariant, Size, StackVariant, TerminalViewVariant, heading, segmented_control, stack, terminal_view};
 use nsh_core::prelude::*;

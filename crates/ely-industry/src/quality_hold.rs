@@ -1,4 +1,4 @@
-//! 2254 QualityHold: lots on quality hold: a warning with how many and why, each held lot to choose, and a key held to release the chosen lot. (compose 0345928a)
+//! 2254 QualityHold: lots on quality hold: a warning with how many and why, each held lot to choose, and a key held to release the chosen lot. (compose ce9730c6)
 
 use ely_base::{AlertVariant, HoldButtonVariant, ListVariant, StackVariant, alert, hold_button, list, stack};
 use nsh_core::prelude::*;

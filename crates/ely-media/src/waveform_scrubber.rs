@@ -1,4 +1,4 @@
-//! 2010 WaveformScrubber: seeking by the sound itself: the waveform painted as it plays, a drag moving the playhead, with the time gone and the time left at its ends. (compose d8e4d21b)
+//! 2010 WaveformScrubber: seeking by the sound itself: the waveform painted as it plays, a drag moving the playhead, with the time gone and the time left at its ends. (compose f58a6b00)
 
 use ely_base::{CaptionVariant, StackVariant, WaveformVariant, caption, stack, waveform};
 use nsh_core::prelude::*;
@@ -48,6 +48,7 @@ pub enum WaveformScrubberEvent {
 pub fn WaveformScrubber(props: WaveformScrubberProps, cx: Scope<WaveformScrubberEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let head = signal(props.at.get_untracked());
+    effect(move || head.set(props.at.get()));
     let stamp = |s: f32| SharedString::from(format!("{}:{:02}", s.max(0.0) as u32 / 60, s.max(0.0) as u32 % 60));
     stack().variant(StackVariant::Column)
         .child(

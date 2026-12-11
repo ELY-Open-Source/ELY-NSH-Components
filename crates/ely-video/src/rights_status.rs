@@ -1,4 +1,4 @@
-//! 1443 RightsStatus: whether a clip may be used: the clearance tag, the license, territory and expiry, and a warning with a key to ask for more. (compose 32bef21a)
+//! 1443 RightsStatus: whether a clip may be used: the clearance tag, the license, territory and expiry, and a warning with a key to ask for more. (compose 72cadf7e)
 
 use ely_base::{AlertVariant, BadgeVariant, DescriptionListVariant, Size, StackVariant, alert, badge, description_list, stack};
 use nsh_core::prelude::*;

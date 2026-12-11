@@ -1,4 +1,4 @@
-//! 2281 CompressedAir: the compressed air system: header pressure on a dial, each compressor running or idle with its load, and the leak loss estimated. (compose 0345928a)
+//! 2281 CompressedAir: the compressed air system: header pressure on a dial, each compressor running or idle with its load, and the leak loss estimated. (compose ce9730c6)
 
 use ely_base::{AnalogGaugeVariant, CalloutVariant, ProgressBarVariant, Size, StackVariant, StatusDotVariant, analog_gauge, callout, progress_bar, stack, status_dot};
 use nsh_core::prelude::*;

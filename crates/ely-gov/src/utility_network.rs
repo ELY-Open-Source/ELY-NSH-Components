@@ -1,4 +1,4 @@
-//! 2448 UtilityNetwork: the underground utility network: the open leak count in a badge, and the networks broken down into their lines with size, depth and state. (compose fe566c3f)
+//! 2448 UtilityNetwork: the underground utility network: the open leak count in a badge, and the networks broken down into their lines with size, depth and state. (compose c2140cde)
 
 use ely_base::{BadgeVariant, PanelVariant, TreeTableVariant, badge, panel, tree_table};
 use nsh_core::prelude::*;

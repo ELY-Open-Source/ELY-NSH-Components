@@ -1,4 +1,4 @@
-//! 2519 JobBoardGov: the public job board: the sectors to show as chips, the matching jobs with employer, district and pay, and an apply key for the chosen job. (compose fe566c3f)
+//! 2519 JobBoardGov: the public job board: the sectors to show as chips, the matching jobs with employer, district and pay, and an apply key for the chosen job. (compose c2140cde)
 
 use ely_base::{ButtonVariant, ChipSelectVariant, DataTableVariant, Size, StackVariant, button, chip_select, data_table, stack};
 use nsh_core::prelude::*;
@@ -45,6 +45,7 @@ pub enum JobBoardGovEvent {
 pub fn JobBoardGov(props: JobBoardGovProps, cx: Scope<JobBoardGovEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let shown_sectors = signal(props.sectors.get_untracked());
+    effect(move || shown_sectors.set(props.sectors.get()));
     let at = signal(Option::<u32>::None);
     let shown = move || props.groups.with(|g| g.iter().enumerate().filter(|(_, s)| props.sectors.with(|n| n.get(**s as usize).is_some_and(|x| shown_sectors.with(|v| v.contains(x))))).map(|(i, _)| i).collect::<Vec<_>>());
     stack().variant(StackVariant::Column)

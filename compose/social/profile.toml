@@ -80,6 +80,7 @@ variants = ["Primary # A primary key.", "Accent # An accent key."]
 events = ["Change(u32) state # The follow changed: 0 not following, 1 following, 2 requested."]
 body = '''
 let state = signal(props.state.get_untracked());
+effect(move || state.set(props.state.get()));
 let set = move |s: u32| { state.set(s); cx.emit(FollowButtonEvent::Change(s)) };
 let key = dynamic(move || match state.get() {
   1 => inline_confirm().action(copy::FB_FOLLOWING).prompt(copy::FB_ASK).confirm(copy::FB_UNFOLLOW).cancel(copy::FB_KEEP).done(copy::FB_DONE).variant(InlineConfirmVariant::Plain).size(props.size.get())
@@ -145,6 +146,7 @@ variants = ["Underline # Underlined tabs.", "Folder # Folder tabs.", "Block # Bl
 events = ["Change(u32) tab # Another section was chosen."]
 body = '''
 let at = signal(props.current.get_untracked());
+effect(move || at.set(props.current.get()));
 let row = dynamic(move || stack().variant(StackVariant::Row).children(props.tabs.get().into_iter().enumerate().map(move |(i, t)| { let i = i as u32;
   tab().label(SharedString::from(format!("{t} {}", props.counts.with(|c| c.get(i as usize).copied().unwrap_or(0))))).selected(at.get() == i)
     .variant(match props.variant.get() { ProfileTabsVariant::Underline => TabVariant::Underline, ProfileTabsVariant::Folder => TabVariant::Folder, ProfileTabsVariant::Block => TabVariant::Block })
@@ -367,6 +369,7 @@ events = ["Set(String) status # The status was set.", "Presence(u32) presence # 
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let line = signal(props.status.get_untracked());
+effect(move || line.set(props.status.get()));
 let emoji = signal(SharedString::from(copy::SS_DEFAULT_EMOJI));
 let picking = signal(false);
 let picker = dynamic(move || if picking.get() { emoji_picker().label(copy::SS_PICK).placeholder(copy::SS_FIND).groups(split(copy::SS_GROUPS)).labels(split(copy::SS_PICK_WORDS)).variant(EmojiPickerVariant::Compact)

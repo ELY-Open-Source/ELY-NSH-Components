@@ -162,6 +162,7 @@ events = ["Photo # Take photo was pressed.", "End # End ride was pressed."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let ticked = signal(props.checks.get_untracked().len());
+effect(move || ticked.set(props.checks.get().len()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -322,6 +323,7 @@ events = ["Car(u32) car # A car was picked.", "Book(String) dates # Book was pre
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let when = signal(props.dates.get_untracked().to_string());
+effect(move || when.set(props.dates.get().to_string()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -464,6 +466,7 @@ events = ["Attach # Attach was pressed.", "Send(Vec<String>) parts # Send was pr
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let hit = signal(props.parts.get_untracked().iter().map(|s| s.to_string()).collect::<Vec<String>>());
+effect(move || hit.set(props.parts.get().iter().map(|s| s.to_string()).collect::<Vec<String>>()));
 '''
 tree = '''
 form().title(copy::DR_TITLE).submit(copy::DR_SEND).loading(props.loading).variant(FormVariant::Sheet)

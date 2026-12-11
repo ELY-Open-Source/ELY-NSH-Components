@@ -1,4 +1,4 @@
-//! 2055 AssignmentDesk: the day's story ideas on a board: pitched, assigned, filing and filed columns, each card stepping along, and a key to pitch a new one. (compose d8e4d21b)
+//! 2055 AssignmentDesk: the day's story ideas on a board: pitched, assigned, filing and filed columns, each card stepping along, and a key to pitch a new one. (compose f58a6b00)
 
 use ely_base::{ButtonVariant, HeadingVariant, KanbanEvent, KanbanVariant, Size, StackVariant, button, heading, kanban, stack};
 use nsh_core::prelude::*;

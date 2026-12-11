@@ -1,4 +1,4 @@
-//! 1327 ScaleSelector: the scale notes snap to: the root, the list of scales, and the notes of the scale chosen. (compose 0928de4f)
+//! 1327 ScaleSelector: the scale notes snap to: the root, the list of scales, and the notes of the scale chosen. (compose d98b8628)
 
 use ely_base::{ListBoxVariant, SelectItem, Size, StackVariant, dropdown_menu, list_box, mono_readout, stack};
 use nsh_core::prelude::*;
@@ -50,6 +50,7 @@ pub enum ScaleSelectorEvent {
 #[component]
 pub fn ScaleSelector(props: ScaleSelectorProps, cx: Scope<ScaleSelectorEvent>) -> impl IntoElement {
     let base = signal(props.root.get_untracked());
+    effect(move || base.set(props.root.get()));
     let pick = signal(0usize);
     let items = move || props.scales.with(|s| s.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
     let notes = move || { let k = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]; let r = base.get() as usize; SharedString::from(props.steps.with(|s| s.get(pick.get()).map(|x| x.split(' ').filter_map(|t| t.parse::<usize>().ok()).map(|t| k[(r + t) % 12]).collect::<Vec<_>>().join(" ")).unwrap_or_default())) };

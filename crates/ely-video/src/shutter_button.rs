@@ -1,4 +1,4 @@
-//! 1445 ShutterButton: the shutter key with the shots taken so far and a lamp that lights while the camera is ready. (compose 32bef21a)
+//! 1445 ShutterButton: the shutter key with the shots taken so far and a lamp that lights while the camera is ready. (compose 72cadf7e)
 
 use ely_base::{CounterVariant, IconGlyph, KeyCapVariant, LedIndicatorVariant, Size, StackVariant, counter, key_cap, led_indicator, stack};
 use nsh_core::prelude::*;
@@ -40,6 +40,7 @@ pub enum ShutterButtonEvent {
 #[component]
 pub fn ShutterButton(props: ShutterButtonProps, cx: Scope<ShutterButtonEvent>) -> impl IntoElement {
     let shots = signal(props.shots.get_untracked());
+    effect(move || shots.set(props.shots.get()));
     stack().variant(StackVariant::Row)
         .child(
             key_cap().label(copy::SH_SHUTTER).glyph(IconGlyph::Record).size(Size::Large)

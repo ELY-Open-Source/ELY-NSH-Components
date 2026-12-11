@@ -1,4 +1,4 @@
-//! 2077 CompassBar: the heading as a strip from 0 to 360 with goals marked on it, the point of the compass, and the bearing in degrees. (compose f262715d)
+//! 2077 CompassBar: the heading as a strip from 0 to 360 with goals marked on it, the point of the compass, and the bearing in degrees. (compose 06ad6896)
 
 use ely_base::{HeadingVariant, ScrubberVariant, Size, StackVariant, heading, mono_readout, scrubber, stack};
 use nsh_core::prelude::*;

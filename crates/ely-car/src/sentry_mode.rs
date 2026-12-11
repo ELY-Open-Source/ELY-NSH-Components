@@ -1,4 +1,4 @@
-//! 1688 SentryMode: sentry mode: a power key, a lamp while it records, and the events it caught on a rail. (compose ba80d896)
+//! 1688 SentryMode: sentry mode: a power key, a lamp while it records, and the events it caught on a rail. (compose 8def29a6)
 
 use ely_base::{LedIndicatorVariant, StackVariant, TimelineVariant, led_indicator, power_toggle, stack, timeline};
 use nsh_core::prelude::*;

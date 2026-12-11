@@ -1,4 +1,4 @@
-//! 1585 DelayAction: a wait between steps: hours, minutes and seconds on wheels, with the wait read back. (compose 6562c330)
+//! 1585 DelayAction: a wait between steps: hours, minutes and seconds on wheels, with the wait read back. (compose 20c8315f)
 
 use ely_base::{CaptionVariant, PickerWheelEvent, PickerWheelVariant, StackVariant, caption, picker_wheel, stack};
 use nsh_core::prelude::*;
@@ -39,6 +39,7 @@ pub enum DelayActionEvent {
 pub fn DelayAction(props: DelayActionProps, cx: Scope<DelayActionEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let wait = signal(props.values.get_untracked());
+    effect(move || wait.set(props.values.get()));
     let columns = vec![(0..24).map(|n| SharedString::from(n.to_string())).collect::<Vec<_>>(), (0..60).map(|n| SharedString::from(format!("{n:02}"))).collect(), (0..60).map(|n| SharedString::from(format!("{n:02}"))).collect()];
     let total = move || wait.with(|w| w.iter().zip([3600u32, 60, 1]).map(|(v, k)| v * k).sum::<u32>());
     stack().variant(StackVariant::Column)

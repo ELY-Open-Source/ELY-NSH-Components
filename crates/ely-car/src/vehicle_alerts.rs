@@ -1,4 +1,4 @@
-//! 1728 VehicleAlerts: the car's alerts behind a lamp key counting the unread ones, a list of each with its detail and time, to mark read or clear. (compose ba80d896)
+//! 1728 VehicleAlerts: the car's alerts behind a lamp key counting the unread ones, a list of each with its detail and time, to mark read or clear. (compose 8def29a6)
 
 use ely_base::{NotificationCenterVariant, notification_center};
 use nsh_core::prelude::*;

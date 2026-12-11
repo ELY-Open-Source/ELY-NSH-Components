@@ -1,4 +1,4 @@
-//! 2227 CycleTimeChart: cycle times by station: each station's spread of cycle times as a box, the takt time on a readout, and how many stations run over it. (compose 0345928a)
+//! 2227 CycleTimeChart: cycle times by station: each station's spread of cycle times as a box, the takt time on a readout, and how many stations run over it. (compose ce9730c6)
 
 use ely_base::{BoxPlotVariant, CaptionVariant, MonoReadoutVariant, StackVariant, box_plot, caption, mono_readout, stack};
 use nsh_core::prelude::*;

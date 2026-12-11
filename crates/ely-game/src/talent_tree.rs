@@ -1,4 +1,4 @@
-//! 2119 TalentTree: talents in tiers: each tier opens once enough points are spent in the ones above, each talent a key to learn it, and the points spent shown on a bar. (compose f262715d)
+//! 2119 TalentTree: talents in tiers: each tier opens once enough points are spent in the ones above, each talent a key to learn it, and the points spent shown on a bar. (compose 06ad6896)
 
 use ely_base::{CaptionVariant, Size, StackVariant, ToggleButtonVariant, caption, led_bar, stack, toggle_button};
 use nsh_core::prelude::*;

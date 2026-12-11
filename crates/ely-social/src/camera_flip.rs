@@ -1,4 +1,4 @@
-//! 1926 CameraFlip: the key that turns the camera round: the preview at its ratio, which camera is in use, and the turn key. (compose 0cbfab27)
+//! 1926 CameraFlip: the key that turns the camera round: the preview at its ratio, which camera is in use, and the turn key. (compose 9f6218dd)
 
 use ely_base::{AspectRatioVariant, CaptionVariant, IconButtonVariant, IconGlyph, ImageVariant, StackVariant, aspect_ratio, caption, icon_button, image, stack};
 use nsh_core::prelude::*;
@@ -41,6 +41,7 @@ pub enum CameraFlipEvent {
 #[component]
 pub fn CameraFlip(props: CameraFlipProps, cx: Scope<CameraFlipEvent>) -> impl IntoElement {
     let facing = signal(props.facing.get_untracked());
+    effect(move || facing.set(props.facing.get()));
     stack().variant(StackVariant::Column)
         .child(
             aspect_ratio().ratio(0.75).label(copy::CF_PREVIEW)

@@ -1,4 +1,4 @@
-//! 1285 TransportBar: the transport across the top: play, stop and record keys, the tape position, the tempo with a tap key, and the click on or off. (compose 0928de4f)
+//! 1285 TransportBar: the transport across the top: play, stop and record keys, the tape position, the tempo with a tap key, and the click on or off. (compose d98b8628)
 
 use ely_base::{BpmDisplayVariant, Size, StackVariant, TapeCounterVariant, ToggleButtonVariant, TransportKeyVariant, bpm_display, stack, tape_counter, toggle_button, transport_key};
 use nsh_core::prelude::*;
@@ -59,6 +59,7 @@ pub enum TransportBarEvent {
 pub fn TransportBar(props: TransportBarProps, cx: Scope<TransportBarEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let running = signal(props.playing.get_untracked());
+    effect(move || running.set(props.playing.get()));
     stack().variant(StackVariant::Row)
         .child(
             transport_key().labels(split(copy::TB_KEYS)).playing(Prop::bind(move || running.get()))

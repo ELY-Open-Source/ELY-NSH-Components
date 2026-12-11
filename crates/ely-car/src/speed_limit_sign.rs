@@ -1,4 +1,4 @@
-//! 1640 SpeedLimitSign: the speed limit sign for the road, and a lamp that lights while the car is over it. (compose ba80d896)
+//! 1640 SpeedLimitSign: the speed limit sign for the road, and a lamp that lights while the car is over it. (compose 8def29a6)
 
 use ely_base::{FrameVariant, HeadingVariant, LedIndicatorVariant, StackVariant, frame, heading, led_indicator, stack};
 use nsh_core::prelude::*;

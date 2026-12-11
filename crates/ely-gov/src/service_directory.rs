@@ -1,4 +1,4 @@
-//! 2413 ServiceDirectory: the services guide: topics as tabs with their counts, and the services under the chosen topic with a line each, to open. (compose fe566c3f)
+//! 2413 ServiceDirectory: the services guide: topics as tabs with their counts, and the services under the chosen topic with a line each, to open. (compose c2140cde)
 
 use ely_base::{ListVariant, SegmentedNavVariant, StackVariant, list, segmented_nav, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2636 SessionReplay: replaying a session: the messages up to the moment picked, and a rail to seek through the session by its chapters. (compose c0acdf35)
+//! 2636 SessionReplay: replaying a session: the messages up to the moment picked, and a rail to seek through the session by its chapters. (compose 8db43213)
 
 use ely_base::{ScrubberVariant, Size, StackVariant, chat_thread, scrubber, stack};
 use nsh_core::prelude::*;
@@ -54,6 +54,7 @@ pub enum SessionReplayEvent {
 pub fn SessionReplay(props: SessionReplayProps, cx: Scope<SessionReplayEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let at = signal(props.duration.get_untracked());
+    effect(move || at.set(props.duration.get()));
     let upto = move || props.stamps.with(|s| s.iter().filter(|&&t| t <= at.get()).count());
     stack().variant(StackVariant::Column)
         .child(

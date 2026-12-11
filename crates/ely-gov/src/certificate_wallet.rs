@@ -1,4 +1,4 @@
-//! 2422 CertificateWallet: the certificate wallet: a field to find one, and the certificates as cards with issuer and expiry, to open. (compose fe566c3f)
+//! 2422 CertificateWallet: the certificate wallet: a field to find one, and the certificates as cards with issuer and expiry, to open. (compose c2140cde)
 
 use ely_base::{CardGridVariant, Size, StackVariant, TextVariant, card_grid, search_field, stack, text};
 use nsh_core::prelude::*;

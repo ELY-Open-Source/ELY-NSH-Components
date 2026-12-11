@@ -1,4 +1,4 @@
-//! 1777 CarShareBooking: booking a shared car: the cars free nearby as cards, the pickup and return dates, the price, and a key to book. (compose 0170bce4)
+//! 1777 CarShareBooking: booking a shared car: the cars free nearby as cards, the pickup and return dates, the price, and a key to book. (compose d00ae30b)
 
 use ely_base::{ButtonVariant, CardGridVariant, DatePickerVariant, StackVariant, TextVariant, button, card_grid, date_picker, stack, text};
 use nsh_core::prelude::*;
@@ -51,6 +51,7 @@ pub enum CarShareBookingEvent {
 pub fn CarShareBooking(props: CarShareBookingProps, cx: Scope<CarShareBookingEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let when = signal(props.dates.get_untracked().to_string());
+    effect(move || when.set(props.dates.get().to_string()));
     stack().variant(StackVariant::Column)
         .child(
             card_grid().label(copy::CB_CARS).titles(props.cars).meta(props.details)

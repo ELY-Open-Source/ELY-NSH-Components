@@ -1,4 +1,4 @@
-//! 1377 EqualizerPresets: listening presets for the equalizer: the presets to pick from, the chosen preset's curve as bars, and a key to save your own. (compose 0928de4f)
+//! 1377 EqualizerPresets: listening presets for the equalizer: the presets to pick from, the chosen preset's curve as bars, and a key to save your own. (compose d98b8628)
 
 use ely_base::{ButtonVariant, RadioGroupVariant, Size, SparklineVariant, StackVariant, button, radio_group, sparkline, stack};
 use nsh_core::prelude::*;
@@ -46,6 +46,7 @@ pub enum EqualizerPresetsEvent {
 #[component]
 pub fn EqualizerPresets(props: EqualizerPresetsProps, cx: Scope<EqualizerPresetsEvent>) -> impl IntoElement {
     let at = signal(props.value.get_untracked());
+    effect(move || at.set(props.value.get()));
     let curve = dynamic(move || { let k = at.get() as usize; sparkline().label(props.presets.with(|p| p.get(k).cloned().unwrap_or_default())).values(props.curves.with(|c| c.get(k).cloned().unwrap_or_default())).unit(copy::EP_DB).variant(SparklineVariant::Bars).size(Size::Large).into_element() });
     stack().variant(StackVariant::Column)
         .child(

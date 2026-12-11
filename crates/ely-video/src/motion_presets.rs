@@ -1,4 +1,4 @@
-//! 1419 MotionPresets: ready-made moves for a clip as cards with what each does, and how long the move takes. (compose 32bef21a)
+//! 1419 MotionPresets: ready-made moves for a clip as cards with what each does, and how long the move takes. (compose 72cadf7e)
 
 use ely_base::{NumberRange, RadioGroupVariant, Size, StackVariant, radio_group, scrubbable_number, stack};
 use nsh_core::prelude::*;

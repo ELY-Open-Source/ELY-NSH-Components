@@ -1,4 +1,4 @@
-//! 1530 AwayModeToggle: away mode: a switch, and what it does while on, each ticked or not. (compose 6562c330)
+//! 1530 AwayModeToggle: away mode: a switch, and what it does while on, each ticked or not. (compose 20c8315f)
 
 use ely_base::{CheckboxGroupVariant, Size, StackVariant, SwitchVariant, checkbox_group, stack, switch};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1550 LeakAlert: water found: a warning with where, a key to shut the main valve, and the valve's state. (compose 6562c330)
+//! 1550 LeakAlert: water found: a warning with where, a key to shut the main valve, and the valve's state. (compose 20c8315f)
 
 use ely_base::{BannerVariant, StackVariant, banner, power_toggle, stack};
 use nsh_core::prelude::*;
@@ -43,6 +43,7 @@ pub enum LeakAlertEvent {
 #[component]
 pub fn LeakAlert(props: LeakAlertProps, cx: Scope<LeakAlertEvent>) -> impl IntoElement {
     let valve = signal(props.checked.get_untracked());
+    effect(move || valve.set(props.checked.get()));
     stack().variant(StackVariant::Column)
         .child(
             banner().message(Prop::bind(move || SharedString::from(copy::LA_FOUND.replace("{room}", &props.room.get())))).action(copy::LA_SHUT).dismiss(copy::LA_DISMISS)

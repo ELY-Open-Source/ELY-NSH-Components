@@ -1,4 +1,4 @@
-//! 1310 ChannelEq: a channel's four-band equalizer: the curve with a node per band and a bypass key, and the spectrum it shapes below. (compose 0928de4f)
+//! 1310 ChannelEq: a channel's four-band equalizer: the curve with a node per band and a bypass key, and the spectrum it shapes below. (compose d98b8628)
 
 use ely_base::{EqCurveEvent, EqCurveVariant, Size, SpectrumAnalyzerVariant, StackVariant, eq_curve, spectrum_analyzer, stack};
 use nsh_core::prelude::*;

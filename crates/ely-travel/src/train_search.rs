@@ -1,4 +1,4 @@
-//! 1798 TrainSearch: searching trains: the stations from and to, the day and time, a switch for a return, a railcard, and a key to search. (compose 0170bce4)
+//! 1798 TrainSearch: searching trains: the stations from and to, the day and time, a switch for a return, a railcard, and a key to search. (compose d00ae30b)
 
 use ely_base::{DatePickerVariant, FormVariant, SelectItem, SelectVariant, StackVariant, SwitchVariant, TimePickerVariant, date_picker, form, select, stack, switch, text_field, time_picker};
 use nsh_core::prelude::*;
@@ -52,7 +52,9 @@ pub fn TrainSearch(props: TrainSearchProps, cx: Scope<TrainSearchEvent>) -> impl
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let cards = copy::TN_CARDS.split(" | ").enumerate().map(|(i, c)| SelectItem::new(i.to_string(), c)).collect::<Vec<_>>();
     let start = signal(props.from.get_untracked().to_string());
+    effect(move || start.set(props.from.get().to_string()));
     let end = signal(props.to.get_untracked().to_string());
+    effect(move || end.set(props.to.get().to_string()));
     form().title(copy::TN_TITLE).submit(copy::TN_SEARCH)
         .variant(Prop::bind(move || match props.variant.get() { TrainSearchVariant::Sheet => FormVariant::Sheet, TrainSearchVariant::Bare => FormVariant::Bare }))
         .on_submit(move || cx.emit(TrainSearchEvent::Search(format!("{} > {}", start.get_untracked(), end.get_untracked()))))

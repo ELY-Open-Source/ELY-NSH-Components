@@ -1,4 +1,4 @@
-//! 1935 Voicemail: voicemail: the messages left, the chosen one on a deck with its waveform, its transcript folded to three lines, and call-back and delete keys. (compose 0cbfab27)
+//! 1935 Voicemail: voicemail: the messages left, the chosen one on a deck with its waveform, its transcript folded to three lines, and call-back and delete keys. (compose 9f6218dd)
 
 use ely_base::{AudioPlayerVariant, ButtonVariant, ListVariant, Size, StackVariant, audio_player, button, list, stack, truncate};
 use nsh_core::prelude::*;

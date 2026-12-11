@@ -1,4 +1,4 @@
-//! 2031 CrossPostTargets: posting to more places at once: each network as a card with its account and limits, the chosen ones ticked, and the count to post to. (compose d8e4d21b)
+//! 2031 CrossPostTargets: posting to more places at once: each network as a card with its account and limits, the chosen ones ticked, and the count to post to. (compose f58a6b00)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, Size, StackVariant, button, checkbox_group, stack};
 use nsh_core::prelude::*;
@@ -49,6 +49,7 @@ pub enum CrossPostTargetsEvent {
 #[component]
 pub fn CrossPostTargets(props: CrossPostTargetsProps, cx: Scope<CrossPostTargetsEvent>) -> impl IntoElement {
     let on = signal(props.chosen.get_untracked().into_iter().map(|s| s.to_string()).collect::<Vec<String>>());
+    effect(move || on.set(props.chosen.get().into_iter().map(|s| s.to_string()).collect::<Vec<String>>()));
     stack().variant(StackVariant::Column)
         .child(
             checkbox_group().label(copy::XP_LABEL).items(props.networks).hints(props.accounts).meta(props.limits).size(Size::Small)

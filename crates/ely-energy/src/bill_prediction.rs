@@ -1,4 +1,4 @@
-//! 2377 BillPrediction: the next bill: the bill expected and its change, how far through the billing period, and the cost so far against the projection. (compose 484aa737)
+//! 2377 BillPrediction: the next bill: the bill expected and its change, how far through the billing period, and the cost so far against the projection. (compose 41934861)
 
 use ely_base::{LineChartVariant, ProgressBarVariant, StackVariant, StatCardVariant, line_chart, progress_bar, stack, stat_card};
 use nsh_core::prelude::*;

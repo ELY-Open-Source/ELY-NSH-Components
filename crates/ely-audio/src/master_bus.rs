@@ -1,4 +1,4 @@
-//! 1298 MasterBus: the main output: left and right VU meters, the main fader, the limiter on or off, and the true peak so far. (compose 0928de4f)
+//! 1298 MasterBus: the main output: left and right VU meters, the main fader, the limiter on or off, and the true peak so far. (compose d98b8628)
 
 use ely_base::{FaderVariant, Size, StackVariant, VuMeterVariant, fader, mono_readout, power_toggle, stack, vu_meter};
 use nsh_core::prelude::*;

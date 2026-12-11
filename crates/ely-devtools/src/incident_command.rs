@@ -1,4 +1,4 @@
-//! 1209 IncidentCommand: the room for a live incident: its title and severity, who holds the commander, comms and ops roles, the task checklist, the running log of updates, and a hold key to resolve it. (compose 8ca5179c)
+//! 1209 IncidentCommand: the room for a live incident: its title and severity, who holds the commander, comms and ops roles, the task checklist, the running log of updates, and a hold key to resolve it. (compose 0c817e23)
 
 use ely_base::{BadgeVariant, CheckboxGroupVariant, CommentThreadVariant, DescriptionListVariant, HoldButtonVariant, PanelVariant, Size, badge, checkbox_group, comment_thread, description_list, hold_button, panel};
 use nsh_core::prelude::*;

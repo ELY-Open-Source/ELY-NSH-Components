@@ -1,4 +1,4 @@
-//! 2164 ParentalSpendLimit: a guardian's spending limit: the monthly cap, what has been spent this month against it, whether each purchase needs approval, and a PIN to save the change. (compose f262715d)
+//! 2164 ParentalSpendLimit: a guardian's spending limit: the monthly cap, what has been spent this month against it, whether each purchase needs approval, and a PIN to save the change. (compose 06ad6896)
 
 use ely_base::{ButtonVariant, NumberFieldVariant, NumberRange, OtpInputVariant, button, checkbox, form, number_field, otp_input, progress_bar};
 use nsh_core::prelude::*;
@@ -47,6 +47,7 @@ pub enum ParentalSpendLimitEvent {
 #[component]
 pub fn ParentalSpendLimit(props: ParentalSpendLimitProps, cx: Scope<ParentalSpendLimitEvent>) -> impl IntoElement {
     let cap = signal(props.limit.get_untracked());
+    effect(move || cap.set(props.limit.get()));
     let pin = signal(String::new());
     form().title(copy::PL_TITLE)
         .child(

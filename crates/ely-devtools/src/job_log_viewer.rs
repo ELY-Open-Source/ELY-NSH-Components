@@ -1,4 +1,4 @@
-//! 1180 JobLogViewer: one job's log: its steps down the side with their state, and the chosen step's output filtered by level and kept at the newest line. (compose 8ca5179c)
+//! 1180 JobLogViewer: one job's log: its steps down the side with their state, and the chosen step's output filtered by level and kept at the newest line. (compose 0c817e23)
 
 use ely_base::{ListVariant, LogViewerVariant, Size, StackVariant, list, log_viewer, stack};
 use nsh_core::prelude::*;

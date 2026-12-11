@@ -1,4 +1,4 @@
-//! 2359 BidCurveEditor: a bid curve: the price-quantity curve to drag point by point or start from a preset, and a key to submit it. (compose 484aa737)
+//! 2359 BidCurveEditor: a bid curve: the price-quantity curve to drag point by point or start from a preset, and a key to submit it. (compose 41934861)
 
 use ely_base::{ButtonVariant, CurveEditorVariant, HeadingVariant, StackVariant, button, curve_editor, heading, stack};
 use nsh_core::prelude::*;
@@ -42,6 +42,7 @@ pub enum BidCurveEditorEvent {
 pub fn BidCurveEditor(props: BidCurveEditorProps, cx: Scope<BidCurveEditorEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let curve = signal(props.points.get_untracked());
+    effect(move || curve.set(props.points.get()));
     stack().variant(StackVariant::Column)
         .child(
             heading().text(copy::BC_TITLE).variant(HeadingVariant::Section)

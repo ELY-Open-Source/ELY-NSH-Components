@@ -1,4 +1,4 @@
-//! 1324 VelocityCurve: how hard playing maps to loudness: the curve from played to sent velocity with presets, a slider to try a velocity, and the velocity it sends. (compose 0928de4f)
+//! 1324 VelocityCurve: how hard playing maps to loudness: the curve from played to sent velocity with presets, a slider to try a velocity, and the velocity it sends. (compose d98b8628)
 
 use ely_base::{CurveEditorVariant, NumberRange, Size, SliderVariant, StackVariant, curve_editor, mono_readout, slider, stack};
 use nsh_core::prelude::*;
@@ -39,6 +39,7 @@ pub enum VelocityCurveEvent {
 pub fn VelocityCurve(props: VelocityCurveProps, cx: Scope<VelocityCurveEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let curve = signal(props.points.get_untracked());
+    effect(move || curve.set(props.points.get()));
     let probe = signal(64.0f64);
     let sent = move || { let x = probe.get() / 127.0; let p = curve.get(); let y = p.chunks(2).zip(p.chunks(2).skip(1)).find(|(a, b)| x >= a[0] && x <= b[0]).map(|(a, b)| if b[0] > a[0] { a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]) } else { a[1] }).unwrap_or(x); SharedString::from(format!("{:.0}", (y * 127.0).round())) };
     stack().variant(StackVariant::Column)

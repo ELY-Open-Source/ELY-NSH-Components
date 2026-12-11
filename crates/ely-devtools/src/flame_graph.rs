@@ -1,4 +1,4 @@
-//! 1213 FlameGraph: where time goes in a profile: a trail of the frames zoomed into, the frames under the current one as tiles sized by time, and the same frames as a list to zoom further. (compose 8ca5179c)
+//! 1213 FlameGraph: where time goes in a profile: a trail of the frames zoomed into, the frames under the current one as tiles sized by time, and the same frames as a list to zoom further. (compose 0c817e23)
 
 use ely_base::{BreadcrumbVariant, Size, StackVariant, TreemapVariant, breadcrumb, list, stack, treemap};
 use nsh_core::prelude::*;

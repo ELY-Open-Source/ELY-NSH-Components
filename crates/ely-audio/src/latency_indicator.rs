@@ -1,4 +1,4 @@
-//! 1333 LatencyIndicator: the delay through the audio system: input, output and round-trip times, the buffer size to choose, and a warning when the round trip is long. (compose 0928de4f)
+//! 1333 LatencyIndicator: the delay through the audio system: input, output and round-trip times, the buffer size to choose, and a warning when the round trip is long. (compose d98b8628)
 
 use ely_base::{CalloutVariant, KpiStripVariant, Size, StackVariant, TextVariant, callout, kpi_strip, segmented_control, stack, text};
 use nsh_core::prelude::*;

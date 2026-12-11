@@ -1,4 +1,4 @@
-//! 2102 DifficultySelect: choosing how hard the game is: each level as a card with what it changes, the challenge shown as rising bars, and a key to start. (compose f262715d)
+//! 2102 DifficultySelect: choosing how hard the game is: each level as a card with what it changes, the challenge shown as rising bars, and a key to start. (compose 06ad6896)
 
 use ely_base::{ButtonVariant, HeadingVariant, RadioGroupVariant, RatingVariant, StackVariant, button, heading, radio_group, rating, stack};
 use nsh_core::prelude::*;
@@ -42,6 +42,7 @@ pub enum DifficultySelectEvent {
 pub fn DifficultySelect(props: DifficultySelectProps, cx: Scope<DifficultySelectEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let at = signal(props.value.get_untracked());
+    effect(move || at.set(props.value.get()));
     stack().variant(StackVariant::Column)
         .child(
             heading().text(copy::DS_TITLE).variant(HeadingVariant::Section)

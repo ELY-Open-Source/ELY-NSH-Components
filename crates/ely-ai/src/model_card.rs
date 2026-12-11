@@ -1,4 +1,4 @@
-//! 2585 ModelCard: one model: its name and version, what it is for, its strengths on a radar, its limits and prices, and a key to try it. (compose c0acdf35)
+//! 2585 ModelCard: one model: its name and version, what it is for, its strengths on a radar, its limits and prices, and a key to try it. (compose 8db43213)
 
 use ely_base::{ButtonVariant, DescriptionListVariant, HeadingVariant, RadarChartVariant, StackVariant, TextVariant, button, description_list, heading, radar_chart, stack, text};
 use nsh_core::prelude::*;

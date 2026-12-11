@@ -1,4 +1,4 @@
-//! 2569 KnowledgeBaseList: the knowledge bases: totals of bases, documents and chunks, each base with its documents and last update, and a key to make a new one. (compose c0acdf35)
+//! 2569 KnowledgeBaseList: the knowledge bases: totals of bases, documents and chunks, each base with its documents and last update, and a key to make a new one. (compose 8db43213)
 
 use ely_base::{ButtonVariant, KpiStripVariant, ListVariant, Size, StackVariant, button, kpi_strip, list, stack};
 use nsh_core::prelude::*;

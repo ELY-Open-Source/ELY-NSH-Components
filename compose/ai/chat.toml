@@ -534,6 +534,7 @@ variants = ["Fixed # A fixed height.", "Grow # Grows with the text."]
 events = ["Save(String) prompt # The prompt was saved.", "Variable(String) name # A variable was added."]
 body = '''
 let draft = signal(props.value.get_untracked().to_string());
+effect(move || draft.set(props.value.get().to_string()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)

@@ -351,6 +351,7 @@ events = ["Rate(u32) stars # The rating changed.", "Send(Vec<String>) praise # S
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let chosen = signal(props.praise.get_untracked().iter().map(|s| s.to_string()).collect::<Vec<String>>());
+effect(move || chosen.set(props.praise.get().iter().map(|s| s.to_string()).collect::<Vec<String>>()));
 '''
 tree = '''
 form().title(copy::RA_TITLE).submit(copy::RA_SEND).reset(copy::RA_CLEAR).variant(FormVariant::Bare)
@@ -387,7 +388,9 @@ const SHARES: [f64; 3] = [0.10, 0.15, 0.20];
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let pick = signal(props.value.get_untracked());
+effect(move || pick.set(props.value.get()));
 let custom = signal(props.amount.get_untracked());
+effect(move || custom.set(props.amount.get()));
 let tip = move || { let i = pick.get() as usize; if i < SHARES.len() { (props.fare.get() * SHARES[i] * 100.0).round() / 100.0 } else { custom.get() } };
 '''
 tree = '''
@@ -453,7 +456,9 @@ events = ["Schedule(String) at # Schedule was pressed: `date time`."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let day = signal(props.date.get_untracked().to_string());
+effect(move || day.set(props.date.get().to_string()));
 let at = signal(props.time.get_untracked().to_string());
+effect(move || at.set(props.time.get().to_string()));
 '''
 tree = '''
 field_set().legend(copy::SR_TITLE).note(copy::SR_NOTE).variant(FieldSetVariant::Frame)
@@ -485,6 +490,7 @@ events = ["Send(Vec<String>) riders # Send was pressed with the riders."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let people = signal(props.riders.get_untracked().iter().map(|s| s.to_string()).collect::<Vec<String>>());
+effect(move || people.set(props.riders.get().iter().map(|s| s.to_string()).collect::<Vec<String>>()));
 '''
 tree = '''
 stack().variant(StackVariant::Row)
@@ -516,6 +522,7 @@ variants = ["Letters # Letter cells.", "Code # A code box."]
 events = ["Apply(String) code # Apply was pressed with the code."]
 body = '''
 let typed = signal(props.code.get_untracked().to_string());
+effect(move || typed.set(props.code.get().to_string()));
 let result = dynamic(move || if props.invalid.get() { alert().title(copy::PA_FAILED).body(copy::PA_FAILED_BODY).variant(AlertVariant::Danger).into_element() } else { tag().label(Prop::bind(move || SharedString::from(copy::PA_SAVED.replace("{saving}", &props.saving.get())))).variant(TagVariant::Rail).into_element() });
 '''
 tree = '''

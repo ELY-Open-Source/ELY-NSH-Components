@@ -1,4 +1,4 @@
-//! 2550 TaskProgressList: the agent's tasks in flight: how many are queued, running, done and failed, then each task with its state and how far along it is. (compose c0acdf35)
+//! 2550 TaskProgressList: the agent's tasks in flight: how many are queued, running, done and failed, then each task with its state and how far along it is. (compose 8db43213)
 
 use ely_base::{BadgeVariant, KpiStripVariant, ProgressBarVariant, Size, StackVariant, badge, kpi_strip, progress_bar, stack};
 use nsh_core::prelude::*;

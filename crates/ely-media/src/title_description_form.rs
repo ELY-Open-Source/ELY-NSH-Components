@@ -1,4 +1,4 @@
-//! 2016 TitleDescriptionForm: a video's title and description: a title field with its count, a growing description, a list of what is still missing, and save. (compose d8e4d21b)
+//! 2016 TitleDescriptionForm: a video's title and description: a title field with its count, a growing description, a list of what is still missing, and save. (compose f58a6b00)
 
 use ely_base::{FormVariant, StackVariant, TextAreaVariant, ValidationSummaryVariant, form, stack, text_area, validation_summary};
 use nsh_core::prelude::*;
@@ -45,7 +45,9 @@ pub enum TitleDescriptionFormEvent {
 pub fn TitleDescriptionForm(props: TitleDescriptionFormProps, cx: Scope<TitleDescriptionFormEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let name = signal(props.title.get_untracked());
+    effect(move || name.set(props.title.get()));
     let about = signal(props.description.get_untracked());
+    effect(move || about.set(props.description.get()));
     let tried = signal(false);
     let missing = move || { let mut m = Vec::new(); if name.with(|n| n.is_empty()) { m.push(0usize) } if about.with(|a| a.is_empty()) { m.push(1) } m };
     let gaps = dynamic(move || { let m = missing(); if !tried.get() || m.is_empty() { return stack().variant(StackVariant::Column).into_element() }

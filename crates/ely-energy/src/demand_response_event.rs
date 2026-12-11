@@ -1,4 +1,4 @@
-//! 2314 DemandResponseEvent: a demand response event: its window, the load shed so far against the target, the shed at each site, and a switch to take part. (compose 484aa737)
+//! 2314 DemandResponseEvent: a demand response event: its window, the load shed so far against the target, the shed at each site, and a switch to take part. (compose 41934861)
 
 use ely_base::{BarChartVariant, CardVariant, ProgressBarVariant, bar_chart, card, progress_bar, switch};
 use nsh_core::prelude::*;

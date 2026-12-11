@@ -1,4 +1,4 @@
-//! 1654 RadioTuner: the FM tuner: the frequency in segments, a dial to tune, and keys to seek down or up to the next station. (compose ba80d896)
+//! 1654 RadioTuner: the FM tuner: the frequency in segments, a dial to tune, and keys to seek down or up to the next station. (compose 8def29a6)
 
 use ely_base::{SegmentDisplayVariant, Size, StackVariant, button_group, knob, segment_display, stack};
 use nsh_core::prelude::*;
@@ -42,6 +42,7 @@ pub enum RadioTunerEvent {
 pub fn RadioTuner(props: RadioTunerProps, cx: Scope<RadioTunerEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let mhz = signal(props.frequency.get_untracked());
+    effect(move || mhz.set(props.frequency.get()));
     stack().variant(StackVariant::Row)
         .child(
             segment_display().label(copy::RT_LABEL).value(Prop::bind(move || SharedString::from(format!("{:.1}", mhz.get())))).unit(copy::RT_UNIT).places(5)

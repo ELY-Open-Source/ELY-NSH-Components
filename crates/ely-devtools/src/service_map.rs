@@ -1,4 +1,4 @@
-//! 1203 ServiceMap: how services call each other: the calls as flows between services, and the services listed with their error rates. (compose 8ca5179c)
+//! 1203 ServiceMap: how services call each other: the calls as flows between services, and the services listed with their error rates. (compose 0c817e23)
 
 use ely_base::{ListVariant, SankeyChartVariant, Size, StackVariant, list, sankey_chart, stack};
 use nsh_core::prelude::*;

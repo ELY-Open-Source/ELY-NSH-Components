@@ -1,4 +1,4 @@
-//! 1456 BatteryMediaStatus: power and space: the battery with its charge, the card's fill, and the recording time left. (compose 32bef21a)
+//! 1456 BatteryMediaStatus: power and space: the battery with its charge, the card's fill, and the recording time left. (compose 72cadf7e)
 
 use ely_base::{BatteryGaugeVariant, ProgressBarVariant, Size, StackVariant, TextVariant, battery_gauge, progress_bar, stack, text};
 use nsh_core::prelude::*;

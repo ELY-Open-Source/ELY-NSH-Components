@@ -1,4 +1,4 @@
-//! 1964 TopStories: the lead stories: the first large with its picture and standfirst, the rest as cards in as many columns as fit. (compose d8e4d21b)
+//! 1964 TopStories: the lead stories: the first large with its picture and standfirst, the rest as cards in as many columns as fit. (compose f58a6b00)
 
 use ely_base::{CardGridVariant, CardVariant, ImageVariant, StackVariant, card, card_grid, image, stack};
 use nsh_core::prelude::*;

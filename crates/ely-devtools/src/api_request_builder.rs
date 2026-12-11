@@ -1,4 +1,4 @@
-//! 1216 ApiRequestBuilder: a request to try: the method menu, the URL, a send key that spins while it runs, and a switch between the headers as key and value rows and the body. (compose 8ca5179c)
+//! 1216 ApiRequestBuilder: a request to try: the method menu, the URL, a send key that spins while it runs, and a switch between the headers as key and value rows and the body. (compose 0c817e23)
 
 use ely_base::{DropdownMenuVariant, KeyValueEditorVariant, LoadingButtonVariant, Size, StackVariant, TextFieldVariant, dropdown_menu, key_value_editor, loading_button, segmented_nav, stack, text_area, text_field};
 use nsh_core::prelude::*;
@@ -49,8 +49,11 @@ pub fn ApiRequestBuilder(props: ApiRequestBuilderProps, cx: Scope<ApiRequestBuil
     let method = signal(0u32);
     let tab = signal(0u32);
     let url = signal(props.url.get_untracked().to_string());
+    effect(move || url.set(props.url.get().to_string()));
     let pairs = signal(props.headers.get_untracked().iter().map(|h| h.to_string()).collect::<Vec<_>>());
+    effect(move || pairs.set(props.headers.get().iter().map(|h| h.to_string()).collect::<Vec<_>>()));
     let text = signal(props.body.get_untracked().to_string());
+    effect(move || text.set(props.body.get().to_string()));
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let part = dynamic(move || if tab.get() == 0 {
         key_value_editor().title(copy::AB_HEADERS).key_label(copy::AB_KEY).value_label(copy::AB_VALUE).pairs(pairs.get().into_iter().map(SharedString::from).collect::<Vec<_>>()).add(copy::AB_ADD).remove(copy::AB_REMOVE).duplicate(copy::AB_DUPLICATE)

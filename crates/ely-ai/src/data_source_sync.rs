@@ -1,4 +1,4 @@
-//! 2581 DataSourceSync: keeping sources in sync: how often they sync, then each source with its state, when it last synced, and a key to sync it now. (compose c0acdf35)
+//! 2581 DataSourceSync: keeping sources in sync: how often they sync, then each source with its state, when it last synced, and a key to sync it now. (compose 8db43213)
 
 use ely_base::{LoadingButtonVariant, Size, StackVariant, StatusDotVariant, dropdown_menu, label, loading_button, stack, status_dot};
 use nsh_core::prelude::*;

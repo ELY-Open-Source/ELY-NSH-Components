@@ -1,4 +1,4 @@
-//! 1985 LikeDislike: liking or disliking a video: two keys that fill when chosen, each with its count, and a bar of the share of likes. (compose d8e4d21b)
+//! 1985 LikeDislike: liking or disliking a video: two keys that fill when chosen, each with its count, and a bar of the share of likes. (compose f58a6b00)
 
 use ely_base::{ProgressBarVariant, Size, StackVariant, ToggleButtonVariant, progress_bar, stack, toggle_button};
 use nsh_core::prelude::*;
@@ -44,6 +44,7 @@ pub enum LikeDislikeEvent {
 #[component]
 pub fn LikeDislike(props: LikeDislikeProps, cx: Scope<LikeDislikeEvent>) -> impl IntoElement {
     let pick = signal(props.choice.get_untracked().min(2));
+    effect(move || pick.set(props.choice.get().min(2)));
     let total = move |k: u32| match k { 1 => props.likes.get() + u32::from(pick.get() == 1) - u32::from(props.choice.get() == 1), _ => props.dislikes.get() + u32::from(pick.get() == 2) - u32::from(props.choice.get() == 2) };
     let look = move || match props.variant.get() { LikeDislikeVariant::Ink => ToggleButtonVariant::Ink, LikeDislikeVariant::Accent => ToggleButtonVariant::Accent };
     let set = move |k: u32, v: bool| { let c = if v { k } else { 0 }; pick.set(c); cx.emit(LikeDislikeEvent::Change(c)) };

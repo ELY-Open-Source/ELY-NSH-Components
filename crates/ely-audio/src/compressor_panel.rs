@@ -1,4 +1,4 @@
-//! 1352 CompressorPanel: a compressor: the in to out curve with its knee, threshold and ratio knobs, attack and release on a double knob, and the gain it takes off. (compose 0928de4f)
+//! 1352 CompressorPanel: a compressor: the in to out curve with its knee, threshold and ratio knobs, attack and release on a double knob, and the gain it takes off. (compose d98b8628)
 
 use ely_base::{CurveEditorVariant, DualKnobEvent, LedBarVariant, Size, StackVariant, curve_editor, dual_knob, knob, led_bar, stack};
 use nsh_core::prelude::*;

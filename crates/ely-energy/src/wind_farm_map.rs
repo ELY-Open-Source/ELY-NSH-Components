@@ -1,4 +1,4 @@
-//! 2324 WindFarmMap: the wind farm laid out: each turbine at its place sized by output, coloured by state, with a legend to hide a state. (compose 484aa737)
+//! 2324 WindFarmMap: the wind farm laid out: each turbine at its place sized by output, coloured by state, with a legend to hide a state. (compose 41934861)
 
 use ely_base::{ChartLegendEvent, ChartLegendVariant, HeadingVariant, ScatterChartVariant, StackVariant, chart_legend, heading, scatter_chart, stack};
 use nsh_core::prelude::*;

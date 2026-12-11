@@ -1,4 +1,4 @@
-//! 1401 SafeAreaOverlay: the title safe and action safe frames over the picture, with a choice of which to show. (compose 32bef21a)
+//! 1401 SafeAreaOverlay: the title safe and action safe frames over the picture, with a choice of which to show. (compose 72cadf7e)
 
 use ely_base::{AspectRatioVariant, FrameVariant, ImageVariant, Size, StackVariant, aspect_ratio, frame, image, segmented_control, stack};
 use nsh_core::prelude::*;

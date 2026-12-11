@@ -1,4 +1,4 @@
-//! 2029 AiCaptionGenerator: drafting a caption with help: a tone to write in, a generate key that spins while it works, the drafts to choose from, and a copy key for the chosen one. (compose d8e4d21b)
+//! 2029 AiCaptionGenerator: drafting a caption with help: a tone to write in, a generate key that spins while it works, the drafts to choose from, and a copy key for the chosen one. (compose f58a6b00)
 
 use ely_base::{CopyButtonVariant, LoadingButtonVariant, RadioGroupVariant, SegmentedControlVariant, Size, StackVariant, copy_button, loading_button, radio_group, segmented_control, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2402 LeakDetection: leak detection: an alarm with a key to send a patrol, the estimated leak site, and the line's mass balance over the last hours. (compose 484aa737)
+//! 2402 LeakDetection: leak detection: an alarm with a key to send a patrol, the estimated leak site, and the line's mass balance over the last hours. (compose 41934861)
 
 use ely_base::{AlertVariant, DescriptionListVariant, LineChartVariant, StackVariant, alert, description_list, line_chart, stack};
 use nsh_core::prelude::*;

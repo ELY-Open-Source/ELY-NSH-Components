@@ -1,4 +1,4 @@
-//! 1408 HslQualifier: the qualifier that picks a color range: hue, saturation and lightness ranges, and chips to show the matte or turn it over. (compose 32bef21a)
+//! 1408 HslQualifier: the qualifier that picks a color range: hue, saturation and lightness ranges, and chips to show the matte or turn it over. (compose 72cadf7e)
 
 use ely_base::{NumberRange, Size, SliderVariant, StackVariant, ToggleChipVariant, slider, stack, toggle_chip};
 use nsh_core::prelude::*;

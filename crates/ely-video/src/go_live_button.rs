@@ -1,4 +1,4 @@
-//! 1482 GoLiveButton: the key to go live, held to the end so it is not hit by chance; while live it turns into a held key to end the stream, with the live tag. (compose 32bef21a)
+//! 1482 GoLiveButton: the key to go live, held to the end so it is not hit by chance; while live it turns into a held key to end the stream, with the live tag. (compose 72cadf7e)
 
 use ely_base::{BadgeVariant, HoldButtonVariant, Size, StackVariant, badge, hold_button, stack};
 use nsh_core::prelude::*;
@@ -38,6 +38,7 @@ pub enum GoLiveButtonEvent {
 #[component]
 pub fn GoLiveButton(props: GoLiveButtonProps, cx: Scope<GoLiveButtonEvent>) -> impl IntoElement {
     let live = signal(props.live.get_untracked());
+    effect(move || live.set(props.live.get()));
     let key = dynamic(move || if live.get() {
       hold_button().label(copy::GL_END).variant(HoldButtonVariant::Erase).on_confirm(move || { live.set(false); cx.emit(GoLiveButtonEvent::Live(false)) }).into_element()
     } else {

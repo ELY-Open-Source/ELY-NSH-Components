@@ -282,6 +282,7 @@ events = ["Enable(bool) on # Crossfade was switched.", "Seconds(f64) seconds # T
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let on = signal(props.checked.get_untracked());
+effect(move || on.set(props.checked.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -312,6 +313,7 @@ variants = ["List # A list.", "Card # Cards."]
 events = ["Choose(u32) preset # A preset was chosen.", "Save # Save was pressed."]
 body = '''
 let at = signal(props.value.get_untracked());
+effect(move || at.set(props.value.get()));
 let curve = dynamic(move || { let k = at.get() as usize; sparkline().label(props.presets.with(|p| p.get(k).cloned().unwrap_or_default())).values(props.curves.with(|c| c.get(k).cloned().unwrap_or_default())).unit(copy::EP_DB).variant(SparklineVariant::Bars).size(Size::Large).into_element() });
 '''
 tree = '''
@@ -344,6 +346,7 @@ variants = ["Bar # A bar.", "Meter # A meter."]
 events = ["Choose(u32) device # Another device was chosen.", "Volume(f64) level # The volume moved."]
 body = '''
 let at = signal(props.value.get_untracked());
+effect(move || at.set(props.value.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -410,6 +413,7 @@ variants = ["List # A list.", "Card # Cards."]
 events = ["Export(String, u32, u32) name, format, depth # Export was pressed.", "Cancel # The dialog was closed."]
 body = '''
 let file = signal(props.name.get_untracked().to_string());
+effect(move || file.set(props.name.get().to_string()));
 let format = signal(0u32);
 let depth = signal(0u32);
 '''
@@ -516,7 +520,9 @@ variants = ["Sheet # A sheet.", "Bare # No frame."]
 events = ["Save(Vec<String>, u32) values, genre # Save was pressed."]
 body = '''
 let fields = signal(props.values.get_untracked().iter().map(|s| s.to_string()).collect::<Vec<_>>());
+effect(move || fields.set(props.values.get().iter().map(|s| s.to_string()).collect::<Vec<_>>()));
 let genre = signal(props.genre.get_untracked());
+effect(move || genre.set(props.genre.get()));
 let edit = move |i: usize, v: String| fields.update(|f| { if f.len() <= i { f.resize(i + 1, String::new()) } f[i] = v });
 let start = move |i: usize| props.values.with(|v| v.get(i).cloned().unwrap_or_default());
 '''

@@ -1,4 +1,4 @@
-//! 1931 CallQuality: how well a call is carried: signal bars with a verdict, and on request the round trip, packet loss and bitrate. (compose 0cbfab27)
+//! 1931 CallQuality: how well a call is carried: signal bars with a verdict, and on request the round trip, packet loss and bitrate. (compose 9f6218dd)
 
 use ely_base::{BadgeVariant, ButtonVariant, CaptionVariant, DescriptionListVariant, SignalBarsVariant, Size, StackVariant, badge, button, caption, description_list, signal_bars, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1861 UnreadDivider: the line where unread messages begin: a vermilion rule with the count of new messages on it, and a key to mark them read. (compose 0cbfab27)
+//! 1861 UnreadDivider: the line where unread messages begin: a vermilion rule with the count of new messages on it, and a key to mark them read. (compose 9f6218dd)
 
 use ely_base::{ButtonVariant, DividerVariant, IndicatorVariant, Size, StackVariant, button, divider, indicator, stack};
 use nsh_core::prelude::*;

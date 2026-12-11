@@ -1,4 +1,4 @@
-//! 2398 MudLog: the mud log: total gas down the hole, and each depth interval with its rock, gas and shows, to open. (compose 484aa737)
+//! 2398 MudLog: the mud log: total gas down the hole, and each depth interval with its rock, gas and shows, to open. (compose 41934861)
 
 use ely_base::{DataTableVariant, Size, SparklineVariant, StackVariant, data_table, sparkline, stack};
 use nsh_core::prelude::*;

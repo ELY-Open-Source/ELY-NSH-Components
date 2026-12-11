@@ -1,4 +1,4 @@
-//! 1175 ContributorGraph: who commits and when: a switch for how many top contributors to show, their weekly commits as traces, and their avatars as a key to the full list. (compose 8ca5179c)
+//! 1175 ContributorGraph: who commits and when: a switch for how many top contributors to show, their weekly commits as traces, and their avatars as a key to the full list. (compose 0c817e23)
 
 use ely_base::{LineChartVariant, Size, StackVariant, avatar_group, line_chart, segmented_control, stack};
 use nsh_core::prelude::*;

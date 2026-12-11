@@ -228,8 +228,11 @@ events = ["Save(u32, String, f64) kind, rubric, pass # The grader was saved."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let kind = signal(props.kind.get_untracked());
+effect(move || kind.set(props.kind.get()));
 let rubric = signal(props.rubric.get_untracked().to_string());
+effect(move || rubric.set(props.rubric.get().to_string()));
 let pass = signal(props.pass.get_untracked());
+effect(move || pass.set(props.pass.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -454,6 +457,7 @@ variants = ["Single # One label.", "Multi # Many labels."]
 events = ["Submit(Vec<u32>) labels # Labels were submitted.", "Skip # Skip was pressed."]
 body = '''
 let picked = signal(Vec::<u32>::new());
+effect(move || { props.item.with(|_| ()); props.labels.with(|_| ()); picked.set(Vec::new()) });
 '''
 tree = '''
 card().title(copy::LQ_DONE).variant(CardVariant::Outline)
@@ -467,8 +471,8 @@ card().title(copy::LQ_DONE).variant(CardVariant::Outline)
     button().label(copy::LQ_SUBMIT).variant(ButtonVariant::Primary).disabled(Prop::bind(move || picked.with(|p| p.is_empty())))
       .on_press(move || { cx.emit(LabelingQueueEvent::Submit(picked.get_untracked())); picked.set(Vec::new()) })
 '''
-probe = 'scroll().h(px(1600.0)).child(labeling_queue().item("Is this a refund request?").labels(vec!["Yes".into(), "No".into()]).done(4).total(10).on_skip(move || said.set("skip".into())))'
-checks = ["shows text:/^Is this a refund request.$/i", "press text:@^LQ_SKIP", "shows text:said:skip"]
+probe = '{ let item = signal(SharedString::from("Is this a refund request?")); view().child(ely_base::button().label("next").on_press(move || item.set("Is this spam?".into()))).child(scroll().h(px(1600.0)).child(labeling_queue().item(item).labels(vec!["Yes".into(), "No".into()]).done(4).total(10).variant(LabelingQueueVariant::Multi).on_skip(move || said.set("skip".into())).on_submit(move |v: &Vec<u32>| said.set(format!("submit {v:?}").into())))) }'
+checks = ["shows text:/^Is this a refund request.$/i", "press text:@^LQ_SKIP", "shows text:said:skip", "press text:/^Yes$/i", "press text:NEXT", "shows text:/^Is this spam.$/i", "press text:/^No$/i", "press text:@^LQ_SUBMIT", "shows text:said:submit [1]"]
 demo = '''
 <LabelingQueue item={sample.lq_item} labels={sample.lq_labels} done={41} total={200} />
 <LabelingQueue item={sample.lq_item_2} labels={sample.lq_tags} done={12} total={80} variant="multi" />

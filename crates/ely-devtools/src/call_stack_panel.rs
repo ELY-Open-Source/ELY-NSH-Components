@@ -1,4 +1,4 @@
-//! 1265 CallStackPanel: the call stack when paused: a pick of thread, the frames from innermost out, and the chosen frame's function, file, line and module. (compose 8ca5179c)
+//! 1265 CallStackPanel: the call stack when paused: a pick of thread, the frames from innermost out, and the chosen frame's function, file, line and module. (compose 0c817e23)
 
 use ely_base::{DescriptionListVariant, ListVariant, SelectItem, SelectVariant, Size, StackVariant, description_list, list, select, stack};
 use nsh_core::prelude::*;

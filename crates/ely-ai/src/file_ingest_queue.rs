@@ -1,4 +1,4 @@
-//! 2583 FileIngestQueue: files going into a knowledge base: a drop area for the file types taken, then each file with its state, progress, speed and time left, to retry or cancel. (compose c0acdf35)
+//! 2583 FileIngestQueue: files going into a knowledge base: a drop area for the file types taken, then each file with its state, progress, speed and time left, to retry or cancel. (compose 8db43213)
 
 use ely_base::{DropzoneVariant, PanelVariant, UploadProgressVariant, dropzone, panel, upload_progress};
 use nsh_core::prelude::*;

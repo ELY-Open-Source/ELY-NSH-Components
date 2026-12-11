@@ -1,4 +1,4 @@
-//! 1932 VoiceRoom: a live audio room: its topic, the speakers on stage with their status, the listeners counted, and raise-hand and leave keys. (compose 0cbfab27)
+//! 1932 VoiceRoom: a live audio room: its topic, the speakers on stage with their status, the listeners counted, and raise-hand and leave keys. (compose 9f6218dd)
 
 use ely_base::{BadgeVariant, ButtonVariant, CounterVariant, HeadingVariant, PresenceAvatarsVariant, Size, StackVariant, ToggleButtonVariant, badge, button, counter, heading, presence_avatars, stack, toggle_button};
 use nsh_core::prelude::*;

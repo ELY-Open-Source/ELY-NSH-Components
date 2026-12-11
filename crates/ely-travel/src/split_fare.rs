@@ -1,4 +1,4 @@
-//! 1745 SplitFare: splitting the fare: the riders to split with, each one's share on a pie, and a key to send the requests. (compose 0170bce4)
+//! 1745 SplitFare: splitting the fare: the riders to split with, each one's share on a pie, and a key to send the requests. (compose d00ae30b)
 
 use ely_base::{ButtonVariant, PieChartVariant, StackVariant, TagInputVariant, button, pie_chart, stack, tag_input};
 use nsh_core::prelude::*;
@@ -42,6 +42,7 @@ pub enum SplitFareEvent {
 pub fn SplitFare(props: SplitFareProps, cx: Scope<SplitFareEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let people = signal(props.riders.get_untracked().iter().map(|s| s.to_string()).collect::<Vec<String>>());
+    effect(move || people.set(props.riders.get().iter().map(|s| s.to_string()).collect::<Vec<String>>()));
     stack().variant(StackVariant::Row)
         .child(
             tag_input().label(copy::SF_RIDERS).tags(Prop::bind(move || people.get().into_iter().map(SharedString::from).collect::<Vec<_>>())).add(copy::SF_ADD).placeholder(copy::SF_PLACEHOLDER).remove(copy::SF_REMOVE).variant(TagInputVariant::Outline)

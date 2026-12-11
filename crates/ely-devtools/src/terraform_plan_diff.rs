@@ -1,4 +1,4 @@
-//! 1252 TerraformPlanDiff: a Terraform plan before apply: counts to add, change and destroy, a warning when anything is destroyed, the changed resources, the chosen one's diff, and a key held to apply. (compose 8ca5179c)
+//! 1252 TerraformPlanDiff: a Terraform plan before apply: counts to add, change and destroy, a warning when anything is destroyed, the changed resources, the chosen one's diff, and a key held to apply. (compose 0c817e23)
 
 use ely_base::{CalloutVariant, DiffViewerVariant, HoldButtonVariant, KpiStripVariant, ListVariant, Size, StackVariant, callout, diff_viewer, hold_button, kpi_strip, list, stack};
 use nsh_core::prelude::*;

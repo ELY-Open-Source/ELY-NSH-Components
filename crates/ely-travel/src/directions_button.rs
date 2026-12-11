@@ -1,4 +1,4 @@
-//! 1814 DirectionsButton: the directions key: go by the mode chosen, a chevron for the other modes, and the time it takes beside it. (compose 0170bce4)
+//! 1814 DirectionsButton: the directions key: go by the mode chosen, a chevron for the other modes, and the time it takes beside it. (compose d00ae30b)
 
 use ely_base::{BadgeVariant, SplitButtonVariant, StackVariant, badge, split_button, stack};
 use nsh_core::prelude::*;
@@ -42,6 +42,7 @@ pub enum DirectionsButtonEvent {
 pub fn DirectionsButton(props: DirectionsButtonProps, cx: Scope<DirectionsButtonEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let by = signal(props.mode.get_untracked());
+    effect(move || by.set(props.mode.get()));
     stack().variant(StackVariant::Row)
         .child(
             split_button().label(Prop::bind(move || SharedString::from(copy::DN_GO.replace("{mode}", copy::DN_MODES.split(" | ").nth(by.get() as usize).unwrap_or_default())))).items(split(copy::DN_MODES)).more(copy::DN_MORE)

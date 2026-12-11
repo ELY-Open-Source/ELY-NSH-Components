@@ -1,4 +1,4 @@
-//! 2632 ModelAllowlist: which models may be used: how many are allowed of all, each model to allow with its provider, and a key to save. (compose c0acdf35)
+//! 2632 ModelAllowlist: which models may be used: how many are allowed of all, each model to allow with its provider, and a key to save. (compose 8db43213)
 
 use ely_base::{BadgeVariant, ButtonVariant, CheckboxGroupVariant, Size, StackVariant, badge, button, checkbox_group, stack};
 use nsh_core::prelude::*;
@@ -44,6 +44,7 @@ pub enum ModelAllowlistEvent {
 #[component]
 pub fn ModelAllowlist(props: ModelAllowlistProps, cx: Scope<ModelAllowlistEvent>) -> impl IntoElement {
     let picked = signal(props.allowed.get_untracked().iter().map(|s| s.to_string()).collect::<Vec<String>>());
+    effect(move || picked.set(props.allowed.get().iter().map(|s| s.to_string()).collect::<Vec<String>>()));
     stack().variant(StackVariant::Column)
         .child(
             badge().variant(BadgeVariant::Outline)

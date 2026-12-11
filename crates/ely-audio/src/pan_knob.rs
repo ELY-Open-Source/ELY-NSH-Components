@@ -1,4 +1,4 @@
-//! 1294 PanKnob: where a sound sits left to right: the pan knob, the position as L, C or R with a number, and a key to center it. (compose 0928de4f)
+//! 1294 PanKnob: where a sound sits left to right: the pan knob, the position as L, C or R with a number, and a key to center it. (compose d98b8628)
 
 use ely_base::{ButtonVariant, KnobVariant, Size, StackVariant, button, knob, mono_readout, stack};
 use nsh_core::prelude::*;
@@ -41,6 +41,7 @@ pub enum PanKnobEvent {
 #[component]
 pub fn PanKnob(props: PanKnobProps, cx: Scope<PanKnobEvent>) -> impl IntoElement {
     let pan = signal(props.value.get_untracked());
+    effect(move || pan.set(props.value.get()));
     let readout = move || { let p = (pan.get() * 100.0).round() as i32; let side = copy::PK_SIDES.split(" | ").nth(if p < 0 { 0 } else if p == 0 { 1 } else { 2 }).unwrap_or_default(); SharedString::from(if p == 0 { side.to_string() } else { format!("{side}{}", p.abs()) }) };
     stack().variant(StackVariant::Column)
         .child(

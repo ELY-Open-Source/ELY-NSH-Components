@@ -1,4 +1,4 @@
-//! 1606 ProtocolBadge: the protocol a device speaks as a tag, with its radio band beside it. (compose 6562c330)
+//! 1606 ProtocolBadge: the protocol a device speaks as a tag, with its radio band beside it. (compose 20c8315f)
 
 use ely_base::{BadgeVariant, CodeVariant, Size, StackVariant, badge, code, stack};
 use nsh_core::prelude::*;

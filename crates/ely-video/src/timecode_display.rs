@@ -1,4 +1,4 @@
-//! 1402 TimecodeDisplay: a big timecode readout with the frame rate to pick and a key to copy the timecode. (compose 32bef21a)
+//! 1402 TimecodeDisplay: a big timecode readout with the frame rate to pick and a key to copy the timecode. (compose 72cadf7e)
 
 use ely_base::{CopyButtonVariant, SegmentDisplayVariant, Size, StackVariant, copy_button, dropdown_menu, segment_display, stack};
 use nsh_core::prelude::*;
@@ -44,6 +44,7 @@ pub enum TimecodeDisplayEvent {
 pub fn TimecodeDisplay(props: TimecodeDisplayProps, cx: Scope<TimecodeDisplayEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let rate = signal(props.rate.get_untracked());
+    effect(move || rate.set(props.rate.get()));
     let code = move || { let r = RATES.get(rate.get() as usize).copied().unwrap_or(24); let f = props.frames.get() as u64; SharedString::from(format!("{:02}:{:02}:{:02}:{:02}", f / (r * 3600), f / (r * 60) % 60, f / r % 60, f % r)) };
     stack().variant(StackVariant::Row)
         .child(

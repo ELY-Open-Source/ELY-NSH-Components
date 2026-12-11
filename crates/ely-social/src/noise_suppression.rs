@@ -1,4 +1,4 @@
-//! 1936 NoiseSuppression: the noise filter on your microphone: a switch, how hard it works, and lamps for the noise taken out. (compose 0cbfab27)
+//! 1936 NoiseSuppression: the noise filter on your microphone: a switch, how hard it works, and lamps for the noise taken out. (compose 9f6218dd)
 
 use ely_base::{FieldSetVariant, LedBarVariant, RadioGroupVariant, Size, StackVariant, SwitchVariant, field_set, led_bar, radio_group, stack, switch};
 use nsh_core::prelude::*;
@@ -48,6 +48,7 @@ pub enum NoiseSuppressionEvent {
 pub fn NoiseSuppression(props: NoiseSuppressionProps, cx: Scope<NoiseSuppressionEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let on = signal(props.checked.get_untracked());
+    effect(move || on.set(props.checked.get()));
     field_set().legend(copy::NS_TITLE).note(copy::NS_NOTE).variant(FieldSetVariant::Rail)
         .child(
             stack().variant(StackVariant::Column)

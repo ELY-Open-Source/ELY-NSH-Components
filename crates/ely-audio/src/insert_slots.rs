@@ -1,4 +1,4 @@
-//! 1296 InsertSlots: the effects inserted on a channel, in order: per slot a bypass key, the effect name or an empty slot to fill, and a key to remove it. (compose 0928de4f)
+//! 1296 InsertSlots: the effects inserted on a channel, in order: per slot a bypass key, the effect name or an empty slot to fill, and a key to remove it. (compose d98b8628)
 
 use ely_base::{ButtonVariant, HeadingVariant, IconButtonVariant, IconGlyph, Size, StackVariant, button, heading, icon_button, power_toggle, stack};
 use nsh_core::prelude::*;
@@ -47,6 +47,7 @@ pub enum InsertSlotsEvent {
 #[component]
 pub fn InsertSlots(props: InsertSlotsProps, cx: Scope<InsertSlotsEvent>) -> impl IntoElement {
     let off = signal(props.bypassed.get_untracked());
+    effect(move || off.set(props.bypassed.get()));
     let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.slots.get().into_iter().enumerate().map(move |(i, s)| { let i = i as u32; let empty = s.is_empty();
         stack().variant(StackVariant::Row)
             .child(power_toggle().label(SharedString::from(copy::IS_BYPASS.replace("{n}", &(i + 1).to_string()))).on(copy::IS_ACTIVE).off(copy::IS_BYPASSED).checked(!off.with(|b| b.contains(&i))).size(Size::Small).disabled(empty)

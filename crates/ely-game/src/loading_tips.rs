@@ -1,4 +1,4 @@
-//! 2095 LoadingTips: tips shown while loading: the tip, its place in the run, dots to pick one, and a key for the next, a spinner turning beside them. (compose f262715d)
+//! 2095 LoadingTips: tips shown while loading: the tip, its place in the run, dots to pick one, and a key for the next, a spinner turning beside them. (compose 06ad6896)
 
 use ely_base::{ButtonVariant, PageDotsVariant, PanelVariant, Size, SpinnerVariant, StackVariant, TextVariant, button, page_dots, panel, spinner, stack, text};
 use nsh_core::prelude::*;
@@ -41,6 +41,7 @@ pub enum LoadingTipsEvent {
 #[component]
 pub fn LoadingTips(props: LoadingTipsProps, cx: Scope<LoadingTipsEvent>) -> impl IntoElement {
     let at = signal(props.value.get_untracked());
+    effect(move || at.set(props.value.get()));
     let total = move || props.tips.with(|t| t.len() as u32).max(1);
     let go = move |i: u32| { at.set(i % total()); cx.emit(LoadingTipsEvent::Change(at.get_untracked())) };
     panel().title(copy::LT_TITLE).variant(PanelVariant::Inset)

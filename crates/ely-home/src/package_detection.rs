@@ -1,4 +1,4 @@
-//! 1551 PackageDetection: a parcel seen at the door: a notice with the time and keys to view the clip or dismiss, beside the snapshot. (compose 6562c330)
+//! 1551 PackageDetection: a parcel seen at the door: a notice with the time and keys to view the clip or dismiss, beside the snapshot. (compose 20c8315f)
 
 use ely_base::{NotificationVariant, Size, StackVariant, notification, stack, thumbnail};
 use nsh_core::prelude::*;

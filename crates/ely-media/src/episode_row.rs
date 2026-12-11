@@ -1,4 +1,4 @@
-//! 1996 EpisodeRow: one episode in a list: a play key, the title with date and length, a bar of how much is played, a download key and a more key. (compose d8e4d21b)
+//! 1996 EpisodeRow: one episode in a list: a play key, the title with date and length, a bar of how much is played, a download key and a more key. (compose f58a6b00)
 
 use ely_base::{IconButtonVariant, IconGlyph, ProgressBarVariant, Size, StackVariant, icon_button, label, progress_bar, stack};
 use nsh_core::prelude::*;
@@ -54,6 +54,7 @@ pub enum EpisodeRowEvent {
 #[component]
 pub fn EpisodeRow(props: EpisodeRowProps, cx: Scope<EpisodeRowEvent>) -> impl IntoElement {
     let on = signal(props.playing.get_untracked());
+    effect(move || on.set(props.playing.get()));
     stack().variant(StackVariant::Row)
         .child(
             icon_button().variant(IconButtonVariant::Primary).size(Size::Small)

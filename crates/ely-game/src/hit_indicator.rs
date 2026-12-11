@@ -1,4 +1,4 @@
-//! 2080 HitIndicator: where the last hits came from: a ring of eight sectors lit by how hard each side was hit, and the hardest side named. (compose f262715d)
+//! 2080 HitIndicator: where the last hits came from: a ring of eight sectors lit by how hard each side was hit, and the hardest side named. (compose 06ad6896)
 
 use ely_base::{CaptionVariant, RadarChartVariant, StackVariant, caption, radar_chart, stack};
 use nsh_core::prelude::*;

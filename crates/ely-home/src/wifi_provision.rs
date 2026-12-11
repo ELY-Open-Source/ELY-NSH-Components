@@ -1,4 +1,4 @@
-//! 1599 WifiProvision: giving a new device the Wi‑Fi: the network with its signal, the password, and a key to connect, busy while it joins. (compose 6562c330)
+//! 1599 WifiProvision: giving a new device the Wi‑Fi: the network with its signal, the password, and a key to connect, busy while it joins. (compose 20c8315f)
 
 use ely_base::{LoadingButtonVariant, SelectItem, SelectVariant, SignalBarsVariant, Size, StackVariant, loading_button, password_field, select, signal_bars, stack};
 use nsh_core::prelude::*;

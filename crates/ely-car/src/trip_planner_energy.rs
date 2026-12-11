@@ -1,4 +1,4 @@
-//! 1705 TripPlannerEnergy: a long trip's energy: the charge on arrival, the charging stops and the total time in a strip, then each leg with the charge it ends on. (compose ba80d896)
+//! 1705 TripPlannerEnergy: a long trip's energy: the charge on arrival, the charging stops and the total time in a strip, then each leg with the charge it ends on. (compose 8def29a6)
 
 use ely_base::{KpiStripVariant, ListVariant, StackVariant, kpi_strip, list, stack};
 use nsh_core::prelude::*;

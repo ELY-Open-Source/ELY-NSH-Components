@@ -1,4 +1,4 @@
-//! 1357 ChorusPanel: a chorus: the wobble's shape, rate and depth, the number of voices, and the mix. (compose 0928de4f)
+//! 1357 ChorusPanel: a chorus: the wobble's shape, rate and depth, the number of voices, and the mix. (compose d98b8628)
 
 use ely_base::{LfoShapeVariant, Size, StackVariant, knob, lfo_shape, segmented_control, stack};
 use nsh_core::prelude::*;

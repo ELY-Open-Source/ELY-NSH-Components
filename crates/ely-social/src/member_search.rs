@@ -1,4 +1,4 @@
-//! 1917 MemberSearch: finding a member: a search line, role chips to narrow it, the count found, and the matches with their roles. (compose 0cbfab27)
+//! 1917 MemberSearch: finding a member: a search line, role chips to narrow it, the count found, and the matches with their roles. (compose 9f6218dd)
 
 use ely_base::{CaptionVariant, ChipSelectVariant, ListVariant, SearchFieldVariant, Size, StackVariant, caption, chip_select, list, search_field, stack};
 use nsh_core::prelude::*;

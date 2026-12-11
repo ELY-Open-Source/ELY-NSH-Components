@@ -1,4 +1,4 @@
-//! 1356 SaturationPanel: saturation: the kind of warmth as a list, the drive on a knob and as a figure, and the wave's shape once it is driven. (compose 0928de4f)
+//! 1356 SaturationPanel: saturation: the kind of warmth as a list, the drive on a knob and as a figure, and the wave's shape once it is driven. (compose d98b8628)
 
 use ely_base::{MonoReadoutVariant, OscilloscopeVariant, RadioGroupVariant, Size, StackVariant, knob, mono_readout, oscilloscope, radio_group, stack};
 use nsh_core::prelude::*;
@@ -50,6 +50,7 @@ pub enum SaturationPanelEvent {
 #[component]
 pub fn SaturationPanel(props: SaturationPanelProps, cx: Scope<SaturationPanelEvent>) -> impl IntoElement {
     let drive = signal(props.drive.get_untracked());
+    effect(move || drive.set(props.drive.get()));
     stack().variant(StackVariant::Row)
         .child(
             radio_group().label(copy::SA_KIND).items(props.kinds).value(props.kind).variant(RadioGroupVariant::List).size(Size::Small).on_change(move |i: &u32| cx.emit(SaturationPanelEvent::Kind(*i)))

@@ -1,4 +1,4 @@
-//! 1746 PromoApply: a promo code: a field to type it, a key to apply it, and the saving or the reason it failed. (compose 0170bce4)
+//! 1746 PromoApply: a promo code: a field to type it, a key to apply it, and the saving or the reason it failed. (compose d00ae30b)
 
 use ely_base::{AlertVariant, ButtonVariant, OtpInputVariant, StackVariant, TagVariant, alert, button, otp_input, stack, tag};
 use nsh_core::prelude::*;
@@ -44,6 +44,7 @@ pub enum PromoApplyEvent {
 #[component]
 pub fn PromoApply(props: PromoApplyProps, cx: Scope<PromoApplyEvent>) -> impl IntoElement {
     let typed = signal(props.code.get_untracked().to_string());
+    effect(move || typed.set(props.code.get().to_string()));
     let result = dynamic(move || if props.invalid.get() { alert().title(copy::PA_FAILED).body(copy::PA_FAILED_BODY).variant(AlertVariant::Danger).into_element() } else { tag().label(Prop::bind(move || SharedString::from(copy::PA_SAVED.replace("{saving}", &props.saving.get())))).variant(TagVariant::Rail).into_element() });
     stack().variant(StackVariant::Column)
         .child(

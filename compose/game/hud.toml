@@ -116,6 +116,7 @@ events = ["Zoom(u32) step # The zoom changed."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let zoom = signal(props.zoom.get_untracked().clamp(1, 4));
+effect(move || zoom.set(props.zoom.get().clamp(1, 4)));
 let step = move |d: i32| { zoom.set((zoom.get_untracked() as i32 + d).clamp(1, 4) as u32); cx.emit(GameMinimapEvent::Zoom(zoom.get_untracked())) };
 '''
 tree = '''

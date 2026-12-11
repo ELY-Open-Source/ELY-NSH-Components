@@ -1,4 +1,4 @@
-//! 1607 DeviceRename: a device's name to edit in place, with a line on what makes a good name. (compose 6562c330)
+//! 1607 DeviceRename: a device's name to edit in place, with a line on what makes a good name. (compose 20c8315f)
 
 use ely_base::{CaptionVariant, InlineEditVariant, StackVariant, caption, inline_edit, stack};
 use nsh_core::prelude::*;

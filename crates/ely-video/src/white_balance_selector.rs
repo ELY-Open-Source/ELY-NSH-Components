@@ -1,4 +1,4 @@
-//! 1450 WhiteBalanceSelector: white balance: the presets as a column of modes, and the color temperature to drag. (compose 32bef21a)
+//! 1450 WhiteBalanceSelector: white balance: the presets as a column of modes, and the color temperature to drag. (compose 72cadf7e)
 
 use ely_base::{ModeSelectorVariant, NumberRange, Size, StackVariant, mode_selector, scrubbable_number, stack};
 use nsh_core::prelude::*;

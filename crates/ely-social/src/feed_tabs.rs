@@ -1,4 +1,4 @@
-//! 1877 FeedTabs: the views of a feed as numbered segments with their new-post counts, and a key that tunes what the feed shows. (compose 0cbfab27)
+//! 1877 FeedTabs: the views of a feed as numbered segments with their new-post counts, and a key that tunes what the feed shows. (compose 9f6218dd)
 
 use ely_base::{IconButtonVariant, IconGlyph, SegmentedNavVariant, StackVariant, icon_button, segmented_nav, stack};
 use nsh_core::prelude::*;
@@ -46,6 +46,7 @@ pub enum FeedTabsEvent {
 #[component]
 pub fn FeedTabs(props: FeedTabsProps, cx: Scope<FeedTabsEvent>) -> impl IntoElement {
     let at = signal(props.current.get_untracked());
+    effect(move || at.set(props.current.get()));
     stack().variant(StackVariant::Row)
         .child(
             segmented_nav().label(copy::FT_LABEL).items(props.tabs).counts(props.counts).current(at)

@@ -1,4 +1,4 @@
-//! 1162 BlameView: who last touched each line: the file's lines under sticky commit bands, each band a commit with its author and age, and a tally of commits and lines. (compose 8ca5179c)
+//! 1162 BlameView: who last touched each line: the file's lines under sticky commit bands, each band a commit with its author and age, and a tally of commits and lines. (compose 0c817e23)
 
 use ely_base::{StackVariant, StickyHeaderVariant, TextVariant, stack, sticky_header, text};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1229 QueryPlanView: how the database runs a query: a warning when it scans a whole table, the plan as an outline with rows and cost per step, and the cost of each step as tiles. (compose 8ca5179c)
+//! 1229 QueryPlanView: how the database runs a query: a warning when it scans a whole table, the plan as an outline with rows and cost per step, and the cost of each step as tiles. (compose 0c817e23)
 
 use ely_base::{CalloutVariant, StackVariant, TreeTableVariant, TreemapVariant, callout, stack, tree_table, treemap};
 use nsh_core::prelude::*;

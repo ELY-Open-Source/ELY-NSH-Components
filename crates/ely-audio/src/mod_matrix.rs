@@ -1,4 +1,4 @@
-//! 1315 ModMatrix: what modulates what: a table of routes from source to target with an amount, and a row to add a route. (compose 0928de4f)
+//! 1315 ModMatrix: what modulates what: a table of routes from source to target with an amount, and a row to add a route. (compose d98b8628)
 
 use ely_base::{ButtonVariant, DataTableVariant, NumberRange, Size, SliderVariant, StackVariant, button, data_table, dropdown_menu, slider, stack};
 use nsh_core::prelude::*;

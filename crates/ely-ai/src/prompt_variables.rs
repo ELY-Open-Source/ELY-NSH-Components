@@ -1,4 +1,4 @@
-//! 2578 PromptVariables: filling a prompt template: the variables as key and value rows, and the prompt as it reads with them filled in. (compose c0acdf35)
+//! 2578 PromptVariables: filling a prompt template: the variables as key and value rows, and the prompt as it reads with them filled in. (compose 8db43213)
 
 use ely_base::{CaptionVariant, KeyValueEditorVariant, StackVariant, caption, key_value_editor, stack};
 use nsh_core::prelude::*;
@@ -41,6 +41,7 @@ pub enum PromptVariablesEvent {
 #[component]
 pub fn PromptVariables(props: PromptVariablesProps, cx: Scope<PromptVariablesEvent>) -> impl IntoElement {
     let pairs = signal(props.pairs.get_untracked().iter().map(|p| p.to_string()).collect::<Vec<String>>());
+    effect(move || pairs.set(props.pairs.get().iter().map(|p| p.to_string()).collect::<Vec<String>>()));
     let filled = move || pairs.with(|ps| ps.iter().fold(props.template.get().to_string(), |t, p| match p.split_once('=') { Some((k, v)) => t.replace(&format!("{{{{{k}}}}}"), v), None => t }));
     stack().variant(StackVariant::Column)
         .child(

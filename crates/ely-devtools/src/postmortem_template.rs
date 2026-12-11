@@ -1,4 +1,4 @@
-//! 1210 PostmortemTemplate: writing up an incident: the sections to cover as steps, the write-up in Markdown, the follow-up actions as a list to fill, and a key to publish. (compose 8ca5179c)
+//! 1210 PostmortemTemplate: writing up an incident: the sections to cover as steps, the write-up in Markdown, the follow-up actions as a list to fill, and a key to publish. (compose 0c817e23)
 
 use ely_base::{ButtonVariant, DynamicFieldListVariant, MarkdownEditorVariant, Size, StackVariant, StepsNavVariant, button, dynamic_field_list, markdown_editor, stack, steps_nav};
 use nsh_core::prelude::*;

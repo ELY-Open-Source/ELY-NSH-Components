@@ -1,4 +1,4 @@
-//! 2330 AvailabilityChart: plant availability: the share available this month on a bar of lamps, and the hours available, curtailed and down each day. (compose 484aa737)
+//! 2330 AvailabilityChart: plant availability: the share available this month on a bar of lamps, and the hours available, curtailed and down each day. (compose 41934861)
 
 use ely_base::{BarChartVariant, LedBarVariant, StackVariant, bar_chart, led_bar, stack};
 use nsh_core::prelude::*;

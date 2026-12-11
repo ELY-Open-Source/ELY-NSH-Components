@@ -1,4 +1,4 @@
-//! 2198 PlcTagTable: PLC tags to read and write: a search over them, and each tag's address, value and quality in a table whose values can be written. (compose 0345928a)
+//! 2198 PlcTagTable: PLC tags to read and write: a search over them, and each tag's address, value and quality in a table whose values can be written. (compose ce9730c6)
 
 use ely_base::{EditableTableEvent, EditableTableVariant, Size, StackVariant, editable_table, search_field, stack};
 use nsh_core::prelude::*;

@@ -303,6 +303,7 @@ variants = ["Accent # An accent chip.", "Ink # An ink chip."]
 events = ["Change(bool) liked # The like changed."]
 body = '''
 let on = signal(props.pressed.get_untracked());
+effect(move || on.set(props.pressed.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Row)
@@ -539,6 +540,7 @@ variants = ["Strip # A strip.", "Open # Open segments."]
 events = ["Change(u32) tab # Another view was chosen.", "Tune # The tune key was pressed."]
 body = '''
 let at = signal(props.current.get_untracked());
+effect(move || at.set(props.current.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Row)
@@ -625,6 +627,7 @@ variants = ["Ink # An ink fill.", "Accent # An accent fill."]
 events = ["Save(bool) saved # The save changed.", "Collection(u32) collection # It was saved to a collection."]
 body = '''
 let on = signal(props.saved.get_untracked());
+effect(move || on.set(props.saved.get()));
 let notice = signal(false);
 let picking = signal(false);
 let set = move |v: bool| { on.set(v); notice.set(v); cx.emit(BookmarkButtonEvent::Save(v)) };

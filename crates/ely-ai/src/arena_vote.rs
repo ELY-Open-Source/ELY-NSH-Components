@@ -1,4 +1,4 @@
-//! 2601 ArenaVote: a blind vote between two models: the prompt, two unnamed answers, keys to vote, and after the vote the models named. (compose c0acdf35)
+//! 2601 ArenaVote: a blind vote between two models: the prompt, two unnamed answers, keys to vote, and after the vote the models named. (compose 8db43213)
 
 use ely_base::{ButtonGroupVariant, MessageBubbleVariant, StackVariant, button_group, message_bubble, stack};
 use nsh_core::prelude::*;

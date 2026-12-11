@@ -46,6 +46,7 @@ events = ["Channel(u32) channel # Another channel was chosen: 0 luma, 1 red, 2 g
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let curve = signal(props.points.get_untracked());
+effect(move || curve.set(props.points.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)

@@ -1,4 +1,4 @@
-//! 1595 BlueprintImport: bring in an automation blueprint: a link to paste, or a YAML or JSON file to drop. (compose 6562c330)
+//! 1595 BlueprintImport: bring in an automation blueprint: a link to paste, or a YAML or JSON file to drop. (compose 20c8315f)
 
 use ely_base::{DropzoneVariant, StackVariant, TextFieldVariant, dropzone, stack, text_field};
 use nsh_core::prelude::*;

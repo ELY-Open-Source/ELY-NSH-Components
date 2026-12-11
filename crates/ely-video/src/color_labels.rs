@@ -1,4 +1,4 @@
-//! 1434 ColorLabels: a clip's color label: the swatches with their meaning, the label chosen, and a chip to show only clips with it. (compose 32bef21a)
+//! 1434 ColorLabels: a clip's color label: the swatches with their meaning, the label chosen, and a chip to show only clips with it. (compose 72cadf7e)
 
 use ely_base::{ColorSwatchPickerVariant, Size, StackVariant, TextVariant, ToggleChipVariant, color_swatch_picker, stack, text, toggle_chip};
 use nsh_core::prelude::*;
@@ -44,6 +44,7 @@ pub enum ColorLabelsEvent {
 #[component]
 pub fn ColorLabels(props: ColorLabelsProps, cx: Scope<ColorLabelsEvent>) -> impl IntoElement {
     let chosen = signal(props.chosen.get_untracked());
+    effect(move || chosen.set(props.chosen.get()));
     stack().variant(StackVariant::Column)
         .child(
             color_swatch_picker().label(copy::CL_LABEL).names(props.names).value(Prop::bind(move || chosen.get())).size(Size::Small)

@@ -1,4 +1,4 @@
-//! 1892 StatusSetter: where a status is set: an emoji key, the status line, when it clears, your presence, and set and clear keys. (compose 0cbfab27)
+//! 1892 StatusSetter: where a status is set: an emoji key, the status line, when it clears, your presence, and set and clear keys. (compose 9f6218dd)
 
 use ely_base::{ButtonVariant, CaptionVariant, EmojiPickerVariant, RadioGroupVariant, SegmentedControlVariant, Size, StackVariant, button, caption, emoji_picker, radio_group, segmented_control, stack, text_field};
 use nsh_core::prelude::*;
@@ -47,6 +47,7 @@ pub enum StatusSetterEvent {
 pub fn StatusSetter(props: StatusSetterProps, cx: Scope<StatusSetterEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let line = signal(props.status.get_untracked());
+    effect(move || line.set(props.status.get()));
     let emoji = signal(SharedString::from(copy::SS_DEFAULT_EMOJI));
     let picking = signal(false);
     let picker = dynamic(move || if picking.get() { emoji_picker().label(copy::SS_PICK).placeholder(copy::SS_FIND).groups(split(copy::SS_GROUPS)).labels(split(copy::SS_PICK_WORDS)).variant(EmojiPickerVariant::Compact)

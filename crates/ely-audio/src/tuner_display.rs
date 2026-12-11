@@ -1,4 +1,4 @@
-//! 1348 TunerDisplay: a tuner: the note heard as a big figure, a needle from flat to sharp in cents, a lamp lit when in tune, and the instrument's tuning. (compose 0928de4f)
+//! 1348 TunerDisplay: a tuner: the note heard as a big figure, a needle from flat to sharp in cents, a lamp lit when in tune, and the instrument's tuning. (compose d98b8628)
 
 use ely_base::{AnalogGaugeVariant, LedIndicatorVariant, Size, StackVariant, analog_gauge, dropdown_menu, led_indicator, segment_display, stack};
 use nsh_core::prelude::*;

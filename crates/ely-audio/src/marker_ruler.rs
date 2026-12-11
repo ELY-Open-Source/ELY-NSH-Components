@@ -1,4 +1,4 @@
-//! 1278 MarkerRuler: named markers on the song's time ruler: the ruler with a tick per marker, the marker list, and a key to drop a marker at the playhead. (compose 0928de4f)
+//! 1278 MarkerRuler: named markers on the song's time ruler: the ruler with a tick per marker, the marker list, and a key to drop a marker at the playhead. (compose d98b8628)
 
 use ely_base::{ButtonVariant, ListVariant, ScrubberVariant, Size, StackVariant, button, list, scrubber, stack};
 use nsh_core::prelude::*;
@@ -53,6 +53,7 @@ pub enum MarkerRulerEvent {
 #[component]
 pub fn MarkerRuler(props: MarkerRulerProps, cx: Scope<MarkerRulerEvent>) -> impl IntoElement {
     let head = signal(props.at.get_untracked());
+    effect(move || head.set(props.at.get()));
     stack().variant(StackVariant::Column)
         .child(
             scrubber().label(copy::MR_RULER).value(Prop::bind(move || head.get())).duration(props.duration).marks(props.times).chapters(props.names).buffer_label(copy::MR_LOADED)

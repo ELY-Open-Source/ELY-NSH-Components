@@ -1,4 +1,4 @@
-//! 1541 MotionEvents: the snapshots motion took today, each with its time, and keys to show only people, vehicles or animals. (compose 6562c330)
+//! 1541 MotionEvents: the snapshots motion took today, each with its time, and keys to show only people, vehicles or animals. (compose 20c8315f)
 
 use ely_base::{ImageGalleryVariant, SegmentedControlVariant, Size, StackVariant, image_gallery, segmented_control, stack};
 use nsh_core::prelude::*;

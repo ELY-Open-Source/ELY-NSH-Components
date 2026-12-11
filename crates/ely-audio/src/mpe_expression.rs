@@ -1,4 +1,4 @@
-//! 1328 MpeExpression: per-note expression for MPE: a pad for slide and pressure, a strip for pitch bend, the pressure as LEDs, and the bend range. (compose 0928de4f)
+//! 1328 MpeExpression: per-note expression for MPE: a pad for slide and pressure, a strip for pitch bend, the pressure as LEDs, and the bend range. (compose d98b8628)
 
 use ely_base::{LedBarVariant, Size, StackVariant, XYPadEvent, XYPadVariant, led_bar, segmented_control, stack, touch_strip, xy_pad};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1212 UptimeBars: uptime per service: a switch between the last 30, 60 and 90 days, and each service's daily uptime as bars with its average. (compose 8ca5179c)
+//! 1212 UptimeBars: uptime per service: a switch between the last 30, 60 and 90 days, and each service's daily uptime as bars with its average. (compose 0c817e23)
 
 use ely_base::{BadgeVariant, Size, SparklineVariant, StackVariant, badge, segmented_control, sparkline, stack, text};
 use nsh_core::prelude::*;

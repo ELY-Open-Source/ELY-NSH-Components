@@ -1,4 +1,4 @@
-//! 2471 SignalTiming: a junction's signal timing: the phase to tune, its green time on a slider, the whole cycle in a stacked bar, and a key to send the plan. (compose fe566c3f)
+//! 2471 SignalTiming: a junction's signal timing: the phase to tune, its green time on a slider, the whole cycle in a stacked bar, and a key to send the plan. (compose c2140cde)
 
 use ely_base::{BarChartVariant, ButtonVariant, NumberRange, PanelVariant, Size, SliderVariant, bar_chart, button, panel, segmented_control, slider};
 use nsh_core::prelude::*;
@@ -46,6 +46,7 @@ pub fn SignalTiming(props: SignalTimingProps, cx: Scope<SignalTimingEvent>) -> i
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let phase = signal(0u32);
     let greens = signal(props.greens.get_untracked());
+    effect(move || greens.set(props.greens.get()));
     let cycle = move || greens.with(|g| g.iter().sum::<f64>());
     panel().title(props.junction).meta(Prop::bind(move || SharedString::from(copy::ST_CYCLE.replace("{s}", &format!("{:.0}", cycle()))))).variant(PanelVariant::Ruled)
         .child(

@@ -130,6 +130,7 @@ variants = ["Outline # An outline key.", "Primary # A primary key."]
 events = ["Change(bool) muted # The mute changed."]
 body = '''
 let muted = signal(props.muted.get_untracked());
+effect(move || muted.set(props.muted.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -192,6 +193,7 @@ variants = ["Monitor # A monitor preview.", "Bare # A bare preview."]
 events = ["Change(bool) on # The camera was turned on or off."]
 body = '''
 let on = signal(props.checked.get_untracked());
+effect(move || on.set(props.checked.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Row)
@@ -223,6 +225,7 @@ variants = ["Frame # A framed preview.", "Plain # A plain preview."]
 events = ["Flip(u32) facing # The camera turned: 0 front, 1 back."]
 body = '''
 let facing = signal(props.facing.get_untracked());
+effect(move || facing.set(props.facing.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -562,6 +565,7 @@ events = ["Change(bool) on # The filter was turned on or off.", "Level(u32) leve
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let on = signal(props.checked.get_untracked());
+effect(move || on.set(props.checked.get()));
 '''
 tree = '''
 field_set().legend(copy::NS_TITLE).note(copy::NS_NOTE).variant(FieldSetVariant::Rail)

@@ -1,4 +1,4 @@
-//! 2338 CellVoltageMap: cell voltages: every cell by module in a grid, the highest, the lowest and the spread, a cell to open. (compose 484aa737)
+//! 2338 CellVoltageMap: cell voltages: every cell by module in a grid, the highest, the lowest and the spread, a cell to open. (compose 41934861)
 
 use ely_base::{DescriptionListVariant, HeatmapVariant, StackVariant, description_list, heatmap, stack};
 use nsh_core::prelude::*;

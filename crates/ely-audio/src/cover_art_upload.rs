@@ -1,4 +1,4 @@
-//! 1384 CoverArtUpload: a release's cover art: the picture frame to upload or replace it, the upload progress, and the size and format stores ask for. (compose 0928de4f)
+//! 1384 CoverArtUpload: a release's cover art: the picture frame to upload or replace it, the upload progress, and the size and format stores ask for. (compose d98b8628)
 
 use ely_base::{DescriptionListVariant, ImageUploaderVariant, StackVariant, description_list, image_uploader, stack};
 use nsh_core::prelude::*;

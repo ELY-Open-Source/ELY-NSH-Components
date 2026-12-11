@@ -1,4 +1,4 @@
-//! 1532 GuestAccess: a guest's access: the door code to copy, the day it lapses, and a key to revoke it. (compose 6562c330)
+//! 1532 GuestAccess: a guest's access: the door code to copy, the day it lapses, and a key to revoke it. (compose 20c8315f)
 
 use ely_base::{ButtonVariant, MonoReadoutVariant, Size, StackVariant, button, copy_button, date_picker, mono_readout, stack};
 use nsh_core::prelude::*;

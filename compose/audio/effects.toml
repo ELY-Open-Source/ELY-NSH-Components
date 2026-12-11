@@ -48,6 +48,7 @@ events = ["Room(u32) room # Another room was chosen.", "Change(u32, f32) ring, v
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let pre = signal(props.predelay.get_untracked());
+effect(move || pre.set(props.predelay.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -155,6 +156,7 @@ events = ["Ceiling(f32) dbfs # The ceiling moved.", "TruePeak(bool) on # True pe
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let top = signal(props.ceiling.get_untracked());
+effect(move || top.set(props.ceiling.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Row)
@@ -251,6 +253,7 @@ variants = ["Lcd # An LCD figure.", "Frame # A framed figure."]
 events = ["Kind(u32) kind # Another kind was chosen.", "Drive(f32) db # The drive moved."]
 body = '''
 let drive = signal(props.drive.get_untracked());
+effect(move || drive.set(props.drive.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Row)
@@ -451,6 +454,7 @@ events = ["Change(u32, f32) band, gain # A band moved.", "Preset(u32) preset # A
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let gains = signal(props.gains.get_untracked());
+effect(move || gains.set(props.gains.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -549,6 +553,7 @@ events = ["Change(f32) mix # The mix moved.", "Curve(u32) curve # Another curve 
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let wet = signal(props.mix.get_untracked());
+effect(move || wet.set(props.mix.get()));
 let share = move |w: bool| SharedString::from(format!("{:.0}", if w { wet.get() * 100.0 } else { (1.0 - wet.get()) * 100.0 }));
 '''
 tree = '''
@@ -581,6 +586,7 @@ variants = ["Accent # An accent rocker.", "Ink # An ink rocker."]
 events = ["Change(bool) active # The effect was switched in or out."]
 body = '''
 let active = signal(props.checked.get_untracked());
+effect(move || active.set(props.checked.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Row)
@@ -610,6 +616,7 @@ events = ["Reset # The hold was cleared."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let most = signal(props.hold.get_untracked());
+effect(move || most.set(props.hold.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Row)

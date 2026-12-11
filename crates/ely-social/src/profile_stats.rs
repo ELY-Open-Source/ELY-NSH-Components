@@ -1,4 +1,4 @@
-//! 1882 ProfileStats: a profile's figures side by side: posts, followers and following, each rolling like an odometer, each a key to its list. (compose 0cbfab27)
+//! 1882 ProfileStats: a profile's figures side by side: posts, followers and following, each rolling like an odometer, each a key to its list. (compose 9f6218dd)
 
 use ely_base::{ButtonVariant, DividerVariant, NumberDisplayVariant, Size, StackVariant, button, divider, number_display, stack};
 use nsh_core::prelude::*;

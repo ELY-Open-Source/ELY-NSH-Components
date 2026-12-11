@@ -1,4 +1,4 @@
-//! 2241 LineBalancing: balancing the line: each station's work content as a bar against the takt, the bottleneck named, and the balance efficiency. (compose 0345928a)
+//! 2241 LineBalancing: balancing the line: each station's work content as a bar against the takt, the bottleneck named, and the balance efficiency. (compose ce9730c6)
 
 use ely_base::{LedBarVariant, Size, StackVariant, label, led_bar, mono_readout, stack};
 use nsh_core::prelude::*;

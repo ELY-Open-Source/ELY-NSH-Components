@@ -1,4 +1,4 @@
-//! 1522 RoomTabs: the rooms as tabs over a line on each room, with a count of its devices on in the strip above. (compose 6562c330)
+//! 1522 RoomTabs: the rooms as tabs over a line on each room, with a count of its devices on in the strip above. (compose 20c8315f)
 
 use ely_base::{Size, StackVariant, TabsVariant, segmented_nav, stack, tabs};
 use nsh_core::prelude::*;
@@ -47,6 +47,7 @@ pub enum RoomTabsEvent {
 #[component]
 pub fn RoomTabs(props: RoomTabsProps, cx: Scope<RoomTabsEvent>) -> impl IntoElement {
     let current = signal(props.current.get_untracked());
+    effect(move || current.set(props.current.get()));
     stack().variant(StackVariant::Column)
         .child(
             segmented_nav().label(copy::RT_LABEL).items(props.rooms).counts(props.counts).current(Prop::bind(move || current.get())).size(Size::Small)

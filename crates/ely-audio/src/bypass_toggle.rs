@@ -1,4 +1,4 @@
-//! 1366 BypassToggle: turning an effect off without removing it: a rocker with the effect's name, and a lamp lit while the effect is in. (compose 0928de4f)
+//! 1366 BypassToggle: turning an effect off without removing it: a rocker with the effect's name, and a lamp lit while the effect is in. (compose d98b8628)
 
 use ely_base::{LedIndicatorVariant, RockerSwitchVariant, Size, StackVariant, led_indicator, rocker_switch, stack};
 use nsh_core::prelude::*;
@@ -41,6 +41,7 @@ pub enum BypassToggleEvent {
 #[component]
 pub fn BypassToggle(props: BypassToggleProps, cx: Scope<BypassToggleEvent>) -> impl IntoElement {
     let active = signal(props.checked.get_untracked());
+    effect(move || active.set(props.checked.get()));
     stack().variant(StackVariant::Row)
         .child(
             rocker_switch().label(props.name).on(copy::BY_IN).off(copy::BY_OUT).checked(Prop::bind(move || active.get())).size(Size::Small)

@@ -1,16 +1,4 @@
 {
   "device": "ios",
-  "scenarios": [
-    {
-      "name": "0001 Button press and theme",
-      "frames": 1,
-      "exact": false,
-      "p95": 0.82,
-      "p99": 0.82,
-      "dropped": 0.0,
-      "hz": 60,
-      "target": "ios",
-      "pass": true
-    }
-  ]
+  "scenarios": []
 }

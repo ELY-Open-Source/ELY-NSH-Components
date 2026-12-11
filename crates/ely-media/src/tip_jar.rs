@@ -1,4 +1,4 @@
-//! 2035 TipJar: tipping a creator: set amounts or one typed in, a note to send with it, and a send key naming the sum. (compose d8e4d21b)
+//! 2035 TipJar: tipping a creator: set amounts or one typed in, a note to send with it, and a send key naming the sum. (compose f58a6b00)
 
 use ely_base::{ButtonGroupVariant, ButtonVariant, HeadingVariant, NumberFieldVariant, NumberRange, Size, StackVariant, button, button_group, heading, number_field, stack, text_field};
 use nsh_core::prelude::*;

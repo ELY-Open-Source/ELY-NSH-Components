@@ -1,4 +1,4 @@
-//! 2056 MediaLibrary: the newsroom's pictures and clips: a search, a kind filter, the assets in a grid with captions, and a drop area to add more. (compose d8e4d21b)
+//! 2056 MediaLibrary: the newsroom's pictures and clips: a search, a kind filter, the assets in a grid with captions, and a drop area to add more. (compose f58a6b00)
 
 use ely_base::{ChipSelectVariant, DropzoneVariant, ImageGalleryVariant, SearchFieldVariant, Size, StackVariant, chip_select, dropzone, image_gallery, search_field, stack};
 use nsh_core::prelude::*;

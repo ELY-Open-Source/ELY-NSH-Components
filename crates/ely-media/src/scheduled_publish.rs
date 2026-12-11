@@ -1,4 +1,4 @@
-//! 2018 ScheduledPublish: setting when a video goes live: the date and time, the time zone in use, the count to that moment, and a schedule key. (compose d8e4d21b)
+//! 2018 ScheduledPublish: setting when a video goes live: the date and time, the time zone in use, the count to that moment, and a schedule key. (compose f58a6b00)
 
 use ely_base::{ButtonVariant, CaptionVariant, CountdownVariant, DatePickerVariant, Size, StackVariant, button, caption, countdown, date_picker, stack};
 use nsh_core::prelude::*;
@@ -48,6 +48,7 @@ pub enum ScheduledPublishEvent {
 pub fn ScheduledPublish(props: ScheduledPublishProps, cx: Scope<ScheduledPublishEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let at = signal(props.when.get_untracked());
+    effect(move || at.set(props.when.get()));
     stack().variant(StackVariant::Column)
         .child(
             date_picker().label(copy::SD_WHEN).value(Prop::bind(move || at.get())).keys(split(copy::SD_KEYS)).weekdays(split(copy::SD_WEEKDAYS)).months(split(copy::SD_MONTHS)).variant(DatePickerVariant::Time)

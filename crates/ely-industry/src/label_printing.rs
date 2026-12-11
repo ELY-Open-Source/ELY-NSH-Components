@@ -1,4 +1,4 @@
-//! 2235 LabelPrinting: a label to print: the product and lot, the code as a barcode, how many copies, and a key to print them. (compose 0345928a)
+//! 2235 LabelPrinting: a label to print: the product and lot, the code as a barcode, how many copies, and a key to print them. (compose ce9730c6)
 
 use ely_base::{BarcodeVariant, ButtonVariant, HeadingVariant, NumberFieldVariant, NumberRange, Size, StackVariant, TagVariant, barcode, button, heading, number_field, stack, tag};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2529 StreamingMessage: a reply still being written: the text so far with the speed in tokens a second, a lamp lit while it streams, and a key to stop it. (compose c0acdf35)
+//! 2529 StreamingMessage: a reply still being written: the text so far with the speed in tokens a second, a lamp lit while it streams, and a key to stop it. (compose 8db43213)
 
 use ely_base::{ButtonVariant, LedIndicatorVariant, MessageBubbleVariant, Size, StackVariant, button, led_indicator, message_bubble, stack, typing_indicator};
 use nsh_core::prelude::*;

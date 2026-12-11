@@ -1,4 +1,4 @@
-//! 1928 ActiveSpeakerHighlight: the tile of whoever speaks: a frame tagged speaking that closes round their avatar, their name, and their voice level on a lamp bar. (compose 0cbfab27)
+//! 1928 ActiveSpeakerHighlight: the tile of whoever speaks: a frame tagged speaking that closes round their avatar, their name, and their voice level on a lamp bar. (compose 9f6218dd)
 
 use ely_base::{AvatarVariant, FrameVariant, LedBarVariant, Size, StackVariant, avatar, frame, label, led_bar, stack};
 use nsh_core::prelude::*;

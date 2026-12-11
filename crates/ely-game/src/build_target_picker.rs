@@ -1,4 +1,4 @@
-//! 2181 BuildTargetPicker: building the game: the platforms to build for with what each needs, debug or release, and a build key that names how many targets it will make. (compose f262715d)
+//! 2181 BuildTargetPicker: building the game: the platforms to build for with what each needs, debug or release, and a build key that names how many targets it will make. (compose 06ad6896)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, Size, StackVariant, button, checkbox_group, segmented_control, stack};
 use nsh_core::prelude::*;
@@ -42,7 +42,9 @@ pub enum BuildTargetPickerEvent {
 pub fn BuildTargetPicker(props: BuildTargetPickerProps, cx: Scope<BuildTargetPickerEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let picked = signal(props.targets.get_untracked().into_iter().map(|s| s.to_string()).collect::<Vec<_>>());
+    effect(move || picked.set(props.targets.get().into_iter().map(|s| s.to_string()).collect::<Vec<_>>()));
     let config = signal(props.config.get_untracked());
+    effect(move || config.set(props.config.get()));
     stack().variant(StackVariant::Column)
         .child(
             checkbox_group().label(copy::BT_TARGETS).items(split(copy::BT_PLATFORMS)).hints(split(copy::BT_NEEDS)).value(props.targets)

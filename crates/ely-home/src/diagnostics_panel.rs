@@ -1,4 +1,4 @@
-//! 1612 DiagnosticsPanel: a device's diagnostics: keys to ping it or export a report, and the last report as folding JSON. (compose 6562c330)
+//! 1612 DiagnosticsPanel: a device's diagnostics: keys to ping it or export a report, and the last report as folding JSON. (compose 20c8315f)
 
 use ely_base::{ButtonGroupVariant, JsonViewerVariant, Size, StackVariant, button_group, json_viewer, stack};
 use nsh_core::prelude::*;

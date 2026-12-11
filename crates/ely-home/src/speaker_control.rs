@@ -1,4 +1,4 @@
-//! 1512 SpeakerControl: a speaker: what plays with its transport and rail, and the volume. (compose 6562c330)
+//! 1512 SpeakerControl: a speaker: what plays with its transport and rail, and the volume. (compose 20c8315f)
 
 use ely_base::{HeadingVariant, MediaControlsVariant, StackVariant, VolumeControlVariant, heading, media_controls, stack, volume_control};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1272 KeybindingEditor: an editor's key bindings: a find field over commands, the bindings as a table of command, keys and when, the chosen binding's keys as caps, a field for new keys, and a save key. (compose 8ca5179c)
+//! 1272 KeybindingEditor: an editor's key bindings: a find field over commands, the bindings as a table of command, keys and when, the chosen binding's keys as caps, a field for new keys, and a save key. (compose 0c817e23)
 
 use ely_base::{ButtonVariant, DataTableVariant, KbdVariant, Size, StackVariant, button, data_table, kbd, search_field, stack, text_field};
 use nsh_core::prelude::*;

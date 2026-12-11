@@ -1,4 +1,4 @@
-//! 2483 RoadWorks: road works: a notice of works closing roads now, and every job on a timeline with its dates and detour. (compose fe566c3f)
+//! 2483 RoadWorks: road works: a notice of works closing roads now, and every job on a timeline with its dates and detour. (compose c2140cde)
 
 use ely_base::{AlertVariant, StackVariant, TimelineVariant, alert, stack, timeline};
 use nsh_core::prelude::*;

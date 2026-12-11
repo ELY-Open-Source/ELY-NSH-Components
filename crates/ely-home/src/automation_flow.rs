@@ -1,4 +1,4 @@
-//! 1587 AutomationFlow: an automation drawn as a flow: trigger, condition, delay and action blocks wired in a chain, with how many blocks and wires it has. (compose 6562c330)
+//! 1587 AutomationFlow: an automation drawn as a flow: trigger, condition, delay and action blocks wired in a chain, with how many blocks and wires it has. (compose 20c8315f)
 
 use ely_base::{CaptionVariant, HeadingVariant, NodeEditorEvent, NodeEditorVariant, StackVariant, caption, heading, node_editor, stack};
 use nsh_core::prelude::*;

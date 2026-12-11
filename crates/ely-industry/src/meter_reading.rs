@@ -1,4 +1,4 @@
-//! 2221 MeterReading: a meter to read on a round: the last reading on segments, the new reading to enter, how much it moved, and a key to save it. (compose 0345928a)
+//! 2221 MeterReading: a meter to read on a round: the last reading on segments, the new reading to enter, how much it moved, and a key to save it. (compose ce9730c6)
 
 use ely_base::{ButtonVariant, CaptionVariant, HeadingVariant, NumberFieldVariant, NumberRange, SegmentDisplayVariant, StackVariant, button, caption, heading, number_field, segment_display, stack};
 use nsh_core::prelude::*;
@@ -44,6 +44,7 @@ pub enum MeterReadingEvent {
 #[component]
 pub fn MeterReading(props: MeterReadingProps, cx: Scope<MeterReadingEvent>) -> impl IntoElement {
     let read = signal(props.previous.get_untracked());
+    effect(move || read.set(props.previous.get()));
     stack().variant(StackVariant::Column)
         .child(
             heading().text(props.tag).variant(HeadingVariant::Section)

@@ -1,4 +1,4 @@
-//! 1938 PrivacySettings: privacy by category: a rail of account, messages and profile beside switch and audience rows, with a reset. (compose 0cbfab27)
+//! 1938 PrivacySettings: privacy by category: a rail of account, messages and profile beside switch and audience rows, with a reset. (compose 9f6218dd)
 
 use ely_base::{PreferencesWindowEvent, PreferencesWindowVariant, preferences_window};
 use nsh_core::prelude::*;
@@ -41,6 +41,7 @@ pub enum PrivacySettingsEvent {
 pub fn PrivacySettings(props: PrivacySettingsProps, cx: Scope<PrivacySettingsEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let values = signal(props.values.get_untracked());
+    effect(move || values.set(props.values.get()));
     preferences_window().labels(split(copy::PY_WORDS)).categories(split(copy::PY_CATEGORIES)).members(vec![0, 1, 1, 2, 2]).rows(split(copy::PY_ROWS)).hints(split(copy::PY_HINTS))
         .choices(vec![Vec::new(), split(copy::PY_AUDIENCES), split(copy::PY_AUDIENCES), split(copy::PY_AUDIENCES), Vec::new()]).values(values)
         .variant(Prop::bind(move || match props.variant.get() { PrivacySettingsVariant::Window => PreferencesWindowVariant::Window, PrivacySettingsVariant::Plain => PreferencesWindowVariant::Plain }))

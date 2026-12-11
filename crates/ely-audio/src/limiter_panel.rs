@@ -1,4 +1,4 @@
-//! 1353 LimiterPanel: a limiter: the output ceiling on a fader and as a big figure, the input and output peaks, and true-peak detection. (compose 0928de4f)
+//! 1353 LimiterPanel: a limiter: the output ceiling on a fader and as a big figure, the input and output peaks, and true-peak detection. (compose d98b8628)
 
 use ely_base::{PeakMeterVariant, SegmentDisplayVariant, Size, StackVariant, fader, peak_meter, segment_display, stack, switch};
 use nsh_core::prelude::*;
@@ -48,6 +48,7 @@ pub enum LimiterPanelEvent {
 pub fn LimiterPanel(props: LimiterPanelProps, cx: Scope<LimiterPanelEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let top = signal(props.ceiling.get_untracked());
+    effect(move || top.set(props.ceiling.get()));
     stack().variant(StackVariant::Row)
         .child(
             fader().label(copy::LI_CEILING).value(Prop::bind(move || top.get())).min(-12.0).max(0.0).step(0.1).size(Size::Small).on_change(move |v: &f32| { top.set(*v); cx.emit(LimiterPanelEvent::Ceiling(*v)) })

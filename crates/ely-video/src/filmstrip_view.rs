@@ -1,4 +1,4 @@
-//! 1435 FilmstripView: the clips one after another as a filmstrip, with the clip on show and its place in the strip. (compose 32bef21a)
+//! 1435 FilmstripView: the clips one after another as a filmstrip, with the clip on show and its place in the strip. (compose 72cadf7e)
 
 use ely_base::{CarouselVariant, MonoReadoutVariant, Size, StackVariant, carousel, mono_readout, stack};
 use nsh_core::prelude::*;
@@ -45,6 +45,7 @@ pub enum FilmstripViewEvent {
 pub fn FilmstripView(props: FilmstripViewProps, cx: Scope<FilmstripViewEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let at = signal(props.current.get_untracked());
+    effect(move || at.set(props.current.get()));
     stack().variant(StackVariant::Column)
         .child(
             carousel().label(copy::FV_LABEL).images(props.pictures).captions(props.names).value(Prop::bind(move || at.get())).labels(split(copy::FV_WORDS))

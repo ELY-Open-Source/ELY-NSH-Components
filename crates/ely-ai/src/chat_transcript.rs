@@ -1,4 +1,4 @@
-//! 2527 ChatTranscript: a conversation with an agent: the thread's title with its message count, the messages under a day rule with your own on the right, and who is writing now. (compose c0acdf35)
+//! 2527 ChatTranscript: a conversation with an agent: the thread's title with its message count, the messages under a day rule with your own on the right, and who is writing now. (compose 8db43213)
 
 use ely_base::{ChatThreadVariant, HeadingVariant, StackVariant, TypingIndicatorVariant, chat_thread, heading, stack, typing_indicator};
 use nsh_core::prelude::*;

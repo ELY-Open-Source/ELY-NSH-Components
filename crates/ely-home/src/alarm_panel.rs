@@ -1,4 +1,4 @@
-//! 1545 AlarmPanel: the alarm keypad: a lamp for armed, the mode, and the PIN cells; a full PIN asks to apply the mode. (compose 6562c330)
+//! 1545 AlarmPanel: the alarm keypad: a lamp for armed, the mode, and the PIN cells; a full PIN asks to apply the mode. (compose 20c8315f)
 
 use ely_base::{LedIndicatorVariant, ModeSelectorVariant, OtpInputVariant, StackVariant, led_indicator, mode_selector, otp_input, stack};
 use nsh_core::prelude::*;

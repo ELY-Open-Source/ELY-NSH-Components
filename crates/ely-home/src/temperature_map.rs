@@ -1,4 +1,4 @@
-//! 1568 TemperatureMap: each room's temperature against its set point on one radar, room by room around the dial. (compose 6562c330)
+//! 1568 TemperatureMap: each room's temperature against its set point on one radar, room by room around the dial. (compose 20c8315f)
 
 use ely_base::{ChartLegendVariant, RadarChartVariant, StackVariant, chart_legend, radar_chart, stack};
 use nsh_core::prelude::*;

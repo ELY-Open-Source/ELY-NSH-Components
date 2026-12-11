@@ -1,4 +1,4 @@
-//! 2598 LabelingQueue: labeling one item after another: how many are done of the queue, the item, the labels to pick, and keys to skip or submit. (compose c0acdf35)
+//! 2598 LabelingQueue: labeling one item after another: how many are done of the queue, the item, the labels to pick, and keys to skip or submit. (compose 8db43213)
 
 use ely_base::{ButtonVariant, CardVariant, ProgressRingVariant, Size, StackVariant, SurveyQuestionVariant, button, card, progress_ring, stack, survey_question};
 use nsh_core::prelude::*;
@@ -49,6 +49,7 @@ pub enum LabelingQueueEvent {
 #[component]
 pub fn LabelingQueue(props: LabelingQueueProps, cx: Scope<LabelingQueueEvent>) -> impl IntoElement {
     let picked = signal(Vec::<u32>::new());
+    effect(move || { props.item.with(|_| ()); props.labels.with(|_| ()); picked.set(Vec::new()) });
     card().title(copy::LQ_DONE).variant(CardVariant::Outline)
         .child(
             progress_ring().label(copy::LQ_DONE).format(copy::LQ_PERCENT).variant(ProgressRingVariant::Segments).size(Size::Small)

@@ -1,4 +1,4 @@
-//! 1501 LightControl: one light: a power key with its state, and the brightness to drag. (compose 6562c330)
+//! 1501 LightControl: one light: a power key with its state, and the brightness to drag. (compose 20c8315f)
 
 use ely_base::{NumberRange, Size, SliderVariant, StackVariant, power_toggle, slider, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1368 NowPlayingBar: the bar along the bottom while music plays: the cover, the track and artist, play and the playhead, and the volume. (compose 0928de4f)
+//! 1368 NowPlayingBar: the bar along the bottom while music plays: the cover, the track and artist, play and the playhead, and the volume. (compose d98b8628)
 
 use ely_base::{AvatarVariant, MediaControlsVariant, Size, StackVariant, TextVariant, avatar, media_controls, stack, text, volume_control};
 use nsh_core::prelude::*;

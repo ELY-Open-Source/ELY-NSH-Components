@@ -1,4 +1,4 @@
-//! 1536 VoiceAssistantBar: the voice bar: a key to listen, the assistant's last reply, and a field to type a request instead. (compose 6562c330)
+//! 1536 VoiceAssistantBar: the voice bar: a key to listen, the assistant's last reply, and a field to type a request instead. (compose 20c8315f)
 
 use ely_base::{ComposerVariant, Size, StackVariant, TextVariant, ToggleButtonVariant, composer, stack, text, toggle_button};
 use nsh_core::prelude::*;

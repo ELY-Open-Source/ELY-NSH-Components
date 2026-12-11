@@ -1,4 +1,4 @@
-//! 2109 InventoryGrid: the bag as a grid of slots: each item's picture with how many there are, the slots used of the bag's room, and a sort order. (compose f262715d)
+//! 2109 InventoryGrid: the bag as a grid of slots: each item's picture with how many there are, the slots used of the bag's room, and a sort order. (compose 06ad6896)
 
 use ely_base::{DropdownMenuVariant, Size, StackVariant, ThumbnailVariant, dropdown_menu, label, stack, thumbnail};
 use nsh_core::prelude::*;

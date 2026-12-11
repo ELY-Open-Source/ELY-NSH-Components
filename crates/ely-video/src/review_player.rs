@@ -1,4 +1,4 @@
-//! 1463 ReviewPlayer: the review cut playing with captions, and the speed to watch it at. (compose 32bef21a)
+//! 1463 ReviewPlayer: the review cut playing with captions, and the speed to watch it at. (compose 72cadf7e)
 
 use ely_base::{PlaybackSpeedVariant, Size, StackVariant, VideoPlayerVariant, playback_speed, stack, video_player};
 use nsh_core::prelude::*;

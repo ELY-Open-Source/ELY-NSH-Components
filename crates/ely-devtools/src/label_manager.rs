@@ -1,4 +1,4 @@
-//! 1174 LabelManager: a repository's labels: the labels as chips with remove keys, a field to add one, the swatch it will wear, and a line on how labels are used. (compose 8ca5179c)
+//! 1174 LabelManager: a repository's labels: the labels as chips with remove keys, a field to add one, the swatch it will wear, and a line on how labels are used. (compose 0c817e23)
 
 use ely_base::{ColorSwatchPickerVariant, Size, StackVariant, TagInputVariant, TextVariant, color_swatch_picker, stack, tag_input, text};
 use nsh_core::prelude::*;

@@ -1,9 +1,9 @@
-//! 0005 SplitButton: the main part presses; the chevron opens a menu whose items report their index.
+//! 0005 SplitButton: the main part presses; the chevron opens a menu whose items report their index; both parts take 44 pt touches.
 
-use ely_base::split_button;
+use ely_base::{Size, split_button};
 use nsh_core::prelude::*;
 
-use crate::start;
+use crate::{start, touch_target};
 
 #[component]
 fn Probe() -> impl IntoElement {
@@ -17,6 +17,7 @@ fn Probe() -> impl IntoElement {
                 .on_press(move || last.set("press".into()))
                 .on_select(move |i: &u32| last.set(format!("select {i}"))),
         )
+        .child(split_button().label("i").more("i options").items(vec!["x".into()]).size(Size::Small))
         .child(text(move || format!("last:{}", last.get())))
 }
 
@@ -31,4 +32,13 @@ fn the_main_part_presses_and_the_menu_selects() {
     app.press("label:export").unwrap();
     assert!(app.settle());
     assert!(app.shows("last:select 1"), "{:?}", app.screen().texts());
+}
+
+#[test]
+fn touch_idiom_grows_both_small_parts_to_44pt() {
+    let (app, seen) = start::<Probe>();
+    for label in ["I", "label:i options"] {
+        let target = touch_target(&app, &seen, label);
+        assert!(target.width.0 >= 44.0 && target.height.0 >= 44.0, "{label}: {target:?}");
+    }
 }

@@ -1,4 +1,4 @@
-//! 1600 DeviceDetail: one device's facts: its model, firmware, address, protocol and when it was added, with keys to rename, move or remove it. (compose 6562c330)
+//! 1600 DeviceDetail: one device's facts: its model, firmware, address, protocol and when it was added, with keys to rename, move or remove it. (compose 20c8315f)
 
 use ely_base::{ButtonGroupVariant, DescriptionListVariant, HeadingVariant, Size, StackVariant, button_group, description_list, heading, stack};
 use nsh_core::prelude::*;

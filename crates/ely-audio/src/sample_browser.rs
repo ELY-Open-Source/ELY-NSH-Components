@@ -1,4 +1,4 @@
-//! 1343 SampleBrowser: samples on disk to audition: the list of samples with their length, the chosen sample's wave, and keys to play it or use it. (compose 0928de4f)
+//! 1343 SampleBrowser: samples on disk to audition: the list of samples with their length, the chosen sample's wave, and keys to play it or use it. (compose d98b8628)
 
 use ely_base::{ListVariant, Size, SparklineVariant, StackVariant, button_group, list, sparkline, stack};
 use nsh_core::prelude::*;

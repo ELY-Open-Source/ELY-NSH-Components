@@ -1,4 +1,4 @@
-//! 1558 EnergyFlow: where power flows now: solar, the grid and the battery into the home and the car, with the grid import and export below. (compose 6562c330)
+//! 1558 EnergyFlow: where power flows now: solar, the grid and the battery into the home and the car, with the grid import and export below. (compose 20c8315f)
 
 use ely_base::{SankeyChartVariant, StackVariant, StatusBarVariant, sankey_chart, stack, status_bar};
 use nsh_core::prelude::*;

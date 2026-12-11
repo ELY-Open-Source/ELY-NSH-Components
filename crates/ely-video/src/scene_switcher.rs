@@ -1,4 +1,4 @@
-//! 1485 SceneSwitcher: the scenes to put on air, eight to a bank, and keys to cut or fade to the chosen scene. (compose 32bef21a)
+//! 1485 SceneSwitcher: the scenes to put on air, eight to a bank, and keys to cut or fade to the chosen scene. (compose 72cadf7e)
 
 use ely_base::{ButtonGroupVariant, GridLabelStripVariant, Size, StackVariant, button_group, grid_label_strip, stack};
 use nsh_core::prelude::*;
@@ -45,6 +45,7 @@ pub enum SceneSwitcherEvent {
 pub fn SceneSwitcher(props: SceneSwitcherProps, cx: Scope<SceneSwitcherEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let next = signal(props.live.get_untracked());
+    effect(move || next.set(props.live.get()));
     stack().variant(StackVariant::Column)
         .child(
             grid_label_strip().label(copy::SW_SCENES).names(props.scenes).value(Prop::bind(move || next.get())).labels(split(copy::SW_BANK_WORDS))

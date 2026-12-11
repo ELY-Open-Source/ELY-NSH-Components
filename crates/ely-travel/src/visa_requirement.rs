@@ -1,4 +1,4 @@
-//! 1835 VisaRequirement: whether a visa is needed: the answer on a banner coloured by it, how long one may stay, the cost and the wait, and a link to the official source. (compose 0170bce4)
+//! 1835 VisaRequirement: whether a visa is needed: the answer on a banner coloured by it, how long one may stay, the cost and the wait, and a link to the official source. (compose d00ae30b)
 
 use ely_base::{AlertVariant, DescriptionListVariant, LinkVariant, StackVariant, alert, description_list, link, stack};
 use nsh_core::prelude::*;

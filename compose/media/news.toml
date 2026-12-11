@@ -45,6 +45,7 @@ variants = ["Rail # A rail.", "Numbered # Numbered."]
 events = ["Jump(u32) part # A part was chosen in the contents."]
 body = '''
 let at = signal(props.current.get_untracked());
+effect(move || at.set(props.current.get()));
 let parts = dynamic(move || stack().variant(StackVariant::Column).children(props.headings.get().into_iter().enumerate().map(move |(i, h)|
     stack().variant(StackVariant::Column)
       .child(heading().text(h).index(SharedString::from(format!("{:02}", i + 1))).variant(HeadingVariant::Section))
@@ -81,6 +82,7 @@ variants = ["Ink # An ink key.", "Accent # An accent key."]
 events = ["Follow(bool) following # The follow changed."]
 body = '''
 let on = signal(props.following.get_untracked());
+effect(move || on.set(props.following.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Row)
@@ -392,6 +394,7 @@ variants = ["Steps # Steps.", "Bar # A bar."]
 events = ["Change(u32) step # The size changed."]
 body = '''
 let at = signal(props.step.get_untracked().min(4));
+effect(move || at.set(props.step.get().min(4)));
 let set = move |v: i32| { let s = v.clamp(0, 4) as u32; at.set(s); cx.emit(FontSizeControlEvent::Change(s)) };
 let sample = dynamic(move || { let s = at.get(); text().text(copy::FZ_SAMPLE).variant(if s >= 3 { TextVariant::Card } else if s >= 1 { TextVariant::Body } else { TextVariant::Muted }).into_element() });
 '''
@@ -551,6 +554,7 @@ variants = ["Outline # Outline chips.", "Accent # Accent chips."]
 events = ["Change(Vec<String>) followed # The followed topics changed."]
 body = '''
 let on = signal(props.followed.get_untracked().into_iter().map(|s| s.to_string()).collect::<Vec<String>>());
+effect(move || on.set(props.followed.get().into_iter().map(|s| s.to_string()).collect::<Vec<String>>()));
 let notice = signal(false);
 '''
 tree = '''

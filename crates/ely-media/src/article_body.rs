@@ -1,4 +1,4 @@
-//! 1958 ArticleBody: the story itself: its contents in a ruled column marking the part in view, and each part's heading and paragraphs. (compose d8e4d21b)
+//! 1958 ArticleBody: the story itself: its contents in a ruled column marking the part in view, and each part's heading and paragraphs. (compose f58a6b00)
 
 use ely_base::{HeadingVariant, StackVariant, TableOfContentsVariant, TextVariant, heading, stack, table_of_contents, text};
 use nsh_core::prelude::*;
@@ -44,6 +44,7 @@ pub enum ArticleBodyEvent {
 #[component]
 pub fn ArticleBody(props: ArticleBodyProps, cx: Scope<ArticleBodyEvent>) -> impl IntoElement {
     let at = signal(props.current.get_untracked());
+    effect(move || at.set(props.current.get()));
     let parts = dynamic(move || stack().variant(StackVariant::Column).children(props.headings.get().into_iter().enumerate().map(move |(i, h)|
         stack().variant(StackVariant::Column)
           .child(heading().text(h).index(SharedString::from(format!("{:02}", i + 1))).variant(HeadingVariant::Section))

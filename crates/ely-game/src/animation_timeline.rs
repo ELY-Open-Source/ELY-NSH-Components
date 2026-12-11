@@ -1,4 +1,4 @@
-//! 2169 AnimationTimeline: a clip's tracks on a frame scale: each track's keyed span as a bar, the playhead as a rule, and transport keys to play the clip. (compose f262715d)
+//! 2169 AnimationTimeline: a clip's tracks on a frame scale: each track's keyed span as a bar, the playhead as a rule, and transport keys to play the clip. (compose 06ad6896)
 
 use ely_base::{GanttChartVariant, Size, StackVariant, TransportKeyVariant, gantt_chart, stack, transport_key};
 use nsh_core::prelude::*;

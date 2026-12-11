@@ -1,4 +1,4 @@
-//! 1622 AdasStatus: each driver assist with a lamp for off, standby or active, and its name. (compose ba80d896)
+//! 1622 AdasStatus: each driver assist with a lamp for off, standby or active, and its name. (compose 8def29a6)
 
 use ely_base::{PanelVariant, Size, StackVariant, StatusDotVariant, panel, stack, status_dot, text};
 use nsh_core::prelude::*;

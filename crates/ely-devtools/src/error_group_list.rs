@@ -1,4 +1,4 @@
-//! 1204 ErrorGroupList: errors grouped by cause: a find field, and a card per group with its message, how many events and users it hit, its trend, a key to open it and a key to resolve it. (compose 8ca5179c)
+//! 1204 ErrorGroupList: errors grouped by cause: a find field, and a card per group with its message, how many events and users it hit, its trend, a key to open it and a key to resolve it. (compose 0c817e23)
 
 use ely_base::{ButtonVariant, CardVariant, Size, SparklineVariant, StackVariant, button, card, search_field, sparkline, stack};
 use nsh_core::prelude::*;

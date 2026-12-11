@@ -1,4 +1,4 @@
-//! 1455 RecordTimer: the recording clock: the time running, a REC lamp while recording, and the time left on the card. (compose 32bef21a)
+//! 1455 RecordTimer: the recording clock: the time running, a REC lamp while recording, and the time left on the card. (compose 72cadf7e)
 
 use ely_base::{ClockDisplayVariant, LedIndicatorVariant, Size, StackVariant, TextVariant, clock_display, led_indicator, stack, text};
 use nsh_core::prelude::*;

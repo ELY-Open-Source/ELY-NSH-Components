@@ -1,4 +1,4 @@
-//! 1380 ExportDialog: a dialog to bounce the song to a file: the file name, the format, the bit depth, and export and cancel keys. (compose 0928de4f)
+//! 1380 ExportDialog: a dialog to bounce the song to a file: the file name, the format, the bit depth, and export and cancel keys. (compose d98b8628)
 
 use ely_base::{ButtonVariant, RadioGroupVariant, Size, StackVariant, button, dialog, radio_group, segmented_control, stack, text_field};
 use nsh_core::prelude::*;
@@ -49,6 +49,7 @@ pub enum ExportDialogEvent {
 #[component]
 pub fn ExportDialog(props: ExportDialogProps, cx: Scope<ExportDialogEvent>) -> impl IntoElement {
     let file = signal(props.name.get_untracked().to_string());
+    effect(move || file.set(props.name.get().to_string()));
     let format = signal(0u32);
     let depth = signal(0u32);
     dialog().open(props.open).title(copy::EX_TITLE).size(Size::Small).on_close(move || cx.emit(ExportDialogEvent::Cancel))

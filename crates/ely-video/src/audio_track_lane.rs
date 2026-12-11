@@ -1,4 +1,4 @@
-//! 1389 AudioTrackLane: one sound track under the picture: its name, mute and clip lamp, the wave with the playhead, and a meter. (compose 32bef21a)
+//! 1389 AudioTrackLane: one sound track under the picture: its name, mute and clip lamp, the wave with the playhead, and a meter. (compose 72cadf7e)
 
 use ely_base::{LedIndicatorVariant, PeakMeterVariant, RockerSwitchVariant, SilkscreenLabelVariant, Size, StackVariant, WaveformVariant, led_indicator, peak_meter, rocker_switch, silkscreen_label, stack, waveform};
 use nsh_core::prelude::*;

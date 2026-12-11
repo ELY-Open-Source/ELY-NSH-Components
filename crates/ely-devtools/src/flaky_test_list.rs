@@ -1,4 +1,4 @@
-//! 1185 FlakyTestList: tests that pass and fail at random: their flake rates as bars, the tests with rate and last flake, and a confirm to quarantine the chosen one. (compose 8ca5179c)
+//! 1185 FlakyTestList: tests that pass and fail at random: their flake rates as bars, the tests with rate and last flake, and a confirm to quarantine the chosen one. (compose 0c817e23)
 
 use ely_base::{BarChartVariant, InlineConfirmVariant, ListVariant, Size, StackVariant, bar_chart, inline_confirm, list, stack};
 use nsh_core::prelude::*;

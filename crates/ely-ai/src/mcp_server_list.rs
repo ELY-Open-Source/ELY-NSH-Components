@@ -1,4 +1,4 @@
-//! 2567 McpServerList: the MCP servers connected: each server with its address, a dot for connected, connecting or failed, and a switch to turn it on, with a key to add a server. (compose c0acdf35)
+//! 2567 McpServerList: the MCP servers connected: each server with its address, a dot for connected, connecting or failed, and a switch to turn it on, with a key to add a server. (compose 8db43213)
 
 use ely_base::{ButtonVariant, PanelVariant, Size, StackVariant, StatusDotVariant, SwitchVariant, button, panel, stack, status_dot, switch};
 use nsh_core::prelude::*;

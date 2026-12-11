@@ -1,4 +1,4 @@
-//! 2252 DefectImageGallery: photos of defects: chips to filter by defect kind, and the photos with captions to open. (compose 0345928a)
+//! 2252 DefectImageGallery: photos of defects: chips to filter by defect kind, and the photos with captions to open. (compose ce9730c6)
 
 use ely_base::{ImageGalleryVariant, Size, StackVariant, chip_select, image_gallery, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2445 BuildingInfo: a building's record: its photo, name and address, its key facts, and tabs for owners, inspections and permits. (compose fe566c3f)
+//! 2445 BuildingInfo: a building's record: its photo, name and address, its key facts, and tabs for owners, inspections and permits. (compose c2140cde)
 
 use ely_base::{CardVariant, DescriptionListVariant, ImageVariant, TabsVariant, card, description_list, image, tabs};
 use nsh_core::prelude::*;

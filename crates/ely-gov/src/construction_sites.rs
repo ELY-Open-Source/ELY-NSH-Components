@@ -1,4 +1,4 @@
-//! 2449 ConstructionSites: the city's building sites: their schedules on a chart with today marked, and the open site notices. (compose fe566c3f)
+//! 2449 ConstructionSites: the city's building sites: their schedules on a chart with today marked, and the open site notices. (compose c2140cde)
 
 use ely_base::{GanttChartVariant, Size, StackVariant, gantt_chart, list, stack};
 use nsh_core::prelude::*;

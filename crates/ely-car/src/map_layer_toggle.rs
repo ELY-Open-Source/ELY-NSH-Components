@@ -1,4 +1,4 @@
-//! 1650 MapLayerToggle: which layers show on the map, a chip for each that latches. (compose ba80d896)
+//! 1650 MapLayerToggle: which layers show on the map, a chip for each that latches. (compose 8def29a6)
 
 use ely_base::{ChipSelectVariant, chip_select};
 use nsh_core::prelude::*;

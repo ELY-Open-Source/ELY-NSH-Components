@@ -1,4 +1,4 @@
-//! 2308 SwitchingOrder: a switching order: its number, each step with what it does, the step to carry out next, and a held key that carries it out. (compose 484aa737)
+//! 2308 SwitchingOrder: a switching order: its number, each step with what it does, the step to carry out next, and a held key that carries it out. (compose 41934861)
 
 use ely_base::{HeadingVariant, HoldButtonVariant, StackVariant, StepsNavVariant, heading, hold_button, stack, steps_nav};
 use nsh_core::prelude::*;
@@ -47,6 +47,7 @@ pub enum SwitchingOrderEvent {
 #[component]
 pub fn SwitchingOrder(props: SwitchingOrderProps, cx: Scope<SwitchingOrderEvent>) -> impl IntoElement {
     let next = signal(props.current.get_untracked());
+    effect(move || next.set(props.current.get()));
     stack().variant(StackVariant::Column)
         .child(
             heading().text(copy::SW_TITLE).index(props.number).variant(HeadingVariant::Title)

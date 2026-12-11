@@ -1,4 +1,4 @@
-//! 1847 ImageMessage: a photo sent in a chat: the picture at its ratio with its caption, the time and delivery under it, and a press that opens it full screen. (compose 0cbfab27)
+//! 1847 ImageMessage: a photo sent in a chat: the picture at its ratio with its caption, the time and delivery under it, and a press that opens it full screen. (compose 9f6218dd)
 
 use ely_base::{ButtonVariant, CaptionVariant, ImageVariant, Size, StackVariant, button, caption, image, lightbox, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2497 EventSecurityPlan: an event's security plan: the event facts, the posts and how many officers each needs, and the pre-event checks with how many are done. (compose fe566c3f)
+//! 2497 EventSecurityPlan: an event's security plan: the event facts, the posts and how many officers each needs, and the pre-event checks with how many are done. (compose c2140cde)
 
 use ely_base::{CheckboxGroupVariant, DescriptionListVariant, PanelVariant, Size, checkbox_group, data_table, description_list, panel, progress_bar};
 use nsh_core::prelude::*;

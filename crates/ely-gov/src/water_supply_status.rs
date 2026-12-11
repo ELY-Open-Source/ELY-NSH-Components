@@ -1,4 +1,4 @@
-//! 2508 WaterSupplyStatus: the water supply: the reservoir level on a lamp bar, each area's supply state and pressure, and planned interruptions with their dates. (compose fe566c3f)
+//! 2508 WaterSupplyStatus: the water supply: the reservoir level on a lamp bar, each area's supply state and pressure, and planned interruptions with their dates. (compose c2140cde)
 
 use ely_base::{LedBarVariant, Size, StackVariant, data_table, led_bar, list, stack};
 use nsh_core::prelude::*;

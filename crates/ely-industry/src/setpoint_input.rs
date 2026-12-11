@@ -1,4 +1,4 @@
-//! 2192 SetpointInput: a setpoint to enter: the value with its limits and unit, the process value beside it, how far apart they are, and a key to send it. (compose 0345928a)
+//! 2192 SetpointInput: a setpoint to enter: the value with its limits and unit, the process value beside it, how far apart they are, and a key to send it. (compose ce9730c6)
 
 use ely_base::{ButtonVariant, CaptionVariant, HeadingVariant, NumberFieldVariant, NumberRange, StackVariant, button, caption, heading, mono_readout, number_field, stack};
 use nsh_core::prelude::*;
@@ -53,6 +53,7 @@ pub enum SetpointInputEvent {
 #[component]
 pub fn SetpointInput(props: SetpointInputProps, cx: Scope<SetpointInputEvent>) -> impl IntoElement {
     let sp = signal(props.setpoint.get_untracked());
+    effect(move || sp.set(props.setpoint.get()));
     stack().variant(StackVariant::Column)
         .child(
             heading().text(props.tag).variant(HeadingVariant::Section)

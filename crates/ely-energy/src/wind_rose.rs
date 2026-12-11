@@ -1,4 +1,4 @@
-//! 2326 WindRose: a wind rose: how often the wind blows from each direction in each speed band, and the prevailing direction. (compose 484aa737)
+//! 2326 WindRose: a wind rose: how often the wind blows from each direction in each speed band, and the prevailing direction. (compose 41934861)
 
 use ely_base::{MonoReadoutVariant, RadarChartVariant, StackVariant, mono_readout, radar_chart, stack};
 use nsh_core::prelude::*;

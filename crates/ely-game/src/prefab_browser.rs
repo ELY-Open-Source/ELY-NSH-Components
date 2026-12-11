@@ -1,4 +1,4 @@
-//! 2172 PrefabBrowser: the prefabs on disk: the folder's path, its folders and prefabs as a list or grid, and a search to narrow them. (compose f262715d)
+//! 2172 PrefabBrowser: the prefabs on disk: the folder's path, its folders and prefabs as a list or grid, and a search to narrow them. (compose 06ad6896)
 
 use ely_base::{FileBrowserVariant, Size, StackVariant, file_browser, search_field, stack};
 use nsh_core::prelude::*;

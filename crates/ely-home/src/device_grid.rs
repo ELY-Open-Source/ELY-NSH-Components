@@ -1,4 +1,4 @@
-//! 1525 DeviceGrid: all devices as cards, with chips to show only some kinds. (compose 6562c330)
+//! 1525 DeviceGrid: all devices as cards, with chips to show only some kinds. (compose 20c8315f)
 
 use ely_base::{CardGridVariant, ChipSelectVariant, Size, StackVariant, card_grid, chip_select, stack};
 use nsh_core::prelude::*;

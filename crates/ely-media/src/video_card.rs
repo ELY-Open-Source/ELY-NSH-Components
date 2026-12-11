@@ -1,4 +1,4 @@
-//! 1976 VideoCard: one video in a list: its frame with the running time, the channel's avatar, the title, the channel with views and age, and a more key. (compose d8e4d21b)
+//! 1976 VideoCard: one video in a list: its frame with the running time, the channel's avatar, the title, the channel with views and age, and a more key. (compose f58a6b00)
 
 use ely_base::{AvatarVariant, IconButtonVariant, IconGlyph, Size, StackVariant, ThumbnailVariant, avatar, icon_button, label, stack, thumbnail};
 use nsh_core::prelude::*;

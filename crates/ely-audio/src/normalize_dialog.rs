@@ -1,4 +1,4 @@
-//! 1342 NormalizeDialog: a dialog to bring a clip to a set level: peak or loudness, the target level, the gain it will apply, and apply and cancel keys. (compose 0928de4f)
+//! 1342 NormalizeDialog: a dialog to bring a clip to a set level: peak or loudness, the target level, the gain it will apply, and apply and cancel keys. (compose d98b8628)
 
 use ely_base::{ButtonVariant, NumberRange, RadioGroupVariant, Size, SliderVariant, StackVariant, TextVariant, button, dialog, radio_group, slider, stack, text};
 use nsh_core::prelude::*;
@@ -48,6 +48,7 @@ pub fn NormalizeDialog(props: NormalizeDialogProps, cx: Scope<NormalizeDialogEve
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let mode = signal(0u32);
     let level = signal(props.target.get_untracked());
+    effect(move || level.set(props.target.get()));
     let gain = move || SharedString::from(copy::ND_GAIN.replace("{n}", &format!("{:+.1}", level.get() - props.peak.get() as f64)));
     dialog().open(props.open).title(copy::ND_TITLE).size(Size::Small).on_close(move || cx.emit(NormalizeDialogEvent::Cancel))
         .child(

@@ -1,4 +1,4 @@
-//! 1738 InRideMap: the ride under way: the route drawn as a trace of distance left, the time and distance to go, and the next turn. (compose 0170bce4)
+//! 1738 InRideMap: the ride under way: the route drawn as a trace of distance left, the time and distance to go, and the next turn. (compose d00ae30b)
 
 use ely_base::{CalloutVariant, KpiStripVariant, LineChartVariant, StackVariant, callout, kpi_strip, line_chart, stack};
 use nsh_core::prelude::*;

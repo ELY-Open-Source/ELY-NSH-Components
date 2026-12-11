@@ -1,4 +1,4 @@
-//! 2525 TownHallEvents: town hall meetings: the meetings on a timeline with date and place, and a key to say you are going to the chosen one. (compose fe566c3f)
+//! 2525 TownHallEvents: town hall meetings: the meetings on a timeline with date and place, and a key to say you are going to the chosen one. (compose c2140cde)
 
 use ely_base::{StackVariant, TimelineVariant, ToggleButtonVariant, stack, timeline, toggle_button};
 use nsh_core::prelude::*;

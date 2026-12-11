@@ -1,4 +1,4 @@
-//! 1224 SqlEditor: writing SQL: the connection in use, a menu of recent queries, a run key, the query in an editor, and a status strip with the connection and line count. (compose 8ca5179c)
+//! 1224 SqlEditor: writing SQL: the connection in use, a menu of recent queries, a run key, the query in an editor, and a status strip with the connection and line count. (compose 0c817e23)
 
 use ely_base::{ButtonVariant, CodeEditorVariant, DropdownMenuVariant, Size, StackVariant, button, code_editor, dropdown_menu, stack, status_bar};
 use nsh_core::prelude::*;
@@ -44,6 +44,7 @@ pub enum SqlEditorEvent {
 #[component]
 pub fn SqlEditor(props: SqlEditorProps, cx: Scope<SqlEditorEvent>) -> impl IntoElement {
     let text = signal(props.value.get_untracked().to_string());
+    effect(move || text.set(props.value.get().to_string()));
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     stack().variant(StackVariant::Column)
         .child(

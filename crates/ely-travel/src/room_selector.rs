@@ -1,4 +1,4 @@
-//! 1795 RoomSelector: choosing a room: a tab per room type with what it has, the price a night for the tab shown, and a key to reserve it. (compose 0170bce4)
+//! 1795 RoomSelector: choosing a room: a tab per room type with what it has, the price a night for the tab shown, and a key to reserve it. (compose d00ae30b)
 
 use ely_base::{ButtonVariant, StackVariant, TabsVariant, button, number_display, stack, tabs};
 use nsh_core::prelude::*;
@@ -47,6 +47,7 @@ pub enum RoomSelectorEvent {
 #[component]
 pub fn RoomSelector(props: RoomSelectorProps, cx: Scope<RoomSelectorEvent>) -> impl IntoElement {
     let shown = signal(props.value.get_untracked());
+    effect(move || shown.set(props.value.get()));
     stack().variant(StackVariant::Column)
         .child(
             tabs().label(copy::RS_LABEL).tabs(props.rooms).panels(props.details).current(Prop::bind(move || shown.get()))

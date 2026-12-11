@@ -1,4 +1,4 @@
-//! 2019 VisibilitySelector: who can see a video: public, unlisted, members or private as cards with what each means, and for members the tier needed. (compose d8e4d21b)
+//! 2019 VisibilitySelector: who can see a video: public, unlisted, members or private as cards with what each means, and for members the tier needed. (compose f58a6b00)
 
 use ely_base::{RadioGroupVariant, SelectItem, SelectVariant, Size, StackVariant, radio_group, select, stack};
 use nsh_core::prelude::*;
@@ -45,6 +45,7 @@ pub enum VisibilitySelectorEvent {
 pub fn VisibilitySelector(props: VisibilitySelectorProps, cx: Scope<VisibilitySelectorEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let pick = signal(props.value.get_untracked());
+    effect(move || pick.set(props.value.get()));
     let tier = dynamic(move || if pick.get() == 2 {
       select().label(copy::VS_TIER).placeholder(copy::VS_TIER_HINT).clear("").size(Size::Small).variant(SelectVariant::Outline)
         .items(props.tiers.get().into_iter().map(|t| SelectItem::new(t.to_string(), t)).collect::<Vec<_>>())

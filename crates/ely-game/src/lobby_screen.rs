@@ -1,4 +1,4 @@
-//! 2128 LobbyScreen: the lobby before a match: who is in it and how many are ready, the mode and map, a ready key for everyone and a start key for the host. (compose f262715d)
+//! 2128 LobbyScreen: the lobby before a match: who is in it and how many are ready, the mode and map, a ready key for everyone and a start key for the host. (compose 06ad6896)
 
 use ely_base::{AvatarGroupVariant, ButtonVariant, DropdownMenuVariant, PanelVariant, StackVariant, ToggleButtonVariant, avatar_group, button, dropdown_menu, panel, segmented_control, stack, toggle_button};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2355 BalancingStatus: cell balancing: the spread between the highest and lowest cell, a switch for automatic balancing, a lamp while it runs, and the spread in each module. (compose 484aa737)
+//! 2355 BalancingStatus: cell balancing: the spread between the highest and lowest cell, a switch for automatic balancing, a lamp while it runs, and the spread in each module. (compose 41934861)
 
 use ely_base::{BarChartVariant, LedIndicatorVariant, MonoReadoutVariant, StackVariant, bar_chart, led_indicator, mono_readout, stack, switch};
 use nsh_core::prelude::*;

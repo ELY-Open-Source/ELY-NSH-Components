@@ -1,4 +1,4 @@
-//! 1544 TwoWayTalk: talking through a camera: its live picture, and keys to mute, turn the picture off and hang up. (compose 6562c330)
+//! 1544 TwoWayTalk: talking through a camera: its live picture, and keys to mute, turn the picture off and hang up. (compose 20c8315f)
 
 use ely_base::{CallControlsVariant, StackVariant, VideoFrameVariant, call_controls, stack, video_frame};
 use nsh_core::prelude::*;

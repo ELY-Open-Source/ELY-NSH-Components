@@ -1,4 +1,4 @@
-//! 1790 BaggageOptions: bags to add: each bag as a card with its size and price, the size limits as plates, and a note on the weigh-in. (compose 0170bce4)
+//! 1790 BaggageOptions: bags to add: each bag as a card with its size and price, the size limits as plates, and a note on the weigh-in. (compose d00ae30b)
 
 use ely_base::{CalloutVariant, CheckboxGroupVariant, SilkscreenLabelVariant, StackVariant, callout, checkbox_group, silkscreen_label, stack};
 use nsh_core::prelude::*;

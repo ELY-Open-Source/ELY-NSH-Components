@@ -1,4 +1,4 @@
-//! 2404 PigTracking: a pig in the line: where it is on the run past each valve and station, and when it reaches the receiver. (compose 484aa737)
+//! 2404 PigTracking: a pig in the line: where it is on the run past each valve and station, and when it reaches the receiver. (compose 41934861)
 
 use ely_base::{CountdownVariant, HeadingVariant, ScrubberVariant, Size, StackVariant, countdown, heading, scrubber, stack};
 use nsh_core::prelude::*;

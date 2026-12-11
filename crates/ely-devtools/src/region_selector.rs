@@ -1,4 +1,4 @@
-//! 1248 RegionSelector: choosing where to deploy: a switch between continents, that continent's regions with their measured latency, and a line naming the chosen region. (compose 8ca5179c)
+//! 1248 RegionSelector: choosing where to deploy: a switch between continents, that continent's regions with their measured latency, and a line naming the chosen region. (compose 0c817e23)
 
 use ely_base::{ListBoxVariant, SelectItem, Size, StackVariant, TextVariant, list_box, segmented_control, stack, text};
 use nsh_core::prelude::*;
@@ -51,6 +51,7 @@ pub enum RegionSelectorEvent {
 pub fn RegionSelector(props: RegionSelectorProps, cx: Scope<RegionSelectorEvent>) -> impl IntoElement {
     let place = signal(0u32);
     let chosen = signal(props.value.get_untracked().to_string());
+    effect(move || chosen.set(props.value.get().to_string()));
     stack().variant(StackVariant::Column)
         .child(
             segmented_control().label(copy::RG_CONTINENT).items(props.continents).value(Prop::bind(move || place.get())).size(Size::Small).on_change(move |i: &u32| place.set(*i))

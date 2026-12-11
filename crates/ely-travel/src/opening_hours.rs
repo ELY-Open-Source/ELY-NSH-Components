@@ -1,4 +1,4 @@
-//! 1812 OpeningHours: when a place is open: a lamp for open now, each day's hours on leader rules, and today's hours named under them. (compose 0170bce4)
+//! 1812 OpeningHours: when a place is open: a lamp for open now, each day's hours on leader rules, and today's hours named under them. (compose d00ae30b)
 
 use ely_base::{CaptionVariant, DescriptionListVariant, LedIndicatorVariant, StackVariant, caption, description_list, led_indicator, stack};
 use nsh_core::prelude::*;

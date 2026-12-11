@@ -1,4 +1,4 @@
-//! 2626 GuardrailRules: the guardrails on an agent: each rule to turn on with what it checks, what happens when one trips, and a key to add a rule. (compose c0acdf35)
+//! 2626 GuardrailRules: the guardrails on an agent: each rule to turn on with what it checks, what happens when one trips, and a key to add a rule. (compose 8db43213)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, Size, StackVariant, button, checkbox_group, segmented_control, stack};
 use nsh_core::prelude::*;

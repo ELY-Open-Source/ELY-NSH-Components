@@ -1,4 +1,4 @@
-//! 1642 EtaPanel: the arrival: the clock time, the minutes left, and a ring of the trip done. (compose ba80d896)
+//! 1642 EtaPanel: the arrival: the clock time, the minutes left, and a ring of the trip done. (compose 8def29a6)
 
 use ely_base::{MonoReadoutVariant, ProgressRingVariant, Size, StackVariant, mono_readout, number_display, progress_ring, stack};
 use nsh_core::prelude::*;

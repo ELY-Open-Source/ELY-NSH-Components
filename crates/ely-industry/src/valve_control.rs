@@ -1,4 +1,4 @@
-//! 2188 ValveControl: a valve's faceplate: its tag, an open or close command, the position to drive it to, and the limit switches lit at the ends. (compose 0345928a)
+//! 2188 ValveControl: a valve's faceplate: its tag, an open or close command, the position to drive it to, and the limit switches lit at the ends. (compose ce9730c6)
 
 use ely_base::{HeadingVariant, LedIndicatorVariant, NumberRange, RockerSwitchVariant, Size, StackVariant, heading, led_indicator, rocker_switch, slider, stack};
 use nsh_core::prelude::*;

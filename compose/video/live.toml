@@ -12,6 +12,7 @@ variants = ["Accent # An accent tag.", "Ink # An ink tag."]
 events = ["Live(bool) on # The stream was started or ended."]
 body = '''
 let live = signal(props.live.get_untracked());
+effect(move || live.set(props.live.get()));
 let key = dynamic(move || if live.get() {
   hold_button().label(copy::GL_END).variant(HoldButtonVariant::Erase).on_confirm(move || { live.set(false); cx.emit(GoLiveButtonEvent::Live(false)) }).into_element()
 } else {
@@ -99,6 +100,7 @@ events = ["Preview(u32) scene # A scene was chosen for preview.", "Take(u32, u32
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let next = signal(props.live.get_untracked());
+effect(move || next.set(props.live.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -327,6 +329,7 @@ variants = ["Steps # A stepped rail.", "Bar # A bar rail."]
 events = ["Enable(bool) on # The buffer was switched.", "Seconds(f64) seconds # The length changed.", "Save # Save replay was pressed."]
 body = '''
 let on = signal(props.checked.get_untracked());
+effect(move || on.set(props.checked.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)

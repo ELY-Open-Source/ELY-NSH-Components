@@ -1,4 +1,4 @@
-//! 2470 TrafficFlowMap: the traffic flow map: the road detectors plotted by speed band, sized by speed or by volume, with the bands in a legend. (compose fe566c3f)
+//! 2470 TrafficFlowMap: the traffic flow map: the road detectors plotted by speed band, sized by speed or by volume, with the bands in a legend. (compose c2140cde)
 
 use ely_base::{ChartLegendVariant, ScatterChartVariant, Size, StackVariant, chart_legend, scatter_chart, segmented_control, stack};
 use nsh_core::prelude::*;

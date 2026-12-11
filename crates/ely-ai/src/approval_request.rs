@@ -1,4 +1,4 @@
-//! 2552 ApprovalRequest: an action waiting on you: what the agent wants to do at what risk, the tool, target and cost, a key to deny and a key held down to approve. (compose c0acdf35)
+//! 2552 ApprovalRequest: an action waiting on you: what the agent wants to do at what risk, the tool, target and cost, a key to deny and a key held down to approve. (compose 8db43213)
 
 use ely_base::{AlertVariant, ButtonVariant, DescriptionListVariant, HoldButtonVariant, StackVariant, alert, button, description_list, hold_button, stack};
 use nsh_core::prelude::*;

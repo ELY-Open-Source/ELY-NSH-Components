@@ -1,4 +1,4 @@
-//! 1888 MutualFriends: the friends two people share: a sentence naming the first few with the rest counted, their avatars, and a key that opens the full list in a drawer. (compose 0cbfab27)
+//! 1888 MutualFriends: the friends two people share: a sentence naming the first few with the rest counted, their avatars, and a key that opens the full list in a drawer. (compose 9f6218dd)
 
 use ely_base::{AvatarGroupVariant, ButtonVariant, DrawerVariant, HighlightVariant, ListVariant, Size, StackVariant, avatar_group, button, drawer, highlight, list, stack};
 use nsh_core::prelude::*;

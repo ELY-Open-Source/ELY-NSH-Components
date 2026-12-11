@@ -380,6 +380,7 @@ events = ["Apply(u32) job # Apply was pressed."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let shown_sectors = signal(props.sectors.get_untracked());
+effect(move || shown_sectors.set(props.sectors.get()));
 let at = signal(Option::<u32>::None);
 let shown = move || props.groups.with(|g| g.iter().enumerate().filter(|(_, s)| props.sectors.with(|n| n.get(**s as usize).is_some_and(|x| shown_sectors.with(|v| v.contains(x))))).map(|(i, _)| i).collect::<Vec<_>>());
 '''
@@ -612,6 +613,7 @@ events = ["Open(u32) event # An event was opened."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let day = signal(props.day.get_untracked());
+effect(move || day.set(props.day.get()));
 let cell = |r: &Vec<SharedString>, k: usize| r.get(k).cloned().unwrap_or_default();
 let shown = move || props.events.with(|e| e.iter().enumerate().filter(|(_, r)| cell(r, 0) == day.get()).map(|(i, _)| i).collect::<Vec<_>>());
 '''

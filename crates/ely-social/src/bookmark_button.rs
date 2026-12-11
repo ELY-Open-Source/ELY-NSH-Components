@@ -1,4 +1,4 @@
-//! 1880 BookmarkButton: a save key that fills while saved and a folder key opening the collections; saving drops a notice with an undo key. (compose 0cbfab27)
+//! 1880 BookmarkButton: a save key that fills while saved and a folder key opening the collections; saving drops a notice with an undo key. (compose 9f6218dd)
 
 use ely_base::{ActionSheetVariant, IconButtonVariant, IconGlyph, Size, StackVariant, ToastVariant, ToggleButtonVariant, action_sheet, icon_button, stack, toast, toggle_button};
 use nsh_core::prelude::*;
@@ -44,6 +44,7 @@ pub enum BookmarkButtonEvent {
 #[component]
 pub fn BookmarkButton(props: BookmarkButtonProps, cx: Scope<BookmarkButtonEvent>) -> impl IntoElement {
     let on = signal(props.saved.get_untracked());
+    effect(move || on.set(props.saved.get()));
     let notice = signal(false);
     let picking = signal(false);
     let set = move |v: bool| { on.set(v); notice.set(v); cx.emit(BookmarkButtonEvent::Save(v)) };

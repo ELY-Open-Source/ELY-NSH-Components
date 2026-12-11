@@ -1,4 +1,4 @@
-//! 1258 OutlinePanel: the symbols in a file: chips to keep some kinds, and the symbols in file order with their kind and line. (compose 8ca5179c)
+//! 1258 OutlinePanel: the symbols in a file: chips to keep some kinds, and the symbols in file order with their kind and line. (compose 0c817e23)
 
 use ely_base::{ChipSelectVariant, ListVariant, Size, StackVariant, chip_select, list, stack};
 use nsh_core::prelude::*;

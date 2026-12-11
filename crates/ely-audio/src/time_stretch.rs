@@ -1,4 +1,4 @@
-//! 1340 TimeStretch: changing a clip's length without changing its pitch: the stretch ratio on a knob, the old and new tempo, and the stretch method. (compose 0928de4f)
+//! 1340 TimeStretch: changing a clip's length without changing its pitch: the stretch ratio on a knob, the old and new tempo, and the stretch method. (compose d98b8628)
 
 use ely_base::{MonoReadoutVariant, Size, StackVariant, knob, mono_readout, radio_group, stack};
 use nsh_core::prelude::*;
@@ -50,6 +50,7 @@ pub enum TimeStretchEvent {
 #[component]
 pub fn TimeStretch(props: TimeStretchProps, cx: Scope<TimeStretchEvent>) -> impl IntoElement {
     let ratio = signal(props.ratio.get_untracked());
+    effect(move || ratio.set(props.ratio.get()));
     let look = move || match props.variant.get() { TimeStretchVariant::Lcd => MonoReadoutVariant::Lcd, TimeStretchVariant::Frame => MonoReadoutVariant::Frame };
     stack().variant(StackVariant::Row)
         .child(

@@ -1,4 +1,4 @@
-//! 2606 ToolNode: a tool step on the board: the tool, a dot for its last result, each parameter with the value fed to it, and a key to test it. (compose c0acdf35)
+//! 2606 ToolNode: a tool step on the board: the tool, a dot for its last result, each parameter with the value fed to it, and a key to test it. (compose 8db43213)
 
 use ely_base::{ButtonVariant, DescriptionListVariant, PanelVariant, Size, StatusDotVariant, button, description_list, panel, status_dot};
 use nsh_core::prelude::*;

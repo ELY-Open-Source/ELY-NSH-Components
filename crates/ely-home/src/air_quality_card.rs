@@ -1,4 +1,4 @@
-//! 1565 AirQualityCard: the air indoors on a card: the index above its band, and the particle, VOC and CO2 readings. (compose 6562c330)
+//! 1565 AirQualityCard: the air indoors on a card: the index above its band, and the particle, VOC and CO2 readings. (compose 20c8315f)
 
 use ely_base::{CardVariant, KpiStripVariant, card, kpi_strip};
 use nsh_core::prelude::*;

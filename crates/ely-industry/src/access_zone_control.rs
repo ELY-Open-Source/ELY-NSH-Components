@@ -1,4 +1,4 @@
-//! 2278 AccessZoneControl: access to restricted zones: each zone with who is inside, the chosen zone's door lock to switch, and whether it is locked now. (compose 0345928a)
+//! 2278 AccessZoneControl: access to restricted zones: each zone with who is inside, the chosen zone's door lock to switch, and whether it is locked now. (compose ce9730c6)
 
 use ely_base::{ListVariant, StackVariant, SwitchVariant, list, stack, switch};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1524 DeviceTile: one device in a framed tile tagged with its room: its name, an online dot, and a key to switch it. (compose 6562c330)
+//! 1524 DeviceTile: one device in a framed tile tagged with its room: its name, an online dot, and a key to switch it. (compose 20c8315f)
 
 use ely_base::{FrameVariant, Size, StackVariant, StatusDotVariant, TextVariant, ToggleButtonVariant, frame, stack, status_dot, text, toggle_button};
 use nsh_core::prelude::*;
@@ -47,6 +47,7 @@ pub enum DeviceTileEvent {
 #[component]
 pub fn DeviceTile(props: DeviceTileProps, cx: Scope<DeviceTileEvent>) -> impl IntoElement {
     let on = signal(props.checked.get_untracked());
+    effect(move || on.set(props.checked.get()));
     frame().tag(props.room)
         .variant(Prop::bind(move || match props.variant.get() { DeviceTileVariant::Bracket => FrameVariant::Bracket, DeviceTileVariant::Ruler => FrameVariant::Ruler }))
         .child(

@@ -1,4 +1,4 @@
-//! 1284 ZoomControl: the timeline's zoom: out and in keys around a slider, the zoom as a percentage, and a key to fit the whole song. (compose 0928de4f)
+//! 1284 ZoomControl: the timeline's zoom: out and in keys around a slider, the zoom as a percentage, and a key to fit the whole song. (compose d98b8628)
 
 use ely_base::{ButtonVariant, IconButtonVariant, IconGlyph, NumberRange, Size, SliderVariant, StackVariant, button, icon_button, slider, stack};
 use nsh_core::prelude::*;
@@ -46,6 +46,7 @@ pub enum ZoomControlEvent {
 #[component]
 pub fn ZoomControl(props: ZoomControlProps, cx: Scope<ZoomControlEvent>) -> impl IntoElement {
     let zoom = signal(props.value.get_untracked());
+    effect(move || zoom.set(props.value.get()));
     let set = move |v: f64| { let v = v.clamp(props.min.get(), props.max.get()); zoom.set(v); cx.emit(ZoomControlEvent::Change(v)) };
     stack().variant(StackVariant::Row)
         .child(

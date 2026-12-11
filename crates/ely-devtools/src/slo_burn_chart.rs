@@ -1,4 +1,4 @@
-//! 1211 SloBurnChart: how fast an objective spends its error budget: the budget left on a meter, the burn rate against the target, a warning while it burns too fast, and the budget left day by day. (compose 8ca5179c)
+//! 1211 SloBurnChart: how fast an objective spends its error budget: the budget left on a meter, the burn rate against the target, a warning while it burns too fast, and the budget left day by day. (compose 0c817e23)
 
 use ely_base::{AlertVariant, GaugeChartVariant, LineChartVariant, Size, StackVariant, alert, gauge_chart, line_chart, stack, stat_card};
 use nsh_core::prelude::*;

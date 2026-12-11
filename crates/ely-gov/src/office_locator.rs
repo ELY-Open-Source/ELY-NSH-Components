@@ -1,4 +1,4 @@
-//! 2429 OfficeLocator: finding a service hall: the halls plotted on a map grid, the halls in a list, and the chosen hall's address and hours with a directions key. (compose fe566c3f)
+//! 2429 OfficeLocator: finding a service hall: the halls plotted on a map grid, the halls in a list, and the chosen hall's address and hours with a directions key. (compose c2140cde)
 
 use ely_base::{ButtonVariant, DescriptionListVariant, ScatterChartVariant, Size, StackVariant, button, description_list, list, scatter_chart, stack};
 use nsh_core::prelude::*;

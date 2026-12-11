@@ -1,4 +1,4 @@
-//! 1236 ResourceDetail: one cloud resource: its name and state, a split key for its actions, and a switch between its facts and its recent activity on a rail. (compose 8ca5179c)
+//! 1236 ResourceDetail: one cloud resource: its name and state, a split key for its actions, and a switch between its facts and its recent activity on a rail. (compose 0c817e23)
 
 use ely_base::{BadgeVariant, DescriptionListVariant, HeadingVariant, Size, SplitButtonVariant, StackVariant, TimelineVariant, badge, description_list, heading, segmented_nav, split_button, stack, timeline};
 use nsh_core::prelude::*;

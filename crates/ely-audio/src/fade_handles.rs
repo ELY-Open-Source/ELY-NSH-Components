@@ -1,4 +1,4 @@
-//! 1339 FadeHandles: fades at a clip's ends: the clip's wave, the fade in and fade out lengths on two sliders, and the fade curve shape. (compose 0928de4f)
+//! 1339 FadeHandles: fades at a clip's ends: the clip's wave, the fade in and fade out lengths on two sliders, and the fade curve shape. (compose d98b8628)
 
 use ely_base::{NumberRange, Size, SliderVariant, StackVariant, WaveformVariant, segmented_control, slider, stack, waveform};
 use nsh_core::prelude::*;

@@ -1,10 +1,9 @@
 //! 0001 Button: presses, and touch targets grown to 44 pt on touch idioms.
 
 use ely_base::{Size, StackVariant, button, stack};
-use nsh_core::{EdgeInsets, MountItem, prelude::*};
-use nsh_testing::Headless;
+use nsh_core::prelude::*;
 
-use crate::{Seen, frame, start};
+use crate::{frame, slop, start};
 
 #[component]
 fn Probe() -> impl IntoElement {
@@ -14,15 +13,6 @@ fn Probe() -> impl IntoElement {
         .child(stack().variant(StackVariant::Row).child(button().label("i").size(Size::Small)))
         .child(button().label("off").disabled(true).on_press(move || pressed.update(|n| *n += 1)))
         .child(text(move || format!("pressed:{}", pressed.get())))
-}
-
-/// The hit slop the platforms last got for the pressable view showing `label`.
-fn slop(app: &Headless, seen: &Seen, label: &str) -> EdgeInsets {
-    let id = app.screen().press_target(label).unwrap().unwrap();
-    seen.lock().unwrap().iter().rev().find_map(|item| match item {
-        MountItem::ViewProps { id: of, props } if *of == id => Some(props.hit_slop),
-        _ => None,
-    }).unwrap_or_default()
 }
 
 #[test]

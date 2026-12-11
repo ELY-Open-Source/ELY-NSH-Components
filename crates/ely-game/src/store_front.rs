@@ -1,4 +1,4 @@
-//! 2147 StoreFront: the in-game store: featured offers swiping across the top, the categories with how many items each holds, the items in the chosen one with their prices, and the coin held. (compose f262715d)
+//! 2147 StoreFront: the in-game store: featured offers swiping across the top, the categories with how many items each holds, the items in the chosen one with their prices, and the coin held. (compose 06ad6896)
 
 use ely_base::{CardGridVariant, CarouselVariant, HeadingVariant, NumberDisplayVariant, StackVariant, card_grid, carousel, heading, number_display, segmented_nav, stack};
 use nsh_core::prelude::*;

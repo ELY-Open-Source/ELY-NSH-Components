@@ -1,4 +1,4 @@
-//! 1949 DataDownload: a copy of your data: what to include, the file format, the request key, then the file being prepared and a download key once it is ready. (compose 0cbfab27)
+//! 1949 DataDownload: a copy of your data: what to include, the file format, the request key, then the file being prepared and a download key once it is ready. (compose 9f6218dd)
 
 use ely_base::{ButtonVariant, CaptionVariant, CheckboxGroupVariant, ProgressBarVariant, SegmentedControlVariant, Size, StackVariant, button, caption, checkbox_group, progress_bar, segmented_control, stack};
 use nsh_core::prelude::*;

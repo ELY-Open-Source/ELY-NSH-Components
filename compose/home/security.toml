@@ -331,6 +331,7 @@ variants = ["Warning # A warning banner.", "Info # An info banner."]
 events = ["Valve(bool) open # The main valve was opened or shut.", "Dismiss # The warning was dismissed."]
 body = '''
 let valve = signal(props.checked.get_untracked());
+effect(move || valve.set(props.checked.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)

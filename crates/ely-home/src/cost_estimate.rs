@@ -1,4 +1,4 @@
-//! 1574 CostEstimate: this month's energy bill so far and where it is heading, against last month, split by fuel. (compose 6562c330)
+//! 1574 CostEstimate: this month's energy bill so far and where it is heading, against last month, split by fuel. (compose 20c8315f)
 
 use ely_base::{DescriptionListVariant, StackVariant, StatCardVariant, description_list, stack, stat_card};
 use nsh_core::prelude::*;

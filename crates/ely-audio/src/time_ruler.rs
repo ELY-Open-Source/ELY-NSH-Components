@@ -1,4 +1,4 @@
-//! 1279 TimeRuler: the song's time ruler: a rail to move the playhead, the position as a big readout in bars or in minutes, and a key to switch. (compose 0928de4f)
+//! 1279 TimeRuler: the song's time ruler: a rail to move the playhead, the position as a big readout in bars or in minutes, and a key to switch. (compose d98b8628)
 
 use ely_base::{ScrubberVariant, SegmentDisplayVariant, Size, StackVariant, scrubber, segment_display, segmented_control, stack};
 use nsh_core::prelude::*;
@@ -48,6 +48,7 @@ pub enum TimeRulerEvent {
 pub fn TimeRuler(props: TimeRulerProps, cx: Scope<TimeRulerEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let head = signal(props.at.get_untracked());
+    effect(move || head.set(props.at.get()));
     let format = signal(0u32);
     let readout = move || { let t = head.get(); if format.get() == 0 { let beats = t * props.tempo.get().max(1.0) as f64 / 60.0; format!("{:03}.{}", (beats / 4.0) as u32 + 1, (beats % 4.0) as u32 + 1) } else { format!("{:02}:{:04.1}", (t / 60.0) as u32, t % 60.0) } };
     stack().variant(StackVariant::Column)

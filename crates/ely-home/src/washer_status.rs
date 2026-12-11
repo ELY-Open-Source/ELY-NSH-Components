@@ -1,4 +1,4 @@
-//! 1515 WasherStatus: the washing machine: the program, where the cycle is, the time left, and a key to pause. (compose 6562c330)
+//! 1515 WasherStatus: the washing machine: the program, where the cycle is, the time left, and a key to pause. (compose 20c8315f)
 
 use ely_base::{ButtonVariant, HeadingVariant, MonoReadoutVariant, Size, StackVariant, StepIndicatorVariant, button, heading, mono_readout, stack, step_indicator};
 use nsh_core::prelude::*;

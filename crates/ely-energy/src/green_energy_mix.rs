@@ -1,4 +1,4 @@
-//! 2392 GreenEnergyMix: where the power comes from: the renewable share on a bar of lamps, and each source's share as tiles. (compose 484aa737)
+//! 2392 GreenEnergyMix: where the power comes from: the renewable share on a bar of lamps, and each source's share as tiles. (compose 41934861)
 
 use ely_base::{LedBarVariant, StackVariant, TreemapVariant, led_bar, stack, treemap};
 use nsh_core::prelude::*;

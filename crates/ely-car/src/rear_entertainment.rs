@@ -1,4 +1,4 @@
-//! 1661 RearEntertainment: the rear screens: shows to swipe through, the rear volume, and a key to play the one shown in the back. (compose ba80d896)
+//! 1661 RearEntertainment: the rear screens: shows to swipe through, the rear volume, and a key to play the one shown in the back. (compose 8def29a6)
 
 use ely_base::{ButtonVariant, CarouselVariant, Size, StackVariant, button, carousel, stack, volume_control};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1382 MasteringChain: the final steps on the master: the chain from EQ to limiter with what each does, the loudness readings, and a key to compare with the unmastered mix. (compose 0928de4f)
+//! 1382 MasteringChain: the final steps on the master: the chain from EQ to limiter with what each does, the loudness readings, and a key to compare with the unmastered mix. (compose d98b8628)
 
 use ely_base::{KpiStripVariant, Size, StackVariant, StepsNavVariant, ToggleButtonVariant, kpi_strip, stack, steps_nav, toggle_button};
 use nsh_core::prelude::*;

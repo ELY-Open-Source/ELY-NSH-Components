@@ -1,4 +1,4 @@
-//! 2524 CitizenSurvey: a citizen survey: the questions as steps, one question at a time with its answers, back and next keys, and a send key at the end. (compose fe566c3f)
+//! 2524 CitizenSurvey: a citizen survey: the questions as steps, one question at a time with its answers, back and next keys, and a send key at the end. (compose c2140cde)
 
 use ely_base::{ButtonVariant, StackVariant, StepIndicatorVariant, SurveyQuestionVariant, button, stack, step_indicator, survey_question};
 use nsh_core::prelude::*;

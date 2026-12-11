@@ -1,4 +1,4 @@
-//! 2420 QueueTicketGov: a queue ticket: the number in big digits, how many are ahead, the wait and the window, a lamp when called, and a key to leave the queue. (compose fe566c3f)
+//! 2420 QueueTicketGov: a queue ticket: the number in big digits, how many are ahead, the wait and the window, a lamp when called, and a key to leave the queue. (compose c2140cde)
 
 use ely_base::{CounterVariant, DescriptionListVariant, LedIndicatorVariant, PanelVariant, SegmentDisplayVariant, Size, StackVariant, counter, description_list, inline_confirm, led_indicator, panel, segment_display, stack};
 use nsh_core::prelude::*;

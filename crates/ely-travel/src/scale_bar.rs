@@ -1,4 +1,4 @@
-//! 1809 ScaleBar: the map's scale: a rule with the distance it stands for over it, in metric or imperial. (compose 0170bce4)
+//! 1809 ScaleBar: the map's scale: a rule with the distance it stands for over it, in metric or imperial. (compose d00ae30b)
 
 use ely_base::{DividerVariant, SegmentedControlVariant, Size, StackVariant, divider, segmented_control, stack};
 use nsh_core::prelude::*;
@@ -42,6 +42,7 @@ pub enum ScaleBarEvent {
 pub fn ScaleBar(props: ScaleBarProps, cx: Scope<ScaleBarEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let unit = signal(props.unit.get_untracked());
+    effect(move || unit.set(props.unit.get()));
     let length = move || {
       let a = copy::SB_ABBR.split(" | ").collect::<Vec<_>>();
       let m = props.metres.get();

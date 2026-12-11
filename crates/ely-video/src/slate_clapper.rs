@@ -1,4 +1,4 @@
-//! 1461 SlateClapper: the slate: production, roll, scene and take in cells, the timecode, and a key to clap that moves on to the next take. (compose 32bef21a)
+//! 1461 SlateClapper: the slate: production, roll, scene and take in cells, the timecode, and a key to clap that moves on to the next take. (compose 72cadf7e)
 
 use ely_base::{ButtonVariant, DescriptionListVariant, SegmentDisplayVariant, StackVariant, button, description_list, segment_display, stack};
 use nsh_core::prelude::*;
@@ -45,6 +45,7 @@ pub enum SlateClapperEvent {
 pub fn SlateClapper(props: SlateClapperProps, cx: Scope<SlateClapperEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let take = signal(props.take.get_untracked());
+    effect(move || take.set(props.take.get()));
     let code = move || { let f = props.frames.get() as u64; SharedString::from(format!("{:02}:{:02}:{:02}:{:02}", f / 86400, f / 1440 % 60, f / 24 % 60, f % 24)) };
     let facts = move || { let mut f = props.facts.get(); f.push(SharedString::from(take.get().to_string())); f };
     stack().variant(StackVariant::Column)

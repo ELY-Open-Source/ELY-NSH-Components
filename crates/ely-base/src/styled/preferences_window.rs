@@ -67,6 +67,7 @@ pub fn PreferencesWindow(props: PreferencesWindowProps, cx: Scope<PreferencesWin
     let word = move |at: usize| props.labels.with(|l| l.get(at).cloned().unwrap_or_default());
     let plain = move || props.variant.get() == PreferencesWindowVariant::Plain;
     let values = signal(props.values.get_untracked());
+    effect(move || values.set(props.values.get()));
     let category = signal(0usize);
     let reverted = signal(Vec::<usize>::new());
     let rise = animated_value(0.0);

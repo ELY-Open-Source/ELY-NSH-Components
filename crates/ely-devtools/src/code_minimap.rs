@@ -1,4 +1,4 @@
-//! 1256 CodeMinimap: a long file with its overview: the lines in view, and beside them every line's length as a thin bar trace with a slider to move the view. (compose 8ca5179c)
+//! 1256 CodeMinimap: a long file with its overview: the lines in view, and beside them every line's length as a thin bar trace with a slider to move the view. (compose 0c817e23)
 
 use ely_base::{CodeBlockVariant, NumberRange, Size, SliderVariant, SparklineVariant, StackVariant, code_block, slider, sparkline, stack};
 use nsh_core::prelude::*;

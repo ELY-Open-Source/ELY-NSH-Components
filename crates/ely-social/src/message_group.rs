@@ -1,4 +1,4 @@
-//! 1845 MessageGroup: a run of messages from one person: their avatar on a rail, their name and the first time, then each message, the last with its delivery mark. (compose 0cbfab27)
+//! 1845 MessageGroup: a run of messages from one person: their avatar on a rail, their name and the first time, then each message, the last with its delivery mark. (compose 9f6218dd)
 
 use ely_base::{AvatarVariant, MessageBubbleVariant, Size, StackVariant, avatar, label, message_bubble, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1214 ProfilerTimeline: frame by frame through a recording: each frame's time as a bar, a rail to step to a frame, that frame's script, layout and paint time, and how many frames ran over budget. (compose 8ca5179c)
+//! 1214 ProfilerTimeline: frame by frame through a recording: each frame's time as a bar, a rail to step to a frame, that frame's script, layout and paint time, and how many frames ran over budget. (compose 0c817e23)
 
 use ely_base::{BarChartVariant, DescriptionListVariant, ScrubberVariant, StackVariant, TextVariant, bar_chart, description_list, scrubber, stack, text};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2331 DegradationTrend: module degradation: the yearly rate, a note once capacity falls below the warranty, and capacity against the warranty line by year. (compose 484aa737)
+//! 2331 DegradationTrend: module degradation: the yearly rate, a note once capacity falls below the warranty, and capacity against the warranty line by year. (compose 41934861)
 
 use ely_base::{CalloutVariant, LineChartVariant, NumberDisplayVariant, StackVariant, callout, line_chart, number_display, stack};
 use nsh_core::prelude::*;

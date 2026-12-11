@@ -1,4 +1,4 @@
-//! 2259 YieldChart: first-pass yield over time: the latest yield as a figure, the yield against the target as a chart, and how many periods fell short. (compose 0345928a)
+//! 2259 YieldChart: first-pass yield over time: the latest yield as a figure, the yield against the target as a chart, and how many periods fell short. (compose ce9730c6)
 
 use ely_base::{CaptionVariant, LineChartVariant, NumberDisplayVariant, StackVariant, caption, line_chart, number_display, stack};
 use nsh_core::prelude::*;

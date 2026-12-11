@@ -1,4 +1,4 @@
-//! 1220 OpenApiDocs: reference docs for an API: the endpoints grouped by tag in a side bar, and the chosen endpoint's method and path, summary and an example response. (compose 8ca5179c)
+//! 1220 OpenApiDocs: reference docs for an API: the endpoints grouped by tag in a side bar, and the chosen endpoint's method and path, summary and an example response. (compose 0c817e23)
 
 use ely_base::{CodeBlockVariant, HeadingVariant, SideBarVariant, StackVariant, code_block, heading, side_bar, stack, text};
 use nsh_core::prelude::*;

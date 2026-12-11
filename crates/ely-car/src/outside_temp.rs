@@ -1,4 +1,4 @@
-//! 1627 OutsideTemp: the air outside the car, with an ice lamp that lights near freezing. (compose ba80d896)
+//! 1627 OutsideTemp: the air outside the car, with an ice lamp that lights near freezing. (compose 8def29a6)
 
 use ely_base::{LedIndicatorVariant, MonoReadoutVariant, StackVariant, led_indicator, mono_readout, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1779 FuelPolicy: the fuel rule for the rental: the policy, the level at pickup and the refuel fee, the level on a row of lamps, and a note on returning it full. (compose 0170bce4)
+//! 1779 FuelPolicy: the fuel rule for the rental: the policy, the level at pickup and the refuel fee, the level on a row of lamps, and a note on returning it full. (compose d00ae30b)
 
 use ely_base::{CalloutVariant, DescriptionListVariant, LedBarVariant, StackVariant, callout, description_list, led_bar, stack};
 use nsh_core::prelude::*;

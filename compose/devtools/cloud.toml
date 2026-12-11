@@ -287,6 +287,7 @@ variants = ["Led # LED.", "Lcd # LCD."]
 events = ["Apply(u32) replicas # A new replica count was applied."]
 body = '''
 let target = signal(props.current.get_untracked() as f64);
+effect(move || target.set(props.current.get() as f64));
 let clamp = move |v: f64| v.clamp(props.min.get() as f64, props.max.get().max(props.min.get()) as f64);
 '''
 tree = '''
@@ -400,9 +401,13 @@ variants = ["Sheet # A sheet.", "Bare # Bare."]
 events = ["Save(u32, Vec<String>, String, u32) method, targets, path, interval # The setup was saved."]
 body = '''
 let method = signal(props.method.get_untracked());
+effect(move || method.set(props.method.get()));
 let targets = signal(props.targets.get_untracked().iter().map(|x| x.to_string()).collect::<Vec<_>>());
+effect(move || targets.set(props.targets.get().iter().map(|x| x.to_string()).collect::<Vec<_>>()));
 let path = signal(props.path.get_untracked().to_string());
+effect(move || path.set(props.path.get().to_string()));
 let every = signal(props.interval.get_untracked());
+effect(move || every.set(props.interval.get()));
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 '''
 tree = '''
@@ -517,6 +522,7 @@ events = ["Change(String) region # Another region was chosen."]
 body = '''
 let place = signal(0u32);
 let chosen = signal(props.value.get_untracked().to_string());
+effect(move || chosen.set(props.value.get().to_string()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -547,18 +553,20 @@ props = [
 variants = ["Panel # A panel.", "Bare # Bare."]
 events = ["Save(String) policy # The policy was saved, as JSON."]
 body = '''
-let effect = signal(0u32);
+let rule = signal(0u32);
 let resource = signal(props.resource.get_untracked().to_string());
+effect(move || resource.set(props.resource.get().to_string()));
 let picked = signal(props.granted.get_untracked().iter().map(|x| x.to_string()).collect::<Vec<_>>());
+effect(move || picked.set(props.granted.get().iter().map(|x| x.to_string()).collect::<Vec<_>>()));
 let mut words = TransferListWords::default();
 (words.source, words.target, words.add, words.remove) = (copy::IP_ALL.into(), copy::IP_GRANTED.into(), copy::IP_ADD.into(), copy::IP_REMOVE.into());
 (words.add_all, words.remove_all, words.search, words.count, words.empty) = (copy::IP_ADD_ALL.into(), copy::IP_REMOVE_ALL.into(), copy::IP_SEARCH.into(), copy::IP_COUNT.into(), copy::IP_EMPTY.into());
-let json = move || format!("{{\n  \"Effect\": \"{}\",\n  \"Action\": [{}],\n  \"Resource\": \"{}\"\n}}", ["Allow", "Deny"][effect.get().min(1) as usize], picked.with(|p| p.iter().map(|a| format!("\"{a}\"")).collect::<Vec<_>>().join(", ")), resource.get());
+let json = move || format!("{{\n  \"Effect\": \"{}\",\n  \"Action\": [{}],\n  \"Resource\": \"{}\"\n}}", ["Allow", "Deny"][rule.get().min(1) as usize], picked.with(|p| p.iter().map(|a| format!("\"{a}\"")).collect::<Vec<_>>().join(", ")), resource.get());
 '''
 tree = '''
 stack().variant(StackVariant::Column)
   stack().variant(StackVariant::Row)
-    segmented_control().label(copy::IP_EFFECT).items(Prop::bind(move || copy::IP_EFFECTS.split(" | ").map(SharedString::from).collect::<Vec<_>>())).value(Prop::bind(move || effect.get())).size(Size::Small).on_change(move |i: &u32| effect.set(*i))
+    segmented_control().label(copy::IP_EFFECT).items(Prop::bind(move || copy::IP_EFFECTS.split(" | ").map(SharedString::from).collect::<Vec<_>>())).value(Prop::bind(move || rule.get())).size(Size::Small).on_change(move |i: &u32| rule.set(*i))
     text_field().label(copy::IP_RESOURCE).value(props.resource).placeholder(copy::IP_RESOURCE_HINT).size(Size::Small).on_change(move |v: &String| resource.set(v.clone()))
   transfer_list().items(props.actions).value(props.granted).size(Size::Small).words(words).on_change(move |v: &Vec<String>| picked.set(v.clone()))
   code_block().title(copy::IP_PREVIEW).copy(copy::IP_COPY).code(Prop::bind(move || SharedString::from(json())))

@@ -1,4 +1,4 @@
-//! 1559 PowerUsageChart: the home's power over a day, week or month, this period against the last. (compose 6562c330)
+//! 1559 PowerUsageChart: the home's power over a day, week or month, this period against the last. (compose 20c8315f)
 
 use ely_base::{LineChartVariant, SegmentedControlVariant, Size, StackVariant, line_chart, segmented_control, stack};
 use nsh_core::prelude::*;

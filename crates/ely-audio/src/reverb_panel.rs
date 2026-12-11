@@ -1,4 +1,4 @@
-//! 1350 ReverbPanel: a reverb: the kind of room as cards, room size and decay on a double knob, the pre-delay, and the mix. (compose 0928de4f)
+//! 1350 ReverbPanel: a reverb: the kind of room as cards, room size and decay on a double knob, the pre-delay, and the mix. (compose d98b8628)
 
 use ely_base::{DualKnobEvent, NumberRange, RadioGroupVariant, Size, SliderVariant, StackVariant, dual_knob, knob, radio_group, slider, stack};
 use nsh_core::prelude::*;
@@ -63,6 +63,7 @@ pub enum ReverbPanelEvent {
 pub fn ReverbPanel(props: ReverbPanelProps, cx: Scope<ReverbPanelEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let pre = signal(props.predelay.get_untracked());
+    effect(move || pre.set(props.predelay.get()));
     stack().variant(StackVariant::Column)
         .child(
             radio_group().label(copy::RV_ROOM).items(props.rooms).value(props.room).size(Size::Small)

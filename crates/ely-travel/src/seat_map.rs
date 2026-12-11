@@ -1,4 +1,4 @@
-//! 1789 SeatMap: choosing a seat: the rows of the cabin as keys, taken seats grayed, the user's seat lit, a key to the marks, and the seat chosen named. (compose 0170bce4)
+//! 1789 SeatMap: choosing a seat: the rows of the cabin as keys, taken seats grayed, the user's seat lit, a key to the marks, and the seat chosen named. (compose d00ae30b)
 
 use ely_base::{ChartLegendVariant, Size, StackVariant, TextVariant, ToggleChipVariant, chart_legend, stack, text, toggle_chip};
 use nsh_core::prelude::*;
@@ -45,6 +45,7 @@ pub enum SeatMapEvent {
 pub fn SeatMap(props: SeatMapProps, cx: Scope<SeatMapEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let chosen = signal(props.value.get_untracked().to_string());
+    effect(move || chosen.set(props.value.get().to_string()));
     let seats = dynamic(move || {
       let look = match props.variant.get() { SeatMapVariant::Accent => ToggleChipVariant::Accent, SeatMapVariant::Ink => ToggleChipVariant::Ink };
       let taken = props.taken.get();

@@ -1,4 +1,4 @@
-//! 2005 AudiobookPlayer: listening to a book: the cover, title and narrator, the place in the book on a ring, the seek rail, and the transport keys. (compose d8e4d21b)
+//! 2005 AudiobookPlayer: listening to a book: the cover, title and narrator, the place in the book on a ring, the seek rail, and the transport keys. (compose f58a6b00)
 
 use ely_base::{CaptionVariant, HeadingVariant, ImageVariant, ProgressRingVariant, ScrubberVariant, Size, StackVariant, TransportKeyVariant, caption, heading, image, progress_ring, scrubber, stack, transport_key};
 use nsh_core::prelude::*;
@@ -61,6 +61,7 @@ pub fn AudiobookPlayer(props: AudiobookPlayerProps, cx: Scope<AudiobookPlayerEve
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let playing = signal(false);
     let head = signal(props.at.get_untracked());
+    effect(move || head.set(props.at.get()));
     stack().variant(StackVariant::Column)
         .child(
             stack().variant(StackVariant::Row)

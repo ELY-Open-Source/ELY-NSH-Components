@@ -1,4 +1,4 @@
-//! 2563 BackgroundJobs: jobs the agent runs in the background: how many are running, then each job with its state, progress and time left, to retry or cancel. (compose c0acdf35)
+//! 2563 BackgroundJobs: jobs the agent runs in the background: how many are running, then each job with its state, progress and time left, to retry or cancel. (compose 8db43213)
 
 use ely_base::{HeadingVariant, StackVariant, UploadProgressVariant, heading, stack, upload_progress};
 use nsh_core::prelude::*;

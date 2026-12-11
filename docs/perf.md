@@ -30,7 +30,10 @@ python tools/perf.py --target windows|macos|linux|ios|android|web [--device D] [
 | android | `dumpsys gfxinfo <包名> framestats`，每秒轮询，按 `IntendedVsync` 去重 | UI 线程（`HandleInputStart → SyncQueued`）加渲染线程（`SyncStart → SwapBuffers`），减去等待缓冲（`DequeueBufferDuration`） | 逐帧 |
 | web | CDP `Tracing`，连接 `nsh test` 启动的浏览器 | 页面主线程 `AnimationFrame` 区间内任务时长之和 | 逐帧 |
 
-- 上界：NSH 0.4.0 至 0.9.0 的 `--fps` 只给每秒一行的 mean/p50/p95/max，统计窗口为最近 120 帧，无逐帧数据，无 p99。`perf.py` 取窗口内有帧的各行：p95 的最大值作 p95，max 的最大值作 p99，over 的最大值作掉帧率。三者都不低于真实值。窗口可能含同一实例启动后的帧。
+- 上界：NSH 0.4.0 至 0.9.0 的 `--fps` 只给每秒一行的 mean/p50/p95/max，统计窗口为最近 120 帧，无逐帧数据、无帧数、无 p99；行首的 fps 是最近一秒的估计值，不是帧数。
+- 只含本场景的窗口：行间隔不少于 1 s，开始标记后第 k 行（从 0 计）至少晚标记 k 秒；fps > 0 时窗口最新一帧在该行前 1 s 内；窗口跨度为 gap 均值乘（帧数 − 1），不超过 gap 均值 × 119。`perf.py` 只取 k ≥ 1 + gap 均值 × 119 的行，这些行的窗口不含标记前的帧。
+- 取这些行：p95 的最大值作 p95，max 的最大值作 p99，over 的最大值作掉帧率，三者都不低于真实值；结果记窗口数 `windows`。没有这样的行即为错误。
+- `nsh test` 结束时没有结果的场景（测试失败、文件加载失败、进程异常退出）记为错误，不保留旧结果。
 - android 刷新周期取 `FrameDeadline − IntendedVsync`。framestats 表头中 `FrameInterval` 与 `FrameStartTime` 的顺序与数据不符，不使用这两列。场景结束时仍未完成的帧报错。
 - web 刷新周期取相邻 `AnimationFrame` 起点间隔的中位数。
 - `nsh test --target android` 取 `adb devices` 的第一台设备。`perf.py` 在 5039 端口另起 adb server；该 server 只看到模拟器，`perf.py` 要求它只列出 `--serial`（默认 `emulator-5554`）。

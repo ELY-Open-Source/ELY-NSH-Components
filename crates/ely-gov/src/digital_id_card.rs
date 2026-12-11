@@ -1,4 +1,4 @@
-//! 2421 DigitalIdCard: an electronic licence: the holder's photo and name, the licence details, a code to scan, and a key to show it full screen. (compose fe566c3f)
+//! 2421 DigitalIdCard: an electronic licence: the holder's photo and name, the licence details, a code to scan, and a key to show it full screen. (compose c2140cde)
 
 use ely_base::{ButtonVariant, CardVariant, DescriptionListVariant, ImageVariant, QrCodeVariant, Size, StackVariant, button, card, description_list, image, qr_code, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1664 KaraokeMode: karaoke: the lyric at the playhead, the microphone levels, and the echo to dial in. (compose ba80d896)
+//! 1664 KaraokeMode: karaoke: the lyric at the playhead, the microphone levels, and the echo to dial in. (compose 8def29a6)
 
 use ely_base::{Size, StackVariant, SubtitleTrackVariant, knob, peak_meter, stack, subtitle_track};
 use nsh_core::prelude::*;

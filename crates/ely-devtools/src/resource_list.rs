@@ -1,4 +1,4 @@
-//! 1235 ResourceList: a project's cloud resources: a find field, chips to keep some kinds, the resources as a table of name, kind, region and state, and a count of what shows. (compose 8ca5179c)
+//! 1235 ResourceList: a project's cloud resources: a find field, chips to keep some kinds, the resources as a table of name, kind, region and state, and a count of what shows. (compose 0c817e23)
 
 use ely_base::{ChipSelectVariant, DataTableVariant, Size, StackVariant, TextVariant, chip_select, data_table, search_field, stack, text};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1658 AudioSettings: the sound: faders for bass, mid and treble with the overall level, and a pad that moves the sound between left and right, front and back. (compose ba80d896)
+//! 1658 AudioSettings: the sound: faders for bass, mid and treble with the overall level, and a pad that moves the sound between left and right, front and back. (compose 8def29a6)
 
 use ely_base::{FaderBankEvent, FaderBankVariant, StackVariant, XYPadEvent, fader_bank, stack, xy_pad};
 use nsh_core::prelude::*;

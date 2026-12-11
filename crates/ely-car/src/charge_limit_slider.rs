@@ -1,4 +1,4 @@
-//! 1692 ChargeLimitSlider: how full to charge: the limit to drag from 50 to 100, the charge now against it, and why 80 suits daily use. (compose ba80d896)
+//! 1692 ChargeLimitSlider: how full to charge: the limit to drag from 50 to 100, the charge now against it, and why 80 suits daily use. (compose 8def29a6)
 
 use ely_base::{LedBarVariant, NumberRange, Size, SliderVariant, StackVariant, TextVariant, led_bar, slider, stack, text};
 use nsh_core::prelude::*;
@@ -41,6 +41,7 @@ pub enum ChargeLimitSliderEvent {
 #[component]
 pub fn ChargeLimitSlider(props: ChargeLimitSliderProps, cx: Scope<ChargeLimitSliderEvent>) -> impl IntoElement {
     let limit = signal(props.limit.get_untracked());
+    effect(move || limit.set(props.limit.get()));
     stack().variant(StackVariant::Column)
         .child(
             slider().label(copy::CM_LABEL).format(copy::CM_PERCENT).value(Prop::bind(move || vec![limit.get()])).range(NumberRange::new(50.0, 100.0, 5.0))

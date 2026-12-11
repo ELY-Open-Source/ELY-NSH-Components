@@ -13,6 +13,7 @@ events = ["Change(Vec<u32>) values # A row changed; every row's value follows.",
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let values = signal(props.values.get_untracked());
+effect(move || values.set(props.values.get()));
 '''
 tree = '''
 preferences_window().labels(split(copy::PY_WORDS)).categories(split(copy::PY_CATEGORIES)).members(vec![0, 1, 1, 2, 2]).rows(split(copy::PY_ROWS)).hints(split(copy::PY_HINTS))
@@ -42,6 +43,7 @@ events = ["Change(u32) audience # The audience changed.", "Add(String) person # 
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let at = signal(props.value.get_untracked());
+effect(move || at.set(props.value.get()));
 let chosen = dynamic(move || if at.get() == 4 { tag_input().label(copy::WC_PEOPLE).tags(props.people.get()).add(copy::WC_ADD).placeholder(copy::WC_FIND).remove(copy::WC_REMOVE).variant(TagInputVariant::Outline)
   .on_add(move |v: &String| cx.emit(WhoCanSeeEvent::Add(v.clone()))).on_remove(move |i: &u32| cx.emit(WhoCanSeeEvent::Remove(*i))).into_element() } else { caption().text(copy::WC_NOTE).variant(CaptionVariant::Note).into_element() });
 '''
@@ -73,6 +75,7 @@ events = ["Change(bool) on # The timer was turned on or off.", "Span(u32) span #
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let on = signal(props.checked.get_untracked());
+effect(move || on.set(props.checked.get()));
 '''
 tree = '''
 panel().title(copy::DM_TITLE).meta(copy::DM_META).variant(PanelVariant::Inset)
@@ -328,6 +331,7 @@ events = ["Limit(f64) minutes # The daily limit changed.", "Remind(bool) on # Re
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let limit = signal(props.limit.get_untracked());
+effect(move || limit.set(props.limit.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -503,6 +507,7 @@ events = ["Change(bool) on # Read receipts were turned on or off."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let on = signal(props.checked.get_untracked());
+effect(move || on.set(props.checked.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -534,6 +539,7 @@ events = ["Change(bool) on # The status was shown or hidden.", "Audience(u32) au
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let on = signal(props.checked.get_untracked());
+effect(move || on.set(props.checked.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)

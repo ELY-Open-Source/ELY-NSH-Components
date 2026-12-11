@@ -1,4 +1,4 @@
-//! 1321 DrumKitPads: a drum kit to play by hand: the kit picker, the last hit's velocity, and a pad per drum, four to a row. (compose 0928de4f)
+//! 1321 DrumKitPads: a drum kit to play by hand: the kit picker, the last hit's velocity, and a pad per drum, four to a row. (compose d98b8628)
 
 use ely_base::{DrumPadEvent, DrumPadVariant, Size, StackVariant, dropdown_menu, drum_pad, signal_bars, stack};
 use nsh_core::prelude::*;

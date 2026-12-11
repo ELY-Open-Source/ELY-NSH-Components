@@ -1,4 +1,4 @@
-//! 1680 TrunkFrunk: the front and rear boots: a lamp for each that lights while open, and a key held to open each. (compose ba80d896)
+//! 1680 TrunkFrunk: the front and rear boots: a lamp for each that lights while open, and a key held to open each. (compose 8def29a6)
 
 use ely_base::{HoldButtonVariant, LedIndicatorVariant, StackVariant, hold_button, led_indicator, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1375 PlaylistHeader: the top of a playlist: the cover, the name, who made it and what it is for, its track count, length and saves, and keys to play or shuffle. (compose 0928de4f)
+//! 1375 PlaylistHeader: the top of a playlist: the cover, the name, who made it and what it is for, its track count, length and saves, and keys to play or shuffle. (compose d98b8628)
 
 use ely_base::{ButtonGroupVariant, HeadingVariant, ImageVariant, KpiStripVariant, Size, StackVariant, TextVariant, button_group, heading, image, kpi_strip, stack, text};
 use nsh_core::prelude::*;

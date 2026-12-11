@@ -1,4 +1,4 @@
-//! 2446 LandUseLayer: the land use layer: the uses to show as chips, the shown uses as tiles sized by area, and the shown total. (compose fe566c3f)
+//! 2446 LandUseLayer: the land use layer: the uses to show as chips, the shown uses as tiles sized by area, and the shown total. (compose c2140cde)
 
 use ely_base::{ChipSelectVariant, Size, StackVariant, TreemapVariant, chip_select, number_display, stack, treemap};
 use nsh_core::prelude::*;
@@ -41,6 +41,7 @@ pub enum LandUseLayerEvent {
 #[component]
 pub fn LandUseLayer(props: LandUseLayerProps, cx: Scope<LandUseLayerEvent>) -> impl IntoElement {
     let shown = signal(props.uses.get_untracked());
+    effect(move || shown.set(props.uses.get()));
     let on = move || props.uses.with(|u| u.iter().enumerate().filter(|(_, n)| shown.with(|s| s.contains(n))).map(|(i, _)| i).collect::<Vec<_>>());
     let area = move |i: usize| props.areas.with(|a| a.get(i).copied().unwrap_or(0.0));
     stack().variant(StackVariant::Column)

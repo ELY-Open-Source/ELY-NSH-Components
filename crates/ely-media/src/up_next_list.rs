@@ -1,4 +1,4 @@
-//! 1980 UpNextList: the queue after this video: an autoplay switch over the list, the playing one ruled vermilion with bouncing bars. (compose d8e4d21b)
+//! 1980 UpNextList: the queue after this video: an autoplay switch over the list, the playing one ruled vermilion with bouncing bars. (compose f58a6b00)
 
 use ely_base::{PlaylistVariant, Size, StackVariant, SwitchVariant, playlist, stack, switch};
 use nsh_core::prelude::*;
@@ -50,6 +50,7 @@ pub enum UpNextListEvent {
 #[component]
 pub fn UpNextList(props: UpNextListProps, cx: Scope<UpNextListEvent>) -> impl IntoElement {
     let at = signal(props.current.get_untracked());
+    effect(move || at.set(props.current.get()));
     stack().variant(StackVariant::Column)
         .child(
             switch().label(copy::UN_AUTOPLAY).on(copy::UN_ON).off(copy::UN_OFF).checked(props.autoplay).variant(SwitchVariant::Dot).size(Size::Small)

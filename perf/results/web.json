@@ -2,14 +2,214 @@
   "device": "web",
   "scenarios": [
     {
-      "name": "0001 Button press and theme",
-      "frames": 236,
+      "name": "0116 Anchor mount and theme",
+      "frames": 234,
       "exact": true,
-      "p95": 2.194,
-      "p99": 5.134,
+      "p95": 5.706,
+      "p99": 10.632,
       "dropped": 0.0,
       "target": "web",
       "pass": true
+    },
+    {
+      "name": "0324 AnalogGauge mount and theme",
+      "frames": 181,
+      "exact": true,
+      "p95": 6.541,
+      "p99": 12.106,
+      "dropped": 0.0,
+      "target": "web",
+      "pass": false
+    },
+    {
+      "name": "0390 AlgoOrderPanel mount and theme",
+      "frames": 512,
+      "exact": true,
+      "p95": 2.252,
+      "p99": 14.389,
+      "dropped": 0.0039,
+      "target": "web",
+      "pass": false
+    },
+    {
+      "name": "0401 AllocationDonut mount and theme",
+      "frames": 378,
+      "exact": true,
+      "p95": 2.682,
+      "p99": 27.712,
+      "dropped": 0.0132,
+      "target": "web",
+      "pass": false
+    },
+    {
+      "name": "0422 AnalystRatingBar mount and theme",
+      "frames": 287,
+      "exact": true,
+      "p95": 2.261,
+      "p99": 20.181,
+      "dropped": 0.0139,
+      "target": "web",
+      "pass": false
+    },
+    {
+      "name": "0461 AlertList mount and theme",
+      "frames": 239,
+      "exact": true,
+      "p95": 15.101,
+      "p99": 24.955,
+      "dropped": 0.0293,
+      "target": "web",
+      "pass": false
+    },
+    {
+      "name": "0496 AmountKeypad mount and theme",
+      "frames": 189,
+      "exact": true,
+      "p95": 11.105,
+      "p99": 21.93,
+      "dropped": 0.0265,
+      "target": "web",
+      "pass": false
+    },
+    {
+      "name": "0559 AmortizationChart mount and theme",
+      "frames": 289,
+      "exact": true,
+      "p95": 2.436,
+      "p99": 37.06,
+      "dropped": 0.0277,
+      "target": "web",
+      "pass": false
+    },
+    {
+      "name": "0824 AllergyList mount and theme",
+      "frames": 177,
+      "exact": true,
+      "p95": 8.586,
+      "p99": 10.534,
+      "dropped": 0.0,
+      "target": "web",
+      "pass": false
+    },
+    {
+      "name": "0927 AlertThresholdEditor mount and theme",
+      "frames": 543,
+      "exact": true,
+      "p95": 3.242,
+      "p99": 14.455,
+      "dropped": 0.0037,
+      "target": "web",
+      "pass": false
+    },
+    {
+      "name": "0999 AnnouncementComposer mount and theme",
+      "frames": 311,
+      "exact": true,
+      "p95": 14.792,
+      "p99": 29.486,
+      "dropped": 0.0386,
+      "target": "web",
+      "pass": false
+    },
+    {
+      "name": "1082 AnnotationMarker mount and theme",
+      "frames": 455,
+      "exact": true,
+      "p95": 2.103,
+      "p99": 21.443,
+      "dropped": 0.0132,
+      "target": "web",
+      "pass": false
+    },
+    {
+      "name": "1206 AlertRuleEditor mount and theme",
+      "frames": 268,
+      "exact": true,
+      "p95": 16.004,
+      "p99": 26.51,
+      "dropped": 0.041,
+      "target": "web",
+      "pass": false
+    },
+    {
+      "name": "1207 AlertTimeline mount and theme",
+      "frames": 367,
+      "exact": true,
+      "p95": 2.454,
+      "p99": 16.445,
+      "dropped": 0.0054,
+      "target": "web",
+      "pass": false
+    },
+    {
+      "name": "1314 AmpEnvelope mount and theme",
+      "frames": 195,
+      "exact": true,
+      "p95": 7.904,
+      "p99": 14.532,
+      "dropped": 0.0,
+      "target": "web",
+      "pass": false
+    },
+    {
+      "name": "1669 AmbientLighting mount and theme",
+      "frames": 199,
+      "exact": true,
+      "p95": 10.893,
+      "p99": 15.987,
+      "dropped": 0.0,
+      "target": "web",
+      "pass": false
+    },
+    {
+      "name": "1796 AmenityIcons mount and theme",
+      "frames": 194,
+      "exact": true,
+      "p95": 3.041,
+      "p99": 9.775,
+      "dropped": 0.0,
+      "target": "web",
+      "pass": true
+    },
+    {
+      "name": "2074 AmmoCounter mount and theme",
+      "frames": 277,
+      "exact": true,
+      "p95": 6.527,
+      "p99": 12.815,
+      "dropped": 0.0036,
+      "target": "web",
+      "pass": false
+    },
+    {
+      "name": "2169 AnimationTimeline mount and theme",
+      "frames": 194,
+      "exact": true,
+      "p95": 3.683,
+      "p99": 16.637,
+      "dropped": 0.0052,
+      "target": "web",
+      "pass": false
+    },
+    {
+      "name": "2238 AndonBoard mount and theme",
+      "frames": 439,
+      "exact": true,
+      "p95": 4.001,
+      "p99": 14.424,
+      "dropped": 0.0023,
+      "target": "web",
+      "pass": false
+    },
+    {
+      "name": "2348 AncillaryServices mount and theme",
+      "frames": 274,
+      "exact": true,
+      "p95": 8.676,
+      "p99": 14.672,
+      "dropped": 0.0,
+      "target": "web",
+      "pass": false
     }
   ]
 }

@@ -1,4 +1,4 @@
-//! 2442 WeatherRadar: the weather radar loop: radar frames to step through with their times, and the rain scale beside them. (compose fe566c3f)
+//! 2442 WeatherRadar: the weather radar loop: radar frames to step through with their times, and the rain scale beside them. (compose c2140cde)
 
 use ely_base::{CarouselVariant, ChartLegendVariant, PanelVariant, carousel, chart_legend, panel};
 use nsh_core::prelude::*;

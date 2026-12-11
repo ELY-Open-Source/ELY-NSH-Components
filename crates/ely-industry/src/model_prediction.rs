@@ -1,4 +1,4 @@
-//! 2292 ModelPrediction: a model's prediction: the measured value, the forecast and its band over the coming hours, and the model's mean error. (compose 0345928a)
+//! 2292 ModelPrediction: a model's prediction: the measured value, the forecast and its band over the coming hours, and the model's mean error. (compose ce9730c6)
 
 use ely_base::{LineChartVariant, NumberDisplayVariant, Size, StackVariant, line_chart, number_display, stack};
 use nsh_core::prelude::*;

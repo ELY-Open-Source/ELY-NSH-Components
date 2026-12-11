@@ -1,4 +1,4 @@
-//! 1603 BatteryList: every battery device, each with its charge, the lowest first. (compose 6562c330)
+//! 1603 BatteryList: every battery device, each with its charge, the lowest first. (compose 20c8315f)
 
 use ely_base::{BatteryGaugeVariant, HeadingVariant, Size, StackVariant, TextVariant, battery_gauge, heading, stack, text};
 use nsh_core::prelude::*;

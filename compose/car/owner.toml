@@ -186,6 +186,7 @@ body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let centre = signal(Option::<SharedString>::None);
 let day = signal(props.date.get_untracked());
+effect(move || day.set(props.date.get()));
 let work = signal(Vec::<SharedString>::new());
 '''
 tree = '''
@@ -420,6 +421,7 @@ events = ["Call(u32) problem # Call was held."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let problem = signal(props.value.get_untracked());
+effect(move || problem.set(props.value.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)

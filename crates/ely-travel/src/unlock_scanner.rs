@@ -1,4 +1,4 @@
-//! 1769 UnlockScanner: unlocking by its code: a viewfinder that scans the QR code, the flash, and a field to type the code instead. (compose 0170bce4)
+//! 1769 UnlockScanner: unlocking by its code: a viewfinder that scans the QR code, the flash, and a field to type the code instead. (compose d00ae30b)
 
 use ely_base::{CameraCaptureVariant, DividerVariant, StackVariant, camera_capture, divider, masked_input, stack};
 use nsh_core::prelude::*;

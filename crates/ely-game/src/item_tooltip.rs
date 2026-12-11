@@ -1,4 +1,4 @@
-//! 2111 ItemTooltip: an item's details on hover: its name, rarity and kind, what the lore says, and its stats as readouts. (compose f262715d)
+//! 2111 ItemTooltip: an item's details on hover: its name, rarity and kind, what the lore says, and its stats as readouts. (compose 06ad6896)
 
 use ely_base::{HoverCardVariant, hover_card};
 use nsh_core::prelude::*;

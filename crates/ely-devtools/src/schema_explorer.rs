@@ -1,4 +1,4 @@
-//! 1219 SchemaExplorer: the types in a schema: the types down the side, and the chosen type's fields as a table of name, type and note. (compose 8ca5179c)
+//! 1219 SchemaExplorer: the types in a schema: the types down the side, and the chosen type's fields as a table of name, type and note. (compose 0c817e23)
 
 use ely_base::{DataTableVariant, ListVariant, Size, StackVariant, data_table, list, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1276 ClipBlock: a clip on the timeline: its name and bars, a sketch of its level, and keys to duplicate, split or delete it. (compose 0928de4f)
+//! 1276 ClipBlock: a clip on the timeline: its name and bars, a sketch of its level, and keys to duplicate, split or delete it. (compose d98b8628)
 
 use ely_base::{CardVariant, Size, SparklineVariant, button_group, card, sparkline};
 use nsh_core::prelude::*;

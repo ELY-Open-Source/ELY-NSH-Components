@@ -1,4 +1,4 @@
-//! 1192 SecretsManager: the secrets a pipeline can read: their names with when each changed, fields to add or replace one with a hidden value, and a confirm to delete the chosen one. (compose 8ca5179c)
+//! 1192 SecretsManager: the secrets a pipeline can read: their names with when each changed, fields to add or replace one with a hidden value, and a confirm to delete the chosen one. (compose 0c817e23)
 
 use ely_base::{ButtonVariant, InlineConfirmVariant, ListVariant, Size, StackVariant, button, inline_confirm, list, password_field, stack, text_field};
 use nsh_core::prelude::*;

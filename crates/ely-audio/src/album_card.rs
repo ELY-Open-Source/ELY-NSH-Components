@@ -1,4 +1,4 @@
-//! 1372 AlbumCard: an album as a card: the cover, the title, the artist, the year and track count, and a key to play it. (compose 0928de4f)
+//! 1372 AlbumCard: an album as a card: the cover, the title, the artist, the year and track count, and a key to play it. (compose d98b8628)
 
 use ely_base::{CardVariant, ImageVariant, card, image};
 use nsh_core::prelude::*;

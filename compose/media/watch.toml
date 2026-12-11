@@ -122,7 +122,9 @@ events = ["Subscribe(bool) subscribed # The subscription changed.", "Bell(u32) b
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let on = signal(props.subscribed.get_untracked());
+effect(move || on.set(props.subscribed.get()));
 let bell = signal(props.bell.get_untracked());
+effect(move || bell.set(props.bell.get()));
 let bells = dynamic(move || if on.get() {
   dropdown_menu().label(copy::SB_BELL).trigger(split(copy::SB_BELLS).get(bell.get() as usize).cloned().unwrap_or_default()).items(split(copy::SB_BELLS)).value(bell.get()).checked(copy::SB_CHECKED).variant(DropdownMenuVariant::Quiet).size(props.size.get())
     .on_change(move |i: &u32| { bell.set(*i); cx.emit(SubscribeButtonEvent::Bell(*i)) }).into_element()
@@ -158,6 +160,7 @@ variants = ["Ruled # Ruled.", "Blocks # Blocks."]
 events = ["Select(u32) video # A video was chosen.", "Autoplay(bool) on # Autoplay changed."]
 body = '''
 let at = signal(props.current.get_untracked());
+effect(move || at.set(props.current.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -189,6 +192,7 @@ variants = ["Index # An index.", "Rows # Rows."]
 events = ["Seek(f64) seconds # The playhead was moved."]
 body = '''
 let head = signal(props.at.get_untracked());
+effect(move || head.set(props.at.get()));
 let stamp = |s: f64| SharedString::from(format!("{}:{:02}", s as u32 / 60, s as u32 % 60));
 '''
 tree = '''
@@ -222,6 +226,7 @@ variants = ["Card # Cards.", "List # A list."]
 events = ["Change(u32) quality # The quality changed."]
 body = '''
 let at = signal(props.value.get_untracked());
+effect(move || at.set(props.value.get()));
 let pick = move |v: Prop<Vec<SharedString>>| move || v.with(|l| l.get(at.get() as usize).cloned().unwrap_or_default());
 '''
 tree = '''
@@ -325,6 +330,7 @@ variants = ["Ink # Ink fills.", "Accent # Accent fills."]
 events = ["Change(u32) choice # The choice changed: 0 none, 1 like, 2 dislike."]
 body = '''
 let pick = signal(props.choice.get_untracked().min(2));
+effect(move || pick.set(props.choice.get().min(2)));
 let total = move |k: u32| match k { 1 => props.likes.get() + u32::from(pick.get() == 1) - u32::from(props.choice.get() == 1), _ => props.dislikes.get() + u32::from(pick.get() == 2) - u32::from(props.choice.get() == 2) };
 let look = move || match props.variant.get() { LikeDislikeVariant::Ink => ToggleButtonVariant::Ink, LikeDislikeVariant::Accent => ToggleButtonVariant::Accent };
 let set = move |k: u32, v: bool| { let c = if v { k } else { 0 }; pick.set(c); cx.emit(LikeDislikeEvent::Change(c)) };
@@ -507,6 +513,7 @@ variants = ["Outline # An outline box.", "Quiet # A quiet box."]
 events = ["Change(u32) season # The season changed."]
 body = '''
 let at = signal(props.value.get_untracked());
+effect(move || at.set(props.value.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Row)
@@ -572,6 +579,7 @@ variants = ["Fill # A fill switch.", "Dot # A dot switch."]
 events = ["Change(bool) on # Autoplay changed.", "Cancel # The countdown was cancelled."]
 body = '''
 let auto = signal(props.autoplay.get_untracked());
+effect(move || auto.set(props.autoplay.get()));
 let next = dynamic(move || if auto.get() {
   stack().variant(StackVariant::Row)
     .child(thumbnail().src(props.src.get()).label(props.title.get()).announce(copy::AP_ANNOUNCE).size(Size::Small))
@@ -639,6 +647,7 @@ variants = ["Card # A card.", "Ink # Ink."]
 events = ["Cast(u32) device # A screen was chosen.", "Stop # Casting stopped."]
 body = '''
 let on = signal(props.connected.get_untracked());
+effect(move || on.set(props.connected.get()));
 let state = dynamic(move || { let c = on.get(); if c == 0 { status_dot().label(copy::CA_IDLE).variant(StatusDotVariant::Offline).size(Size::Small).into_element() } else {
   stack().variant(StackVariant::Row)
     .child(status_dot().label(SharedString::from(copy::CA_ON.replace("{name}", &props.devices.with(|d| d.get(c as usize - 1).cloned().unwrap_or_default())))).variant(StatusDotVariant::Online).size(Size::Small))

@@ -1,4 +1,4 @@
-//! 2088 InteractPrompt: what the player can do with the thing in front of them: the key or button to press, the action, and a ring that fills while it is held. (compose f262715d)
+//! 2088 InteractPrompt: what the player can do with the thing in front of them: the key or button to press, the action, and a ring that fills while it is held. (compose 06ad6896)
 
 use ely_base::{ButtonVariant, HoldButtonVariant, KbdVariant, Size, StackVariant, button, hold_button, kbd, stack};
 use nsh_core::prelude::*;

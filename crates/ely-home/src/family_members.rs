@@ -1,4 +1,4 @@
-//! 1533 FamilyMembers: the people in the home: their faces in a row, each with a role, and a key to invite someone. (compose 6562c330)
+//! 1533 FamilyMembers: the people in the home: their faces in a row, each with a role, and a key to invite someone. (compose 20c8315f)
 
 use ely_base::{ButtonVariant, ListVariant, Size, StackVariant, avatar_group, button, list, stack};
 use nsh_core::prelude::*;

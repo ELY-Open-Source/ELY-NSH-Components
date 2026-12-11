@@ -71,6 +71,7 @@ events = ["Handover(String) notes # The shift was handed over."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let text = signal(props.notes.get_untracked().to_string());
+effect(move || text.set(props.notes.get().to_string()));
 '''
 tree = '''
 panel().title(props.shift).meta(props.date)

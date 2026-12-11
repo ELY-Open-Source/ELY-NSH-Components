@@ -81,20 +81,21 @@ let kind = signal(0u32);
 let count = signal(1.0f64);
 let site = signal(0u32);
 let room = move || props.free.with(|f| f.get(kind.get() as usize).copied().unwrap_or(0.0));
+let amount = move || count.get().clamp(1.0, room().max(1.0));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
   bar_chart().label(copy::RD_STOCK).series(split(copy::RD_SERIES)).values(Prop::bind(move || vec![props.free.get(), props.out.get()])).categories(props.resources).unit(copy::RD_UNIT)
     .variant(Prop::bind(move || match props.variant.get() { ResourceDeploymentVariant::Grouped => BarChartVariant::Grouped, ResourceDeploymentVariant::Stacked => BarChartVariant::Stacked }))
   segmented_control().label(copy::RD_KIND).items(props.resources).value(Prop::bind(move || kind.get())).size(Size::Small).on_change(move |i: &u32| kind.set(*i))
-  number_field().label(copy::RD_COUNT).hint(Prop::bind(move || SharedString::from(copy::RD_FREE.replace("{n}", &format!("{:.0}", room()))))).value(Prop::bind(move || count.get()))
+  number_field().label(copy::RD_COUNT).hint(Prop::bind(move || SharedString::from(copy::RD_FREE.replace("{n}", &format!("{:.0}", room()))))).value(Prop::bind(amount))
     .range(Prop::bind(move || NumberRange::new(1.0, room().max(1.0), 1.0))).variant(NumberFieldVariant::Stepper).on_change(move |v: &f64| count.set(*v))
   segmented_control().label(copy::RD_SITE).items(props.sites).value(Prop::bind(move || site.get())).size(Size::Small).on_change(move |i: &u32| site.set(*i))
   button().label(copy::RD_SEND).variant(ButtonVariant::Primary).disabled(Prop::bind(move || room() < 1.0))
-    .on_press(move || cx.emit(ResourceDeploymentEvent::Send(kind.get(), count.get() as u32, site.get())))
+    .on_press(move || cx.emit(ResourceDeploymentEvent::Send(kind.get(), amount() as u32, site.get())))
 '''
-probe = 'scroll().h(px(1600.0)).child(resource_deployment().resources(vec!["Pumps".into()]).free(vec![6.0]).out(vec![2.0]).sites(vec!["Dock 4".into()]).on_send(move |e: &ResourceDeploymentEvent| { let ResourceDeploymentEvent::Send(r, n, s) = e; said.set(format!("send {r} {n} {s}").into()) }))'
-checks = ["shows text:/^Dock 4$/i", "press text:@^RD_SEND", "shows text:said:send 0 1 0"]
+probe = 'scroll().h(px(1600.0)).child(resource_deployment().resources(vec!["Pumps".into(), "Boats".into()]).free(vec![10.0, 1.0]).out(vec![2.0, 0.0]).sites(vec!["Dock 4".into()]).on_send(move |e: &ResourceDeploymentEvent| { let ResourceDeploymentEvent::Send(r, n, s) = e; said.set(format!("send {r} {n} {s}").into()) }))'
+checks = ["shows text:/^Dock 4$/i", "key tab", "key tab", "key tab", "key pageup", "press text:@^RD_SEND", "shows text:said:send 0 10 0", "press text:/^Boats$/i", "press text:@^RD_SEND", "shows text:said:send 1 1 0"]
 demo = '''
 <ResourceDeployment resources={sample.resources} free={[6, 12, 3, 40]} out={[2, 4, 1, 25]} sites={sample.deploy_sites} />
 <ResourceDeployment resources={sample.resources} free={[6, 12, 3, 40]} out={[2, 4, 1, 25]} sites={sample.deploy_sites} variant="stacked" />

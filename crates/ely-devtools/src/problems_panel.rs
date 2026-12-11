@@ -1,4 +1,4 @@
-//! 1257 ProblemsPanel: the problems in a workspace: counts of errors, warnings and notes, a switch to show one level, and the problems under sticky file bands with their line. (compose 8ca5179c)
+//! 1257 ProblemsPanel: the problems in a workspace: counts of errors, warnings and notes, a switch to show one level, and the problems under sticky file bands with their line. (compose 0c817e23)
 
 use ely_base::{KpiStripVariant, Size, StackVariant, StickyHeaderVariant, kpi_strip, segmented_control, stack, sticky_header};
 use nsh_core::prelude::*;

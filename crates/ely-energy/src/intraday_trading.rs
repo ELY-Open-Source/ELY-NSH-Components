@@ -1,4 +1,4 @@
-//! 2358 IntradayTrading: intraday trading: the order book for a contract, and an order to place with side, volume and price. (compose 484aa737)
+//! 2358 IntradayTrading: intraday trading: the order book for a contract, and an order to place with side, volume and price. (compose 41934861)
 
 use ely_base::{ButtonVariant, DataTableVariant, HeadingVariant, NumberFieldVariant, NumberRange, SegmentedControlVariant, Size, StackVariant, button, data_table, heading, number_field, segmented_control, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2557 TerminalTrace: the commands an agent ran: the console with each command and its output, live while the session runs, and the last exit code and time. (compose c0acdf35)
+//! 2557 TerminalTrace: the commands an agent ran: the console with each command and its output, live while the session runs, and the last exit code and time. (compose 8db43213)
 
 use ely_base::{KpiStripVariant, StackVariant, TerminalViewVariant, kpi_strip, stack, terminal_view};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1639 LaneGuidance: the lanes at the next junction, the ones to take in ink and the rest in outline, with a line that says which. (compose ba80d896)
+//! 1639 LaneGuidance: the lanes at the next junction, the ones to take in ink and the rest in outline, with a line that says which. (compose 8def29a6)
 
 use ely_base::{BadgeVariant, SilkscreenLabelVariant, Size, StackVariant, TextVariant, badge, silkscreen_label, stack, text};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1710 VehicleOverview: the car at a glance in the app: its picture, the charge, range and odometer in a strip, and whether it is locked, cooled or guarded. (compose ba80d896)
+//! 1710 VehicleOverview: the car at a glance in the app: its picture, the charge, range and odometer in a strip, and whether it is locked, cooled or guarded. (compose 8def29a6)
 
 use ely_base::{ImageVariant, KpiStripVariant, StackVariant, StatusBarVariant, image, kpi_strip, stack, status_bar};
 use nsh_core::prelude::*;

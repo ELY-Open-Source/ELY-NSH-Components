@@ -1,4 +1,4 @@
-//! 1549 SmokeCoAlert: the smoke and carbon monoxide alarm: the CO reading on a gauge, and a danger alert to silence while smoke is found. (compose 6562c330)
+//! 1549 SmokeCoAlert: the smoke and carbon monoxide alarm: the CO reading on a gauge, and a danger alert to silence while smoke is found. (compose 20c8315f)
 
 use ely_base::{AlertVariant, AnalogGaugeVariant, Size, StackVariant, alert, analog_gauge, stack};
 use nsh_core::prelude::*;

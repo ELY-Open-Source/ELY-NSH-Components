@@ -1,4 +1,4 @@
-//! 1727 ConnectivityStatus: the car's connection: signal bars, whether it is online, the network and data used, and a switch for the hotspot. (compose ba80d896)
+//! 1727 ConnectivityStatus: the car's connection: signal bars, whether it is online, the network and data used, and a switch for the hotspot. (compose 8def29a6)
 
 use ely_base::{KpiStripVariant, SignalBarsVariant, StackVariant, StatusDotVariant, kpi_strip, signal_bars, stack, status_dot, switch};
 use nsh_core::prelude::*;

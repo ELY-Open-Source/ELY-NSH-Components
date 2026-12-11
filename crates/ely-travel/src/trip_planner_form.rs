@@ -1,4 +1,4 @@
-//! 1766 TripPlannerForm: planning a trip: from and to with a key to swap them, leave now, depart at or arrive by, the time, the modes to use, and a key to plan. (compose 0170bce4)
+//! 1766 TripPlannerForm: planning a trip: from and to with a key to swap them, leave now, depart at or arrive by, the time, the modes to use, and a key to plan. (compose d00ae30b)
 
 use ely_base::{ChipSelectVariant, FormVariant, IconButtonVariant, IconGlyph, SegmentedControlVariant, StackVariant, TimePickerVariant, chip_select, form, icon_button, segmented_control, stack, text_field, time_picker};
 use nsh_core::prelude::*;
@@ -48,7 +48,9 @@ pub enum TripPlannerFormEvent {
 pub fn TripPlannerForm(props: TripPlannerFormProps, cx: Scope<TripPlannerFormEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let start = signal(props.from.get_untracked().to_string());
+    effect(move || start.set(props.from.get().to_string()));
     let end = signal(props.to.get_untracked().to_string());
+    effect(move || end.set(props.to.get().to_string()));
     form().title(copy::TF_TITLE).submit(copy::TF_PLAN).reset(copy::TF_RESET)
         .variant(Prop::bind(move || match props.variant.get() { TripPlannerFormVariant::Sheet => FormVariant::Sheet, TripPlannerFormVariant::Bare => FormVariant::Bare }))
         .on_submit(move || cx.emit(TripPlannerFormEvent::Plan(format!("{} > {}", start.get_untracked(), end.get_untracked()))))

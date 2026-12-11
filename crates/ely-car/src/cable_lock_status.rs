@@ -1,4 +1,4 @@
-//! 1698 CableLockStatus: the charge cable lock: whether it is locked, a switch to keep it locked after charging, and a key held to release it. (compose ba80d896)
+//! 1698 CableLockStatus: the charge cable lock: whether it is locked, a switch to keep it locked after charging, and a key held to release it. (compose 8def29a6)
 
 use ely_base::{HoldButtonVariant, PanelVariant, SegmentedControlVariant, Size, StatusDotVariant, hold_button, panel, segmented_control, status_dot};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2621 WorkflowAnalytics: how a workflow is doing: runs, success rate, p95 time and cost, runs each day, and failures by node. (compose c0acdf35)
+//! 2621 WorkflowAnalytics: how a workflow is doing: runs, success rate, p95 time and cost, runs each day, and failures by node. (compose 8db43213)
 
 use ely_base::{BarChartVariant, KpiStripVariant, LineChartVariant, StackVariant, bar_chart, kpi_strip, line_chart, stack};
 use nsh_core::prelude::*;

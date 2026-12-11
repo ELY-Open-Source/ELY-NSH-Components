@@ -1,4 +1,4 @@
-//! 2240 KanbanCards: kanban cards for pull: each part's card with its bin quantity, how many bins stand empty, and a card to pull. (compose 0345928a)
+//! 2240 KanbanCards: kanban cards for pull: each part's card with its bin quantity, how many bins stand empty, and a card to pull. (compose ce9730c6)
 
 use ely_base::{CardGridVariant, HeadingVariant, IndicatorVariant, Size, StackVariant, card_grid, heading, indicator, stack};
 use nsh_core::prelude::*;

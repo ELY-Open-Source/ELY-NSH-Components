@@ -1,4 +1,4 @@
-//! 1900 GroupHeader: the top of a group: its cover, name, public or private stamp, who is here now with the member count, and join and invite keys. (compose 0cbfab27)
+//! 1900 GroupHeader: the top of a group: its cover, name, public or private stamp, who is here now with the member count, and join and invite keys. (compose 9f6218dd)
 
 use ely_base::{BadgeVariant, ButtonVariant, CaptionVariant, HeadingVariant, ImageVariant, PresenceAvatarsVariant, Size, StackVariant, ToggleButtonVariant, badge, button, caption, heading, image, presence_avatars, stack, toggle_button};
 use nsh_core::prelude::*;

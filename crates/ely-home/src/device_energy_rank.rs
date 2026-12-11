@@ -1,4 +1,4 @@
-//! 1560 DeviceEnergyRank: the devices that used the most energy this month, each a bar scaled to the top one with its kWh. (compose 6562c330)
+//! 1560 DeviceEnergyRank: the devices that used the most energy this month, each a bar scaled to the top one with its kWh. (compose 20c8315f)
 
 use ely_base::{HeadingVariant, ProgressBarVariant, Size, StackVariant, heading, progress_bar, stack};
 use nsh_core::prelude::*;

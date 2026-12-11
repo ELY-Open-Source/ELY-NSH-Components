@@ -1,4 +1,4 @@
-//! 1245 LoadBalancerConfig: a load balancer's setup: the balancing method as cards, the backend targets as slots to add, move and remove, the health check path and interval, and a save key. (compose 8ca5179c)
+//! 1245 LoadBalancerConfig: a load balancer's setup: the balancing method as cards, the backend targets as slots to add, move and remove, the health check path and interval, and a save key. (compose 0c817e23)
 
 use ely_base::{DynamicFieldListVariant, FormVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, Size, dynamic_field_list, form, number_field, radio_group, text_field};
 use nsh_core::prelude::*;
@@ -50,9 +50,13 @@ pub enum LoadBalancerConfigEvent {
 #[component]
 pub fn LoadBalancerConfig(props: LoadBalancerConfigProps, cx: Scope<LoadBalancerConfigEvent>) -> impl IntoElement {
     let method = signal(props.method.get_untracked());
+    effect(move || method.set(props.method.get()));
     let targets = signal(props.targets.get_untracked().iter().map(|x| x.to_string()).collect::<Vec<_>>());
+    effect(move || targets.set(props.targets.get().iter().map(|x| x.to_string()).collect::<Vec<_>>()));
     let path = signal(props.path.get_untracked().to_string());
+    effect(move || path.set(props.path.get().to_string()));
     let every = signal(props.interval.get_untracked());
+    effect(move || every.set(props.interval.get()));
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     form().title(copy::LB_TITLE).submit(copy::LB_SAVE).reset("").message("").invalid(false).loading(props.loading)
         .variant(Prop::bind(move || match props.variant.get() { LoadBalancerConfigVariant::Sheet => FormVariant::Sheet, LoadBalancerConfigVariant::Bare => FormVariant::Bare }))

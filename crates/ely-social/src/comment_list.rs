@@ -1,4 +1,4 @@
-//! 1868 CommentList: the comments on a post: the count and a top or newest switch over a recycled list that loads more as its end nears. (compose 0cbfab27)
+//! 1868 CommentList: the comments on a post: the count and a top or newest switch over a recycled list that loads more as its end nears. (compose 9f6218dd)
 
 use ely_base::{HeadingVariant, InfiniteScrollVariant, SegmentedControlVariant, Size, StackVariant, heading, infinite_scroll, segmented_control, stack};
 use nsh_core::prelude::*;

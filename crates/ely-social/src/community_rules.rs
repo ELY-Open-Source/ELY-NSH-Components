@@ -1,4 +1,4 @@
-//! 1911 CommunityRules: a community's rules to read before joining, in a scroll box with a read gauge; agree wakes once they are read to the end. (compose 0cbfab27)
+//! 1911 CommunityRules: a community's rules to read before joining, in a scroll box with a read gauge; agree wakes once they are read to the end. (compose 9f6218dd)
 
 use ely_base::{CaptionVariant, ConsentFormVariant, StackVariant, caption, consent_form, stack};
 use nsh_core::prelude::*;

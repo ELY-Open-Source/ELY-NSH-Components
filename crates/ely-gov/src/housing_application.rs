@@ -1,4 +1,4 @@
-//! 2518 HousingApplication: applying for public housing: the household and income, the kind of housing wanted, then a declaration, each in a section that opens in turn. (compose fe566c3f)
+//! 2518 HousingApplication: applying for public housing: the household and income, the kind of housing wanted, then a declaration, each in a section that opens in turn. (compose c2140cde)
 
 use ely_base::{FormSectionVariant, FormVariant, NumberFieldVariant, NumberRange, checkbox, form, form_section, number_field, radio_group};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1529 FavoritesRow: the favorite devices as chips that switch them, under a heading with a key to edit the row. (compose 6562c330)
+//! 1529 FavoritesRow: the favorite devices as chips that switch them, under a heading with a key to edit the row. (compose 20c8315f)
 
 use ely_base::{ButtonVariant, ChipSelectVariant, HeadingVariant, Size, StackVariant, button, chip_select, heading, stack};
 use nsh_core::prelude::*;

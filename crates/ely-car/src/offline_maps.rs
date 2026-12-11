@@ -1,4 +1,4 @@
-//! 1652 OfflineMaps: map regions kept on the car, each with its size, how much has downloaded, and a key to download or update. (compose ba80d896)
+//! 1652 OfflineMaps: map regions kept on the car, each with its size, how much has downloaded, and a key to download or update. (compose 8def29a6)
 
 use ely_base::{ButtonVariant, PanelVariant, ProgressBarVariant, Size, StackVariant, button, panel, progress_bar, stack};
 use nsh_core::prelude::*;

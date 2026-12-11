@@ -1,4 +1,4 @@
-//! 2001 SleepTimerAudio: stopping playback later: a choice of minutes or the end of the episode, then a ring of the time left and a cancel key. (compose d8e4d21b)
+//! 2001 SleepTimerAudio: stopping playback later: a choice of minutes or the end of the episode, then a ring of the time left and a cancel key. (compose f58a6b00)
 
 use ely_base::{ButtonVariant, ProgressRingVariant, RadioGroupVariant, Size, StackVariant, button, progress_ring, radio_group, stack};
 use nsh_core::prelude::*;
@@ -45,6 +45,7 @@ pub enum SleepTimerAudioEvent {
 pub fn SleepTimerAudio(props: SleepTimerAudioProps, cx: Scope<SleepTimerAudioEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let pick = signal(props.choice.get_untracked());
+    effect(move || pick.set(props.choice.get()));
     let ring = dynamic(move || if pick.get() == 0 { stack().variant(StackVariant::Row).into_element() } else {
       stack().variant(StackVariant::Row)
         .child(progress_ring().label(SharedString::from(copy::ST_LEFT.replace("{n}", &props.minutes.get().to_string()))).format(copy::ST_FORMAT).value(props.left.get().clamp(0.0, 1.0) * 100.0)

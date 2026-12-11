@@ -1,4 +1,4 @@
-//! 1948 ScreenTimeLimit: time spent in the app: the last week's minutes as bars, today's share of the limit on a ring, the daily limit, and a reminder switch. (compose 0cbfab27)
+//! 1948 ScreenTimeLimit: time spent in the app: the last week's minutes as bars, today's share of the limit on a ring, the daily limit, and a reminder switch. (compose 9f6218dd)
 
 use ely_base::{BarChartVariant, NumberFieldVariant, NumberRange, ProgressRingVariant, StackVariant, SwitchVariant, bar_chart, number_field, progress_ring, stack, switch};
 use nsh_core::prelude::*;
@@ -48,6 +48,7 @@ pub enum ScreenTimeLimitEvent {
 pub fn ScreenTimeLimit(props: ScreenTimeLimitProps, cx: Scope<ScreenTimeLimitEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let limit = signal(props.limit.get_untracked());
+    effect(move || limit.set(props.limit.get()));
     stack().variant(StackVariant::Column)
         .child(
             bar_chart().label(copy::TL_WEEK).series(split(copy::TL_SERIES)).categories(split(copy::TL_DAYS)).unit(copy::TL_UNIT).variant(BarChartVariant::Grouped)

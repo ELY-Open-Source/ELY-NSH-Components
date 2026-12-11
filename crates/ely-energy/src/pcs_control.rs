@@ -1,4 +1,4 @@
-//! 2342 PcsControl: the power conversion system: a power key, its grid mode, the active and reactive power to hold, and a key to apply them. (compose 484aa737)
+//! 2342 PcsControl: the power conversion system: a power key, its grid mode, the active and reactive power to hold, and a key to apply them. (compose 41934861)
 
 use ely_base::{ButtonVariant, ModeSelectorVariant, NumberFieldVariant, NumberRange, SliderVariant, StackVariant, button, mode_selector, number_field, power_toggle, slider, stack};
 use nsh_core::prelude::*;
@@ -54,7 +54,9 @@ pub enum PcsControlEvent {
 pub fn PcsControl(props: PcsControlProps, cx: Scope<PcsControlEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let p = signal(props.active.get_untracked());
+    effect(move || p.set(props.active.get()));
     let q = signal(props.reactive.get_untracked());
+    effect(move || q.set(props.reactive.get()));
     stack().variant(StackVariant::Column)
         .child(
             stack().variant(StackVariant::Row)

@@ -1,4 +1,4 @@
-//! 1325 ArpPattern: an arpeggiator: mode, rate, octaves, gate and latch on its panel, and a keyboard to hold the notes it plays. (compose 0928de4f)
+//! 1325 ArpPattern: an arpeggiator: mode, rate, octaves, gate and latch on its panel, and a keyboard to hold the notes it plays. (compose d98b8628)
 
 use ely_base::{ArpeggiatorPanelVariant, Size, StackVariant, TextVariant, arpeggiator_panel, keyboard, stack, text};
 use nsh_core::prelude::*;

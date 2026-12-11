@@ -1,4 +1,4 @@
-//! 1422 NoiseReduction: the denoiser: one ring for luma and its cap for chroma, the frames to look across, motion estimation, and the picture before and after. (compose 32bef21a)
+//! 1422 NoiseReduction: the denoiser: one ring for luma and its cap for chroma, the frames to look across, motion estimation, and the picture before and after. (compose 72cadf7e)
 
 use ely_base::{DualKnobEvent, DualKnobVariant, ImageCompareVariant, Size, StackVariant, ToggleChipVariant, dual_knob, image_compare, segmented_control, stack, toggle_chip};
 use nsh_core::prelude::*;

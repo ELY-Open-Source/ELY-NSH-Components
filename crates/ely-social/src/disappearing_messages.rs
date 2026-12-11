@@ -1,4 +1,4 @@
-//! 1940 DisappearingMessages: messages that delete themselves: a switch, a drum to pick how long they last, and a note of what the timer covers. (compose 0cbfab27)
+//! 1940 DisappearingMessages: messages that delete themselves: a switch, a drum to pick how long they last, and a note of what the timer covers. (compose 9f6218dd)
 
 use ely_base::{CalloutVariant, PanelVariant, PickerWheelEvent, PickerWheelVariant, StackVariant, callout, panel, picker_wheel, power_toggle, stack};
 use nsh_core::prelude::*;
@@ -45,6 +45,7 @@ pub enum DisappearingMessagesEvent {
 pub fn DisappearingMessages(props: DisappearingMessagesProps, cx: Scope<DisappearingMessagesEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let on = signal(props.checked.get_untracked());
+    effect(move || on.set(props.checked.get()));
     panel().title(copy::DM_TITLE).meta(copy::DM_META).variant(PanelVariant::Inset)
         .child(
             stack().variant(StackVariant::Column)

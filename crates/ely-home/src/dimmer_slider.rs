@@ -1,4 +1,4 @@
-//! 1502 DimmerSlider: a wall dimmer: a tall slider for the level, and a row of lamps that fill with it. (compose 6562c330)
+//! 1502 DimmerSlider: a wall dimmer: a tall slider for the level, and a row of lamps that fill with it. (compose 20c8315f)
 
 use ely_base::{LedBarVariant, NumberRange, SliderVariant, StackVariant, led_bar, slider, stack};
 use nsh_core::prelude::*;
@@ -41,6 +41,7 @@ pub enum DimmerSliderEvent {
 #[component]
 pub fn DimmerSlider(props: DimmerSliderProps, cx: Scope<DimmerSliderEvent>) -> impl IntoElement {
     let level = signal(props.level.get_untracked());
+    effect(move || level.set(props.level.get()));
     stack().variant(StackVariant::Row)
         .child(
             slider().label(props.name).format(copy::DS_PERCENT).value(Prop::bind(move || vec![level.get()])).range(NumberRange::new(0.0, 100.0, 1.0)).variant(SliderVariant::Vertical)

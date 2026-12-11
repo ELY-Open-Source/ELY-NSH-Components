@@ -1,4 +1,4 @@
-//! 2371 CounterpartyList: trading counterparties: a field to find one, and each with its rating, credit limit and exposure, to open. (compose 484aa737)
+//! 2371 CounterpartyList: trading counterparties: a field to find one, and each with its rating, credit limit and exposure, to open. (compose 41934861)
 
 use ely_base::{DataTableVariant, SearchFieldVariant, StackVariant, data_table, search_field, stack};
 use nsh_core::prelude::*;

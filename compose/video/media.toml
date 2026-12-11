@@ -279,6 +279,7 @@ variants = ["Grid # A grid.", "Strip # A strip."]
 events = ["Label(u32) swatch # Another label was chosen.", "Filter(bool) on # Showing only this label was switched."]
 body = '''
 let chosen = signal(props.chosen.get_untracked());
+effect(move || chosen.set(props.chosen.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -310,6 +311,7 @@ events = ["Change(u32) clip # Another clip came up."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let at = signal(props.current.get_untracked());
+effect(move || at.set(props.current.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)

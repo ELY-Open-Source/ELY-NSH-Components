@@ -1,4 +1,4 @@
-//! 1440 ArchiveBrowser: projects put away: the month to look in, the projects archived then with date and size, and a key to restore one. (compose 32bef21a)
+//! 1440 ArchiveBrowser: projects put away: the month to look in, the projects archived then with date and size, and a key to restore one. (compose 72cadf7e)
 
 use ely_base::{ButtonVariant, DataTableVariant, MonthPickerVariant, Size, StackVariant, button, data_table, month_picker, stack};
 use nsh_core::prelude::*;

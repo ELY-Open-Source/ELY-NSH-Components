@@ -1,4 +1,4 @@
-//! 2207 DowntimePareto: where the downtime went: minutes lost per reason as bars, largest first, with the total, the count of stops and the top reason. (compose 0345928a)
+//! 2207 DowntimePareto: where the downtime went: minutes lost per reason as bars, largest first, with the total, the count of stops and the top reason. (compose ce9730c6)
 
 use ely_base::{BarChartVariant, StackVariant, bar_chart, kpi_strip, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2541 SuggestedPrompts: prompts to start from: a heading, a card for each prompt with its topic, and a key for other ideas. (compose c0acdf35)
+//! 2541 SuggestedPrompts: prompts to start from: a heading, a card for each prompt with its topic, and a key for other ideas. (compose 8db43213)
 
 use ely_base::{ButtonVariant, CardGridVariant, HeadingVariant, Size, StackVariant, button, card_grid, heading, stack};
 use nsh_core::prelude::*;

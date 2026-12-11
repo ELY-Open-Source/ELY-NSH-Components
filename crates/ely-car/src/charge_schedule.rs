@@ -1,4 +1,4 @@
-//! 1693 ChargeSchedule: scheduled charging: a switch, the time to start and the time to be ready, and the days it runs. (compose ba80d896)
+//! 1693 ChargeSchedule: scheduled charging: a switch, the time to start and the time to be ready, and the days it runs. (compose 8def29a6)
 
 use ely_base::{Size, StackVariant, TimePickerVariant, chip_select, stack, switch, time_picker};
 use nsh_core::prelude::*;

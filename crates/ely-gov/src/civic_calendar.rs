@@ -1,4 +1,4 @@
-//! 2526 CivicCalendar: the civic calendar: a month to pick a day on, and that day's civic events with their time and place. (compose fe566c3f)
+//! 2526 CivicCalendar: the civic calendar: a month to pick a day on, and that day's civic events with their time and place. (compose c2140cde)
 
 use ely_base::{CalendarVariant, StackVariant, calendar, list, stack};
 use nsh_core::prelude::*;
@@ -42,6 +42,7 @@ pub enum CivicCalendarEvent {
 pub fn CivicCalendar(props: CivicCalendarProps, cx: Scope<CivicCalendarEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let day = signal(props.day.get_untracked());
+    effect(move || day.set(props.day.get()));
     let cell = |r: &Vec<SharedString>, k: usize| r.get(k).cloned().unwrap_or_default();
     let shown = move || props.events.with(|e| e.iter().enumerate().filter(|(_, r)| cell(r, 0) == day.get()).map(|(i, _)| i).collect::<Vec<_>>());
     stack().variant(StackVariant::Row)

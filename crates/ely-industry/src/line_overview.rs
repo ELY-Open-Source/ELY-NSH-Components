@@ -1,4 +1,4 @@
-//! 2196 LineOverview: a production line at a glance: its name and shift, the line's output, OEE and rate, and each station with its state to open. (compose 0345928a)
+//! 2196 LineOverview: a production line at a glance: its name and shift, the line's output, OEE and rate, and each station with its state to open. (compose ce9730c6)
 
 use ely_base::{HeadingVariant, KpiStripVariant, ListVariant, StackVariant, heading, kpi_strip, list, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1672 ClimateControl: the cabin climate: the driver's and passenger's temperature to step, the fan speed on a click knob, and where the air goes. (compose ba80d896)
+//! 1672 ClimateControl: the cabin climate: the driver's and passenger's temperature to step, the fan speed on a click knob, and where the air goes. (compose 8def29a6)
 
 use ely_base::{NumberFieldVariant, NumberRange, Size, StackVariant, SteppedKnobVariant, number_field, segmented_control, stack, stepped_knob};
 use nsh_core::prelude::*;

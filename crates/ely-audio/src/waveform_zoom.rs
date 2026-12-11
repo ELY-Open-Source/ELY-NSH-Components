@@ -1,4 +1,4 @@
-//! 1337 WaveformZoom: a waveform to zoom into: the zoom steps, the wave at that zoom with its playhead, and the zoom and position as words. (compose 0928de4f)
+//! 1337 WaveformZoom: a waveform to zoom into: the zoom steps, the wave at that zoom with its playhead, and the zoom and position as words. (compose d98b8628)
 
 use ely_base::{Size, StackVariant, TextVariant, WaveformVariant, segmented_control, stack, text, waveform};
 use nsh_core::prelude::*;
@@ -49,6 +49,7 @@ pub fn WaveformZoom(props: WaveformZoomProps, cx: Scope<WaveformZoomEvent>) -> i
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let zoom = signal(1u32);
     let head = signal(props.at.get_untracked());
+    effect(move || head.set(props.at.get()));
     let words = move || SharedString::from(copy::WZ_STATUS.replace("{zoom}", &zoom.get().to_string()).replace("{time}", &format!("{:.2}", head.get())));
     stack().variant(StackVariant::Column)
         .child(

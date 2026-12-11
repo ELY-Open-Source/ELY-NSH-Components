@@ -1,4 +1,4 @@
-//! 2602 BenchmarkLeaderboard: a benchmark leaderboard: the benchmark to rank by, the top models' scores as bars, and every model ranked with its score. (compose c0acdf35)
+//! 2602 BenchmarkLeaderboard: a benchmark leaderboard: the benchmark to rank by, the top models' scores as bars, and every model ranked with its score. (compose 8db43213)
 
 use ely_base::{BarChartVariant, DataTableVariant, SegmentedNavVariant, Size, StackVariant, bar_chart, data_table, segmented_nav, stack};
 use nsh_core::prelude::*;

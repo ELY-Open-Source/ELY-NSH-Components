@@ -1,4 +1,4 @@
-//! 2354 IsolationStatus: insulation resistance: the reading on a dial, a lamp once it falls below the limit, and the past tests with their results. (compose 484aa737)
+//! 2354 IsolationStatus: insulation resistance: the reading on a dial, a lamp once it falls below the limit, and the past tests with their results. (compose 41934861)
 
 use ely_base::{AnalogGaugeVariant, LedIndicatorVariant, StackVariant, TimelineVariant, analog_gauge, led_indicator, stack, timeline};
 use nsh_core::prelude::*;

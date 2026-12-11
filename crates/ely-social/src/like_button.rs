@@ -1,4 +1,4 @@
-//! 1870 LikeButton: a like key: a chip that lights when pressed, beside a count in digit cells that rolls one on or off. (compose 0cbfab27)
+//! 1870 LikeButton: a like key: a chip that lights when pressed, beside a count in digit cells that rolls one on or off. (compose 9f6218dd)
 
 use ely_base::{CounterVariant, Size, StackVariant, ToggleChipVariant, counter, stack, toggle_chip};
 use nsh_core::prelude::*;
@@ -44,6 +44,7 @@ pub enum LikeButtonEvent {
 #[component]
 pub fn LikeButton(props: LikeButtonProps, cx: Scope<LikeButtonEvent>) -> impl IntoElement {
     let on = signal(props.pressed.get_untracked());
+    effect(move || on.set(props.pressed.get()));
     stack().variant(StackVariant::Row)
         .child(
             toggle_chip().pressed(on).size(props.size)

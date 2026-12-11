@@ -1,4 +1,4 @@
-//! 1857 ChatInputBar: the line at the foot of a chat: a reply being answered, the typing line above, the message field with attach, emoji and send keys, and a hold-to-record key. (compose 0cbfab27)
+//! 1857 ChatInputBar: the line at the foot of a chat: a reply being answered, the typing line above, the message field with attach, emoji and send keys, and a hold-to-record key. (compose 9f6218dd)
 
 use ely_base::{ComposerVariant, HoldButtonVariant, Size, StackVariant, TypingIndicatorVariant, composer, hold_button, stack, typing_indicator};
 use nsh_core::prelude::*;

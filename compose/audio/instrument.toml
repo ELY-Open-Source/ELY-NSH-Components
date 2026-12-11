@@ -117,6 +117,7 @@ events = ["Change(u32, f32) stage, value # A stage changed: 0 attack, 1 decay, 2
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let adsr = signal(props.values.get_untracked());
+effect(move || adsr.set(props.values.get()));
 let figures = move || adsr.with(|v| (0..4).map(|i| { let x = v.get(i).copied().unwrap_or(0.0); SharedString::from(if i == 2 { format!("{:.0}%", x * 100.0) } else { format!("{:.0} ms", x * 1000.0) }) }).collect::<Vec<_>>());
 '''
 tree = '''
@@ -220,6 +221,7 @@ variants = ["Line # A line.", "Bars # Bars."]
 events = ["Table(u32) table # Another table was loaded.", "Position(u32) frame # The scan moved."]
 body = '''
 let at = signal(props.position.get_untracked());
+effect(move || at.set(props.position.get()));
 let count = move || props.frames.with(|f| f.len().max(1));
 '''
 tree = '''
@@ -291,6 +293,7 @@ events = ["Change(u32, f32) index, value # A macro moved.", "Revert # The saved 
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let now = signal(props.values.get_untracked());
+effect(move || now.set(props.values.get()));
 let focus = signal(0u32);
 let grid = dynamic(move || stack().variant(StackVariant::Grid).columns(4).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let i = i as u32;
     knob().label(n).value(now.with_untracked(|v| v.get(i as usize).copied().unwrap_or(0.0))).min(0.0).max(1.0).step(0.01).size(Size::Small)
@@ -457,6 +460,7 @@ events = ["Change(Vec<f64>) points # The curve changed."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let curve = signal(props.points.get_untracked());
+effect(move || curve.set(props.points.get()));
 let probe = signal(64.0f64);
 let sent = move || { let x = probe.get() / 127.0; let p = curve.get(); let y = p.chunks(2).zip(p.chunks(2).skip(1)).find(|(a, b)| x >= a[0] && x <= b[0]).map(|(a, b)| if b[0] > a[0] { a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]) } else { a[1] }).unwrap_or(x); SharedString::from(format!("{:.0}", (y * 127.0).round())) };
 '''
@@ -561,6 +565,7 @@ variants = ["Outline # An outlined list.", "Quiet # A quiet list."]
 events = ["Root(u32) root # Another root was chosen.", "Scale(u32) scale # Another scale was chosen."]
 body = '''
 let base = signal(props.root.get_untracked());
+effect(move || base.set(props.root.get()));
 let pick = signal(0usize);
 let items = move || props.scales.with(|s| s.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
 let notes = move || { let k = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]; let r = base.get() as usize; SharedString::from(props.steps.with(|s| s.get(pick.get()).map(|x| x.split(' ').filter_map(|t| t.parse::<usize>().ok()).map(|t| k[(r + t) % 12]).collect::<Vec<_>>().join(" ")).unwrap_or_default())) };
@@ -628,6 +633,7 @@ variants = ["Led # An LED figure.", "Lcd # An LCD figure."]
 events = ["Limit(u32) limit # Another voice limit was chosen."]
 body = '''
 let cap = signal(props.limit.get_untracked());
+effect(move || cap.set(props.limit.get()));
 let max = move || props.limits.with(|l| l.get(cap.get() as usize).and_then(|x| x.parse::<u32>().ok()).unwrap_or(1).max(1));
 '''
 tree = '''

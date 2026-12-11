@@ -1,4 +1,4 @@
-//! 1526 SceneButton: one scene on a key with a play glyph, and a note on what it sets. (compose 6562c330)
+//! 1526 SceneButton: one scene on a key with a play glyph, and a note on what it sets. (compose 20c8315f)
 
 use ely_base::{CaptionVariant, IconGlyph, KeyCapVariant, StackVariant, caption, key_cap, stack};
 use nsh_core::prelude::*;

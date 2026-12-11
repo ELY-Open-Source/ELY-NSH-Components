@@ -1,4 +1,4 @@
-//! 1952 LocationSharingSettings: when the app may know where you are, whether it is exact, and the people you share a live location with until a set time, each with a stop key. (compose 0cbfab27)
+//! 1952 LocationSharingSettings: when the app may know where you are, whether it is exact, and the people you share a live location with until a set time, each with a stop key. (compose 9f6218dd)
 
 use ely_base::{AvatarVariant, ButtonVariant, CaptionVariant, HeadingVariant, RadioGroupVariant, Size, StackVariant, SwitchVariant, avatar, button, caption, heading, label, radio_group, stack, switch};
 use nsh_core::prelude::*;

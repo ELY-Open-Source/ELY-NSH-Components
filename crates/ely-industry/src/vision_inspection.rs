@@ -1,4 +1,4 @@
-//! 2251 VisionInspection: a vision check: the golden image against the captured one to wipe between, the match score against the threshold, and a pass or fail lamp. (compose 0345928a)
+//! 2251 VisionInspection: a vision check: the golden image against the captured one to wipe between, the match score against the threshold, and a pass or fail lamp. (compose ce9730c6)
 
 use ely_base::{CaptionVariant, ImageCompareVariant, LedIndicatorVariant, StackVariant, caption, image_compare, led_indicator, mono_readout, stack};
 use nsh_core::prelude::*;

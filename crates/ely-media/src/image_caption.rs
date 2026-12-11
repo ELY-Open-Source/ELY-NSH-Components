@@ -1,4 +1,4 @@
-//! 1961 ImageCaption: a story's picture with its figure number, what it shows and who took it; a press opens it large. (compose d8e4d21b)
+//! 1961 ImageCaption: a story's picture with its figure number, what it shows and who took it; a press opens it large. (compose f58a6b00)
 
 use ely_base::{CaptionVariant, IconButtonVariant, IconGlyph, ImageVariant, Size, StackVariant, caption, icon_button, image, lightbox, stack};
 use nsh_core::prelude::*;

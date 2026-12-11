@@ -1,4 +1,4 @@
-//! 1656 PhoneProjection: the way into phone mirroring: whether a phone is linked, the phones the car knows, and a key to connect. (compose ba80d896)
+//! 1656 PhoneProjection: the way into phone mirroring: whether a phone is linked, the phones the car knows, and a key to connect. (compose 8def29a6)
 
 use ely_base::{LoadingButtonVariant, PanelVariant, RadioGroupVariant, Size, StatusDotVariant, loading_button, panel, radio_group, status_dot};
 use nsh_core::prelude::*;
@@ -47,6 +47,7 @@ pub enum PhoneProjectionEvent {
 #[component]
 pub fn PhoneProjection(props: PhoneProjectionProps, cx: Scope<PhoneProjectionEvent>) -> impl IntoElement {
     let chosen = signal(props.value.get_untracked());
+    effect(move || chosen.set(props.value.get()));
     panel().title(copy::PP_TITLE).variant(PanelVariant::Ruled)
         .child(
             status_dot().label(Prop::bind(move || SharedString::from(if props.connected.get() { copy::PP_LINKED } else { copy::PP_NONE }))).variant(Prop::bind(move || if props.connected.get() { StatusDotVariant::Online } else { StatusDotVariant::Offline }))

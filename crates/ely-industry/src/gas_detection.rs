@@ -1,4 +1,4 @@
-//! 2269 GasDetection: gas detectors in an area: each gas's level as a meter with alarm zones, the readings with units, and a lamp when any is in alarm. (compose 0345928a)
+//! 2269 GasDetection: gas detectors in an area: each gas's level as a meter with alarm zones, the readings with units, and a lamp when any is in alarm. (compose ce9730c6)
 
 use ely_base::{HeadingVariant, LedIndicatorVariant, PeakMeterVariant, StackVariant, heading, kpi_strip, led_indicator, peak_meter, stack};
 use nsh_core::prelude::*;

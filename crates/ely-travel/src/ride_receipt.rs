@@ -1,4 +1,4 @@
-//! 1743 RideReceipt: the ride's receipt: the route from and to, each line of the charge in a table, the total, and a key to download it. (compose 0170bce4)
+//! 1743 RideReceipt: the ride's receipt: the route from and to, each line of the charge in a table, the total, and a key to download it. (compose d00ae30b)
 
 use ely_base::{DataTableVariant, DescriptionListVariant, DividerVariant, IconButtonVariant, IconGlyph, MonoReadoutVariant, StackVariant, data_table, description_list, divider, icon_button, mono_readout, stack};
 use nsh_core::prelude::*;

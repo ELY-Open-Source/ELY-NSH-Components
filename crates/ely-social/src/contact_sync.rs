@@ -1,4 +1,4 @@
-//! 1951 ContactSync: your address book in the app: a sync switch, when it last ran, how many contacts are here, a sync-now key and a remove that asks first. (compose 0cbfab27)
+//! 1951 ContactSync: your address book in the app: a sync switch, when it last ran, how many contacts are here, a sync-now key and a remove that asks first. (compose 9f6218dd)
 
 use ely_base::{ButtonVariant, CaptionVariant, InlineConfirmVariant, KpiStripVariant, RelativeTimeVariant, StackVariant, SwitchVariant, button, caption, inline_confirm, kpi_strip, relative_time, stack, switch};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2542 VoiceModeOrb: voice mode: a ring that swells with the voice level, the live waveform, whether the agent is listening, thinking or speaking, and keys to mute and end. (compose c0acdf35)
+//! 2542 VoiceModeOrb: voice mode: a ring that swells with the voice level, the live waveform, whether the agent is listening, thinking or speaking, and keys to mute and end. (compose 8db43213)
 
 use ely_base::{ButtonVariant, LedRingVariant, OscilloscopeVariant, Size, StackVariant, ToggleButtonVariant, button, label, led_ring, oscilloscope, stack, toggle_button};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1528 QuickScenesBar: a row of scene keys under a caption, one press each. (compose 6562c330)
+//! 1528 QuickScenesBar: a row of scene keys under a caption, one press each. (compose 20c8315f)
 
 use ely_base::{ButtonGroupVariant, StackVariant, button_group, silkscreen_label, stack};
 use nsh_core::prelude::*;

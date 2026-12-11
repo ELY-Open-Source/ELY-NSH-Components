@@ -17,8 +17,11 @@ body = '''
 let method = signal(0u32);
 let tab = signal(0u32);
 let url = signal(props.url.get_untracked().to_string());
+effect(move || url.set(props.url.get().to_string()));
 let pairs = signal(props.headers.get_untracked().iter().map(|h| h.to_string()).collect::<Vec<_>>());
+effect(move || pairs.set(props.headers.get().iter().map(|h| h.to_string()).collect::<Vec<_>>()));
 let text = signal(props.body.get_untracked().to_string());
+effect(move || text.set(props.body.get().to_string()));
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let part = dynamic(move || if tab.get() == 0 {
     key_value_editor().title(copy::AB_HEADERS).key_label(copy::AB_KEY).value_label(copy::AB_VALUE).pairs(pairs.get().into_iter().map(SharedString::from).collect::<Vec<_>>()).add(copy::AB_ADD).remove(copy::AB_REMOVE).duplicate(copy::AB_DUPLICATE)
@@ -311,6 +314,7 @@ variants = ["Panel # A panel.", "Bare # Bare."]
 events = ["Run(String) query # The query was run."]
 body = '''
 let text = signal(props.value.get_untracked().to_string());
+effect(move || text.set(props.value.get().to_string()));
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 '''
 tree = '''
@@ -670,6 +674,7 @@ body = '''
 let table = signal(0u32);
 let count = signal(100.0f64);
 let picked = signal(props.columns.get_untracked());
+effect(move || picked.set(props.columns.get()));
 '''
 tree = '''
 form().title(copy::DS_TITLE).submit(copy::DS_START).reset("").message("").invalid(false).loading(Prop::bind(move || props.progress.get() > 0.0 && props.progress.get() < 100.0))

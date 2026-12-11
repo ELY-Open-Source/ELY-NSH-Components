@@ -1,4 +1,4 @@
-//! 1190 RollbackDialog: rolling back a release: a key that opens a dialog with the version live now, the earlier versions to pick from with their dates, a warning, and a hold-to-confirm key. (compose 8ca5179c)
+//! 1190 RollbackDialog: rolling back a release: a key that opens a dialog with the version live now, the earlier versions to pick from with their dates, a warning, and a hold-to-confirm key. (compose 0c817e23)
 
 use ely_base::{ButtonVariant, CalloutVariant, DialogVariant, HoldButtonVariant, RadioGroupVariant, Size, StackVariant, button, callout, dialog, hold_button, radio_group, stack, text};
 use nsh_core::prelude::*;

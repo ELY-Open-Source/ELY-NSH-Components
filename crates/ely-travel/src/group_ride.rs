@@ -1,4 +1,4 @@
-//! 1784 GroupRide: riding with friends on one account: who is riding and their state, keys to add a rider or unlock all, and the limit on riders. (compose 0170bce4)
+//! 1784 GroupRide: riding with friends on one account: who is riding and their state, keys to add a rider or unlock all, and the limit on riders. (compose d00ae30b)
 
 use ely_base::{ButtonGroupVariant, PresenceAvatarsVariant, StackVariant, TextVariant, button_group, presence_avatars, stack, text};
 use nsh_core::prelude::*;

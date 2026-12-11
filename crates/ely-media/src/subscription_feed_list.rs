@@ -1,4 +1,4 @@
-//! 2012 SubscriptionFeedList: new episodes from followed shows: a filter for all, unplayed or saved, the unplayed count, and a list that loads more as its end nears. (compose d8e4d21b)
+//! 2012 SubscriptionFeedList: new episodes from followed shows: a filter for all, unplayed or saved, the unplayed count, and a list that loads more as its end nears. (compose f58a6b00)
 
 use ely_base::{IndicatorVariant, InfiniteScrollVariant, SegmentedControlVariant, Size, StackVariant, indicator, infinite_scroll, segmented_control, stack};
 use nsh_core::prelude::*;

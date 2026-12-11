@@ -1,4 +1,4 @@
-//! 2390 CommunitySolar: a community solar share: the project, the share of it subscribed, credits this year, and a key to manage the subscription. (compose 484aa737)
+//! 2390 CommunitySolar: a community solar share: the project, the share of it subscribed, credits this year, and a key to manage the subscription. (compose 41934861)
 
 use ely_base::{CardVariant, DescriptionListVariant, ProgressRingVariant, card, description_list, progress_ring};
 use nsh_core::prelude::*;

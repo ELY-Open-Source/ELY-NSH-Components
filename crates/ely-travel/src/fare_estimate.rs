@@ -1,4 +1,4 @@
-//! 1732 FareEstimate: what the ride should cost: the low and high fare on a segment readout, the parts of the fare, and a note that it may change. (compose 0170bce4)
+//! 1732 FareEstimate: what the ride should cost: the low and high fare on a segment readout, the parts of the fare, and a note that it may change. (compose d00ae30b)
 
 use ely_base::{CaptionVariant, DescriptionListVariant, PanelVariant, SegmentDisplayVariant, caption, description_list, panel, segment_display};
 use nsh_core::prelude::*;

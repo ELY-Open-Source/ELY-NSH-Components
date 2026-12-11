@@ -1,4 +1,4 @@
-//! 2624 UsageByTeam: who uses the tokens: each team's share in a pie or donut, and a table of teams with tokens and share. (compose c0acdf35)
+//! 2624 UsageByTeam: who uses the tokens: each team's share in a pie or donut, and a table of teams with tokens and share. (compose 8db43213)
 
 use ely_base::{PieChartVariant, Size, StackVariant, data_table, pie_chart, stack};
 use nsh_core::prelude::*;

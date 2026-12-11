@@ -1,4 +1,4 @@
-//! 1163 CommitList: a branch's history, newest first: a find field over messages and authors, the commits on a rail with author and hash under each, and a key for older ones. (compose 8ca5179c)
+//! 1163 CommitList: a branch's history, newest first: a find field over messages and authors, the commits on a rail with author and hash under each, and a key for older ones. (compose 0c817e23)
 
 use ely_base::{ButtonVariant, Size, StackVariant, TimelineVariant, button, search_field, stack, timeline};
 use nsh_core::prelude::*;

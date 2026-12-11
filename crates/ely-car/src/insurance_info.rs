@@ -1,4 +1,4 @@
-//! 1723 InsuranceInfo: the car's insurance: the insurer, policy, cover and renewal, the policy number to copy, and a key to call the claims line. (compose ba80d896)
+//! 1723 InsuranceInfo: the car's insurance: the insurer, policy, cover and renewal, the policy number to copy, and a key to call the claims line. (compose 8def29a6)
 
 use ely_base::{ButtonVariant, DescriptionListVariant, PanelVariant, Size, StackVariant, button, code, copy_button, description_list, panel, stack};
 use nsh_core::prelude::*;

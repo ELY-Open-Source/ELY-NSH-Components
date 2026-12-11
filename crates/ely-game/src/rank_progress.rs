@@ -1,4 +1,4 @@
-//! 2143 RankProgress: climbing the ranks: points toward the next division on a bar, the points from the last match, and the recent wins and losses as tags. (compose f262715d)
+//! 2143 RankProgress: climbing the ranks: points toward the next division on a bar, the points from the last match, and the recent wins and losses as tags. (compose 06ad6896)
 
 use ely_base::{CaptionVariant, NumberDisplayVariant, ProgressBarVariant, Size, StackVariant, TagVariant, caption, number_display, progress_bar, stack, tag};
 use nsh_core::prelude::*;

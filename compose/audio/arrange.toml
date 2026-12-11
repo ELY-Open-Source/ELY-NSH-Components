@@ -175,6 +175,7 @@ variants = ["Chapters # Named chapters on the rail.", "Rail # A plain rail."]
 events = ["Seek(f64) seconds # The playhead moved.", "Jump(u32) marker # A marker was chosen.", "Add(f64) seconds # A marker was dropped at the playhead."]
 body = '''
 let head = signal(props.at.get_untracked());
+effect(move || head.set(props.at.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -207,6 +208,7 @@ events = ["Seek(f64) seconds # The playhead moved.", "Format(u32) format # The r
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let head = signal(props.at.get_untracked());
+effect(move || head.set(props.at.get()));
 let format = signal(0u32);
 let readout = move || { let t = head.get(); if format.get() == 0 { let beats = t * props.tempo.get().max(1.0) as f64 / 60.0; format!("{:03}.{}", (beats / 4.0) as u32 + 1, (beats % 4.0) as u32 + 1) } else { format!("{:02}:{:04.1}", (t / 60.0) as u32, t % 60.0) } };
 '''
@@ -367,6 +369,7 @@ variants = ["Bar # A bar slider.", "Steps # A stepped slider."]
 events = ["Change(f64) percent # The zoom changed.", "Fit # Fit was pressed."]
 body = '''
 let zoom = signal(props.value.get_untracked());
+effect(move || zoom.set(props.value.get()));
 let set = move |v: f64| { let v = v.clamp(props.min.get(), props.max.get()); zoom.set(v); cx.emit(ZoomControlEvent::Change(v)) };
 '''
 tree = '''
@@ -401,6 +404,7 @@ events = ["Play(bool) running # The transport started or stopped.", "Record(bool
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let running = signal(props.playing.get_untracked());
+effect(move || running.set(props.playing.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Row)
@@ -435,6 +439,7 @@ variants = ["Accent # An accent lamp.", "Signal # A signal lamp."]
 events = ["Arm(bool) on # The key was pressed."]
 body = '''
 let on = signal(props.checked.get_untracked());
+effect(move || on.set(props.checked.get()));
 let input = move || SharedString::from(copy::RA_INPUT.replace("{input}", &props.input.get()));
 '''
 tree = '''
@@ -570,6 +575,7 @@ events = ["Choose(u32) take # Another take was shown.", "Rate(u32, u32) take, st
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let at = signal(props.chosen.get_untracked());
+effect(move || at.set(props.chosen.get()));
 let wave = dynamic(move || { let k = at.get(); waveform().label(props.takes.with(|t| t.get(k as usize).cloned().unwrap_or_default())).peaks(props.peaks.with(|p| p.get(k as usize).cloned().unwrap_or_default())).duration(props.duration.get()).labels(split(copy::TK_WORDS)).size(Size::Small)
     .variant(match props.variant.get() { TakeLanesVariant::Paper => WaveformVariant::Paper, TakeLanesVariant::Ink => WaveformVariant::Ink }).into_element() });
 '''

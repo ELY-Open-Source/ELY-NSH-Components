@@ -1,4 +1,4 @@
-//! 2460 FireSpreadModel: a wildfire spread forecast: the weather driving it, the chance of fire reaching each sector by hour in a grid, and the burned area over the hours. (compose fe566c3f)
+//! 2460 FireSpreadModel: a wildfire spread forecast: the weather driving it, the chance of fire reaching each sector by hour in a grid, and the burned area over the hours. (compose c2140cde)
 
 use ely_base::{HeatmapVariant, KpiStripVariant, LineChartVariant, StackVariant, heatmap, kpi_strip, line_chart, stack};
 use nsh_core::prelude::*;

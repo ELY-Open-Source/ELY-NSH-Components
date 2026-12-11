@@ -1,4 +1,4 @@
-//! 2628 ContentPolicyLog: what content policies caught: the filters on with the match count, and each event with its time, policy, action and an excerpt. (compose c0acdf35)
+//! 2628 ContentPolicyLog: what content policies caught: the filters on with the match count, and each event with its time, policy, action and an excerpt. (compose 8db43213)
 
 use ely_base::{DataTableVariant, FilterBarVariant, Size, StackVariant, data_table, filter_bar, stack};
 use nsh_core::prelude::*;

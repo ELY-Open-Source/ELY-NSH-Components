@@ -1,4 +1,4 @@
-//! 1704 V2lOutput: powering things from the car: a power key, the floor the battery stops at, and the power going out now. (compose ba80d896)
+//! 1704 V2lOutput: powering things from the car: a power key, the floor the battery stops at, and the power going out now. (compose 8def29a6)
 
 use ely_base::{NumberRange, PanelVariant, SliderVariant, StackVariant, number_display, panel, power_toggle, slider, stack};
 use nsh_core::prelude::*;

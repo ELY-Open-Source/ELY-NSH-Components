@@ -1,4 +1,4 @@
-//! 1718 RecallNotice: a safety recall on the car: what is wrong, the campaign, remedy and date, a key to book the repair and one to close the notice. (compose ba80d896)
+//! 1718 RecallNotice: a safety recall on the car: what is wrong, the campaign, remedy and date, a key to book the repair and one to close the notice. (compose 8def29a6)
 
 use ely_base::{AlertVariant, DescriptionListVariant, StackVariant, alert, description_list, stack};
 use nsh_core::prelude::*;

@@ -51,6 +51,7 @@ variants = ["Fill # A fill bar.", "Cells # A cells bar."]
 events = ["Play(bool) playing # Play or pause was pressed.", "Download # The download key was pressed.", "More # The more key was pressed."]
 body = '''
 let on = signal(props.playing.get_untracked());
+effect(move || on.set(props.playing.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Row)
@@ -120,6 +121,7 @@ variants = ["Dots # Dots.", "Bars # Bars."]
 events = ["Jump(u32) chapter # A chapter was chosen."]
 body = '''
 let at = signal(props.current.get_untracked());
+effect(move || at.set(props.current.get()));
 let n = move || props.names.with(|v| v.len() as u32).max(1);
 let go = move |i: u32| { let v = i.min(n() - 1); at.set(v); cx.emit(PlaybackChaptersEvent::Jump(v)) };
 '''
@@ -160,6 +162,7 @@ variants = ["Lcd # An LCD window.", "Frame # A framed window."]
 events = ["Skip(f64) seconds # The playhead moved to here."]
 body = '''
 let head = signal(props.at.get_untracked());
+effect(move || head.set(props.at.get()));
 let jump = move |d: f64| { let v = (head.get_untracked() + d).clamp(0.0, props.length.get_untracked().max(0.0)); head.set(v); cx.emit(SkipButtonsEvent::Skip(v)) };
 '''
 tree = '''
@@ -225,6 +228,7 @@ events = ["Set(u32) choice # The timer was set: 0 off."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let pick = signal(props.choice.get_untracked());
+effect(move || pick.set(props.choice.get()));
 let ring = dynamic(move || if pick.get() == 0 { stack().variant(StackVariant::Row).into_element() } else {
   stack().variant(StackVariant::Row)
     .child(progress_ring().label(SharedString::from(copy::ST_LEFT.replace("{n}", &props.minutes.get().to_string()))).format(copy::ST_FORMAT).value(props.left.get().clamp(0.0, 1.0) * 100.0)
@@ -372,6 +376,7 @@ body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let playing = signal(false);
 let head = signal(props.at.get_untracked());
+effect(move || head.set(props.at.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -411,6 +416,7 @@ variants = ["Column # A column.", "Row # A row."]
 events = ["Jump(u32) chapter # A chapter was chosen."]
 body = '''
 let at = signal(props.current.get_untracked());
+effect(move || at.set(props.current.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -552,6 +558,7 @@ events = ["Seek(f32) seconds # The playhead was moved."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let head = signal(props.at.get_untracked());
+effect(move || head.set(props.at.get()));
 let stamp = |s: f32| SharedString::from(format!("{}:{:02}", s.max(0.0) as u32 / 60, s.max(0.0) as u32 % 60));
 '''
 tree = '''

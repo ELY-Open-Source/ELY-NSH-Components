@@ -1,4 +1,4 @@
-//! 1992 AutoplayToggle: what plays next on its own: the autoplay switch, the next video's frame and title, the seconds until it starts, and a cancel key. (compose d8e4d21b)
+//! 1992 AutoplayToggle: what plays next on its own: the autoplay switch, the next video's frame and title, the seconds until it starts, and a cancel key. (compose f58a6b00)
 
 use ely_base::{ButtonVariant, Size, StackVariant, SwitchVariant, button, label, stack, switch, thumbnail};
 use nsh_core::prelude::*;
@@ -49,6 +49,7 @@ pub enum AutoplayToggleEvent {
 #[component]
 pub fn AutoplayToggle(props: AutoplayToggleProps, cx: Scope<AutoplayToggleEvent>) -> impl IntoElement {
     let auto = signal(props.autoplay.get_untracked());
+    effect(move || auto.set(props.autoplay.get()));
     let next = dynamic(move || if auto.get() {
       stack().variant(StackVariant::Row)
         .child(thumbnail().src(props.src.get()).label(props.title.get()).announce(copy::AP_ANNOUNCE).size(Size::Small))

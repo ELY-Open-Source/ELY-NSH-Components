@@ -1,4 +1,4 @@
-//! 2548 ToolResultView: what a tool returned: the tool and its status, the result as a tree or as text by a switch, and the facts on it: status, size and time. (compose c0acdf35)
+//! 2548 ToolResultView: what a tool returned: the tool and its status, the result as a tree or as text by a switch, and the facts on it: status, size and time. (compose 8db43213)
 
 use ely_base::{DescriptionListVariant, HeadingVariant, JsonViewerVariant, Size, StackVariant, description_list, heading, json_viewer, segmented_control, stack};
 use nsh_core::prelude::*;

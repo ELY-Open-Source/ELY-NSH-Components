@@ -1,4 +1,4 @@
-//! 1313 FilterSection: the synth's filter: the type and response curve with cutoff and resonance, the envelope amount, and key tracking on or off. (compose 0928de4f)
+//! 1313 FilterSection: the synth's filter: the type and response curve with cutoff and resonance, the envelope amount, and key tracking on or off. (compose d98b8628)
 
 use ely_base::{FilterCurveEvent, FilterCurveVariant, Size, StackVariant, filter_curve, knob, stack, switch};
 use nsh_core::prelude::*;

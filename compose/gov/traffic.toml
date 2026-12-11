@@ -49,6 +49,7 @@ body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let phase = signal(0u32);
 let greens = signal(props.greens.get_untracked());
+effect(move || greens.set(props.greens.get()));
 let cycle = move || greens.with(|g| g.iter().sum::<f64>());
 '''
 tree = '''

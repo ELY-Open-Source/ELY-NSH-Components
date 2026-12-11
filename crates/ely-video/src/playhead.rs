@@ -1,4 +1,4 @@
-//! 1391 Playhead: the playhead's own control: its timecode, a rail with the marks, and keys to step one frame back or on. (compose 32bef21a)
+//! 1391 Playhead: the playhead's own control: its timecode, a rail with the marks, and keys to step one frame back or on. (compose 72cadf7e)
 
 use ely_base::{MonoReadoutVariant, ScrubberVariant, Size, StackVariant, button_group, mono_readout, scrubber, stack};
 use nsh_core::prelude::*;
@@ -48,6 +48,7 @@ pub enum PlayheadEvent {
 pub fn Playhead(props: PlayheadProps, cx: Scope<PlayheadEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let head = signal(props.at.get_untracked());
+    effect(move || head.set(props.at.get()));
     let rate = move || props.fps.get().max(1.0);
     let tc = move |t: f64| { let r = rate(); let f = (t * r).round() as u64; let r = r.round() as u64; format!("{:02}:{:02}:{:02}:{:02}", f / (r * 3600), f / (r * 60) % 60, f / r % 60, f % r) };
     let go = move |t: f64| { let t = t.clamp(0.0, props.duration.get()); head.set(t); cx.emit(PlayheadEvent::Seek(t)) };

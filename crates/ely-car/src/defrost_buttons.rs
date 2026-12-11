@@ -1,4 +1,4 @@
-//! 1676 DefrostButtons: keys to clear the glass: windscreen, rear window and mirrors, each latching with its lamp, and when they switch off. (compose ba80d896)
+//! 1676 DefrostButtons: keys to clear the glass: windscreen, rear window and mirrors, each latching with its lamp, and when they switch off. (compose 8def29a6)
 
 use ely_base::{Size, StackVariant, TextVariant, ToggleChipVariant, stack, text, toggle_chip};
 use nsh_core::prelude::*;

@@ -550,6 +550,7 @@ variants = ["Led # LED digits.", "Lcd # LCD digits."]
 events = ["Save(f64) reading # The reading was saved."]
 body = '''
 let read = signal(props.previous.get_untracked());
+effect(move || read.set(props.previous.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)

@@ -1,4 +1,4 @@
-//! 2387 OutageReport: reporting an outage: what is wrong, the address, what was seen, a box for updates, and a key to send the report. (compose 484aa737)
+//! 2387 OutageReport: reporting an outage: what is wrong, the address, what was seen, a box for updates, and a key to send the report. (compose 41934861)
 
 use ely_base::{FormVariant, checkbox, form, radio_group, text_area, text_field};
 use nsh_core::prelude::*;
@@ -40,6 +40,7 @@ pub fn OutageReport(props: OutageReportProps, cx: Scope<OutageReportEvent>) -> i
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let problem = signal(0u32);
     let place = signal(props.address.get_untracked());
+    effect(move || place.set(props.address.get()));
     let notes = signal(SharedString::default());
     let updates = signal(true);
     let missing = move || if place.get().trim().is_empty() { copy::OR_NEED_ADDRESS } else { "" };

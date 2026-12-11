@@ -1,4 +1,4 @@
-//! 1611 ResetDevice: a factory reset: a warning on what is lost, and a reset key that asks once more before it acts. (compose 6562c330)
+//! 1611 ResetDevice: a factory reset: a warning on what is lost, and a reset key that asks once more before it acts. (compose 20c8315f)
 
 use ely_base::{CalloutVariant, InlineConfirmVariant, StackVariant, callout, inline_confirm, stack};
 use nsh_core::prelude::*;

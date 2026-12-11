@@ -1,4 +1,4 @@
-//! 1839 TripCollaborators: who plans the trip together: each person with a status square, and the invite to add more by address with a role. (compose 0170bce4)
+//! 1839 TripCollaborators: who plans the trip together: each person with a status square, and the invite to add more by address with a role. (compose d00ae30b)
 
 use ely_base::{InviteDialogEvent, InviteDialogVariant, PresenceAvatarsVariant, StackVariant, invite_dialog, presence_avatars, stack};
 use nsh_core::prelude::*;

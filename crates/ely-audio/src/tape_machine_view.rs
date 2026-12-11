@@ -1,4 +1,4 @@
-//! 1346 TapeMachineView: a tape machine: the reels turning with play, stop, rewind and fast forward and the tape speed, the counter, and the VU meters. (compose 0928de4f)
+//! 1346 TapeMachineView: a tape machine: the reels turning with play, stop, rewind and fast forward and the tape speed, the counter, and the VU meters. (compose d98b8628)
 
 use ely_base::{Size, StackVariant, TapeCounterVariant, TapeReelEvent, TapeReelVariant, VuMeterVariant, stack, tape_counter, tape_reel, vu_meter};
 use nsh_core::prelude::*;
@@ -53,6 +53,7 @@ pub enum TapeMachineViewEvent {
 pub fn TapeMachineView(props: TapeMachineViewProps, cx: Scope<TapeMachineViewEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let at = signal(props.position.get_untracked());
+    effect(move || at.set(props.position.get()));
     stack().variant(StackVariant::Column)
         .child(
             tape_reel().label(copy::TM_REELS).value(Prop::bind(move || at.get())).duration(props.length).speeds(props.speeds).labels(split(copy::TM_WORDS))

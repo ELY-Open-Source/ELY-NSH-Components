@@ -1,4 +1,4 @@
-//! 2347 ArbitrageSchedule: price arbitrage: the expected margin, the price each hour, and when to charge and discharge against it. (compose 484aa737)
+//! 2347 ArbitrageSchedule: price arbitrage: the expected margin, the price each hour, and when to charge and discharge against it. (compose 41934861)
 
 use ely_base::{BarChartVariant, LineChartVariant, NumberDisplayVariant, StackVariant, bar_chart, line_chart, number_display, stack};
 use nsh_core::prelude::*;

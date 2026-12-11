@@ -1,4 +1,4 @@
-//! 1827 ReservationCard: one booking: its name and state, the confirmation code with a copy key, the dates and guests, and keys to manage or cancel. (compose 0170bce4)
+//! 1827 ReservationCard: one booking: its name and state, the confirmation code with a copy key, the dates and guests, and keys to manage or cancel. (compose d00ae30b)
 
 use ely_base::{BadgeVariant, ButtonGroupVariant, CodeVariant, CopyButtonVariant, DescriptionListVariant, PanelVariant, StackVariant, badge, button_group, code, copy_button, description_list, panel, stack};
 use nsh_core::prelude::*;

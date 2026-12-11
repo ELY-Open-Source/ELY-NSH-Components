@@ -164,7 +164,9 @@ events = ["Run(bool) run # Run was switched.", "Mode(u32) mode # The grid mode c
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let p = signal(props.active.get_untracked());
+effect(move || p.set(props.active.get()));
 let q = signal(props.reactive.get_untracked());
+effect(move || q.set(props.reactive.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -200,6 +202,7 @@ events = ["Plan(u32, f64) hour, power # An hour's power was edited."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let plan = signal(props.power.get_untracked());
+effect(move || plan.set(props.power.get()));
 let rows = move || props.hours.with(|h| h.iter().enumerate().map(|(i, x)| vec![x.clone(), SharedString::from(format!("{:.0}", plan.with(|p| p.get(i).copied().unwrap_or(0.0))))]).collect::<Vec<_>>());
 '''
 tree = '''

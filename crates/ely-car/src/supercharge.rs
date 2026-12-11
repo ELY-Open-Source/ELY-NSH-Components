@@ -1,4 +1,4 @@
-//! 1707 Supercharge: a fast charge in progress: a ring of the charge, the power now in big digits, and the energy and cost so far. (compose ba80d896)
+//! 1707 Supercharge: a fast charge in progress: a ring of the charge, the power now in big digits, and the energy and cost so far. (compose 8def29a6)
 
 use ely_base::{KpiStripVariant, MonoReadoutVariant, ProgressRingVariant, Size, StackVariant, kpi_strip, mono_readout, progress_ring, stack};
 use nsh_core::prelude::*;

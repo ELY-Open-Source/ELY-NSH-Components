@@ -1,4 +1,4 @@
-//! 1306 VcaGroup: a VCA that rides several faders at once: its name and fader, the member tracks with their own levels, and a key to spill them out. (compose 0928de4f)
+//! 1306 VcaGroup: a VCA that rides several faders at once: its name and fader, the member tracks with their own levels, and a key to spill them out. (compose d98b8628)
 
 use ely_base::{ButtonVariant, DescriptionListVariant, FaderVariant, SilkscreenLabelVariant, Size, StackVariant, button, description_list, fader, mono_readout, silkscreen_label, stack};
 use nsh_core::prelude::*;
@@ -49,6 +49,7 @@ pub enum VcaGroupEvent {
 #[component]
 pub fn VcaGroup(props: VcaGroupProps, cx: Scope<VcaGroupEvent>) -> impl IntoElement {
     let ride = signal(props.level.get_untracked());
+    effect(move || ride.set(props.level.get()));
     stack().variant(StackVariant::Row)
         .child(
             stack().variant(StackVariant::Column)

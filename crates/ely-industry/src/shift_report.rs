@@ -1,4 +1,4 @@
-//! 2225 ShiftReport: the end-of-shift report: the shift and its date, the shift's output, scrap and downtime, notes for the next shift, and a key to hand over. (compose 0345928a)
+//! 2225 ShiftReport: the end-of-shift report: the shift and its date, the shift's output, scrap and downtime, notes for the next shift, and a key to hand over. (compose ce9730c6)
 
 use ely_base::{ButtonVariant, PanelVariant, TextAreaVariant, button, kpi_strip, panel, text_area};
 use nsh_core::prelude::*;
@@ -50,6 +50,7 @@ pub enum ShiftReportEvent {
 pub fn ShiftReport(props: ShiftReportProps, cx: Scope<ShiftReportEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let text = signal(props.notes.get_untracked().to_string());
+    effect(move || text.set(props.notes.get().to_string()));
     panel().title(props.shift).meta(props.date)
         .variant(Prop::bind(move || match props.variant.get() { ShiftReportVariant::Ruled => PanelVariant::Ruled, ShiftReportVariant::Ink => PanelVariant::Ink, ShiftReportVariant::Inset => PanelVariant::Inset }))
         .child(

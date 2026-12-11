@@ -1,4 +1,4 @@
-//! 1462 ShotList: the day's shots to tick off, each with its size and lens, and how many are done. (compose 32bef21a)
+//! 1462 ShotList: the day's shots to tick off, each with its size and lens, and how many are done. (compose 72cadf7e)
 
 use ely_base::{CheckboxGroupVariant, LedBarVariant, Size, StackVariant, checkbox_group, led_bar, stack};
 use nsh_core::prelude::*;
@@ -44,6 +44,7 @@ pub enum ShotListEvent {
 #[component]
 pub fn ShotList(props: ShotListProps, cx: Scope<ShotListEvent>) -> impl IntoElement {
     let done = signal(props.done.get_untracked());
+    effect(move || done.set(props.done.get()));
     let share = move || props.shots.with(|s| if s.is_empty() { 0.0 } else { done.with(|d| d.len()) as f32 / s.len() as f32 });
     stack().variant(StackVariant::Column)
         .child(

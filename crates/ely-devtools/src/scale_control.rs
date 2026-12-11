@@ -1,4 +1,4 @@
-//! 1242 ScaleControl: scaling a service by hand: the replicas running on a seven-segment readout, keys to step the target down or up, the target on a slider between the bounds, and an apply key that spins while it scales. (compose 8ca5179c)
+//! 1242 ScaleControl: scaling a service by hand: the replicas running on a seven-segment readout, keys to step the target down or up, the target on a slider between the bounds, and an apply key that spins while it scales. (compose 0c817e23)
 
 use ely_base::{ButtonGroupVariant, LoadingButtonVariant, NumberRange, SegmentDisplayVariant, Size, SliderVariant, StackVariant, button_group, loading_button, segment_display, slider, stack};
 use nsh_core::prelude::*;
@@ -47,6 +47,7 @@ pub enum ScaleControlEvent {
 #[component]
 pub fn ScaleControl(props: ScaleControlProps, cx: Scope<ScaleControlEvent>) -> impl IntoElement {
     let target = signal(props.current.get_untracked() as f64);
+    effect(move || target.set(props.current.get() as f64));
     let clamp = move |v: f64| v.clamp(props.min.get() as f64, props.max.get().max(props.min.get()) as f64);
     stack().variant(StackVariant::Column)
         .child(

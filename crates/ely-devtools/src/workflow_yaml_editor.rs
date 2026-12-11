@@ -1,4 +1,4 @@
-//! 1195 WorkflowYamlEditor: a workflow file in YAML: the editor, a summary of what is wrong with it (tabs for indent, no trigger, no jobs) with the line, and a key to save once it is clean. (compose 8ca5179c)
+//! 1195 WorkflowYamlEditor: a workflow file in YAML: the editor, a summary of what is wrong with it (tabs for indent, no trigger, no jobs) with the line, and a key to save once it is clean. (compose 0c817e23)
 
 use ely_base::{ButtonVariant, CodeEditorVariant, Size, StackVariant, ValidationSummaryVariant, button, code_editor, stack, validation_summary};
 use nsh_core::prelude::*;
@@ -41,6 +41,7 @@ pub enum WorkflowYamlEditorEvent {
 #[component]
 pub fn WorkflowYamlEditor(props: WorkflowYamlEditorProps, cx: Scope<WorkflowYamlEditorEvent>) -> impl IntoElement {
     let text = signal(props.value.get_untracked().to_string());
+    effect(move || text.set(props.value.get().to_string()));
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let problems = move || text.with(|t| { let mut out = Vec::<(usize, u32)>::new();
         if let Some(n) = t.lines().position(|l| l.starts_with('\t') || l.trim_start_matches(' ').starts_with('\t')) { out.push((0, n as u32 + 1)) }

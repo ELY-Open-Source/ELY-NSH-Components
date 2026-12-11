@@ -1,4 +1,4 @@
-//! 1387 VideoTimeline: the edit's timeline: the playhead timecode and zoom keys, a rail to move the playhead, and the clips as blocks on their tracks. (compose 32bef21a)
+//! 1387 VideoTimeline: the edit's timeline: the playhead timecode and zoom keys, a rail to move the playhead, and the clips as blocks on their tracks. (compose 72cadf7e)
 
 use ely_base::{MonoReadoutVariant, ScrubberVariant, Size, SongArrangerVariant, StackVariant, mono_readout, scrubber, segmented_control, song_arranger, stack};
 use nsh_core::prelude::*;
@@ -57,6 +57,7 @@ pub enum VideoTimelineEvent {
 pub fn VideoTimeline(props: VideoTimelineProps, cx: Scope<VideoTimelineEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let head = signal(props.at.get_untracked());
+    effect(move || head.set(props.at.get()));
     let tc = |t: f64| { let f = (t * 24.0).round() as u64; format!("{:02}:{:02}:{:02}:{:02}", f / 86400, f / 1440 % 60, f / 24 % 60, f % 24) };
     stack().variant(StackVariant::Column)
         .child(

@@ -1,4 +1,4 @@
-//! 2268 SafetyPermit: a permit to work: the permit number and the work, the hazards controlled to tick, until when it holds, the issuer's signature, and a key to issue it. (compose 0345928a)
+//! 2268 SafetyPermit: a permit to work: the permit number and the work, the hazards controlled to tick, until when it holds, the issuer's signature, and a key to issue it. (compose ce9730c6)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, DatePickerVariant, HeadingVariant, Size, StackVariant, button, checkbox_group, date_picker, heading, signature_pad, stack};
 use nsh_core::prelude::*;

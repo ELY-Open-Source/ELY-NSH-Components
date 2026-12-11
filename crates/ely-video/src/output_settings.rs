@@ -1,4 +1,4 @@
-//! 1491 OutputSettings: the encoder output in one section: the encoder, the bitrate, and the keyframe interval. (compose 32bef21a)
+//! 1491 OutputSettings: the encoder output in one section: the encoder, the bitrate, and the keyframe interval. (compose 72cadf7e)
 
 use ely_base::{FormSectionVariant, NumberFieldVariant, NumberRange, Size, dropdown_menu, form_section, number_field, segmented_control};
 use nsh_core::prelude::*;

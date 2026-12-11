@@ -4,7 +4,7 @@ use nsh_core::prelude::*;
 
 use crate::{
     Size,
-    adaptive::touch_height,
+    adaptive::{touch_height, touch_min},
     styled::button::{ButtonVariant, colors, face, height},
     tokens::{color, radius, space, stroke},
 };
@@ -59,7 +59,8 @@ pub fn ButtonGroup(props: ButtonGroupProps, cx: Scope<ButtonGroupEvent>) -> impl
             .on_press(move || cx.emit(ButtonGroupEvent::Press(index.get_untracked() as u32)))
             .items_center()
             .justify_center()
-            .h(move || touch_height(height(props.size.get())) - stroke::BORDER - stroke::BORDER)
+            .h(move || touch_height(height(props.size.get()) - stroke::BORDER - stroke::BORDER))
+            .min_w(touch_min)
             .px(move || if props.size.get() == Size::Small { space::S3 } else { space::S4 });
         face(segment, look)
             .rounded(radius::NONE)

@@ -1,4 +1,4 @@
-//! 2060 PushNotificationComposer: writing a push alert: the title and text within their limits, who gets it, when it goes, a preview as it lands on a phone, and a send key. (compose d8e4d21b)
+//! 2060 PushNotificationComposer: writing a push alert: the title and text within their limits, who gets it, when it goes, a preview as it lands on a phone, and a send key. (compose f58a6b00)
 
 use ely_base::{ButtonVariant, DatePickerVariant, NotificationVariant, RadioGroupVariant, Size, StackVariant, TextAreaVariant, button, date_picker, notification, radio_group, stack, text_area, text_field};
 use nsh_core::prelude::*;

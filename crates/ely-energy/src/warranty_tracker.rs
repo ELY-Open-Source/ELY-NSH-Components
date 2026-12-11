@@ -1,4 +1,4 @@
-//! 2352 WarrantyTracker: the battery warranty: its terms, and how much of the warranted years, cycles and throughput are used, each on a bar. (compose 484aa737)
+//! 2352 WarrantyTracker: the battery warranty: its terms, and how much of the warranted years, cycles and throughput are used, each on a bar. (compose 41934861)
 
 use ely_base::{DescriptionListVariant, ProgressBarVariant, StackVariant, description_list, progress_bar, stack};
 use nsh_core::prelude::*;

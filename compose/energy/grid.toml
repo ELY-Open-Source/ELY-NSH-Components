@@ -256,6 +256,7 @@ events = ["Stage(u32) stage # The ticket moved to a stage."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let stage = signal(props.stage.get_untracked());
+effect(move || stage.set(props.stage.get()));
 let last = split(copy::OT_STAGES).len().saturating_sub(1) as u32;
 '''
 tree = '''
@@ -288,6 +289,7 @@ variants = ["Column # A column.", "Row # A row."]
 events = ["Execute(u32) step # A step was carried out."]
 body = '''
 let next = signal(props.current.get_untracked());
+effect(move || next.set(props.current.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)

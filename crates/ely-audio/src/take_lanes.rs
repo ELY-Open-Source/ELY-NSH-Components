@@ -1,4 +1,4 @@
-//! 1290 TakeLanes: the takes recorded over one passage: a key per take, the chosen take's waveform, a rating for it, and a key to keep it in the comp. (compose 0928de4f)
+//! 1290 TakeLanes: the takes recorded over one passage: a key per take, the chosen take's waveform, a rating for it, and a key to keep it in the comp. (compose d98b8628)
 
 use ely_base::{ButtonVariant, Size, StackVariant, WaveformVariant, button, rating, segmented_control, stack, waveform};
 use nsh_core::prelude::*;
@@ -54,6 +54,7 @@ pub enum TakeLanesEvent {
 pub fn TakeLanes(props: TakeLanesProps, cx: Scope<TakeLanesEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let at = signal(props.chosen.get_untracked());
+    effect(move || at.set(props.chosen.get()));
     let wave = dynamic(move || { let k = at.get(); waveform().label(props.takes.with(|t| t.get(k as usize).cloned().unwrap_or_default())).peaks(props.peaks.with(|p| p.get(k as usize).cloned().unwrap_or_default())).duration(props.duration.get()).labels(split(copy::TK_WORDS)).size(Size::Small)
         .variant(match props.variant.get() { TakeLanesVariant::Paper => WaveformVariant::Paper, TakeLanesVariant::Ink => WaveformVariant::Ink }).into_element() });
     stack().variant(StackVariant::Column)

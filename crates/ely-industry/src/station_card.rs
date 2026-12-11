@@ -1,4 +1,4 @@
-//! 2197 StationCard: one work station: its name and operator, whether it runs, parts made on a counter, and the current cycle as a bar. (compose 0345928a)
+//! 2197 StationCard: one work station: its name and operator, whether it runs, parts made on a counter, and the current cycle as a bar. (compose ce9730c6)
 
 use ely_base::{CardVariant, LedIndicatorVariant, ProgressBarVariant, Size, StackVariant, card, counter, led_indicator, progress_bar, stack};
 use nsh_core::prelude::*;

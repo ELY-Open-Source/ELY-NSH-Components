@@ -1,4 +1,4 @@
-//! 2397 DrillingProgress: drilling a well: the hole section reached, the bit depth now, and the depth drilled against the plan by day. (compose 484aa737)
+//! 2397 DrillingProgress: drilling a well: the hole section reached, the bit depth now, and the depth drilled against the plan by day. (compose 41934861)
 
 use ely_base::{LineChartVariant, MonoReadoutVariant, StackVariant, StepIndicatorVariant, line_chart, mono_readout, stack, step_indicator};
 use nsh_core::prelude::*;

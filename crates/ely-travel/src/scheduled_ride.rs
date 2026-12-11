@@ -1,4 +1,4 @@
-//! 1744 ScheduledRide: booking a ride for later: the day, the pickup time, a line on how early to book, and a key to schedule it. (compose 0170bce4)
+//! 1744 ScheduledRide: booking a ride for later: the day, the pickup time, a line on how early to book, and a key to schedule it. (compose d00ae30b)
 
 use ely_base::{ButtonVariant, DatePickerVariant, FieldSetVariant, TimePickerVariant, button, date_picker, field_set, time_picker};
 use nsh_core::prelude::*;
@@ -42,7 +42,9 @@ pub enum ScheduledRideEvent {
 pub fn ScheduledRide(props: ScheduledRideProps, cx: Scope<ScheduledRideEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let day = signal(props.date.get_untracked().to_string());
+    effect(move || day.set(props.date.get().to_string()));
     let at = signal(props.time.get_untracked().to_string());
+    effect(move || at.set(props.time.get().to_string()));
     field_set().legend(copy::SR_TITLE).note(copy::SR_NOTE).variant(FieldSetVariant::Frame)
         .child(
             date_picker().label(copy::SR_DAY).value(props.date).keys(split(copy::SR_KEYS)).weekdays(split(copy::SR_WEEKDAYS)).months(split(copy::SR_MONTHS)).variant(DatePickerVariant::Single)

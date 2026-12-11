@@ -1,4 +1,4 @@
-//! 1998 PlaybackChapters: the chapter playing: its art large, its name and number, marks for every chapter, and keys to the chapter before and after. (compose d8e4d21b)
+//! 1998 PlaybackChapters: the chapter playing: its art large, its name and number, marks for every chapter, and keys to the chapter before and after. (compose f58a6b00)
 
 use ely_base::{HeadingVariant, IconButtonVariant, IconGlyph, ImageVariant, PageDotsVariant, Size, StackVariant, heading, icon_button, image, page_dots, stack};
 use nsh_core::prelude::*;
@@ -44,6 +44,7 @@ pub enum PlaybackChaptersEvent {
 #[component]
 pub fn PlaybackChapters(props: PlaybackChaptersProps, cx: Scope<PlaybackChaptersEvent>) -> impl IntoElement {
     let at = signal(props.current.get_untracked());
+    effect(move || at.set(props.current.get()));
     let n = move || props.names.with(|v| v.len() as u32).max(1);
     let go = move |i: u32| { let v = i.min(n() - 1); at.set(v); cx.emit(PlaybackChaptersEvent::Jump(v)) };
     stack().variant(StackVariant::Column)

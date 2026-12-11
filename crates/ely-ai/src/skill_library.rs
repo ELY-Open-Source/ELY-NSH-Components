@@ -1,4 +1,4 @@
-//! 2576 SkillLibrary: the skills an agent can load: a search, the categories to filter by, and a card for each skill with what it does. (compose c0acdf35)
+//! 2576 SkillLibrary: the skills an agent can load: a search, the categories to filter by, and a card for each skill with what it does. (compose 8db43213)
 
 use ely_base::{CardGridVariant, Size, StackVariant, card_grid, chip_select, search_field, stack};
 use nsh_core::prelude::*;

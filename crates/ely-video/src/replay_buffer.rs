@@ -1,4 +1,4 @@
-//! 1493 ReplayBuffer: the replay buffer: a switch to keep the last moments, a lamp while it records, how many seconds it keeps, and a key to save a replay. (compose 32bef21a)
+//! 1493 ReplayBuffer: the replay buffer: a switch to keep the last moments, a lamp while it records, how many seconds it keeps, and a key to save a replay. (compose 72cadf7e)
 
 use ely_base::{ButtonVariant, LedIndicatorVariant, NumberRange, Size, SliderVariant, StackVariant, button, led_indicator, slider, stack, switch};
 use nsh_core::prelude::*;
@@ -46,6 +46,7 @@ pub enum ReplayBufferEvent {
 #[component]
 pub fn ReplayBuffer(props: ReplayBufferProps, cx: Scope<ReplayBufferEvent>) -> impl IntoElement {
     let on = signal(props.checked.get_untracked());
+    effect(move || on.set(props.checked.get()));
     stack().variant(StackVariant::Column)
         .child(
             stack().variant(StackVariant::Row)

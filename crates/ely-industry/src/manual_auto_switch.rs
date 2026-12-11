@@ -1,4 +1,4 @@
-//! 2199 ManualAutoSwitch: a manual, auto or cascade selector: a stepped knob for the mode, what the chosen mode means, and a lamp when the selector is held. (compose 0345928a)
+//! 2199 ManualAutoSwitch: a manual, auto or cascade selector: a stepped knob for the mode, what the chosen mode means, and a lamp when the selector is held. (compose ce9730c6)
 
 use ely_base::{CaptionVariant, LedIndicatorVariant, Size, StackVariant, SteppedKnobVariant, caption, led_indicator, stack, stepped_knob};
 use nsh_core::prelude::*;
@@ -45,6 +45,7 @@ pub enum ManualAutoSwitchEvent {
 pub fn ManualAutoSwitch(props: ManualAutoSwitchProps, cx: Scope<ManualAutoSwitchEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let at = signal(props.mode.get_untracked());
+    effect(move || at.set(props.mode.get()));
     stack().variant(StackVariant::Row)
         .child(
             stepped_knob().label(props.tag).positions(split(copy::MA_MODES)).value(Prop::bind(move || at.get()))

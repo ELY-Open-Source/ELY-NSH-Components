@@ -1,4 +1,4 @@
-//! 2506 SafetyAnnouncement: a public safety announcement: the current notice as a card with its date and a read-more key, and earlier notices to open. (compose fe566c3f)
+//! 2506 SafetyAnnouncement: a public safety announcement: the current notice as a card with its date and a read-more key, and earlier notices to open. (compose c2140cde)
 
 use ely_base::{CardVariant, Size, StackVariant, card, list, stack};
 use nsh_core::prelude::*;

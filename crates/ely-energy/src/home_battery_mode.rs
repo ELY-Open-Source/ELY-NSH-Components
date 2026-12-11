@@ -1,4 +1,4 @@
-//! 2381 HomeBatteryMode: the home battery: its charge, the mode it runs in, and the charge it keeps back for outages. (compose 484aa737)
+//! 2381 HomeBatteryMode: the home battery: its charge, the mode it runs in, and the charge it keeps back for outages. (compose 41934861)
 
 use ely_base::{BatteryGaugeVariant, NumberRange, RadioGroupVariant, SliderVariant, StackVariant, battery_gauge, radio_group, slider, stack};
 use nsh_core::prelude::*;

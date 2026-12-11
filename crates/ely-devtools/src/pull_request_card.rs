@@ -1,4 +1,4 @@
-//! 1166 PullRequestCard: a pull request at a glance: title, number and author, its state, the reviewers, the comment count, how many checks pass, and a key to open it. (compose 8ca5179c)
+//! 1166 PullRequestCard: a pull request at a glance: title, number and author, its state, the reviewers, the comment count, how many checks pass, and a key to open it. (compose 0c817e23)
 
 use ely_base::{BadgeVariant, CardVariant, Size, StackVariant, avatar_group, badge, card, indicator, progress_bar, stack};
 use nsh_core::prelude::*;

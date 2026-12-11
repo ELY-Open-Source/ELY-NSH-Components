@@ -1,9 +1,9 @@
-//! 0004 ButtonGroup: each segment reports its index; the row is one group.
+//! 0004 ButtonGroup: each segment reports its index; the row is one group; a segment takes 44 pt touches.
 
-use ely_base::button_group;
+use ely_base::{Size, button_group};
 use nsh_core::prelude::*;
 
-use crate::start;
+use crate::{start, touch_target};
 
 #[component]
 fn Probe() -> impl IntoElement {
@@ -15,6 +15,7 @@ fn Probe() -> impl IntoElement {
                 .items(vec!["day".into(), "week".into(), "month".into()])
                 .on_press(move |i: &u32| last.set(Some(*i))),
         )
+        .child(button_group().label("tiny").items(vec!["i".into(), "v".into()]).size(Size::Small))
         .child(text(move || format!("last:{:?}", last.get())))
 }
 
@@ -28,4 +29,11 @@ fn a_segment_reports_its_index() {
     app.press("MONTH").unwrap();
     assert!(app.settle());
     assert!(app.shows("last:Some(2)"));
+}
+
+#[test]
+fn touch_idiom_grows_a_narrow_small_segment_to_44pt() {
+    let (app, seen) = start::<Probe>();
+    let target = touch_target(&app, &seen, "I");
+    assert!(target.width.0 >= 44.0 && target.height.0 >= 44.0, "{target:?}");
 }

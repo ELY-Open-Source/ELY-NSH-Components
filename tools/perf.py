@@ -27,7 +27,8 @@ DROPPED = 0.01
 WINDOW = 120
 MARK = re.compile(r"@@perf (?P<name>.+?)\s*$")
 FAILED = re.compile(r"✗ \S+ › (?P<name>\d{4} [^:]+):")
-LINE = re.compile(r"nsh::fps fps (?P<fps>\d+)/(?P<hz>\d+) frame (?P<frame>[\d./]+) gap [\d./]+ over (?P<over>\d+)%")
+SCENARIO = re.compile(r'measure\(app, "([^"]+)"')
+LINE = re.compile(r"nsh::fps fps (?P<fps>\d+)/(?P<hz>\d+) frame (?P<frame>[\d./]+) gap (?P<gap>[\d./]+) over (?P<over>\d+)%")
 HOST = "com.longbridge.nsh.host"
 ADB_PORT = "5039"
 POLL = 1.0
@@ -53,18 +54,16 @@ def exact(name, work, intervals):
 
 
 def bounded(name, lines):
-    """A scenario's result from `--fps` lines (the first is the second its start mark fell in). Each line's statistics
-    cover the last WINDOW frames, which reach back before the scenario until WINDOW frames followed the first line:
-    only the windows after that bound it; its first WINDOW frames are warm-up."""
-    windows, after = [], 0
-    for m in lines[1:]:
-        after += int(m["fps"])
-        if after >= WINDOW:
-            windows.append((m, [float(v) for v in m["frame"].split("/")]))
+    """A scenario's result from `--fps` lines; each line's statistics cover the last WINDOW frames, reaching back before
+    the scenario. Line k (from 0) came k seconds or more after the start mark (lines are a second or more apart); with
+    fps > 0 its newest frame is within a second of it, and its frames span (frames − 1) gaps of `gap`'s mean, at most
+    WINDOW − 1. Only lines with k ≥ 1 + mean gap × (WINDOW − 1) hold the scenario's frames alone, and bound it."""
+    windows = [(m, [float(v) for v in m["frame"].split("/")]) for k, m in enumerate(lines)
+               if int(m["fps"]) > 0 and k >= 1 + float(m["gap"].split("/")[0]) / 1000 * (WINDOW - 1)]
     if not windows:
-        return {"name": name, "frames": after, "exact": False,
-                "error": f"{after} frames after its first second, fewer than one window of {WINDOW}"}
-    return {"name": name, "frames": after, "exact": False, "p95": max(stat[2] for _, stat in windows),
+        return {"name": name, "windows": 0, "exact": False,
+                "error": f"none of its {len(lines)} lines covers only its own frames"}
+    return {"name": name, "windows": len(windows), "exact": False, "p95": max(stat[2] for _, stat in windows),
             "p99": max(stat[3] for _, stat in windows), "dropped": max(int(m["over"]) for m, _ in windows) / 100,
             "hz": int(windows[-1][0]["hz"])}
 
@@ -244,8 +243,19 @@ def adb_for(serial):
     return ["adb", "-P", ADB_PORT, "-s", serial], env
 
 
+def scenarios(path):
+    """Scenario names in the test file at `path`, or in the test files under the directory (hidden ones skipped)."""
+    path = source.ROOT / path
+    files = [path] if path.is_file() else [f for f in sorted(path.rglob("*.test.ts*"))
+                                           if not any(p.startswith(".") or p == "node_modules"
+                                                      for p in f.relative_to(path).parts)]
+    return [n for f in files for n in SCENARIO.findall(f.read_text(encoding="utf-8"))]
+
+
 def measure(target, path, serial):
-    """Runs the tests at `path` (a file or a directory) with `nsh test` on `target` and yields each scenario's result; a failed test is an error result."""
+    """Runs the tests at `path` (a file or a directory) with `nsh test` on `target` and yields each scenario's result;
+    a failed test, or one without a result when `nsh test` ends, is an error result."""
+    expected = scenarios(path)
     command = [source.nsh(), "-v", "test", path, "--target", target] + (["--fps"] if target in FPS_TARGETS else [])
     env = {**os.environ, **OPTIMIZED}
     if target == "android":
@@ -255,13 +265,18 @@ def measure(target, path, serial):
     proc = subprocess.Popen(command, cwd=source.ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True, encoding="utf-8", errors="replace")
     collector = Seconds() if target in FPS_TARGETS else Android(adb) if target == "android" else Web(proc.pid)
-    log, failed = [], False
+    log, seen = [], set()
+
+    def result(r):
+        seen.add(r["name"])
+        return r
+
     for line in proc.stdout:
         log.append(line)
         if f := FAILED.search(line):
-            failed = True
             print(f"!! {line.strip()}", file=sys.stderr, flush=True)
-            yield {"name": f["name"], "frames": 0, "exact": True, "error": line.strip()}
+            for name in [n for n in expected if n.split()[:2] == f["name"].split()] or [f["name"]]:
+                yield result({"name": name, "exact": True, "error": line.strip()})
             continue
         try:
             if m := MARK.search(line):
@@ -275,21 +290,24 @@ def measure(target, path, serial):
         except ValueError as e:
             name = str(e).split(": ", 1)[0]
             print(f"!! {e}", file=sys.stderr, flush=True)
-            done = {"name": name, "frames": 0, "exact": True, "error": str(e).split(": ", 1)[1]}
-        if done:
-            yield done
-    if done := collector.close():
-        yield done
-    if proc.wait() != 0 and not failed:
+            done = {"name": name, "exact": True, "error": str(e).split(": ", 1)[1]}
+        if done and done["name"] not in seen:
+            yield result(done)
+    code = proc.wait()
+    if code == 0 and (done := collector.close()) and done["name"] not in seen:
+        yield result(done)
+    if code != 0:
         sys.stderr.write("".join(log[-40:]))
-        raise RuntimeError(f"nsh test exited with {proc.returncode}")
+    for name in expected:
+        if name not in seen:
+            yield result({"name": name, "exact": True, "error": f"no result: nsh test exited with {code}"})
 
 
 def describe(r):
     if "error" in r:
         return f"{r['name']}: {r['error']}"
-    return (f"{r['name']}: {r['frames']} 帧 p95 {r['p95']:.2f}ms p99 {r['p99']:.2f}ms 掉帧 {r['dropped']:.2%}"
-            f"{'' if r['exact'] else '（每秒窗口上界）'}")
+    size = f"{r['frames']} 帧" if r["exact"] else f"{r['windows']} 个只含本场景的 {WINDOW} 帧窗口（上界）"
+    return f"{r['name']}: {size} p95 {r['p95']:.2f}ms p99 {r['p99']:.2f}ms 掉帧 {r['dropped']:.2%}"
 
 
 def merge(path, device, target, results):

@@ -1,4 +1,4 @@
-//! 2320 StringCurrent: string currents in a combiner box: each string's current against what it should carry, and the strings running low. (compose 484aa737)
+//! 2320 StringCurrent: string currents in a combiner box: each string's current against what it should carry, and the strings running low. (compose 41934861)
 
 use ely_base::{BarChartVariant, ListVariant, StackVariant, bar_chart, list, stack};
 use nsh_core::prelude::*;

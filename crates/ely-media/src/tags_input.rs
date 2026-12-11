@@ -1,4 +1,4 @@
-//! 2017 TagsInput: a video's tags: chips with remove keys and an add field, suggested tags to add with one press, and how many of the limit are used. (compose d8e4d21b)
+//! 2017 TagsInput: a video's tags: chips with remove keys and an add field, suggested tags to add with one press, and how many of the limit are used. (compose f58a6b00)
 
 use ely_base::{CaptionVariant, DividerVariant, Size, StackVariant, TagInputVariant, ToggleChipVariant, caption, divider, stack, tag_input, toggle_chip};
 use nsh_core::prelude::*;
@@ -46,6 +46,7 @@ pub enum TagsInputEvent {
 #[component]
 pub fn TagsInput(props: TagsInputProps, cx: Scope<TagsInputEvent>) -> impl IntoElement {
     let all = signal(props.tags.get_untracked());
+    effect(move || all.set(props.tags.get()));
     let keep = move |t: Vec<SharedString>| { all.set(t.clone()); cx.emit(TagsInputEvent::Change(t)) };
     let offer = dynamic(move || { let have = all.get();
       stack().variant(StackVariant::Row).children(props.suggestions.get().into_iter().filter(move |s| !have.contains(s)).map(move |s|

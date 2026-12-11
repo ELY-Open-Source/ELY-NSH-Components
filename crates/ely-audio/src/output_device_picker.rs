@@ -1,4 +1,4 @@
-//! 1378 OutputDevicePicker: where the sound comes out: the devices with their kind, a dot for the one connected, and that device's volume. (compose 0928de4f)
+//! 1378 OutputDevicePicker: where the sound comes out: the devices with their kind, a dot for the one connected, and that device's volume. (compose d98b8628)
 
 use ely_base::{RadioGroupVariant, Size, StackVariant, StatusDotVariant, TextVariant, VolumeControlVariant, radio_group, stack, status_dot, text, volume_control};
 use nsh_core::prelude::*;
@@ -50,6 +50,7 @@ pub enum OutputDevicePickerEvent {
 #[component]
 pub fn OutputDevicePicker(props: OutputDevicePickerProps, cx: Scope<OutputDevicePickerEvent>) -> impl IntoElement {
     let at = signal(props.value.get_untracked());
+    effect(move || at.set(props.value.get()));
     stack().variant(StackVariant::Column)
         .child(
             stack().variant(StackVariant::Row)

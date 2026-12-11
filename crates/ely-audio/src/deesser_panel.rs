@@ -1,4 +1,4 @@
-//! 1355 DeesserPanel: a de-esser: the spectrum where the hiss sits, the frequency it listens at, how much it cuts, and a key to hear only what it cuts. (compose 0928de4f)
+//! 1355 DeesserPanel: a de-esser: the spectrum where the hiss sits, the frequency it listens at, how much it cuts, and a key to hear only what it cuts. (compose d98b8628)
 
 use ely_base::{NumberRange, Size, SliderVariant, SpectrumAnalyzerVariant, StackVariant, ToggleButtonVariant, knob, slider, spectrum_analyzer, stack, toggle_button};
 use nsh_core::prelude::*;

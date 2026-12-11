@@ -1,4 +1,4 @@
-//! 2514 LibraryCatalog: the library catalogue: a field to search it, the matching books with their authors, the chosen book's details, and a reserve key while copies exist. (compose fe566c3f)
+//! 2514 LibraryCatalog: the library catalogue: a field to search it, the matching books with their authors, the chosen book's details, and a reserve key while copies exist. (compose c2140cde)
 
 use ely_base::{ButtonVariant, DescriptionListVariant, SearchFieldVariant, StackVariant, button, description_list, list, search_field, stack};
 use nsh_core::prelude::*;

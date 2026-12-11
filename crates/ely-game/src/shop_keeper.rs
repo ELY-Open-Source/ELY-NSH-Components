@@ -1,4 +1,4 @@
-//! 2126 ShopKeeper: a trader: buy or sell, the goods with their price and stock, the coin held, how many to deal, and the deal key held back when the coin falls short. (compose f262715d)
+//! 2126 ShopKeeper: a trader: buy or sell, the goods with their price and stock, the coin held, how many to deal, and the deal key held back when the coin falls short. (compose 06ad6896)
 
 use ely_base::{ButtonVariant, CaptionVariant, DataTableVariant, HeadingVariant, NumberDisplayVariant, NumberFieldVariant, NumberRange, Size, StackVariant, button, caption, data_table, heading, number_display, number_field, segmented_control, stack};
 use nsh_core::prelude::*;

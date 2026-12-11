@@ -1,4 +1,4 @@
-//! 1883 FollowButton: a follow key: follow, or requested for a private account; once following it asks before it unfollows. (compose 0cbfab27)
+//! 1883 FollowButton: a follow key: follow, or requested for a private account; once following it asks before it unfollows. (compose 9f6218dd)
 
 use ely_base::{ButtonVariant, InlineConfirmVariant, Size, StackVariant, button, inline_confirm, stack};
 use nsh_core::prelude::*;
@@ -44,6 +44,7 @@ pub enum FollowButtonEvent {
 #[component]
 pub fn FollowButton(props: FollowButtonProps, cx: Scope<FollowButtonEvent>) -> impl IntoElement {
     let state = signal(props.state.get_untracked());
+    effect(move || state.set(props.state.get()));
     let set = move |s: u32| { state.set(s); cx.emit(FollowButtonEvent::Change(s)) };
     let key = dynamic(move || match state.get() {
       1 => inline_confirm().action(copy::FB_FOLLOWING).prompt(copy::FB_ASK).confirm(copy::FB_UNFOLLOW).cancel(copy::FB_KEEP).done(copy::FB_DONE).variant(InlineConfirmVariant::Plain).size(props.size.get())

@@ -1,4 +1,4 @@
-//! 2481 SpeedCamera: a speed camera: the last speed on a dial against the limit, speeds by hour as boxes, and the latest captures. (compose fe566c3f)
+//! 2481 SpeedCamera: a speed camera: the last speed on a dial against the limit, speeds by hour as boxes, and the latest captures. (compose c2140cde)
 
 use ely_base::{AnalogGaugeVariant, BoxPlotVariant, PanelVariant, Size, StackVariant, analog_gauge, box_plot, list, panel, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1291 ProjectBrowser: the projects on disk: a search over them, the folders and project files, and the chosen project's tempo, length and last save. (compose 0928de4f)
+//! 1291 ProjectBrowser: the projects on disk: a search over them, the folders and project files, and the chosen project's tempo, length and last save. (compose d98b8628)
 
 use ely_base::{DescriptionListVariant, FileBrowserVariant, Size, StackVariant, description_list, file_browser, search_field, stack};
 use nsh_core::prelude::*;

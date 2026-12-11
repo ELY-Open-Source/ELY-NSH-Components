@@ -1,4 +1,4 @@
-//! 1527 SceneEditor: a scene being built: its name, the devices it sets with what each does, and keys to add a device or save. (compose 6562c330)
+//! 1527 SceneEditor: a scene being built: its name, the devices it sets with what each does, and keys to add a device or save. (compose 20c8315f)
 
 use ely_base::{ButtonGroupVariant, ListVariant, Size, StackVariant, button_group, list, stack, text_field};
 use nsh_core::prelude::*;

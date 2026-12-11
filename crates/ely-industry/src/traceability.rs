@@ -1,4 +1,4 @@
-//! 2234 Traceability: tracing a unit: its serial to search, each process step it went through with when, and the material lots it was built from. (compose 0345928a)
+//! 2234 Traceability: tracing a unit: its serial to search, each process step it went through with when, and the material lots it was built from. (compose ce9730c6)
 
 use ely_base::{DescriptionListVariant, StackVariant, TimelineVariant, description_list, search_field, stack, timeline};
 use nsh_core::prelude::*;

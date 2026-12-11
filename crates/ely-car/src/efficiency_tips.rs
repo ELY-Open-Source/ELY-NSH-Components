@@ -1,4 +1,4 @@
-//! 1709 EfficiencyTips: ways to go further, a page each with a step meter, to swipe through and skip. (compose ba80d896)
+//! 1709 EfficiencyTips: ways to go further, a page each with a step meter, to swipe through and skip. (compose 8def29a6)
 
 use ely_base::{OnboardingPagerVariant, onboarding_pager};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1772 EndRidePhoto: ending the ride with proof: a frame for the parked scooter's photo, the parking checks to tick, and an end key that wakes once both are done. (compose 0170bce4)
+//! 1772 EndRidePhoto: ending the ride with proof: a frame for the parked scooter's photo, the parking checks to tick, and an end key that wakes once both are done. (compose d00ae30b)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, ImageUploaderVariant, StackVariant, button, checkbox_group, image_uploader, stack};
 use nsh_core::prelude::*;
@@ -43,6 +43,7 @@ pub enum EndRidePhotoEvent {
 pub fn EndRidePhoto(props: EndRidePhotoProps, cx: Scope<EndRidePhotoEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let ticked = signal(props.checks.get_untracked().len());
+    effect(move || ticked.set(props.checks.get().len()));
     stack().variant(StackVariant::Column)
         .child(
             image_uploader().label(copy::EP_PHOTO).src(props.src).labels(split(copy::EP_WORDS))

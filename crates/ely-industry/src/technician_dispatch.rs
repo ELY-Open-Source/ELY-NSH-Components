@@ -1,4 +1,4 @@
-//! 2214 TechnicianDispatch: sending a technician: who is on shift and free, the open jobs with their places, and a key to assign the chosen technician to the chosen job. (compose 0345928a)
+//! 2214 TechnicianDispatch: sending a technician: who is on shift and free, the open jobs with their places, and a key to assign the chosen technician to the chosen job. (compose ce9730c6)
 
 use ely_base::{ButtonVariant, PresenceAvatarsVariant, RadioGroupVariant, StackVariant, button, presence_avatars, radio_group, stack};
 use nsh_core::prelude::*;

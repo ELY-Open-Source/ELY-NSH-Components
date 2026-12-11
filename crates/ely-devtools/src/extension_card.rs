@@ -1,4 +1,4 @@
-//! 1271 ExtensionCard: one editor extension on a card: its name, publisher and version, what it does, its rating and installs, and a key to install or remove it. (compose 8ca5179c)
+//! 1271 ExtensionCard: one editor extension on a card: its name, publisher and version, what it does, its rating and installs, and a key to install or remove it. (compose 0c817e23)
 
 use ely_base::{CardVariant, RatingVariant, Size, TextVariant, card, rating, text};
 use nsh_core::prelude::*;

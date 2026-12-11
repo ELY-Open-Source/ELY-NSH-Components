@@ -1,4 +1,4 @@
-//! 2395 ProductionCurve: well production: cumulative oil, gas and water, and the daily rates of each over time. (compose 484aa737)
+//! 2395 ProductionCurve: well production: cumulative oil, gas and water, and the daily rates of each over time. (compose 41934861)
 
 use ely_base::{DescriptionListVariant, LineChartVariant, StackVariant, description_list, line_chart, stack};
 use nsh_core::prelude::*;

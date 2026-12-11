@@ -1,4 +1,4 @@
-//! 2613 NodeLogDrawer: a node's log in a drawer: the node's name, its log lines filtered by level, and a key to copy them. (compose c0acdf35)
+//! 2613 NodeLogDrawer: a node's log in a drawer: the node's name, its log lines filtered by level, and a key to copy them. (compose 8db43213)
 
 use ely_base::{CopyButtonVariant, DrawerVariant, LogViewerVariant, Size, copy_button, drawer, log_viewer};
 use nsh_core::prelude::*;

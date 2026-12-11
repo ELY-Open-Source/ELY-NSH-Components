@@ -1,4 +1,4 @@
-//! 2455 EvacuationRoutes: choosing an evacuation route: each route with its walk time and whether it is open, and the chosen route's turns in order. (compose fe566c3f)
+//! 2455 EvacuationRoutes: choosing an evacuation route: each route with its walk time and whether it is open, and the chosen route's turns in order. (compose c2140cde)
 
 use ely_base::{ListVariant, RadioGroupVariant, Size, StackVariant, list, radio_group, stack};
 use nsh_core::prelude::*;

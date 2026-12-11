@@ -1,4 +1,4 @@
-//! 1897 FriendRequests: the friend requests waiting: their count lit on the heading, then each person with their mutual friends and accept and decline keys. (compose 0cbfab27)
+//! 1897 FriendRequests: the friend requests waiting: their count lit on the heading, then each person with their mutual friends and accept and decline keys. (compose 9f6218dd)
 
 use ely_base::{AvatarVariant, ButtonVariant, CardVariant, HeadingVariant, IndicatorVariant, Size, StackVariant, avatar, button, card, heading, indicator, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2343 ChargeDischargePlan: the charge and discharge plan: the power planned each hour in bars, and a table to edit it, charge below zero. (compose 484aa737)
+//! 2343 ChargeDischargePlan: the charge and discharge plan: the power planned each hour in bars, and a table to edit it, charge below zero. (compose 41934861)
 
 use ely_base::{BarChartVariant, EditableTableEvent, EditableTableVariant, StackVariant, bar_chart, editable_table, stack};
 use nsh_core::prelude::*;
@@ -42,6 +42,7 @@ pub enum ChargeDischargePlanEvent {
 pub fn ChargeDischargePlan(props: ChargeDischargePlanProps, cx: Scope<ChargeDischargePlanEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let plan = signal(props.power.get_untracked());
+    effect(move || plan.set(props.power.get()));
     let rows = move || props.hours.with(|h| h.iter().enumerate().map(|(i, x)| vec![x.clone(), SharedString::from(format!("{:.0}", plan.with(|p| p.get(i).copied().unwrap_or(0.0))))]).collect::<Vec<_>>());
     stack().variant(StackVariant::Column)
         .child(

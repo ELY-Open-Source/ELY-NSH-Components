@@ -39,6 +39,7 @@ variants = ["Block # Block lamps.", "Dot # Dot lamps."]
 events = ["Change(f64) percent # The level moved."]
 body = '''
 let level = signal(props.level.get_untracked());
+effect(move || level.set(props.level.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Row)
@@ -68,6 +69,7 @@ body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 const PRESETS: [f64; 3] = [2700.0, 4000.0, 6500.0];
 let kelvin = signal(props.kelvin.get_untracked());
+effect(move || kelvin.set(props.kelvin.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -273,6 +275,7 @@ events = ["Lock(bool) locked # The door was locked or unlocked."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let locked = signal(props.checked.get_untracked());
+effect(move || locked.set(props.checked.get()));
 let key = dynamic(move || if locked.get() {
   hold_button().label(copy::LK_UNLOCK).variant(HoldButtonVariant::Erase).on_confirm(move || { locked.set(false); cx.emit(LockControlEvent::Lock(false)) }).into_element()
 } else {

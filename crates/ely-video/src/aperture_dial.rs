@@ -1,4 +1,4 @@
-//! 1449 ApertureDial: the aperture ring stepping through the f-stops, with a line on how deep the focus runs. (compose 32bef21a)
+//! 1449 ApertureDial: the aperture ring stepping through the f-stops, with a line on how deep the focus runs. (compose 72cadf7e)
 
 use ely_base::{EndlessEncoderVariant, StackVariant, TextVariant, endless_encoder, stack, text};
 use nsh_core::prelude::*;
@@ -41,6 +41,7 @@ pub enum ApertureDialEvent {
 #[component]
 pub fn ApertureDial(props: ApertureDialProps, cx: Scope<ApertureDialEvent>) -> impl IntoElement {
     let chosen = signal(props.value.get_untracked());
+    effect(move || chosen.set(props.value.get()));
     let depth = move || SharedString::from(copy::AP_DEPTH.split(" | ").nth(if chosen.get() * 3 < props.stops.with(|s| s.len() as u32) { 0 } else if chosen.get() * 3 < props.stops.with(|s| s.len() as u32) * 2 { 1 } else { 2 }).unwrap_or_default());
     stack().variant(StackVariant::Column)
         .child(

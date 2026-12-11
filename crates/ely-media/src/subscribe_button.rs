@@ -1,4 +1,4 @@
-//! 1979 SubscribeButton: subscribing to a channel: a key that fills once subscribed, and beside it a bell list for how often to hear of new videos. (compose d8e4d21b)
+//! 1979 SubscribeButton: subscribing to a channel: a key that fills once subscribed, and beside it a bell list for how often to hear of new videos. (compose f58a6b00)
 
 use ely_base::{DropdownMenuVariant, Size, StackVariant, ToggleButtonVariant, dropdown_menu, stack, toggle_button};
 use nsh_core::prelude::*;
@@ -48,7 +48,9 @@ pub enum SubscribeButtonEvent {
 pub fn SubscribeButton(props: SubscribeButtonProps, cx: Scope<SubscribeButtonEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let on = signal(props.subscribed.get_untracked());
+    effect(move || on.set(props.subscribed.get()));
     let bell = signal(props.bell.get_untracked());
+    effect(move || bell.set(props.bell.get()));
     let bells = dynamic(move || if on.get() {
       dropdown_menu().label(copy::SB_BELL).trigger(split(copy::SB_BELLS).get(bell.get() as usize).cloned().unwrap_or_default()).items(split(copy::SB_BELLS)).value(bell.get()).checked(copy::SB_CHECKED).variant(DropdownMenuVariant::Quiet).size(props.size.get())
         .on_change(move |i: &u32| { bell.set(*i); cx.emit(SubscribeButtonEvent::Bell(*i)) }).into_element()

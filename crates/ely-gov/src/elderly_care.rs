@@ -1,4 +1,4 @@
-//! 2516 ElderlyCare: asking for elderly care: the service, a day on the calendar, the hotline, and a request key. (compose fe566c3f)
+//! 2516 ElderlyCare: asking for elderly care: the service, a day on the calendar, the hotline, and a request key. (compose c2140cde)
 
 use ely_base::{ButtonVariant, RadioGroupVariant, Size, StackVariant, button, calendar, radio_group, stack};
 use nsh_core::prelude::*;

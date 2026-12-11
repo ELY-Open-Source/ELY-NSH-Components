@@ -1,4 +1,4 @@
-//! 1799 TrainSeatClass: the class to travel in: a segment per class, what the chosen class includes as an index, and what it costs. (compose 0170bce4)
+//! 1799 TrainSeatClass: the class to travel in: a segment per class, what the chosen class includes as an index, and what it costs. (compose d00ae30b)
 
 use ely_base::{ListVariant, SegmentedControlVariant, SilkscreenLabelVariant, StackVariant, TextVariant, list, segmented_control, silkscreen_label, stack, text};
 use nsh_core::prelude::*;
@@ -47,6 +47,7 @@ pub enum TrainSeatClassEvent {
 #[component]
 pub fn TrainSeatClass(props: TrainSeatClassProps, cx: Scope<TrainSeatClassEvent>) -> impl IntoElement {
     let pick = signal(props.value.get_untracked());
+    effect(move || pick.set(props.value.get()));
     stack().variant(StackVariant::Column)
         .child(
             segmented_control().label(copy::TC_LABEL).items(props.classes).value(Prop::bind(move || pick.get()))

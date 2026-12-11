@@ -1,4 +1,4 @@
-//! 2223 ProductionSchedule: the production plan: units planned per line per day as a grid with totals, a cell to open, and the week shown. (compose 0345928a)
+//! 2223 ProductionSchedule: the production plan: units planned per line per day as a grid with totals, a cell to open, and the week shown. (compose ce9730c6)
 
 use ely_base::{HeadingVariant, PivotTableVariant, StackVariant, heading, pivot_table, stack};
 use nsh_core::prelude::*;

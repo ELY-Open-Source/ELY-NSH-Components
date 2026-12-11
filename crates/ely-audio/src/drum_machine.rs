@@ -1,4 +1,4 @@
-//! 1320 DrumMachine: a step drum machine: play and stop, the tempo, the pattern slots, and a row of sixteen steps per drum with an accent row. (compose 0928de4f)
+//! 1320 DrumMachine: a step drum machine: play and stop, the tempo, the pattern slots, and a row of sixteen steps per drum with an accent row. (compose d98b8628)
 
 use ely_base::{BpmDisplayVariant, PatternGridVariant, Size, StackVariant, StepSequencerEvent, StepSequencerVariant, ToggleButtonVariant, bpm_display, pattern_grid, stack, step_sequencer, toggle_button};
 use nsh_core::prelude::*;

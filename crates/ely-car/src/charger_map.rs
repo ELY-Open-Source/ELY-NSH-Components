@@ -1,4 +1,4 @@
-//! 1695 ChargerMap: chargers around the car plotted by where they are, each dot sized by its power, filtered by kind. (compose ba80d896)
+//! 1695 ChargerMap: chargers around the car plotted by where they are, each dot sized by its power, filtered by kind. (compose 8def29a6)
 
 use ely_base::{ScatterChartVariant, Size, StackVariant, scatter_chart, segmented_control, stack};
 use nsh_core::prelude::*;

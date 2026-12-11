@@ -1,8 +1,9 @@
 import unittest
+from unittest import mock
 
 import perf
 
-LINE = (" info nsh::fps fps {fps}/60 frame 0.50/0.40/{p95}/{max} gap 16.67/16.67/16.80/17.00 over {over}% "
+LINE = (" info nsh::fps fps {fps}/60 frame 0.50/0.40/{p95}/{max} gap {gap}/16.67/16.80/17.00 over {over}% "
         "tick 0.02/0.02/0.04/0.05 commits 3 js 0.1/0.1/0.1/0.1 core 0.1/0.1/0.1/0.1 items 4 engine 1% cpu 5% mem 90.0 MB")
 HEADER = ("Flags,FrameTimelineVsyncId,IntendedVsync,Vsync,InputEventId,HandleInputStart,AnimationStart,"
           "PerformTraversalsStart,DrawStart,FrameDeadline,FrameInterval,FrameStartTime,SyncQueued,SyncStart,"
@@ -34,20 +35,21 @@ class PerfTest(unittest.TestCase):
         self.assertEqual(perf.nearest(values, 0.99), 99)
         self.assertEqual(perf.nearest([3.0], 0.99), 3.0)
 
-    def test_only_windows_of_scenario_frames_alone_bound_it(self):
-        result, = seconds(LINE.format(fps=60, p95="9.00", max="30.00", over=50),
-                          LINE.format(fps=60, p95="7.00", max="12.00", over=4),
-                          LINE.format(fps=60, p95="1.20", max="2.00", over=0),
-                          LINE.format(fps=0, p95="2.40", max="3.50", over=1))
-        self.assertEqual((result["frames"], result["p95"], result["p99"], result["dropped"]), (120, 2.4, 3.5, 0.01))
+    def test_only_lines_whose_window_lies_after_the_start_mark_bound_it(self):
+        def line(fps, p95, max, over, gap="16.67"):
+            return LINE.format(fps=fps, p95=p95, max=max, over=over, gap=gap)
+
+        result, = seconds(line(60, "9.00", "30.00", 50), line(60, "7.00", "12.00", 4), line(60, "8.00", "12.00", 4),
+                          line(60, "1.20", "2.00", 0), line(30, "1.30", "2.10", 0, gap="40.00"),
+                          line(60, "2.40", "3.50", 1), line(0, "2.50", "3.60", 0))
+        self.assertEqual((result["windows"], result["p95"], result["p99"], result["dropped"]), (2, 2.4, 3.5, 0.01))
         self.assertFalse(result["exact"])
         self.assertFalse(perf.passes(result))
 
-    def test_a_window_reaching_back_before_the_scenario_does_not_count(self):
-        result, = seconds(LINE.format(fps=60, p95="1.00", max="9.00", over=0),
-                          LINE.format(fps=5, p95="1.00", max="9.00", over=0))
-        self.assertEqual(result["frames"], 5)
-        self.assertIn("fewer than one window of 120", result["error"])
+    def test_a_scenario_without_a_window_of_its_own_frames_is_an_error(self):
+        result, = seconds(*[LINE.format(fps=60, p95="1.00", max="2.00", over=0, gap="50.00")] * 5)
+        self.assertEqual(result["windows"], 0)
+        self.assertIn("none of its 5 lines covers only its own frames", result["error"])
         self.assertFalse(perf.passes(result))
 
     def test_framestats_keep_normal_frames(self):
@@ -100,6 +102,34 @@ class PerfTest(unittest.TestCase):
         self.assertFalse(report["scenarios"][0]["pass"])
         self.assertEqual(perf.merge(path, "windows", "windows", [new])["scenarios"][0]["p95"], 1.0)
 
+
+    def run_measure(self, lines, code, expected):
+        proc = mock.Mock(stdout=iter(lines), returncode=code)
+        proc.wait.return_value = code
+        with mock.patch.object(perf, "scenarios", return_value=expected), \
+                mock.patch.object(perf.source, "nsh", return_value="nsh"), \
+                mock.patch.object(perf.subprocess, "Popen", return_value=proc), mock.patch("sys.stderr"):
+            return list(perf.measure("windows", ".", None))
+
+    def test_a_failed_test_is_its_scenario_error(self):
+        results = self.run_measure(["✗ perf\\button.test.ts › 0001 Button: mounts and switches themes (2s)\n"], 1,
+                                   ["0001 Button press and theme"])
+        self.assertEqual([r["name"] for r in results], ["0001 Button press and theme"])
+        self.assertIn("✗", results[0]["error"])
+
+    def test_scenarios_without_a_result_when_nsh_test_ends_are_errors(self):
+        on = LINE.format(fps=60, p95="1.00", max="2.00", over=0, gap="16.67")
+        lines = [" info js @@perf 0001 Button mount and theme\n"] + [on] * 4 + [" info js @@perf -\n", on,
+                 " info js @@perf 0002 Toggle mount and theme\n"] + [on] * 4
+        results = self.run_measure(lines, 1, ["0001 Button mount and theme", "0002 Toggle mount and theme",
+                                              "0003 Icon mount and theme"])
+        self.assertEqual([(r["name"], "error" in r) for r in results], [("0001 Button mount and theme", False),
+                         ("0002 Toggle mount and theme", True), ("0003 Icon mount and theme", True)])
+        self.assertEqual(results[1]["error"], "no result: nsh test exited with 1")
+
+    def test_scenario_names_come_from_the_test_files(self):
+        names = perf.scenarios("perf/button.test.ts")
+        self.assertEqual(names, ["0001 Button press and theme"])
 
 if __name__ == "__main__":
     unittest.main()

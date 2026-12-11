@@ -1,4 +1,4 @@
-//! 1329 VoiceCounter: how many voices are sounding: the count as a big figure, the share of the limit as LEDs, a warning lamp when notes are stolen, and the voice limit. (compose 0928de4f)
+//! 1329 VoiceCounter: how many voices are sounding: the count as a big figure, the share of the limit as LEDs, a warning lamp when notes are stolen, and the voice limit. (compose d98b8628)
 
 use ely_base::{LedBarVariant, LedIndicatorVariant, SegmentDisplayVariant, Size, StackVariant, led_bar, led_indicator, segment_display, stack, stepped_knob};
 use nsh_core::prelude::*;
@@ -44,6 +44,7 @@ pub enum VoiceCounterEvent {
 #[component]
 pub fn VoiceCounter(props: VoiceCounterProps, cx: Scope<VoiceCounterEvent>) -> impl IntoElement {
     let cap = signal(props.limit.get_untracked());
+    effect(move || cap.set(props.limit.get()));
     let max = move || props.limits.with(|l| l.get(cap.get() as usize).and_then(|x| x.parse::<u32>().ok()).unwrap_or(1).max(1));
     stack().variant(StackVariant::Row)
         .child(

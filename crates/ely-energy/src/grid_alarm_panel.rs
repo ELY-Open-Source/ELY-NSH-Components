@@ -1,4 +1,4 @@
-//! 2317 GridAlarmPanel: the grid annunciator: a lamp for each alarm, lit while it is active, and keys to acknowledge and silence. (compose 484aa737)
+//! 2317 GridAlarmPanel: the grid annunciator: a lamp for each alarm, lit while it is active, and keys to acknowledge and silence. (compose 41934861)
 
 use ely_base::{ButtonGroupVariant, HeadingVariant, LedIndicatorVariant, StackVariant, button_group, heading, led_indicator, stack};
 use nsh_core::prelude::*;

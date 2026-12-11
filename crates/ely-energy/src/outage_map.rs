@@ -1,4 +1,4 @@
-//! 2306 OutageMap: where the lights are out: totals in a strip, and customers out by area and hour in a grid of cells to open. (compose 484aa737)
+//! 2306 OutageMap: where the lights are out: totals in a strip, and customers out by area and hour in a grid of cells to open. (compose 41934861)
 
 use ely_base::{HeadingVariant, HeatmapVariant, KpiStripVariant, StackVariant, heading, heatmap, kpi_strip, stack};
 use nsh_core::prelude::*;

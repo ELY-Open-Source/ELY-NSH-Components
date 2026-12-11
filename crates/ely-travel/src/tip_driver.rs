@@ -1,4 +1,4 @@
-//! 1742 TipDriver: a tip for the driver: set shares of the fare, a custom amount in the currency, and a key to add it. (compose 0170bce4)
+//! 1742 TipDriver: a tip for the driver: set shares of the fare, a custom amount in the currency, and a key to add it. (compose d00ae30b)
 
 use ely_base::{ButtonVariant, NumberFieldVariant, NumberRange, SegmentedControlVariant, StackVariant, button, number_field, segmented_control, stack};
 use nsh_core::prelude::*;
@@ -47,7 +47,9 @@ pub enum TipDriverEvent {
 pub fn TipDriver(props: TipDriverProps, cx: Scope<TipDriverEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let pick = signal(props.value.get_untracked());
+    effect(move || pick.set(props.value.get()));
     let custom = signal(props.amount.get_untracked());
+    effect(move || custom.set(props.amount.get()));
     let tip = move || { let i = pick.get() as usize; if i < SHARES.len() { (props.fare.get() * SHARES[i] * 100.0).round() / 100.0 } else { custom.get() } };
     stack().variant(StackVariant::Column)
         .child(

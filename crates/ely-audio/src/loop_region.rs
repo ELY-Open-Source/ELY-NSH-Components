@@ -1,4 +1,4 @@
-//! 1282 LoopRegion: the loop over the song: a switch to loop, the brace to set its bars, its length, and keys to halve or double it. (compose 0928de4f)
+//! 1282 LoopRegion: the loop over the song: a switch to loop, the brace to set its bars, its length, and keys to halve or double it. (compose d98b8628)
 
 use ely_base::{LoopBraceEvent, LoopBraceVariant, Size, StackVariant, button_group, loop_brace, stack, switch};
 use nsh_core::prelude::*;

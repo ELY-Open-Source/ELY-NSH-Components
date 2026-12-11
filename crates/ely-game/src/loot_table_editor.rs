@@ -1,4 +1,4 @@
-//! 2175 LootTableEditor: what a foe drops: each item's weight and amounts edited in a table, the chance of each drawn as a donut, and the rolls it takes on average to see the rarest. (compose f262715d)
+//! 2175 LootTableEditor: what a foe drops: each item's weight and amounts edited in a table, the chance of each drawn as a donut, and the rolls it takes on average to see the rarest. (compose 06ad6896)
 
 use ely_base::{CaptionVariant, EditableTableEvent, EditableTableVariant, PieChartVariant, StackVariant, caption, editable_table, pie_chart, stack};
 use nsh_core::prelude::*;
@@ -39,6 +39,7 @@ pub enum LootTableEditorEvent {
 pub fn LootTableEditor(props: LootTableEditorProps, cx: Scope<LootTableEditorEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let table = signal(props.rows.get_untracked());
+    effect(move || table.set(props.rows.get()));
     let weights = move || table.with(|r| r.iter().map(|row| row.get(1).and_then(|w| w.parse::<f64>().ok()).unwrap_or(0.0)).collect::<Vec<_>>());
     stack().variant(StackVariant::Column)
         .child(

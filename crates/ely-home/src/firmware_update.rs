@@ -1,4 +1,4 @@
-//! 1601 FirmwareUpdate: a firmware update: the version now and the new one, the release notes folded to a few lines, the install progress, and a key to install. (compose 6562c330)
+//! 1601 FirmwareUpdate: a firmware update: the version now and the new one, the release notes folded to a few lines, the install progress, and a key to install. (compose 20c8315f)
 
 use ely_base::{ButtonVariant, CodeVariant, ProgressBarVariant, Size, StackVariant, button, code, progress_bar, stack, truncate};
 use nsh_core::prelude::*;

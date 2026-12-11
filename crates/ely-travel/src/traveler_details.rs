@@ -1,4 +1,4 @@
-//! 1803 TravelerDetails: a traveller's details as on the passport: names, date of birth and passport number, a summary of what to fix, and a key to save. (compose 0170bce4)
+//! 1803 TravelerDetails: a traveller's details as on the passport: names, date of birth and passport number, a summary of what to fix, and a key to save. (compose d00ae30b)
 
 use ely_base::{DatePickerVariant, FormVariant, SpacerVariant, StackVariant, ValidationSummaryVariant, date_picker, form, masked_input, spacer, stack, text_field, validation_summary};
 use nsh_core::prelude::*;
@@ -46,6 +46,7 @@ pub fn TravelerDetails(props: TravelerDetailsProps, cx: Scope<TravelerDetailsEve
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let field = move |i: usize| props.value.with(|v| v.get(i).cloned().unwrap_or_default());
     let typed = signal(props.value.get_untracked().iter().map(|s| s.to_string()).chain(std::iter::repeat(String::new())).take(3).collect::<Vec<String>>());
+    effect(move || typed.set(props.value.get().iter().map(|s| s.to_string()).chain(std::iter::repeat(String::new())).take(3).collect::<Vec<String>>()));
     let fix = dynamic(move || if props.invalid.get() { validation_summary().heading(copy::TV_FIX).items(split(copy::TV_ERRORS)).fields(split(copy::TV_FIELDS)).label(copy::TV_ERRORS_LABEL).jump(copy::TV_JUMP).variant(ValidationSummaryVariant::Box).into_element() } else { spacer().variant(SpacerVariant::Blank).into_element() });
     form().title(copy::TV_TITLE).submit(copy::TV_SAVE).invalid(props.invalid)
         .variant(Prop::bind(move || match props.variant.get() { TravelerDetailsVariant::Sheet => FormVariant::Sheet, TravelerDetailsVariant::Bare => FormVariant::Bare }))

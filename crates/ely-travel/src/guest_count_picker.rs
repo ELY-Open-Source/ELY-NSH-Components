@@ -1,4 +1,4 @@
-//! 1797 GuestCountPicker: who is staying: a key naming the adults, children and rooms that opens a card with a stepper for each. (compose 0170bce4)
+//! 1797 GuestCountPicker: who is staying: a key naming the adults, children and rooms that opens a card with a stepper for each. (compose d00ae30b)
 
 use ely_base::{NumberFieldVariant, NumberRange, PopoverVariant, number_field, popover};
 use nsh_core::prelude::*;

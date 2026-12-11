@@ -1,4 +1,4 @@
-//! 1473 TaskFromComment: turning a comment into a task: the comment, who does it, when it is due, and a key to make the task. (compose 32bef21a)
+//! 1473 TaskFromComment: turning a comment into a task: the comment, who does it, when it is due, and a key to make the task. (compose 72cadf7e)
 
 use ely_base::{ButtonVariant, CardVariant, DatePickerVariant, Size, button, card, date_picker, dropdown_menu};
 use nsh_core::prelude::*;

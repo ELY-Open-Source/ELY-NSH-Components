@@ -1,4 +1,4 @@
-//! 2447 CityModel3D: the 3D city model: the camera view to show, the rendered view, a dial for the heading, and the layers drawn. (compose fe566c3f)
+//! 2447 CityModel3D: the 3D city model: the camera view to show, the rendered view, a dial for the heading, and the layers drawn. (compose c2140cde)
 
 use ely_base::{ChipSelectVariant, ImageVariant, Size, StackVariant, chip_select, image, knob, segmented_control, stack};
 use nsh_core::prelude::*;
@@ -49,6 +49,7 @@ pub fn CityModel3D(props: CityModel3DProps, cx: Scope<CityModel3DEvent>) -> impl
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let view = signal(0u32);
     let drawn = signal(props.layers.get_untracked());
+    effect(move || drawn.set(props.layers.get()));
     stack().variant(StackVariant::Column)
         .child(
             segmented_control().label(copy::C3_VIEW).items(split(copy::C3_VIEWS)).value(Prop::bind(move || view.get())).size(Size::Small).on_change(move |i: &u32| view.set(*i))

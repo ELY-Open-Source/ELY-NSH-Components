@@ -1,4 +1,4 @@
-//! 2406 TerminalLoading: the loading rack: each bay's trucks booked by hour on a chart, and a key to call the next truck. (compose 484aa737)
+//! 2406 TerminalLoading: the loading rack: each bay's trucks booked by hour on a chart, and a key to call the next truck. (compose 41934861)
 
 use ely_base::{ButtonVariant, GanttChartVariant, StackVariant, button, gantt_chart, stack};
 use nsh_core::prelude::*;

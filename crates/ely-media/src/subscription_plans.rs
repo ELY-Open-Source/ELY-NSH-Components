@@ -1,4 +1,4 @@
-//! 2033 SubscriptionPlans: the plans side by side: what each includes on feature rows, the recommended one tagged, a monthly or yearly switch, and a key to choose. (compose d8e4d21b)
+//! 2033 SubscriptionPlans: the plans side by side: what each includes on feature rows, the recommended one tagged, a monthly or yearly switch, and a key to choose. (compose f58a6b00)
 
 use ely_base::{ComparisonVariant, SegmentedControlVariant, Size, StackVariant, comparison, segmented_control, stack};
 use nsh_core::prelude::*;

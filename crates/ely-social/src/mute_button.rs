@@ -1,4 +1,4 @@
-//! 1923 MuteButton: the microphone key: it crosses the mic out when muted, and while open a row of lamps shows your voice level. (compose 0cbfab27)
+//! 1923 MuteButton: the microphone key: it crosses the mic out when muted, and while open a row of lamps shows your voice level. (compose 9f6218dd)
 
 use ely_base::{CaptionVariant, IconButtonVariant, IconGlyph, LedBarVariant, Size, StackVariant, caption, icon_button, led_bar, stack};
 use nsh_core::prelude::*;
@@ -44,6 +44,7 @@ pub enum MuteButtonEvent {
 #[component]
 pub fn MuteButton(props: MuteButtonProps, cx: Scope<MuteButtonEvent>) -> impl IntoElement {
     let muted = signal(props.muted.get_untracked());
+    effect(move || muted.set(props.muted.get()));
     stack().variant(StackVariant::Column)
         .child(
             icon_button().size(props.size)

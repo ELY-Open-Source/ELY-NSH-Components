@@ -1,4 +1,4 @@
-//! 1404 MulticamAngles: the camera angles playing side by side with the live angle marked, and keys to cut to an angle. (compose 32bef21a)
+//! 1404 MulticamAngles: the camera angles playing side by side with the live angle marked, and keys to cut to an angle. (compose 72cadf7e)
 
 use ely_base::{SegmentedControlVariant, Size, StackVariant, VideoGridVariant, segmented_control, stack, video_grid};
 use nsh_core::prelude::*;
@@ -45,6 +45,7 @@ pub enum MulticamAnglesEvent {
 pub fn MulticamAngles(props: MulticamAnglesProps, cx: Scope<MulticamAnglesEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let live = signal(props.live.get_untracked());
+    effect(move || live.set(props.live.get()));
     stack().variant(StackVariant::Column)
         .child(
             video_grid().label(copy::MA_GRID).names(props.angles).sources(props.sources).speaker(Prop::bind(move || live.get())).labels(split(copy::MA_WORDS)).max(9)

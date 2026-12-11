@@ -1,4 +1,4 @@
-//! 2603 WorkflowCanvas: the workflow board: a key to run it, the nodes patched into a chain to wire and rearrange, and a status line with the node count and the last run. (compose c0acdf35)
+//! 2603 WorkflowCanvas: the workflow board: a key to run it, the nodes patched into a chain to wire and rearrange, and a status line with the node count and the last run. (compose 8db43213)
 
 use ely_base::{LoadingButtonVariant, NodeEditorEvent, NodeEditorVariant, Size, StackVariant, StatusBarVariant, loading_button, node_editor, stack, status_bar};
 use nsh_core::prelude::*;

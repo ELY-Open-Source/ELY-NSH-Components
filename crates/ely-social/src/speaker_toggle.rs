@@ -1,4 +1,4 @@
-//! 1924 SpeakerToggle: where the call is heard: earpiece, speaker or headset as segments, and the call volume beneath. (compose 0cbfab27)
+//! 1924 SpeakerToggle: where the call is heard: earpiece, speaker or headset as segments, and the call volume beneath. (compose 9f6218dd)
 
 use ely_base::{IconGlyph, IconVariant, SegmentedControlVariant, StackVariant, VolumeControlVariant, icon, segmented_control, stack, volume_control};
 use nsh_core::prelude::*;

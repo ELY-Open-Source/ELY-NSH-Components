@@ -1,4 +1,4 @@
-//! 1518 WaterHeater: the water heater: the tank temperature on a gauge, the set point, and the eco, boost or holiday mode. (compose 6562c330)
+//! 1518 WaterHeater: the water heater: the tank temperature on a gauge, the set point, and the eco, boost or holiday mode. (compose 20c8315f)
 
 use ely_base::{GaugeChartVariant, NumberRange, Size, SliderVariant, StackVariant, gauge_chart, segmented_control, slider, stack};
 use nsh_core::prelude::*;

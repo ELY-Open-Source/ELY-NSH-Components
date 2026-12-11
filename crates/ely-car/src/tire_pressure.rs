@@ -1,4 +1,4 @@
-//! 1620 TirePressure: the four tyres from above, each with its pressure, and a line that names the low ones. (compose ba80d896)
+//! 1620 TirePressure: the four tyres from above, each with its pressure, and a line that names the low ones. (compose 8def29a6)
 
 use ely_base::{MonoReadoutVariant, PanelVariant, Size, StackVariant, TextVariant, mono_readout, panel, stack, text};
 use nsh_core::prelude::*;

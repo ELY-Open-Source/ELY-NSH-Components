@@ -1,4 +1,4 @@
-//! 2076 GameMinimap: the map around the player: allies, foes and goals as points on a grid, with keys to zoom in and out. (compose f262715d)
+//! 2076 GameMinimap: the map around the player: allies, foes and goals as points on a grid, with keys to zoom in and out. (compose 06ad6896)
 
 use ely_base::{CaptionVariant, IconButtonVariant, IconGlyph, ScatterChartVariant, Size, StackVariant, caption, icon_button, scatter_chart, stack};
 use nsh_core::prelude::*;
@@ -42,6 +42,7 @@ pub enum GameMinimapEvent {
 pub fn GameMinimap(props: GameMinimapProps, cx: Scope<GameMinimapEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let zoom = signal(props.zoom.get_untracked().clamp(1, 4));
+    effect(move || zoom.set(props.zoom.get().clamp(1, 4)));
     let step = move |d: i32| { zoom.set((zoom.get_untracked() as i32 + d).clamp(1, 4) as u32); cx.emit(GameMinimapEvent::Zoom(zoom.get_untracked())) };
     stack().variant(StackVariant::Column)
         .child(

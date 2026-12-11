@@ -1,4 +1,4 @@
-//! 1335 PunchInOut: recording over part of a take: off, punch in, or punch in and out, the bars it records with two thumbs, a lamp while armed, and the range as words. (compose 0928de4f)
+//! 1335 PunchInOut: recording over part of a take: off, punch in, or punch in and out, the bars it records with two thumbs, a lamp while armed, and the range as words. (compose d98b8628)
 
 use ely_base::{LedIndicatorVariant, NumberRange, Size, SliderVariant, StackVariant, TextVariant, led_indicator, segmented_control, slider, stack, text};
 use nsh_core::prelude::*;

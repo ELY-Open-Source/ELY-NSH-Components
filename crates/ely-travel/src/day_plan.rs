@@ -1,4 +1,4 @@
-//! 1826 DayPlan: one day of the trip: the date as a title, the plans as blocks on an hour grid, and the day's walking and spend in a strip. (compose 0170bce4)
+//! 1826 DayPlan: one day of the trip: the date as a title, the plans as blocks on an hour grid, and the day's walking and spend in a strip. (compose d00ae30b)
 
 use ely_base::{HeadingVariant, KpiStripVariant, StackVariant, WeekViewVariant, heading, kpi_strip, stack, week_view};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2579 OntologyBrowser: an ontology: the path to the class open, the classes as an outline with their instances and properties, to open one. (compose c0acdf35)
+//! 2579 OntologyBrowser: an ontology: the path to the class open, the classes as an outline with their instances and properties, to open one. (compose 8db43213)
 
 use ely_base::{BreadcrumbVariant, StackVariant, TreeTableVariant, breadcrumb, stack, tree_table};
 use nsh_core::prelude::*;

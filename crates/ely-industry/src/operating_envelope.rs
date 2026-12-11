@@ -1,4 +1,4 @@
-//! 2298 OperatingEnvelope: the safe operating envelope: the operating point on a pad of two variables, a lamp while inside the envelope, and the envelope's limits. (compose 0345928a)
+//! 2298 OperatingEnvelope: the safe operating envelope: the operating point on a pad of two variables, a lamp while inside the envelope, and the envelope's limits. (compose ce9730c6)
 
 use ely_base::{DescriptionListVariant, LedIndicatorVariant, StackVariant, XYPadEvent, XYPadVariant, description_list, led_indicator, stack, xy_pad};
 use nsh_core::prelude::*;

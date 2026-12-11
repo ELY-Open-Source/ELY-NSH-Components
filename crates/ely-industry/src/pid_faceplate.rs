@@ -1,4 +1,4 @@
-//! 2193 PidFaceplate: a PID loop's faceplate: process value, setpoint and output as readings, the process value as a bar, the setpoint to drag, the loop mode, and the tuning gains. (compose 0345928a)
+//! 2193 PidFaceplate: a PID loop's faceplate: process value, setpoint and output as readings, the process value as a bar, the setpoint to drag, the loop mode, and the tuning gains. (compose ce9730c6)
 
 use ely_base::{HeadingVariant, NumberRange, ParameterReadoutVariant, Size, StackVariant, heading, kpi_strip, led_bar, parameter_readout, segmented_control, slider, stack};
 use nsh_core::prelude::*;

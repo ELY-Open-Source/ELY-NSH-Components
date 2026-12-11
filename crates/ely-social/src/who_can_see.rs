@@ -1,4 +1,4 @@
-//! 1939 WhoCanSee: who may see something: public, friends, close friends, only you or chosen people, and the chosen people as tags when it is them. (compose 0cbfab27)
+//! 1939 WhoCanSee: who may see something: public, friends, close friends, only you or chosen people, and the chosen people as tags when it is them. (compose 9f6218dd)
 
 use ely_base::{CaptionVariant, RadioGroupVariant, StackVariant, TagInputVariant, caption, radio_group, stack, tag_input};
 use nsh_core::prelude::*;
@@ -48,6 +48,7 @@ pub enum WhoCanSeeEvent {
 pub fn WhoCanSee(props: WhoCanSeeProps, cx: Scope<WhoCanSeeEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let at = signal(props.value.get_untracked());
+    effect(move || at.set(props.value.get()));
     let chosen = dynamic(move || if at.get() == 4 { tag_input().label(copy::WC_PEOPLE).tags(props.people.get()).add(copy::WC_ADD).placeholder(copy::WC_FIND).remove(copy::WC_REMOVE).variant(TagInputVariant::Outline)
       .on_add(move |v: &String| cx.emit(WhoCanSeeEvent::Add(v.clone()))).on_remove(move |i: &u32| cx.emit(WhoCanSeeEvent::Remove(*i))).into_element() } else { caption().text(copy::WC_NOTE).variant(CaptionVariant::Note).into_element() });
     stack().variant(StackVariant::Column)

@@ -1,4 +1,4 @@
-//! 2474 IncidentDetection: reviewing what the road cameras detected: one detection at a time with its still and details, confirmed or dismissed, then the next. (compose fe566c3f)
+//! 2474 IncidentDetection: reviewing what the road cameras detected: one detection at a time with its still and details, confirmed or dismissed, then the next. (compose c2140cde)
 
 use ely_base::{DescriptionListVariant, ImageVariant, PanelVariant, button_group, description_list, image, panel};
 use nsh_core::prelude::*;

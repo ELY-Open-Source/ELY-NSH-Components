@@ -42,6 +42,7 @@ variants = ["Bar # A bar.", "Steps # Steps."]
 events = ["Change(f64) percent # The limit moved."]
 body = '''
 let limit = signal(props.limit.get_untracked());
+effect(move || limit.set(props.limit.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)

@@ -1,4 +1,4 @@
-//! 1969 FontSizeControl: the reader's text size: a stepped slider from small to huge with smaller and larger keys and a sample line set at the chosen size. (compose d8e4d21b)
+//! 1969 FontSizeControl: the reader's text size: a stepped slider from small to huge with smaller and larger keys and a sample line set at the chosen size. (compose f58a6b00)
 
 use ely_base::{IconButtonVariant, IconGlyph, NumberRange, Size, SliderVariant, StackVariant, TextVariant, icon_button, slider, stack, text};
 use nsh_core::prelude::*;
@@ -38,6 +38,7 @@ pub enum FontSizeControlEvent {
 #[component]
 pub fn FontSizeControl(props: FontSizeControlProps, cx: Scope<FontSizeControlEvent>) -> impl IntoElement {
     let at = signal(props.step.get_untracked().min(4));
+    effect(move || at.set(props.step.get().min(4)));
     let set = move |v: i32| { let s = v.clamp(0, 4) as u32; at.set(s); cx.emit(FontSizeControlEvent::Change(s)) };
     let sample = dynamic(move || { let s = at.get(); text().text(copy::FZ_SAMPLE).variant(if s >= 3 { TextVariant::Card } else if s >= 1 { TextVariant::Body } else { TextVariant::Muted }).into_element() });
     stack().variant(StackVariant::Column)

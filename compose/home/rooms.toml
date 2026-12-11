@@ -71,6 +71,7 @@ variants = ["Underline # Underline tabs.", "Folder # Folder tabs."]
 events = ["Change(u32) index # Another room was chosen."]
 body = '''
 let current = signal(props.current.get_untracked());
+effect(move || current.set(props.current.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -138,6 +139,7 @@ variants = ["Bracket # A bracket frame.", "Ruler # A ruler frame."]
 events = ["Power(bool) on # The device was switched."]
 body = '''
 let on = signal(props.checked.get_untracked());
+effect(move || on.set(props.checked.get()));
 '''
 tree = '''
 frame().tag(props.room)

@@ -1,4 +1,4 @@
-//! 2537 RegenerateControls: the controls under a reply: which version of it you are on, a key to write it again or rewrite it shorter, longer or plainer, and a key to copy it. (compose c0acdf35)
+//! 2537 RegenerateControls: the controls under a reply: which version of it you are on, a key to write it again or rewrite it shorter, longer or plainer, and a key to copy it. (compose 8db43213)
 
 use ely_base::{CopyButtonVariant, PaginationVariant, Size, SplitButtonVariant, StackVariant, copy_button, pagination, split_button, stack};
 use nsh_core::prelude::*;

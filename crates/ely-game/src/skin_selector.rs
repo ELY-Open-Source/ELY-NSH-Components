@@ -1,4 +1,4 @@
-//! 2121 SkinSelector: skins for a hero: each one's picture to swipe through, its name and rarity, owned or its price, and a key to wear or buy it. (compose f262715d)
+//! 2121 SkinSelector: skins for a hero: each one's picture to swipe through, its name and rarity, owned or its price, and a key to wear or buy it. (compose 06ad6896)
 
 use ely_base::{ButtonVariant, CarouselVariant, StackVariant, button, carousel, label, stack};
 use nsh_core::prelude::*;
@@ -51,6 +51,7 @@ pub enum SkinSelectorEvent {
 pub fn SkinSelector(props: SkinSelectorProps, cx: Scope<SkinSelectorEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let at = signal(props.worn.get_untracked());
+    effect(move || at.set(props.worn.get()));
     let price = move || props.prices.with(|p| p.get(at.get() as usize).cloned().unwrap_or_default());
     stack().variant(StackVariant::Column)
         .child(

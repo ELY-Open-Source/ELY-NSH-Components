@@ -1,4 +1,4 @@
-//! 1286 RecordArmButton: arming a track to record: the arm key with its state word, a lamp lit while armed, and the input the track records from. (compose 0928de4f)
+//! 1286 RecordArmButton: arming a track to record: the arm key with its state word, a lamp lit while armed, and the input the track records from. (compose d98b8628)
 
 use ely_base::{LedIndicatorVariant, Size, StackVariant, TextVariant, led_indicator, power_toggle, stack, text};
 use nsh_core::prelude::*;
@@ -44,6 +44,7 @@ pub enum RecordArmButtonEvent {
 #[component]
 pub fn RecordArmButton(props: RecordArmButtonProps, cx: Scope<RecordArmButtonEvent>) -> impl IntoElement {
     let on = signal(props.checked.get_untracked());
+    effect(move || on.set(props.checked.get()));
     let input = move || SharedString::from(copy::RA_INPUT.replace("{input}", &props.input.get()));
     stack().variant(StackVariant::Row)
         .child(

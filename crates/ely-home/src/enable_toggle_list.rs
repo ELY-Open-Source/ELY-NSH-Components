@@ -1,4 +1,4 @@
-//! 1594 EnableToggleList: every automation with its own switch, to turn many on or off at once. (compose 6562c330)
+//! 1594 EnableToggleList: every automation with its own switch, to turn many on or off at once. (compose 20c8315f)
 
 use ely_base::{HeadingVariant, Size, StackVariant, SwitchVariant, heading, stack, switch};
 use nsh_core::prelude::*;
@@ -41,6 +41,7 @@ pub enum EnableToggleListEvent {
 #[component]
 pub fn EnableToggleList(props: EnableToggleListProps, cx: Scope<EnableToggleListEvent>) -> impl IntoElement {
     let on = signal(props.on.get_untracked());
+    effect(move || on.set(props.on.get()));
     let rows = dynamic(move || {
       let look = match props.variant.get() { EnableToggleListVariant::Fill => SwitchVariant::Fill, EnableToggleListVariant::Dot => SwitchVariant::Dot };
       stack().variant(StackVariant::Column).children(props.names.get().into_iter().map(move |n| {

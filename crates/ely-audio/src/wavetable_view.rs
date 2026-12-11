@@ -1,4 +1,4 @@
-//! 1317 WavetableView: a wavetable: the table picker, the frame count, the wave of the frame in use, and a slider to scan through the frames. (compose 0928de4f)
+//! 1317 WavetableView: a wavetable: the table picker, the frame count, the wave of the frame in use, and a slider to scan through the frames. (compose d98b8628)
 
 use ely_base::{BadgeVariant, NumberRange, Size, SliderVariant, SparklineVariant, StackVariant, badge, dropdown_menu, slider, sparkline, stack};
 use nsh_core::prelude::*;
@@ -50,6 +50,7 @@ pub enum WavetableViewEvent {
 #[component]
 pub fn WavetableView(props: WavetableViewProps, cx: Scope<WavetableViewEvent>) -> impl IntoElement {
     let at = signal(props.position.get_untracked());
+    effect(move || at.set(props.position.get()));
     let count = move || props.frames.with(|f| f.len().max(1));
     stack().variant(StackVariant::Column)
         .child(

@@ -1,4 +1,4 @@
-//! 1234 DataSeeder: filling a table with test data: the table, how many rows, which columns to fill, a progress bar while it runs, and a key to start. (compose 8ca5179c)
+//! 1234 DataSeeder: filling a table with test data: the table, how many rows, which columns to fill, a progress bar while it runs, and a key to start. (compose 0c817e23)
 
 use ely_base::{CheckboxGroupVariant, FormVariant, NumberRange, ProgressBarVariant, SelectItem, Size, checkbox_group, form, number_field, progress_bar, select};
 use nsh_core::prelude::*;
@@ -46,6 +46,7 @@ pub fn DataSeeder(props: DataSeederProps, cx: Scope<DataSeederEvent>) -> impl In
     let table = signal(0u32);
     let count = signal(100.0f64);
     let picked = signal(props.columns.get_untracked());
+    effect(move || picked.set(props.columns.get()));
     form().title(copy::DS_TITLE).submit(copy::DS_START).reset("").message("").invalid(false).loading(Prop::bind(move || props.progress.get() > 0.0 && props.progress.get() < 100.0))
         .variant(Prop::bind(move || match props.variant.get() { DataSeederVariant::Sheet => FormVariant::Sheet, DataSeederVariant::Bare => FormVariant::Bare }))
         .on_submit(move || cx.emit(DataSeederEvent::Seed(table.get(), count.get() as u32, picked.get().iter().map(|x| x.to_string()).collect())))

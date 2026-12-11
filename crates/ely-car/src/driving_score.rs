@@ -1,4 +1,4 @@
-//! 1722 DrivingScore: the driving score as a ring, and a radar of how smooth the acceleration, braking, cornering and speed were. (compose ba80d896)
+//! 1722 DrivingScore: the driving score as a ring, and a radar of how smooth the acceleration, braking, cornering and speed were. (compose 8def29a6)
 
 use ely_base::{ProgressRingVariant, RadarChartVariant, Size, StackVariant, progress_ring, radar_chart, stack};
 use nsh_core::prelude::*;

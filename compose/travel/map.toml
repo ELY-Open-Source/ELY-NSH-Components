@@ -129,6 +129,7 @@ events = ["Unit(u32) unit # The unit changed."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let unit = signal(props.unit.get_untracked());
+effect(move || unit.set(props.unit.get()));
 let length = move || {
   let a = copy::SB_ABBR.split(" | ").collect::<Vec<_>>();
   let m = props.metres.get();
@@ -257,6 +258,7 @@ events = ["Open(u32) photo # A photo was opened."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let shown = signal(props.value.get_untracked());
+effect(move || shown.set(props.value.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -287,6 +289,7 @@ events = ["Go(u32) mode # The key was pressed with the mode."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let by = signal(props.mode.get_untracked());
+effect(move || by.set(props.mode.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Row)

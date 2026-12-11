@@ -1,4 +1,4 @@
-//! 1383 MetadataEditor: a track's tags as a form: title, artist, album, ISRC code, the genre, and a key to save them. (compose 0928de4f)
+//! 1383 MetadataEditor: a track's tags as a form: title, artist, album, ISRC code, the genre, and a key to save them. (compose d98b8628)
 
 use ely_base::{FormVariant, Size, form, segmented_control, text_field};
 use nsh_core::prelude::*;
@@ -47,7 +47,9 @@ pub enum MetadataEditorEvent {
 #[component]
 pub fn MetadataEditor(props: MetadataEditorProps, cx: Scope<MetadataEditorEvent>) -> impl IntoElement {
     let fields = signal(props.values.get_untracked().iter().map(|s| s.to_string()).collect::<Vec<_>>());
+    effect(move || fields.set(props.values.get().iter().map(|s| s.to_string()).collect::<Vec<_>>()));
     let genre = signal(props.genre.get_untracked());
+    effect(move || genre.set(props.genre.get()));
     let edit = move |i: usize, v: String| fields.update(|f| { if f.len() <= i { f.resize(i + 1, String::new()) } f[i] = v });
     let start = move |i: usize| props.values.with(|v| v.get(i).cloned().unwrap_or_default());
     form().title(copy::MD_TITLE).submit(copy::MD_SAVE).message(Prop::bind(move || SharedString::from(if props.invalid.get() { copy::MD_FAILED } else { copy::MD_NOTE }))).invalid(props.invalid)

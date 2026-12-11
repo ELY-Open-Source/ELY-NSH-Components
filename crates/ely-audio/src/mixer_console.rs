@@ -1,4 +1,4 @@
-//! 1292 MixerConsole: the whole mix on one desk: a fader per channel and the main fader, with the channels' peak meters above. (compose 0928de4f)
+//! 1292 MixerConsole: the whole mix on one desk: a fader per channel and the main fader, with the channels' peak meters above. (compose d98b8628)
 
 use ely_base::{FaderBankEvent, FaderBankVariant, HeadingVariant, PeakMeterVariant, Size, StackVariant, fader_bank, heading, peak_meter, stack};
 use nsh_core::prelude::*;

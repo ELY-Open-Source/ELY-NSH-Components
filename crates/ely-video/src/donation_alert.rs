@@ -1,4 +1,4 @@
-//! 1495 DonationAlert: a tip coming in as a notice on stream, the least tip that raises one, and a chip to read the message aloud. (compose 32bef21a)
+//! 1495 DonationAlert: a tip coming in as a notice on stream, the least tip that raises one, and a chip to read the message aloud. (compose 72cadf7e)
 
 use ely_base::{NumberFieldVariant, NumberRange, Size, StackVariant, ToastVariant, ToggleChipVariant, number_field, stack, toast, toggle_chip};
 use nsh_core::prelude::*;

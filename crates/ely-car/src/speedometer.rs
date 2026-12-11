@@ -1,4 +1,4 @@
-//! 1615 Speedometer: the road speed on a dial that sweeps to each reading, with the same speed in digits under it. (compose ba80d896)
+//! 1615 Speedometer: the road speed on a dial that sweeps to each reading, with the same speed in digits under it. (compose 8def29a6)
 
 use ely_base::{GaugeChartVariant, SegmentDisplayVariant, Size, StackVariant, gauge_chart, segment_display, stack};
 use nsh_core::prelude::*;

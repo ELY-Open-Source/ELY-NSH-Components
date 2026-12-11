@@ -46,6 +46,7 @@ variants = ["Ink # Ink marks.", "Outline # Outlined marks."]
 events = ["Toggle(u32) line # A breakpoint was set or cleared on a line."]
 body = '''
 let marks = signal(props.breakpoints.get_untracked());
+effect(move || marks.set(props.breakpoints.get()));
 let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.lines.get().into_iter().enumerate().map(move |(i, l)| { let n = props.start.get() + i as u32; let c = props.changes.with(|x| x.get(i).copied().unwrap_or(0)).min(3); let on = marks.with(|m| m.contains(&n));
     stack().variant(StackVariant::Row)
         .child(icon_button().glyph(if on { IconGlyph::Record } else { IconGlyph::Minus }).label(SharedString::from(copy::GU_TOGGLE.replace("{n}", &n.to_string()))).variant(IconButtonVariant::Quiet).size(Size::Small)
@@ -185,6 +186,7 @@ variants = ["Fill # Filled.", "Underline # Underlined."]
 events = ["Open(u32) line # A matching line was opened."]
 body = '''
 let query = signal(props.query.get_untracked().to_string());
+effect(move || query.set(props.query.get().to_string()));
 let case = signal(Vec::<String>::new());
 let hits = move || props.lines.with(|l| query.with(|q| { let exact = case.with(|c| !c.is_empty()); (0..l.len()).filter(|i| !q.is_empty() && if exact { l[*i].contains(q.as_str()) } else { l[*i].to_lowercase().contains(&q.to_lowercase()) }).collect::<Vec<_>>() }));
 let rows = dynamic(move || stack().variant(StackVariant::Column).children(hits().into_iter().map(move |i| stack().variant(StackVariant::Row)
@@ -222,7 +224,9 @@ variants = ["Split # Side by side.", "Unified # Unified."]
 events = ["Apply(String, String) find, replace # Replace all was pressed."]
 body = '''
 let find = signal(props.find.get_untracked().to_string());
+effect(move || find.set(props.find.get().to_string()));
 let put = signal(props.replace.get_untracked().to_string());
+effect(move || put.set(props.replace.get().to_string()));
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let hit = move || props.lines.with(|l| find.with(|f| (0..l.len()).filter(|i| !f.is_empty() && l[*i].contains(f.as_str())).collect::<Vec<_>>()));
 '''
@@ -261,6 +265,7 @@ events = ["Commit(u32, String, Vec<String>) action, message, files # A commit wa
 body = '''
 let message = signal(String::new());
 let staged = signal(props.staged.get_untracked());
+effect(move || staged.set(props.staged.get()));
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let send = move |k: u32| cx.emit(GitPanelEvent::Commit(k, message.get(), staged.get().iter().map(|x| x.to_string()).collect()));
 '''

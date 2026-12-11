@@ -1,4 +1,4 @@
-//! 2231 BomViewer: a bill of materials: the product and its revision, the parts nested by assembly with quantity and unit, and how many lines it holds. (compose 0345928a)
+//! 2231 BomViewer: a bill of materials: the product and its revision, the parts nested by assembly with quantity and unit, and how many lines it holds. (compose ce9730c6)
 
 use ely_base::{CaptionVariant, HeadingVariant, StackVariant, TreeTableVariant, caption, heading, stack, tree_table};
 use nsh_core::prelude::*;

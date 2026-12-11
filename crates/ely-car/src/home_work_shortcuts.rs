@@ -1,4 +1,4 @@
-//! 1648 HomeWorkShortcuts: two cards to set off home or to work, each with the time it takes now. (compose ba80d896)
+//! 1648 HomeWorkShortcuts: two cards to set off home or to work, each with the time it takes now. (compose 8def29a6)
 
 use ely_base::{CardVariant, StackVariant, card, stack};
 use nsh_core::prelude::*;

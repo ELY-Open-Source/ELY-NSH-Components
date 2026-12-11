@@ -1,4 +1,4 @@
-//! 1582 SunriseSunset: run at sunrise or sunset, a number of minutes before or after, with today's times below. (compose 6562c330)
+//! 1582 SunriseSunset: run at sunrise or sunset, a number of minutes before or after, with today's times below. (compose 20c8315f)
 
 use ely_base::{DescriptionListVariant, NumberRange, SegmentedControlVariant, StackVariant, description_list, scrubbable_number, segmented_control, stack};
 use nsh_core::prelude::*;

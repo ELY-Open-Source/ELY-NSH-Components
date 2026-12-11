@@ -1,4 +1,4 @@
-//! 1994 CastButton: sending a video to a screen: a cast key that opens the screens nearby, the one in use marked with a live dot, and a stop key. (compose d8e4d21b)
+//! 1994 CastButton: sending a video to a screen: a cast key that opens the screens nearby, the one in use marked with a live dot, and a stop key. (compose f58a6b00)
 
 use ely_base::{ButtonVariant, PopoverVariant, RadioGroupVariant, Size, StackVariant, StatusDotVariant, button, popover, radio_group, stack, status_dot};
 use nsh_core::prelude::*;
@@ -46,6 +46,7 @@ pub enum CastButtonEvent {
 #[component]
 pub fn CastButton(props: CastButtonProps, cx: Scope<CastButtonEvent>) -> impl IntoElement {
     let on = signal(props.connected.get_untracked());
+    effect(move || on.set(props.connected.get()));
     let state = dynamic(move || { let c = on.get(); if c == 0 { status_dot().label(copy::CA_IDLE).variant(StatusDotVariant::Offline).size(Size::Small).into_element() } else {
       stack().variant(StackVariant::Row)
         .child(status_dot().label(SharedString::from(copy::CA_ON.replace("{name}", &props.devices.with(|d| d.get(c as usize - 1).cloned().unwrap_or_default())))).variant(StatusDotVariant::Online).size(Size::Small))

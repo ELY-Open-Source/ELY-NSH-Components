@@ -1,4 +1,4 @@
-//! 1537 WallPanelView: the wall tablet by the door: the clock, the home's readings, and the scene keys. (compose 6562c330)
+//! 1537 WallPanelView: the wall tablet by the door: the clock, the home's readings, and the scene keys. (compose 20c8315f)
 
 use ely_base::{ButtonGroupVariant, ClockDisplayVariant, KpiStripVariant, StackVariant, button_group, clock_display, kpi_strip, stack};
 use nsh_core::prelude::*;

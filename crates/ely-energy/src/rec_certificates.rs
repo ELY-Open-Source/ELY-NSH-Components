@@ -1,4 +1,4 @@
-//! 2364 RecCertificates: renewable energy certificates: the certificates held, each batch to pick with its source and vintage, and a key to retire those picked. (compose 484aa737)
+//! 2364 RecCertificates: renewable energy certificates: the certificates held, each batch to pick with its source and vintage, and a key to retire those picked. (compose 41934861)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, NumberDisplayVariant, StackVariant, button, checkbox_group, number_display, stack};
 use nsh_core::prelude::*;

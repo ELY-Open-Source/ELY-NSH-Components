@@ -1,4 +1,4 @@
-//! 1299 AuxReturn: an effect return channel: its name, the effect it runs, a double knob for level and pan, and a mute key. (compose 0928de4f)
+//! 1299 AuxReturn: an effect return channel: its name, the effect it runs, a double knob for level and pan, and a mute key. (compose d98b8628)
 
 use ely_base::{DualKnobEvent, PanelVariant, Size, ToggleButtonVariant, dropdown_menu, dual_knob, panel, toggle_button};
 use nsh_core::prelude::*;

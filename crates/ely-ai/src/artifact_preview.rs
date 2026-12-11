@@ -1,4 +1,4 @@
-//! 2540 ArtifactPreview: a file the agent made: its title and version, a switch between the rendered preview and its source, and a key to download it. (compose c0acdf35)
+//! 2540 ArtifactPreview: a file the agent made: its title and version, a switch between the rendered preview and its source, and a key to download it. (compose 8db43213)
 
 use ely_base::{ButtonVariant, CodeBlockVariant, HeadingVariant, ImageVariant, Size, StackVariant, button, code_block, heading, image, segmented_control, stack};
 use nsh_core::prelude::*;

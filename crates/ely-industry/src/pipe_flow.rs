@@ -1,4 +1,4 @@
-//! 2187 PipeFlow: flow in a pipe: the line's name and rate, the recent rate as a trace, and the direction of flow to set. (compose 0345928a)
+//! 2187 PipeFlow: flow in a pipe: the line's name and rate, the recent rate as a trace, and the direction of flow to set. (compose ce9730c6)
 
 use ely_base::{HeadingVariant, Size, SparklineVariant, StackVariant, heading, mono_readout, segmented_control, sparkline, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2174 QuestFlowEditor: a quest's flow: its stages along a rail, the objectives of each with their reward edited in place, and keys to add a stage or test the quest. (compose f262715d)
+//! 2174 QuestFlowEditor: a quest's flow: its stages along a rail, the objectives of each with their reward edited in place, and keys to add a stage or test the quest. (compose 06ad6896)
 
 use ely_base::{ButtonVariant, EditableTableEvent, EditableTableVariant, Size, StackVariant, TimelineVariant, button, editable_table, stack, timeline};
 use nsh_core::prelude::*;

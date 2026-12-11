@@ -1,4 +1,4 @@
-//! 1556 EmergencyCall: calling for help: the service to call with its number, the home's address to read out, and a key held to call. (compose 6562c330)
+//! 1556 EmergencyCall: calling for help: the service to call with its number, the home's address to read out, and a key held to call. (compose 20c8315f)
 
 use ely_base::{DescriptionListVariant, HoldButtonVariant, RadioGroupVariant, Size, StackVariant, description_list, hold_button, radio_group, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1885 ProfileTabs: the sections of a profile as tabs, each with its count, the current one marked, and the arrow keys stepping them. (compose 0cbfab27)
+//! 1885 ProfileTabs: the sections of a profile as tabs, each with its count, the current one marked, and the arrow keys stepping them. (compose 9f6218dd)
 
 use ely_base::{DividerVariant, StackVariant, TabVariant, divider, stack, tab};
 use nsh_core::prelude::*;
@@ -44,6 +44,7 @@ pub enum ProfileTabsEvent {
 #[component]
 pub fn ProfileTabs(props: ProfileTabsProps, cx: Scope<ProfileTabsEvent>) -> impl IntoElement {
     let at = signal(props.current.get_untracked());
+    effect(move || at.set(props.current.get()));
     let row = dynamic(move || stack().variant(StackVariant::Row).children(props.tabs.get().into_iter().enumerate().map(move |(i, t)| { let i = i as u32;
       tab().label(SharedString::from(format!("{t} {}", props.counts.with(|c| c.get(i as usize).copied().unwrap_or(0))))).selected(at.get() == i)
         .variant(match props.variant.get() { ProfileTabsVariant::Underline => TabVariant::Underline, ProfileTabsVariant::Folder => TabVariant::Folder, ProfileTabsVariant::Block => TabVariant::Block })

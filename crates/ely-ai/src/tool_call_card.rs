@@ -1,4 +1,4 @@
-//! 2547 ToolCallCard: one tool call: the tool and how long it took, a tag for running, done or failed, the arguments as a tree, and a key to run it again. (compose c0acdf35)
+//! 2547 ToolCallCard: one tool call: the tool and how long it took, a tag for running, done or failed, the arguments as a tree, and a key to run it again. (compose 8db43213)
 
 use ely_base::{BadgeVariant, CardVariant, JsonViewerVariant, Size, badge, card, json_viewer};
 use nsh_core::prelude::*;

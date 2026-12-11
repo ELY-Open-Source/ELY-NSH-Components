@@ -1,4 +1,4 @@
-//! 2344 CycleCounter: battery cycles: the full cycles so far on a counter, how much of the warranted cycles they use, and cycles each day. (compose 484aa737)
+//! 2344 CycleCounter: battery cycles: the full cycles so far on a counter, how much of the warranted cycles they use, and cycles each day. (compose 41934861)
 
 use ely_base::{CounterVariant, ProgressBarVariant, Size, SparklineVariant, StackVariant, counter, progress_bar, sparkline, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1358 PhaserPanel: a phaser: rate and depth on one pad, the number of stages, and the feedback as a ring of lamps. (compose 0928de4f)
+//! 1358 PhaserPanel: a phaser: rate and depth on one pad, the number of stages, and the feedback as a ring of lamps. (compose d98b8628)
 
 use ely_base::{LedRingVariant, Size, StackVariant, XYPadEvent, XYPadVariant, led_ring, segmented_control, stack, xy_pad};
 use nsh_core::prelude::*;

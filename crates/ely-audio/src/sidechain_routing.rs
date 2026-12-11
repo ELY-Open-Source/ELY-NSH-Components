@@ -1,4 +1,4 @@
-//! 1305 SidechainRouting: what keys a compressor from another track: the source track, a filter on the key signal, the key's level, and a key to listen to it. (compose 0928de4f)
+//! 1305 SidechainRouting: what keys a compressor from another track: the source track, a filter on the key signal, the key's level, and a key to listen to it. (compose d98b8628)
 
 use ely_base::{LedBarVariant, NumberRange, PanelVariant, Size, SliderVariant, ToggleButtonVariant, dropdown_menu, led_bar, panel, slider, toggle_button};
 use nsh_core::prelude::*;
@@ -53,6 +53,7 @@ pub enum SidechainRoutingEvent {
 #[component]
 pub fn SidechainRouting(props: SidechainRoutingProps, cx: Scope<SidechainRoutingEvent>) -> impl IntoElement {
     let cut = signal(props.filter.get_untracked());
+    effect(move || cut.set(props.filter.get()));
     panel().title(copy::SC_TITLE).meta(Prop::bind(move || props.sources.with(|s| s.get(props.source.get() as usize).cloned().unwrap_or_default()))).variant(Prop::bind(move || match props.variant.get() { SidechainRoutingVariant::Ruled => PanelVariant::Ruled, SidechainRoutingVariant::Ink => PanelVariant::Ink }))
         .child(
             dropdown_menu().label(copy::SC_SOURCE).trigger(copy::SC_PICK).checked(copy::SC_CHECKED).items(props.sources).value(props.source).size(Size::Small).on_change(move |i: &u32| cx.emit(SidechainRoutingEvent::Source(*i)))

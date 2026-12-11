@@ -1,4 +1,4 @@
-//! 2419 AppointmentGov: booking a visit: the office, a day on the calendar, a time slot, and a key to book once an office is picked. (compose fe566c3f)
+//! 2419 AppointmentGov: booking a visit: the office, a day on the calendar, a time slot, and a key to book once an office is picked. (compose c2140cde)
 
 use ely_base::{ButtonVariant, CalendarVariant, SelectItem, Size, StackVariant, button, calendar, segmented_control, select, stack};
 use nsh_core::prelude::*;
@@ -46,6 +46,7 @@ pub fn AppointmentGov(props: AppointmentGovProps, cx: Scope<AppointmentGovEvent>
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let office = signal(Option::<SharedString>::None);
     let day = signal(props.day.get_untracked());
+    effect(move || day.set(props.day.get()));
     let slot = signal(0u32);
     let items = move || props.offices.with(|o| o.iter().enumerate().map(|(i, n)| SelectItem::new(i.to_string(), n.clone())).collect::<Vec<_>>());
     let at = move || office.with(|o| o.as_ref().and_then(|v| v.parse::<u32>().ok()));

@@ -1,4 +1,4 @@
-//! 1197 MetricsExplorer: one metric at a time: a picker of metrics, a range switch, the metric's trace over the range, and its low, mean and high. (compose 8ca5179c)
+//! 1197 MetricsExplorer: one metric at a time: a picker of metrics, a range switch, the metric's trace over the range, and its low, mean and high. (compose 0c817e23)
 
 use ely_base::{LineChartVariant, SelectItem, Size, StackVariant, kpi_strip, line_chart, segmented_control, select, stack};
 use nsh_core::prelude::*;

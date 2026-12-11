@@ -1,4 +1,4 @@
-//! 2627 PiiRedaction: hiding personal data: the kinds of data to hide, how many were found, and the text before and after side by side. (compose c0acdf35)
+//! 2627 PiiRedaction: hiding personal data: the kinds of data to hide, how many were found, and the text before and after side by side. (compose 8db43213)
 
 use ely_base::{CounterVariant, Size, SplitPaneVariant, StackVariant, chip_select, counter, split_pane, stack};
 use nsh_core::prelude::*;

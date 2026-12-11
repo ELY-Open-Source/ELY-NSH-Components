@@ -1,4 +1,4 @@
-//! 1589 TestRunButton: a key to try an automation now, busy while it runs, with whether the last try passed. (compose 6562c330)
+//! 1589 TestRunButton: a key to try an automation now, busy while it runs, with whether the last try passed. (compose 20c8315f)
 
 use ely_base::{LoadingButtonVariant, Size, StackVariant, StatusDotVariant, TextVariant, loading_button, stack, status_dot, text};
 use nsh_core::prelude::*;

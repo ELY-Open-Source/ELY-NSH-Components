@@ -346,6 +346,7 @@ const TRAITS: [[f64; 4]; 4] = [[2.0, 2.0, 5.0, 5.0], [3.0, 3.0, 4.0, 3.0], [5.0,
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let mode = signal(props.value.get_untracked());
+effect(move || mode.set(props.value.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Row)

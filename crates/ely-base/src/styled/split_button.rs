@@ -4,7 +4,7 @@ use nsh_core::prelude::*;
 
 use crate::{
     Size,
-    adaptive::{touch_height, touch_slop},
+    adaptive::{touch_height, touch_min, touch_slop},
     styled::{
         button::{ButtonVariant, colors, face, height},
         icon::{IconGlyph, icon},
@@ -68,9 +68,11 @@ pub fn SplitButton(props: SplitButtonProps, cx: Scope<SplitButtonEvent>) -> impl
         nsh_base::button()
             .disabled(props.disabled)
             .on_press(move || cx.emit(SplitButtonEvent::Press))
+            .hit_slop(move || touch_slop(nsh_core::Size::new(touch_min(), inner())))
             .items_center()
             .justify_center()
             .h(inner)
+            .min_w(touch_min)
             .px(move || if props.size.get() == Size::Small { space::S3 } else { space::S4 }),
         look,
     )

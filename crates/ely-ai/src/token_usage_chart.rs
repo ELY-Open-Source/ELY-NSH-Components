@@ -1,4 +1,4 @@
-//! 2595 TokenUsageChart: tokens used over time: the total for the range picked, and input and output tokens each day as bars. (compose c0acdf35)
+//! 2595 TokenUsageChart: tokens used over time: the total for the range picked, and input and output tokens each day as bars. (compose 8db43213)
 
 use ely_base::{BarChartVariant, MonoReadoutVariant, Size, StackVariant, bar_chart, mono_readout, segmented_control, stack};
 use nsh_core::prelude::*;

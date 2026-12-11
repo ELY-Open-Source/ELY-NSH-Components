@@ -1,4 +1,4 @@
-//! 1592 RoutineCard: one routine on a card: its name, what it does, when it runs next, its trigger tag, a chip to turn it on, and a key to run it now. (compose 6562c330)
+//! 1592 RoutineCard: one routine on a card: its name, what it does, when it runs next, its trigger tag, a chip to turn it on, and a key to run it now. (compose 20c8315f)
 
 use ely_base::{CardVariant, Size, StackVariant, TagVariant, ToggleChipVariant, card, stack, tag, toggle_chip};
 use nsh_core::prelude::*;

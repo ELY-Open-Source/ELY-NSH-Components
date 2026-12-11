@@ -43,6 +43,7 @@ variants = ["Primary # A primary key.", "Outline # An outline key."]
 events = ["Shoot # The shutter was pressed."]
 body = '''
 let shots = signal(props.shots.get_untracked());
+effect(move || shots.set(props.shots.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Row)
@@ -133,6 +134,7 @@ events = ["Change(u32) speed # Another speed was chosen."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let chosen = signal(props.value.get_untracked());
+effect(move || chosen.set(props.value.get()));
 let angle = move || { let s = props.speeds.with(|s| s.get(chosen.get() as usize).cloned().unwrap_or_default()); let d = s.rsplit('/').next().and_then(|d| d.parse::<f64>().ok()).unwrap_or(0.0); SharedString::from(if d > 0.0 { format!("{:.0}", 360.0 * props.fps.get() / d) } else { "—".into() }) };
 '''
 tree = '''
@@ -162,6 +164,7 @@ variants = ["Ring # A ringed dial.", "Bare # A bare dial."]
 events = ["Change(u32) stop # Another stop was chosen."]
 body = '''
 let chosen = signal(props.value.get_untracked());
+effect(move || chosen.set(props.value.get()));
 let depth = move || SharedString::from(copy::AP_DEPTH.split(" | ").nth(if chosen.get() * 3 < props.stops.with(|s| s.len() as u32) { 0 } else if chosen.get() * 3 < props.stops.with(|s| s.len() as u32) * 2 { 1 } else { 2 }).unwrap_or_default());
 '''
 tree = '''
@@ -505,6 +508,7 @@ events = ["Clap(u32) take # The slate was clapped on a take."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let take = signal(props.take.get_untracked());
+effect(move || take.set(props.take.get()));
 let code = move || { let f = props.frames.get() as u64; SharedString::from(format!("{:02}:{:02}:{:02}:{:02}", f / 86400, f / 1440 % 60, f / 24 % 60, f % 24)) };
 let facts = move || { let mut f = props.facts.get(); f.push(SharedString::from(take.get().to_string())); f };
 '''
@@ -536,6 +540,7 @@ variants = ["List # A list.", "Card # Cards."]
 events = ["Change(Vec<String>) done # The shots done changed."]
 body = '''
 let done = signal(props.done.get_untracked());
+effect(move || done.set(props.done.get()));
 let share = move || props.shots.with(|s| if s.is_empty() { 0.0 } else { done.with(|d| d.len()) as f32 / s.len() as f32 });
 '''
 tree = '''

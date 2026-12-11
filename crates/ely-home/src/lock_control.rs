@@ -1,4 +1,4 @@
-//! 1510 LockControl: a door lock: a lamp for locked, the battery, and a key held down to lock or unlock. (compose 6562c330)
+//! 1510 LockControl: a door lock: a lamp for locked, the battery, and a key held down to lock or unlock. (compose 20c8315f)
 
 use ely_base::{BatteryGaugeVariant, HoldButtonVariant, LedIndicatorVariant, Size, StackVariant, battery_gauge, hold_button, led_indicator, stack};
 use nsh_core::prelude::*;
@@ -45,6 +45,7 @@ pub enum LockControlEvent {
 pub fn LockControl(props: LockControlProps, cx: Scope<LockControlEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let locked = signal(props.checked.get_untracked());
+    effect(move || locked.set(props.checked.get()));
     let key = dynamic(move || if locked.get() {
       hold_button().label(copy::LK_UNLOCK).variant(HoldButtonVariant::Erase).on_confirm(move || { locked.set(false); cx.emit(LockControlEvent::Lock(false)) }).into_element()
     } else {

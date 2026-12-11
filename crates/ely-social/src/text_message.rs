@@ -1,4 +1,4 @@
-//! 1846 TextMessage: one text message in its bubble, long ones folded to a few lines with a key to open them, and a copy key beside the time. (compose 0cbfab27)
+//! 1846 TextMessage: one text message in its bubble, long ones folded to a few lines with a key to open them, and a copy key beside the time. (compose 9f6218dd)
 
 use ely_base::{CopyButtonVariant, MessageBubbleVariant, Size, StackVariant, copy_button, message_bubble, stack, truncate};
 use nsh_core::prelude::*;

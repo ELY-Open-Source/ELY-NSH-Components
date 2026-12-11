@@ -1,4 +1,4 @@
-//! 2577 PromptLibrary: saved prompts: each prompt with its version, the one picked shown in full, and a key to use it. (compose c0acdf35)
+//! 2577 PromptLibrary: saved prompts: each prompt with its version, the one picked shown in full, and a key to use it. (compose 8db43213)
 
 use ely_base::{ButtonVariant, CodeBlockVariant, ListVariant, Size, StackVariant, button, code_block, list, stack};
 use nsh_core::prelude::*;

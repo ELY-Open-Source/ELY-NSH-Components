@@ -1,4 +1,4 @@
-//! 1844 ChatHeader: the top of a chat: a back key, the other side's avatar, name and status lamp, and call, video and more keys. (compose 0cbfab27)
+//! 1844 ChatHeader: the top of a chat: a back key, the other side's avatar, name and status lamp, and call, video and more keys. (compose 9f6218dd)
 
 use ely_base::{AvatarVariant, HeadingVariant, IconButtonVariant, IconGlyph, Size, StackVariant, StatusDotVariant, avatar, heading, icon_button, stack, status_dot, toolbar};
 use nsh_core::prelude::*;

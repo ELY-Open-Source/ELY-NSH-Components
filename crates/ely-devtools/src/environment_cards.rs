@@ -1,4 +1,4 @@
-//! 1188 EnvironmentCards: each environment as a card: the version it runs and when it changed, a health lamp, its response times as a trace, and a key to deploy to it. (compose 8ca5179c)
+//! 1188 EnvironmentCards: each environment as a card: the version it runs and when it changed, a health lamp, its response times as a trace, and a key to deploy to it. (compose 0c817e23)
 
 use ely_base::{CardVariant, HeadingVariant, Size, StackVariant, StatusDotVariant, card, heading, sparkline, stack, status_dot};
 use nsh_core::prelude::*;

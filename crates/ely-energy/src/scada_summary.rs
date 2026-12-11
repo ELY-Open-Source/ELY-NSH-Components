@@ -1,4 +1,4 @@
-//! 2336 ScadaSummary: the SCADA overview: fleet totals, a view per technology with its count, and each site with output, availability and alarms, to open. (compose 484aa737)
+//! 2336 ScadaSummary: the SCADA overview: fleet totals, a view per technology with its count, and each site with output, availability and alarms, to open. (compose 41934861)
 
 use ely_base::{KpiStripVariant, SegmentedNavVariant, Size, StackVariant, data_table, kpi_strip, segmented_nav, stack};
 use nsh_core::prelude::*;

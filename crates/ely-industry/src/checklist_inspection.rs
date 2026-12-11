@@ -1,4 +1,4 @@
-//! 2215 ChecklistInspection: a round's inspection checklist: the asset, each check with what to look for, a remark, and a key to file it. (compose 0345928a)
+//! 2215 ChecklistInspection: a round's inspection checklist: the asset, each check with what to look for, a remark, and a key to file it. (compose ce9730c6)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, HeadingVariant, StackVariant, button, checkbox_group, heading, stack, text_area};
 use nsh_core::prelude::*;

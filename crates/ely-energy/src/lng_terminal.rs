@@ -1,4 +1,4 @@
-//! 2411 LngTerminal: an LNG terminal: each storage tank's level on a dial, the send-out rate, the ship at the berth and how far its unloading has come. (compose 484aa737)
+//! 2411 LngTerminal: an LNG terminal: each storage tank's level on a dial, the send-out rate, the ship at the berth and how far its unloading has come. (compose 41934861)
 
 use ely_base::{GaugeChartVariant, HeadingVariant, MonoReadoutVariant, ProgressBarVariant, Size, StackVariant, gauge_chart, heading, mono_readout, progress_bar, stack};
 use nsh_core::prelude::*;

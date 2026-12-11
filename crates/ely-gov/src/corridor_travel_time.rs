@@ -1,4 +1,4 @@
-//! 2487 CorridorTravelTime: travel times on the main corridors: each corridor's time now, usual time and delay, and the spread of today's times. (compose fe566c3f)
+//! 2487 CorridorTravelTime: travel times on the main corridors: each corridor's time now, usual time and delay, and the spread of today's times. (compose c2140cde)
 
 use ely_base::{BoxPlotVariant, DataTableVariant, StackVariant, box_plot, data_table, stack};
 use nsh_core::prelude::*;

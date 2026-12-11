@@ -1,4 +1,4 @@
-//! 1683 DriveModeSelector: the drive modes as cards, each with what it does, and a radar of how the chosen one sets the car. (compose ba80d896)
+//! 1683 DriveModeSelector: the drive modes as cards, each with what it does, and a radar of how the chosen one sets the car. (compose 8def29a6)
 
 use ely_base::{RadarChartVariant, RadioGroupVariant, StackVariant, radar_chart, radio_group, stack};
 use nsh_core::prelude::*;
@@ -41,6 +41,7 @@ pub enum DriveModeSelectorEvent {
 pub fn DriveModeSelector(props: DriveModeSelectorProps, cx: Scope<DriveModeSelectorEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let mode = signal(props.value.get_untracked());
+    effect(move || mode.set(props.value.get()));
     stack().variant(StackVariant::Row)
         .child(
             radio_group().label(copy::DS_LABEL).items(split(copy::DS_MODES)).hints(split(copy::DS_HINTS)).value(Prop::bind(move || mode.get())).variant(RadioGroupVariant::Card)

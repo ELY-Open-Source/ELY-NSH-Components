@@ -1,4 +1,4 @@
-//! 1729 PickupPin: where to be picked up: the nearby spots plotted around the rider, the chosen spot's address and walk, and a key to confirm it. (compose 0170bce4)
+//! 1729 PickupPin: where to be picked up: the nearby spots plotted around the rider, the chosen spot's address and walk, and a key to confirm it. (compose d00ae30b)
 
 use ely_base::{ButtonVariant, DescriptionListVariant, ScatterChartVariant, StackVariant, button, description_list, scatter_chart, stack};
 use nsh_core::prelude::*;

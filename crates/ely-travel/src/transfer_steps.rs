@@ -1,4 +1,4 @@
-//! 1754 TransferSteps: the legs of a journey as steps to follow: walk, ride, change; the current one described, with the changes, walking and total time over them. (compose 0170bce4)
+//! 1754 TransferSteps: the legs of a journey as steps to follow: walk, ride, change; the current one described, with the changes, walking and total time over them. (compose d00ae30b)
 
 use ely_base::{KpiStripVariant, StackVariant, StepsNavVariant, kpi_strip, stack, steps_nav};
 use nsh_core::prelude::*;

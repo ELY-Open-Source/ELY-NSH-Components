@@ -1,4 +1,4 @@
-//! 1904 ChannelHeader: the top of a channel: its hash name, the topic folded to one line beside a rule, the member count, and threads, pins, members and search keys. (compose 0cbfab27)
+//! 1904 ChannelHeader: the top of a channel: its hash name, the topic folded to one line beside a rule, the member count, and threads, pins, members and search keys. (compose 9f6218dd)
 
 use ely_base::{CaptionVariant, DividerVariant, HeadingVariant, IconGlyph, Size, StackVariant, ToolbarVariant, caption, divider, heading, stack, toolbar, truncate};
 use nsh_core::prelude::*;

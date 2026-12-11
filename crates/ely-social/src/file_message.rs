@@ -1,4 +1,4 @@
-//! 1850 FileMessage: a file sent in a chat: its plate with name, kind and size, a download bar while it comes in, and the sender's line under it. (compose 0cbfab27)
+//! 1850 FileMessage: a file sent in a chat: its plate with name, kind and size, a download bar while it comes in, and the sender's line under it. (compose 9f6218dd)
 
 use ely_base::{FileCardVariant, ProgressBarVariant, Size, StackVariant, file_card, progress_bar, spacer, stack};
 use nsh_core::prelude::*;

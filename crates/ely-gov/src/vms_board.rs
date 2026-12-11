@@ -1,4 +1,4 @@
-//! 2475 VmsBoard: a roadside message sign: the sign to set, the preset messages to pick from, a dot matrix preview, and a key to publish. (compose fe566c3f)
+//! 2475 VmsBoard: a roadside message sign: the sign to set, the preset messages to pick from, a dot matrix preview, and a key to publish. (compose c2140cde)
 
 use ely_base::{ButtonVariant, DotMatrixDisplayVariant, SegmentedNavVariant, Size, StackVariant, button, dot_matrix_display, radio_group, segmented_nav, stack};
 use nsh_core::prelude::*;

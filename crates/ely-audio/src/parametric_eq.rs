@@ -1,4 +1,4 @@
-//! 1361 ParametricEq: a parametric equalizer worked one band at a time: the curve, the band picked, its width on a knob, and its frequency, gain and width as a list. (compose 0928de4f)
+//! 1361 ParametricEq: a parametric equalizer worked one band at a time: the curve, the band picked, its width on a knob, and its frequency, gain and width as a list. (compose d98b8628)
 
 use ely_base::{DescriptionListVariant, EqCurveEvent, EqCurveVariant, Size, StackVariant, description_list, eq_curve, knob, segmented_control, stack};
 use nsh_core::prelude::*;

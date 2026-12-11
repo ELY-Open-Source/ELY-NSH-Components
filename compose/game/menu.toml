@@ -178,6 +178,7 @@ variants = ["Dots # Dots.", "Bars # Bars."]
 events = ["Change(u32) tip # Another tip was shown."]
 body = '''
 let at = signal(props.value.get_untracked());
+effect(move || at.set(props.value.get()));
 let total = move || props.tips.with(|t| t.len() as u32).max(1);
 let go = move |i: u32| { at.set(i % total()); cx.emit(LoadingTipsEvent::Change(at.get_untracked())) };
 '''
@@ -318,6 +319,7 @@ events = ["Scheme(u32) scheme # The scheme changed."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let at = signal(props.value.get_untracked());
+effect(move || at.set(props.value.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -411,6 +413,7 @@ events = ["Change(u32) level # The level changed.", "Confirm(u32) level # The le
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let at = signal(props.value.get_untracked());
+effect(move || at.set(props.value.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)

@@ -1,4 +1,4 @@
-//! 1259 SearchPanel: searching a workspace: the query, a match case chip, a count of matches and files, and each matching line under its file with the match marked. (compose 8ca5179c)
+//! 1259 SearchPanel: searching a workspace: the query, a match case chip, a count of matches and files, and each matching line under its file with the match marked. (compose 0c817e23)
 
 use ely_base::{ButtonVariant, ChipSelectVariant, HighlightVariant, Size, StackVariant, TextVariant, button, chip_select, highlight, search_field, stack, text};
 use nsh_core::prelude::*;
@@ -50,6 +50,7 @@ pub enum SearchPanelEvent {
 #[component]
 pub fn SearchPanel(props: SearchPanelProps, cx: Scope<SearchPanelEvent>) -> impl IntoElement {
     let query = signal(props.query.get_untracked().to_string());
+    effect(move || query.set(props.query.get().to_string()));
     let case = signal(Vec::<String>::new());
     let hits = move || props.lines.with(|l| query.with(|q| { let exact = case.with(|c| !c.is_empty()); (0..l.len()).filter(|i| !q.is_empty() && if exact { l[*i].contains(q.as_str()) } else { l[*i].to_lowercase().contains(&q.to_lowercase()) }).collect::<Vec<_>>() }));
     let rows = dynamic(move || stack().variant(StackVariant::Column).children(hits().into_iter().map(move |i| stack().variant(StackVariant::Row)

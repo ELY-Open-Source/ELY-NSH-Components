@@ -1,4 +1,4 @@
-//! 2553 PermissionPrompt: a tool asking for access: which tool and what it may reach, the choice to allow once, always or deny, and a key to answer. (compose c0acdf35)
+//! 2553 PermissionPrompt: a tool asking for access: which tool and what it may reach, the choice to allow once, always or deny, and a key to answer. (compose 8db43213)
 
 use ely_base::{ButtonVariant, HeadingVariant, RadioGroupVariant, StackVariant, TextVariant, button, heading, radio_group, stack, text};
 use nsh_core::prelude::*;

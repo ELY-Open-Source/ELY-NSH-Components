@@ -1,4 +1,4 @@
-//! 1834 CheckInReminder: time to check in: a notice for the flight with keys to check in or wait, its lamp while unread, and a countdown to when check-in opens. (compose 0170bce4)
+//! 1834 CheckInReminder: time to check in: a notice for the flight with keys to check in or wait, its lamp while unread, and a countdown to when check-in opens. (compose d00ae30b)
 
 use ely_base::{CountdownVariant, NotificationVariant, StackVariant, countdown, notification, stack};
 use nsh_core::prelude::*;

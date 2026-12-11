@@ -239,6 +239,7 @@ variants = ["Spin # A spin field.", "Stepper # A stepper."]
 events = ["Apply(f64) setpoint # The setpoint was sent."]
 body = '''
 let sp = signal(props.setpoint.get_untracked());
+effect(move || sp.set(props.setpoint.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -458,6 +459,7 @@ events = ["Change(u32) mode # The mode was turned."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let at = signal(props.mode.get_untracked());
+effect(move || at.set(props.mode.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Row)

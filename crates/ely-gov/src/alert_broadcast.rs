@@ -1,4 +1,4 @@
-//! 2456 AlertBroadcast: issuing a public warning: the warning level, the areas it covers, the message, the channels to send on, and a confirm before sending. (compose fe566c3f)
+//! 2456 AlertBroadcast: issuing a public warning: the warning level, the areas it covers, the message, the channels to send on, and a confirm before sending. (compose c2140cde)
 
 use ely_base::{ChipSelectVariant, FormVariant, InlineConfirmVariant, SegmentedControlVariant, checkbox_group, chip_select, form, inline_confirm, segmented_control, text_area};
 use nsh_core::prelude::*;

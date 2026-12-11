@@ -1,4 +1,4 @@
-//! 2638 DriftDetection: inputs drifting from what the model saw before: the drift score on a dial, each feature's spread then and now, and a lamp once it passes the limit. (compose c0acdf35)
+//! 2638 DriftDetection: inputs drifting from what the model saw before: the drift score on a dial, each feature's spread then and now, and a lamp once it passes the limit. (compose 8db43213)
 
 use ely_base::{BoxPlotVariant, GaugeChartVariant, LedIndicatorVariant, Size, StackVariant, box_plot, gauge_chart, led_indicator, stack};
 use nsh_core::prelude::*;

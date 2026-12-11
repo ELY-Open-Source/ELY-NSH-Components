@@ -1,4 +1,4 @@
-//! 1344 TagFilter: narrowing a sound library by tags: chips per tag, your own tags to add, how many sounds match, and a key to clear the filter. (compose 0928de4f)
+//! 1344 TagFilter: narrowing a sound library by tags: chips per tag, your own tags to add, how many sounds match, and a key to clear the filter. (compose d98b8628)
 
 use ely_base::{ButtonVariant, ChipSelectVariant, Size, StackVariant, TextVariant, button, chip_select, stack, tag_input, text};
 use nsh_core::prelude::*;
@@ -52,6 +52,7 @@ pub enum TagFilterEvent {
 #[component]
 pub fn TagFilter(props: TagFilterProps, cx: Scope<TagFilterEvent>) -> impl IntoElement {
     let picked = signal(props.chosen.get_untracked());
+    effect(move || picked.set(props.chosen.get()));
     stack().variant(StackVariant::Column)
         .child(
             chip_select().label(copy::TF_TAGS).items(props.tags).value(Prop::bind(move || picked.get())).size(Size::Small)

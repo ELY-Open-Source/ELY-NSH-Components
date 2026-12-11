@@ -1,4 +1,4 @@
-//! 1726 SubscriptionFeatures: features bought by subscription, each with its price and whether it is on, on trial or off, and a key to subscribe. (compose ba80d896)
+//! 1726 SubscriptionFeatures: features bought by subscription, each with its price and whether it is on, on trial or off, and a key to subscribe. (compose 8def29a6)
 
 use ely_base::{PanelVariant, Size, StackVariant, TagVariant, button, label, panel, stack, tag};
 use nsh_core::prelude::*;

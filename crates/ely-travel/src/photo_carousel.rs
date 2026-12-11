@@ -1,4 +1,4 @@
-//! 1813 PhotoCarousel: a place's photos: the large one that swipes, and every photo as a strip under it that opens full screen. (compose 0170bce4)
+//! 1813 PhotoCarousel: a place's photos: the large one that swipes, and every photo as a strip under it that opens full screen. (compose d00ae30b)
 
 use ely_base::{CarouselVariant, ImageGalleryVariant, StackVariant, carousel, image_gallery, stack};
 use nsh_core::prelude::*;
@@ -45,6 +45,7 @@ pub enum PhotoCarouselEvent {
 pub fn PhotoCarousel(props: PhotoCarouselProps, cx: Scope<PhotoCarouselEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let shown = signal(props.value.get_untracked());
+    effect(move || shown.set(props.value.get()));
     stack().variant(StackVariant::Column)
         .child(
             carousel().label(copy::PH_LABEL).images(props.images).captions(props.captions).value(Prop::bind(move || shown.get())).labels(split(copy::PH_WORDS))

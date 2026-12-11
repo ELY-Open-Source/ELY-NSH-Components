@@ -1,4 +1,4 @@
-//! 1990 SeasonPicker: choosing a season: a list of the seasons with the year each aired, and the episode count of the one chosen. (compose d8e4d21b)
+//! 1990 SeasonPicker: choosing a season: a list of the seasons with the year each aired, and the episode count of the one chosen. (compose f58a6b00)
 
 use ely_base::{BadgeVariant, SelectItem, SelectVariant, Size, StackVariant, badge, select, stack};
 use nsh_core::prelude::*;
@@ -47,6 +47,7 @@ pub enum SeasonPickerEvent {
 #[component]
 pub fn SeasonPicker(props: SeasonPickerProps, cx: Scope<SeasonPickerEvent>) -> impl IntoElement {
     let at = signal(props.value.get_untracked());
+    effect(move || at.set(props.value.get()));
     stack().variant(StackVariant::Row)
         .child(
             select().label(copy::SP_LABEL).placeholder(copy::SP_HINT).clear("").size(Size::Small)

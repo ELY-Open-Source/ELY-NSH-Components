@@ -1,4 +1,4 @@
-//! 2327 PowerCurve: the power curve: the warranted curve and measured ten-minute points by wind speed, and how far the measured energy runs from the curve. (compose 484aa737)
+//! 2327 PowerCurve: the power curve: the warranted curve and measured ten-minute points by wind speed, and how far the measured energy runs from the curve. (compose 41934861)
 
 use ely_base::{KpiStripVariant, ScatterChartVariant, StackVariant, kpi_strip, scatter_chart, stack};
 use nsh_core::prelude::*;

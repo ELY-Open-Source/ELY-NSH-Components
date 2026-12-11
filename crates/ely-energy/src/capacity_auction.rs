@@ -1,4 +1,4 @@
-//! 2374 CapacityAuction: a capacity auction: the round, the clearing price so far, the time left in the round, and an offer to submit. (compose 484aa737)
+//! 2374 CapacityAuction: a capacity auction: the round, the clearing price so far, the time left in the round, and an offer to submit. (compose 41934861)
 
 use ely_base::{ButtonVariant, CountdownVariant, NumberFieldVariant, NumberRange, SegmentDisplayVariant, Size, StackVariant, StepIndicatorVariant, button, countdown, number_field, segment_display, stack, step_indicator};
 use nsh_core::prelude::*;
@@ -48,6 +48,7 @@ pub enum CapacityAuctionEvent {
 pub fn CapacityAuction(props: CapacityAuctionProps, cx: Scope<CapacityAuctionEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let mw = signal(props.offer.get_untracked());
+    effect(move || mw.set(props.offer.get()));
     stack().variant(StackVariant::Column)
         .child(
             step_indicator().items(split(copy::CK_ROUNDS)).value(props.round).step_label(copy::CK_STEP).complete(copy::CK_COMPLETE).current(copy::CK_CURRENT).upcoming(copy::CK_UPCOMING)

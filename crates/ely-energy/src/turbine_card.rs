@@ -1,4 +1,4 @@
-//! 2325 TurbineCard: one wind turbine: its output against rating on a ring, its state, wind, rotor speed, pitch and yaw, and a key to open it. (compose 484aa737)
+//! 2325 TurbineCard: one wind turbine: its output against rating on a ring, its state, wind, rotor speed, pitch and yaw, and a key to open it. (compose 41934861)
 
 use ely_base::{CardVariant, DescriptionListVariant, LedRingVariant, Size, card, description_list, led_ring};
 use nsh_core::prelude::*;

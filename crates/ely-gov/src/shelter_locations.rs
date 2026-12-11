@@ -1,4 +1,4 @@
-//! 2454 ShelterLocations: the emergency shelters: how full they are together, and each shelter as a card with its free places and address, to open. (compose fe566c3f)
+//! 2454 ShelterLocations: the emergency shelters: how full they are together, and each shelter as a card with its free places and address, to open. (compose c2140cde)
 
 use ely_base::{CardGridVariant, ProgressBarVariant, StackVariant, card_grid, progress_bar, stack};
 use nsh_core::prelude::*;

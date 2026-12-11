@@ -1,4 +1,4 @@
-//! 1249 IamPolicyEditor: writing an access policy: allow or deny, the resource it covers, the actions moved between two lists, the policy as JSON as it is built, and a save key. (compose 8ca5179c)
+//! 1249 IamPolicyEditor: writing an access policy: allow or deny, the resource it covers, the actions moved between two lists, the policy as JSON as it is built, and a save key. (compose 0c817e23)
 
 use ely_base::{ButtonVariant, CodeBlockVariant, Size, StackVariant, TransferListWords, button, code_block, segmented_control, stack, text_field, transfer_list};
 use nsh_core::prelude::*;
@@ -43,18 +43,20 @@ pub enum IamPolicyEditorEvent {
 /// writing an access policy: allow or deny, the resource it covers, the actions moved between two lists, the policy as JSON as it is built, and a save key.
 #[component]
 pub fn IamPolicyEditor(props: IamPolicyEditorProps, cx: Scope<IamPolicyEditorEvent>) -> impl IntoElement {
-    let effect = signal(0u32);
+    let rule = signal(0u32);
     let resource = signal(props.resource.get_untracked().to_string());
+    effect(move || resource.set(props.resource.get().to_string()));
     let picked = signal(props.granted.get_untracked().iter().map(|x| x.to_string()).collect::<Vec<_>>());
+    effect(move || picked.set(props.granted.get().iter().map(|x| x.to_string()).collect::<Vec<_>>()));
     let mut words = TransferListWords::default();
     (words.source, words.target, words.add, words.remove) = (copy::IP_ALL.into(), copy::IP_GRANTED.into(), copy::IP_ADD.into(), copy::IP_REMOVE.into());
     (words.add_all, words.remove_all, words.search, words.count, words.empty) = (copy::IP_ADD_ALL.into(), copy::IP_REMOVE_ALL.into(), copy::IP_SEARCH.into(), copy::IP_COUNT.into(), copy::IP_EMPTY.into());
-    let json = move || format!("{{\n  \"Effect\": \"{}\",\n  \"Action\": [{}],\n  \"Resource\": \"{}\"\n}}", ["Allow", "Deny"][effect.get().min(1) as usize], picked.with(|p| p.iter().map(|a| format!("\"{a}\"")).collect::<Vec<_>>().join(", ")), resource.get());
+    let json = move || format!("{{\n  \"Effect\": \"{}\",\n  \"Action\": [{}],\n  \"Resource\": \"{}\"\n}}", ["Allow", "Deny"][rule.get().min(1) as usize], picked.with(|p| p.iter().map(|a| format!("\"{a}\"")).collect::<Vec<_>>().join(", ")), resource.get());
     stack().variant(StackVariant::Column)
         .child(
             stack().variant(StackVariant::Row)
                 .child(
-                    segmented_control().label(copy::IP_EFFECT).items(Prop::bind(move || copy::IP_EFFECTS.split(" | ").map(SharedString::from).collect::<Vec<_>>())).value(Prop::bind(move || effect.get())).size(Size::Small).on_change(move |i: &u32| effect.set(*i))
+                    segmented_control().label(copy::IP_EFFECT).items(Prop::bind(move || copy::IP_EFFECTS.split(" | ").map(SharedString::from).collect::<Vec<_>>())).value(Prop::bind(move || rule.get())).size(Size::Small).on_change(move |i: &u32| rule.set(*i))
                 )
                 .child(
                     text_field().label(copy::IP_RESOURCE).value(props.resource).placeholder(copy::IP_RESOURCE_HINT).size(Size::Small).on_change(move |v: &String| resource.set(v.clone()))

@@ -1,4 +1,4 @@
-//! 1553 PrivacyMask: a camera's privacy mask: the picture with and without the mask side by side under a divider, and a switch to turn the mask on. (compose 6562c330)
+//! 1553 PrivacyMask: a camera's privacy mask: the picture with and without the mask side by side under a divider, and a switch to turn the mask on. (compose 20c8315f)
 
 use ely_base::{ImageCompareVariant, Size, StackVariant, image_compare, stack, switch};
 use nsh_core::prelude::*;

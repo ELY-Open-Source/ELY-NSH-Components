@@ -1,4 +1,4 @@
-//! 2617 TemplateMarketplace: workflow templates to start from: a search by category, a card for each template with its uses, and pages of more. (compose c0acdf35)
+//! 2617 TemplateMarketplace: workflow templates to start from: a search by category, a card for each template with its uses, and pages of more. (compose 8db43213)
 
 use ely_base::{CardGridVariant, PaginationVariant, SearchBarEvent, SearchBarVariant, StackVariant, card_grid, pagination, search_bar, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1359 FlangerPanel: a flanger: the sweep on a moving scope, delay and feedback on a double knob, and flipping the feedback negative. (compose 0928de4f)
+//! 1359 FlangerPanel: a flanger: the sweep on a moving scope, delay and feedback on a double knob, and flipping the feedback negative. (compose d98b8628)
 
 use ely_base::{DualKnobEvent, DualKnobVariant, OscilloscopeVariant, Size, StackVariant, dual_knob, oscilloscope, stack, switch};
 use nsh_core::prelude::*;

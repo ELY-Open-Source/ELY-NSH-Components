@@ -1,4 +1,4 @@
-//! 1297 MuteSoloBar: mute and solo for every channel in two rows of keys, with a count of what is muted and soloed and a key to clear both. (compose 0928de4f)
+//! 1297 MuteSoloBar: mute and solo for every channel in two rows of keys, with a count of what is muted and soloed and a key to clear both. (compose d98b8628)
 
 use ely_base::{ButtonVariant, SilkscreenLabelVariant, Size, StackVariant, TextVariant, ToggleButtonVariant, button, silkscreen_label, stack, text, toggle_button};
 use nsh_core::prelude::*;
@@ -49,7 +49,9 @@ pub enum MuteSoloBarEvent {
 #[component]
 pub fn MuteSoloBar(props: MuteSoloBarProps, cx: Scope<MuteSoloBarEvent>) -> impl IntoElement {
     let mutes = signal(props.muted.get_untracked());
+    effect(move || mutes.set(props.muted.get()));
     let solos = signal(props.soloed.get_untracked());
+    effect(move || solos.set(props.soloed.get()));
     let flip = |set: Signal<Vec<u32>>, i: u32, on: bool| set.update(|s| if on { if !s.contains(&i) { s.push(i) } } else { s.retain(|x| *x != i) });
     let row = move |solo: bool| dynamic(move || stack().variant(StackVariant::Row).children(props.channels.get().into_iter().enumerate().map(move |(i, c)| { let i = i as u32; let set = if solo { solos } else { mutes };
         toggle_button().label(c).pressed(set.with(|s| s.contains(&i))).size(Size::Small)

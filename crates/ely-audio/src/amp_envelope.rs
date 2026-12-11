@@ -1,4 +1,4 @@
-//! 1314 AmpEnvelope: how a note's volume rises and falls: the attack, decay, sustain and release curve, the four as figures, and how much velocity changes the level. (compose 0928de4f)
+//! 1314 AmpEnvelope: how a note's volume rises and falls: the attack, decay, sustain and release curve, the four as figures, and how much velocity changes the level. (compose d98b8628)
 
 use ely_base::{EnvelopeEditorEvent, EnvelopeEditorVariant, KpiStripVariant, Size, StackVariant, envelope_editor, knob, kpi_strip, stack};
 use nsh_core::prelude::*;
@@ -45,6 +45,7 @@ pub enum AmpEnvelopeEvent {
 pub fn AmpEnvelope(props: AmpEnvelopeProps, cx: Scope<AmpEnvelopeEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let adsr = signal(props.values.get_untracked());
+    effect(move || adsr.set(props.values.get()));
     let figures = move || adsr.with(|v| (0..4).map(|i| { let x = v.get(i).copied().unwrap_or(0.0); SharedString::from(if i == 2 { format!("{:.0}%", x * 100.0) } else { format!("{:.0} ms", x * 1000.0) }) }).collect::<Vec<_>>());
     stack().variant(StackVariant::Column)
         .child(

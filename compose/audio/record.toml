@@ -246,6 +246,7 @@ body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let zoom = signal(1u32);
 let head = signal(props.at.get_untracked());
+effect(move || head.set(props.at.get()));
 let words = move || SharedString::from(copy::WZ_STATUS.replace("{zoom}", &zoom.get().to_string()).replace("{time}", &format!("{:.2}", head.get())));
 '''
 tree = '''
@@ -346,6 +347,7 @@ variants = ["Lcd # LCD readouts.", "Frame # Framed readouts."]
 events = ["Ratio(f32) ratio # The ratio moved.", "Method(u32) method # Another method was chosen."]
 body = '''
 let ratio = signal(props.ratio.get_untracked());
+effect(move || ratio.set(props.ratio.get()));
 let look = move || match props.variant.get() { TimeStretchVariant::Lcd => MonoReadoutVariant::Lcd, TimeStretchVariant::Frame => MonoReadoutVariant::Frame };
 '''
 tree = '''
@@ -412,6 +414,7 @@ body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let mode = signal(0u32);
 let level = signal(props.target.get_untracked());
+effect(move || level.set(props.target.get()));
 let gain = move || SharedString::from(copy::ND_GAIN.replace("{n}", &format!("{:+.1}", level.get() - props.peak.get() as f64)));
 '''
 tree = '''
@@ -484,6 +487,7 @@ variants = ["Outline # Outlined chips.", "Accent # Accent chips."]
 events = ["Change(Vec<String>) tags # The chosen tags changed.", "Add(String) tag # A tag was added.", "Clear # The filter was cleared."]
 body = '''
 let picked = signal(props.chosen.get_untracked());
+effect(move || picked.set(props.chosen.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -552,6 +556,7 @@ events = ["Transport(u32, f32) action, seconds # The transport changed: 0 stop, 
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let at = signal(props.position.get_untracked());
+effect(move || at.set(props.position.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)

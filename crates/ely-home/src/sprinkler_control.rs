@@ -1,4 +1,4 @@
-//! 1519 SprinklerControl: the garden sprinklers: the zones to water, the minutes per zone, and a key to run them now. (compose 6562c330)
+//! 1519 SprinklerControl: the garden sprinklers: the zones to water, the minutes per zone, and a key to run them now. (compose 20c8315f)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, NumberFieldVariant, NumberRange, Size, StackVariant, button, checkbox_group, number_field, stack};
 use nsh_core::prelude::*;

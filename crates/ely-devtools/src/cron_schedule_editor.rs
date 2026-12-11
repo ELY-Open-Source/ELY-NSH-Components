@@ -1,4 +1,4 @@
-//! 1194 CronScheduleEditor: when a job runs on a timer: presets for common schedules, wheels for minute, hour, day, month and weekday, and the cron line they make. (compose 8ca5179c)
+//! 1194 CronScheduleEditor: when a job runs on a timer: presets for common schedules, wheels for minute, hour, day, month and weekday, and the cron line they make. (compose 0c817e23)
 
 use ely_base::{MonoReadoutVariant, PickerWheelEvent, PickerWheelVariant, Size, StackVariant, button_group, mono_readout, picker_wheel, stack};
 use nsh_core::prelude::*;

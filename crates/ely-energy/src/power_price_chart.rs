@@ -1,4 +1,4 @@
-//! 2356 PowerPriceChart: power prices: the average, low and high, and each day's open, high, low and close as candles. (compose 484aa737)
+//! 2356 PowerPriceChart: power prices: the average, low and high, and each day's open, high, low and close as candles. (compose 41934861)
 
 use ely_base::{CandlestickChartVariant, KpiStripVariant, StackVariant, candlestick_chart, kpi_strip, stack};
 use nsh_core::prelude::*;

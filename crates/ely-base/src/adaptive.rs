@@ -19,6 +19,11 @@ pub fn touch_slop(size: Size<Points>) -> EdgeInsets {
     }
 }
 
+/// The least length of a touch target on each axis: `TOUCH_MIN` on touch idioms, none on desktop.
+pub fn touch_min() -> Points {
+    if is_desktop() { px(0.0) } else { size::TOUCH_MIN }
+}
+
 /// `height` grown to `TOUCH_MIN` on touch idioms, for targets that abut and cannot take slop.
 pub fn touch_height(height: Points) -> Points {
     if is_desktop() {

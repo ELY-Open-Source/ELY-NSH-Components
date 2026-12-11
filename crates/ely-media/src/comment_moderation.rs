@@ -1,4 +1,4 @@
-//! 2026 CommentModeration: comments waiting on a creator: a filter for held, reported or all, the chosen comment's thread with reply and resolve, and approve, hide and ban keys. (compose d8e4d21b)
+//! 2026 CommentModeration: comments waiting on a creator: a filter for held, reported or all, the chosen comment's thread with reply and resolve, and approve, hide and ban keys. (compose f58a6b00)
 
 use ely_base::{ButtonGroupVariant, CommentThreadVariant, SegmentedControlVariant, Size, StackVariant, button_group, comment_thread, segmented_control, stack};
 use nsh_core::prelude::*;

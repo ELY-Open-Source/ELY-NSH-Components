@@ -1,4 +1,4 @@
-//! 1543 DoorbellRing: someone rang: the doorbell's snapshot with the time, and keys to answer, send a quick reply or ignore. (compose 6562c330)
+//! 1543 DoorbellRing: someone rang: the doorbell's snapshot with the time, and keys to answer, send a quick reply or ignore. (compose 20c8315f)
 
 use ely_base::{ButtonGroupVariant, HeadingVariant, ImageVariant, StackVariant, button_group, heading, image, stack};
 use nsh_core::prelude::*;

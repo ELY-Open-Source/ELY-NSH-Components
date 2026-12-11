@@ -1,4 +1,4 @@
-//! 1901 GroupMembers: a group's members by role: admins, moderators and members as sections whose heads pin while their rows pass under. (compose 0cbfab27)
+//! 1901 GroupMembers: a group's members by role: admins, moderators and members as sections whose heads pin while their rows pass under. (compose 9f6218dd)
 
 use ely_base::{CaptionVariant, StackVariant, StickyHeaderVariant, caption, stack, sticky_header};
 use nsh_core::prelude::*;

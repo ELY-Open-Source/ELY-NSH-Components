@@ -1,4 +1,4 @@
-//! 2000 SpeedControl: how fast an episode plays: the rate from half to double, and switches to trim silences and lift voices. (compose d8e4d21b)
+//! 2000 SpeedControl: how fast an episode plays: the rate from half to double, and switches to trim silences and lift voices. (compose f58a6b00)
 
 use ely_base::{PlaybackSpeedVariant, Size, StackVariant, SwitchVariant, playback_speed, stack, switch};
 use nsh_core::prelude::*;

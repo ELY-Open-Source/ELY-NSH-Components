@@ -1,4 +1,4 @@
-//! 2530 ThinkingIndicator: the agent at work: a spinner, the step it is on, and the seconds it has spent. (compose c0acdf35)
+//! 2530 ThinkingIndicator: the agent at work: a spinner, the step it is on, and the seconds it has spent. (compose 8db43213)
 
 use ely_base::{MonoReadoutVariant, Size, SpinnerVariant, StackVariant, label, mono_readout, spinner, stack};
 use nsh_core::prelude::*;

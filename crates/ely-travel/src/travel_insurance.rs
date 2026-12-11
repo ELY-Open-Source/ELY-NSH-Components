@@ -1,4 +1,4 @@
-//! 1837 TravelInsurance: the trip's insurance: the policy and dates on an ink card, what is covered up to what in a table, a key to claim, and where to get help. (compose 0170bce4)
+//! 1837 TravelInsurance: the trip's insurance: the policy and dates on an ink card, what is covered up to what in a table, a key to claim, and where to get help. (compose d00ae30b)
 
 use ely_base::{CalloutVariant, CardVariant, DataTableVariant, callout, card, data_table};
 use nsh_core::prelude::*;

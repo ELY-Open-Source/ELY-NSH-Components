@@ -1,4 +1,4 @@
-//! 1311 SynthPanel: a synth's front panel: the patch name on a small screen, a knob per main control with its name, and a keyboard to play it. (compose 0928de4f)
+//! 1311 SynthPanel: a synth's front panel: the patch name on a small screen, a knob per main control with its name, and a keyboard to play it. (compose d98b8628)
 
 use ely_base::{KeyboardVariant, LcdReadoutVariant, SilkscreenLabelVariant, Size, StackVariant, keyboard, knob, lcd_readout, silkscreen_label, stack};
 use nsh_core::prelude::*;

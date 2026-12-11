@@ -1,4 +1,4 @@
-//! 1999 SkipButtons: jumping back or ahead: a back key and an ahead key, each naming its seconds, around the time in an LCD window. (compose d8e4d21b)
+//! 1999 SkipButtons: jumping back or ahead: a back key and an ahead key, each naming its seconds, around the time in an LCD window. (compose f58a6b00)
 
 use ely_base::{IconButtonVariant, IconGlyph, MonoReadoutVariant, Size, StackVariant, icon_button, mono_readout, stack};
 use nsh_core::prelude::*;
@@ -50,6 +50,7 @@ pub enum SkipButtonsEvent {
 #[component]
 pub fn SkipButtons(props: SkipButtonsProps, cx: Scope<SkipButtonsEvent>) -> impl IntoElement {
     let head = signal(props.at.get_untracked());
+    effect(move || head.set(props.at.get()));
     let jump = move |d: f64| { let v = (head.get_untracked() + d).clamp(0.0, props.length.get_untracked().max(0.0)); head.set(v); cx.emit(SkipButtonsEvent::Skip(v)) };
     stack().variant(StackVariant::Row)
         .child(

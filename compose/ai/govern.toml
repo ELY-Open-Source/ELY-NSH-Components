@@ -105,8 +105,11 @@ variants = ["Stepper # A stepper.", "Spin # A spin box."]
 events = ["Save(f64, f64, f64) requests, tokens, concurrent # The limits were saved."]
 body = '''
 let rpm = signal(props.requests.get_untracked());
+effect(move || rpm.set(props.requests.get()));
 let tpm = signal(props.tokens.get_untracked());
+effect(move || tpm.set(props.tokens.get()));
 let par = signal(props.concurrent.get_untracked());
+effect(move || par.set(props.concurrent.get()));
 let look = move || match props.variant.get() { RateLimitConfigVariant::Stepper => NumberFieldVariant::Stepper, RateLimitConfigVariant::Spin => NumberFieldVariant::Spin };
 '''
 tree = '''
@@ -327,6 +330,7 @@ variants = ["Card # Cards.", "List # A list."]
 events = ["Save(Vec<String>) models # The allowlist was saved."]
 body = '''
 let picked = signal(props.allowed.get_untracked().iter().map(|s| s.to_string()).collect::<Vec<String>>());
+effect(move || picked.set(props.allowed.get().iter().map(|s| s.to_string()).collect::<Vec<String>>()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -457,6 +461,7 @@ events = ["Seek(f64) second # The replay was moved."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let at = signal(props.duration.get_untracked());
+effect(move || at.set(props.duration.get()));
 let upto = move || props.stamps.with(|s| s.iter().filter(|&&t| t <= at.get()).count());
 '''
 tree = '''

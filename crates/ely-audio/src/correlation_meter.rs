@@ -1,4 +1,4 @@
-//! 1302 CorrelationMeter: how the left and right channels agree: the scope of the stereo image, a needle from out of phase to mono, and a warning while out of phase. (compose 0928de4f)
+//! 1302 CorrelationMeter: how the left and right channels agree: the scope of the stereo image, a needle from out of phase to mono, and a warning while out of phase. (compose d98b8628)
 
 use ely_base::{AnalogGaugeVariant, CalloutVariant, GoniometerVariant, Size, StackVariant, TextVariant, analog_gauge, callout, goniometer, stack, text};
 use nsh_core::prelude::*;

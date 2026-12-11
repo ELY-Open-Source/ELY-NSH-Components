@@ -1,4 +1,4 @@
-//! 1561 SolarProduction: the solar panels: the output now against yesterday with today's trace, and the output each hour. (compose 6562c330)
+//! 1561 SolarProduction: the solar panels: the output now against yesterday with today's trace, and the output each hour. (compose 20c8315f)
 
 use ely_base::{BarChartVariant, StackVariant, StatCardVariant, bar_chart, stack, stat_card};
 use nsh_core::prelude::*;

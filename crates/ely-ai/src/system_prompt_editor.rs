@@ -1,4 +1,4 @@
-//! 2543 SystemPromptEditor: the system prompt: the text with an estimate of its tokens, the variables it fills in, whether it is saved, and a key to save it. (compose c0acdf35)
+//! 2543 SystemPromptEditor: the system prompt: the text with an estimate of its tokens, the variables it fills in, whether it is saved, and a key to save it. (compose 8db43213)
 
 use ely_base::{ButtonVariant, LedIndicatorVariant, Size, StackVariant, TagInputVariant, TextAreaVariant, button, led_indicator, stack, tag_input, text_area};
 use nsh_core::prelude::*;
@@ -50,6 +50,7 @@ pub enum SystemPromptEditorEvent {
 #[component]
 pub fn SystemPromptEditor(props: SystemPromptEditorProps, cx: Scope<SystemPromptEditorEvent>) -> impl IntoElement {
     let draft = signal(props.value.get_untracked().to_string());
+    effect(move || draft.set(props.value.get().to_string()));
     stack().variant(StackVariant::Column)
         .child(
             text_area().label(copy::SY_LABEL).placeholder(copy::SY_HINT).max(props.max).value(Prop::bind(move || SharedString::from(draft.get())))

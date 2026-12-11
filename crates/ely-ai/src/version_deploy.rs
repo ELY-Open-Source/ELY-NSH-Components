@@ -1,4 +1,4 @@
-//! 2614 VersionDeploy: shipping a workflow version: the version to ship with its notes, where it has got from draft to production, and keys held down to deploy or press to roll back. (compose c0acdf35)
+//! 2614 VersionDeploy: shipping a workflow version: the version to ship with its notes, where it has got from draft to production, and keys held down to deploy or press to roll back. (compose 8db43213)
 
 use ely_base::{ButtonVariant, HoldButtonVariant, ListVariant, Size, StackVariant, StepIndicatorVariant, button, hold_button, list, stack, step_indicator};
 use nsh_core::prelude::*;

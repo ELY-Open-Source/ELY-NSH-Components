@@ -1,4 +1,4 @@
-//! 1201 TraceWaterfall: one request traced end to end: counts of spans and services with the total time, each span as a bar from its start, and the chosen span's service, start and duration. (compose 8ca5179c)
+//! 1201 TraceWaterfall: one request traced end to end: counts of spans and services with the total time, each span as a bar from its start, and the chosen span's service, start and duration. (compose 0c817e23)
 
 use ely_base::{DescriptionListVariant, GanttChartVariant, StackVariant, description_list, gantt_chart, kpi_strip, stack};
 use nsh_core::prelude::*;

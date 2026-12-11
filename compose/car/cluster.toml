@@ -328,6 +328,7 @@ events = ["Trip(u32) trip # Another trip was chosen.", "Reset(u32) trip # The tr
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let shown = signal(props.trip.get_untracked());
+effect(move || shown.set(props.trip.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)

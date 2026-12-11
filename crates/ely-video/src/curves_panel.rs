@@ -1,4 +1,4 @@
-//! 1407 CurvesPanel: the grade's curves: the channel to shape, its curve, and a key to reset it. (compose 32bef21a)
+//! 1407 CurvesPanel: the grade's curves: the channel to shape, its curve, and a key to reset it. (compose 72cadf7e)
 
 use ely_base::{ButtonVariant, CurveEditorVariant, SegmentedControlVariant, Size, StackVariant, button, curve_editor, segmented_control, stack};
 use nsh_core::prelude::*;
@@ -44,6 +44,7 @@ pub enum CurvesPanelEvent {
 pub fn CurvesPanel(props: CurvesPanelProps, cx: Scope<CurvesPanelEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let curve = signal(props.points.get_untracked());
+    effect(move || curve.set(props.points.get()));
     stack().variant(StackVariant::Column)
         .child(
             segmented_control().label(copy::CV_CHANNEL).items(split(copy::CV_CHANNELS)).variant(SegmentedControlVariant::Solid).size(Size::Small).on_change(move |i: &u32| cx.emit(CurvesPanelEvent::Channel(*i)))

@@ -1,4 +1,4 @@
-//! 2368 ForecastErrorChart: forecast error: the mean absolute error, its percentage and the bias, and the forecast against the outturn interval by interval. (compose 484aa737)
+//! 2368 ForecastErrorChart: forecast error: the mean absolute error, its percentage and the bias, and the forecast against the outturn interval by interval. (compose 41934861)
 
 use ely_base::{KpiStripVariant, LineChartVariant, StackVariant, kpi_strip, line_chart, stack};
 use nsh_core::prelude::*;

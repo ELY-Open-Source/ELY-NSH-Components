@@ -13,6 +13,7 @@ events = ["Step(u32) step # Back or next moved to this step.", "Finish # The dev
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let step = signal(props.value.get_untracked());
+effect(move || step.set(props.value.get()));
 '''
 tree = '''
 form_wizard().steps(split(copy::WZ_STEPS)).value(Prop::bind(move || step.get())).next(copy::WZ_NEXT).back(copy::WZ_BACK).finish(copy::WZ_FINISH).step_label(copy::WZ_STEP)

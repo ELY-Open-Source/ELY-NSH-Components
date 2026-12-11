@@ -1,4 +1,4 @@
-//! 1668 VoiceCommandOverlay: the voice assistant over the screen: the listening dots, what was heard so far, things to try, and a key to stop. (compose ba80d896)
+//! 1668 VoiceCommandOverlay: the voice assistant over the screen: the listening dots, what was heard so far, things to try, and a key to stop. (compose 8def29a6)
 
 use ely_base::{OverlayVariant, Size, StackVariant, list, overlay, stack, typing_indicator};
 use nsh_core::prelude::*;

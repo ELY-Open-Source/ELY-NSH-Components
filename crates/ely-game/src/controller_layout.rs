@@ -1,4 +1,4 @@
-//! 2099 ControllerLayout: what each controller button does under the chosen scheme, the schemes to pick from, and the stick sensitivity. (compose f262715d)
+//! 2099 ControllerLayout: what each controller button does under the chosen scheme, the schemes to pick from, and the stick sensitivity. (compose 06ad6896)
 
 use ely_base::{DescriptionListVariant, NumberRange, SliderVariant, StackVariant, description_list, segmented_control, slider, stack};
 use nsh_core::prelude::*;
@@ -48,6 +48,7 @@ pub enum ControllerLayoutEvent {
 pub fn ControllerLayout(props: ControllerLayoutProps, cx: Scope<ControllerLayoutEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let at = signal(props.value.get_untracked());
+    effect(move || at.set(props.value.get()));
     stack().variant(StackVariant::Column)
         .child(
             segmented_control().label(copy::PD_SCHEME).items(props.schemes).value(Prop::bind(move || at.get())).on_change(move |i: &u32| { at.set(*i); cx.emit(ControllerLayoutEvent::Scheme(*i)) })

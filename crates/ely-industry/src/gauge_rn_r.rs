@@ -1,4 +1,4 @@
-//! 2249 GaugeRnR: a gauge study: the share of variation from the gauge on a readout with its verdict, where the variation comes from as a ring, and the distinct categories it can tell apart. (compose 0345928a)
+//! 2249 GaugeRnR: a gauge study: the share of variation from the gauge on a readout with its verdict, where the variation comes from as a ring, and the distinct categories it can tell apart. (compose ce9730c6)
 
 use ely_base::{HeadingVariant, NumberDisplayVariant, PieChartVariant, Size, StackVariant, TagVariant, heading, mono_readout, number_display, pie_chart, stack, tag};
 use nsh_core::prelude::*;

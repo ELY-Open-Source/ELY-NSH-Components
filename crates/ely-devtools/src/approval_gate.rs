@@ -1,4 +1,4 @@
-//! 1189 ApprovalGate: a deploy waiting for sign-off: what goes where and who asked, the approvers, a ring of approvals against those required, a comment, and keys to approve or reject. (compose 8ca5179c)
+//! 1189 ApprovalGate: a deploy waiting for sign-off: what goes where and who asked, the approvers, a ring of approvals against those required, a comment, and keys to approve or reject. (compose 0c817e23)
 
 use ely_base::{DescriptionListVariant, PanelVariant, Size, StackVariant, avatar_group, button_group, description_list, panel, progress_ring, stack, text_area};
 use nsh_core::prelude::*;

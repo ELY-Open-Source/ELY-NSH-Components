@@ -1,4 +1,4 @@
-//! 2633 DataResidency: where data is kept: the region to pick with its latency, where storage, processing and backups then sit, and a note on what moves. (compose c0acdf35)
+//! 2633 DataResidency: where data is kept: the region to pick with its latency, where storage, processing and backups then sit, and a note on what moves. (compose 8db43213)
 
 use ely_base::{CalloutVariant, DescriptionListVariant, RadioGroupVariant, StackVariant, callout, description_list, radio_group, stack};
 use nsh_core::prelude::*;

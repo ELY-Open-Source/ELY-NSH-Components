@@ -370,6 +370,7 @@ events = ["Mute(bool) muted # The mic was muted or unmuted."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let off = signal(props.muted.get_untracked());
+effect(move || off.set(props.muted.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Row)

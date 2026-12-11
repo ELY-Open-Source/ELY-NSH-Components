@@ -1,4 +1,4 @@
-//! 1397 KeyframeLane: keyframes for one setting: the setting to show, its value over the clip as a line, and keys to step between keyframes or add one. (compose 32bef21a)
+//! 1397 KeyframeLane: keyframes for one setting: the setting to show, its value over the clip as a line, and keys to step between keyframes or add one. (compose 72cadf7e)
 
 use ely_base::{LineChartVariant, Size, StackVariant, button_group, dropdown_menu, line_chart, stack};
 use nsh_core::prelude::*;

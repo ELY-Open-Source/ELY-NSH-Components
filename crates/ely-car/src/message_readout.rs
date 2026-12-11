@@ -1,4 +1,4 @@
-//! 1667 MessageReadout: a message read out while driving: who sent it and what it says, and quick replies to send without typing. (compose ba80d896)
+//! 1667 MessageReadout: a message read out while driving: who sent it and what it says, and quick replies to send without typing. (compose 8def29a6)
 
 use ely_base::{ButtonGroupVariant, ButtonVariant, MessageBubbleVariant, Size, StackVariant, button, button_group, message_bubble, stack};
 use nsh_core::prelude::*;

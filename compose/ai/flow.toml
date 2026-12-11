@@ -384,7 +384,9 @@ body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let every = signal(1u32);
 let time = signal(props.time.get_untracked().to_string());
+effect(move || time.set(props.time.get().to_string()));
 let days = signal(props.days.get_untracked().iter().map(|d| d.to_string()).collect::<Vec<String>>());
+effect(move || days.set(props.days.get().iter().map(|d| d.to_string()).collect::<Vec<String>>()));
 let send = move || cx.emit(ScheduleTriggerEvent::Change(every.get_untracked(), time.get_untracked(), days.get_untracked()));
 '''
 tree = '''
@@ -483,6 +485,7 @@ events = ["Environment(u32) environment # An environment was picked.", "Save(Vec
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let pairs = signal(props.pairs.get_untracked().iter().map(|p| p.to_string()).collect::<Vec<String>>());
+effect(move || pairs.set(props.pairs.get().iter().map(|p| p.to_string()).collect::<Vec<String>>()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -492,8 +495,8 @@ stack().variant(StackVariant::Column)
     .on_change(move |v: &Vec<String>| pairs.set(v.clone()))
   button().label(copy::EN_SAVE).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(EnvironmentVarsEvent::Save(pairs.get_untracked())))
 '''
-probe = 'scroll().h(px(1600.0)).child(environment_vars().pairs(vec!["REGION=eu".into()]).on_save(move |v: &Vec<String>| said.set(format!("save {}", v.len()).into())))'
-checks = ["press text:@^EN_SAVE", "shows text:said:save 1"]
+probe = '{ let pairs = signal(vec![SharedString::from("REGION=eu")]); view().child(ely_base::button().label("swap").on_press(move || pairs.set(vec!["REGION=us".into(), "TIER=gold".into()]))).child(scroll().h(px(1600.0)).child(environment_vars().pairs(pairs).on_save(move |v: &Vec<String>| said.set(format!("save {}", v.join(" ")).into())))) }'
+checks = ["press text:@^EN_SAVE", "shows text:said:save REGION=eu", "press text:SWAP", "press text:@^EN_SAVE", "shows text:said:save REGION=us TIER=gold"]
 demo = '''
 <EnvironmentVars pairs={sample.env_pairs} environment={0} />
 <EnvironmentVars pairs={sample.env_pairs_prod} environment={2} variant="ink" />
@@ -514,6 +517,7 @@ events = ["Run(String) input # The test was run."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let draft = signal(props.input.get_untracked().to_string());
+effect(move || draft.set(props.input.get().to_string()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)

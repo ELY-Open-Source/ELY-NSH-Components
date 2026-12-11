@@ -1,4 +1,4 @@
-//! 2307 OutageTicket: an outage ticket: its number, where the job stands from reported to restored, its details, and a key to move it on. (compose 484aa737)
+//! 2307 OutageTicket: an outage ticket: its number, where the job stands from reported to restored, its details, and a key to move it on. (compose 41934861)
 
 use ely_base::{ButtonVariant, DescriptionListVariant, HeadingVariant, StackVariant, StepIndicatorVariant, button, description_list, heading, stack, step_indicator};
 use nsh_core::prelude::*;
@@ -45,6 +45,7 @@ pub enum OutageTicketEvent {
 pub fn OutageTicket(props: OutageTicketProps, cx: Scope<OutageTicketEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let stage = signal(props.stage.get_untracked());
+    effect(move || stage.set(props.stage.get()));
     let last = split(copy::OT_STAGES).len().saturating_sub(1) as u32;
     stack().variant(StackVariant::Column)
         .child(

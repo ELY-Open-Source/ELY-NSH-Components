@@ -1,4 +1,4 @@
-//! 1925 VideoToggle: the camera key beside your own picture: the camera crossed out when off and the preview stood down to a paused tag. (compose 0cbfab27)
+//! 1925 VideoToggle: the camera key beside your own picture: the camera crossed out when off and the preview stood down to a paused tag. (compose 9f6218dd)
 
 use ely_base::{IconButtonVariant, IconGlyph, StackVariant, VideoFrameVariant, icon_button, stack, video_frame};
 use nsh_core::prelude::*;
@@ -41,6 +41,7 @@ pub enum VideoToggleEvent {
 #[component]
 pub fn VideoToggle(props: VideoToggleProps, cx: Scope<VideoToggleEvent>) -> impl IntoElement {
     let on = signal(props.checked.get_untracked());
+    effect(move || on.set(props.checked.get()));
     stack().variant(StackVariant::Row)
         .child(
             icon_button().variant(IconButtonVariant::Outline)

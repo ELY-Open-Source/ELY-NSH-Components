@@ -1,4 +1,4 @@
-//! 1974 TopicFollow: the topics a reader follows: chips to follow or drop each, a count of those followed, and a notice when one is added. (compose d8e4d21b)
+//! 1974 TopicFollow: the topics a reader follows: chips to follow or drop each, a count of those followed, and a notice when one is added. (compose f58a6b00)
 
 use ely_base::{CaptionVariant, ChipSelectVariant, StackVariant, ToastVariant, caption, chip_select, stack, toast};
 use nsh_core::prelude::*;
@@ -41,6 +41,7 @@ pub enum TopicFollowEvent {
 #[component]
 pub fn TopicFollow(props: TopicFollowProps, cx: Scope<TopicFollowEvent>) -> impl IntoElement {
     let on = signal(props.followed.get_untracked().into_iter().map(|s| s.to_string()).collect::<Vec<String>>());
+    effect(move || on.set(props.followed.get().into_iter().map(|s| s.to_string()).collect::<Vec<String>>()));
     let notice = signal(false);
     stack().variant(StackVariant::Column)
         .child(

@@ -1,4 +1,4 @@
-//! 1959 Byline: who wrote a story: the author's photo, name and role, when it was published and updated, and a follow key. (compose d8e4d21b)
+//! 1959 Byline: who wrote a story: the author's photo, name and role, when it was published and updated, and a follow key. (compose f58a6b00)
 
 use ely_base::{AvatarVariant, CaptionVariant, Size, StackVariant, ToggleButtonVariant, avatar, caption, label, stack, toggle_button};
 use nsh_core::prelude::*;
@@ -53,6 +53,7 @@ pub enum BylineEvent {
 #[component]
 pub fn Byline(props: BylineProps, cx: Scope<BylineEvent>) -> impl IntoElement {
     let on = signal(props.following.get_untracked());
+    effect(move || on.set(props.following.get()));
     stack().variant(StackVariant::Row)
         .child(
             avatar().name(props.author).src(props.src).variant(AvatarVariant::Square)

@@ -1,4 +1,4 @@
-//! 2370 TradeTicketEnergy: an energy trade ticket: the product, buy or sell, volume, price and delivery date, and a key to book the trade. (compose 484aa737)
+//! 2370 TradeTicketEnergy: an energy trade ticket: the product, buy or sell, volume, price and delivery date, and a key to book the trade. (compose 41934861)
 
 use ely_base::{FormVariant, NumberFieldVariant, NumberRange, SelectItem, date_picker, form, number_field, radio_group, select};
 use nsh_core::prelude::*;

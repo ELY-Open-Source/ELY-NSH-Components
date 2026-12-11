@@ -1,4 +1,4 @@
-//! 2339 CellTemperatureMap: cell temperatures: each module's sensors in a heat table with totals, and a lamp once any sensor runs hot. (compose 484aa737)
+//! 2339 CellTemperatureMap: cell temperatures: each module's sensors in a heat table with totals, and a lamp once any sensor runs hot. (compose 41934861)
 
 use ely_base::{LedIndicatorVariant, PivotTableVariant, StackVariant, led_indicator, pivot_table, stack};
 use nsh_core::prelude::*;

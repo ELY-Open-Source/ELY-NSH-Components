@@ -1,4 +1,4 @@
-//! 1596 AddDeviceWizard: adding a device step by step: pick the kind, put it in pairing mode, find it, name it, with what to do on each step. (compose 6562c330)
+//! 1596 AddDeviceWizard: adding a device step by step: pick the kind, put it in pairing mode, find it, name it, with what to do on each step. (compose 20c8315f)
 
 use ely_base::{FormWizardVariant, TextVariant, form_wizard, text};
 use nsh_core::prelude::*;
@@ -41,6 +41,7 @@ pub enum AddDeviceWizardEvent {
 pub fn AddDeviceWizard(props: AddDeviceWizardProps, cx: Scope<AddDeviceWizardEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let step = signal(props.value.get_untracked());
+    effect(move || step.set(props.value.get()));
     form_wizard().steps(split(copy::WZ_STEPS)).value(Prop::bind(move || step.get())).next(copy::WZ_NEXT).back(copy::WZ_BACK).finish(copy::WZ_FINISH).step_label(copy::WZ_STEP)
         .variant(Prop::bind(move || match props.variant.get() { AddDeviceWizardVariant::Stops => FormWizardVariant::Stops, AddDeviceWizardVariant::Numbered => FormWizardVariant::Numbered }))
         .on_change(move |i: &u32| { step.set(*i); cx.emit(AddDeviceWizardEvent::Step(*i)) })

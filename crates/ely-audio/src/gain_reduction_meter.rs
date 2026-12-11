@@ -1,4 +1,4 @@
-//! 1367 GainReductionMeter: how much gain a dynamics effect takes off: a needle from 0 to -20 dB, the most it took as a figure, and a key to clear that hold. (compose 0928de4f)
+//! 1367 GainReductionMeter: how much gain a dynamics effect takes off: a needle from 0 to -20 dB, the most it took as a figure, and a key to clear that hold. (compose d98b8628)
 
 use ely_base::{AnalogGaugeVariant, ButtonVariant, MonoReadoutVariant, Size, StackVariant, analog_gauge, button, mono_readout, stack};
 use nsh_core::prelude::*;
@@ -41,6 +41,7 @@ pub enum GainReductionMeterEvent {
 pub fn GainReductionMeter(props: GainReductionMeterProps, cx: Scope<GainReductionMeterEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let most = signal(props.hold.get_untracked());
+    effect(move || most.set(props.hold.get()));
     stack().variant(StackVariant::Row)
         .child(
             analog_gauge().label(copy::GR_NEEDLE).value(Prop::bind(move || -props.value.get())).min(-20.0).max(0.0).labels(split(copy::GR_SCALE)).size(Size::Small)

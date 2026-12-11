@@ -1,4 +1,4 @@
-//! 2600 HallucinationFlag: flagging a made-up claim: the answer with the claim marked, what the sources say, the kinds of error to tick, and a key to flag it. (compose c0acdf35)
+//! 2600 HallucinationFlag: flagging a made-up claim: the answer with the claim marked, what the sources say, the kinds of error to tick, and a key to flag it. (compose 8db43213)
 
 use ely_base::{ButtonVariant, CalloutVariant, HighlightVariant, Size, StackVariant, button, callout, checkbox_group, highlight, stack};
 use nsh_core::prelude::*;

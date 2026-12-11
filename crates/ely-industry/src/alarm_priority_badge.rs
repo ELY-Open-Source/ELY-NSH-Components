@@ -1,4 +1,4 @@
-//! 2264 AlarmPriorityBadge: an alarm's priority as a badge: the priority named with how many stand at it, a lamp lit while any are unacknowledged, and what the priority asks of the operator. (compose 0345928a)
+//! 2264 AlarmPriorityBadge: an alarm's priority as a badge: the priority named with how many stand at it, a lamp lit while any are unacknowledged, and what the priority asks of the operator. (compose ce9730c6)
 
 use ely_base::{BadgeVariant, CaptionVariant, LedIndicatorVariant, Size, StackVariant, badge, caption, led_indicator, stack};
 use nsh_core::prelude::*;

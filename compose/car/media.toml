@@ -38,6 +38,7 @@ events = ["Tune(f32) mhz # The dial was turned.", "Seek(u32) way # 0 down, 1 up.
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let mhz = signal(props.frequency.get_untracked());
+effect(move || mhz.set(props.frequency.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Row)
@@ -95,6 +96,7 @@ variants = ["List # A list.", "Card # Cards."]
 events = ["Connect(u32) phone # Connect was pressed."]
 body = '''
 let chosen = signal(props.value.get_untracked());
+effect(move || chosen.set(props.value.get()));
 '''
 tree = '''
 panel().title(copy::PP_TITLE).variant(PanelVariant::Ruled)

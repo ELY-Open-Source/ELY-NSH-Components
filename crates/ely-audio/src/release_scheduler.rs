@@ -1,4 +1,4 @@
-//! 1385 ReleaseScheduler: planning a release: the release date, the stores to send it to, a countdown to the day, and a key to schedule it. (compose 0928de4f)
+//! 1385 ReleaseScheduler: planning a release: the release date, the stores to send it to, a countdown to the day, and a key to schedule it. (compose d98b8628)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, CountdownVariant, DatePickerVariant, Size, StackVariant, button, checkbox_group, countdown, date_picker, stack};
 use nsh_core::prelude::*;

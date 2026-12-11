@@ -81,6 +81,7 @@ variants = ["Outline # An outlined knob.", "Inverse # An inverse knob."]
 events = ["Change(f32) pan # The pan moved."]
 body = '''
 let pan = signal(props.value.get_untracked());
+effect(move || pan.set(props.value.get()));
 let readout = move || { let p = (pan.get() * 100.0).round() as i32; let side = copy::PK_SIDES.split(" | ").nth(if p < 0 { 0 } else if p == 0 { 1 } else { 2 }).unwrap_or_default(); SharedString::from(if p == 0 { side.to_string() } else { format!("{side}{}", p.abs()) }) };
 '''
 tree = '''
@@ -145,6 +146,7 @@ variants = ["Outline # Outlined keys.", "Quiet # Quiet keys."]
 events = ["Open(u32) slot # A slot was opened.", "Bypass(u32, bool) slot, on # A slot's bypass was pressed.", "Remove(u32) slot # A slot was cleared."]
 body = '''
 let off = signal(props.bypassed.get_untracked());
+effect(move || off.set(props.bypassed.get()));
 let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.slots.get().into_iter().enumerate().map(move |(i, s)| { let i = i as u32; let empty = s.is_empty();
     stack().variant(StackVariant::Row)
         .child(power_toggle().label(SharedString::from(copy::IS_BYPASS.replace("{n}", &(i + 1).to_string()))).on(copy::IS_ACTIVE).off(copy::IS_BYPASSED).checked(!off.with(|b| b.contains(&i))).size(Size::Small).disabled(empty)
@@ -180,7 +182,9 @@ variants = ["Ink # Ink keys.", "Accent # Accent keys."]
 events = ["Mute(u32, bool) channel, on # A mute key was pressed.", "Solo(u32, bool) channel, on # A solo key was pressed.", "Clear # Clear was pressed."]
 body = '''
 let mutes = signal(props.muted.get_untracked());
+effect(move || mutes.set(props.muted.get()));
 let solos = signal(props.soloed.get_untracked());
+effect(move || solos.set(props.soloed.get()));
 let flip = |set: Signal<Vec<u32>>, i: u32, on: bool| set.update(|s| if on { if !s.contains(&i) { s.push(i) } } else { s.retain(|x| *x != i) });
 let row = move |solo: bool| dynamic(move || stack().variant(StackVariant::Row).children(props.channels.get().into_iter().enumerate().map(move |(i, c)| { let i = i as u32; let set = if solo { solos } else { mutes };
     toggle_button().label(c).pressed(set.with(|s| s.contains(&i))).size(Size::Small)
@@ -378,6 +382,7 @@ variants = ["Outline # An outlined knob.", "Inverse # An inverse knob."]
 events = ["Change(f32) percent # The width moved.", "Mono(bool) on # The mono check was switched."]
 body = '''
 let width = signal(props.width.get_untracked());
+effect(move || width.set(props.width.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Row)
@@ -443,6 +448,7 @@ variants = ["Ruled # A ruled panel.", "Ink # An ink panel."]
 events = ["Source(u32) track # Another track keys it.", "Filter(f64) hz # The key filter moved.", "Listen(bool) on # Listening to the key was switched."]
 body = '''
 let cut = signal(props.filter.get_untracked());
+effect(move || cut.set(props.filter.get()));
 '''
 tree = '''
 panel().title(copy::SC_TITLE).meta(Prop::bind(move || props.sources.with(|s| s.get(props.source.get() as usize).cloned().unwrap_or_default()))).variant(Prop::bind(move || match props.variant.get() { SidechainRoutingVariant::Ruled => PanelVariant::Ruled, SidechainRoutingVariant::Ink => PanelVariant::Ink }))
@@ -474,6 +480,7 @@ variants = ["Outline # An outlined fader.", "Accent # An accent fader."]
 events = ["Level(f32) db # The VCA fader moved.", "Spill # Spill was pressed."]
 body = '''
 let ride = signal(props.level.get_untracked());
+effect(move || ride.set(props.level.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Row)
@@ -509,6 +516,7 @@ events = ["Recall(u32) snapshot # A snapshot was recalled.", "Save # Save was pr
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let at = signal(props.current.get_untracked());
+effect(move || at.set(props.current.get()));
 let details = move || props.names.with(|n| n.iter().map(|_| SharedString::default()).collect::<Vec<_>>());
 '''
 tree = '''

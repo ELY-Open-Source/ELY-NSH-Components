@@ -1,4 +1,4 @@
-//! 2584 ModelCatalog: the models to choose from: the input kinds to filter by, a sort, and a table of models with provider, context window and price. (compose c0acdf35)
+//! 2584 ModelCatalog: the models to choose from: the input kinds to filter by, a sort, and a table of models with provider, context window and price. (compose 8db43213)
 
 use ely_base::{DataTableVariant, Size, SortMenuEvent, SortMenuVariant, StackVariant, chip_select, data_table, sort_menu, stack};
 use nsh_core::prelude::*;

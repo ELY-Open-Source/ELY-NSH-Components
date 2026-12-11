@@ -1,4 +1,4 @@
-//! 1326 ChordGenerator: chords to play with one finger: the song key, a voicing choice, the chord pads, and the notes of the chord played last. (compose 0928de4f)
+//! 1326 ChordGenerator: chords to play with one finger: the song key, a voicing choice, the chord pads, and the notes of the chord played last. (compose d98b8628)
 
 use ely_base::{ChordPadVariant, Size, StackVariant, TextVariant, chord_pad, dropdown_menu, segmented_control, stack, text};
 use nsh_core::prelude::*;

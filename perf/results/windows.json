@@ -1,16 +1,4 @@
 {
   "device": "windows",
-  "scenarios": [
-    {
-      "name": "0001 Button press and theme",
-      "frames": 473,
-      "exact": false,
-      "p95": 1.14,
-      "p99": 3.08,
-      "dropped": 0.0,
-      "hz": 60,
-      "target": "windows",
-      "pass": true
-    }
-  ]
+  "scenarios": []
 }

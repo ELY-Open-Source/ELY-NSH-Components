@@ -622,6 +622,7 @@ variants = ["Panel # A panel.", "Bare # Bare."]
 events = ["Save(String) text # The file was saved: its text."]
 body = '''
 let text = signal(props.value.get_untracked().to_string());
+effect(move || text.set(props.value.get().to_string()));
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let problems = move || text.with(|t| { let mut out = Vec::<(usize, u32)>::new();
     if let Some(n) = t.lines().position(|l| l.starts_with('\t') || l.trim_start_matches(' ').starts_with('\t')) { out.push((0, n as u32 + 1)) }

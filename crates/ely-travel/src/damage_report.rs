@@ -1,4 +1,4 @@
-//! 1782 DamageReport: reporting damage: the parts hit as chips, how bad it is, photos attached, a line on what happened, and a key to send. (compose 0170bce4)
+//! 1782 DamageReport: reporting damage: the parts hit as chips, how bad it is, photos attached, a line on what happened, and a key to send. (compose d00ae30b)
 
 use ely_base::{AttachmentBarVariant, ChipSelectVariant, FormVariant, SegmentedControlVariant, TextAreaVariant, attachment_bar, chip_select, form, segmented_control, text_area};
 use nsh_core::prelude::*;
@@ -50,6 +50,7 @@ pub enum DamageReportEvent {
 pub fn DamageReport(props: DamageReportProps, cx: Scope<DamageReportEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let hit = signal(props.parts.get_untracked().iter().map(|s| s.to_string()).collect::<Vec<String>>());
+    effect(move || hit.set(props.parts.get().iter().map(|s| s.to_string()).collect::<Vec<String>>()));
     form().title(copy::DR_TITLE).submit(copy::DR_SEND).loading(props.loading).variant(FormVariant::Sheet)
         .on_submit(move || cx.emit(DamageReportEvent::Send(hit.get_untracked())))
         .child(

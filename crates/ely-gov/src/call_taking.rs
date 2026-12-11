@@ -1,4 +1,4 @@
-//! 2491 CallTaking: taking an emergency call: the caller's number, the address, the incident type, the priority, whether anyone is hurt, and what was said. (compose fe566c3f)
+//! 2491 CallTaking: taking an emergency call: the caller's number, the address, the incident type, the priority, whether anyone is hurt, and what was said. (compose c2140cde)
 
 use ely_base::{FormVariant, SegmentedControlVariant, SelectItem, TextAreaVariant, TextFieldVariant, checkbox, combobox, form, segmented_control, text_area, text_field};
 use nsh_core::prelude::*;

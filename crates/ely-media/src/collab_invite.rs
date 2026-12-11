@@ -1,4 +1,4 @@
-//! 2027 CollabInvite: asking others to work on a video: who is on it already with their role, and an invite key opening addresses, a role for them and send. (compose d8e4d21b)
+//! 2027 CollabInvite: asking others to work on a video: who is on it already with their role, and an invite key opening addresses, a role for them and send. (compose f58a6b00)
 
 use ely_base::{ButtonVariant, DescriptionListVariant, InviteDialogEvent, InviteDialogVariant, Size, StackVariant, button, description_list, invite_dialog, stack};
 use nsh_core::prelude::*;

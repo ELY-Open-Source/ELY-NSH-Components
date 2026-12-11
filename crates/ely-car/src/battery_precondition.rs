@@ -1,4 +1,4 @@
-//! 1702 BatteryPrecondition: warming the battery before a fast charge: a power key, the battery temperature, how warm it is against ready, and when it will be. (compose ba80d896)
+//! 1702 BatteryPrecondition: warming the battery before a fast charge: a power key, the battery temperature, how warm it is against ready, and when it will be. (compose 8def29a6)
 
 use ely_base::{CountdownVariant, MonoReadoutVariant, ProgressRingVariant, Size, StackVariant, countdown, mono_readout, power_toggle, progress_ring, stack};
 use nsh_core::prelude::*;

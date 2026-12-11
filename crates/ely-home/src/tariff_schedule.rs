@@ -1,4 +1,4 @@
-//! 1564 TariffSchedule: the electricity price through the day as bars, with each rate band and its price listed below. (compose 6562c330)
+//! 1564 TariffSchedule: the electricity price through the day as bars, with each rate band and its price listed below. (compose 20c8315f)
 
 use ely_base::{BarChartVariant, DescriptionListVariant, StackVariant, bar_chart, description_list, stack};
 use nsh_core::prelude::*;

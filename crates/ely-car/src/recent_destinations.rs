@@ -1,4 +1,4 @@
-//! 1647 RecentDestinations: places driven to lately, each a row that slides to pin, share or delete it. (compose ba80d896)
+//! 1647 RecentDestinations: places driven to lately, each a row that slides to pin, share or delete it. (compose 8def29a6)
 
 use ely_base::{ButtonVariant, HeadingVariant, Size, StackVariant, SwipeActionsVariant, button, heading, stack, swipe_actions};
 use nsh_core::prelude::*;

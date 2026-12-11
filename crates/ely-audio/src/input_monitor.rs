@@ -1,4 +1,4 @@
-//! 1332 InputMonitor: hearing the input while recording: off, auto or always, the monitor volume with a mute key, and the input level. (compose 0928de4f)
+//! 1332 InputMonitor: hearing the input while recording: off, auto or always, the monitor volume with a mute key, and the input level. (compose d98b8628)
 
 use ely_base::{PeakMeterVariant, Size, StackVariant, VolumeControlVariant, peak_meter, segmented_control, stack, volume_control};
 use nsh_core::prelude::*;

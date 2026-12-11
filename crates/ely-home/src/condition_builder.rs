@@ -1,4 +1,4 @@
-//! 1579 ConditionBuilder: the conditions that must hold before an automation runs, as rules joined by all or any, read back below. (compose 6562c330)
+//! 1579 ConditionBuilder: the conditions that must hold before an automation runs, as rules joined by all or any, read back below. (compose 20c8315f)
 
 use ely_base::{PanelVariant, panel, query_builder};
 use nsh_core::prelude::*;

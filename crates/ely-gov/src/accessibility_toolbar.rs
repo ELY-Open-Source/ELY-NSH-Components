@@ -1,4 +1,4 @@
-//! 2430 AccessibilityToolbar: the accessibility bar: the text size in three steps, and keys for high contrast, reading aloud and pausing motion. (compose fe566c3f)
+//! 2430 AccessibilityToolbar: the accessibility bar: the text size in three steps, and keys for high contrast, reading aloud and pausing motion. (compose c2140cde)
 
 use ely_base::{Size, StackVariant, ToggleButtonVariant, segmented_control, stack, toggle_button};
 use nsh_core::prelude::*;

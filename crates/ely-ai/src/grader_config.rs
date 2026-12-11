@@ -1,4 +1,4 @@
-//! 2591 GraderConfig: how answers are graded: the grader kind, the rubric a judge follows, the score to pass, and a key to save it. (compose c0acdf35)
+//! 2591 GraderConfig: how answers are graded: the grader kind, the rubric a judge follows, the score to pass, and a key to save it. (compose 8db43213)
 
 use ely_base::{ButtonVariant, NumberRange, RadioGroupVariant, StackVariant, button, radio_group, slider, stack, text_area};
 use nsh_core::prelude::*;
@@ -45,8 +45,11 @@ pub enum GraderConfigEvent {
 pub fn GraderConfig(props: GraderConfigProps, cx: Scope<GraderConfigEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let kind = signal(props.kind.get_untracked());
+    effect(move || kind.set(props.kind.get()));
     let rubric = signal(props.rubric.get_untracked().to_string());
+    effect(move || rubric.set(props.rubric.get().to_string()));
     let pass = signal(props.pass.get_untracked());
+    effect(move || pass.set(props.pass.get()));
     stack().variant(StackVariant::Column)
         .child(
             radio_group().label(copy::GC_KIND).items(split(copy::GC_KINDS)).hints(split(copy::GC_HINTS)).value(Prop::bind(move || kind.get())).on_change(move |i: &u32| kind.set(*i))

@@ -299,6 +299,7 @@ events = ["Edit(u32, u32, String) row, column, text # A cell changed."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let table = signal(props.rows.get_untracked());
+effect(move || table.set(props.rows.get()));
 let weights = move || table.with(|r| r.iter().map(|row| row.get(1).and_then(|w| w.parse::<f64>().ok()).unwrap_or(0.0)).collect::<Vec<_>>());
 '''
 tree = '''
@@ -483,7 +484,9 @@ events = ["Build(Vec<String>, u32) platforms, configuration # A build was starte
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let picked = signal(props.targets.get_untracked().into_iter().map(|s| s.to_string()).collect::<Vec<_>>());
+effect(move || picked.set(props.targets.get().into_iter().map(|s| s.to_string()).collect::<Vec<_>>()));
 let config = signal(props.config.get_untracked());
+effect(move || config.set(props.config.get()));
 '''
 tree = '''
 stack().variant(StackVariant::Column)

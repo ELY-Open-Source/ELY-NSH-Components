@@ -1,4 +1,4 @@
-//! 2361 SettlementStatement: a settlement statement: the period, market and invoice, each charge line, the amount due, and a key to download it. (compose 484aa737)
+//! 2361 SettlementStatement: a settlement statement: the period, market and invoice, each charge line, the amount due, and a key to download it. (compose 41934861)
 
 use ely_base::{ButtonVariant, DataTableVariant, DescriptionListVariant, NumberDisplayVariant, PanelVariant, Size, button, data_table, description_list, number_display, panel};
 use nsh_core::prelude::*;

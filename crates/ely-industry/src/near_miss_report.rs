@@ -1,4 +1,4 @@
-//! 2272 NearMissReport: reporting a near miss fast: what kind, what happened, where, whether to stay anonymous, and a key to send it. (compose 0345928a)
+//! 2272 NearMissReport: reporting a near miss fast: what kind, what happened, where, whether to stay anonymous, and a key to send it. (compose ce9730c6)
 
 use ely_base::{FormVariant, SwitchVariant, form, segmented_control, switch, text_area, text_field};
 use nsh_core::prelude::*;

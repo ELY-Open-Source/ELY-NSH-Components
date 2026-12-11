@@ -1,4 +1,4 @@
-//! 1191 CanaryProgress: a canary release under watch: the traffic steps with the one reached, the share on the canary now, its error rate beside the baseline's, and keys to promote or abort. (compose 8ca5179c)
+//! 1191 CanaryProgress: a canary release under watch: the traffic steps with the one reached, the share on the canary now, its error rate beside the baseline's, and keys to promote or abort. (compose 0c817e23)
 
 use ely_base::{ButtonVariant, ProgressBarVariant, Size, StackVariant, StepIndicatorVariant, button, kpi_strip, progress_bar, stack, step_indicator};
 use nsh_core::prelude::*;

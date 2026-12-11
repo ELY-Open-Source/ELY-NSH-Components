@@ -1,4 +1,4 @@
-//! 1685 RegenLevel: how hard the car brakes itself on lifting off: the level on a click knob, one-pedal driving, and the power coming back now. (compose ba80d896)
+//! 1685 RegenLevel: how hard the car brakes itself on lifting off: the level on a click knob, one-pedal driving, and the power coming back now. (compose 8def29a6)
 
 use ely_base::{LedBarVariant, StackVariant, checkbox, led_bar, stack, stepped_knob};
 use nsh_core::prelude::*;

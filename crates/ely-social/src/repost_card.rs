@@ -1,4 +1,4 @@
-//! 1867 RepostCard: a post shared on: who reposted it and what they added, then the original post on a card of its own with a key to open it. (compose 0cbfab27)
+//! 1867 RepostCard: a post shared on: who reposted it and what they added, then the original post on a card of its own with a key to open it. (compose 9f6218dd)
 
 use ely_base::{CaptionVariant, CardVariant, IconGlyph, IconVariant, Size, StackVariant, TextVariant, caption, card, icon, stack, text};
 use nsh_core::prelude::*;

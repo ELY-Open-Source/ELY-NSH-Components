@@ -1,4 +1,4 @@
-//! 2538 FeedbackThumbs: rating a reply: a good and a bad key, and after bad, the reasons to tick, a note and a key to send it. (compose c0acdf35)
+//! 2538 FeedbackThumbs: rating a reply: a good and a bad key, and after bad, the reasons to tick, a note and a key to send it. (compose 8db43213)
 
 use ely_base::{ButtonVariant, Size, StackVariant, TextVariant, ToggleButtonVariant, button, chip_select, stack, text, text_area, toggle_button};
 use nsh_core::prelude::*;

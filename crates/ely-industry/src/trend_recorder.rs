@@ -1,4 +1,4 @@
-//! 2194 TrendRecorder: a trend recorder: tags over time as traces, a legend to hide some, and a key to hold the chart. (compose 0345928a)
+//! 2194 TrendRecorder: a trend recorder: tags over time as traces, a legend to hide some, and a key to hold the chart. (compose ce9730c6)
 
 use ely_base::{ChartLegendVariant, LineChartVariant, Size, StackVariant, chart_legend, line_chart, stack, toggle_button};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2528 PromptComposer: the prompt box: a mode to pick between chat, search and agent, the box with its hint for that mode, and the key that sends. (compose c0acdf35)
+//! 2528 PromptComposer: the prompt box: a mode to pick between chat, search and agent, the box with its hint for that mode, and the key that sends. (compose 8db43213)
 
 use ely_base::{ComposerVariant, KbdVariant, Size, StackVariant, composer, kbd, segmented_control, stack};
 use nsh_core::prelude::*;

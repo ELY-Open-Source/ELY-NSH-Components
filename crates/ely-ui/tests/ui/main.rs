@@ -238,7 +238,7 @@ mod attachment_bar;
 
 use std::sync::{Arc, Mutex};
 
-use nsh_core::{MountBatch, MountItem, NodeId, Size, element::{Component, Root}, prelude::*, time::Clock};
+use nsh_core::{EdgeInsets, MountBatch, MountItem, NodeId, Size, element::{Component, Root}, prelude::*, time::Clock};
 use nsh_engine::EngineConfig;
 use nsh_testing::Headless;
 
@@ -275,6 +275,22 @@ fn frame(seen: &Seen, id: NodeId) -> Bounds<Points> {
         MountItem::Frame { id: of, frame } if *of == id => Some(*frame),
         _ => None,
     }).unwrap()
+}
+
+/// The hit slop the platforms last got for the pressable view showing `label`.
+fn slop(app: &Headless, seen: &Seen, label: &str) -> EdgeInsets {
+    let id = app.screen().press_target(label).unwrap().unwrap();
+    seen.lock().unwrap().iter().rev().find_map(|item| match item {
+        MountItem::ViewProps { id: of, props } if *of == id => Some(props.hit_slop),
+        _ => None,
+    }).unwrap_or_default()
+}
+
+/// What a touch on the pressable view showing `label` lands on: its frame grown by its hit slop.
+fn touch_target(app: &Headless, seen: &Seen, label: &str) -> Size<Points> {
+    let size = frame(seen, app.screen().press_target(label).unwrap().unwrap()).size;
+    let slop = slop(app, seen, label);
+    Size::new(size.width + slop.left + slop.right, size.height + slop.top + slop.bottom)
 }
 mod rich_text_editor;
 mod markdown_editor;

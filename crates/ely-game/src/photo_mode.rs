@@ -1,4 +1,4 @@
-//! 2108 PhotoMode: photo mode: the frame as it will be taken, field of view, exposure and focus on sliders, a filter, a grid to frame by, and the capture key. (compose f262715d)
+//! 2108 PhotoMode: photo mode: the frame as it will be taken, field of view, exposure and focus on sliders, a filter, a grid to frame by, and the capture key. (compose 06ad6896)
 
 use ely_base::{IconButtonVariant, IconGlyph, NumberRange, Size, StackVariant, VideoFrameVariant, icon_button, segmented_control, slider, stack, video_frame};
 use nsh_core::prelude::*;

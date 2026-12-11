@@ -1,4 +1,4 @@
-//! 1711 RemoteUnlock: locking from the phone: a lamp for the locks, a key held to lock or unlock, and how long ago that last happened. (compose ba80d896)
+//! 1711 RemoteUnlock: locking from the phone: a lamp for the locks, a key held to lock or unlock, and how long ago that last happened. (compose 8def29a6)
 
 use ely_base::{HoldButtonVariant, LedIndicatorVariant, RelativeTimeVariant, Size, StackVariant, hold_button, led_indicator, relative_time, stack};
 use nsh_core::prelude::*;

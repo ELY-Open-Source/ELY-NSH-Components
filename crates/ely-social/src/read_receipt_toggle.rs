@@ -1,4 +1,4 @@
-//! 1953 ReadReceiptToggle: whether others see that you have read their messages: a switch over a sample of two messages showing the ticks it gives, and what you give up. (compose 0cbfab27)
+//! 1953 ReadReceiptToggle: whether others see that you have read their messages: a switch over a sample of two messages showing the ticks it gives, and what you give up. (compose 9f6218dd)
 
 use ely_base::{CaptionVariant, MessageBubbleVariant, Size, StackVariant, SwitchVariant, caption, message_bubble, stack, switch};
 use nsh_core::prelude::*;
@@ -39,6 +39,7 @@ pub enum ReadReceiptToggleEvent {
 pub fn ReadReceiptToggle(props: ReadReceiptToggleProps, cx: Scope<ReadReceiptToggleEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let on = signal(props.checked.get_untracked());
+    effect(move || on.set(props.checked.get()));
     stack().variant(StackVariant::Column)
         .child(
             switch().label(copy::RT_LABEL).on(copy::RT_ON).off(copy::RT_OFF).checked(on)

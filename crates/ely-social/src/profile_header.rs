@@ -1,4 +1,4 @@
-//! 1881 ProfileHeader: the top of a profile: the cover picture, the avatar set large, the name and handle, a verified stamp, and follow and message keys. (compose 0cbfab27)
+//! 1881 ProfileHeader: the top of a profile: the cover picture, the avatar set large, the name and handle, a verified stamp, and follow and message keys. (compose 9f6218dd)
 
 use ely_base::{AvatarVariant, BadgeVariant, ButtonVariant, CaptionVariant, HeadingVariant, IconButtonVariant, IconGlyph, ImageVariant, Size, StackVariant, avatar, badge, button, caption, heading, icon_button, image, stack};
 use nsh_core::prelude::*;

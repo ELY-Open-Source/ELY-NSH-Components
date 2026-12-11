@@ -1,4 +1,4 @@
-//! 1183 ArtifactList: what a run produced: the files with size and age, keys to download or delete each, how long they are kept, and a key to download them all. (compose 8ca5179c)
+//! 1183 ArtifactList: what a run produced: the files with size and age, keys to download or delete each, how long they are kept, and a key to download them all. (compose 0c817e23)
 
 use ely_base::{ButtonVariant, FileListVariant, Size, StackVariant, TextVariant, button, file_list, stack, text};
 use nsh_core::prelude::*;

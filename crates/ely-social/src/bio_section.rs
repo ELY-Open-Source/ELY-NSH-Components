@@ -1,4 +1,4 @@
-//! 1884 BioSection: the about part of a profile: the bio folded to three lines, pronouns as tags, the place and join date, and the website as an outside link. (compose 0cbfab27)
+//! 1884 BioSection: the about part of a profile: the bio folded to three lines, pronouns as tags, the place and join date, and the website as an outside link. (compose 9f6218dd)
 
 use ely_base::{DescriptionListVariant, LinkVariant, Size, StackVariant, TagVariant, description_list, link, stack, tag, truncate};
 use nsh_core::prelude::*;

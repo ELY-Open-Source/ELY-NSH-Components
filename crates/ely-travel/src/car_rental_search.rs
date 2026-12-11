@@ -1,4 +1,4 @@
-//! 1800 CarRentalSearch: searching rental cars: where to pick up, a switch to return it there, pickup and return date and time, the driver's age, and a key to search. (compose 0170bce4)
+//! 1800 CarRentalSearch: searching rental cars: where to pick up, a switch to return it there, pickup and return date and time, the driver's age, and a key to search. (compose d00ae30b)
 
 use ely_base::{ButtonVariant, DatePickerVariant, FieldSetVariant, NumberFieldVariant, NumberRange, StackVariant, SwitchVariant, button, date_picker, field_set, number_field, search_field, stack, switch};
 use nsh_core::prelude::*;
@@ -48,6 +48,7 @@ pub enum CarRentalSearchEvent {
 pub fn CarRentalSearch(props: CarRentalSearchProps, cx: Scope<CarRentalSearchEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let at = signal(props.place.get_untracked().to_string());
+    effect(move || at.set(props.place.get().to_string()));
     field_set().legend(copy::CS_TITLE).note(copy::CS_NOTE)
         .variant(Prop::bind(move || match props.variant.get() { CarRentalSearchVariant::Frame => FieldSetVariant::Frame, CarRentalSearchVariant::Rail => FieldSetVariant::Rail }))
         .child(

@@ -1,4 +1,4 @@
-//! 2431 LanguageSwitcher: choosing the language: a field to find one, and the languages by their own names with the name in the current language under each. (compose fe566c3f)
+//! 2431 LanguageSwitcher: choosing the language: a field to find one, and the languages by their own names with the name in the current language under each. (compose c2140cde)
 
 use ely_base::{RadioGroupVariant, Size, StackVariant, TextVariant, radio_group, search_field, stack, text};
 use nsh_core::prelude::*;

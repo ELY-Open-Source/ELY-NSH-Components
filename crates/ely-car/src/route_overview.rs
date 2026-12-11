@@ -1,4 +1,4 @@
-//! 1636 RouteOverview: the route before setting off: time, distance and arrival in a strip, the roads it takes in order, and a key to start. (compose ba80d896)
+//! 1636 RouteOverview: the route before setting off: time, distance and arrival in a strip, the roads it takes in order, and a key to start. (compose 8def29a6)
 
 use ely_base::{ButtonVariant, KpiStripVariant, StackVariant, TimelineVariant, button, kpi_strip, stack, timeline};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1319 MacroKnobs: eight macro controls that each move several settings: a readout of the macro in focus against its saved value, the knobs in a grid, and a key to go back to the saved values. (compose 0928de4f)
+//! 1319 MacroKnobs: eight macro controls that each move several settings: a readout of the macro in focus against its saved value, the knobs in a grid, and a key to go back to the saved values. (compose d98b8628)
 
 use ely_base::{ButtonVariant, ParameterReadoutVariant, Size, StackVariant, button, knob, parameter_readout, stack};
 use nsh_core::prelude::*;
@@ -47,6 +47,7 @@ pub enum MacroKnobsEvent {
 pub fn MacroKnobs(props: MacroKnobsProps, cx: Scope<MacroKnobsEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let now = signal(props.values.get_untracked());
+    effect(move || now.set(props.values.get()));
     let focus = signal(0u32);
     let grid = dynamic(move || stack().variant(StackVariant::Grid).columns(4).children(props.names.get().into_iter().enumerate().map(move |(i, n)| { let i = i as u32;
         knob().label(n).value(now.with_untracked(|v| v.get(i as usize).copied().unwrap_or(0.0))).min(0.0).max(1.0).step(0.01).size(Size::Small)

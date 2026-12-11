@@ -1,4 +1,4 @@
-//! 2125 MapScreen: the world map: the map itself, the layers to show such as quests, traders and fast travel, the places to travel to, and a key to travel there. (compose f262715d)
+//! 2125 MapScreen: the world map: the map itself, the layers to show such as quests, traders and fast travel, the places to travel to, and a key to travel there. (compose 06ad6896)
 
 use ely_base::{ButtonVariant, HeadingVariant, ImageVariant, ListVariant, Size, StackVariant, button, chip_select, heading, image, list, stack};
 use nsh_core::prelude::*;

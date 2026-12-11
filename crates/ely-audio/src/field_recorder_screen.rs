@@ -1,4 +1,4 @@
-//! 1347 FieldRecorderScreen: the screen of a handheld recorder: the file, format and time on a small LCD, the input levels, the battery, and a record lamp. (compose 0928de4f)
+//! 1347 FieldRecorderScreen: the screen of a handheld recorder: the file, format and time on a small LCD, the input levels, the battery, and a record lamp. (compose d98b8628)
 
 use ely_base::{BatteryGaugeVariant, LcdReadoutVariant, LedIndicatorVariant, PeakMeterVariant, Size, StackVariant, battery_gauge, lcd_readout, led_indicator, peak_meter, stack};
 use nsh_core::prelude::*;

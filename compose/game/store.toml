@@ -626,6 +626,7 @@ variants = ["Pin # PIN boxes.", "Code # Code boxes."]
 events = ["Save(f64, String) limit, pin # The cap was saved with the PIN."]
 body = '''
 let cap = signal(props.limit.get_untracked());
+effect(move || cap.set(props.limit.get()));
 let pin = signal(String::new());
 '''
 tree = '''

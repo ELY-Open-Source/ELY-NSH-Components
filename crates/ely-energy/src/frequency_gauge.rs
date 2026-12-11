@@ -1,4 +1,4 @@
-//! 2303 FrequencyGauge: grid frequency: a needle around the nominal frequency, the reading to three places, and a lamp while it holds its band. (compose 484aa737)
+//! 2303 FrequencyGauge: grid frequency: a needle around the nominal frequency, the reading to three places, and a lamp while it holds its band. (compose 41934861)
 
 use ely_base::{AnalogGaugeVariant, LedIndicatorVariant, SegmentDisplayVariant, StackVariant, analog_gauge, led_indicator, segment_display, stack};
 use nsh_core::prelude::*;

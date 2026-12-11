@@ -1,4 +1,4 @@
-//! 1255 EditorGutter: the gutter beside code: each line's number, a mark for added, changed or deleted lines, a key to set or clear a breakpoint, and the line itself. (compose 8ca5179c)
+//! 1255 EditorGutter: the gutter beside code: each line's number, a mark for added, changed or deleted lines, a key to set or clear a breakpoint, and the line itself. (compose 0c817e23)
 
 use ely_base::{BadgeVariant, CodeVariant, IconButtonVariant, IconGlyph, Size, StackVariant, badge, code, icon_button, stack};
 use nsh_core::prelude::*;
@@ -47,6 +47,7 @@ pub enum EditorGutterEvent {
 #[component]
 pub fn EditorGutter(props: EditorGutterProps, cx: Scope<EditorGutterEvent>) -> impl IntoElement {
     let marks = signal(props.breakpoints.get_untracked());
+    effect(move || marks.set(props.breakpoints.get()));
     let rows = dynamic(move || stack().variant(StackVariant::Column).children(props.lines.get().into_iter().enumerate().map(move |(i, l)| { let n = props.start.get() + i as u32; let c = props.changes.with(|x| x.get(i).copied().unwrap_or(0)).min(3); let on = marks.with(|m| m.contains(&n));
         stack().variant(StackVariant::Row)
             .child(icon_button().glyph(if on { IconGlyph::Record } else { IconGlyph::Minus }).label(SharedString::from(copy::GU_TOGGLE.replace("{n}", &n.to_string()))).variant(IconButtonVariant::Quiet).size(Size::Small)

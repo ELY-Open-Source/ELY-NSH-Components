@@ -1,4 +1,4 @@
-//! 2114 StackCount: a stack of one item: how many on counter cells out of the most a stack holds, and a stepper to split some off. (compose f262715d)
+//! 2114 StackCount: a stack of one item: how many on counter cells out of the most a stack holds, and a stepper to split some off. (compose 06ad6896)
 
 use ely_base::{ButtonVariant, CaptionVariant, CounterVariant, NumberFieldVariant, NumberRange, Size, StackVariant, button, caption, counter, number_field, stack};
 use nsh_core::prelude::*;

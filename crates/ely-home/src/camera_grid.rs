@@ -1,4 +1,4 @@
-//! 1540 CameraGrid: all cameras in one grid, the one that saw motion last lit, any of them pinned large. (compose 6562c330)
+//! 1540 CameraGrid: all cameras in one grid, the one that saw motion last lit, any of them pinned large. (compose 20c8315f)
 
 use ely_base::{HeadingVariant, StackVariant, VideoGridEvent, VideoGridVariant, heading, stack, video_grid};
 use nsh_core::prelude::*;

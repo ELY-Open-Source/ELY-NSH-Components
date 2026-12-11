@@ -1,4 +1,4 @@
-//! 2494 EvidenceLog: the evidence log: every item with its tag, where it was found and who holds it, the chosen item's tag as a barcode, and a key to hand it on. (compose fe566c3f)
+//! 2494 EvidenceLog: the evidence log: every item with its tag, where it was found and who holds it, the chosen item's tag as a barcode, and a key to hand it on. (compose c2140cde)
 
 use ely_base::{BarcodeVariant, ButtonVariant, DataTableVariant, Size, StackVariant, barcode, button, data_table, stack};
 use nsh_core::prelude::*;

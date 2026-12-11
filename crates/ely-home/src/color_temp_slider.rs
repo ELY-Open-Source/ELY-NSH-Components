@@ -1,4 +1,4 @@
-//! 1503 ColorTempSlider: a light's white from warm to cool: the color temperature to drag, and keys for warm, neutral and daylight. (compose 6562c330)
+//! 1503 ColorTempSlider: a light's white from warm to cool: the color temperature to drag, and keys for warm, neutral and daylight. (compose 20c8315f)
 
 use ely_base::{NumberRange, SegmentedControlVariant, Size, SliderVariant, StackVariant, segmented_control, slider, stack};
 use nsh_core::prelude::*;
@@ -40,6 +40,7 @@ pub fn ColorTempSlider(props: ColorTempSliderProps, cx: Scope<ColorTempSliderEve
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     const PRESETS: [f64; 3] = [2700.0, 4000.0, 6500.0];
     let kelvin = signal(props.kelvin.get_untracked());
+    effect(move || kelvin.set(props.kelvin.get()));
     stack().variant(StackVariant::Column)
         .child(
             slider().label(copy::CT_LABEL).format(copy::CT_KELVIN).value(Prop::bind(move || vec![kelvin.get()])).range(NumberRange::new(2700.0, 6500.0, 100.0)).variant(SliderVariant::Bar)

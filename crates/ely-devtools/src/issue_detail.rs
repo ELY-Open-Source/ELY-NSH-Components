@@ -1,4 +1,4 @@
-//! 1173 IssueDetail: one issue: its title and number with an open or closed badge, who it is assigned to, its labels and milestone, the report, the discussion, and a key to close or reopen it. (compose 8ca5179c)
+//! 1173 IssueDetail: one issue: its title and number with an open or closed badge, who it is assigned to, its labels and milestone, the report, the discussion, and a key to close or reopen it. (compose 0c817e23)
 
 use ely_base::{BadgeVariant, ButtonVariant, CommentThreadVariant, DescriptionListVariant, HeadingVariant, Size, StackVariant, badge, button, comment_thread, description_list, heading, stack, text};
 use nsh_core::prelude::*;

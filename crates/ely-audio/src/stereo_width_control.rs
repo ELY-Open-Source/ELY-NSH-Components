@@ -1,4 +1,4 @@
-//! 1303 StereoWidthControl: how wide a sound spreads: a width knob from mono to double, the width as a figure, a key to check in mono, and the side level as LEDs. (compose 0928de4f)
+//! 1303 StereoWidthControl: how wide a sound spreads: a width knob from mono to double, the width as a figure, a key to check in mono, and the side level as LEDs. (compose d98b8628)
 
 use ely_base::{KnobVariant, LedBarVariant, Size, StackVariant, ToggleButtonVariant, knob, led_bar, mono_readout, stack, toggle_button};
 use nsh_core::prelude::*;
@@ -44,6 +44,7 @@ pub enum StereoWidthControlEvent {
 #[component]
 pub fn StereoWidthControl(props: StereoWidthControlProps, cx: Scope<StereoWidthControlEvent>) -> impl IntoElement {
     let width = signal(props.width.get_untracked());
+    effect(move || width.set(props.width.get()));
     stack().variant(StackVariant::Row)
         .child(
             knob().label(copy::SW_WIDTH).value(Prop::bind(move || width.get())).min(0.0).max(200.0).step(1.0)
