@@ -106,7 +106,7 @@ light（5）：catppuccin-latte、flexoki-light、lupine、rose-pine、white。
 - hook（用户开启）：在 `~/.config/omarchy/hooks/theme-set.d/` 新增 `90-ely-nsh-ui`，不改用户已有 hook；它把 slug 写到 `$XDG_RUNTIME_DIR/ely-nsh-ui/theme-set`，同一监听收到后重新应用。关闭时只删除该文件。
 - gallery：主题栏在 Omarchy 上多出 OMARCHY（第 11 号，中文名「Omarchy 跟随」），选它即跟随，选其他主题即关闭跟随；下方 THEME HOOK 开关。两项存入 Storage。
 
-### 实机结果（2026-12-09，Omarchy 4.5.0-3，`.omarchy/run.sh`）
+### 实机结果（2026-12-09，Omarchy 4.5.0-3，T14 的切换脚本；T65 起由 `tools/omarchy.py` 切换与记录）
 
 | 切换 | 明暗 | theme.name 写入 → 测试读到新颜色 |
 |---|---|---|
