@@ -143,7 +143,7 @@ pub fn DatePicker(props: DatePickerProps, cx: Scope<DatePickerEvent>) -> impl In
             .popup_style(popup)
             .popup_starting_style(popup_away)
             .popup_ending_style(popup_away)
-            .backdrop_style(|s| s.bg(color::background()).opacity(0.6))
+            .backdrop_style(|s| s.bg(color::background).opacity(0.6))
             .content_style(|s| s.gap(space::S2).p(space::S3))
             .header_style(|s| s.flex_row().items_center().gap(space::S1).pb(space::S2))
             .body_style(|s| s.gap(space::S3))

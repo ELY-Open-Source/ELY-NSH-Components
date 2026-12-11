@@ -77,7 +77,7 @@ pub fn FunnelChart(props: FunnelChartProps, cx: Scope<FunnelChartEvent>) -> impl
             if !reduce_motion() {
                 grow.keyframes([Keyframe::new(0.0), Keyframe::new(1.0)], KeyframeTiming::new(motion::SLOW).delay(motion::FAST * i as f32).easing(motion::OUT));
             }
-            let bar = view().h_full().w(move || relative(share(i))).bg(ink(i)).bind_transform(TransformKind::ScaleX, &grow);
+            let bar = view().h_full().w(move || relative(share(i))).bg(move || ink(i)).bind_transform(TransformKind::ScaleX, &grow);
             let track = view().relative().flex_1().h(space::S5).justify_center();
             let lane = if steps {
                 let ghost = view().absolute().top(space::S0).bottom(space::S0).left(space::S0).w(move || relative(if i == 0 { share(0) } else { share(i - 1) })).border(stroke::HAIRLINE).border_color(color::border);

@@ -79,8 +79,8 @@ pub fn DockLayout(props: DockLayoutProps, cx: Scope<DockLayoutEvent>) -> impl In
             .pr(space::S1)
             .border_r(stroke::HAIRLINE)
             .border_color(color::border)
-            .bg(if on && !flush() { color::foreground() } else { color::card() })
-            .child(typeset(text(name(i)), text::LABEL).uppercase().number_of_lines(1).text_color(if on && !flush() { color::background() } else if on { color::foreground() } else { color::muted_foreground() }))
+            .bg(move || if on && !flush() { color::foreground() } else { color::card() })
+            .child(typeset(text(name(i)), text::LABEL).uppercase().number_of_lines(1).text_color(move || if on && !flush() { color::background() } else if on { color::foreground() } else { color::muted_foreground() }))
             .child(when(move || closable, move || {
                 let panel = panel.clone();
                 state_transition(nsh_base::button())
@@ -94,12 +94,12 @@ pub fn DockLayout(props: DockLayoutProps, cx: Scope<DockLayoutEvent>) -> impl In
                     .items_center()
                     .justify_center()
                     .rounded(radius::KEY)
-                    .text_color(if on && !flush() { color::background() } else { color::muted_foreground() })
+                    .text_color(move || if on && !flush() { color::background() } else { color::muted_foreground() })
                     .hover(|s| s.bg(color::muted).text_color(color::foreground))
                     .focus_visible(|s| s.border(stroke::FOCUS).border_color(color::ring))
                     .child(icon().glyph(IconGlyph::Close).size(Size::Small))
             }))
-            .child(view().absolute().left(space::S0).right(space::S0).bottom(space::S0).h(stroke::BORDER).bg(if on && flush() { color::accent() } else { AdaptiveColor::TRANSPARENT }))
+            .child(view().absolute().left(space::S0).right(space::S0).bottom(space::S0).h(stroke::BORDER).bg(move || if on && flush() { color::accent() } else { AdaptiveColor::TRANSPARENT }))
     };
     let panel = move |p: &DockPanel| {
         let i = index(&p.id);

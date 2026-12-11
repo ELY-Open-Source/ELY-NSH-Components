@@ -71,14 +71,14 @@ pub fn Treemap(props: TreemapProps, cx: Scope<TreemapEvent>) -> impl IntoElement
                 .flex_row()
                 .items_center()
                 .gap(space::S2)
-                .child(view().size(space::S2).rounded(radius::NONE).bg(ink(i)))
+                .child(view().size(space::S2).rounded(radius::NONE).bg(move || ink(i)))
                 .child(typeset(text(name(i)), text::MICRO).uppercase().text_color(color::muted_foreground))
                 .child(typeset(text(format!("{} · {:.1}%", reading(value(i), &props.unit.get()), value(i) / sum.get() * 100.0)), text::LABEL).text_color(color::foreground))
         }))
     });
     let map = dynamic(move || {
         let outline = props.variant.get() == TreemapVariant::Outline;
-        let tag = |t: TypeStyle| move |s: StyleRefinement| s.font_family(t.font).font_weight(FontWeight(t.weight)).text_size(t.size).uppercase().bg(color::card()).px(space::S1).text_color(color::foreground());
+        let tag = |t: TypeStyle| move |s: StyleRefinement| s.font_family(t.font).font_weight(FontWeight(t.weight)).text_size(t.size).uppercase().bg(color::card).px(space::S1).text_color(color::foreground);
         let shapes = nsh_base::plot::treemap()
             .id(RowText::from_fn(|i| format!("t{i}").into()))
             .parent(RowText::from_fn(|_| SharedString::default()))
@@ -90,9 +90,9 @@ pub fn Treemap(props: TreemapProps, cx: Scope<TreemapEvent>) -> impl IntoElement
             .value_label_style(tag(text::MICRO))
             .stagger(Percentage(0.5))
             .inactive_opacity(Some(Percentage(0.4)))
-            .hover_style(|s| s.border(stroke::BORDER).border_color(color::accent()));
+            .hover_style(|s| s.border(stroke::BORDER).border_color(color::accent));
         let tiles = if outline {
-            shapes.leaf_style(|s| s.fill_color(color::card()).stroke_color(color::foreground()).stroke_width(stroke::HAIRLINE))
+            shapes.leaf_style(|s| s.fill_color(color::card).stroke_color(color::foreground).stroke_width(stroke::HAIRLINE))
         } else {
             shapes.leaf_class(Some(RowClass::from_fn(fill_class)))
         };
@@ -124,7 +124,7 @@ pub fn Treemap(props: TreemapProps, cx: Scope<TreemapEvent>) -> impl IntoElement
                 .rounded(radius::NONE)
                 .border(stroke::HAIRLINE)
                 .border_color(move || if on() { color::accent() } else { color::border() })
-                .child(view().size(space::S2).rounded(radius::NONE).bg(ink(i)))
+                .child(view().size(space::S2).rounded(radius::NONE).bg(move || ink(i)))
                 .child(typeset(text(move || name(i)), text::MICRO).uppercase().text_color(color::foreground))
         }))
     });

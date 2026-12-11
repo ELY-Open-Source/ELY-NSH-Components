@@ -102,7 +102,7 @@ pub fn BarChart(props: BarChartProps, cx: Scope<BarChartEvent>) -> impl IntoElem
                     .flex_row()
                     .items_center()
                     .gap(space::S1)
-                    .child(view().size(space::S2).rounded(radius::NONE).bg(ink(i)))
+                    .child(view().size(space::S2).rounded(radius::NONE).bg(move || ink(i)))
                     .child(typeset(text(move || if histogram() { props.unit.get() } else { props.series.with(|s| s.get(i).cloned().unwrap_or_default()) }), text::MICRO).uppercase().text_color(color::muted_foreground))
                     .child(typeset(text(move || if histogram() && value().is_finite() { format!("{:.0}", value()) } else { reading(value(), &unit()) }), text::LABEL).text_color(color::foreground))
             }))
@@ -128,15 +128,15 @@ pub fn BarChart(props: BarChartProps, cx: Scope<BarChartEvent>) -> impl IntoElem
                     .appear_generation(Some(AppearKey::from(0u32)))
                     .w_full()
                     .h(touch_height(HEIGHT))
-                    .cross_line_style(|s| s.w(stroke::HAIRLINE).bg(color::accent()))
+                    .cross_line_style(|s| s.w(stroke::HAIRLINE).bg(color::accent))
                     .on_hover_change(move |index: &Option<u32>| report(*index))
                     .child(nsh_base::plot::grid().ticks(4).stroke_color(color::border).stroke_width(stroke::HAIRLINE))
                     .children((0..count.get()).map(move |i| {
-                        let mark = nsh_base::plot::bar().value(RowAccessor::key(key(i))).stagger(Percentage(0.5)).inactive_opacity(Some(Percentage(0.32))).fill_color(ink(i));
+                        let mark = nsh_base::plot::bar().value(RowAccessor::key(key(i))).stagger(Percentage(0.5)).inactive_opacity(Some(Percentage(0.32))).fill_color(move || ink(i));
                         if variant == BarChartVariant::Stacked { mark.stack(Some(SharedString::from("all"))) } else { mark }
                     }))
-                    .child(nsh_base::plot::plot_axis().placement(AxisPlacement::Left).ticks(4).label_style(tick_style()).line_style(|s| s.bg(color::foreground())))
-                    .child(nsh_base::plot::plot_axis().placement(AxisPlacement::Bottom).format(TickFormat::from_fn(move |_, i| category(i))).label_style(tick_style()).line_style(|s| s.bg(color::foreground()))),
+                    .child(nsh_base::plot::plot_axis().placement(AxisPlacement::Left).ticks(4).label_style(tick_style()).line_style(|s| s.bg(color::foreground)))
+                    .child(nsh_base::plot::plot_axis().placement(AxisPlacement::Bottom).format(TickFormat::from_fn(move |_, i| category(i))).label_style(tick_style()).line_style(|s| s.bg(color::foreground))),
             )
             .child(scrub(move |at| even(width.get_untracked(), true, at), report))
     });

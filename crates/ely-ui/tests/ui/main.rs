@@ -238,7 +238,7 @@ mod attachment_bar;
 
 use std::sync::{Arc, Mutex};
 
-use nsh_core::{EdgeInsets, MountBatch, MountItem, NodeId, Size, element::{Component, Root}, prelude::*, time::Clock};
+use nsh_core::{EdgeInsets, MountBatch, MountItem, NodeId, Size, element::{Component, Root}, platform::ColorScheme, prelude::*, time::Clock};
 use nsh_engine::EngineConfig;
 use nsh_testing::Headless;
 
@@ -271,7 +271,30 @@ where
     assert!(app.settle(), "the app never settled");
     let short = short_targets(&seen.lock().unwrap());
     assert!(short.is_empty(), "touch targets under {:?} on a phone: {short:?}", ely_base::tokens::size::TOUCH_MIN);
+    let rebuilt = restyle_rebuilds(&mut app, &seen);
+    assert!(rebuilt.is_empty(), "a theme or appearance switch created or removed views: {rebuilt:?}");
     (app, seen)
+}
+
+/// Switches the theme and the system appearance and back, each settled; the views each switch created or removed. The
+/// items the switches sent are dropped: the tree is as it was.
+fn restyle_rebuilds(app: &mut Headless, seen: &Seen) -> Vec<(&'static str, MountItem)> {
+    let mark = seen.lock().unwrap().len();
+    let mut rebuilt = vec![];
+    let switches: [(&str, &dyn Fn(&mut Headless)); 4] = [
+        ("theme", &|app| app.engine().control().set_tokens(Some(ely_base::theme::tokens("cobalt").unwrap()))),
+        ("theme back", &|app| app.engine().control().set_tokens(None)),
+        ("dark", &|app| app.set_environment("dark", |e| e.color_scheme = ColorScheme::Dark).unwrap()),
+        ("light", &|app| app.set_environment("light", |e| e.color_scheme = ColorScheme::Light).unwrap()),
+    ];
+    for (name, switch) in switches {
+        let from = seen.lock().unwrap().len();
+        switch(app);
+        assert!(app.settle(), "the app never settled after the {name} switch");
+        rebuilt.extend(seen.lock().unwrap()[from..].iter().filter(|i| matches!(i, MountItem::Create { .. } | MountItem::Remove { .. } | MountItem::Delete { .. })).map(|i| (name, i.clone())));
+    }
+    seen.lock().unwrap().truncate(mark);
+    rebuilt
 }
 
 /// The views with a hit slop a touch reaches in less than `TOUCH_MIN` along an axis, none inside them reaching that much

@@ -86,7 +86,7 @@ pub fn GaugeChart(props: GaugeChartProps) -> impl IntoElement {
                 .children((0..=ticks).map(move |k| {
                     let at = start + sweep * k as f32 / ticks as f32;
                     let long = k % 3 == 0;
-                    nsh_base::plot::arc().start_angle(Radians(at - TICK)).end_angle(Radians(at + TICK)).inner_radius(relative(if long { 0.78 } else { 0.86 })).outer_radius(relative(0.96)).fill_color(if at - start >= sweep * REDLINE { color::accent() } else { color::foreground() })
+                    nsh_base::plot::arc().start_angle(Radians(at - TICK)).end_angle(Radians(at + TICK)).inner_radius(relative(if long { 0.78 } else { 0.86 })).outer_radius(relative(0.96)).fill_color(move || if at - start >= sweep * REDLINE { color::accent() } else { color::foreground() })
                 }))
                 .child(nsh_base::plot::arc().start_angle(Radians(start)).end_angle(move || Radians(start + sweep * share())).inner_radius(relative(0.98)).outer_radius(relative(1.0)).fill_color(color::accent))
         } else {

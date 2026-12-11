@@ -114,7 +114,7 @@ pub(crate) fn cell(style: StyleRefinement, ruled: bool) -> StyleRefinement {
         .justify_center()
         .min_h(touch_height(size::CONTROL))
         .border(stroke::HAIRLINE)
-        .border_color(if ruled { color::border() } else { AdaptiveColor::TRANSPARENT })
+        .border_color(move || if ruled { color::border() } else { AdaptiveColor::TRANSPARENT })
         .rounded(radius::NONE)
         .font_family(entry.font)
         .text_size(entry.size)

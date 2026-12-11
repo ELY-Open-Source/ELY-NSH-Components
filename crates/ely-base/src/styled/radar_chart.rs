@@ -82,7 +82,7 @@ pub fn RadarChart(props: RadarChartProps, cx: Scope<RadarChartEvent>) -> impl In
                     .flex_row()
                     .items_center()
                     .gap(space::S1)
-                    .child(view().size(space::S2).rounded(radius::NONE).bg(ink(s)))
+                    .child(view().size(space::S2).rounded(radius::NONE).bg(move || ink(s)))
                     .child(typeset(text(name(props.series, s)), text::MICRO).uppercase().text_color(color::muted_foreground))
                     .children(axis.map(|a| typeset(text(reading(props.values.with(|v| v[s].get(a).copied().unwrap_or(f64::NAN)), "")), text::LABEL).text_color(color::foreground)))
             }))
@@ -125,15 +125,15 @@ pub fn RadarChart(props: RadarChartProps, cx: Scope<RadarChartEvent>) -> impl In
                     .appear_generation(Some(AppearKey::from(0u32)))
                     .absolute()
                     .inset(space::S0)
-                    .dot_style(|s| s.size(space::S2).rounded(radius::NONE).bg(color::card()).border(stroke::BORDER).border_color(color::accent()))
+                    .dot_style(|s| s.size(space::S2).rounded(radius::NONE).bg(color::card).border(stroke::BORDER).border_color(color::accent))
                     .on_hover_change(move |index: &Option<u32>| report(*index))
                     .child(nsh_base::plot::radial_grid().rings((1..=RINGS).map(|i| top.get_untracked() * i as f64 / RINGS as f64).collect::<Vec<_>>()).spokes(true).outer_radius(reach).stroke_color(color::border).stroke_width(stroke::HAIRLINE))
                     .children((0..count).map(move |s| {
-                        let mark = nsh_base::plot::radial_line().radius(RowAccessor::key(key(s))).closed(true).outer_radius(reach).stroke_color(ink(s)).stroke_width(stroke::BORDER);
+                        let mark = nsh_base::plot::radial_line().radius(RowAccessor::key(key(s))).closed(true).outer_radius(reach).stroke_color(move || ink(s)).stroke_width(stroke::BORDER);
                         if filled {
-                            mark.background_style(move |st| st.bg(ink(s)).opacity(0.18))
+                            mark.background_style(move |st| st.bg(move || ink(s)).opacity(0.18))
                         } else {
-                            mark.dot(true).dot_style(move |st| st.size(space::S1 + stroke::HAIRLINE).rounded(radius::NONE).bg(ink(s)))
+                            mark.dot(true).dot_style(move |st| st.size(space::S1 + stroke::HAIRLINE).rounded(radius::NONE).bg(move || ink(s)))
                         }
                     })),
             )

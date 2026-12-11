@@ -112,7 +112,7 @@ pub fn Breadcrumb(props: BreadcrumbProps, cx: Scope<BreadcrumbEvent>) -> impl In
                                 .flex_row()
                                 .items_center()
                                 .gap(space::S1)
-                                .text_color(if last { color::foreground() } else { color::muted_foreground() })
+                                .text_color(move || if last { color::foreground() } else { color::muted_foreground() })
                                 .hover(|s| s.text_color(color::foreground))
                                 .focus_visible(|s| s.text_color(color::ring))
                                 .child(last.then(|| view().size(space::S1).bg(color::accent)))

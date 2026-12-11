@@ -157,7 +157,7 @@ pub fn JsonViewer(props: JsonViewerProps) -> impl IntoElement {
             .children(toggle)
             .child(view().w(touch_height(size::CONTROL_SMALL)).style_when(move || n.folds, |s| s.hidden()))
             .child(typeset(text(format!("{name}:")), text::BODY).text_color(color::foreground).style_when(move || name.is_empty(), |s| s.hidden()))
-            .child(typeset(text(n.shown), text::BODY).flex_1().min_w(space::S0).text_color(ink(n.kind)))
+            .child(typeset(text(n.shown), text::BODY).flex_1().min_w(space::S0).text_color(move || ink(n.kind)))
     };
     let body = dynamic(move || match parsed.get() {
         Err(message) => typeset(text(message), text::BODY).p(space::S3).text_color(color::destructive).into_element(),

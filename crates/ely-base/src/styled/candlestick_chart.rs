@@ -107,12 +107,12 @@ pub fn CandlestickChart(props: CandlestickChartProps, cx: Scope<CandlestickChart
             .appear_generation(Some(AppearKey::from(0u32)))
             .w_full()
             .h(touch_height(HEIGHT))
-            .cross_line_style(|s| s.w(stroke::HAIRLINE).bg(color::muted_foreground()))
+            .cross_line_style(|s| s.w(stroke::HAIRLINE).bg(color::muted_foreground))
             .on_hover_change(move |index: &Option<u32>| report(*index))
             .child(nsh_base::plot::grid().ticks(4).stroke_color(color::border).stroke_width(stroke::HAIRLINE))
             .child(wick(0, 1, color::foreground))
-            .child(nsh_base::plot::plot_axis().placement(AxisPlacement::Right).ticks(4).label_style(tick_style()).line_style(|s| s.bg(color::foreground())))
-            .child(nsh_base::plot::plot_axis().placement(AxisPlacement::Bottom).format(TickFormat::from_fn(move |_, i| props.ticks.with(|t| t.get(i).cloned().unwrap_or_default()))).label_style(tick_style()).line_style(|s| s.bg(color::foreground())));
+            .child(nsh_base::plot::plot_axis().placement(AxisPlacement::Right).ticks(4).label_style(tick_style()).line_style(|s| s.bg(color::foreground)))
+            .child(nsh_base::plot::plot_axis().placement(AxisPlacement::Bottom).format(TickFormat::from_fn(move |_, i| props.ticks.with(|t| t.get(i).cloned().unwrap_or_default()))).label_style(tick_style()).line_style(|s| s.bg(color::foreground)));
         let marks = if ohlc {
             base
                 .child(nsh_base::plot::dot().value(field(6)).r(DotRadius::Points(stroke::BORDER)).fill_color(color::foreground))

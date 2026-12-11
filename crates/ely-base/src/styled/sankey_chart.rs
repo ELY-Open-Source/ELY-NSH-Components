@@ -81,7 +81,7 @@ pub fn SankeyChart(props: SankeyChartProps, cx: Scope<SankeyChartEvent>) -> impl
                 .flex_row()
                 .items_center()
                 .gap(space::S2)
-                .child(view().size(space::S2).rounded(radius::NONE).bg(ink(n)))
+                .child(view().size(space::S2).rounded(radius::NONE).bg(move || ink(n)))
                 .child(typeset(text(name(n)), text::MICRO).uppercase().text_color(color::muted_foreground))
                 .child(typeset(text(reading(through(n), &props.unit.get())), text::LABEL).text_color(color::foreground))
         }))
@@ -89,7 +89,7 @@ pub fn SankeyChart(props: SankeyChartProps, cx: Scope<SankeyChartEvent>) -> impl
     let chart = dynamic(move || {
         let ruled = props.variant.get() == SankeyChartVariant::Ruled;
         let source = move |link: usize| props.links.with_untracked(|l| flows(l).get(link).map_or(0, |f| f.0));
-        let tag = |s: StyleRefinement| s.font_family(text::MICRO.font).font_weight(FontWeight(text::MICRO.weight)).text_size(text::MICRO.size).uppercase().text_color(color::foreground());
+        let tag = |s: StyleRefinement| s.font_family(text::MICRO.font).font_weight(FontWeight(text::MICRO.weight)).text_size(text::MICRO.size).uppercase().text_color(color::foreground);
         let flows_mark = nsh_base::plot::sankey()
             .links(move || SankeyLinks::new(props.links.with(|l| flows(l))))
             .node_width(space::S2)
@@ -100,9 +100,9 @@ pub fn SankeyChart(props: SankeyChartProps, cx: Scope<SankeyChartEvent>) -> impl
             .node_label(Some(RowText::from_fn(move |i| props.nodes.with_untracked(|n| n.get(i).cloned().unwrap_or_default()))))
             .value_label(Some(SankeyValueLabel::from_fn(|_, v| format!("{v:.0}").into())))
             .node_label_style(tag)
-            .value_label_style(move |s: StyleRefinement| tag(s).text_color(color::muted_foreground()));
+            .value_label_style(move |s: StyleRefinement| tag(s).text_color(color::muted_foreground));
         let ribbons = if ruled {
-            flows_mark.link_style(|s| s.fill_color(AdaptiveColor::TRANSPARENT).stroke_color(color::foreground()).stroke_width(stroke::HAIRLINE))
+            flows_mark.link_style(|s| s.fill_color(AdaptiveColor::TRANSPARENT).stroke_color(color::foreground).stroke_width(stroke::HAIRLINE))
         } else {
             flows_mark.link_class(Some(SankeyLinkClass::from(RowClass::from_fn(move |link| format!("fill-chart-{}/30", source(link) % 5 + 1).into()))))
         };
@@ -134,7 +134,7 @@ pub fn SankeyChart(props: SankeyChartProps, cx: Scope<SankeyChartEvent>) -> impl
                 .rounded(radius::NONE)
                 .border(stroke::HAIRLINE)
                 .border_color(move || if on() { color::accent() } else { color::border() })
-                .child(view().w(stroke::BORDER).h(space::S3).bg(ink(i)))
+                .child(view().w(stroke::BORDER).h(space::S3).bg(move || ink(i)))
                 .child(typeset(text(move || name(i)), text::MICRO).uppercase().text_color(color::foreground))
         }))
     });

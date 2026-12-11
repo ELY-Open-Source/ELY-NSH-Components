@@ -71,7 +71,7 @@ pub fn ChartLegend(props: ChartLegendProps, cx: Scope<ChartLegendEvent>) -> impl
                 .px(space::S1)
                 .rounded(radius::NONE)
                 .focus_visible(|s| s.border_color(color::ring))
-                .child(view().size(space::S3).rounded(radius::NONE).border(stroke::BORDER).border_color(ink(i)).bg(move || if shown() { ink(i) } else { AdaptiveColor::TRANSPARENT }))
+                .child(view().size(space::S3).rounded(radius::NONE).border(stroke::BORDER).border_color(move || ink(i)).bg(move || if shown() { ink(i) } else { AdaptiveColor::TRANSPARENT }))
                 .child(
                     view()
                         .relative()

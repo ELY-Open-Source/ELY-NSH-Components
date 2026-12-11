@@ -70,9 +70,9 @@ pub(crate) fn popup(style: StyleRefinement) -> StyleRefinement {
         unreachable!("motion::OUT is a cubic Bézier")
     };
     style
-        .bg(color::card())
+        .bg(color::card)
         .border(stroke::BORDER)
-        .border_color(color::foreground())
+        .border_color(color::foreground)
         .rounded(radius::MICRO)
         .overflow_hidden()
         .transition()
@@ -108,11 +108,11 @@ pub(crate) fn heading(style: StyleRefinement) -> StyleRefinement {
         .pt(space::S3)
         .pb(space::S1)
         .border_b(stroke::HAIRLINE)
-        .border_color(color::border())
+        .border_color(color::border)
         .font_family(label.font)
         .font_weight(FontWeight(label.weight))
         .text_size(label.size)
-        .text_color(color::muted_foreground())
+        .text_color(color::muted_foreground)
         .uppercase()
 }
 
@@ -207,7 +207,7 @@ pub fn Select(props: SelectProps, cx: Scope<SelectEvent>) -> impl IntoElement {
             .popup_style(popup)
             .popup_starting_style(popup_away)
             .popup_ending_style(popup_away)
-            .backdrop_style(|s| s.bg(color::background()).opacity(0.6))
+            .backdrop_style(|s| s.bg(color::background).opacity(0.6))
             .item_class(ROW)
             .item_style(move |s| row(s, at))
             .group_style(heading)

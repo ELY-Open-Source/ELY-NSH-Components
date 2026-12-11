@@ -80,8 +80,8 @@ pub(crate) fn segment(style: StyleRefinement, size: Size) -> StyleRefinement {
         .px(space::S1)
         .rounded(radius::KEY)
         .border(stroke::HAIRLINE)
-        .border_color(color::border())
-        .bg(color::card())
+        .border_color(color::border)
+        .bg(color::card)
         .font_family(entry.font)
         .text_size(entry.size)
 }
@@ -97,7 +97,7 @@ pub(crate) fn digits(e: &TimeFieldSegmentEntry) -> impl IntoElement + use<> {
 
 /// The `:` between the keys, muted.
 pub(crate) fn separator(style: StyleRefinement) -> StyleRefinement {
-    style.px(space::S1).text_color(color::muted_foreground())
+    style.px(space::S1).text_color(color::muted_foreground)
 }
 
 /// A time picker: each changed digit rolls down into its key; the key being edited fills in ink.

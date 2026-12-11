@@ -110,7 +110,7 @@ pub fn PieChart(props: PieChartProps, cx: Scope<PieChartEvent>) -> impl IntoElem
                 .rounded(radius::NONE)
                 .border(stroke::HAIRLINE)
                 .border_color(move || if on() { color::accent() } else { AdaptiveColor::TRANSPARENT })
-                .child(view().size(space::S2).rounded(radius::NONE).bg(ink(i)))
+                .child(view().size(space::S2).rounded(radius::NONE).bg(move || ink(i)))
                 .child(typeset(text(move || name(i)), text::MICRO).uppercase().flex_1().text_color(color::muted_foreground))
                 .child(typeset(text(move || format!("{:.1}%", share(i))), text::LABEL).text_color(color::foreground))
         }))

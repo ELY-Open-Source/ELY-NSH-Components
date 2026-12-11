@@ -148,7 +148,7 @@ pub fn TimezonePicker(props: TimezonePickerProps, cx: Scope<TimezonePickerEvent>
             .popup_style(popup)
             .popup_starting_style(popup_away)
             .popup_ending_style(popup_away)
-            .backdrop_style(|s| s.bg(color::background()).opacity(0.6))
+            .backdrop_style(|s| s.bg(color::background).opacity(0.6))
             .item_class(ROW)
             .item_style(move |s| row(s, at))
             .render_item(move |e: &SelectEntry| view().flex_row().items_center().flex_1().gap(space::S2).child(text(e.title.clone()).number_of_lines(1).flex_1()).child(readout(e.value.clone(), text::MICRO)))

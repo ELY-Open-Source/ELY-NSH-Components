@@ -91,7 +91,7 @@ pub(crate) fn plot_motion() -> PlotMotion {
 /// Axis and value labels: dot-matrix micro type, muted.
 pub(crate) fn tick_style() -> Style {
     let t = text::MICRO;
-    Style::from(StyleRefinement::default().font_family(t.font).font_weight(FontWeight(t.weight)).text_size(t.size).text_color(color::muted_foreground()))
+    Style::from(StyleRefinement::default().font_family(t.font).font_weight(FontWeight(t.weight)).text_size(t.size).text_color(color::muted_foreground))
 }
 
 /// A value with one decimal and its unit, if any; a dash when there is none.
@@ -164,7 +164,7 @@ pub fn LineChart(props: LineChartProps, cx: Scope<LineChartEvent>) -> impl IntoE
             .flex_row()
             .items_center()
             .gap(space::S1)
-            .child(view().size(space::S2).rounded(radius::NONE).bg(ink(i)))
+            .child(view().size(space::S2).rounded(radius::NONE).bg(move || ink(i)))
             .child(typeset(text(move || props.series.with(|s| s.get(i).cloned().unwrap_or_default())), text::MICRO).uppercase().text_color(color::muted_foreground))
             .child(typeset(text(move || reading(at(i), &props.unit.get())), text::LABEL).text_color(color::foreground))
     })));
@@ -181,19 +181,19 @@ pub fn LineChart(props: LineChartProps, cx: Scope<LineChartEvent>) -> impl IntoE
             .appear_generation(Some(AppearKey::from(0u32)))
             .w_full()
             .h(touch_height(HEIGHT))
-            .cross_line_style(|s| s.w(stroke::HAIRLINE).bg(color::accent()))
-            .dot_style(|s| s.size(space::S2).rounded(radius::NONE).bg(color::card()).border(stroke::BORDER).border_color(color::accent()))
+            .cross_line_style(|s| s.w(stroke::HAIRLINE).bg(color::accent))
+            .dot_style(|s| s.size(space::S2).rounded(radius::NONE).bg(color::card).border(stroke::BORDER).border_color(color::accent))
             .on_hover_change(move |index: &Option<u32>| report(*index))
             .child(nsh_base::plot::grid().ticks(4).stroke_color(color::border).stroke_width(stroke::HAIRLINE))
-            .children((0..count.get()).filter(|_| filled).map(|i| nsh_base::plot::area().y1(RowAccessor::key(key(i))).curve(Curve::Linear).fill_color(ink(i)).opacity(0.16)))
-            .children((0..count.get()).map(|i| nsh_base::plot::line().y(RowAccessor::key(key(i))).curve(Curve::Linear).stroke_color(ink(i)).stroke_width(stroke::BORDER)))
-            .child(nsh_base::plot::plot_axis().placement(AxisPlacement::Left).ticks(4).label_style(tick_style()).line_style(|s| s.bg(color::foreground())))
+            .children((0..count.get()).filter(|_| filled).map(|i| nsh_base::plot::area().y1(RowAccessor::key(key(i))).curve(Curve::Linear).fill_color(move || ink(i)).opacity(0.16)))
+            .children((0..count.get()).map(|i| nsh_base::plot::line().y(RowAccessor::key(key(i))).curve(Curve::Linear).stroke_color(move || ink(i)).stroke_width(stroke::BORDER)))
+            .child(nsh_base::plot::plot_axis().placement(AxisPlacement::Left).ticks(4).label_style(tick_style()).line_style(|s| s.bg(color::foreground)))
             .child(
                 nsh_base::plot::plot_axis()
                     .placement(AxisPlacement::Bottom)
                     .format(TickFormat::from_fn(move |_, i| props.ticks.with(|t| t.get(i).cloned().unwrap_or_default())))
                     .label_style(tick_style())
-                    .line_style(|s| s.bg(color::foreground())),
+                    .line_style(|s| s.bg(color::foreground)),
             ))
             .child(scrub(move |at| even(props.values.with(|v| v.iter().map(Vec::len).max().unwrap_or(0)), false, at), report))
     });

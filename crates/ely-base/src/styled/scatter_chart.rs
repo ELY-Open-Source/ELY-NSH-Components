@@ -73,7 +73,7 @@ pub fn ScatterChart(props: ScatterChartProps, cx: Scope<ScatterChartEvent>) -> i
                 .flex_row()
                 .items_center()
                 .gap(space::S1)
-                .child(view().size(space::S2).rounded(radius::NONE).bg(ink(s)))
+                .child(view().size(space::S2).rounded(radius::NONE).bg(move || ink(s)))
                 .child(typeset(text(props.series.with(|n| n.get(s).cloned().unwrap_or_default())), text::MICRO).uppercase().text_color(color::muted_foreground))
                 .child(typeset(text(format!("{} · {}", reading(p[1], &unit(0)), reading(p[2], &unit(1)))), text::LABEL).text_color(color::foreground))
         }))
@@ -111,11 +111,11 @@ pub fn ScatterChart(props: ScatterChartProps, cx: Scope<ScatterChartEvent>) -> i
                     .appear_generation(Some(AppearKey::from(0u32)))
                     .w_full()
                     .h(touch_height(HEIGHT))
-                    .cross_line_style(|s| s.w(stroke::HAIRLINE).bg(color::accent()))
+                    .cross_line_style(|s| s.w(stroke::HAIRLINE).bg(color::accent))
                     .on_hover_change(move |index: &Option<u32>| report(*index))
                     .child(nsh_base::plot::grid().ticks(4).stroke_color(color::border).stroke_width(stroke::HAIRLINE))
                     .children((0..groups.get()).map(move |s| {
-                        let mark = nsh_base::plot::dot().value(RowAccessor::key(key(s))).stagger(Percentage(0.6)).inactive_opacity(Some(Percentage(0.3))).fill_color(ink(s)).stroke_color(color::card).stroke_width(stroke::HAIRLINE);
+                        let mark = nsh_base::plot::dot().value(RowAccessor::key(key(s))).stagger(Percentage(0.6)).inactive_opacity(Some(Percentage(0.3))).fill_color(move || ink(s)).stroke_color(color::card).stroke_width(stroke::HAIRLINE);
                         if bubble {
                             let mut sizes = RadiusScale::default();
                             sizes.range = [space::S1, space::S5];
@@ -124,8 +124,8 @@ pub fn ScatterChart(props: ScatterChartProps, cx: Scope<ScatterChartEvent>) -> i
                             mark.r(DotRadius::Points(space::S1))
                         }
                     }))
-                    .child(nsh_base::plot::plot_axis().placement(AxisPlacement::Left).ticks(4).label_style(tick_style()).line_style(|s| s.bg(color::foreground())))
-                    .child(nsh_base::plot::plot_axis().placement(AxisPlacement::Bottom).ticks(5).label_style(tick_style()).line_style(|s| s.bg(color::foreground()))),
+                    .child(nsh_base::plot::plot_axis().placement(AxisPlacement::Left).ticks(4).label_style(tick_style()).line_style(|s| s.bg(color::foreground)))
+                    .child(nsh_base::plot::plot_axis().placement(AxisPlacement::Bottom).ticks(5).label_style(tick_style()).line_style(|s| s.bg(color::foreground))),
             )
             .child(scrub(nearest, report))
     });
