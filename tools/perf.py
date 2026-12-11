@@ -308,13 +308,13 @@ def main():
     parser.add_argument("--target", required=True, choices=TARGETS)
     parser.add_argument("--device", help="the report's device (default: the target; Omarchy: omarchy)")
     parser.add_argument("--serial", default="emulator-5554", help="the Android emulator")
-    parser.add_argument("tests", nargs="*", help="scenario files, one `nsh test` each (default: perf/ in one run)")
+    parser.add_argument("tests", nargs="*", help="scenario files, one `nsh test` each (default: the app's tests in one run, perf/ and App.test.tsx)")
     args = parser.parse_args()
     device = args.device or args.target
     path = RESULTS / f"{device}.json"
     RESULTS.mkdir(parents=True, exist_ok=True)
     results = []
-    for test in args.tests or ["perf"]:
+    for test in args.tests or ["."]:
         for r in measure(args.target, test, args.serial):
             results.append(r)
             print(f"{'PASS' if passes(r) else 'FAIL'}  {describe(r)}", flush=True)
