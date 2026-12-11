@@ -43,7 +43,7 @@ function ThemeSwitcher() {
       <View class="flex-row items-center gap-2">
         <Text class="font-mono text-xs font-medium uppercase text-muted-foreground">{copy.theme}</Text>
         <Scroll horizontal class="flex-1">
-          <View class="flex-row gap-2">
+          <View testID="themes" class="flex-row gap-2">
             {ids().map((theme) => (
               <Button
                 label={theme.name}

@@ -15,28 +15,39 @@ const OPENED: Record<string, [string, string]> = {
   "0392": ["CLOSE POSITION", "CANCEL"],
 };
 
-/** Opens the gallery on `page` in `theme` (its stored choice: the iOS agent cannot press a page button scrolled out
- * of view) and shoots it into `folder`; one test each, so the app closes before the next opens. */
-function shoot(page: (typeof pages)[number], theme: string, scheme: ColorScheme, folder: string, name: string) {
-  test(`${name} ${folder} ${page.number}`, async () => {
-    const app = await open("../App.tsx", { storage: { page: page.number, theme } });
-    await app.setColorScheme(scheme);
-    await app.waitFor(`${page.number} ${page.name}`.toUpperCase() + " >> nth=1", { timeout: RENDER });
-    const opened = OPENED[page.number];
-    if (opened) {
-      await app.press(opened[0]);
-      await app.waitFor(opened[1]);
-    }
-    await app.wait(300);
-    await app.screenshot(`${OUT}/${folder}/${page.number}.png`);
-  }, 120_000);
+/** Opens the gallery on `page` in the default theme (its stored choice: the iOS agent cannot press a page button
+ * scrolled out of view), opens what shows only once opened, and waits for the first render. */
+async function openPage(page: (typeof pages)[number]) {
+  const app = await open("../App.tsx", { storage: { page: page.number, theme: themes[0].id } });
+  await app.waitFor(`${page.number} ${page.name}`.toUpperCase() + " >> nth=1", { timeout: RENDER });
+  const opened = OPENED[page.number];
+  if (opened) {
+    await app.press(opened[0]);
+    await app.waitFor(opened[1]);
+  }
+  return app;
 }
 
+// One test per page, so each app closes before the next opens.
 for (const page of pages) {
-  shoot(page, themes[0].id, "light", `${themes[0].id}-light`, "snapshots default");
+  test(`snapshots default ${page.number}`, async () => {
+    const app = await openPage(page);
+    await app.setColorScheme("light");
+    await app.wait(300);
+    await app.screenshot(`${OUT}/${themes[0].id}-light/${page.number}.png`);
+  }, 120_000);
 }
-for (const scheme of SCHEMES) {
-  for (const theme of themes) {
-    for (const page of pages) shoot(page, theme.id, scheme, `${theme.id}-${scheme}`, "snapshots themes");
-  }
+// Themes switch in place: a theme switch keeps the component tree (PRD §10), so one launch serves all 20.
+for (const page of pages) {
+  test(`snapshots themes ${page.number}`, async () => {
+    const app = await openPage(page);
+    for (const scheme of SCHEMES) {
+      await app.setColorScheme(scheme);
+      for (const theme of themes) {
+        await app.press(`id:themes >> role:button[${theme.name}]`);
+        await app.wait(150);
+        await app.screenshot(`${OUT}/${theme.id}-${scheme}/${page.number}.png`);
+      }
+    }
+  }, 300_000);
 }

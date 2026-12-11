@@ -1,5 +1,5 @@
 """Snapshots of every gallery page (A8, A9): six targets in the default theme, the web in every theme, light and dark.
-usage: python tools/snapshots.py shoot --target T [--themes]   on the machine that runs T; PNGs in .nsh/snapshots/T
+usage: python tools/snapshots.py shoot --target T [--themes] [--jobs N]   on the machine that runs T; PNGs in .nsh/snapshots/T
        python tools/snapshots.py publish                       hash .nsh/snapshots/*, upload new PNGs to R2, write snapshots/index.json
 """
 import argparse
@@ -36,17 +36,30 @@ def theme_folders():
     return [f"{t['id']}-{scheme}" for scheme in SCHEMES for t in themes()]
 
 
-def shoot(target, all_themes, serial):
-    """Runs the snapshot test on `target`'s development host into `.nsh/snapshots/<target>`."""
+def groups():
+    """The page groups one `nsh test` shoots: the pages by their number's first two digits."""
+    manifest = json.loads((source.ROOT / "manifest.json").read_text(encoding="utf-8"))
+    return sorted({r["number"][:2] for r in manifest if r["demo"]})
+
+
+def shoot(target, all_themes, serial, jobs):
+    """Runs the snapshot test on `target`'s development host, `jobs` page groups at a time, into
+    `.nsh/snapshots/<target>`; a failed group stops the run after the running ones end."""
     shutil.rmtree(RUN, ignore_errors=True)
     for folder in theme_folders() if all_themes else [default_folder()]:
         (RUN / folder).mkdir(parents=True)
     test = "snapshots themes" if all_themes else "snapshots default"
-    command = [str(source.nsh()), "test", TEST, "--target", target, "--filter", test]
-    print(f"== {' '.join(command)}", flush=True)
-    env = {**os.environ, **(perf.adb_for(serial)[1] if target == "android" else {})}
-    if subprocess.run(command, cwd=source.ROOT, env=env).returncode != 0:
-        raise SystemExit(f"snapshot test failed on {target}")
+    env = {**os.environ, **perf.OPTIMIZED, **(perf.adb_for(serial)[1] if target == "android" else {})}
+
+    def run(group):
+        command = [str(source.nsh()), "test", TEST, "--target", target, "--filter", f"{test} {group}"]
+        print(f"== {' '.join(command)}", flush=True)
+        if subprocess.run(command, cwd=source.ROOT, env=env).returncode != 0:
+            raise RuntimeError(f"snapshot test failed on {target}: group {group}")
+
+    with ThreadPoolExecutor(jobs) as pool:
+        for future in [pool.submit(run, g) for g in groups()]:
+            future.result()
     out = SHOTS / target
     for folder in RUN.iterdir():
         shutil.rmtree(out / folder.name, ignore_errors=True)
@@ -118,11 +131,12 @@ def main():
     parser.add_argument("--target", choices=TARGETS)
     parser.add_argument("--themes", action="store_true", help="every theme, light and dark (the web)")
     parser.add_argument("--serial", default="emulator-5554", help="the Android emulator")
+    parser.add_argument("--jobs", type=int, default=1, help="page groups shot at once (the web: one browser each)")
     args = parser.parse_args()
     if args.action == "shoot":
         if not args.target:
             parser.error("shoot needs --target")
-        shoot(args.target, args.themes, args.serial)
+        shoot(args.target, args.themes, args.serial, args.jobs)
     else:
         publish()
 
