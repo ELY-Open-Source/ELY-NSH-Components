@@ -1,7 +1,8 @@
 import { expect, open, test } from "nsh/test";
 
 test("pages switch and the hotkey bar reports its action", async () => {
-  const app = await open("./App.tsx");
+  // The component list is virtualized: start on page 0394, which builds the rows around it.
+  const app = await open("./App.tsx", { storage: { page: "0394" } });
   await app.press("0395 TRADINGHOTKEYBAR");
   await app.waitFor("BUY [F1]");
   await app.press("SELL [F2]");
