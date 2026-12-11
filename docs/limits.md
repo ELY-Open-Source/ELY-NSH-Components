@@ -112,7 +112,7 @@
 | L14 | Android `app.screenshot` 只截主窗口，原生模态（Dialog）在独立窗口 | 0181、0392 的 Android 快照不含对话框 | 对话框外观以其余五个 target 快照为准；Android 上由单测核对显示与关闭 | 本项目实测 |
 | L15 | Android 模拟器长时间运行后 adb shell 无响应，`nsh test` 超时、`adb install` 失败 | 快照或帧测中断 | 结束 qemu 进程，按 `docs/environment.md` 命令重启模拟器 | 本项目实测 2026-12-09 |
 | L16 | 同步 `#[module]` 函数（非 async）里调 `set_tokens`/`set_color_scheme` 会 panic：no reactive runtime | `Themes.follow` 首次应用主题 | 首次应用放进 `CallCx::start` 启动的任务里执行 | `nsh-core` `element/reactive.rs:164`；本项目实测 |
-| L17 | 开发宿主日志只输出 `nsh*`、`js` 目标与 warn 以上，组件库 `ely::theme` 的 info 日志在 `nsh test`/`nsh run` 中不显示 | 无法从测试输出读应用内耗时日志 | Omarchy 跟随耗时改为端到端测量：脚本记录 `theme.name` 写入时间，测试记录颜色变化时刻（同机时钟）；明暗由标题墨色亮度判定，与主题目录 `light.mode` 比对（`tools/omarchy.py`） | `nsh-platform-linux` `dev.rs:39` |
+| L17 | 开发宿主日志只输出 `nsh*`、`js` 目标与 warn 以上，组件库 `ely::theme` 的 info 日志在 `nsh test`/`nsh run` 中不显示 | 无法从测试输出读应用内耗时日志 | Omarchy 跟随耗时改为端到端测量：脚本记录 `theme.name` 写入时间，测试记录颜色变化时刻（同机时钟）；明暗由标题墨色亮度判定，与 `omarchy-theme-color mode` 比对（`tools/omarchy.py`） | `nsh-platform-linux` `dev.rs:39` |
 | L18 | `nsh test` 的测试 VM 不能用 `process`（报 "process is available on desktop hosts"） | 测试内无法调用 `omarchy-theme-set` | `tools/omarchy.py` 在 shell 中切换主题，测试只等待并断言 | 本项目实测 |
 | L19 | NSH 0.9.0 Rust 无头测试：系统时钟下 `drag_and_hold` 等步骤等应用空闲才返回，会等完正在跑的动画；手动时钟下步骤也会自行跑完原生动画 | 测不出 HoldButton 的「按住不足即松手」 | `start_on(Clock::manual(..))` 后 `pause_clock()`，只用 `run_for` 推进时钟（`crates/ely-ui/tests/ui/hold_button.rs`；`nsh-testing/src/headless/mod.rs` 文件头说明） |
 | L20 | NSH 0.9.0 剪贴板写入改为 `set_clipboard_text`，返回 `ClipboardWrite`；iOS、Android、Linux 只报 `Requested`，不报是否写入 | CopyButton 在这三个平台无法确认写入成功 | 只在 `Failed` 时记 `ely::copy` 警告并不显示「已复制」；`Requested` 按已复制处理（`element/task.rs:419`） |

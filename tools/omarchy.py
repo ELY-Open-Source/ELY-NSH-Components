@@ -106,7 +106,7 @@ def main():
             break
         subprocess.run(["omarchy-theme-set", theme], check=True, capture_output=True)
         written.append(round((STATE / "theme.name").stat().st_mtime * 1000))
-        modes.append("light" if (STATE / "theme" / "light.mode").is_file() else "dark")
+        modes.append(subprocess.run(["omarchy-theme-color", "mode"], check=True, capture_output=True, text=True).stdout.strip())
         print(f"set {theme}", file=sys.stderr, flush=True)
     code = proc.wait()
     reader.join()
