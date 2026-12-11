@@ -237,8 +237,9 @@
 
 ## §13 交付与 §14 验收
 
-- [ ] T64 全库终检：帧测（五台设备 + web，修 T11 reviewer 三项，含 T12 五组件帧预算）、相似度、快照；全部批次（T12 起）统一提交 reviewer。
-  - 待修：全库触控实测（祖先裁剪与 slop 后可达区 ≥ 44 pt），27 个基础组件、302 个测试不足（A79）。
+- [!] T64 全库终检：帧测（五台设备 + web，修 T11 reviewer 三项，含 T12 五组件帧预算）、相似度、快照；全部批次（T12 起）统一提交 reviewer。
+  - reviewer 第 3 轮 FAIL，未解决：`tools/perf.py` 的场景帧数取各 `--fps` 行 fps 之和，fps 为速率（NSH `perf.rs` 由一秒内首末帧间隔算出），不是帧数。稀疏绘制时（每秒两帧相隔 16 ms，行报 fps 60）帧数被高估，计数上界不成立，p95 与掉帧率可假 PASS（10 帧真实 p95 9 ms、掉帧 10%，判 frames 300、PASS）。NSH 0.9 不输出逐帧耗时与帧数，`perfStats()` 只有 fps、refresh_rate、dropped、memory，信息不足以从日志得出场景真实帧数。
+  - 未完成：全库触控实测（祖先裁剪与 slop 后可达区 ≥ 44 pt），27 个基础组件、302 个测试不足（A79）；六设备帧测按新 `perf.py` 重测；相似度；六 target 截图与全主题快照。这些是 CI ④⑥⑦⑧ 的前提，在 T67 前完成。
 - [ ] T65 Omarchy 验收：`omarchy theme set` 切 ≥ 5 套官方主题（含 light/dark），500ms、帧耗时、状态、对比度。
 - [ ] T66 文档：`docs/themes.md`（主题 token 与 Omarchy 映射）、`docs/perf-report.md` 定稿、`docs/limits.md` 定稿；gallery 覆盖全部组件与主题；manifest.json 定稿。
 - [ ] T67 CI 十项全过（报告入库），网站终版部署。
