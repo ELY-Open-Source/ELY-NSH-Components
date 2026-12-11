@@ -34,7 +34,7 @@ ADB_PORT = "5039"
 POLL = 1.0
 # `nsh test` builds the dev profile; measured builds are optimized as release builds are.
 OPTIMIZED = {"CARGO_PROFILE_DEV_OPT_LEVEL": "3", "CARGO_PROFILE_DEV_DEBUG_ASSERTIONS": "false",
-             "CARGO_PROFILE_DEV_OVERFLOW_CHECKS": "false", "CARGO_PROFILE_WEB_DEV_STRIP": "debuginfo"}
+             "CARGO_PROFILE_DEV_OVERFLOW_CHECKS": "false", "CARGO_PROFILE_WEB_DEV_STRIP": "debuginfo", "CARGO_INCREMENTAL": "0"}
 TRACE_CATEGORIES = ["devtools.timeline", "disabled-by-default-devtools.timeline.frame", "toplevel"]
 
 
