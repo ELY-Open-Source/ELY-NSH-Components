@@ -1,4 +1,4 @@
-//! 0658 PhotoReviewUpload: photos added to a review: dropped or browsed into a plate, each upload shown with its share sent, a failed one retried. (compose 0cc827e3)
+//! 0658 PhotoReviewUpload: photos added to a review: dropped or browsed into a plate, each upload shown with its share sent, a failed one retried. (compose bb0a739c)
 
 use ely_base::{DropzoneVariant, StackVariant, UploadProgressVariant, dropzone, stack, upload_progress};
 use nsh_core::prelude::*;

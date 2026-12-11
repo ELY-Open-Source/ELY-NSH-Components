@@ -1,4 +1,4 @@
-//! 0402 PnlCalendar: daily P&L on a month grid shaded by gain and loss, the month stepped with the arrows and its total on a readout. (compose a4d3ae6f)
+//! 0402 PnlCalendar: daily P&L on a month grid shaded by gain and loss, the month stepped with the arrows and its total on a readout. (compose e4d18ee3)
 
 use ely_base::{HeatmapVariant, IconButtonVariant, IconGlyph, PanelVariant, Size, StackVariant, heatmap, icon_button, mono_readout, panel, stack};
 use nsh_core::prelude::*;

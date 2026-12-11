@@ -1,4 +1,4 @@
-//! 0645 TaxDutyEstimate: what crossing a border adds: the destination picked, the duty, tax and fee on the goods worked out as rows, and the landed total. (compose 0cc827e3)
+//! 0645 TaxDutyEstimate: what crossing a border adds: the destination picked, the duty, tax and fee on the goods worked out as rows, and the landed total. (compose bb0a739c)
 
 use ely_base::{DescriptionListVariant, DropdownMenuVariant, PanelVariant, Size, TextVariant, description_list, dropdown_menu, number_display, panel, text};
 use nsh_core::prelude::*;

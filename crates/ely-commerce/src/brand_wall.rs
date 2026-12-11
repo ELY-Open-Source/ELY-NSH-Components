@@ -1,4 +1,4 @@
-//! 0616 BrandWall: the brands as a wall of stamped marks narrowed by a search; a brand's key opens its shop. (compose 0cc827e3)
+//! 0616 BrandWall: the brands as a wall of stamped marks narrowed by a search; a brand's key opens its shop. (compose bb0a739c)
 
 use ely_base::{ButtonVariant, EmptyStateVariant, LogoVariant, Size, StackVariant, button, empty_state, logo, search_field, stack};
 use nsh_core::prelude::*;

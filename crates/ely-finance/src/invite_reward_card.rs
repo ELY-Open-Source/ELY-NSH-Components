@@ -1,4 +1,4 @@
-//! 0470 InviteRewardCard: a referral: the invite code as a QR and a copy key, friends joined and rewards earned in a strip, sharing one press away. (compose a4d3ae6f)
+//! 0470 InviteRewardCard: a referral: the invite code as a QR and a copy key, friends joined and rewards earned in a strip, sharing one press away. (compose e4d18ee3)
 
 use ely_base::{ButtonVariant, CardVariant, QrCodeVariant, StackVariant, button, card, copy_button, kpi_strip, qr_code, stack};
 use nsh_core::prelude::*;

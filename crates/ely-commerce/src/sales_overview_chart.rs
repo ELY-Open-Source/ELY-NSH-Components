@@ -1,4 +1,4 @@
-//! 0685 SalesOverviewChart: sales against the period before as two traces over a range picked on a segment, each trace hidden or shown from the legend. (compose 0cc827e3)
+//! 0685 SalesOverviewChart: sales against the period before as two traces over a range picked on a segment, each trace hidden or shown from the legend. (compose bb0a739c)
 
 use ely_base::{ChartLegendEvent, ChartLegendVariant, LineChartVariant, PanelVariant, Size, chart_legend, line_chart, panel, segmented_control};
 use nsh_core::prelude::*;

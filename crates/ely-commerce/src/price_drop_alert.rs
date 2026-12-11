@@ -1,4 +1,4 @@
-//! 0674 PriceDropAlert: watching a price: its history as a trace, the price now, a target price typed in, and a switch to be told when it drops to it. (compose 0cc827e3)
+//! 0674 PriceDropAlert: watching a price: its history as a trace, the price now, a target price typed in, and a switch to be told when it drops to it. (compose bb0a739c)
 
 use ely_base::{NumberFieldVariant, NumberRange, PanelVariant, SparklineVariant, number_display, number_field, panel, sparkline, switch};
 use nsh_core::prelude::*;
@@ -44,8 +44,9 @@ pub enum PriceDropAlertEvent {
 #[component]
 pub fn PriceDropAlert(props: PriceDropAlertProps, cx: Scope<PriceDropAlertEvent>) -> impl IntoElement {
     let target = signal(0.0f64);
-    effect(move || target.set((props.price.get() * 0.9).floor()));
+    let seed = signal(0.0f64);
     let on = signal(false);
+    effect(move || { let next = (props.price.get() * 0.9).floor(); if !on.get_untracked() && target.get_untracked() == seed.get_untracked() { target.set(next) } seed.set(next); });
     panel().title(copy::PA_TITLE).variant(PanelVariant::Ruled)
         .child(
             sparkline().label(copy::PA_HISTORY).values(props.history).unit(props.currency)

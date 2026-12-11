@@ -1,4 +1,4 @@
-//! 0604 SimilarProducts: products like this one as a grid of cards with their prices, and a link to see the whole range. (compose 0cc827e3)
+//! 0604 SimilarProducts: products like this one as a grid of cards with their prices, and a link to see the whole range. (compose bb0a739c)
 
 use ely_base::{CardGridVariant, HeadingVariant, StackVariant, card_grid, heading, link, stack};
 use nsh_core::prelude::*;

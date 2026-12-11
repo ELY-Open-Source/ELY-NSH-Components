@@ -1,4 +1,4 @@
-//! 0465 TradingPermissionsCard: what the account may trade: each permission ticked with its status, new ones requested in one go. (compose a4d3ae6f)
+//! 0465 TradingPermissionsCard: what the account may trade: each permission ticked with its status, new ones requested in one go. (compose e4d18ee3)
 
 use ely_base::{ButtonVariant, CardVariant, CheckboxGroupVariant, button, card, checkbox_group};
 use nsh_core::prelude::*;

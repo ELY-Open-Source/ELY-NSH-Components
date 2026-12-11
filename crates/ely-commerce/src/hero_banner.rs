@@ -1,4 +1,4 @@
-//! 0617 HeroBanner: the home page's lead: a campaign photo across the width with its headline, a line and a key over it, the campaigns paged by dots. (compose 0cc827e3)
+//! 0617 HeroBanner: the home page's lead: a campaign photo across the width with its headline, a line and a key over it, the campaigns paged by dots. (compose bb0a739c)
 
 use ely_base::{ButtonVariant, HeadingVariant, ImageVariant, PageDotsVariant, Size, StackVariant, TextVariant, button, heading, image, page_dots, stack, text};
 use nsh_core::prelude::*;

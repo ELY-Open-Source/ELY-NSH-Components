@@ -1,4 +1,4 @@
-//! 0694 CustomerList: the shop's customers as a table narrowed by segment tabs, each with orders, spend and last order; a row opens the customer. (compose 0cc827e3)
+//! 0694 CustomerList: the shop's customers as a table narrowed by segment tabs, each with orders, spend and last order; a row opens the customer. (compose bb0a739c)
 
 use ely_base::{DataTableVariant, StackVariant, TabsVariant, data_table, stack, tabs};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0379 PreMarketPanel: extended-hours trading: the session picked on a switch, its price and change on a stat card and its volume beside. (compose a4d3ae6f)
+//! 0379 PreMarketPanel: extended-hours trading: the session picked on a switch, its price and change on a stat card and its volume beside. (compose e4d18ee3)
 
 use ely_base::{PanelVariant, Size, StackVariant, StatCardVariant, mono_readout, panel, segmented_control, stack, stat_card};
 use nsh_core::prelude::*;

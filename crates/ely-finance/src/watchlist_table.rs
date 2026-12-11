@@ -1,4 +1,4 @@
-//! 0362 WatchlistTable: watched instruments in a sortable table with a filter field; a press opens the instrument, the add key asks for another. (compose a4d3ae6f)
+//! 0362 WatchlistTable: watched instruments in a sortable table with a filter field; a press opens the instrument, the add key asks for another. (compose e4d18ee3)
 
 use ely_base::{DataTableVariant, IconGlyph, Size, StackVariant, data_table, icon_button, search_field, stack};
 use nsh_core::prelude::*;

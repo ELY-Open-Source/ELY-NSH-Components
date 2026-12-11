@@ -64,6 +64,7 @@ pub fn SplitButton(props: SplitButtonProps, cx: Scope<SplitButtonEvent>) -> impl
         SplitButtonVariant::Accent => ButtonVariant::Accent,
     };
     let inner = move || height(props.size.get()) - stroke::BORDER - stroke::BORDER;
+    let corner = radius::MICRO - stroke::BORDER;
     let main = face(
         nsh_base::button()
             .disabled(props.disabled)
@@ -77,19 +78,22 @@ pub fn SplitButton(props: SplitButtonProps, cx: Scope<SplitButtonEvent>) -> impl
         look,
     )
     .rounded(radius::NONE)
+    .rounded_l(corner)
     .border(space::S0)
     .child(text(props.label).number_of_lines(1));
     let chevron = face(
         nsh_base::button()
             .disabled(props.disabled)
             .accessibility_label(move || Some(props.more.get()))
-            .hit_slop(move || touch_slop(nsh_core::Size::new(inner(), inner())))
+            .hit_slop(move || touch_slop(nsh_core::Size::new(touch_min(), inner())))
             .items_center()
             .justify_center()
-            .size(inner),
+            .size(inner)
+            .min_w(touch_min),
         look,
     )
     .rounded(radius::NONE)
+    .rounded_r(corner)
     .border(space::S0)
     .border_l(stroke::HAIRLINE)
     .border_color(move || colors(look()).2)
@@ -129,7 +133,6 @@ pub fn SplitButton(props: SplitButtonProps, cx: Scope<SplitButtonEvent>) -> impl
         .rounded(radius::MICRO)
         .border(stroke::BORDER)
         .border_color(move || if props.disabled.get() { color::disabled() } else { colors(look()).1 })
-        .overflow_hidden()
         .child(main)
         .child(menu)
 }

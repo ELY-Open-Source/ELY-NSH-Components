@@ -1,4 +1,4 @@
-//! 0641 SaveForLaterList: products set aside from the cart, each with its price, a key to move it back into the cart and one to drop it. (compose 0cc827e3)
+//! 0641 SaveForLaterList: products set aside from the cart, each with its price, a key to move it back into the cart and one to drop it. (compose bb0a739c)
 
 use ely_base::{ButtonVariant, IconButtonVariant, IconGlyph, PanelVariant, Size, StackVariant, TextVariant, button, icon_button, panel, stack, text};
 use nsh_core::prelude::*;

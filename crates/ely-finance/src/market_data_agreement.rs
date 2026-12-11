@@ -1,4 +1,4 @@
-//! 0469 MarketDataAgreement: the exchange data agreement: professional status declared, the terms accepted with the required ones gating it. (compose a4d3ae6f)
+//! 0469 MarketDataAgreement: the exchange data agreement: professional status declared, the terms accepted with the required ones gating it. (compose e4d18ee3)
 
 use ely_base::{ConsentFormVariant, RadioGroupVariant, StackVariant, consent_form, radio_group, stack};
 use nsh_core::prelude::*;

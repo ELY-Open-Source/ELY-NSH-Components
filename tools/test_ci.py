@@ -87,10 +87,11 @@ class CiTest(unittest.TestCase):
         records = [{"number": "0001", "name": "Button", "aliasOf": None},
                    {"number": "0002", "name": "IconButton", "aliasOf": None},
                    {"number": "0003", "name": "Pill", "aliasOf": {"number": "0001"}}]
-        ok = {"name": "0001 Button press", "windows": 3, "exact": False, "p95": 1.0, "p99": 2.0, "dropped": 0.0}
-        slow = {"name": "0002 IconButton press", "windows": 3, "exact": False, "p95": 9.0, "p99": 2.0, "dropped": 0.0}
-        short = {"name": "0002 IconButton press", "windows": 0, "error": "none of its 5 lines covers only its own frames"}
-        stray = {"name": "0002 Button press", "windows": 3, "exact": False, "p95": 1.0, "p99": 2.0, "dropped": 0.0}
+        ok = {"name": "0001 Button press", "frames": 300, "windows": 4, "exact": False, "over_p95": 0, "over_p99": 0,
+              "dropped": 0.0, "max": 6.0}
+        slow = {**ok, "name": "0002 IconButton press", "over_p99": 6, "max": 20.0}
+        short = {"name": "0002 IconButton press", "exact": False, "error": "no frames in its 5 lines"}
+        stray = {**ok, "name": "0002 Button press"}
         results = source.ROOT / ".nsh" / "test-perf"
         results.mkdir(parents=True, exist_ok=True)
         try:
@@ -103,8 +104,9 @@ class CiTest(unittest.TestCase):
                 path.unlink()
             results.rmdir()
         self.assertEqual(failures, ["ios 0002 Button press: 编号与名称不对应主组件", "ios 缺 1 个组件的帧测，首个 0002 IconButton",
-                                    "android 无帧测报告", "macos 0002 IconButton press: none of its 5 lines covers only its own frames",
-                                    "windows 0002 IconButton press: 3 个只含本场景的 120 帧窗口（上界） p95 9.00ms p99 2.00ms 掉帧 0.00%",
+                                    "android 无帧测报告", "macos 0002 IconButton press: no frames in its 5 lines",
+                                    "windows 0002 IconButton press: 约 300 帧 4 个 120 帧窗口（上界） 超 8.33ms ≤0 帧（容许 15）"
+                                    " 超 11ms ≤6 帧（容许 3） 掉帧 ≤0.00% max 20.00ms",
                                     "omarchy 无帧测报告"])
 
     def test_similar_components_fail(self):

@@ -1,4 +1,4 @@
-//! 0389 TradeBlotter: the day's executions in a ledger with removable filters, the count, volume and notional totalled above. (compose a4d3ae6f)
+//! 0389 TradeBlotter: the day's executions in a ledger with removable filters, the count, volume and notional totalled above. (compose e4d18ee3)
 
 use ely_base::{DataTableVariant, Size, StackVariant, data_table, filter_bar, kpi_strip, stack};
 use nsh_core::prelude::*;

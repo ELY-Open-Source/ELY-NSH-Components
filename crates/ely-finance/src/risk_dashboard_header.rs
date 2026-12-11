@@ -1,4 +1,4 @@
-//! 0437 RiskDashboardHeader: the book's risk at a glance: VaR, gross, net, leverage and margin used in a strip, the level on a badge and the limits lamp. (compose a4d3ae6f)
+//! 0437 RiskDashboardHeader: the book's risk at a glance: VaR, gross, net, leverage and margin used in a strip, the level on a badge and the limits lamp. (compose e4d18ee3)
 
 use ely_base::{BadgeVariant, HeadingVariant, KpiStripVariant, LedIndicatorVariant, StackVariant, badge, heading, kpi_strip, led_indicator, stack};
 use nsh_core::prelude::*;

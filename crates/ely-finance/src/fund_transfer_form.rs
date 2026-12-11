@@ -1,4 +1,4 @@
-//! 0457 FundTransferForm: moving money in or out: direction, bank account and amount, when it lands and what it costs listed before it is sent. (compose a4d3ae6f)
+//! 0457 FundTransferForm: moving money in or out: direction, bank account and amount, when it lands and what it costs listed before it is sent. (compose e4d18ee3)
 
 use ely_base::{DescriptionListVariant, FormVariant, NumberFieldVariant, NumberRange, SegmentedControlVariant, SelectItem, Size, description_list, form, number_field, segmented_control, select};
 use nsh_core::prelude::*;

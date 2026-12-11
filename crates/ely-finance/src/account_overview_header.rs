@@ -1,4 +1,4 @@
-//! 0456 AccountOverviewHeader: the account holder with tier and account number, equity, cash, buying power and the day's P&L in a strip, settings one press away. (compose a4d3ae6f)
+//! 0456 AccountOverviewHeader: the account holder with tier and account number, equity, cash, buying power and the day's P&L in a strip, settings one press away. (compose e4d18ee3)
 
 use ely_base::{AvatarVariant, BadgeVariant, HeadingVariant, IconButtonVariant, IconGlyph, KpiStripVariant, StackVariant, avatar, badge, heading, icon_button, kpi_strip, stack};
 use nsh_core::prelude::*;

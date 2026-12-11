@@ -1,4 +1,4 @@
-//! 0418 CompanyProfileCard: a company at a glance: what it does, folded to three lines, its sector, size and headquarters listed and its site linked. (compose a4d3ae6f)
+//! 0418 CompanyProfileCard: a company at a glance: what it does, folded to three lines, its sector, size and headquarters listed and its site linked. (compose e4d18ee3)
 
 use ely_base::{CardVariant, DescriptionListVariant, LinkVariant, card, description_list, link, truncate};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0667 CouponCenter: every coupon on offer, filtered by kind on a strip, as cards that fold to the width; a card's key claims it and turns to claimed. (compose 0cc827e3)
+//! 0667 CouponCenter: every coupon on offer, filtered by kind on a strip, as cards that fold to the width; a card's key claims it and turns to claimed. (compose bb0a739c)
 
 use ely_base::{CardVariant, HeadingVariant, StackVariant, card, heading, segmented_nav, stack};
 use nsh_core::prelude::*;

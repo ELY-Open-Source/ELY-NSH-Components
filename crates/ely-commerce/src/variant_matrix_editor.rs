@@ -1,4 +1,4 @@
-//! 0688 VariantMatrixEditor: every colour and size pair of a product as rows of an editable sheet, its SKU, price and stock typed in place. (compose 0cc827e3)
+//! 0688 VariantMatrixEditor: every colour and size pair of a product as rows of an editable sheet, its SKU, price and stock typed in place. (compose bb0a739c)
 
 use ely_base::{EditableTableEvent, EditableTableVariant, editable_table};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0377 CryptoTicker: a coin's price with its 24-hour change and sparkline on a stat card, the trading pair on a badge and the feed lamp. (compose a4d3ae6f)
+//! 0377 CryptoTicker: a coin's price with its 24-hour change and sparkline on a stat card, the trading pair on a badge and the feed lamp. (compose e4d18ee3)
 
 use ely_base::{BadgeVariant, LedIndicatorVariant, Size, StackVariant, StatCardVariant, badge, led_indicator, stack, stat_card};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0385 OrderConfirmSheet: the order's terms on a bottom sheet for a last look; holding the send key sends it, cancel or a swipe down drops it. (compose a4d3ae6f)
+//! 0385 OrderConfirmSheet: the order's terms on a bottom sheet for a last look; holding the send key sends it, cancel or a swipe down drops it. (compose e4d18ee3)
 
 use ely_base::{ButtonVariant, CalloutVariant, DescriptionListVariant, DrawerVariant, HoldButtonVariant, StackVariant, button, callout, description_list, drawer, hold_button, stack};
 use nsh_core::prelude::*;

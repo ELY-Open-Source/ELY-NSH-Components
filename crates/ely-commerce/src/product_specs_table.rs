@@ -1,4 +1,4 @@
-//! 0597 ProductSpecsTable: a product's specifications in groups chosen on a strip, each group's specs as term and value pairs. (compose 0cc827e3)
+//! 0597 ProductSpecsTable: a product's specifications in groups chosen on a strip, each group's specs as term and value pairs. (compose bb0a739c)
 
 use ely_base::{DescriptionListVariant, StackVariant, description_list, segmented_nav, stack};
 use nsh_core::prelude::*;

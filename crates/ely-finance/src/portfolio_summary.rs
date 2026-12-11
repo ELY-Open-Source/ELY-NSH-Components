@@ -1,4 +1,4 @@
-//! 0399 PortfolioSummary: the portfolio's value with its day change and trend on a stat card, cash, invested and P&L in a strip beside. (compose a4d3ae6f)
+//! 0399 PortfolioSummary: the portfolio's value with its day change and trend on a stat card, cash, invested and P&L in a strip beside. (compose e4d18ee3)
 
 use ely_base::{StackVariant, StatCardVariant, kpi_strip, stack, stat_card};
 use nsh_core::prelude::*;

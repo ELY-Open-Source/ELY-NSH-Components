@@ -1,4 +1,4 @@
-//! 0374 FuturesCurve: settlement prices across contract months as a term structure, contango or backwardation named on a badge. (compose a4d3ae6f)
+//! 0374 FuturesCurve: settlement prices across contract months as a term structure, contango or backwardation named on a badge. (compose e4d18ee3)
 
 use ely_base::{BadgeVariant, LineChartVariant, PanelVariant, Size, badge, line_chart, panel};
 use nsh_core::prelude::*;

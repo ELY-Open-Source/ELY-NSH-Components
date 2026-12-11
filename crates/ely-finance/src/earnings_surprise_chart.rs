@@ -1,4 +1,4 @@
-//! 0421 EarningsSurpriseChart: reported against expected EPS per quarter as paired dots, beats and misses counted on a strip. (compose a4d3ae6f)
+//! 0421 EarningsSurpriseChart: reported against expected EPS per quarter as paired dots, beats and misses counted on a strip. (compose e4d18ee3)
 
 use ely_base::{PanelVariant, ScatterChartVariant, kpi_strip, panel, scatter_chart};
 use nsh_core::prelude::*;

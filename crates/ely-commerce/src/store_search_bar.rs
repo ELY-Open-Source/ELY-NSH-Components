@@ -1,4 +1,4 @@
-//! 0608 StoreSearchBar: the store's search across departments: scope tabs, the recent searches under the field, and a camera key that searches by a photo. (compose 0cc827e3)
+//! 0608 StoreSearchBar: the store's search across departments: scope tabs, the recent searches under the field, and a camera key that searches by a photo. (compose bb0a739c)
 
 use ely_base::{IconButtonVariant, IconGlyph, SearchBarEvent, SearchBarVariant, StackVariant, icon_button, search_bar, stack};
 use nsh_core::prelude::*;

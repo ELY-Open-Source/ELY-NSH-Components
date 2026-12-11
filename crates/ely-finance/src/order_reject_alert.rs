@@ -1,4 +1,4 @@
-//! 0397 OrderRejectAlert: a rejected order as a danger alert with the broker's reason and code, editing the order one press away. (compose a4d3ae6f)
+//! 0397 OrderRejectAlert: a rejected order as a danger alert with the broker's reason and code, editing the order one press away. (compose e4d18ee3)
 
 use ely_base::{AlertVariant, StackVariant, TextVariant, alert, code, stack, text};
 use nsh_core::prelude::*;

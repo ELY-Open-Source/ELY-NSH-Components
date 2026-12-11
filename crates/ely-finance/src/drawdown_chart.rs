@@ -1,4 +1,4 @@
-//! 0416 DrawdownChart: how far below its peak the account has been, as an area under zero, the worst drawdown and recovery time read out. (compose a4d3ae6f)
+//! 0416 DrawdownChart: how far below its peak the account has been, as an area under zero, the worst drawdown and recovery time read out. (compose e4d18ee3)
 
 use ely_base::{LineChartVariant, NumberDisplayVariant, PanelVariant, Size, StackVariant, line_chart, mono_readout, number_display, panel, stack};
 use nsh_core::prelude::*;

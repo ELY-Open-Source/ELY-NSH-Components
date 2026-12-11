@@ -1,4 +1,4 @@
-//! 0390 AlgoOrderPanel: a working algorithm: strategy, participation and window set, its fill progress scanning across and start or pause on one key. (compose a4d3ae6f)
+//! 0390 AlgoOrderPanel: a working algorithm: strategy, participation and window set, its fill progress scanning across and start or pause on one key. (compose e4d18ee3)
 
 use ely_base::{NumberRange, PanelVariant, ProgressBarVariant, SegmentedControlVariant, Size, StackVariant, ToggleButtonVariant, panel, progress_bar, segmented_control, slider, stack, time_picker, toggle_button};
 use nsh_core::prelude::*;

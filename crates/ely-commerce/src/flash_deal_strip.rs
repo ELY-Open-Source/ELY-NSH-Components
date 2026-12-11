@@ -1,4 +1,4 @@
-//! 0682 FlashDealStrip: today's deals run along a dot-matrix strip one after another, the time left beside it, a key opening the deal on show. (compose 0cc827e3)
+//! 0682 FlashDealStrip: today's deals run along a dot-matrix strip one after another, the time left beside it, a key opening the deal on show. (compose bb0a739c)
 
 use ely_base::{ButtonVariant, CountdownVariant, DotMatrixDisplayVariant, Size, StackVariant, button, countdown, dot_matrix_display, stack};
 use nsh_core::prelude::*;

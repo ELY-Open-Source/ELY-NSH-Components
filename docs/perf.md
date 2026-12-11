@@ -30,9 +30,14 @@ python tools/perf.py --target windows|macos|linux|ios|android|web [--device D] [
 | android | `dumpsys gfxinfo <包名> framestats`，每秒轮询，按 `IntendedVsync` 去重 | UI 线程（`HandleInputStart → SyncQueued`）加渲染线程（`SyncStart → SwapBuffers`），减去等待缓冲（`DequeueBufferDuration`） | 逐帧 |
 | web | CDP `Tracing`，连接 `nsh test` 启动的浏览器 | 页面主线程 `AnimationFrame` 区间内任务时长之和 | 逐帧 |
 
-- 上界：NSH 0.4.0 至 0.9.0 的 `--fps` 只给每秒一行的 mean/p50/p95/max，统计窗口为最近 120 帧，无逐帧数据、无帧数、无 p99；行首的 fps 是最近一秒的估计值，不是帧数。
-- 只含本场景的窗口：行间隔不少于 1 s，开始标记后第 k 行（从 0 计）至少晚标记 k 秒；fps > 0 时窗口最新一帧在该行前 1 s 内；窗口跨度为 gap 均值乘（帧数 − 1），不超过 gap 均值 × 119。`perf.py` 只取 k ≥ 1 + gap 均值 × 119 的行，这些行的窗口不含标记前的帧。
-- 取这些行：p95 的最大值作 p95，max 的最大值作 p99，over 的最大值作掉帧率，三者都不低于真实值；结果记窗口数 `windows`。没有这样的行即为错误。
+- 上界：NSH 0.4.0 至 0.9.0 的 `--fps` 只给每秒一行的 mean/p50/p95/max 和 over%，统计窗口为最近 120 帧，无逐帧数据、无帧数、无 p99。
+- 窗口只收改变了画面的帧（NSH `PerfMonitor::vsync`），没有重置；静止的帧不推动窗口。行由各平台 `fps.rs` 每秒写一行，fps 是 NSH 对最近一秒帧数的估计。
+- 取行：开始标记后各行，到结束标记后第一行。从最后一行往前，每次选仍被已选窗口覆盖的最早一行；相邻两行之间的帧数按后一行的 fps 估计。选中的窗口覆盖场景的每一帧。某行 fps 不少于 120 时窗口装不下这一秒，记为错误。
+- 计数上界：每个选中窗口中超过限值的帧数，max 不超过限值为 0，p95 不超过限值为至多 6，否则为 120；掉帧数为 (over + 0.5)% × 120 向下取整。各窗口相加，标记前的帧也算在本场景上，方向偏严。
+- 场景帧数取第一行之后各行 fps 之和。判定：超 8.33ms 的帧数不超过帧数 − ⌈0.95 × 帧数⌉，超 11ms 的帧数不超过帧数 − ⌈0.99 × 帧数⌉，掉帧数 / 帧数 < 1%。所有窗口 max 不超过 8.33ms 时直接通过。
+- 偏严的代价：单个慢帧在 p95 内也按 6 帧计；300 帧的场景容许 3 帧超 11ms，一个超 11ms 的慢帧即可判为不通过。报告写明上界与容许值。
+- 前提：行间隔约 1 s。行迟到超过 1 s、且这段时间的帧数超过窗口余量时，有帧不在任何窗口内；该前提记在 TASKS.md A79。
+- `nsh test` 非零退出而没有失败的测试时，最后测完的场景也记为错误（进程可能在它收尾时崩溃）；`perf.py` 以非零码退出。
 - `nsh test` 结束时没有结果的场景（测试失败、文件加载失败、进程异常退出）记为错误，不保留旧结果。
 - android 刷新周期取 `FrameDeadline − IntendedVsync`。framestats 表头中 `FrameInterval` 与 `FrameStartTime` 的顺序与数据不符，不使用这两列。场景结束时仍未完成的帧报错。
 - web 刷新周期取相邻 `AnimationFrame` 起点间隔的中位数。

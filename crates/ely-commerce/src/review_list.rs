@@ -1,4 +1,4 @@
-//! 0600 ReviewList: reviews as cards, each with its author, date, text and stars on a lamp bar, sorted newest, highest or lowest on a strip, more loaded at the foot. (compose 0cc827e3)
+//! 0600 ReviewList: reviews as cards, each with its author, date, text and stars on a lamp bar, sorted newest, highest or lowest on a strip, more loaded at the foot. (compose bb0a739c)
 
 use ely_base::{ButtonVariant, CardVariant, Size, StackVariant, button, card, led_bar, segmented_control, stack};
 use nsh_core::prelude::*;

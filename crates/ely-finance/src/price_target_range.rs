@@ -1,4 +1,4 @@
-//! 0423 PriceTargetRange: the analysts' low, mean and high targets on one rail with today's price riding it, the implied upside on a readout. (compose a4d3ae6f)
+//! 0423 PriceTargetRange: the analysts' low, mean and high targets on one rail with today's price riding it, the implied upside on a readout. (compose e4d18ee3)
 
 use ely_base::{NumberDisplayVariant, NumberRange, Size, SliderVariant, StackVariant, number_display, slider, stack};
 use nsh_core::prelude::*;

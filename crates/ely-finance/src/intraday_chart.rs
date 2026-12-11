@@ -1,4 +1,4 @@
-//! 0368 IntradayChart: the day's price against its VWAP, the last price on a readout and the range picked on a segmented switch. (compose a4d3ae6f)
+//! 0368 IntradayChart: the day's price against its VWAP, the last price on a readout and the range picked on a segmented switch. (compose e4d18ee3)
 
 use ely_base::{LineChartVariant, PanelVariant, Size, StackVariant, line_chart, number_display, panel, segmented_control, stack};
 use nsh_core::prelude::*;

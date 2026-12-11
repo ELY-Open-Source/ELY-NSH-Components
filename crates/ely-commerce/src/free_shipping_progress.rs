@@ -1,4 +1,4 @@
-//! 0631 FreeShippingProgress: how far the cart is from free shipping as a filling bar, with what is left to add, turning to an unlocked note once it is there. (compose 0cc827e3)
+//! 0631 FreeShippingProgress: how far the cart is from free shipping as a filling bar, with what is left to add, turning to an unlocked note once it is there. (compose bb0a739c)
 
 use ely_base::{LedIndicatorVariant, ProgressBarVariant, Size, StackVariant, TextVariant, led_indicator, progress_bar, stack, text};
 use nsh_core::prelude::*;

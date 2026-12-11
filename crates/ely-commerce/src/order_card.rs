@@ -1,4 +1,4 @@
-//! 0647 OrderCard: one order as a card: number, date and total, its products as a row of thumbnails, the status on a badge and a split key for track, return or buy again. (compose 0cc827e3)
+//! 0647 OrderCard: one order as a card: number, date and total, its products as a row of thumbnails, the status on a badge and a split key for track, return or buy again. (compose bb0a739c)
 
 use ely_base::{BadgeVariant, CardVariant, Size, SplitButtonVariant, StackVariant, badge, card, split_button, stack, thumbnail};
 use nsh_core::prelude::*;

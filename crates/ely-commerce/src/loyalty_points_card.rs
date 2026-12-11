@@ -1,4 +1,4 @@
-//! 0669 LoyaltyPointsCard: the points balance as a reading with its recent trace, a bar to the next reward and a key to redeem once there. (compose 0cc827e3)
+//! 0669 LoyaltyPointsCard: the points balance as a reading with its recent trace, a bar to the next reward and a key to redeem once there. (compose bb0a739c)
 
 use ely_base::{ButtonVariant, StackVariant, StatCardVariant, TextVariant, button, progress_bar, stack, stat_card, text};
 use nsh_core::prelude::*;

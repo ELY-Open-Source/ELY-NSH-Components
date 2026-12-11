@@ -1,4 +1,4 @@
-//! 0643 CrossSellRow: products often bought with what is in the cart, each a small thumbnail with its price and a plus key, a count of how many were added. (compose 0cc827e3)
+//! 0643 CrossSellRow: products often bought with what is in the cart, each a small thumbnail with its price and a plus key, a count of how many were added. (compose bb0a739c)
 
 use ely_base::{HeadingVariant, IconButtonVariant, IconGlyph, Size, StackVariant, TextVariant, ThumbnailVariant, heading, icon_button, stack, text, thumbnail};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0462 StatementDownloadList: monthly statements for the month picked, each a file to open or download. (compose a4d3ae6f)
+//! 0462 StatementDownloadList: monthly statements for the month picked, each a file to open or download. (compose e4d18ee3)
 
 use ely_base::{FileListVariant, MonthPickerVariant, StackVariant, file_list, month_picker, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0425 PeerComparisonTable: a company beside its peers metric by metric, the subject column marked; a press focuses another peer. (compose a4d3ae6f)
+//! 0425 PeerComparisonTable: a company beside its peers metric by metric, the subject column marked; a press focuses another peer. (compose e4d18ee3)
 
 use ely_base::{ComparisonVariant, comparison};
 use nsh_core::prelude::*;

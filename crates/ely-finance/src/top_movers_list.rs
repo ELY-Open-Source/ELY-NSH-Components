@@ -1,4 +1,4 @@
-//! 0372 TopMoversList: the day's gainers, losers or most active as a ranked list, the board picked on a segmented switch. (compose a4d3ae6f)
+//! 0372 TopMoversList: the day's gainers, losers or most active as a ranked list, the board picked on a segmented switch. (compose e4d18ee3)
 
 use ely_base::{ListVariant, Size, StackVariant, list, segmented_control, stack};
 use nsh_core::prelude::*;

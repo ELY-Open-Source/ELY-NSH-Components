@@ -1,4 +1,4 @@
-//! 0642 OutOfStockNotice: a product that has run out: a warning, an email box to be told when it is back, a thanks once asked, and a link to similar products. (compose 0cc827e3)
+//! 0642 OutOfStockNotice: a product that has run out: a warning, an email box to be told when it is back, a thanks once asked, and a link to similar products. (compose bb0a739c)
 
 use ely_base::{AlertVariant, ButtonVariant, StackVariant, TextFieldVariant, alert, button, stack, text_field};
 use nsh_core::prelude::*;

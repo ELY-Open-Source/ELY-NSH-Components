@@ -1,4 +1,4 @@
-//! 0464 BeneficiaryForm: a beneficiary: name, relationship, birth date and share of the account, the share checked against what is left. (compose a4d3ae6f)
+//! 0464 BeneficiaryForm: a beneficiary: name, relationship, birth date and share of the account, the share checked against what is left. (compose e4d18ee3)
 
 use ely_base::{FormVariant, NumberFieldVariant, NumberRange, SelectItem, Size, date_picker, form, number_field, select, text_field};
 use nsh_core::prelude::*;

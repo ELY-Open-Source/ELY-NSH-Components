@@ -35,22 +35,40 @@ class PerfTest(unittest.TestCase):
         self.assertEqual(perf.nearest(values, 0.99), 99)
         self.assertEqual(perf.nearest([3.0], 0.99), 3.0)
 
-    def test_only_lines_whose_window_lies_after_the_start_mark_bound_it(self):
-        def line(fps, p95, max, over, gap="16.67"):
-            return LINE.format(fps=fps, p95=p95, max=max, over=over, gap=gap)
+    def test_every_frame_over_a_limit_counts_against_the_scenario(self):
+        def line(p95, max, over=0, fps=60):
+            return LINE.format(fps=fps, p95=p95, max=max, over=over, gap="16.67")
 
-        result, = seconds(line(60, "9.00", "30.00", 50), line(60, "7.00", "12.00", 4), line(60, "8.00", "12.00", 4),
-                          line(60, "1.20", "2.00", 0), line(30, "1.30", "2.10", 0, gap="40.00"),
-                          line(60, "2.40", "3.50", 1), line(0, "2.50", "3.60", 0))
-        self.assertEqual((result["windows"], result["p95"], result["p99"], result["dropped"]), (2, 2.4, 3.5, 0.01))
-        self.assertFalse(result["exact"])
+        slow_start = seconds(line("1.00", "20.00"), line("1.00", "20.00"), line("1.00", "1.00"), line("1.00", "1.00"),
+                             line("1.00", "1.00"), line("1.00", "1.00"))[0]
+        self.assertEqual((slow_start["frames"], slow_start["windows"], slow_start["over_p99"]), (300, 4, 12))
+        self.assertFalse(slow_start["exact"])
+        self.assertFalse(perf.passes(slow_start))
+        steady = seconds(*[line("1.20", "6.00")] * 6)[0]
+        self.assertEqual((steady["over_p95"], steady["over_p99"], steady["dropped"]), (0, 0, 0.0))
+        self.assertTrue(perf.passes(steady))
+        busy = seconds(*[line("9.00", "9.50")] * 6)[0]
+        self.assertEqual((busy["over_p95"], busy["over_p99"]), (480, 0))
+        self.assertFalse(perf.passes(busy))
+        late = seconds(*[line("1.00", "2.00", over=1)] * 6)[0]
+        self.assertEqual(late["dropped"], round(4 / 300, 4))
+        self.assertFalse(perf.passes(late))
+
+    def test_chosen_windows_cover_every_frame(self):
+        result = seconds(*[LINE.format(fps=fps, p95="1.00", max="2.00", over=0, gap="16.67")
+                           for fps in (60, 60, 60, 60, 60, 60)])[0]
+        self.assertEqual(result["windows"], 4)
+        sparse = seconds(*[LINE.format(fps=20, p95="1.00", max="2.00", over=0, gap="50.00")] * 7)[0]
+        self.assertEqual((sparse["frames"], sparse["windows"]), (120, 2))
+
+    def test_a_second_of_more_frames_than_the_window_holds_is_an_error(self):
+        result = seconds(*[LINE.format(fps=120, p95="1.00", max="2.00", over=0, gap="8.33")] * 3)[0]
+        self.assertIn("120 frames in a second", result["error"])
         self.assertFalse(perf.passes(result))
 
-    def test_a_scenario_without_a_window_of_its_own_frames_is_an_error(self):
-        result, = seconds(*[LINE.format(fps=60, p95="1.00", max="2.00", over=0, gap="50.00")] * 5)
-        self.assertEqual(result["windows"], 0)
-        self.assertIn("none of its 5 lines covers only its own frames", result["error"])
-        self.assertFalse(perf.passes(result))
+    def test_a_scenario_without_frames_is_an_error(self):
+        result = seconds(*[LINE.format(fps=0, p95="1.00", max="2.00", over=0, gap="16.67")] * 3)[0]
+        self.assertIn("no frames", result["error"])
 
     def test_framestats_keep_normal_frames(self):
         text = "\n".join(["---PROFILEDATA---", HEADER, row(1, 1000 * MS, 30, 9), row(0, 2000 * MS, 1, 3),
@@ -126,6 +144,18 @@ class PerfTest(unittest.TestCase):
         self.assertEqual([(r["name"], "error" in r) for r in results], [("0001 Button mount and theme", False),
                          ("0002 Toggle mount and theme", True), ("0003 Icon mount and theme", True)])
         self.assertEqual(results[1]["error"], "no result: nsh test exited with 1")
+
+    def test_a_scenario_measured_before_nsh_test_fails_without_a_failed_test_is_an_error(self):
+        on = LINE.format(fps=60, p95="1.00", max="2.00", over=0, gap="16.67")
+        lines = [" info js @@perf 0001 Button mount and theme\n"] + [on] * 4 + [" info js @@perf -\n", on]
+        results = self.run_measure(lines, 101, ["0001 Button mount and theme"])
+        self.assertEqual([(r["name"], "error" in r) for r in results], [("0001 Button mount and theme", False),
+                                                                          ("0001 Button mount and theme", True)])
+        self.assertFalse(perf.passes(results[-1]))
+
+    def test_a_failing_run_without_scenarios_is_an_error(self):
+        results = self.run_measure(["boom\n"], 1, [])
+        self.assertEqual([("error" in r) for r in results], [True])
 
     def test_scenario_names_come_from_the_test_files(self):
         names = perf.scenarios("perf/button.test.ts")

@@ -1,4 +1,4 @@
-//! 0443 ConcentrationWarning: a concentration breach: the warning banner, the heaviest positions as tiles and the cap against the largest weight. (compose a4d3ae6f)
+//! 0443 ConcentrationWarning: a concentration breach: the warning banner, the heaviest positions as tiles and the cap against the largest weight. (compose e4d18ee3)
 
 use ely_base::{BannerVariant, StackVariant, TreemapVariant, banner, stack, treemap};
 use nsh_core::prelude::*;

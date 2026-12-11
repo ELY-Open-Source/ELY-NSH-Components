@@ -1,4 +1,4 @@
-//! 0646 OrderList: past orders as a table narrowed by status tabs, each row its number, date, total and status; a row opens the order. (compose 0cc827e3)
+//! 0646 OrderList: past orders as a table narrowed by status tabs, each row its number, date, total and status; a row opens the order. (compose bb0a739c)
 
 use ely_base::{DataTableVariant, StackVariant, data_table, segmented_nav, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0672 SpinWheel: a prize wheel drawn as slices of the prizes, spun with a key while spins remain, the prize it lands on shown after. (compose 0cc827e3)
+//! 0672 SpinWheel: a prize wheel drawn as slices of the prizes, spun with a key while spins remain, the prize it lands on shown after. (compose bb0a739c)
 
 use ely_base::{ButtonVariant, CalloutVariant, PieChartVariant, Size, StackVariant, TextVariant, button, callout, pie_chart, stack, text};
 use nsh_core::prelude::*;

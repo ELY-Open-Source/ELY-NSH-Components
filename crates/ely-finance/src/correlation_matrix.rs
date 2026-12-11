@@ -1,4 +1,4 @@
-//! 0432 CorrelationMatrix: pairwise correlations as a shaded matrix with its scale; a press on a cell names the pair. (compose a4d3ae6f)
+//! 0432 CorrelationMatrix: pairwise correlations as a shaded matrix with its scale; a press on a cell names the pair. (compose e4d18ee3)
 
 use ely_base::{HeatmapVariant, PanelVariant, heatmap, panel};
 use nsh_core::prelude::*;

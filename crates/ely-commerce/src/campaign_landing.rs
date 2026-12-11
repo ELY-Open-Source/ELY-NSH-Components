@@ -1,4 +1,4 @@
-//! 0678 CampaignLanding: the top of a campaign page: a bled photo, the campaign's headline and line, the time left, its offers as a strip of readings and the key to shop it. (compose 0cc827e3)
+//! 0678 CampaignLanding: the top of a campaign page: a bled photo, the campaign's headline and line, the time left, its offers as a strip of readings and the key to shop it. (compose bb0a739c)
 
 use ely_base::{ButtonVariant, CountdownVariant, HeadingVariant, ImageVariant, KpiStripVariant, Size, StackVariant, TextVariant, button, countdown, heading, image, kpi_strip, stack, text};
 use nsh_core::prelude::*;

@@ -279,19 +279,71 @@ fn frame(seen: &Seen, id: NodeId) -> Bounds<Points> {
 
 /// The hit slop the platforms last got for the pressable view showing `label`.
 fn slop(app: &Headless, seen: &Seen, label: &str) -> EdgeInsets {
-    let id = app.screen().press_target(label).unwrap().unwrap();
-    seen.lock().unwrap().iter().rev().find_map(|item| match item {
+    slop_of(&seen.lock().unwrap(), app.screen().press_target(label).unwrap().unwrap())
+}
+
+/// What a touch on the pressable view showing `label` reaches: [`reach`].
+fn touch_target(app: &Headless, seen: &Seen, label: &str) -> Size<Points> {
+    reach(&seen.lock().unwrap(), app.screen().press_target(label).unwrap().unwrap())
+}
+
+/// The area a touch reaches view `id` in: its frame grown by its hit slop, cut to what each ancestor looks into (its
+/// bounds and the area its descendants cover, `MountItem::Overflow`; a clipping one covers none). Scroll views and
+/// the root cut what is off screen, not the target: they are passed.
+fn reach(items: &[MountItem], id: NodeId) -> Size<Points> {
+    let parent = |id: NodeId| items.iter().rev().find_map(|item| match item {
+        MountItem::Insert { parent, child, .. } if *child == id => Some(*parent),
+        _ => None,
+    });
+    let frame_of = |id: NodeId| items.iter().rev().find_map(|item| match item {
+        MountItem::Frame { id: of, frame } if *of == id => Some(*frame),
+        _ => None,
+    });
+    let origin = |mut id: NodeId| {
+        let mut at = Point::new(px(0.0), px(0.0));
+        while let Some(frame) = frame_of(id) {
+            at = at + frame.origin;
+            match parent(id) {
+                Some(up) => id = up,
+                None => break,
+            }
+        }
+        at
+    };
+    let frame = frame_of(id).unwrap();
+    let slop = slop_of(items, id);
+    let at = origin(id);
+    let (mut left, mut top) = (at.x - slop.left, at.y - slop.top);
+    let (mut right, mut bottom) = (at.x + frame.size.width + slop.right, at.y + frame.size.height + slop.bottom);
+    let mut up = parent(id);
+    let scrolls = |id: NodeId| items.iter().any(|item| matches!(item, MountItem::ScrollConfig { id: of, .. } if *of == id));
+    while let Some(view) = up {
+        up = parent(view);
+        if up.is_none() || scrolls(view) {
+            continue;
+        }
+        let Some(bounds) = frame_of(view) else { break };
+        let area = items.iter().rev().find_map(|item| match item {
+            MountItem::Overflow { id: of, extent } if *of == view => Some(*extent),
+            _ => None,
+        }).flatten().unwrap_or(Bounds::new(Point::new(px(0.0), px(0.0)), bounds.size));
+        let o = origin(view);
+        left = left.max(o.x + area.origin.x);
+        top = top.max(o.y + area.origin.y);
+        right = right.min(o.x + area.origin.x + area.size.width);
+        bottom = bottom.min(o.y + area.origin.y + area.size.height);
+    }
+    Size::new((right - left).max(px(0.0)), (bottom - top).max(px(0.0)))
+}
+
+/// The hit slop the platforms last got for view `id`.
+fn slop_of(items: &[MountItem], id: NodeId) -> EdgeInsets {
+    items.iter().rev().find_map(|item| match item {
         MountItem::ViewProps { id: of, props } if *of == id => Some(props.hit_slop),
         _ => None,
     }).unwrap_or_default()
 }
 
-/// What a touch on the pressable view showing `label` lands on: its frame grown by its hit slop.
-fn touch_target(app: &Headless, seen: &Seen, label: &str) -> Size<Points> {
-    let size = frame(seen, app.screen().press_target(label).unwrap().unwrap()).size;
-    let slop = slop(app, seen, label);
-    Size::new(size.width + slop.left + slop.right, size.height + slop.top + slop.bottom)
-}
 mod rich_text_editor;
 mod markdown_editor;
 mod code_editor;

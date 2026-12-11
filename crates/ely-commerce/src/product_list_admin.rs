@@ -1,4 +1,4 @@
-//! 0686 ProductListAdmin: the catalogue for the shop: a toolbar to add or export, a search over names, and the products as a table of name, price, stock and status that opens a row. (compose 0cc827e3)
+//! 0686 ProductListAdmin: the catalogue for the shop: a toolbar to add or export, a search over names, and the products as a table of name, price, stock and status that opens a row. (compose bb0a739c)
 
 use ely_base::{DataTableVariant, IconGlyph, Size, StackVariant, data_table, search_field, stack, toolbar};
 use nsh_core::prelude::*;

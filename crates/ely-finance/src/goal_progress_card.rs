@@ -1,4 +1,4 @@
-//! 0417 GoalProgressCard: a savings goal: saved against target on a ring, the date it is on track for and the monthly amount that would close the gap. (compose a4d3ae6f)
+//! 0417 GoalProgressCard: a savings goal: saved against target on a ring, the date it is on track for and the monthly amount that would close the gap. (compose e4d18ee3)
 
 use ely_base::{ButtonVariant, CardVariant, DescriptionListVariant, ProgressRingVariant, StackVariant, button, card, description_list, progress_ring, stack};
 use nsh_core::prelude::*;

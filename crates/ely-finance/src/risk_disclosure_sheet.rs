@@ -1,4 +1,4 @@
-//! 0450 RiskDisclosureSheet: a risk disclosure read to the end in a scroll area, its sections headed; acknowledging unlocks only once the box is ticked. (compose a4d3ae6f)
+//! 0450 RiskDisclosureSheet: a risk disclosure read to the end in a scroll area, its sections headed; acknowledging unlocks only once the box is ticked. (compose e4d18ee3)
 
 use ely_base::{ButtonVariant, HeadingVariant, PanelVariant, ScrollAreaVariant, Size, StackVariant, TextVariant, button, checkbox, heading, panel, scroll_area, stack, text};
 use nsh_core::prelude::*;

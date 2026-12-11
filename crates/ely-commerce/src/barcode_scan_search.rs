@@ -1,4 +1,4 @@
-//! 0625 BarcodeScanSearch: find a product by its barcode: scanned with the camera or typed, the code drawn back as bars, then searched. (compose 0cc827e3)
+//! 0625 BarcodeScanSearch: find a product by its barcode: scanned with the camera or typed, the code drawn back as bars, then searched. (compose bb0a739c)
 
 use ely_base::{BarcodeVariant, ButtonVariant, CameraCaptureVariant, StackVariant, TextVariant, barcode, button, camera_capture, stack, text, text_field};
 use nsh_core::prelude::*;

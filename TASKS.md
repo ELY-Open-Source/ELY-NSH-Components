@@ -83,6 +83,7 @@
 - A76 T62：政务/城市 2413–2526 全部由 `compose/gov/*.toml` 生成（ely-gov crate），分 services、city、emergency、traffic、police、community 六个文件。STATE_FLAGS 增加 called、contrast、speech、still。CallTaking 事件参数 `type` 改名 `kind`（Rust 关键字）；SharedString 无 Ord，DispatchQueue 排序与 PublicCameraRequest 时段比较走 `as_str()`；单事件组件的监听收事件参数本身（ServiceSearch `on_open(&u32)`）。checks：大写渲染的文字用 `/^…$/i` 或 `@^KEY`，混合大小写的 writer 文案（占位、状态、提示）用 `@KEY`；同名多处用 `>> nth=0`；KpiTicker 点阵读 label「标题: 当前行」。TransitFleet 列表放进 Card（Outline），PopulationHeatmap 改为 Panel（Inset）且图在前，消除与 PpaContracts、ReservoirMap、SourcePanel 的相似对。
 - A77 T64 帧测：`nsh test` 0.9 只收一个路径，`tools/perf.py` 逐个文件跑，不给文件时跑整个 `perf/`。真机窗口只显示列表前几十项，场景按不到后面的组件；场景改为 `open` 时以 storage `page` 打开本组件页，画廊恢复页面后把列表滚到该项。画廊组件列表原为 2640 个按钮的非虚拟化 Scroll，切主题时全部重排，Windows 上 TwoStepVerify p95 15.1 ms、DataTable p99 12.5 ms；改为虚拟化 `List`（窄屏横向，高 32 pt）后同场景 p95 1.37 ms、p99 5.54 ms。`measure` 循环执行步骤至少 5 s，保证起始秒之后有完整 120 帧窗口。
 - A78 T64 reviewer 第 1 轮：`--fps` 行首 fps 是一秒的估计值，不是帧数，累加不能证明窗口只含场景帧。改为时间界：开始标记后第 k 行晚于标记 k 秒，窗口跨度不超过 gap 均值 × 119，最新帧在行前 1 s 内；只取 k ≥ 1 + gap 均值 × 119 的行，结果记窗口数。`nsh test` 结束时无结果的场景记错误，旧结果按此口径作废，`perf/results` 清空重测。组合组件由 props 初值建的本地状态（206 处）加 effect 跟随 props；SplitButton 主按钮、ButtonGroup 段在触屏两轴至少 44 pt（`touch_min`）；ResourceDeployment 发送数量钳到当前库存；LabelingQueue 换题清空已选。
+- A79 T64 reviewer 第 2 轮，advisor 根因（按形式修，未按被验证的行为修）。帧测：`--fps` 窗口只收改变画面的帧、无重置，丢弃头部行会漏掉场景开头的慢帧；改为计数上界：开始标记后各行到结束后第一行，从后往前选覆盖全部帧的窗口，窗口内超限帧数按 max/p95 取上界并全部算在本场景上，帧数取各行 fps 之和。假设：行间隔约 1 s（NSH 各平台 `fps.rs` PERIOD），fps 为最近一秒帧数的估计；未采纳 advisor 的「场景前冲刷 120 帧」：标记前的帧已计入本场景，方向偏严，不需要冲刷。`nsh test` 非零退出且无失败测试时，最后测完的场景记错误，`perf.py` 非零退出。SplitButton：外框 `overflow_hidden` 裁掉子按钮 slop，改为两部分各自圆角、外框不裁剪，触屏下 chevron 也至少 44 pt 宽；测试按祖先的 `MountItem::Overflow` 计算触控可达区。效果分类（321 处 effect）：212 处为同一量的受控镜像（prop 即当前值，跟随）；按结构重置的（题目数、名单、模板变化时清空）保留；由另一量派生的初值 2 处（BracketOrderForm 由价格定档位、PriceDropAlert 由价格定报警价）改为未编辑时跟随、编辑后保留，PriceDropAlert 开启后冻结。BracketOrderForm 的 Range 滑块只有两个滑钮，原先编辑后止盈变 0；改为滑块管止损与止盈，入场价单独保存。全库触控实测发现 302 个测试（27 个基础组件及其组合）的 slop 触控区不足 44 pt，列入 T64 待修。
 
 ## §0 准备
 
@@ -237,6 +238,7 @@
 ## §13 交付与 §14 验收
 
 - [ ] T64 全库终检：帧测（五台设备 + web，修 T11 reviewer 三项，含 T12 五组件帧预算）、相似度、快照；全部批次（T12 起）统一提交 reviewer。
+  - 待修：全库触控实测（祖先裁剪与 slop 后可达区 ≥ 44 pt），27 个基础组件、302 个测试不足（A79）。
 - [ ] T65 Omarchy 验收：`omarchy theme set` 切 ≥ 5 套官方主题（含 light/dark），500ms、帧耗时、状态、对比度。
 - [ ] T66 文档：`docs/themes.md`（主题 token 与 Omarchy 映射）、`docs/perf-report.md` 定稿、`docs/limits.md` 定稿；gallery 覆盖全部组件与主题；manifest.json 定稿。
 - [ ] T67 CI 十项全过（报告入库），网站终版部署。

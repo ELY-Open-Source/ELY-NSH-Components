@@ -1,4 +1,4 @@
-//! 0651 ReturnRequestWizard: returning items in four steps: tick the items, give the reason, pick how they go back, check it over and send. (compose 0cc827e3)
+//! 0651 ReturnRequestWizard: returning items in four steps: tick the items, give the reason, pick how they go back, check it over and send. (compose bb0a739c)
 
 use ely_base::{DescriptionListVariant, FormWizardVariant, RadioGroupVariant, StackVariant, checkbox_group, description_list, form_wizard, radio_group, stack, text_area};
 use nsh_core::prelude::*;

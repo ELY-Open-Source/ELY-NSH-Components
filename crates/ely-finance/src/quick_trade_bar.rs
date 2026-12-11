@@ -1,4 +1,4 @@
-//! 0381 QuickTradeBar: one-hold trading: the bid and ask on two hold keys either side of the quantity; holding fires at that price. (compose a4d3ae6f)
+//! 0381 QuickTradeBar: one-hold trading: the bid and ask on two hold keys either side of the quantity; holding fires at that price. (compose e4d18ee3)
 
 use ely_base::{HoldButtonVariant, NumberFieldVariant, NumberRange, Size, StackVariant, hold_button, number_field, stack};
 use nsh_core::prelude::*;

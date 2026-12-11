@@ -1,4 +1,4 @@
-//! 0367 TimeAndSales: prints as they cross, newest on top, buyer or seller initiated; a chip keeps only block-size prints. (compose a4d3ae6f)
+//! 0367 TimeAndSales: prints as they cross, newest on top, buyer or seller initiated; a chip keeps only block-size prints. (compose e4d18ee3)
 
 use ely_base::{DataTableVariant, Size, StackVariant, data_table, stack, toggle_chip};
 use nsh_core::prelude::*;

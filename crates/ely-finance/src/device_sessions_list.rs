@@ -1,4 +1,4 @@
-//! 0468 DeviceSessionsList: devices signed in to the account with where and when each was last seen, every other one signed out after a confirm. (compose a4d3ae6f)
+//! 0468 DeviceSessionsList: devices signed in to the account with where and when each was last seen, every other one signed out after a confirm. (compose e4d18ee3)
 
 use ely_base::{InlineConfirmVariant, ListVariant, Size, StackVariant, inline_confirm, list, stack};
 use nsh_core::prelude::*;

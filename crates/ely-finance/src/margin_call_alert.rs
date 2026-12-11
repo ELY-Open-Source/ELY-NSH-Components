@@ -1,4 +1,4 @@
-//! 0440 MarginCallAlert: a margin call: what is owed and by when, counting down; deposit or reduce positions one press away. (compose a4d3ae6f)
+//! 0440 MarginCallAlert: a margin call: what is owed and by when, counting down; deposit or reduce positions one press away. (compose e4d18ee3)
 
 use ely_base::{AlertVariant, CountdownVariant, DescriptionListVariant, StackVariant, alert, countdown, description_list, stack};
 use nsh_core::prelude::*;

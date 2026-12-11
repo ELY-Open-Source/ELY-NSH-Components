@@ -1,4 +1,4 @@
-//! 0673 GroupBuyCard: a group deal: the group price against the solo price, who has joined as avatars, how many more are needed, time left, and keys to join or invite. (compose 0cc827e3)
+//! 0673 GroupBuyCard: a group deal: the group price against the solo price, who has joined as avatars, how many more are needed, time left, and keys to join or invite. (compose bb0a739c)
 
 use ely_base::{AvatarGroupVariant, ButtonVariant, CardVariant, CountdownVariant, HeadingVariant, Size, StackVariant, TextVariant, avatar_group, button, card, countdown, heading, stack, text};
 use nsh_core::prelude::*;

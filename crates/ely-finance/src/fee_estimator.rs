@@ -1,4 +1,4 @@
-//! 0394 FeeEstimator: what a trade costs on a market: commission, exchange fee and stamp tax itemised and totalled as the notional changes. (compose a4d3ae6f)
+//! 0394 FeeEstimator: what a trade costs on a market: commission, exchange fee and stamp tax itemised and totalled as the notional changes. (compose e4d18ee3)
 
 use ely_base::{DescriptionListVariant, NumberFieldVariant, NumberRange, PanelVariant, SelectItem, Size, StackVariant, description_list, number_field, panel, select, stack};
 use nsh_core::prelude::*;

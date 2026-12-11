@@ -1,4 +1,4 @@
-//! 0393 MarginEstimator: the margin an order would take: quantity, price and leverage in, the account's margin use on a gauge and the requirements listed. (compose a4d3ae6f)
+//! 0393 MarginEstimator: the margin an order would take: quantity, price and leverage in, the account's margin use on a gauge and the requirements listed. (compose e4d18ee3)
 
 use ely_base::{DescriptionListVariant, GaugeChartVariant, NumberFieldVariant, NumberRange, PanelVariant, Size, StackVariant, description_list, gauge_chart, number_field, panel, stack, stepped_knob};
 use nsh_core::prelude::*;

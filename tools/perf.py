@@ -53,23 +53,54 @@ def exact(name, work, intervals):
             "dropped": round(sum(w > i for w, i in zip(work, intervals)) / len(work), 4)}
 
 
+def over(stat, limit):
+    """Frames of a `--fps` line's window (mean/p50/p95/max) over `limit`, at most: none under its max; at most the
+    5% above its p95 when that is within the limit; else all."""
+    return 0 if stat[3] <= limit else WINDOW - math.ceil(WINDOW * 0.95) if stat[2] <= limit else WINDOW
+
+
+def allowed(frames, q):
+    """Frames over a limit that still leave the nearest-rank `q` quantile of `frames` frames within it."""
+    return frames - math.ceil(frames * q)
+
+
 def bounded(name, lines):
-    """A scenario's result from `--fps` lines; each line's statistics cover the last WINDOW frames, reaching back before
-    the scenario. Line k (from 0) came k seconds or more after the start mark (lines are a second or more apart); with
-    fps > 0 its newest frame is within a second of it, and its frames span (frames − 1) gaps of `gap`'s mean, at most
-    WINDOW − 1. Only lines with k ≥ 1 + mean gap × (WINDOW − 1) hold the scenario's frames alone, and bound it."""
-    windows = [(m, [float(v) for v in m["frame"].split("/")]) for k, m in enumerate(lines)
-               if int(m["fps"]) > 0 and k >= 1 + float(m["gap"].split("/")[0]) / 1000 * (WINDOW - 1)]
-    if not windows:
-        return {"name": name, "windows": 0, "exact": False,
-                "error": f"none of its {len(lines)} lines covers only its own frames"}
-    return {"name": name, "windows": len(windows), "exact": False, "p95": max(stat[2] for _, stat in windows),
-            "p99": max(stat[3] for _, stat in windows), "dropped": max(int(m["over"]) for m, _ in windows) / 100,
-            "hz": int(windows[-1][0]["hz"])}
+    """A scenario's result from the `--fps` lines from its start mark to the first after its end mark. Lines come a
+    second apart (NSH `fps.rs` PERIOD) and each covers the last WINDOW frames; a line's fps is its estimate of the
+    frames since the line before. From the last line back, each chosen line is the earliest whose frames since it the
+    chosen window still holds, so the chosen windows cover every frame of the scenario. Every frame over a limit in
+    them counts against the scenario, the frames before its start mark included; the scenario's frames are the fps of
+    its lines after the first."""
+    stats = [(int(m["fps"]), [float(v) for v in m["frame"].split("/")], int(m["over"])) for m in lines]
+    if full := [k for k, (fps, _, _) in enumerate(stats) if fps >= WINDOW]:
+        return {"name": name, "exact": False, "error": f"line {full[0]}: {stats[full[0]][0]} frames in a second, more "
+                                                        f"than the {WINDOW}-frame window holds"}
+    frames = sum(fps for fps, _, _ in stats[1:])
+    if not frames:
+        return {"name": name, "exact": False, "error": f"no frames in its {len(stats)} lines"}
+    chosen, j = [len(stats) - 1], len(stats) - 1
+    while j > 0:
+        k, held = j - 1, stats[j][0]
+        while k > 0 and held + stats[k][0] <= WINDOW:
+            held += stats[k][0]
+            k -= 1
+        chosen.append(k)
+        j = k
+    windows = [stats[k] for k in chosen]
+    return {"name": name, "exact": False, "frames": frames, "windows": len(windows),
+            "over_p95": sum(over(stat, P95) for _, stat, _ in windows),
+            "over_p99": sum(over(stat, P99) for _, stat, _ in windows),
+            "dropped": round(sum(math.floor((o + 0.5) / 100 * WINDOW) for _, _, o in windows) / frames, 4),
+            "max": max(stat[3] for _, stat, _ in windows)}
 
 
 def passes(result):
-    return "error" not in result and result["p95"] <= P95 and result["p99"] <= P99 and result["dropped"] < DROPPED
+    if "error" in result:
+        return False
+    if result["exact"]:
+        return result["p95"] <= P95 and result["p99"] <= P99 and result["dropped"] < DROPPED
+    return (result["over_p95"] <= allowed(result["frames"], 0.95) and result["over_p99"] <= allowed(result["frames"], 0.99)
+            and result["dropped"] < DROPPED)
 
 
 class Seconds:
@@ -254,7 +285,8 @@ def scenarios(path):
 
 def measure(target, path, serial):
     """Runs the tests at `path` (a file or a directory) with `nsh test` on `target` and yields each scenario's result;
-    a failed test, or one without a result when `nsh test` ends, is an error result."""
+    a failed test, or one without a result when `nsh test` ends, is an error result, and so is the last one measured when
+    `nsh test` exits non-zero without a failed test (it may have crashed as it ended)."""
     expected = scenarios(path)
     command = [source.nsh(), "-v", "test", path, "--target", target] + (["--fps"] if target in FPS_TARGETS else [])
     env = {**os.environ, **OPTIMIZED}
@@ -265,15 +297,18 @@ def measure(target, path, serial):
     proc = subprocess.Popen(command, cwd=source.ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True, encoding="utf-8", errors="replace")
     collector = Seconds() if target in FPS_TARGETS else Android(adb) if target == "android" else Web(proc.pid)
-    log, seen = [], set()
+    log, seen, last, failed, started = [], set(), None, False, None
 
     def result(r):
+        nonlocal last
         seen.add(r["name"])
+        last = r
         return r
 
     for line in proc.stdout:
         log.append(line)
         if f := FAILED.search(line):
+            failed = True
             print(f"!! {line.strip()}", file=sys.stderr, flush=True)
             for name in [n for n in expected if n.split()[:2] == f["name"].split()] or [f["name"]]:
                 yield result({"name": name, "exact": True, "error": line.strip()})
@@ -284,7 +319,7 @@ def measure(target, path, serial):
                     done = collector.stop()
                 else:
                     done = collector.close()
-                    collector.start(m["name"])
+                    collector.start(started := m["name"])
             else:
                 done = collector.line(line)
         except ValueError as e:
@@ -296,18 +331,27 @@ def measure(target, path, serial):
     code = proc.wait()
     if code == 0 and (done := collector.close()) and done["name"] not in seen:
         yield result(done)
-    if code != 0:
+    if code == 0:
+        missing = [n for n in expected if n not in seen]
+    else:
         sys.stderr.write("".join(log[-40:]))
-    for name in expected:
-        if name not in seen:
-            yield result({"name": name, "exact": True, "error": f"no result: nsh test exited with {code}"})
+        missing = [n for n in expected if n not in seen]
+        if not failed and last and "error" not in last and last["name"] == started:
+            missing.insert(0, last["name"])
+        if not failed and not missing:
+            missing = [str(path)]
+    for name in missing:
+        yield result({"name": name, "exact": True, "error": f"no result: nsh test exited with {code}"})
 
 
 def describe(r):
     if "error" in r:
         return f"{r['name']}: {r['error']}"
-    size = f"{r['frames']} 帧" if r["exact"] else f"{r['windows']} 个只含本场景的 {WINDOW} 帧窗口（上界）"
-    return f"{r['name']}: {size} p95 {r['p95']:.2f}ms p99 {r['p99']:.2f}ms 掉帧 {r['dropped']:.2%}"
+    if r["exact"]:
+        return f"{r['name']}: {r['frames']} 帧 p95 {r['p95']:.2f}ms p99 {r['p99']:.2f}ms 掉帧 {r['dropped']:.2%}"
+    return (f"{r['name']}: 约 {r['frames']} 帧 {r['windows']} 个 {WINDOW} 帧窗口（上界） 超 {P95}ms ≤{r['over_p95']} 帧"
+            f"（容许 {allowed(r['frames'], 0.95)}） 超 {P99:g}ms ≤{r['over_p99']} 帧（容许 {allowed(r['frames'], 0.99)}）"
+            f" 掉帧 ≤{r['dropped']:.2%} max {r['max']:.2f}ms")
 
 
 def merge(path, device, target, results):

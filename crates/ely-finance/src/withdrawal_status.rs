@@ -1,4 +1,4 @@
-//! 0459 WithdrawalStatus: a withdrawal along its stops from requested to arrived, its terms listed; it can be cancelled until approved. (compose a4d3ae6f)
+//! 0459 WithdrawalStatus: a withdrawal along its stops from requested to arrived, its terms listed; it can be cancelled until approved. (compose e4d18ee3)
 
 use ely_base::{DescriptionListVariant, InlineConfirmVariant, PanelVariant, StepIndicatorVariant, description_list, inline_confirm, panel, step_indicator};
 use nsh_core::prelude::*;

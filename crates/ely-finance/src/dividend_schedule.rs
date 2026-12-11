@@ -1,4 +1,4 @@
-//! 0406 DividendSchedule: upcoming dividends on a timeline by pay date, the next one counted down and the year's income totalled. (compose a4d3ae6f)
+//! 0406 DividendSchedule: upcoming dividends on a timeline by pay date, the next one counted down and the year's income totalled. (compose e4d18ee3)
 
 use ely_base::{CountdownVariant, PanelVariant, Size, TimelineVariant, countdown, panel, timeline};
 use nsh_core::prelude::*;

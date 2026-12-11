@@ -1,4 +1,4 @@
-//! 0683 ExitIntentOffer: an offer as the shopper turns to leave: a dialog with the cut, the code to copy, an email box to save it and a no-thanks key. (compose 0cc827e3)
+//! 0683 ExitIntentOffer: an offer as the shopper turns to leave: a dialog with the cut, the code to copy, an email box to save it and a no-thanks key. (compose bb0a739c)
 
 use ely_base::{ButtonVariant, CopyButtonVariant, DialogVariant, HeadingVariant, MonoReadoutVariant, Size, StackVariant, TextFieldVariant, button, copy_button, dialog, heading, mono_readout, stack, text_field};
 use nsh_core::prelude::*;

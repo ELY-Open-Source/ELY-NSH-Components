@@ -1,4 +1,4 @@
-//! 0414 CurrencyExposure: exposure by currency as bars net of hedges, the base currency's share on a ring and the hedge ratio per currency listed. (compose a4d3ae6f)
+//! 0414 CurrencyExposure: exposure by currency as bars net of hedges, the base currency's share on a ring and the hedge ratio per currency listed. (compose e4d18ee3)
 
 use ely_base::{BarChartVariant, DescriptionListVariant, PanelVariant, Size, StackVariant, bar_chart, description_list, panel, progress_ring, stack};
 use nsh_core::prelude::*;

@@ -322,8 +322,9 @@ variants = ["Line # A line trace.", "Bars # A bar trace."]
 events = ["Change(bool, f64) on, target # The alert was set or cleared."]
 body = '''
 let target = signal(0.0f64);
-effect(move || target.set((props.price.get() * 0.9).floor()));
+let seed = signal(0.0f64);
 let on = signal(false);
+effect(move || { let next = (props.price.get() * 0.9).floor(); if !on.get_untracked() && target.get_untracked() == seed.get_untracked() { target.set(next) } seed.set(next); });
 '''
 tree = '''
 panel().title(copy::PA_TITLE).variant(PanelVariant::Ruled)
@@ -335,8 +336,8 @@ panel().title(copy::PA_TITLE).variant(PanelVariant::Ruled)
   switch().label(copy::PA_WATCH).hint(copy::PA_WATCH_HINT).on(copy::PA_ON).off(copy::PA_OFF).checked(Prop::bind(move || on.get()))
     .on_change(move |v: &bool| { on.set(*v); cx.emit(PriceDropAlertEvent::Change(*v, target.get())) })
 '''
-probe = 'price_drop_alert().price(100.0).history(vec![120.0, 110.0, 100.0]).currency("USD").on_change(move |e: &PriceDropAlertEvent| { let PriceDropAlertEvent::Change(o, t) = e; said.set(format!("watch {o} {t}").into()) })'
-checks = ["press label:@PA_WATCH", "shows text:said:watch true 90"]
+probe = '{ let price = signal(100.0f64); view().child(ely_base::button().label("tick").on_press(move || price.update(|p| *p -= 10.0))).child(scroll().h(px(1600.0)).child(price_drop_alert().price(price).history(vec![120.0, 110.0, 100.0]).currency("USD").on_change(move |e: &PriceDropAlertEvent| { let PriceDropAlertEvent::Change(o, t) = e; said.set(format!("watch {o} {t}").into()) }))) }'
+checks = ["press text:TICK", "press label:@PA_WATCH", "shows text:said:watch true 81", "press text:TICK", "press label:@PA_WATCH", "shows text:said:watch false 81", "press label:@PA_WATCH", "shows text:said:watch true 81"]
 demo = '''
 <PriceDropAlert price={320} history={[389, 372, 349, 349, 335, 320]} currency="USD" />
 <PriceDropAlert price={320} history={[389, 372, 349, 349, 335, 320]} currency="USD" variant="bars" />

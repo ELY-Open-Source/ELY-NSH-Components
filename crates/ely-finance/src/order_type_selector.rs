@@ -1,4 +1,4 @@
-//! 0382 OrderTypeSelector: order types as cards with what each does; the arrows move the choice. (compose a4d3ae6f)
+//! 0382 OrderTypeSelector: order types as cards with what each does; the arrows move the choice. (compose e4d18ee3)
 
 use ely_base::{RadioGroupVariant, Size, radio_group};
 use nsh_core::prelude::*;

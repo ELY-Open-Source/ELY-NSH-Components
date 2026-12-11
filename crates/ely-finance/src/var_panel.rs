@@ -1,4 +1,4 @@
-//! 0438 VarPanel: value at risk at a chosen confidence and horizon read off the P&L distribution, the cut drawn as the histogram's tail. (compose a4d3ae6f)
+//! 0438 VarPanel: value at risk at a chosen confidence and horizon read off the P&L distribution, the cut drawn as the histogram's tail. (compose e4d18ee3)
 
 use ely_base::{BarChartVariant, PanelVariant, Size, StackVariant, bar_chart, number_display, panel, segmented_control, stack};
 use nsh_core::prelude::*;

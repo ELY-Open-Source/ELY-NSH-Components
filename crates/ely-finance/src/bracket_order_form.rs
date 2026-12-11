@@ -1,4 +1,4 @@
-//! 0383 BracketOrderForm: an entry with its take-profit and stop-loss on one price slider, the risk to reward worked out below. (compose a4d3ae6f)
+//! 0383 BracketOrderForm: an entry with its take-profit and stop-loss on one price slider, the risk to reward worked out below. (compose e4d18ee3)
 
 use ely_base::{DescriptionListVariant, FormVariant, NumberRange, Size, SliderVariant, description_list, form, slider};
 use nsh_core::prelude::*;
@@ -44,10 +44,11 @@ pub enum BracketOrderFormEvent {
 #[component]
 pub fn BracketOrderForm(props: BracketOrderFormProps, cx: Scope<BracketOrderFormEvent>) -> impl IntoElement {
     let levels = signal(vec![0.0f64, 0.0, 0.0]);
-    effect(move || { let p = props.price.get(); levels.set(vec![p * 0.97, p, p * 1.06]); });
+    let seed = signal(vec![0.0f64, 0.0, 0.0]);
+    effect(move || { let p = props.price.get(); let next = vec![p * 0.97, p, p * 1.06]; if levels.with_untracked(|l| seed.with_untracked(|s| l == s)) { levels.set(next.clone()) } seed.set(next); });
     let at = move |i: usize| levels.with(|l| l.get(i).copied().unwrap_or_default());
     let ratio = move || { let risk = at(1) - at(0); if risk > 0.0 { (at(2) - at(1)) / risk } else { 0.0 } };
-    let thumbs = copy::BO_THUMBS.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+    let thumbs = copy::BO_THUMBS.split(" | ").map(SharedString::from).step_by(2).collect::<Vec<_>>();
     let terms = copy::BO_TERMS.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     form().title(copy::BO_TITLE).submit(copy::BO_SUBMIT)
         .invalid(Prop::bind(move || !(at(0) < at(1) && at(1) < at(2)))).message(Prop::bind(move || SharedString::from(if at(0) < at(1) && at(1) < at(2) { "" } else { copy::BO_ORDER })))
@@ -55,8 +56,8 @@ pub fn BracketOrderForm(props: BracketOrderFormProps, cx: Scope<BracketOrderForm
         .on_submit(move || cx.emit(BracketOrderFormEvent::Submit(at(0), at(1), at(2))))
         .child(
             slider().label(copy::BO_LEVELS).thumbs(thumbs).format(copy::BO_FORMAT).variant(SliderVariant::Range).size(props.size)
-                .value(Prop::bind(move || levels.get())).range(Prop::bind(move || NumberRange::new(props.price.get() * 0.8, props.price.get() * 1.2, 0.01)))
-                .on_change(move |v: &Vec<f64>| levels.set(v.clone()))
+                .value(Prop::bind(move || vec![at(0), at(2)])).range(Prop::bind(move || NumberRange::new(props.price.get() * 0.8, props.price.get() * 1.2, 0.01)))
+                .on_change(move |v: &Vec<f64>| levels.update(|l| { l[0] = v[0]; l[2] = v[1]; }))
         )
         .child(
             description_list().title(copy::BO_RISK).terms(terms).variant(DescriptionListVariant::Cells)

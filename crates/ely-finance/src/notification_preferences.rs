@@ -1,4 +1,4 @@
-//! 0472 NotificationPreferences: which events reach which channels: a switch row per event and channel, quiet hours set at the foot. (compose a4d3ae6f)
+//! 0472 NotificationPreferences: which events reach which channels: a switch row per event and channel, quiet hours set at the foot. (compose e4d18ee3)
 
 use ely_base::{PanelVariant, Size, StackVariant, SwitchVariant, TextVariant, panel, stack, switch, text, time_picker};
 use nsh_core::prelude::*;

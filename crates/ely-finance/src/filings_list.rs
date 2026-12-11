@@ -1,4 +1,4 @@
-//! 0427 FilingsList: regulatory filings as documents with size and date, the form types filtered on chips; a press opens one. (compose a4d3ae6f)
+//! 0427 FilingsList: regulatory filings as documents with size and date, the form types filtered on chips; a press opens one. (compose e4d18ee3)
 
 use ely_base::{FileListVariant, Size, StackVariant, chip_select, file_list, stack};
 use nsh_core::prelude::*;
