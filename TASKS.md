@@ -88,6 +88,7 @@
 - A81 T65 Omarchy 验收：当前 Omarchy 主题把明暗写在 `colors.toml` 的 `mode` 键，`light.mode` 文件已不存在；验收脚本改用 `omarchy-theme-color mode` 取 Omarchy 的明暗，与应用 `colorScheme()` 比对（`App.tsx` 输出 `appearance` 与时刻），并检查标题与页面背景的对比度。测试走默认 inotify 路径（hook 关闭）。每次耗时取标题颜色变化与明暗变化中较晚者；明暗变化缺日志或时刻早于写入判失败。7 次切换（4 暗 3 亮，交替）21–53 ms、明暗一致、对比度 6.66–18.62、状态保持、主题错误 0。NSH 帧窗口只收脏帧且不清空，帧耗时只报切换区间上界，不做单次归属；帧耗时未通过，原因：NSH Linux 宿主在明暗变化时设置 GTK 配色并重算全部控件样式（L24，drain 17–43 ms），软件渲染整窗重绘（L6）与 `hyprctl reload`（L23）；暗到暗切换上界 9.80 ms 仍超 8.33 ms。应用侧无不破坏对比度的 workaround，第 10 项帧耗时如实记为未通过。
 - A82 T64 主题切换重建：Windows 帧测 BillingAddressForm 切主题时 trace 出现 Create/Delete。原因：`dynamic` 内的样式在构建时直接调用 `color::x()`、`ink(i)` 取值，读主题即订阅，换主题重跑 `dynamic` 重建子树；20 个基础组件（Select、Combobox、MultiSelect、DatePicker、TimePicker 段、图表与图例等）及其 376 个测试受影响。改为传颜色函数或闭包（NSH 样式的绑定部分，随主题更新、不重建）。UI 测试每次 `start` 后切主题与系统明暗再切回，断言无 Create/Remove/Delete；2643 个测试全过；图例色块切主题后得到新主题图表色。
 - A83 2026-12-12 gallery 示例图：照片类示例（车、酒店、头像、街景、风景、产品、地图、零件、手册、雷达）原用波形缩略图 take1–4 与 panel.png 代替，题不对图；新增 13 张正交线稿 `gallery/assets/*.png`（640×480，panel.png 的纸色、墨色、灰、朱红四色与 40 px 网格，带尺寸线），按示例含义映射；gov 的 `clip.mp4` 不存在，改为 scope.mp4。
+- A84 2026-12-12 帧测前修三处根因：字体 token 只列随包字体（CJK 回退族让 macOS、Windows 输入框换主题时逐族重建字体，L29）；Image 加载后停扫描线动画并移除隐藏的网纹底板（原先无绑定的 infinite 关键帧让有图页面持续出帧，底板画布每次换主题重画）；§9 lint 只拦可能每帧运行的帧回调（具名回调或同文件多处请求），`motion::restyle` 每次换主题一次的帧回调不算。macOS 大页面换主题一帧 8–11 ms 为 NSH 逐节点应用样式批次的成本（L30），剖析无应用层热点，按页列为未通过项。
 
 ## §0 准备
 
