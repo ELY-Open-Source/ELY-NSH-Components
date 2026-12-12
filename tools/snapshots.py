@@ -21,7 +21,6 @@ INDEX = source.ROOT / "snapshots" / "index.json"
 TEST = ".snapshots/shoot.test.ts"
 BUCKET = "ely-nsh-snapshots"
 SCHEMES = ("light", "dark")
-UPLOADS = 8
 
 
 def themes():
@@ -83,21 +82,18 @@ def collect(index):
     return index, fresh
 
 
-def put(sha, png):
-    command = ["npx", "--yes", "wrangler", "r2", "object", "put", f"{BUCKET}/{sha}.png", "--file", str(png),
-               "--content-type", "image/png", "--remote"]
-    done = subprocess.run(command, cwd=source.ROOT, shell=sys.platform == "win32", capture_output=True, text=True,
-                          encoding="utf-8", errors="replace")
-    if done.returncode != 0:
-        raise RuntimeError(f"upload failed: {png}\n{done.stdout[-800:]}{done.stderr[-800:]}")
-    print(f"uploaded {png.relative_to(SHOTS).as_posix()} as {sha[:12]}", flush=True)
-
-
 def upload(fresh):
-    """Puts each PNG in R2 under its hash, several at a time; a failed upload stops the run."""
-    with ThreadPoolExecutor(UPLOADS) as pool:
-        for future in [pool.submit(put, sha, png) for sha, png in fresh.items()]:
-            future.result()
+    """Puts each PNG in R2 under its hash with one `wrangler r2 bulk put`; a failed upload stops the run."""
+    pairs = SHOTS / "upload.json"
+    pairs.write_text(json.dumps([{"key": f"{sha}.png", "file": str(png)} for sha, png in fresh.items()]),
+                     encoding="utf-8")
+    command = ["npx", "--yes", "wrangler", "r2", "bulk", "put", BUCKET, "--filename", str(pairs),
+               "--content-type", "image/png", "--remote", "--force"]
+    print(f"uploading {len(fresh)} PNGs", flush=True)
+    done = subprocess.run(command, cwd=source.ROOT, shell=sys.platform == "win32")
+    pairs.unlink()
+    if done.returncode != 0:
+        raise RuntimeError(f"upload failed: wrangler r2 bulk put exited {done.returncode}")
 
 
 def publish():
