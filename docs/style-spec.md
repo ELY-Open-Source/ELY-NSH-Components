@@ -91,7 +91,6 @@
 | `font.dot` | family Doto，axes {"ROND": 100, "wght": 900}，license OFL-1.1，file Doto[ROND,wght].ttf | 图1 DISPLAY 64px DOT-MATRIX；标题圆点；图4 SEGMENTDISPLAY/LEDRING |
 | `font.grotesk` | family Inter，weights [500, 600, 700]，axes {"opsz": 32}，license OFL-1.1，file Inter[opsz,wght].ttf | 图1 H1 SWISS GROTESQUE / H2 INDUSTRIAL MEDIUM |
 | `font.mono` | family ELY Mono，base JetBrains Mono，weights [400, 500, 700]，zero slashed（cmap 0 → zero.zero），license OFL-1.1，file JetBrainsMono[wght].ttf | 图1 BODY MONOSPACE；面板标题 0039 的斜线 0；图3 OTP 与数值输入 |
-| `font.cjk` | family PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif，shipped False | 图1 参考图无中文；按 grotesk 的无衬线规则用系统字体回退（R13） |
 
 | token | 值 | 来源 |
 |---|---|---|

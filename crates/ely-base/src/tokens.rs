@@ -2,14 +2,14 @@
 
 use nsh_core::prelude::{AdaptiveColor, Easing, Points, StepPosition, px};
 
-/// Font family lists, with the CJK fallback.
+/// Font families; CJK falls back to the system font (R13).
 pub mod font {
     /// 图1 DISPLAY 64px DOT-MATRIX；标题圆点；图4 SEGMENTDISPLAY/LEDRING
-    pub const DOT: &str = "Doto, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif";
+    pub const DOT: &str = "Doto";
     /// 图1 H1 SWISS GROTESQUE / H2 INDUSTRIAL MEDIUM
-    pub const GROTESK: &str = "Inter, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif";
+    pub const GROTESK: &str = "Inter";
     /// 图1 BODY MONOSPACE；面板标题 0039 的斜线 0；图3 OTP 与数值输入
-    pub const MONO: &str = "ELY Mono, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif";
+    pub const MONO: &str = "ELY Mono";
 }
 
 /// A text style of the type scale; `tracking` is in em.
