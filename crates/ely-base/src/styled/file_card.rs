@@ -94,7 +94,7 @@ pub fn FileCard(props: FileCardProps, cx: Scope<FileCardEvent>) -> impl IntoElem
         .overflow_hidden()
         .style_when(move || row(), |s| s.w(space::S9).h(space::S9).aspect_ratio(1.0))
         .child(typeset(text(move || SharedString::from(extension(&props.name.get()))), text::READOUT).text_color(color::foreground).style_when(move || row(), |s| s.text_size(text::LABEL.size)))
-        .child(view().absolute().inset(space::S0).style_when(move || !pictured(), |s| s.hidden()).child(image().src(props.src).alt(props.name).variant(ImageVariant::Bleed).ratio(4.0 / 3.0)))
+        .child(when(pictured, move || view().absolute().inset(space::S0).child(image().src(props.src).alt(props.name).variant(ImageVariant::Bleed).ratio(4.0 / 3.0))))
         .child(ear);
     let words = view()
         .gap(space::S1)
