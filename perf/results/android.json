@@ -1,4 +1,1429 @@
 {
   "device": "android",
-  "scenarios": []
+  "scenarios": [
+    {
+      "name": "0081 Alert mount and theme",
+      "frames": 157,
+      "exact": true,
+      "p95": 12.382,
+      "p99": 16.824,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0092 AspectRatio mount and theme",
+      "frames": 70,
+      "exact": true,
+      "p95": 87.666,
+      "p99": 124.741,
+      "dropped": 0.2,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0116 Anchor mount and theme",
+      "frames": 139,
+      "exact": true,
+      "p95": 7.153,
+      "p99": 9.077,
+      "dropped": 0.0072,
+      "target": "android",
+      "pass": true
+    },
+    {
+      "name": "0127 AddressForm mount and theme",
+      "frames": 137,
+      "exact": true,
+      "p95": 9.642,
+      "p99": 20.059,
+      "dropped": 0.0073,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0179 AppSwitcher mount and theme",
+      "frames": 96,
+      "exact": true,
+      "p95": 19.659,
+      "p99": 65.736,
+      "dropped": 0.0312,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0182 AlertDialog mount and theme",
+      "frames": 131,
+      "exact": true,
+      "p95": 5.478,
+      "p99": 6.843,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": true
+    },
+    {
+      "name": "0185 ActionSheet mount and theme",
+      "frames": 131,
+      "exact": true,
+      "p95": 3.764,
+      "p99": 4.63,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": true
+    },
+    {
+      "name": "0208 AgendaView mount and theme",
+      "frames": 2054,
+      "exact": true,
+      "p95": 9.623,
+      "p99": 13.414,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0231 AudioPlayer mount and theme",
+      "exact": true,
+      "error": "2 frames not completed",
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0254 AttachmentBar mount and theme",
+      "frames": 76,
+      "exact": true,
+      "p95": 52.085,
+      "p99": 131.852,
+      "dropped": 0.0395,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0279 ActivityLog mount and theme",
+      "frames": 294,
+      "exact": true,
+      "p95": 7.22,
+      "p99": 12.442,
+      "dropped": 0.0068,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0324 AnalogGauge mount and theme",
+      "frames": 135,
+      "exact": true,
+      "p95": 8.946,
+      "p99": 16.307,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0335 ArpeggiatorPanel mount and theme",
+      "exact": true,
+      "error": "1 frames not completed",
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0390 AlgoOrderPanel mount and theme",
+      "frames": 2068,
+      "exact": true,
+      "p95": 8.939,
+      "p99": 11.872,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0401 AllocationDonut mount and theme",
+      "frames": 1914,
+      "exact": true,
+      "p95": 10.33,
+      "p99": 24.596,
+      "dropped": 0.0016,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0408 AssetClassBreakdown mount and theme",
+      "exact": true,
+      "error": "1 frames not completed",
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0422 AnalystRatingBar mount and theme",
+      "frames": 174,
+      "exact": true,
+      "p95": 6.86,
+      "p99": 12.492,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0447 AuditTrailTable mount and theme",
+      "frames": 103,
+      "exact": true,
+      "p95": 51.604,
+      "p99": 66.373,
+      "dropped": 0.068,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0456 AccountOverviewHeader mount and theme",
+      "frames": 82,
+      "exact": true,
+      "p95": 31.025,
+      "p99": 42.078,
+      "dropped": 0.0488,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0461 AlertList mount and theme",
+      "frames": 130,
+      "exact": true,
+      "p95": 11.882,
+      "p99": 16.409,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0474 AccountClosureFlow mount and theme",
+      "frames": 1292,
+      "exact": true,
+      "p95": 20.5,
+      "p99": 26.859,
+      "dropped": 0.0008,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0476 AccountCardStack mount and theme",
+      "frames": 114,
+      "exact": true,
+      "p95": 20.207,
+      "p99": 22.412,
+      "dropped": 0.0263,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0485 AccountSwitcher mount and theme",
+      "frames": 103,
+      "exact": true,
+      "p95": 20.893,
+      "p99": 26.468,
+      "dropped": 0.0194,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0496 AmountKeypad mount and theme",
+      "frames": 137,
+      "exact": true,
+      "p95": 11.477,
+      "p99": 14.381,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0511 AddPayeeForm mount and theme",
+      "frames": 222,
+      "exact": true,
+      "p95": 5.466,
+      "p99": 8.087,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": true
+    },
+    {
+      "name": "0559 AmortizationChart mount and theme",
+      "frames": 175,
+      "exact": true,
+      "p95": 12.147,
+      "p99": 18.559,
+      "dropped": 0.0229,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0565 AutoPaySetup mount and theme",
+      "exact": true,
+      "error": "1 frames not completed",
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0573 AddressVerification mount and theme",
+      "frames": 170,
+      "exact": true,
+      "p95": 8.382,
+      "p99": 26.878,
+      "dropped": 0.0059,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0575 AccountTypeChooser mount and theme",
+      "frames": 277,
+      "exact": true,
+      "p95": 6.763,
+      "p99": 8.868,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": true
+    },
+    {
+      "name": "0586 AtmFinder mount and theme",
+      "frames": 103,
+      "exact": true,
+      "p95": 39.668,
+      "p99": 46.893,
+      "dropped": 0.0388,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0588 AccountClosureRequest mount and theme",
+      "frames": 52,
+      "exact": true,
+      "p95": 32.004,
+      "p99": 47.393,
+      "dropped": 0.1538,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0606 ArTryOnButton mount and theme",
+      "frames": 91,
+      "exact": true,
+      "p95": 24.756,
+      "p99": 33.773,
+      "dropped": 0.0769,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0635 AddressBookPicker mount and theme",
+      "frames": 134,
+      "exact": true,
+      "p95": 8.422,
+      "p99": 10.047,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0725 AsnCheckIn mount and theme",
+      "frames": 83,
+      "exact": true,
+      "p95": 52.243,
+      "p99": 88.043,
+      "dropped": 0.1687,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0750 AbcAnalysisChart mount and theme",
+      "frames": 106,
+      "exact": true,
+      "p95": 33.875,
+      "p99": 48.17,
+      "dropped": 0.0283,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0776 AppointmentWindow mount and theme",
+      "frames": 133,
+      "exact": true,
+      "p95": 24.145,
+      "p99": 36.305,
+      "dropped": 0.0602,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0824 AllergyList mount and theme",
+      "frames": 141,
+      "exact": true,
+      "p95": 10.122,
+      "p99": 11.844,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0840 AppointmentConfirm mount and theme",
+      "frames": 1766,
+      "exact": true,
+      "p95": 13.331,
+      "p99": 33.466,
+      "dropped": 0.0045,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0841 AppointmentCard mount and theme",
+      "frames": 188,
+      "exact": true,
+      "p95": 13.512,
+      "p99": 21.287,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0888 AudiogramChart mount and theme",
+      "frames": 930,
+      "exact": true,
+      "p95": 36.818,
+      "p99": 52.57,
+      "dropped": 0.0022,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0927 AlertThresholdEditor mount and theme",
+      "frames": 2029,
+      "exact": true,
+      "p95": 9.5,
+      "p99": 14.499,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0956 AttendanceRoll mount and theme",
+      "frames": 93,
+      "exact": true,
+      "p95": 28.931,
+      "p99": 33.461,
+      "dropped": 0.0645,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0969 AssignmentCard mount and theme",
+      "frames": 81,
+      "exact": true,
+      "p95": 52.905,
+      "p99": 70.025,
+      "dropped": 0.0988,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0970 AssignmentSubmit mount and theme",
+      "frames": 86,
+      "exact": true,
+      "p95": 40.432,
+      "p99": 62.463,
+      "dropped": 0.0581,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0981 AnswerReview mount and theme",
+      "frames": 132,
+      "exact": true,
+      "p95": 9.838,
+      "p99": 11.616,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0984 AutoGradeResult mount and theme",
+      "frames": 56,
+      "exact": true,
+      "p95": 53.334,
+      "p99": 55.123,
+      "dropped": 0.1429,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0994 AssignmentCreator mount and theme",
+      "frames": 56,
+      "exact": true,
+      "p95": 35.312,
+      "p99": 62.437,
+      "dropped": 0.0714,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "0999 AnnouncementComposer mount and theme",
+      "frames": 176,
+      "exact": true,
+      "p95": 13.408,
+      "p99": 19.414,
+      "dropped": 0.0227,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1009 AdmissionsPipeline mount and theme",
+      "frames": 188,
+      "exact": true,
+      "p95": 9.615,
+      "p99": 10.652,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1034 AtRiskStudents mount and theme",
+      "frames": 118,
+      "exact": true,
+      "p95": 17.488,
+      "p99": 26.979,
+      "dropped": 0.0254,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1044 AiTutorPanel mount and theme",
+      "frames": 2057,
+      "exact": true,
+      "p95": 9.135,
+      "p99": 11.508,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1082 AnnotationMarker mount and theme",
+      "frames": 1837,
+      "exact": true,
+      "p95": 11.413,
+      "p99": 16.765,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1091 AccessRequestQueue mount and theme",
+      "frames": 59,
+      "exact": true,
+      "p95": 68.405,
+      "p99": 88.092,
+      "dropped": 0.1186,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1095 AuditLogTable mount and theme",
+      "exact": true,
+      "error": "1 frames not completed",
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1097 ApiKeyManager mount and theme",
+      "frames": 129,
+      "exact": true,
+      "p95": 18.811,
+      "p99": 29.259,
+      "dropped": 0.031,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1119 AddOnsList mount and theme",
+      "frames": 218,
+      "exact": true,
+      "p95": 7.614,
+      "p99": 10.475,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": true
+    },
+    {
+      "name": "1130 ApiUsageChart mount and theme",
+      "frames": 1029,
+      "exact": true,
+      "p95": 25.366,
+      "p99": 66.677,
+      "dropped": 0.0019,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1154 AccountTimeline mount and theme",
+      "frames": 2057,
+      "exact": true,
+      "p95": 5.325,
+      "p99": 6.502,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": true
+    },
+    {
+      "name": "1156 AdminConsole mount and theme",
+      "frames": 149,
+      "exact": true,
+      "p95": 11.84,
+      "p99": 12.876,
+      "dropped": 0.0067,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1183 ArtifactList mount and theme",
+      "frames": 65,
+      "exact": true,
+      "p95": 54.237,
+      "p99": 68.667,
+      "dropped": 0.1385,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1189 ApprovalGate mount and theme",
+      "frames": 1697,
+      "exact": true,
+      "p95": 18.394,
+      "p99": 28.113,
+      "dropped": 0.0006,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1206 AlertRuleEditor mount and theme",
+      "frames": 170,
+      "exact": true,
+      "p95": 10.607,
+      "p99": 15.929,
+      "dropped": 0.0059,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1207 AlertTimeline mount and theme",
+      "frames": 2018,
+      "exact": true,
+      "p95": 9.678,
+      "p99": 15.56,
+      "dropped": 0.0005,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1216 ApiRequestBuilder mount and theme",
+      "frames": 1573,
+      "exact": true,
+      "p95": 17.777,
+      "p99": 48.877,
+      "dropped": 0.0013,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1269 AiCompletionGhost mount and theme",
+      "frames": 139,
+      "exact": true,
+      "p95": 9.451,
+      "p99": 15.883,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1270 AiChatSidebar mount and theme",
+      "frames": 192,
+      "exact": true,
+      "p95": 15.161,
+      "p99": 22.694,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1273 ArrangementView mount and theme",
+      "frames": 91,
+      "exact": true,
+      "p95": 40.614,
+      "p99": 47.568,
+      "dropped": 0.0659,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1277 AutomationLane mount and theme",
+      "frames": 120,
+      "exact": true,
+      "p95": 34.929,
+      "p99": 42.333,
+      "dropped": 0.1167,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1314 AmpEnvelope mount and theme",
+      "frames": 133,
+      "exact": true,
+      "p95": 10.254,
+      "p99": 16.62,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1325 ArpPattern mount and theme",
+      "frames": 116,
+      "exact": true,
+      "p95": 54.025,
+      "p99": 74.685,
+      "dropped": 0.1466,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1372 AlbumCard mount and theme",
+      "frames": 194,
+      "exact": true,
+      "p95": 7.797,
+      "p99": 11.244,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1373 ArtistHeader mount and theme",
+      "frames": 49,
+      "exact": true,
+      "p95": 27.38,
+      "p99": 46.13,
+      "dropped": 0.0408,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1389 AudioTrackLane mount and theme",
+      "frames": 71,
+      "exact": true,
+      "p95": 56.88,
+      "p99": 93.341,
+      "dropped": 0.0845,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1440 ArchiveBrowser mount and theme",
+      "frames": 107,
+      "exact": true,
+      "p95": 36.338,
+      "p99": 44.661,
+      "dropped": 0.0748,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1449 ApertureDial mount and theme",
+      "frames": 138,
+      "exact": true,
+      "p95": 9.6,
+      "p99": 12.136,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1469 ApprovalStatus mount and theme",
+      "frames": 758,
+      "exact": true,
+      "p95": 31.122,
+      "p99": 63.949,
+      "dropped": 0.0026,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1487 AudioMixerLive mount and theme",
+      "frames": 71,
+      "exact": true,
+      "p95": 67.66,
+      "p99": 134.12,
+      "dropped": 0.1972,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1506 AcControl mount and theme",
+      "frames": 128,
+      "exact": true,
+      "p95": 31.008,
+      "p99": 61.74,
+      "dropped": 0.0859,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1545 AlarmPanel mount and theme",
+      "frames": 109,
+      "exact": true,
+      "p95": 8.234,
+      "p99": 8.829,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": true
+    },
+    {
+      "name": "1546 ArmDisarm mount and theme",
+      "frames": 75,
+      "exact": true,
+      "p95": 45.741,
+      "p99": 84.51,
+      "dropped": 0.08,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1552 ActivityZones mount and theme",
+      "frames": 196,
+      "exact": true,
+      "p95": 7.276,
+      "p99": 13.197,
+      "dropped": 0.0051,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1565 AirQualityCard mount and theme",
+      "frames": 138,
+      "exact": true,
+      "p95": 9.579,
+      "p99": 11.832,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1577 AutomationList mount and theme",
+      "exact": true,
+      "error": "1 frames not completed",
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1580 ActionPicker mount and theme",
+      "frames": 168,
+      "exact": true,
+      "p95": 7.654,
+      "p99": 10.961,
+      "dropped": 0.006,
+      "target": "android",
+      "pass": true
+    },
+    {
+      "name": "1587 AutomationFlow mount and theme",
+      "frames": 736,
+      "exact": true,
+      "p95": 60.307,
+      "p99": 88.078,
+      "dropped": 0.0041,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1588 AutomationLog mount and theme",
+      "exact": true,
+      "error": "1 frames not completed",
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1596 AddDeviceWizard mount and theme",
+      "frames": 1920,
+      "exact": true,
+      "p95": 5.654,
+      "p99": 7.593,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": true
+    },
+    {
+      "name": "1622 AdasStatus mount and theme",
+      "frames": 1973,
+      "exact": true,
+      "p95": 4.478,
+      "p99": 6.43,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": true
+    },
+    {
+      "name": "1651 ArrivalCard mount and theme",
+      "frames": 72,
+      "exact": true,
+      "p95": 33.492,
+      "p99": 48.846,
+      "dropped": 0.0278,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1658 AudioSettings mount and theme",
+      "frames": 98,
+      "exact": true,
+      "p95": 44.093,
+      "p99": 76.373,
+      "dropped": 0.1122,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1669 AmbientLighting mount and theme",
+      "frames": 165,
+      "exact": true,
+      "p95": 12.26,
+      "p99": 33.644,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1671 AppDrawer mount and theme",
+      "frames": 137,
+      "exact": true,
+      "p95": 7.71,
+      "p99": 9.583,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": true
+    },
+    {
+      "name": "1760 AccessibilityInfo mount and theme",
+      "frames": 94,
+      "exact": true,
+      "p95": 31.718,
+      "p99": 44.672,
+      "dropped": 0.0106,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1796 AmenityIcons mount and theme",
+      "frames": 169,
+      "exact": true,
+      "p95": 9.751,
+      "p99": 15.762,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1914 AnnouncementPin mount and theme",
+      "frames": 1971,
+      "exact": true,
+      "p95": 9.358,
+      "p99": 14.763,
+      "dropped": 0.0005,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1921 ActiveCallBar mount and theme",
+      "frames": 195,
+      "exact": true,
+      "p95": 4.324,
+      "p99": 5.355,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": true
+    },
+    {
+      "name": "1928 ActiveSpeakerHighlight mount and theme",
+      "frames": 72,
+      "exact": true,
+      "p95": 28.788,
+      "p99": 70.997,
+      "dropped": 0.0139,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1956 ActiveSessions mount and theme",
+      "frames": 139,
+      "exact": true,
+      "p95": 8.758,
+      "p99": 11.703,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1957 ArticleHeader mount and theme",
+      "frames": 78,
+      "exact": true,
+      "p95": 39.771,
+      "p99": 52.328,
+      "dropped": 0.0385,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1958 ArticleBody mount and theme",
+      "frames": 84,
+      "exact": true,
+      "p95": 44.813,
+      "p99": 60.26,
+      "dropped": 0.0833,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1970 AudioArticle mount and theme",
+      "exact": true,
+      "error": "1 frames not completed",
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "1992 AutoplayToggle mount and theme",
+      "frames": 100,
+      "exact": true,
+      "p95": 33.428,
+      "p99": 47.778,
+      "dropped": 0.11,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2005 AudiobookPlayer mount and theme",
+      "frames": 80,
+      "exact": true,
+      "p95": 35.882,
+      "p99": 52.802,
+      "dropped": 0.075,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2023 AudienceRetention mount and theme",
+      "frames": 65,
+      "exact": true,
+      "p95": 75.436,
+      "p99": 90.695,
+      "dropped": 0.1231,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2029 AiCaptionGenerator mount and theme",
+      "frames": 2106,
+      "exact": true,
+      "p95": 7.261,
+      "p99": 10.019,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": true
+    },
+    {
+      "name": "2041 AdSlot mount and theme",
+      "frames": 168,
+      "exact": true,
+      "p95": 5.378,
+      "p99": 8.307,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": true
+    },
+    {
+      "name": "2043 AffiliateLink mount and theme",
+      "frames": 194,
+      "exact": true,
+      "p95": 9.087,
+      "p99": 10.783,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2053 ArticleEditor mount and theme",
+      "frames": 92,
+      "exact": true,
+      "p95": 44.764,
+      "p99": 49.956,
+      "dropped": 0.1413,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2055 AssignmentDesk mount and theme",
+      "frames": 79,
+      "exact": true,
+      "p95": 45.546,
+      "p99": 143.59,
+      "dropped": 0.1266,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2068 ArchiveSearch mount and theme",
+      "frames": 92,
+      "exact": true,
+      "p95": 34.613,
+      "p99": 68.137,
+      "dropped": 0.0761,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2074 AmmoCounter mount and theme",
+      "frames": 136,
+      "exact": true,
+      "p95": 13.929,
+      "p99": 40.869,
+      "dropped": 0.0221,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2101 AccessibilityGame mount and theme",
+      "frames": 131,
+      "exact": true,
+      "p95": 27.117,
+      "p99": 36.818,
+      "dropped": 0.0382,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2124 AchievementList mount and theme",
+      "frames": 181,
+      "exact": true,
+      "p95": 9.359,
+      "p99": 15.429,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2162 AuctionHouse mount and theme",
+      "frames": 107,
+      "exact": true,
+      "p95": 34.086,
+      "p99": 41.114,
+      "dropped": 0.0748,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2169 AnimationTimeline mount and theme",
+      "frames": 167,
+      "exact": true,
+      "p95": 12.927,
+      "p99": 24.303,
+      "dropped": 0.006,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2204 AssetRegistry mount and theme",
+      "frames": 79,
+      "exact": true,
+      "p95": 46.741,
+      "p99": 65.48,
+      "dropped": 0.0633,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2205 AssetDetail mount and theme",
+      "frames": 79,
+      "exact": true,
+      "p95": 27.674,
+      "p99": 31.109,
+      "dropped": 0.0253,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2218 AssetHierarchy mount and theme",
+      "frames": 105,
+      "exact": true,
+      "p95": 30.359,
+      "p99": 34.48,
+      "dropped": 0.1048,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2222 ArRemoteAssist mount and theme",
+      "exact": true,
+      "error": "✗ perf\\ar_remote_assist.test.ts › 2222 ArRemoteAssist: mounts and switches themes (1m 1s)",
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2238 AndonBoard mount and theme",
+      "frames": 2068,
+      "exact": true,
+      "p95": 10.254,
+      "p99": 13.579,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2256 AuditChecklist mount and theme",
+      "frames": 82,
+      "exact": true,
+      "p95": 50.625,
+      "p99": 104.026,
+      "dropped": 0.1585,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2261 AlarmList mount and theme",
+      "frames": 304,
+      "exact": true,
+      "p95": 8.983,
+      "p99": 10.565,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2262 AlarmBanner mount and theme",
+      "frames": 2084,
+      "exact": true,
+      "p95": 7.636,
+      "p99": 10.984,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": true
+    },
+    {
+      "name": "2263 AlarmAcknowledge mount and theme",
+      "frames": 169,
+      "exact": true,
+      "p95": 8.214,
+      "p99": 11.436,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2264 AlarmPriorityBadge mount and theme",
+      "frames": 187,
+      "exact": true,
+      "p95": 7.135,
+      "p99": 11.075,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2265 AlarmShelving mount and theme",
+      "frames": 167,
+      "exact": true,
+      "p95": 9.485,
+      "p99": 21.429,
+      "dropped": 0.006,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2266 AlarmFloodView mount and theme",
+      "frames": 170,
+      "exact": true,
+      "p95": 9.525,
+      "p99": 13.558,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2278 AccessZoneControl mount and theme",
+      "frames": 123,
+      "exact": true,
+      "p95": 24.38,
+      "p99": 42.331,
+      "dropped": 0.0325,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2291 AdvancedControl mount and theme",
+      "frames": 169,
+      "exact": true,
+      "p95": 9.171,
+      "p99": 14.011,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2347 ArbitrageSchedule mount and theme",
+      "frames": 99,
+      "exact": true,
+      "p95": 52.706,
+      "p99": 67.565,
+      "dropped": 0.0707,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2348 AncillaryServices mount and theme",
+      "frames": 214,
+      "exact": true,
+      "p95": 10.237,
+      "p99": 13.524,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2415 ApplicationForm mount and theme",
+      "frames": 1171,
+      "exact": true,
+      "p95": 22.387,
+      "p99": 46.428,
+      "dropped": 0.0051,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2418 ApplicationTracker mount and theme",
+      "frames": 1641,
+      "exact": true,
+      "p95": 16.645,
+      "p99": 40.371,
+      "dropped": 0.0024,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2419 AppointmentGov mount and theme",
+      "exact": true,
+      "error": "1 frames not completed",
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2430 AccessibilityToolbar mount and theme",
+      "frames": 58,
+      "exact": true,
+      "p95": 59.329,
+      "p99": 77.911,
+      "dropped": 0.069,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2443 AirQualityMap mount and theme",
+      "frames": 175,
+      "exact": true,
+      "p95": 11.734,
+      "p99": 20.019,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2456 AlertBroadcast mount and theme",
+      "frames": 180,
+      "exact": true,
+      "p95": 12.069,
+      "p99": 18.111,
+      "dropped": 0.0056,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2534 AttachmentChips mount and theme",
+      "exact": true,
+      "error": "1 frames not completed",
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2540 ArtifactPreview mount and theme",
+      "frames": 79,
+      "exact": true,
+      "p95": 30.359,
+      "p99": 71.771,
+      "dropped": 0.0759,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2546 AgentRunTimeline mount and theme",
+      "frames": 2063,
+      "exact": true,
+      "p95": 8.204,
+      "p99": 14.908,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2552 ApprovalRequest mount and theme",
+      "frames": 75,
+      "exact": true,
+      "p95": 50.995,
+      "p99": 69.351,
+      "dropped": 0.08,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2560 AgentStatusPill mount and theme",
+      "frames": 2001,
+      "exact": true,
+      "p95": 5.997,
+      "p99": 7.144,
+      "dropped": 0.0,
+      "target": "android",
+      "pass": true
+    },
+    {
+      "name": "2601 ArenaVote mount and theme",
+      "frames": 101,
+      "exact": true,
+      "p95": 44.101,
+      "p99": 51.167,
+      "dropped": 0.1485,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2629 AuditTrailAi mount and theme",
+      "exact": true,
+      "error": "1 frames not completed",
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2630 AccessPolicies mount and theme",
+      "frames": 117,
+      "exact": true,
+      "p95": 28.379,
+      "p99": 34.106,
+      "dropped": 0.0684,
+      "target": "android",
+      "pass": false
+    },
+    {
+      "name": "2631 ApiKeyScopes mount and theme",
+      "frames": 150,
+      "exact": true,
+      "p95": 32.183,
+      "p99": 64.388,
+      "dropped": 0.0333,
+      "target": "android",
+      "pass": false
+    }
+  ]
 }

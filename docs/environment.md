@@ -72,7 +72,7 @@ GPU 为 virtio（无 3D 加速），EGL 渲染器 `llvmpipe (LLVM 23.1.3)`，即
 
 ## NSH 0.9.0 冒烟验证（2026-12-09）
 
-`nsh test App.test.tsx --target <t>`（gallery 四个用例），提交 b00c451：
+`nsh test App.test.tsx --target <t>`（gallery 四个用例），提交 c435559c：
 
 | target | 机器 | 结果 |
 |---|---|---|
