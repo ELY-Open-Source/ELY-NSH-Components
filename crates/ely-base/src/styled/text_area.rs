@@ -89,28 +89,31 @@ pub fn TextArea(props: TextAreaProps, cx: Scope<TextAreaEvent>) -> impl IntoElem
     let body = text::BODY;
     let pad = space::S2;
     let lines = move |rows: f32| px(face.line_height.0 * rows) + pad + pad + stroke::BORDER + stroke::BORDER;
-    let field = nsh_base::input()
-        .multiline(true)
-        .value(typed)
-        .placeholder(move || props.placeholder.get().to_string())
-        .label(props.label)
-        .disabled(props.disabled)
-        .max_length(move || if max.get() > 0 { max.get() } else { u32::MAX })
-        .accessibility_state(move || AccessibilityState { invalid: invalid.get(), ..AccessibilityState::default() })
-        .on_focus(move || focused.set(true))
-        .on_blur(move || focused.set(false))
-        .on_change(move |text: &str| {
-            typed.set(text.to_string());
-            cx.emit(TextAreaEvent::Change(text.to_string()));
-        })
-        .flex_grow(1.0)
-        .font_family(face.font)
-        .font_weight(FontWeight(face.weight))
-        .text_size(face.size)
-        .line_height(face.line_height)
-        .text_color(color::card_foreground)
-        .placeholder_color(move || nsh_core::prelude::color(color::muted_foreground()))
-        .caret_color(move || nsh_core::prelude::color(color::ring()));
+    let field = move || {
+        nsh_base::input()
+            .multiline(true)
+            .value(typed)
+            .placeholder(move || props.placeholder.get().to_string())
+            .label(props.label)
+            .disabled(props.disabled)
+            .accessibility_state(move || AccessibilityState { invalid: invalid.get(), ..AccessibilityState::default() })
+            .on_focus(move || focused.set(true))
+            .on_blur(move || focused.set(false))
+            .on_change(move |text: &str| {
+                typed.set(text.to_string());
+                cx.emit(TextAreaEvent::Change(text.to_string()));
+            })
+            .flex_grow(1.0)
+            .font_family(face.font)
+            .font_weight(FontWeight(face.weight))
+            .text_size(face.size)
+            .line_height(face.line_height)
+            .text_color(color::card_foreground)
+            .placeholder_color(move || nsh_core::prelude::color(color::muted_foreground()))
+            .caret_color(move || nsh_core::prelude::color(color::ring()))
+    };
+    // With no limit the input gets no max_length: the web reflects it into a 32-bit `maxlength`, which u32::MAX overflows.
+    let limited = computed(move || max.get() > 0);
     let tall = signal(px(0.0));
     let ruler = canvas(move || {
         let lines = ((tall.get().0 - (pad + pad + stroke::BORDER + stroke::BORDER).0) / face.line_height.0).floor().max(0.0) as u32;
@@ -144,7 +147,7 @@ pub fn TextArea(props: TextAreaProps, cx: Scope<TextAreaEvent>) -> impl IntoElem
         .max_h(move || lines(MAX_ROWS))
         .bind_transform(TransformKind::TranslateX, &offset)
         .child(ruler)
-        .child(field);
+        .child(when(limited, move || field().max_length(max)).otherwise(field));
     view()
         .gap(space::S1)
         .child(
