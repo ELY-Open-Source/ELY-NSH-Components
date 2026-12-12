@@ -112,9 +112,9 @@ pub fn ChatThread(props: ChatThreadProps) -> impl IntoElement {
                 .py(space::S1)
                 .accessible(true)
                 .label(move || format!("{} {}: {}", time(i), author(i), body()))
-                .child(typeset(text(move || time(i)), text::READOUT).text_color(color::muted_foreground))
-                .child(typeset(text(move || if system() { SharedString::from("--") } else { author(i) }), text::READOUT).uppercase().number_of_lines(1).w(space::S9 * 2.0).text_color(move || if mine(i) { color::accent() } else { color::foreground() }))
-                .child(typeset(text(body), text::READOUT).flex_1().text_color(move || if system() { color::muted_foreground() } else { color::foreground() }))
+                .child(typeset(text(move || time(i)), text::BODY).flex_shrink_0().text_color(color::muted_foreground))
+                .child(typeset(text(move || if system() { SharedString::from("--") } else { author(i) }), text::LABEL).uppercase().number_of_lines(1).w(space::S9 + space::S2).flex_shrink_0().text_color(move || if mine(i) { color::accent() } else { color::foreground() }))
+                .child(typeset(text(body), text::BODY).flex_1().text_color(move || if system() { color::muted_foreground() } else { color::foreground() }))
         };
         dynamic(move || if log() { console().into_element() } else { bubble().into_element() })
     };

@@ -87,7 +87,7 @@ pub fn StatusBar(props: StatusBarProps, cx: Scope<StatusBarEvent>) -> impl IntoE
             .hover(|s| s.bg(color::muted))
             .focus_visible(|s| s.border(stroke::FOCUS).border_color(color::ring))
             .child(when(is_desktop, move || typeset(text(name), text::MICRO).uppercase().text_color(quiet)))
-            .child(typeset(text(value), text::READOUT).number_of_lines(1).text_color(fore))
+            .child(typeset(text(value), text::BODY).number_of_lines(1).text_color(fore))
             .child(view().absolute().left(space::S0).right(space::S0).bottom(space::S0).h(stroke::BORDER).bg(color::accent).bind_opacity(&flash))
     };
     view()

@@ -132,7 +132,7 @@ pub fn TabbedDocument(props: TabbedDocumentProps, cx: Scope<TabbedDocumentEvent>
                     .pl(space::S3)
                     .pr(space::S1)
                     .focus_visible(|s| s.border(stroke::FOCUS).border_color(color::ring))
-                    .child(typeset(text(move || name(i)), text::READOUT).number_of_lines(1).text_color(ink)),
+                    .child(typeset(text(move || name(i)), text::INPUT).number_of_lines(1).text_color(ink)),
             )
             .child(view().w(size::CONTROL_SMALL).mr(space::S1).items_center().justify_center().child(dynamic(move || {
                 if hovered.get() || here() {

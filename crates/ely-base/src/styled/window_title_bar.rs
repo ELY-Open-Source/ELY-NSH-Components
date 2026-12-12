@@ -56,6 +56,7 @@ pub fn WindowTitleBar(props: WindowTitleBarProps, _cx: Scope<NoEvent>) -> impl I
             .flex_row()
             .items_center()
             .gap(space::S1)
+            .flex_shrink_0()
             .bind_opacity(&fade)
             .bind_transform(TransformKind::TranslateX, &shift)
             .child(icon().glyph(IconGlyph::Pen).size(Size::Small).text_color(color::accent))
@@ -69,7 +70,7 @@ pub fn WindowTitleBar(props: WindowTitleBarProps, _cx: Scope<NoEvent>) -> impl I
             .min_w(space::S0)
             .flex_shrink(1.0)
             .child(view().size(space::S3).border(stroke::BORDER).border_color(ink).bg(move || if focused.get() { color::foreground() } else { color::card() }))
-            .child(typeset(text(props.title), text::LABEL).uppercase().number_of_lines(1).text_color(ink).role(AccessibilityRole::Header))
+            .child(typeset(text(props.title), text::LABEL).uppercase().number_of_lines(1).flex_shrink(1.0).text_color(ink).role(AccessibilityRole::Header))
             .child(when(
                 move || !props.document.get().is_empty(),
                 move || {
@@ -81,7 +82,7 @@ pub fn WindowTitleBar(props: WindowTitleBarProps, _cx: Scope<NoEvent>) -> impl I
                         .flex_shrink(1.0)
                         .text_color(color::muted_foreground)
                         .child(icon().glyph(IconGlyph::File).size(Size::Small))
-                        .child(typeset(text(props.document), text::READOUT).number_of_lines(1).flex_shrink(1.0).text_color(color::muted_foreground))
+                        .child(typeset(text(props.document), text::INPUT).number_of_lines(1).flex_shrink(1.0).text_color(color::muted_foreground))
                 },
             ))
             .child(when(move || !props.edited.get().is_empty(), mark))

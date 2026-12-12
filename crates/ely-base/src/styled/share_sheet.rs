@@ -129,7 +129,7 @@ pub fn ShareSheet(props: ShareSheetProps, cx: Scope<ShareSheetEvent>) -> impl In
                 .border_color(color::input)
                 .bg(color::background)
                 .overflow_hidden()
-                .child(typeset(text(props.link), text::READOUT).number_of_lines(1).text_color(color::foreground))
+                .child(typeset(text(props.link), text::INPUT).number_of_lines(1).text_color(color::foreground))
                 .child(
                     view()
                         .absolute()

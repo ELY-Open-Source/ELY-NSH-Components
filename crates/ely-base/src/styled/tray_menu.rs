@@ -97,7 +97,7 @@ pub fn TrayMenu(props: TrayMenuProps, cx: Scope<TrayMenuEvent>) -> impl IntoElem
             .bg(color::inverse)
             .focus_visible(|s| s.border_color(color::ring))
             .child(view().size(space::S2).bg(color::signal).bind_opacity(&lamp))
-            .child(when(move || !key(), move || typeset(text(props.title), text::READOUT).text_color(color::inverse_foreground)))
+            .child(when(move || !key(), move || typeset(text(props.title), text::BODY).text_color(color::inverse_foreground)))
             .child(when(move || !key(), move || view().bind_transform(TransformKind::Rotate, &turn).text_color(color::inverse_foreground).child(icon().glyph(IconGlyph::ChevronDown).size(Size::Small))))
     };
     let rows = move || {
@@ -115,7 +115,7 @@ pub fn TrayMenu(props: TrayMenuProps, cx: Scope<TrayMenuEvent>) -> impl IntoElem
                     .border_b(stroke::HAIRLINE)
                     .border_color(color::border)
                     .child(view().size(space::S2).bg(color::accent))
-                    .child(typeset(text(props.title), text::READOUT).text_color(color::foreground))
+                    .child(typeset(text(props.title), text::INPUT).text_color(color::foreground))
             }))
             .children((0..count).map(move |i| {
                 let last = i + 1 == count && i > 0;

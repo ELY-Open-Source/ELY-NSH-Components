@@ -88,7 +88,7 @@ pub fn ActivityLog(props: ActivityLogProps, cx: Scope<ActivityLogEvent>) -> impl
             .border_color(color::border)
             .bind_opacity(&slide)
             .bind_transform(TransformKind::TranslateX, &slide.interpolate(&[0.0, 1.0], &[-space::S4.0, 0.0]))
-            .child(typeset(text(move || at(props.times, i)), text::READOUT).w(space::S8 + space::S2).text_color(color::muted_foreground))
+            .child(typeset(text(move || at(props.times, i)), text::BODY).number_of_lines(1).w(space::S9 + space::S2).flex_shrink_0().text_color(color::muted_foreground))
             .child(dynamic(move || {
                 if lines() {
                     view()
