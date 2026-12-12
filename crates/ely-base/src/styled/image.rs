@@ -57,7 +57,7 @@ fn corner<E: Styled>(e: E, top: bool, left: bool) -> E {
     if left { e.left(off) } else { e.right(off) }
 }
 
-/// A picture; it fades in over `SLOW` once loaded, the scanning rule crosses the plate every `PULSE`.
+/// A picture; it fades in over `SLOW` once loaded, the scanning rule crosses the plate every `PULSE` until then.
 #[component]
 pub fn Image(props: ImageProps) -> impl IntoElement {
     let variant = props.variant;
@@ -67,9 +67,13 @@ pub fn Image(props: ImageProps) -> impl IntoElement {
         load.set(Load::Waiting);
     });
     let (plate, scan) = (animated_value(1.0), animated_value(0.0));
-    if !reduce_motion() {
-        scan.keyframes([Keyframe::new(0.0), Keyframe::new(1.0)], KeyframeTiming::new(motion::PULSE).infinite());
-    }
+    effect(move || {
+        if load.get() == Load::Waiting && !reduce_motion() {
+            scan.keyframes([Keyframe::new(0.0), Keyframe::new(1.0)], KeyframeTiming::new(motion::PULSE).infinite());
+        } else {
+            scan.stop();
+        }
+    });
     effect(move || animate(&plate, if load.get() == Load::Shown { 0.0 } else { 1.0 }, motion::SLOW, motion::OUT));
     let area = signal((0.0_f32, 0.0_f32));
     let paint = |c: AdaptiveColor| nsh_core::prelude::color(c);
