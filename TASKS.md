@@ -123,7 +123,7 @@
 - [x] T12 五组件 Knob(0301)、Fader(0305)、Oscilloscope(0344)、Dialog(0181)、DataTable(0141，十万行) + 2–3 个组合组件（验证 A5/A6/A7）；快照管线跑通五组件 × 6 target 截图 + web × 22 主题快照（验证 A8/A9）；在六 target + Omarchy 测风格还原与帧预算；首次 Cloudflare 部署；结论写入 `docs/perf-report.md` 验证章节。不达标先修架构。
   - 已完成：五组件 + Text(0059) + 组合 OpenOrdersTable(0386，0387 OrderHistoryTable 为其 Variant 别名)、PositionCloseDialog(0392)；demo、单测、帧测场景；门禁 `gate.py 0059,0141,0181,0301,0305,0344,0386-0387,0392` 通过。
   - 快照：`tools/snapshots.py` 六 target 默认主题 12 页 + web 10 主题 × 浅/深 240 张，已传 R2 `ely-nsh-snapshots`，`snapshots/index.json`；CI ④⑥ 读索引，⑥ 通过。主题数为 10 套 × 2 = 20；omarchy 第十一套随 T13–T14 加入快照。
-  - 部署：https://ely-nsh-ui.***REMOVED***.workers.dev （Workers 静态资源，L12）。
+  - 部署：workers.dev 站点 ely-nsh-ui （Workers 静态资源，L12）。
   - `docs/perf-report.md` 写入验证章节；帧测数值与 reviewer 审查随 T64。限制 L9–L15 记入 `docs/limits.md`。
 
 ## §8 Omarchy 跟随
@@ -182,7 +182,7 @@
 - [x] T36 移动端专属
   - 完成：8 个组件文件、0 个别名，未改 Icon；`python tools/gate.py 0293-0300` 门禁通过（580 TSX/帧测场景）；Rust UI 测试 8 个新增全过；相似度 0 对 > 0.8；CI 状态标志加入 `done`；假设见 A48。
 - [x] T37 网站部署：通用
-  - 完成：`nsh package --target web -o .nsh/site`（17.8 MB）后 `npx wrangler deploy`，版本 f88d881f-9e0f-4690-8fba-b4831c47b7fe；https://ely-nsh-ui.***REMOVED***.workers.dev 返回 200，app 包含 0293–0300 组件。
+  - 完成：`nsh package --target web -o .nsh/site`（17.8 MB）后 `npx wrangler deploy`，版本 f88d881f-9e0f-4690-8fba-b4831c47b7fe；workers.dev 站点 ely-nsh-ui 返回 200，app 包含 0293–0300 组件。
 - [x] T38 硬件 · 物理控件
   - 完成：14 个组件文件（0301 Knob、0305 Fader 已在 T12）、0 个别名，未改 Icon；`python tools/gate.py 0301-0316` 门禁通过（608 TSX/帧测场景）；Rust UI 测试 14 个新增全过（共 325）；相似度 0 对 > 0.8；假设见 A49。
 - [x] T39 硬件 · 显示器与仪表
@@ -194,7 +194,7 @@
 - [x] T42 硬件 · 硬件面板结构
   - 完成：8 个组件文件、0 个别名，未改 Icon；`python tools/gate.py 0353-0360` 门禁通过（694 TSX/帧测场景）；Rust UI 测试 8 个新增全过（共 368）；相似度初测 LedBar~PatchCable 0.88、BpmDisplay~ModeSelector 0.81，改插头为画布、MODE 键改用 Button、指针改为画布后 0 对 > 0.8；假设见 A53。
 - [x] T43 网站部署：硬件控件
-  - 完成：`nsh package --target web -o .nsh/site`（19.0 MB）后 `npx wrangler deploy`，版本 b9711a8c-56e2-4bce-aa2a-79b9e76029c4；https://ely-nsh-ui.***REMOVED***.workers.dev 返回 200，app 包含 0301–0360 组件（DevicePanel、ModeSelector、TapeReel 实测）。
+  - 完成：`nsh package --target web -o .nsh/site`（19.0 MB）后 `npx wrangler deploy`，版本 b9711a8c-56e2-4bce-aa2a-79b9e76029c4；workers.dev 站点 ely-nsh-ui 返回 200，app 包含 0301–0360 组件（DevicePanel、ModeSelector、TapeReel 实测）。
 
 ## §6 领域组件 0361–2640（声明式描述 + 生成器；每个领域完成即过门禁并部署网站）
 

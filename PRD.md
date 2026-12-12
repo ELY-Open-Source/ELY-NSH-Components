@@ -80,7 +80,7 @@
 
 ## §15 测试机
 
-本机 Windows（***REMOVED***）。Mac、Omarchy 经密码网关 SSH 登录（主机、用户、端口、密码取自环境变量，不入库）。所有 Rust 项目使用 https://huacnlee.github.io/cargo/。
+本机 Windows。Mac、Omarchy 经密码网关 SSH 登录（主机、用户、端口、密码取自环境变量，不入库）。所有 Rust 项目使用 https://huacnlee.github.io/cargo/。
 
 ## §16 汇报
 
