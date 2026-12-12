@@ -23,7 +23,7 @@ TEST = ".snapshots/shoot.test.ts"
 BUCKET = "ely-nsh-snapshots"
 SCHEMES = ("light", "dark")
 # Cloudflare's API takes 1200 requests per user every 5 minutes; a bulk put past it stalls without an error.
-BATCH, WINDOW = 1000, 300
+BATCH, WINDOW, ATTEMPTS = 1000, 300, 3
 
 
 def themes():
@@ -88,14 +88,20 @@ def collect(index):
 
 
 def upload(fresh):
-    """Puts each PNG in R2 under its hash with one `wrangler r2 bulk put`; a failed upload stops the run."""
+    """Puts each PNG in R2 under its hash with one `wrangler r2 bulk put`, `ATTEMPTS` tries a `WINDOW` apart
+    (Cloudflare answers some puts with 502); the last failed try stops the run."""
     pairs = SHOTS / "upload.json"
     pairs.write_text(json.dumps([{"key": f"{sha}.png", "file": str(png)} for sha, png in fresh.items()]),
                      encoding="utf-8")
     command = ["npx", "--yes", "wrangler", "r2", "bulk", "put", BUCKET, "--filename", str(pairs),
                "--content-type", "image/png", "--remote", "--force"]
-    print(f"uploading {len(fresh)} PNGs", flush=True)
-    done = subprocess.run(command, cwd=source.ROOT, shell=sys.platform == "win32")
+    for attempt in range(1, ATTEMPTS + 1):
+        print(f"uploading {len(fresh)} PNGs, try {attempt} of {ATTEMPTS}", flush=True)
+        done = subprocess.run(command, cwd=source.ROOT, shell=sys.platform == "win32")
+        if done.returncode == 0 or attempt == ATTEMPTS:
+            break
+        print(f"try {attempt} failed: wrangler r2 bulk put exited {done.returncode}", flush=True)
+        time.sleep(WINDOW)
     pairs.unlink()
     if done.returncode != 0:
         raise RuntimeError(f"upload failed: wrangler r2 bulk put exited {done.returncode}")
