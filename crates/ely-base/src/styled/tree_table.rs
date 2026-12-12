@@ -94,7 +94,8 @@ pub fn TreeTable(props: TreeTableProps, cx: Scope<TreeTableEvent>) -> impl IntoE
                 .flex_row()
                 .h(line)
                 .items_center()
-                .px(space::S2)
+                .gap(space::S2)
+                .px(space::S3)
                 .bg(color::muted)
                 .border_b(stroke::BORDER)
                 .border_color(color::foreground)
@@ -106,6 +107,7 @@ pub fn TreeTable(props: TreeTableProps, cx: Scope<TreeTableEvent>) -> impl IntoE
                             typeset(text(title.clone()), text::LABEL)
                                 .flex_grow(if c == 0 { 2.0 } else { 1.0 })
                                 .basis(space::S0)
+                                .min_w(space::S0)
                                 .uppercase()
                                 .number_of_lines(1)
                                 .map(|t| if c == 0 { t.text_left() } else { t.text_right() })
@@ -122,13 +124,15 @@ pub fn TreeTable(props: TreeTableProps, cx: Scope<TreeTableEvent>) -> impl IntoE
         .accessibility_label(move || Some(props.label.get()))
         .h(line * ROWS)
         .item_class(Some(SharedString::from(format!("group {ROW}"))))
-        .item_style(move |s| row(s, Size::Default))
+        // A column: the rendered row inside the item's wrappers stretches to its width, so the cells share it.
+        .item_style(move |s| row(s, Size::Default).flex_col().items_stretch().justify_center())
         .render_item(move |e: &TreeEntry| {
             let at: usize = e.id.parse().unwrap_or(0);
             let depth = e.depth as f32;
             view()
                 .flex_row()
                 .items_center()
+                .gap(space::S2)
                 .w_full()
                 .child(
                     view()
@@ -159,9 +163,9 @@ pub fn TreeTable(props: TreeTableProps, cx: Scope<TreeTableEvent>) -> impl IntoE
                         } else {
                             view().w(space::S4).h(stroke::HAIRLINE).bg(color::border).into_element()
                         })
-                        .child(typeset(text(e.label.clone()), text::LABEL).uppercase().number_of_lines(1)),
+                        .child(typeset(text(e.label.clone()), text::LABEL).uppercase().number_of_lines(1).min_w(space::S0)),
                 )
-                .children((0..extra()).map(move |c| typeset(text(cell(at, c + 1)), text::BODY).flex_1().basis(space::S0).text_right().number_of_lines(1)))
+                .children((0..extra()).map(move |c| typeset(text(cell(at, c + 1)), text::BODY).flex_1().basis(space::S0).min_w(space::S0).text_right().number_of_lines(1)))
         })
         .on_selected_change(move |id: &SharedString| {
             if let Ok(at) = id.parse::<u32>() {
