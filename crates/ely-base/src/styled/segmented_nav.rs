@@ -74,7 +74,7 @@ pub fn SegmentedNav(props: SegmentedNavProps, cx: Scope<SegmentedNavEvent>) -> i
         let name = move || props.items.with(|t| t.get(i).cloned().unwrap_or_default());
         let count = move || props.counts.with(|t| t.get(i).cloned().unwrap_or_default());
         state_transition(nsh_base::link())
-            .accessibility_label(move || Some(SharedString::from(format!("{} {}", name(), count()))))
+            .accessibility_label(move || Some(SharedString::from(format!("{} {}", name(), count()).trim_end().to_string())))
             .current(move || here())
             .on_press(move || {
                 current.set(i);
@@ -103,6 +103,7 @@ pub fn SegmentedNav(props: SegmentedNavProps, cx: Scope<SegmentedNavEvent>) -> i
                     .px(space::S1)
                     .rounded(radius::KEY)
                     .overflow_hidden()
+                    .style_when(move || count().is_empty(), |s| s.hidden())
                     .bg(move || if here() && open() { color::foreground() } else { color::muted() })
                     .child(typeset(text(count), text::MICRO).bind_transform(TransformKind::TranslateY, &flip).text_color(move || if here() && open() { color::background() } else { color::foreground() })),
             )
