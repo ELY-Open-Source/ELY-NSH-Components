@@ -88,8 +88,8 @@ def collect(index):
 
 
 def upload(fresh):
-    """Puts each PNG in R2 under its hash with one `wrangler r2 bulk put`, `ATTEMPTS` tries a `WINDOW` apart
-    (Cloudflare answers some puts with 502); the last failed try stops the run."""
+    """Puts each PNG in R2 under its hash with one `wrangler r2 bulk put`, `ATTEMPTS` tries a `WINDOW` apart (past
+    the limit Cloudflare answers puts with 502); the last failed try stops the run. Returns when the last try began."""
     pairs = SHOTS / "upload.json"
     pairs.write_text(json.dumps([{"key": f"{sha}.png", "file": str(png)} for sha, png in fresh.items()]),
                      encoding="utf-8")
@@ -97,14 +97,20 @@ def upload(fresh):
                "--content-type", "image/png", "--remote", "--force"]
     for attempt in range(1, ATTEMPTS + 1):
         print(f"uploading {len(fresh)} PNGs, try {attempt} of {ATTEMPTS}", flush=True)
+        began = time.monotonic()
         done = subprocess.run(command, cwd=source.ROOT, shell=sys.platform == "win32")
         if done.returncode == 0 or attempt == ATTEMPTS:
             break
         print(f"try {attempt} failed: wrangler r2 bulk put exited {done.returncode}", flush=True)
-        time.sleep(WINDOW)
+        rest(began)
     pairs.unlink()
     if done.returncode != 0:
         raise RuntimeError(f"upload failed: wrangler r2 bulk put exited {done.returncode}")
+    return began
+
+
+def rest(began):
+    time.sleep(max(0.0, WINDOW - (time.monotonic() - began)))
 
 
 def write(index, uploaded):
@@ -122,20 +128,19 @@ def write(index, uploaded):
 
 
 def publish():
-    """Uploads the new PNGs `BATCH` at a time, one batch per `WINDOW`, and writes the index after each batch."""
+    """Uploads the new PNGs `BATCH` at a time, one bulk put per `WINDOW`, and writes the index after each batch."""
     old = json.loads(INDEX.read_text(encoding="utf-8")) if INDEX.exists() else {}
     uploaded = {sha for targets in old.values() for folders in targets.values() for sha in folders.values()}
     index, fresh = collect(old)
     todo = [(sha, png) for sha, png in fresh.items() if sha not in uploaded]
     for start in range(0, len(todo), BATCH):
-        began = time.monotonic()
         batch = dict(todo[start:start + BATCH])
-        upload(batch)
+        began = upload(batch)
         uploaded |= batch.keys()
         write(index, uploaded)
         print(f"{start + len(batch)} of {len(todo)} uploaded", flush=True)
         if start + BATCH < len(todo):
-            time.sleep(max(0.0, WINDOW - (time.monotonic() - began)))
+            rest(began)
     write(index, uploaded)
 
 
