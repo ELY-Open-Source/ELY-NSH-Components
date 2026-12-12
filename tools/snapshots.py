@@ -79,6 +79,8 @@ def collect(index):
     fresh = {}
     for target in TARGETS:
         for png in sorted((SHOTS / target).glob("*/*.png")):
+            if not png.stem.isdigit():
+                raise RuntimeError(f"{png} is not named by component number")
             sha = digest(png)
             index.setdefault(png.stem, {}).setdefault(target, {})[png.parent.name] = sha
             fresh[sha] = png
