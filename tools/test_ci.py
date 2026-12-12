@@ -227,7 +227,13 @@ pub fn Rogue(props: RogueProps) -> impl IntoElement {
     def test_lints(self):
         lines = ["animate_layout(LayoutAnimation::SPRING);", "requestAnimationFrame(tick);",
                  "const frame = 1000 / 60;", "<View class=\"transition-all\" />", "const ok = 600;"]
-        self.assertEqual(scan(ci.check_lints, lines, ".tsx"), ["1", "2", "3", "4"])
+        self.assertEqual(sorted(scan(ci.check_lints, lines, ".tsx")), ["1", "2", "3", "4"])
+
+    def test_frame_callbacks(self):
+        once = ["request_animation_frame(move |_| done.set(true));"]
+        self.assertEqual(scan(ci.check_lints, once, ".rs"), [])
+        self.assertEqual(scan(ci.check_lints, ["requestAnimationFrame(() => setDone(true));"], ".tsx"), [])
+        self.assertEqual(scan(ci.check_lints, once * 2, ".rs"), ["1", "2"])
 
 
 if __name__ == "__main__":

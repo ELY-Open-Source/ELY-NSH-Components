@@ -54,10 +54,11 @@ HARDCODED = [
     ("尺寸", re.compile(r"\.(?:rounded|text|shadow|border)_(?:xs|sm|md|lg|\d?xl)\(")),
     ("时长", re.compile(r"\.(?:duration|delay)\(\s*\d|Duration::from_\w+\(\s*\d|\.timing\([^,()]+,\s*\d")),
 ]
+FRAME = re.compile(r"\b(?:request_animation_frame|requestAnimationFrame)\(")
+ONE_SHOT = re.compile(r"\b(?:request_animation_frame|requestAnimationFrame)\(\s*(?:move\s*)?\|[^|]*\||\b(?:request_animation_frame|requestAnimationFrame)\(\s*\(?[\w\s,]*\)?\s*=>")
 LINTS = [
     ("动画布局属性", re.compile(r"\banimate_layout\(|\bLayoutAnimation\b|\.transition_all\(|\btransition-all\b|"
                           r"transitionProperty:\s*\"all\"")),
-    ("每帧写 signal", re.compile(r"\brequest_animation_frame\(|\brequestAnimationFrame\(")),
     ("写死帧率", re.compile(r"\b(?:60|120|144)\s*(?:\.0)?\s*(?:fps|hz)\b|1000(?:\.0)?\s*/\s*(?:60|120)\b|\b16\.6|\b8\.33|"
                         r"1(?:\.0)?\s*/\s*(?:60|120)(?:\.0)?\b", re.I)),
 ]
@@ -261,12 +262,18 @@ def check_props(found):
 
 
 def check_lints(paths):
+    """Line patterns of LINTS, and frame callbacks that can run every frame: one passed by name, or any in a file that
+    requests frames more than once; a single inline closure runs once."""
     failures = []
     for path in paths:
-        for n, line in code(path.read_text(encoding="utf-8"), path.suffix):
+        lines = list(code(path.read_text(encoding="utf-8"), path.suffix))
+        frames = [(n, line) for n, line in lines if FRAME.search(line)]
+        for n, line in lines:
             for kind, pattern in LINTS:
                 if pattern.search(line):
                     failures.append(f"{path.name}:{n}: {kind}: {line.strip()}")
+        failures += [f"{path.name}:{n}: 每帧写 signal: {line.strip()}" for n, line in frames
+                     if len(frames) > 1 or not ONE_SHOT.search(line)]
     return failures
 
 
