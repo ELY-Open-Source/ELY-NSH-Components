@@ -5,7 +5,7 @@ PRD §9、§14 第 8 项。`tools/perf.py` 采集每帧工作耗时，输出 p95
 ## 场景
 
 - 每个主组件一个场景文件 `perf/<snake>.test.ts`；别名共用主组件的测量（A15）。
-- 场景用 `perf/measure.ts` 的 `measure(app, "NNNN Name …", steps)` 打标记；名称以四位编号开头。
+- 场景用 `perf/measure.ts` 的 `measure(app, "NNNN Name …", steps)` 打标记；名称以四位编号开头。开始标记前先重复 `steps` 3 秒预热：120 帧窗口按帧数而非时间计，帧少的场景窗口会回溯到启动帧（macOS 实测 37 ms），预热把它们移出窗口。
 - 一次 `open()` 只测一个场景：`--fps` 窗口不跨应用实例。
 - 场景文件也是 `nsh test .` 的测试，headless 下照常运行。
 

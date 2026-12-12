@@ -4,9 +4,21 @@ use nsh_core::prelude::*;
 
 use crate::tokens::motion;
 
-/// A duration that is 0 while the system reduces motion.
+/// True from a theme change to the next frame: its colors land at once instead of running every state transition.
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+struct Restyling(bool);
+
+/// A duration that is 0 while the system reduces motion or a theme applies.
 pub fn duration(ms: f32) -> impl Fn() -> f32 + 'static {
-    move || if reduce_motion() { 0.0 } else { ms }
+    move || if reduce_motion() || global::<Restyling>().get().0 { 0.0 } else { ms }
+}
+
+/// Runs `apply`, a theme change, with every duration 0 until the next frame.
+pub fn restyle(apply: impl FnOnce()) {
+    let restyling = global::<Restyling>();
+    restyling.set(Restyling(true));
+    apply();
+    request_animation_frame(move |_| restyling.set(Restyling(false)));
 }
 
 /// Moves `value` to `to` over `ms` along `easing`; sets it at once under reduce motion.

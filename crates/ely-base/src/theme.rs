@@ -19,8 +19,11 @@ pub fn tokens(id: &str) -> Result<Tokens, String> {
 
 /// Switches to theme `id`, restyling without rebuilding the tree.
 pub fn apply(id: &str) -> Result<(), String> {
-    set_tokens(tokens(id)?);
-    set_color_scheme(Appearance::System);
+    let tokens = tokens(id)?;
+    crate::motion::restyle(|| {
+        set_tokens(tokens);
+        set_color_scheme(Appearance::System);
+    });
     log::info!(target: "ely::theme", "theme {id}");
     Ok(())
 }

@@ -55,11 +55,13 @@ fn apply_current(dir: &Path) -> Result<(), String> {
     let slug = std::fs::read_to_string(dir.join("theme.name")).unwrap_or_default();
     match mapped.and_then(|mapped| Ok((omarchy::tokens(&mapped)?, mapped.dark))) {
         Ok((tokens, dark)) => {
-            set_tokens(tokens);
-            set_color_scheme(if dark {
-                Appearance::Dark
-            } else {
-                Appearance::Light
+            crate::motion::restyle(|| {
+                set_tokens(tokens);
+                set_color_scheme(if dark {
+                    Appearance::Dark
+                } else {
+                    Appearance::Light
+                });
             });
             log::info!(target: "ely::theme", "omarchy {} {}", slug.trim(), if dark { "dark" } else { "light" });
             Ok(())
