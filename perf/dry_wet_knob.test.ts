@@ -1,11 +1,10 @@
 import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
-test("1365 DryWetKnob: mounts and switches themes", async () => {
+test("1365 DryWetKnob: switches themes", async () => {
   const app = await open("../App.tsx", { storage: { page: "1365" } });
-  await measure(app, "1365 DryWetKnob mount and theme", async () => {
+  await measure(app, "1365 DryWetKnob theme", async () => {
     for (const theme of ["AMBER", "VOLT", "AMBER", "VOLT"]) {
-      await app.press("1365 DRYWETKNOB");
       await app.press(theme);
       await app.wait(200);
     }

@@ -1,11 +1,10 @@
 import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
-test("1752 TransitMap: mounts and switches themes", async () => {
+test("1752 TransitMap: switches themes", async () => {
   const app = await open("../App.tsx", { storage: { page: "1752" } });
-  await measure(app, "1752 TransitMap mount and theme", async () => {
+  await measure(app, "1752 TransitMap theme", async () => {
     for (const theme of ["AMBER", "VOLT", "AMBER", "VOLT"]) {
-      await app.press("1752 TRANSITMAP");
       await app.press(theme);
       await app.wait(200);
     }

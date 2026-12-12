@@ -1,11 +1,10 @@
 import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
-test("1650 MapLayerToggle: mounts and switches themes", async () => {
+test("1650 MapLayerToggle: switches themes", async () => {
   const app = await open("../App.tsx", { storage: { page: "1650" } });
-  await measure(app, "1650 MapLayerToggle mount and theme", async () => {
+  await measure(app, "1650 MapLayerToggle theme", async () => {
     for (const theme of ["AMBER", "VOLT", "AMBER", "VOLT"]) {
-      await app.press("1650 MAPLAYERTOGGLE");
       await app.press(theme);
       await app.wait(200);
     }

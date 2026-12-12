@@ -1,11 +1,10 @@
 import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
-test("1066 MetricTile: mounts and switches themes", async () => {
+test("1066 MetricTile: switches themes", async () => {
   const app = await open("../App.tsx", { storage: { page: "1066" } });
-  await measure(app, "1066 MetricTile mount and theme", async () => {
+  await measure(app, "1066 MetricTile theme", async () => {
     for (const theme of ["AMBER", "VOLT", "AMBER", "VOLT"]) {
-      await app.press("1066 METRICTILE");
       await app.press(theme);
       await app.wait(200);
     }

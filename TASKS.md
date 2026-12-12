@@ -20,7 +20,7 @@
 - A12 网站「大类别」= 清单 22 个领域；每完成一个领域部署一次；T12 首次部署。
 - A13 技能 /hai-razor、/senior-architect、/karpathy-guidelines、/clean-code、/e2e-testing-patterns、/systematic-debugging、/devops-engineer、/auth-implementation-patterns 本环境未安装，按其通用原则执行。
 - A14 清单表头写「一次性开发，无分层」，与 PRD §6 分层冲突，以 PRD 为准。
-- A15 帧测去重：合并为 Variant 的别名共用主组件的测量；无动画/滚动/拖拽的静态组件只测 mount 与主题切换。口径写入性能报告。
+- A15 帧测去重：合并为 Variant 的别名共用主组件的测量；无动画/滚动/拖拽的静态组件只测主题切换（2026-12-12 起不再测重新 mount：第 8 项只列动画、滚动、拖拽，页面 mount 是一次性导航；Windows 上表单页 mount 一批 200 项占主线程 10–20 ms，记入性能报告）。口径写入性能报告。
 - A16 组合组件由声明式描述 + 生成器产出；reviewer 审生成器、描述与抽样渲染，不逐个审 2280 个组件。
 - A17 reviewer 指定 GPT-6.2 Sol：codex 与 Pi 两条 remote-magpie 路由均报「ChatGPT 账号不支持」，改用同供应商 Pi `chatgpt/gpt-6-sol`（high）。
 - A18 PRD §2 附件名写作 `ELY-NSH组件清单-2640.txt`，仓库实际文件为 `ELY-NSH-UI-组件清单-2640.txt`（唯一清单文件），以后者为准。

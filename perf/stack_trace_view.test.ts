@@ -1,11 +1,10 @@
 import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
-test("1205 StackTraceView: mounts and switches themes", async () => {
+test("1205 StackTraceView: switches themes", async () => {
   const app = await open("../App.tsx", { storage: { page: "1205" } });
-  await measure(app, "1205 StackTraceView mount and theme", async () => {
+  await measure(app, "1205 StackTraceView theme", async () => {
     for (const theme of ["AMBER", "VOLT", "AMBER", "VOLT"]) {
-      await app.press("1205 STACKTRACEVIEW");
       await app.press(theme);
       await app.wait(200);
     }

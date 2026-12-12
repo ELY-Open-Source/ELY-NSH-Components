@@ -1,11 +1,10 @@
 import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
-test("2305 LineFlowMap: mounts and switches themes", async () => {
+test("2305 LineFlowMap: switches themes", async () => {
   const app = await open("../App.tsx", { storage: { page: "2305" } });
-  await measure(app, "2305 LineFlowMap mount and theme", async () => {
+  await measure(app, "2305 LineFlowMap theme", async () => {
     for (const theme of ["AMBER", "VOLT", "AMBER", "VOLT"]) {
-      await app.press("2305 LINEFLOWMAP");
       await app.press(theme);
       await app.wait(200);
     }

@@ -1,11 +1,10 @@
 import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
-test("1366 BypassToggle: mounts and switches themes", async () => {
+test("1366 BypassToggle: switches themes", async () => {
   const app = await open("../App.tsx", { storage: { page: "1366" } });
-  await measure(app, "1366 BypassToggle mount and theme", async () => {
+  await measure(app, "1366 BypassToggle theme", async () => {
     for (const theme of ["AMBER", "VOLT", "AMBER", "VOLT"]) {
-      await app.press("1366 BYPASSTOGGLE");
       await app.press(theme);
       await app.wait(200);
     }

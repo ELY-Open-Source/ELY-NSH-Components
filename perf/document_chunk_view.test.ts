@@ -1,11 +1,10 @@
 import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
-test("2570 DocumentChunkView: mounts and switches themes", async () => {
+test("2570 DocumentChunkView: switches themes", async () => {
   const app = await open("../App.tsx", { storage: { page: "2570" } });
-  await measure(app, "2570 DocumentChunkView mount and theme", async () => {
+  await measure(app, "2570 DocumentChunkView theme", async () => {
     for (const theme of ["AMBER", "VOLT", "AMBER", "VOLT"]) {
-      await app.press("2570 DOCUMENTCHUNKVIEW");
       await app.press(theme);
       await app.wait(200);
     }

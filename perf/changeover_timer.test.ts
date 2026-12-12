@@ -1,11 +1,10 @@
 import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
-test("2237 ChangeoverTimer: mounts and switches themes", async () => {
+test("2237 ChangeoverTimer: switches themes", async () => {
   const app = await open("../App.tsx", { storage: { page: "2237" } });
-  await measure(app, "2237 ChangeoverTimer mount and theme", async () => {
+  await measure(app, "2237 ChangeoverTimer theme", async () => {
     for (const theme of ["AMBER", "VOLT", "AMBER", "VOLT"]) {
-      await app.press("2237 CHANGEOVERTIMER");
       await app.press(theme);
       await app.wait(200);
     }

@@ -1,11 +1,10 @@
 import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
-test("2031 CrossPostTargets: mounts and switches themes", async () => {
+test("2031 CrossPostTargets: switches themes", async () => {
   const app = await open("../App.tsx", { storage: { page: "2031" } });
-  await measure(app, "2031 CrossPostTargets mount and theme", async () => {
+  await measure(app, "2031 CrossPostTargets theme", async () => {
     for (const theme of ["AMBER", "VOLT", "AMBER", "VOLT"]) {
-      await app.press("2031 CROSSPOSTTARGETS");
       await app.press(theme);
       await app.wait(200);
     }

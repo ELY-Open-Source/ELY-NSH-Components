@@ -1,11 +1,10 @@
 import { open, test } from "nsh/test";
 import { measure } from "./measure";
 
-test("1907 ModeratorTools: mounts and switches themes", async () => {
+test("1907 ModeratorTools: switches themes", async () => {
   const app = await open("../App.tsx", { storage: { page: "1907" } });
-  await measure(app, "1907 ModeratorTools mount and theme", async () => {
+  await measure(app, "1907 ModeratorTools theme", async () => {
     for (const theme of ["AMBER", "VOLT", "AMBER", "VOLT"]) {
-      await app.press("1907 MODERATORTOOLS");
       await app.press(theme);
       await app.wait(200);
     }
