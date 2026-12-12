@@ -1,4 +1,4 @@
-//! 0739 RfScannerScreen: a handheld scanner's screen: signal and battery up top, the prompt on a lit two-line display, a field the code is scanned into and the function keys below. (compose d235be1c)
+//! 0739 RfScannerScreen: a handheld scanner's screen: signal and battery up top, the prompt on a lit two-line display, a field the code is scanned into and the function keys below. (compose c2593768)
 
 use ely_base::{LcdReadoutVariant, PanelVariant, Size, StackVariant, battery_gauge, button_group, lcd_readout, panel, signal_bars, stack, text_field};
 use nsh_core::prelude::*;

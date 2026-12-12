@@ -1,4 +1,4 @@
-//! 1632 DoorOpenDiagram: the car from above, a lamp at the bonnet, each door and the boot that lights while it is open, and a count of the open ones. (compose 8def29a6)
+//! 1632 DoorOpenDiagram: the car from above, a lamp at the bonnet, each door and the boot that lights while it is open, and a count of the open ones. (compose 767835e7)
 
 use ely_base::{FrameVariant, LedIndicatorVariant, StackVariant, TextVariant, frame, led_indicator, stack, text};
 use nsh_core::prelude::*;

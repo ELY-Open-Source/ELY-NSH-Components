@@ -1,4 +1,4 @@
-//! 1093 SsoConfiguration: connecting a SAML identity provider: the provider, its sign-in URL and issuer, the signing certificate pasted in, the callback URL to give it, and a switch to require SSO. (compose d1946ab8)
+//! 1093 SsoConfiguration: connecting a SAML identity provider: the provider, its sign-in URL and issuer, the signing certificate pasted in, the callback URL to give it, and a switch to require SSO. (compose 376a51e2)
 
 use ely_base::{FormVariant, SelectItem, Size, TextFieldVariant, form, input_affix, select, switch, text_area, text_field};
 use nsh_core::prelude::*;

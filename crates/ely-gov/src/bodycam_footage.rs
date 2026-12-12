@@ -1,4 +1,4 @@
-//! 2502 BodycamFootage: body camera footage: the clips with officer and time, the chosen clip in a player, and a key to mark it as evidence. (compose c2140cde)
+//! 2502 BodycamFootage: body camera footage: the clips with officer and time, the chosen clip in a player, and a key to mark it as evidence. (compose 79373882)
 
 use ely_base::{ButtonVariant, Size, StackVariant, VideoPlayerVariant, button, list, stack, video_player};
 use nsh_core::prelude::*;

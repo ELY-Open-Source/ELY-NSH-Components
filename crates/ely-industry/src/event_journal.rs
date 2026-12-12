@@ -1,4 +1,4 @@
-//! 2267 EventJournal: the event journal: a search over it, and each event line coloured by level, following the newest until paused. (compose ce9730c6)
+//! 2267 EventJournal: the event journal: a search over it, and each event line coloured by level, following the newest until paused. (compose 73e1351d)
 
 use ely_base::{LogViewerVariant, Size, StackVariant, log_viewer, search_field, stack};
 use nsh_core::prelude::*;

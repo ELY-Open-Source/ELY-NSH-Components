@@ -1,4 +1,4 @@
-//! 2229 OperatorLogin: signing on at a station: the station, operator number and PIN, the reason when it fails, and a badge scan instead. (compose ce9730c6)
+//! 2229 OperatorLogin: signing on at a station: the station, operator number and PIN, the reason when it fails, and a badge scan instead. (compose 73e1351d)
 
 use ely_base::{ButtonVariant, LoginFormEvent, LoginFormVariant, StackVariant, button, login_form, stack};
 use nsh_core::prelude::*;

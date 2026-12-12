@@ -1,4 +1,4 @@
-//! 2295 ParameterDrift: parameters drifting from their baseline: each parameter's recent trend, how far it has drifted, and the worst flagged. (compose ce9730c6)
+//! 2295 ParameterDrift: parameters drifting from their baseline: each parameter's recent trend, how far it has drifted, and the worst flagged. (compose 73e1351d)
 
 use ely_base::{BadgeVariant, ButtonVariant, HeadingVariant, Size, SparklineVariant, StackVariant, badge, button, heading, sparkline, stack};
 use nsh_core::prelude::*;

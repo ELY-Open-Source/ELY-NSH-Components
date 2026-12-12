@@ -1,4 +1,4 @@
-//! 0725 AsnCheckIn: checking a delivery against its notice: expected and received per line in an editable sheet, the share received as a bar, the shortfall called out, confirmed with a key. (compose d235be1c)
+//! 0725 AsnCheckIn: checking a delivery against its notice: expected and received per line in an editable sheet, the share received as a bar, the shortfall called out, confirmed with a key. (compose c2593768)
 
 use ely_base::{ButtonVariant, CalloutVariant, EditableTableEvent, EditableTableVariant, ProgressBarVariant, StackVariant, button, callout, editable_table, progress_bar, stack};
 use nsh_core::prelude::*;

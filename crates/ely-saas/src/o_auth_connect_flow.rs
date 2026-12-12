@@ -1,4 +1,4 @@
-//! 1127 OAuthConnectFlow: granting an app access: the scopes it asks for ticked by the user, a wait while the provider answers, then connected or the reason it failed with a retry. (compose d1946ab8)
+//! 1127 OAuthConnectFlow: granting an app access: the scopes it asks for ticked by the user, a wait while the provider answers, then connected or the reason it failed with a retry. (compose 376a51e2)
 
 use ely_base::{AlertVariant, ButtonVariant, CalloutVariant, Size, SpinnerVariant, StackVariant, StepIndicatorVariant, TextVariant, alert, button, callout, checkbox_group, spinner, stack, step_indicator, text};
 use nsh_core::prelude::*;

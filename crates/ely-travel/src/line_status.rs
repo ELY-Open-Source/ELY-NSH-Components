@@ -1,4 +1,4 @@
-//! 1750 LineStatus: how each line is running: a lamp and state word per line in a grid, when it was checked, and a link to the full report. (compose d00ae30b)
+//! 1750 LineStatus: how each line is running: a lamp and state word per line in a grid, when it was checked, and a link to the full report. (compose 3478c7a4)
 
 use ely_base::{LinkVariant, PanelVariant, StackVariant, StatusDotVariant, TextVariant, link, panel, stack, status_dot, text};
 use nsh_core::prelude::*;

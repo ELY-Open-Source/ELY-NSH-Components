@@ -1,4 +1,4 @@
-//! 1927 GroupCallGrid: a group call: the people as tiles with the speaker framed in vermilion, a count of those in the call, and the call keys under them. (compose e178489d)
+//! 1927 GroupCallGrid: a group call: the people as tiles with the speaker framed in vermilion, a count of those in the call, and the call keys under them. (compose 7b6b4add)
 
 use ely_base::{CallControlsVariant, CaptionVariant, StackVariant, VideoGridEvent, VideoGridVariant, call_controls, caption, stack, video_grid};
 use nsh_core::prelude::*;

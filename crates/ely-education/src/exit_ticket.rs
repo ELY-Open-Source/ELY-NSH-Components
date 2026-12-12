@@ -1,4 +1,4 @@
-//! 0968 ExitTicket: a check at the end of a lesson: how well the learner understood on a scale, one thing they learned, one question they still have, and a key that hands it in. (compose a58f14b3)
+//! 0968 ExitTicket: a check at the end of a lesson: how well the learner understood on a scale, one thing they learned, one question they still have, and a key that hands it in. (compose 617e80e9)
 
 use ely_base::{FormVariant, SurveyQuestionVariant, TextAreaVariant, form, survey_question, text_area};
 use nsh_core::prelude::*;

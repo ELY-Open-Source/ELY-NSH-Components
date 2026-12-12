@@ -1,4 +1,4 @@
-//! 2066 ContributorManager: the writers and their rights: each with avatar, role, stories this month and whether they are active, a role to change, and a key to invite one. (compose f58a6b00)
+//! 2066 ContributorManager: the writers and their rights: each with avatar, role, stories this month and whether they are active, a role to change, and a key to invite one. (compose 1c0d1e66)
 
 use ely_base::{AvatarVariant, ButtonVariant, CaptionVariant, HeadingVariant, SelectItem, Size, StackVariant, StatusDotVariant, TextVariant, avatar, button, caption, heading, select, stack, status_dot, text};
 use nsh_core::prelude::*;

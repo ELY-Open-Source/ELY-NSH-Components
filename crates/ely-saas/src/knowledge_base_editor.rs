@@ -1,4 +1,4 @@
-//! 1149 KnowledgeBaseEditor: writing a help article: its title, the section it belongs in, the text in Markdown with a preview, its tags, and whether it is a draft or published. (compose d1946ab8)
+//! 1149 KnowledgeBaseEditor: writing a help article: its title, the section it belongs in, the text in Markdown with a preview, its tags, and whether it is a draft or published. (compose 376a51e2)
 
 use ely_base::{ButtonVariant, MarkdownEditorVariant, Size, StackVariant, button, dropdown_menu, markdown_editor, segmented_control, stack, tag_input, text_field};
 use nsh_core::prelude::*;

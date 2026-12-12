@@ -1,4 +1,4 @@
-//! 0655 InvoiceDownload: an order's invoices as a file list, downloaded as PDF or CSV picked on a segment. (compose bb0a739c)
+//! 0655 InvoiceDownload: an order's invoices as a file list, downloaded as PDF or CSV picked on a segment. (compose 18d28225)
 
 use ely_base::{FileListVariant, PanelVariant, Size, file_list, panel, segmented_control};
 use nsh_core::prelude::*;

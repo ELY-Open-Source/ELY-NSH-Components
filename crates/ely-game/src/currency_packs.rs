@@ -1,4 +1,4 @@
-//! 2150 CurrencyPacks: packs of the premium currency: each with how much it holds, the bonus on top, the best value marked, and its price on a buy key. (compose 06ad6896)
+//! 2150 CurrencyPacks: packs of the premium currency: each with how much it holds, the bonus on top, the best value marked, and its price on a buy key. (compose 7a247577)
 
 use ely_base::{BadgeVariant, ButtonVariant, CardVariant, HeadingVariant, Size, StackVariant, badge, button, card, heading, stack};
 use nsh_core::prelude::*;

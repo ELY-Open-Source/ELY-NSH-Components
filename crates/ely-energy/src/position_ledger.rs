@@ -1,4 +1,4 @@
-//! 2360 PositionLedger: the position ledger: the net position, and each product with its volume, energy and value, to open. (compose 41934861)
+//! 2360 PositionLedger: the position ledger: the net position, and each product with its volume, energy and value, to open. (compose 15433e98)
 
 use ely_base::{DataTableVariant, DescriptionListVariant, StackVariant, data_table, description_list, stack};
 use nsh_core::prelude::*;

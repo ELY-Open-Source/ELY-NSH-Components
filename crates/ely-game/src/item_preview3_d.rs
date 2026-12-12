@@ -1,4 +1,4 @@
-//! 2159 ItemPreview3D: an item seen from the front, side and top as drafted views, turned by a dial, zoomed by a slider, with a key to try it on. (compose 06ad6896)
+//! 2159 ItemPreview3D: an item seen from the front, side and top as drafted views, turned by a dial, zoomed by a slider, with a key to try it on. (compose 7a247577)
 
 use ely_base::{ButtonVariant, ImageVariant, NumberRange, Size, StackVariant, button, image, knob, segmented_control, slider, stack};
 use nsh_core::prelude::*;

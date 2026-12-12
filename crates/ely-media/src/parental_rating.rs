@@ -1,4 +1,4 @@
-//! 1993 ParentalRating: a title's age rating: the rating in a heavy box, the body that gave it, and the reasons as tags. (compose f58a6b00)
+//! 1993 ParentalRating: a title's age rating: the rating in a heavy box, the body that gave it, and the reasons as tags. (compose 1c0d1e66)
 
 use ely_base::{BadgeVariant, CaptionVariant, Size, StackVariant, TagVariant, badge, caption, stack, tag};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2289 LoadProfile: the site load profile: demand for each hour of each weekday as shaded cells, and the busiest hour named. (compose ce9730c6)
+//! 2289 LoadProfile: the site load profile: demand for each hour of each weekday as shaded cells, and the busiest hour named. (compose 73e1351d)
 
 use ely_base::{CaptionVariant, HeadingVariant, HeatmapVariant, StackVariant, caption, heading, heatmap, stack};
 use nsh_core::prelude::*;

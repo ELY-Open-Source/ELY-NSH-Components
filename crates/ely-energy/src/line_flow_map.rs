@@ -1,4 +1,4 @@
-//! 2305 LineFlowMap: power flows: the flows between buses as bands, a lamp once a line runs past its limit, and each line's flow and loading. (compose 41934861)
+//! 2305 LineFlowMap: power flows: the flows between buses as bands, a lamp once a line runs past its limit, and each line's flow and loading. (compose 15433e98)
 
 use ely_base::{LedIndicatorVariant, SankeyChartVariant, Size, StackVariant, data_table, led_indicator, sankey_chart, stack};
 use nsh_core::prelude::*;

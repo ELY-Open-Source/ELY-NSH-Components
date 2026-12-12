@@ -1,4 +1,4 @@
-//! 2515 CommunityCenter: booking a community centre room: the room to see, its bookings across the week, and a key to book. (compose c2140cde)
+//! 2515 CommunityCenter: booking a community centre room: the room to see, its bookings across the week, and a key to book. (compose 79373882)
 
 use ely_base::{ButtonVariant, PanelVariant, Size, WeekViewVariant, button, panel, segmented_control, week_view};
 use nsh_core::prelude::*;

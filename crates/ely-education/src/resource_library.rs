@@ -1,4 +1,4 @@
-//! 1000 ResourceLibrary: a department's teaching files: the folder path, its folders and files with size, date and kind as a list or grid, and a key to upload into the folder shown. (compose a58f14b3)
+//! 1000 ResourceLibrary: a department's teaching files: the folder path, its folders and files with size, date and kind as a list or grid, and a key to upload into the folder shown. (compose 617e80e9)
 
 use ely_base::{ButtonVariant, FileBrowserVariant, HeadingVariant, Size, StackVariant, button, file_browser, heading, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1075 WidgetLibrary: the widgets that can be added to a dashboard: views by kind with how many of each, and a list of widgets with what each shows; choosing one adds it. (compose d1946ab8)
+//! 1075 WidgetLibrary: the widgets that can be added to a dashboard: views by kind with how many of each, and a list of widgets with what each shows; choosing one adds it. (compose 376a51e2)
 
 use ely_base::{ListVariant, Size, StackVariant, list, segmented_nav, stack};
 use nsh_core::prelude::*;

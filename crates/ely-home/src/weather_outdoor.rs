@@ -1,4 +1,4 @@
-//! 1571 WeatherOutdoor: the weather outside: the temperature on a segment display, the sky, and the humidity, wind and rain. (compose 20c8315f)
+//! 1571 WeatherOutdoor: the weather outside: the temperature on a segment display, the sky, and the humidity, wind and rain. (compose 7fde77d6)
 
 use ely_base::{DescriptionListVariant, SegmentDisplayVariant, StackVariant, TextVariant, description_list, segment_display, stack, text};
 use nsh_core::prelude::*;

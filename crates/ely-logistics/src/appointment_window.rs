@@ -1,4 +1,4 @@
-//! 0776 AppointmentWindow: booking a delivery appointment: the day on a calendar, from and to times inside the site's hours, a window outside them refused, confirmed with a key. (compose d235be1c)
+//! 0776 AppointmentWindow: booking a delivery appointment: the day on a calendar, from and to times inside the site's hours, a window outside them refused, confirmed with a key. (compose c2593768)
 
 use ely_base::{ButtonVariant, CalendarVariant, CalloutVariant, StackVariant, button, calendar, callout, stack, time_picker};
 use nsh_core::prelude::*;

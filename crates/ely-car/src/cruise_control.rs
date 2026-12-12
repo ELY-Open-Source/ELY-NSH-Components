@@ -1,4 +1,4 @@
-//! 1624 CruiseControl: cruise control: a power key, the set speed to step, and the gap to the car ahead. (compose 8def29a6)
+//! 1624 CruiseControl: cruise control: a power key, the set speed to step, and the gap to the car ahead. (compose 767835e7)
 
 use ely_base::{NumberFieldVariant, NumberRange, SegmentedControlVariant, Size, StackVariant, number_field, power_toggle, segmented_control, stack};
 use nsh_core::prelude::*;

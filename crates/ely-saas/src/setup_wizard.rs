@@ -1,4 +1,4 @@
-//! 1060 SetupWizard: setting up a new account in steps: the person's name and role, teammates to invite by email, the tools to connect, then a summary before finishing. (compose d1946ab8)
+//! 1060 SetupWizard: setting up a new account in steps: the person's name and role, teammates to invite by email, the tools to connect, then a summary before finishing. (compose 376a51e2)
 
 use ely_base::{DescriptionListVariant, FormWizardVariant, SelectItem, Size, StackVariant, chip_select, description_list, form_wizard, select, stack, tag_input, text_field};
 use nsh_core::prelude::*;

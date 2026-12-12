@@ -1,4 +1,4 @@
-//! 2316 SystemLambda: the system marginal price: the price now in a window, the unit that sets it, and the price for each interval in bars. (compose 41934861)
+//! 2316 SystemLambda: the system marginal price: the price now in a window, the unit that sets it, and the price for each interval in bars. (compose 15433e98)
 
 use ely_base::{BarChartVariant, SegmentDisplayVariant, StackVariant, TextVariant, bar_chart, segment_display, stack, text};
 use nsh_core::prelude::*;

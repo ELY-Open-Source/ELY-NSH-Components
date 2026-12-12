@@ -1,4 +1,4 @@
-//! 0987 PracticeGenerator: making a practice set: the topic from a menu, the difficulty, how many questions, which kinds of question, and a key that builds the set. (compose a58f14b3)
+//! 0987 PracticeGenerator: making a practice set: the topic from a menu, the difficulty, how many questions, which kinds of question, and a key that builds the set. (compose 617e80e9)
 
 use ely_base::{CheckboxGroupVariant, FormVariant, NumberFieldVariant, NumberRange, SelectItem, SelectVariant, checkbox_group, form, number_field, segmented_control, select};
 use nsh_core::prelude::*;

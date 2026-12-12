@@ -1,4 +1,4 @@
-//! 0727 PickList: the lines of a pick as ticks, each with its bin and count, how many are picked as a bar, and finished once all are ticked. (compose d235be1c)
+//! 0727 PickList: the lines of a pick as ticks, each with its bin and count, how many are picked as a bar, and finished once all are ticked. (compose c2593768)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, ProgressBarVariant, StackVariant, button, checkbox_group, progress_bar, stack};
 use nsh_core::prelude::*;

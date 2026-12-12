@@ -1,4 +1,4 @@
-//! 1907 ModeratorTools: what a moderator can do to one member: warn, time out for a chosen span, kick after a question, and ban by holding the key. (compose e178489d)
+//! 1907 ModeratorTools: what a moderator can do to one member: warn, time out for a chosen span, kick after a question, and ban by holding the key. (compose 7b6b4add)
 
 use ely_base::{ButtonVariant, HoldButtonVariant, InlineConfirmVariant, PanelVariant, SegmentedControlVariant, Size, StackVariant, button, hold_button, inline_confirm, panel, segmented_control, stack};
 use nsh_core::prelude::*;

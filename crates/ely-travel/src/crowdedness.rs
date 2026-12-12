@@ -1,4 +1,4 @@
-//! 1759 Crowdedness: how full each carriage is as bars along the train, with the quietest carriage named under them. (compose d00ae30b)
+//! 1759 Crowdedness: how full each carriage is as bars along the train, with the quietest carriage named under them. (compose 3478c7a4)
 
 use ely_base::{BadgeVariant, BarChartVariant, StackVariant, TextVariant, badge, bar_chart, stack, text};
 use nsh_core::prelude::*;

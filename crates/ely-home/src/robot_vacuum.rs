@@ -1,4 +1,4 @@
-//! 1514 RobotVacuum: the robot vacuum: how much of the floor is done, a lamp while it runs, the suction, and keys to start, pause or send it home. (compose 20c8315f)
+//! 1514 RobotVacuum: the robot vacuum: how much of the floor is done, a lamp while it runs, the suction, and keys to start, pause or send it home. (compose 7fde77d6)
 
 use ely_base::{LedIndicatorVariant, ProgressRingVariant, Size, StackVariant, button_group, led_indicator, progress_ring, segmented_control, stack};
 use nsh_core::prelude::*;

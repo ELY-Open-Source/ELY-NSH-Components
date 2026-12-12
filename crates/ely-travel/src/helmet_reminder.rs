@@ -1,4 +1,4 @@
-//! 1785 HelmetReminder: a reminder to wear a helmet: a beacon on the start key with why, and a box to say one is on. (compose d00ae30b)
+//! 1785 HelmetReminder: a reminder to wear a helmet: a beacon on the start key with why, and a box to say one is on. (compose 3478c7a4)
 
 use ely_base::{CoachmarkVariant, StackVariant, checkbox, coachmark, stack};
 use nsh_core::prelude::*;

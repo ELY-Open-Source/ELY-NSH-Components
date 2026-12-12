@@ -1,4 +1,4 @@
-//! 1625 TripComputer: the trip computer on a two-line LCD: distance and time, then average speed and use, a page at a time, and a key to reset the trip. (compose 8def29a6)
+//! 1625 TripComputer: the trip computer on a two-line LCD: distance and time, then average speed and use, a page at a time, and a key to reset the trip. (compose 767835e7)
 
 use ely_base::{LcdReadoutVariant, Size, StackVariant, button, lcd_readout, stack};
 use nsh_core::prelude::*;

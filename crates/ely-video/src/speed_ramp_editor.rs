@@ -1,4 +1,4 @@
-//! 1396 SpeedRampEditor: a clip's speed over its length as a curve to shape, the new length, and chips for frame blending and keeping the pitch. (compose 72cadf7e)
+//! 1396 SpeedRampEditor: a clip's speed over its length as a curve to shape, the new length, and chips for frame blending and keeping the pitch. (compose 87db3d2a)
 
 use ely_base::{CurveEditorVariant, MonoReadoutVariant, Size, StackVariant, ToggleChipVariant, curve_editor, mono_readout, stack, toggle_chip};
 use nsh_core::prelude::*;

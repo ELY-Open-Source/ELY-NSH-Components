@@ -1,4 +1,4 @@
-//! 1030 Leaderboard: who earned the most points: a switch between this week, this month and all time, the ranks with names and points, and the learner's own rank shown even when off the list. (compose a58f14b3)
+//! 1030 Leaderboard: who earned the most points: a switch between this week, this month and all time, the ranks with names and points, and the learner's own rank shown even when off the list. (compose 617e80e9)
 
 use ely_base::{BadgeVariant, ListVariant, Size, StackVariant, badge, list, segmented_control, stack};
 use nsh_core::prelude::*;

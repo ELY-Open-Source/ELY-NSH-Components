@@ -1,4 +1,4 @@
-//! 2291 AdvancedControl: the advanced controller: off, advisory or closed loop, and each controlled variable's value against its target, one picked to read out. (compose ce9730c6)
+//! 2291 AdvancedControl: the advanced controller: off, advisory or closed loop, and each controlled variable's value against its target, one picked to read out. (compose 73e1351d)
 
 use ely_base::{ParameterReadoutVariant, SegmentedControlVariant, StackVariant, parameter_readout, segmented_control, stack};
 use nsh_core::prelude::*;

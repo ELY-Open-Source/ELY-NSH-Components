@@ -1,4 +1,4 @@
-//! 1953 ReadReceiptToggle: whether others see that you have read their messages: a switch over a sample of two messages showing the ticks it gives, and what you give up. (compose e178489d)
+//! 1953 ReadReceiptToggle: whether others see that you have read their messages: a switch over a sample of two messages showing the ticks it gives, and what you give up. (compose 7b6b4add)
 
 use ely_base::{CaptionVariant, MessageBubbleVariant, Size, StackVariant, SwitchVariant, caption, message_bubble, stack, switch};
 use nsh_core::prelude::*;

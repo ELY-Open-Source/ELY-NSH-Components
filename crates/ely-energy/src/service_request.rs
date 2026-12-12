@@ -1,4 +1,4 @@
-//! 2388 ServiceRequest: service requests: open and closed requests with counts, where the chosen request stands, and a key to start a new one. (compose 41934861)
+//! 2388 ServiceRequest: service requests: open and closed requests with counts, where the chosen request stands, and a key to start a new one. (compose 15433e98)
 
 use ely_base::{ButtonVariant, SegmentedNavVariant, StackVariant, TimelineVariant, button, segmented_nav, stack, timeline};
 use nsh_core::prelude::*;

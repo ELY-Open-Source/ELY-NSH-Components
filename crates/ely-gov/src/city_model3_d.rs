@@ -1,4 +1,4 @@
-//! 2447 CityModel3D: the 3D city model: the camera view to show, the rendered view, a dial for the heading, and the layers drawn. (compose c2140cde)
+//! 2447 CityModel3D: the 3D city model: the camera view to show, the rendered view, a dial for the heading, and the layers drawn. (compose 79373882)
 
 use ely_base::{ChipSelectVariant, ImageVariant, Size, StackVariant, chip_select, image, knob, segmented_control, stack};
 use nsh_core::prelude::*;

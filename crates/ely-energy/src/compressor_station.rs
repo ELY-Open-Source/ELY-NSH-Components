@@ -1,4 +1,4 @@
-//! 2403 CompressorStation: a compressor station: suction and discharge pressure and throughput, and a lever for each unit to run, hold or stop it. (compose 41934861)
+//! 2403 CompressorStation: a compressor station: suction and discharge pressure and throughput, and a lever for each unit to run, hold or stop it. (compose 15433e98)
 
 use ely_base::{KpiStripVariant, StackVariant, ToggleLeverEvent, ToggleLeverVariant, kpi_strip, stack, toggle_lever};
 use nsh_core::prelude::*;

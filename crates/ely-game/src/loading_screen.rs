@@ -1,4 +1,4 @@
-//! 2094 LoadingScreen: a level loading: the area's art, its name and chapter, a bar of how far it has loaded, and a line about what lies ahead. (compose 06ad6896)
+//! 2094 LoadingScreen: a level loading: the area's art, its name and chapter, a bar of how far it has loaded, and a line about what lies ahead. (compose 7a247577)
 
 use ely_base::{HeadingVariant, ImageVariant, ProgressBarVariant, StackVariant, TextVariant, heading, image, progress_bar, stack, text};
 use nsh_core::prelude::*;

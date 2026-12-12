@@ -1,4 +1,4 @@
-//! 1596 AddDeviceWizard: adding a device step by step: pick the kind, put it in pairing mode, find it, name it, with what to do on each step. (compose 20c8315f)
+//! 1596 AddDeviceWizard: adding a device step by step: pick the kind, put it in pairing mode, find it, name it, with what to do on each step. (compose 7fde77d6)
 
 use ely_base::{FormWizardVariant, TextVariant, form_wizard, text};
 use nsh_core::prelude::*;

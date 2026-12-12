@@ -1,4 +1,4 @@
-//! 1516 OvenControl: the oven: the heating mode, a dial for the temperature, and the timer. (compose 20c8315f)
+//! 1516 OvenControl: the oven: the heating mode, a dial for the temperature, and the timer. (compose 7fde77d6)
 
 use ely_base::{ModeSelectorVariant, Size, StackVariant, knob, mode_selector, stack, time_picker};
 use nsh_core::prelude::*;

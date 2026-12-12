@@ -1,4 +1,4 @@
-//! 2102 DifficultySelect: choosing how hard the game is: each level as a card with what it changes, the challenge shown as rising bars, and a key to start. (compose 06ad6896)
+//! 2102 DifficultySelect: choosing how hard the game is: each level as a card with what it changes, the challenge shown as rising bars, and a key to start. (compose 7a247577)
 
 use ely_base::{ButtonVariant, HeadingVariant, RadioGroupVariant, RatingVariant, StackVariant, button, heading, radio_group, rating, stack};
 use nsh_core::prelude::*;

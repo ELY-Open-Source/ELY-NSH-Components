@@ -1,4 +1,4 @@
-//! 2407 GasComposition: gas quality: the heating value, Wobbe index and density, and the share of each component in a donut. (compose 41934861)
+//! 2407 GasComposition: gas quality: the heating value, Wobbe index and density, and the share of each component in a donut. (compose 15433e98)
 
 use ely_base::{DescriptionListVariant, PieChartVariant, StackVariant, description_list, pie_chart, stack};
 use nsh_core::prelude::*;

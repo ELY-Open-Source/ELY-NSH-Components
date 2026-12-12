@@ -1,4 +1,4 @@
-//! 2028 TemplatePicker: starting from a template: the templates as cards in a grid or masonry, a category filter, and the chosen one's preview with a use key. (compose f58a6b00)
+//! 2028 TemplatePicker: starting from a template: the templates as cards in a grid or masonry, a category filter, and the chosen one's preview with a use key. (compose 1c0d1e66)
 
 use ely_base::{CardGridVariant, CardVariant, ImageVariant, StackVariant, card, card_grid, image, stack};
 use nsh_core::prelude::*;

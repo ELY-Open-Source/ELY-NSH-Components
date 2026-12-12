@@ -1,4 +1,4 @@
-//! 1864 MediaPost: a post of photos: the author line, the photos in a carousel that snaps slide by slide with a counter, and the words under them. (compose e178489d)
+//! 1864 MediaPost: a post of photos: the author line, the photos in a carousel that snaps slide by slide with a counter, and the words under them. (compose 7b6b4add)
 
 use ely_base::{AvatarVariant, CarouselVariant, Size, StackVariant, TextVariant, avatar, carousel, label, stack, text};
 use nsh_core::prelude::*;

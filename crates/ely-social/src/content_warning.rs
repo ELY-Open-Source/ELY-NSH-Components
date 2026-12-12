@@ -1,4 +1,4 @@
-//! 1879 ContentWarning: a post held behind a hatched screen with the reason it may upset, a show key that lifts the screen, and a hide key to lay it back. (compose e178489d)
+//! 1879 ContentWarning: a post held behind a hatched screen with the reason it may upset, a show key that lifts the screen, and a hide key to lay it back. (compose 7b6b4add)
 
 use ely_base::{ButtonVariant, CaptionVariant, OverlayVariant, Size, StackVariant, TextVariant, button, caption, overlay, stack, text};
 use nsh_core::prelude::*;

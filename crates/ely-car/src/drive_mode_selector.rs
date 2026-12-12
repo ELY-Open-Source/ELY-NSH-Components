@@ -1,4 +1,4 @@
-//! 1683 DriveModeSelector: the drive modes as cards, each with what it does, and a radar of how the chosen one sets the car. (compose 8def29a6)
+//! 1683 DriveModeSelector: the drive modes as cards, each with what it does, and a radar of how the chosen one sets the car. (compose 767835e7)
 
 use ely_base::{RadarChartVariant, RadioGroupVariant, StackVariant, radar_chart, radio_group, stack};
 use nsh_core::prelude::*;

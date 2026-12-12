@@ -1,4 +1,4 @@
-//! 1974 TopicFollow: the topics a reader follows: chips to follow or drop each, a count of those followed, and a notice when one is added. (compose f58a6b00)
+//! 1974 TopicFollow: the topics a reader follows: chips to follow or drop each, a count of those followed, and a notice when one is added. (compose 1c0d1e66)
 
 use ely_base::{CaptionVariant, ChipSelectVariant, StackVariant, ToastVariant, caption, chip_select, stack, toast};
 use nsh_core::prelude::*;

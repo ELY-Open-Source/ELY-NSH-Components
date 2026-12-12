@@ -1,4 +1,4 @@
-//! 0897 RefillRequest: asking for refills: the medicines ticked with refills left under each, the pharmacy picked, delivery or pickup switched, and a key to send once one is ticked. (compose 31911a03)
+//! 0897 RefillRequest: asking for refills: the medicines ticked with refills left under each, the pharmacy picked, delivery or pickup switched, and a key to send once one is ticked. (compose e7ad16d3)
 
 use ely_base::{ButtonVariant, RadioGroupVariant, StackVariant, button, checkbox_group, radio_group, stack, switch};
 use nsh_core::prelude::*;

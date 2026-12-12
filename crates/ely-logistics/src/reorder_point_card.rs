@@ -1,4 +1,4 @@
-//! 0746 ReorderPointCard: when to reorder a SKU: stock on hand with its trend, a gauge with the reorder point marked against the maximum, the planning figures, and a reorder key that lights below the point. (compose d235be1c)
+//! 0746 ReorderPointCard: when to reorder a SKU: stock on hand with its trend, a gauge with the reorder point marked against the maximum, the planning figures, and a reorder key that lights below the point. (compose c2593768)
 
 use ely_base::{ButtonVariant, CardVariant, DescriptionListVariant, GaugeChartVariant, StackVariant, StatCardVariant, button, card, description_list, gauge_chart, stack, stat_card};
 use nsh_core::prelude::*;

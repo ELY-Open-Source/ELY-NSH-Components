@@ -1,4 +1,4 @@
-//! 0952 RaiseHand: hands up, in the order raised: the count on a lamp, each student with how long they have waited, a key to call on the next one, and a key to lower them all. (compose a58f14b3)
+//! 0952 RaiseHand: hands up, in the order raised: the count on a lamp, each student with how long they have waited, a key to call on the next one, and a key to lower them all. (compose 617e80e9)
 
 use ely_base::{ButtonVariant, IndicatorVariant, ListVariant, Size, StackVariant, button, indicator, list, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2003 TranscriptSync: an episode's words as it plays: a search over the transcript, the lines with the spoken one marked, and a press on a line to jump there. (compose f58a6b00)
+//! 2003 TranscriptSync: an episode's words as it plays: a search over the transcript, the lines with the spoken one marked, and a press on a line to jump there. (compose 1c0d1e66)
 
 use ely_base::{HighlightVariant, SearchFieldVariant, Size, StackVariant, SubtitleTrackVariant, highlight, search_field, stack, subtitle_track};
 use nsh_core::prelude::*;

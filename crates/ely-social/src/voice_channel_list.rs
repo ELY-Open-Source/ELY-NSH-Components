@@ -1,4 +1,4 @@
-//! 1916 VoiceChannelList: a server's voice rooms: each with who is in it, a lamp on the one you are in, and join and leave keys. (compose e178489d)
+//! 1916 VoiceChannelList: a server's voice rooms: each with who is in it, a lamp on the one you are in, and join and leave keys. (compose 7b6b4add)
 
 use ely_base::{ButtonVariant, HeadingVariant, LedIndicatorVariant, PresenceAvatarsVariant, Size, StackVariant, button, heading, led_indicator, presence_avatars, stack};
 use nsh_core::prelude::*;

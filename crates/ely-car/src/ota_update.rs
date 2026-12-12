@@ -1,4 +1,4 @@
-//! 1719 OtaUpdate: a software update for the car: the version, size and install time, what is new, the download, and a key held to install. (compose 8def29a6)
+//! 1719 OtaUpdate: a software update for the car: the version, size and install time, what is new, the download, and a key held to install. (compose 767835e7)
 
 use ely_base::{DescriptionListVariant, HoldButtonVariant, PanelVariant, ProgressBarVariant, description_list, hold_button, panel, progress_bar, truncate};
 use nsh_core::prelude::*;

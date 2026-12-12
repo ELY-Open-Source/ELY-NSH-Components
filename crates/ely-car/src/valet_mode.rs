@@ -1,4 +1,4 @@
-//! 1687 ValetMode: valet mode: what it limits, a four-digit PIN to turn it on or off, and whether it is on. (compose 8def29a6)
+//! 1687 ValetMode: valet mode: what it limits, a four-digit PIN to turn it on or off, and whether it is on. (compose 767835e7)
 
 use ely_base::{BadgeVariant, CalloutVariant, OtpInputVariant, StackVariant, badge, callout, otp_input, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0718 PackageDimensionsInput: a parcel's length, width, height and weight in fields that share a unit, with the dimensional weight worked out beside them. (compose d235be1c)
+//! 0718 PackageDimensionsInput: a parcel's length, width, height and weight in fields that share a unit, with the dimensional weight worked out beside them. (compose c2593768)
 
 use ely_base::{NumberFieldVariant, NumberRange, PanelVariant, Size, StackVariant, number_display, number_field, panel, segmented_control, stack};
 use nsh_core::prelude::*;

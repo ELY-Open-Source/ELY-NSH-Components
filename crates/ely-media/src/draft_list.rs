@@ -1,4 +1,4 @@
-//! 2020 DraftList: unfinished uploads: a table of drafts with their state and last edit, a press opening one, and a new-draft key. (compose f58a6b00)
+//! 2020 DraftList: unfinished uploads: a table of drafts with their state and last edit, a press opening one, and a new-draft key. (compose 1c0d1e66)
 
 use ely_base::{BadgeVariant, ButtonVariant, DataTableVariant, HeadingVariant, Size, StackVariant, badge, button, data_table, heading, stack};
 use nsh_core::prelude::*;

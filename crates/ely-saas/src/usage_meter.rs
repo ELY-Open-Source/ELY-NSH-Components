@@ -1,4 +1,4 @@
-//! 1111 UsageMeter: one metered charge: the amount used on a segment readout, a lamp bar of how much of the included amount is gone, the overage rate, and the bill this period projects to. (compose d1946ab8)
+//! 1111 UsageMeter: one metered charge: the amount used on a segment readout, a lamp bar of how much of the included amount is gone, the overage rate, and the bill this period projects to. (compose 376a51e2)
 
 use ely_base::{DescriptionListVariant, LedBarVariant, PanelVariant, SegmentDisplayVariant, description_list, led_bar, panel, segment_display};
 use nsh_core::prelude::*;

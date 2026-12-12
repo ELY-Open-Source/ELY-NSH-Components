@@ -1,4 +1,4 @@
-//! 0767 TripTimeline: one trip's stops as steps with planned and actual times, the distance driven on a bar, a stop picked to jump to it. (compose d235be1c)
+//! 0767 TripTimeline: one trip's stops as steps with planned and actual times, the distance driven on a bar, a stop picked to jump to it. (compose c2593768)
 
 use ely_base::{ProgressBarVariant, StackVariant, StepsNavVariant, progress_bar, stack, steps_nav};
 use nsh_core::prelude::*;

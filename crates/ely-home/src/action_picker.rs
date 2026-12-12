@@ -1,4 +1,4 @@
-//! 1580 ActionPicker: what an automation does: the device, whether it turns on, off or to a level, and the level. (compose 20c8315f)
+//! 1580 ActionPicker: what an automation does: the device, whether it turns on, off or to a level, and the level. (compose 7fde77d6)
 
 use ely_base::{NumberRange, SelectItem, SelectVariant, Size, SliderVariant, StackVariant, segmented_control, select, slider, stack};
 use nsh_core::prelude::*;

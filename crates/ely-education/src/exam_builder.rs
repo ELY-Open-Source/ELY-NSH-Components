@@ -1,4 +1,4 @@
-//! 0993 ExamBuilder: putting a test together: the bank on the left and the test on the right with keys to move questions across, the test's question count, points and minutes, and a key that publishes it. (compose a58f14b3)
+//! 0993 ExamBuilder: putting a test together: the bank on the left and the test on the right with keys to move questions across, the test's question count, points and minutes, and a key that publishes it. (compose 617e80e9)
 
 use ely_base::{ButtonVariant, HeadingVariant, KpiStripVariant, Size, StackVariant, TransferListWords, button, heading, kpi_strip, stack, transfer_list};
 use nsh_core::prelude::*;

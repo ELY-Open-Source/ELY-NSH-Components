@@ -1,4 +1,4 @@
-//! 2464 SituationReport: a situation report: its title and issue time, the headline figures, its sections as tabs, and a key to export it. (compose c2140cde)
+//! 2464 SituationReport: a situation report: its title and issue time, the headline figures, its sections as tabs, and a key to export it. (compose 79373882)
 
 use ely_base::{ButtonVariant, KpiStripVariant, PanelVariant, TabsVariant, button, kpi_strip, panel, tabs};
 use nsh_core::prelude::*;

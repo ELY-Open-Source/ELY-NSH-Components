@@ -1,4 +1,4 @@
-//! 2226 OutputCounter: parts made against the plan: the count on wheels, the share of the target on a ring, and the rate per hour. (compose ce9730c6)
+//! 2226 OutputCounter: parts made against the plan: the count on wheels, the share of the target on a ring, and the rate per hour. (compose 73e1351d)
 
 use ely_base::{CaptionVariant, CounterVariant, Size, StackVariant, caption, counter, progress_ring, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2200 EmergencyStopButton: the emergency stop: a key held to trip, a lamp while tripped, and a reset once it is safe. (compose ce9730c6)
+//! 2200 EmergencyStopButton: the emergency stop: a key held to trip, a lamp while tripped, and a reset once it is safe. (compose 73e1351d)
 
 use ely_base::{ButtonVariant, HeadingVariant, HoldButtonVariant, LedIndicatorVariant, Size, StackVariant, button, heading, hold_button, led_indicator, stack};
 use nsh_core::prelude::*;

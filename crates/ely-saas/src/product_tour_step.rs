@@ -1,4 +1,4 @@
-//! 1058 ProductTourStep: one stop of a product tour: a bubble pointing at a control with what it does, dots for the stops, and keys to go back, on or finish. (compose d1946ab8)
+//! 1058 ProductTourStep: one stop of a product tour: a bubble pointing at a control with what it does, dots for the stops, and keys to go back, on or finish. (compose 376a51e2)
 
 use ely_base::{CoachmarkVariant, Size, StackVariant, button_group, coachmark, page_dots, stack};
 use nsh_core::prelude::*;

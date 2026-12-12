@@ -1,4 +1,4 @@
-//! 2063 TopContentTable: the most-read stories over a span: rank, title, readers, time read and share of traffic, with a span switch and a sort. (compose f58a6b00)
+//! 2063 TopContentTable: the most-read stories over a span: rank, title, readers, time read and share of traffic, with a span switch and a sort. (compose 1c0d1e66)
 
 use ely_base::{DataTableVariant, SegmentedControlVariant, Size, SortMenuEvent, StackVariant, data_table, segmented_control, sort_menu, stack};
 use nsh_core::prelude::*;

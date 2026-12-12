@@ -2,7 +2,7 @@
 
 /** Sample content the demos show. */
 export const sample = {
-  photos: ["asset:/gallery/assets/panel.png", "asset:/gallery/assets/take1.png", "asset:/gallery/assets/take2.png", "asset:/gallery/assets/take3.png", "asset:/gallery/assets/take4.png"],
+  photos: ["asset:/gallery/assets/ridge.png", "asset:/gallery/assets/coast.png", "asset:/gallery/assets/street.png", "asset:/gallery/assets/hotel.png", "asset:/gallery/assets/product.png"],
   brand: "KINETIC CLOUD",
   sign_in_error: "Email or password is incorrect. Try again or reset your password.",
   providers: ["Okta", "Microsoft Entra", "Google Workspace", "SAML 2.0"],

@@ -1,4 +1,4 @@
-//! 2322 PerformanceRatio: the performance ratio: today's ratio in a ring, expected and actual yield, and the ratio day by day. (compose 41934861)
+//! 2322 PerformanceRatio: the performance ratio: today's ratio in a ring, expected and actual yield, and the ratio day by day. (compose 15433e98)
 
 use ely_base::{BarChartVariant, DescriptionListVariant, ProgressRingVariant, StackVariant, bar_chart, description_list, progress_ring, stack};
 use nsh_core::prelude::*;

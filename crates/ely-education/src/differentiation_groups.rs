@@ -1,4 +1,4 @@
-//! 1002 DifferentiationGroups: sorting a class by need: each student placed by mastery and pace on a chart, the support, core and stretch groups as columns to move students between, and a key that regroups them by score. (compose a58f14b3)
+//! 1002 DifferentiationGroups: sorting a class by need: each student placed by mastery and pace on a chart, the support, core and stretch groups as columns to move students between, and a key that regroups them by score. (compose 617e80e9)
 
 use ely_base::{ButtonVariant, KanbanEvent, KanbanVariant, ScatterChartVariant, Size, StackVariant, button, kanban, scatter_chart, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2369 MarketCalendar: the market calendar: auctions, gate closures and settlement runs laid out over the week, each to open. (compose 41934861)
+//! 2369 MarketCalendar: the market calendar: auctions, gate closures and settlement runs laid out over the week, each to open. (compose 15433e98)
 
 use ely_base::{HeadingVariant, StackVariant, WeekViewVariant, heading, stack, week_view};
 use nsh_core::prelude::*;

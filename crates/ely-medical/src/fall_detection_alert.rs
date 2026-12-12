@@ -1,4 +1,4 @@
-//! 0930 FallDetectionAlert: a fall detected by a wearable: where and when as a notification with a key to call help now, a countdown to the automatic call, and a key held to say all is well. (compose 31911a03)
+//! 0930 FallDetectionAlert: a fall detected by a wearable: where and when as a notification with a key to call help now, a countdown to the automatic call, and a key held to say all is well. (compose e7ad16d3)
 
 use ely_base::{CountdownVariant, HoldButtonVariant, NotificationVariant, Size, StackVariant, countdown, hold_button, notification, stack};
 use nsh_core::prelude::*;

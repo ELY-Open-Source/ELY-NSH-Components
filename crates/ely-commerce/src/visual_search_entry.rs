@@ -1,4 +1,4 @@
-//! 0620 VisualSearchEntry: search by a photo: a key opens a full-screen camera to frame the thing, or an upload for a picture already taken. (compose bb0a739c)
+//! 0620 VisualSearchEntry: search by a photo: a key opens a full-screen camera to frame the thing, or an upload for a picture already taken. (compose 18d28225)
 
 use ely_base::{ButtonVariant, CameraCaptureVariant, FullscreenModalVariant, Size, StackVariant, TextVariant, button, camera_capture, fullscreen_modal, stack, text};
 use nsh_core::prelude::*;

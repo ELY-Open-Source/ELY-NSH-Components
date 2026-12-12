@@ -1,4 +1,4 @@
-//! 2337 BmsOverview: the battery management system at a glance: the state of charge, the pack's voltage, current, power and hottest cell, and the active warnings. (compose 41934861)
+//! 2337 BmsOverview: the battery management system at a glance: the state of charge, the pack's voltage, current, power and hottest cell, and the active warnings. (compose 15433e98)
 
 use ely_base::{BatteryGaugeVariant, KpiStripVariant, ListVariant, PanelVariant, Size, battery_gauge, kpi_strip, list, panel};
 use nsh_core::prelude::*;

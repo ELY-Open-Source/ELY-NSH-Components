@@ -1,4 +1,4 @@
-//! 1941 EncryptionBadge: how a chat is protected: a lamp lit for end-to-end, the stamp saying which, and a link to read what it means. (compose e178489d)
+//! 1941 EncryptionBadge: how a chat is protected: a lamp lit for end-to-end, the stamp saying which, and a link to read what it means. (compose 7b6b4add)
 
 use ely_base::{BadgeVariant, LedIndicatorVariant, LinkVariant, Size, StackVariant, badge, led_indicator, link, stack};
 use nsh_core::prelude::*;

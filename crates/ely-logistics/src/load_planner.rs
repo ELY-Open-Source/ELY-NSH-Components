@@ -1,4 +1,4 @@
-//! 0761 LoadPlanner: filling a truck: orders ticked onto it, its weight and volume against capacity as lamp bars, an overload called out before loading. (compose d235be1c)
+//! 0761 LoadPlanner: filling a truck: orders ticked onto it, its weight and volume against capacity as lamp bars, an overload called out before loading. (compose c2593768)
 
 use ely_base::{ButtonVariant, CalloutVariant, CheckboxGroupVariant, LedBarVariant, StackVariant, button, callout, checkbox_group, led_bar, stack};
 use nsh_core::prelude::*;

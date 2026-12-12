@@ -1,4 +1,4 @@
-//! 0982 ScoreReport: a test's result: the score on a gauge, the marks, time taken and rank as figures, the score by topic on a radar, and a key to go over the answers. (compose a58f14b3)
+//! 0982 ScoreReport: a test's result: the score on a gauge, the marks, time taken and rank as figures, the score by topic on a radar, and a key to go over the answers. (compose 617e80e9)
 
 use ely_base::{ButtonVariant, GaugeChartVariant, KpiStripVariant, RadarChartVariant, StackVariant, button, gauge_chart, kpi_strip, radar_chart, stack};
 use nsh_core::prelude::*;

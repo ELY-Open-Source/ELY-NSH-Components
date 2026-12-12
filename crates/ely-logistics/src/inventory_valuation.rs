@@ -1,4 +1,4 @@
-//! 0758 InventoryValuation: what the stock is worth under the costing method picked on a segment: the total big, each category's share as tiles, and the figures by category in a table. (compose d235be1c)
+//! 0758 InventoryValuation: what the stock is worth under the costing method picked on a segment: the total big, each category's share as tiles, and the figures by category in a table. (compose c2593768)
 
 use ely_base::{DataTableVariant, Size, StackVariant, TreemapVariant, data_table, number_display, segmented_control, stack, treemap};
 use nsh_core::prelude::*;

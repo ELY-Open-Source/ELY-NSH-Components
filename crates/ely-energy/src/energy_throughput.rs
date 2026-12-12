@@ -1,4 +1,4 @@
-//! 2350 EnergyThroughput: energy through the battery: the energy charged and discharged, and where it came from and went as flows. (compose 41934861)
+//! 2350 EnergyThroughput: energy through the battery: the energy charged and discharged, and where it came from and went as flows. (compose 15433e98)
 
 use ely_base::{HeadingVariant, KpiStripVariant, SankeyChartVariant, StackVariant, heading, kpi_strip, sankey_chart, stack};
 use nsh_core::prelude::*;

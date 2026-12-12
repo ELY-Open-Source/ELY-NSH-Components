@@ -1,4 +1,4 @@
-//! 2343 ChargeDischargePlan: the charge and discharge plan: the power planned each hour in bars, and a table to edit it, charge below zero. (compose 41934861)
+//! 2343 ChargeDischargePlan: the charge and discharge plan: the power planned each hour in bars, and a table to edit it, charge below zero. (compose 15433e98)
 
 use ely_base::{BarChartVariant, EditableTableEvent, EditableTableVariant, StackVariant, bar_chart, editable_table, stack};
 use nsh_core::prelude::*;

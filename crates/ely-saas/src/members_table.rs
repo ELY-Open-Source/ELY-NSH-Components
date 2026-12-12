@@ -1,4 +1,4 @@
-//! 1083 MembersTable: the people in a workspace: a search and a role filter over a table of name, email, role and last activity, with a key to invite more. (compose d1946ab8)
+//! 1083 MembersTable: the people in a workspace: a search and a role filter over a table of name, email, role and last activity, with a key to invite more. (compose 376a51e2)
 
 use ely_base::{ButtonVariant, DataTableVariant, Size, StackVariant, button, data_table, search_field, segmented_control, stack};
 use nsh_core::prelude::*;

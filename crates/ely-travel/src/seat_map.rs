@@ -1,4 +1,4 @@
-//! 1789 SeatMap: choosing a seat: the rows of the cabin as keys, taken seats grayed, the user's seat lit, a key to the marks, and the seat chosen named. (compose d00ae30b)
+//! 1789 SeatMap: choosing a seat: the rows of the cabin as keys, taken seats grayed, the user's seat lit, a key to the marks, and the seat chosen named. (compose 3478c7a4)
 
 use ely_base::{ChartLegendVariant, Size, StackVariant, TextVariant, ToggleChipVariant, chart_legend, stack, text, toggle_chip};
 use nsh_core::prelude::*;

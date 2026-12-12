@@ -1,4 +1,4 @@
-//! 0916 GlucoseTrend: blood glucose from a sensor: the latest reading on an LCD with a lamp lit while it is in range, the day's readings against the target band, and the share of time in range. (compose 31911a03)
+//! 0916 GlucoseTrend: blood glucose from a sensor: the latest reading on an LCD with a lamp lit while it is in range, the day's readings against the target band, and the share of time in range. (compose e7ad16d3)
 
 use ely_base::{LedIndicatorVariant, LineChartVariant, PanelVariant, ProgressBarVariant, SegmentDisplayVariant, StackVariant, led_indicator, line_chart, panel, progress_bar, segment_display, stack};
 use nsh_core::prelude::*;

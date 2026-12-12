@@ -1,4 +1,4 @@
-//! 0864 WardRoundList: the patients to see on a ward round, in bed order or sickest first, each ticked when seen with a line on what to look at, and how many are left. (compose 31911a03)
+//! 0864 WardRoundList: the patients to see on a ward round, in bed order or sickest first, each ticked when seen with a line on what to look at, and how many are left. (compose e7ad16d3)
 
 use ely_base::{BadgeVariant, CheckboxGroupVariant, Size, StackVariant, badge, checkbox_group, segmented_control, stack};
 use nsh_core::prelude::*;

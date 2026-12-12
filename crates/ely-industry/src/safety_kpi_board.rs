@@ -1,4 +1,4 @@
-//! 2275 SafetyKpiBoard: the safety board: days without a lost-time injury on big wheels, the recordable and lost-time rates with near misses, and the trend of incidents. (compose ce9730c6)
+//! 2275 SafetyKpiBoard: the safety board: days without a lost-time injury on big wheels, the recordable and lost-time rates with near misses, and the trend of incidents. (compose 73e1351d)
 
 use ely_base::{CounterVariant, Size, SparklineVariant, StackVariant, counter, kpi_strip, sparkline, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2335 SiteWeather: weather at the site: temperature, wind, gusts, humidity and irradiance now, a lamp while wind passes the cut-out speed, and wind through the day. (compose 41934861)
+//! 2335 SiteWeather: weather at the site: temperature, wind, gusts, humidity and irradiance now, a lamp while wind passes the cut-out speed, and wind through the day. (compose 15433e98)
 
 use ely_base::{DescriptionListVariant, LedIndicatorVariant, Size, SparklineVariant, StackVariant, description_list, led_indicator, sparkline, stack};
 use nsh_core::prelude::*;

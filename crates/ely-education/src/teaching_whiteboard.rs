@@ -1,4 +1,4 @@
-//! 0951 TeachingWhiteboard: the shared board: who is drawing on it, the board pages as dots, the canvas with its tools and a pinned prompt, and keys to add a page, save it or hand it out. (compose a58f14b3)
+//! 0951 TeachingWhiteboard: the shared board: who is drawing on it, the board pages as dots, the canvas with its tools and a pinned prompt, and keys to add a page, save it or hand it out. (compose 617e80e9)
 
 use ely_base::{AvatarGroupVariant, PageDotsVariant, Size, StackVariant, WhiteboardCanvasVariant, avatar_group, button_group, page_dots, stack, whiteboard_canvas};
 use nsh_core::prelude::*;

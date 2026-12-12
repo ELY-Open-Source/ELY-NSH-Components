@@ -1,4 +1,4 @@
-//! 0797 EndOfDaySummary: the day closed out: delivered, failed, kilometres and hours as readings, the outcomes as a donut, parcels going back to the depot listed, the shift ended by holding. (compose d235be1c)
+//! 0797 EndOfDaySummary: the day closed out: delivered, failed, kilometres and hours as readings, the outcomes as a donut, parcels going back to the depot listed, the shift ended by holding. (compose c2593768)
 
 use ely_base::{HoldButtonVariant, KpiStripVariant, ListVariant, PanelVariant, PieChartVariant, Size, hold_button, kpi_strip, list, panel, pie_chart};
 use nsh_core::prelude::*;

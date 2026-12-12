@@ -1,4 +1,4 @@
-//! 0902 MarAdministration: the medication administration record for a shift: each scheduled dose with time, medicine, dose, route and status, a row picked and marked given, held or refused, and the counts of each. (compose 31911a03)
+//! 0902 MarAdministration: the medication administration record for a shift: each scheduled dose with time, medicine, dose, route and status, a row picked and marked given, held or refused, and the counts of each. (compose e7ad16d3)
 
 use ely_base::{DataTableVariant, StackVariant, button_group, data_table, kpi_strip, stack};
 use nsh_core::prelude::*;

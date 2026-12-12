@@ -1,4 +1,4 @@
-//! 2423 FeePayment: paying a fee: the items and amounts in a ledger, the total, how to pay, and the card form or the payment note with a pay key. (compose c2140cde)
+//! 2423 FeePayment: paying a fee: the items and amounts in a ledger, the total, how to pay, and the card form or the payment note with a pay key. (compose 79373882)
 
 use ely_base::{ButtonVariant, DataTableVariant, NumberDisplayVariant, PanelVariant, PaymentCardFormEvent, PaymentCardFormVariant, Size, StackVariant, TextVariant, button, data_table, number_display, panel, payment_card_form, segmented_control, stack, text};
 use nsh_core::prelude::*;

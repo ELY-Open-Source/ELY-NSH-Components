@@ -1,4 +1,4 @@
-//! 0845 TelehealthRoom: a video visit: the clinician and patient tiles with who is speaking and who is muted, the call keys docked under them, and the elapsed time. (compose 31911a03)
+//! 0845 TelehealthRoom: a video visit: the clinician and patient tiles with who is speaking and who is muted, the call keys docked under them, and the elapsed time. (compose e7ad16d3)
 
 use ely_base::{CallControlsVariant, RelativeTimeVariant, StackVariant, VideoGridVariant, call_controls, relative_time, stack, video_grid};
 use nsh_core::prelude::*;

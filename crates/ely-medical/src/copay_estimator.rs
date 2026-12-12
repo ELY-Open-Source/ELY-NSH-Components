@@ -1,4 +1,4 @@
-//! 0827 CopayEstimator: what a service will cost the patient: a service picked, the part that falls on the deductible still left, the coinsurance share on the rest, and the total. (compose 31911a03)
+//! 0827 CopayEstimator: what a service will cost the patient: a service picked, the part that falls on the deductible still left, the coinsurance share on the rest, and the total. (compose e7ad16d3)
 
 use ely_base::{RadioGroupVariant, Size, StackVariant, number_display, radio_group, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0656 ReorderButton: buying an order again in one press, with a menu to look it over first, and a toast saying how many lines went into the cart. (compose bb0a739c)
+//! 0656 ReorderButton: buying an order again in one press, with a menu to look it over first, and a toast saying how many lines went into the cart. (compose 18d28225)
 
 use ely_base::{Size, SplitButtonVariant, StackVariant, ToastVariant, split_button, stack, toast};
 use nsh_core::prelude::*;

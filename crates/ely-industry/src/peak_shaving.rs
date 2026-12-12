@@ -1,4 +1,4 @@
-//! 2288 PeakShaving: peak shaving: site demand over the day against the target, a slider for the target, a lamp while the battery shaves, and the battery's charge. (compose ce9730c6)
+//! 2288 PeakShaving: peak shaving: site demand over the day against the target, a slider for the target, a lamp while the battery shaves, and the battery's charge. (compose 73e1351d)
 
 use ely_base::{LedIndicatorVariant, LineChartVariant, NumberRange, Size, StackVariant, led_indicator, line_chart, mono_readout, slider, stack};
 use nsh_core::prelude::*;

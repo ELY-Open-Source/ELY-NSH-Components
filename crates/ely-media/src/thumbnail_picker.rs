@@ -1,4 +1,4 @@
-//! 2015 ThumbnailPicker: choosing a video's cover: frames pulled from the video to pick from, the chosen one marked, and a key to upload a picture instead. (compose f58a6b00)
+//! 2015 ThumbnailPicker: choosing a video's cover: frames pulled from the video to pick from, the chosen one marked, and a key to upload a picture instead. (compose 1c0d1e66)
 
 use ely_base::{HeadingVariant, ImageUploaderVariant, StackVariant, ThumbnailVariant, heading, image_uploader, stack, thumbnail};
 use nsh_core::prelude::*;

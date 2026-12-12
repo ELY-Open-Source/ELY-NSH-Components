@@ -1,4 +1,4 @@
-//! 0917 WeightTrend: body weight over weeks: the latest weight and the change since the first week, the trend against the goal, and today's weight logged. (compose 31911a03)
+//! 0917 WeightTrend: body weight over weeks: the latest weight and the change since the first week, the trend against the goal, and today's weight logged. (compose e7ad16d3)
 
 use ely_base::{ButtonVariant, LineChartVariant, NumberDisplayVariant, NumberFieldVariant, NumberRange, Size, StackVariant, button, line_chart, number_display, number_field, stack};
 use nsh_core::prelude::*;

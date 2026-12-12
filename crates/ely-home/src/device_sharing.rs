@@ -1,4 +1,4 @@
-//! 1610 DeviceSharing: who else can use a device, and a share sheet to give someone a link with view or control access. (compose 20c8315f)
+//! 1610 DeviceSharing: who else can use a device, and a share sheet to give someone a link with view or control access. (compose 7fde77d6)
 
 use ely_base::{AvatarGroupVariant, ShareSheetVariant, Size, StackVariant, avatar_group, share_sheet, stack};
 use nsh_core::prelude::*;

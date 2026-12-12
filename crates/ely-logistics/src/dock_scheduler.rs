@@ -1,4 +1,4 @@
-//! 0735 DockScheduler: dock bookings for the week on a calendar, a door picked on a menu narrowing it, and a key to book a new slot. (compose d235be1c)
+//! 0735 DockScheduler: dock bookings for the week on a calendar, a door picked on a menu narrowing it, and a key to book a new slot. (compose c2593768)
 
 use ely_base::{ButtonVariant, StackVariant, WeekViewVariant, button, dropdown_menu, stack, week_view};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1786 FlightSearch: searching flights: return, one way or multi-city, the airports from and to with a swap key, the dates, travellers and cabin, and a search key. (compose d00ae30b)
+//! 1786 FlightSearch: searching flights: return, one way or multi-city, the airports from and to with a swap key, the dates, travellers and cabin, and a search key. (compose 3478c7a4)
 
 use ely_base::{ButtonVariant, DatePickerVariant, DropdownMenuVariant, IconButtonVariant, IconGlyph, NumberFieldVariant, NumberRange, PanelVariant, SegmentedControlVariant, SelectItem, Size, StackVariant, button, combobox, date_picker, dropdown_menu, icon_button, number_field, panel, segmented_control, stack};
 use nsh_core::prelude::*;

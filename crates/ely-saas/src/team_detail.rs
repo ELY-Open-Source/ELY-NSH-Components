@@ -1,4 +1,4 @@
-//! 1088 TeamDetail: one team: its name and size, then tabs for the people with their presence, the projects it owns, and its settings with a key to leave. (compose d1946ab8)
+//! 1088 TeamDetail: one team: its name and size, then tabs for the people with their presence, the projects it owns, and its settings with a key to leave. (compose 376a51e2)
 
 use ely_base::{BadgeVariant, HeadingVariant, PresenceAvatarsVariant, Size, StackVariant, TabsVariant, badge, heading, inline_confirm, list, presence_avatars, stack, switch, tabs};
 use nsh_core::prelude::*;

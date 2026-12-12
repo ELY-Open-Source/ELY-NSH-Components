@@ -1,4 +1,4 @@
-//! 2112 EquipmentPaperdoll: what the character wears: a slot for head, chest, hands, legs, feet, weapon, off hand and ring around the portrait, and the gear score they add up to. (compose 06ad6896)
+//! 2112 EquipmentPaperdoll: what the character wears: a slot for head, chest, hands, legs, feet, weapon, off hand and ring around the portrait, and the gear score they add up to. (compose 7a247577)
 
 use ely_base::{ImageVariant, NumberDisplayVariant, Size, StackVariant, ThumbnailVariant, image, number_display, stack, thumbnail};
 use nsh_core::prelude::*;

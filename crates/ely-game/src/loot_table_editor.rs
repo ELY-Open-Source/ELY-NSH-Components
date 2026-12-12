@@ -1,4 +1,4 @@
-//! 2175 LootTableEditor: what a foe drops: each item's weight and amounts edited in a table, the chance of each drawn as a donut, and the rolls it takes on average to see the rarest. (compose 06ad6896)
+//! 2175 LootTableEditor: what a foe drops: each item's weight and amounts edited in a table, the chance of each drawn as a donut, and the rolls it takes on average to see the rarest. (compose 7a247577)
 
 use ely_base::{CaptionVariant, EditableTableEvent, EditableTableVariant, PieChartVariant, StackVariant, caption, editable_table, pie_chart, stack};
 use nsh_core::prelude::*;

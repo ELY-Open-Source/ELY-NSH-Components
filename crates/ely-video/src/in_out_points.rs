@@ -1,4 +1,4 @@
-//! 1392 InOutPoints: the in and out points of a clip: a range rail, the in, out and length as a list, and keys to mark or clear them. (compose 72cadf7e)
+//! 1392 InOutPoints: the in and out points of a clip: a range rail, the in, out and length as a list, and keys to mark or clear them. (compose 87db3d2a)
 
 use ely_base::{DescriptionListVariant, NumberRange, Size, SliderVariant, StackVariant, button_group, description_list, slider, stack};
 use nsh_core::prelude::*;

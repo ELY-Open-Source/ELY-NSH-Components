@@ -1,4 +1,4 @@
-//! 1100 GroupMapping: identity provider groups matched to roles: a row per group with the role it grants, and a row to map another group. (compose d1946ab8)
+//! 1100 GroupMapping: identity provider groups matched to roles: a row per group with the role it grants, and a row to map another group. (compose 376a51e2)
 
 use ely_base::{ButtonVariant, CodeVariant, FieldSetVariant, IconGlyph, IconVariant, SelectItem, Size, StackVariant, button, code, field_set, icon, select, stack, text_field};
 use nsh_core::prelude::*;

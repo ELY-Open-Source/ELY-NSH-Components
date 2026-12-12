@@ -1,4 +1,4 @@
-//! 0811 VolumeForecast: shipment volume for the days ahead as bars, lifted or lowered by a growth assumption on a knob, with the total and the busiest day as readings. (compose d235be1c)
+//! 0811 VolumeForecast: shipment volume for the days ahead as bars, lifted or lowered by a growth assumption on a knob, with the total and the busiest day as readings. (compose c2593768)
 
 use ely_base::{BarChartVariant, KnobVariant, KpiStripVariant, StackVariant, bar_chart, knob, kpi_strip, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0852 DoctorRating: rating a doctor after a visit: the doctor named with their face, a score, what went well picked as chips, a review written, and a key to post it once scored. (compose 31911a03)
+//! 0852 DoctorRating: rating a doctor after a visit: the doctor named with their face, a score, what went well picked as chips, a review written, and a key to post it once scored. (compose e7ad16d3)
 
 use ely_base::{ButtonVariant, ChipSelectVariant, HeadingVariant, RatingVariant, StackVariant, avatar, button, chip_select, heading, rating, stack, text_area};
 use nsh_core::prelude::*;

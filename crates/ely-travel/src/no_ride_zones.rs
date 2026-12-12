@@ -1,4 +1,4 @@
-//! 1774 NoRideZones: where riding stops or slows: each area with its rule on a badge, and the speed allowed in slow areas on a needle gauge. (compose d00ae30b)
+//! 1774 NoRideZones: where riding stops or slows: each area with its rule on a badge, and the speed allowed in slow areas on a needle gauge. (compose 3478c7a4)
 
 use ely_base::{AnalogGaugeVariant, BadgeVariant, StackVariant, TextVariant, analog_gauge, badge, stack, text};
 use nsh_core::prelude::*;

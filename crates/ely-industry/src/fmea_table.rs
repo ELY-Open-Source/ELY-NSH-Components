@@ -1,4 +1,4 @@
-//! 2257 FmeaTable: a failure mode and effects analysis: each failure mode with its effect, severity, occurrence and detection, the risk number worked out, and the highest risk named. (compose ce9730c6)
+//! 2257 FmeaTable: a failure mode and effects analysis: each failure mode with its effect, severity, occurrence and detection, the risk number worked out, and the highest risk named. (compose 73e1351d)
 
 use ely_base::{CaptionVariant, SpreadsheetGridEvent, SpreadsheetGridVariant, StackVariant, caption, spreadsheet_grid, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2158 LimitedOffer: an offer for a short time: what it is, the time left on segments, how much of the stock is gone, the limit per player, and a buy key. (compose 06ad6896)
+//! 2158 LimitedOffer: an offer for a short time: what it is, the time left on segments, how much of the stock is gone, the limit per player, and a buy key. (compose 7a247577)
 
 use ely_base::{ButtonVariant, CalloutVariant, CaptionVariant, CountdownVariant, ProgressBarVariant, Size, StackVariant, button, callout, caption, countdown, progress_bar, stack};
 use nsh_core::prelude::*;

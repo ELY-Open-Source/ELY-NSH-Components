@@ -1,4 +1,4 @@
-//! 2199 ManualAutoSwitch: a manual, auto or cascade selector: a stepped knob for the mode, what the chosen mode means, and a lamp when the selector is held. (compose ce9730c6)
+//! 2199 ManualAutoSwitch: a manual, auto or cascade selector: a stepped knob for the mode, what the chosen mode means, and a lamp when the selector is held. (compose 73e1351d)
 
 use ely_base::{CaptionVariant, LedIndicatorVariant, Size, StackVariant, SteppedKnobVariant, caption, led_indicator, stack, stepped_knob};
 use nsh_core::prelude::*;

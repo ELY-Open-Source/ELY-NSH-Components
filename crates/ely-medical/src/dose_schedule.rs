@@ -1,4 +1,4 @@
-//! 0895 DoseSchedule: the day's doses as a grid: each medicine in a row against morning, midday, evening and night, the tablets in each cell shaded by count. (compose 31911a03)
+//! 0895 DoseSchedule: the day's doses as a grid: each medicine in a row against morning, midday, evening and night, the tablets in each cell shaded by count. (compose e7ad16d3)
 
 use ely_base::{HeatmapVariant, PanelVariant, heatmap, panel};
 use nsh_core::prelude::*;

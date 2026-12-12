@@ -1,4 +1,4 @@
-//! 1059 WelcomeModal: the first look after signing up: a dialog greeting the person by name over a picture, with a few first moves to pick from. (compose d1946ab8)
+//! 1059 WelcomeModal: the first look after signing up: a dialog greeting the person by name over a picture, with a few first moves to pick from. (compose 376a51e2)
 
 use ely_base::{ButtonGroupVariant, DialogVariant, ImageVariant, button_group, dialog, image, text};
 use nsh_core::prelude::*;

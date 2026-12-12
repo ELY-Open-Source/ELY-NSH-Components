@@ -1,4 +1,4 @@
-//! 0826 BillingStatement: a medical bill: each service with what was charged, what insurance paid and what the patient owes, the balance due large, and a key to pay it. (compose 31911a03)
+//! 0826 BillingStatement: a medical bill: each service with what was charged, what insurance paid and what the patient owes, the balance due large, and a key to pay it. (compose e7ad16d3)
 
 use ely_base::{ButtonVariant, DataTableVariant, PanelVariant, Size, StackVariant, button, data_table, number_display, panel, stack};
 use nsh_core::prelude::*;

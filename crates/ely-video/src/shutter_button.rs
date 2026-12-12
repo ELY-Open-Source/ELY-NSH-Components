@@ -1,4 +1,4 @@
-//! 1445 ShutterButton: the shutter key with the shots taken so far and a lamp that lights while the camera is ready. (compose 72cadf7e)
+//! 1445 ShutterButton: the shutter key with the shots taken so far and a lamp that lights while the camera is ready. (compose 87db3d2a)
 
 use ely_base::{CounterVariant, IconGlyph, KeyCapVariant, LedIndicatorVariant, Size, StackVariant, counter, key_cap, led_indicator, stack};
 use nsh_core::prelude::*;

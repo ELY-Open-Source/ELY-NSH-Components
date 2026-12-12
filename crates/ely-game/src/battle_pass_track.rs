@@ -1,4 +1,4 @@
-//! 2157 BattlePassTrack: the pass's reward track: each level with its free reward above and premium reward below, the level reached, and keys to claim what is unlocked. (compose 06ad6896)
+//! 2157 BattlePassTrack: the pass's reward track: each level with its free reward above and premium reward below, the level reached, and keys to claim what is unlocked. (compose 7a247577)
 
 use ely_base::{ButtonVariant, CardVariant, Size, StackVariant, StepIndicatorVariant, button, card, scroll_area, stack, step_indicator};
 use nsh_core::prelude::*;

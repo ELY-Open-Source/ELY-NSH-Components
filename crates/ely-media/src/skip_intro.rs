@@ -1,4 +1,4 @@
-//! 1991 SkipIntro: the skip key shown while the opening titles run: the key, and a bar draining as the titles near their end. (compose f58a6b00)
+//! 1991 SkipIntro: the skip key shown while the opening titles run: the key, and a bar draining as the titles near their end. (compose 1c0d1e66)
 
 use ely_base::{ButtonVariant, ProgressBarVariant, Size, StackVariant, button, progress_bar, stack};
 use nsh_core::prelude::*;

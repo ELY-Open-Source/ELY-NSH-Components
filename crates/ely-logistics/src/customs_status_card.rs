@@ -1,4 +1,4 @@
-//! 0711 CustomsStatusCard: a parcel through customs as stops, the declaration's facts, the hold reason when it is held, and the duty to pay with a working key. (compose d235be1c)
+//! 0711 CustomsStatusCard: a parcel through customs as stops, the declaration's facts, the hold reason when it is held, and the duty to pay with a working key. (compose c2593768)
 
 use ely_base::{CalloutVariant, DescriptionListVariant, LoadingButtonVariant, PanelVariant, StepIndicatorVariant, callout, description_list, loading_button, number_display, panel, stack, step_indicator};
 use nsh_core::prelude::*;

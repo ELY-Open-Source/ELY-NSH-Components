@@ -1,4 +1,4 @@
-//! 1407 CurvesPanel: the grade's curves: the channel to shape, its curve, and a key to reset it. (compose 72cadf7e)
+//! 1407 CurvesPanel: the grade's curves: the channel to shape, its curve, and a key to reset it. (compose 87db3d2a)
 
 use ely_base::{ButtonVariant, CurveEditorVariant, SegmentedControlVariant, Size, StackVariant, button, curve_editor, segmented_control, stack};
 use nsh_core::prelude::*;

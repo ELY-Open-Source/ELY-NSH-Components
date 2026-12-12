@@ -1,4 +1,4 @@
-//! 1548 DoorWindowSensor: one door or window contact: a lamp for open or shut, how long since it changed, and its battery. (compose 20c8315f)
+//! 1548 DoorWindowSensor: one door or window contact: a lamp for open or shut, how long since it changed, and its battery. (compose 7fde77d6)
 
 use ely_base::{BatteryGaugeVariant, LedIndicatorVariant, RelativeTimeVariant, Size, StackVariant, battery_gauge, led_indicator, relative_time, stack};
 use nsh_core::prelude::*;

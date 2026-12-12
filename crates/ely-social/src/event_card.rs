@@ -1,4 +1,4 @@
-//! 1909 EventCard: an event at a glance: its date stamped large, title, time and place, who is going, and keys to open it and reply. (compose e178489d)
+//! 1909 EventCard: an event at a glance: its date stamped large, title, time and place, who is going, and keys to open it and reply. (compose 7b6b4add)
 
 use ely_base::{AvatarGroupVariant, ButtonVariant, CardVariant, DescriptionListVariant, SegmentDisplayVariant, Size, StackVariant, avatar_group, button, card, description_list, segment_display, stack};
 use nsh_core::prelude::*;

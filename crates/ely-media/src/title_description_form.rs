@@ -1,4 +1,4 @@
-//! 2016 TitleDescriptionForm: a video's title and description: a title field with its count, a growing description, a list of what is still missing, and save. (compose f58a6b00)
+//! 2016 TitleDescriptionForm: a video's title and description: a title field with its count, a growing description, a list of what is still missing, and save. (compose 1c0d1e66)
 
 use ely_base::{FormVariant, StackVariant, TextAreaVariant, ValidationSummaryVariant, form, stack, text_area, validation_summary};
 use nsh_core::prelude::*;

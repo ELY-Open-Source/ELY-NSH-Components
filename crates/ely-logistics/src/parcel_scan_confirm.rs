@@ -1,4 +1,4 @@
-//! 0782 ParcelScanConfirm: confirming the parcel at the door: scanned by camera or typed after its prefix, the parcel named on a badge once it matches the stop, then confirmed. (compose d235be1c)
+//! 0782 ParcelScanConfirm: confirming the parcel at the door: scanned by camera or typed after its prefix, the parcel named on a badge once it matches the stop, then confirmed. (compose c2593768)
 
 use ely_base::{BadgeVariant, ButtonVariant, CameraCaptureVariant, StackVariant, badge, button, camera_capture, input_affix, stack};
 use nsh_core::prelude::*;

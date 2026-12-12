@@ -1,4 +1,4 @@
-//! 1586 NotifyAction: send a notice: to whom, by push, text or email, and the message. (compose 20c8315f)
+//! 1586 NotifyAction: send a notice: to whom, by push, text or email, and the message. (compose 7fde77d6)
 
 use ely_base::{ChipSelectVariant, Size, StackVariant, chip_select, segmented_control, stack, text_area};
 use nsh_core::prelude::*;

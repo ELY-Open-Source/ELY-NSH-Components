@@ -1,4 +1,4 @@
-//! 0623 LiveShoppingCard: a live shopping stream: the muted video with its live mark and watcher count, the product being shown pinned under it with a buy key. (compose bb0a739c)
+//! 0623 LiveShoppingCard: a live shopping stream: the muted video with its live mark and watcher count, the product being shown pinned under it with a buy key. (compose 18d28225)
 
 use ely_base::{BadgeVariant, ButtonVariant, CardVariant, Size, StackVariant, TextVariant, VideoFrameVariant, badge, button, card, stack, text, video_frame};
 use nsh_core::prelude::*;

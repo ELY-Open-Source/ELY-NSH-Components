@@ -1,4 +1,4 @@
-//! 2071 HealthBar: a vital bar: what it measures with the amount left out of the most, the bar filling to it, and a warning once it runs low. (compose 06ad6896)
+//! 2071 HealthBar: a vital bar: what it measures with the amount left out of the most, the bar filling to it, and a warning once it runs low. (compose 7a247577)
 
 use ely_base::{CaptionVariant, ProgressBarVariant, Size, StackVariant, caption, label, progress_bar, stack};
 use nsh_core::prelude::*;

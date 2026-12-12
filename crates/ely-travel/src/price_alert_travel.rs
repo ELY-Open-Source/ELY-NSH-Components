@@ -1,4 +1,4 @@
-//! 1804 PriceAlertTravel: watching a fare: the route's price now with its trend, a slider for the price to wait for, and a switch to be told when it drops. (compose d00ae30b)
+//! 1804 PriceAlertTravel: watching a fare: the route's price now with its trend, a slider for the price to wait for, and a switch to be told when it drops. (compose 3478c7a4)
 
 use ely_base::{NumberRange, SliderVariant, StackVariant, StatCardVariant, SwitchVariant, slider, stack, stat_card, switch};
 use nsh_core::prelude::*;

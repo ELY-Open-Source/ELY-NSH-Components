@@ -1,4 +1,4 @@
-//! 0872 SurgeryScheduleBoard: the operating theatre's day: each case as a bar from its start hour for its length, the current hour marked, theatres picked one at a time, and a case opening its detail. (compose 31911a03)
+//! 0872 SurgeryScheduleBoard: the operating theatre's day: each case as a bar from its start hour for its length, the current hour marked, theatres picked one at a time, and a case opening its detail. (compose e7ad16d3)
 
 use ely_base::{GanttChartVariant, StackVariant, gantt_chart, segmented_nav, stack};
 use nsh_core::prelude::*;

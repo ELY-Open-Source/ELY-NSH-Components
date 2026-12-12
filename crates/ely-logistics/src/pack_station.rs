@@ -1,4 +1,4 @@
-//! 0730 PackStation: a packing bench: the order's items ticked into the box, the box size suggested on a segment, the scale's weight on a lit readout and the label printed. (compose d235be1c)
+//! 0730 PackStation: a packing bench: the order's items ticked into the box, the box size suggested on a segment, the scale's weight on a lit readout and the label printed. (compose c2593768)
 
 use ely_base::{CheckboxGroupVariant, LcdReadoutVariant, LoadingButtonVariant, PanelVariant, checkbox_group, lcd_readout, loading_button, panel, segmented_control};
 use nsh_core::prelude::*;

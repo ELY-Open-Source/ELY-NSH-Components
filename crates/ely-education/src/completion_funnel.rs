@@ -1,4 +1,4 @@
-//! 1033 CompletionFunnel: how far learners get through a course: enrolled, started, halfway, finished and certified as a funnel, the completion rate, and where learners left, module by module. (compose a58f14b3)
+//! 1033 CompletionFunnel: how far learners get through a course: enrolled, started, halfway, finished and certified as a funnel, the completion rate, and where learners left, module by module. (compose 617e80e9)
 
 use ely_base::{BarChartVariant, FunnelChartVariant, GaugeChartVariant, Size, StackVariant, bar_chart, funnel_chart, gauge_chart, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1147 TicketStatusBadge: where a ticket stands at a glance: a lamp and a word for its status, and while it is open, the time left before its response is due. (compose d1946ab8)
+//! 1147 TicketStatusBadge: where a ticket stands at a glance: a lamp and a word for its status, and while it is open, the time left before its response is due. (compose 376a51e2)
 
 use ely_base::{BadgeVariant, CountdownVariant, Size, StackVariant, StatusDotVariant, badge, countdown, stack, status_dot};
 use nsh_core::prelude::*;

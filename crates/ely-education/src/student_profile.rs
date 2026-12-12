@@ -1,4 +1,4 @@
-//! 0997 StudentProfile: one student in full: their card with streak, average and attendance, marks over the term as a sparkline, their record details, their support needs as tags, and a key to message them. (compose a58f14b3)
+//! 0997 StudentProfile: one student in full: their card with streak, average and attendance, marks over the term as a sparkline, their record details, their support needs as tags, and a key to message them. (compose 617e80e9)
 
 use ely_base::{DescriptionListVariant, Size, SparklineVariant, StackVariant, TagVariant, UserCardVariant, description_list, sparkline, stack, tag, user_card};
 use nsh_core::prelude::*;

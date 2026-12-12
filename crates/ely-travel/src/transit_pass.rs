@@ -1,4 +1,4 @@
-//! 1756 TransitPass: the pass to scan at the gate: a QR code with the holder under it, the time it stays valid, and a line to turn the screen up. (compose d00ae30b)
+//! 1756 TransitPass: the pass to scan at the gate: a QR code with the holder under it, the time it stays valid, and a line to turn the screen up. (compose 3478c7a4)
 
 use ely_base::{CountdownVariant, FrameVariant, QrCodeVariant, Size, StackVariant, TextVariant, countdown, frame, qr_code, stack, text};
 use nsh_core::prelude::*;

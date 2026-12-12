@@ -1,4 +1,4 @@
-//! 2328 CurtailmentLog: curtailment: the energy lost in total, and each curtailment with when, how long, the energy lost and why, each to open. (compose 41934861)
+//! 2328 CurtailmentLog: curtailment: the energy lost in total, and each curtailment with when, how long, the energy lost and why, each to open. (compose 15433e98)
 
 use ely_base::{DataTableVariant, NumberDisplayVariant, StackVariant, data_table, number_display, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2393 NeighborCompare: against the neighbours: a lamp while this home uses more than average, its use against average and efficient homes, and use month by month. (compose 41934861)
+//! 2393 NeighborCompare: against the neighbours: a lamp while this home uses more than average, its use against average and efficient homes, and use month by month. (compose 15433e98)
 
 use ely_base::{BarChartVariant, DescriptionListVariant, HeadingVariant, LedIndicatorVariant, StackVariant, bar_chart, description_list, heading, led_indicator, stack};
 use nsh_core::prelude::*;

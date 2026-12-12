@@ -1,4 +1,4 @@
-//! 0818 HealthSummaryCard: a patient's latest vitals at a glance: each reading on a strip, the weight trend under it, and when it was last updated. (compose 31911a03)
+//! 0818 HealthSummaryCard: a patient's latest vitals at a glance: each reading on a strip, the weight trend under it, and when it was last updated. (compose e7ad16d3)
 
 use ely_base::{KpiStripVariant, PanelVariant, SparklineVariant, kpi_strip, panel, sparkline};
 use nsh_core::prelude::*;

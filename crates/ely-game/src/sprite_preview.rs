@@ -1,4 +1,4 @@
-//! 2168 SpritePreview: a sprite's animation: the current frame, the frame number on a slider, play and stop keys, the frame rate, and the previous frame ghosted behind. (compose 06ad6896)
+//! 2168 SpritePreview: a sprite's animation: the current frame, the frame number on a slider, play and stop keys, the frame rate, and the previous frame ghosted behind. (compose 7a247577)
 
 use ely_base::{ImageVariant, NumberFieldVariant, NumberRange, Size, SliderVariant, StackVariant, image, number_field, slider, stack, transport_key};
 use nsh_core::prelude::*;

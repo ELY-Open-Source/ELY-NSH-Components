@@ -1,4 +1,4 @@
-//! 1898 SuggestedUsers: people you may know, in a row of plates: each avatar, name and why they are suggested, a follow key and a key that drops them. (compose e178489d)
+//! 1898 SuggestedUsers: people you may know, in a row of plates: each avatar, name and why they are suggested, a follow key and a key that drops them. (compose 7b6b4add)
 
 use ely_base::{AvatarVariant, ButtonVariant, CaptionVariant, HeadingVariant, IconButtonVariant, IconGlyph, Size, StackVariant, avatar, button, caption, heading, icon_button, stack};
 use nsh_core::prelude::*;

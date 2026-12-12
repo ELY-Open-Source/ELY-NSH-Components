@@ -1,4 +1,4 @@
-//! 1510 LockControl: a door lock: a lamp for locked, the battery, and a key held down to lock or unlock. (compose 20c8315f)
+//! 1510 LockControl: a door lock: a lamp for locked, the battery, and a key held down to lock or unlock. (compose 7fde77d6)
 
 use ely_base::{BatteryGaugeVariant, HoldButtonVariant, LedIndicatorVariant, Size, StackVariant, battery_gauge, hold_button, led_indicator, stack};
 use nsh_core::prelude::*;

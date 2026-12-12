@@ -1,4 +1,4 @@
-//! 1583 GeofenceTrigger: run when people arrive or leave: arrive or leave, how far from home counts, and whose phones. (compose 20c8315f)
+//! 1583 GeofenceTrigger: run when people arrive or leave: arrive or leave, how far from home counts, and whose phones. (compose 7fde77d6)
 
 use ely_base::{ChipSelectVariant, NumberRange, Size, SliderVariant, StackVariant, chip_select, segmented_control, slider, stack};
 use nsh_core::prelude::*;

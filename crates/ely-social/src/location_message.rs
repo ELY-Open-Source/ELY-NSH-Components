@@ -1,4 +1,4 @@
-//! 1851 LocationMessage: a place sent in a chat: a map tile under crop marks, the place's name and address, and keys to open directions or copy it. (compose e178489d)
+//! 1851 LocationMessage: a place sent in a chat: a map tile under crop marks, the place's name and address, and keys to open directions or copy it. (compose 7b6b4add)
 
 use ely_base::{AspectRatioVariant, BadgeVariant, ButtonVariant, CopyButtonVariant, HeadingVariant, ImageVariant, Size, StackVariant, TextVariant, aspect_ratio, badge, button, copy_button, heading, image, spacer, stack, text};
 use nsh_core::prelude::*;

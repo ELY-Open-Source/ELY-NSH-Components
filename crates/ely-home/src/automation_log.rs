@@ -1,4 +1,4 @@
-//! 1588 AutomationLog: what the automations did, line by line, filtered by level, following the newest. (compose 20c8315f)
+//! 1588 AutomationLog: what the automations did, line by line, filtered by level, following the newest. (compose 7fde77d6)
 
 use ely_base::{HeadingVariant, LogViewerVariant, StackVariant, heading, log_viewer, stack};
 use nsh_core::prelude::*;

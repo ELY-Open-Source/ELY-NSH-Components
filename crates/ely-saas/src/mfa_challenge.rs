@@ -1,4 +1,4 @@
-//! 1052 MfaChallenge: the second step of signing in: the method picked, its code typed into cells, a timer before another code can be sent, and a tick to trust this device. (compose d1946ab8)
+//! 1052 MfaChallenge: the second step of signing in: the method picked, its code typed into cells, a timer before another code can be sent, and a tick to trust this device. (compose 376a51e2)
 
 use ely_base::{ButtonVariant, CountdownVariant, HeadingVariant, OtpInputVariant, Size, StackVariant, button, checkbox, countdown, heading, otp_input, segmented_control, stack};
 use nsh_core::prelude::*;

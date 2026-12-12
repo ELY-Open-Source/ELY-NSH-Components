@@ -1,4 +1,4 @@
-//! 0766 DriverRoster: the drivers on today's roster as faces with their status, and each one's shift, vehicle and hours left in a table that opens them. (compose d235be1c)
+//! 0766 DriverRoster: the drivers on today's roster as faces with their status, and each one's shift, vehicle and hours left in a table that opens them. (compose c2593768)
 
 use ely_base::{DataTableVariant, PresenceAvatarsVariant, Size, StackVariant, data_table, presence_avatars, stack};
 use nsh_core::prelude::*;

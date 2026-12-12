@@ -1,4 +1,4 @@
-//! 2115 CraftingPanel: crafting: the recipes to pick from, what the chosen one needs against what is held, how many to make, and a craft key held back until everything is there. (compose 06ad6896)
+//! 2115 CraftingPanel: crafting: the recipes to pick from, what the chosen one needs against what is held, how many to make, and a craft key held back until everything is there. (compose 7a247577)
 
 use ely_base::{ButtonVariant, ListVariant, NumberFieldVariant, NumberRange, ProgressBarVariant, Size, StackVariant, button, list, number_field, progress_bar, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2310 ReserveMargin: spinning reserve: the reserve on a dial against twice the requirement, a lamp while it covers the requirement, and its trend. (compose 41934861)
+//! 2310 ReserveMargin: spinning reserve: the reserve on a dial against twice the requirement, a lamp while it covers the requirement, and its trend. (compose 15433e98)
 
 use ely_base::{GaugeChartVariant, LedIndicatorVariant, SparklineVariant, StackVariant, gauge_chart, led_indicator, sparkline, stack};
 use nsh_core::prelude::*;

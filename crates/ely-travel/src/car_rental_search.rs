@@ -1,4 +1,4 @@
-//! 1800 CarRentalSearch: searching rental cars: where to pick up, a switch to return it there, pickup and return date and time, the driver's age, and a key to search. (compose d00ae30b)
+//! 1800 CarRentalSearch: searching rental cars: where to pick up, a switch to return it there, pickup and return date and time, the driver's age, and a key to search. (compose 3478c7a4)
 
 use ely_base::{ButtonVariant, DatePickerVariant, FieldSetVariant, NumberFieldVariant, NumberRange, StackVariant, SwitchVariant, button, date_picker, field_set, number_field, search_field, stack, switch};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2452 IncidentMapGov: the incident map: incidents plotted by kind with a legend to read them, and every incident with its place, time and level in a table. (compose c2140cde)
+//! 2452 IncidentMapGov: the incident map: incidents plotted by kind with a legend to read them, and every incident with its place, time and level in a table. (compose 79373882)
 
 use ely_base::{ChartLegendVariant, DataTableVariant, ScatterChartVariant, Size, StackVariant, chart_legend, data_table, scatter_chart, stack};
 use nsh_core::prelude::*;

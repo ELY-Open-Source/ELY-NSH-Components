@@ -1,4 +1,4 @@
-//! 2195 DigitalTwinView: an asset's digital twin: its model picture, the layers to show over it, and its live tags with their values. (compose ce9730c6)
+//! 2195 DigitalTwinView: an asset's digital twin: its model picture, the layers to show over it, and its live tags with their values. (compose 73e1351d)
 
 use ely_base::{DescriptionListVariant, ImageVariant, Size, StackVariant, chip_select, description_list, image, stack};
 use nsh_core::prelude::*;

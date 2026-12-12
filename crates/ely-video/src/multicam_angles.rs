@@ -1,4 +1,4 @@
-//! 1404 MulticamAngles: the camera angles playing side by side with the live angle marked, and keys to cut to an angle. (compose 72cadf7e)
+//! 1404 MulticamAngles: the camera angles playing side by side with the live angle marked, and keys to cut to an angle. (compose 87db3d2a)
 
 use ely_base::{SegmentedControlVariant, Size, StackVariant, VideoGridVariant, segmented_control, stack, video_grid};
 use nsh_core::prelude::*;

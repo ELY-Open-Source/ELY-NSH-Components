@@ -1,4 +1,4 @@
-//! 0919 TemperatureTrend: body temperature: the latest on a dial in Celsius or Fahrenheit, a fever lamp lit from 38 °C, and recent readings as a trace. (compose 31911a03)
+//! 0919 TemperatureTrend: body temperature: the latest on a dial in Celsius or Fahrenheit, a fever lamp lit from 38 °C, and recent readings as a trace. (compose e7ad16d3)
 
 use ely_base::{AnalogGaugeVariant, LedIndicatorVariant, Size, SparklineVariant, StackVariant, analog_gauge, led_indicator, segmented_control, sparkline, stack};
 use nsh_core::prelude::*;

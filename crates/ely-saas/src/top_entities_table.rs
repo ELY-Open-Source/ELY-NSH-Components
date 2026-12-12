@@ -1,4 +1,4 @@
-//! 1071 TopEntitiesTable: the leaders by one figure: ranked rows with each value and its share of the whole, cut to the top five, ten or all from a menu, and the same leaders as bars, on a panel headed by the total. (compose d1946ab8)
+//! 1071 TopEntitiesTable: the leaders by one figure: ranked rows with each value and its share of the whole, cut to the top five, ten or all from a menu, and the same leaders as bars, on a panel headed by the total. (compose 376a51e2)
 
 use ely_base::{BarChartVariant, DataTableVariant, PanelVariant, Size, bar_chart, data_table, dropdown_menu, panel};
 use nsh_core::prelude::*;

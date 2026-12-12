@@ -1,4 +1,4 @@
-//! 2133 TeamSelect: picking a side: the two teams side by side with their players and room left, a key to join each, and a key to balance the teams. (compose 06ad6896)
+//! 2133 TeamSelect: picking a side: the two teams side by side with their players and room left, a key to join each, and a key to balance the teams. (compose 7a247577)
 
 use ely_base::{ButtonVariant, ListVariant, PanelVariant, Size, StackVariant, button, list, panel, stack};
 use nsh_core::prelude::*;

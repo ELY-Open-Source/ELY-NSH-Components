@@ -1,4 +1,4 @@
-//! 0898 PrescriptionView: a prescription as issued: prescriber, date, medicine, directions, quantity and refills set out, its code for the pharmacy to scan, and a key to send it to a pharmacy. (compose 31911a03)
+//! 0898 PrescriptionView: a prescription as issued: prescriber, date, medicine, directions, quantity and refills set out, its code for the pharmacy to scan, and a key to send it to a pharmacy. (compose e7ad16d3)
 
 use ely_base::{ButtonVariant, DescriptionListVariant, PanelVariant, QrCodeVariant, Size, StackVariant, button, description_list, panel, qr_code, stack};
 use nsh_core::prelude::*;

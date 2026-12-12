@@ -1,4 +1,4 @@
-//! 0786 CashOnDeliveryPanel: collecting payment at the door: the amount due, cash or card picked, cash tendered and the change worked out, collected once enough is given. (compose d235be1c)
+//! 0786 CashOnDeliveryPanel: collecting payment at the door: the amount due, cash or card picked, cash tendered and the change worked out, collected once enough is given. (compose c2593768)
 
 use ely_base::{ButtonVariant, NumberFieldVariant, NumberRange, PanelVariant, SegmentedControlVariant, Size, StackVariant, button, number_display, number_field, panel, segmented_control, stack};
 use nsh_core::prelude::*;

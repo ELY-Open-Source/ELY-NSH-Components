@@ -1,4 +1,4 @@
-//! 1062 PlanPickerOnboarding: choosing a plan while signing up: monthly or yearly billing, the plans side by side feature by feature with one marked best, and a way to stay free. (compose d1946ab8)
+//! 1062 PlanPickerOnboarding: choosing a plan while signing up: monthly or yearly billing, the plans side by side feature by feature with one marked best, and a way to stay free. (compose 376a51e2)
 
 use ely_base::{ButtonVariant, ComparisonVariant, Size, StackVariant, button, comparison, segmented_control, stack};
 use nsh_core::prelude::*;

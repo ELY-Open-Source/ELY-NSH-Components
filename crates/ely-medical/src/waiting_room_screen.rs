@@ -1,4 +1,4 @@
-//! 0847 WaitingRoomScreen: the screen in a waiting room: the numbers just called scrolling on a dot display with their rooms, and the queue as a table of number, room and state. (compose 31911a03)
+//! 0847 WaitingRoomScreen: the screen in a waiting room: the numbers just called scrolling on a dot display with their rooms, and the queue as a table of number, room and state. (compose e7ad16d3)
 
 use ely_base::{DataTableVariant, DotMatrixDisplayVariant, Size, StackVariant, data_table, dot_matrix_display, stack};
 use nsh_core::prelude::*;

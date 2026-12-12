@@ -1,4 +1,4 @@
-//! 0960 ReactionsBar: quick feedback during a lesson: emoji reactions with their counts, the learner's own lit, and a pace switch to tell the teacher it is too slow, right or too fast. (compose a58f14b3)
+//! 0960 ReactionsBar: quick feedback during a lesson: emoji reactions with their counts, the learner's own lit, and a pace switch to tell the teacher it is too slow, right or too fast. (compose 617e80e9)
 
 use ely_base::{ReactionBarEvent, ReactionBarVariant, Size, StackVariant, reaction_bar, segmented_control, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1105 UpgradeDialog: moving to a bigger plan: the plans to pick as cards with their prices, what is charged today and from the next bill, and a key to confirm. (compose d1946ab8)
+//! 1105 UpgradeDialog: moving to a bigger plan: the plans to pick as cards with their prices, what is charged today and from the next bill, and a key to confirm. (compose 376a51e2)
 
 use ely_base::{DescriptionListVariant, DialogVariant, LoadingButtonVariant, RadioGroupVariant, Size, description_list, dialog, loading_button, radio_group};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1032 TimeOnTask: where study time went: total, daily average and longest focus as figures, minutes each day split by subject as stacked bars, and the share by subject as a ring. (compose a58f14b3)
+//! 1032 TimeOnTask: where study time went: total, daily average and longest focus as figures, minutes each day split by subject as stacked bars, and the share by subject as a ring. (compose 617e80e9)
 
 use ely_base::{BarChartVariant, KpiStripVariant, PieChartVariant, StackVariant, bar_chart, kpi_strip, pie_chart, stack};
 use nsh_core::prelude::*;

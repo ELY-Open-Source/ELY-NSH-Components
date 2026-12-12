@@ -1,4 +1,4 @@
-//! 2373 PnlByPortfolio: profit and loss by portfolio: the total, realized and unrealized by portfolio in bars, and each portfolio's figures to open. (compose 41934861)
+//! 2373 PnlByPortfolio: profit and loss by portfolio: the total, realized and unrealized by portfolio in bars, and each portfolio's figures to open. (compose 15433e98)
 
 use ely_base::{BarChartVariant, NumberDisplayVariant, Size, StackVariant, bar_chart, data_table, number_display, stack};
 use nsh_core::prelude::*;

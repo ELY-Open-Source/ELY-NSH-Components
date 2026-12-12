@@ -1,4 +1,4 @@
-//! 1005 CourseBuilder: laying out a course: its modules in order with their item counts, the items in the module chosen, a menu to add a lesson, quiz or assignment to it, and a switch that publishes the course. (compose a58f14b3)
+//! 1005 CourseBuilder: laying out a course: its modules in order with their item counts, the items in the module chosen, a menu to add a lesson, quiz or assignment to it, and a switch that publishes the course. (compose 617e80e9)
 
 use ely_base::{DropdownMenuVariant, ListVariant, Size, StackVariant, StepsNavVariant, dropdown_menu, list, stack, steps_nav, switch};
 use nsh_core::prelude::*;

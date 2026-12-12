@@ -1,4 +1,4 @@
-//! 1557 DoorAccessLog: who came and went through a door: each entry with how they got in and when, filtered by kind, with earlier entries on request. (compose 20c8315f)
+//! 1557 DoorAccessLog: who came and went through a door: each entry with how they got in and when, filtered by kind, with earlier entries on request. (compose 7fde77d6)
 
 use ely_base::{ActivityLogVariant, HeadingVariant, StackVariant, activity_log, heading, stack};
 use nsh_core::prelude::*;

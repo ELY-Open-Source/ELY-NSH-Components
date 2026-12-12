@@ -1,4 +1,4 @@
-//! 0676 GiftCardPurchase: buying a gift card: the amount picked from presets or typed, who it is for, a note and the send date, the card drawn with the amount as you go. (compose bb0a739c)
+//! 0676 GiftCardPurchase: buying a gift card: the amount picked from presets or typed, who it is for, a note and the send date, the card drawn with the amount as you go. (compose 18d28225)
 
 use ely_base::{CardVariant, DatePickerVariant, FormVariant, NumberFieldVariant, NumberRange, TextAreaVariant, TextFieldVariant, card, date_picker, form, number_field, segmented_control, text_area, text_field};
 use nsh_core::prelude::*;

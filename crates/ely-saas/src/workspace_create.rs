@@ -1,4 +1,4 @@
-//! 1054 WorkspaceCreate: a new workspace: its name, the web address made from it and editable, and the team's size picked from cards. (compose d1946ab8)
+//! 1054 WorkspaceCreate: a new workspace: its name, the web address made from it and editable, and the team's size picked from cards. (compose 376a51e2)
 
 use ely_base::{FormVariant, RadioGroupVariant, Size, form, input_affix, radio_group, text_field};
 use nsh_core::prelude::*;

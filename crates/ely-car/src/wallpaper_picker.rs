@@ -1,4 +1,4 @@
-//! 1670 WallpaperPicker: the screen's wallpaper: a plate for each, the one in use framed, and which screens it goes on. (compose 8def29a6)
+//! 1670 WallpaperPicker: the screen's wallpaper: a plate for each, the one in use framed, and which screens it goes on. (compose 767835e7)
 
 use ely_base::{HeadingVariant, Size, StackVariant, ThumbnailVariant, heading, segmented_control, stack, thumbnail};
 use nsh_core::prelude::*;

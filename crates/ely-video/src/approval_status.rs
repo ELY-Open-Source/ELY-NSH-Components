@@ -1,4 +1,4 @@
-//! 1469 ApprovalStatus: where the cut stands: the approval stages with the current one, and keys to approve or ask for changes. (compose 72cadf7e)
+//! 1469 ApprovalStatus: where the cut stands: the approval stages with the current one, and keys to approve or ask for changes. (compose 87db3d2a)
 
 use ely_base::{ButtonGroupVariant, Size, StackVariant, StepIndicatorVariant, button_group, stack, step_indicator};
 use nsh_core::prelude::*;

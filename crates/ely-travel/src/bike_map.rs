@@ -1,4 +1,4 @@
-//! 1767 BikeMap: bikes and docks around the user: views for bikes, e-bikes and docks with their counts, the points plotted, and a legend to hide a kind. (compose d00ae30b)
+//! 1767 BikeMap: bikes and docks around the user: views for bikes, e-bikes and docks with their counts, the points plotted, and a legend to hide a kind. (compose 3478c7a4)
 
 use ely_base::{ChartLegendVariant, ScatterChartVariant, SegmentedNavVariant, StackVariant, chart_legend, scatter_chart, segmented_nav, stack};
 use nsh_core::prelude::*;

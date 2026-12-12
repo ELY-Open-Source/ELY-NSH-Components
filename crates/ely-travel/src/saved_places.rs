@@ -1,4 +1,4 @@
-//! 1815 SavedPlaces: the places the user saved: views for all, home and work, favourites and want to go with their counts, the places in the view, and a key to add one. (compose d00ae30b)
+//! 1815 SavedPlaces: the places the user saved: views for all, home and work, favourites and want to go with their counts, the places in the view, and a key to add one. (compose 3478c7a4)
 
 use ely_base::{IconButtonVariant, IconGlyph, ListVariant, PanelVariant, SegmentedNavVariant, icon_button, list, panel, segmented_nav};
 use nsh_core::prelude::*;

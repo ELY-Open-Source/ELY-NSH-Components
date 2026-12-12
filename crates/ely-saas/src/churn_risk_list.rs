@@ -1,4 +1,4 @@
-//! 1155 ChurnRiskList: accounts likely to leave: a risk floor dragged on a slider, the revenue at risk above it, and the accounts ranked by risk with revenue and last seen. (compose d1946ab8)
+//! 1155 ChurnRiskList: accounts likely to leave: a risk floor dragged on a slider, the revenue at risk above it, and the accounts ranked by risk with revenue and last seen. (compose 376a51e2)
 
 use ely_base::{DataTableVariant, NumberDisplayVariant, NumberRange, Size, StackVariant, data_table, number_display, slider, stack};
 use nsh_core::prelude::*;

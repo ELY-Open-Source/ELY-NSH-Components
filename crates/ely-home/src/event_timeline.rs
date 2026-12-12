@@ -1,4 +1,4 @@
-//! 1542 EventTimeline: the day's security events on a line, oldest first, under the day and a count of events. (compose 20c8315f)
+//! 1542 EventTimeline: the day's security events on a line, oldest first, under the day and a count of events. (compose 7fde77d6)
 
 use ely_base::{BadgeVariant, HeadingVariant, Size, StackVariant, TimelineVariant, badge, heading, stack, timeline};
 use nsh_core::prelude::*;

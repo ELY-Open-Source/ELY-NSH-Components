@@ -1,4 +1,4 @@
-//! 0747 ReplenishmentSuggest: suggested restocks, each with its supplier and a quantity that can be changed before ordering; lines set to zero drop out, the order's cost totalled and placed with one key. (compose d235be1c)
+//! 0747 ReplenishmentSuggest: suggested restocks, each with its supplier and a quantity that can be changed before ordering; lines set to zero drop out, the order's cost totalled and placed with one key. (compose c2593768)
 
 use ely_base::{ButtonVariant, NumberFieldVariant, NumberRange, PanelVariant, Size, StackVariant, button, number_display, number_field, panel, stack};
 use nsh_core::prelude::*;

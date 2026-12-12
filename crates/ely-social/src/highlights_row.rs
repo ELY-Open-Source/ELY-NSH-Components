@@ -1,4 +1,4 @@
-//! 1887 HighlightsRow: saved story highlights along a profile: each cover with its name, a vermilion reticle on the one chosen, and a new key at the end. (compose e178489d)
+//! 1887 HighlightsRow: saved story highlights along a profile: each cover with its name, a vermilion reticle on the one chosen, and a new key at the end. (compose 7b6b4add)
 
 use ely_base::{IconButtonVariant, IconGlyph, Size, StackVariant, ThumbnailVariant, icon_button, stack, thumbnail};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0900 DrugInteractionAlert: two medicines that interact: the warning at its severity, how they interact, what it does and how to manage it, a reason picked to go ahead anyway, and keys to change the order or override. (compose 31911a03)
+//! 0900 DrugInteractionAlert: two medicines that interact: the warning at its severity, how they interact, what it does and how to manage it, a reason picked to go ahead anyway, and keys to change the order or override. (compose e7ad16d3)
 
 use ely_base::{AlertVariant, ButtonGroupVariant, DescriptionListVariant, RadioGroupVariant, StackVariant, alert, button_group, description_list, radio_group, stack};
 use nsh_core::prelude::*;

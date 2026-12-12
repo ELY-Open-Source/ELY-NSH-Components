@@ -1,4 +1,4 @@
-//! 0894 MedicationCard: one medicine: its picture, name and strength, how to take it, the dose, times a day and tablets left on a strip, and keys to take it now or skip. (compose 31911a03)
+//! 0894 MedicationCard: one medicine: its picture, name and strength, how to take it, the dose, times a day and tablets left on a strip, and keys to take it now or skip. (compose e7ad16d3)
 
 use ely_base::{ButtonGroupVariant, CardVariant, ImageVariant, button_group, card, image, kpi_strip};
 use nsh_core::prelude::*;

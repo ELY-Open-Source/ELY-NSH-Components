@@ -1,4 +1,4 @@
-//! 1891 VerifiedBadge: a verified mark beside a name: the tick and its kind, with a hint that says who confirmed it and when. (compose e178489d)
+//! 1891 VerifiedBadge: a verified mark beside a name: the tick and its kind, with a hint that says who confirmed it and when. (compose 7b6b4add)
 
 use ely_base::{IconGlyph, IconVariant, Size, StackVariant, TooltipVariant, icon, stack, tooltip};
 use nsh_core::prelude::*;

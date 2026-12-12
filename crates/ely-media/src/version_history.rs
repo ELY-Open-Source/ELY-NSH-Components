@@ -1,4 +1,4 @@
-//! 2069 VersionHistory: the saved versions of a story: who saved each and when, two versions compared line by line, and a key to restore the older. (compose f58a6b00)
+//! 2069 VersionHistory: the saved versions of a story: who saved each and when, two versions compared line by line, and a key to restore the older. (compose 1c0d1e66)
 
 use ely_base::{ButtonVariant, DiffViewerVariant, ListVariant, Size, StackVariant, button, diff_viewer, list, stack};
 use nsh_core::prelude::*;

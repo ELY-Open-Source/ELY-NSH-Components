@@ -1,4 +1,4 @@
-//! 0859 SoapNoteEditor: writing a SOAP note: subjective, objective, assessment and plan as sections, each with its own page kept while moving between them, and a key to sign the note. (compose 31911a03)
+//! 0859 SoapNoteEditor: writing a SOAP note: subjective, objective, assessment and plan as sections, each with its own page kept while moving between them, and a key to sign the note. (compose e7ad16d3)
 
 use ely_base::{ButtonVariant, PanelVariant, RichTextEditorVariant, button, panel, rich_text_editor, segmented_nav};
 use nsh_core::prelude::*;

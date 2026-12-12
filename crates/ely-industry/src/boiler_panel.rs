@@ -1,4 +1,4 @@
-//! 2283 BoilerPanel: a boiler's panel: drum level as a lit bar, steam pressure in figures, a lamp for the flame, and a knob for the firing rate. (compose ce9730c6)
+//! 2283 BoilerPanel: a boiler's panel: drum level as a lit bar, steam pressure in figures, a lamp for the flame, and a knob for the firing rate. (compose 73e1351d)
 
 use ely_base::{KnobVariant, LedBarVariant, LedIndicatorVariant, NumberDisplayVariant, StackVariant, knob, led_bar, led_indicator, number_display, stack};
 use nsh_core::prelude::*;

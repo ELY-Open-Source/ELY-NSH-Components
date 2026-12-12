@@ -1,4 +1,4 @@
-//! 2104 CreditsRoll: the credits: the studio's mark, each department with its people, rolling up the screen, with a key to skip. (compose 06ad6896)
+//! 2104 CreditsRoll: the credits: the studio's mark, each department with its people, rolling up the screen, with a key to skip. (compose 7a247577)
 
 use ely_base::{ButtonVariant, DescriptionListVariant, LogoVariant, Size, StackVariant, button, description_list, logo, scroll_area, stack};
 use nsh_core::prelude::*;

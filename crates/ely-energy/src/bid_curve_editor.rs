@@ -1,4 +1,4 @@
-//! 2359 BidCurveEditor: a bid curve: the price-quantity curve to drag point by point or start from a preset, and a key to submit it. (compose 41934861)
+//! 2359 BidCurveEditor: a bid curve: the price-quantity curve to drag point by point or start from a preset, and a key to submit it. (compose 15433e98)
 
 use ely_base::{ButtonVariant, CurveEditorVariant, HeadingVariant, StackVariant, button, curve_editor, heading, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0893 MedicationList: a patient's medicines, current or past with the count of each, each row swiped to pin, ask for a refill or stop it. (compose 31911a03)
+//! 0893 MedicationList: a patient's medicines, current or past with the count of each, each row swiped to pin, ask for a refill or stop it. (compose e7ad16d3)
 
 use ely_base::{StackVariant, SwipeActionsVariant, segmented_nav, stack, swipe_actions};
 use nsh_core::prelude::*;

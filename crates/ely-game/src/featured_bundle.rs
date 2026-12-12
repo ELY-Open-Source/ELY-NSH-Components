@@ -1,4 +1,4 @@
-//! 2148 FeaturedBundle: a bundle on show: its picture and name, what is inside, the price against buying each part alone, the saving, and a buy key. (compose 06ad6896)
+//! 2148 FeaturedBundle: a bundle on show: its picture and name, what is inside, the price against buying each part alone, the saving, and a buy key. (compose 7a247577)
 
 use ely_base::{ButtonVariant, CaptionVariant, CardVariant, ImageVariant, ListVariant, NumberDisplayVariant, Size, StackVariant, TagVariant, button, caption, card, image, list, number_display, stack, tag};
 use nsh_core::prelude::*;

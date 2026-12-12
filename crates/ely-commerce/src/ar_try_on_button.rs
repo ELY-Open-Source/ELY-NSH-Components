@@ -1,4 +1,4 @@
-//! 0606 ArTryOnButton: a key that opens the camera in a sheet to try the product on, with how to frame yourself; without a camera feed it says the device cannot. (compose bb0a739c)
+//! 0606 ArTryOnButton: a key that opens the camera in a sheet to try the product on, with how to frame yourself; without a camera feed it says the device cannot. (compose 18d28225)
 
 use ely_base::{ButtonVariant, CalloutVariant, CameraCaptureVariant, DrawerVariant, Size, StackVariant, TextVariant, button, callout, camera_capture, drawer, stack, text};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2009 RadioStationCard: a radio station: its frequency in an LCD window, the name and what is on scrolling in dot matrix, the signal bars and a power key. (compose f58a6b00)
+//! 2009 RadioStationCard: a radio station: its frequency in an LCD window, the name and what is on scrolling in dot matrix, the signal bars and a power key. (compose 1c0d1e66)
 
 use ely_base::{DotMatrixDisplayVariant, MonoReadoutVariant, SignalBarsVariant, Size, StackVariant, dot_matrix_display, mono_readout, power_toggle, signal_bars, stack};
 use nsh_core::prelude::*;

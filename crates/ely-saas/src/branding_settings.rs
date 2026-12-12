@@ -1,4 +1,4 @@
-//! 1123 BrandingSettings: a workspace's look: the logo uploaded in a frame, the accent color picked, and a card that previews the name with that color's code. (compose d1946ab8)
+//! 1123 BrandingSettings: a workspace's look: the logo uploaded in a frame, the accent color picked, and a card that previews the name with that color's code. (compose 376a51e2)
 
 use ely_base::{ButtonVariant, CardVariant, ColorPickerVariant, ImageUploaderVariant, StackVariant, button, card, color_picker, image_uploader, stack};
 use nsh_core::prelude::*;

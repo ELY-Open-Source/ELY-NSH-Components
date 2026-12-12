@@ -1,4 +1,4 @@
-//! 1474 DeliverySpec: what the master must be: the outlet, the container, codec, picture, sound and loudness, and a note on what gets turned back. (compose 72cadf7e)
+//! 1474 DeliverySpec: what the master must be: the outlet, the container, codec, picture, sound and loudness, and a note on what gets turned back. (compose 87db3d2a)
 
 use ely_base::{CalloutVariant, DescriptionListVariant, HeadingVariant, StackVariant, callout, description_list, heading, stack};
 use nsh_core::prelude::*;

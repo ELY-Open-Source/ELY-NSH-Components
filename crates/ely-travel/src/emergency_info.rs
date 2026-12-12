@@ -1,4 +1,4 @@
-//! 1836 EmergencyInfo: help abroad: a large key to call each emergency service with its number, and the embassy's name, address and phone. (compose d00ae30b)
+//! 1836 EmergencyInfo: help abroad: a large key to call each emergency service with its number, and the embassy's name, address and phone. (compose 3478c7a4)
 
 use ely_base::{ButtonVariant, DescriptionListVariant, PanelVariant, Size, StackVariant, button, description_list, panel, stack};
 use nsh_core::prelude::*;

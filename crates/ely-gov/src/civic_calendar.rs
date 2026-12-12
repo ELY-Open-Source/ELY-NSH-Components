@@ -1,4 +1,4 @@
-//! 2526 CivicCalendar: the civic calendar: a month to pick a day on, and that day's civic events with their time and place. (compose c2140cde)
+//! 2526 CivicCalendar: the civic calendar: a month to pick a day on, and that day's civic events with their time and place. (compose 79373882)
 
 use ely_base::{CalendarVariant, StackVariant, calendar, list, stack};
 use nsh_core::prelude::*;

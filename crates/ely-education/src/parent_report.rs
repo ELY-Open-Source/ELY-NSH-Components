@@ -1,4 +1,4 @@
-//! 1039 ParentReport: a term report for a family: the student and term, the grade in each subject with effort, attendance on a gauge, the teacher's comment, and keys to download it or confirm it was read. (compose a58f14b3)
+//! 1039 ParentReport: a term report for a family: the student and term, the grade in each subject with effort, attendance on a gauge, the teacher's comment, and keys to download it or confirm it was read. (compose 617e80e9)
 
 use ely_base::{BlockquoteVariant, DataTableVariant, GaugeChartVariant, HeadingVariant, Size, StackVariant, blockquote, button_group, data_table, gauge_chart, heading, stack};
 use nsh_core::prelude::*;

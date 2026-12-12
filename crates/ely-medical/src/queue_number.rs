@@ -1,4 +1,4 @@
-//! 0842 QueueNumber: a patient's place in the queue: their number large on segments, the number being served now, how many are ahead, and the room to go to. (compose 31911a03)
+//! 0842 QueueNumber: a patient's place in the queue: their number large on segments, the number being served now, how many are ahead, and the room to go to. (compose e7ad16d3)
 
 use ely_base::{BadgeVariant, MonoReadoutVariant, PanelVariant, SegmentDisplayVariant, Size, badge, mono_readout, panel, segment_display};
 use nsh_core::prelude::*;

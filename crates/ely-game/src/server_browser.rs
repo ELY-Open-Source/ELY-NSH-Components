@@ -1,4 +1,4 @@
-//! 2136 ServerBrowser: finding a server: a search, filters such as not full and low ping, the servers with map, players and ping, and keys to refresh and join. (compose 06ad6896)
+//! 2136 ServerBrowser: finding a server: a search, filters such as not full and low ping, the servers with map, players and ping, and keys to refresh and join. (compose 7a247577)
 
 use ely_base::{ButtonVariant, DataTableVariant, IconButtonVariant, IconGlyph, Size, StackVariant, button, chip_select, data_table, icon_button, search_field, stack};
 use nsh_core::prelude::*;

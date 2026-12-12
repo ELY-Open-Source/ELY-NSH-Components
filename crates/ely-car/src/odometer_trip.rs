@@ -1,4 +1,4 @@
-//! 1626 OdometerTrip: the odometer total, and trip A or B on rolling wheels with a reset. (compose 8def29a6)
+//! 1626 OdometerTrip: the odometer total, and trip A or B on rolling wheels with a reset. (compose 767835e7)
 
 use ely_base::{Size, StackVariant, TapeCounterVariant, number_display, segmented_control, stack, tape_counter};
 use nsh_core::prelude::*;

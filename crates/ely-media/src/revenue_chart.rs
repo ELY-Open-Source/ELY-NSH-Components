@@ -1,4 +1,4 @@
-//! 2025 RevenueChart: what a channel earns: ads, members, tips and shop stacked by month, with the total for the span. (compose f58a6b00)
+//! 2025 RevenueChart: what a channel earns: ads, members, tips and shop stacked by month, with the total for the span. (compose 1c0d1e66)
 
 use ely_base::{BarChartVariant, DescriptionListVariant, NumberDisplayVariant, Size, StackVariant, bar_chart, description_list, number_display, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2416 DocumentUploadGov: the documents a case needs: each needed paper marked received or missing with a bar for how many are in, a drop area for scans, and the files sent so far. (compose c2140cde)
+//! 2416 DocumentUploadGov: the documents a case needs: each needed paper marked received or missing with a bar for how many are in, a drop area for scans, and the files sent so far. (compose 79373882)
 
 use ely_base::{DropzoneVariant, FileListVariant, ProgressBarVariant, Size, StackVariant, dropzone, file_list, list, progress_bar, stack};
 use nsh_core::prelude::*;

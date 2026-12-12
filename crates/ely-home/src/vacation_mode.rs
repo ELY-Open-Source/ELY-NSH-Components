@@ -1,4 +1,4 @@
-//! 1591 VacationMode: vacation mode: a power key, the dates away, and what the home does meanwhile. (compose 20c8315f)
+//! 1591 VacationMode: vacation mode: a power key, the dates away, and what the home does meanwhile. (compose 7fde77d6)
 
 use ely_base::{CheckboxGroupVariant, DatePickerVariant, Size, StackVariant, checkbox_group, date_picker, power_toggle, stack};
 use nsh_core::prelude::*;

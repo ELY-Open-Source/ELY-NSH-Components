@@ -1,4 +1,4 @@
-//! 2509 WasteCollection: bin collection at home: the time to the next pickup, the next date for each bin, and a switch for reminders. (compose c2140cde)
+//! 2509 WasteCollection: bin collection at home: the time to the next pickup, the next date for each bin, and a switch for reminders. (compose 79373882)
 
 use ely_base::{CardVariant, CountdownVariant, Size, card, countdown, list, switch};
 use nsh_core::prelude::*;

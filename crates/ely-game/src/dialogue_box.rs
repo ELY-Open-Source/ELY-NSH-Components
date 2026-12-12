@@ -1,4 +1,4 @@
-//! 2089 DialogueBox: a character speaking: their portrait and name, the line typed out, the replies to choose from, and a key to skip ahead. (compose 06ad6896)
+//! 2089 DialogueBox: a character speaking: their portrait and name, the line typed out, the replies to choose from, and a key to skip ahead. (compose 7a247577)
 
 use ely_base::{AvatarVariant, ButtonVariant, CardVariant, HeadingVariant, ListVariant, Size, StackVariant, TextVariant, avatar, button, card, heading, list, stack, text};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2308 SwitchingOrder: a switching order: its number, each step with what it does, the step to carry out next, and a held key that carries it out. (compose 41934861)
+//! 2308 SwitchingOrder: a switching order: its number, each step with what it does, the step to carry out next, and a held key that carries it out. (compose 15433e98)
 
 use ely_base::{HeadingVariant, HoldButtonVariant, StackVariant, StepsNavVariant, heading, hold_button, stack, steps_nav};
 use nsh_core::prelude::*;

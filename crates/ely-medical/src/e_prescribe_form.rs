@@ -1,4 +1,4 @@
-//! 0899 EPrescribeForm: writing an electronic prescription: the medicine found by name, quantity, how often and for how many days, the directions read back as they are built, whether a generic may be given, and a key to send. (compose 31911a03)
+//! 0899 EPrescribeForm: writing an electronic prescription: the medicine found by name, quantity, how often and for how many days, the directions read back as they are built, whether a generic may be given, and a key to send. (compose e7ad16d3)
 
 use ely_base::{FormVariant, MonoReadoutVariant, NumberFieldVariant, NumberRange, SelectItem, StackVariant, checkbox, combobox, form, mono_readout, number_field, segmented_control, stack};
 use nsh_core::prelude::*;

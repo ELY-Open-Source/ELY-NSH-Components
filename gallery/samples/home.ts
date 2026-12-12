@@ -83,7 +83,7 @@ export const sample = {
   home_addresses: ["14 Maple Lane, Bristol", "8 Birch Shore, Windermere", "22 Elm Street, Bath", "14B Maple Lane, Bristol"],
   cameras: ["Front porch", "Driveway", "Back garden", "Side gate"],
   camera_sources: ["asset:/gallery/assets/scope.mp4", "asset:/gallery/assets/scope.mp4", "", ""],
-  snapshots: ["asset:/gallery/assets/take1.png", "asset:/gallery/assets/take2.png", "asset:/gallery/assets/take3.png", "asset:/gallery/assets/take4.png"],
+  snapshots: ["asset:/gallery/assets/street.png", "asset:/gallery/assets/hotel.png", "asset:/gallery/assets/ridge.png", "asset:/gallery/assets/coast.png"],
   snapshot_times: ["08:12 · Person at porch", "07:45 · Car in driveway", "06:30 · Cat in garden", "Yesterday · Delivery"],
   security_events: ["Front door unlocked", "Motion at porch", "Alarm disarmed", "Garage door closed"],
   security_times: ["08:14", "08:12", "07:55", "07:30"],

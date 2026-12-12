@@ -1,4 +1,4 @@
-//! 1154 AccountTimeline: everything that happened to one customer account, in order: the kinds of event to show picked as chips, the events on a rail with their details, and a count by kind. (compose d1946ab8)
+//! 1154 AccountTimeline: everything that happened to one customer account, in order: the kinds of event to show picked as chips, the events on a rail with their details, and a count by kind. (compose 376a51e2)
 
 use ely_base::{KpiStripVariant, Size, StackVariant, TimelineVariant, chip_select, kpi_strip, stack, timeline};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1813 PhotoCarousel: a place's photos: the large one that swipes, and every photo as a strip under it that opens full screen. (compose d00ae30b)
+//! 1813 PhotoCarousel: a place's photos: the large one that swipes, and every photo as a strip under it that opens full screen. (compose 3478c7a4)
 
 use ely_base::{CarouselVariant, ImageGalleryVariant, StackVariant, carousel, image_gallery, stack};
 use nsh_core::prelude::*;

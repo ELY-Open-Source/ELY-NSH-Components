@@ -1,4 +1,4 @@
-//! 2412 HseDashboard: health, safety and environment: the injury rates, days since a lost-time injury, incidents by type, and the open actions, each to open. (compose 41934861)
+//! 2412 HseDashboard: health, safety and environment: the injury rates, days since a lost-time injury, incidents by type, and the open actions, each to open. (compose 15433e98)
 
 use ely_base::{BarChartVariant, CounterVariant, KpiStripVariant, ListVariant, Size, StackVariant, bar_chart, counter, kpi_strip, list, stack};
 use nsh_core::prelude::*;

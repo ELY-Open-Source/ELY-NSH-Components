@@ -1,4 +1,4 @@
-//! 2182 LocalizationTable: the game's text in every language: each key's line per language in a table edited in place, the languages to show, and how many lines are still missing. (compose 06ad6896)
+//! 2182 LocalizationTable: the game's text in every language: each key's line per language in a table edited in place, the languages to show, and how many lines are still missing. (compose 7a247577)
 
 use ely_base::{BadgeVariant, EditableTableEvent, EditableTableVariant, HeadingVariant, Size, StackVariant, badge, chip_select, editable_table, heading, stack};
 use nsh_core::prelude::*;

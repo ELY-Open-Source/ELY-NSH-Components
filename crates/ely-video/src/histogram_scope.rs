@@ -1,4 +1,4 @@
-//! 1412 HistogramScope: the histogram: the red, green and blue counts across the levels, with how much is clipped in the shadows and highlights. (compose 72cadf7e)
+//! 1412 HistogramScope: the histogram: the red, green and blue counts across the levels, with how much is clipped in the shadows and highlights. (compose 87db3d2a)
 
 use ely_base::{LineChartVariant, StackVariant, StatusBarVariant, line_chart, stack, status_bar};
 use nsh_core::prelude::*;

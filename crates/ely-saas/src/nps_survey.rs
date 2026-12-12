@@ -1,4 +1,4 @@
-//! 1144 NpsSurvey: how likely a user is to recommend the product: a 0 to 10 scale, then a follow-up question that fits the score given, sent or dismissed. (compose d1946ab8)
+//! 1144 NpsSurvey: how likely a user is to recommend the product: a 0 to 10 scale, then a follow-up question that fits the score given, sent or dismissed. (compose 376a51e2)
 
 use ely_base::{ButtonVariant, Size, StackVariant, StatCardVariant, SurveyQuestionVariant, button, stack, stat_card, survey_question, text_area};
 use nsh_core::prelude::*;

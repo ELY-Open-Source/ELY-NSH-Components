@@ -1,4 +1,4 @@
-//! 1092 ScimProvisioning: automatic user sync from an identity provider: a switch to turn it on, the endpoint and token to paste into the provider, and the latest sync lines. (compose d1946ab8)
+//! 1092 ScimProvisioning: automatic user sync from an identity provider: a switch to turn it on, the endpoint and token to paste into the provider, and the latest sync lines. (compose 376a51e2)
 
 use ely_base::{LogViewerVariant, Size, StackVariant, code_block, copy_button, inline_confirm, log_viewer, password_field, stack, switch};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2256 AuditChecklist: an audit to run: each clause with a finding to mark — conforms, minor, major or not applicable — and how far through the audit is. (compose ce9730c6)
+//! 2256 AuditChecklist: an audit to run: each clause with a finding to mark — conforms, minor, major or not applicable — and how far through the audit is. (compose 73e1351d)
 
 use ely_base::{ProgressBarVariant, SegmentedControlVariant, Size, StackVariant, progress_bar, segmented_control, stack};
 use nsh_core::prelude::*;

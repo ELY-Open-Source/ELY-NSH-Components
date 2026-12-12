@@ -1,4 +1,4 @@
-//! 1015 DegreeAudit: how close a student is to graduating: the share of credits done on a ring, each requirement with its credits done against needed as a bar, and the courses still to take. (compose a58f14b3)
+//! 1015 DegreeAudit: how close a student is to graduating: the share of credits done on a ring, each requirement with its credits done against needed as a bar, and the courses still to take. (compose 617e80e9)
 
 use ely_base::{HeadingVariant, ListVariant, ProgressBarVariant, ProgressRingVariant, Size, StackVariant, heading, list, progress_bar, progress_ring, stack};
 use nsh_core::prelude::*;

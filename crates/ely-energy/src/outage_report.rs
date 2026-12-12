@@ -1,4 +1,4 @@
-//! 2387 OutageReport: reporting an outage: what is wrong, the address, what was seen, a box for updates, and a key to send the report. (compose 41934861)
+//! 2387 OutageReport: reporting an outage: what is wrong, the address, what was seen, a box for updates, and a key to send the report. (compose 15433e98)
 
 use ely_base::{FormVariant, checkbox, form, radio_group, text_area, text_field};
 use nsh_core::prelude::*;

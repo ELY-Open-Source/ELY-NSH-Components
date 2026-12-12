@@ -1,4 +1,4 @@
-//! 2106 VictoryScreen: the level won: the rank earned as lit pads, the experience gained filling toward the next level, the rewards picked up, and a key to go on. (compose 06ad6896)
+//! 2106 VictoryScreen: the level won: the rank earned as lit pads, the experience gained filling toward the next level, the rewards picked up, and a key to go on. (compose 7a247577)
 
 use ely_base::{ButtonVariant, HeadingVariant, ListVariant, PanelVariant, RatingVariant, Size, button, heading, list, panel, progress_bar, rating};
 use nsh_core::prelude::*;

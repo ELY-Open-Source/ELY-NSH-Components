@@ -1,4 +1,4 @@
-//! 1552 ActivityZones: the zone a camera watches for motion, framed on its picture, and how keen it is. (compose 20c8315f)
+//! 1552 ActivityZones: the zone a camera watches for motion, framed on its picture, and how keen it is. (compose 7fde77d6)
 
 use ely_base::{ImageCropperVariant, SegmentedControlVariant, Size, StackVariant, image_cropper, segmented_control, stack};
 use nsh_core::prelude::*;

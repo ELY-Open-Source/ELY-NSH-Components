@@ -1,4 +1,4 @@
-//! 1623 LaneKeepVisual: lane keeping: a lamp for each lane line seen, the car's drift from the lane centre as a trace, and what the assist is doing. (compose 8def29a6)
+//! 1623 LaneKeepVisual: lane keeping: a lamp for each lane line seen, the car's drift from the lane centre as a trace, and what the assist is doing. (compose 767835e7)
 
 use ely_base::{FrameVariant, LedIndicatorVariant, SparklineVariant, StackVariant, TextVariant, frame, led_indicator, sparkline, stack, text};
 use nsh_core::prelude::*;

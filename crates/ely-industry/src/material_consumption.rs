@@ -1,4 +1,4 @@
-//! 2232 MaterialConsumption: material used against the plan: planned and used per material as paired bars, and each material's planned, used and variance in a table. (compose ce9730c6)
+//! 2232 MaterialConsumption: material used against the plan: planned and used per material as paired bars, and each material's planned, used and variance in a table. (compose 73e1351d)
 
 use ely_base::{BarChartVariant, Size, StackVariant, bar_chart, data_table, stack};
 use nsh_core::prelude::*;

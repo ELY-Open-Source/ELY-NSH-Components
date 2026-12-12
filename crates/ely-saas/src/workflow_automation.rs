@@ -1,4 +1,4 @@
-//! 1134 WorkflowAutomation: a rule that acts on its own: when it fires, the conditions that must hold, the steps it then takes in order, and a switch to run it. (compose d1946ab8)
+//! 1134 WorkflowAutomation: a rule that acts on its own: when it fires, the conditions that must hold, the steps it then takes in order, and a switch to run it. (compose 376a51e2)
 
 use ely_base::{ButtonVariant, DynamicFieldListVariant, RadioGroupVariant, Size, StackVariant, button, dynamic_field_list, query_builder, radio_group, stack, switch};
 use nsh_core::prelude::*;

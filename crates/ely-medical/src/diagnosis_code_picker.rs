@@ -1,4 +1,4 @@
-//! 0861 DiagnosisCodePicker: coding a visit: codes found by code or words in a table, each picked code added as a tag that can be dropped, the first one marked primary. (compose 31911a03)
+//! 0861 DiagnosisCodePicker: coding a visit: codes found by code or words in a table, each picked code added as a tag that can be dropped, the first one marked primary. (compose e7ad16d3)
 
 use ely_base::{DataTableVariant, Size, StackVariant, TagVariant, data_table, search_field, stack, tag};
 use nsh_core::prelude::*;

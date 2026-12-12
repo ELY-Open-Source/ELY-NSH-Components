@@ -1,4 +1,4 @@
-//! 0980 ProctoringStatus: what a remotely watched test can see: the webcam view, lamps for camera, microphone, screen share and identity check, the connection strength, and a key to call for help. (compose a58f14b3)
+//! 0980 ProctoringStatus: what a remotely watched test can see: the webcam view, lamps for camera, microphone, screen share and identity check, the connection strength, and a key to call for help. (compose 617e80e9)
 
 use ely_base::{ButtonVariant, LedIndicatorVariant, SignalBarsVariant, Size, StackVariant, VideoFrameVariant, button, led_indicator, signal_bars, stack, video_frame};
 use nsh_core::prelude::*;

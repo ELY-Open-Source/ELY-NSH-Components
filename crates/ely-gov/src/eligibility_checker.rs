@@ -1,4 +1,4 @@
-//! 2417 EligibilityChecker: a quick self-check: yes-or-no questions one at a time, then whether the person qualifies and a key to start over. (compose c2140cde)
+//! 2417 EligibilityChecker: a quick self-check: yes-or-no questions one at a time, then whether the person qualifies and a key to start over. (compose 79373882)
 
 use ely_base::{ButtonVariant, CalloutVariant, PanelVariant, StackVariant, SurveyQuestionVariant, button, callout, panel, stack, survey_question};
 use nsh_core::prelude::*;

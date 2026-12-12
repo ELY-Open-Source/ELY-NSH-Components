@@ -1,4 +1,4 @@
-//! 2233 WipTracker: work in progress along the route: units at each operation as a narrowing funnel, and a count of lots waiting too long. (compose ce9730c6)
+//! 2233 WipTracker: work in progress along the route: units at each operation as a narrowing funnel, and a count of lots waiting too long. (compose 73e1351d)
 
 use ely_base::{BadgeVariant, FunnelChartVariant, HeadingVariant, Size, StackVariant, badge, funnel_chart, heading, stack};
 use nsh_core::prelude::*;

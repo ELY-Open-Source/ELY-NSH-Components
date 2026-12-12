@@ -1,4 +1,4 @@
-//! 1691 ChargeStatus: the car charging now: the battery, the rate, the range added and the time to the limit in a strip, and a key to stop. (compose 8def29a6)
+//! 1691 ChargeStatus: the car charging now: the battery, the rate, the range added and the time to the limit in a strip, and a key to stop. (compose 767835e7)
 
 use ely_base::{BatteryGaugeVariant, ButtonVariant, KpiStripVariant, Size, StackVariant, battery_gauge, button, kpi_strip, stack};
 use nsh_core::prelude::*;

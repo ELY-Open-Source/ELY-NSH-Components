@@ -1,4 +1,4 @@
-//! 1590 TemplateGallery: ready-made automations by category, each with what it does, to start from. (compose 20c8315f)
+//! 1590 TemplateGallery: ready-made automations by category, each with what it does, to start from. (compose 7fde77d6)
 
 use ely_base::{ListVariant, SegmentedNavVariant, StackVariant, list, segmented_nav, stack};
 use nsh_core::prelude::*;

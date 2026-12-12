@@ -1,4 +1,4 @@
-//! 0629 QuantityStepper: how many to buy, stepped between one and the per-order limit, a note lighting when the limit is reached. (compose bb0a739c)
+//! 0629 QuantityStepper: how many to buy, stepped between one and the per-order limit, a note lighting when the limit is reached. (compose 18d28225)
 
 use ely_base::{LedIndicatorVariant, NumberFieldVariant, NumberRange, Size, StackVariant, TextVariant, led_indicator, number_field, stack, text};
 use nsh_core::prelude::*;

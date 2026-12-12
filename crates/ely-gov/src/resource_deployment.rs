@@ -1,4 +1,4 @@
-//! 2453 ResourceDeployment: sending resources: what is free and out for each kind in bars, then the kind, how many and where to send them, and a send key. (compose c2140cde)
+//! 2453 ResourceDeployment: sending resources: what is free and out for each kind in bars, then the kind, how many and where to send them, and a send key. (compose 79373882)
 
 use ely_base::{BarChartVariant, ButtonVariant, NumberFieldVariant, NumberRange, Size, StackVariant, bar_chart, button, number_field, segmented_control, stack};
 use nsh_core::prelude::*;

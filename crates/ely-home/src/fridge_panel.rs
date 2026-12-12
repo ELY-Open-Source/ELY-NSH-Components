@@ -1,4 +1,4 @@
-//! 1517 FridgePanel: the fridge: the fridge and freezer set points to scrub, a lamp when a door is left open, and a chip for fast freeze. (compose 20c8315f)
+//! 1517 FridgePanel: the fridge: the fridge and freezer set points to scrub, a lamp when a door is left open, and a chip for fast freeze. (compose 7fde77d6)
 
 use ely_base::{LedIndicatorVariant, NumberRange, Size, StackVariant, ToggleChipVariant, led_indicator, scrubbable_number, stack, toggle_chip};
 use nsh_core::prelude::*;

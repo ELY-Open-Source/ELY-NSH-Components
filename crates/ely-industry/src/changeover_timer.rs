@@ -1,4 +1,4 @@
-//! 2237 ChangeoverTimer: timing a changeover: minutes and seconds gone on segments against the target, the changeover steps with the current one, and keys to run, stop and go to the next step. (compose ce9730c6)
+//! 2237 ChangeoverTimer: timing a changeover: minutes and seconds gone on segments against the target, the changeover steps with the current one, and keys to run, stop and go to the next step. (compose 73e1351d)
 
 use ely_base::{ButtonVariant, CaptionVariant, SegmentDisplayVariant, Size, StackVariant, button, caption, segment_display, stack, step_indicator, transport_key};
 use nsh_core::prelude::*;

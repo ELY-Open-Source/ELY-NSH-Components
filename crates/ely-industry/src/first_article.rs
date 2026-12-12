@@ -1,4 +1,4 @@
-//! 2250 FirstArticle: first article inspection: the part and drawing, each characteristic's result against its specification, a signature to approve, and keys to approve or reject. (compose ce9730c6)
+//! 2250 FirstArticle: first article inspection: the part and drawing, each characteristic's result against its specification, a signature to approve, and keys to approve or reject. (compose 73e1351d)
 
 use ely_base::{ButtonVariant, DataTableVariant, HeadingVariant, SignaturePadVariant, Size, StackVariant, button, data_table, heading, signature_pad, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0804 ClaimForm: claiming for a lost or damaged shipment: the waybill, what happened, the amount claimed, a description and the supporting files, filed with a key. (compose d235be1c)
+//! 0804 ClaimForm: claiming for a lost or damaged shipment: the waybill, what happened, the amount claimed, a description and the supporting files, filed with a key. (compose c2593768)
 
 use ely_base::{FileUploadVariant, FormVariant, NumberFieldVariant, NumberRange, TextAreaVariant, file_upload, form, number_field, segmented_control, text_area, text_field};
 use nsh_core::prelude::*;

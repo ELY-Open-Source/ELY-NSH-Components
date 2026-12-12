@@ -2,8 +2,8 @@
 
 /** Sample content the demos show. */
 export const sample = {
-  photos: ["asset:/gallery/assets/panel.png", "asset:/gallery/assets/take1.png", "asset:/gallery/assets/take2.png", "asset:/gallery/assets/take3.png", "asset:/gallery/assets/take4.png"],
-  camera: "asset:/gallery/assets/take2.png",
+  photos: ["asset:/gallery/assets/ridge.png", "asset:/gallery/assets/coast.png", "asset:/gallery/assets/street.png", "asset:/gallery/assets/hotel.png", "asset:/gallery/assets/product.png"],
+  camera: "asset:/gallery/assets/street.png",
   stock_rows: [["NL-401", "Pallet Wrap 500mm", "142", "50"], ["NL-402", "Thermal Label Roll", "18", "25"], ["NL-403", "Euro Carton 600x400", "310", "100"], ["NL-404", "Cold Pack Gel 500g", "0", "40"], ["NL-405", "Strapping Band 12mm", "22", "30"], ["NL-406", "Corner Board 1200mm", "94", "40"]],
   products: ["Pallet Wrap 500mm", "Thermal Label Roll", "Euro Carton 600x400", "Cold Pack Gel 500g"],
   skus: ["NL-401", "NL-402", "NL-403", "NL-404"],

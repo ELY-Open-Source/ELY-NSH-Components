@@ -1,4 +1,4 @@
-//! 2279 SafetyTraining: safety training for a person: each course with how far through and when it is due, how many are overdue, and a course to start. (compose ce9730c6)
+//! 2279 SafetyTraining: safety training for a person: each course with how far through and when it is due, how many are overdue, and a course to start. (compose 73e1351d)
 
 use ely_base::{BadgeVariant, ButtonVariant, CaptionVariant, HeadingVariant, ProgressBarVariant, Size, StackVariant, badge, button, caption, heading, progress_bar, stack};
 use nsh_core::prelude::*;

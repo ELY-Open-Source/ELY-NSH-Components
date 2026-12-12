@@ -1,4 +1,4 @@
-//! 0788 LockerMap: parcel lockers nearby plotted around you, each with its free compartments and distance to pick from, chosen with a key. (compose d235be1c)
+//! 0788 LockerMap: parcel lockers nearby plotted around you, each with its free compartments and distance to pick from, chosen with a key. (compose c2593768)
 
 use ely_base::{ButtonVariant, RadioGroupVariant, ScatterChartVariant, StackVariant, button, radio_group, scatter_chart, stack};
 use nsh_core::prelude::*;

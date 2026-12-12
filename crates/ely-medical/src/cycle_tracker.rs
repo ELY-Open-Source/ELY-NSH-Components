@@ -1,4 +1,4 @@
-//! 0922 CycleTracker: a menstrual cycle: the day of the cycle in cells, the phase it falls in from period to luteal, today's symptoms picked as chips, and a key to log them. (compose 31911a03)
+//! 0922 CycleTracker: a menstrual cycle: the day of the cycle in cells, the phase it falls in from period to luteal, today's symptoms picked as chips, and a key to log them. (compose e7ad16d3)
 
 use ely_base::{ButtonVariant, ChipSelectVariant, CounterVariant, PanelVariant, StepIndicatorVariant, button, chip_select, counter, panel, step_indicator};
 use nsh_core::prelude::*;

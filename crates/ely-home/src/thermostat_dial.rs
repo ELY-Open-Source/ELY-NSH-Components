@@ -1,4 +1,4 @@
-//! 1505 ThermostatDial: the thermostat: a dial for the set point, the room temperature now, and the heat, cool, auto or off mode. (compose 20c8315f)
+//! 1505 ThermostatDial: the thermostat: a dial for the set point, the room temperature now, and the heat, cool, auto or off mode. (compose 7fde77d6)
 
 use ely_base::{KnobVariant, SegmentDisplayVariant, Size, StackVariant, knob, mode_selector, segment_display, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2380 NetMetering: net metering: the net energy this period, energy imported and exported month by month, and the credits banked. (compose 41934861)
+//! 2380 NetMetering: net metering: the net energy this period, energy imported and exported month by month, and the credits banked. (compose 15433e98)
 
 use ely_base::{DescriptionListVariant, LineChartVariant, NumberDisplayVariant, StackVariant, description_list, line_chart, number_display, stack};
 use nsh_core::prelude::*;

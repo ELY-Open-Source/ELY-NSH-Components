@@ -1,4 +1,4 @@
-//! 2478 BikeLaneUsage: bike lane use: riders by hour on each lane, and each lane's total for the day in bars. (compose c2140cde)
+//! 2478 BikeLaneUsage: bike lane use: riders by hour on each lane, and each lane's total for the day in bars. (compose 79373882)
 
 use ely_base::{LineChartVariant, StackVariant, bar_chart, line_chart, stack};
 use nsh_core::prelude::*;

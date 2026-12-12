@@ -1,4 +1,4 @@
-//! 0765 VehicleCard: one vehicle: plate and model, its state as a dot, fuel on a needle, odometer and service figures, and its log opened by a key. (compose d235be1c)
+//! 0765 VehicleCard: one vehicle: plate and model, its state as a dot, fuel on a needle, odometer and service figures, and its log opened by a key. (compose c2593768)
 
 use ely_base::{AnalogGaugeVariant, CardVariant, DescriptionListVariant, StackVariant, StatusDotVariant, analog_gauge, card, description_list, stack, status_dot};
 use nsh_core::prelude::*;

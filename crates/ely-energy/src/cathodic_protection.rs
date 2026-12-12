@@ -1,4 +1,4 @@
-//! 2409 CathodicProtection: cathodic protection: on and off potentials at each test post along the line, and the posts that miss the protection criterion, to open. (compose 41934861)
+//! 2409 CathodicProtection: cathodic protection: on and off potentials at each test post along the line, and the posts that miss the protection criterion, to open. (compose 15433e98)
 
 use ely_base::{DataTableVariant, LineChartVariant, Size, StackVariant, data_table, line_chart, stack};
 use nsh_core::prelude::*;

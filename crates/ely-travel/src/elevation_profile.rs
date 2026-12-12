@@ -1,4 +1,4 @@
-//! 1820 ElevationProfile: the ups and downs of a route: the height along it as a trace, and the climb, descent and highest point in cells beside it. (compose d00ae30b)
+//! 1820 ElevationProfile: the ups and downs of a route: the height along it as a trace, and the climb, descent and highest point in cells beside it. (compose 3478c7a4)
 
 use ely_base::{DescriptionListVariant, LineChartVariant, StackVariant, description_list, line_chart, stack};
 use nsh_core::prelude::*;

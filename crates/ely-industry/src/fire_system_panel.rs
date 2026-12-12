@@ -1,4 +1,4 @@
-//! 2277 FireSystemPanel: the fire alarm panel: the latest events on its display, each zone lit when in fire, and the panel keys to silence, reset or evacuate. (compose ce9730c6)
+//! 2277 FireSystemPanel: the fire alarm panel: the latest events on its display, each zone lit when in fire, and the panel keys to silence, reset or evacuate. (compose 73e1351d)
 
 use ely_base::{LcdReadoutVariant, LedIndicatorVariant, Size, StackVariant, button_group, lcd_readout, led_indicator, stack};
 use nsh_core::prelude::*;

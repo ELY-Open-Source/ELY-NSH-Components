@@ -1,4 +1,4 @@
-//! 1994 CastButton: sending a video to a screen: a cast key that opens the screens nearby, the one in use marked with a live dot, and a stop key. (compose f58a6b00)
+//! 1994 CastButton: sending a video to a screen: a cast key that opens the screens nearby, the one in use marked with a live dot, and a stop key. (compose 1c0d1e66)
 
 use ely_base::{ButtonVariant, PopoverVariant, RadioGroupVariant, Size, StackVariant, StatusDotVariant, button, popover, radio_group, stack, status_dot};
 use nsh_core::prelude::*;

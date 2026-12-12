@@ -1,4 +1,4 @@
-//! 1095 AuditLogTable: the audit trail: active filters as tags over a table of who did what to which item and when, paged, with a key to export. (compose d1946ab8)
+//! 1095 AuditLogTable: the audit trail: active filters as tags over a table of who did what to which item and when, paged, with a key to export. (compose 376a51e2)
 
 use ely_base::{ButtonVariant, DataTableVariant, Size, StackVariant, button, data_table, filter_bar, pagination, stack};
 use nsh_core::prelude::*;

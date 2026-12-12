@@ -1,4 +1,4 @@
-//! 1721 TripLog: past trips on a ledger, each with when it started and its distance and energy, sorted by date, distance or energy. (compose 8def29a6)
+//! 1721 TripLog: past trips on a ledger, each with when it started and its distance and energy, sorted by date, distance or energy. (compose 767835e7)
 
 use ely_base::{SortMenuEvent, StackVariant, TimelineVariant, sort_menu, stack, timeline};
 use nsh_core::prelude::*;

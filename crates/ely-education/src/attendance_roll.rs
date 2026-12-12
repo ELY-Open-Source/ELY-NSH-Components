@@ -1,4 +1,4 @@
-//! 0956 AttendanceRoll: taking the register: the date, present, absent and total counts, every student with their number to tick, keys to mark all present, and a key that submits the roll. (compose a58f14b3)
+//! 0956 AttendanceRoll: taking the register: the date, present, absent and total counts, every student with their number to tick, keys to mark all present, and a key that submits the roll. (compose 617e80e9)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, HeadingVariant, KpiStripVariant, Size, StackVariant, button, checkbox_group, heading, kpi_strip, stack};
 use nsh_core::prelude::*;

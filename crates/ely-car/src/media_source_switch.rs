@@ -1,4 +1,4 @@
-//! 1653 MediaSourceSwitch: where the sound comes from: radio, phone, USB or streaming, each a coded tile, the one playing marked. (compose 8def29a6)
+//! 1653 MediaSourceSwitch: where the sound comes from: radio, phone, USB or streaming, each a coded tile, the one playing marked. (compose 767835e7)
 
 use ely_base::{AppSwitcherVariant, app_switcher};
 use nsh_core::prelude::*;

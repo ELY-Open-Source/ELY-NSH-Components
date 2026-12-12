@@ -1,4 +1,4 @@
-//! 2307 OutageTicket: an outage ticket: its number, where the job stands from reported to restored, its details, and a key to move it on. (compose 41934861)
+//! 2307 OutageTicket: an outage ticket: its number, where the job stands from reported to restored, its details, and a key to move it on. (compose 15433e98)
 
 use ely_base::{ButtonVariant, DescriptionListVariant, HeadingVariant, StackVariant, StepIndicatorVariant, button, description_list, heading, stack, step_indicator};
 use nsh_core::prelude::*;

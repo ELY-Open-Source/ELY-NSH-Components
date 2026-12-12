@@ -1,4 +1,4 @@
-//! 2129 PartyPanel: the party: each member's face, presence and role, the leader marked, and keys to invite someone or leave. (compose 06ad6896)
+//! 2129 PartyPanel: the party: each member's face, presence and role, the leader marked, and keys to invite someone or leave. (compose 7a247577)
 
 use ely_base::{AvatarVariant, ButtonVariant, HeadingVariant, Size, StackVariant, StatusDotVariant, TagVariant, avatar, button, heading, label, stack, status_dot, tag};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0770 YardMap: the yard's parking slots as a grid of cards, each with the trailer parked in it or free, a slot picked to move a trailer there. (compose d235be1c)
+//! 0770 YardMap: the yard's parking slots as a grid of cards, each with the trailer parked in it or free, a slot picked to move a trailer there. (compose c2593768)
 
 use ely_base::{CardGridVariant, MonoReadoutVariant, StackVariant, TextVariant, card_grid, mono_readout, stack, text};
 use nsh_core::prelude::*;

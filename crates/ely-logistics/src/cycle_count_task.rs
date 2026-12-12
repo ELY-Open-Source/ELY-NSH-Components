@@ -1,4 +1,4 @@
-//! 0732 CycleCountTask: a blind count of one bin: the bin and item, the count entered without the system's figure, then the variance and a reason once submitted. (compose d235be1c)
+//! 0732 CycleCountTask: a blind count of one bin: the bin and item, the count entered without the system's figure, then the variance and a reason once submitted. (compose c2593768)
 
 use ely_base::{ButtonVariant, CardVariant, NumberDisplayVariant, NumberFieldVariant, NumberRange, StackVariant, button, card, number_display, number_field, radio_group, stack};
 use nsh_core::prelude::*;

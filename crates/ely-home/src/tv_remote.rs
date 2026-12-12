@@ -1,4 +1,4 @@
-//! 1513 TvRemote: a TV remote: power and input, the arrow pad with OK, and back, home, volume and mute keys. (compose 20c8315f)
+//! 1513 TvRemote: a TV remote: power and input, the arrow pad with OK, and back, home, volume and mute keys. (compose 7fde77d6)
 
 use ely_base::{IconGlyph, KeyCapVariant, Size, StackVariant, key_cap, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1546 ArmDisarm: arm or disarm in one row, with the exit delay counting down to the moment the alarm goes live. (compose 20c8315f)
+//! 1546 ArmDisarm: arm or disarm in one row, with the exit delay counting down to the moment the alarm goes live. (compose 7fde77d6)
 
 use ely_base::{CountdownVariant, SegmentedControlVariant, Size, StackVariant, countdown, segmented_control, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1818 StreetViewEntry: a way into street view: a picture of the street with its address, a tag for street view, and a key to step in. (compose d00ae30b)
+//! 1818 StreetViewEntry: a way into street view: a picture of the street with its address, a tag for street view, and a key to step in. (compose 3478c7a4)
 
 use ely_base::{IconButtonVariant, IconGlyph, ImageVariant, SilkscreenLabelVariant, StackVariant, icon_button, image, silkscreen_label, stack};
 use nsh_core::prelude::*;

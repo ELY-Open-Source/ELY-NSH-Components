@@ -1,4 +1,4 @@
-//! 1614 LocalApiToggle: the hub's local API: a switch to open it on the home network, and the address with a sample call to copy. (compose 20c8315f)
+//! 1614 LocalApiToggle: the hub's local API: a switch to open it on the home network, and the address with a sample call to copy. (compose 7fde77d6)
 
 use ely_base::{CodeBlockVariant, StackVariant, SwitchVariant, code_block, stack, switch};
 use nsh_core::prelude::*;

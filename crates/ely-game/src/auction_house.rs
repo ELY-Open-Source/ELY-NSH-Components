@@ -1,4 +1,4 @@
-//! 2162 AuctionHouse: the auction house: a search, the listings with quantity, current bid, buyout and time left, a bid to place on the chosen one, and a buyout key. (compose 06ad6896)
+//! 2162 AuctionHouse: the auction house: a search, the listings with quantity, current bid, buyout and time left, a bid to place on the chosen one, and a buyout key. (compose 7a247577)
 
 use ely_base::{ButtonVariant, DataTableVariant, NumberFieldVariant, NumberRange, Size, StackVariant, button, data_table, number_field, search_field, stack};
 use nsh_core::prelude::*;

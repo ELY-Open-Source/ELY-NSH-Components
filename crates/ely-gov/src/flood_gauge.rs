@@ -1,4 +1,4 @@
-//! 2458 FloodGauge: a river gauge: the water level on a dial and in digits, and the level through the day against the warning and danger lines. (compose c2140cde)
+//! 2458 FloodGauge: a river gauge: the water level on a dial and in digits, and the level through the day against the warning and danger lines. (compose 79373882)
 
 use ely_base::{GaugeChartVariant, PanelVariant, Size, StackVariant, gauge_chart, line_chart, mono_readout, panel, stack};
 use nsh_core::prelude::*;

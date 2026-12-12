@@ -1,4 +1,4 @@
-//! 1119 AddOnsList: extras that can be added to a plan: cards with what each does and its monthly price, ticked when on, the monthly total of the ticked ones, and a key to apply. (compose d1946ab8)
+//! 1119 AddOnsList: extras that can be added to a plan: cards with what each does and its monthly price, ticked when on, the monthly total of the ticked ones, and a key to apply. (compose 376a51e2)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, StackVariant, button, checkbox_group, stack, stat_card};
 use nsh_core::prelude::*;

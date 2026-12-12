@@ -1,4 +1,4 @@
-//! 0700 PayoutsPanel: what the shop is owed: the balance and next payout, payouts by month as bars, past payouts as a table, and a key to pay out now. (compose bb0a739c)
+//! 0700 PayoutsPanel: what the shop is owed: the balance and next payout, payouts by month as bars, past payouts as a table, and a key to pay out now. (compose 18d28225)
 
 use ely_base::{BarChartVariant, ButtonVariant, DataTableVariant, PanelVariant, Size, StackVariant, TextVariant, bar_chart, button, data_table, number_display, panel, stack, text};
 use nsh_core::prelude::*;

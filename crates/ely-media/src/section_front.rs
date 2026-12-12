@@ -1,4 +1,4 @@
-//! 1967 SectionFront: a section's front page: its large title with a search, tabs for its desks, and the stories of the chosen desk. (compose f58a6b00)
+//! 1967 SectionFront: a section's front page: its large title with a search, tabs for its desks, and the stories of the chosen desk. (compose 1c0d1e66)
 
 use ely_base::{LargeTitleHeaderVariant, ListVariant, SegmentedNavVariant, Size, large_title_header, list, segmented_nav};
 use nsh_core::prelude::*;

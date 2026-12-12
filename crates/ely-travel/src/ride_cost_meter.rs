@@ -1,4 +1,4 @@
-//! 1771 RideCostMeter: what the ride costs so far: the amount on a readout, the unlock fee, the minute rate and the daily cap, and a ring of how close the cap is. (compose d00ae30b)
+//! 1771 RideCostMeter: what the ride costs so far: the amount on a readout, the unlock fee, the minute rate and the daily cap, and a ring of how close the cap is. (compose 3478c7a4)
 
 use ely_base::{DescriptionListVariant, MonoReadoutVariant, ProgressRingVariant, StackVariant, description_list, mono_readout, progress_ring, stack};
 use nsh_core::prelude::*;

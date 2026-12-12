@@ -1,4 +1,4 @@
-//! 2201 InterlockStatus: an interlock's permissives: how many conditions are met, and each condition with a lamp lit while it holds. (compose ce9730c6)
+//! 2201 InterlockStatus: an interlock's permissives: how many conditions are met, and each condition with a lamp lit while it holds. (compose 73e1351d)
 
 use ely_base::{CaptionVariant, HeadingVariant, LedIndicatorVariant, StackVariant, caption, heading, led_indicator, stack};
 use nsh_core::prelude::*;

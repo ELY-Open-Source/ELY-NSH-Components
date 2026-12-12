@@ -1,4 +1,4 @@
-//! 2062 RealtimeTraffic: readers on the site now: the live count with its change, readers per minute over the last half hour, and the sources they come from. (compose f58a6b00)
+//! 2062 RealtimeTraffic: readers on the site now: the live count with its change, readers per minute over the last half hour, and the sources they come from. (compose 1c0d1e66)
 
 use ely_base::{BarChartVariant, LineChartVariant, StackVariant, StatCardVariant, bar_chart, line_chart, stack, stat_card};
 use nsh_core::prelude::*;

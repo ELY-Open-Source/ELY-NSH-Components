@@ -1,4 +1,4 @@
-//! 0721 BulkShipmentUpload: many shipments from one sheet: dropped, uploading, its problems listed with a jump to each row, its first rows previewed, then created in one go. (compose d235be1c)
+//! 0721 BulkShipmentUpload: many shipments from one sheet: dropped, uploading, its problems listed with a jump to each row, its first rows previewed, then created in one go. (compose c2593768)
 
 use ely_base::{ButtonVariant, DataTableVariant, DropzoneVariant, Size, StackVariant, UploadProgressVariant, ValidationSummaryVariant, button, data_table, dropzone, stack, upload_progress, validation_summary};
 use nsh_core::prelude::*;

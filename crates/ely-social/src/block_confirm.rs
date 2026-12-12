@@ -1,4 +1,4 @@
-//! 1944 BlockConfirm: the question before blocking: what blocking does, a box to report them too, and cancel and block keys. (compose e178489d)
+//! 1944 BlockConfirm: the question before blocking: what blocking does, a box to report them too, and cancel and block keys. (compose 7b6b4add)
 
 use ely_base::{ButtonVariant, DialogVariant, Size, StackVariant, TextVariant, button, checkbox, dialog, stack, text};
 use nsh_core::prelude::*;

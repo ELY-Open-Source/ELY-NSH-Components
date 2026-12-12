@@ -1,4 +1,4 @@
-//! 0837 DoctorSearch: finding a doctor: a search by name, specialty or clinic with recent searches, specialties as chips to narrow by, and the doctors that match with their line. (compose 31911a03)
+//! 0837 DoctorSearch: finding a doctor: a search by name, specialty or clinic with recent searches, specialties as chips to narrow by, and the doctors that match with their line. (compose e7ad16d3)
 
 use ely_base::{SearchBarEvent, SearchBarVariant, StackVariant, chip_select, list, search_bar, stack};
 use nsh_core::prelude::*;

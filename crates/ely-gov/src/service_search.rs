@@ -1,4 +1,4 @@
-//! 2414 ServiceSearch: searching the services: a search bar with scopes and recent searches, and the matches with their department in a table to open. (compose c2140cde)
+//! 2414 ServiceSearch: searching the services: a search bar with scopes and recent searches, and the matches with their department in a table to open. (compose 79373882)
 
 use ely_base::{SearchBarEvent, SearchBarVariant, Size, StackVariant, data_table, search_bar, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1798 TrainSearch: searching trains: the stations from and to, the day and time, a switch for a return, a railcard, and a key to search. (compose d00ae30b)
+//! 1798 TrainSearch: searching trains: the stations from and to, the day and time, a switch for a return, a railcard, and a key to search. (compose 3478c7a4)
 
 use ely_base::{DatePickerVariant, FormVariant, SelectItem, SelectVariant, StackVariant, SwitchVariant, TimePickerVariant, date_picker, form, select, stack, switch, text_field, time_picker};
 use nsh_core::prelude::*;

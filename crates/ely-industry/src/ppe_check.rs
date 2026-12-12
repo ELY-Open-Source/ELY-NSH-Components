@@ -1,4 +1,4 @@
-//! 2270 PpeCheck: the gear check at a zone's door: the zone, each piece of protective equipment to mark as worn, a lamp once all are on, and a key to enter. (compose ce9730c6)
+//! 2270 PpeCheck: the gear check at a zone's door: the zone, each piece of protective equipment to mark as worn, a lamp once all are on, and a key to enter. (compose 73e1351d)
 
 use ely_base::{ButtonVariant, HeadingVariant, LedIndicatorVariant, StackVariant, ToggleChipVariant, button, heading, led_indicator, stack, toggle_chip};
 use nsh_core::prelude::*;

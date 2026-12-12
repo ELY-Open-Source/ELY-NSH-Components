@@ -1,4 +1,4 @@
-//! 2386 RebatesFinder: rebates and incentives: kinds to filter by, and each rebate with its amount as a tile to open. (compose 41934861)
+//! 2386 RebatesFinder: rebates and incentives: kinds to filter by, and each rebate with its amount as a tile to open. (compose 15433e98)
 
 use ely_base::{CardGridVariant, ChipSelectVariant, StackVariant, card_grid, chip_select, stack};
 use nsh_core::prelude::*;

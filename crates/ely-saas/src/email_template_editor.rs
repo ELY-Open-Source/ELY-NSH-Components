@@ -1,4 +1,4 @@
-//! 1135 EmailTemplateEditor: the emails a workspace sends: a template picked from a menu, its subject and body edited, the placeholders it can use each with a copy key, and keys to send a test or save. (compose d1946ab8)
+//! 1135 EmailTemplateEditor: the emails a workspace sends: a template picked from a menu, its subject and body edited, the placeholders it can use each with a copy key, and keys to send a test or save. (compose 376a51e2)
 
 use ely_base::{ButtonVariant, CopyButtonVariant, RichTextEditorVariant, Size, StackVariant, button, copy_button, dropdown_menu, rich_text_editor, stack, text_field};
 use nsh_core::prelude::*;

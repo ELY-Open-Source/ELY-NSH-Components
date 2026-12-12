@@ -1,4 +1,4 @@
-//! 0867 FluidBalanceChart: a patient's fluid balance: intake and output by hour as bars, the totals in and out, and the net balance signed. (compose 31911a03)
+//! 0867 FluidBalanceChart: a patient's fluid balance: intake and output by hour as bars, the totals in and out, and the net balance signed. (compose e7ad16d3)
 
 use ely_base::{BarChartVariant, NumberDisplayVariant, PanelVariant, StackVariant, bar_chart, number_display, panel, stack};
 use nsh_core::prelude::*;

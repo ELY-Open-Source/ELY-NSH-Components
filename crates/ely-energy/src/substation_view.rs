@@ -1,4 +1,4 @@
-//! 2300 SubstationView: a substation at a glance: its readings in a strip and its bays and equipment in an outline to open. (compose 41934861)
+//! 2300 SubstationView: a substation at a glance: its readings in a strip and its bays and equipment in an outline to open. (compose 15433e98)
 
 use ely_base::{KpiStripVariant, PanelVariant, TreeTableVariant, kpi_strip, panel, tree_table};
 use nsh_core::prelude::*;

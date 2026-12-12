@@ -1,4 +1,4 @@
-//! 2385 EnergyAudit: a home energy audit: how the home scores in each area against similar homes, the fixes with their savings, and a key to book a visit. (compose 41934861)
+//! 2385 EnergyAudit: a home energy audit: how the home scores in each area against similar homes, the fixes with their savings, and a key to book a visit. (compose 15433e98)
 
 use ely_base::{ButtonVariant, ListVariant, RadarChartVariant, StackVariant, button, list, radar_chart, stack};
 use nsh_core::prelude::*;

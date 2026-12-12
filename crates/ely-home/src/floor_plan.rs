@@ -1,4 +1,4 @@
-//! 1523 FloorPlan: the floor as a grid of cells shaded by temperature; a cell picked names its row and column below. (compose 20c8315f)
+//! 1523 FloorPlan: the floor as a grid of cells shaded by temperature; a cell picked names its row and column below. (compose 7fde77d6)
 
 use ely_base::{CaptionVariant, HeatmapVariant, StackVariant, caption, heatmap, stack};
 use nsh_core::prelude::*;

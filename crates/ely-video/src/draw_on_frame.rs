@@ -1,4 +1,4 @@
-//! 1465 DrawOnFrame: drawing on a paused frame to show a note: the board with its tools and a key to attach the drawing to a comment. (compose 72cadf7e)
+//! 1465 DrawOnFrame: drawing on a paused frame to show a note: the board with its tools and a key to attach the drawing to a comment. (compose 87db3d2a)
 
 use ely_base::{ButtonVariant, Size, StackVariant, WhiteboardCanvasVariant, button, stack, whiteboard_canvas};
 use nsh_core::prelude::*;

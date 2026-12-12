@@ -1,4 +1,4 @@
-//! 1020 LibraryLoan: a reader's library account: the card's barcode, the books out with due dates and renewals used, fines owed, and keys to renew one book or all of them. (compose a58f14b3)
+//! 1020 LibraryLoan: a reader's library account: the card's barcode, the books out with due dates and renewals used, fines owed, and keys to renew one book or all of them. (compose 617e80e9)
 
 use ely_base::{BarcodeVariant, ButtonVariant, DataTableVariant, Size, StackVariant, barcode, button, data_table, number_display, stack};
 use nsh_core::prelude::*;

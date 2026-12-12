@@ -1,4 +1,4 @@
-//! 2209 PreventiveSchedule: planned maintenance on a timeline: each task as a bar from its start for its length in days, and today marked. (compose ce9730c6)
+//! 2209 PreventiveSchedule: planned maintenance on a timeline: each task as a bar from its start for its length in days, and today marked. (compose 73e1351d)
 
 use ely_base::{GanttChartVariant, HeadingVariant, StackVariant, gantt_chart, heading, stack};
 use nsh_core::prelude::*;

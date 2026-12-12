@@ -1,4 +1,4 @@
-//! 2394 WellheadStatus: a wellhead: tubing and casing pressure, a lamp for each valve while it is open, the choke to set, and a held key to shut the well in. (compose 41934861)
+//! 2394 WellheadStatus: a wellhead: tubing and casing pressure, a lamp for each valve while it is open, the choke to set, and a held key to shut the well in. (compose 15433e98)
 
 use ely_base::{DescriptionListVariant, HoldButtonVariant, LedIndicatorVariant, PanelVariant, StackVariant, SteppedKnobVariant, description_list, hold_button, led_indicator, panel, stack, stepped_knob};
 use nsh_core::prelude::*;

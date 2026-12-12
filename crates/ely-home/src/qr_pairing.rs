@@ -1,4 +1,4 @@
-//! 1598 QrPairing: pairing by the QR code on the device: the camera to scan it, or its setup code typed in. (compose 20c8315f)
+//! 1598 QrPairing: pairing by the QR code on the device: the camera to scan it, or its setup code typed in. (compose 7fde77d6)
 
 use ely_base::{CameraCaptureVariant, Size, StackVariant, camera_capture, stack, text_field};
 use nsh_core::prelude::*;

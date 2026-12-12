@@ -1,4 +1,4 @@
-//! 0904 DispenseVerify: the last check before handing over a medicine: the pack's barcode typed or scanned and matched to the prescription on a lamp, the five rights ticked, and a key to verify once all agree. (compose 31911a03)
+//! 0904 DispenseVerify: the last check before handing over a medicine: the pack's barcode typed or scanned and matched to the prescription on a lamp, the five rights ticked, and a key to verify once all agree. (compose e7ad16d3)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, LedIndicatorVariant, PanelVariant, button, checkbox_group, led_indicator, panel, text_field};
 use nsh_core::prelude::*;

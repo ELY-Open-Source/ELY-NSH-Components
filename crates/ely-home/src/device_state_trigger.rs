@@ -1,4 +1,4 @@
-//! 1584 DeviceStateTrigger: run when a device changes: the device found by name, the state it turns to, and how long it must stay so. (compose 20c8315f)
+//! 1584 DeviceStateTrigger: run when a device changes: the device found by name, the state it turns to, and how long it must stay so. (compose 7fde77d6)
 
 use ely_base::{NumberFieldVariant, NumberRange, RadioGroupVariant, SelectItem, Size, StackVariant, combobox, number_field, radio_group, stack};
 use nsh_core::prelude::*;

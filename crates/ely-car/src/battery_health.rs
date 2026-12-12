@@ -1,4 +1,4 @@
-//! 1701 BatteryHealth: the battery's health: what is left of its first capacity on a dial, how it has faded, and its cycles and last check. (compose 8def29a6)
+//! 1701 BatteryHealth: the battery's health: what is left of its first capacity on a dial, how it has faded, and its cycles and last check. (compose 767835e7)
 
 use ely_base::{DescriptionListVariant, GaugeChartVariant, StackVariant, description_list, gauge_chart, sparkline, stack};
 use nsh_core::prelude::*;

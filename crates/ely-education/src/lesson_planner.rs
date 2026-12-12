@@ -1,4 +1,4 @@
-//! 0991 LessonPlanner: planning one lesson: its title and date, the objective, the steps in order with room to add and reorder them, the materials as tags, and a key that saves the plan. (compose a58f14b3)
+//! 0991 LessonPlanner: planning one lesson: its title and date, the objective, the steps in order with room to add and reorder them, the materials as tags, and a key that saves the plan. (compose 617e80e9)
 
 use ely_base::{ButtonVariant, DatePickerVariant, DynamicFieldListVariant, HeadingVariant, Size, StackVariant, TagInputVariant, TextAreaVariant, button, date_picker, dynamic_field_list, heading, stack, tag_input, text_area};
 use nsh_core::prelude::*;

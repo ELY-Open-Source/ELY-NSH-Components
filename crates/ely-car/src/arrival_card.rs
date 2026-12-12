@@ -1,4 +1,4 @@
-//! 1651 ArrivalCard: you have arrived: the place, the address and walk from where the car stopped, and a key to find parking. (compose 8def29a6)
+//! 1651 ArrivalCard: you have arrived: the place, the address and walk from where the car stopped, and a key to find parking. (compose 767835e7)
 
 use ely_base::{CardVariant, DescriptionListVariant, card, description_list};
 use nsh_core::prelude::*;

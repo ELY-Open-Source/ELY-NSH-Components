@@ -1,4 +1,4 @@
-//! 1617 GearIndicator: the gear selector's position as a column of lit legends, and the gear held in drive. (compose 8def29a6)
+//! 1617 GearIndicator: the gear selector's position as a column of lit legends, and the gear held in drive. (compose 767835e7)
 
 use ely_base::{ModeSelectorVariant, Size, StackVariant, mode_selector, number_display, stack};
 use nsh_core::prelude::*;

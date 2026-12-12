@@ -1,4 +1,4 @@
-//! 1751 StopDetail: one stop: its name and code, the next departures on a rail with the first marked due, and a key to save the stop. (compose d00ae30b)
+//! 1751 StopDetail: one stop: its name and code, the next departures on a rail with the first marked due, and a key to save the stop. (compose 3478c7a4)
 
 use ely_base::{HeadingVariant, IconButtonVariant, IconGlyph, StackVariant, TimelineVariant, heading, icon_button, stack, timeline};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2450 PublicSentiment: public sentiment on city matters: the mood over the last days, today's share of each mood, and the latest posts. (compose c2140cde)
+//! 2450 PublicSentiment: public sentiment on city matters: the mood over the last days, today's share of each mood, and the latest posts. (compose 79373882)
 
 use ely_base::{FeedVariant, LineChartVariant, PieChartVariant, StackVariant, feed, line_chart, pie_chart, stack};
 use nsh_core::prelude::*;

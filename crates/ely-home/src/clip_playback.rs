@@ -1,4 +1,4 @@
-//! 1554 ClipPlayback: a recorded clip: the player with its notes on the rail, when it was taken, and a key to save it. (compose 20c8315f)
+//! 1554 ClipPlayback: a recorded clip: the player with its notes on the rail, when it was taken, and a key to save it. (compose 7fde77d6)
 
 use ely_base::{ButtonVariant, CaptionVariant, Size, StackVariant, VideoPlayerVariant, button, caption, stack, video_player};
 use nsh_core::prelude::*;

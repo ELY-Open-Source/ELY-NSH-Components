@@ -1,4 +1,4 @@
-//! 2049 ChurnSurvey: asking why someone leaves: the reasons to pick from, a line for more, and keys to stay with an offer or to cancel. (compose f58a6b00)
+//! 2049 ChurnSurvey: asking why someone leaves: the reasons to pick from, a line for more, and keys to stay with an offer or to cancel. (compose 1c0d1e66)
 
 use ely_base::{ButtonVariant, CalloutVariant, StackVariant, SurveyQuestionVariant, TextAreaVariant, button, callout, stack, survey_question, text_area};
 use nsh_core::prelude::*;

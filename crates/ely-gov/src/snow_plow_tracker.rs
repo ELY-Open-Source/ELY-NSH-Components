@@ -1,4 +1,4 @@
-//! 2484 SnowPlowTracker: tracking the snow ploughs: when positions last came in, the ploughs plotted by what they are doing, and each plough's route and progress. (compose c2140cde)
+//! 2484 SnowPlowTracker: tracking the snow ploughs: when positions last came in, the ploughs plotted by what they are doing, and each plough's route and progress. (compose 79373882)
 
 use ely_base::{RelativeTimeVariant, ScatterChartVariant, Size, StackVariant, data_table, relative_time, scatter_chart, stack};
 use nsh_core::prelude::*;

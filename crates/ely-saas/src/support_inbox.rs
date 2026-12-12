@@ -1,4 +1,4 @@
-//! 1145 SupportInbox: the tickets waiting on the team: queues by status with counts, and the queue's tickets as conversations with requester and priority, urgent ones pinned. (compose d1946ab8)
+//! 1145 SupportInbox: the tickets waiting on the team: queues by status with counts, and the queue's tickets as conversations with requester and priority, urgent ones pinned. (compose 376a51e2)
 
 use ely_base::{ConversationListVariant, Size, StackVariant, conversation_list, segmented_nav, stack};
 use nsh_core::prelude::*;

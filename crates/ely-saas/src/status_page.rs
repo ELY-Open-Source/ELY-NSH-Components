@@ -1,4 +1,4 @@
-//! 1150 StatusPage: the service's health in public: one line for the whole, each part with its status lamp, a grid of uptime per day, and the past incidents in order. (compose d1946ab8)
+//! 1150 StatusPage: the service's health in public: one line for the whole, each part with its status lamp, a grid of uptime per day, and the past incidents in order. (compose 376a51e2)
 
 use ely_base::{CalloutVariant, HeatmapVariant, Size, StackVariant, StatusDotVariant, TimelineVariant, callout, heatmap, stack, status_dot, text, timeline};
 use nsh_core::prelude::*;

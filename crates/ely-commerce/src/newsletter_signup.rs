@@ -1,4 +1,4 @@
-//! 0677 NewsletterSignup: joining the mailing list: an email box, a consent tick, a subscribe key that works while it sends, then a thanks in its place. (compose bb0a739c)
+//! 0677 NewsletterSignup: joining the mailing list: an email box, a consent tick, a subscribe key that works while it sends, then a thanks in its place. (compose 18d28225)
 
 use ely_base::{CalloutVariant, LoadingButtonVariant, PanelVariant, StackVariant, TextFieldVariant, TextVariant, callout, checkbox, loading_button, panel, stack, text, text_field};
 use nsh_core::prelude::*;

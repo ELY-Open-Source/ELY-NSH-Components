@@ -1,4 +1,4 @@
-//! 0755 StockMovementLog: every movement of stock in time order: receipts, picks and adjustments counted as readings above, who did what below, filtered by kind, with earlier entries loaded on request. (compose d235be1c)
+//! 0755 StockMovementLog: every movement of stock in time order: receipts, picks and adjustments counted as readings above, who did what below, filtered by kind, with earlier entries loaded on request. (compose c2593768)
 
 use ely_base::{ActivityLogVariant, KpiStripVariant, StackVariant, activity_log, kpi_strip, stack};
 use nsh_core::prelude::*;

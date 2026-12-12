@@ -1,4 +1,4 @@
-//! 0753 DemandForecastChart: past demand and the forecast ahead as traces over the weeks, the horizon picked on a segment, with the forecast's error and bias as readings. (compose d235be1c)
+//! 0753 DemandForecastChart: past demand and the forecast ahead as traces over the weeks, the horizon picked on a segment, with the forecast's error and bias as readings. (compose c2593768)
 
 use ely_base::{KpiStripVariant, LineChartVariant, Size, StackVariant, kpi_strip, line_chart, segmented_control, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0707 LiveShipmentMap: the parcel's route as dots on a plotted plane, the truck's position marked apart, with its speed and arrival on readouts beside it. (compose d235be1c)
+//! 0707 LiveShipmentMap: the parcel's route as dots on a plotted plane, the truck's position marked apart, with its speed and arrival on readouts beside it. (compose c2593768)
 
 use ely_base::{MonoReadoutVariant, ScatterChartVariant, SegmentDisplayVariant, StackVariant, mono_readout, scatter_chart, segment_display, stack};
 use nsh_core::prelude::*;

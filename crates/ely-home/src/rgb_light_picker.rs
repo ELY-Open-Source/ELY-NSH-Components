@@ -1,4 +1,4 @@
-//! 1504 RgbLightPicker: a color light: the color to pick, and its brightness. (compose 20c8315f)
+//! 1504 RgbLightPicker: a color light: the color to pick, and its brightness. (compose 7fde77d6)
 
 use ely_base::{ColorPickerVariant, NumberRange, Size, SliderVariant, StackVariant, color_picker, slider, stack};
 use nsh_core::prelude::*;

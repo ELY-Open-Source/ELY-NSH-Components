@@ -1,4 +1,4 @@
-//! 1056 InviteAccept: an invitation to join: the workspace, who sent it and with what role, the people already there, and keys to join or decline. (compose d1946ab8)
+//! 1056 InviteAccept: an invitation to join: the workspace, who sent it and with what role, the people already there, and keys to join or decline. (compose 376a51e2)
 
 use ely_base::{ButtonVariant, CardVariant, Size, avatar_group, button, card};
 use nsh_core::prelude::*;

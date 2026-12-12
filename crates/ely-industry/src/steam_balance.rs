@@ -1,4 +1,4 @@
-//! 2280 SteamBalance: the steam balance: steam flowing from boilers through the headers to the users and vents, the header pressure, and steam made, used and vented. (compose ce9730c6)
+//! 2280 SteamBalance: the steam balance: steam flowing from boilers through the headers to the users and vents, the header pressure, and steam made, used and vented. (compose 73e1351d)
 
 use ely_base::{KpiStripVariant, MonoReadoutVariant, SankeyChartVariant, StackVariant, kpi_strip, mono_readout, sankey_chart, stack};
 use nsh_core::prelude::*;

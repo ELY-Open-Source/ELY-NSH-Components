@@ -1,4 +1,4 @@
-//! 2341 RackStatus: the battery racks: each rack's state lamp, its charge on a bar, and a key to open it. (compose 41934861)
+//! 2341 RackStatus: the battery racks: each rack's state lamp, its charge on a bar, and a key to open it. (compose 15433e98)
 
 use ely_base::{ButtonVariant, HeadingVariant, ProgressBarVariant, Size, StackVariant, StatusDotVariant, button, heading, progress_bar, stack, status_dot};
 use nsh_core::prelude::*;

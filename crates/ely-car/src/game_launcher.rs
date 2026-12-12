@@ -1,4 +1,4 @@
-//! 1662 GameLauncher: games to play while parked, a card each with its players, and whether a controller is linked. (compose 8def29a6)
+//! 1662 GameLauncher: games to play while parked, a card each with its players, and whether a controller is linked. (compose 767835e7)
 
 use ely_base::{CardGridVariant, HeadingVariant, Size, StackVariant, StatusDotVariant, card_grid, heading, stack, status_dot};
 use nsh_core::prelude::*;

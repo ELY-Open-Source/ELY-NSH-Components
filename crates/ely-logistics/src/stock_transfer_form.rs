@@ -1,4 +1,4 @@
-//! 0748 StockTransferForm: moving stock between warehouses: from and to picked on menus, the SKU, the quantity and the ship date; the same warehouse twice is refused before it goes. (compose d235be1c)
+//! 0748 StockTransferForm: moving stock between warehouses: from and to picked on menus, the SKU, the quantity and the ship date; the same warehouse twice is refused before it goes. (compose c2593768)
 
 use ely_base::{CalloutVariant, DatePickerVariant, FormVariant, NumberFieldVariant, NumberRange, Size, callout, date_picker, dropdown_menu, form, number_field, stack, text_field};
 use nsh_core::prelude::*;

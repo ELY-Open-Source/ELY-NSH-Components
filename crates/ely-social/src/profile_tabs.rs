@@ -1,4 +1,4 @@
-//! 1885 ProfileTabs: the sections of a profile as tabs, each with its count, the current one marked, and the arrow keys stepping them. (compose e178489d)
+//! 1885 ProfileTabs: the sections of a profile as tabs, each with its count, the current one marked, and the arrow keys stepping them. (compose 7b6b4add)
 
 use ely_base::{DividerVariant, StackVariant, TabVariant, divider, stack, tab};
 use nsh_core::prelude::*;

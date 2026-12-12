@@ -1,4 +1,4 @@
-//! 1675 SteeringHeat: the heated wheel: a rocker to switch it, the level, and lamps that show the warmth. (compose 8def29a6)
+//! 1675 SteeringHeat: the heated wheel: a rocker to switch it, the level, and lamps that show the warmth. (compose 767835e7)
 
 use ely_base::{LedBarVariant, RockerSwitchVariant, Size, StackVariant, led_bar, rocker_switch, segmented_control, stack};
 use nsh_core::prelude::*;

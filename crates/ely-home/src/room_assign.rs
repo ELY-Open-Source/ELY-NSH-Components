@@ -1,4 +1,4 @@
-//! 1608 RoomAssign: the room a device belongs to, chosen from a list, with a key to make a new room. (compose 20c8315f)
+//! 1608 RoomAssign: the room a device belongs to, chosen from a list, with a key to make a new room. (compose 7fde77d6)
 
 use ely_base::{ButtonVariant, ListBoxVariant, SelectItem, Size, StackVariant, button, list_box, stack};
 use nsh_core::prelude::*;

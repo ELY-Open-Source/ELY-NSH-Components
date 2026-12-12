@@ -1,4 +1,4 @@
-//! 0843 CheckInKiosk: checking in at a kiosk: by booking code typed in cells or by scanning the code from the confirmation, then the last name to match, and a check-in key once both are in. (compose 31911a03)
+//! 0843 CheckInKiosk: checking in at a kiosk: by booking code typed in cells or by scanning the code from the confirmation, then the last name to match, and a check-in key once both are in. (compose e7ad16d3)
 
 use ely_base::{ButtonVariant, CameraCaptureVariant, OtpInputVariant, PanelVariant, Size, button, camera_capture, otp_input, panel, segmented_control, text_field};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2510 RecyclingGuide: which bin to use: a field to look an item up, the four bins as tabs with how many items each takes, and the matching items. (compose c2140cde)
+//! 2510 RecyclingGuide: which bin to use: a field to look an item up, the four bins as tabs with how many items each takes, and the matching items. (compose 79373882)
 
 use ely_base::{ListVariant, SegmentedNavVariant, StackVariant, list, search_field, segmented_nav, stack};
 use nsh_core::prelude::*;

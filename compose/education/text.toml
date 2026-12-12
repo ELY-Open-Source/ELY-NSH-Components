@@ -906,8 +906,8 @@ CI_JUMP = "Inspect {field}"
 CI_IMPORT = "Start import"
 
 [sample]
-photos = ["asset:/gallery/assets/panel.png", "asset:/gallery/assets/take1.png", "asset:/gallery/assets/take2.png", "asset:/gallery/assets/take3.png", "asset:/gallery/assets/take4.png"]
-camera = "asset:/gallery/assets/take2.png"
+photos = ["asset:/gallery/assets/ridge.png", "asset:/gallery/assets/coast.png", "asset:/gallery/assets/street.png", "asset:/gallery/assets/hotel.png", "asset:/gallery/assets/product.png"]
+camera = "asset:/gallery/assets/street.png"
 stream = "asset:/gallery/assets/scope.mp4"
 class_list = ["8A", "9B", "10C"]
 periods = ["08:15–09:00", "09:15–10:00", "10:15–11:00", "11:30–12:15", "12:30–13:15"]

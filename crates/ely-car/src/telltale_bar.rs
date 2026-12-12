@@ -1,4 +1,4 @@
-//! 1621 TelltaleBar: the warning lamps across the cluster foot, the lit ones bright, with a count of the warnings on. (compose 8def29a6)
+//! 1621 TelltaleBar: the warning lamps across the cluster foot, the lit ones bright, with a count of the warnings on. (compose 767835e7)
 
 use ely_base::{LedIndicatorVariant, Size, StackVariant, TextVariant, led_indicator, stack, text};
 use nsh_core::prelude::*;

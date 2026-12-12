@@ -1,4 +1,4 @@
-//! 1841 TripStats: the year in travel: countries, cities, distance and days in a strip, trips by month as bars, and distance by mode as tiles. (compose d00ae30b)
+//! 1841 TripStats: the year in travel: countries, cities, distance and days in a strip, trips by month as bars, and distance by mode as tiles. (compose 3478c7a4)
 
 use ely_base::{BarChartVariant, KpiStripVariant, StackVariant, TreemapVariant, bar_chart, kpi_strip, stack, treemap};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1451 FocusPeaking: focus peaking: a switch to show it, the color of the edges, and how keen it is. (compose 72cadf7e)
+//! 1451 FocusPeaking: focus peaking: a switch to show it, the color of the edges, and how keen it is. (compose 87db3d2a)
 
 use ely_base::{ColorSwatchPickerVariant, Size, StackVariant, SwitchVariant, color_swatch_picker, segmented_control, stack, switch};
 use nsh_core::prelude::*;

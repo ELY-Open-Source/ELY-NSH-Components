@@ -1,4 +1,4 @@
-//! 2087 RoundTimer: the round's clock on a segment readout, the round of the best of, and a warning in the last ten seconds. (compose 06ad6896)
+//! 2087 RoundTimer: the round's clock on a segment readout, the round of the best of, and a warning in the last ten seconds. (compose 7a247577)
 
 use ely_base::{CaptionVariant, SegmentDisplayVariant, Size, StackVariant, caption, segment_display, stack};
 use nsh_core::prelude::*;

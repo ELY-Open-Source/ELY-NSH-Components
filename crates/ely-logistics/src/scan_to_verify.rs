@@ -1,4 +1,4 @@
-//! 0731 ScanToVerify: checking items by scanning them: the camera in scan mode, a lamp lit when the last code was expected, the count against what is due and the codes read so far. (compose d235be1c)
+//! 0731 ScanToVerify: checking items by scanning them: the camera in scan mode, a lamp lit when the last code was expected, the count against what is due and the codes read so far. (compose c2593768)
 
 use ely_base::{CalloutVariant, CameraCaptureVariant, CounterVariant, LedIndicatorVariant, ListVariant, Size, StackVariant, callout, camera_capture, counter, led_indicator, list, stack};
 use nsh_core::prelude::*;

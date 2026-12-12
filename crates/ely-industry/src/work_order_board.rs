@@ -1,4 +1,4 @@
-//! 2224 WorkOrderBoard: work orders on a board: released, running, held and done as columns, each order a card to move along. (compose ce9730c6)
+//! 2224 WorkOrderBoard: work orders on a board: released, running, held and done as columns, each order a card to move along. (compose 73e1351d)
 
 use ely_base::{HeadingVariant, KanbanEvent, KanbanVariant, StackVariant, heading, kanban, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0844 WaitTimeIndicator: how long the wait is: a meter of the expected minutes, how many are ahead, and how long ago the estimate was made. (compose 31911a03)
+//! 0844 WaitTimeIndicator: how long the wait is: a meter of the expected minutes, how many are ahead, and how long ago the estimate was made. (compose e7ad16d3)
 
 use ely_base::{GaugeChartVariant, RelativeTimeVariant, Size, StackVariant, gauge_chart, number_display, relative_time, stack};
 use nsh_core::prelude::*;

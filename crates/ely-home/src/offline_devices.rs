@@ -1,4 +1,4 @@
-//! 1609 OfflineDevices: the devices that stopped answering: a banner with how many and a key to try them all again, and each device with when it was last seen. (compose 20c8315f)
+//! 1609 OfflineDevices: the devices that stopped answering: a banner with how many and a key to try them all again, and each device with when it was last seen. (compose 7fde77d6)
 
 use ely_base::{BannerVariant, ListVariant, Size, StackVariant, banner, list, stack};
 use nsh_core::prelude::*;

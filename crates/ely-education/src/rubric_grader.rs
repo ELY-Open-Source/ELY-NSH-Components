@@ -1,4 +1,4 @@
-//! 0983 RubricGrader: marking against a rubric: each criterion with its levels to pick from, the total marks so far against the maximum, a comment, and a key that saves the grade once every criterion has a level. (compose a58f14b3)
+//! 0983 RubricGrader: marking against a rubric: each criterion with its levels to pick from, the total marks so far against the maximum, a comment, and a key that saves the grade once every criterion has a level. (compose 617e80e9)
 
 use ely_base::{ButtonVariant, HeadingVariant, InlineEditVariant, NumberDisplayVariant, Size, StackVariant, button, heading, inline_edit, number_display, segmented_control, stack};
 use nsh_core::prelude::*;

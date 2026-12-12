@@ -1,4 +1,4 @@
-//! 2057 SeoPanel: how a story shows in search: the title and description with their lengths against the limits, the slug, the focus phrase, a preview of the result and a score. (compose f58a6b00)
+//! 2057 SeoPanel: how a story shows in search: the title and description with their lengths against the limits, the slug, the focus phrase, a preview of the result and a score. (compose 1c0d1e66)
 
 use ely_base::{DescriptionListVariant, GaugeChartVariant, Size, StackVariant, TextAreaVariant, description_list, gauge_chart, stack, text_area, text_field};
 use nsh_core::prelude::*;

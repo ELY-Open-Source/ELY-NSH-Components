@@ -1,4 +1,4 @@
-//! 1619 FuelGauge: the fuel on a needle gauge from empty to full, a reserve lamp that lights low, and the range left. (compose 8def29a6)
+//! 1619 FuelGauge: the fuel on a needle gauge from empty to full, a reserve lamp that lights low, and the range left. (compose 767835e7)
 
 use ely_base::{AnalogGaugeVariant, LedIndicatorVariant, StackVariant, TextVariant, analog_gauge, led_indicator, stack, text};
 use nsh_core::prelude::*;

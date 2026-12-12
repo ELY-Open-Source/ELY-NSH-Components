@@ -1,4 +1,4 @@
-//! 0972 QuestionMultiSelect: a question with several right answers: the question with a select-all-that-apply note, the choices to tick, a key that checks them, and how many were right. (compose a58f14b3)
+//! 0972 QuestionMultiSelect: a question with several right answers: the question with a select-all-that-apply note, the choices to tick, a key that checks them, and how many were right. (compose 617e80e9)
 
 use ely_base::{BadgeVariant, ButtonVariant, CheckboxGroupVariant, HeadingVariant, StackVariant, TextVariant, badge, button, checkbox_group, heading, stack, text};
 use nsh_core::prelude::*;

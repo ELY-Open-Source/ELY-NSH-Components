@@ -1,4 +1,4 @@
-//! 1613 IntegrationBridge: linking the home to another platform: the platform, its settings as key and value pairs, and a key to connect. (compose 20c8315f)
+//! 1613 IntegrationBridge: linking the home to another platform: the platform, its settings as key and value pairs, and a key to connect. (compose 7fde77d6)
 
 use ely_base::{ButtonVariant, KeyValueEditorVariant, Size, StackVariant, button, dropdown_menu, key_value_editor, stack};
 use nsh_core::prelude::*;

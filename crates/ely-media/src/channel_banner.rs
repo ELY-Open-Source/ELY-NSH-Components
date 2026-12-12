@@ -1,4 +1,4 @@
-//! 1978 ChannelBanner: a channel's top: the wide banner, the avatar, the name with handle and subscribers, the subscribe key, and the channel's tabs. (compose f58a6b00)
+//! 1978 ChannelBanner: a channel's top: the wide banner, the avatar, the name with handle and subscribers, the subscribe key, and the channel's tabs. (compose 1c0d1e66)
 
 use ely_base::{AvatarVariant, ButtonVariant, CaptionVariant, HeadingVariant, ImageVariant, SegmentedNavVariant, Size, StackVariant, avatar, button, caption, heading, image, segmented_nav, stack};
 use nsh_core::prelude::*;

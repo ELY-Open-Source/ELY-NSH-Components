@@ -1,4 +1,4 @@
-//! 2046 FanLeaderboard: the top fans: each with their rank, avatar, name and points, the top three marked, and a span to rank over. (compose f58a6b00)
+//! 2046 FanLeaderboard: the top fans: each with their rank, avatar, name and points, the top three marked, and a span to rank over. (compose 1c0d1e66)
 
 use ely_base::{AvatarVariant, BadgeVariant, ButtonVariant, CounterVariant, SegmentedControlVariant, Size, StackVariant, avatar, badge, button, counter, segmented_control, stack};
 use nsh_core::prelude::*;

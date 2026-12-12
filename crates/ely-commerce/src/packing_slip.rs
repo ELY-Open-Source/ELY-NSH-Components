@@ -1,4 +1,4 @@
-//! 0692 PackingSlip: the slip that goes in the box: the shop's stamp, the order's facts, the lines to pack as a table, the order number as bars, and a print key. (compose bb0a739c)
+//! 0692 PackingSlip: the slip that goes in the box: the shop's stamp, the order's facts, the lines to pack as a table, the order number as bars, and a print key. (compose 18d28225)
 
 use ely_base::{BarcodeVariant, ButtonVariant, DataTableVariant, DescriptionListVariant, LogoVariant, PanelVariant, Size, barcode, button, data_table, description_list, logo, panel};
 use nsh_core::prelude::*;

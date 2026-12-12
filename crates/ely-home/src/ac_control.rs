@@ -1,4 +1,4 @@
-//! 1506 AcControl: the air conditioner: a power rocker, the mode, the fan speed, and the set point to scrub. (compose 20c8315f)
+//! 1506 AcControl: the air conditioner: a power rocker, the mode, the fan speed, and the set point to scrub. (compose 7fde77d6)
 
 use ely_base::{NumberRange, RockerSwitchVariant, Size, StackVariant, rocker_switch, scrubbable_number, segmented_control, stack, stepped_knob};
 use nsh_core::prelude::*;

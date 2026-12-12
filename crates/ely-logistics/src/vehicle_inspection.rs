@@ -1,4 +1,4 @@
-//! 0794 VehicleInspection: the walk-round check of a vehicle: each part marked pass or defect, the defects counted and called out, notes, submitted with a key. (compose d235be1c)
+//! 0794 VehicleInspection: the walk-round check of a vehicle: each part marked pass or defect, the defects counted and called out, notes, submitted with a key. (compose c2593768)
 
 use ely_base::{ButtonVariant, CalloutVariant, PanelVariant, SegmentedControlVariant, Size, StackVariant, TextAreaVariant, button, callout, panel, segmented_control, stack, text_area};
 use nsh_core::prelude::*;

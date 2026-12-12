@@ -1,4 +1,4 @@
-//! 1061 SampleDataPrompt: an empty account offered sample data: a plate saying why, the sample sets to choose with what each holds, and keys to load one or start blank. (compose d1946ab8)
+//! 1061 SampleDataPrompt: an empty account offered sample data: a plate saying why, the sample sets to choose with what each holds, and keys to load one or start blank. (compose 376a51e2)
 
 use ely_base::{ButtonVariant, EmptyStateVariant, LoadingButtonVariant, RadioGroupVariant, Size, StackVariant, button, empty_state, loading_button, radio_group, stack};
 use nsh_core::prelude::*;

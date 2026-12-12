@@ -1,4 +1,4 @@
-//! 0918 SpO2Gauge: blood oxygen saturation on a dial with the pulse beside it, and a warning once it falls below the alarm level. (compose 31911a03)
+//! 0918 SpO2Gauge: blood oxygen saturation on a dial with the pulse beside it, and a warning once it falls below the alarm level. (compose e7ad16d3)
 
 use ely_base::{CalloutVariant, GaugeChartVariant, MonoReadoutVariant, PanelVariant, Size, StackVariant, callout, gauge_chart, mono_readout, panel, stack};
 use nsh_core::prelude::*;

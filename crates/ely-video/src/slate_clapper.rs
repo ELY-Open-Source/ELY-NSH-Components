@@ -1,4 +1,4 @@
-//! 1461 SlateClapper: the slate: production, roll, scene and take in cells, the timecode, and a key to clap that moves on to the next take. (compose 72cadf7e)
+//! 1461 SlateClapper: the slate: production, roll, scene and take in cells, the timecode, and a key to clap that moves on to the next take. (compose 87db3d2a)
 
 use ely_base::{ButtonVariant, DescriptionListVariant, SegmentDisplayVariant, StackVariant, button, description_list, segment_display, stack};
 use nsh_core::prelude::*;

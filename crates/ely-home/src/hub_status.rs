@@ -1,4 +1,4 @@
-//! 1604 HubStatus: the hub: a lamp while it is online, its uptime, devices, CPU and memory, and a key held to restart it. (compose 20c8315f)
+//! 1604 HubStatus: the hub: a lamp while it is online, its uptime, devices, CPU and memory, and a key held to restart it. (compose 7fde77d6)
 
 use ely_base::{HoldButtonVariant, LedIndicatorVariant, Size, StackVariant, StatusBarVariant, hold_button, led_indicator, stack, status_bar};
 use nsh_core::prelude::*;

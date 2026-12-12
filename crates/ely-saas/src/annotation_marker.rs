@@ -1,4 +1,4 @@
-//! 1082 AnnotationMarker: notes pinned to a chart: the trace, the notes on a timeline under it at their points, and a row to pin another note to a point. (compose d1946ab8)
+//! 1082 AnnotationMarker: notes pinned to a chart: the trace, the notes on a timeline under it at their points, and a row to pin another note to a point. (compose 376a51e2)
 
 use ely_base::{ButtonVariant, SelectItem, Size, StackVariant, TimelineVariant, button, line_chart, select, stack, text_field, timeline};
 use nsh_core::prelude::*;

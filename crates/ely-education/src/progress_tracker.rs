@@ -1,4 +1,4 @@
-//! 0936 ProgressTracker: how far a learner is through a course: the overall share on a ring, the module they are in on a step line, and each module's lessons done against its total as bars. (compose a58f14b3)
+//! 0936 ProgressTracker: how far a learner is through a course: the overall share on a ring, the module they are in on a step line, and each module's lessons done against its total as bars. (compose 617e80e9)
 
 use ely_base::{BarChartVariant, ProgressRingVariant, StackVariant, StepIndicatorVariant, bar_chart, progress_ring, stack, step_indicator};
 use nsh_core::prelude::*;

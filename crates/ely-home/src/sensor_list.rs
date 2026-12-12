@@ -1,4 +1,4 @@
-//! 1547 SensorList: every sensor in a table: its room, its state and its battery; a row opens the sensor. (compose 20c8315f)
+//! 1547 SensorList: every sensor in a table: its room, its state and its battery; a row opens the sensor. (compose 7fde77d6)
 
 use ely_base::{DataTableVariant, HeadingVariant, Size, StackVariant, data_table, heading, stack};
 use nsh_core::prelude::*;

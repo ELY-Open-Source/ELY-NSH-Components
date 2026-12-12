@@ -1,4 +1,4 @@
-//! 1889 EditProfileForm: the form that edits a profile: name, handle, a bio with its count, and a website, with save and reset keys. (compose e178489d)
+//! 1889 EditProfileForm: the form that edits a profile: name, handle, a bio with its count, and a website, with save and reset keys. (compose 7b6b4add)
 
 use ely_base::{FormVariant, TextAreaVariant, TextFieldVariant, form, text_area, text_field};
 use nsh_core::prelude::*;

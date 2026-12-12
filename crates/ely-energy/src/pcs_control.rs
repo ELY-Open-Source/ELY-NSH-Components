@@ -1,4 +1,4 @@
-//! 2342 PcsControl: the power conversion system: a power key, its grid mode, the active and reactive power to hold, and a key to apply them. (compose 41934861)
+//! 2342 PcsControl: the power conversion system: a power key, its grid mode, the active and reactive power to hold, and a key to apply them. (compose 15433e98)
 
 use ely_base::{ButtonVariant, ModeSelectorVariant, NumberFieldVariant, NumberRange, SliderVariant, StackVariant, button, mode_selector, number_field, power_toggle, slider, stack};
 use nsh_core::prelude::*;

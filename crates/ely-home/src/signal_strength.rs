@@ -1,4 +1,4 @@
-//! 1602 SignalStrength: how well a device hears the hub: bars, the level in dBm, and a word for it. (compose 20c8315f)
+//! 1602 SignalStrength: how well a device hears the hub: bars, the level in dBm, and a word for it. (compose 7fde77d6)
 
 use ely_base::{BadgeVariant, MonoReadoutVariant, SignalBarsVariant, Size, StackVariant, badge, mono_readout, signal_bars, stack};
 use nsh_core::prelude::*;

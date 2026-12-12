@@ -1,4 +1,4 @@
-//! 0768 CarrierSelector: choosing the carrier for a load: each as a card with price and transit, the chosen one's on-time score as bars, booked with a key. (compose d235be1c)
+//! 0768 CarrierSelector: choosing the carrier for a load: each as a card with price and transit, the chosen one's on-time score as bars, booked with a key. (compose c2593768)
 
 use ely_base::{ButtonVariant, RadioGroupVariant, RatingVariant, StackVariant, button, radio_group, rating, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1494 ClipCreator: making a clip from the stream: the picture, the stretch of the last two minutes to keep, a title, and a key to make it. (compose 72cadf7e)
+//! 1494 ClipCreator: making a clip from the stream: the picture, the stretch of the last two minutes to keep, a title, and a key to make it. (compose 87db3d2a)
 
 use ely_base::{ButtonVariant, NumberRange, Size, SliderVariant, StackVariant, VideoFrameVariant, button, slider, stack, text_field, video_frame};
 use nsh_core::prelude::*;

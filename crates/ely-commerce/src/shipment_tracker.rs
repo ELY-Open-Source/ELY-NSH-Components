@@ -1,4 +1,4 @@
-//! 0649 ShipmentTracker: a parcel's journey as stops from packed to delivered, the carrier and tracking number with a copy key, the expected day and a lamp while it moves. (compose bb0a739c)
+//! 0649 ShipmentTracker: a parcel's journey as stops from packed to delivered, the carrier and tracking number with a copy key, the expected day and a lamp while it moves. (compose 18d28225)
 
 use ely_base::{CopyButtonVariant, LedIndicatorVariant, MonoReadoutVariant, PanelVariant, Size, StackVariant, StepIndicatorVariant, TextVariant, copy_button, led_indicator, mono_readout, panel, stack, step_indicator, text};
 use nsh_core::prelude::*;

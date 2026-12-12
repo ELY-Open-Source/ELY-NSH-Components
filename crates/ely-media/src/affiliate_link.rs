@@ -1,4 +1,4 @@
-//! 2043 AffiliateLink: a product the creator earns from: its picture, name and price, a buy link and a copy key for the link, and the line saying they earn from it. (compose f58a6b00)
+//! 2043 AffiliateLink: a product the creator earns from: its picture, name and price, a buy link and a copy key for the link, and the line saying they earn from it. (compose 1c0d1e66)
 
 use ely_base::{CaptionVariant, CardVariant, CopyButtonVariant, ImageVariant, Size, StackVariant, caption, card, copy_button, image, stack};
 use nsh_core::prelude::*;

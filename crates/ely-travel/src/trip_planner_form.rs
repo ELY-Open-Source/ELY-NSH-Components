@@ -1,4 +1,4 @@
-//! 1766 TripPlannerForm: planning a trip: from and to with a key to swap them, leave now, depart at or arrive by, the time, the modes to use, and a key to plan. (compose d00ae30b)
+//! 1766 TripPlannerForm: planning a trip: from and to with a key to swap them, leave now, depart at or arrive by, the time, the modes to use, and a key to plan. (compose 3478c7a4)
 
 use ely_base::{ChipSelectVariant, FormVariant, IconButtonVariant, IconGlyph, SegmentedControlVariant, StackVariant, TimePickerVariant, chip_select, form, icon_button, segmented_control, stack, text_field, time_picker};
 use nsh_core::prelude::*;

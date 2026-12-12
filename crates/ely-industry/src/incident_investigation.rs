@@ -1,4 +1,4 @@
-//! 2271 IncidentInvestigation: investigating an incident: what happened, when, where and who was there, the chain of whys to fill in, and the root cause found. (compose ce9730c6)
+//! 2271 IncidentInvestigation: investigating an incident: what happened, when, where and who was there, the chain of whys to fill in, and the root cause found. (compose 73e1351d)
 
 use ely_base::{DescriptionListVariant, DynamicFieldListVariant, StackVariant, description_list, dynamic_field_list, stack, text_area};
 use nsh_core::prelude::*;

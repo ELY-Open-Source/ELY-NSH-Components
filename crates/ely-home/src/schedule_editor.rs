@@ -1,4 +1,4 @@
-//! 1581 ScheduleEditor: when an automation runs: the time, and the days of the week as chips. (compose 20c8315f)
+//! 1581 ScheduleEditor: when an automation runs: the time, and the days of the week as chips. (compose 7fde77d6)
 
 use ely_base::{ChipSelectVariant, StackVariant, TimePickerVariant, chip_select, stack, time_picker};
 use nsh_core::prelude::*;

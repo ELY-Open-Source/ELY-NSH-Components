@@ -1,4 +1,4 @@
-//! 0877 ReferenceRangeBar: where a result sits against its reference range: the range drawn as a band on a rail, the result as a marker on a rail of the same span, and the value with its unit. (compose 31911a03)
+//! 0877 ReferenceRangeBar: where a result sits against its reference range: the range drawn as a band on a rail, the result as a marker on a rail of the same span, and the value with its unit. (compose e7ad16d3)
 
 use ely_base::{NumberRange, Size, SliderVariant, StackVariant, number_display, slider, stack};
 use nsh_core::prelude::*;

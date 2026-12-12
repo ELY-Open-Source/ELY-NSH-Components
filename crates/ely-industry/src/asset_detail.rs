@@ -1,4 +1,4 @@
-//! 2205 AssetDetail: one asset: its name and tag, its picture, its specifications, and keys to raise a work order or see its history. (compose ce9730c6)
+//! 2205 AssetDetail: one asset: its name and tag, its picture, its specifications, and keys to raise a work order or see its history. (compose 73e1351d)
 
 use ely_base::{DescriptionListVariant, HeadingVariant, ImageVariant, StackVariant, button_group, description_list, heading, image, stack};
 use nsh_core::prelude::*;

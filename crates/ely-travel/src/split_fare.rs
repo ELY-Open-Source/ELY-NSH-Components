@@ -1,4 +1,4 @@
-//! 1745 SplitFare: splitting the fare: the riders to split with, each one's share on a pie, and a key to send the requests. (compose d00ae30b)
+//! 1745 SplitFare: splitting the fare: the riders to split with, each one's share on a pie, and a key to send the requests. (compose 3478c7a4)
 
 use ely_base::{ButtonVariant, PieChartVariant, StackVariant, TagInputVariant, button, pie_chart, stack, tag_input};
 use nsh_core::prelude::*;

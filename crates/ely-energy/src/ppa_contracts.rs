@@ -1,4 +1,4 @@
-//! 2363 PpaContracts: power purchase agreements: a view by status with counts, and each contract with its counterparty, volume, price and term, to open. (compose 41934861)
+//! 2363 PpaContracts: power purchase agreements: a view by status with counts, and each contract with its counterparty, volume, price and term, to open. (compose 15433e98)
 
 use ely_base::{ListVariant, SegmentedNavVariant, StackVariant, list, segmented_nav, stack};
 use nsh_core::prelude::*;

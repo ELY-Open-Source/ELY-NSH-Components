@@ -1,4 +1,4 @@
-//! 0779 CourierTaskList: a courier's deliveries for the day as rows that swipe to pin, report or drop, with how many are left on a badge. (compose d235be1c)
+//! 0779 CourierTaskList: a courier's deliveries for the day as rows that swipe to pin, report or drop, with how many are left on a badge. (compose c2593768)
 
 use ely_base::{BadgeVariant, StackVariant, SwipeActionsVariant, badge, stack, swipe_actions};
 use nsh_core::prelude::*;

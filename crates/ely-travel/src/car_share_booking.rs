@@ -1,4 +1,4 @@
-//! 1777 CarShareBooking: booking a shared car: the cars free nearby as cards, the pickup and return dates, the price, and a key to book. (compose d00ae30b)
+//! 1777 CarShareBooking: booking a shared car: the cars free nearby as cards, the pickup and return dates, the price, and a key to book. (compose 3478c7a4)
 
 use ely_base::{ButtonVariant, CardGridVariant, DatePickerVariant, StackVariant, TextVariant, button, card_grid, date_picker, stack, text};
 use nsh_core::prelude::*;

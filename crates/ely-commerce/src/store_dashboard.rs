@@ -1,4 +1,4 @@
-//! 0684 StoreDashboard: the shop at a glance: today's readings as a strip, sales over the week as a trace, and what needs seeing to as notices that open. (compose bb0a739c)
+//! 0684 StoreDashboard: the shop at a glance: today's readings as a strip, sales over the week as a trace, and what needs seeing to as notices that open. (compose 18d28225)
 
 use ely_base::{HeadingVariant, KpiStripVariant, LineChartVariant, ListVariant, StackVariant, heading, kpi_strip, line_chart, list, stack};
 use nsh_core::prelude::*;

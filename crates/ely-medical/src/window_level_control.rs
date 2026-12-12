@@ -1,4 +1,4 @@
-//! 0882 WindowLevelControl: setting the image window and level: a two-ring knob, the outer ring the window width and the cap the level, presets for soft tissue, lung, bone and brain, and the numbers read back. (compose 31911a03)
+//! 0882 WindowLevelControl: setting the image window and level: a two-ring knob, the outer ring the window width and the cap the level, presets for soft tissue, lung, bone and brain, and the numbers read back. (compose e7ad16d3)
 
 use ely_base::{DualKnobEvent, DualKnobVariant, MonoReadoutVariant, Size, StackVariant, button_group, dual_knob, mono_readout, stack};
 use nsh_core::prelude::*;

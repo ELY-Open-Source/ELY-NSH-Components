@@ -1,4 +1,4 @@
-//! 0722 WarehouseFloorMap: the warehouse floor as a heat grid of aisles by bays, each cell as full as its racks; a cell picked names its zone below. (compose d235be1c)
+//! 0722 WarehouseFloorMap: the warehouse floor as a heat grid of aisles by bays, each cell as full as its racks; a cell picked names its zone below. (compose c2593768)
 
 use ely_base::{HeatmapVariant, MonoReadoutVariant, StackVariant, TextVariant, heatmap, mono_readout, stack, text};
 use nsh_core::prelude::*;

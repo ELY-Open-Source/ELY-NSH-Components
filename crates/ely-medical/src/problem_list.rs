@@ -1,4 +1,4 @@
-//! 0857 ProblemList: a patient's problem list: each problem with its code, onset and status, shown active, resolved or all, and a key to add one. (compose 31911a03)
+//! 0857 ProblemList: a patient's problem list: each problem with its code, onset and status, shown active, resolved or all, and a key to add one. (compose e7ad16d3)
 
 use ely_base::{ButtonVariant, DataTableVariant, PanelVariant, Size, StackVariant, button, data_table, panel, segmented_control, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2399 PipelineMap: a pipeline end to end: each segment laid out at its length, and each station with its pressure. (compose 41934861)
+//! 2399 PipelineMap: a pipeline end to end: each segment laid out at its length, and each station with its pressure. (compose 15433e98)
 
 use ely_base::{DescriptionListVariant, ModuleRackVariant, StackVariant, description_list, module_rack, stack};
 use nsh_core::prelude::*;

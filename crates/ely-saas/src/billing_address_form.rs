@@ -1,4 +1,4 @@
-//! 1109 BillingAddressForm: where invoices are addressed: the company name, the address in its fields, and the email invoices go to, saved with a key. (compose d1946ab8)
+//! 1109 BillingAddressForm: where invoices are addressed: the company name, the address in its fields, and the email invoices go to, saved with a key. (compose 376a51e2)
 
 use ely_base::{AddressFormVariant, FormVariant, Size, TextFieldVariant, address_form, form, text_field};
 use nsh_core::prelude::*;

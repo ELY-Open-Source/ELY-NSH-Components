@@ -1,4 +1,4 @@
-//! 0741 StockLevelTable: stock on hand per SKU as a table narrowed to all, low or out on a strip and by a search; a row opens the SKU. (compose d235be1c)
+//! 0741 StockLevelTable: stock on hand per SKU as a table narrowed to all, low or out on a strip and by a search; a row opens the SKU. (compose c2593768)
 
 use ely_base::{DataTableVariant, StackVariant, data_table, search_field, segmented_nav, stack};
 use nsh_core::prelude::*;

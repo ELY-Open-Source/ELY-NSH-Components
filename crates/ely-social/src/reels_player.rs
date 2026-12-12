@@ -1,4 +1,4 @@
-//! 1874 ReelsPlayer: a short upright video: the player, a row of like, comment and share keys with counts under it, the author, the caption and the sound it uses. (compose e178489d)
+//! 1874 ReelsPlayer: a short upright video: the player, a row of like, comment and share keys with counts under it, the author, the caption and the sound it uses. (compose 7b6b4add)
 
 use ely_base::{AspectRatioVariant, CaptionVariant, CodeVariant, IconButtonVariant, IconGlyph, StackVariant, TextVariant, VideoPlayerVariant, aspect_ratio, caption, code, icon_button, label, stack, text, video_player};
 use nsh_core::prelude::*;

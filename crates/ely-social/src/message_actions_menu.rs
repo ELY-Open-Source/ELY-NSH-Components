@@ -1,4 +1,4 @@
-//! 1856 MessageActionsMenu: what can be done to a held message: a row of quick reactions over reply, forward, copy, pin and edit keys, and delete set apart in red. (compose e178489d)
+//! 1856 MessageActionsMenu: what can be done to a held message: a row of quick reactions over reply, forward, copy, pin and edit keys, and delete set apart in red. (compose 7b6b4add)
 
 use ely_base::{ActionSheetVariant, SegmentedControlVariant, Size, StackVariant, action_sheet, segmented_control, spacer, stack};
 use nsh_core::prelude::*;

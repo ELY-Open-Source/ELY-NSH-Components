@@ -1,4 +1,4 @@
-//! 1563 EvCharger: the car charger: a lamp while the car is plugged in, the car's charge, the rate now, the current limit, and a key to start or stop. (compose 20c8315f)
+//! 1563 EvCharger: the car charger: a lamp while the car is plugged in, the car's charge, the rate now, the current limit, and a key to start or stop. (compose 7fde77d6)
 
 use ely_base::{ButtonVariant, LedIndicatorVariant, NumberRange, ProgressBarVariant, Size, SliderVariant, StackVariant, button, led_indicator, number_display, progress_bar, slider, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0784 PhotoProofCapture: photos as proof of delivery: the camera, the shots taken so far in a strip that opens each, and a key to send them once there is one. (compose d235be1c)
+//! 0784 PhotoProofCapture: photos as proof of delivery: the camera, the shots taken so far in a strip that opens each, and a key to send them once there is one. (compose c2593768)
 
 use ely_base::{ButtonVariant, CameraCaptureVariant, ImageGalleryVariant, StackVariant, button, camera_capture, image_gallery, stack};
 use nsh_core::prelude::*;

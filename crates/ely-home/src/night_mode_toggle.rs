@@ -1,4 +1,4 @@
-//! 1531 NightModeToggle: night mode: a rocker, and the hours it runs from and to. (compose 20c8315f)
+//! 1531 NightModeToggle: night mode: a rocker, and the hours it runs from and to. (compose 7fde77d6)
 
 use ely_base::{RockerSwitchVariant, Size, StackVariant, TimePickerVariant, rocker_switch, stack, time_picker};
 use nsh_core::prelude::*;

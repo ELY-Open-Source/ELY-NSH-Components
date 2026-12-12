@@ -1,4 +1,4 @@
-//! 0712 ContainerTracker: a sea container: its number on a lit readout, the vessel, the ports of its voyage on a rail with the leg it is on, and the seal number. (compose d235be1c)
+//! 0712 ContainerTracker: a sea container: its number on a lit readout, the vessel, the ports of its voyage on a rail with the leg it is on, and the seal number. (compose c2593768)
 
 use ely_base::{PanelVariant, SegmentDisplayVariant, TimelineVariant, panel, segment_display, timeline};
 use nsh_core::prelude::*;

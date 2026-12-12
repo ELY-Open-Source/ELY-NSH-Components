@@ -1,4 +1,4 @@
-//! 1638 TurnInstruction: the next manoeuvre as a card: its arrow, what to do, the street, and the distance to it. (compose 8def29a6)
+//! 1638 TurnInstruction: the next manoeuvre as a card: its arrow, what to do, the street, and the distance to it. (compose 767835e7)
 
 use ely_base::{CardVariant, IconGlyph, Size, card, icon};
 use nsh_core::prelude::*;

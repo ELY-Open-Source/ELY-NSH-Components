@@ -1,4 +1,4 @@
-//! 1566 Co2Gauge: the CO2 in a room on a dial from 400 to 2000 ppm, with a lamp that asks for air past 1000. (compose 20c8315f)
+//! 1566 Co2Gauge: the CO2 in a room on a dial from 400 to 2000 ppm, with a lamp that asks for air past 1000. (compose 7fde77d6)
 
 use ely_base::{AnalogGaugeVariant, LedIndicatorVariant, StackVariant, analog_gauge, led_indicator, stack};
 use nsh_core::prelude::*;

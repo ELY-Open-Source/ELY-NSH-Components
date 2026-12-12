@@ -1,4 +1,4 @@
-//! 0598 ProductDescription: the long description clipped to a few lines that open in place, with the product's highlights as a numbered list under it. (compose bb0a739c)
+//! 0598 ProductDescription: the long description clipped to a few lines that open in place, with the product's highlights as a numbered list under it. (compose 18d28225)
 
 use ely_base::{HeadingVariant, ListVariant, StackVariant, heading, list, stack, truncate};
 use nsh_core::prelude::*;

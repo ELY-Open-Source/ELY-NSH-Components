@@ -1,4 +1,4 @@
-//! 0816 LaneProfitability: which lanes make money: each lane plotted by volume against margin, and the lanes in a table sorted by the key picked from a menu. (compose d235be1c)
+//! 0816 LaneProfitability: which lanes make money: each lane plotted by volume against margin, and the lanes in a table sorted by the key picked from a menu. (compose c2593768)
 
 use ely_base::{DataTableVariant, ScatterChartVariant, Size, SortDirection, SortMenuEvent, StackVariant, data_table, scatter_chart, sort_menu, stack};
 use nsh_core::prelude::*;

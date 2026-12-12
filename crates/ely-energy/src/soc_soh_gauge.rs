@@ -1,4 +1,4 @@
-//! 2340 SocSohGauge: charge and health: the state of charge on a dial and the state of health on a bar of lamps. (compose 41934861)
+//! 2340 SocSohGauge: charge and health: the state of charge on a dial and the state of health on a bar of lamps. (compose 15433e98)
 
 use ely_base::{GaugeChartVariant, LedBarVariant, StackVariant, gauge_chart, led_bar, stack};
 use nsh_core::prelude::*;

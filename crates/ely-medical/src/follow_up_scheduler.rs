@@ -1,4 +1,4 @@
-//! 0854 FollowUpScheduler: booking a follow-up: how soon, as one week to three months, the clinician's week with the open times, and a key to book the one picked. (compose 31911a03)
+//! 0854 FollowUpScheduler: booking a follow-up: how soon, as one week to three months, the clinician's week with the open times, and a key to book the one picked. (compose e7ad16d3)
 
 use ely_base::{ButtonVariant, StackVariant, WeekViewVariant, button, segmented_control, stack, week_view};
 use nsh_core::prelude::*;

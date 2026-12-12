@@ -1,4 +1,4 @@
-//! 1141 ChangelogFeed: what changed in the product, newest first: posts filtered by kind, each tagged new, improved or fixed with its date, a key for older ones and a key to subscribe. (compose d1946ab8)
+//! 1141 ChangelogFeed: what changed in the product, newest first: posts filtered by kind, each tagged new, improved or fixed with its date, a key for older ones and a key to subscribe. (compose 376a51e2)
 
 use ely_base::{ButtonVariant, FeedVariant, Size, StackVariant, button, feed, segmented_control, stack};
 use nsh_core::prelude::*;

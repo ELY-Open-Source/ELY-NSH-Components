@@ -1,4 +1,4 @@
-//! 1437 DuplicateFinder: clips found twice: each group of copies in an outline with size and place, and keys to keep the newest or remove the rest. (compose 72cadf7e)
+//! 1437 DuplicateFinder: clips found twice: each group of copies in an outline with size and place, and keys to keep the newest or remove the rest. (compose 87db3d2a)
 
 use ely_base::{Size, StackVariant, TextVariant, TreeTableVariant, button_group, stack, text, tree_table};
 use nsh_core::prelude::*;

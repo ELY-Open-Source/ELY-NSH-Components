@@ -1,4 +1,4 @@
-//! 0915 BloodPressureLog: blood pressure readings: systolic and diastolic over time as lines, a new reading entered and added, and each reading in a table with its class from normal to stage 2. (compose 31911a03)
+//! 0915 BloodPressureLog: blood pressure readings: systolic and diastolic over time as lines, a new reading entered and added, and each reading in a table with its class from normal to stage 2. (compose e7ad16d3)
 
 use ely_base::{ButtonVariant, DataTableVariant, LineChartVariant, NumberFieldVariant, NumberRange, StackVariant, button, data_table, line_chart, number_field, stack};
 use nsh_core::prelude::*;

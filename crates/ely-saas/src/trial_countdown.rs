@@ -1,4 +1,4 @@
-//! 1114 TrialCountdown: a free trial running out: the time left in keycaps, a ring of how much of the trial is used, and a card urging an upgrade before it ends. (compose d1946ab8)
+//! 1114 TrialCountdown: a free trial running out: the time left in keycaps, a ring of how much of the trial is used, and a card urging an upgrade before it ends. (compose 376a51e2)
 
 use ely_base::{CardVariant, CountdownVariant, ProgressRingVariant, Size, StackVariant, card, countdown, progress_ring, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0720 ShipmentNotes: notes on a shipment as a list with who wrote each and when, handling flags as chips, and a box to add a note. (compose d235be1c)
+//! 0720 ShipmentNotes: notes on a shipment as a list with who wrote each and when, handling flags as chips, and a box to add a note. (compose c2593768)
 
 use ely_base::{ButtonVariant, ChipSelectVariant, ListVariant, StackVariant, TextAreaVariant, button, chip_select, list, stack, text_area};
 use nsh_core::prelude::*;

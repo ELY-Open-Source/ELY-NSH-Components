@@ -1,4 +1,4 @@
-//! 0977 QuestionMath: a worked maths answer: the problem, a formula field with the usual functions, the value it works out to, and a key that checks it against the answer within a tolerance. (compose a58f14b3)
+//! 0977 QuestionMath: a worked maths answer: the problem, a formula field with the usual functions, the value it works out to, and a key that checks it against the answer within a tolerance. (compose 617e80e9)
 
 use ely_base::{ButtonVariant, FormulaInputVariant, HeadingVariant, LedIndicatorVariant, NumberDisplayVariant, Size, StackVariant, button, formula_input, heading, led_indicator, number_display, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0798 OnTimeRateChart: on-time delivery per carrier week by week as traces, carriers hidden or shown from the legend, with this week's overall rate on a gauge. (compose d235be1c)
+//! 0798 OnTimeRateChart: on-time delivery per carrier week by week as traces, carriers hidden or shown from the legend, with this week's overall rate on a gauge. (compose c2593768)
 
 use ely_base::{ChartLegendEvent, ChartLegendVariant, LineChartVariant, Size, StackVariant, chart_legend, gauge_chart, line_chart, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0751 StockAgingChart: how long stock has sat: each warehouse's units split into age bands as bars, with the units past ninety days as a number. (compose d235be1c)
+//! 0751 StockAgingChart: how long stock has sat: each warehouse's units split into age bands as bars, with the units past ninety days as a number. (compose c2593768)
 
 use ely_base::{BarChartVariant, Size, StackVariant, bar_chart, number_display, stack};
 use nsh_core::prelude::*;

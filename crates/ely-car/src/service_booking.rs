@@ -1,4 +1,4 @@
-//! 1716 ServiceBooking: booking a service: the centre, the day, the work to do, and a key to book that spins while it sends. (compose 8def29a6)
+//! 1716 ServiceBooking: booking a service: the centre, the day, the work to do, and a key to book that spins while it sends. (compose 767835e7)
 
 use ely_base::{CheckboxGroupVariant, LoadingButtonVariant, SelectItem, checkbox_group, date_picker, form_section, loading_button, select};
 use nsh_core::prelude::*;

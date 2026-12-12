@@ -1,4 +1,4 @@
-//! 1480 ProjectStatusBoard: the projects across the stages from shoot to delivered: how many sit in each stage, and the cards to move between columns. (compose 72cadf7e)
+//! 1480 ProjectStatusBoard: the projects across the stages from shoot to delivered: how many sit in each stage, and the cards to move between columns. (compose 87db3d2a)
 
 use ely_base::{KanbanEvent, KanbanVariant, KpiStripVariant, StackVariant, kanban, kpi_strip, stack};
 use nsh_core::prelude::*;

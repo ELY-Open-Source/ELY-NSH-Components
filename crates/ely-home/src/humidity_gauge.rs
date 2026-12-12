@@ -1,4 +1,4 @@
-//! 1567 HumidityGauge: the humidity in a room on a gauge, with whether it is too dry, comfortable or too damp. (compose 20c8315f)
+//! 1567 HumidityGauge: the humidity in a room on a gauge, with whether it is too dry, comfortable or too damp. (compose 7fde77d6)
 
 use ely_base::{CaptionVariant, GaugeChartVariant, StackVariant, caption, gauge_chart, stack};
 use nsh_core::prelude::*;

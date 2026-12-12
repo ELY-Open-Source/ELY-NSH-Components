@@ -1,4 +1,4 @@
-//! 1863 PostComposer: where a post is written: the writer's avatar beside the text with a character count, tools for photo, file, emoji and place, who may see it, and the post key. (compose e178489d)
+//! 1863 PostComposer: where a post is written: the writer's avatar beside the text with a character count, tools for photo, file, emoji and place, who may see it, and the post key. (compose 7b6b4add)
 
 use ely_base::{AvatarVariant, FormVariant, IconGlyph, SegmentedControlVariant, Size, StackVariant, TextAreaVariant, avatar, form, segmented_control, stack, text_area, toolbar};
 use nsh_core::prelude::*;

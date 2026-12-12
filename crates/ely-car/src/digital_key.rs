@@ -1,4 +1,4 @@
-//! 1714 DigitalKey: the phone as a key: a switch to use it, the keys that open the car, and a key to add one. (compose 8def29a6)
+//! 1714 DigitalKey: the phone as a key: a switch to use it, the keys that open the car, and a key to add one. (compose 767835e7)
 
 use ely_base::{ListVariant, PanelVariant, Size, button, list, panel, switch};
 use nsh_core::prelude::*;

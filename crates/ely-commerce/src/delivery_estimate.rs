@@ -1,4 +1,4 @@
-//! 0596 DeliveryEstimate: a postcode field that, once checked, lists each delivery method beside the window it arrives in. (compose bb0a739c)
+//! 0596 DeliveryEstimate: a postcode field that, once checked, lists each delivery method beside the window it arrives in. (compose 18d28225)
 
 use ely_base::{ButtonVariant, DescriptionListVariant, PanelVariant, Size, StackVariant, TextVariant, button, description_list, panel, stack, text, text_field};
 use nsh_core::prelude::*;

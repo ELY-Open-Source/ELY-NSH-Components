@@ -1,4 +1,4 @@
-//! 0921 WorkoutSummary: a finished workout: its kind, duration, distance, energy and average heart rate on a strip, pace per split as bars, heart rate across it as a line, and a key to share. (compose 31911a03)
+//! 0921 WorkoutSummary: a finished workout: its kind, duration, distance, energy and average heart rate on a strip, pace per split as bars, heart rate across it as a line, and a key to share. (compose e7ad16d3)
 
 use ely_base::{BarChartVariant, ButtonVariant, KpiStripVariant, LineChartVariant, PanelVariant, bar_chart, button, kpi_strip, line_chart, panel};
 use nsh_core::prelude::*;

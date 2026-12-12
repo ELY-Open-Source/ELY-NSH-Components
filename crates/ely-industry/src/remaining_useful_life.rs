@@ -1,4 +1,4 @@
-//! 2213 RemainingUsefulLife: how long a part has left: the life used on a ring, the days left on a readout, the health trend, and how sure the forecast is. (compose ce9730c6)
+//! 2213 RemainingUsefulLife: how long a part has left: the life used on a ring, the days left on a readout, the health trend, and how sure the forecast is. (compose 73e1351d)
 
 use ely_base::{CaptionVariant, HeadingVariant, ProgressRingVariant, SegmentDisplayVariant, Size, SparklineVariant, StackVariant, caption, heading, progress_ring, segment_display, sparkline, stack};
 use nsh_core::prelude::*;

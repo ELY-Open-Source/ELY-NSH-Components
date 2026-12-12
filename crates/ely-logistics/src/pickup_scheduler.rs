@@ -1,4 +1,4 @@
-//! 0717 PickupScheduler: booking a courier to collect: the day on a calendar, a time window, instructions for the driver, booked with one key. (compose d235be1c)
+//! 0717 PickupScheduler: booking a courier to collect: the day on a calendar, a time window, instructions for the driver, booked with one key. (compose c2593768)
 
 use ely_base::{ButtonVariant, DatePickerVariant, RadioGroupVariant, Size, StackVariant, TextAreaVariant, button, date_picker, radio_group, stack, text_area};
 use nsh_core::prelude::*;

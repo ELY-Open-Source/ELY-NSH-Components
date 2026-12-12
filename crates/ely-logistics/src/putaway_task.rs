@@ -1,4 +1,4 @@
-//! 0726 PutawayTask: one putaway: what to move and how many from where, the target bin as bars, and a field the bin is scanned into; the right bin unlocks done. (compose d235be1c)
+//! 0726 PutawayTask: one putaway: what to move and how many from where, the target bin as bars, and a field the bin is scanned into; the right bin unlocks done. (compose c2593768)
 
 use ely_base::{BarcodeVariant, ButtonVariant, CardVariant, barcode, button, card, text_field};
 use nsh_core::prelude::*;

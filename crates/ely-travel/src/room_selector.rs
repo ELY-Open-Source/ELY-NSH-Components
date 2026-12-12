@@ -1,4 +1,4 @@
-//! 1795 RoomSelector: choosing a room: a tab per room type with what it has, the price a night for the tab shown, and a key to reserve it. (compose d00ae30b)
+//! 1795 RoomSelector: choosing a room: a tab per room type with what it has, the price a night for the tab shown, and a key to reserve it. (compose 3478c7a4)
 
 use ely_base::{ButtonVariant, StackVariant, TabsVariant, button, number_display, stack, tabs};
 use nsh_core::prelude::*;

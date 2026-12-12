@@ -1,4 +1,4 @@
-//! 2179 FpsCounter: how fast the game runs: frames per second on a segment readout, each frame's time as bars against the budget, and the slowest frames in milliseconds. (compose 06ad6896)
+//! 2179 FpsCounter: how fast the game runs: frames per second on a segment readout, each frame's time as bars against the budget, and the slowest frames in milliseconds. (compose 7a247577)
 
 use ely_base::{CaptionVariant, SegmentDisplayVariant, Size, SparklineVariant, StackVariant, caption, segment_display, sparkline, stack};
 use nsh_core::prelude::*;

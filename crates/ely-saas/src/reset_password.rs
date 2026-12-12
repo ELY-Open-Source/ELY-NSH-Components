@@ -1,4 +1,4 @@
-//! 1050 ResetPassword: choosing a new password: typed twice, each rule on a list that reads met or missing as it is typed, and a save key that waits for every rule. (compose d1946ab8)
+//! 1050 ResetPassword: choosing a new password: typed twice, each rule on a list that reads met or missing as it is typed, and a save key that waits for every rule. (compose 376a51e2)
 
 use ely_base::{ButtonVariant, HeadingVariant, ListVariant, PasswordFieldVariant, Size, StackVariant, button, heading, list, password_field, stack};
 use nsh_core::prelude::*;

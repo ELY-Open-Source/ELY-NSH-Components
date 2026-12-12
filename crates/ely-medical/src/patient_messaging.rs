@@ -1,4 +1,4 @@
-//! 0834 PatientMessaging: messages with a care team: who is answering and whether they are in, the usual reply time, the thread, and a field to write and send. (compose 31911a03)
+//! 0834 PatientMessaging: messages with a care team: who is answering and whether they are in, the usual reply time, the thread, and a field to write and send. (compose e7ad16d3)
 
 use ely_base::{AvatarVariant, ChatThreadVariant, Size, StackVariant, StatusDotVariant, TextVariant, avatar, chat_thread, composer, stack, status_dot, text};
 use nsh_core::prelude::*;

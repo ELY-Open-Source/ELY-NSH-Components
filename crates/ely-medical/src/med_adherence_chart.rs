@@ -1,4 +1,4 @@
-//! 0909 MedAdherenceChart: how well medicines have been taken: each week's days shaded by the share of doses taken, the share for the period on a ring, and the streak of full days. (compose 31911a03)
+//! 0909 MedAdherenceChart: how well medicines have been taken: each week's days shaded by the share of doses taken, the share for the period on a ring, and the streak of full days. (compose e7ad16d3)
 
 use ely_base::{BadgeVariant, HeatmapVariant, ProgressRingVariant, StackVariant, badge, heatmap, progress_ring, stack};
 use nsh_core::prelude::*;

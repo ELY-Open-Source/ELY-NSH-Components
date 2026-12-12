@@ -1,4 +1,4 @@
-//! 0737 ReturnsInspection: inspecting a return: the item's photo, its condition and what happens to it picked from options, a note, and the verdict recorded. (compose d235be1c)
+//! 0737 ReturnsInspection: inspecting a return: the item's photo, its condition and what happens to it picked from options, a note, and the verdict recorded. (compose c2593768)
 
 use ely_base::{ButtonVariant, ImageVariant, PanelVariant, RadioGroupVariant, TextAreaVariant, button, image, panel, radio_group, segmented_control, text_area};
 use nsh_core::prelude::*;

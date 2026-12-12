@@ -1,4 +1,4 @@
-//! 1417 TextTitleEditor: a title's text and type: the words, the font and size, and the alignment. (compose 72cadf7e)
+//! 1417 TextTitleEditor: a title's text and type: the words, the font and size, and the alignment. (compose 87db3d2a)
 
 use ely_base::{NumberFieldVariant, NumberRange, SegmentedControlVariant, Size, StackVariant, TextAreaVariant, dropdown_menu, number_field, segmented_control, stack, text_area};
 use nsh_core::prelude::*;

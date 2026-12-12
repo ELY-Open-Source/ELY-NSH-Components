@@ -1,4 +1,4 @@
-//! 0833 ConsentFormSign: consent before a procedure: the terms read to the end and accepted, then signed on the glass, with the signature kept once there is ink. (compose 31911a03)
+//! 0833 ConsentFormSign: consent before a procedure: the terms read to the end and accepted, then signed on the glass, with the signature kept once there is ink. (compose e7ad16d3)
 
 use ely_base::{ButtonVariant, ConsentFormVariant, Size, StackVariant, button, consent_form, signature_pad, stack};
 use nsh_core::prelude::*;

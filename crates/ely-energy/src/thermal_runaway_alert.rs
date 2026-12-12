@@ -1,4 +1,4 @@
-//! 2345 ThermalRunawayAlert: a thermal runaway warning: a banner naming the rack, the temperature, its rise and the gas reading, and a held key to isolate the rack. (compose 41934861)
+//! 2345 ThermalRunawayAlert: a thermal runaway warning: a banner naming the rack, the temperature, its rise and the gas reading, and a held key to isolate the rack. (compose 15433e98)
 
 use ely_base::{BannerVariant, DescriptionListVariant, HoldButtonVariant, LedIndicatorVariant, StackVariant, banner, description_list, hold_button, led_indicator, stack};
 use nsh_core::prelude::*;

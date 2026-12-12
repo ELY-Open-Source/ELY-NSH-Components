@@ -1,4 +1,4 @@
-//! 2255 CertificateOfAnalysis: a certificate of analysis: the product and lot, each test with its specification and result, a code to verify it, and a key to download it. (compose ce9730c6)
+//! 2255 CertificateOfAnalysis: a certificate of analysis: the product and lot, each test with its specification and result, a code to verify it, and a key to download it. (compose 73e1351d)
 
 use ely_base::{ButtonVariant, DataTableVariant, HeadingVariant, QrCodeVariant, Size, StackVariant, button, data_table, heading, qr_code, stack};
 use nsh_core::prelude::*;

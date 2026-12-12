@@ -1,4 +1,4 @@
-//! 1913 InviteLink: a group's invite link: the link with its copy key, how long it lasts, how many times it may be used, and a reset that asks first. (compose e178489d)
+//! 1913 InviteLink: a group's invite link: the link with its copy key, how long it lasts, how many times it may be used, and a reset that asks first. (compose 7b6b4add)
 
 use ely_base::{CaptionVariant, CodeVariant, CopyButtonVariant, FrameVariant, InlineConfirmVariant, NumberFieldVariant, NumberRange, SegmentedControlVariant, Size, StackVariant, caption, code, copy_button, frame, inline_confirm, number_field, segmented_control, stack};
 use nsh_core::prelude::*;

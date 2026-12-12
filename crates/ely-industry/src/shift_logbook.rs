@@ -1,4 +1,4 @@
-//! 2297 ShiftLogbook: the shift logbook: the shift and who leads it, each entry along the shift, and a box to write the next entry. (compose ce9730c6)
+//! 2297 ShiftLogbook: the shift logbook: the shift and who leads it, each entry along the shift, and a box to write the next entry. (compose 73e1351d)
 
 use ely_base::{ButtonVariant, HeadingVariant, StackVariant, TextAreaVariant, TimelineVariant, button, heading, stack, text_area, timeline};
 use nsh_core::prelude::*;

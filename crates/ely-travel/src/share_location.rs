@@ -1,4 +1,4 @@
-//! 1823 ShareLocation: sharing where the user is: a code to scan, how long to share for, a key to copy the link, and when sharing stops. (compose d00ae30b)
+//! 1823 ShareLocation: sharing where the user is: a code to scan, how long to share for, a key to copy the link, and when sharing stops. (compose 3478c7a4)
 
 use ely_base::{CopyButtonVariant, CountdownVariant, QrCodeVariant, SegmentedControlVariant, StackVariant, copy_button, countdown, qr_code, segmented_control, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0702 StoreSettingsPanel: the shop's settings in sections: its name edited in place and its currency, taxes shown in prices, and which emails it sends; saved as one. (compose bb0a739c)
+//! 0702 StoreSettingsPanel: the shop's settings in sections: its name edited in place and its currency, taxes shown in prices, and which emails it sends; saved as one. (compose 18d28225)
 
 use ely_base::{FormSectionVariant, FormVariant, InlineEditVariant, checkbox_group, form, form_section, inline_edit, segmented_control, switch};
 use nsh_core::prelude::*;

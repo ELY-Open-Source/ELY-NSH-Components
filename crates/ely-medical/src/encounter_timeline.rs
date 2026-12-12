@@ -1,4 +1,4 @@
-//! 0856 EncounterTimeline: a patient's encounters on a rail, oldest first, narrowed to visits, admissions or notes, each opening to its detail, with the current stay marked. (compose 31911a03)
+//! 0856 EncounterTimeline: a patient's encounters on a rail, oldest first, narrowed to visits, admissions or notes, each opening to its detail, with the current stay marked. (compose e7ad16d3)
 
 use ely_base::{StackVariant, TimelineVariant, segmented_nav, stack, timeline};
 use nsh_core::prelude::*;

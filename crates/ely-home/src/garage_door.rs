@@ -1,4 +1,4 @@
-//! 1511 GarageDoor: the garage door: how far it is up as a row of lamps, a lamp while it stands open, and a key held down to move it. (compose 20c8315f)
+//! 1511 GarageDoor: the garage door: how far it is up as a row of lamps, a lamp while it stands open, and a key held down to move it. (compose 7fde77d6)
 
 use ely_base::{HoldButtonVariant, LedBarVariant, LedIndicatorVariant, StackVariant, hold_button, led_bar, led_indicator, stack};
 use nsh_core::prelude::*;

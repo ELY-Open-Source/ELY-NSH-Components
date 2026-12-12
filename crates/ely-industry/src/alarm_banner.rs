@@ -1,4 +1,4 @@
-//! 2262 AlarmBanner: the alarm banner across the top: a lamp lit while alarms stand, the newest alarm's message, how many stand, and keys to acknowledge or silence. (compose ce9730c6)
+//! 2262 AlarmBanner: the alarm banner across the top: a lamp lit while alarms stand, the newest alarm's message, how many stand, and keys to acknowledge or silence. (compose 73e1351d)
 
 use ely_base::{BannerVariant, LedIndicatorVariant, StackVariant, banner, led_indicator, stack};
 use nsh_core::prelude::*;

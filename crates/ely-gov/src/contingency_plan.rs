@@ -1,4 +1,4 @@
-//! 2466 ContingencyPlan: a contingency plan: its name and version, the response level to read, that level's actions with who owns each, and a guarded key to activate it. (compose c2140cde)
+//! 2466 ContingencyPlan: a contingency plan: its name and version, the response level to read, that level's actions with who owns each, and a guarded key to activate it. (compose 79373882)
 
 use ely_base::{HeadingVariant, InlineConfirmVariant, ListVariant, StackVariant, heading, inline_confirm, list, segmented_control, stack};
 use nsh_core::prelude::*;

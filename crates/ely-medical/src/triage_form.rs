@@ -1,4 +1,4 @@
-//! 0870 TriageForm: triage at the front door: the chief complaint, pulse, blood pressure and temperature, the acuity level picked from one to five, and a key to send the patient on. (compose 31911a03)
+//! 0870 TriageForm: triage at the front door: the chief complaint, pulse, blood pressure and temperature, the acuity level picked from one to five, and a key to send the patient on. (compose e7ad16d3)
 
 use ely_base::{FormVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, StackVariant, form, number_field, radio_group, stack, text_field};
 use nsh_core::prelude::*;

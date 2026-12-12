@@ -1,4 +1,4 @@
-//! 1635 SearchDestination: where to: a search for an address or place, scoped to everywhere, along the route or saved places, with recent searches under it. (compose 8def29a6)
+//! 1635 SearchDestination: where to: a search for an address or place, scoped to everywhere, along the route or saved places, with recent searches under it. (compose 767835e7)
 
 use ely_base::{SearchBarEvent, SearchBarVariant, search_bar};
 use nsh_core::prelude::*;

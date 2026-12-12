@@ -1,4 +1,4 @@
-//! 1936 NoiseSuppression: the noise filter on your microphone: a switch, how hard it works, and lamps for the noise taken out. (compose e178489d)
+//! 1936 NoiseSuppression: the noise filter on your microphone: a switch, how hard it works, and lamps for the noise taken out. (compose 7b6b4add)
 
 use ely_base::{FieldSetVariant, LedBarVariant, RadioGroupVariant, Size, StackVariant, SwitchVariant, field_set, led_bar, radio_group, stack, switch};
 use nsh_core::prelude::*;

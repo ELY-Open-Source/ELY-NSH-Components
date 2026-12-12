@@ -1,4 +1,4 @@
-//! 0801 ExceptionReport: a period's shipment exceptions: their causes as a funnel from most to least, the active filters as removable tags, and each exception in a table. (compose d235be1c)
+//! 0801 ExceptionReport: a period's shipment exceptions: their causes as a funnel from most to least, the active filters as removable tags, and each exception in a table. (compose c2593768)
 
 use ely_base::{DataTableVariant, FilterBarVariant, FunnelChartVariant, Size, StackVariant, data_table, filter_bar, funnel_chart, stack};
 use nsh_core::prelude::*;

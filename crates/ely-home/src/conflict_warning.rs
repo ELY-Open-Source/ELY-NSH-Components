@@ -1,4 +1,4 @@
-//! 1593 ConflictWarning: two automations fight over one device: a note on the clash, the two automations, and keys to keep one or edit. (compose 20c8315f)
+//! 1593 ConflictWarning: two automations fight over one device: a note on the clash, the two automations, and keys to keep one or edit. (compose 7fde77d6)
 
 use ely_base::{ButtonGroupVariant, CalloutVariant, ListVariant, Size, StackVariant, button_group, callout, list, stack};
 use nsh_core::prelude::*;

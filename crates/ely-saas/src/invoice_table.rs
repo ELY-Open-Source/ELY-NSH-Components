@@ -1,4 +1,4 @@
-//! 1110 InvoiceTable: past and open invoices: the amount still owed on top, a status filter, and a table of number, date, amount and status; choosing a row downloads it. (compose d1946ab8)
+//! 1110 InvoiceTable: past and open invoices: the amount still owed on top, a status filter, and a table of number, date, amount and status; choosing a row downloads it. (compose 376a51e2)
 
 use ely_base::{DataTableVariant, NumberDisplayVariant, Size, StackVariant, data_table, number_display, segmented_control, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1562 BatteryStorage: the home battery: its charge, the power in or out now, and the mode it runs in. (compose 20c8315f)
+//! 1562 BatteryStorage: the home battery: its charge, the power in or out now, and the mode it runs in. (compose 7fde77d6)
 
 use ely_base::{BatteryGaugeVariant, NumberDisplayVariant, RadioGroupVariant, Size, StackVariant, battery_gauge, number_display, radio_group, stack};
 use nsh_core::prelude::*;

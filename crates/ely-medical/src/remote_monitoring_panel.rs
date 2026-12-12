@@ -1,4 +1,4 @@
-//! 0926 RemoteMonitoringPanel: a clinician's view of patients monitored at home: a count per status, the patients with status lamps, and each one's latest heart rate, blood pressure, oxygen and glucose, narrowed to those that need attention. (compose 31911a03)
+//! 0926 RemoteMonitoringPanel: a clinician's view of patients monitored at home: a count per status, the patients with status lamps, and each one's latest heart rate, blood pressure, oxygen and glucose, narrowed to those that need attention. (compose e7ad16d3)
 
 use ely_base::{DataTableVariant, KpiStripVariant, PresenceAvatarsVariant, Size, StackVariant, data_table, kpi_strip, presence_avatars, segmented_control, stack};
 use nsh_core::prelude::*;

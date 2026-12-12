@@ -1,4 +1,4 @@
-//! 2329 GenerationForecast: the generation forecast: the horizon to show, and the P90, P50 and P10 forecasts across it. (compose 41934861)
+//! 2329 GenerationForecast: the generation forecast: the horizon to show, and the P90, P50 and P10 forecasts across it. (compose 15433e98)
 
 use ely_base::{LineChartVariant, PanelVariant, Size, line_chart, panel, segmented_control};
 use nsh_core::prelude::*;

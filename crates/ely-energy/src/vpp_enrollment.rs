@@ -1,4 +1,4 @@
-//! 2391 VppEnrollment: joining a virtual power plant: the steps to join, the devices to put in with what each earns, consent to be controlled, and a key to join. (compose 41934861)
+//! 2391 VppEnrollment: joining a virtual power plant: the steps to join, the devices to put in with what each earns, consent to be controlled, and a key to join. (compose 15433e98)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, StackVariant, StepIndicatorVariant, button, checkbox, checkbox_group, stack, step_indicator};
 use nsh_core::prelude::*;

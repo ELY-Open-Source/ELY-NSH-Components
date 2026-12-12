@@ -1,4 +1,4 @@
-//! 0662 PickupCodeCard: collecting in store: the pickup code as a QR and large digits, the store and its hours, and how long the order is held. (compose bb0a739c)
+//! 0662 PickupCodeCard: collecting in store: the pickup code as a QR and large digits, the store and its hours, and how long the order is held. (compose 18d28225)
 
 use ely_base::{CountdownVariant, PanelVariant, QrCodeVariant, SegmentDisplayVariant, Size, TextVariant, countdown, panel, qr_code, segment_display, text};
 use nsh_core::prelude::*;

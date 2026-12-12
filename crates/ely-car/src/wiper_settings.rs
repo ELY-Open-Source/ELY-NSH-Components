@@ -1,4 +1,4 @@
-//! 1682 WiperSettings: the wipers: the speed on a click knob, how keen the rain sensor is, and a key to wash the screen. (compose 8def29a6)
+//! 1682 WiperSettings: the wipers: the speed on a click knob, how keen the rain sensor is, and a key to wash the screen. (compose 767835e7)
 
 use ely_base::{NumberRange, Size, SliderVariant, StackVariant, SteppedKnobVariant, button, slider, stack, stepped_knob};
 use nsh_core::prelude::*;

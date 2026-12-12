@@ -1,4 +1,4 @@
-//! 2302 LoadForecast: the load forecast: the peak in a window, and the forecast against the actual load hour by hour. (compose 41934861)
+//! 2302 LoadForecast: the load forecast: the peak in a window, and the forecast against the actual load hour by hour. (compose 15433e98)
 
 use ely_base::{LineChartVariant, MonoReadoutVariant, StackVariant, line_chart, mono_readout, stack};
 use nsh_core::prelude::*;

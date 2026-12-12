@@ -1,4 +1,4 @@
-//! 2408 OdorantLevel: the odorant tank: its level on a ring of lamps, a lamp once it runs low, and the injection rate to set. (compose 41934861)
+//! 2408 OdorantLevel: the odorant tank: its level on a ring of lamps, a lamp once it runs low, and the injection rate to set. (compose 15433e98)
 
 use ely_base::{LedIndicatorVariant, LedRingVariant, NumberFieldVariant, NumberRange, StackVariant, led_indicator, led_ring, number_field, stack};
 use nsh_core::prelude::*;

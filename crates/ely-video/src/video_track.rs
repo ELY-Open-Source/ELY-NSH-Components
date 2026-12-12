@@ -1,4 +1,4 @@
-//! 1388 VideoTrack: one picture track: its name with lock and hide chips, and its clips as bars along the seconds with the playhead rule. (compose 72cadf7e)
+//! 1388 VideoTrack: one picture track: its name with lock and hide chips, and its clips as bars along the seconds with the playhead rule. (compose 87db3d2a)
 
 use ely_base::{GanttChartVariant, SilkscreenLabelVariant, Size, StackVariant, ToggleChipVariant, gantt_chart, silkscreen_label, stack, toggle_chip};
 use nsh_core::prelude::*;

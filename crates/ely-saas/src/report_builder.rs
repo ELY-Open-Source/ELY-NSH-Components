@@ -1,4 +1,4 @@
-//! 1077 ReportBuilder: building a report: the field to group by, the figures to show as chips, the rules rows must meet, and a bar preview beside them. (compose d1946ab8)
+//! 1077 ReportBuilder: building a report: the field to group by, the figures to show as chips, the rules rows must meet, and a bar preview beside them. (compose 376a51e2)
 
 use ely_base::{BarChartVariant, ButtonVariant, SelectItem, Size, StackVariant, bar_chart, button, chip_select, query_builder, select, stack};
 use nsh_core::prelude::*;

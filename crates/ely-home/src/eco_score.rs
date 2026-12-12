@@ -1,4 +1,4 @@
-//! 1573 EcoScore: the home's eco score as a lit ring, with tips to raise it. (compose 20c8315f)
+//! 1573 EcoScore: the home's eco score as a lit ring, with tips to raise it. (compose 7fde77d6)
 
 use ely_base::{LedRingVariant, ListVariant, Size, StackVariant, led_ring, list, stack};
 use nsh_core::prelude::*;

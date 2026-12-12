@@ -1,4 +1,4 @@
-//! 1973 CorrectionNotice: a note that a story was changed: what was wrong, what is right, when it was fixed, and a key to see the earlier text. (compose f58a6b00)
+//! 1973 CorrectionNotice: a note that a story was changed: what was wrong, what is right, when it was fixed, and a key to see the earlier text. (compose 1c0d1e66)
 
 use ely_base::{ButtonVariant, CalloutVariant, DescriptionListVariant, Size, StackVariant, button, callout, description_list, stack};
 use nsh_core::prelude::*;

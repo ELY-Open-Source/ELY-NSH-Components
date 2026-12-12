@@ -1,4 +1,4 @@
-//! 2127 CompanionPanel: the companions along: each one's portrait and role, how much they trust the player, and what they are told to do: follow, hold or attack. (compose 06ad6896)
+//! 2127 CompanionPanel: the companions along: each one's portrait and role, how much they trust the player, and what they are told to do: follow, hold or attack. (compose 7a247577)
 
 use ely_base::{AvatarVariant, HeadingVariant, ProgressBarVariant, SegmentedControlVariant, Size, StackVariant, avatar, heading, label, progress_bar, segmented_control, stack};
 use nsh_core::prelude::*;

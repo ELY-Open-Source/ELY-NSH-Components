@@ -1,4 +1,4 @@
-//! 0792 DriverEarnings: what a driver has earned: today's total with its trend, each day of the week as bars, the split into base, tips and bonus, and a key to cash out. (compose d235be1c)
+//! 0792 DriverEarnings: what a driver has earned: today's total with its trend, each day of the week as bars, the split into base, tips and bonus, and a key to cash out. (compose c2593768)
 
 use ely_base::{BarChartVariant, ButtonVariant, DescriptionListVariant, StackVariant, StatCardVariant, bar_chart, button, description_list, stack, stat_card};
 use nsh_core::prelude::*;

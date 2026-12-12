@@ -1,4 +1,4 @@
-//! 1585 DelayAction: a wait between steps: hours, minutes and seconds on wheels, with the wait read back. (compose 20c8315f)
+//! 1585 DelayAction: a wait between steps: hours, minutes and seconds on wheels, with the wait read back. (compose 7fde77d6)
 
 use ely_base::{CaptionVariant, PickerWheelEvent, PickerWheelVariant, StackVariant, caption, picker_wheel, stack};
 use nsh_core::prelude::*;

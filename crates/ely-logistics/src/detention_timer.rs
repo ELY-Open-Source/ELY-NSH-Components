@@ -1,4 +1,4 @@
-//! 0774 DetentionTimer: a truck kept waiting: time on site on a lit readout, free time used up on a bar, the lamp lit once charges run, the charge so far, and a key to bill it. (compose d235be1c)
+//! 0774 DetentionTimer: a truck kept waiting: time on site on a lit readout, free time used up on a bar, the lamp lit once charges run, the charge so far, and a key to bill it. (compose c2593768)
 
 use ely_base::{ButtonVariant, LedIndicatorVariant, PanelVariant, ProgressBarVariant, SegmentDisplayVariant, button, led_indicator, number_display, panel, progress_bar, segment_display};
 use nsh_core::prelude::*;

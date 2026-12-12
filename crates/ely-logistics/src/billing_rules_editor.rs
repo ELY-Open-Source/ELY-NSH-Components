@@ -1,4 +1,4 @@
-//! 0812 BillingRulesEditor: the rules that price a customer's logistics: each rule listed with its charge, a new one built from conditions with a rate, added with a key. (compose d235be1c)
+//! 0812 BillingRulesEditor: the rules that price a customer's logistics: each rule listed with its charge, a new one built from conditions with a rate, added with a key. (compose c2593768)
 
 use ely_base::{ButtonVariant, ListVariant, NumberFieldVariant, NumberRange, StackVariant, button, list, number_field, query_builder, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1873 StoryViewer: a story over the whole screen: lamps for each frame across the top, the author and time, the frame, back and next keys, and a reply line. (compose e178489d)
+//! 1873 StoryViewer: a story over the whole screen: lamps for each frame across the top, the author and time, the frame, back and next keys, and a reply line. (compose 7b6b4add)
 
 use ely_base::{ComposerVariant, FullscreenModalVariant, IconButtonVariant, IconGlyph, ImageVariant, LedBarVariant, Size, StackVariant, TextVariant, composer, fullscreen_modal, icon_button, image, led_bar, stack, text};
 use nsh_core::prelude::*;

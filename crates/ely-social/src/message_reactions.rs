@@ -1,4 +1,4 @@
-//! 1855 MessageReactions: the reactions under a message: each emoji with its count, your own framed, an add key that opens the emoji picker, and who reacted to the one held. (compose e178489d)
+//! 1855 MessageReactions: the reactions under a message: each emoji with its count, your own framed, an add key that opens the emoji picker, and who reacted to the one held. (compose 7b6b4add)
 
 use ely_base::{EmojiPickerVariant, ReactionBarEvent, ReactionBarVariant, Size, StackVariant, emoji_picker, reaction_bar, spacer, stack};
 use nsh_core::prelude::*;

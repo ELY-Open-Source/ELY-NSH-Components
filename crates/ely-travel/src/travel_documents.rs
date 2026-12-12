@@ -1,4 +1,4 @@
-//! 1828 TravelDocuments: the trip's papers: passports, visas and tickets as files with their size and date, a warning when one runs out soon, and a key to add one. (compose d00ae30b)
+//! 1828 TravelDocuments: the trip's papers: passports, visas and tickets as files with their size and date, a warning when one runs out soon, and a key to add one. (compose 3478c7a4)
 
 use ely_base::{AlertVariant, ButtonVariant, FileListVariant, SpacerVariant, StackVariant, alert, button, file_list, spacer, stack};
 use nsh_core::prelude::*;

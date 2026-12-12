@@ -1,4 +1,4 @@
-//! 1578 TriggerPicker: what starts an automation: time, the sun, where people are, a device or a sensor, each with a line on it, and a key to go on. (compose 20c8315f)
+//! 1578 TriggerPicker: what starts an automation: time, the sun, where people are, a device or a sensor, each with a line on it, and a key to go on. (compose 7fde77d6)
 
 use ely_base::{ButtonVariant, RadioGroupVariant, Size, StackVariant, button, radio_group, stack};
 use nsh_core::prelude::*;

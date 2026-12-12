@@ -1,4 +1,4 @@
-//! 1569 WaterUsage: the water used this week against last, day by day, under the week's total. (compose 20c8315f)
+//! 1569 WaterUsage: the water used this week against last, day by day, under the week's total. (compose 7fde77d6)
 
 use ely_base::{BarChartVariant, NumberDisplayVariant, StackVariant, bar_chart, number_display, stack};
 use nsh_core::prelude::*;

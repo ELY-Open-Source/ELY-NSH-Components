@@ -1,4 +1,4 @@
-//! 1107 CancelSubscriptionFlow: cancelling a subscription in steps: why, an offer to stay, then a note to the team and a key held down to cancel at the period's end. (compose d1946ab8)
+//! 1107 CancelSubscriptionFlow: cancelling a subscription in steps: why, an offer to stay, then a note to the team and a key held down to cancel at the period's end. (compose 376a51e2)
 
 use ely_base::{CardVariant, FormWizardVariant, HoldButtonVariant, RadioGroupVariant, Size, StackVariant, TextVariant, card, form_wizard, hold_button, radio_group, stack, text, text_area};
 use nsh_core::prelude::*;

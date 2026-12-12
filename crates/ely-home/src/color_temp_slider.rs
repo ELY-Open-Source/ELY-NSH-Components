@@ -1,4 +1,4 @@
-//! 1503 ColorTempSlider: a light's white from warm to cool: the color temperature to drag, and keys for warm, neutral and daylight. (compose 20c8315f)
+//! 1503 ColorTempSlider: a light's white from warm to cool: the color temperature to drag, and keys for warm, neutral and daylight. (compose 7fde77d6)
 
 use ely_base::{NumberRange, SegmentedControlVariant, Size, SliderVariant, StackVariant, segmented_control, slider, stack};
 use nsh_core::prelude::*;

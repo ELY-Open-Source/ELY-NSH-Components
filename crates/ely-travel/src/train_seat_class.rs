@@ -1,4 +1,4 @@
-//! 1799 TrainSeatClass: the class to travel in: a segment per class, what the chosen class includes as an index, and what it costs. (compose d00ae30b)
+//! 1799 TrainSeatClass: the class to travel in: a segment per class, what the chosen class includes as an index, and what it costs. (compose 3478c7a4)
 
 use ely_base::{ListVariant, SegmentedControlVariant, SilkscreenLabelVariant, StackVariant, TextVariant, list, segmented_control, silkscreen_label, stack, text};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2312 RelayEvents: protection relay events: a count of trips, and the event log to filter by level and follow. (compose 41934861)
+//! 2312 RelayEvents: protection relay events: a count of trips, and the event log to filter by level and follow. (compose 15433e98)
 
 use ely_base::{BadgeVariant, HeadingVariant, LogViewerVariant, StackVariant, badge, heading, log_viewer, stack};
 use nsh_core::prelude::*;

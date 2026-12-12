@@ -1,4 +1,4 @@
-//! 1122 GeneralSettings: a workspace's basics: its name, the address it lives at, its time zone and its language, saved with a key. (compose d1946ab8)
+//! 1122 GeneralSettings: a workspace's basics: its name, the address it lives at, its time zone and its language, saved with a key. (compose 376a51e2)
 
 use ely_base::{FormVariant, Size, form, input_affix, segmented_control, text_field, timezone_picker};
 use nsh_core::prelude::*;

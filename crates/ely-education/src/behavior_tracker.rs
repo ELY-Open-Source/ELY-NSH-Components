@@ -1,4 +1,4 @@
-//! 1003 BehaviorTracker: logging conduct in class: the student picked, keys for the praised and the flagged behaviours, the points this week as bars, and the log of what was recorded and when. (compose a58f14b3)
+//! 1003 BehaviorTracker: logging conduct in class: the student picked, keys for the praised and the flagged behaviours, the points this week as bars, and the log of what was recorded and when. (compose 617e80e9)
 
 use ely_base::{ActivityLogVariant, Size, SparklineVariant, StackVariant, activity_log, button_group, segmented_control, sparkline, stack};
 use nsh_core::prelude::*;

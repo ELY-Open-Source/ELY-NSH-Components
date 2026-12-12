@@ -1,4 +1,4 @@
-//! 0806 SlaComplianceCard: how a customer's service levels are being met: overall compliance on a ring, a lamp lit while any is breached, each SLA's target and actual, and the recent trend. (compose d235be1c)
+//! 0806 SlaComplianceCard: how a customer's service levels are being met: overall compliance on a ring, a lamp lit while any is breached, each SLA's target and actual, and the recent trend. (compose c2593768)
 
 use ely_base::{CardVariant, DescriptionListVariant, LedIndicatorVariant, ProgressRingVariant, SparklineVariant, StackVariant, card, description_list, led_indicator, progress_ring, sparkline, stack};
 use nsh_core::prelude::*;

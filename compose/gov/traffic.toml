@@ -97,8 +97,8 @@ stack().variant(StackVariant::Column)
 probe = 'scroll().h(px(1600.0)).child(intersection_view().junction("5th and Main").approaches(vec!["North".into(), "East".into(), "South".into()]).queues(vec![8.0, 3.0, 5.0]).green(1))'
 checks = ["shows text:/^5th and Main$/i", "shows text:/^East$/i"]
 demo = '''
-<IntersectionView junction="5th and Main" camera="asset:/gallery/assets/clip.mp4" approaches={sample.approaches} queues={[8, 3, 12, 5]} green={0} />
-<IntersectionView junction="5th and Main" camera="asset:/gallery/assets/clip.mp4" approaches={sample.approaches} queues={[8, 3, 12, 5]} green={2} variant="bare" />
+<IntersectionView junction="5th and Main" camera="asset:/gallery/assets/scope.mp4" approaches={sample.approaches} queues={[8, 3, 12, 5]} green={0} />
+<IntersectionView junction="5th and Main" camera="asset:/gallery/assets/scope.mp4" approaches={sample.approaches} queues={[8, 3, 12, 5]} green={2} variant="bare" />
 '''
 
 [[component]]

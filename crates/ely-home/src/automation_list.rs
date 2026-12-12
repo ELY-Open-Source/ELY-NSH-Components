@@ -1,4 +1,4 @@
-//! 1577 AutomationList: the home's automations, each with what starts it; swipe a row to pin, share or delete it. (compose 20c8315f)
+//! 1577 AutomationList: the home's automations, each with what starts it; swipe a row to pin, share or delete it. (compose 7fde77d6)
 
 use ely_base::{HeadingVariant, StackVariant, SwipeActionsVariant, heading, stack, swipe_actions};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1852 ReplyQuote: the message a reply answers, quoted on a rail above it with its author, and a key that jumps to the original or clears it while writing. (compose e178489d)
+//! 1852 ReplyQuote: the message a reply answers, quoted on a rail above it with its author, and a key that jumps to the original or clears it while writing. (compose 7b6b4add)
 
 use ely_base::{BlockquoteVariant, ButtonVariant, IconButtonVariant, IconGlyph, Size, StackVariant, blockquote, button, icon_button, stack};
 use nsh_core::prelude::*;

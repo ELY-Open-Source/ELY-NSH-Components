@@ -1,4 +1,4 @@
-//! 0733 TaskQueue: the floor's open tasks as a table narrowed by kind on a strip, each with its zone and due time; the next one taken with a key. (compose d235be1c)
+//! 0733 TaskQueue: the floor's open tasks as a table narrowed by kind on a strip, each with its zone and due time; the next one taken with a key. (compose c2593768)
 
 use ely_base::{ButtonVariant, DataTableVariant, StackVariant, button, data_table, segmented_nav, stack};
 use nsh_core::prelude::*;

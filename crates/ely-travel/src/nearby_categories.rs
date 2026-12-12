@@ -1,4 +1,4 @@
-//! 1817 NearbyCategories: what is near: a search box, and the kinds of place as a column of lit legends stepped by a key. (compose d00ae30b)
+//! 1817 NearbyCategories: what is near: a search box, and the kinds of place as a column of lit legends stepped by a key. (compose 3478c7a4)
 
 use ely_base::{ModeSelectorVariant, SearchFieldVariant, StackVariant, mode_selector, search_field, stack};
 use nsh_core::prelude::*;

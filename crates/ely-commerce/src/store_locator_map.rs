@@ -1,4 +1,4 @@
-//! 0622 StoreLocatorMap: stores plotted by their offset from you with a table of name, distance and hours beside; a row sets the store and shows its details. (compose bb0a739c)
+//! 0622 StoreLocatorMap: stores plotted by their offset from you with a table of name, distance and hours beside; a row sets the store and shows its details. (compose 18d28225)
 
 use ely_base::{DataTableVariant, DescriptionListVariant, ScatterChartVariant, Size, StackVariant, TextVariant, data_table, description_list, scatter_chart, stack, text};
 use nsh_core::prelude::*;

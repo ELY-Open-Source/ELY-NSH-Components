@@ -1,4 +1,4 @@
-//! 2184 WorkshopUpload: sharing a creation: its title, what it is, tags, who can see it, the files to upload with their sizes, and an upload key held back until it has a title and files. (compose 06ad6896)
+//! 2184 WorkshopUpload: sharing a creation: its title, what it is, tags, who can see it, the files to upload with their sizes, and an upload key held back until it has a title and files. (compose 7a247577)
 
 use ely_base::{ButtonVariant, FormVariant, Size, button, file_upload, form, radio_group, tag_input, text_area, text_field};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1761 ServiceAlert: a notice about service: what is wrong and since when, the lines it hits as tags, and keys to see detours or dismiss it. (compose d00ae30b)
+//! 1761 ServiceAlert: a notice about service: what is wrong and since when, the lines it hits as tags, and keys to see detours or dismiss it. (compose 3478c7a4)
 
 use ely_base::{AlertVariant, RelativeTimeVariant, StackVariant, TagVariant, alert, relative_time, stack, tag};
 use nsh_core::prelude::*;

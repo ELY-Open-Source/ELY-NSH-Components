@@ -1,4 +1,4 @@
-//! 0636 ShippingMethodPicker: how to ship, picked from rows with when each arrives and what it costs, and a countdown to the cut-off for next-day. (compose bb0a739c)
+//! 0636 ShippingMethodPicker: how to ship, picked from rows with when each arrives and what it costs, and a countdown to the cut-off for next-day. (compose 18d28225)
 
 use ely_base::{CountdownVariant, RadioGroupVariant, Size, StackVariant, countdown, radio_group, stack};
 use nsh_core::prelude::*;

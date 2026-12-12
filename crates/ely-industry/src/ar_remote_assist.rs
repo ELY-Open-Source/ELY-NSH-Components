@@ -1,4 +1,4 @@
-//! 2222 ArRemoteAssist: remote help through augmented reality: the field camera live, tools to mark up what it shows, and the call keys. (compose ce9730c6)
+//! 2222 ArRemoteAssist: remote help through augmented reality: the field camera live, tools to mark up what it shows, and the call keys. (compose 73e1351d)
 
 use ely_base::{CallControlsVariant, IconGlyph, Size, StackVariant, VideoFrameVariant, call_controls, stack, toolbar, video_frame};
 use nsh_core::prelude::*;

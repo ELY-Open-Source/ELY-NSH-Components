@@ -1,4 +1,4 @@
-//! 2362 NodalPriceMap: nodal prices: each node placed on the network and sized by its price, and the dearest nodes in a table to open. (compose 41934861)
+//! 2362 NodalPriceMap: nodal prices: each node placed on the network and sized by its price, and the dearest nodes in a table to open. (compose 15433e98)
 
 use ely_base::{ScatterChartVariant, Size, StackVariant, data_table, scatter_chart, stack};
 use nsh_core::prelude::*;

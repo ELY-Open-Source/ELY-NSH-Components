@@ -1,4 +1,4 @@
-//! 1654 RadioTuner: the FM tuner: the frequency in segments, a dial to tune, and keys to seek down or up to the next station. (compose 8def29a6)
+//! 1654 RadioTuner: the FM tuner: the frequency in segments, a dial to tune, and keys to seek down or up to the next station. (compose 767835e7)
 
 use ely_base::{SegmentDisplayVariant, Size, StackVariant, button_group, knob, segment_display, stack};
 use nsh_core::prelude::*;

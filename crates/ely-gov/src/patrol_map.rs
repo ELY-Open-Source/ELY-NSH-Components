@@ -1,4 +1,4 @@
-//! 2489 PatrolMap: the patrol map: the units plotted by what they are doing, a legend for the states, and each unit with its beat. (compose c2140cde)
+//! 2489 PatrolMap: the patrol map: the units plotted by what they are doing, a legend for the states, and each unit with its beat. (compose 79373882)
 
 use ely_base::{ChartLegendVariant, ScatterChartVariant, Size, StackVariant, chart_legend, list, scatter_chart, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1507 FanSpeed: a fan: the speed on a stepped knob, and a chip to swing it side to side. (compose 20c8315f)
+//! 1507 FanSpeed: a fan: the speed on a stepped knob, and a chip to swing it side to side. (compose 7fde77d6)
 
 use ely_base::{Size, StackVariant, SteppedKnobVariant, ToggleChipVariant, stack, stepped_knob, toggle_chip};
 use nsh_core::prelude::*;

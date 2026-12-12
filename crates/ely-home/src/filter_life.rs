@@ -1,4 +1,4 @@
-//! 1572 FilterLife: a filter's life left, when it was last changed, and keys to order a new one or reset the count. (compose 20c8315f)
+//! 1572 FilterLife: a filter's life left, when it was last changed, and keys to order a new one or reset the count. (compose 7fde77d6)
 
 use ely_base::{ButtonGroupVariant, ProgressBarVariant, RelativeTimeVariant, Size, StackVariant, button_group, progress_bar, relative_time, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1066 MetricTile: one figure on a dashboard: its reading, the change against the period before with a trace, and a key that pins how the figure is counted. (compose d1946ab8)
+//! 1066 MetricTile: one figure on a dashboard: its reading, the change against the period before with a trace, and a key that pins how the figure is counted. (compose 376a51e2)
 
 use ely_base::{Size, StackVariant, StatCardVariant, stack, stat_card, tooltip};
 use nsh_core::prelude::*;

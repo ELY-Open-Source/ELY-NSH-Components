@@ -1,4 +1,4 @@
-//! 0820 MedicalRecordList: a patient's records, newest first: a search that narrows the rows as it is typed, the count found, and each row opening its record. (compose 31911a03)
+//! 0820 MedicalRecordList: a patient's records, newest first: a search that narrows the rows as it is typed, the count found, and each row opening its record. (compose e7ad16d3)
 
 use ely_base::{BadgeVariant, DataTableVariant, StackVariant, badge, data_table, search_field, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1776 ReservationHold: a vehicle held for the user: what is held, the time left to reach it, a key to hold it longer, and a cancel that asks first. (compose d00ae30b)
+//! 1776 ReservationHold: a vehicle held for the user: what is held, the time left to reach it, a key to hold it longer, and a cancel that asks first. (compose 3478c7a4)
 
 use ely_base::{CardVariant, CountdownVariant, InlineConfirmVariant, card, countdown, inline_confirm};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1534 PresenceIndicator: who is home: each person's face with a home or away dot, and a tag with how many are in. (compose 20c8315f)
+//! 1534 PresenceIndicator: who is home: each person's face with a home or away dot, and a tag with how many are in. (compose 7fde77d6)
 
 use ely_base::{BadgeVariant, PresenceAvatarsVariant, Size, StackVariant, badge, presence_avatars, stack};
 use nsh_core::prelude::*;

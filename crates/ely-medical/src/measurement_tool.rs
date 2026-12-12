@@ -1,4 +1,4 @@
-//! 0883 MeasurementTool: measuring on an image: two points set on a pad laid over it, which point the pad moves, the distance between them in millimetres, and a key to keep the measure. (compose 31911a03)
+//! 0883 MeasurementTool: measuring on an image: two points set on a pad laid over it, which point the pad moves, the distance between them in millimetres, and a key to keep the measure. (compose e7ad16d3)
 
 use ely_base::{ButtonVariant, ImageVariant, Size, StackVariant, XYPadEvent, XYPadVariant, button, image, number_display, segmented_control, stack, xy_pad};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0760 DispatchBoard: loads on a board from unassigned to delivered, moved between columns by key, with a status bar counting each column. (compose d235be1c)
+//! 0760 DispatchBoard: loads on a board from unassigned to delivered, moved between columns by key, with a status bar counting each column. (compose c2593768)
 
 use ely_base::{KanbanEvent, KanbanVariant, StackVariant, StatusBarVariant, kanban, stack, status_bar};
 use nsh_core::prelude::*;

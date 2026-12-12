@@ -1,4 +1,4 @@
-//! 0706 TrackingTimeline: every scan of a parcel on a rail, newest last, each with its place; a chip narrows it to the exceptions. (compose d235be1c)
+//! 0706 TrackingTimeline: every scan of a parcel on a rail, newest last, each with its place; a chip narrows it to the exceptions. (compose c2593768)
 
 use ely_base::{StackVariant, TimelineVariant, stack, timeline, toggle_chip};
 use nsh_core::prelude::*;

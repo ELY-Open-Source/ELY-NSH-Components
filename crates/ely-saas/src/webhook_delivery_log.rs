@@ -1,4 +1,4 @@
-//! 1129 WebhookDeliveryLog: what was sent to one endpoint: deliveries filtered by outcome with time, event, response code and duration, and the chosen one's payload as a tree with a key to send it again. (compose d1946ab8)
+//! 1129 WebhookDeliveryLog: what was sent to one endpoint: deliveries filtered by outcome with time, event, response code and duration, and the chosen one's payload as a tree with a key to send it again. (compose 376a51e2)
 
 use ely_base::{ButtonVariant, DataTableVariant, JsonViewerVariant, Size, StackVariant, button, data_table, json_viewer, segmented_control, stack};
 use nsh_core::prelude::*;

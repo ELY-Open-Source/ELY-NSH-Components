@@ -1,4 +1,4 @@
-//! 2155 PityCounter: how close the guarantee is: summons since the last top prize on a dial, the share of the way to the sure one as LEDs, and when the odds start rising. (compose 06ad6896)
+//! 2155 PityCounter: how close the guarantee is: summons since the last top prize on a dial, the share of the way to the sure one as LEDs, and when the odds start rising. (compose 7a247577)
 
 use ely_base::{CaptionVariant, LedBarVariant, Size, StackVariant, analog_gauge, caption, led_bar, stack};
 use nsh_core::prelude::*;

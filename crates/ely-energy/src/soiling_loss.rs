@@ -1,4 +1,4 @@
-//! 2323 SoilingLoss: dirt on the panels: the energy lost to soiling this month, the soiling ratio since the last clean, and a key to book a clean. (compose 41934861)
+//! 2323 SoilingLoss: dirt on the panels: the energy lost to soiling this month, the soiling ratio since the last clean, and a key to book a clean. (compose 15433e98)
 
 use ely_base::{ButtonVariant, LineChartVariant, StackVariant, StatCardVariant, button, line_chart, stack, stat_card};
 use nsh_core::prelude::*;

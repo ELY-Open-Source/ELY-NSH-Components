@@ -1,4 +1,4 @@
-//! 1805 MapCanvas: the map itself: a tile held at its ratio under crop marks, the centre's coordinates, and a stepper for the zoom level. (compose d00ae30b)
+//! 1805 MapCanvas: the map itself: a tile held at its ratio under crop marks, the centre's coordinates, and a stepper for the zoom level. (compose 3478c7a4)
 
 use ely_base::{AspectRatioVariant, CodeVariant, ImageVariant, NumberFieldVariant, NumberRange, Size, StackVariant, aspect_ratio, code, image, number_field, stack};
 use nsh_core::prelude::*;

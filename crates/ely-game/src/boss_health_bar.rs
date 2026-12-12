@@ -1,4 +1,4 @@
-//! 2084 BossHealthBar: a boss fight's bar across the screen: the boss's name and title, its health in cells broken at each phase, and the phase reached. (compose 06ad6896)
+//! 2084 BossHealthBar: a boss fight's bar across the screen: the boss's name and title, its health in cells broken at each phase, and the phase reached. (compose 7a247577)
 
 use ely_base::{BadgeVariant, HeadingVariant, ProgressBarVariant, Size, StackVariant, badge, heading, progress_bar, stack};
 use nsh_core::prelude::*;

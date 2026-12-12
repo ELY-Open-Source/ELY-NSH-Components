@@ -1,4 +1,4 @@
-//! 0648 OrderDetail: everything about one order: its facts as pairs, its lines as a table, and what has happened to it as a timeline; a help key at the foot. (compose bb0a739c)
+//! 0648 OrderDetail: everything about one order: its facts as pairs, its lines as a table, and what has happened to it as a timeline; a help key at the foot. (compose 18d28225)
 
 use ely_base::{ButtonVariant, DataTableVariant, DescriptionListVariant, Size, StackVariant, TimelineVariant, button, data_table, description_list, stack, timeline};
 use nsh_core::prelude::*;

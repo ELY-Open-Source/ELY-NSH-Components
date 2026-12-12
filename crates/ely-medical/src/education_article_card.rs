@@ -1,4 +1,4 @@
-//! 0830 EducationArticleCard: a health article to read: its picture, title and summary, the topic and reading time above, a key to read it, and a chip to save it for later. (compose 31911a03)
+//! 0830 EducationArticleCard: a health article to read: its picture, title and summary, the topic and reading time above, a key to read it, and a chip to save it for later. (compose e7ad16d3)
 
 use ely_base::{CardVariant, ImageVariant, card, image, toggle_chip};
 use nsh_core::prelude::*;

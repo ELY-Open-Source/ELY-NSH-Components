@@ -1,4 +1,4 @@
-//! 2517 ChildcareFinder: finding childcare: filters for age, hours and fees, and the centres that match with their places free. (compose c2140cde)
+//! 2517 ChildcareFinder: finding childcare: filters for age, hours and fees, and the centres that match with their places free. (compose 79373882)
 
 use ely_base::{FilterPanelVariant, StackVariant, filter_panel, list, stack};
 use nsh_core::prelude::*;

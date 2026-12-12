@@ -1,4 +1,4 @@
-//! 2333 YawPitchStatus: yaw and pitch: a knob to set the nacelle's heading, a lamp while it is misaligned with the wind, and each blade's pitch on a dial. (compose 41934861)
+//! 2333 YawPitchStatus: yaw and pitch: a knob to set the nacelle's heading, a lamp while it is misaligned with the wind, and each blade's pitch on a dial. (compose 15433e98)
 
 use ely_base::{KnobVariant, LedIndicatorVariant, Size, StackVariant, analog_gauge, knob, led_indicator, stack};
 use nsh_core::prelude::*;

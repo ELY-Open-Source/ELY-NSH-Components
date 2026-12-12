@@ -1,4 +1,4 @@
-//! 1042 ItemAnalysis: how each test question behaved: each question placed by difficulty and discrimination, a table with both figures and a flag for questions to review, and the question chosen. (compose a58f14b3)
+//! 1042 ItemAnalysis: how each test question behaved: each question placed by difficulty and discrimination, a table with both figures and a flag for questions to review, and the question chosen. (compose 617e80e9)
 
 use ely_base::{DataTableVariant, ScatterChartVariant, Size, StackVariant, data_table, scatter_chart, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1674 SeatPosition: the driver's seat: a pad for forward and back, up and down, the backrest angle, and memory keys. (compose 8def29a6)
+//! 1674 SeatPosition: the driver's seat: a pad for forward and back, up and down, the backrest angle, and memory keys. (compose 767835e7)
 
 use ely_base::{Size, StackVariant, XYPadEvent, XYPadVariant, button_group, knob, stack, xy_pad};
 use nsh_core::prelude::*;

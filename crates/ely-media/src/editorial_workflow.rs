@@ -1,4 +1,4 @@
-//! 2054 EditorialWorkflow: where a story stands on its way out: draft, edit, legal, copy and publish as steps, who holds it now, the history of hand-offs, and keys to pass it on or send it back. (compose f58a6b00)
+//! 2054 EditorialWorkflow: where a story stands on its way out: draft, edit, legal, copy and publish as steps, who holds it now, the history of hand-offs, and keys to pass it on or send it back. (compose 1c0d1e66)
 
 use ely_base::{ButtonVariant, CaptionVariant, Size, StackVariant, TimelineVariant, button, caption, stack, timeline};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1476 RenderQueue: the renders waiting: each job with its preset, state and time, and keys to start, pause or clear done jobs. (compose 72cadf7e)
+//! 1476 RenderQueue: the renders waiting: each job with its preset, state and time, and keys to start, pause or clear done jobs. (compose 87db3d2a)
 
 use ely_base::{DataTableVariant, Size, StackVariant, button_group, data_table, stack};
 use nsh_core::prelude::*;

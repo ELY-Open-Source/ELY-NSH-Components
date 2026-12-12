@@ -1,4 +1,4 @@
-//! 0924 BreathingExercise: a guided breathing exercise: the pattern and the number of rounds picked, the current phase from inhale to hold on stops, the phase filling on a ring, and a key to start or stop. (compose 31911a03)
+//! 0924 BreathingExercise: a guided breathing exercise: the pattern and the number of rounds picked, the current phase from inhale to hold on stops, the phase filling on a ring, and a key to start or stop. (compose e7ad16d3)
 
 use ely_base::{NumberFieldVariant, NumberRange, PanelVariant, ProgressRingVariant, Size, ToggleButtonVariant, number_field, panel, progress_ring, segmented_control, step_indicator, toggle_button};
 use nsh_core::prelude::*;

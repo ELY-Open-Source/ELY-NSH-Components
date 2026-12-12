@@ -1,4 +1,4 @@
-//! 1121 SettingsLayout: the frame around every settings page: a sidebar of pages grouped by area, the open page's title and area over its pane, and a filter that narrows the pages. (compose d1946ab8)
+//! 1121 SettingsLayout: the frame around every settings page: a sidebar of pages grouped by area, the open page's title and area over its pane, and a filter that narrows the pages. (compose 376a51e2)
 
 use ely_base::{PanelVariant, SideBarVariant, Size, StackVariant, TextVariant, panel, search_field, side_bar, stack, text};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2011 QueueUpNext: the listening queue: each episode with keys to move it up or take it out, and a key to clear the queue. (compose f58a6b00)
+//! 2011 QueueUpNext: the listening queue: each episode with keys to move it up or take it out, and a key to clear the queue. (compose 1c0d1e66)
 
 use ely_base::{ButtonVariant, CaptionVariant, CodeVariant, HeadingVariant, IconButtonVariant, IconGlyph, Size, StackVariant, TextVariant, button, caption, code, heading, icon_button, stack, text};
 use nsh_core::prelude::*;

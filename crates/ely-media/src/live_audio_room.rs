@@ -1,4 +1,4 @@
-//! 2008 LiveAudioRoom: a live talk room: its topic with a live badge, the speakers with their status, the listeners stacked with a count, a raise-hand key and a leave key. (compose f58a6b00)
+//! 2008 LiveAudioRoom: a live talk room: its topic with a live badge, the speakers with their status, the listeners stacked with a count, a raise-hand key and a leave key. (compose 1c0d1e66)
 
 use ely_base::{AvatarGroupVariant, BadgeVariant, ButtonVariant, HeadingVariant, PresenceAvatarsVariant, Size, StackVariant, ToggleButtonVariant, avatar_group, badge, button, heading, presence_avatars, stack, toggle_button};
 use nsh_core::prelude::*;

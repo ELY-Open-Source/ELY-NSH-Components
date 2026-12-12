@@ -1,4 +1,4 @@
-//! 1895 ProfileVisitors: who has looked at a profile: this week's visits with their change and trace, then the recent visitors with when they came. (compose e178489d)
+//! 1895 ProfileVisitors: who has looked at a profile: this week's visits with their change and trace, then the recent visitors with when they came. (compose 7b6b4add)
 
 use ely_base::{ListVariant, StackVariant, StatCardVariant, list, stack, stat_card};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0630 CartSummary: what the cart comes to: subtotal, discount, shipping and tax as rows, the total large under them, a checkout key that works while it hands off. (compose bb0a739c)
+//! 0630 CartSummary: what the cart comes to: subtotal, discount, shipping and tax as rows, the total large under them, a checkout key that works while it hands off. (compose 18d28225)
 
 use ely_base::{DescriptionListVariant, DividerVariant, LoadingButtonVariant, PanelVariant, Size, description_list, divider, loading_button, number_display, panel};
 use nsh_core::prelude::*;

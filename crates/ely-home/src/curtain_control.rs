@@ -1,4 +1,4 @@
-//! 1508 CurtainControl: a curtain or blind: how far it is open, and keys to open, stop or close it. (compose 20c8315f)
+//! 1508 CurtainControl: a curtain or blind: how far it is open, and keys to open, stop or close it. (compose 7fde77d6)
 
 use ely_base::{NumberRange, Size, SliderVariant, StackVariant, button_group, slider, stack};
 use nsh_core::prelude::*;

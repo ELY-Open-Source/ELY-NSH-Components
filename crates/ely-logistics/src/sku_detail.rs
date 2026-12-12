@@ -1,4 +1,4 @@
-//! 0742 SkuDetail: one SKU on a page: its photo and attributes, on hand, allocated and available as readings, and the last thirty days of stock as a trace. (compose d235be1c)
+//! 0742 SkuDetail: one SKU on a page: its photo and attributes, on hand, allocated and available as readings, and the last thirty days of stock as a trace. (compose c2593768)
 
 use ely_base::{DescriptionListVariant, ImageVariant, KpiStripVariant, PanelVariant, SparklineVariant, StackVariant, description_list, image, kpi_strip, panel, sparkline, stack};
 use nsh_core::prelude::*;

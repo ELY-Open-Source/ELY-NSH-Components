@@ -2,10 +2,10 @@
 
 /** Sample content the demos show. */
 export const sample = {
-  photos: ["asset:/gallery/assets/panel.png", "asset:/gallery/assets/take1.png", "asset:/gallery/assets/take2.png", "asset:/gallery/assets/take3.png", "asset:/gallery/assets/take4.png"],
-  camera: "asset:/gallery/assets/take2.png",
+  photos: ["asset:/gallery/assets/ridge.png", "asset:/gallery/assets/coast.png", "asset:/gallery/assets/street.png", "asset:/gallery/assets/hotel.png", "asset:/gallery/assets/product.png"],
+  camera: "asset:/gallery/assets/street.png",
   stream: "asset:/gallery/assets/scope.mp4",
-  spin: ["asset:/gallery/assets/take1.png", "asset:/gallery/assets/take2.png", "asset:/gallery/assets/take3.png", "asset:/gallery/assets/take4.png"],
+  spin: ["asset:/gallery/assets/product.png", "asset:/gallery/assets/product-side.png", "asset:/gallery/assets/product.png", "asset:/gallery/assets/product-side.png"],
   today: ["$4,730", "42", "1,840", "2.28%"],
   weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
   alerts: ["Vester Table Lamp (Birch) below reorder point (4 left)", "2 return requests awaiting photo inspection", "EU storefront channel sync failed 3h ago"],

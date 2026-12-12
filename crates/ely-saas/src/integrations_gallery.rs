@@ -1,4 +1,4 @@
-//! 1125 IntegrationsGallery: the apps a workspace can connect: a search, tabs by category with counts, and a grid of app cards marked connected or not. (compose d1946ab8)
+//! 1125 IntegrationsGallery: the apps a workspace can connect: a search, tabs by category with counts, and a grid of app cards marked connected or not. (compose 376a51e2)
 
 use ely_base::{CardGridVariant, SegmentedNavVariant, Size, StackVariant, card_grid, search_field, segmented_nav, stack};
 use nsh_core::prelude::*;

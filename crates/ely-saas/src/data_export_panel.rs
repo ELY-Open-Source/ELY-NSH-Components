@@ -1,4 +1,4 @@
-//! 1132 DataExportPanel: taking a workspace's data out: the sets ticked, a format and a date span, an export key, and the exports in progress with their share done. (compose d1946ab8)
+//! 1132 DataExportPanel: taking a workspace's data out: the sets ticked, a format and a date span, an export key, and the exports in progress with their share done. (compose 376a51e2)
 
 use ely_base::{ButtonVariant, DatePickerVariant, Size, StackVariant, UploadProgressVariant, button, checkbox_group, date_picker, segmented_control, stack, upload_progress};
 use nsh_core::prelude::*;

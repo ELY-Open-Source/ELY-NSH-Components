@@ -1,4 +1,4 @@
-//! 0810 CarbonFootprintCard: the emissions from shipping: the total in tonnes of CO2e, the share by mode as a donut, per shipment with its trend, and how it was worked out. (compose d235be1c)
+//! 0810 CarbonFootprintCard: the emissions from shipping: the total in tonnes of CO2e, the share by mode as a donut, per shipment with its trend, and how it was worked out. (compose c2593768)
 
 use ely_base::{CardVariant, DescriptionListVariant, PieChartVariant, Size, StackVariant, StatCardVariant, card, description_list, number_display, pie_chart, stack, stat_card};
 use nsh_core::prelude::*;

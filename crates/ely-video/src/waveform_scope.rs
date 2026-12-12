@@ -1,4 +1,4 @@
-//! 1411 WaveformScope: the waveform scope: the frame's levels as a trace, the view to show, and the brightest level in IRE. (compose 72cadf7e)
+//! 1411 WaveformScope: the waveform scope: the frame's levels as a trace, the view to show, and the brightest level in IRE. (compose 87db3d2a)
 
 use ely_base::{MonoReadoutVariant, OscilloscopeVariant, Size, StackVariant, mono_readout, oscilloscope, segmented_control, stack};
 use nsh_core::prelude::*;

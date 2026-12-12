@@ -1,4 +1,4 @@
-//! 2446 LandUseLayer: the land use layer: the uses to show as chips, the shown uses as tiles sized by area, and the shown total. (compose c2140cde)
+//! 2446 LandUseLayer: the land use layer: the uses to show as chips, the shown uses as tiles sized by area, and the shown total. (compose 79373882)
 
 use ely_base::{ChipSelectVariant, Size, StackVariant, TreemapVariant, chip_select, number_display, stack, treemap};
 use nsh_core::prelude::*;

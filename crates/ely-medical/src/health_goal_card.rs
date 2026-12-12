@@ -1,4 +1,4 @@
-//! 0828 HealthGoalCard: a health goal and how far along it is: a ring filling toward the target, today's figure against it, the streak of days kept, and a key to log progress. (compose 31911a03)
+//! 0828 HealthGoalCard: a health goal and how far along it is: a ring filling toward the target, today's figure against it, the streak of days kept, and a key to log progress. (compose e7ad16d3)
 
 use ely_base::{CardVariant, ProgressRingVariant, Size, StackVariant, card, number_display, progress_ring, stack};
 use nsh_core::prelude::*;

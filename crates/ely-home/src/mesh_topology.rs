@@ -1,4 +1,4 @@
-//! 1605 MeshTopology: the mesh network as an outline: the hub, the routers under it, and the devices under each, with link quality and hops. (compose 20c8315f)
+//! 1605 MeshTopology: the mesh network as an outline: the hub, the routers under it, and the devices under each, with link quality and hops. (compose 7fde77d6)
 
 use ely_base::{HeadingVariant, StackVariant, TreeTableVariant, heading, stack, tree_table};
 use nsh_core::prelude::*;

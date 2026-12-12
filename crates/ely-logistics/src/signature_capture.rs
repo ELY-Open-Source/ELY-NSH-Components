@@ -1,4 +1,4 @@
-//! 0783 SignatureCapture: the recipient signs on the glass, prints their name, and the signature is kept once there is ink and a name. (compose d235be1c)
+//! 0783 SignatureCapture: the recipient signs on the glass, prints their name, and the signature is kept once there is ink and a name. (compose c2593768)
 
 use ely_base::{ButtonVariant, PanelVariant, SignaturePadVariant, Size, button, panel, signature_pad, text_field};
 use nsh_core::prelude::*;

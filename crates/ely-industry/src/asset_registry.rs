@@ -1,4 +1,4 @@
-//! 2204 AssetRegistry: the asset register: how many assets, a search over them, and each asset's tag, name, location and status in a table to open. (compose ce9730c6)
+//! 2204 AssetRegistry: the asset register: how many assets, a search over them, and each asset's tag, name, location and status in a table to open. (compose 73e1351d)
 
 use ely_base::{DataTableVariant, HeadingVariant, StackVariant, data_table, heading, search_field, stack};
 use nsh_core::prelude::*;

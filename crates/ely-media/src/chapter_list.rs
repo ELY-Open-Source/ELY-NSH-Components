@@ -1,4 +1,4 @@
-//! 2006 ChapterList: a book's chapters down a column: the heard ones done, the one playing current, each with its length, a press jumping there. (compose f58a6b00)
+//! 2006 ChapterList: a book's chapters down a column: the heard ones done, the one playing current, each with its length, a press jumping there. (compose 1c0d1e66)
 
 use ely_base::{HeadingVariant, ProgressBarVariant, Size, StackVariant, StepsNavVariant, heading, progress_bar, stack, steps_nav};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1415 TrackingPanel: the tracker: keys to track back or on, by a frame or to the end, how far it has tracked, and a lamp while it runs. (compose 72cadf7e)
+//! 1415 TrackingPanel: the tracker: keys to track back or on, by a frame or to the end, how far it has tracked, and a lamp while it runs. (compose 87db3d2a)
 
 use ely_base::{ButtonGroupVariant, LedIndicatorVariant, ProgressBarVariant, Size, StackVariant, button_group, led_indicator, progress_bar, stack};
 use nsh_core::prelude::*;

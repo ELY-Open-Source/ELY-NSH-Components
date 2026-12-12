@@ -1,4 +1,4 @@
-//! 1152 MaintenanceNotice: planned downtime ahead: what will happen and when, the time left before it starts, the parts affected as tags, and a key to be told when it is over. (compose d1946ab8)
+//! 1152 MaintenanceNotice: planned downtime ahead: what will happen and when, the time left before it starts, the parts affected as tags, and a key to be told when it is over. (compose 376a51e2)
 
 use ely_base::{CardVariant, CountdownVariant, Size, StackVariant, TagVariant, card, countdown, stack, tag};
 use nsh_core::prelude::*;

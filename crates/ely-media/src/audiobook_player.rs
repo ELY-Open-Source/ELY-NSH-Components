@@ -1,4 +1,4 @@
-//! 2005 AudiobookPlayer: listening to a book: the cover, title and narrator, the place in the book on a ring, the seek rail, and the transport keys. (compose f58a6b00)
+//! 2005 AudiobookPlayer: listening to a book: the cover, title and narrator, the place in the book on a ring, the seek rail, and the transport keys. (compose 1c0d1e66)
 
 use ely_base::{CaptionVariant, HeadingVariant, ImageVariant, ProgressRingVariant, ScrubberVariant, Size, StackVariant, TransportKeyVariant, caption, heading, image, progress_ring, scrubber, stack, transport_key};
 use nsh_core::prelude::*;

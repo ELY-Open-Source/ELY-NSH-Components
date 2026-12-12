@@ -1,4 +1,4 @@
-//! 1400 ProgramMonitor: the edit as it plays: the picture, the transport keys, the timecode, and the view size. (compose 72cadf7e)
+//! 1400 ProgramMonitor: the edit as it plays: the picture, the transport keys, the timecode, and the view size. (compose 87db3d2a)
 
 use ely_base::{MonoReadoutVariant, Size, StackVariant, TransportKeyVariant, VideoFrameVariant, mono_readout, segmented_control, stack, transport_key, video_frame};
 use nsh_core::prelude::*;

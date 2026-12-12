@@ -1,4 +1,4 @@
-//! 0743 LotBatchTable: stock by lot: each SKU's lots folded under it with quantity, made and expiry dates; lots on hold counted on a badge. (compose d235be1c)
+//! 0743 LotBatchTable: stock by lot: each SKU's lots folded under it with quantity, made and expiry dates; lots on hold counted on a badge. (compose c2593768)
 
 use ely_base::{BadgeVariant, StackVariant, TreeTableVariant, badge, stack, tree_table};
 use nsh_core::prelude::*;

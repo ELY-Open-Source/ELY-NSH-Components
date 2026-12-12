@@ -1,4 +1,4 @@
-//! 2405 TankFarm: the tank farm: each tank's fill in a ring with its product beneath. (compose 41934861)
+//! 2405 TankFarm: the tank farm: each tank's fill in a ring with its product beneath. (compose 15433e98)
 
 use ely_base::{HeadingVariant, ProgressRingVariant, StackVariant, TextVariant, heading, progress_ring, stack, text};
 use nsh_core::prelude::*;
