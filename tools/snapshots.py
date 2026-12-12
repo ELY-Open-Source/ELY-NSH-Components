@@ -9,6 +9,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import perf
@@ -21,6 +22,8 @@ INDEX = source.ROOT / "snapshots" / "index.json"
 TEST = ".snapshots/shoot.test.ts"
 BUCKET = "ely-nsh-snapshots"
 SCHEMES = ("light", "dark")
+# Cloudflare's API takes 1200 requests per user every 5 minutes; a bulk put past it stalls without an error.
+BATCH, WINDOW = 1000, 300
 
 
 def themes():
@@ -96,15 +99,36 @@ def upload(fresh):
         raise RuntimeError(f"upload failed: wrangler r2 bulk put exited {done.returncode}")
 
 
-def publish():
-    old = json.loads(INDEX.read_text(encoding="utf-8")) if INDEX.exists() else {}
-    known = {sha for targets in old.values() for folders in targets.values() for sha in folders.values()}
-    index, fresh = collect(old)
-    upload({sha: png for sha, png in fresh.items() if sha not in known})
+def write(index, uploaded):
+    """`snapshots/index.json` with the entries whose PNG is in R2."""
+    kept = {}
+    for page, targets in index.items():
+        for target, folders in targets.items():
+            shots = {folder: sha for folder, sha in folders.items() if sha in uploaded}
+            if shots:
+                kept.setdefault(page, {})[target] = shots
     INDEX.parent.mkdir(exist_ok=True)
-    INDEX.write_text(json.dumps(dict(sorted(index.items())), indent=1, sort_keys=True) + "\n", encoding="utf-8",
+    INDEX.write_text(json.dumps(dict(sorted(kept.items())), indent=1, sort_keys=True) + "\n", encoding="utf-8",
                      newline="\n")
-    print(f"wrote {INDEX.relative_to(source.ROOT).as_posix()}: {len(index)} pages")
+    print(f"wrote {INDEX.relative_to(source.ROOT).as_posix()}: {len(kept)} pages", flush=True)
+
+
+def publish():
+    """Uploads the new PNGs `BATCH` at a time, one batch per `WINDOW`, and writes the index after each batch."""
+    old = json.loads(INDEX.read_text(encoding="utf-8")) if INDEX.exists() else {}
+    uploaded = {sha for targets in old.values() for folders in targets.values() for sha in folders.values()}
+    index, fresh = collect(old)
+    todo = [(sha, png) for sha, png in fresh.items() if sha not in uploaded]
+    for start in range(0, len(todo), BATCH):
+        began = time.monotonic()
+        batch = dict(todo[start:start + BATCH])
+        upload(batch)
+        uploaded |= batch.keys()
+        write(index, uploaded)
+        print(f"{start + len(batch)} of {len(todo)} uploaded", flush=True)
+        if start + BATCH < len(todo):
+            time.sleep(max(0.0, WINDOW - (time.monotonic() - began)))
+    write(index, uploaded)
 
 
 def missing(manifest, index):
