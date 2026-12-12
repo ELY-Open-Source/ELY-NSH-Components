@@ -117,7 +117,7 @@ function App() {
     );
   };
   return (
-    <View testID="gallery" class="flex-1 bg-background">
+    <View testID="gallery" class="flex-1 bg-background pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
       <View class="gap-3 border-b-2 border-border p-4">
         <Text class="font-mono text-lg font-medium uppercase text-foreground">{copy.title}</Text>
         <ThemeSwitcher />
