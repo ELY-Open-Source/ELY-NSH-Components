@@ -57,7 +57,7 @@ fn corner<E: Styled>(e: E, top: bool, left: bool) -> E {
     if left { e.left(off) } else { e.right(off) }
 }
 
-/// A picture; it fades in over `SLOW` once loaded, the scanning rule crosses the plate every `PULSE` until then.
+/// A picture; it fades in over `SLOW` once loaded and the plate leaves, the scanning rule crosses the plate every `PULSE` until then.
 #[component]
 pub fn Image(props: ImageProps) -> impl IntoElement {
     let variant = props.variant;
@@ -74,26 +74,44 @@ pub fn Image(props: ImageProps) -> impl IntoElement {
             scan.stop();
         }
     });
-    effect(move || animate(&plate, if load.get() == Load::Shown { 0.0 } else { 1.0 }, motion::SLOW, motion::OUT));
+    let gone = signal(false);
+    effect(move || {
+        if load.get() != Load::Shown {
+            gone.set(false);
+            animate(&plate, 1.0, motion::SLOW, motion::OUT);
+        } else if reduce_motion() {
+            plate.set(0.0);
+            gone.set(true);
+        } else {
+            let end = plate.timing(0.0, motion::SLOW, motion::OUT);
+            spawn(async move {
+                if end.await {
+                    gone.set(true);
+                }
+            });
+        }
+    });
     let area = signal((0.0_f32, 0.0_f32));
     let paint = |c: AdaptiveColor| nsh_core::prelude::color(c);
-    let lines = canvas(move || {
-        let (w, h) = area.get();
-        let failed = load.get() == Load::Failed;
-        let mut p = Painter::new().line_width(hatch::STROKE.0).stroke_color(paint(if failed { color::destructive() } else { color::hatch() }));
-        let pitch = hatch::PITCH.0;
-        let mut x = -h;
-        while x < w {
-            p = p.begin_path().move_to(x, h).line_to(x + h, 0.0).stroke();
-            x += pitch;
-        }
-        if failed {
-            p = p.line_width(stroke::HAIRLINE.0).stroke_color(paint(color::foreground())).begin_path().move_to(0.0, 0.0).line_to(w, h).move_to(w, 0.0).line_to(0.0, h).stroke();
-        }
-        p
-    })
-    .absolute()
-    .inset(space::S0);
+    let lines = move || {
+        canvas(move || {
+            let (w, h) = area.get();
+            let failed = load.get() == Load::Failed;
+            let mut p = Painter::new().line_width(hatch::STROKE.0).stroke_color(paint(if failed { color::destructive() } else { color::hatch() }));
+            let pitch = hatch::PITCH.0;
+            let mut x = -h;
+            while x < w {
+                p = p.begin_path().move_to(x, h).line_to(x + h, 0.0).stroke();
+                x += pitch;
+            }
+            if failed {
+                p = p.line_width(stroke::HAIRLINE.0).stroke_color(paint(color::foreground())).begin_path().move_to(0.0, 0.0).line_to(w, h).move_to(w, 0.0).line_to(0.0, h).stroke();
+            }
+            p
+        })
+        .absolute()
+        .inset(space::S0)
+    };
     let mark = move |top: bool, left: bool| {
         corner(view().absolute().size(space::S3), top, left)
             .items_center()
@@ -123,17 +141,19 @@ pub fn Image(props: ImageProps) -> impl IntoElement {
                     load.set(Load::Failed);
                 }),
         )
-        .child(
-            view()
-                .absolute()
-                .inset(space::S0)
-                .items_center()
-                .justify_center()
-                .bind_opacity(&plate)
-                .child(lines)
-                .child(dynamic(move || (load.get() == Load::Waiting).then(|| view().absolute().top(space::S0).bottom(space::S0).w(stroke::BORDER).bg(color::accent).bind_transform(TransformKind::TranslateX, &scan.interpolate(&[0.0, 1.0], &[0.0, area.get_untracked().0])))))
-                .child(dynamic(move || (load.get() == Load::Failed).then(|| typeset(text(props.fallback), text::LABEL).px(space::S2).bg(color::card).text_color(color::destructive)))),
-        )
+        .child(dynamic(move || {
+            (!gone.get()).then(|| {
+                view()
+                    .absolute()
+                    .inset(space::S0)
+                    .items_center()
+                    .justify_center()
+                    .bind_opacity(&plate)
+                    .child(lines())
+                    .child(dynamic(move || (load.get() == Load::Waiting).then(|| view().absolute().top(space::S0).bottom(space::S0).w(stroke::BORDER).bg(color::accent).bind_transform(TransformKind::TranslateX, &scan.interpolate(&[0.0, 1.0], &[0.0, area.get_untracked().0])))))
+                    .child(dynamic(move || (load.get() == Load::Failed).then(|| typeset(text(props.fallback), text::LABEL).px(space::S2).bg(color::card).text_color(color::destructive))))
+            })
+        }))
         .child(dynamic(move || (variant.get() == ImageVariant::Frame).then(|| view().absolute().inset(space::S0).child(mark(true, true)).child(mark(true, false)).child(mark(false, true)).child(mark(false, false)))));
     view()
         .accessible(true)
