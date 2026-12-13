@@ -203,6 +203,7 @@ pub fn Slider(props: SliderProps, cx: Scope<SliderEvent>) -> impl IntoElement {
                 let start = thumb_at.start;
                 let label = text(move || tag(start))
                     .absolute()
+                    .whitespace_nowrap()
                     .px(space::S1)
                     .bg(ink)
                     .rounded(radius::KEY)
