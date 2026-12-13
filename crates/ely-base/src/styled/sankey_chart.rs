@@ -1,4 +1,4 @@
-//! 0226 SankeyChart: flows between nodes as ribbons, each tinted by its source, the rest dimmed around a picked node (reference image 3 patch cables, image 5 signal path).
+//! 0226 SankeyChart: flows between nodes as ribbons, each tinted by its source, the rest dimmed around a picked node, its labels inside its box (reference image 3 patch cables, image 5 signal path).
 
 use nsh_base::plot::{AppearKey, RowClass, SankeyLinkClass, SankeyLinks, SankeyValueLabel};
 use nsh_core::{
@@ -58,6 +58,21 @@ fn flows(links: &[Vec<f64>]) -> Vec<(usize, usize, f64)> {
     links.iter().filter(|l| l.len() >= 3).map(|l| (l[0] as usize, l[1] as usize, l[2])).collect()
 }
 
+/// The room around the plot for the node labels that hang outside it: left of the sources, right of the sinks, above the nodes between.
+fn label_room(nodes: &[SharedString], links: &[(usize, usize, f64)]) -> [Points; 3] {
+    let font = format!("{} {}px {}", text::MICRO.weight, text::MICRO.size.0, text::MICRO.font);
+    let into = |i: usize| links.iter().any(|l| l.1 == i);
+    let out = |i: usize| links.iter().any(|l| l.0 == i);
+    let label = |i: usize| {
+        let (sum_in, sum_out) = links.iter().fold((0.0, 0.0), |(a, b), &(s, t, v)| (a + if t == i { v } else { 0.0 }, b + if s == i { v } else { 0.0 }));
+        let name = nodes.get(i).map_or_else(String::new, |n| n.to_uppercase());
+        measure_text(&font, &name).0.max(measure_text(&font, &format!("{:.0}", f64::max(sum_in, sum_out))).0) + space::S1.0 * 2.0
+    };
+    let widest = |pick: &dyn Fn(usize) -> bool| px((0..nodes.len()).filter(|&i| pick(i)).map(label).fold(0.0, f32::max));
+    let above = if (0..nodes.len()).any(|i| into(i) && out(i)) { text::MICRO.line_height * 2.0 + space::S1 * 2.0 } else { space::S0 };
+    [widest(&|i| !into(i)), widest(&|i| into(i) && !out(i)), above]
+}
+
 /// A sankey: ribbons sweep in from the sources; the pointer or a node chip picks a node, dims the flows that miss it, and reads its throughput.
 #[component]
 pub fn SankeyChart(props: SankeyChartProps, cx: Scope<SankeyChartEvent>) -> impl IntoElement {
@@ -99,7 +114,7 @@ pub fn SankeyChart(props: SankeyChartProps, cx: Scope<SankeyChartEvent>) -> impl
             .hover_dim(Percentage(0.75))
             .node_label(Some(RowText::from_fn(move |i| props.nodes.with_untracked(|n| n.get(i).cloned().unwrap_or_default()))))
             .value_label(Some(SankeyValueLabel::from_fn(|_, v| format!("{v:.0}").into())))
-            .node_label_style(tag)
+            .node_label_style(move |s: StyleRefinement| tag(s).p(space::S1))
             .value_label_style(move |s: StyleRefinement| tag(s).text_color(color::muted_foreground));
         let ribbons = if ruled {
             flows_mark.link_style(|s| s.fill_color(AdaptiveColor::TRANSPARENT).stroke_color(color::foreground).stroke_width(stroke::HAIRLINE))
@@ -116,6 +131,7 @@ pub fn SankeyChart(props: SankeyChartProps, cx: Scope<SankeyChartEvent>) -> impl
             .on_hover_change(move |index: &Option<u32>| report(*index))
             .child(ribbons)
     });
+    let room = computed(move || props.nodes.with(|n| props.links.with(|l| label_room(n, &flows(l)))));
     let chips = dynamic(move || {
         view().flex_row().flex_wrap().gap(space::S1).children((0..props.nodes.with(Vec::len)).map(|i| {
             let on = move || hovered.get() == Some(i as u32);
@@ -141,6 +157,6 @@ pub fn SankeyChart(props: SankeyChartProps, cx: Scope<SankeyChartEvent>) -> impl
     view()
         .gap(space::S2)
         .child(view().flex_row().justify_between().items_end().gap(space::S3).child(typeset(text(props.label), text::LABEL).uppercase().text_color(color::muted_foreground)).child(readout))
-        .child(chart)
+        .child(view().pl(move || room.get()[0]).pr(move || room.get()[1]).pt(move || room.get()[2]).child(chart))
         .child(chips)
 }

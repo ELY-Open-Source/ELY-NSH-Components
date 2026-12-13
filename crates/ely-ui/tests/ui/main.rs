@@ -238,7 +238,7 @@ mod attachment_bar;
 
 use std::sync::{Arc, Mutex};
 
-use nsh_core::{EdgeInsets, MountBatch, MountItem, NodeId, Size, element::{Component, Root}, platform::ColorScheme, prelude::*, time::Clock};
+use nsh_core::{EdgeInsets, MountBatch, MountItem, NodeId, Size, element::{Component, Root}, platform::{ColorScheme, Idiom, Os}, prelude::*, time::Clock};
 use nsh_engine::EngineConfig;
 use nsh_testing::Headless;
 
@@ -274,6 +274,20 @@ where
     let rebuilt = restyle_rebuilds(&mut app, &seen);
     assert!(rebuilt.is_empty(), "a theme or appearance switch created or removed views: {rebuilt:?}");
     (app, seen)
+}
+
+/// `C` rendered headless as in a desktop browser, in the orthographic theme: the desktop layout, which an app reads at its first render.
+fn start_desktop<C: Component>() -> Headless
+where
+    C::Props: Default,
+{
+    let root = Root::of::<C>().tokens(ely_base::theme::tokens("orthographic").unwrap());
+    let mut config = EngineConfig { viewport: SCREEN, ..EngineConfig::new(root) };
+    (config.environment.os, config.environment.idiom) = (Os::Web, Idiom::Desktop);
+    let mut app = Headless::start(config).unwrap();
+    app.first_render().unwrap();
+    assert!(app.settle(), "the app never settled");
+    app
 }
 
 /// Switches the theme and the system appearance and back, each settled; the views each switch created or removed. The
