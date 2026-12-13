@@ -4,6 +4,7 @@
   "name": "ely-nsh-ui",
   "compatibility_date": "2026-12-01",
   "main": "site/worker.js",
+  "routes": [{ "pattern": "elynsh.elydora.com", "custom_domain": true }],
   "assets": { "directory": ".nsh/www", "binding": "ASSETS" },
   "r2_buckets": [{ "binding": "SNAP", "bucket_name": "ely-nsh-snapshots" }]
 }
