@@ -250,9 +250,11 @@
   - [!] Android 帧测未完成：`perf/results/android.json` 0 场景（模拟器宿主 GPU 路径 1–1.3 h 停顿，L32）。
   - [!] iOS 帧测未完成：`perf/results/ios.json` 0 场景。
   - [!] macOS 帧测未完成：`perf/results/macos.json` 1959/2596 场景（两次运行合并，第一次在 22:37Z 中断，原因不明）。
+  - [!] VirtualList 十万行快速滚动没有帧测场景：0147 VirtualList 是 0146 List 的别名（A38），共用 `perf/list.test.ts`，该场景只测换主题；十万行快速滚动只有 0141 DataTable 有场景。用户停测后未补。
 - [x] T65 Omarchy 验收：`omarchy theme set` 切 ≥ 5 套官方主题（含 light/dark），500ms、帧耗时、状态、对比度。
   - 完成：7 次交替切换（inotify，hook 关闭）跟随 21–53 ms、明暗一致、对比度 6.66–18.62、状态保持、主题错误 0（A81，`docs/omarchy.md`）。第 10 项帧耗时未通过，按上界记录（L6、L23、L24），列入验收未通过项。
-- [ ] T66 文档：`docs/themes.md`（主题 token 与 Omarchy 映射）、`docs/perf-report.md` 定稿、`docs/limits.md` 定稿；gallery 覆盖全部组件与主题；manifest.json 定稿。
+- [x] T66 文档：`docs/themes.md`（主题 token 与 Omarchy 映射）、`docs/perf-report.md` 定稿、`docs/limits.md` 定稿；gallery 覆盖全部组件与主题；manifest.json 定稿。
+  - 完成：`docs/themes.md` 浅/深两表与 `themes/*.json` 逐值一致（10 套 × 31 token，`tools/tokens.py --check` 通过），对比度表与 `tools/contrast.py` 当前输出一致（10 套 0 failures），新增 Omarchy 映射摘要（细节见 `docs/omarchy.md`）。`docs/perf-report.md` 定稿：各设备场景数、通过、未过与每场景 max 的中位数 / p90 / 最大，数据提交与是否含 12-12 修复，未过原因（L30、L6、Windows 旧口径、用户停测），第 8 项未通过，T64 reviewer 第 3 轮 FAIL；保留 T12 验证。`docs/limits.md` 定稿：API 表与 L1–L18 行号按 v0.9.0 更新，L1–L32 逐条定状态（成立 20、NSH 已解决 2、应用侧绕开 5、未重核 5）；`docs/perf.md` 改正 v0.9.0 的 Android 选设备方式。gallery 2640 页（含 44 个别名页），主题栏 10 套，Omarchy 上加第 11 号；`python tools/manifest.py --check` 通过，manifest.json 2640 条，demo 与 test 路径全部存在。
 - [ ] T67 CI 十项全过（报告入库），网站终版部署。
   - 用户 12-13 追加：网站重做。落地页按 Awwwards 水准、全程平滑滚动、同一风格规范；gallery 左侧分类、右侧主区显示组件；设计 favicon。规则：无嵌套框、无标语与解释文字、90% 中性色 10% 强调色、留白 1.5 倍、悬停显示次要操作、桌面多级菜单带开关延时与安全三角区；以浏览器真实渲染验收。
 - [ ] T68 advisor 终审，输出验收核对表与 [!] 清单。

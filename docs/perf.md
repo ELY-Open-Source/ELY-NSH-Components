@@ -41,7 +41,7 @@ python tools/perf.py --target windows|macos|linux|ios|android|web [--device D] [
 - `nsh test` 结束时没有结果的场景（测试失败、文件加载失败、进程异常退出）记为错误，不保留旧结果。
 - android 刷新周期取 `FrameDeadline − IntendedVsync`。framestats 表头中 `FrameInterval` 与 `FrameStartTime` 的顺序与数据不符，不使用这两列。场景结束时仍未完成的帧报错。
 - web 刷新周期取相邻 `AnimationFrame` 起点间隔的中位数。
-- `nsh test --target android` 取 `adb devices` 的第一台设备。`perf.py` 在 5039 端口另起 adb server；该 server 只看到模拟器，`perf.py` 要求它只列出 `--serial`（默认 `emulator-5554`）。
+- `nsh test --target android` 用 `--device` 或 `ANDROID_SERIAL` 选设备（NSH v0.9.0，L2）。`perf.py` 在 5039 端口另起 adb server；该 server 只看到模拟器，`perf.py` 要求它只列出 `--serial`（默认 `emulator-5554`）。
 
 ## 限制
 
