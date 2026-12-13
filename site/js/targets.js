@@ -214,8 +214,8 @@ export async function mount(section) {
 
   new ResizeObserver(layout).observe(dial);
   set(FIRST, true);
-  preload(FIRST);
-  // Snapshots reveal only in view: the first load waits until the sheet is a fifth on screen.
+  // The first snapshots download once the sheet is a screen away and reveal once it is a fifth on screen.
+  visible(root, () => preload(FIRST), null, "100% 0px", true);
   visible(root, () => {
     live = true;
     load();

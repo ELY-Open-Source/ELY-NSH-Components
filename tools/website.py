@@ -4,7 +4,7 @@ themes, frame times, snapshot hashes), the fonts, the icons and the WASM gallery
 
     python tools/website.py build                     # into `.nsh/www`; ELY_SITE_ORIGIN makes og:image absolute
     python tools/website.py serve --port N --out DIR  # build into DIR, serve it with the gallery and local snapshots
-    python tools/website.py icon                      # writes `assets/icon.png` (1024 px) for nsh.json
+    python tools/website.py icon                      # writes the app icons nsh.json names into `assets/`
 """
 import argparse
 import html
@@ -27,7 +27,8 @@ GALLERY = ROOT / ".nsh" / "site" / "ELY NSH UI GALLERY"
 FONTS = ROOT / "crates" / "ely-base" / "assets" / "fonts"
 SHOTS = ROOT / ".nsh" / "snapshots"
 SNAPSHOTS = ROOT / "snapshots" / "index.json"
-ICON = ROOT / "assets" / "icon.png"
+# The app icons nsh.json names: full bleed, and inset to 824 of 1024 px for macOS.
+ICONS = {ROOT / "assets" / "icon.png": 0, ROOT / "assets" / "icon-macos.png": 100}
 DOMAINS = {"通用": "general", "硬件控件": "hardware", "金融交易": "finance", "银行支付": "banking",
            "电商零售": "commerce", "物流仓储": "logistics", "医疗健康": "medical", "教育": "education",
            "SaaS 后台": "saas", "开发者工具": "devtools", "音频/音乐制作": "audio", "视频/影像": "video",
@@ -121,7 +122,7 @@ def mark(size):
     draw.polygon(s(0, 0, 20, 0, 24, 4, 24, 24, 0, 24), fill=INK)
     line = BONE
     width = round(1.5 * scale)
-    draw.line(s(3, 6.75, 6.75, 10.5, 6.75, 13.5, 3, 17.25, 3, 6.75), fill=line, width=width, joint="curve")
+    draw.line(s(3, 6.75, 6.75, 10.5, 6.75, 13.5, 3, 17.25, 3, 6.75, 6.75, 10.5), fill=line, width=width, joint="curve")
     draw.ellipse(s(9.5, 6, 21.5, 18), outline=line, width=width)
     draw.ellipse(s(14, 10.5, 17, 13.5), fill=line)
     draw.ellipse(s(18.75, 18.75, 22.25, 22.25), fill=VERMILION)
@@ -258,9 +259,13 @@ def main():
     parser.add_argument("--out", type=Path, default=OUT, help="where the site is built")
     args = parser.parse_args()
     if args.command == "icon":
-        ICON.parent.mkdir(exist_ok=True)
-        mark(1024).save(ICON)
-        print(f"wrote {ICON.relative_to(ROOT)}")
+        from PIL import Image
+        for path, inset in ICONS.items():
+            path.parent.mkdir(exist_ok=True)
+            canvas = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
+            canvas.paste(mark(1024 - 2 * inset), (inset, inset))
+            canvas.save(path)
+            print(f"wrote {path.relative_to(ROOT)}")
     elif args.command == "serve":
         serve(args.port, args.out.resolve(), args.gallery.resolve())
     else:
