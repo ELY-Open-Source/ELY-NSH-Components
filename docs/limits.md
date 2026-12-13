@@ -128,6 +128,7 @@
 | L30 | NSH 0.9.0 macOS 在主线程逐节点应用样式批次（Surface tick / drain），换主题时每个变色节点一个 mount item | 大页面换主题一帧 7–10 ms：1156 AdminConsole 每次 161 个 item，帧耗时 9.8–9.9 ms，reduce-motion 下 8.5–8.8 ms；全量首批 47 页中 13 页换主题一帧超 8.33 ms | `motion::restyle` 让换主题这一帧不跑状态过渡（17 ms 降到约 10 ms）；余下为 NSH 应用批次的成本，无应用层绕法，报告按页列为 macOS 未通过项 | `crates/nsh-platform-macos/src/surface.rs:1490` |
 | L31 | NSH 0.9.0 Android 测试把宿主机由系统分配的端口 P 原样做 `adb reverse tcp:P tcp:P`，不查设备侧占用 | P 在模拟器内已被占用时该测试失败：`adb reverse … cannot bind listener: Address already in use`（2026-12-12 快照 0169，1 次 / 2640 页） | 单独重跑该页；端口随测试重选 | `crates/nsh-cli/src/test_android.rs:136–145` |
 | L32 | Android Emulator 37.3.10（API 35，`-gpu host`，NVIDIA OpenGL 驱动 `nvoglv64` 32.0.16.1714）运行中冻结。第二次冻结的线程栈（cdb，相隔 5 s 两次采样相同）：gfxstream `RenderThread` 在 `nvoglv64` 内循环调用 `GetExitCodeThread`，驱动线程阻塞在 `wglDescribePixelFormat` → `NtUserWindowFromDC`，3 个 WHPX vCPU 线程在 MMIO 写入时等同一把锁 | 快照测试从冻结页起每页 120 s 超时，adb `shell` 无响应：19:36Z（0250，qemu CPU 为 0，`crashpad_handler.exe` 崩溃）、20:49Z（0506，qemu 约 5 核空转），均在启动后 1–1.3 小时（2026-12-12）；`-gpu` 在 37.3 只有 `host` 一种硬件模式（`-help-gpu`） | 重启前模拟器以普通窗口启动，连续运行 6.7 小时未冻结；前两次冻结均以最小化窗口启动。改用普通窗口后，22:10Z（启动后 1 小时 12 分）宿主 GPU 路径再停顿 71 s 以上，guest 看门狗杀掉 system_server（`Blocked in monitor ActivityManagerService`，surfaceflinger 无响应），之后 `am start` 报 `Can't find service: activity`，87 页连续失败；窗口状态不是原因。Android 默认快照改用 `-gpu swiftshader`（软件渲染）整套重拍，2640 页。SwiftShader 下渲染 ColorPicker（NSH `color_area` 与色相、透明度滑轨）时 qemu 进程直接退出，无崩溃记录、无事件日志（0260 两次、0698 一次）；用到它的 5 页（0260、0698、1123、1416、1504）改用 `-gpu host` 单拍。抽样比对两种渲染：0087 无差异，0001、1000 差异像素 0.008%、0.06%（抗锯齿），0344 Oscilloscope 1.2%（波形相位）。Android 帧测未完成，按用户 12-13 决定停止，列入 [!] | `cdb -pv` 线程栈；Windows 应用程序日志事件 1000；本项目实测 |
+| L33 | NSH 0.9.0 Rust `video().poster(url)` 只发 `Poster(Some(url))`，没有「无海报」，空字符串也作为图像源交给平台 | iOS 上没有海报的 VideoPlayer 每次挂载记一条 `warn video poster failed: unsupported image source`（2026-12-13 iOS 快照日志）；画面与无海报相同 | 清除海报的 `bind_prop` 为 `pub(crate)`，无公开 API；按构建时的值决定是否调用 `poster` 会让该 prop 失去响应，未采用；保留警告 | `crates/nsh-core/src/element/host.rs:1986–1990`、`crates/nsh-platform-ios/src/mount.rs:4082`（v0.9.0）；本项目实测 |
 
 ## 定稿核对（2026-12-12，NSH v0.9.0）
 
@@ -167,3 +168,4 @@
 | L30 | 成立 | 无应用层绕法；macOS 换主题场景未过项见 `docs/perf-report.md` |
 | L31 | 成立 | `nsh-cli/src/test_android.rs:145`；单页重跑 |
 | L32 | 成立 | Android 快照改用 `-gpu swiftshader`（409a1b7b），ColorPicker 5 页用 `-gpu host`（a244a020）；Android 帧测未完成，列入 [!] |
+| L33 | 成立 | 警告保留，画面无影响 |
