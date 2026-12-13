@@ -1,6 +1,9 @@
-// The web gallery: `nsh package --target web -o .nsh/site` output, served as static assets.
+// The site: `python tools/website.py build` writes the landing page to .nsh/www with the web gallery under /gallery/.
+// Paths that are not files (only /snap/<sha256>.png) fall through to site/worker.js, which reads them from R2.
 {
   "name": "ely-nsh-ui",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": ".nsh/site/ELY NSH UI GALLERY" }
+  "main": "site/worker.js",
+  "assets": { "directory": ".nsh/www", "binding": "ASSETS" },
+  "r2_buckets": [{ "binding": "SNAP", "bucket_name": "ely-nsh-snapshots" }]
 }

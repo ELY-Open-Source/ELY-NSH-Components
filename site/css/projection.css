@@ -1,0 +1,33 @@
+/* Sheet 02: the knob in third-angle projection, its detent readout on the left. */
+#projection .proj { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: start; }
+#projection .proj-read { grid-column: 1 / span 4; align-self: end; }
+#projection .proj-read .numeral { display: block; font: 900 clamp(96px, 12vw, 192px)/.8 var(--dot); font-variant-numeric: tabular-nums; }
+#projection .proj-svg { grid-column: 5 / -1; justify-self: end; width: min(100%, 720px, calc((100svh - var(--band-t) - var(--band-b) - 96px) * 548 / 584)); height: auto; overflow: visible; }
+#projection .edge { fill: none; stroke: var(--foreground); stroke-width: calc(1.5px * var(--k, 1)); stroke-linejoin: miter; }
+#projection .thin { fill: none; stroke: var(--foreground); stroke-width: calc(1px * var(--k, 1)); }
+#projection .center { stroke: var(--muted-foreground); stroke-width: calc(1px * var(--k, 1)); stroke-dasharray: calc(24px * var(--k, 1)) calc(4px * var(--k, 1)) calc(4px * var(--k, 1)) calc(4px * var(--k, 1)); }
+#projection .construct { stroke: var(--ely-hatch); stroke-width: calc(1px * var(--k, 1)); stroke-dasharray: calc(2px * var(--k, 1)) calc(4px * var(--k, 1)); }
+#projection .miter { stroke: var(--ely-hatch); stroke-width: calc(1px * var(--k, 1)); }
+#projection .hatch { fill: url(#proj-hatch); }
+#projection .hatch-line { stroke: var(--ely-hatch); stroke-width: calc(1px * var(--k, 1)); }
+#projection .tick { stroke: var(--foreground); stroke-width: calc(1px * var(--k, 1)); }
+#projection .tick.on { stroke: var(--accent); stroke-width: calc(3px * var(--k, 1)); }
+#projection .rib { fill: var(--foreground); }
+#projection .live-line { stroke: var(--accent); stroke-width: calc(1px * var(--k, 1)); }
+#projection .dim { fill: none; stroke: var(--foreground); stroke-width: calc(1px * var(--k, 1)); }
+#projection .dim-text, #projection .view { font-family: var(--mono); font-weight: 500; font-size: calc(12px * var(--k, 1)); letter-spacing: .06em; fill: var(--foreground); }
+#projection .dim-text { font-variant-numeric: tabular-nums; }
+#projection .knob { cursor: grab; outline: none; }
+#projection .knob.held { cursor: grabbing; }
+#projection .hit { fill: transparent; }
+#projection .focus { fill: none; stroke: var(--ring); stroke-width: calc(2px * var(--k, 1)); stroke-dasharray: calc(4px * var(--k, 1)); visibility: hidden; }
+#projection .knob:focus-visible .focus { visibility: visible; }
+.js #projection .proj-svg [data-step] { visibility: hidden; }
+.js #projection .proj-svg.on [data-step] { visibility: visible; transition: visibility 0s linear calc(var(--i) * var(--t1)); }
+@media (max-width: 767px) {
+  #projection .proj { row-gap: 48px; }
+  #projection .proj-read, #projection .proj-svg { grid-column: 1 / -1; }
+  #projection .proj-svg { width: 100%; grid-row: 1; }
+  #projection .proj-read { grid-row: 2; }
+  #projection .proj-read .numeral { font-size: 96px; }
+}

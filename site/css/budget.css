@@ -1,0 +1,40 @@
+/* budget sheet: the target switch and readouts under the sheet number, the dot plot under the title. */
+#budget .budget { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: 48px; }
+#budget .budget-side { grid-column: 1 / 3; display: flex; flex-direction: column; gap: 64px; }
+#budget .budget-switch { display: flex; flex-direction: column; align-items: flex-start; margin-left: -12px; }
+#budget .budget-target {
+  display: inline-flex; align-items: center; height: 32px; padding: 0 12px;
+  font: 500 12px/16px var(--mono); letter-spacing: .06em; text-transform: uppercase;
+}
+#budget .budget-target:hover { background: var(--muted); }
+#budget .budget-target:active, #budget .budget-target[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
+#budget .budget-readouts { display: flex; flex-direction: column; gap: 32px; margin: 0; }
+#budget .budget-readouts dd { margin: 8px 0 0; }
+#budget .budget-value { min-height: 1em; font: 900 40px/1 var(--dot); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#budget .budget-value.alert { color: var(--accent); }
+#budget .budget-unit { margin-left: 8px; }
+#budget .budget-plot { --shift: var(--gutter); --axis: var(--gutter); grid-column: 3 / -1; position: relative; height: clamp(320px, 52vh, 520px); }
+#budget canvas {
+  display: block; width: calc(100% + var(--shift)); height: 100%; margin-left: calc(-1 * var(--shift));
+  touch-action: pan-y; cursor: crosshair;
+}
+#budget canvas:focus { outline: none; }
+#budget canvas:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
+#budget .budget-tip {
+  position: absolute; top: 0; left: calc(-1 * var(--shift)); max-width: 60ch; padding: 0 4px;
+  background: var(--background); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+}
+
+@media (max-width: 1199px) {
+  #budget .budget-side { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); gap: 32px var(--gutter); }
+  #budget .budget-switch { grid-column: 1 / -1; flex-direction: row; }
+  #budget .budget-readouts { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+  #budget .budget-readouts > div { grid-column: span 4; }
+  #budget .budget-plot { --shift: 32px; --axis: 32px; grid-column: 1 / -1; }
+}
+@media (max-width: 767px) {
+  #budget .budget-value { font-size: 32px; }
+  #budget .budget-unit { margin-left: 4px; }
+  #budget .budget-plot { --shift: 0px; --axis: 28px; height: 320px; }
+  #budget .budget-tip { max-width: 28ch; }
+}

@@ -1,0 +1,114 @@
+/* Instruments: the groovebox panel set on the 12-column grid; colours come from the inverse roles only. */
+#instruments .ins {
+  --col: calc((100% - 11 * var(--gutter)) / 12);
+  --label: calc(var(--col) * 2 + var(--gutter));
+  --pad-gap: 8px;
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: 96px;
+  user-select: none; -webkit-user-select: none;
+}
+#instruments .lamp[aria-checked="true"]::before { background: var(--accent); }
+/* Hover reads mist on fine pointers only; the states below override it. */
+@media (hover: hover) {
+  #instruments .ins-tempo:hover .ins-numeral { color: var(--accent); }
+  #instruments .ins-dial:hover .hand circle { fill: var(--muted); }
+  #instruments .ins-wave button:hover, #instruments .ins-pad:hover { background: var(--muted); }
+}
+
+/* Transport: RUN and HOLD keys, the tempo numeral with its ruler. */
+#instruments .ins-transport { grid-column: 1 / 3; display: flex; flex-direction: column; justify-content: space-between; gap: 48px; }
+#instruments .ins-keys { display: grid; gap: 8px; }
+#instruments .ins-keys .btn { justify-content: flex-start; gap: 0; padding: 0 16px; }
+#instruments .btn.lamp::before { vertical-align: 0; }
+#instruments .ins-tempo { display: grid; grid-template-columns: auto 1fr; align-items: last baseline; column-gap: 8px; cursor: ns-resize; touch-action: none; }
+#instruments .ins-numeral { font-size: 64px; line-height: 48px; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+#instruments .ins-tempo.drag .ins-numeral { color: var(--accent); }
+#instruments .ins-ruler { grid-column: 1 / -1; position: relative; height: 8px; margin-top: 16px; border-top: 1px solid var(--muted-foreground); }
+#instruments .ins-ruler i { position: absolute; top: 0; width: 1px; height: 4px; background: var(--muted-foreground); }
+#instruments .ins-ruler .major { height: 8px; background: var(--foreground); }
+#instruments .ins-ruler .marker { top: -5px; width: 4px; height: 12px; margin-left: -2px; background: var(--accent); }
+
+/* Voice: three dials on a 270° sweep with 10° ticks, then the wave selector. */
+#instruments .ins-voice { grid-column: 3 / 7; display: flex; flex-direction: column; justify-content: space-between; gap: 48px; }
+#instruments .ins-knobs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gutter); }
+#instruments .ins-knob { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+#instruments .ins-dial { width: 100%; max-width: 112px; aspect-ratio: 1; margin-bottom: 20px; cursor: ns-resize; touch-action: none; }
+#instruments .ins-dial svg { width: 100%; height: 100%; overflow: visible; }
+#instruments .ins-dial line { stroke: var(--muted); stroke-width: 1; vector-effect: non-scaling-stroke; }
+#instruments .ins-dial line.lit { stroke: var(--foreground); }
+#instruments .ins-dial line.now { stroke: var(--accent); stroke-width: 2; }
+#instruments .ins-dial .hand circle { fill: var(--background); stroke: var(--foreground); stroke-width: 1; vector-effect: non-scaling-stroke; }
+#instruments .ins-dial .hand line { stroke: var(--foreground); stroke-width: 2; }
+#instruments .ins-dial.drag .hand circle { fill: var(--foreground); }
+#instruments .ins-dial.drag .hand line { stroke: var(--background); }
+#instruments .ins-name { font-weight: 700; }
+#instruments .ins-value { color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#instruments .ins-wave { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#instruments .ins-wave button {
+  display: flex; align-items: center; height: 48px; padding: 0 16px; margin-left: -1px;
+  border: 1px solid var(--foreground); font: 500 12px/16px var(--mono); letter-spacing: .06em; white-space: nowrap;
+}
+#instruments .ins-wave button:first-child { margin-left: 0; }
+#instruments .ins-wave button[aria-checked="true"] { background: var(--foreground); color: var(--background); }
+#instruments .ins-wave button:focus-visible { position: relative; z-index: 1; }
+
+/* Scope and meters: canvases drawn from the analysers. */
+#instruments .ins-scope { grid-column: 7 / 11; }
+#instruments .ins-scope canvas { display: block; width: 100%; aspect-ratio: 10 / 8; }
+#instruments .ins-vu { grid-column: 11 / 13; display: grid; grid-template-columns: 32px minmax(0, 1fr) 32px; column-gap: 8px; }
+#instruments .ins-meter { display: grid; grid-template-rows: minmax(0, 1fr) 16px; row-gap: 16px; justify-items: center; }
+#instruments .ins-meter .label { font-weight: 700; }
+#instruments .ins-bar { position: relative; width: 100%; min-height: 0; }
+#instruments .ins-bar canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#instruments .ins-scale { position: relative; margin-bottom: 32px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+#instruments .ins-scale span { position: absolute; left: 0; right: 0; text-align: center; transform: translateY(50%); }
+
+/* Sequencer: four tracks of sixteen pads in groups of four, a step ruler above with the playhead. */
+#instruments .ins-seq { grid-column: 1 / -1; display: grid; row-gap: 8px; }
+#instruments .ins-track { display: grid; grid-template-columns: var(--label) minmax(0, 1fr); column-gap: var(--gutter); align-items: center; }
+#instruments .ins-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gutter); }
+#instruments .ins-group { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--pad-gap); }
+#instruments .ins-row { font-weight: 700; white-space: nowrap; }
+#instruments .ins-steps-ruler { margin-bottom: 8px; }
+#instruments .ins-cell { position: relative; height: 24px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+#instruments .ins-cell::after { content: ""; position: absolute; left: 0; bottom: 0; width: 1px; height: 4px; background: var(--muted-foreground); }
+#instruments .ins-group > .ins-cell:first-child::after { height: 8px; background: var(--foreground); }
+#instruments .ins-cell.now { color: var(--accent); }
+#instruments .ins-cell.now::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--accent); }
+#instruments .ins-pad { position: relative; display: block; width: 100%; aspect-ratio: 1; border: 1px solid var(--muted-foreground); }
+#instruments .ins-pad[aria-pressed="true"] { background: var(--foreground); border-color: var(--foreground); }
+#instruments .ins-pad.now { border-color: var(--accent); }
+#instruments .ins-pad.now[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
+#instruments .ins-pad i { display: none; position: absolute; left: calc(50% - 2px); top: calc(8px + (1 - var(--p, 0)) * (100% - 20px)); width: 4px; height: 4px; border-radius: 50%; background: var(--background); }
+#instruments .ins-pad[aria-pressed="true"] i { display: block; }
+
+@media (max-width: 1279px) {
+  #instruments .ins { --label: var(--col); --pad-gap: 4px; }
+  #instruments .ins-numeral { font-size: 48px; line-height: 36px; }
+  #instruments .ins-dial { margin-bottom: 12px; }
+}
+@media (max-width: 1023px) {
+  #instruments .ins { row-gap: 64px; }
+  #instruments .ins-transport { grid-column: 1 / 5; }
+  #instruments .ins-voice { grid-column: 5 / -1; }
+  #instruments .ins-scope { grid-column: 1 / 10; }
+  #instruments .ins-vu { grid-column: 10 / -1; }
+}
+@media (max-width: 767px) {
+  #instruments .ins { row-gap: 48px; }
+  #instruments .ins > * { grid-column: 1 / -1; }
+  #instruments .ins-transport { order: 1; gap: 32px; }
+  #instruments .ins-scope { order: 2; }
+  #instruments .ins-vu { order: 3; margin-top: -24px; grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+  #instruments .ins-voice { order: 4; }
+  #instruments .ins-seq { order: 5; row-gap: 24px; }
+  #instruments .ins-keys { grid-template-columns: 1fr 1fr; gap: var(--gutter); }
+  #instruments .ins-meter { grid-template-columns: 16px minmax(0, 1fr); grid-template-rows: 12px; column-gap: 8px; align-items: center; justify-items: stretch; }
+  #instruments .ins-meter .label { order: -1; }
+  #instruments .ins-bar { height: 100%; }
+  #instruments .ins-scale, #instruments .ins-steps-ruler { display: none; }
+  #instruments .ins-knob { align-items: center; }
+  #instruments .ins-dial { max-width: 88px; }
+  #instruments .ins-track { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
+  #instruments .ins-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; row-gap: 4px; }
+  #instruments .ins-pad::after { content: ""; position: absolute; inset: -3px; }
+}

@@ -1,0 +1,25 @@
+/* Sheet 01: the flip-dot board pinned for four more half screens, the readouts and the one accent action. */
+#top { height: calc(100svh + 4 * 40svh); padding: 0; }
+#top .hero-stage {
+  position: sticky; top: var(--band-t);
+  height: calc(100svh - var(--band-t) - var(--band-b));
+  margin: 0 var(--band-s);
+  display: grid; grid-template-rows: minmax(0, 1fr) auto;
+}
+#top .hero-dots { display: block; width: 100%; height: 100%; }
+#top .hero-bar {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: end;
+  padding: 40px var(--pad) var(--pad);
+}
+#top .hero-stats { grid-column: 1 / span 8; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gutter); }
+#top .stat { display: grid; justify-items: start; row-gap: 12px; color: var(--muted-foreground); text-align: left; }
+#top .stat-value { font: 700 40px/40px var(--sans); letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--foreground); }
+#top .stat:hover, #top .stat[aria-current] { color: var(--foreground); }
+#top .stat[aria-current] .lamp::before { background: var(--accent); }
+#top .hero-cta { grid-column: 10 / -1; justify-self: end; }
+@media (max-width: 767px) {
+  #top .hero-bar { row-gap: 32px; }
+  #top .hero-stats { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 24px; }
+  #top .stat-value { font-size: 32px; line-height: 32px; }
+  #top .hero-cta { grid-column: 1 / -1; justify-self: stretch; }
+}

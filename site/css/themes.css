@@ -1,0 +1,41 @@
+/* Sheet 05: the hue dial, the theme's role bar with its codes, and the halftone dissolve between themes. */
+#themes .thm { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: 64px; align-items: center; }
+#themes .thm-dial { grid-column: 1 / span 6; width: 100%; max-width: 640px; height: auto; overflow: visible; }
+#themes .thm-side { grid-column: 8 / -1; display: grid; row-gap: 32px; container-type: inline-size; }
+#themes .thm-name { font: 700 min(13cqi, 96px)/.85 var(--sans); letter-spacing: -.04em; text-transform: uppercase; white-space: nowrap; }
+#themes .thm-bar { display: flex; height: 96px; outline: 1px solid var(--foreground); outline-offset: -1px; }
+#themes .thm-codes { display: flex; height: 64px; margin-top: -16px; }
+#themes .thm-codes li { min-width: 0; }
+#themes .thm-hex {
+  display: block; writing-mode: vertical-rl; transform: rotate(180deg);
+  font: 500 12px/16px var(--mono); letter-spacing: .04em; color: var(--muted-foreground); white-space: nowrap;
+}
+#themes .thm-mode { display: flex; gap: 12px; }
+#themes svg * { transition: none; }
+#themes .ring { fill: none; stroke: var(--foreground); stroke-width: calc(1px * var(--k, 1)); }
+#themes .minor { stroke: var(--muted-foreground); stroke-width: calc(1px * var(--k, 1)); }
+#themes .major { stroke: var(--foreground); stroke-width: calc(1.5px * var(--k, 1)); }
+#themes .detent { cursor: pointer; }
+#themes .detent.on .major { stroke: var(--accent); stroke-width: calc(3px * var(--k, 1)); }
+#themes .name { font-family: var(--mono); font-weight: 500; font-size: calc(12px * var(--k, 1)); letter-spacing: .06em; fill: var(--muted-foreground); }
+#themes .detent.on .name, #themes .detent:hover .name { fill: var(--foreground); }
+#themes .needle { stroke: var(--foreground); stroke-width: calc(2px * var(--k, 1)); }
+#themes .hue { font-family: var(--dot); font-weight: 900; font-size: calc(48px * var(--k, 1)); fill: var(--foreground); }
+#themes .grip { cursor: grab; outline: none; }
+#themes .grip.held { cursor: grabbing; }
+#themes .hit { fill: transparent; }
+#themes .focus { fill: none; stroke: var(--ring); stroke-width: calc(2px * var(--k, 1)); stroke-dasharray: calc(4px * var(--k, 1)); visibility: hidden; }
+#themes .grip:focus-visible .focus { visibility: visible; }
+@media (max-width: 767px) {
+  #themes .thm-dial, #themes .thm-side { grid-column: 1 / -1; }
+}
+
+@property --halftone { syntax: "<length>"; inherits: false; initial-value: 0px; }
+::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) {
+  animation: halftone var(--t4) steps(6, end) both;
+  mix-blend-mode: normal;
+  mask-image: radial-gradient(circle, currentColor var(--halftone), transparent calc(var(--halftone) + .5px));
+  mask-size: 12px 12px;
+}
+@keyframes halftone { from { --halftone: 0px; } to { --halftone: 9px; } }

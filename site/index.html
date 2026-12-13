@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{site.title}}</title>
+<meta name="description" content="{{site.description}}">
+<meta name="theme-color" content="#EAE9E4">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{site.title}}">
+<meta property="og:description" content="{{site.description}}">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/Inter-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ELYMono-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Doto-Black.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+(() => {
+  const themes = {{=themes}}, key = "nsh:dev.ely.nsh.gallery:", root = document.documentElement;
+  const get = (name) => { try { return localStorage.getItem(key + name); } catch { return null; } };
+  const style = document.createElement("style");
+  document.head.append(style);
+  const ely = window.ELY = { themes, key, stored: get("scheme"), apply(id, scheme) {
+    const theme = themes.find((t) => t.id === id) || themes[0], roles = theme[scheme];
+    style.textContent = ":root{" + Object.entries(roles).map(([k, v]) => "--" + k + ":" + v).join(";") + ";color-scheme:" + scheme + "}";
+    root.dataset.theme = ely.theme = theme.id;
+    root.dataset.scheme = ely.scheme = scheme;
+    document.querySelector('meta[name="theme-color"]').content = roles.background;
+  } };
+  const scheme = ely.stored === "light" || ely.stored === "dark" ? ely.stored : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  ely.apply(get("theme"), scheme);
+  root.classList.add("js");
+})();
+</script>
+<script type="application/json" id="copy">{{=copy}}</script>
+<script type="application/json" id="domains-data">{{=domains}}</script>
+<link rel="stylesheet" href="css/system.css">
+<link rel="stylesheet" href="css/hero.css">
+<link rel="stylesheet" href="css/projection.css">
+<link rel="stylesheet" href="css/instruments.css">
+<link rel="stylesheet" href="css/domains.css">
+<link rel="stylesheet" href="css/themes.css">
+<link rel="stylesheet" href="css/budget.css">
+<link rel="stylesheet" href="css/targets.css">
+<link rel="stylesheet" href="css/menu.css">
+<link rel="modulepreload" href="js/core.js">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">{{a11y.skip}}</a>
+
+<div class="band band-t"></div><div class="band band-r"></div><div class="band band-b"></div><div class="band band-l"></div>
+<div class="frame" aria-hidden="true"><i class="probe probe-x"></i><i class="probe probe-y"></i></div>
+
+<header class="hud-top" data-intent>
+  <a class="brand" href="#top">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.75V17.25L6.75 13.5V10.5Z"/><circle cx="15.5" cy="12" r="5.25"/><circle class="fill" cx="15.5" cy="12" r="1.5"/><circle class="dot" cx="20.5" cy="20.5" r="1.75"/></svg>
+    <span>{{brand}}</span>
+  </a>
+  <nav class="nav">
+    <span class="mode" data-secondary>
+      <button class="mode-item" type="button" data-scheme="light" aria-pressed="false">{{mode.light}}</button>
+      <button class="mode-item" type="button" data-scheme="dark" aria-pressed="false">{{mode.dark}}</button>
+    </span>
+    <button class="nav-item" type="button" id="index-button" aria-haspopup="true" aria-expanded="false" aria-controls="menu">{{nav.index}}</button>
+    <a class="nav-item" href="#themes">{{nav.themes}}</a>
+    <a class="nav-item" href="gallery/">{{nav.gallery}}</a>
+  </nav>
+</header>
+<div class="menu" id="menu" hidden></div>
+
+<footer class="hud-bottom">
+  <span class="label hud-sheet"></span>
+  <span class="label hud-name"></span>
+</footer>
+<div class="ruler" aria-hidden="true"></div>
+
+<main id="main" tabindex="-1">
+  <section tabindex="-1" class="sheet hero" id="top" data-module="hero" data-name="{{brand}}">
+    <div class="hero-stage">
+      <canvas class="hero-dots" aria-hidden="true"></canvas>
+      <h1 class="sr">{{brand}}</h1>
+      <div class="hero-bar">
+      <ol class="hero-stats">
+        <li><button type="button" class="stat" data-state="1"><span class="stat-value">{{=count.components}}</span><span class="label lamp">{{stat.components}}</span></button></li>
+        <li><button type="button" class="stat" data-state="2"><span class="stat-value">{{=count.domains}}</span><span class="label lamp">{{stat.domains}}</span></button></li>
+        <li><button type="button" class="stat" data-state="3"><span class="stat-value">{{=count.targets}}</span><span class="label lamp">{{stat.targets}}</span></button></li>
+        <li><button type="button" class="stat" data-state="4"><span class="stat-value">{{=count.themes}}</span><span class="label lamp">{{stat.themes}}</span></button></li>
+      </ol>
+      <a class="btn primary hero-cta" href="gallery/">{{cta.gallery}}</a>
+      </div>
+    </div>
+  </section>
+
+  <section tabindex="-1" class="sheet" id="projection" data-module="projection" data-name="{{section.projection}}">
+    <header class="sheet-head"><span class="sheet-no" aria-hidden="true" data-reveal="decode">02</span><h2 class="sheet-title" data-reveal="wipe">{{section.projection}}</h2></header>
+    <div class="mount"></div>
+  </section>
+
+  <section tabindex="-1" class="sheet inverse" id="instruments" data-module="instruments" data-name="{{section.instruments}}">
+    <header class="sheet-head"><span class="sheet-no" aria-hidden="true" data-reveal="decode">03</span><h2 class="sheet-title" data-reveal="wipe">{{section.instruments}}</h2></header>
+    <div class="mount"></div>
+  </section>
+
+  <section tabindex="-1" class="sheet" id="domains" data-module="domains" data-name="{{section.domains}}">
+    <header class="sheet-head"><span class="sheet-no" aria-hidden="true" data-reveal="decode">04</span><h2 class="sheet-title" data-reveal="wipe">{{section.domains}}</h2></header>
+    <div class="mount"></div>
+  </section>
+
+  <section tabindex="-1" class="sheet" id="themes" data-module="themes" data-name="{{section.themes}}">
+    <header class="sheet-head"><span class="sheet-no" aria-hidden="true" data-reveal="decode">05</span><h2 class="sheet-title" data-reveal="wipe">{{section.themes}}</h2></header>
+    <div class="mount"></div>
+  </section>
+
+  <section tabindex="-1" class="sheet" id="budget" data-module="budget" data-name="{{section.budget}}">
+    <header class="sheet-head"><span class="sheet-no" aria-hidden="true" data-reveal="decode">06</span><h2 class="sheet-title" data-reveal="wipe">{{section.budget}}</h2></header>
+    <div class="mount"></div>
+  </section>
+
+  <section tabindex="-1" class="sheet" id="targets" data-module="targets" data-name="{{section.targets}}">
+    <header class="sheet-head"><span class="sheet-no" aria-hidden="true" data-reveal="decode">07</span><h2 class="sheet-title" data-reveal="wipe">{{section.targets}}</h2></header>
+    <div class="mount"></div>
+    <a class="end" href="gallery/">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.75V17.25L6.75 13.5V10.5Z"/><circle cx="15.5" cy="12" r="5.25"/><circle class="fill" cx="15.5" cy="12" r="1.5"/><circle class="dot" cx="20.5" cy="20.5" r="1.75"/></svg>
+      <span>{{cta.gallery}}</span>
+    </a>
+  </section>
+</main>
+</body>
+</html>
