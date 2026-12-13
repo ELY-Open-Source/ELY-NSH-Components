@@ -12,7 +12,7 @@ use std::{
 };
 
 use inotify::{Inotify, WatchDescriptor, WatchMask, Watches};
-use nsh_core::element::{Appearance, CallCx, blocking, set_color_scheme, set_tokens};
+use nsh_core::element::{Appearance, CallCx, blocking, global, set_color_scheme, set_tokens};
 
 use crate::{omarchy, themes::THEMES};
 
@@ -36,6 +36,19 @@ thread_local! {
     static WATCH: RefCell<Option<Watch>> = const { RefCell::new(None) };
 }
 
+/// True while light/dark is the one Omarchy's theme set.
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+struct Forced(bool);
+
+/// Gives light/dark back to the system when following Omarchy set it.
+pub(crate) fn release() {
+    let forced = global::<Forced>();
+    if forced.get().0 {
+        forced.set(Forced(false));
+        set_color_scheme(Appearance::System);
+    }
+}
+
 /// Omarchy's state directory `~/.local/state/omarchy/current`, when this is Omarchy.
 fn state_dir() -> Option<PathBuf> {
     let dir = Path::new(&std::env::var_os("HOME")?).join(".local/state/omarchy/current");
@@ -57,6 +70,7 @@ fn apply_current(dir: &Path) -> Result<(), String> {
         Ok((tokens, dark)) => {
             crate::motion::restyle(|| {
                 set_tokens(tokens);
+                global::<Forced>().set(Forced(true));
                 set_color_scheme(if dark {
                     Appearance::Dark
                 } else {

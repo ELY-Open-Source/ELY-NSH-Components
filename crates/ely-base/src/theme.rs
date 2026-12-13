@@ -1,7 +1,7 @@
 //! The ten themes, switched by `set_tokens` without rebuilding the tree; light/dark follow the system; theme 11 follows Omarchy.
 
 use nsh_core::{
-    element::{Appearance, CallCx, Tokens, set_color_scheme},
+    element::{CallCx, Tokens},
     prelude::*,
 };
 
@@ -17,12 +17,13 @@ pub fn tokens(id: &str) -> Result<Tokens, String> {
     Ok(theme.into_tokens())
 }
 
-/// Switches to theme `id`, restyling without rebuilding the tree.
+/// Switches to theme `id`, restyling without rebuilding the tree; keeps light/dark unless following Omarchy set it.
 pub fn apply(id: &str) -> Result<(), String> {
     let tokens = tokens(id)?;
     crate::motion::restyle(|| {
         set_tokens(tokens);
-        set_color_scheme(Appearance::System);
+        #[cfg(target_os = "linux")]
+        crate::follow::release();
     });
     log::info!(target: "ely::theme", "theme {id}");
     Ok(())

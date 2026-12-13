@@ -9,7 +9,7 @@
 - 每套主题一个文件 `themes/<id>.json`，NSH `cssVars` 格式：`theme`、`light`、`dark` 三组。`theme` 十套相同：`radius` 12px，`font-sans` Inter，`font-mono` ELY Mono，`font-dot` Doto；字体只列随包字体，中文由系统级联回退（R13，A84，4831f4e5）。
 - `themes/index.json` 列出 id、名称、中文名与色相，顺序即主题栏顺序；第一套 `orthographic` 为默认主题。
 - 组件只按角色取色（`ely-base` 的 `color::` 函数），切换主题时 NSH `set_tokens` 改写变量，不重建组件树（A82，UI 测试每次切主题后断言无视图创建或删除）。
-- 明暗跟随系统（`colorScheme()`）；Omarchy 上选 OMARCHY 时跟随 `omarchy-theme-color mode`。
+- 明暗跟随系统（`colorScheme()`）；Omarchy 上选 OMARCHY 时跟随 `omarchy-theme-color mode`。换主题（`Themes.set`）不改明暗：应用用 `setColorScheme` 指定的明暗保留，只有跟随 Omarchy 设定的明暗在换回内置主题时恢复跟随系统（`crates/ely-ui/tests/ui/theme.rs`）。
 
 ## 浅色（`light`）
 

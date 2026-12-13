@@ -1,8 +1,13 @@
-//! Theme switches and the system appearance restyle the tree without creating or removing views.
+//! Theme switches and the system appearance restyle the tree without creating or removing views; a theme switch keeps the app's light/dark.
 
 use ely_base::{ButtonVariant, StackVariant, button, stack, theme};
 use ely_finance::{HotkeyAction, trading_hotkey_bar};
-use nsh_core::{MountItem, platform::ColorScheme, prelude::*};
+use nsh_core::{
+    MountItem,
+    element::{Appearance, set_color_scheme},
+    platform::ColorScheme,
+    prelude::*,
+};
 
 use crate::{Seen, start};
 
@@ -11,6 +16,8 @@ fn Probe() -> impl IntoElement {
     let actions = vec![HotkeyAction { id: "buy".into(), label: "BUY".into(), key: "f1".into(), variant: ButtonVariant::Accent }];
     view()
         .child(button().label("to-cobalt").on_press(|| theme::apply("cobalt").unwrap()))
+        .child(button().label("to-dark").on_press(|| set_color_scheme(Appearance::Dark)))
+        .child(text(|| if dark() { "scheme dark" } else { "scheme light" }))
         .child(stack().variant(StackVariant::Row).child(button().label("primary").variant(ButtonVariant::Primary)).child(button().label("outline")))
         .child(trading_hotkey_bar().actions(actions))
 }
@@ -51,4 +58,15 @@ fn themes_are_listed_and_unknown_ones_fail() {
     assert_eq!(list.len(), 10);
     assert_eq!(list[0].id.as_ref(), "orthographic");
     assert!(theme::apply("nope").unwrap_err().contains("unknown theme"));
+}
+
+#[test]
+fn a_theme_switch_keeps_the_apps_light_or_dark() {
+    let (mut app, _) = start::<Probe>();
+    assert!(app.screen().matches("text:scheme light").unwrap(), "on screen: {:?}", app.screen().texts());
+    app.press("TO-DARK").unwrap();
+    assert!(app.settle(), "the app never settled");
+    app.press("TO-COBALT").unwrap();
+    assert!(app.settle(), "the app never settled");
+    assert!(app.screen().matches("text:scheme dark").unwrap(), "a theme switch dropped the app's dark: {:?}", app.screen().texts());
 }
