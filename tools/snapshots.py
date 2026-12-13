@@ -3,10 +3,12 @@ usage: python tools/snapshots.py shoot --target T [--themes] [--jobs N]   on the
        python tools/snapshots.py publish                       hash .nsh/snapshots/*, upload new PNGs to R2, write snapshots/index.json
 """
 import argparse
+import copy
 import hashlib
 import json
 import os
 import shutil
+import struct
 import subprocess
 import sys
 import time
@@ -70,20 +72,24 @@ def shoot(target, all_themes, serial, jobs):
     shutil.rmtree(RUN)
 
 
-def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
 def collect(index):
-    """`index` with the PNGs under `.nsh/snapshots/<target>/<theme>-<scheme>/<number>.png`; the new files by hash."""
+    """`index` with the PNGs under `.nsh/snapshots/<target>/<theme>-<scheme>/<number>.png`; the new files by hash.
+    Stops when the PNGs of one folder differ in size."""
     fresh = {}
     for target in TARGETS:
-        for png in sorted((SHOTS / target).glob("*/*.png")):
-            if not png.stem.isdigit():
-                raise RuntimeError(f"{png} is not named by component number")
-            sha = digest(png)
-            index.setdefault(png.stem, {}).setdefault(target, {})[png.parent.name] = sha
-            fresh[sha] = png
+        for folder in sorted(p for p in (SHOTS / target).glob("*") if p.is_dir()):
+            sizes = {}
+            for png in sorted(folder.glob("*.png")):
+                if not png.stem.isdigit():
+                    raise RuntimeError(f"{png} is not named by component number")
+                data = png.read_bytes()
+                sizes.setdefault(struct.unpack(">II", data[16:24]), png.stem)
+                sha = hashlib.sha256(data).hexdigest()
+                index.setdefault(png.stem, {}).setdefault(target, {})[folder.name] = sha
+                fresh[sha] = png
+            if len(sizes) > 1:
+                raise RuntimeError(f"{target}/{folder.name} mixes PNG sizes: "
+                                   + ", ".join(f"{w}x{h} ({page})" for (w, h), page in sizes.items()))
     return index, fresh
 
 
@@ -113,14 +119,16 @@ def rest(began):
     time.sleep(max(0.0, WINDOW - (time.monotonic() - began)))
 
 
-def write(index, uploaded):
-    """`snapshots/index.json` with the entries whose PNG is in R2."""
+def write(index, old, uploaded):
+    """`snapshots/index.json`: each shot's new PNG once it is in R2, its `old` PNG until then."""
     kept = {}
     for page, targets in index.items():
         for target, folders in targets.items():
-            shots = {folder: sha for folder, sha in folders.items() if sha in uploaded}
-            if shots:
-                kept.setdefault(page, {})[target] = shots
+            for folder, sha in folders.items():
+                if sha not in uploaded:
+                    sha = old.get(page, {}).get(target, {}).get(folder)
+                if sha:
+                    kept.setdefault(page, {}).setdefault(target, {})[folder] = sha
     INDEX.parent.mkdir(exist_ok=True)
     INDEX.write_text(json.dumps(dict(sorted(kept.items())), indent=1, sort_keys=True) + "\n", encoding="utf-8",
                      newline="\n")
@@ -131,17 +139,17 @@ def publish():
     """Uploads the new PNGs `BATCH` at a time, one bulk put per `WINDOW`, and writes the index after each batch."""
     old = json.loads(INDEX.read_text(encoding="utf-8")) if INDEX.exists() else {}
     uploaded = {sha for targets in old.values() for folders in targets.values() for sha in folders.values()}
-    index, fresh = collect(old)
+    index, fresh = collect(copy.deepcopy(old))
     todo = [(sha, png) for sha, png in fresh.items() if sha not in uploaded]
     for start in range(0, len(todo), BATCH):
         batch = dict(todo[start:start + BATCH])
         began = upload(batch)
         uploaded |= batch.keys()
-        write(index, uploaded)
+        write(index, old, uploaded)
         print(f"{start + len(batch)} of {len(todo)} uploaded", flush=True)
         if start + BATCH < len(todo):
             rest(began)
-    write(index, uploaded)
+    write(index, old, uploaded)
 
 
 def missing(manifest, index):
@@ -169,6 +177,8 @@ def main():
     if args.action == "shoot":
         if not args.target:
             parser.error("shoot needs --target")
+        if args.target == "linux" and args.jobs > 1:
+            parser.error("linux shoots one window at a time: Hyprland tiles parallel windows to other sizes")
         shoot(args.target, args.themes, args.serial, args.jobs)
     else:
         publish()

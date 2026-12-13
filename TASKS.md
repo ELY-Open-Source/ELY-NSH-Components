@@ -89,6 +89,7 @@
 - A82 T64 主题切换重建：Windows 帧测 BillingAddressForm 切主题时 trace 出现 Create/Delete。原因：`dynamic` 内的样式在构建时直接调用 `color::x()`、`ink(i)` 取值，读主题即订阅，换主题重跑 `dynamic` 重建子树；20 个基础组件（Select、Combobox、MultiSelect、DatePicker、TimePicker 段、图表与图例等）及其 376 个测试受影响。改为传颜色函数或闭包（NSH 样式的绑定部分，随主题更新、不重建）。UI 测试每次 `start` 后切主题与系统明暗再切回，断言无 Create/Remove/Delete；2643 个测试全过；图例色块切主题后得到新主题图表色。
 - A83 2026-12-12 gallery 示例图：照片类示例（车、酒店、头像、街景、风景、产品、地图、零件、手册、雷达）原用波形缩略图 take1–4 与 panel.png 代替，题不对图；新增 13 张正交线稿 `gallery/assets/*.png`（640×480，panel.png 的纸色、墨色、灰、朱红四色与 40 px 网格，带尺寸线），按示例含义映射；gov 的 `clip.mp4` 不存在，改为 scope.mp4。
 - A84 2026-12-12 帧测前修三处根因：字体 token 只列随包字体（CJK 回退族让 macOS、Windows 输入框换主题时逐族重建字体，L29）；Image 加载后停扫描线动画并移除隐藏的网纹底板（原先无绑定的 infinite 关键帧让有图页面持续出帧，底板画布每次换主题重画）；§9 lint 只拦可能每帧运行的帧回调（具名回调或同文件多处请求），`motion::restyle` 每次换主题一次的帧回调不算。macOS 大页面换主题一帧 8–11 ms 为 NSH 逐节点应用样式批次的成本（L30），剖析无应用层热点，按页列为未通过项。
+- A85 2026-12-13 快照全量重拍：已发布快照来自不同代码时点（web、Linux 拍于 12-12 凌晨，Windows、Android、macOS、iOS 依次在后）。其后的 Knob/Fader 演示（991e0295）、照片示例线稿（36ad660d）、Image、FileCard 等改动没有重拍；7994cf64 后 Sankey/StatusBar 的 23 页重拍了但未入索引；Linux 因 Hyprland 平铺有 941×1031、1896×1031、941×508 等尺寸，且都早于宽屏领域树（f54798da）；f00726fa 前换主题会跑颜色过渡，web 主题快照有的停在过渡中途（1011 深色秒数字为灰）。取 recommended：六 target 用终版代码全量重拍，web 拍全部 20 主题；Linux 单任务单窗口（1896×1031）；`publish` 加同目录尺寸一致检查，`shoot` 拒绝 Linux 多任务；`publish` 每批后写索引时，新图未上传的条目保留旧 sha（此前中断的 publish 丢了约 2500 条）；影片 targets 章节的 Linux 演示裁切按 1896 px 宽屏重量（领域树分隔线在 286–287 px，遮罩取 288）。
 
 ## §0 准备
 

@@ -1,0 +1,48 @@
+import json
+import struct
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import snapshots
+
+
+def png(path, width, height):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR" + struct.pack(">II", width, height) + path.stem.encode())
+
+
+class CollectTest(unittest.TestCase):
+    def test_a_folder_of_one_size_is_collected(self):
+        with tempfile.TemporaryDirectory(dir=snapshots.source.ROOT) as root:
+            png(Path(root) / "linux" / "orthographic-light" / "0001.png", 1896, 1031)
+            png(Path(root) / "linux" / "orthographic-light" / "0002.png", 1896, 1031)
+            with mock.patch.object(snapshots, "SHOTS", Path(root)):
+                index, fresh = snapshots.collect({})
+        self.assertEqual(sorted(index), ["0001", "0002"])
+        self.assertEqual(len(fresh), 2)
+
+    def test_a_folder_that_mixes_sizes_stops_the_publish(self):
+        with tempfile.TemporaryDirectory(dir=snapshots.source.ROOT) as root:
+            png(Path(root) / "linux" / "orthographic-light" / "0001.png", 1896, 1031)
+            png(Path(root) / "linux" / "orthographic-light" / "0002.png", 941, 1031)
+            with mock.patch.object(snapshots, "SHOTS", Path(root)):
+                with self.assertRaisesRegex(RuntimeError, r"linux/orthographic-light mixes PNG sizes: 1896x1031 \(0001\), 941x1031 \(0002\)"):
+                    snapshots.collect({})
+
+
+class WriteTest(unittest.TestCase):
+    def test_a_shot_keeps_its_old_png_until_the_new_one_is_uploaded(self):
+        old = {"0001": {"web": {"amber-light": "a", "amber-dark": "b"}}}
+        index = {"0001": {"web": {"amber-light": "c", "amber-dark": "d"}}, "0002": {"ios": {"orthographic-light": "e"}}}
+        with tempfile.TemporaryDirectory(dir=snapshots.source.ROOT) as root:
+            path = Path(root) / "snapshots" / "index.json"
+            with mock.patch.object(snapshots, "INDEX", path), mock.patch("sys.stdout"):
+                snapshots.write(index, old, {"a", "b", "c"})
+            written = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(written, {"0001": {"web": {"amber-light": "c", "amber-dark": "b"}}})
+
+
+if __name__ == "__main__":
+    unittest.main()

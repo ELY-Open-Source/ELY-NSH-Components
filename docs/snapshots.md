@@ -15,6 +15,10 @@ python tools/snapshots.py publish                                               
 - 每台机器跑自己负责的 target（`docs/environment.md`），结果在 `.nsh/snapshots/<target>/`。
 - Mac、Omarchy 的结果打包后用 `scripts/remote.py get` 取回本机，解到 `.nsh/snapshots/`，再 `publish`。
 - Android 走只连模拟器的 adb server（`perf.adb_for`）。
+- Linux：Hyprland 平铺窗口，两个测试窗口并排时宽 941 px，工作区只有一个窗口时 1896×1031。Linux 只跑单任务、工作区不开其他窗口，快照统一为 1896×1031（宽屏布局，含领域树）；`shoot --target linux` 拒绝 `--jobs` 大于 1。
+- `publish` 检查每个 target 每个主题目录的 PNG 尺寸一致，不一致即停。
+- `publish` 每批 1000 张（Cloudflare 每 5 分钟 1200 次请求），每批后写索引：新图已上传的条目取新 sha，未上传的保留旧 sha，中断不丢条目。
+- 代码改动后：web 截图字节确定（同代码同页同主题 sha256 相同），可按 sha 比对找出变化页；原生 target 截图字节不确定（滚动条淡出、动画时刻），只能重拍。
 
 ## 判定
 

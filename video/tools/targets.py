@@ -22,8 +22,8 @@ PAPER = np.array([0xEA, 0xE9, 0xE4])
 COLUMN, DEMO_H, PAGE_H = 268, 400, 600
 # pt scale and the top of the demo region (below the component strip) on each target's page
 GEOMETRY = {"ios": (3, 774, 0), "android": (3, 739, 0), "macos": (2, 392, 0), "windows": (1.5, 294, 0),
-            "linux": (1, 141, 256), "web": (1, 196, 0)}
-# (mode, components) for bars 124-137, beat 0 the rule's split, 53-55 the handoff; page layouts use only 941 px linux pages.
+            "linux": (1, 141, 288), "web": (1, 196, 0)}
+# (mode, components) for bars 124-137, beat 0 the rule's split, 53-55 the handoff.
 LAYOUTS = [
     ("demo", ["0001", "0043", "0051", "0033", "0047", "0054", "0058"]),
     ("page", ["1239", "0144", "0153", "0199", "0206", "0267", "0160", "0260"]),
