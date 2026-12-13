@@ -39,7 +39,7 @@
       // Local seconds of every beat used below.
       const at = (bar, beat = 0) => FILM.at(bar, beat) - CH.start;
       const O0 = at(100), END = CH.duration;
-      const bar0 = (i) => O0 + i * FILM.BAR, enter = (i) => bar0(i) + 2 * FILM.BEAT;
+      const bar0 = (i) => O0 + i * FILM.BAR, edit = (i) => bar0(i) + FILM.BEAT, enter = (i) => bar0(i) + 2 * FILM.BEAT;
       const recolour = (i) => enter(i) + Math.ceil(SWITCHES[i][1] / 1000 / F) * F;
 
       // Palette events: the theme palettes dissolve every two beats, the sheet dissolves in on bar 99, Omarchy recolours at once.
@@ -169,11 +169,13 @@
       }
       const msText = (i) => `${SWITCHES[i][1]} MS`;
       const LAND = (i) => bar0(i) + FILM.BAR, SWEEP = (COLS + 4) * F, CLEAR = at(107, 1), RULE = at(107, 2);
+      // A switch's time lands on the next downbeat under its own command and leaves with it when the next name is typed.
       function board(ctx, L, pal) {
         let from = cells(""), to = cells(""), t0 = -10;
         for (let i = 0; i < SWITCHES.length; i++) {
+          if (i && L >= edit(i)) { from = cells(msText(i - 1)); to = cells(""); t0 = edit(i); }
           const s0 = LAND(i) - SWEEP;
-          if (L >= s0) { from = cells(i ? msText(i - 1) : ""); to = cells(msText(i)); t0 = s0; }
+          if (L >= s0) { from = cells(""); to = cells(msText(i)); t0 = s0; }
         }
         if (L >= CLEAR) return vanish(ctx, L, cells(msText(SWITCHES.length - 1)), pal);
         DOTS.board(ctx, { cols: COLS, rows: ROWS, x: BX, y: BY, pitch: PITCH, radius: 12, from, to, t: L, t0, sweep: F, flip: 4 * F, on: pal.fg, off: pal.muted });
@@ -192,13 +194,14 @@
         }
       }
 
+      // The first command is typed whole; each later one keeps `omarchy theme set ` and retypes the name from beat 2.
+      const PREFIX = "omarchy theme set ";
       function terminal(ctx, L, pal) {
         let i = -1;
-        for (let j = 0; j < SWITCHES.length; j++) if (L >= bar0(j)) i = j;
+        for (let j = 0; j < SWITCHES.length; j++) if (L >= edit(j)) i = j;
         if (i < 0) return;
-        const line0 = `omarchy theme set ${SWITCHES[i][0]}`, t0 = i ? bar0(i) : bar0(0) + 0.5;
-        const n = Math.max(0, Math.min(line0.length, Math.floor((L - t0) / F) + 1));
-        if (L < t0) return;
+        const line0 = PREFIX + SWITCHES[i][0], typed = i ? PREFIX.length : 0;
+        const n = Math.min(line0.length, typed + Math.floor((L - edit(i)) / F) + 1);
         ctx.font = '500 40px "ELY Mono"'; ctx.letterSpacing = "1.6px"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
         const text = line0.slice(0, n), w = ctx.measureText(text).width;
         ctx.save();
