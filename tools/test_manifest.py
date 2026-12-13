@@ -1,3 +1,4 @@
+import json
 import unittest
 
 import gate
@@ -5,10 +6,10 @@ import manifest
 import source
 
 CATALOG = [
-    {"number": "0001", "name": "Button", "zh": "按钮", "domain": "通用"},
-    {"number": "0002", "name": "IconButton", "zh": "图标按钮", "domain": "通用"},
-    {"number": "0003", "name": "UnbuiltSample", "zh": "未实现样例", "domain": "通用"},
-    {"number": "0395", "name": "TradingHotkeyBar", "zh": "交易快捷键栏", "domain": "金融交易"},
+    {"number": "0001", "name": "Button", "zh": "按钮", "domain": "通用", "subcategory": "按钮类"},
+    {"number": "0002", "name": "IconButton", "zh": "图标按钮", "domain": "通用", "subcategory": "按钮类"},
+    {"number": "0003", "name": "UnbuiltSample", "zh": "未实现样例", "domain": "通用", "subcategory": "文本输入"},
+    {"number": "0395", "name": "TradingHotkeyBar", "zh": "交易快捷键栏", "domain": "金融交易", "subcategory": "交易下单"},
 ]
 
 BUTTON = '''//! 0001 Button: a press target.
@@ -81,9 +82,17 @@ class ManifestTest(unittest.TestCase):
         self.assertEqual(manifest.alias_modules(manifest.manifest(CATALOG, found(BUTTON.replace("Alias", "A")))), {})
 
     def test_pages_list_aliases_with_their_main_demo(self):
-        text = manifest.pages(manifest.manifest(CATALOG, found()))
-        self.assertIn('{ number: "0002", name: "IconButton", load: () => import("./demos/Button") },', text)
+        text = manifest.pages(manifest.manifest(CATALOG, found()), CATALOG)
+        self.assertIn('{ number: "0002", name: "IconButton", domain: "general", group: 1, load: () => import("./demos/Button") },', text)
         self.assertNotIn("UnbuiltSample", text)
+
+    def test_groups_count_subcategories_within_their_domain(self):
+        self.assertEqual(manifest.groups(CATALOG), {"0001": 1, "0002": 1, "0003": 2, "0395": 1})
+
+    def test_every_catalog_domain_has_a_key(self):
+        catalog = json.loads(source.CATALOG.read_text(encoding="utf-8"))
+        self.assertEqual(list(dict.fromkeys(e["domain"] for e in catalog)), list(manifest.DOMAINS))
+        self.assertEqual(len(set(manifest.DOMAINS.values())), 22)
 
     def test_gate_batch_coverage(self):
         records = manifest.manifest(CATALOG, found())
