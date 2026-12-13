@@ -1,4 +1,4 @@
-//! 2185 ProcessMimic: the process as a flow diagram: each unit with the flows between them, and a status strip naming each unit's state. (compose 73e1351d)
+//! 2185 ProcessMimic: the process as a flow diagram: each unit with the flows between them, and a status strip naming each unit's state. (compose f55395d8)
 
 use ely_base::{SankeyChartVariant, StackVariant, StatusBarVariant, sankey_chart, stack, status_bar};
 use nsh_core::prelude::*;
@@ -43,9 +43,10 @@ pub enum ProcessMimicEvent {
 /// the process as a flow diagram: each unit with the flows between them, and a status strip naming each unit's state.
 #[component]
 pub fn ProcessMimic(props: ProcessMimicProps, cx: Scope<ProcessMimicEvent>) -> impl IntoElement {
+    let links = move || props.flows.with(|m| m.iter().enumerate().flat_map(|(i, row)| row.iter().enumerate().filter(|(_, v)| **v > 0.0).map(move |(j, v)| vec![i as f64, j as f64, *v])).collect::<Vec<_>>());
     stack().variant(StackVariant::Column)
         .child(
-            sankey_chart().label(copy::PM_TITLE).nodes(props.units).links(props.flows).unit(copy::PM_UNIT)
+            sankey_chart().label(copy::PM_TITLE).nodes(props.units).links(Prop::bind(links)).unit(copy::PM_UNIT)
                 .variant(Prop::bind(move || match props.variant.get() { ProcessMimicVariant::Flow => SankeyChartVariant::Flow, ProcessMimicVariant::Ruled => SankeyChartVariant::Ruled }))
         )
         .child(

@@ -1,4 +1,4 @@
-//! 1896 FollowersList: the people who follow you: a search line, then each follower's avatar, name and handle with a follow-back or remove key. (compose 0e8ac7c3)
+//! 1896 FollowersList: the people who follow you: a search line, then each follower's avatar, name and handle with a follow-back or remove key. (compose 514165b9)
 
 use ely_base::{AvatarVariant, ButtonVariant, SearchFieldVariant, Size, StackVariant, avatar, button, label, search_field, stack};
 use nsh_core::prelude::*;

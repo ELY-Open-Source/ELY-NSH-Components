@@ -1,4 +1,4 @@
-//! 1934 CallHistory: past calls: all or missed only, each with an in, out or missed mark, the name, when and how long, and a call-back key. (compose 0e8ac7c3)
+//! 1934 CallHistory: past calls: all or missed only, each with an in, out or missed mark, the name, when and how long, and a call-back key. (compose 514165b9)
 
 use ely_base::{IconButtonVariant, IconGlyph, IconVariant, SegmentedControlVariant, Size, StackVariant, icon, icon_button, label, segmented_control, stack};
 use nsh_core::prelude::*;

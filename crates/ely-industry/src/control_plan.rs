@@ -1,4 +1,4 @@
-//! 2258 ControlPlan: the control plan for a part: the phase to show, and each characteristic with its specification, how it is checked, how often, and what to do when it fails. (compose 73e1351d)
+//! 2258 ControlPlan: the control plan for a part: the phase to show, and each characteristic with its specification, how it is checked, how often, and what to do when it fails. (compose f55395d8)
 
 use ely_base::{DataTableVariant, HeadingVariant, Size, StackVariant, data_table, heading, segmented_control, stack};
 use nsh_core::prelude::*;

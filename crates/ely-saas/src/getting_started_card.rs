@@ -1,4 +1,4 @@
-//! 1072 GettingStartedCard: a card of first steps on a dashboard: the steps with what each does, the finished ones checked, and a key to put the card away. (compose 376a51e2)
+//! 1072 GettingStartedCard: a card of first steps on a dashboard: the steps with what each does, the finished ones checked, and a key to put the card away. (compose 05f78f19)
 
 use ely_base::{CardVariant, StepsNavVariant, card, steps_nav};
 use nsh_core::prelude::*;

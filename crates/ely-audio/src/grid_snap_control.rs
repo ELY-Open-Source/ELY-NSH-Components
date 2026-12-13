@@ -1,4 +1,4 @@
-//! 1283 GridSnapControl: how edits snap to the grid: a stepped knob for the grid size, straight or triplet feel, and a switch to snap at all. (compose 0a26a725)
+//! 1283 GridSnapControl: how edits snap to the grid: a stepped knob for the grid size, straight or triplet feel, and a switch to snap at all. (compose 96125c1a)
 
 use ely_base::{Size, StackVariant, SteppedKnobVariant, segmented_control, stack, stepped_knob, switch};
 use nsh_core::prelude::*;

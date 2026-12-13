@@ -79,7 +79,7 @@ const TONES: [(EmojiSkinTone, &str); 6] = [
 const RECENT: usize = 16;
 
 /// The highlighted cell's class: ink under the pointer and the keys.
-const HOT: &str = "focus:bg-inverse focus:text-inverse-foreground hover:bg-muted";
+const HOT: &str = "focus:bg-ely-inverse focus:text-ely-inverse-foreground hover:bg-muted";
 
 /// Cells to a row at `size`.
 fn columns(size: Size) -> u32 {

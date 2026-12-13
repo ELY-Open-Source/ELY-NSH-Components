@@ -1,4 +1,4 @@
-//! 1439 RelinkMedia: clips whose files went missing: each missing file to jump to, a folder to search, and a key to relink them all. (compose 8c685fb3)
+//! 1439 RelinkMedia: clips whose files went missing: each missing file to jump to, a folder to search, and a key to relink them all. (compose 2b0ae58d)
 
 use ely_base::{ButtonVariant, Size, StackVariant, ValidationSummaryVariant, button, stack, text_field, validation_summary};
 use nsh_core::prelude::*;

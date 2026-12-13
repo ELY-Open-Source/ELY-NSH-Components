@@ -1,4 +1,4 @@
-//! 1939 WhoCanSee: who may see something: public, friends, close friends, only you or chosen people, and the chosen people as tags when it is them. (compose 0e8ac7c3)
+//! 1939 WhoCanSee: who may see something: public, friends, close friends, only you or chosen people, and the chosen people as tags when it is them. (compose 514165b9)
 
 use ely_base::{CaptionVariant, RadioGroupVariant, StackVariant, TagInputVariant, caption, radio_group, stack, tag_input};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1429 ImportQueue: files waiting to come in: a drop field, the files with size and date, and a key to start the import. (compose 8c685fb3)
+//! 1429 ImportQueue: files waiting to come in: a drop field, the files with size and date, and a key to start the import. (compose 2b0ae58d)
 
 use ely_base::{ButtonVariant, DropzoneVariant, FileListVariant, Size, StackVariant, button, dropzone, file_list, stack};
 use nsh_core::prelude::*;

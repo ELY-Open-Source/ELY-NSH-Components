@@ -1,4 +1,4 @@
-//! 1324 VelocityCurve: how hard playing maps to loudness: the curve from played to sent velocity with presets, a slider to try a velocity, and the velocity it sends. (compose 0a26a725)
+//! 1324 VelocityCurve: how hard playing maps to loudness: the curve from played to sent velocity with presets, a slider to try a velocity, and the velocity it sends. (compose 96125c1a)
 
 use ely_base::{CurveEditorVariant, NumberRange, Size, SliderVariant, StackVariant, curve_editor, mono_readout, slider, stack};
 use nsh_core::prelude::*;

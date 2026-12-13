@@ -1,4 +1,4 @@
-//! 1442 MusicLibraryPicker: picking music for the edit: mood chips, the tracks with their length, and a key to lay the chosen track in. (compose 8c685fb3)
+//! 1442 MusicLibraryPicker: picking music for the edit: mood chips, the tracks with their length, and a key to lay the chosen track in. (compose 2b0ae58d)
 
 use ely_base::{ButtonVariant, ChipSelectVariant, PlaylistVariant, Size, StackVariant, button, chip_select, playlist, stack};
 use nsh_core::prelude::*;

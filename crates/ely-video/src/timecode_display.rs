@@ -1,4 +1,4 @@
-//! 1402 TimecodeDisplay: a big timecode readout with the frame rate to pick and a key to copy the timecode. (compose 8c685fb3)
+//! 1402 TimecodeDisplay: a big timecode readout with the frame rate to pick and a key to copy the timecode. (compose 2b0ae58d)
 
 use ely_base::{CopyButtonVariant, SegmentDisplayVariant, Size, StackVariant, copy_button, dropdown_menu, segment_display, stack};
 use nsh_core::prelude::*;

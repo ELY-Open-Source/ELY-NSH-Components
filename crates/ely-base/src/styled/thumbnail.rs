@@ -71,13 +71,14 @@ pub fn Thumbnail(props: ThumbnailProps, cx: Scope<ThumbnailEvent>) -> impl IntoE
     let holes = move || {
         view().flex_row().justify_between().px(space::S1).py(stroke::BORDER).children((0..6).map(|_| view().w(space::S1 + stroke::BORDER).h(space::S1).rounded(stroke::HAIRLINE).bg(color::inverse_line)).collect::<Vec<_>>())
     };
+    let shown = computed(move || !props.src.with(|s| s.is_empty()));
     let picture = view()
         .relative()
         .w_full()
         .aspect_ratio(4.0 / 3.0)
         .overflow_hidden()
         .bg(color::muted)
-        .child(nsh_core::element::image(move || nsh_core::element::ImageSrc::from(props.src.get())).absolute().inset(space::S0).object_fit(ResizeMode::Cover).fade_duration(motion::SLOW).bind_transform(TransformKind::Scale, &zoom).on_error(move |message: &str| log::error!("thumbnail {} failed: {message}", props.src.get_untracked())))
+        .child(dynamic(move || shown.get().then(|| nsh_core::element::image(move || nsh_core::element::ImageSrc::from(props.src.get())).absolute().inset(space::S0).object_fit(ResizeMode::Cover).fade_duration(motion::SLOW).bind_transform(TransformKind::Scale, &zoom).on_error(move |message: &str| log::error!("thumbnail {} failed: {message}", props.src.get_untracked())))))
         .child(dynamic(move || (!props.duration.with(|d| d.is_empty())).then(|| typeset(text(props.duration), text::MICRO).absolute().right(space::S1).bottom(space::S1).px(space::S1).bg(color::foreground).text_color(color::background))))
         .child(
             view()

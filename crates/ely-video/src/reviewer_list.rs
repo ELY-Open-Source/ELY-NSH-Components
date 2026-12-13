@@ -1,4 +1,4 @@
-//! 1472 ReviewerList: who reviews the cut: their faces with whether they are watching now, and a key to invite another. (compose 8c685fb3)
+//! 1472 ReviewerList: who reviews the cut: their faces with whether they are watching now, and a key to invite another. (compose 2b0ae58d)
 
 use ely_base::{ButtonVariant, PresenceAvatarsVariant, Size, StackVariant, button, presence_avatars, stack};
 use nsh_core::prelude::*;

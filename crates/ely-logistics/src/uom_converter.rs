@@ -1,4 +1,4 @@
-//! 0757 UomConverter: a quantity turned from one unit of measure to another, each unit's size in base units listed below. (compose c2593768)
+//! 0757 UomConverter: a quantity turned from one unit of measure to another, each unit's size in base units listed below. (compose caf47ffe)
 
 use ely_base::{DescriptionListVariant, DropdownMenuVariant, NumberRange, PanelVariant, Size, StackVariant, description_list, dropdown_menu, number_display, number_field, panel, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1070 RecentActivity: what happened lately in an account: who did what and when, filtered by kind, with a link to the full log. (compose 376a51e2)
+//! 1070 RecentActivity: what happened lately in an account: who did what and when, filtered by kind, with a link to the full log. (compose 05f78f19)
 
 use ely_base::{ActivityLogVariant, StackVariant, activity_log, link, stack};
 use nsh_core::prelude::*;

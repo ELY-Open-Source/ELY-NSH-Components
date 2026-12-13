@@ -1,4 +1,4 @@
-//! 1933 HandRaiseQueue: the raised hands waiting, in the order raised: each person's place, name and how long they have waited, an invite-to-speak and a lower key, and lower-all. (compose 0e8ac7c3)
+//! 1933 HandRaiseQueue: the raised hands waiting, in the order raised: each person's place, name and how long they have waited, an invite-to-speak and a lower key, and lower-all. (compose 514165b9)
 
 use ely_base::{ButtonVariant, CounterVariant, HeadingVariant, Size, StackVariant, button, counter, heading, label, stack};
 use nsh_core::prelude::*;

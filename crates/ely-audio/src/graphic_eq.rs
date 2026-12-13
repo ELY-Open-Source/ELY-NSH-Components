@@ -1,4 +1,4 @@
-//! 1362 GraphicEq: a graphic equalizer: a fader per fixed band, a preset to load, and a key to flatten every band. (compose 0a26a725)
+//! 1362 GraphicEq: a graphic equalizer: a fader per fixed band, a preset to load, and a key to flatten every band. (compose 96125c1a)
 
 use ely_base::{ButtonVariant, FaderBankEvent, FaderBankVariant, Size, StackVariant, button, dropdown_menu, fader_bank, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1862 PostCard: one post on a card: the author's avatar, name, handle and time, the text folded to four lines, and like, comment and share keys with their counts. (compose 0e8ac7c3)
+//! 1862 PostCard: one post on a card: the author's avatar, name, handle and time, the text folded to four lines, and like, comment and share keys with their counts. (compose 514165b9)
 
 use ely_base::{AvatarVariant, ButtonVariant, CaptionVariant, CardVariant, IconButtonVariant, IconGlyph, Size, StackVariant, avatar, button, caption, card, icon_button, stack, truncate};
 use nsh_core::prelude::*;

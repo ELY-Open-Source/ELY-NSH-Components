@@ -1,4 +1,4 @@
-//! 1281 SignatureTrack: the time signatures through the song: a metronome set to the signature now, and a table of where each signature starts. (compose 0a26a725)
+//! 1281 SignatureTrack: the time signatures through the song: a metronome set to the signature now, and a table of where each signature starts. (compose 96125c1a)
 
 use ely_base::{MetronomeVariant, Size, StackVariant, data_table, metronome, stack};
 use nsh_core::prelude::*;

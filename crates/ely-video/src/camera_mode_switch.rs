@@ -1,4 +1,4 @@
-//! 1459 CameraModeSwitch: the camera mode on a knob to turn and push: photo, video, slow motion, time-lapse and portrait. (compose 8c685fb3)
+//! 1459 CameraModeSwitch: the camera mode on a knob to turn and push: photo, video, slow motion, time-lapse and portrait. (compose 2b0ae58d)
 
 use ely_base::{PushEncoderVariant, push_encoder};
 use nsh_core::prelude::*;

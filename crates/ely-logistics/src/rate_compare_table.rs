@@ -1,4 +1,4 @@
-//! 0716 RateCompareTable: carriers' rates side by side: price, transit days and cover per carrier in columns, the best value tagged; the carrier pressed is named under the table and booked with a key. (compose c2593768)
+//! 0716 RateCompareTable: carriers' rates side by side: price, transit days and cover per carrier in columns, the best value tagged; the carrier pressed is named under the table and booked with a key. (compose caf47ffe)
 
 use ely_base::{ButtonVariant, ComparisonVariant, MonoReadoutVariant, StackVariant, button, comparison, mono_readout, stack};
 use nsh_core::prelude::*;

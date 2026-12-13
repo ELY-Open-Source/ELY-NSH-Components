@@ -1,4 +1,4 @@
-//! 1914 AnnouncementPin: an announcement pinned over a group: who pinned it and when, the notice on its banner, a key to read it in full and one to dismiss it. (compose 0e8ac7c3)
+//! 1914 AnnouncementPin: an announcement pinned over a group: who pinned it and when, the notice on its banner, a key to read it in full and one to dismiss it. (compose 514165b9)
 
 use ely_base::{BannerVariant, CaptionVariant, IconGlyph, IconVariant, Size, StackVariant, banner, caption, icon, stack};
 use nsh_core::prelude::*;

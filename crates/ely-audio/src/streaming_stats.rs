@@ -1,4 +1,4 @@
-//! 1386 StreamingStats: how a release streams: the total with its change and trend, streams per day as a line, and the top countries as a table. (compose 0a26a725)
+//! 1386 StreamingStats: how a release streams: the total with its change and trend, streams per day as a line, and the top countries as a table. (compose 96125c1a)
 
 use ely_base::{DataTableVariant, LineChartVariant, Size, StackVariant, StatCardVariant, data_table, line_chart, stack, stat_card};
 use nsh_core::prelude::*;

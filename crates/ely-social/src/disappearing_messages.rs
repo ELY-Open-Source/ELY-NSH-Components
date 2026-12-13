@@ -1,4 +1,4 @@
-//! 1940 DisappearingMessages: messages that delete themselves: a switch, a drum to pick how long they last, and a note of what the timer covers. (compose 0e8ac7c3)
+//! 1940 DisappearingMessages: messages that delete themselves: a switch, a drum to pick how long they last, and a note of what the timer covers. (compose 514165b9)
 
 use ely_base::{CalloutVariant, PanelVariant, PickerWheelEvent, PickerWheelVariant, StackVariant, callout, panel, picker_wheel, power_toggle, stack};
 use nsh_core::prelude::*;

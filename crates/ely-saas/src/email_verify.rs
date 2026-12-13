@@ -1,4 +1,4 @@
-//! 1053 EmailVerify: confirming an email: a plate saying where the code went, the code in cells, and keys to send it again or fix the address. (compose 376a51e2)
+//! 1053 EmailVerify: confirming an email: a plate saying where the code went, the code in cells, and keys to send it again or fix the address. (compose 05f78f19)
 
 use ely_base::{ButtonVariant, EmptyStateVariant, OtpInputVariant, Size, StackVariant, TextVariant, button, empty_state, link, otp_input, stack, text};
 use nsh_core::prelude::*;

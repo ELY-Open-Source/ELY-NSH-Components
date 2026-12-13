@@ -1,4 +1,4 @@
-//! 1482 GoLiveButton: the key to go live, held to the end so it is not hit by chance; while live it turns into a held key to end the stream, with the live tag. (compose 8c685fb3)
+//! 1482 GoLiveButton: the key to go live, held to the end so it is not hit by chance; while live it turns into a held key to end the stream, with the live tag. (compose 2b0ae58d)
 
 use ely_base::{BadgeVariant, HoldButtonVariant, Size, StackVariant, badge, hold_button, stack};
 use nsh_core::prelude::*;

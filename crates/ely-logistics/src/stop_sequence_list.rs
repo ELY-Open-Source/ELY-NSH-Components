@@ -1,4 +1,4 @@
-//! 0780 StopSequenceList: the order of the day's stops, each a slot moved up or down or removed, with the next stop named above. (compose c2593768)
+//! 0780 StopSequenceList: the order of the day's stops, each a slot moved up or down or removed, with the next stop named above. (compose caf47ffe)
 
 use ely_base::{DynamicFieldListVariant, MonoReadoutVariant, StackVariant, dynamic_field_list, mono_readout, stack};
 use nsh_core::prelude::*;

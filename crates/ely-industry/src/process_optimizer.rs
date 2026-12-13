@@ -1,4 +1,4 @@
-//! 2290 ProcessOptimizer: the process optimizer's advice: each setpoint now and as recommended side by side, the saving expected, and a key to apply the recommendation. (compose 73e1351d)
+//! 2290 ProcessOptimizer: the process optimizer's advice: each setpoint now and as recommended side by side, the saving expected, and a key to apply the recommendation. (compose f55395d8)
 
 use ely_base::{ButtonVariant, CaptionVariant, ComparisonVariant, StackVariant, button, caption, comparison, stack};
 use nsh_core::prelude::*;

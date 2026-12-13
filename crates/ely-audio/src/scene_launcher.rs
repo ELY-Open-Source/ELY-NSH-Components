@@ -1,4 +1,4 @@
-//! 1287 SceneLauncher: the scene column of a session: a key per scene with its tempo and signature, a lamp on the scene playing, and a key to stop all. (compose 0a26a725)
+//! 1287 SceneLauncher: the scene column of a session: a key per scene with its tempo and signature, a lamp on the scene playing, and a key to stop all. (compose 96125c1a)
 
 use ely_base::{ButtonVariant, LedIndicatorVariant, Size, StackVariant, TextVariant, button, led_indicator, stack, text};
 use nsh_core::prelude::*;

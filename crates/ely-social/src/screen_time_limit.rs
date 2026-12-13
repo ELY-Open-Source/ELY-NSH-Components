@@ -1,4 +1,4 @@
-//! 1948 ScreenTimeLimit: time spent in the app: the last week's minutes as bars, today's share of the limit on a ring, the daily limit, and a reminder switch. (compose 0e8ac7c3)
+//! 1948 ScreenTimeLimit: time spent in the app: the last week's minutes as bars, today's share of the limit on a ring, the daily limit, and a reminder switch. (compose 514165b9)
 
 use ely_base::{BarChartVariant, NumberFieldVariant, NumberRange, ProgressRingVariant, StackVariant, SwitchVariant, bar_chart, number_field, progress_ring, stack, switch};
 use nsh_core::prelude::*;

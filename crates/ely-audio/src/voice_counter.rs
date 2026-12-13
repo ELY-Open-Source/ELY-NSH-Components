@@ -1,4 +1,4 @@
-//! 1329 VoiceCounter: how many voices are sounding: the count as a big figure, the share of the limit as LEDs, a warning lamp when notes are stolen, and the voice limit. (compose 0a26a725)
+//! 1329 VoiceCounter: how many voices are sounding: the count as a big figure, the share of the limit as LEDs, a warning lamp when notes are stolen, and the voice limit. (compose 96125c1a)
 
 use ely_base::{LedBarVariant, LedIndicatorVariant, SegmentDisplayVariant, Size, StackVariant, led_bar, led_indicator, segment_display, stack, stepped_knob};
 use nsh_core::prelude::*;

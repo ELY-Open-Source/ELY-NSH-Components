@@ -1,4 +1,4 @@
-//! 1285 TransportBar: the transport across the top: play, stop and record keys, the tape position, the tempo with a tap key, and the click on or off. (compose 0a26a725)
+//! 1285 TransportBar: the transport across the top: play, stop and record keys, the tape position, the tempo with a tap key, and the click on or off. (compose 96125c1a)
 
 use ely_base::{BpmDisplayVariant, Size, StackVariant, TapeCounterVariant, ToggleButtonVariant, TransportKeyVariant, bpm_display, stack, tape_counter, toggle_button, transport_key};
 use nsh_core::prelude::*;

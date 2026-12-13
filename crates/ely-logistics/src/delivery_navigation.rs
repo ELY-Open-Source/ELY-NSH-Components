@@ -1,4 +1,4 @@
-//! 0781 DeliveryNavigation: turn-by-turn to the next stop: the next turn scrolling on a dot display, the distance to it, the stop's address and window, and keys to call or mark arrival. (compose c2593768)
+//! 0781 DeliveryNavigation: turn-by-turn to the next stop: the next turn scrolling on a dot display, the distance to it, the stop's address and window, and keys to call or mark arrival. (compose caf47ffe)
 
 use ely_base::{ButtonGroupVariant, DotMatrixDisplayVariant, PanelVariant, SegmentDisplayVariant, button_group, dot_matrix_display, panel, segment_display};
 use nsh_core::prelude::*;

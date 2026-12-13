@@ -591,7 +591,7 @@ name = "CallMinimized"
 doc = "a call shrunk to a floating window: the other side's picture or avatar, the time, and mute, expand and end keys."
 props = [
   "name: SharedString # Who the call is with.",
-  "src: SharedString # Their video; empty shows their avatar.",
+  "src: SharedString # Their picture; empty shows their avatar.",
   "seconds: u32 # How long the call has run.",
   "variant: CallMinimizedVariant # Floating or outline keys.",
 ]
@@ -619,5 +619,5 @@ probe = 'scroll().h(px(1600.0)).child(call_minimized().name("Mara").seconds(61).
 checks = ["press label:@CX_EXPAND", "shows text:said:expand"]
 demo = '''
 <CallMinimized name={sample.people[0]} src="" seconds={61} />
-<CallMinimized name={sample.people[1]} src={sample.video} seconds={1342} variant="outline" />
+<CallMinimized name={sample.people[1]} src={sample.avatar} seconds={1342} variant="outline" />
 '''

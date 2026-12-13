@@ -1,4 +1,4 @@
-//! 1892 StatusSetter: where a status is set: an emoji key, the status line, when it clears, your presence, and set and clear keys. (compose 0e8ac7c3)
+//! 1892 StatusSetter: where a status is set: an emoji key, the status line, when it clears, your presence, and set and clear keys. (compose 514165b9)
 
 use ely_base::{ButtonVariant, CaptionVariant, EmojiPickerVariant, RadioGroupVariant, SegmentedControlVariant, Size, StackVariant, button, caption, emoji_picker, radio_group, segmented_control, stack, text_field};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1323 KeyZoneMap: key ranges for layered sounds: per layer its name and a two-thumb slider over the keys, with a keyboard below to try them. (compose 0a26a725)
+//! 1323 KeyZoneMap: key ranges for layered sounds: per layer its name and a two-thumb slider over the keys, with a keyboard below to try them. (compose 96125c1a)
 
 use ely_base::{HeadingVariant, KeyboardVariant, NumberRange, Size, SliderVariant, StackVariant, heading, keyboard, slider, stack};
 use nsh_core::prelude::*;

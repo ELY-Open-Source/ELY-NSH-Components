@@ -7,7 +7,7 @@ export function Demo() {
   return (
     <View class="gap-6">
       <CallMinimized name={sample.people[0]} src="" seconds={61} />
-      <CallMinimized name={sample.people[1]} src={sample.video} seconds={1342} variant="outline" />
+      <CallMinimized name={sample.people[1]} src={sample.avatar} seconds={1342} variant="outline" />
     </View>
   );
 }

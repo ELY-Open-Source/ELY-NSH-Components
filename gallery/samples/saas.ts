@@ -122,7 +122,7 @@ export const sample = {
   settings_footer: "NordicOps · Growth Plan",
   workspace: "NordicOps",
   workspace_slug: "nordicops",
-  zones: [["Europe/Oslo", "UTC+1"], ["Europe/London", "UTC+0"], ["America/New_York", "UTC-5"], ["Asia/Tokyo", "UTC+9"]],
+  zones: [["Europe/Oslo", "+01:00"], ["Europe/London", "+00:00"], ["America/New_York", "-05:00"], ["Asia/Tokyo", "+09:00"]],
   languages: ["English", "Norwegian", "German", "Japanese"],
   notify_events: ["New member joined", "Invoice payment failed", "Spend cap reached 80%", "Webhook delivery failing"],
   notify_hints: ["Triggered when an invited user accepts and signs in.", "Triggered when a scheduled card charge is declined.", "Triggered once per billing cycle at the warning mark.", "Triggered after 5 consecutive non-2xx webhook responses."],

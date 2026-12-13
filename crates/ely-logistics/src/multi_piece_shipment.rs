@@ -1,4 +1,4 @@
-//! 0713 MultiPieceShipment: one shipment in several pieces: how many have arrived on a ring, and each piece in a table of number, weight and status that opens it. (compose c2593768)
+//! 0713 MultiPieceShipment: one shipment in several pieces: how many have arrived on a ring, and each piece in a table of number, weight and status that opens it. (compose caf47ffe)
 
 use ely_base::{DataTableVariant, ProgressRingVariant, Size, StackVariant, data_table, progress_ring, stack};
 use nsh_core::prelude::*;

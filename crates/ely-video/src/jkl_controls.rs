@@ -1,4 +1,4 @@
-//! 1403 JklControls: the J, K and L keys for shuttling: back faster, stop, on faster, with the speed shown. (compose 8c685fb3)
+//! 1403 JklControls: the J, K and L keys for shuttling: back faster, stop, on faster, with the speed shown. (compose 2b0ae58d)
 
 use ely_base::{KeyCapVariant, NumberDisplayVariant, StackVariant, key_cap, number_display, stack};
 use nsh_core::prelude::*;

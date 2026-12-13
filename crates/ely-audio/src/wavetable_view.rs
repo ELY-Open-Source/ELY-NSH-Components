@@ -1,4 +1,4 @@
-//! 1317 WavetableView: a wavetable: the table picker, the frame count, the wave of the frame in use, and a slider to scan through the frames. (compose 0a26a725)
+//! 1317 WavetableView: a wavetable: the table picker, the frame count, the wave of the frame in use, and a slider to scan through the frames. (compose 96125c1a)
 
 use ely_base::{BadgeVariant, NumberRange, Size, SliderVariant, SparklineVariant, StackVariant, badge, dropdown_menu, slider, sparkline, stack};
 use nsh_core::prelude::*;

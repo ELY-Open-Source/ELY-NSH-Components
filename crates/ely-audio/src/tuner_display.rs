@@ -1,4 +1,4 @@
-//! 1348 TunerDisplay: a tuner: the note heard as a big figure, a needle from flat to sharp in cents, a lamp lit when in tune, and the instrument's tuning. (compose 0a26a725)
+//! 1348 TunerDisplay: a tuner: the note heard as a big figure, a needle from flat to sharp in cents, a lamp lit when in tune, and the instrument's tuning. (compose 96125c1a)
 
 use ely_base::{AnalogGaugeVariant, LedIndicatorVariant, Size, StackVariant, analog_gauge, dropdown_menu, led_indicator, segment_display, stack};
 use nsh_core::prelude::*;
@@ -47,11 +47,12 @@ pub enum TunerDisplayEvent {
 #[component]
 pub fn TunerDisplay(props: TunerDisplayProps, cx: Scope<TunerDisplayEvent>) -> impl IntoElement {
     let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+    let part = move |sharp: bool| props.note.with(|n| { let at = n.find('#').unwrap_or(n.len()); SharedString::from(if sharp { n[at..].to_string() } else { n[..at].to_string() }) });
     stack().variant(StackVariant::Column)
         .child(
             stack().variant(StackVariant::Row)
                 .child(
-                    segment_display().label(copy::TU_NOTE).value(props.note).places(3).size(Size::Large)
+                    segment_display().label(copy::TU_NOTE).value(Prop::bind(move || part(false))).unit(Prop::bind(move || part(true))).places(3).size(Size::Large)
                 )
                 .child(
                     led_indicator().label(copy::TU_IN_TUNE).lit(Prop::bind(move || props.cents.get().abs() < 3.0)).on(copy::TU_ON).off(copy::TU_OFF).variant(LedIndicatorVariant::Signal).size(Size::Small)

@@ -1,4 +1,4 @@
-//! 0772 FuelCostPanel: what fuel costs the fleet: the total for the period picked on a segment, cost per kilometre with its trend, and each vehicle's spend as bars. (compose c2593768)
+//! 0772 FuelCostPanel: what fuel costs the fleet: the total for the period picked on a segment, cost per kilometre with its trend, and each vehicle's spend as bars. (compose caf47ffe)
 
 use ely_base::{BarChartVariant, Size, StackVariant, StatCardVariant, bar_chart, number_display, segmented_control, stack, stat_card};
 use nsh_core::prelude::*;

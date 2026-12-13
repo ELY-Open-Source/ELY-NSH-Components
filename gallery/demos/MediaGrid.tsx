@@ -6,8 +6,8 @@ import { sample } from "../samples/video";
 export function Demo() {
   return (
     <View class="gap-6">
-      <MediaGrid pictures={sample.frames} names={sample.edit_clips} lengths={sample.clip_lengths_shown} />
-      <MediaGrid pictures={sample.frames} names={sample.edit_clips} lengths={sample.clip_lengths_shown} variant="film" />
+      <MediaGrid pictures={sample.clip_frames} names={sample.edit_clips} lengths={sample.clip_lengths_shown} />
+      <MediaGrid pictures={sample.clip_frames} names={sample.edit_clips} lengths={sample.clip_lengths_shown} variant="film" />
     </View>
   );
 }

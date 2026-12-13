@@ -1,4 +1,4 @@
-//! 0708 EtaCard: when a parcel arrives: a countdown to it, the delivery window, how sure the estimate is as a bar and the leg it is on as stops. (compose c2593768)
+//! 0708 EtaCard: when a parcel arrives: a countdown to it, the delivery window, how sure the estimate is as a bar and the leg it is on as stops. (compose caf47ffe)
 
 use ely_base::{CountdownVariant, PanelVariant, ProgressBarVariant, Size, countdown, panel, progress_bar, step_indicator};
 use nsh_core::prelude::*;

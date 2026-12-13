@@ -316,8 +316,8 @@ variants = ["Led # An LED readout.", "Lcd # An LCD readout."]
 events = ["Select(u32) port # A port was picked."]
 tree = '''
 panel().title(props.vessel).meta(Prop::bind(move || SharedString::from(copy::CT_SEAL.replace("{seal}", &props.seal.get())))).variant(PanelVariant::Ink)
-  segment_display().label(copy::CT_NUMBER).value(props.number).places(11)
-    .variant(Prop::bind(move || match props.variant.get() { ContainerTrackerVariant::Led => SegmentDisplayVariant::Led, ContainerTrackerVariant::Lcd => SegmentDisplayVariant::Lcd }))
+  dot_matrix_display().label(copy::CT_NUMBER).messages(Prop::bind(move || vec![props.number.get()]))
+    .variant(Prop::bind(move || match props.variant.get() { ContainerTrackerVariant::Led => DotMatrixDisplayVariant::Ink, ContainerTrackerVariant::Lcd => DotMatrixDisplayVariant::Paper }))
   timeline().label(copy::CT_VOYAGE).events(props.ports).times(props.times).now(copy::CT_NOW).current(props.leg).variant(TimelineVariant::Rail)
     .on_select(move |i: &u32| cx.emit(ContainerTrackerEvent::Select(*i)))
 '''

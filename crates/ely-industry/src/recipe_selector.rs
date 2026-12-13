@@ -1,4 +1,4 @@
-//! 2203 RecipeSelector: recipes to load: each recipe with its version, the chosen recipe's parameters, and a key to load it to the line. (compose 73e1351d)
+//! 2203 RecipeSelector: recipes to load: each recipe with its version, the chosen recipe's parameters, and a key to load it to the line. (compose f55395d8)
 
 use ely_base::{ButtonVariant, ListVariant, StackVariant, button, description_list, list, stack};
 use nsh_core::prelude::*;

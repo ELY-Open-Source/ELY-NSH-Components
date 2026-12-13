@@ -25,6 +25,7 @@ export const sample = {
   clip_lengths: [24, 32, 34, 42, 38],
   dialog_peaks: [0.35, 0.73, 0.83, 0.65, 0.4, 0.36, 0.51, 0.67, 0.59, 0.46, 0.83, 0.93, 0.71, 0.37, 0.03, 0.03, 0.48, 0.45, 0.53, 0.85, 0.93, 0.67, 0.42, 0.65, 0.59, 0.4, 0.37, 0.51, 0.78, 0.84, 0.03, 0.03, 0.81, 0.76, 0.51, 0.36, 0.42, 0.62, 0.69, 0.45, 0.65, 0.91, 0.85, 0.54, 0.42, 0.44, 0.03, 0.03, 0.35, 0.69, 0.93, 0.85, 0.49, 0.55, 0.63, 0.48, 0.37, 0.4, 0.66, 0.86, 0.76, 0.39, 0.03, 0.03],
   frames: ["asset:/gallery/assets/ridge.png", "asset:/gallery/assets/coast.png", "asset:/gallery/assets/street.png", "asset:/gallery/assets/hotel.png"],
+  clip_frames: ["asset:/gallery/assets/coast.png", "asset:/gallery/assets/portrait.png", "asset:/gallery/assets/part.png", "asset:/gallery/assets/radar.png", "asset:/gallery/assets/ridge.png"],
   frame_times: ["01:00:04:12", "01:00:18:04", "01:00:42:19", "01:01:12:00"],
   mark_times: [12.0, 28.5, 54.0, 76.0],
   transitions: ["Cross Dissolve", "Dip to Black", "Linear Wipe", "Additive Dissolve"],

@@ -1,4 +1,4 @@
-//! 2230 WorkInstruction: work instructions at the station: the steps with the current one, the picture for this step, and a key to confirm it and go on. (compose 73e1351d)
+//! 2230 WorkInstruction: work instructions at the station: the steps with the current one, the picture for this step, and a key to confirm it and go on. (compose f55395d8)
 
 use ely_base::{ButtonVariant, ImageVariant, StackVariant, StepsNavVariant, button, image, stack, steps_nav};
 use nsh_core::prelude::*;

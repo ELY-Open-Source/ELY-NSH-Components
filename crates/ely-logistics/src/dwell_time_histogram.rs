@@ -1,4 +1,4 @@
-//! 0815 DwellTimeHistogram: how long trailers sit in the yard, as a histogram of dwell hours, with the median and the share over the target as readings. (compose c2593768)
+//! 0815 DwellTimeHistogram: how long trailers sit in the yard, as a histogram of dwell hours, with the median and the share over the target as readings. (compose caf47ffe)
 
 use ely_base::{BarChartVariant, KpiStripVariant, StackVariant, bar_chart, kpi_strip, stack};
 use nsh_core::prelude::*;

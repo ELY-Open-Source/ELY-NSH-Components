@@ -1,4 +1,4 @@
-//! 1374 TrackRow: one track in a list: its number, cover, title and artist, a lamp while it plays, its length, and a key to like it. (compose 0a26a725)
+//! 1374 TrackRow: one track in a list: its number, cover, title and artist, a lamp while it plays, its length, and a key to like it. (compose 96125c1a)
 
 use ely_base::{AvatarVariant, ButtonVariant, LedIndicatorVariant, Size, StackVariant, TextVariant, ToggleButtonVariant, avatar, button, led_indicator, stack, text, toggle_button};
 use nsh_core::prelude::*;

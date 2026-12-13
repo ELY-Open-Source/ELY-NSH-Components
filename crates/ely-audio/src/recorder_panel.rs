@@ -1,4 +1,4 @@
-//! 1330 RecorderPanel: a recorder: the take name, record and stop keys, the tape count, the input levels, and a lamp lit while recording. (compose 0a26a725)
+//! 1330 RecorderPanel: a recorder: the take name, record and stop keys, the tape count, the input levels, and a lamp lit while recording. (compose 96125c1a)
 
 use ely_base::{LedIndicatorVariant, PeakMeterVariant, Size, StackVariant, TapeCounterVariant, TransportKeyVariant, led_indicator, peak_meter, stack, tape_counter, transport_key};
 use nsh_core::prelude::*;

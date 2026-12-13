@@ -1,4 +1,4 @@
-//! 0740 ZoneUtilization: how full each zone is as stacked bars of used and free space, with the whole site's use on a gauge. (compose c2593768)
+//! 0740 ZoneUtilization: how full each zone is as stacked bars of used and free space, with the whole site's use on a gauge. (compose caf47ffe)
 
 use ely_base::{BarChartVariant, GaugeChartVariant, StackVariant, bar_chart, gauge_chart, stack};
 use nsh_core::prelude::*;

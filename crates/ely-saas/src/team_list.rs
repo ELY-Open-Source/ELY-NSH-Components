@@ -1,4 +1,4 @@
-//! 1087 TeamList: the teams in a workspace: a search over teams listed with their member count and lead, and a key to start a new team. (compose 376a51e2)
+//! 1087 TeamList: the teams in a workspace: a search over teams listed with their member count and lead, and a key to start a new team. (compose 05f78f19)
 
 use ely_base::{IconButtonVariant, IconGlyph, ListVariant, Size, StackVariant, icon_button, list, search_field, stack};
 use nsh_core::prelude::*;

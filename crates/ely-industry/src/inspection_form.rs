@@ -1,4 +1,4 @@
-//! 2245 InspectionForm: an inspection to record: each characteristic with its nominal and tolerance and a cell for the measured value, how many are in tolerance, and a key to submit. (compose 73e1351d)
+//! 2245 InspectionForm: an inspection to record: each characteristic with its nominal and tolerance and a cell for the measured value, how many are in tolerance, and a key to submit. (compose f55395d8)
 
 use ely_base::{ButtonVariant, EditableTableEvent, EditableTableVariant, HeadingVariant, StackVariant, button, editable_table, heading, stack};
 use nsh_core::prelude::*;

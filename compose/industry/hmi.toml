@@ -12,14 +12,17 @@ props = [
 ]
 variants = ["Flow # Flow bands.", "Ruled # Ruled bands."]
 events = ["Inspect(u32) unit # A unit was opened."]
+body = '''
+let links = move || props.flows.with(|m| m.iter().enumerate().flat_map(|(i, row)| row.iter().enumerate().filter(|(_, v)| **v > 0.0).map(move |(j, v)| vec![i as f64, j as f64, *v])).collect::<Vec<_>>());
+'''
 tree = '''
 stack().variant(StackVariant::Column)
-  sankey_chart().label(copy::PM_TITLE).nodes(props.units).links(props.flows).unit(copy::PM_UNIT)
+  sankey_chart().label(copy::PM_TITLE).nodes(props.units).links(Prop::bind(links)).unit(copy::PM_UNIT)
     .variant(Prop::bind(move || match props.variant.get() { ProcessMimicVariant::Flow => SankeyChartVariant::Flow, ProcessMimicVariant::Ruled => SankeyChartVariant::Ruled }))
   status_bar().label(copy::PM_STATUS).items(props.units).values(props.states).variant(StatusBarVariant::Ink).on_select(move |i: &u32| cx.emit(ProcessMimicEvent::Inspect(*i)))
 '''
 probe = 'scroll().h(px(1600.0)).child(process_mimic().units(vec!["Feed".into(), "Reactor".into()]).flows(vec![vec![0.0, 12.0], vec![0.0, 0.0]]).states(vec!["Run".into(), "Idle".into()]).on_inspect(move |i: &u32| said.set(format!("unit {i}").into())))'
-checks = ["shows label:/@PM_TITLE/", "press label:/^Reactor Idle$/", "shows text:said:unit 1"]
+checks = ["shows label:/@PM_TITLE/", "press label:/^Reactor Idle$/", "shows text:said:unit 1", "press label:/^Reactor$/", "shows text:/^12/"]
 demo = '''
 <ProcessMimic units={sample.units} flows={[[0, 42, 0, 0, 0], [0, 0, 38, 0, 0], [0, 0, 0, 30, 6], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]} states={sample.unit_states} />
 <ProcessMimic units={sample.units} flows={[[0, 20, 0, 0, 0], [0, 0, 18, 0, 0], [0, 0, 0, 15, 2], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]} states={sample.unit_states} variant="ruled" />

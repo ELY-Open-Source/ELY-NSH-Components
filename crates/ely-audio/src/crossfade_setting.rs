@@ -1,4 +1,4 @@
-//! 1376 CrossfadeSetting: blending one track into the next: a switch to turn it on, the blend length in seconds, and the blend curve. (compose 0a26a725)
+//! 1376 CrossfadeSetting: blending one track into the next: a switch to turn it on, the blend length in seconds, and the blend curve. (compose 96125c1a)
 
 use ely_base::{NumberRange, Size, SliderVariant, StackVariant, segmented_control, slider, stack, switch};
 use nsh_core::prelude::*;

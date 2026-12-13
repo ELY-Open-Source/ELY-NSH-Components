@@ -1,4 +1,4 @@
-//! 2239 CapacityPlanner: load against capacity: hours booked per week stacked by line, the capacity line, the overtime to add on a slider, and the weeks still over. (compose 73e1351d)
+//! 2239 CapacityPlanner: load against capacity: hours booked per week stacked by line, the capacity line, the overtime to add on a slider, and the weeks still over. (compose f55395d8)
 
 use ely_base::{BarChartVariant, CaptionVariant, NumberRange, StackVariant, bar_chart, caption, slider, stack};
 use nsh_core::prelude::*;

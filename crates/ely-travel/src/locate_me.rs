@@ -1,4 +1,4 @@
-//! 1807 LocateMe: finding the user on the map: a key to centre on them, a key to keep following, and how sure the fix is. (compose 3478c7a4)
+//! 1807 LocateMe: finding the user on the map: a key to centre on them, a key to keep following, and how sure the fix is. (compose b5cdeb1d)
 
 use ely_base::{CaptionVariant, IconButtonVariant, IconGlyph, Size, StackVariant, ToggleButtonVariant, caption, icon_button, stack, toggle_button};
 use nsh_core::prelude::*;

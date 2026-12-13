@@ -1,4 +1,4 @@
-//! 1128 WebhookManager: where a workspace sends events: endpoints in a table with how many events each takes and whether it is delivering, and a form to add one by address and events. (compose 376a51e2)
+//! 1128 WebhookManager: where a workspace sends events: endpoints in a table with how many events each takes and whether it is delivering, and a form to add one by address and events. (compose 05f78f19)
 
 use ely_base::{ButtonVariant, DataTableVariant, FormSectionVariant, Size, StackVariant, TextFieldVariant, button, chip_select, data_table, form_section, stack, text_field};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1915 ServerSidebar: the rail of servers down the far edge: home on top, each server's mark with its unread lamp, the one open marked, and an add key. (compose 0e8ac7c3)
+//! 1915 ServerSidebar: the rail of servers down the far edge: home on top, each server's mark with its unread lamp, the one open marked, and an add key. (compose 514165b9)
 
 use ely_base::{IconGlyph, LedIndicatorVariant, NavigationRailVariant, Size, StackVariant, led_indicator, navigation_rail, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1350 ReverbPanel: a reverb: the kind of room as cards, room size and decay on a double knob, the pre-delay, and the mix. (compose 0a26a725)
+//! 1350 ReverbPanel: a reverb: the kind of room as cards, room size and decay on a double knob, the pre-delay, and the mix. (compose 96125c1a)
 
 use ely_base::{DualKnobEvent, NumberRange, RadioGroupVariant, Size, SliderVariant, StackVariant, dual_knob, knob, radio_group, slider, stack};
 use nsh_core::prelude::*;

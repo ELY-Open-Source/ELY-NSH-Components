@@ -1,4 +1,4 @@
-//! 1146 TicketDetail: one ticket: its subject, a status menu, who asked and on what plan, and the conversation with a reply box and a key to resolve. (compose 376a51e2)
+//! 1146 TicketDetail: one ticket: its subject, a status menu, who asked and on what plan, and the conversation with a reply box and a key to resolve. (compose 05f78f19)
 
 use ely_base::{CommentThreadVariant, DescriptionListVariant, HeadingVariant, Size, StackVariant, comment_thread, description_list, dropdown_menu, heading, stack};
 use nsh_core::prelude::*;

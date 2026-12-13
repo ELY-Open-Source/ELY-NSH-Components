@@ -1,4 +1,4 @@
-//! 1955 TwoStepVerify: turning on two-step sign-in: the method, the code to scan with its key written out, the six digits to confirm, then the backup codes. (compose 0e8ac7c3)
+//! 1955 TwoStepVerify: turning on two-step sign-in: the method, the code to scan with its key written out, the six digits to confirm, then the backup codes. (compose 514165b9)
 
 use ely_base::{CodeBlockVariant, CodeVariant, FormWizardVariant, OtpInputVariant, QrCodeVariant, RadioGroupVariant, StackVariant, code, code_block, form_wizard, otp_input, qr_code, radio_group, stack};
 use nsh_core::prelude::*;

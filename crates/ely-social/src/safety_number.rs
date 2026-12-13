@@ -1,4 +1,4 @@
-//! 1942 SafetyNumber: the safety number two people compare: a code to scan, the sixty digits in twelve groups of five, a verified switch and a scan key. (compose 0e8ac7c3)
+//! 1942 SafetyNumber: the safety number two people compare: a code to scan, the sixty digits in twelve groups of five, a verified switch and a scan key. (compose 514165b9)
 
 use ely_base::{ButtonVariant, CaptionVariant, CodeVariant, QrCodeVariant, Size, StackVariant, SwitchVariant, button, caption, code, qr_code, stack, switch};
 use nsh_core::prelude::*;

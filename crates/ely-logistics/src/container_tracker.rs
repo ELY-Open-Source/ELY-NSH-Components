@@ -1,6 +1,6 @@
-//! 0712 ContainerTracker: a sea container: its number on a lit readout, the vessel, the ports of its voyage on a rail with the leg it is on, and the seal number. (compose c2593768)
+//! 0712 ContainerTracker: a sea container: its number on a lit readout, the vessel, the ports of its voyage on a rail with the leg it is on, and the seal number. (compose caf47ffe)
 
-use ely_base::{PanelVariant, SegmentDisplayVariant, TimelineVariant, panel, segment_display, timeline};
+use ely_base::{DotMatrixDisplayVariant, PanelVariant, TimelineVariant, dot_matrix_display, panel, timeline};
 use nsh_core::prelude::*;
 
 use crate::copy;
@@ -54,8 +54,8 @@ pub enum ContainerTrackerEvent {
 pub fn ContainerTracker(props: ContainerTrackerProps, cx: Scope<ContainerTrackerEvent>) -> impl IntoElement {
     panel().title(props.vessel).meta(Prop::bind(move || SharedString::from(copy::CT_SEAL.replace("{seal}", &props.seal.get())))).variant(PanelVariant::Ink)
         .child(
-            segment_display().label(copy::CT_NUMBER).value(props.number).places(11)
-                .variant(Prop::bind(move || match props.variant.get() { ContainerTrackerVariant::Led => SegmentDisplayVariant::Led, ContainerTrackerVariant::Lcd => SegmentDisplayVariant::Lcd }))
+            dot_matrix_display().label(copy::CT_NUMBER).messages(Prop::bind(move || vec![props.number.get()]))
+                .variant(Prop::bind(move || match props.variant.get() { ContainerTrackerVariant::Led => DotMatrixDisplayVariant::Ink, ContainerTrackerVariant::Lcd => DotMatrixDisplayVariant::Paper }))
         )
         .child(
             timeline().label(copy::CT_VOYAGE).events(props.ports).times(props.times).now(copy::CT_NOW).current(props.leg).variant(TimelineVariant::Rail)

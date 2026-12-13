@@ -1,4 +1,4 @@
-//! 1929 ScreenShareTile: a screen being shared: the screen in a monitor bezel with a live tag, who presents it, and stop and full-screen keys. (compose 0e8ac7c3)
+//! 1929 ScreenShareTile: a screen being shared: the screen in a monitor bezel with a live tag, who presents it, and stop and full-screen keys. (compose 514165b9)
 
 use ely_base::{BadgeVariant, ButtonVariant, IconButtonVariant, IconGlyph, IconVariant, Size, StackVariant, VideoFrameVariant, badge, button, icon, icon_button, stack, video_frame};
 use nsh_core::prelude::*;

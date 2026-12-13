@@ -1,4 +1,4 @@
-//! 1432 SmartCollections: collections that fill themselves: the saved ones with their clip count, and the rules of the one open. (compose 8c685fb3)
+//! 1432 SmartCollections: collections that fill themselves: the saved ones with their clip count, and the rules of the one open. (compose 2b0ae58d)
 
 use ely_base::{ListVariant, Size, StackVariant, list, query_builder, stack};
 use nsh_core::prelude::*;

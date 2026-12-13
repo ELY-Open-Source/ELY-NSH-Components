@@ -1,4 +1,4 @@
-//! 1905 ThreadView: a thread opened from a message: the first message on its own, the reply count on a rule, the replies, and a reply line. (compose 0e8ac7c3)
+//! 1905 ThreadView: a thread opened from a message: the first message on its own, the reply count on a rule, the replies, and a reply line. (compose 514165b9)
 
 use ely_base::{ChatThreadVariant, DividerVariant, HeadingVariant, IconButtonVariant, IconGlyph, MentionInputVariant, MessageBubbleVariant, Size, StackVariant, chat_thread, divider, heading, icon_button, mention_input, message_bubble, stack};
 use nsh_core::prelude::*;

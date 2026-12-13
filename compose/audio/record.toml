@@ -380,7 +380,7 @@ events = ["Change(f32, f32) semitones, cents # The shift moved.", "Formant(bool)
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let shift = signal((props.semitones.get_untracked(), props.cents.get_untracked()));
-let figure = move || { let (s, c) = shift.get(); SharedString::from(format!("{:+.0}.{:02.0}", s, c.abs())) };
+let figure = move || { let (s, c) = shift.get(); SharedString::from(format!("{:.0}.{:02.0}", s, c.abs())) };
 '''
 tree = '''
 stack().variant(StackVariant::Row)
@@ -623,18 +623,19 @@ variants = ["Panel # A panel face.", "Ink # An ink face."]
 events = ["Tuning(u32) tuning # Another tuning was chosen."]
 body = '''
 let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
+let part = move |sharp: bool| props.note.with(|n| { let at = n.find('#').unwrap_or(n.len()); SharedString::from(if sharp { n[at..].to_string() } else { n[..at].to_string() }) });
 '''
 tree = '''
 stack().variant(StackVariant::Column)
   stack().variant(StackVariant::Row)
-    segment_display().label(copy::TU_NOTE).value(props.note).places(3).size(Size::Large)
+    segment_display().label(copy::TU_NOTE).value(Prop::bind(move || part(false))).unit(Prop::bind(move || part(true))).places(3).size(Size::Large)
     led_indicator().label(copy::TU_IN_TUNE).lit(Prop::bind(move || props.cents.get().abs() < 3.0)).on(copy::TU_ON).off(copy::TU_OFF).variant(LedIndicatorVariant::Signal).size(Size::Small)
   analog_gauge().label(copy::TU_NEEDLE).value(props.cents).min(-50.0).max(50.0).labels(split(copy::TU_SCALE))
     .variant(Prop::bind(move || match props.variant.get() { TunerDisplayVariant::Panel => AnalogGaugeVariant::Panel, TunerDisplayVariant::Ink => AnalogGaugeVariant::Ink }))
   dropdown_menu().label(copy::TU_TUNING).trigger(copy::TU_PICK).checked(copy::TU_CHECKED).items(props.tunings).value(props.tuning).size(Size::Small).on_change(move |i: &u32| cx.emit(TunerDisplayEvent::Tuning(*i)))
 '''
-probe = 'scroll().h(px(1600.0)).child(tuner_display().note("A").cents(1.0).tunings(vec!["Standard".into()]))'
-checks = ["shows label:/A/"]
+probe = 'scroll().h(px(1600.0)).child(tuner_display().note("F#").cents(1.0).tunings(vec!["Standard".into()]))'
+checks = ["shows label:/ F #$/"]
 demo = '''
 <TunerDisplay note="A" cents={1} tunings={sample.tunings} />
 <TunerDisplay note="F#" cents={-18} tunings={sample.tunings} tuning={2} variant="ink" />

@@ -1,4 +1,4 @@
-//! 1118 BillingAlerts: warnings about spend: the shares of the budget that trigger one as chips, where they are sent, and who receives them. (compose 376a51e2)
+//! 1118 BillingAlerts: warnings about spend: the shares of the budget that trigger one as chips, where they are sent, and who receives them. (compose 05f78f19)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, ChipSelectVariant, Size, StackVariant, TextVariant, button, checkbox_group, chip_select, stack, tag_input, text};
 use nsh_core::prelude::*;

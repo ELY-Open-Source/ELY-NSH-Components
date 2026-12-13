@@ -1,4 +1,4 @@
-//! 2244 DefectPareto: which defects matter most: defect counts as tiles sized by share, and each defect's count, share and running share in a table. (compose 73e1351d)
+//! 2244 DefectPareto: which defects matter most: defect counts as tiles sized by share, and each defect's count, share and running share in a table. (compose f55395d8)
 
 use ely_base::{Size, StackVariant, TreemapVariant, data_table, stack, treemap};
 use nsh_core::prelude::*;

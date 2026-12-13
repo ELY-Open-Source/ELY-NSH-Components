@@ -57,8 +57,8 @@ stack().variant(StackVariant::Column)
 probe = 'scroll().h(px(1600.0)).child(media_grid().names(vec!["Pier".into(), "Gulls".into()]).lengths(vec!["0:12".into(), "0:08".into()]).on_select(move |i: &u32| said.set(format!("clip {i}").into())))'
 checks = ["press text:GULLS", "shows text:said:clip 1"]
 demo = '''
-<MediaGrid pictures={sample.frames} names={sample.edit_clips} lengths={sample.clip_lengths_shown} />
-<MediaGrid pictures={sample.frames} names={sample.edit_clips} lengths={sample.clip_lengths_shown} variant="film" />
+<MediaGrid pictures={sample.clip_frames} names={sample.edit_clips} lengths={sample.clip_lengths_shown} />
+<MediaGrid pictures={sample.clip_frames} names={sample.edit_clips} lengths={sample.clip_lengths_shown} variant="film" />
 '''
 
 [[component]]
@@ -323,8 +323,8 @@ stack().variant(StackVariant::Column)
 probe = 'scroll().h(px(1600.0)).child(filmstrip_view().pictures(vec!["a.png".into(), "b.png".into()]).names(vec!["Pier".into(), "Gulls".into()]).current(1))'
 checks = ["shows label:/2.2/"]
 demo = '''
-<FilmstripView pictures={sample.frames} names={sample.edit_clips} current={0} />
-<FilmstripView pictures={sample.frames} names={sample.edit_clips} current={2} variant="peek" />
+<FilmstripView pictures={sample.clip_frames} names={sample.edit_clips} current={0} />
+<FilmstripView pictures={sample.clip_frames} names={sample.edit_clips} current={2} variant="peek" />
 '''
 
 [[component]]

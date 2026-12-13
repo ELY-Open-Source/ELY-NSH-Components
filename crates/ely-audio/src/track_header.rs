@@ -1,4 +1,4 @@
-//! 1274 TrackHeader: the head of a track: a lamp lit while it plays, its mute, solo and record keys, and a volume knob. (compose 0a26a725)
+//! 1274 TrackHeader: the head of a track: a lamp lit while it plays, its mute, solo and record keys, and a volume knob. (compose 96125c1a)
 
 use ely_base::{LedIndicatorVariant, Size, StackVariant, ToggleButtonVariant, knob, led_indicator, stack, toggle_button};
 use nsh_core::prelude::*;

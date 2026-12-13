@@ -1,4 +1,4 @@
-//! 1489 ViewerCount: who is watching: the count with its change and trend, and the latest people to join. (compose 8c685fb3)
+//! 1489 ViewerCount: who is watching: the count with its change and trend, and the latest people to join. (compose 2b0ae58d)
 
 use ely_base::{Size, StackVariant, StatCardVariant, avatar_group, stack, stat_card};
 use nsh_core::prelude::*;

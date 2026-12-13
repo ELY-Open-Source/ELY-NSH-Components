@@ -1,4 +1,4 @@
-//! 2206 OeeGauge: overall equipment effectiveness: the OEE on a gauge against its target, and availability, performance and quality as the bars that make it. (compose 73e1351d)
+//! 2206 OeeGauge: overall equipment effectiveness: the OEE on a gauge against its target, and availability, performance and quality as the bars that make it. (compose f55395d8)
 
 use ely_base::{CaptionVariant, GaugeChartVariant, Size, StackVariant, caption, gauge_chart, progress_bar, stack};
 use nsh_core::prelude::*;

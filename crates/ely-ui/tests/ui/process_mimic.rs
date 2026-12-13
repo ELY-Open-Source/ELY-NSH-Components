@@ -18,4 +18,7 @@ fn process_mimic_answers_its_checks() {
     app.press("label:/^Reactor Idle$/").unwrap();
     assert!(app.settle(), "the app never settled");
     assert!(app.screen().matches("text:said:unit 1").unwrap(), "missing {}; on screen: {:?}", "text:said:unit 1", app.screen().texts());
+    app.press("label:/^Reactor$/").unwrap();
+    assert!(app.settle(), "the app never settled");
+    assert!(app.screen().matches("text:/^12/").unwrap(), "missing {}; on screen: {:?}", "text:/^12/", app.screen().texts());
 }

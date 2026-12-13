@@ -6,8 +6,8 @@ import { sample } from "../samples/video";
 export function Demo() {
   return (
     <View class="gap-6">
-      <FilmstripView pictures={sample.frames} names={sample.edit_clips} current={0} />
-      <FilmstripView pictures={sample.frames} names={sample.edit_clips} current={2} variant="peek" />
+      <FilmstripView pictures={sample.clip_frames} names={sample.edit_clips} current={0} />
+      <FilmstripView pictures={sample.clip_frames} names={sample.edit_clips} current={2} variant="peek" />
     </View>
   );
 }

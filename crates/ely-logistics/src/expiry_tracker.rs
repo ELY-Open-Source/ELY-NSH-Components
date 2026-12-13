@@ -1,4 +1,4 @@
-//! 0745 ExpiryTracker: stock nearing its expiry: units expiring per week as bars over a window picked on a segment, and the lots inside the window listed with their dates. (compose c2593768)
+//! 0745 ExpiryTracker: stock nearing its expiry: units expiring per week as bars over a window picked on a segment, and the lots inside the window listed with their dates. (compose caf47ffe)
 
 use ely_base::{BarChartVariant, ListVariant, StackVariant, bar_chart, list, segmented_control, stack};
 use nsh_core::prelude::*;

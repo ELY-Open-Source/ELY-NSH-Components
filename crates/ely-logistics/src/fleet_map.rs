@@ -1,4 +1,4 @@
-//! 0764 FleetMap: the fleet on a plotted plane coloured by state, a strip that narrows to moving, idle or stopped with counts, and the vehicles in that state listed. (compose c2593768)
+//! 0764 FleetMap: the fleet on a plotted plane coloured by state, a strip that narrows to moving, idle or stopped with counts, and the vehicles in that state listed. (compose caf47ffe)
 
 use ely_base::{ListVariant, ScatterChartVariant, Size, StackVariant, list, scatter_chart, segmented_nav, stack};
 use nsh_core::prelude::*;
