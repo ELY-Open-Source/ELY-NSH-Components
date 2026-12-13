@@ -256,6 +256,13 @@
 - [x] T66 文档：`docs/themes.md`（主题 token 与 Omarchy 映射）、`docs/perf-report.md` 定稿、`docs/limits.md` 定稿；gallery 覆盖全部组件与主题；manifest.json 定稿。
   - 完成：`docs/themes.md` 浅/深两表与 `themes/*.json` 逐值一致（10 套 × 31 token，`tools/tokens.py --check` 通过），对比度表与 `tools/contrast.py` 当前输出一致（10 套 0 failures），新增 Omarchy 映射摘要（细节见 `docs/omarchy.md`）。`docs/perf-report.md` 定稿：各设备场景数、通过、未过与每场景 max 的中位数 / p90 / 最大，数据提交与是否含 12-12 修复，未过原因（L30、L6、Windows 旧口径、用户停测），第 8 项未通过，T64 reviewer 第 3 轮 FAIL；保留 T12 验证。`docs/limits.md` 定稿：API 表与 L1–L18 行号按 v0.9.0 更新，L1–L32 逐条定状态（成立 20、NSH 已解决 2、应用侧绕开 5、未重核 5）；`docs/perf.md` 改正 v0.9.0 的 Android 选设备方式。gallery 2640 页（含 44 个别名页），主题栏 10 套，Omarchy 上加第 11 号；`python tools/manifest.py --check` 通过，manifest.json 2640 条，demo 与 test 路径全部存在。
   - reviewer 第 1 轮打回三项：L1 workaround 仍写 tag v0.4.0；回退要求全部必需色可读才按 accent 取色相；`docs/perf.md` 称帧数计数「方向偏严」。35293189 修复（`omarchy::accent` 只读 accent，Omarchy 实机编译与测试 8/8）；第 2 轮通过。
-- [ ] T67 CI 十项全过（报告入库），网站终版部署。
-  - 用户 12-13 追加：网站重做。落地页按 Awwwards 水准、全程平滑滚动、同一风格规范；gallery 左侧分类、右侧主区显示组件；设计 favicon。规则：无嵌套框、无标语与解释文字、90% 中性色 10% 强调色、留白 1.5 倍、悬停显示次要操作、桌面多级菜单带开关延时与安全三角区；以浏览器真实渲染验收。
+- [ ] T67 CI 十项全过（报告入库），网站重做并终版部署。
+  - 网站重做（用户 12-13 追加，12-13 再次要求单列）：落地页按 Awwwards 水准、全程平滑滚动、同一风格规范；gallery 左侧分类、右侧主区显示组件；设计 favicon。规则：无嵌套框、无标语与解释文字、90% 中性色 10% 强调色、留白 1.5 倍、悬停显示次要操作、桌面多级菜单带开关延时与安全三角区；以浏览器真实渲染验收。
+    - [x] 落地页 `site/`：全程平滑滚动、翻点板首屏、三视图旋钮、乐器台、2640 点阵、主题转盘与半调溶解、帧预算与六 target 图、INDEX 菜单（dea9964c、bf5bb125、d2322bef）。
+    - [x] gallery：宽屏左侧 22 领域 / 147 子类树，右侧主区显示组件，`#NNNN` 深链；换主题不改明暗（f54798da、e6ce40f8、991e0295）。
+    - [x] favicon 与应用图标（d2322bef、06f1ddbc）。
+    - [x] 桌面多级菜单：开启延时、关闭延时、安全三角区（`site/menu.js`）。
+    - [ ] 规则逐条以浏览器真实渲染复核终版：无嵌套框、无标语与解释文字、90/10 色彩、留白 1.5 倍、按意图显示次要操作、对齐与换行无遮挡。
+    - [ ] iOS 日志暴露的 demo 缺陷修复后，重建 gallery，终版部署并线上复核。
+  - [ ] iOS 快照入库（2640）并发布；`python tools/ci.py --report docs/ci-report.md` 报告入库。
 - [ ] T68 advisor 终审，输出验收核对表与 [!] 清单。
