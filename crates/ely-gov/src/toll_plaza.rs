@@ -1,4 +1,4 @@
-//! 2482 TollPlaza: a toll plaza: which lanes are open, vehicles through each lane this hour in bars, and the takings so far today. (compose 79373882)
+//! 2482 TollPlaza: a toll plaza: which lanes are open, vehicles through each lane this hour in bars, and the takings so far today. (compose 13cd6e1b)
 
 use ely_base::{CheckboxGroupVariant, Size, StackVariant, bar_chart, checkbox_group, number_display, stack};
 use nsh_core::prelude::*;

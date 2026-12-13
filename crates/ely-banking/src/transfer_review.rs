@@ -1,4 +1,4 @@
-//! 0497 TransferReview: the last look before money leaves: the amount large, every term listed, a warning that it cannot be recalled, a held key to send. (compose c24642b5)
+//! 0497 TransferReview: the last look before money leaves: the amount large, every term listed, a warning that it cannot be recalled, a held key to send. (compose 49b3b462)
 
 use ely_base::{ButtonVariant, CalloutVariant, DescriptionListVariant, HeadingVariant, HoldButtonVariant, PanelVariant, StackVariant, button, callout, description_list, heading, hold_button, panel, stack};
 use nsh_core::prelude::*;

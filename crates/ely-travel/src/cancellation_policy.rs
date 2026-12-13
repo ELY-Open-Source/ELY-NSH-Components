@@ -1,4 +1,4 @@
-//! 1802 CancellationPolicy: what cancelling costs: each deadline with the refund before it, how much comes back if cancelled now on a ring, and a cancel that asks first. (compose b5cdeb1d)
+//! 1802 CancellationPolicy: what cancelling costs: each deadline with the refund before it, how much comes back if cancelled now on a ring, and a cancel that asks first. (compose f117ead0)
 
 use ely_base::{DescriptionListVariant, InlineConfirmVariant, ProgressRingVariant, StackVariant, description_list, inline_confirm, progress_ring, stack};
 use nsh_core::prelude::*;

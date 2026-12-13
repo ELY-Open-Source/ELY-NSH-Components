@@ -1,4 +1,4 @@
-//! 1199 LogSearch: searching logs: a search bar scoped to all services or one, the matches counted by level, and the matching lines with time, service, level and message. (compose e3487b24)
+//! 1199 LogSearch: searching logs: a search bar scoped to all services or one, the matches counted by level, and the matching lines with time, service, level and message. (compose e899d93e)
 
 use ely_base::{BarChartVariant, DataTableVariant, SearchBarEvent, SearchBarVariant, Size, StackVariant, bar_chart, data_table, search_bar, stack};
 use nsh_core::prelude::*;

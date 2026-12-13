@@ -1,4 +1,4 @@
-//! 1270 AiChatSidebar: an AI assistant beside the code: the conversation, chips for the files to share as context, and a box to write and send. (compose e3487b24)
+//! 1270 AiChatSidebar: an AI assistant beside the code: the conversation, chips for the files to share as context, and a box to write and send. (compose e899d93e)
 
 use ely_base::{ChatThreadVariant, ChipSelectVariant, ComposerVariant, HeadingVariant, Size, StackVariant, chat_thread, chip_select, composer, heading, stack};
 use nsh_core::prelude::*;

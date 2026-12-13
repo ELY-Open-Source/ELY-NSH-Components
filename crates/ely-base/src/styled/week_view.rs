@@ -60,6 +60,8 @@ pub enum WeekViewEvent {
 const HOUR: Points = space::S8;
 /// The hours shown without bookings.
 const HOURS: (u32, u32) = (8, 18);
+/// The narrowest a day column gets; a week wider than its frame scrolls sideways.
+const DAY_LEAST: f32 = space::S9.0 * 1.25;
 
 /// A booking read from its fields.
 #[derive(Clone, PartialEq)]
@@ -211,14 +213,19 @@ pub fn WeekView(props: WeekViewProps, cx: Scope<WeekViewEvent>) -> impl IntoElem
         .border_color(color::foreground)
         .bg(color::card)
         .overflow_hidden()
-        .child(dynamic(move || view().flex_row().border_b(stroke::BORDER).border_color(color::foreground).child(view().w(gutter)).children((0..span()).map(head))))
         .child(
-            scroll().max_h(HOUR * 8.0).child(dynamic(move || {
-                let (lo, hi) = range();
+            scroll().horizontal().w_full().child(
                 view()
-                    .flex_row()
-                    .child(view().w(gutter).children((lo..hi).map(|h| typeset(text(format!("{h:02}:00")), text::MICRO).h(HOUR).px(space::S1).text_color(color::muted_foreground))))
-                    .children((0..span()).map(column))
-            })),
+                    .w_full()
+                    .min_w(move || px(gutter.0 + DAY_LEAST * span() as f32))
+                    .child(dynamic(move || view().flex_row().border_b(stroke::BORDER).border_color(color::foreground).child(view().w(gutter)).children((0..span()).map(head))))
+                    .child(scroll().max_h(HOUR * 8.0).child(dynamic(move || {
+                        let (lo, hi) = range();
+                        view()
+                            .flex_row()
+                            .child(view().w(gutter).children((lo..hi).map(|h| typeset(text(format!("{h:02}:00")), text::MICRO).h(HOUR).px(space::S1).text_color(color::muted_foreground))))
+                            .children((0..span()).map(column))
+                    }))),
+            ),
         )
 }

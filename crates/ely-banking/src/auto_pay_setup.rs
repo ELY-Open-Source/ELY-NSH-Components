@@ -1,4 +1,4 @@
-//! 0565 AutoPaySetup: paying a loan or card automatically: switched on, how much, from which account and on which day of the month on a wheel. (compose c24642b5)
+//! 0565 AutoPaySetup: paying a loan or card automatically: switched on, how much, from which account and on which day of the month on a wheel. (compose 49b3b462)
 
 use ely_base::{NumberFieldVariant, NumberRange, PickerWheelEvent, PickerWheelVariant, RadioGroupVariant, SelectItem, Size, form, number_field, picker_wheel, radio_group, select, switch};
 use nsh_core::prelude::*;

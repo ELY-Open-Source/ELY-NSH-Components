@@ -1,4 +1,4 @@
-//! 2459 EarthquakeFeed: earthquake alerts: the latest quake as a notice with its magnitude and place, and all recent quakes with depth and time in a table. (compose 79373882)
+//! 2459 EarthquakeFeed: earthquake alerts: the latest quake as a notice with its magnitude and place, and all recent quakes with depth and time in a table. (compose 13cd6e1b)
 
 use ely_base::{DataTableVariant, NotificationVariant, Size, StackVariant, data_table, notification, stack};
 use nsh_core::prelude::*;

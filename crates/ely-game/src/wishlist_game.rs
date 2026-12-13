@@ -1,4 +1,4 @@
-//! 2160 WishlistGame: the wishlist: each wished item with its price and a tag when on sale, a switch to hear about sales, and keys to buy or remove. (compose 0777eaf8)
+//! 2160 WishlistGame: the wishlist: each wished item with its price and a tag when on sale, a switch to hear about sales, and keys to buy or remove. (compose d6285785)
 
 use ely_base::{ButtonVariant, HeadingVariant, IconButtonVariant, IconGlyph, Size, StackVariant, SwitchVariant, TagVariant, button, heading, icon_button, label, stack, switch, tag};
 use nsh_core::prelude::*;

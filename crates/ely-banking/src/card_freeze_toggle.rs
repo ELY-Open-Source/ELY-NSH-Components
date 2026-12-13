@@ -1,4 +1,4 @@
-//! 0515 CardFreezeToggle: freezing a card on a rocker: a lamp while it is frozen and a note of what a frozen card still does. (compose c24642b5)
+//! 0515 CardFreezeToggle: freezing a card on a rocker: a lamp while it is frozen and a note of what a frozen card still does. (compose 49b3b462)
 
 use ely_base::{CalloutVariant, LedIndicatorVariant, PanelVariant, RockerSwitchVariant, Size, StackVariant, callout, led_indicator, panel, rocker_switch, stack};
 use nsh_core::prelude::*;

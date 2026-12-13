@@ -1,4 +1,4 @@
-//! 2144 SeasonPass: the season: its name and the time left, the pass level with experience toward the next, this week's challenges with their progress, and a key to get the premium pass. (compose 0777eaf8)
+//! 2144 SeasonPass: the season: its name and the time left, the pass level with experience toward the next, this week's challenges with their progress, and a key to get the premium pass. (compose d6285785)
 
 use ely_base::{ButtonVariant, CountdownVariant, ListVariant, PanelVariant, Size, button, countdown, list, panel, progress_bar};
 use nsh_core::prelude::*;

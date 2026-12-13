@@ -1,4 +1,4 @@
-//! 0047 RockerSwitch: a press rocks it to the other face; screen readers hear a switch.
+//! 0047 RockerSwitch: a press rocks it to the other face; screen readers hear a switch; long markings widen the face.
 
 use ely_base::rocker_switch;
 use nsh_core::prelude::*;
@@ -10,6 +10,7 @@ fn Probe() -> impl IntoElement {
     let on = signal(true);
     view()
         .child(rocker_switch().label("relay").on("i").off("o").checked(true).on_change(move |v: &bool| on.set(*v)))
+        .child(rocker_switch().label("feed").on("paper").off("live"))
         .child(text(move || format!("on:{}", on.get())))
 }
 

@@ -1,4 +1,4 @@
-//! 1183 ArtifactList: what a run produced: the files with size and age, keys to download or delete each, how long they are kept, and a key to download them all. (compose e3487b24)
+//! 1183 ArtifactList: what a run produced: the files with size and age, keys to download or delete each, how long they are kept, and a key to download them all. (compose e899d93e)
 
 use ely_base::{ButtonVariant, FileListVariant, Size, StackVariant, TextVariant, button, file_list, stack, text};
 use nsh_core::prelude::*;
@@ -51,10 +51,9 @@ pub enum ArtifactListEvent {
 /// what a run produced: the files with size and age, keys to download or delete each, how long they are kept, and a key to download them all.
 #[component]
 pub fn ArtifactList(props: ArtifactListProps, cx: Scope<ArtifactListEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     stack().variant(StackVariant::Column)
         .child(
-            file_list().label(copy::AF_LABEL).files(props.files).sizes(props.sizes).modified(props.ages).labels(split(copy::AF_WORDS))
+            file_list().label(copy::AF_LABEL).files(props.files).sizes(props.sizes).modified(props.ages).labels(copy::AF_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
                 .variant(Prop::bind(move || match props.variant.get() { ArtifactListVariant::Table => FileListVariant::Table, ArtifactListVariant::Compact => FileListVariant::Compact }))
                 .on_open(move |i: &u32| cx.emit(ArtifactListEvent::Download(*i)))
                 .on_remove(move |i: &u32| cx.emit(ArtifactListEvent::Delete(*i)))

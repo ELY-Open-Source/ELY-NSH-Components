@@ -1,4 +1,4 @@
-//! 0471 SupportTicketForm: a support request: topic, subject, what happened and screenshots attached, sent as one ticket. (compose e4d18ee3)
+//! 0471 SupportTicketForm: a support request: topic, subject, what happened and screenshots attached, sent as one ticket. (compose 86876393)
 
 use ely_base::{FormVariant, SelectItem, TextAreaVariant, file_upload, form, select, text_area, text_field};
 use nsh_core::prelude::*;
@@ -48,7 +48,6 @@ pub fn SupportTicketForm(props: SupportTicketFormProps, cx: Scope<SupportTicketF
     let topic = signal(Option::<SharedString>::None);
     let subject = signal(SharedString::default());
     let body = signal(SharedString::default());
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let topics = copy::TK_TOPICS.split(" | ").map(|t| SelectItem::new(t, t)).collect::<Vec<_>>();
     let missing = move || topic.get().is_none() || subject.with(|s| s.is_empty()) || body.with(|b| b.is_empty());
     form().title(copy::TK_TITLE).submit(copy::TK_SEND)
@@ -65,7 +64,7 @@ pub fn SupportTicketForm(props: SupportTicketFormProps, cx: Scope<SupportTicketF
             text_area().label(copy::TK_BODY).value(Prop::bind(move || body.get())).placeholder(copy::TK_BODY_HINT).max(2000u32).variant(TextAreaVariant::Grow).on_change(move |v: &String| body.set(v.clone().into()))
         )
         .child(
-            file_upload().label(copy::TK_FILES).files(props.files).sizes(props.sizes).limit(10e6).labels(split(copy::TK_FILE_LABELS))
+            file_upload().label(copy::TK_FILES).files(props.files).sizes(props.sizes).limit(10e6).labels(copy::TK_FILE_LABELS.splitn(7, " | ").map(SharedString::from).collect::<Vec<_>>())
                 .on_choose(move || cx.emit(SupportTicketFormEvent::Attach))
                 .on_remove(move |i: &u32| cx.emit(SupportTicketFormEvent::Detach(*i)))
         )

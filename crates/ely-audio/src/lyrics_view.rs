@@ -1,4 +1,4 @@
-//! 1370 LyricsView: a song's words in time: each line in turn, the line being sung marked, and a press on a line to jump there. (compose 96125c1a)
+//! 1370 LyricsView: a song's words in time: each line in turn, the line being sung marked, and a press on a line to jump there. (compose b2360637)
 
 use ely_base::{ButtonVariant, ScrollAreaVariant, Size, StackVariant, button, scroll_area, stack};
 use nsh_core::prelude::*;

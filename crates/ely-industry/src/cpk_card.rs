@@ -1,4 +1,4 @@
-//! 2243 CpkCard: process capability for one characteristic: Cpk and Ppk on segments, whether it is capable, and the limits, mean and spread behind them. (compose f55395d8)
+//! 2243 CpkCard: process capability for one characteristic: Cpk and Ppk on segments, whether it is capable, and the limits, mean and spread behind them. (compose 0b56c0d9)
 
 use ely_base::{DescriptionListVariant, HeadingVariant, SegmentDisplayVariant, Size, StackVariant, TagVariant, description_list, heading, segment_display, stack, tag};
 use nsh_core::prelude::*;

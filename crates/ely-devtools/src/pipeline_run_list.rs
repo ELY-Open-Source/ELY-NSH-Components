@@ -1,4 +1,4 @@
-//! 1179 PipelineRunList: recent pipeline runs: a filter by result, the run durations as a trace, and a table of runs with branch, result and duration. (compose e3487b24)
+//! 1179 PipelineRunList: recent pipeline runs: a filter by result, the run durations as a trace, and a table of runs with branch, result and duration. (compose e899d93e)
 
 use ely_base::{DataTableVariant, Size, StackVariant, data_table, segmented_control, sparkline, stack};
 use nsh_core::prelude::*;

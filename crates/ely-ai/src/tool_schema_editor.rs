@@ -1,4 +1,4 @@
-//! 2566 ToolSchemaEditor: a tool's input schema: the JSON in an editor, the errors found in it each linked to its field, and a key to save it. (compose 3403b085)
+//! 2566 ToolSchemaEditor: a tool's input schema: the JSON in an editor, the errors found in it each linked to its field, and a key to save it. (compose 1f3dca38)
 
 use ely_base::{ButtonVariant, CodeEditorVariant, Size, StackVariant, ValidationSummaryVariant, button, code_editor, stack, validation_summary};
 use nsh_core::prelude::*;

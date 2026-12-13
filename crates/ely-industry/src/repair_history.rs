@@ -1,4 +1,4 @@
-//! 2220 RepairHistory: what has been done to an asset: each repair with its date and the work done, on a rail with the latest marked. (compose f55395d8)
+//! 2220 RepairHistory: what has been done to an asset: each repair with its date and the work done, on a rail with the latest marked. (compose 0b56c0d9)
 
 use ely_base::{HeadingVariant, StackVariant, TimelineVariant, heading, stack, timeline};
 use nsh_core::prelude::*;

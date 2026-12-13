@@ -1,4 +1,4 @@
-//! 2461 CasualtyCount: the casualty count: dead, injured, missing and rescued in counters, the time of the last update, and the count by area in bars. (compose 79373882)
+//! 2461 CasualtyCount: the casualty count: dead, injured, missing and rescued in counters, the time of the last update, and the count by area in bars. (compose 13cd6e1b)
 
 use ely_base::{BarChartVariant, CounterVariant, PanelVariant, StackVariant, bar_chart, counter, panel, stack};
 use nsh_core::prelude::*;

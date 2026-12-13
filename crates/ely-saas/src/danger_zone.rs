@@ -1,4 +1,4 @@
-//! 1138 DangerZone: the actions that cannot be undone, fenced apart: archive the workspace after a confirm, and delete it by typing its name and holding a key. (compose 05f78f19)
+//! 1138 DangerZone: the actions that cannot be undone, fenced apart: archive the workspace after a confirm, and delete it by typing its name and holding a key. (compose 293114a8)
 
 use ely_base::{CalloutVariant, DividerVariant, HoldButtonVariant, InlineConfirmVariant, PanelVariant, Size, TextVariant, callout, divider, hold_button, inline_confirm, panel, text, text_field};
 use nsh_core::prelude::*;

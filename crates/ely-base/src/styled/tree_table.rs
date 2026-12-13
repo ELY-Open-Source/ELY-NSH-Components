@@ -10,7 +10,7 @@ use crate::{
     styled::{
         icon::{IconGlyph, IconVariant, icon},
         select::{ROW, row},
-        text::typeset,
+        text::{measure, typeset},
     },
     tokens::{color, motion, radius, size, space, stroke, text},
 };
@@ -88,6 +88,26 @@ pub fn TreeTable(props: TreeTableProps, cx: Scope<TreeTableEvent>) -> impl IntoE
     let cell = move |r: usize, c: usize| props.rows.with(|rows| rows.get(r).and_then(|row| row.get(c)).cloned().unwrap_or_default());
     let extra = move || if outline_only() { 0 } else { props.columns.with(Vec::len).saturating_sub(1) };
     let line = touch_height(size::CONTROL);
+    let need = computed(move || {
+        props.rows.with(|rows| {
+            props.depths.with(|depths| {
+                (0..=extra())
+                    .map(|c| {
+                        let head = props.columns.with(|t| t.get(c).map_or(0.0, |t| measure(t, text::LABEL)));
+                        let body = rows.iter().enumerate().map(|(r, row)| match (c, row.get(c)) {
+                            (_, None) => 0.0,
+                            (0, Some(v)) => measure(v, text::LABEL) + space::S4.0 * (depths.get(r).copied().unwrap_or(0) as f32 + 1.0) + space::S1.0,
+                            (_, Some(v)) => measure(v, text::BODY),
+                        });
+                        body.fold(head, f32::max).ceil()
+                    })
+                    .collect::<Vec<f32>>()
+            })
+        })
+    });
+    let least = move |c: usize| px(need.with(|n| n.get(c).copied().unwrap_or(0.0)));
+    let viewport = signal(0.0_f32);
+    let width = move || px(viewport.get().max(need.with(|n| n.iter().sum::<f32>()) + space::S2.0 * extra() as f32 + space::S3.0 * 2.0));
     let head = dynamic(move || {
         (!outline_only()).then(|| {
             view()
@@ -107,7 +127,7 @@ pub fn TreeTable(props: TreeTableProps, cx: Scope<TreeTableEvent>) -> impl IntoE
                             typeset(text(title.clone()), text::LABEL)
                                 .flex_grow(if c == 0 { 2.0 } else { 1.0 })
                                 .basis(space::S0)
-                                .min_w(space::S0)
+                                .min_w(move || least(c))
                                 .uppercase()
                                 .number_of_lines(1)
                                 .map(|t| if c == 0 { t.text_left() } else { t.text_right() })
@@ -142,7 +162,7 @@ pub fn TreeTable(props: TreeTableProps, cx: Scope<TreeTableEvent>) -> impl IntoE
                         .gap(space::S1)
                         .flex_grow(2.0)
                         .basis(space::S0)
-                        .min_w(space::S0)
+                        .min_w(move || least(0))
                         .pl(space::S4 * depth)
                         .child(
                             view()
@@ -165,7 +185,7 @@ pub fn TreeTable(props: TreeTableProps, cx: Scope<TreeTableEvent>) -> impl IntoE
                         })
                         .child(typeset(text(e.label.clone()), text::LABEL).uppercase().number_of_lines(1).min_w(space::S0)),
                 )
-                .children((0..extra()).map(move |c| typeset(text(cell(at, c + 1)), text::BODY).flex_1().basis(space::S0).min_w(space::S0).text_right().number_of_lines(1)))
+                .children((0..extra()).map(move |c| typeset(text(cell(at, c + 1)), text::BODY).flex_1().basis(space::S0).min_w(move || least(c + 1)).text_right().number_of_lines(1)))
         })
         .on_selected_change(move |id: &SharedString| {
             if let Ok(at) = id.parse::<u32>() {
@@ -179,6 +199,5 @@ pub fn TreeTable(props: TreeTableProps, cx: Scope<TreeTableEvent>) -> impl IntoE
         .border_color(color::foreground)
         .bg(color::card)
         .overflow_hidden()
-        .child(head)
-        .child(tree)
+        .child(scroll().horizontal().on_layout(move |frame: &Bounds<Points>| viewport.set(frame.size.width.0)).child(view().w(width).child(head).child(tree)))
 }

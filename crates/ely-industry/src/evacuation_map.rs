@@ -1,4 +1,4 @@
-//! 2273 EvacuationMap: the evacuation map: the floor plan with routes, how many are inside, out and unaccounted, and each exit with its distance. (compose f55395d8)
+//! 2273 EvacuationMap: the evacuation map: the floor plan with routes, how many are inside, out and unaccounted, and each exit with its distance. (compose 0b56c0d9)
 
 use ely_base::{ImageVariant, KpiStripVariant, Size, StackVariant, image, kpi_strip, list, stack};
 use nsh_core::prelude::*;

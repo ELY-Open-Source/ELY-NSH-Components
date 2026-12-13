@@ -1,4 +1,4 @@
-//! 0560 MortgageRateTable: mortgage rates by product: fixed or adjustable picked, rows sorted by rate, APR, points or term. (compose c24642b5)
+//! 0560 MortgageRateTable: mortgage rates by product: fixed or adjustable picked, rows sorted by rate, APR, points or term. (compose 49b3b462)
 
 use ely_base::{DataTableVariant, Size, SortDirection, SortMenuEvent, SortMenuVariant, StackVariant, data_table, segmented_control, sort_menu, stack};
 use nsh_core::prelude::*;

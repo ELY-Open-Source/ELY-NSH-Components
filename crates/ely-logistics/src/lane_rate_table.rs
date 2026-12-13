@@ -1,4 +1,4 @@
-//! 0775 LaneRateTable: contracted rates per lane in an editable sheet of origin, destination, mode, rate and valid-to, narrowed by a search; each edit reported. (compose 294fab99)
+//! 0775 LaneRateTable: contracted rates per lane in an editable sheet of origin, destination, mode, rate and valid-to, narrowed by a search; each edit reported. (compose ad5a89da)
 
 use ely_base::{SearchFieldVariant, SpreadsheetGridEvent, SpreadsheetGridVariant, StackVariant, search_field, spreadsheet_grid, stack};
 use nsh_core::prelude::*;

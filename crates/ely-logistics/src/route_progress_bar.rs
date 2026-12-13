@@ -1,4 +1,4 @@
-//! 0796 RouteProgressBar: how far through the route: one lamp per stop lit as each is done, stops done and left, and the time back at the depot. (compose 294fab99)
+//! 0796 RouteProgressBar: how far through the route: one lamp per stop lit as each is done, stops done and left, and the time back at the depot. (compose ad5a89da)
 
 use ely_base::{KpiStripVariant, LedBarVariant, StackVariant, kpi_strip, led_bar, stack};
 use nsh_core::prelude::*;

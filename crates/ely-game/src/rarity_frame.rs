@@ -1,4 +1,4 @@
-//! 2113 RarityFrame: an item's picture inside a drafting frame tagged with its rarity, the rarest ones marked with a vermilion badge. (compose 0777eaf8)
+//! 2113 RarityFrame: an item's picture inside a drafting frame tagged with its rarity, the rarest ones marked with a vermilion badge. (compose d6285785)
 
 use ely_base::{BadgeVariant, CaptionVariant, FrameVariant, ImageVariant, Size, StackVariant, badge, caption, frame, image, stack};
 use nsh_core::prelude::*;

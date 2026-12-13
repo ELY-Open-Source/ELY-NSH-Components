@@ -1,4 +1,4 @@
-//! 1336 SampleEditor: editing one sample: its name and length, the waveform to select on, the edit tools, and the selection's start, end and length. (compose 96125c1a)
+//! 1336 SampleEditor: editing one sample: its name and length, the waveform to select on, the edit tools, and the selection's start, end and length. (compose b2360637)
 
 use ely_base::{DescriptionListVariant, HeadingVariant, IconGlyph, Size, StackVariant, ToolbarVariant, WaveformEvent, description_list, heading, stack, toolbar, waveform};
 use nsh_core::prelude::*;

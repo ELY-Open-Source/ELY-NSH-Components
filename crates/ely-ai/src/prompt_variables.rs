@@ -1,4 +1,4 @@
-//! 2578 PromptVariables: filling a prompt template: the variables as key and value rows, and the prompt as it reads with them filled in. (compose 3403b085)
+//! 2578 PromptVariables: filling a prompt template: the variables as key and value rows, and the prompt as it reads with them filled in. (compose 1f3dca38)
 
 use ely_base::{CaptionVariant, KeyValueEditorVariant, StackVariant, caption, key_value_editor, stack};
 use nsh_core::prelude::*;

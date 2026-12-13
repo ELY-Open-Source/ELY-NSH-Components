@@ -1,4 +1,4 @@
-//! 0655 InvoiceDownload: an order's invoices as a file list, downloaded as PDF or CSV picked on a segment. (compose ee6a9a9f)
+//! 0655 InvoiceDownload: an order's invoices as a file list, downloaded as PDF or CSV picked on a segment. (compose 797630f8)
 
 use ely_base::{FileListVariant, PanelVariant, Size, file_list, panel, segmented_control};
 use nsh_core::prelude::*;
@@ -50,7 +50,7 @@ pub fn InvoiceDownload(props: InvoiceDownloadProps, cx: Scope<InvoiceDownloadEve
             segmented_control().label(copy::IV_FORMAT).items(split(copy::IV_FORMATS)).value(Prop::bind(move || format.get())).size(Size::Small).on_change(move |i: &u32| format.set(*i))
         )
         .child(
-            file_list().label(copy::IV_TITLE).files(props.files).sizes(props.sizes).modified(props.dates).labels(split(copy::IV_LABELS))
+            file_list().label(copy::IV_TITLE).files(props.files).sizes(props.sizes).modified(props.dates).labels(copy::IV_LABELS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
                 .variant(Prop::bind(move || match props.variant.get() { InvoiceDownloadVariant::Table => FileListVariant::Table, InvoiceDownloadVariant::Compact => FileListVariant::Compact }))
                 .on_open(move |i: &u32| cx.emit(InvoiceDownloadEvent::Download(*i, format.get())))
         )

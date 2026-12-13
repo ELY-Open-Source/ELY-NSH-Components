@@ -1,4 +1,4 @@
-//! 1290 TakeLanes: the takes recorded over one passage: a key per take, the chosen take's waveform, a rating for it, and a key to keep it in the comp. (compose 96125c1a)
+//! 1290 TakeLanes: the takes recorded over one passage: a key per take, the chosen take's waveform, a rating for it, and a key to keep it in the comp. (compose b2360637)
 
 use ely_base::{ButtonVariant, Size, StackVariant, WaveformVariant, button, rating, segmented_control, stack, waveform};
 use nsh_core::prelude::*;

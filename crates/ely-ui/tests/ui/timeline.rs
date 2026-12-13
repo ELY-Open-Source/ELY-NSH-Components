@@ -13,7 +13,7 @@ fn Probe() -> impl IntoElement {
             timeline()
                 .label("shift")
                 .events(vec!["boot".into(), "lock".into()])
-                .times(vec!["09:00".into(), "09:02".into()])
+                .times(vec!["09:00".into(), "2026-12-13".into()])
                 .details(vec!["cold start".into(), "adat locked".into()])
                 .now("now")
                 .current(1)

@@ -1,4 +1,4 @@
-//! 1483 StreamHealth: how the stream is holding up: the link bars with a health lamp, and the bitrate, frame rate, dropped frames and round trip. (compose 0c5b9f1a)
+//! 1483 StreamHealth: how the stream is holding up: the link bars with a health lamp, and the bitrate, frame rate, dropped frames and round trip. (compose dd463052)
 
 use ely_base::{KpiStripVariant, LedIndicatorVariant, SignalBarsVariant, Size, StackVariant, kpi_strip, led_indicator, signal_bars, stack};
 use nsh_core::prelude::*;

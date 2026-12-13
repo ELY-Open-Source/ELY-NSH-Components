@@ -1,4 +1,4 @@
-//! 1291 ProjectBrowser: the projects on disk: a search over them, the folders and project files, and the chosen project's tempo, length and last save. (compose 96125c1a)
+//! 1291 ProjectBrowser: the projects on disk: a search over them, the folders and project files, and the chosen project's tempo, length and last save. (compose b2360637)
 
 use ely_base::{DescriptionListVariant, FileBrowserVariant, Size, StackVariant, description_list, file_browser, search_field, stack};
 use nsh_core::prelude::*;
@@ -60,7 +60,7 @@ pub fn ProjectBrowser(props: ProjectBrowserProps, cx: Scope<ProjectBrowserEvent>
             search_field().label(copy::PJ_SEARCH).placeholder(copy::PJ_SEARCH_HINT).clear(copy::PJ_CLEAR).size(Size::Small).on_change(move |q: &String| cx.emit(ProjectBrowserEvent::Search(q.clone())))
         )
         .child(
-            file_browser().label(copy::PJ_FILES).path(props.path).folders(props.folders).rows(props.rows).labels(split(copy::PJ_WORDS))
+            file_browser().label(copy::PJ_FILES).path(props.path).folders(props.folders).rows(props.rows).labels(copy::PJ_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
                 .variant(Prop::bind(move || match props.variant.get() { ProjectBrowserVariant::List => FileBrowserVariant::List, ProjectBrowserVariant::Grid => FileBrowserVariant::Grid }))
                 .on_open(move |i: &u32| { shown.set(*i); cx.emit(ProjectBrowserEvent::Open(*i)) })
                 .on_enter(move |i: &u32| cx.emit(ProjectBrowserEvent::Enter(*i)))

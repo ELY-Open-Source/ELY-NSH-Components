@@ -1,4 +1,4 @@
-//! 2019 VisibilitySelector: who can see a video: public, unlisted, members or private as cards with what each means, and for members the tier needed. (compose e989acae)
+//! 2019 VisibilitySelector: who can see a video: public, unlisted, members or private as cards with what each means, and for members the tier needed. (compose 91068e5b)
 
 use ely_base::{RadioGroupVariant, SelectItem, SelectVariant, Size, StackVariant, radio_group, select, stack};
 use nsh_core::prelude::*;

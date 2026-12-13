@@ -1,4 +1,4 @@
-//! 0681 DailyCheckIn: a week of check-ins as seven lamps with each day's points, the streak counted, and a check-in key for today that latches once used. (compose ee6a9a9f)
+//! 0681 DailyCheckIn: a week of check-ins as seven lamps with each day's points, the streak counted, and a check-in key for today that latches once used. (compose 797630f8)
 
 use ely_base::{ButtonVariant, CounterVariant, LedIndicatorVariant, PanelVariant, Size, StackVariant, TextVariant, button, counter, led_indicator, panel, stack, text};
 use nsh_core::prelude::*;

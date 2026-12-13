@@ -1,4 +1,4 @@
-//! 2067 RightsLicensing: the rights on a picture or clip: who owns it, the licence, where and until when it may be used, a warning when it runs out soon, and a key to renew. (compose e989acae)
+//! 2067 RightsLicensing: the rights on a picture or clip: who owns it, the licence, where and until when it may be used, a warning when it runs out soon, and a key to renew. (compose 91068e5b)
 
 use ely_base::{ButtonVariant, CalloutVariant, DescriptionListVariant, Size, StackVariant, button, callout, description_list, stack};
 use nsh_core::prelude::*;

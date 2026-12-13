@@ -1,4 +1,4 @@
-//! 2048 TrialOffer: a free trial: how many days free, the price after it, what happens when it ends, the time left on the offer, and a start key. (compose e989acae)
+//! 2048 TrialOffer: a free trial: how many days free, the price after it, what happens when it ends, the time left on the offer, and a start key. (compose 91068e5b)
 
 use ely_base::{CaptionVariant, CardVariant, CountdownVariant, Size, StackVariant, caption, card, countdown, stack};
 use nsh_core::prelude::*;

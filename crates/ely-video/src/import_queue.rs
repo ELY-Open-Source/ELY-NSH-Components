@@ -1,4 +1,4 @@
-//! 1429 ImportQueue: files waiting to come in: a drop field, the files with size and date, and a key to start the import. (compose 0c5b9f1a)
+//! 1429 ImportQueue: files waiting to come in: a drop field, the files with size and date, and a key to start the import. (compose dd463052)
 
 use ely_base::{ButtonVariant, DropzoneVariant, FileListVariant, Size, StackVariant, button, dropzone, file_list, stack};
 use nsh_core::prelude::*;
@@ -56,7 +56,7 @@ pub fn ImportQueue(props: ImportQueueProps, cx: Scope<ImportQueueEvent>) -> impl
                 .on_drop(move |f: &Vec<SharedString>| cx.emit(ImportQueueEvent::Drop(f.clone())))
         )
         .child(
-            file_list().label(copy::IQ_LIST).files(props.files).sizes(props.sizes).modified(props.dates).labels(split(copy::IQ_WORDS)).variant(FileListVariant::Compact).on_remove(move |i: &u32| cx.emit(ImportQueueEvent::Remove(*i)))
+            file_list().label(copy::IQ_LIST).files(props.files).sizes(props.sizes).modified(props.dates).labels(copy::IQ_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>()).variant(FileListVariant::Compact).on_remove(move |i: &u32| cx.emit(ImportQueueEvent::Remove(*i)))
         )
         .child(
             button().label(copy::IQ_START).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ImportQueueEvent::Start))

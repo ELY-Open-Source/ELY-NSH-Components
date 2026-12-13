@@ -1,4 +1,4 @@
-//! 0715 FreightQuoteForm: asking for a freight price: origin and destination, the mode on a segment, the weight, and the quote shown big once it comes back. (compose 294fab99)
+//! 0715 FreightQuoteForm: asking for a freight price: origin and destination, the mode on a segment, the weight, and the quote shown big once it comes back. (compose ad5a89da)
 
 use ely_base::{FormVariant, NumberFieldVariant, NumberRange, Size, TextVariant, form, number_display, number_field, segmented_control, text, text_field};
 use nsh_core::prelude::*;

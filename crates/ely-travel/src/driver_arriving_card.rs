@@ -1,4 +1,4 @@
-//! 1735 DriverArrivingCard: the driver on the way: a countdown to the pickup, the driver and car in a line, and keys to message or call. (compose b5cdeb1d)
+//! 1735 DriverArrivingCard: the driver on the way: a countdown to the pickup, the driver and car in a line, and keys to message or call. (compose f117ead0)
 
 use ely_base::{ButtonGroupVariant, CardVariant, CountdownVariant, button_group, card, countdown};
 use nsh_core::prelude::*;

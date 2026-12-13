@@ -1,4 +1,4 @@
-//! 0477 TransactionList: transactions under sticky day headers, narrowed by a search on the merchant as it is typed. (compose c24642b5)
+//! 0477 TransactionList: transactions under sticky day headers, narrowed by a search on the merchant as it is typed. (compose 49b3b462)
 
 use ely_base::{StackVariant, StickyHeaderVariant, search_field, stack, sticky_header};
 use nsh_core::prelude::*;

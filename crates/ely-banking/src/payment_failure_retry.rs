@@ -1,4 +1,4 @@
-//! 0550 PaymentFailureRetry: a payment that failed: why in a red alert, what to try listed, retried with a busy key or paid another way; the error code under it. (compose c24642b5)
+//! 0550 PaymentFailureRetry: a payment that failed: why in a red alert, what to try listed, retried with a busy key or paid another way; the error code under it. (compose 49b3b462)
 
 use ely_base::{AlertVariant, ButtonVariant, ListVariant, LoadingButtonVariant, Size, StackVariant, TextVariant, alert, button, list, loading_button, stack, text};
 use nsh_core::prelude::*;

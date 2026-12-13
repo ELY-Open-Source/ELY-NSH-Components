@@ -1,4 +1,4 @@
-//! 1331 InputSelector: where a track records from: the audio inputs to pick, mono or stereo, and phantom power for condenser mics. (compose 96125c1a)
+//! 1331 InputSelector: where a track records from: the audio inputs to pick, mono or stereo, and phantom power for condenser mics. (compose b2360637)
 
 use ely_base::{RadioGroupVariant, Size, StackVariant, radio_group, segmented_control, stack, switch};
 use nsh_core::prelude::*;

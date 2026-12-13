@@ -1,4 +1,4 @@
-//! 2604 NodePalette: the nodes to add: a search, and the node kinds grouped by category, each added to the board when picked. (compose 3403b085)
+//! 2604 NodePalette: the nodes to add: a search, and the node kinds grouped by category, each added to the board when picked. (compose 1f3dca38)
 
 use ely_base::{SideBarVariant, Size, StackVariant, search_field, side_bar, stack};
 use nsh_core::prelude::*;

@@ -238,7 +238,7 @@ mod attachment_bar;
 
 use std::sync::{Arc, Mutex};
 
-use nsh_core::{EdgeInsets, MountBatch, MountItem, NodeId, Size, ViewKind, animation::AnimationProp, element::{Component, Root}, platform::{ColorScheme, Idiom, Os}, prelude::*, time::Clock};
+use nsh_core::{ApproxTextEngine, AttributedText, EdgeInsets, MountBatch, MountItem, NodeId, Size, TextEngine, TextSpan, ViewKind, animation::AnimationProp, element::{Component, Root}, platform::{ColorScheme, Idiom, Os}, prelude::*, time::Clock};
 use nsh_engine::EngineConfig;
 use nsh_testing::Headless;
 
@@ -273,6 +273,8 @@ where
     assert!(short.is_empty(), "touch targets under {:?} on a phone: {short:?}", ely_base::tokens::size::TOUCH_MIN);
     let past = past_edges(&app, &seen.lock().unwrap());
     assert!(past.is_empty(), "views past a phone's edges: {past:?}");
+    let broken = broken_words(&app);
+    assert!(broken.is_empty(), "words cut or broken across lines: {broken:?}");
     let rebuilt = restyle_rebuilds(&mut app, &seen);
     assert!(rebuilt.is_empty(), "a theme or appearance switch created or removed views: {rebuilt:?}");
     (app, seen)
@@ -369,6 +371,23 @@ fn past_edges(app: &Headless, items: &[MountItem]) -> Vec<String> {
         }
     }
     past
+}
+
+/// The words on screen wider than the box their text was laid out in: cut to an ellipsis or broken across lines.
+fn broken_words(app: &Headless) -> Vec<String> {
+    let mut broken = vec![];
+    for node in app.screen().layout_nodes().into_iter().filter(|n| !n.hidden) {
+        let Some(laid) = node.text else { continue };
+        let Some(span) = laid.text.spans.first() else { continue };
+        for word in laid.text.text.split_whitespace() {
+            let one = AttributedText { text: word.to_owned(), spans: vec![TextSpan { start: 0, end: word.encode_utf16().count() as u32, style: span.style.clone() }], ..AttributedText::default() };
+            let need = ApproxTextEngine.measure(&ApproxTextEngine.prepare(&one), None).width;
+            if need.0 > laid.content.size.width.0 + 0.5 {
+                broken.push(format!("{word:?} needs {} in {}", need.0, laid.content.size.width.0));
+            }
+        }
+    }
+    broken
 }
 
 /// The views inside view `id`, a touch on which goes to it.

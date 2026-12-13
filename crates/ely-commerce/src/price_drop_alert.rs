@@ -1,4 +1,4 @@
-//! 0674 PriceDropAlert: watching a price: its history as a trace, the price now, a target price typed in, and a switch to be told when it drops to it. (compose ee6a9a9f)
+//! 0674 PriceDropAlert: watching a price: its history as a trace, the price now, a target price typed in, and a switch to be told when it drops to it. (compose 797630f8)
 
 use ely_base::{NumberFieldVariant, NumberRange, PanelVariant, SparklineVariant, number_display, number_field, panel, sparkline, switch};
 use nsh_core::prelude::*;

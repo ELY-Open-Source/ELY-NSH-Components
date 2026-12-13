@@ -122,7 +122,7 @@ pub fn PlaybackSpeed(props: PlaybackSpeedProps, cx: Scope<PlaybackSpeedEvent>) -
                     .items_center()
                     .gap(space::S1)
                     .child(view().w(stroke::HAIRLINE).h(if whole { space::S3 } else { space::S2 }).bg(move || if whole { color::foreground() } else { color::muted_foreground() }))
-                    .child(typeset(text(times(r)), text::MICRO).text_color(move || if (rate.get() - r).abs() < f64::EPSILON { color::accent() } else { color::muted_foreground() }))
+                    .child(typeset(text(times(r)), text::MICRO).whitespace_nowrap().text_color(move || if (rate.get() - r).abs() < f64::EPSILON { color::accent() } else { color::muted_foreground() }))
             }).collect::<Vec<_>>());
         let ruler = view()
             .relative()

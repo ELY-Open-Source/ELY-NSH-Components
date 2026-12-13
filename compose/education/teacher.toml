@@ -457,15 +457,12 @@ props = [
 ]
 variants = ["List # A list.", "Grid # A grid."]
 events = ["Enter(u32) folder # A folder was opened.", "Open(u32) file # A file was opened.", "Up(u32) level # A folder higher up was opened.", "Upload # Uploading was asked for."]
-body = '''
-let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-'''
 tree = '''
 stack().variant(StackVariant::Column)
   stack().variant(StackVariant::Row)
     heading().text(copy::RL_TITLE).variant(HeadingVariant::Section)
     button().label(copy::RL_UPLOAD).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ResourceLibraryEvent::Upload))
-  file_browser().label(copy::RL_LABEL).path(props.path).folders(props.folders).rows(props.rows).labels(split(copy::RL_WORDS))
+  file_browser().label(copy::RL_LABEL).path(props.path).folders(props.folders).rows(props.rows).labels(copy::RL_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
     .variant(Prop::bind(move || match props.variant.get() { ResourceLibraryVariant::List => FileBrowserVariant::List, ResourceLibraryVariant::Grid => FileBrowserVariant::Grid }))
     .on_enter(move |i: &u32| cx.emit(ResourceLibraryEvent::Enter(*i)))
     .on_open(move |i: &u32| cx.emit(ResourceLibraryEvent::Open(*i)))
@@ -667,7 +664,7 @@ stack().variant(StackVariant::Column)
   dropzone().label(copy::CI_DROP).labels(split(copy::CI_DROP_WORDS)).accept(split(copy::CI_ACCEPT))
     .variant(Prop::bind(move || match props.variant.get() { ContentImportVariant::Plate => DropzoneVariant::Plate, ContentImportVariant::Strip => DropzoneVariant::Strip }))
     .on_drop(move |f: &Vec<SharedString>| cx.emit(ContentImportEvent::Drop(f.clone())))
-  upload_progress().label(copy::CI_UPLOADS).files(props.files).progress(props.progress).states(props.states).labels(split(copy::CI_UPLOAD_WORDS)).variant(UploadProgressVariant::Stack)
+  upload_progress().label(copy::CI_UPLOADS).files(props.files).progress(props.progress).states(props.states).labels(copy::CI_UPLOAD_WORDS.splitn(10, " | ").map(SharedString::from).collect::<Vec<_>>()).variant(UploadProgressVariant::Stack)
     .on_retry(move |i: &u32| cx.emit(ContentImportEvent::Retry(*i)))
   validation_summary().heading(copy::CI_PROBLEMS).items(props.problems).label(copy::CI_PROBLEMS_LABEL).jump(copy::CI_JUMP).variant(ValidationSummaryVariant::Box)
   button().label(copy::CI_IMPORT).variant(ButtonVariant::Primary).disabled(Prop::bind(move || props.states.with(|s| s.is_empty() || s.iter().any(|x| *x != 1)))).on_press(move || cx.emit(ContentImportEvent::Import))

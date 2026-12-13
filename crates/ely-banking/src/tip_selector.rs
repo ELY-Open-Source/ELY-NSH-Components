@@ -1,4 +1,4 @@
-//! 0547 TipSelector: a tip as a share of the bill or an amount typed in; the tip and the new total read out together. (compose c24642b5)
+//! 0547 TipSelector: a tip as a share of the bill or an amount typed in; the tip and the new total read out together. (compose 49b3b462)
 
 use ely_base::{NumberFieldVariant, NumberRange, SegmentedControlVariant, Size, StackVariant, kpi_strip, number_field, segmented_control, stack};
 use nsh_core::prelude::*;

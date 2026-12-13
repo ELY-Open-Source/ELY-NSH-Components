@@ -1,4 +1,4 @@
-//! 1958 ArticleBody: the story itself: its contents in a ruled column marking the part in view, and each part's heading and paragraphs. (compose e989acae)
+//! 1958 ArticleBody: the story itself: its contents in a ruled column marking the part in view, and each part's heading and paragraphs. (compose 91068e5b)
 
 use ely_base::{HeadingVariant, StackVariant, TableOfContentsVariant, TextVariant, heading, stack, table_of_contents, text};
 use nsh_core::prelude::*;

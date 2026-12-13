@@ -1,4 +1,4 @@
-//! 0950 LiveClassroom: a class in session: the teacher and students as video tiles, who is here on a roster, a key to raise a hand, and the call keys to mute, share or leave. (compose fdbf8d29)
+//! 0950 LiveClassroom: a class in session: the teacher and students as video tiles, who is here on a roster, a key to raise a hand, and the call keys to mute, share or leave. (compose 9e9aacf1)
 
 use ely_base::{CallControlsVariant, HeadingVariant, PresenceAvatarsVariant, Size, StackVariant, ToggleButtonVariant, VideoGridVariant, call_controls, heading, presence_avatars, stack, toggle_button, video_grid};
 use nsh_core::prelude::*;

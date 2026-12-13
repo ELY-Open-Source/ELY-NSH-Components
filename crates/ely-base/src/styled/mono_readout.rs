@@ -4,7 +4,10 @@ use nsh_core::prelude::*;
 
 use crate::{
     Size,
-    styled::{text::typeset, text_field::caption},
+    styled::{
+        text::{measure, typeset},
+        text_field::caption,
+    },
     tokens::{TypeStyle, color, radius, space, stroke, text},
 };
 
@@ -56,26 +59,35 @@ fn ghost(value: &str, places: usize) -> String {
     format!("{}{}", "8".repeat(pad), lit)
 }
 
-/// A readout, its window clipping the digits where the width runs short; screen readers hear the label, reading and unit.
+/// A readout whose digits shrink to fit a window narrower than the reading; screen readers hear the label, reading and unit.
 #[component]
 pub fn MonoReadout(props: MonoReadoutProps) -> impl IntoElement {
     let lcd = move || props.variant.get() == MonoReadoutVariant::Lcd;
-    let style = move || face(props.size.get());
-    let digits = move |content: Box<dyn Fn() -> SharedString>, lit: bool| {
+    let style = move || TypeStyle { weight: text::READOUT.weight, upper: false, ..face(props.size.get()) };
+    let ghosted = move || SharedString::from(props.value.with(|v| ghost(v, props.places.get() as usize)));
+    let room = signal(f32::INFINITY);
+    let fit = computed(move || {
+        let need = measure(&ghosted(), style());
+        if room.get() + 0.5 >= need { 1.0 } else { room.get() / need }
+    });
+    let digits = move |content: Box<dyn Fn() -> SharedString>, lit: Option<bool>| {
+        let k = move || if lit.is_some() { fit.get() } else { 1.0 };
         text(content)
             .font_family(move || style().font)
             .font_weight(FontWeight(text::READOUT.weight))
-            .text_size(move || style().size)
-            .line_height(move || style().line_height)
-            .number_of_lines(1)
+            .text_size(move || style().size * k())
+            .line_height(move || style().line_height * k())
+            .whitespace_nowrap()
             .text_right()
+            .style_when(move || lit.is_none(), |s| s.invisible())
             .text_color(move || match (lit, lcd()) {
-                (true, true) => color::inverse_accent(),
-                (true, false) => color::foreground(),
-                (false, true) => color::inverse_line(),
-                (false, false) => color::border(),
+                (Some(true), true) => color::inverse_accent(),
+                (Some(true), false) => color::foreground(),
+                (_, true) => color::inverse_line(),
+                (_, false) => color::border(),
             })
     };
+    let layer = move |content: Box<dyn Fn() -> SharedString>, lit: bool| view().absolute().left(space::S0).right(space::S0).bottom(space::S0).child(digits(content, Some(lit)));
     view()
         .gap(space::S1)
         .items_start()
@@ -104,8 +116,10 @@ pub fn MonoReadout(props: MonoReadoutProps) -> impl IntoElement {
                         .flex_shrink(1.0)
                         .min_w(space::S0)
                         .overflow_hidden()
-                        .child(digits(Box::new(move || SharedString::from(props.value.with(|v| ghost(v, props.places.get() as usize)))), false))
-                        .child(view().absolute().left(space::S0).right(space::S0).top(space::S0).child(digits(Box::new(move || props.value.get()), true))),
+                        .on_layout(move |frame: &Bounds<Points>| room.set(frame.size.width.0))
+                        .child(digits(Box::new(ghosted), None))
+                        .child(layer(Box::new(ghosted), false))
+                        .child(layer(Box::new(move || props.value.get()), true)),
                 )
                 .child(dynamic(move || {
                     (!props.unit.with(|u| u.is_empty())).then(|| typeset(text(props.unit), text::LABEL).pb(space::S1).text_color(move || if lcd() { color::inverse_foreground() } else { color::muted_foreground() }))

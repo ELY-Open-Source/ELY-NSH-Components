@@ -1,4 +1,4 @@
-//! 0363 TickerTape: quotes marching across a dot-matrix tape, a live lamp beside it; the arrows step to the next quote. (compose e4d18ee3)
+//! 0363 TickerTape: quotes marching across a dot-matrix tape, a live lamp beside it; the arrows step to the next quote. (compose 86876393)
 
 use ely_base::{DotMatrixDisplayVariant, LedIndicatorVariant, Size, StackVariant, dot_matrix_display, led_indicator, stack};
 use nsh_core::prelude::*;

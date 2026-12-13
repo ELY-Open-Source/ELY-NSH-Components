@@ -1,4 +1,4 @@
-//! 2051 WalletBalance: a creator wallet: the balance, its trace over recent weeks, set top-up amounts, and keys to top up or send to the bank. (compose e989acae)
+//! 2051 WalletBalance: a creator wallet: the balance, its trace over recent weeks, set top-up amounts, and keys to top up or send to the bank. (compose 91068e5b)
 
 use ely_base::{ButtonGroupVariant, ButtonVariant, NumberDisplayVariant, Size, SparklineVariant, StackVariant, button, button_group, number_display, sparkline, stack};
 use nsh_core::prelude::*;

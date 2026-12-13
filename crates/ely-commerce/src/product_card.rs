@@ -1,4 +1,4 @@
-//! 0589 ProductCard: a product as a card: its photo square, the name, the price with the old price struck beside it, the stars, and an add key. (compose ee6a9a9f)
+//! 0589 ProductCard: a product as a card: its photo square, the name, the price with the old price struck beside it, the stars, and an add key. (compose 797630f8)
 
 use ely_base::{CardVariant, ImageVariant, RatingVariant, Size, StackVariant, TextVariant, card, image, rating, stack, text};
 use nsh_core::prelude::*;

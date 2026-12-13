@@ -475,7 +475,7 @@ form().title(copy::DR_TITLE).submit(copy::DR_SEND).loading(props.loading).varian
     .variant(Prop::bind(move || match props.variant.get() { DamageReportVariant::Outline => ChipSelectVariant::Outline, DamageReportVariant::Accent => ChipSelectVariant::Accent }))
     .on_change(move |v: &Vec<String>| hit.set(v.clone()))
   segmented_control().label(copy::DR_SEVERITY).items(split(copy::DR_LEVELS)).value(0u32).variant(SegmentedControlVariant::Solid)
-  attachment_bar().label(copy::DR_PHOTOS).files(props.files).sizes(props.sizes).max(4u32).labels(split(copy::DR_ATTACH)).variant(AttachmentBarVariant::Rail)
+  attachment_bar().label(copy::DR_PHOTOS).files(props.files).sizes(props.sizes).max(4u32).labels(copy::DR_ATTACH.splitn(5, " | ").map(SharedString::from).collect::<Vec<_>>()).variant(AttachmentBarVariant::Rail)
     .on_add(move || cx.emit(DamageReportEvent::Attach))
   text_area().label(copy::DR_WHAT).placeholder(copy::DR_WHAT_HINT).max(400u32).variant(TextAreaVariant::Fixed)
 '''

@@ -1,4 +1,4 @@
-//! 2583 FileIngestQueue: files going into a knowledge base: a drop area for the file types taken, then each file with its state, progress, speed and time left, to retry or cancel. (compose 3403b085)
+//! 2583 FileIngestQueue: files going into a knowledge base: a drop area for the file types taken, then each file with its state, progress, speed and time left, to retry or cancel. (compose 1f3dca38)
 
 use ely_base::{DropzoneVariant, PanelVariant, UploadProgressVariant, dropzone, panel, upload_progress};
 use nsh_core::prelude::*;
@@ -63,7 +63,7 @@ pub fn FileIngestQueue(props: FileIngestQueueProps, cx: Scope<FileIngestQueueEve
                 .on_drop(move |f: &Vec<SharedString>| cx.emit(FileIngestQueueEvent::Drop(f.clone())))
         )
         .child(
-            upload_progress().label(copy::FI_TITLE).files(props.files).progress(props.progress).states(props.states).rates(props.rates).etas(props.etas).labels(split(copy::FI_WORDS)).variant(UploadProgressVariant::Stack)
+            upload_progress().label(copy::FI_TITLE).files(props.files).progress(props.progress).states(props.states).rates(props.rates).etas(props.etas).labels(copy::FI_WORDS.splitn(10, " | ").map(SharedString::from).collect::<Vec<_>>()).variant(UploadProgressVariant::Stack)
                 .on_retry(move |i: &u32| cx.emit(FileIngestQueueEvent::Retry(*i)))
                 .on_cancel(move |i: &u32| cx.emit(FileIngestQueueEvent::Cancel(*i)))
         )

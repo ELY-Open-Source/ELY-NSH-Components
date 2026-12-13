@@ -163,7 +163,7 @@ pub fn LoopBrace(props: LoopBraceProps, cx: Scope<LoopBraceEvent>) -> impl IntoE
             })
             .focus_visible(|s| s.border(stroke::FOCUS).border_color(color::ring))
             .child(view().w(stroke::FOCUS).h_full().bg(lit))
-            .child(typeset(text(move || word(legend)), text::MICRO).absolute().top(space::S0).left(if part == Part::In { space::S3 } else { px(-space::S5.0) }).text_color(lit))
+            .child(typeset(text(move || word(legend)), text::MICRO).absolute().whitespace_nowrap().top(space::S0).left(if part == Part::In { space::S3 } else { px(-space::S5.0) }).text_color(lit))
     };
     let body = move || {
         let w = wide.get().max(1.0);

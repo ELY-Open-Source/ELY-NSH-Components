@@ -285,7 +285,7 @@ let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<V
 tree = '''
 stack().variant(StackVariant::Column)
   chip_select().label(copy::FL_FORMS).items(split(copy::FL_FORM_TYPES)).size(Size::Small).on_change(move |f: &Vec<String>| cx.emit(FilingsListEvent::Forms(f.clone())))
-  file_list().label(copy::FL_TITLE).files(props.filings).sizes(props.sizes).modified(props.dates).labels(split(copy::FL_LABELS))
+  file_list().label(copy::FL_TITLE).files(props.filings).sizes(props.sizes).modified(props.dates).labels(copy::FL_LABELS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
     .variant(Prop::bind(move || match props.variant.get() { FilingsListVariant::Table => FileListVariant::Table, FilingsListVariant::Compact => FileListVariant::Compact }))
     .on_open(move |i: &u32| cx.emit(FilingsListEvent::Open(*i)))
 '''

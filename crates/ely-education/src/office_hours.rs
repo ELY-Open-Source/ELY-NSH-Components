@@ -1,4 +1,4 @@
-//! 1004 OfficeHours: a teacher's open hours: the week with the slots and who booked them, a switch to take bookings, and the meeting link with a key to copy it. (compose fdbf8d29)
+//! 1004 OfficeHours: a teacher's open hours: the week with the slots and who booked them, a switch to take bookings, and the meeting link with a key to copy it. (compose 9e9aacf1)
 
 use ely_base::{CodeVariant, CopyButtonVariant, Size, StackVariant, WeekViewVariant, code, copy_button, stack, switch, week_view};
 use nsh_core::prelude::*;

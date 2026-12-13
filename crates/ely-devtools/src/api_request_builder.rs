@@ -1,4 +1,4 @@
-//! 1216 ApiRequestBuilder: a request to try: the method menu, the URL, a send key that spins while it runs, and a switch between the headers as key and value rows and the body. (compose e3487b24)
+//! 1216 ApiRequestBuilder: a request to try: the method menu, the URL, a send key that spins while it runs, and a switch between the headers as key and value rows and the body. (compose e899d93e)
 
 use ely_base::{DropdownMenuVariant, KeyValueEditorVariant, LoadingButtonVariant, Size, StackVariant, TextFieldVariant, dropdown_menu, key_value_editor, loading_button, segmented_nav, stack, text_area, text_field};
 use nsh_core::prelude::*;

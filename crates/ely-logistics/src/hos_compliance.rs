@@ -1,4 +1,4 @@
-//! 0773 HosCompliance: a driver's hours of service: driving, duty and weekly hours left as lamp bars, the time to the next required break counting down, a violation called out. (compose 294fab99)
+//! 0773 HosCompliance: a driver's hours of service: driving, duty and weekly hours left as lamp bars, the time to the next required break counting down, a violation called out. (compose ad5a89da)
 
 use ely_base::{AlertVariant, CountdownVariant, LedBarVariant, PanelVariant, Size, StackVariant, alert, countdown, led_bar, panel, stack};
 use nsh_core::prelude::*;

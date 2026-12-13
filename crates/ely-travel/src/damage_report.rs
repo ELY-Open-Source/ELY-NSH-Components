@@ -1,4 +1,4 @@
-//! 1782 DamageReport: reporting damage: the parts hit as chips, how bad it is, photos attached, a line on what happened, and a key to send. (compose b5cdeb1d)
+//! 1782 DamageReport: reporting damage: the parts hit as chips, how bad it is, photos attached, a line on what happened, and a key to send. (compose f117ead0)
 
 use ely_base::{AttachmentBarVariant, ChipSelectVariant, FormVariant, SegmentedControlVariant, TextAreaVariant, attachment_bar, chip_select, form, segmented_control, text_area};
 use nsh_core::prelude::*;
@@ -62,7 +62,7 @@ pub fn DamageReport(props: DamageReportProps, cx: Scope<DamageReportEvent>) -> i
             segmented_control().label(copy::DR_SEVERITY).items(split(copy::DR_LEVELS)).value(0u32).variant(SegmentedControlVariant::Solid)
         )
         .child(
-            attachment_bar().label(copy::DR_PHOTOS).files(props.files).sizes(props.sizes).max(4u32).labels(split(copy::DR_ATTACH)).variant(AttachmentBarVariant::Rail)
+            attachment_bar().label(copy::DR_PHOTOS).files(props.files).sizes(props.sizes).max(4u32).labels(copy::DR_ATTACH.splitn(5, " | ").map(SharedString::from).collect::<Vec<_>>()).variant(AttachmentBarVariant::Rail)
                 .on_add(move || cx.emit(DamageReportEvent::Attach))
         )
         .child(

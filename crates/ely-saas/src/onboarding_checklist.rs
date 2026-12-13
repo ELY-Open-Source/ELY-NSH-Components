@@ -1,4 +1,4 @@
-//! 1057 OnboardingChecklist: the first things to do in a new account: a cell bar of how many are done over ticked tasks with a hint each, and a key to hide the list. (compose 05f78f19)
+//! 1057 OnboardingChecklist: the first things to do in a new account: a cell bar of how many are done over ticked tasks with a hint each, and a key to hide the list. (compose 293114a8)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, PanelVariant, ProgressBarVariant, Size, button, checkbox_group, panel, progress_bar};
 use nsh_core::prelude::*;

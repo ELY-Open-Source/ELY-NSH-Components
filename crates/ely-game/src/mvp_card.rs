@@ -1,4 +1,4 @@
-//! 2141 MvpCard: the player of the match: their face, name and hero, the number that earned it, an MVP badge, and a key to commend them. (compose 0777eaf8)
+//! 2141 MvpCard: the player of the match: their face, name and hero, the number that earned it, an MVP badge, and a key to commend them. (compose d6285785)
 
 use ely_base::{AvatarVariant, BadgeVariant, ButtonVariant, CardVariant, HeadingVariant, NumberDisplayVariant, Size, StackVariant, avatar, badge, button, card, heading, number_display, stack};
 use nsh_core::prelude::*;

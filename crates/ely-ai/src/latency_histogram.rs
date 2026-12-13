@@ -1,4 +1,4 @@
-//! 2594 LatencyHistogram: how long requests take: the median, p95 and p99, and every request's time as a histogram. (compose 3403b085)
+//! 2594 LatencyHistogram: how long requests take: the median, p95 and p99, and every request's time as a histogram. (compose 1f3dca38)
 
 use ely_base::{BarChartVariant, KpiStripVariant, StackVariant, bar_chart, kpi_strip, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1222 SdkSnippetTabs: the same call in each SDK: a switch between languages, the install line, and that language's snippet with a copy key. (compose e3487b24)
+//! 1222 SdkSnippetTabs: the same call in each SDK: a switch between languages, the install line, and that language's snippet with a copy key. (compose e899d93e)
 
 use ely_base::{CodeBlockVariant, CodeVariant, Size, StackVariant, code, code_block, segmented_control, stack};
 use nsh_core::prelude::*;

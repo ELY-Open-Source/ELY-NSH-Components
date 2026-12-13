@@ -6,7 +6,7 @@ use crate::{
     Size,
     adaptive::touch_slop,
     motion::{animate, state_transition},
-    styled::text::typeset,
+    styled::text::{measure, typeset},
     tokens::{color, motion, radius, space, stroke, text},
 };
 
@@ -188,7 +188,7 @@ pub fn SongArranger(props: SongArrangerProps, cx: Scope<SongArrangerEvent>) -> i
                 drag.set(0.0);
                 shift(i, by);
             })
-            .child(typeset(text(name), text::MICRO).number_of_lines(1).text_color(color::background))
+            .child(typeset(text(name), text::MICRO).whitespace_nowrap().text_color(color::background).style_when(move || measure(&name(), text::MICRO) > len as f32 * u - stroke::BORDER.0 - (space::S1.0 + stroke::FOCUS.0) * 2.0, |s| s.hidden()))
     };
     let field = move || {
         let r = rows();

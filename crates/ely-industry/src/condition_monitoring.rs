@@ -1,4 +1,4 @@
-//! 2212 ConditionMonitoring: condition across the fleet: each asset by each measure as a health grid, worst in the strongest tone, with a legend, a cell to open, and the asset that needs care first. (compose f55395d8)
+//! 2212 ConditionMonitoring: condition across the fleet: each asset by each measure as a health grid, worst in the strongest tone, with a legend, a cell to open, and the asset that needs care first. (compose 0b56c0d9)
 
 use ely_base::{CalloutVariant, HeadingVariant, HeatmapVariant, StackVariant, callout, heading, heatmap, stack};
 use nsh_core::prelude::*;

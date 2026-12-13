@@ -1,4 +1,4 @@
-//! 1393 RippleTrimHandle: the trim between two clips: the trim mode, the clip out and clip in either side of a frame count to drag, and a lamp for a ripple. (compose 0c5b9f1a)
+//! 1393 RippleTrimHandle: the trim between two clips: the trim mode, the clip out and clip in either side of a frame count to drag, and a lamp for a ripple. (compose dd463052)
 
 use ely_base::{LedIndicatorVariant, NumberRange, SegmentedControlVariant, Size, StackVariant, TextVariant, led_indicator, scrubbable_number, segmented_control, stack, text};
 use nsh_core::prelude::*;

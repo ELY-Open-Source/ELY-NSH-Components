@@ -3,14 +3,14 @@
 use nsh_core::prelude::*;
 
 use crate::{
-    styled::text::typeset,
+    styled::text::{measure, typeset},
     tokens::{color, motion, radius, space, stroke, text},
 };
 
 /// The look of a [`KpiStrip`]; `strip` is the zero value.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
 pub enum KpiStripVariant {
-    /// One framed row; cells wrap two across when narrow.
+    /// One framed row; cells wrap into even rows where a reading would not fit.
     #[default]
     Strip,
     /// An ink bar with bone readings.
@@ -41,9 +41,16 @@ const CELL: f32 = space::S9.0 * 1.75;
 pub fn KpiStrip(props: KpiStripProps) -> impl IntoElement {
     let ink = move || props.variant.get() == KpiStripVariant::Ink;
     let wide = signal(0.0_f32);
+    let need = signal(CELL);
+    effect(move || {
+        let reading = props.values.with(|v| v.iter().map(|w| measure(w, text::TITLE)).fold(0.0, f32::max));
+        let name = props.items.with(|v| v.iter().map(|w| measure(&w.to_uppercase(), text::MICRO)).fold(0.0, f32::max));
+        need.set(CELL.max(reading.max(name) + space::S3.0 * 2.0 + stroke::HAIRLINE.0));
+    });
     let across = move || {
         let n = props.items.with(Vec::len).max(1);
-        if wide.get() >= CELL * n as f32 { n } else { 2.min(n) }
+        let rows = n.div_ceil(((wide.get() / need.get()) as usize).clamp(1, n));
+        n.div_ceil(rows)
     };
     let cell = move |name: ReadSignal<SharedString>, index: ReadSignal<usize>| {
         let reading = move || props.values.with(|v| v.get(index.get()).cloned().unwrap_or_default());

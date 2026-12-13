@@ -1,4 +1,4 @@
-//! 0538 UtilityBillCard: a utility bill: the provider and due date on a card, use over recent months as bars, autopay switched on the card, paid with its key. (compose c24642b5)
+//! 0538 UtilityBillCard: a utility bill: the provider and due date on a card, use over recent months as bars, autopay switched on the card, paid with its key. (compose 49b3b462)
 
 use ely_base::{BarChartVariant, CardVariant, Size, SwitchVariant, bar_chart, card, switch};
 use nsh_core::prelude::*;

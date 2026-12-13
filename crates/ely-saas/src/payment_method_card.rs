@@ -1,4 +1,4 @@
-//! 1108 PaymentMethodCard: the card on file: its brand, last four digits and expiry tagged default, a key to replace it with a new card form, and a key to remove it. (compose 05f78f19)
+//! 1108 PaymentMethodCard: the card on file: its brand, last four digits and expiry tagged default, a key to replace it with a new card form, and a key to remove it. (compose 293114a8)
 
 use ely_base::{BadgeVariant, ButtonVariant, MonoReadoutVariant, PaymentCardFormEvent, PaymentCardFormVariant, SilkscreenLabelVariant, Size, StackVariant, TextVariant, badge, button, mono_readout, payment_card_form, silkscreen_label, stack, text};
 use nsh_core::prelude::*;

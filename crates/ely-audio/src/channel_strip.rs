@@ -1,4 +1,4 @@
-//! 1293 ChannelStrip: one channel top to bottom: input gain and pan knobs, mute and solo keys, the fader beside its peak meter, and the channel name. (compose 96125c1a)
+//! 1293 ChannelStrip: one channel top to bottom: input gain and pan knobs, mute and solo keys, the fader beside its peak meter, and the channel name. (compose b2360637)
 
 use ely_base::{FaderVariant, PeakMeterVariant, SilkscreenLabelVariant, Size, StackVariant, ToggleButtonVariant, fader, knob, peak_meter, silkscreen_label, stack, toggle_button};
 use nsh_core::prelude::*;

@@ -6,7 +6,7 @@ use crate::{
     Size,
     adaptive::touch_height,
     motion::{animate, state_transition},
-    styled::{button::height, text_field::caption},
+    styled::{button::height, text::measure, text_field::caption},
     tokens::{color, motion, radius, space, stroke, text},
 };
 
@@ -67,6 +67,18 @@ pub fn SegmentedControl(props: SegmentedControlProps, cx: Scope<SegmentedControl
     });
     let inner = move || touch_height(height(size.get())) - stroke::BORDER - stroke::BORDER;
     let label = text::LABEL;
+    let widest = signal(0.0_f32);
+    effect(move || widest.set(props.items.with(|v| v.iter().map(|w| measure(&w.to_uppercase(), label)).fold(0.0, f32::max))));
+    let room = signal(0.0_f32);
+    let pad = move || {
+        if room.get() > 0.0 && room.get() < (widest.get() + space::S3.0 * 2.0) * props.items.with(Vec::len) as f32 {
+            space::S1
+        } else if size.get() == Size::Small {
+            space::S2
+        } else {
+            space::S3
+        }
+    };
     let segment = move |name: ReadSignal<SharedString>, index: ReadSignal<usize>| {
         let on = move || chosen.get() as usize == index.get();
         let ink = move || {
@@ -92,7 +104,7 @@ pub fn SegmentedControl(props: SegmentedControlProps, cx: Scope<SegmentedControl
                 })
                 .flex_grow(1.0)
                 .flex_shrink(1.0)
-                .min_w(space::S0)
+                .min_w(move || px(name.with(|n| measure(&n.to_uppercase(), label)) + pad().0 * 2.0 + stroke::BORDER.0))
                 .h(inner)
                 .on_layout(move |frame: &Bounds<Points>| {
                     let at = index.get_untracked();
@@ -105,7 +117,7 @@ pub fn SegmentedControl(props: SegmentedControlProps, cx: Scope<SegmentedControl
                 })
                 .items_center()
                 .justify_center()
-                .px(move || if size.get() == Size::Small { space::S2 } else { space::S3 })
+                .px(pad)
                 .border_l(move || if index.get() > 0 && !solid() { stroke::HAIRLINE } else { space::S0 })
                 .border_color(color::border)
                 .text_color(ink)
@@ -157,14 +169,18 @@ pub fn SegmentedControl(props: SegmentedControlProps, cx: Scope<SegmentedControl
             })
             .bg(move || if solid() { color::muted() } else { color::card() })
             .overflow_hidden()
+            .on_layout(move |frame: &Bounds<Points>| room.set(frame.size.width.0 - stroke::BORDER.0 * 2.0))
             .child(
-                nsh_base::radio_group()
-                    .accessibility_label(move || Some(props.label.get()))
-                    .relative()
-                    .flex_row()
-                    .on_layout(move |frame: &Bounds<Points>| wide.set(frame.size.width.0))
-                    .child(block)
-                    .child(each(props.items, SharedString::clone, segment)),
+                scroll().horizontal().child(
+                    nsh_base::radio_group()
+                        .accessibility_label(move || Some(props.label.get()))
+                        .relative()
+                        .flex_row()
+                        .min_w(relative(1.0))
+                        .on_layout(move |frame: &Bounds<Points>| wide.set(frame.size.width.0))
+                        .child(block)
+                        .child(each(props.items, SharedString::clone, segment)),
+                ),
             ),
     )
 }

@@ -1,4 +1,4 @@
-//! 0809 SpaceUtilization: where the building's space goes: each use as a tile sized by its square metres, and the share of storage space filled on a ring. (compose 294fab99)
+//! 0809 SpaceUtilization: where the building's space goes: each use as a tile sized by its square metres, and the share of storage space filled on a ring. (compose ad5a89da)
 
 use ely_base::{ProgressRingVariant, Size, StackVariant, TreemapVariant, progress_ring, stack, treemap};
 use nsh_core::prelude::*;

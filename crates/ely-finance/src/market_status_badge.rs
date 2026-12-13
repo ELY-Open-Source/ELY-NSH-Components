@@ -1,4 +1,4 @@
-//! 0378 MarketStatusBadge: the session's state on a lamp and badge with a countdown to the next open or close. (compose e4d18ee3)
+//! 0378 MarketStatusBadge: the session's state on a lamp and badge with a countdown to the next open or close. (compose 86876393)
 
 use ely_base::{BadgeVariant, CountdownVariant, LedIndicatorVariant, Size, StackVariant, badge, countdown, led_indicator, stack};
 use nsh_core::prelude::*;

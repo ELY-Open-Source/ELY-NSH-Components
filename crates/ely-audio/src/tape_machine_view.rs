@@ -1,4 +1,4 @@
-//! 1346 TapeMachineView: a tape machine: the reels turning with play, stop, rewind and fast forward and the tape speed, the counter, and the VU meters. (compose 96125c1a)
+//! 1346 TapeMachineView: a tape machine: the reels turning with play, stop, rewind and fast forward and the tape speed, the counter, and the VU meters. (compose b2360637)
 
 use ely_base::{Size, StackVariant, TapeCounterVariant, TapeReelEvent, TapeReelVariant, VuMeterVariant, stack, tape_counter, tape_reel, vu_meter};
 use nsh_core::prelude::*;

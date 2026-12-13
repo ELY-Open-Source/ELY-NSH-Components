@@ -1,4 +1,4 @@
-//! 2100 SubtitleSettings: subtitle settings: subtitles on or off, the text size, the backing's opacity, speaker names, and a live preview line. (compose 0777eaf8)
+//! 2100 SubtitleSettings: subtitle settings: subtitles on or off, the text size, the backing's opacity, speaker names, and a live preview line. (compose d6285785)
 
 use ely_base::{NumberRange, StackVariant, SubtitleTrackVariant, checkbox_group, segmented_control, slider, stack, subtitle_track};
 use nsh_core::prelude::*;

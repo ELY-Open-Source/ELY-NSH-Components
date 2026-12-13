@@ -1,4 +1,4 @@
-//! 1345 ResampleButton: printing a track's sound to new audio: the source track, the sample rate, a progress bar while it renders, and the key to start. (compose 96125c1a)
+//! 1345 ResampleButton: printing a track's sound to new audio: the source track, the sample rate, a progress bar while it renders, and the key to start. (compose b2360637)
 
 use ely_base::{LoadingButtonVariant, ProgressBarVariant, Size, StackVariant, dropdown_menu, loading_button, progress_bar, segmented_control, stack};
 use nsh_core::prelude::*;
@@ -46,7 +46,6 @@ pub enum ResampleButtonEvent {
 /// printing a track's sound to new audio: the source track, the sample rate, a progress bar while it renders, and the key to start.
 #[component]
 pub fn ResampleButton(props: ResampleButtonProps, cx: Scope<ResampleButtonEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let from = signal(0u32);
     let rate = signal(0u32);
     stack().variant(StackVariant::Column)

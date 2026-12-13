@@ -537,7 +537,6 @@ props = [
 variants = ["Stops # Stops.", "Numbered # Numbered steps."]
 events = ["Submit(Vec<u32>) answers # The answers were sent."]
 body = '''
-let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let at = signal(0usize);
 let answers = signal(Vec::<Option<u32>>::new());
 let total = move || props.questions.with(|q| q.len());

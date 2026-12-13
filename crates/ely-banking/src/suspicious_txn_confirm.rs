@@ -1,4 +1,4 @@
-//! 0582 SuspiciousTxnConfirm: a held payment to approve: the question large, its details listed, a countdown before it is blocked, a held yes and a plain no. (compose c24642b5)
+//! 0582 SuspiciousTxnConfirm: a held payment to approve: the question large, its details listed, a countdown before it is blocked, a held yes and a plain no. (compose 49b3b462)
 
 use ely_base::{ButtonVariant, CountdownVariant, DescriptionListVariant, HeadingVariant, HoldButtonVariant, StackVariant, button, countdown, description_list, heading, hold_button, stack};
 use nsh_core::prelude::*;

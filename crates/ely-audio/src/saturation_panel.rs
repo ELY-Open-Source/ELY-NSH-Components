@@ -1,4 +1,4 @@
-//! 1356 SaturationPanel: saturation: the kind of warmth as a list, the drive on a knob and as a figure, and the wave's shape once it is driven. (compose 96125c1a)
+//! 1356 SaturationPanel: saturation: the kind of warmth as a list, the drive on a knob and as a figure, and the wave's shape once it is driven. (compose b2360637)
 
 use ely_base::{MonoReadoutVariant, OscilloscopeVariant, RadioGroupVariant, Size, StackVariant, knob, mono_readout, oscilloscope, radio_group, stack};
 use nsh_core::prelude::*;

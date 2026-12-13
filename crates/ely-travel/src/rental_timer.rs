@@ -1,4 +1,4 @@
-//! 1770 RentalTimer: how long the ride has run, in minutes and seconds on a segment readout, a lamp for riding or paused, a pause key and a key held to end. (compose b5cdeb1d)
+//! 1770 RentalTimer: how long the ride has run, in minutes and seconds on a segment readout, a lamp for riding or paused, a pause key and a key held to end. (compose f117ead0)
 
 use ely_base::{HoldButtonVariant, LedIndicatorVariant, SegmentDisplayVariant, Size, StackVariant, ToggleButtonVariant, hold_button, led_indicator, segment_display, stack, toggle_button};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1142 WhatsNewPopover: news since the last visit: a key with a count of unseen items that opens a pane of the latest changes with their dates, marks them seen, and links to the full list. (compose 05f78f19)
+//! 1142 WhatsNewPopover: news since the last visit: a key with a count of unseen items that opens a pane of the latest changes with their dates, marks them seen, and links to the full list. (compose 293114a8)
 
 use ely_base::{IndicatorVariant, ListVariant, PopoverVariant, Size, StackVariant, indicator, link, list, popover, stack};
 use nsh_core::prelude::*;

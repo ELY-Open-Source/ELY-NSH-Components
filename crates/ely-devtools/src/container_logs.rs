@@ -1,4 +1,4 @@
-//! 1241 ContainerLogs: a pod's container logs: a pick of container, a key to copy what shows, and that container's lines with level filters and follow. (compose e3487b24)
+//! 1241 ContainerLogs: a pod's container logs: a pick of container, a key to copy what shows, and that container's lines with level filters and follow. (compose e899d93e)
 
 use ely_base::{CopyButtonVariant, LogViewerVariant, SelectItem, SelectVariant, Size, StackVariant, copy_button, log_viewer, select, stack};
 use nsh_core::prelude::*;

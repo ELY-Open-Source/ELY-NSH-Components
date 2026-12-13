@@ -1,4 +1,4 @@
-//! 0650 DeliveryTimeline: every scan of a parcel as a timeline, newest marked now; a scan opens to show where it happened. (compose ee6a9a9f)
+//! 0650 DeliveryTimeline: every scan of a parcel as a timeline, newest marked now; a scan opens to show where it happened. (compose 797630f8)
 
 use ely_base::{TimelineVariant, timeline};
 use nsh_core::prelude::*;

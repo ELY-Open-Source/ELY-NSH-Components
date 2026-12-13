@@ -1,4 +1,4 @@
-//! 0451 LimitBreachLog: limit breaches as a following log, filtered by severity, paused when scrolled back. (compose e4d18ee3)
+//! 0451 LimitBreachLog: limit breaches as a following log, filtered by severity, paused when scrolled back. (compose 86876393)
 
 use ely_base::{LogViewerVariant, log_viewer};
 use nsh_core::prelude::*;

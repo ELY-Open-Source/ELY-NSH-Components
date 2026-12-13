@@ -1,4 +1,4 @@
-//! 2265 AlarmShelving: shelving a nuisance alarm: the alarm, how long to shelve it, why, and a key to shelve it, or the time it returns and a key to unshelve. (compose f55395d8)
+//! 2265 AlarmShelving: shelving a nuisance alarm: the alarm, how long to shelve it, why, and a key to shelve it, or the time it returns and a key to unshelve. (compose 0b56c0d9)
 
 use ely_base::{ButtonVariant, CaptionVariant, SegmentedControlVariant, Size, StackVariant, button, caption, label, segmented_control, stack, text_area};
 use nsh_core::prelude::*;

@@ -115,7 +115,7 @@ pub fn GanttChart(props: GanttChartProps, cx: Scope<GanttChartEvent>) -> impl In
                 .h_full()
                 .border_l(stroke::HAIRLINE)
                 .border_color(move || if d % EVERY == 1 || ruled() { color::border() } else { AdaptiveColor::TRANSPARENT })
-                .child(typeset(text(mark(1).replace("{n}", &d.to_string())), text::MICRO).absolute().left(space::S1).number_of_lines(1).text_color(color::muted_foreground).style_when(move || d % EVERY != 1, |s| s.hidden()))
+                .child(typeset(text(mark(1).replace("{n}", &d.to_string())), text::MICRO).absolute().left(space::S1).whitespace_nowrap().text_color(color::muted_foreground).style_when(move || d % EVERY != 1, |s| s.hidden()))
         }))
     };
     let today = view()
@@ -126,7 +126,7 @@ pub fn GanttChart(props: GanttChartProps, cx: Scope<GanttChartEvent>) -> impl In
         .w(stroke::BORDER)
         .bg(color::accent)
         .style_when(move || props.today.get() == 0, |s| s.hidden())
-        .child(typeset(text(move || mark(0)), text::MICRO).absolute().top(space::S0).left(stroke::BORDER).px(space::S1).bg(color::accent).text_color(color::accent_foreground));
+        .child(typeset(text(move || mark(0)), text::MICRO).absolute().whitespace_nowrap().top(space::S0).left(stroke::BORDER).px(space::S1).bg(color::accent).text_color(color::accent_foreground));
     let names = view()
         .w(size::CONTROL * 4.0)
         .flex_shrink(0.0)

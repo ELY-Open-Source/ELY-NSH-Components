@@ -1,4 +1,4 @@
-//! 2247 NonconformanceReport: a nonconformance to raise: what is wrong, how severe, what to do with the parts, evidence files, and a key to raise it. (compose f55395d8)
+//! 2247 NonconformanceReport: a nonconformance to raise: what is wrong, how severe, what to do with the parts, evidence files, and a key to raise it. (compose 0b56c0d9)
 
 use ely_base::{FileUploadVariant, FormVariant, file_upload, form, radio_group, segmented_control, text_area};
 use nsh_core::prelude::*;
@@ -58,6 +58,6 @@ pub fn NonconformanceReport(props: NonconformanceReportProps, cx: Scope<Nonconfo
             radio_group().label(copy::NC_DISPOSITION).items(split(copy::NC_DISPOSITIONS)).value(Prop::bind(move || disposition.get())).on_change(move |i: &u32| disposition.set(*i))
         )
         .child(
-            file_upload().label(copy::NC_EVIDENCE).labels(split(copy::NC_FILE_WORDS)).limit(10_485_760.0).variant(FileUploadVariant::Compact)
+            file_upload().label(copy::NC_EVIDENCE).labels(copy::NC_FILE_WORDS.splitn(7, " | ").map(SharedString::from).collect::<Vec<_>>()).limit(10_485_760.0).variant(FileUploadVariant::Compact)
         )
 }

@@ -226,7 +226,7 @@ form().title(copy::CF_TITLE).submit(copy::CF_FILE)
   segmented_control().label(copy::CF_KIND).items(split(copy::CF_KINDS)).value(Prop::bind(move || kind.get())).on_change(move |i: &u32| kind.set(*i))
   number_field().label(copy::CF_AMOUNT).value(Prop::bind(move || amount.get())).range(NumberRange::new(0.0, 999999.0, 1.0)).variant(NumberFieldVariant::Currency).on_change(move |x: &f64| amount.set(*x))
   text_area().label(copy::CF_WHAT).placeholder(copy::CF_WHAT_HINT).max(1000).variant(TextAreaVariant::Grow).on_change(move |v: &String| what.set(v.clone()))
-  file_upload().label(copy::CF_FILES).files(props.files).sizes(props.sizes).limit(10485760.0).labels(split(copy::CF_FILE_WORDS)).variant(FileUploadVariant::Field)
+  file_upload().label(copy::CF_FILES).files(props.files).sizes(props.sizes).limit(10485760.0).labels(copy::CF_FILE_WORDS.splitn(7, " | ").map(SharedString::from).collect::<Vec<_>>()).variant(FileUploadVariant::Field)
     .on_choose(move || cx.emit(ClaimFormEvent::Attach))
 '''
 probe = 'claim_form().on_file(move |v: &Vec<String>| said.set(format!("file {}", v[1]).into()))'

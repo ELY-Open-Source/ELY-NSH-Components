@@ -1,4 +1,4 @@
-//! 1139 FeatureFlags: switches for features under test: an environment picked, a search, and each flag's switch with what it does and the share of users it reaches. (compose 05f78f19)
+//! 1139 FeatureFlags: switches for features under test: an environment picked, a search, and each flag's switch with what it does and the share of users it reaches. (compose 293114a8)
 
 use ely_base::{BadgeVariant, Size, StackVariant, SwitchVariant, badge, search_field, segmented_control, stack, switch};
 use nsh_core::prelude::*;

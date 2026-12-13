@@ -1,4 +1,4 @@
-//! 0380 OrderTicket: an order in one sheet: side, type, quantity, limit price and time in force, the estimated cost against buying power before it is sent. (compose e4d18ee3)
+//! 0380 OrderTicket: an order in one sheet: side, type, quantity, limit price and time in force, the estimated cost against buying power before it is sent. (compose 86876393)
 
 use ely_base::{DescriptionListVariant, FormVariant, NumberFieldVariant, NumberRange, SegmentedControlVariant, SelectItem, Size, description_list, form, number_field, segmented_control, select};
 use nsh_core::prelude::*;

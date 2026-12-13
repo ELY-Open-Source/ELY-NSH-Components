@@ -1,4 +1,4 @@
-//! 1132 DataExportPanel: taking a workspace's data out: the sets ticked, a format and a date span, an export key, and the exports in progress with their share done. (compose 05f78f19)
+//! 1132 DataExportPanel: taking a workspace's data out: the sets ticked, a format and a date span, an export key, and the exports in progress with their share done. (compose 293114a8)
 
 use ely_base::{ButtonVariant, DatePickerVariant, Size, StackVariant, UploadProgressVariant, button, checkbox_group, date_picker, segmented_control, stack, upload_progress};
 use nsh_core::prelude::*;
@@ -70,7 +70,7 @@ pub fn DataExportPanel(props: DataExportPanelProps, cx: Scope<DataExportPanelEve
             button().label(copy::DE_EXPORT).variant(ButtonVariant::Primary).disabled(Prop::bind(move || sets.get().is_empty())).on_press(move || cx.emit(DataExportPanelEvent::Export(sets.get(), format.get(), span.get())))
         )
         .child(
-            upload_progress().label(copy::DE_RUNS).files(props.files).progress(props.progress).states(props.states).labels(split(copy::DE_RUN_WORDS))
+            upload_progress().label(copy::DE_RUNS).files(props.files).progress(props.progress).states(props.states).labels(copy::DE_RUN_WORDS.splitn(10, " | ").map(SharedString::from).collect::<Vec<_>>())
                 .rates(Prop::bind(move || vec![0.0; props.files.with(|f| f.len())])).etas(Prop::bind(move || vec![0.0; props.files.with(|f| f.len())]))
                 .variant(Prop::bind(move || match props.variant.get() { DataExportPanelVariant::Stack => UploadProgressVariant::Stack, DataExportPanelVariant::Summary => UploadProgressVariant::Summary }))
                 .on_cancel(move |i: &u32| cx.emit(DataExportPanelEvent::Cancel(*i)))

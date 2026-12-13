@@ -1,4 +1,4 @@
-//! 2640 ComplianceReport: an AI compliance report: the share of controls passed on a ring, the controls passed, failed and in review, each control with its framework, status and evidence, and a key to export. (compose 3403b085)
+//! 2640 ComplianceReport: an AI compliance report: the share of controls passed on a ring, the controls passed, failed and in review, each control with its framework, status and evidence, and a key to export. (compose 1f3dca38)
 
 use ely_base::{ButtonVariant, DataTableVariant, KpiStripVariant, ProgressRingVariant, Size, StackVariant, button, data_table, kpi_strip, progress_ring, stack};
 use nsh_core::prelude::*;

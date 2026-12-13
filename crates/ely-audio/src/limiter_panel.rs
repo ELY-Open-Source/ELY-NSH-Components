@@ -1,4 +1,4 @@
-//! 1353 LimiterPanel: a limiter: the output ceiling on a fader and as a big figure, the input and output peaks, and true-peak detection. (compose 96125c1a)
+//! 1353 LimiterPanel: a limiter: the output ceiling on a fader and as a big figure, the input and output peaks, and true-peak detection. (compose b2360637)
 
 use ely_base::{PeakMeterVariant, SegmentDisplayVariant, Size, StackVariant, fader, peak_meter, segment_display, stack, switch};
 use nsh_core::prelude::*;

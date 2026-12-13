@@ -1,4 +1,4 @@
-//! 1428 ProxyStatus: the proxies being made: each clip with its share done, speed and time left, and a switch to edit on proxies. (compose 0c5b9f1a)
+//! 1428 ProxyStatus: the proxies being made: each clip with its share done, speed and time left, and a switch to edit on proxies. (compose dd463052)
 
 use ely_base::{Size, StackVariant, UploadProgressVariant, stack, switch, upload_progress};
 use nsh_core::prelude::*;
@@ -58,13 +58,12 @@ pub enum ProxyStatusEvent {
 /// the proxies being made: each clip with its share done, speed and time left, and a switch to edit on proxies.
 #[component]
 pub fn ProxyStatus(props: ProxyStatusProps, cx: Scope<ProxyStatusEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     stack().variant(StackVariant::Column)
         .child(
             switch().label(copy::PX_USE).hint(copy::PX_HINT).on(copy::PX_ON).off(copy::PX_OFF).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(ProxyStatusEvent::Use(*v)))
         )
         .child(
-            upload_progress().label(copy::PX_QUEUE).files(props.clips).progress(props.progress).states(props.states).rates(props.rates).etas(props.etas).labels(split(copy::PX_WORDS))
+            upload_progress().label(copy::PX_QUEUE).files(props.clips).progress(props.progress).states(props.states).rates(props.rates).etas(props.etas).labels(copy::PX_WORDS.splitn(10, " | ").map(SharedString::from).collect::<Vec<_>>())
                 .variant(Prop::bind(move || match props.variant.get() { ProxyStatusVariant::Stack => UploadProgressVariant::Stack, ProxyStatusVariant::Summary => UploadProgressVariant::Summary }))
                 .on_retry(move |i: &u32| cx.emit(ProxyStatusEvent::Retry(*i)))
                 .on_cancel(move |i: &u32| cx.emit(ProxyStatusEvent::Cancel(*i)))

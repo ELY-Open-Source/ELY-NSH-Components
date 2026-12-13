@@ -374,7 +374,7 @@ let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<V
 '''
 tree = '''
 stack().variant(StackVariant::Column)
-  file_list().label(copy::SD_LABEL).files(props.files).sizes(props.sizes).modified(props.dates).labels(split(copy::SD_WORDS))
+  file_list().label(copy::SD_LABEL).files(props.files).sizes(props.sizes).modified(props.dates).labels(copy::SD_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
     .variant(Prop::bind(move || match props.variant.get() { ShipmentDocumentsVariant::Table => FileListVariant::Table, ShipmentDocumentsVariant::Compact => FileListVariant::Compact }))
     .on_open(move |i: &u32| cx.emit(ShipmentDocumentsEvent::Open(*i)))
   dropzone().label(copy::SD_DROP).labels(split(copy::SD_DROP_WORDS)).accept(split(copy::SD_ACCEPT)).variant(DropzoneVariant::Strip)

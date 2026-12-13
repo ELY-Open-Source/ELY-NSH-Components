@@ -1,4 +1,4 @@
-//! 0691 OrderFulfillmentQueue: orders waiting to go out as cards on a board, picked, packed and shipped, moved along a column at a time. (compose ee6a9a9f)
+//! 0691 OrderFulfillmentQueue: orders waiting to go out as cards on a board, picked, packed and shipped, moved along a column at a time. (compose 797630f8)
 
 use ely_base::{KanbanEvent, KanbanVariant, kanban};
 use nsh_core::prelude::*;

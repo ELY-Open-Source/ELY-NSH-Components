@@ -1,4 +1,4 @@
-//! 2416 DocumentUploadGov: the documents a case needs: each needed paper marked received or missing with a bar for how many are in, a drop area for scans, and the files sent so far. (compose 79373882)
+//! 2416 DocumentUploadGov: the documents a case needs: each needed paper marked received or missing with a bar for how many are in, a drop area for scans, and the files sent so far. (compose 13cd6e1b)
 
 use ely_base::{DropzoneVariant, FileListVariant, ProgressBarVariant, Size, StackVariant, dropzone, file_list, list, progress_bar, stack};
 use nsh_core::prelude::*;
@@ -65,7 +65,7 @@ pub fn DocumentUploadGov(props: DocumentUploadGovProps, cx: Scope<DocumentUpload
                 .on_drop(move |f: &Vec<SharedString>| cx.emit(DocumentUploadGovEvent::Add(f.iter().map(|x| x.to_string()).collect())))
         )
         .child(
-            file_list().label(copy::DU_SENT).files(props.files).sizes(props.sizes).labels(split(copy::DU_FILE_WORDS)).variant(FileListVariant::Compact)
+            file_list().label(copy::DU_SENT).files(props.files).sizes(props.sizes).labels(copy::DU_FILE_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>()).variant(FileListVariant::Compact)
                 .on_remove(move |i: &u32| cx.emit(DocumentUploadGovEvent::Remove(*i)))
         )
 }

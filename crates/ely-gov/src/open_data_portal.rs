@@ -1,4 +1,4 @@
-//! 2523 OpenDataPortal: the open data portal: the portal's headline figures, and a search across datasets by category with each dataset's format and update. (compose 79373882)
+//! 2523 OpenDataPortal: the open data portal: the portal's headline figures, and a search across datasets by category with each dataset's format and update. (compose 13cd6e1b)
 
 use ely_base::{KpiStripVariant, SpotlightEvent, SpotlightVariant, StackVariant, kpi_strip, spotlight, stack};
 use nsh_core::prelude::*;

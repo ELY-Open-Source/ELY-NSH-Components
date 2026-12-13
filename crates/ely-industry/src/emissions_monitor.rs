@@ -1,4 +1,4 @@
-//! 2285 EmissionsMonitor: the stack emissions monitor: a pollutant over the day against its permit limit, the share of the year's permit used, and a warning when a reading crosses the limit. (compose f55395d8)
+//! 2285 EmissionsMonitor: the stack emissions monitor: a pollutant over the day against its permit limit, the share of the year's permit used, and a warning when a reading crosses the limit. (compose 0b56c0d9)
 
 use ely_base::{CalloutVariant, HeadingVariant, LineChartVariant, ProgressBarVariant, StackVariant, callout, heading, line_chart, progress_bar, stack};
 use nsh_core::prelude::*;

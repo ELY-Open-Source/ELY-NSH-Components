@@ -1,4 +1,4 @@
-//! 2504 HotspotMap: crime hotspots: the offence to show, offences by area and weekday in a heat grid, and the three busiest areas. (compose 79373882)
+//! 2504 HotspotMap: crime hotspots: the offence to show, offences by area and weekday in a heat grid, and the three busiest areas. (compose 13cd6e1b)
 
 use ely_base::{HeatmapVariant, ListVariant, SegmentedNavVariant, Size, StackVariant, heatmap, list, segmented_nav, stack};
 use nsh_core::prelude::*;

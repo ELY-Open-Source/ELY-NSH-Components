@@ -434,8 +434,6 @@ props = [
 ]
 variants = ["Rail # A rail.", "Ledger # A ledger."]
 events = ["Select(u32) job # A job was chosen.", "Detours # Detours were asked for."]
-body = '''
-'''
 tree = '''
 stack().variant(StackVariant::Column)
   alert().title(Prop::bind(move || SharedString::from(copy::RW_CLOSED.replace("{n}", &props.closures.get().to_string())))).body(copy::RW_BODY).action(copy::RW_DETOURS)

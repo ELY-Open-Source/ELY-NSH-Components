@@ -1,4 +1,4 @@
-//! 1742 TipDriver: a tip for the driver: set shares of the fare, a custom amount in the currency, and a key to add it. (compose b5cdeb1d)
+//! 1742 TipDriver: a tip for the driver: set shares of the fare, a custom amount in the currency, and a key to add it. (compose f117ead0)
 
 use ely_base::{ButtonVariant, NumberFieldVariant, NumberRange, SegmentedControlVariant, StackVariant, button, number_field, segmented_control, stack};
 use nsh_core::prelude::*;

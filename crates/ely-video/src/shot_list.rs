@@ -1,4 +1,4 @@
-//! 1462 ShotList: the day's shots to tick off, each with its size and lens, and how many are done. (compose 0c5b9f1a)
+//! 1462 ShotList: the day's shots to tick off, each with its size and lens, and how many are done. (compose dd463052)
 
 use ely_base::{CheckboxGroupVariant, LedBarVariant, Size, StackVariant, checkbox_group, led_bar, stack};
 use nsh_core::prelude::*;

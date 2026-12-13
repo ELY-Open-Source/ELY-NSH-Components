@@ -1,4 +1,4 @@
-//! 0942 SpacedRepetition: today's review queue: new, learning and due counts on a strip, the reviews done each day of recent weeks as a heat grid, and a key that starts the session. (compose fdbf8d29)
+//! 0942 SpacedRepetition: today's review queue: new, learning and due counts on a strip, the reviews done each day of recent weeks as a heat grid, and a key that starts the session. (compose 9e9aacf1)
 
 use ely_base::{ButtonVariant, HeatmapVariant, KpiStripVariant, StackVariant, button, heatmap, kpi_strip, stack};
 use nsh_core::prelude::*;

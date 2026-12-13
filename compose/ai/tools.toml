@@ -624,7 +624,7 @@ panel().title(copy::FI_TITLE).meta(Prop::bind(move || SharedString::from(props.f
   dropzone().label(copy::FI_DROP).labels(split(copy::FI_DROP_WORDS)).accept(split(copy::FI_TYPES))
     .variant(Prop::bind(move || match props.variant.get() { FileIngestQueueVariant::Plate => DropzoneVariant::Plate, FileIngestQueueVariant::Strip => DropzoneVariant::Strip }))
     .on_drop(move |f: &Vec<SharedString>| cx.emit(FileIngestQueueEvent::Drop(f.clone())))
-  upload_progress().label(copy::FI_TITLE).files(props.files).progress(props.progress).states(props.states).rates(props.rates).etas(props.etas).labels(split(copy::FI_WORDS)).variant(UploadProgressVariant::Stack)
+  upload_progress().label(copy::FI_TITLE).files(props.files).progress(props.progress).states(props.states).rates(props.rates).etas(props.etas).labels(copy::FI_WORDS.splitn(10, " | ").map(SharedString::from).collect::<Vec<_>>()).variant(UploadProgressVariant::Stack)
     .on_retry(move |i: &u32| cx.emit(FileIngestQueueEvent::Retry(*i)))
     .on_cancel(move |i: &u32| cx.emit(FileIngestQueueEvent::Cancel(*i)))
 '''

@@ -1,4 +1,4 @@
-//! 1739 TripShare: sharing the ride live: a switch to share, who sees it, and a sheet with the link and where to send it. (compose b5cdeb1d)
+//! 1739 TripShare: sharing the ride live: a switch to share, who sees it, and a sheet with the link and where to send it. (compose f117ead0)
 
 use ely_base::{AvatarGroupVariant, ShareSheetVariant, StackVariant, SwitchVariant, avatar_group, share_sheet, stack, switch};
 use nsh_core::prelude::*;

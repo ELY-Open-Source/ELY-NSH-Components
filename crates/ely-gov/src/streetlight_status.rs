@@ -1,4 +1,4 @@
-//! 2511 StreetlightStatus: the streetlights: how many are on, off and faulty, the faulty lights with their street and fault, and a key to order a repair. (compose 79373882)
+//! 2511 StreetlightStatus: the streetlights: how many are on, off and faulty, the faulty lights with their street and fault, and a key to order a repair. (compose 13cd6e1b)
 
 use ely_base::{ButtonVariant, DataTableVariant, PieChartVariant, Size, StackVariant, button, data_table, pie_chart, stack};
 use nsh_core::prelude::*;

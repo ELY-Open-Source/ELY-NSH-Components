@@ -1,4 +1,4 @@
-//! 2619 TestInputPanel: testing a workflow by hand: the input as JSON to edit, a key to run it with a lamp while it runs, and the output it gave. (compose 3403b085)
+//! 2619 TestInputPanel: testing a workflow by hand: the input as JSON to edit, a key to run it with a lamp while it runs, and the output it gave. (compose 1f3dca38)
 
 use ely_base::{CodeEditorVariant, JsonViewerVariant, LedIndicatorVariant, LoadingButtonVariant, Size, StackVariant, code_editor, json_viewer, led_indicator, loading_button, stack};
 use nsh_core::prelude::*;

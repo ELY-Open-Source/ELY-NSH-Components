@@ -1,4 +1,4 @@
-//! 1448 ShutterSpeedDial: the shutter speed on a wheel, with the same speed as a shutter angle for the frame rate. (compose 0c5b9f1a)
+//! 1448 ShutterSpeedDial: the shutter speed on a wheel, with the same speed as a shutter angle for the frame rate. (compose dd463052)
 
 use ely_base::{MonoReadoutVariant, PickerWheelEvent, PickerWheelVariant, Size, StackVariant, mono_readout, picker_wheel, stack};
 use nsh_core::prelude::*;

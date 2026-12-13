@@ -1,4 +1,4 @@
-//! 2472 IntersectionView: a live junction: the camera feed, the queue on each approach on a radar, and which approach has green. (compose 79373882)
+//! 2472 IntersectionView: a live junction: the camera feed, the queue on each approach on a radar, and which approach has green. (compose 13cd6e1b)
 
 use ely_base::{DescriptionListVariant, RadarChartVariant, StackVariant, VideoFrameVariant, description_list, radar_chart, stack, video_frame};
 use nsh_core::prelude::*;

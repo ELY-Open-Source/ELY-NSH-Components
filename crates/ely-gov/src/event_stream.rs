@@ -1,4 +1,4 @@
-//! 2436 EventStream: the live stream of city events: a lamp while the feed is live, and each event with its source, kind and time, filtered by kind. (compose 79373882)
+//! 2436 EventStream: the live stream of city events: a lamp while the feed is live, and each event with its source, kind and time, filtered by kind. (compose 13cd6e1b)
 
 use ely_base::{ActivityLogVariant, LedIndicatorVariant, Size, StackVariant, activity_log, led_indicator, stack};
 use nsh_core::prelude::*;

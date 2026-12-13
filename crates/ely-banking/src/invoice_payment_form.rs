@@ -1,4 +1,4 @@
-//! 0536 InvoicePaymentForm: paying an invoice: its number, issuer and due date listed, the amount due or part of it, the account and the day it is paid. (compose c24642b5)
+//! 0536 InvoicePaymentForm: paying an invoice: its number, issuer and due date listed, the amount due or part of it, the account and the day it is paid. (compose 49b3b462)
 
 use ely_base::{DescriptionListVariant, FormVariant, NumberFieldVariant, NumberRange, SelectItem, Size, date_picker, description_list, form, number_field, select};
 use nsh_core::prelude::*;

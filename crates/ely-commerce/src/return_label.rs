@@ -1,4 +1,4 @@
-//! 0652 ReturnLabel: the label to send a return back: a code to show at the drop-off, the return address, a print key and how long is left to send it. (compose ee6a9a9f)
+//! 0652 ReturnLabel: the label to send a return back: a code to show at the drop-off, the return address, a print key and how long is left to send it. (compose 797630f8)
 
 use ely_base::{ButtonVariant, CountdownVariant, DescriptionListVariant, PanelVariant, QrCodeVariant, Size, StackVariant, button, countdown, description_list, panel, qr_code, stack};
 use nsh_core::prelude::*;

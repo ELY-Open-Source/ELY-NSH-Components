@@ -1,4 +1,4 @@
-//! 0804 ClaimForm: claiming for a lost or damaged shipment: the waybill, what happened, the amount claimed, a description and the supporting files, filed with a key. (compose 294fab99)
+//! 0804 ClaimForm: claiming for a lost or damaged shipment: the waybill, what happened, the amount claimed, a description and the supporting files, filed with a key. (compose ad5a89da)
 
 use ely_base::{FileUploadVariant, FormVariant, NumberFieldVariant, NumberRange, TextAreaVariant, file_upload, form, number_field, segmented_control, text_area, text_field};
 use nsh_core::prelude::*;
@@ -63,7 +63,7 @@ pub fn ClaimForm(props: ClaimFormProps, cx: Scope<ClaimFormEvent>) -> impl IntoE
             text_area().label(copy::CF_WHAT).placeholder(copy::CF_WHAT_HINT).max(1000).variant(TextAreaVariant::Grow).on_change(move |v: &String| what.set(v.clone()))
         )
         .child(
-            file_upload().label(copy::CF_FILES).files(props.files).sizes(props.sizes).limit(10485760.0).labels(split(copy::CF_FILE_WORDS)).variant(FileUploadVariant::Field)
+            file_upload().label(copy::CF_FILES).files(props.files).sizes(props.sizes).limit(10485760.0).labels(copy::CF_FILE_WORDS.splitn(7, " | ").map(SharedString::from).collect::<Vec<_>>()).variant(FileUploadVariant::Field)
                 .on_choose(move || cx.emit(ClaimFormEvent::Attach))
         )
 }

@@ -1,4 +1,4 @@
-//! 1278 MarkerRuler: named markers on the song's time ruler: the ruler with a tick per marker, the marker list, and a key to drop a marker at the playhead. (compose 96125c1a)
+//! 1278 MarkerRuler: named markers on the song's time ruler: the ruler with a tick per marker, the marker list, and a key to drop a marker at the playhead. (compose b2360637)
 
 use ely_base::{ButtonVariant, ListVariant, ScrubberVariant, Size, StackVariant, button, list, scrubber, stack};
 use nsh_core::prelude::*;

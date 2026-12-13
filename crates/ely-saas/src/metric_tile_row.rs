@@ -1,4 +1,4 @@
-//! 1067 MetricTileRow: a dashboard's headline figures in a row of tiles with their changes and traces, over a strip that picks the period they cover. (compose 05f78f19)
+//! 1067 MetricTileRow: a dashboard's headline figures in a row of tiles with their changes and traces, over a strip that picks the period they cover. (compose 293114a8)
 
 use ely_base::{Size, StackVariant, StatCardVariant, segmented_control, stack, stat_card};
 use nsh_core::prelude::*;

@@ -487,12 +487,9 @@ props = [
 ]
 variants = ["Stack # A stack.", "Summary # A summary."]
 events = ["Retry(u32) region # Retry was pressed.", "Cancel(u32) region # Cancel was pressed."]
-body = '''
-let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-'''
 tree = '''
 stack().variant(StackVariant::Column)
-  upload_progress().label(copy::OR_LABEL).files(props.regions).progress(props.progress).states(props.states).labels(split(copy::OR_WORDS))
+  upload_progress().label(copy::OR_LABEL).files(props.regions).progress(props.progress).states(props.states).labels(copy::OR_WORDS.splitn(10, " | ").map(SharedString::from).collect::<Vec<_>>())
     .variant(Prop::bind(move || match props.variant.get() { OfflineRegionVariant::Stack => UploadProgressVariant::Stack, OfflineRegionVariant::Summary => UploadProgressVariant::Summary }))
     .on_retry(move |i: &u32| cx.emit(OfflineRegionEvent::Retry(*i))).on_cancel(move |i: &u32| cx.emit(OfflineRegionEvent::Cancel(*i)))
   progress_bar().label(copy::OR_STORAGE).value(props.used).format(copy::OR_USED).variant(ProgressBarVariant::Cells)

@@ -1,4 +1,4 @@
-//! 2531 ReasoningCollapse: the agent's reasoning folded away: a header with the seconds it thought and a one-line summary, opening to the steps in order. (compose 3403b085)
+//! 2531 ReasoningCollapse: the agent's reasoning folded away: a header with the seconds it thought and a one-line summary, opening to the steps in order. (compose 1f3dca38)
 
 use ely_base::{FormSectionVariant, ListVariant, Size, form_section, list};
 use nsh_core::prelude::*;

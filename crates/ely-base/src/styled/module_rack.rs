@@ -6,7 +6,7 @@ use crate::{
     Size,
     adaptive::touch_height,
     motion::{animate, state_transition},
-    styled::text::typeset,
+    styled::text::{measure, typeset},
     tokens::{color, motion, radius, space, stroke, text},
 };
 
@@ -114,6 +114,8 @@ pub fn ModuleRack(props: ModuleRackProps, cx: Scope<ModuleRackEvent>) -> impl In
         effect(move || animate(&x, start_of(m) as f32 * unit(), motion::BASE, motion::OUT));
         let name = move || props.modules.with(|n| n.get(m).cloned().unwrap_or_default());
         let jacks = move || hp(m).div_ceil(4).clamp(1, 4);
+        let room = move || hp(m) as f32 * unit() - stroke::HAIRLINE.0 - (space::S1.0 + stroke::FOCUS.0) * 2.0;
+        let hp_text = move || SharedString::from(word(0).replace("{n}", &hp(m).to_string()));
         state_transition(view())
             .role(AccessibilityRole::Adjustable)
             .focusable(true)
@@ -155,9 +157,9 @@ pub fn ModuleRack(props: ModuleRackProps, cx: Scope<ModuleRackEvent>) -> impl In
                 }
                 reorder(from, to);
             })
-            .child(typeset(text(name), text::MICRO).number_of_lines(1).text_color(move || if ink() { color::inverse_foreground() } else { color::foreground() }))
+            .child(typeset(text(name), text::MICRO).whitespace_nowrap().text_color(move || if ink() { color::inverse_foreground() } else { color::foreground() }).style_when(move || measure(&name(), text::MICRO) > room(), |s| s.hidden()))
             .child(view().flex_1().justify_around().children((0..4).map(move |j| view().size(space::S3).rounded(radius::PILL).border(stroke::HAIRLINE).border_color(color::muted_foreground).opacity(move || if j < jacks() { 1.0f32 } else { 0.0 }))))
-            .child(typeset(text(move || word(0).replace("{n}", &hp(m).to_string())), text::MICRO).text_color(color::muted_foreground))
+            .child(typeset(text(hp_text), text::MICRO).whitespace_nowrap().text_color(color::muted_foreground).style_when(move || measure(&hp_text(), text::MICRO) > room(), |s| s.hidden()))
     };
     let free = move || SharedString::from(word(1).replace("{n}", &total().saturating_sub(used()).to_string()));
     view()

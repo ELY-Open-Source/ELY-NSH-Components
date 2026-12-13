@@ -1,4 +1,4 @@
-//! 0943 VocabularyCard: one word to learn: the word large, how it sounds, a key that plays it, its part of speech, meaning and an example in a list, and a key that saves it to the learner's list. (compose fdbf8d29)
+//! 0943 VocabularyCard: one word to learn: the word large, how it sounds, a key that plays it, its part of speech, meaning and an example in a list, and a key that saves it to the learner's list. (compose 9e9aacf1)
 
 use ely_base::{CodeVariant, DescriptionListVariant, HeadingVariant, IconButtonVariant, IconGlyph, StackVariant, ToggleChipVariant, code, description_list, heading, icon_button, stack, toggle_chip};
 use nsh_core::prelude::*;

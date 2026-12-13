@@ -1,4 +1,4 @@
-//! 1444 Viewfinder: the camera's viewfinder: the live picture with shutter, switch and flash keys, and the settings in a bar under it. (compose 0c5b9f1a)
+//! 1444 Viewfinder: the camera's viewfinder: the live picture with shutter, switch and flash keys, and the settings in a bar under it. (compose dd463052)
 
 use ely_base::{CameraCaptureEvent, CameraCaptureVariant, StackVariant, StatusBarVariant, camera_capture, stack, status_bar};
 use nsh_core::prelude::*;

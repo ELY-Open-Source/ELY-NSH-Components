@@ -622,7 +622,7 @@ form().title(copy::DC_TITLE).submit(copy::DC_FILE)
     .on_change(move |v: &String| reason.set(Some(v.clone().into())))
   text_area().label(copy::DC_STORY).placeholder(copy::DC_STORY_HINT).max(600).variant(TextAreaVariant::Grow).value(Prop::bind(move || SharedString::from(story.get())))
     .on_change(move |v: &String| story.set(v.clone()))
-  file_upload().label(copy::DC_EVIDENCE).files(props.files).limit(10485760.0).labels(split(copy::DC_UPLOAD)).variant(FileUploadVariant::Compact)
+  file_upload().label(copy::DC_EVIDENCE).files(props.files).limit(10485760.0).labels(copy::DC_UPLOAD.splitn(7, " | ").map(SharedString::from).collect::<Vec<_>>()).variant(FileUploadVariant::Compact)
     .on_choose(move || cx.emit(DisputeChargeFormEvent::Attach))
 '''
 probe = 'dispute_charge_form().charge(vec!["APR 2".into(), "CAFE".into(), "$4.50".into()])'

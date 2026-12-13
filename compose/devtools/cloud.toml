@@ -443,7 +443,6 @@ variants = ["List # A list.", "Grid # A grid."]
 events = ["Bucket(u32) bucket # Another bucket was picked.", "Upload # Upload was pressed.", "Enter(u32) folder # A folder was opened.", "Open(u32) object # An object was opened.", "Navigate(u32) depth # The path was cut back to this many folders."]
 body = '''
 let at = signal(0u32);
-let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 '''
 tree = '''
 stack().variant(StackVariant::Column)
@@ -454,7 +453,7 @@ stack().variant(StackVariant::Column)
       .on_change(move |v: &String| { if let Ok(i) = v.parse::<u32>() { at.set(i); cx.emit(StorageBucketBrowserEvent::Bucket(i)) } })
     led_bar().label(copy::SG_USED).value(Prop::bind(move || props.used.get() as f32)).readout(copy::SG_READOUT).segments(12).variant(LedBarVariant::Block).size(Size::Small)
     button().label(copy::SG_UPLOAD).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(StorageBucketBrowserEvent::Upload))
-  file_browser().label(copy::SG_LABEL).path(props.path).folders(props.folders).rows(props.rows).labels(split(copy::SG_WORDS))
+  file_browser().label(copy::SG_LABEL).path(props.path).folders(props.folders).rows(props.rows).labels(copy::SG_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
     .variant(Prop::bind(move || match props.variant.get() { StorageBucketBrowserVariant::List => FileBrowserVariant::List, StorageBucketBrowserVariant::Grid => FileBrowserVariant::Grid }))
     .on_enter(move |i: &u32| cx.emit(StorageBucketBrowserEvent::Enter(*i)))
     .on_open(move |i: &u32| cx.emit(StorageBucketBrowserEvent::Open(*i)))

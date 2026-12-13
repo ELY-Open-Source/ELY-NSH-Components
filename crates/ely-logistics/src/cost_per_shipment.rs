@@ -1,4 +1,4 @@
-//! 0799 CostPerShipment: what a shipment costs: the average now and its change, and each month's cost split into linehaul, fuel, handling and accessorials as stacked bars. (compose 294fab99)
+//! 0799 CostPerShipment: what a shipment costs: the average now and its change, and each month's cost split into linehaul, fuel, handling and accessorials as stacked bars. (compose ad5a89da)
 
 use ely_base::{BarChartVariant, StackVariant, StatCardVariant, bar_chart, stack, stat_card};
 use nsh_core::prelude::*;

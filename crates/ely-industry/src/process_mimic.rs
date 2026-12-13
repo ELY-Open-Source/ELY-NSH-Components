@@ -1,4 +1,4 @@
-//! 2185 ProcessMimic: the process as a flow diagram: each unit with the flows between them, and a status strip naming each unit's state. (compose f55395d8)
+//! 2185 ProcessMimic: the process as a flow diagram: each unit with the flows between them, and a status strip naming each unit's state. (compose 0b56c0d9)
 
 use ely_base::{SankeyChartVariant, StackVariant, StatusBarVariant, sankey_chart, stack, status_bar};
 use nsh_core::prelude::*;

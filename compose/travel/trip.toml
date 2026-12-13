@@ -136,13 +136,12 @@ props = [
 variants = ["Table # A table.", "Compact # Compact rows."]
 events = ["Open(u32) file # A document was opened.", "Remove(u32) file # A document was removed.", "Add # Add was pressed."]
 body = '''
-let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let warn = dynamic(move || if props.warning.with(|w| w.is_empty()) { spacer().variant(SpacerVariant::Blank).into_element() } else { alert().title(copy::TO_EXPIRES).body(props.warning).variant(AlertVariant::Warning).into_element() });
 '''
 tree = '''
 stack().variant(StackVariant::Column)
   warn
-  file_list().label(copy::TO_LABEL).files(props.files).sizes(props.sizes).modified(props.modified).labels(split(copy::TO_WORDS))
+  file_list().label(copy::TO_LABEL).files(props.files).sizes(props.sizes).modified(props.modified).labels(copy::TO_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
     .variant(Prop::bind(move || match props.variant.get() { TravelDocumentsVariant::Table => FileListVariant::Table, TravelDocumentsVariant::Compact => FileListVariant::Compact }))
     .on_open(move |i: &u32| cx.emit(TravelDocumentsEvent::Open(*i))).on_remove(move |i: &u32| cx.emit(TravelDocumentsEvent::Remove(*i)))
   button().label(copy::TO_ADD).variant(ButtonVariant::Outline).on_press(move || cx.emit(TravelDocumentsEvent::Add))
@@ -200,7 +199,6 @@ props = [
 variants = ["Plain # A plain result.", "Delta # A signed result."]
 events = ["Change(f64) result # The result changed."]
 body = '''
-let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let from = signal(0u32);
 let to = signal(1u32);
 let sum = signal(props.amount.get_untracked());

@@ -1,4 +1,4 @@
-//! 2014 UploadWizard: uploading a video in steps: drop the file, add the details, pick who sees it, then publish, the step track over each step. (compose e989acae)
+//! 2014 UploadWizard: uploading a video in steps: drop the file, add the details, pick who sees it, then publish, the step track over each step. (compose 91068e5b)
 
 use ely_base::{DescriptionListVariant, DropzoneVariant, FormWizardVariant, SegmentedControlVariant, description_list, dropzone, form_wizard, segmented_control, text_field};
 use nsh_core::prelude::*;

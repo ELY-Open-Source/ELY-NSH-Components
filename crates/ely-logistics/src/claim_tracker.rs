@@ -1,4 +1,4 @@
-//! 0805 ClaimTracker: a claim's progress as stops from filed to paid, claimed, approved and paid amounts as readings, and the messages with the carrier listed. (compose 294fab99)
+//! 0805 ClaimTracker: a claim's progress as stops from filed to paid, claimed, approved and paid amounts as readings, and the messages with the carrier listed. (compose ad5a89da)
 
 use ely_base::{KpiStripVariant, ListVariant, PanelVariant, StepIndicatorVariant, kpi_strip, list, panel, step_indicator};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1268 CommandHistory: commands run before: a find field, the commands as a table of command, exit code, time taken and when, and keys to copy or run again the chosen one. (compose e3487b24)
+//! 1268 CommandHistory: commands run before: a find field, the commands as a table of command, exit code, time taken and when, and keys to copy or run again the chosen one. (compose e899d93e)
 
 use ely_base::{ButtonVariant, CopyButtonVariant, DataTableVariant, SearchFieldVariant, Size, StackVariant, button, copy_button, data_table, search_field, stack};
 use nsh_core::prelude::*;

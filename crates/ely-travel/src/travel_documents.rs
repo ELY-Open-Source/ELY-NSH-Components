@@ -1,4 +1,4 @@
-//! 1828 TravelDocuments: the trip's papers: passports, visas and tickets as files with their size and date, a warning when one runs out soon, and a key to add one. (compose b5cdeb1d)
+//! 1828 TravelDocuments: the trip's papers: passports, visas and tickets as files with their size and date, a warning when one runs out soon, and a key to add one. (compose f117ead0)
 
 use ely_base::{AlertVariant, ButtonVariant, FileListVariant, SpacerVariant, StackVariant, alert, button, file_list, spacer, stack};
 use nsh_core::prelude::*;
@@ -51,14 +51,13 @@ pub enum TravelDocumentsEvent {
 /// the trip's papers: passports, visas and tickets as files with their size and date, a warning when one runs out soon, and a key to add one.
 #[component]
 pub fn TravelDocuments(props: TravelDocumentsProps, cx: Scope<TravelDocumentsEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let warn = dynamic(move || if props.warning.with(|w| w.is_empty()) { spacer().variant(SpacerVariant::Blank).into_element() } else { alert().title(copy::TO_EXPIRES).body(props.warning).variant(AlertVariant::Warning).into_element() });
     stack().variant(StackVariant::Column)
         .child(
             warn
         )
         .child(
-            file_list().label(copy::TO_LABEL).files(props.files).sizes(props.sizes).modified(props.modified).labels(split(copy::TO_WORDS))
+            file_list().label(copy::TO_LABEL).files(props.files).sizes(props.sizes).modified(props.modified).labels(copy::TO_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
                 .variant(Prop::bind(move || match props.variant.get() { TravelDocumentsVariant::Table => FileListVariant::Table, TravelDocumentsVariant::Compact => FileListVariant::Compact }))
                 .on_open(move |i: &u32| cx.emit(TravelDocumentsEvent::Open(*i))).on_remove(move |i: &u32| cx.emit(TravelDocumentsEvent::Remove(*i)))
         )

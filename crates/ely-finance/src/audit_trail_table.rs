@@ -1,4 +1,4 @@
-//! 0447 AuditTrailTable: every change to the account: who did what and when, filtered by kind, earlier entries loaded on demand. (compose e4d18ee3)
+//! 0447 AuditTrailTable: every change to the account: who did what and when, filtered by kind, earlier entries loaded on demand. (compose 86876393)
 
 use ely_base::{ActivityLogVariant, activity_log};
 use nsh_core::prelude::*;

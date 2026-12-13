@@ -1,4 +1,4 @@
-//! 0970 AssignmentSubmit: handing work in: the assignment, a drop area for files, the files added with their sizes, a note to the teacher, a pledge that the work is one's own, and a key that hands it in once the pledge is ticked. (compose fdbf8d29)
+//! 0970 AssignmentSubmit: handing work in: the assignment, a drop area for files, the files added with their sizes, a note to the teacher, a pledge that the work is one's own, and a key that hands it in once the pledge is ticked. (compose 9e9aacf1)
 
 use ely_base::{ButtonVariant, DropzoneVariant, FileListVariant, HeadingVariant, StackVariant, TextAreaVariant, button, checkbox, dropzone, file_list, heading, stack, text_area};
 use nsh_core::prelude::*;
@@ -62,7 +62,7 @@ pub fn AssignmentSubmit(props: AssignmentSubmitProps, cx: Scope<AssignmentSubmit
                 .on_drop(move |f: &Vec<SharedString>| cx.emit(AssignmentSubmitEvent::Drop(f.clone())))
         )
         .child(
-            file_list().label(copy::AS_FILES).files(props.files).sizes(props.sizes).labels(split(copy::AS_FILE_WORDS)).variant(FileListVariant::Compact)
+            file_list().label(copy::AS_FILES).files(props.files).sizes(props.sizes).labels(copy::AS_FILE_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>()).variant(FileListVariant::Compact)
                 .on_remove(move |i: &u32| cx.emit(AssignmentSubmitEvent::Remove(*i)))
         )
         .child(

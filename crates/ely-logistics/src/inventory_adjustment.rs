@@ -1,4 +1,4 @@
-//! 0749 InventoryAdjustment: correcting stock by hand: units added or taken off, the reason picked, a note, and the new on-hand shown before it is posted. (compose 294fab99)
+//! 0749 InventoryAdjustment: correcting stock by hand: units added or taken off, the reason picked, a note, and the new on-hand shown before it is posted. (compose ad5a89da)
 
 use ely_base::{ButtonVariant, NumberFieldVariant, NumberRange, PanelVariant, RadioGroupVariant, TextAreaVariant, button, number_display, number_field, panel, radio_group, text_area};
 use nsh_core::prelude::*;

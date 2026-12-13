@@ -1,4 +1,4 @@
-//! 1464 FrameComment: a comment pinned to one frame: the frame with its timecode, and the box to write and send the note. (compose 0c5b9f1a)
+//! 1464 FrameComment: a comment pinned to one frame: the frame with its timecode, and the box to write and send the note. (compose dd463052)
 
 use ely_base::{ComposerVariant, FrameVariant, ImageVariant, StackVariant, composer, frame, image, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1040 CohortCompare: two groups of learners side by side: menus for the two cohorts, their scores across skills overlaid on a radar, and the gap on each skill as figures. (compose fdbf8d29)
+//! 1040 CohortCompare: two groups of learners side by side: menus for the two cohorts, their scores across skills overlaid on a radar, and the gap on each skill as figures. (compose 9e9aacf1)
 
 use ely_base::{KpiStripVariant, RadarChartVariant, SelectItem, Size, StackVariant, kpi_strip, radar_chart, select, stack};
 use nsh_core::prelude::*;

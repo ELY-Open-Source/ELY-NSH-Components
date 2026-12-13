@@ -1,4 +1,4 @@
-//! 2533 SourcePanel: the sources behind an answer: a count, a filter for web pages and files with how many of each, and the list to open one. (compose 3403b085)
+//! 2533 SourcePanel: the sources behind an answer: a count, a filter for web pages and files with how many of each, and the list to open one. (compose 1f3dca38)
 
 use ely_base::{ListVariant, PanelVariant, SegmentedNavVariant, list, panel, segmented_nav};
 use nsh_core::prelude::*;

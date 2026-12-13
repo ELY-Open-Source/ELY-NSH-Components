@@ -1,4 +1,4 @@
-//! 0410 RebalancePanel: targets set per holding on percent sliders, the trades that would get there listed and run on one key. (compose e4d18ee3)
+//! 0410 RebalancePanel: targets set per holding on percent sliders, the trades that would get there listed and run on one key. (compose 86876393)
 
 use ely_base::{ButtonVariant, CalloutVariant, DataTableVariant, NumberRange, PanelVariant, Size, SliderVariant, StackVariant, TextVariant, button, callout, data_table, mono_readout, panel, slider, stack, text};
 use nsh_core::prelude::*;

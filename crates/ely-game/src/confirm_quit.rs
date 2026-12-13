@@ -1,4 +1,4 @@
-//! 2107 ConfirmQuit: asking before quitting: what will be lost since the last save, a key to quit anyway and one to stay. (compose 0777eaf8)
+//! 2107 ConfirmQuit: asking before quitting: what will be lost since the last save, a key to quit anyway and one to stay. (compose d6285785)
 
 use ely_base::{ButtonVariant, CaptionVariant, DialogVariant, Size, StackVariant, button, caption, dialog, stack};
 use nsh_core::prelude::*;

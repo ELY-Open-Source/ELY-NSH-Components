@@ -1,4 +1,4 @@
-//! 0771 TemperatureLog: a reefer's temperature over the trip as a trace between its low and high limits, a lamp lit while it is out of range, and each excursion listed. (compose 294fab99)
+//! 0771 TemperatureLog: a reefer's temperature over the trip as a trace between its low and high limits, a lamp lit while it is out of range, and each excursion listed. (compose ad5a89da)
 
 use ely_base::{LedIndicatorVariant, LineChartVariant, ListVariant, Size, StackVariant, led_indicator, line_chart, list, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2178 DebugConsole: the in-game console: the log so far, a prompt to type commands such as spawn and teleport, and the commands it knows. (compose 0777eaf8)
+//! 2178 DebugConsole: the in-game console: the log so far, a prompt to type commands such as spawn and teleport, and the commands it knows. (compose d6285785)
 
 use ely_base::{Size, StackVariant, TerminalViewVariant, kbd, stack, terminal_view};
 use nsh_core::prelude::*;

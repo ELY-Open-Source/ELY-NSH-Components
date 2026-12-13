@@ -1,4 +1,4 @@
-//! 0640 GuestCheckoutForm: checking out without an account: an email for the receipt, a tick that opens a password box to make an account of it, or a sign-in link. (compose ee6a9a9f)
+//! 0640 GuestCheckoutForm: checking out without an account: an email for the receipt, a tick that opens a password box to make an account of it, or a sign-in link. (compose 797630f8)
 
 use ely_base::{FormVariant, PasswordFieldVariant, TextFieldVariant, checkbox, form, link, password_field, stack, text_field};
 use nsh_core::prelude::*;

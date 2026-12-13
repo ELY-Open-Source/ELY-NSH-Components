@@ -1,4 +1,4 @@
-//! 2549 PlanChecklist: the agent's plan: a ring for the share done, each step to tick, and a key to approve the plan. (compose 3403b085)
+//! 2549 PlanChecklist: the agent's plan: a ring for the share done, each step to tick, and a key to approve the plan. (compose 1f3dca38)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, Size, StackVariant, button, checkbox_group, progress_ring, stack};
 use nsh_core::prelude::*;

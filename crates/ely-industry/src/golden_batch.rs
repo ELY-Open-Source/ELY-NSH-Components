@@ -1,4 +1,4 @@
-//! 2294 GoldenBatch: a batch against the golden batch: each phase's measures for both on a radar, the batch's progress, and how closely it matches. (compose f55395d8)
+//! 2294 GoldenBatch: a batch against the golden batch: each phase's measures for both on a radar, the batch's progress, and how closely it matches. (compose 0b56c0d9)
 
 use ely_base::{HeadingVariant, ProgressBarVariant, RadarChartVariant, StackVariant, heading, progress_bar, radar_chart, stack};
 use nsh_core::prelude::*;

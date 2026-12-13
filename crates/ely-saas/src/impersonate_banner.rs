@@ -1,4 +1,4 @@
-//! 1098 ImpersonateBanner: a support agent signed in as a customer: a banner naming who is being viewed, the time left before the session ends, and a key to go back. (compose 05f78f19)
+//! 1098 ImpersonateBanner: a support agent signed in as a customer: a banner naming who is being viewed, the time left before the session ends, and a key to go back. (compose 293114a8)
 
 use ely_base::{BannerVariant, CountdownVariant, Size, StackVariant, banner, countdown, stack};
 use nsh_core::prelude::*;

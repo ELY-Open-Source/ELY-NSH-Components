@@ -1,4 +1,4 @@
-//! 0695 CustomerProfile: one customer: their card with orders and spend, the tags the shop gave them, and what they have done as a filterable log. (compose ee6a9a9f)
+//! 0695 CustomerProfile: one customer: their card with orders and spend, the tags the shop gave them, and what they have done as a filterable log. (compose 797630f8)
 
 use ely_base::{ActivityLogVariant, StackVariant, TagInputVariant, UserCardVariant, activity_log, stack, tag_input, user_card};
 use nsh_core::prelude::*;

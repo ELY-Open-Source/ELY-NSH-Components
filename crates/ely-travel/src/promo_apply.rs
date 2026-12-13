@@ -1,4 +1,4 @@
-//! 1746 PromoApply: a promo code: a field to type it, a key to apply it, and the saving or the reason it failed. (compose b5cdeb1d)
+//! 1746 PromoApply: a promo code: a field to type it, a key to apply it, and the saving or the reason it failed. (compose f117ead0)
 
 use ely_base::{AlertVariant, ButtonVariant, OtpInputVariant, StackVariant, TagVariant, alert, button, otp_input, stack, tag};
 use nsh_core::prelude::*;

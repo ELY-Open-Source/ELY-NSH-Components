@@ -1,4 +1,4 @@
-//! 2032 MediaKit: a creator's press kit: the audience numbers in a strip, the rates by format, the logo files to download, and a code linking to it. (compose e989acae)
+//! 2032 MediaKit: a creator's press kit: the audience numbers in a strip, the rates by format, the logo files to download, and a code linking to it. (compose 91068e5b)
 
 use ely_base::{ButtonVariant, DescriptionListVariant, KpiStripVariant, QrCodeVariant, Size, StackVariant, button, description_list, kpi_strip, qr_code, stack};
 use nsh_core::prelude::*;

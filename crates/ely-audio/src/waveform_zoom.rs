@@ -1,4 +1,4 @@
-//! 1337 WaveformZoom: a waveform to zoom into: the zoom steps, the wave at that zoom with its playhead, and the zoom and position as words. (compose 96125c1a)
+//! 1337 WaveformZoom: a waveform to zoom into: the zoom steps, the wave at that zoom with its playhead, and the zoom and position as words. (compose b2360637)
 
 use ely_base::{Size, StackVariant, TextVariant, WaveformVariant, segmented_control, stack, text, waveform};
 use nsh_core::prelude::*;

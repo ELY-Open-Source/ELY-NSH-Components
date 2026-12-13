@@ -488,7 +488,6 @@ props = [
 variants = ["Pie # A pie.", "Donut # A donut."]
 events = ["Send(Vec<String>) riders # Send was pressed with the riders."]
 body = '''
-let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let people = signal(props.riders.get_untracked().iter().map(|s| s.to_string()).collect::<Vec<String>>());
 effect(move || people.set(props.riders.get().iter().map(|s| s.to_string()).collect::<Vec<String>>()));
 '''

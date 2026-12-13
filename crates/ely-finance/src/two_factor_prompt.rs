@@ -1,4 +1,4 @@
-//! 0467 TwoFactorPrompt: a one-time code asked for in a dialog, six cells filling as it is typed; a new code can be sent once the timer runs out. (compose e4d18ee3)
+//! 0467 TwoFactorPrompt: a one-time code asked for in a dialog, six cells filling as it is typed; a new code can be sent once the timer runs out. (compose 86876393)
 
 use ely_base::{ButtonVariant, CountdownVariant, OtpInputVariant, Size, StackVariant, TextVariant, button, countdown, dialog, otp_input, stack, text};
 use nsh_core::prelude::*;

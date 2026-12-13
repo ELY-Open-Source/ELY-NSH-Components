@@ -1,4 +1,4 @@
-//! 2228 TaktBoard: the takt board over the line: seconds left in this takt on big segments, the takt used as a bar, and plan against actual so far. (compose f55395d8)
+//! 2228 TaktBoard: the takt board over the line: seconds left in this takt on big segments, the takt used as a bar, and plan against actual so far. (compose 0b56c0d9)
 
 use ely_base::{KpiStripVariant, SegmentDisplayVariant, Size, StackVariant, kpi_strip, led_bar, segment_display, stack};
 use nsh_core::prelude::*;

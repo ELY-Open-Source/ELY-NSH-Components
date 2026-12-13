@@ -32,6 +32,12 @@ pub(crate) fn typeset<E: Styled>(element: E, style: TypeStyle) -> E {
     if style.upper { element.uppercase() } else { element }
 }
 
+/// The width of `words` on one line in `style`, by the platform's text engine.
+pub(crate) fn measure(words: &str, style: TypeStyle) -> f32 {
+    let font = format!("{} {}px {}", style.weight, style.size.0, style.font);
+    measure_text(&font, &if style.upper { words.to_uppercase() } else { words.to_owned() }).0
+}
+
 /// A run of body text, wrapped to its width.
 #[component]
 pub fn Text(props: TextProps) -> impl IntoElement {

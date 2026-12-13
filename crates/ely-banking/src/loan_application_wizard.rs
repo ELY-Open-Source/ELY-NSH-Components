@@ -1,4 +1,4 @@
-//! 0553 LoanApplicationWizard: applying for a loan in four steps: what it is for, how much and how long, income and work, then a review of the answers and consent. (compose c24642b5)
+//! 0553 LoanApplicationWizard: applying for a loan in four steps: what it is for, how much and how long, income and work, then a review of the answers and consent. (compose 49b3b462)
 
 use ely_base::{DescriptionListVariant, FormWizardVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, SelectItem, Size, StackVariant, checkbox, description_list, form_wizard, number_field, radio_group, segmented_control, select, stack};
 use nsh_core::prelude::*;

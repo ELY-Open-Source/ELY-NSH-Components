@@ -1,4 +1,4 @@
-//! 0728 PickPathMap: the shortest walk through a pick: the stops plotted on the floor, the stops in walking order, and the stops, metres and minutes as readings. (compose 294fab99)
+//! 0728 PickPathMap: the shortest walk through a pick: the stops plotted on the floor, the stops in walking order, and the stops, metres and minutes as readings. (compose ad5a89da)
 
 use ely_base::{KpiStripVariant, ListVariant, ScatterChartVariant, Size, StackVariant, kpi_strip, list, scatter_chart, stack};
 use nsh_core::prelude::*;

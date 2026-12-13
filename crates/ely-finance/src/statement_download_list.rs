@@ -1,4 +1,4 @@
-//! 0462 StatementDownloadList: monthly statements for the month picked, each a file to open or download. (compose e4d18ee3)
+//! 0462 StatementDownloadList: monthly statements for the month picked, each a file to open or download. (compose 86876393)
 
 use ely_base::{FileListVariant, MonthPickerVariant, StackVariant, file_list, month_picker, stack};
 use nsh_core::prelude::*;
@@ -56,7 +56,7 @@ pub fn StatementDownloadList(props: StatementDownloadListProps, cx: Scope<Statem
                 .on_change(move |m: &String| cx.emit(StatementDownloadListEvent::Month(m.clone())))
         )
         .child(
-            file_list().label(copy::SD_TITLE).files(props.files).sizes(props.sizes).modified(props.dates).labels(split(copy::SD_LABELS))
+            file_list().label(copy::SD_TITLE).files(props.files).sizes(props.sizes).modified(props.dates).labels(copy::SD_LABELS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
                 .variant(Prop::bind(move || match props.variant.get() { StatementDownloadListVariant::Table => FileListVariant::Table, StatementDownloadListVariant::Compact => FileListVariant::Compact }))
                 .on_open(move |i: &u32| cx.emit(StatementDownloadListEvent::Open(*i)))
         )

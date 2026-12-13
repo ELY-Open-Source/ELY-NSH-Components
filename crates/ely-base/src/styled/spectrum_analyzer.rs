@@ -233,7 +233,7 @@ pub fn SpectrumAnalyzer(props: SpectrumAnalyzerProps, cx: Scope<SpectrumAnalyzer
                     log::warn!(target: "ely::spectrum", "the band legend {l:?} is not a frequency");
                     return None;
                 };
-                Some(typeset(text(l), text::MICRO).absolute().top(space::S0).left(px(place(hz) * wide.get())).text_color(color::muted_foreground))
+                Some(typeset(text(l), text::MICRO).absolute().whitespace_nowrap().top(space::S0).left(px(place(hz) * wide.get())).text_color(color::muted_foreground))
             }))
             .into_element()
     };

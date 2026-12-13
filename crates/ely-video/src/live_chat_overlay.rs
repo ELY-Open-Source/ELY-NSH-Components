@@ -1,4 +1,4 @@
-//! 1488 LiveChatOverlay: the chat over the stream: the latest messages with their author, a chip for slow mode, and the box to write as the host. (compose 0c5b9f1a)
+//! 1488 LiveChatOverlay: the chat over the stream: the latest messages with their author, a chip for slow mode, and the box to write as the host. (compose dd463052)
 
 use ely_base::{ComposerVariant, MessageBubbleVariant, Size, StackVariant, ToggleChipVariant, composer, message_bubble, stack, toggle_chip};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1168 ReviewComment: a review thread pinned to code: the commented lines with the range marked, then the thread under them with reply and resolve. (compose e3487b24)
+//! 1168 ReviewComment: a review thread pinned to code: the commented lines with the range marked, then the thread under them with reply and resolve. (compose e899d93e)
 
 use ely_base::{CodeBlockVariant, CommentThreadVariant, PanelVariant, code_block, comment_thread, panel};
 use nsh_core::prelude::*;

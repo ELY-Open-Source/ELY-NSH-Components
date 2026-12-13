@@ -320,7 +320,7 @@ let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<V
 tree = '''
 panel().title(copy::IV_TITLE).variant(PanelVariant::Ruled)
   segmented_control().label(copy::IV_FORMAT).items(split(copy::IV_FORMATS)).value(Prop::bind(move || format.get())).size(Size::Small).on_change(move |i: &u32| format.set(*i))
-  file_list().label(copy::IV_TITLE).files(props.files).sizes(props.sizes).modified(props.dates).labels(split(copy::IV_LABELS))
+  file_list().label(copy::IV_TITLE).files(props.files).sizes(props.sizes).modified(props.dates).labels(copy::IV_LABELS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
     .variant(Prop::bind(move || match props.variant.get() { InvoiceDownloadVariant::Table => FileListVariant::Table, InvoiceDownloadVariant::Compact => FileListVariant::Compact }))
     .on_open(move |i: &u32| cx.emit(InvoiceDownloadEvent::Download(*i, format.get())))
 '''
@@ -414,7 +414,7 @@ stack().variant(StackVariant::Column)
   dropzone().label(copy::PU_DROP).labels(split(copy::PU_DROP_LABELS)).accept(split(copy::PU_ACCEPT))
     .variant(Prop::bind(move || match props.variant.get() { PhotoReviewUploadVariant::Plate => DropzoneVariant::Plate, PhotoReviewUploadVariant::Strip => DropzoneVariant::Strip }))
     .on_drop(move |f: &Vec<SharedString>| cx.emit(PhotoReviewUploadEvent::Add(f.iter().map(|s| s.to_string()).collect())))
-  upload_progress().label(copy::PU_QUEUE).files(props.files).progress(props.progress).states(props.states).labels(split(copy::PU_LABELS)).variant(UploadProgressVariant::Stack)
+  upload_progress().label(copy::PU_QUEUE).files(props.files).progress(props.progress).states(props.states).labels(copy::PU_LABELS.splitn(10, " | ").map(SharedString::from).collect::<Vec<_>>()).variant(UploadProgressVariant::Stack)
     .rates(Prop::bind(move || vec![0.0; props.files.with(|f| f.len())])).etas(Prop::bind(move || vec![0.0; props.files.with(|f| f.len())]))
     .on_retry(move |i: &u32| cx.emit(PhotoReviewUploadEvent::Retry(*i))).on_cancel(move |i: &u32| cx.emit(PhotoReviewUploadEvent::Cancel(*i)))
 '''

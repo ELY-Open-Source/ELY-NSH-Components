@@ -1,4 +1,4 @@
-//! 1000 ResourceLibrary: a department's teaching files: the folder path, its folders and files with size, date and kind as a list or grid, and a key to upload into the folder shown. (compose fdbf8d29)
+//! 1000 ResourceLibrary: a department's teaching files: the folder path, its folders and files with size, date and kind as a list or grid, and a key to upload into the folder shown. (compose 9e9aacf1)
 
 use ely_base::{ButtonVariant, FileBrowserVariant, HeadingVariant, Size, StackVariant, button, file_browser, heading, stack};
 use nsh_core::prelude::*;
@@ -51,7 +51,6 @@ pub enum ResourceLibraryEvent {
 /// a department's teaching files: the folder path, its folders and files with size, date and kind as a list or grid, and a key to upload into the folder shown.
 #[component]
 pub fn ResourceLibrary(props: ResourceLibraryProps, cx: Scope<ResourceLibraryEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     stack().variant(StackVariant::Column)
         .child(
             stack().variant(StackVariant::Row)
@@ -63,7 +62,7 @@ pub fn ResourceLibrary(props: ResourceLibraryProps, cx: Scope<ResourceLibraryEve
                 )
         )
         .child(
-            file_browser().label(copy::RL_LABEL).path(props.path).folders(props.folders).rows(props.rows).labels(split(copy::RL_WORDS))
+            file_browser().label(copy::RL_LABEL).path(props.path).folders(props.folders).rows(props.rows).labels(copy::RL_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
                 .variant(Prop::bind(move || match props.variant.get() { ResourceLibraryVariant::List => FileBrowserVariant::List, ResourceLibraryVariant::Grid => FileBrowserVariant::Grid }))
                 .on_enter(move |i: &u32| cx.emit(ResourceLibraryEvent::Enter(*i)))
                 .on_open(move |i: &u32| cx.emit(ResourceLibraryEvent::Open(*i)))

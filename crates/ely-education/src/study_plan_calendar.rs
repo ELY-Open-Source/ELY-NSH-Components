@@ -1,4 +1,4 @@
-//! 1043 StudyPlanCalendar: a learner's study plan for the week: hours planned against the goal on a lamp bar, the study blocks on the week, and keys to add a block or let the plan fill the week. (compose fdbf8d29)
+//! 1043 StudyPlanCalendar: a learner's study plan for the week: hours planned against the goal on a lamp bar, the study blocks on the week, and keys to add a block or let the plan fill the week. (compose 9e9aacf1)
 
 use ely_base::{LedBarVariant, Size, StackVariant, WeekViewVariant, button_group, led_bar, stack, week_view};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0705 TrackingSearch: a tracking number looked up from a field, too short a number refused under it, and the recent numbers below to look up again. (compose 294fab99)
+//! 0705 TrackingSearch: a tracking number looked up from a field, too short a number refused under it, and the recent numbers below to look up again. (compose ad5a89da)
 
 use ely_base::{CalloutVariant, ListVariant, SearchFieldVariant, Size, StackVariant, callout, list, search_field, stack};
 use nsh_core::prelude::*;

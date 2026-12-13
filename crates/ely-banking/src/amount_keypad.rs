@@ -1,4 +1,4 @@
-//! 0496 AmountKeypad: an amount typed on a keypad into a segment window, two places at most and never past the limit, then confirmed. (compose c24642b5)
+//! 0496 AmountKeypad: an amount typed on a keypad into a segment window, two places at most and never past the limit, then confirmed. (compose 49b3b462)
 
 use ely_base::{ButtonVariant, IconGlyph, KeyCapVariant, SegmentDisplayVariant, Size, StackVariant, button, key_cap, segment_display, stack};
 use nsh_core::prelude::*;

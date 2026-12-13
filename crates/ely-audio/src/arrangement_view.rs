@@ -1,4 +1,4 @@
-//! 1273 ArrangementView: a song laid out in time: section blocks on each track, a loop brace over the bars, and the transport keys. (compose 96125c1a)
+//! 1273 ArrangementView: a song laid out in time: section blocks on each track, a loop brace over the bars, and the transport keys. (compose b2360637)
 
 use ely_base::{HeadingVariant, LoopBraceEvent, Size, SongArrangerVariant, StackVariant, TransportKeyVariant, heading, loop_brace, song_arranger, stack, transport_key};
 use nsh_core::prelude::*;

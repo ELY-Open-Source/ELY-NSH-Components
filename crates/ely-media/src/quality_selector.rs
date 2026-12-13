@@ -1,4 +1,4 @@
-//! 1982 QualitySelector: the picture quality: auto and each resolution as cards with the data an hour costs and a tag for HD and 4K, the playing one marked. (compose e989acae)
+//! 1982 QualitySelector: the picture quality: auto and each resolution as cards with the data an hour costs and a tag for HD and 4K, the playing one marked. (compose 91068e5b)
 
 use ely_base::{CaptionVariant, RadioGroupVariant, Size, StackVariant, TagVariant, caption, radio_group, stack, tag};
 use nsh_core::prelude::*;

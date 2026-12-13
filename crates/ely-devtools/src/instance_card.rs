@@ -1,4 +1,4 @@
-//! 1237 InstanceCard: one virtual machine on a card: its name, type and region, a lamp for its state, CPU, memory and disk readings, a CPU trace, and a split key to connect or act on it. (compose e3487b24)
+//! 1237 InstanceCard: one virtual machine on a card: its name, type and region, a lamp for its state, CPU, memory and disk readings, a CPU trace, and a split key to connect or act on it. (compose e899d93e)
 
 use ely_base::{CardVariant, KpiStripVariant, Size, SparklineVariant, SplitButtonVariant, StatusDotVariant, card, kpi_strip, sparkline, split_button, status_dot};
 use nsh_core::prelude::*;

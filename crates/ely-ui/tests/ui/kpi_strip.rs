@@ -1,4 +1,4 @@
-//! 0157 KpiStrip: each name sits over its reading; screen readers hear them as one.
+//! 0157 KpiStrip: each name sits over its reading; screen readers hear them as one; wide readings take fewer cells a row.
 
 use ely_base::kpi_strip;
 use nsh_core::prelude::*;
@@ -10,6 +10,7 @@ fn Probe() -> impl IntoElement {
     let values = signal(vec![SharedString::from("48k"), SharedString::from("2 ms")]);
     view()
         .child(kpi_strip().label("bus").items(vec!["rate".into(), "lag".into()]).values(values))
+        .child(kpi_strip().label("ledger").items(vec!["gross".into(), "net".into(), "fees".into()]).values(vec!["1,284,551.20".into(), "1,190,004.75".into(), "94,546.45".into()]))
         .child(ely_base::button().label("bump").on_press(move || values.set(vec!["96k".into(), "1 ms".into()])))
 }
 

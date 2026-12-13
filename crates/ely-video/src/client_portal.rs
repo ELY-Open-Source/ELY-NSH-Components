@@ -1,4 +1,4 @@
-//! 1481 ClientPortal: the client's own page: their projects as cards with the latest state, and the news from the team. (compose 0c5b9f1a)
+//! 1481 ClientPortal: the client's own page: their projects as cards with the latest state, and the news from the team. (compose dd463052)
 
 use ely_base::{CardGridVariant, FeedVariant, LargeTitleHeaderVariant, card_grid, feed, large_title_header};
 use nsh_core::prelude::*;

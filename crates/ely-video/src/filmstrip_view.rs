@@ -1,4 +1,4 @@
-//! 1435 FilmstripView: the clips one after another as a filmstrip, with the clip on show and its place in the strip. (compose 0c5b9f1a)
+//! 1435 FilmstripView: the clips one after another as a filmstrip, with the clip on show and its place in the strip. (compose dd463052)
 
 use ely_base::{CarouselVariant, MonoReadoutVariant, Size, StackVariant, carousel, mono_readout, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1221 GraphqlPlayground: trying GraphQL: a menu of saved operations, a run key that spins while it runs, the query in an editor, and the result as a JSON tree. (compose e3487b24)
+//! 1221 GraphqlPlayground: trying GraphQL: a menu of saved operations, a run key that spins while it runs, the query in an editor, and the result as a JSON tree. (compose e899d93e)
 
 use ely_base::{DropdownMenuVariant, JsonViewerVariant, LoadingButtonVariant, Size, StackVariant, code_editor, dropdown_menu, json_viewer, loading_button, stack};
 use nsh_core::prelude::*;

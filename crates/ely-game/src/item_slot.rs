@@ -1,4 +1,4 @@
-//! 2110 ItemSlot: one slot: the item's picture in a frame, its stack count, its rarity, and an empty slot waiting to be filled. (compose 0777eaf8)
+//! 2110 ItemSlot: one slot: the item's picture in a frame, its stack count, its rarity, and an empty slot waiting to be filled. (compose d6285785)
 
 use ely_base::{ButtonVariant, EmptyStateVariant, FrameVariant, ImageVariant, Size, StackVariant, button, empty_state, frame, image, label, stack};
 use nsh_core::prelude::*;

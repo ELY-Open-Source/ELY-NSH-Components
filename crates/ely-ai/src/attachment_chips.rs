@@ -1,4 +1,4 @@
-//! 2534 AttachmentChips: the files attached to a prompt: a chip for each with its size, how much of the upload limit they fill, and the total. (compose 3403b085)
+//! 2534 AttachmentChips: the files attached to a prompt: a chip for each with its size, how much of the upload limit they fill, and the total. (compose 1f3dca38)
 
 use ely_base::{AttachmentBarVariant, ProgressBarVariant, Size, StackVariant, attachment_bar, progress_bar, stack};
 use nsh_core::prelude::*;
@@ -51,11 +51,10 @@ pub enum AttachmentChipsEvent {
 /// the files attached to a prompt: a chip for each with its size, how much of the upload limit they fill, and the total.
 #[component]
 pub fn AttachmentChips(props: AttachmentChipsProps, cx: Scope<AttachmentChipsEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let total = move || props.sizes.with(|s| s.iter().sum::<f64>());
     stack().variant(StackVariant::Column)
         .child(
-            attachment_bar().label(copy::AT_LABEL).files(props.files).sizes(props.sizes).max(props.max).labels(split(copy::AT_WORDS))
+            attachment_bar().label(copy::AT_LABEL).files(props.files).sizes(props.sizes).max(props.max).labels(copy::AT_WORDS.splitn(5, " | ").map(SharedString::from).collect::<Vec<_>>())
                 .variant(Prop::bind(move || match props.variant.get() { AttachmentChipsVariant::Chips => AttachmentBarVariant::Chips, AttachmentChipsVariant::Rail => AttachmentBarVariant::Rail }))
                 .on_add(move || cx.emit(AttachmentChipsEvent::Add))
                 .on_open(move |i: &u32| cx.emit(AttachmentChipsEvent::Open(*i)))

@@ -1,4 +1,4 @@
-//! 1048 SignUpCard: creating an account: what the trial includes on an ink panel beside the name, email and password with a strength meter, and a way to sign in instead. (compose 05f78f19)
+//! 1048 SignUpCard: creating an account: what the trial includes on an ink panel beside the name, email and password with a strength meter, and a way to sign in instead. (compose 293114a8)
 
 use ely_base::{ListVariant, PanelVariant, SignupFormEvent, SignupFormVariant, Size, StackVariant, link, list, panel, signup_form, stack};
 use nsh_core::prelude::*;

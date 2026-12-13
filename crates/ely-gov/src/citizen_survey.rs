@@ -1,4 +1,4 @@
-//! 2524 CitizenSurvey: a citizen survey: the questions as steps, one question at a time with its answers, back and next keys, and a send key at the end. (compose 79373882)
+//! 2524 CitizenSurvey: a citizen survey: the questions as steps, one question at a time with its answers, back and next keys, and a send key at the end. (compose 13cd6e1b)
 
 use ely_base::{ButtonVariant, StackVariant, StepIndicatorVariant, SurveyQuestionVariant, button, stack, step_indicator, survey_question};
 use nsh_core::prelude::*;
@@ -40,7 +40,6 @@ pub enum CitizenSurveyEvent {
 /// a citizen survey: the questions as steps, one question at a time with its answers, back and next keys, and a send key at the end.
 #[component]
 pub fn CitizenSurvey(props: CitizenSurveyProps, cx: Scope<CitizenSurveyEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let at = signal(0usize);
     let answers = signal(Vec::<Option<u32>>::new());
     let total = move || props.questions.with(|q| q.len());

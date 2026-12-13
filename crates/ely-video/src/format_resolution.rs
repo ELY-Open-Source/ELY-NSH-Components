@@ -1,4 +1,4 @@
-//! 1457 FormatResolution: the recording format: the resolution from a menu, the frame rate, and the codec with what each is for. (compose 0c5b9f1a)
+//! 1457 FormatResolution: the recording format: the resolution from a menu, the frame rate, and the codec with what each is for. (compose dd463052)
 
 use ely_base::{RadioGroupVariant, Size, StackVariant, dropdown_menu, radio_group, segmented_control, stack};
 use nsh_core::prelude::*;

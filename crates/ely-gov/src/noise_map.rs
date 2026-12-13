@@ -1,4 +1,4 @@
-//! 2444 NoiseMap: noise at the monitoring sites: the sites as tabs with their level, the chosen site's level on a lamp bar, and its day against the limit. (compose 79373882)
+//! 2444 NoiseMap: noise at the monitoring sites: the sites as tabs with their level, the chosen site's level on a lamp bar, and its day against the limit. (compose 13cd6e1b)
 
 use ely_base::{LedBarVariant, SegmentedNavVariant, StackVariant, led_bar, line_chart, segmented_nav, stack};
 use nsh_core::prelude::*;

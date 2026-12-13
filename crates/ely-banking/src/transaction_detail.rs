@@ -1,4 +1,4 @@
-//! 0478 TransactionDetail: one transaction: the merchant's mark and the signed amount, its terms listed, the reference copyable, split or dispute one press away. (compose c24642b5)
+//! 0478 TransactionDetail: one transaction: the merchant's mark and the signed amount, its terms listed, the reference copyable, split or dispute one press away. (compose 49b3b462)
 
 use ely_base::{AvatarVariant, ButtonVariant, CopyButtonVariant, DescriptionListVariant, HeadingVariant, NumberDisplayVariant, PanelVariant, Size, StackVariant, avatar, button, copy_button, description_list, heading, number_display, panel, stack};
 use nsh_core::prelude::*;

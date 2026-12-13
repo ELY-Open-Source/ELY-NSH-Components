@@ -1,4 +1,4 @@
-//! 0373 MarketBreadth: advancers against decliners on a split bar, new highs and lows as a gauge, the counts in a strip. (compose e4d18ee3)
+//! 0373 MarketBreadth: advancers against decliners on a split bar, new highs and lows as a gauge, the counts in a strip. (compose 86876393)
 
 use ely_base::{GaugeChartVariant, PanelVariant, ProgressBarVariant, Size, StackVariant, gauge_chart, kpi_strip, panel, progress_bar, stack};
 use nsh_core::prelude::*;

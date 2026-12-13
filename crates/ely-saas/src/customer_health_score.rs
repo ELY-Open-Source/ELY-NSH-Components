@@ -1,4 +1,4 @@
-//! 1153 CustomerHealthScore: how healthy one customer account is: a score on a gauge, the factors behind it each on a lamp bar, and the score's path over recent weeks. (compose 05f78f19)
+//! 1153 CustomerHealthScore: how healthy one customer account is: a score on a gauge, the factors behind it each on a lamp bar, and the score's path over recent weeks. (compose 293114a8)
 
 use ely_base::{GaugeChartVariant, LedBarVariant, PanelVariant, Size, SparklineVariant, StackVariant, gauge_chart, led_bar, panel, sparkline, stack};
 use nsh_core::prelude::*;

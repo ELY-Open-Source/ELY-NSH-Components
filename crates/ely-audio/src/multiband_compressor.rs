@@ -1,4 +1,4 @@
-//! 1363 MultibandCompressor: a compressor split into bands: the two crossover points, a threshold fader per band, and the gain each band takes off. (compose 96125c1a)
+//! 1363 MultibandCompressor: a compressor split into bands: the two crossover points, a threshold fader per band, and the gain each band takes off. (compose b2360637)
 
 use ely_base::{FaderBankEvent, FaderBankVariant, LedBarVariant, NumberRange, Size, SliderVariant, StackVariant, fader_bank, led_bar, slider, stack};
 use nsh_core::prelude::*;

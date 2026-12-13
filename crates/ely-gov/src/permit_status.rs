@@ -1,4 +1,4 @@
-//! 2424 PermitStatus: a permit's standing: its state in a badge, the days left of its term, its conditions, its barcode, and a renew key once it is no longer simply valid. (compose 79373882)
+//! 2424 PermitStatus: a permit's standing: its state in a badge, the days left of its term, its conditions, its barcode, and a renew key once it is no longer simply valid. (compose 13cd6e1b)
 
 use ely_base::{BadgeVariant, BarcodeVariant, ButtonVariant, CardVariant, ProgressBarVariant, Size, badge, barcode, button, card, list, progress_bar};
 use nsh_core::prelude::*;

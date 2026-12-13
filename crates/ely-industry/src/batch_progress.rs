@@ -1,4 +1,4 @@
-//! 2202 BatchProgress: a batch on its way: the batch number, its phases with the current one, the share done, and the time left. (compose f55395d8)
+//! 2202 BatchProgress: a batch on its way: the batch number, its phases with the current one, the share done, and the time left. (compose 0b56c0d9)
 
 use ely_base::{CaptionVariant, ProgressBarVariant, Size, StackVariant, StepIndicatorVariant, caption, mono_readout, progress_bar, stack, step_indicator};
 use nsh_core::prelude::*;

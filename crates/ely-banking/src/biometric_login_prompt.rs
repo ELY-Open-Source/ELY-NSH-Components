@@ -1,4 +1,4 @@
-//! 0577 BiometricLoginPrompt: signing in by face or fingerprint: a dialog with a spinner while it looks, a note once it fails, a passcode or cancel instead. (compose c24642b5)
+//! 0577 BiometricLoginPrompt: signing in by face or fingerprint: a dialog with a spinner while it looks, a note once it fails, a passcode or cancel instead. (compose 49b3b462)
 
 use ely_base::{ButtonVariant, CalloutVariant, DialogVariant, Size, SpinnerVariant, StackVariant, TextVariant, button, callout, dialog, spinner, stack, text};
 use nsh_core::prelude::*;

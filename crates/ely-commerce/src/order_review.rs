@@ -1,4 +1,4 @@
-//! 0638 OrderReview: the last look before paying: the lines as a table, where it ships and how it is paid each with an edit link, the total and a place-order key. (compose ee6a9a9f)
+//! 0638 OrderReview: the last look before paying: the lines as a table, where it ships and how it is paid each with an edit link, the total and a place-order key. (compose 797630f8)
 
 use ely_base::{CardVariant, DataTableVariant, LoadingButtonVariant, Size, StackVariant, card, data_table, loading_button, number_display, stack};
 use nsh_core::prelude::*;

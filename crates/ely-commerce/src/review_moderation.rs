@@ -1,4 +1,4 @@
-//! 0697 ReviewModeration: reviews waiting for a decision, the flagged ones first when asked, each with its author, stars and text and keys to publish or reject it. (compose ee6a9a9f)
+//! 0697 ReviewModeration: reviews waiting for a decision, the flagged ones first when asked, each with its author, stars and text and keys to publish or reject it. (compose 797630f8)
 
 use ely_base::{CardVariant, EmptyStateVariant, Size, StackVariant, button_group, card, empty_state, stack, toggle_chip};
 use nsh_core::prelude::*;

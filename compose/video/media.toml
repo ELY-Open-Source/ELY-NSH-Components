@@ -12,12 +12,9 @@ props = [
 ]
 variants = ["List # A list.", "Grid # A grid."]
 events = ["Enter(u32) bin # A bin was opened.", "Open(u32) clip # A clip was opened.", "Navigate(u32) level # The trail was cut back.", "Import # Import was pressed."]
-body = '''
-let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-'''
 tree = '''
 stack().variant(StackVariant::Column)
-  file_browser().label(copy::MB_LABEL).path(props.path).folders(props.bins).rows(props.clips).labels(split(copy::MB_WORDS))
+  file_browser().label(copy::MB_LABEL).path(props.path).folders(props.bins).rows(props.clips).labels(copy::MB_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
     .variant(Prop::bind(move || match props.variant.get() { MediaBinVariant::List => FileBrowserVariant::List, MediaBinVariant::Grid => FileBrowserVariant::Grid }))
     .on_enter(move |i: &u32| cx.emit(MediaBinEvent::Enter(*i)))
     .on_open(move |i: &u32| cx.emit(MediaBinEvent::Open(*i)))
@@ -103,13 +100,10 @@ props = [
 ]
 variants = ["Stack # Each proxy.", "Summary # A summary."]
 events = ["Use(bool) on # Using proxies was switched.", "Retry(u32) clip # A failed proxy was retried.", "Cancel(u32) clip # A proxy was cancelled."]
-body = '''
-let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-'''
 tree = '''
 stack().variant(StackVariant::Column)
   switch().label(copy::PX_USE).hint(copy::PX_HINT).on(copy::PX_ON).off(copy::PX_OFF).checked(props.checked).size(Size::Small).on_change(move |v: &bool| cx.emit(ProxyStatusEvent::Use(*v)))
-  upload_progress().label(copy::PX_QUEUE).files(props.clips).progress(props.progress).states(props.states).rates(props.rates).etas(props.etas).labels(split(copy::PX_WORDS))
+  upload_progress().label(copy::PX_QUEUE).files(props.clips).progress(props.progress).states(props.states).rates(props.rates).etas(props.etas).labels(copy::PX_WORDS.splitn(10, " | ").map(SharedString::from).collect::<Vec<_>>())
     .variant(Prop::bind(move || match props.variant.get() { ProxyStatusVariant::Stack => UploadProgressVariant::Stack, ProxyStatusVariant::Summary => UploadProgressVariant::Summary }))
     .on_retry(move |i: &u32| cx.emit(ProxyStatusEvent::Retry(*i)))
     .on_cancel(move |i: &u32| cx.emit(ProxyStatusEvent::Cancel(*i)))
@@ -141,7 +135,7 @@ stack().variant(StackVariant::Column)
   dropzone().label(copy::IQ_DROP).labels(split(copy::IQ_DROP_WORDS)).accept(split(copy::IQ_TYPES))
     .variant(Prop::bind(move || match props.variant.get() { ImportQueueVariant::Plate => DropzoneVariant::Plate, ImportQueueVariant::Strip => DropzoneVariant::Strip }))
     .on_drop(move |f: &Vec<SharedString>| cx.emit(ImportQueueEvent::Drop(f.clone())))
-  file_list().label(copy::IQ_LIST).files(props.files).sizes(props.sizes).modified(props.dates).labels(split(copy::IQ_WORDS)).variant(FileListVariant::Compact).on_remove(move |i: &u32| cx.emit(ImportQueueEvent::Remove(*i)))
+  file_list().label(copy::IQ_LIST).files(props.files).sizes(props.sizes).modified(props.dates).labels(copy::IQ_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>()).variant(FileListVariant::Compact).on_remove(move |i: &u32| cx.emit(ImportQueueEvent::Remove(*i)))
   button().label(copy::IQ_START).variant(ButtonVariant::Primary).size(Size::Small).on_press(move || cx.emit(ImportQueueEvent::Start))
 '''
 probe = 'scroll().h(px(1600.0)).child(import_queue().files(vec!["A002.mov".into()]).sizes(vec![4000000.0]).dates(vec!["Nov 2".into()]).on_start(move || said.set("start".into())))'

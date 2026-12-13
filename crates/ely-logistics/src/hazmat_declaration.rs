@@ -1,4 +1,4 @@
-//! 0719 HazmatDeclaration: declaring dangerous goods: a switch says the parcel holds some, then the class, the UN number, the quantity and the packing checks appear; declared once all are ticked. (compose 294fab99)
+//! 0719 HazmatDeclaration: declaring dangerous goods: a switch says the parcel holds some, then the class, the UN number, the quantity and the packing checks appear; declared once all are ticked. (compose ad5a89da)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, NumberFieldVariant, NumberRange, PanelVariant, StackVariant, TextVariant, button, checkbox_group, dropdown_menu, masked_input, number_field, panel, stack, switch, text};
 use nsh_core::prelude::*;

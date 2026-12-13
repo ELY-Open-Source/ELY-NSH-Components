@@ -1,4 +1,4 @@
-//! 1021 DormAssignment: a student's room in residence: the hall, room and move-in date, the roommates and whether they are in, a photo of the room, the move-in steps to tick, and a key to ask for a change. (compose fdbf8d29)
+//! 1021 DormAssignment: a student's room in residence: the hall, room and move-in date, the roommates and whether they are in, a photo of the room, the move-in steps to tick, and a key to ask for a change. (compose 9e9aacf1)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, DescriptionListVariant, ImageVariant, PresenceAvatarsVariant, Size, StackVariant, button, checkbox_group, description_list, image, presence_avatars, stack};
 use nsh_core::prelude::*;

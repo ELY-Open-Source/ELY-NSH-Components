@@ -1,4 +1,4 @@
-//! 0579 SecurityCenter: an account's security at a glance: a score ring, then each check with its lamp and a key to fix what is off. (compose c24642b5)
+//! 0579 SecurityCenter: an account's security at a glance: a score ring, then each check with its lamp and a key to fix what is off. (compose 49b3b462)
 
 use ely_base::{ButtonVariant, LedIndicatorVariant, PanelVariant, ProgressRingVariant, Size, StackVariant, button, led_indicator, panel, progress_ring, stack};
 use nsh_core::prelude::*;

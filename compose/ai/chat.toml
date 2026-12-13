@@ -232,12 +232,11 @@ props = [
 variants = ["Chips # Chips.", "Rail # A rail."]
 events = ["Add # Attach was pressed.", "Open(u32) file # A file was opened.", "Remove(u32) file # A file was removed."]
 body = '''
-let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let total = move || props.sizes.with(|s| s.iter().sum::<f64>());
 '''
 tree = '''
 stack().variant(StackVariant::Column)
-  attachment_bar().label(copy::AT_LABEL).files(props.files).sizes(props.sizes).max(props.max).labels(split(copy::AT_WORDS))
+  attachment_bar().label(copy::AT_LABEL).files(props.files).sizes(props.sizes).max(props.max).labels(copy::AT_WORDS.splitn(5, " | ").map(SharedString::from).collect::<Vec<_>>())
     .variant(Prop::bind(move || match props.variant.get() { AttachmentChipsVariant::Chips => AttachmentBarVariant::Chips, AttachmentChipsVariant::Rail => AttachmentBarVariant::Rail }))
     .on_add(move || cx.emit(AttachmentChipsEvent::Add))
     .on_open(move |i: &u32| cx.emit(AttachmentChipsEvent::Open(*i)))

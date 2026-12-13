@@ -245,8 +245,6 @@ props = [
 ]
 variants = ["Flow # Flows.", "Ruled # Ruled."]
 events = ["Select(u32) service # A service was opened."]
-body = '''
-'''
 tree = '''
 stack().variant(StackVariant::Column)
   sankey_chart().label(copy::SV_LABEL).nodes(props.services).links(props.calls).unit(copy::SV_UNIT)
@@ -691,7 +689,6 @@ props = [
 variants = ["Box # Boxes.", "Points # Points."]
 events = []
 body = '''
-let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let pick = |v: &Vec<f64>, k: usize| v.get(k).copied().unwrap_or(0.0);
 let rate = |k: usize, x: f64| { let (good, poor) = [(2500.0, 4000.0), (200.0, 500.0), (0.1, 0.25)][k]; if x <= good { 0 } else if x <= poor { 1 } else { 2 } };
 let tiles = dynamic(move || stack().variant(StackVariant::Row).children((0..3).map(move |k| { let now = props.vitals.with(|v| pick(v, k)); let was = props.previous.with(|v| pick(v, k));

@@ -520,7 +520,6 @@ props = [
 variants = ["Primary # A primary key.", "Accent # An accent key."]
 events = ["Resample(u32, u32) source, rate # Resample was pressed."]
 body = '''
-let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let from = signal(0u32);
 let rate = signal(0u32);
 '''

@@ -1,4 +1,4 @@
-//! 0548 ReceiptPrintPreview: a till receipt as it will print: the shop's stamp, the items and total in a bracketed frame, a dotted tear line and the barcode, then print. (compose c24642b5)
+//! 0548 ReceiptPrintPreview: a till receipt as it will print: the shop's stamp, the items and total in a bracketed frame, a dotted tear line and the barcode, then print. (compose 49b3b462)
 
 use ely_base::{BarcodeVariant, ButtonVariant, DataTableVariant, DividerVariant, FrameVariant, LogoVariant, MonoReadoutVariant, Size, StackVariant, barcode, button, data_table, divider, frame, logo, mono_readout, stack};
 use nsh_core::prelude::*;

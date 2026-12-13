@@ -514,7 +514,6 @@ props = [
 variants = ["Rail # A rail.", "Ledger # A ledger."]
 events = ["Recall(u32) snapshot # A snapshot was recalled.", "Save # Save was pressed.", "Compare(bool) on # A/B compare was switched."]
 body = '''
-let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let at = signal(props.current.get_untracked());
 effect(move || at.set(props.current.get()));
 let details = move || props.names.with(|n| n.iter().map(|_| SharedString::default()).collect::<Vec<_>>());

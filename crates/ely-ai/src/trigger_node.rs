@@ -1,4 +1,4 @@
-//! 2610 TriggerNode: what starts a workflow: the trigger kind, a switch to listen for it, and when it next fires. (compose 3403b085)
+//! 2610 TriggerNode: what starts a workflow: the trigger kind, a switch to listen for it, and when it next fires. (compose 1f3dca38)
 
 use ely_base::{CaptionVariant, PanelVariant, Size, SwitchVariant, caption, panel, segmented_control, switch};
 use nsh_core::prelude::*;

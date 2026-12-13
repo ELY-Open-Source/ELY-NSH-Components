@@ -1,4 +1,4 @@
-//! 1186 CoverageReport: how much code the tests reach: the total on a gauge, the change against the base branch, and the folders and files with their lines and coverage. (compose e3487b24)
+//! 1186 CoverageReport: how much code the tests reach: the total on a gauge, the change against the base branch, and the folders and files with their lines and coverage. (compose e899d93e)
 
 use ely_base::{GaugeChartVariant, Size, StackVariant, TreeTableVariant, gauge_chart, stack, stat_card, tree_table};
 use nsh_core::prelude::*;

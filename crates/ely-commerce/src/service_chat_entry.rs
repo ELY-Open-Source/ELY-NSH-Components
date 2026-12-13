@@ -1,4 +1,4 @@
-//! 0659 ServiceChatEntry: the way into a chat with the shop: a key with a lamp for whether anyone is on, the wait, and a popover of topics to start from. (compose ee6a9a9f)
+//! 0659 ServiceChatEntry: the way into a chat with the shop: a key with a lamp for whether anyone is on, the wait, and a popover of topics to start from. (compose 797630f8)
 
 use ely_base::{ButtonVariant, PopoverVariant, Size, StackVariant, StatusDotVariant, TextVariant, button, popover, stack, status_dot, text};
 use nsh_core::prelude::*;

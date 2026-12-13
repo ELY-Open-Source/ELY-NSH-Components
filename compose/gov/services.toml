@@ -141,7 +141,7 @@ stack().variant(StackVariant::Column)
   dropzone().label(copy::DU_DROP).labels(split(copy::DU_DROP_WORDS)).accept(vec!["pdf".into(), "jpg".into(), "png".into()])
     .variant(Prop::bind(move || match props.variant.get() { DocumentUploadGovVariant::Plate => DropzoneVariant::Plate, DocumentUploadGovVariant::Strip => DropzoneVariant::Strip }))
     .on_drop(move |f: &Vec<SharedString>| cx.emit(DocumentUploadGovEvent::Add(f.iter().map(|x| x.to_string()).collect())))
-  file_list().label(copy::DU_SENT).files(props.files).sizes(props.sizes).labels(split(copy::DU_FILE_WORDS)).variant(FileListVariant::Compact)
+  file_list().label(copy::DU_SENT).files(props.files).sizes(props.sizes).labels(copy::DU_FILE_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>()).variant(FileListVariant::Compact)
     .on_remove(move |i: &u32| cx.emit(DocumentUploadGovEvent::Remove(*i)))
 '''
 probe = 'scroll().h(px(1600.0)).child(document_upload_gov().needed(vec!["Passport copy".into(), "Lease".into()]).received(vec![0]).files(vec!["passport.pdf".into()]).sizes(vec![182000.0]))'

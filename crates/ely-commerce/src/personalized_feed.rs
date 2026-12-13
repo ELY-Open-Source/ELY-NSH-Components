@@ -1,4 +1,4 @@
-//! 0624 PersonalizedFeed: products picked for this shopper, tabbed for you, new and deals, each with why it was picked, loading more at the foot. (compose ee6a9a9f)
+//! 0624 PersonalizedFeed: products picked for this shopper, tabbed for you, new and deals, each with why it was picked, loading more at the foot. (compose 797630f8)
 
 use ely_base::{InfiniteScrollVariant, StackVariant, infinite_scroll, segmented_nav, stack};
 use nsh_core::prelude::*;

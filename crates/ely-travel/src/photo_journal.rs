@@ -1,4 +1,4 @@
-//! 1840 PhotoJournal: the trip's photos: a numbered grid of them with their captions, each opening full screen to step through. (compose b5cdeb1d)
+//! 1840 PhotoJournal: the trip's photos: a numbered grid of them with their captions, each opening full screen to step through. (compose f117ead0)
 
 use ely_base::{HeadingVariant, ImageGalleryVariant, LightboxVariant, StackVariant, heading, image_gallery, lightbox, stack};
 use nsh_core::prelude::*;

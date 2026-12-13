@@ -1,4 +1,4 @@
-//! 0671 ReferralInvite: inviting friends: what both sides get, the invite code in a window with a copy key, the friends who joined counted, and a share sheet for the link. (compose ee6a9a9f)
+//! 0671 ReferralInvite: inviting friends: what both sides get, the invite code in a window with a copy key, the friends who joined counted, and a share sheet for the link. (compose 797630f8)
 
 use ely_base::{ButtonVariant, CopyButtonVariant, CounterVariant, MonoReadoutVariant, PanelVariant, ShareSheetVariant, Size, StackVariant, TextVariant, button, copy_button, counter, mono_readout, panel, share_sheet, stack, text};
 use nsh_core::prelude::*;

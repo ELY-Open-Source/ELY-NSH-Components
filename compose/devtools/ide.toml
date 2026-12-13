@@ -371,8 +371,6 @@ props = [
 ]
 variants = ["Panel # A panel.", "Flush # Flush."]
 events = ["Change(u32, String) variable, value # A variable's value was set."]
-body = '''
-'''
 tree = '''
 stack().variant(StackVariant::Column)
   text().variant(TextVariant::Muted).text(Prop::bind(move || SharedString::from(copy::VI_FRAME.replace("{frame}", &props.frame.get()))))

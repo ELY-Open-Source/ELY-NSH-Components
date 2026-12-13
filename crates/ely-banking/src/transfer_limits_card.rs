@@ -1,4 +1,4 @@
-//! 0508 TransferLimitsCard: how much of each transfer limit is used: today's on a gauge, each limit on its own bar, a higher limit one key away. (compose c24642b5)
+//! 0508 TransferLimitsCard: how much of each transfer limit is used: today's on a gauge, each limit on its own bar, a higher limit one key away. (compose 49b3b462)
 
 use ely_base::{ButtonVariant, GaugeChartVariant, PanelVariant, ProgressBarVariant, StackVariant, button, gauge_chart, panel, progress_bar, stack};
 use nsh_core::prelude::*;

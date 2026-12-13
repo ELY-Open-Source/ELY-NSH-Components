@@ -1,4 +1,4 @@
-//! 0225 Treemap: shares as tiles cut by card-colored gaps, each tagged with its name and value (reference image 9 db grid, image 2 KEYCAP tags).
+//! 0225 Treemap: shares as tiles cut by card-colored gaps, each tagged with its name where the name fits whole and its value (reference image 9 db grid, image 2 KEYCAP tags).
 
 use nsh_base::plot::{AppearKey, RowClass, TreemapPadding, TreemapValueLabel};
 use nsh_core::{
@@ -11,7 +11,7 @@ use crate::{
     motion::state_transition,
     styled::{
         line_chart::{HEIGHT, chart_header, fill_class, ink, plot_motion, reading, rows},
-        text::typeset,
+        text::{measure, typeset},
     },
     tokens::{TypeStyle, color, radius, size, space, stroke, text},
 };
@@ -64,6 +64,12 @@ pub fn Treemap(props: TreemapProps, cx: Scope<TreemapEvent>) -> impl IntoElement
     let name = move |i: usize| props.items.with(|n| n.get(i).cloned().unwrap_or_default());
     let value = move |i: usize| props.values.with(|v| v.get(i).copied().unwrap_or(f64::NAN));
     let sum = computed(move || props.values.with(|v| v.iter().sum::<f64>()).max(f64::EPSILON));
+    let wide = signal(0.0_f32);
+    let named = move |i: usize| {
+        let n = name(i);
+        let room = (value(i) / sum.get()) as f32 * wide.get();
+        if room >= measure(&n, text::LABEL) + space::S2.0 * 2.0 { n } else { SharedString::default() }
+    };
     let readout = dynamic(move || {
         view().flex_row().items_center().gap(space::S2).children(hovered.get().map(|i| {
             let i = i as usize;
@@ -84,7 +90,7 @@ pub fn Treemap(props: TreemapProps, cx: Scope<TreemapEvent>) -> impl IntoElement
             .parent(RowText::from_fn(|_| SharedString::default()))
             .value(RowAccessor::key("s0"))
             .padding_inner(TreemapPadding::from(stroke::BORDER))
-            .label(RowText::from_fn(move |i| props.items.with_untracked(|n| n.get(i).cloned().unwrap_or_default())))
+            .label(RowText::from_fn(named))
             .value_label(TreemapValueLabel::from_fn(move |_, v| format!("{v:.0}").into()))
             .label_style(tag(text::LABEL))
             .value_label_style(tag(text::MICRO))
@@ -103,6 +109,7 @@ pub fn Treemap(props: TreemapProps, cx: Scope<TreemapEvent>) -> impl IntoElement
             .appear_generation(Some(AppearKey::from(0u32)))
             .w_full()
             .h(touch_height(HEIGHT))
+            .on_layout(move |frame: &Bounds<Points>| if wide.get_untracked() != frame.size.width.0 { wide.set(frame.size.width.0) })
             .on_hover_change(move |index: &Option<u32>| report(*index))
             .child(tiles)
     });

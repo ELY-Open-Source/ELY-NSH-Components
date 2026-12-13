@@ -1,4 +1,4 @@
-//! 1240 NodePoolPanel: a cluster's node pools: the pools with machine type and size, then for the chosen pool its node count, an autoscale switch, the autoscale bounds on a two-thumb slider, and a save key. (compose e3487b24)
+//! 1240 NodePoolPanel: a cluster's node pools: the pools with machine type and size, then for the chosen pool its node count, an autoscale switch, the autoscale bounds on a two-thumb slider, and a save key. (compose e899d93e)
 
 use ely_base::{ButtonVariant, ListVariant, NumberFieldVariant, NumberRange, PanelVariant, Size, SliderVariant, button, list, number_field, panel, slider, switch};
 use nsh_core::prelude::*;

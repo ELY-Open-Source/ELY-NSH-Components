@@ -1,4 +1,4 @@
-//! 2493 CaseFile: a case file: the case's fields by section in an inspector, and the attached documents to open. (compose 79373882)
+//! 2493 CaseFile: a case file: the case's fields by section in an inspector, and the attached documents to open. (compose 13cd6e1b)
 
 use ely_base::{FileListVariant, HeadingVariant, InspectorEvent, InspectorVariant, StackVariant, file_list, heading, inspector, stack};
 use nsh_core::prelude::*;
@@ -66,7 +66,7 @@ pub fn CaseFile(props: CaseFileProps, cx: Scope<CaseFileEvent>) -> impl IntoElem
                 .on_change(move |e: &InspectorEvent| { let InspectorEvent::Change(i, v) = e; cx.emit(CaseFileEvent::Edit(*i, v.to_string())) })
         )
         .child(
-            file_list().label(copy::KF_FILES).files(props.files).sizes(props.sizes).labels(split(copy::KF_FILE_WORDS)).variant(FileListVariant::Table)
+            file_list().label(copy::KF_FILES).files(props.files).sizes(props.sizes).labels(copy::KF_FILE_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>()).variant(FileListVariant::Table)
                 .on_open(move |i: &u32| cx.emit(CaseFileEvent::Open(*i)))
         )
 }

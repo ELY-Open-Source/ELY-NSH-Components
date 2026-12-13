@@ -1,4 +1,4 @@
-//! 1414 MaskTool: a mask on the picture: the shape to draw, its feather and opacity, and a chip to turn it over. (compose 0c5b9f1a)
+//! 1414 MaskTool: a mask on the picture: the shape to draw, its feather and opacity, and a chip to turn it over. (compose dd463052)
 
 use ely_base::{NumberRange, SegmentedControlVariant, Size, SliderVariant, StackVariant, ToggleChipVariant, segmented_control, slider, stack, toggle_chip};
 use nsh_core::prelude::*;

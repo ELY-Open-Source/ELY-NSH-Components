@@ -1,4 +1,4 @@
-//! 1959 Byline: who wrote a story: the author's photo, name and role, when it was published and updated, and a follow key. (compose e989acae)
+//! 1959 Byline: who wrote a story: the author's photo, name and role, when it was published and updated, and a follow key. (compose 91068e5b)
 
 use ely_base::{AvatarVariant, CaptionVariant, Size, StackVariant, ToggleButtonVariant, avatar, caption, label, stack, toggle_button};
 use nsh_core::prelude::*;

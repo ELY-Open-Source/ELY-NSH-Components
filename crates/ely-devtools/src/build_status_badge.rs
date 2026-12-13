@@ -1,4 +1,4 @@
-//! 1182 BuildStatusBadge: a build's state in a line: a lamp with the state word, the workflow and run number as a stamp, and a link to the run. (compose e3487b24)
+//! 1182 BuildStatusBadge: a build's state in a line: a lamp with the state word, the workflow and run number as a stamp, and a link to the run. (compose e899d93e)
 
 use ely_base::{BadgeVariant, LinkVariant, Size, StackVariant, StatusDotVariant, badge, link, stack, status_dot};
 use nsh_core::prelude::*;

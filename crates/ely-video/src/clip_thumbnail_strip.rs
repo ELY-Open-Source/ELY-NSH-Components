@@ -1,4 +1,4 @@
-//! 1390 ClipThumbnailStrip: a clip's frames in a strip: one picture every few seconds with its timecode, and the count of frames. (compose 0c5b9f1a)
+//! 1390 ClipThumbnailStrip: a clip's frames in a strip: one picture every few seconds with its timecode, and the count of frames. (compose dd463052)
 
 use ely_base::{ImageGalleryVariant, StackVariant, TextVariant, image_gallery, stack, text};
 use nsh_core::prelude::*;

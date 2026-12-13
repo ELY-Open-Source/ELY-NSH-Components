@@ -1,4 +1,4 @@
-//! 1963 RelatedArticles: more on the same story: a numbered list of headlines with their section and age. (compose e989acae)
+//! 1963 RelatedArticles: more on the same story: a numbered list of headlines with their section and age. (compose 91068e5b)
 
 use ely_base::{HeadingVariant, ListVariant, StackVariant, heading, list, stack};
 use nsh_core::prelude::*;

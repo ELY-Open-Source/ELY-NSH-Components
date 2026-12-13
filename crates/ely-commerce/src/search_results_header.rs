@@ -1,4 +1,4 @@
-//! 0610 SearchResultsHeader: the head of the results: what was searched and how many came back, the sort, a grid or list switch, and the filters in force as removable chips. (compose ee6a9a9f)
+//! 0610 SearchResultsHeader: the head of the results: what was searched and how many came back, the sort, a grid or list switch, and the filters in force as removable chips. (compose 797630f8)
 
 use ely_base::{FilterBarVariant, HeadingVariant, Size, SortMenuEvent, SortMenuVariant, StackVariant, filter_bar, heading, segmented_control, sort_menu, stack};
 use nsh_core::prelude::*;

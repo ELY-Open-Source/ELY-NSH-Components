@@ -1,4 +1,4 @@
-//! 2437 CaseDispatch: dispatching a city case: the waiting cases, the chosen case's details, the team to send, and a dispatch key. (compose 79373882)
+//! 2437 CaseDispatch: dispatching a city case: the waiting cases, the chosen case's details, the team to send, and a dispatch key. (compose 13cd6e1b)
 
 use ely_base::{ButtonVariant, DescriptionListVariant, ListVariant, SelectItem, StackVariant, button, description_list, list, select, stack};
 use nsh_core::prelude::*;

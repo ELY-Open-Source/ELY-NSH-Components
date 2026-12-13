@@ -1,4 +1,4 @@
-//! 0460 PriceAlertForm: an alert on a price: the level, crossing above or below, where to be told and whether it repeats. (compose e4d18ee3)
+//! 0460 PriceAlertForm: an alert on a price: the level, crossing above or below, where to be told and whether it repeats. (compose 86876393)
 
 use ely_base::{FormVariant, NumberFieldVariant, NumberRange, Size, chip_select, form, number_field, segmented_control, switch};
 use nsh_core::prelude::*;

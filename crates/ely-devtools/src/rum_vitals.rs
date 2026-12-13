@@ -1,4 +1,4 @@
-//! 1215 RumVitals: what real users feel: largest paint, input delay and layout shift at the 75th percentile with their change and a good, fair or poor rating, and each page's paint times as a box plot. (compose e3487b24)
+//! 1215 RumVitals: what real users feel: largest paint, input delay and layout shift at the 75th percentile with their change and a good, fair or poor rating, and each page's paint times as a box plot. (compose e899d93e)
 
 use ely_base::{BoxPlotVariant, StackVariant, box_plot, stack, stat_card};
 use nsh_core::prelude::*;
@@ -38,7 +38,6 @@ pub enum RumVitalsVariant {
 /// what real users feel: largest paint, input delay and layout shift at the 75th percentile with their change and a good, fair or poor rating, and each page's paint times as a box plot.
 #[component]
 pub fn RumVitals(props: RumVitalsProps) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let pick = |v: &Vec<f64>, k: usize| v.get(k).copied().unwrap_or(0.0);
     let rate = |k: usize, x: f64| { let (good, poor) = [(2500.0, 4000.0), (200.0, 500.0), (0.1, 0.25)][k]; if x <= good { 0 } else if x <= poor { 1 } else { 2 } };
     let tiles = dynamic(move || stack().variant(StackVariant::Row).children((0..3).map(move |k| { let now = props.vitals.with(|v| pick(v, k)); let was = props.previous.with(|v| pick(v, k));

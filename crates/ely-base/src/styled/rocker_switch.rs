@@ -6,7 +6,7 @@ use crate::{
     Size,
     adaptive::touch_slop,
     motion::{duration, state_transition},
-    styled::text_field::caption,
+    styled::{text::measure, text_field::caption},
     tokens::{color, motion, radius, size, space, stroke, text},
 };
 
@@ -37,7 +37,7 @@ pub struct RockerSwitchProps {
     /// The look of the lit face.
     #[prop(default)]
     pub variant: Prop<RockerSwitchVariant>,
-    /// The face size: 40 × 32, 32 × 24 or 48 × 40 pt.
+    /// The face size: 40 × 32, 32 × 24 or 48 × 40 pt, wider where a marking needs it.
     #[prop(default)]
     pub size: Prop<Size>,
     /// No presses; drawn gray with a dashed frame.
@@ -65,7 +65,13 @@ fn face(size: Size) -> (Points, Points) {
 #[component]
 pub fn RockerSwitch(props: RockerSwitchProps, cx: Scope<RockerSwitchEvent>) -> impl IntoElement {
     let (variant, disabled) = (props.variant, props.disabled);
-    let (wide, high) = face(props.size.get_untracked());
+    let (least, high) = face(props.size.get_untracked());
+    let mark = text::TITLE;
+    let wide = signal(least);
+    effect(move || {
+        let word = |w: SharedString| measure(&w.to_uppercase(), mark) + space::S2.0 * 2.0;
+        wide.set(px(least.0.max(word(props.on.get())).max(word(props.off.get()))));
+    });
     let on = signal(props.checked.get_untracked());
     effect(move || on.set(props.checked.get()));
     let fill = move || match variant.get() {
@@ -75,10 +81,9 @@ pub fn RockerSwitch(props: RockerSwitchProps, cx: Scope<RockerSwitchEvent>) -> i
     let Easing::Bezier(x1, y1, x2, y2) = motion::OUT else {
         unreachable!("motion::OUT is a cubic Bézier")
     };
-    let mark = text::TITLE;
     let side = move |lit: bool, word: Prop<SharedString>| {
         text(word)
-            .w(wide)
+            .w(move || wide.get())
             .h_full()
             .text_center()
             .font_family(mark.font)
@@ -103,7 +108,7 @@ pub fn RockerSwitch(props: RockerSwitchProps, cx: Scope<RockerSwitchEvent>) -> i
                     on.set(*next);
                     cx.emit(RockerSwitchEvent::Change(*next));
                 })
-                .hit_slop(touch_slop(nsh_core::Size::new(wide * 2.0, high)))
+                .hit_slop(touch_slop(nsh_core::Size::new(least * 2.0, high)))
                 .relative()
                 .flex_row()
                 .h(high)
@@ -115,15 +120,15 @@ pub fn RockerSwitch(props: RockerSwitchProps, cx: Scope<RockerSwitchEvent>) -> i
                 .hover(|s| s.border_color(color::foreground))
                 .focus_visible(|s| s.border_color(color::ring))
                 .disabled_style(|s| s.border_dashed())
-                .track_style(|s| s.absolute().left(space::S0).top(space::S0).bottom(space::S0).w(wide * 2.0))
+                .track_style(move |s| s.absolute().left(space::S0).top(space::S0).bottom(space::S0).w(move || wide.get() * 2.0))
                 .thumb_style(move |s| {
-                    s.w(wide)
+                    s.w(move || wide.get())
                         .h_full()
                         .bg(move || if disabled.get() { color::muted() } else { fill().0 })
                         .border_l(move || if on.get() { stroke::HAIRLINE } else { space::S0 })
                         .border_r(move || if on.get() { space::S0 } else { stroke::HAIRLINE })
                         .border_color(color::foreground)
-                        .translate_x(move || if on.get() { wide } else { space::S0 })
+                        .translate_x(move || if on.get() { wide.get() } else { space::S0 })
                         .transition_transform()
                         .duration(duration(motion::BASE))
                         .ease_bezier(x1, y1, x2, y2)

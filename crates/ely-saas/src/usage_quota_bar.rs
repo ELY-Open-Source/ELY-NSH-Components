@@ -1,4 +1,4 @@
-//! 1069 UsageQuotaBar: how much of a plan is used: a bar per resource with its use against the limit, and a banner that warns once any passes four fifths with a key to upgrade. (compose 05f78f19)
+//! 1069 UsageQuotaBar: how much of a plan is used: a bar per resource with its use against the limit, and a banner that warns once any passes four fifths with a key to upgrade. (compose 293114a8)
 
 use ely_base::{BannerVariant, ProgressBarVariant, Size, StackVariant, TextVariant, banner, progress_bar, stack, text};
 use nsh_core::prelude::*;

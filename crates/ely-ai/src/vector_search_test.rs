@@ -1,4 +1,4 @@
-//! 2573 VectorSearchTest: trying a vector search: a query against a picked collection, the nearest results plotted near the query, and the results with their scores. (compose 3403b085)
+//! 2573 VectorSearchTest: trying a vector search: a query against a picked collection, the nearest results plotted near the query, and the results with their scores. (compose 1f3dca38)
 
 use ely_base::{ScatterChartVariant, SearchBarEvent, SearchBarVariant, Size, StackVariant, list, scatter_chart, search_bar, stack};
 use nsh_core::prelude::*;

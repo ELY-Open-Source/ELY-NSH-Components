@@ -106,7 +106,7 @@ pub fn StatusBar(props: StatusBarProps, cx: Scope<StatusBarEvent>) -> impl IntoE
         .child(
             view()
                 .flex_row()
-                .flex_1()
+                .flex_shrink(1.0)
                 .min_w(space::S0)
                 .items_center()
                 .gap(space::S2)
@@ -117,5 +117,5 @@ pub fn StatusBar(props: StatusBarProps, cx: Scope<StatusBarEvent>) -> impl IntoE
                 .child(view().size(space::S2).bg(move || if ink() { color::signal() } else { color::accent() }).bind_opacity(&lit))
                 .child(typeset(text(props.message), text::BODY).number_of_lines(1).flex_shrink(1.0).text_color(move || if ink() { color::signal() } else { color::foreground() })),
         )
-        .child(dynamic(move || scroll().horizontal().flex_shrink(1.0).min_w(space::S0).h_full().child(view().flex_row().h_full().children((0..props.values.with(Vec::len)).map(cell))).into_element()))
+        .child(dynamic(move || scroll().horizontal().flex_1().min_w(space::S0).h_full().child(view().flex_row().min_w(relative(1.0)).justify_end().h_full().children((0..props.values.with(Vec::len)).map(cell))).into_element()))
 }

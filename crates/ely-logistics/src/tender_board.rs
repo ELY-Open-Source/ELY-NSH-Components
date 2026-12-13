@@ -1,4 +1,4 @@
-//! 0769 TenderBoard: loads tendered to carriers in a table; the picked tender's time to answer counting down, accepted or declined from a key pair. (compose 294fab99)
+//! 0769 TenderBoard: loads tendered to carriers in a table; the picked tender's time to answer counting down, accepted or declined from a key pair. (compose ad5a89da)
 
 use ely_base::{CountdownVariant, DataTableVariant, Size, StackVariant, button_group, countdown, data_table, stack};
 use nsh_core::prelude::*;

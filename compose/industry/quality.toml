@@ -189,7 +189,7 @@ form().title(Prop::bind(move || SharedString::from(copy::NC_TITLE.replace("{n}",
   text_area().label(copy::NC_WHAT).placeholder(copy::NC_WHAT_HINT).value(Prop::bind(move || SharedString::from(text.get()))).on_change(move |v: &String| text.set(v.clone()))
   segmented_control().label(copy::NC_SEVERITY).items(split(copy::NC_SEVERITIES)).value(Prop::bind(move || severity.get())).on_change(move |i: &u32| severity.set(*i))
   radio_group().label(copy::NC_DISPOSITION).items(split(copy::NC_DISPOSITIONS)).value(Prop::bind(move || disposition.get())).on_change(move |i: &u32| disposition.set(*i))
-  file_upload().label(copy::NC_EVIDENCE).labels(split(copy::NC_FILE_WORDS)).limit(10_485_760.0).variant(FileUploadVariant::Compact)
+  file_upload().label(copy::NC_EVIDENCE).labels(copy::NC_FILE_WORDS.splitn(7, " | ").map(SharedString::from).collect::<Vec<_>>()).limit(10_485_760.0).variant(FileUploadVariant::Compact)
 '''
 probe = 'scroll().h(px(1600.0)).child(nonconformance_report().part("Bracket B-12").number("NCR-310").on_raise(move |e: &NonconformanceReportEvent| { let NonconformanceReportEvent::Raise(_, s, d) = e; said.set(format!("raise {s} {d}").into()) }))'
 checks = ["shows text:/NCR-310/i", "press text:@^NC_SEVERITIES#1", "press text:@^NC_DISPOSITIONS#2", "press text:@^NC_RAISE", "shows text:said:raise 1 2"]

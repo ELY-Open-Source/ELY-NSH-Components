@@ -1,4 +1,4 @@
-//! 0384 OptionStrategyBuilder: option legs from a strategy preset, the payoff at expiry drawn across prices and the maximum profit, loss and breakeven read off it. (compose e4d18ee3)
+//! 0384 OptionStrategyBuilder: option legs from a strategy preset, the payoff at expiry drawn across prices and the maximum profit, loss and breakeven read off it. (compose 86876393)
 
 use ely_base::{DataTableVariant, LineChartVariant, PanelVariant, Size, data_table, dropdown_menu, kpi_strip, line_chart, panel};
 use nsh_core::prelude::*;

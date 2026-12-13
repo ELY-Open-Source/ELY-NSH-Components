@@ -1,4 +1,4 @@
-//! 2570 DocumentChunkView: a document as the chunks it was split into: the document and its chunk count, keys to page through the chunks, the chunk with a search term marked, and its tokens. (compose 3403b085)
+//! 2570 DocumentChunkView: a document as the chunks it was split into: the document and its chunk count, keys to page through the chunks, the chunk with a search term marked, and its tokens. (compose 1f3dca38)
 
 use ely_base::{HeadingVariant, HighlightVariant, MonoReadoutVariant, PaginationVariant, Size, StackVariant, heading, highlight, mono_readout, pagination, stack};
 use nsh_core::prelude::*;

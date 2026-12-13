@@ -1,4 +1,4 @@
-//! 1226 TableBrowser: browsing a database: its tables with row counts down the side, and the chosen table's rows to edit in place. (compose e3487b24)
+//! 1226 TableBrowser: browsing a database: its tables with row counts down the side, and the chosen table's rows to edit in place. (compose e899d93e)
 
 use ely_base::{EditableTableEvent, EditableTableVariant, ListVariant, Size, StackVariant, editable_table, list, stack};
 use nsh_core::prelude::*;

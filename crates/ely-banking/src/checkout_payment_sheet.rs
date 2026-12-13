@@ -1,4 +1,4 @@
-//! 0532 CheckoutPaymentSheet: the checkout sheet: the order's subtotal, tax and total, the method picked as cards, paid with a key that shows it is working. (compose c24642b5)
+//! 0532 CheckoutPaymentSheet: the checkout sheet: the order's subtotal, tax and total, the method picked as cards, paid with a key that shows it is working. (compose 49b3b462)
 
 use ely_base::{DescriptionListVariant, DrawerVariant, LoadingButtonVariant, RadioGroupVariant, Size, description_list, drawer, loading_button, radio_group};
 use nsh_core::prelude::*;

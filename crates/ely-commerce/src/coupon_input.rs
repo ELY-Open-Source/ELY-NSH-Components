@@ -1,4 +1,4 @@
-//! 0632 CouponInput: a code typed and applied while the key works; once it holds, it sits as a removable tag, and a refused code shows why under the box. (compose ee6a9a9f)
+//! 0632 CouponInput: a code typed and applied while the key works; once it holds, it sits as a removable tag, and a refused code shows why under the box. (compose 797630f8)
 
 use ely_base::{LoadingButtonVariant, StackVariant, TagVariant, input_affix, loading_button, stack, tag};
 use nsh_core::prelude::*;

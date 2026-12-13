@@ -2,7 +2,10 @@
 
 use nsh_core::prelude::*;
 
-use crate::{Size, tokens::space};
+use crate::{
+    Size,
+    tokens::{size, space},
+};
 
 /// How a [`Stack`] lays out its children; `fold` is the zero value.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, PropEnum)]
@@ -16,7 +19,7 @@ pub enum StackVariant {
     Row,
     /// Alias 0100 VStack: a column, stretched across it.
     Column,
-    /// Alias 0101 Grid: equal columns, `columns` of them.
+    /// Alias 0101 Grid: equal columns, `columns` of them, fewer and even where a cell would be under 96 pt.
     Grid,
     /// Alias 0104 Container: a page column at most 960 pt wide, centered, padded at its sides.
     Container,
@@ -54,6 +57,9 @@ fn gap(size: Size) -> Points {
 /// The narrowest a stack cell gets before the stack folds to a column.
 const STACK_CELL: f32 = space::S9.0 * 4.0;
 
+/// The narrowest a grid cell gets before the grid takes fewer columns.
+const GRID_CELL: f32 = size::CONTROL.0 * 3.0;
+
 /// The widest a container gets.
 const CONTAINER: f32 = space::S9.0 * 15.0;
 
@@ -62,13 +68,19 @@ const CONTAINER: f32 = space::S9.0 * 15.0;
 pub fn Stack(props: StackProps) -> impl IntoElement {
     let (variant, size, children) = (props.variant, props.size, props.children);
     let g = move || gap(size.get());
+    let wide = signal(f32::INFINITY);
+    let across = move || {
+        let n = props.columns.get().max(1);
+        let fit = (((wide.get() + g().0) / (GRID_CELL + g().0)) as u16).clamp(1, n);
+        n.div_ceil(n.div_ceil(fit))
+    };
     dynamic(move || {
         let layout = match variant.get() {
             StackVariant::Plain => view().gap(g).p(g),
             StackVariant::Fold => view().grid().grid_template_columns(SharedString::from(format!("repeat(auto-fit, minmax({STACK_CELL}px, 1fr))"))).gap(g),
             StackVariant::Row => view().flex_row().flex_wrap().items_center().gap(g),
             StackVariant::Column => view().items_stretch().gap(g),
-            StackVariant::Grid => view().grid().grid_cols(props.columns).gap(g),
+            StackVariant::Grid => view().grid().grid_cols(across).gap(g).on_layout(move |frame: &Bounds<Points>| wide.set(frame.size.width.0)),
             StackVariant::Container => view().w_full().max_w(px(CONTAINER)).self_center().px(move || g() * 2.0).gap(g),
             StackVariant::Center => view().flex_grow(1.0).items_center().justify_center().gap(g),
             StackVariant::Safe => view().p_safe_area().gap(g),

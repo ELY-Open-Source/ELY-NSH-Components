@@ -1,4 +1,4 @@
-//! 0744 SerialNumberList: serial numbers captured for a line: each scan a chip, the count against what is due on cells, a repeated serial refused with a note. (compose 294fab99)
+//! 0744 SerialNumberList: serial numbers captured for a line: each scan a chip, the count against what is due on cells, a repeated serial refused with a note. (compose ad5a89da)
 
 use ely_base::{CalloutVariant, CounterVariant, StackVariant, TagInputVariant, TextVariant, callout, counter, stack, tag_input, text};
 use nsh_core::prelude::*;

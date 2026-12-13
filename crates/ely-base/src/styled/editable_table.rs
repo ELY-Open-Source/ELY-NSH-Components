@@ -5,7 +5,10 @@ use nsh_core::{TransformKind, prelude::*};
 use crate::{
     InlineEditVariant, inline_edit,
     motion::animate,
-    styled::{text::typeset, text_field::shake},
+    styled::{
+        text::{measure, typeset},
+        text_field::shake,
+    },
     tokens::{color, motion, radius, size, space, stroke, text},
 };
 
@@ -82,6 +85,21 @@ pub fn EditableTable(props: EditableTableProps, cx: Scope<EditableTableEvent>) -
         animate(&glow, 0.0, motion::EMPHASIS, motion::OUT);
         cx.emit(EditableTableEvent::Change(r as u32, c as u32, value));
     };
+    let need = computed(move || {
+        props.rows.with(|rows| {
+            props.columns.with(|titles| {
+                (0..titles.len())
+                    .map(|c| {
+                        let body = rows.iter().filter_map(|row| row.get(c)).map(|v| if c == 0 { measure(v, text::LABEL) } else { (measure(v, text::INPUT) + space::S1.0 * 2.0 + space::S2.0 + space::S4.0).max(space::S9.0) });
+                        (body.fold(measure(&titles[c], text::LABEL), f32::max) + space::S3.0 * 2.0 + stroke::HAIRLINE.0).ceil()
+                    })
+                    .collect::<Vec<f32>>()
+            })
+        })
+    });
+    let least = move |c: usize| px(need.with(|n| n.get(c).copied().unwrap_or(0.0)));
+    let viewport = signal(0.0_f32);
+    let width = move || px(viewport.get().max(need.with(|n| n.iter().sum::<f32>())));
     let head = dynamic(move || {
         view()
             .flex_row()
@@ -97,6 +115,7 @@ pub fn EditableTable(props: EditableTableProps, cx: Scope<EditableTableEvent>) -
                         typeset(text(title.clone()), text::LABEL)
                             .flex_1()
                             .basis(space::S0)
+                            .min_w(move || least(c))
                             .px(space::S3)
                             .py(space::S2)
                             .uppercase()
@@ -124,6 +143,7 @@ pub fn EditableTable(props: EditableTableProps, cx: Scope<EditableTableEvent>) -
                         .relative()
                         .flex_1()
                         .basis(space::S0)
+                        .min_w(move || least(c))
                         .h_full()
                         .justify_center()
                         .px(space::S3)
@@ -162,8 +182,7 @@ pub fn EditableTable(props: EditableTableProps, cx: Scope<EditableTableEvent>) -
                 .bg(color::card)
                 .overflow_hidden()
                 .bind_transform(TransformKind::TranslateX, &offset)
-                .child(head)
-                .child(body),
+                .child(scroll().horizontal().on_layout(move |frame: &Bounds<Points>| viewport.set(frame.size.width.0)).child(view().w(width).child(head).child(body))),
         )
         .child(dynamic(move || refused.get().is_some().then(|| typeset(text(props.invalid), text::BODY).text_color(color::destructive))))
 }

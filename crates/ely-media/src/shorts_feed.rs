@@ -1,4 +1,4 @@
-//! 1986 ShortsFeed: upright short videos one at a time: the player, the author and caption, a rail of like, comment and share keys, and page marks with up and down keys. (compose e989acae)
+//! 1986 ShortsFeed: upright short videos one at a time: the player, the author and caption, a rail of like, comment and share keys, and page marks with up and down keys. (compose 91068e5b)
 
 use ely_base::{IconButtonVariant, IconGlyph, PageDotsVariant, Size, StackVariant, TextVariant, VideoPlayerVariant, icon_button, page_dots, stack, text, video_player};
 use nsh_core::prelude::*;

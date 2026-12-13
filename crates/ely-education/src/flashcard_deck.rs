@@ -1,4 +1,4 @@
-//! 0941 FlashcardDeck: studying a deck card by card: the prompt on the card, a key that turns it to the answer, grade keys once it is turned, and dots for where the learner is in the deck. (compose fdbf8d29)
+//! 0941 FlashcardDeck: studying a deck card by card: the prompt on the card, a key that turns it to the answer, grade keys once it is turned, and dots for where the learner is in the deck. (compose 9e9aacf1)
 
 use ely_base::{CardVariant, PageDotsVariant, Size, StackVariant, button_group, card, page_dots, stack};
 use nsh_core::prelude::*;

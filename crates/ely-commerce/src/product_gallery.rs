@@ -1,4 +1,4 @@
-//! 0591 ProductGallery: a product's photos as one large frame that slides between shots, the shots as a strip under it, a press opening the shot full screen. (compose ee6a9a9f)
+//! 0591 ProductGallery: a product's photos as one large frame that slides between shots, the shots as a strip under it, a press opening the shot full screen. (compose 797630f8)
 
 use ely_base::{ButtonVariant, CarouselVariant, Size, StackVariant, button, carousel, lightbox, stack, thumbnail};
 use nsh_core::prelude::*;

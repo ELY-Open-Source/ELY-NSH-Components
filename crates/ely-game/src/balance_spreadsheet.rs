@@ -1,4 +1,4 @@
-//! 2176 BalanceSpreadsheet: tuning the numbers: a sheet of levels and their values with live formulas, and the curve of the chosen column drawn beside it. (compose 0777eaf8)
+//! 2176 BalanceSpreadsheet: tuning the numbers: a sheet of levels and their values with live formulas, and the curve of the chosen column drawn beside it. (compose d6285785)
 
 use ely_base::{LineChartVariant, SpreadsheetGridEvent, SpreadsheetGridVariant, StackVariant, line_chart, spreadsheet_grid, stack};
 use nsh_core::prelude::*;

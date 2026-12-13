@@ -1,4 +1,4 @@
-//! 2469 DamageAssessment: assessing damage to a building: before and after pictures with a divider to compare, the damage grade, notes, and a key to record it. (compose 79373882)
+//! 2469 DamageAssessment: assessing damage to a building: before and after pictures with a divider to compare, the damage grade, notes, and a key to record it. (compose 13cd6e1b)
 
 use ely_base::{ButtonVariant, CardVariant, ImageCompareVariant, button, card, image_compare, segmented_control, text_area};
 use nsh_core::prelude::*;

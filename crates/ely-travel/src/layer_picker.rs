@@ -1,4 +1,4 @@
-//! 1822 LayerPicker: how the map looks: the base map as segments, and the layers over it as boxes with a line on each. (compose b5cdeb1d)
+//! 1822 LayerPicker: how the map looks: the base map as segments, and the layers over it as boxes with a line on each. (compose f117ead0)
 
 use ely_base::{CheckboxGroupVariant, SegmentedControlVariant, StackVariant, checkbox_group, segmented_control, stack};
 use nsh_core::prelude::*;

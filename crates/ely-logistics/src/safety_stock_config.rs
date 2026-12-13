@@ -1,4 +1,4 @@
-//! 0752 SafetyStockConfig: setting safety stock: the service level on a slider, lead time and demand spread in fields, the safety stock and reorder point worked out as they move, saved with a key. (compose 294fab99)
+//! 0752 SafetyStockConfig: setting safety stock: the service level on a slider, lead time and demand spread in fields, the safety stock and reorder point worked out as they move, saved with a key. (compose ad5a89da)
 
 use ely_base::{ButtonVariant, NumberFieldVariant, NumberRange, PanelVariant, SliderVariant, StackVariant, button, number_display, number_field, panel, slider, stack};
 use nsh_core::prelude::*;

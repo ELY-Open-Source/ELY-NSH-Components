@@ -1,4 +1,4 @@
-//! 0666 CouponCard: a coupon cut like a ticket: the value large, what it needs and when it runs out across a perforated rule, claimed with a key that then latches. (compose ee6a9a9f)
+//! 0666 CouponCard: a coupon cut like a ticket: the value large, what it needs and when it runs out across a perforated rule, claimed with a key that then latches. (compose 797630f8)
 
 use ely_base::{DividerVariant, FrameVariant, HeadingVariant, StackVariant, TextVariant, ToggleButtonVariant, divider, frame, heading, stack, text, toggle_button};
 use nsh_core::prelude::*;

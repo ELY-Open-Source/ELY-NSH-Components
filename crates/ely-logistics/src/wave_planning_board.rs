@@ -1,4 +1,4 @@
-//! 0729 WavePlanningBoard: picking waves planned on a bar chart of start and length, their orders on a board across the waves, the next wave released with a held key. (compose 294fab99)
+//! 0729 WavePlanningBoard: picking waves planned on a bar chart of start and length, their orders on a board across the waves, the next wave released with a held key. (compose ad5a89da)
 
 use ely_base::{GanttChartVariant, HoldButtonVariant, KanbanEvent, KanbanVariant, StackVariant, gantt_chart, hold_button, kanban, stack};
 use nsh_core::prelude::*;

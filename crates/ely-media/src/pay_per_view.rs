@@ -1,4 +1,4 @@
-//! 2038 PayPerView: buying one show: the poster in a drafting frame, what it is and when it starts, the count to the start, the price and a buy key. (compose e989acae)
+//! 2038 PayPerView: buying one show: the poster in a drafting frame, what it is and when it starts, the count to the start, the price and a buy key. (compose 91068e5b)
 
 use ely_base::{ButtonVariant, CountdownVariant, FrameVariant, HeadingVariant, ImageVariant, Size, StackVariant, button, countdown, frame, heading, image, stack};
 use nsh_core::prelude::*;

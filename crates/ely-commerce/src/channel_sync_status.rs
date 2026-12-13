@@ -1,4 +1,4 @@
-//! 0699 ChannelSyncStatus: each sales channel with a lamp for its sync state, when it last synced, and a key to sync it now; a failed one names its error. (compose ee6a9a9f)
+//! 0699 ChannelSyncStatus: each sales channel with a lamp for its sync state, when it last synced, and a key to sync it now; a failed one names its error. (compose 797630f8)
 
 use ely_base::{LoadingButtonVariant, PanelVariant, RelativeTimeVariant, Size, StackVariant, StatusDotVariant, TextVariant, loading_button, panel, relative_time, stack, status_dot, text};
 use nsh_core::prelude::*;

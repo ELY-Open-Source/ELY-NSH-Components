@@ -1,4 +1,4 @@
-//! 0427 FilingsList: regulatory filings as documents with size and date, the form types filtered on chips; a press opens one. (compose e4d18ee3)
+//! 0427 FilingsList: regulatory filings as documents with size and date, the form types filtered on chips; a press opens one. (compose 86876393)
 
 use ely_base::{FileListVariant, Size, StackVariant, chip_select, file_list, stack};
 use nsh_core::prelude::*;
@@ -52,7 +52,7 @@ pub fn FilingsList(props: FilingsListProps, cx: Scope<FilingsListEvent>) -> impl
             chip_select().label(copy::FL_FORMS).items(split(copy::FL_FORM_TYPES)).size(Size::Small).on_change(move |f: &Vec<String>| cx.emit(FilingsListEvent::Forms(f.clone())))
         )
         .child(
-            file_list().label(copy::FL_TITLE).files(props.filings).sizes(props.sizes).modified(props.dates).labels(split(copy::FL_LABELS))
+            file_list().label(copy::FL_TITLE).files(props.filings).sizes(props.sizes).modified(props.dates).labels(copy::FL_LABELS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
                 .variant(Prop::bind(move || match props.variant.get() { FilingsListVariant::Table => FileListVariant::Table, FilingsListVariant::Compact => FileListVariant::Compact }))
                 .on_open(move |i: &u32| cx.emit(FilingsListEvent::Open(*i)))
         )

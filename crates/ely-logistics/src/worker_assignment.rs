@@ -1,4 +1,4 @@
-//! 0734 WorkerAssignment: who works where on this shift: the zones on a strip, the crew ticked into the chosen zone, and how many each zone has as bars. (compose 294fab99)
+//! 0734 WorkerAssignment: who works where on this shift: the zones on a strip, the crew ticked into the chosen zone, and how many each zone has as bars. (compose ad5a89da)
 
 use ely_base::{BarChartVariant, CheckboxGroupVariant, StackVariant, bar_chart, checkbox_group, segmented_nav, stack};
 use nsh_core::prelude::*;

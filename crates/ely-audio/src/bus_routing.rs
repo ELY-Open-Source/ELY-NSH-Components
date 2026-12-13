@@ -1,4 +1,4 @@
-//! 1300 BusRouting: which tracks feed which buses: a patch bay of track outputs to bus inputs, and a line counting the patches. (compose 96125c1a)
+//! 1300 BusRouting: which tracks feed which buses: a patch bay of track outputs to bus inputs, and a line counting the patches. (compose b2360637)
 
 use ely_base::{PatchBayEvent, PatchBayVariant, Size, StackVariant, TextVariant, patch_bay, stack, text};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0530 DisputeChargeForm: disputing a charge: the charge listed, why it is wrong, what happened in words and the receipts attached. (compose c24642b5)
+//! 0530 DisputeChargeForm: disputing a charge: the charge listed, why it is wrong, what happened in words and the receipts attached. (compose 49b3b462)
 
 use ely_base::{DescriptionListVariant, FileUploadVariant, FormVariant, SelectItem, TextAreaVariant, description_list, file_upload, form, select, text_area};
 use nsh_core::prelude::*;
@@ -63,7 +63,7 @@ pub fn DisputeChargeForm(props: DisputeChargeFormProps, cx: Scope<DisputeChargeF
                 .on_change(move |v: &String| story.set(v.clone()))
         )
         .child(
-            file_upload().label(copy::DC_EVIDENCE).files(props.files).limit(10485760.0).labels(split(copy::DC_UPLOAD)).variant(FileUploadVariant::Compact)
+            file_upload().label(copy::DC_EVIDENCE).files(props.files).limit(10485760.0).labels(copy::DC_UPLOAD.splitn(7, " | ").map(SharedString::from).collect::<Vec<_>>()).variant(FileUploadVariant::Compact)
                 .on_choose(move || cx.emit(DisputeChargeFormEvent::Attach))
         )
 }

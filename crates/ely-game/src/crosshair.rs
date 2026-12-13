@@ -1,4 +1,4 @@
-//! 2075 Crosshair: the aim mark as a scope field with crosshairs through the point aimed at, and how far shots spread around it. (compose 0777eaf8)
+//! 2075 Crosshair: the aim mark as a scope field with crosshairs through the point aimed at, and how far shots spread around it. (compose d6285785)
 
 use ely_base::{NumberRange, StackVariant, XYPadEvent, XYPadVariant, slider, stack, xy_pad};
 use nsh_core::prelude::*;

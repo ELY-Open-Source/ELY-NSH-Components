@@ -1,4 +1,4 @@
-//! 1301 LoudnessMeter: loudness for delivery: integrated, short-term, range and true peak figures, the momentary level as a bar, the target to meet, and the short-term history. (compose 96125c1a)
+//! 1301 LoudnessMeter: loudness for delivery: integrated, short-term, range and true peak figures, the momentary level as a bar, the target to meet, and the short-term history. (compose b2360637)
 
 use ely_base::{ButtonVariant, KpiStripVariant, LedBarVariant, LineChartVariant, Size, StackVariant, button, kpi_strip, led_bar, line_chart, segmented_control, stack};
 use nsh_core::prelude::*;

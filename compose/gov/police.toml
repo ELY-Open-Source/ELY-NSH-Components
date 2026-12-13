@@ -163,7 +163,7 @@ stack().variant(StackVariant::Column)
   inspector().label(copy::KF_DETAILS).sections(split(copy::KF_SECTIONS)).counts(props.counts).fields(props.fields).values(props.values).empty(copy::KF_EMPTY)
     .variant(Prop::bind(move || match props.variant.get() { CaseFileVariant::Panel => InspectorVariant::Panel, CaseFileVariant::Flush => InspectorVariant::Flush }))
     .on_change(move |e: &InspectorEvent| { let InspectorEvent::Change(i, v) = e; cx.emit(CaseFileEvent::Edit(*i, v.to_string())) })
-  file_list().label(copy::KF_FILES).files(props.files).sizes(props.sizes).labels(split(copy::KF_FILE_WORDS)).variant(FileListVariant::Table)
+  file_list().label(copy::KF_FILES).files(props.files).sizes(props.sizes).labels(copy::KF_FILE_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>()).variant(FileListVariant::Table)
     .on_open(move |i: &u32| cx.emit(CaseFileEvent::Open(*i)))
 '''
 probe = 'scroll().h(px(1600.0)).child(case_file().case("C-2026-1187 Burglary").counts(vec![1]).fields(vec!["Officer".into()]).values(vec!["Sgt Wu".into()]).files(vec!["statement.pdf".into()]).sizes(vec![240000.0]))'

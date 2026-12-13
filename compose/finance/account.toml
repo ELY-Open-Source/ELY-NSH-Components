@@ -193,7 +193,7 @@ tree = '''
 stack().variant(StackVariant::Column)
   month_picker().label(copy::SD_MONTH).value(props.month).months(split(copy::SD_MONTHS)).controls(split(copy::SD_CONTROLS)).variant(MonthPickerVariant::Month)
     .on_change(move |m: &String| cx.emit(StatementDownloadListEvent::Month(m.clone())))
-  file_list().label(copy::SD_TITLE).files(props.files).sizes(props.sizes).modified(props.dates).labels(split(copy::SD_LABELS))
+  file_list().label(copy::SD_TITLE).files(props.files).sizes(props.sizes).modified(props.dates).labels(copy::SD_LABELS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
     .variant(Prop::bind(move || match props.variant.get() { StatementDownloadListVariant::Table => FileListVariant::Table, StatementDownloadListVariant::Compact => FileListVariant::Compact }))
     .on_open(move |i: &u32| cx.emit(StatementDownloadListEvent::Open(*i)))
 '''
@@ -218,16 +218,13 @@ props = [
 ]
 variants = ["Compact # A compact list.", "Table # A table."]
 events = ["Year(u32) index # Another year was shown.", "Open(u32) index # A form was opened."]
-body = '''
-let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-'''
 tree = '''
 stack().variant(StackVariant::Column)
   stack().variant(StackVariant::Row)
     segmented_control().label(copy::TD_YEAR).items(props.years).value(props.value).size(Size::Small).on_change(move |i: &u32| cx.emit(TaxDocumentsListEvent::Year(*i)))
     badge().label(Prop::bind(move || SharedString::from(copy::TD_READY.replace("{n}", &props.forms.with(Vec::len).to_string())))).variant(BadgeVariant::Outline)
   callout().title(copy::TD_NOTE_TITLE).body(copy::TD_NOTE).variant(CalloutVariant::Note)
-  file_list().label(copy::TD_TITLE).files(props.forms).sizes(props.sizes).modified(props.dates).labels(split(copy::TD_LABELS))
+  file_list().label(copy::TD_TITLE).files(props.forms).sizes(props.sizes).modified(props.dates).labels(copy::TD_LABELS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
     .variant(Prop::bind(move || match props.variant.get() { TaxDocumentsListVariant::Compact => FileListVariant::Compact, TaxDocumentsListVariant::Table => FileListVariant::Table }))
     .on_open(move |i: &u32| cx.emit(TaxDocumentsListEvent::Open(*i)))
 '''
@@ -481,7 +478,6 @@ body = '''
 let topic = signal(Option::<SharedString>::None);
 let subject = signal(SharedString::default());
 let body = signal(SharedString::default());
-let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
 let topics = copy::TK_TOPICS.split(" | ").map(|t| SelectItem::new(t, t)).collect::<Vec<_>>();
 let missing = move || topic.get().is_none() || subject.with(|s| s.is_empty()) || body.with(|b| b.is_empty());
 '''
@@ -493,7 +489,7 @@ form().title(copy::TK_TITLE).submit(copy::TK_SEND)
   select().label(copy::TK_TOPIC).items(topics).value(Prop::bind(move || topic.get())).placeholder(copy::TK_PICK).on_change(move |v: &String| topic.set(Some(v.clone().into())))
   text_field().label(copy::TK_SUBJECT).value(Prop::bind(move || subject.get())).placeholder(copy::TK_SUBJECT_HINT).on_change(move |v: &String| subject.set(v.clone().into()))
   text_area().label(copy::TK_BODY).value(Prop::bind(move || body.get())).placeholder(copy::TK_BODY_HINT).max(2000u32).variant(TextAreaVariant::Grow).on_change(move |v: &String| body.set(v.clone().into()))
-  file_upload().label(copy::TK_FILES).files(props.files).sizes(props.sizes).limit(10e6).labels(split(copy::TK_FILE_LABELS))
+  file_upload().label(copy::TK_FILES).files(props.files).sizes(props.sizes).limit(10e6).labels(copy::TK_FILE_LABELS.splitn(7, " | ").map(SharedString::from).collect::<Vec<_>>())
     .on_choose(move || cx.emit(SupportTicketFormEvent::Attach))
     .on_remove(move |i: &u32| cx.emit(SupportTicketFormEvent::Detach(*i)))
 '''

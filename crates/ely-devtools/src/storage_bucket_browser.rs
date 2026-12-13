@@ -1,4 +1,4 @@
-//! 1246 StorageBucketBrowser: an object storage bucket: a pick of bucket, how full it is on a lamp bar, an upload key, and the bucket's folders and objects to browse. (compose e3487b24)
+//! 1246 StorageBucketBrowser: an object storage bucket: a pick of bucket, how full it is on a lamp bar, an upload key, and the bucket's folders and objects to browse. (compose e899d93e)
 
 use ely_base::{ButtonVariant, FileBrowserVariant, LedBarVariant, SelectItem, SelectVariant, Size, StackVariant, button, file_browser, led_bar, select, stack};
 use nsh_core::prelude::*;
@@ -61,7 +61,6 @@ pub enum StorageBucketBrowserEvent {
 #[component]
 pub fn StorageBucketBrowser(props: StorageBucketBrowserProps, cx: Scope<StorageBucketBrowserEvent>) -> impl IntoElement {
     let at = signal(0u32);
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     stack().variant(StackVariant::Column)
         .child(
             stack().variant(StackVariant::Row)
@@ -79,7 +78,7 @@ pub fn StorageBucketBrowser(props: StorageBucketBrowserProps, cx: Scope<StorageB
                 )
         )
         .child(
-            file_browser().label(copy::SG_LABEL).path(props.path).folders(props.folders).rows(props.rows).labels(split(copy::SG_WORDS))
+            file_browser().label(copy::SG_LABEL).path(props.path).folders(props.folders).rows(props.rows).labels(copy::SG_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
                 .variant(Prop::bind(move || match props.variant.get() { StorageBucketBrowserVariant::List => FileBrowserVariant::List, StorageBucketBrowserVariant::Grid => FileBrowserVariant::Grid }))
                 .on_enter(move |i: &u32| cx.emit(StorageBucketBrowserEvent::Enter(*i)))
                 .on_open(move |i: &u32| cx.emit(StorageBucketBrowserEvent::Open(*i)))

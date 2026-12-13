@@ -181,12 +181,9 @@ props = [
 ]
 variants = ["Table # A table.", "Compact # Compact rows."]
 events = ["Download(u32) file # A file was asked for.", "Delete(u32) file # A file was deleted.", "All # Every file was asked for."]
-body = '''
-let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-'''
 tree = '''
 stack().variant(StackVariant::Column)
-  file_list().label(copy::AF_LABEL).files(props.files).sizes(props.sizes).modified(props.ages).labels(split(copy::AF_WORDS))
+  file_list().label(copy::AF_LABEL).files(props.files).sizes(props.sizes).modified(props.ages).labels(copy::AF_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
     .variant(Prop::bind(move || match props.variant.get() { ArtifactListVariant::Table => FileListVariant::Table, ArtifactListVariant::Compact => FileListVariant::Compact }))
     .on_open(move |i: &u32| cx.emit(ArtifactListEvent::Download(*i)))
     .on_remove(move |i: &u32| cx.emit(ArtifactListEvent::Delete(*i)))

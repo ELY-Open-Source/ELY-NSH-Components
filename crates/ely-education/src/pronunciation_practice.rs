@@ -1,4 +1,4 @@
-//! 0944 PronunciationPractice: saying a phrase aloud: the phrase and how it sounds, the learner's last take as a waveform, a key held to record, and the match score on a lamp bar. (compose fdbf8d29)
+//! 0944 PronunciationPractice: saying a phrase aloud: the phrase and how it sounds, the learner's last take as a waveform, a key held to record, and the match score on a lamp bar. (compose 9e9aacf1)
 
 use ely_base::{BlockquoteVariant, HoldButtonVariant, LedBarVariant, StackVariant, WaveformVariant, blockquote, hold_button, led_bar, stack, waveform};
 use nsh_core::prelude::*;

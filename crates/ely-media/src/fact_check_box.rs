@@ -1,4 +1,4 @@
-//! 1972 FactCheckBox: a fact check: the claim and who made it, the verdict on a five-step scale, and the sources behind it. (compose e989acae)
+//! 1972 FactCheckBox: a fact check: the claim and who made it, the verdict on a five-step scale, and the sources behind it. (compose 91068e5b)
 
 use ely_base::{BlockquoteVariant, CardVariant, ListVariant, RatingVariant, Size, StackVariant, blockquote, card, list, rating, stack};
 use nsh_core::prelude::*;

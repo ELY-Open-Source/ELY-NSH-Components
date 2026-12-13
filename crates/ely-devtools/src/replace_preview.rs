@@ -1,4 +1,4 @@
-//! 1260 ReplacePreview: replace across a file before doing it: find and replace fields, the file before and after the replace as a diff, and a key to replace all. (compose e3487b24)
+//! 1260 ReplacePreview: replace across a file before doing it: find and replace fields, the file before and after the replace as a diff, and a key to replace all. (compose e899d93e)
 
 use ely_base::{ButtonVariant, DiffViewerVariant, Size, StackVariant, button, diff_viewer, stack, text_field};
 use nsh_core::prelude::*;

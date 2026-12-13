@@ -1,4 +1,4 @@
-//! 2050 PricingToggle: switching between monthly and yearly prices: the two choices, the yearly saving tagged, and the price that follows the choice. (compose e989acae)
+//! 2050 PricingToggle: switching between monthly and yearly prices: the two choices, the yearly saving tagged, and the price that follows the choice. (compose 91068e5b)
 
 use ely_base::{NumberDisplayVariant, SegmentedControlVariant, Size, StackVariant, TagVariant, number_display, segmented_control, stack, tag};
 use nsh_core::prelude::*;

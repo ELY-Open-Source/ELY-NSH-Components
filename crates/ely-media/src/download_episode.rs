@@ -1,4 +1,4 @@
-//! 2002 DownloadEpisode: keeping an episode offline: a download key with the file size, then the transfer with its speed and time left, then a saved stamp and a remove key. (compose e989acae)
+//! 2002 DownloadEpisode: keeping an episode offline: a download key with the file size, then the transfer with its speed and time left, then a saved stamp and a remove key. (compose 91068e5b)
 
 use ely_base::{BadgeVariant, ButtonVariant, Size, StackVariant, UploadProgressVariant, badge, button, stack, upload_progress};
 use nsh_core::prelude::*;
@@ -57,13 +57,12 @@ pub enum DownloadEpisodeEvent {
 /// keeping an episode offline: a download key with the file size, then the transfer with its speed and time left, then a saved stamp and a remove key.
 #[component]
 pub fn DownloadEpisode(props: DownloadEpisodeProps, cx: Scope<DownloadEpisodeEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let pane = dynamic(move || match props.state.get() {
       0 => button().label(SharedString::from(copy::DE_DOWNLOAD.replace("{size}", &props.weight.get()))).variant(ButtonVariant::Outline).size(Size::Small).on_press(move || cx.emit(DownloadEpisodeEvent::Download)).into_element(),
       2 => stack().variant(StackVariant::Row)
         .child(badge().label(copy::DE_SAVED).announce(copy::DE_SAVED).variant(BadgeVariant::Ink).size(Size::Small))
         .child(button().label(copy::DE_REMOVE).variant(ButtonVariant::Quiet).size(Size::Small).on_press(move || cx.emit(DownloadEpisodeEvent::Remove))).into_element(),
-      s => upload_progress().label(copy::DE_LABEL).files(vec![props.name.get()]).progress(vec![props.progress.get()]).states(vec![if s == 3 { 3 } else { 1 }]).rates(vec![props.rate.get()]).etas(vec![props.eta.get()]).labels(split(copy::DE_WORDS))
+      s => upload_progress().label(copy::DE_LABEL).files(vec![props.name.get()]).progress(vec![props.progress.get()]).states(vec![if s == 3 { 3 } else { 1 }]).rates(vec![props.rate.get()]).etas(vec![props.eta.get()]).labels(copy::DE_WORDS.splitn(10, " | ").map(SharedString::from).collect::<Vec<_>>())
         .variant(match props.variant.get() { DownloadEpisodeVariant::Stack => UploadProgressVariant::Stack, DownloadEpisodeVariant::Summary => UploadProgressVariant::Summary })
         .on_retry(move |_: &u32| cx.emit(DownloadEpisodeEvent::Retry)).on_cancel(move |_: &u32| cx.emit(DownloadEpisodeEvent::Cancel)).into_element(),
     });

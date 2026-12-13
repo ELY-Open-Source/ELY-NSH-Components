@@ -1,4 +1,4 @@
-//! 1801 BookingSummary: the whole booking before paying: each item with its parts folded under it and their prices, the total, and a pay key that spins while it pays. (compose b5cdeb1d)
+//! 1801 BookingSummary: the whole booking before paying: each item with its parts folded under it and their prices, the total, and a pay key that spins while it pays. (compose f117ead0)
 
 use ely_base::{KpiStripVariant, LoadingButtonVariant, PanelVariant, Size, TreeTableVariant, kpi_strip, loading_button, panel, tree_table};
 use nsh_core::prelude::*;

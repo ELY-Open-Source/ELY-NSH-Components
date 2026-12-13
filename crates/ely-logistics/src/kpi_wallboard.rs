@@ -1,4 +1,4 @@
-//! 0814 KpiWallboard: the operation's numbers for a wall screen: a running clock, a grid of figures each with change and trend, and a status bar along the foot. (compose 294fab99)
+//! 0814 KpiWallboard: the operation's numbers for a wall screen: a running clock, a grid of figures each with change and trend, and a status bar along the foot. (compose ad5a89da)
 
 use ely_base::{ClockDisplayVariant, StackVariant, StatCardVariant, StatusBarVariant, clock_display, stack, stat_card, status_bar};
 use nsh_core::prelude::*;

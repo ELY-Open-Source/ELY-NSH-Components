@@ -1,4 +1,4 @@
-//! 1369 FullscreenPlayer: the player filling the screen: the cover at full width, the track and artist, and the player with its wave and keys. (compose 96125c1a)
+//! 1369 FullscreenPlayer: the player filling the screen: the cover at full width, the track and artist, and the player with its wave and keys. (compose b2360637)
 
 use ely_base::{AudioPlayerVariant, HeadingVariant, ImageVariant, StackVariant, audio_player, heading, image, stack};
 use nsh_core::prelude::*;

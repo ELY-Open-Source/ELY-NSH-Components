@@ -1,4 +1,4 @@
-//! 1106 DowngradeFlow: moving to a smaller plan in steps: the plan to move to, what will stop working, then a tick to accept before it takes effect at the period's end. (compose 05f78f19)
+//! 1106 DowngradeFlow: moving to a smaller plan in steps: the plan to move to, what will stop working, then a tick to accept before it takes effect at the period's end. (compose 293114a8)
 
 use ely_base::{CalloutVariant, FormWizardVariant, Size, StackVariant, callout, checkbox, form_wizard, list, radio_group, stack};
 use nsh_core::prelude::*;

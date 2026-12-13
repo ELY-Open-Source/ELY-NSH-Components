@@ -1,4 +1,4 @@
-//! 2120 CharacterCreator: making a character: their name, a body type, height and build on sliders, an armor dye, and a key to roll a random look. (compose 0777eaf8)
+//! 2120 CharacterCreator: making a character: their name, a body type, height and build on sliders, an armor dye, and a key to roll a random look. (compose d6285785)
 
 use ely_base::{AvatarVariant, ButtonVariant, ColorSwatchPickerVariant, NumberRange, Size, StackVariant, avatar, button, color_swatch_picker, form, segmented_control, slider, stack, text_field};
 use nsh_core::prelude::*;

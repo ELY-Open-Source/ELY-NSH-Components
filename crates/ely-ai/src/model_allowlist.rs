@@ -1,4 +1,4 @@
-//! 2632 ModelAllowlist: which models may be used: how many are allowed of all, each model to allow with its provider, and a key to save. (compose 3403b085)
+//! 2632 ModelAllowlist: which models may be used: how many are allowed of all, each model to allow with its provider, and a key to save. (compose 1f3dca38)
 
 use ely_base::{BadgeVariant, ButtonVariant, CheckboxGroupVariant, Size, StackVariant, badge, button, checkbox_group, stack};
 use nsh_core::prelude::*;

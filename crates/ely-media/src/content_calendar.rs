@@ -1,4 +1,4 @@
-//! 2021 ContentCalendar: what goes out when: a week of posts as blocks on the hour grid, or the same posts day by day, with a switch between the two. (compose e989acae)
+//! 2021 ContentCalendar: what goes out when: a week of posts as blocks on the hour grid, or the same posts day by day, with a switch between the two. (compose 91068e5b)
 
 use ely_base::{AgendaViewVariant, SegmentedControlVariant, Size, StackVariant, WeekViewVariant, agenda_view, segmented_control, stack, week_view};
 use nsh_core::prelude::*;

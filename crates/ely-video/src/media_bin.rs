@@ -1,4 +1,4 @@
-//! 1425 MediaBin: the project's media bin: the folder trail, the bins and clips in it with size, date and kind, and a key to import. (compose 0c5b9f1a)
+//! 1425 MediaBin: the project's media bin: the folder trail, the bins and clips in it with size, date and kind, and a key to import. (compose dd463052)
 
 use ely_base::{ButtonVariant, FileBrowserVariant, Size, StackVariant, button, file_browser, stack};
 use nsh_core::prelude::*;
@@ -51,10 +51,9 @@ pub enum MediaBinEvent {
 /// the project's media bin: the folder trail, the bins and clips in it with size, date and kind, and a key to import.
 #[component]
 pub fn MediaBin(props: MediaBinProps, cx: Scope<MediaBinEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     stack().variant(StackVariant::Column)
         .child(
-            file_browser().label(copy::MB_LABEL).path(props.path).folders(props.bins).rows(props.clips).labels(split(copy::MB_WORDS))
+            file_browser().label(copy::MB_LABEL).path(props.path).folders(props.bins).rows(props.clips).labels(copy::MB_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
                 .variant(Prop::bind(move || match props.variant.get() { MediaBinVariant::List => FileBrowserVariant::List, MediaBinVariant::Grid => FileBrowserVariant::Grid }))
                 .on_enter(move |i: &u32| cx.emit(MediaBinEvent::Enter(*i)))
                 .on_open(move |i: &u32| cx.emit(MediaBinEvent::Open(*i)))

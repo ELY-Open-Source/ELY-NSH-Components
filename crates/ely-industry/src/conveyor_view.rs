@@ -1,4 +1,4 @@
-//! 2191 ConveyorView: a conveyor: each zone lit when loaded, items per minute on a counter, and keys to run or stop the belt. (compose f55395d8)
+//! 2191 ConveyorView: a conveyor: each zone lit when loaded, items per minute on a counter, and keys to run or stop the belt. (compose 0b56c0d9)
 
 use ely_base::{CounterVariant, HeadingVariant, LedIndicatorVariant, Size, StackVariant, TransportKeyVariant, counter, heading, led_indicator, stack, transport_key};
 use nsh_core::prelude::*;

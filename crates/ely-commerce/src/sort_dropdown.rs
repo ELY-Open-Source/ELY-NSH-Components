@@ -1,4 +1,4 @@
-//! 0613 SortDropdown: the order results come in, picked from a dropdown with the current order ticked, its direction flipped by an arrow beside it. (compose ee6a9a9f)
+//! 0613 SortDropdown: the order results come in, picked from a dropdown with the current order ticked, its direction flipped by an arrow beside it. (compose 797630f8)
 
 use ely_base::{DropdownMenuVariant, IconButtonVariant, IconGlyph, Size, StackVariant, dropdown_menu, icon_button, stack};
 use nsh_core::prelude::*;

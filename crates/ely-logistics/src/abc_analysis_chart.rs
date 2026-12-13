@@ -1,4 +1,4 @@
-//! 0750 AbcAnalysisChart: SKUs ranked A, B and C: each class's share of stock value as a pie, how many SKUs fall in each as bars, and the cut-offs as readings. (compose 294fab99)
+//! 0750 AbcAnalysisChart: SKUs ranked A, B and C: each class's share of stock value as a pie, how many SKUs fall in each as bars, and the cut-offs as readings. (compose ad5a89da)
 
 use ely_base::{BarChartVariant, KpiStripVariant, PieChartVariant, StackVariant, bar_chart, kpi_strip, pie_chart, stack};
 use nsh_core::prelude::*;

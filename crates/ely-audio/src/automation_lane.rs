@@ -1,4 +1,4 @@
-//! 1277 AutomationLane: a lane that moves one setting over time: the setting picker, read or write mode, and the curve to draw. (compose 96125c1a)
+//! 1277 AutomationLane: a lane that moves one setting over time: the setting picker, read or write mode, and the curve to draw. (compose b2360637)
 
 use ely_base::{CurveEditorVariant, Size, StackVariant, curve_editor, dropdown_menu, segmented_control, stack};
 use nsh_core::prelude::*;

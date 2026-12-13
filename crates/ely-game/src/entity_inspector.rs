@@ -1,4 +1,4 @@
-//! 2171 EntityInspector: the selected object's components in folding sections, transform, renderer, collider and script, each field edited in place. (compose 0777eaf8)
+//! 2171 EntityInspector: the selected object's components in folding sections, transform, renderer, collider and script, each field edited in place. (compose d6285785)
 
 use ely_base::{InspectorEvent, InspectorVariant, StackVariant, inspector, label, stack};
 use nsh_core::prelude::*;

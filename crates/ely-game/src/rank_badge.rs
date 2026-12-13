@@ -1,4 +1,4 @@
-//! 2142 RankBadge: a competitive rank as a stamp: the tier's mark, the tier and division, and the division's steps lit. (compose 0777eaf8)
+//! 2142 RankBadge: a competitive rank as a stamp: the tier's mark, the tier and division, and the division's steps lit. (compose d6285785)
 
 use ely_base::{LogoVariant, SilkscreenLabelVariant, Size, StackVariant, logo, rating, silkscreen_label, stack};
 use nsh_core::prelude::*;

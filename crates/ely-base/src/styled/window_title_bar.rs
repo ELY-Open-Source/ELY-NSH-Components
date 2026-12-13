@@ -5,8 +5,8 @@ use nsh_core::{TransformKind, element::desktop::current_window, prelude::*};
 use crate::{
     adaptive::touch_height,
     IconGlyph, Size, icon,
-    styled::text::typeset,
-    tokens::{color, motion, size, space, stroke, text},
+    styled::text::{measure, typeset},
+    tokens::{TypeStyle, color, motion, size, space, stroke, text},
 };
 
 /// The look of a [`WindowTitleBar`]; `leading` is the zero value.
@@ -46,6 +46,13 @@ pub fn WindowTitleBar(props: WindowTitleBarProps, _cx: Scope<NoEvent>) -> impl I
     effect(move || focused.set(window.state().is_none_or(|s| s.focused)));
     let centered = move || props.variant.get() == WindowTitleBarVariant::Centered;
     let ink = move || if focused.get() { color::foreground() } else { color::muted_foreground() };
+    let (bar, side) = (signal(0.0_f32), signal(0.0_f32));
+    let room = move || bar.get() - space::S3.0 * 2.0 - if centered() { side.get() * 2.0 } else { side.get() + space::S3.0 };
+    let tagged = move |words: &str, style: TypeStyle| space::S2.0 + space::S4.0 + space::S1.0 + measure(words, style);
+    let roomy = move || {
+        let marked = if props.edited.with(|e| e.is_empty()) { 0.0 } else { tagged(&props.edited.get().to_uppercase(), text::MICRO) };
+        bar.get() == 0.0 || space::S3.0 + space::S2.0 + measure(&props.title.get(), text::LABEL) + tagged(&props.document.get(), text::INPUT) + marked <= room()
+    };
     let mark = move || {
         let (fade, shift) = (animated_value(1.0), animated_value(0.0));
         if !reduce_motion() {
@@ -72,7 +79,7 @@ pub fn WindowTitleBar(props: WindowTitleBarProps, _cx: Scope<NoEvent>) -> impl I
             .child(view().size(space::S3).border(stroke::BORDER).border_color(ink).bg(move || if focused.get() { color::foreground() } else { color::card() }))
             .child(typeset(text(props.title), text::LABEL).uppercase().number_of_lines(1).flex_shrink(1.0).text_color(ink).role(AccessibilityRole::Header))
             .child(when(
-                move || !props.document.get().is_empty(),
+                move || !props.document.get().is_empty() && roomy(),
                 move || {
                     view()
                         .flex_row()
@@ -87,10 +94,11 @@ pub fn WindowTitleBar(props: WindowTitleBarProps, _cx: Scope<NoEvent>) -> impl I
             ))
             .child(when(move || !props.edited.get().is_empty(), mark))
     };
-    let keys = move || view().flex_row().items_center().justify_end().gap(space::S1).child(props.children);
+    let keys = move || view().flex_row().justify_end().child(view().flex_row().items_center().gap(space::S1).on_layout(move |frame: &Bounds<Points>| side.set(frame.size.width.0)).child(props.children));
     nsh_base::title_bar()
         .accessibility_label(props.title)
         .min_h(touch_height(size::CONTROL_LARGE))
+        .on_layout(move |frame: &Bounds<Points>| bar.set(frame.size.width.0))
         .px(space::S3)
         .gap(space::S3)
         .items_center()

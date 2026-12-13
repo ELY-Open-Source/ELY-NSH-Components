@@ -1,4 +1,4 @@
-//! 0738 LabelPrintQueue: labels waiting to print as a table, the printer's lamp and name, a switch to pause the queue, and a picked job printed again. (compose 294fab99)
+//! 0738 LabelPrintQueue: labels waiting to print as a table, the printer's lamp and name, a switch to pause the queue, and a picked job printed again. (compose ad5a89da)
 
 use ely_base::{ButtonVariant, DataTableVariant, Size, StackVariant, StatusDotVariant, TextVariant, button, data_table, stack, status_dot, switch, text};
 use nsh_core::prelude::*;

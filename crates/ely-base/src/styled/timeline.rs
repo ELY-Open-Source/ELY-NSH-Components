@@ -5,7 +5,7 @@ use nsh_core::{AccessibilityState, KeyEvent, TransformKind, prelude::*};
 use crate::{
     adaptive::touch_height,
     motion::{animate, state_transition},
-    styled::text::typeset,
+    styled::text::{measure, typeset},
     tokens::{color, motion, size, space, stroke, text},
 };
 
@@ -60,6 +60,8 @@ pub fn Timeline(props: TimelineProps, cx: Scope<TimelineEvent>) -> impl IntoElem
     if !reduce_motion() {
         pulse.keyframes([Keyframe::new(1.0), Keyframe::new(0.35), Keyframe::new(1.0)], KeyframeTiming::new(motion::PULSE).easing(motion::OUT).infinite());
     }
+    let gutter = signal(size::CONTROL.0 * 1.5);
+    effect(move || gutter.set(props.times.with(|t| t.iter().map(|s| measure(s, text::BODY) + stroke::BORDER.0).fold(size::CONTROL.0 * 1.5, f32::max)).min(size::CONTROL.0 * 3.0)));
     let event = move |title: ReadSignal<SharedString>, index: ReadSignal<usize>| {
         let at = move || index.get();
         let time = move || props.times.with(|t| t.get(at()).cloned().unwrap_or_default());
@@ -106,7 +108,7 @@ pub fn Timeline(props: TimelineProps, cx: Scope<TimelineEvent>) -> impl IntoElem
             .min_h(touch_height(size::CONTROL))
             .hover(|s| s.bg(color::muted))
             .focus_visible(|s| s.bg(color::muted))
-            .child(typeset(text(time), text::BODY).w(size::CONTROL * 1.5).pt(space::S1).text_right().text_color(color::muted_foreground).style_when(ledger, |s| s.hidden()))
+            .child(typeset(text(time), text::BODY).w(move || px(gutter.get())).pt(space::S1).text_right().text_color(color::muted_foreground).style_when(ledger, |s| s.hidden()))
             .child(view().relative().items_center().w(space::S4).pt(space::S1).child(rail).child(node))
             .child(
                 view()

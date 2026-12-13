@@ -1,4 +1,4 @@
-//! 1454 LevelIndicator: the camera's level: the roll on a gauge, the pitch as a readout, and a key to set level here. (compose 0c5b9f1a)
+//! 1454 LevelIndicator: the camera's level: the roll on a gauge, the pitch as a readout, and a key to set level here. (compose dd463052)
 
 use ely_base::{AnalogGaugeVariant, ButtonVariant, MonoReadoutVariant, Size, StackVariant, analog_gauge, button, mono_readout, stack};
 use nsh_core::prelude::*;

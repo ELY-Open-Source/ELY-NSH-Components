@@ -1,4 +1,4 @@
-//! 1962 InlineGallery: a set of pictures inside a story: numbered plates in a strip or grid with a count, each opening in the lightbox. (compose e989acae)
+//! 1962 InlineGallery: a set of pictures inside a story: numbered plates in a strip or grid with a count, each opening in the lightbox. (compose 91068e5b)
 
 use ely_base::{BadgeVariant, HeadingVariant, ImageGalleryVariant, Size, StackVariant, badge, heading, image_gallery, stack};
 use nsh_core::prelude::*;

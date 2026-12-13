@@ -1,4 +1,4 @@
-//! 1380 ExportDialog: a dialog to bounce the song to a file: the file name, the format, the bit depth, and export and cancel keys. (compose 96125c1a)
+//! 1380 ExportDialog: a dialog to bounce the song to a file: the file name, the format, the bit depth, and export and cancel keys. (compose b2360637)
 
 use ely_base::{ButtonVariant, RadioGroupVariant, Size, StackVariant, button, dialog, radio_group, segmented_control, stack, text_field};
 use nsh_core::prelude::*;

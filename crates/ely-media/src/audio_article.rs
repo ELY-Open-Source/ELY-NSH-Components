@@ -1,4 +1,4 @@
-//! 1970 AudioArticle: a story read aloud: the narrator and length over a waveform deck, and the reading speed. (compose e989acae)
+//! 1970 AudioArticle: a story read aloud: the narrator and length over a waveform deck, and the reading speed. (compose 91068e5b)
 
 use ely_base::{AudioPlayerVariant, CaptionVariant, IconGlyph, IconVariant, SegmentedControlVariant, Size, StackVariant, audio_player, caption, icon, segmented_control, stack};
 use nsh_core::prelude::*;

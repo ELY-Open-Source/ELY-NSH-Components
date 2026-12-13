@@ -1,4 +1,4 @@
-//! 0568 CoBorrowerForm: a second borrower: name, email, how they are related, their income, and their consent to a credit check. (compose c24642b5)
+//! 0568 CoBorrowerForm: a second borrower: name, email, how they are related, their income, and their consent to a credit check. (compose 49b3b462)
 
 use ely_base::{FormVariant, NumberFieldVariant, NumberRange, SelectItem, Size, TextFieldVariant, checkbox, form, number_field, select, text_field};
 use nsh_core::prelude::*;

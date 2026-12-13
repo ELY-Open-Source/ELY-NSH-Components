@@ -1,4 +1,4 @@
-//! 0566 RateComparisonTable: lenders' rates side by side: each one's APR as a bar, then their rate, fees and terms in columns, the lowest APR marked. (compose c24642b5)
+//! 0566 RateComparisonTable: lenders' rates side by side: each one's APR as a bar, then their rate, fees and terms in columns, the lowest APR marked. (compose 49b3b462)
 
 use ely_base::{BarChartVariant, ComparisonVariant, StackVariant, bar_chart, comparison, stack};
 use nsh_core::prelude::*;

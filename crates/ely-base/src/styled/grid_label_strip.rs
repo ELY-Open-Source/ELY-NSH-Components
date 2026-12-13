@@ -1,4 +1,4 @@
-//! 0357 GridLabelStrip: a scribble strip of eight channel cells, each with a tint bar; a bank change flips the names in a left-to-right cascade on the render thread, and the chosen cell inverts (reference image 3 key strips, image 9 chart tints).
+//! 0357 GridLabelStrip: a scribble strip of eight channel cells, each with a tint bar, in two rows of four where a name would not fit eight across; a bank change flips the names in a left-to-right cascade on the render thread, and the chosen cell inverts (reference image 3 key strips, image 9 chart tints).
 
 use nsh_core::{TransformKind, keymap::When, prelude::*};
 
@@ -9,7 +9,7 @@ use crate::{
     styled::{
         icon::IconGlyph,
         icon_button::{IconButtonVariant, icon_button},
-        text::typeset,
+        text::{measure, typeset},
     },
     tokens::{color, motion, radius, space, stroke, text},
 };
@@ -80,6 +80,9 @@ pub fn GridLabelStrip(props: GridLabelStripProps, cx: Scope<GridLabelStripEvent>
         Size::Large => space::S8.0,
     };
     let ink = move || props.variant.get() == GridLabelStripVariant::Ink;
+    let need = computed(move || props.names.with(|v| v.iter().map(|n| measure(n, text::LABEL)).fold(0.0, f32::max)) + space::S2.0 * 2.0);
+    let wide = signal(f32::INFINITY);
+    let across = move || if wide.get() >= need.get() * CELLS as f32 { CELLS } else { CELLS / 2 };
     let word = move |i: usize| props.labels.with(|l| l.get(i).cloned().unwrap_or_default());
     let banks = move || props.names.with(Vec::len).div_ceil(CELLS).max(1);
     let (bank, chosen) = (signal(0usize), signal(0usize));
@@ -128,12 +131,13 @@ pub fn GridLabelStrip(props: GridLabelStripProps, cx: Scope<GridLabelStripEvent>
                 chosen.set(at());
                 cx.emit(GridLabelStripEvent::Select(at() as u32));
             })
-            .flex_1()
+            .w(move || relative(1.0 / across() as f32))
             .h(move || touch_height(px(tall())))
             .overflow_hidden()
             .justify_center()
             .items_center()
             .border_r(stroke::HAIRLINE)
+            .border_b(move || if across() < CELLS && k < CELLS / 2 { stroke::HAIRLINE } else { space::S0 })
             .border_color(move || if ink() { color::inverse_line() } else { color::border() })
             .bg(move || match (on(), ink()) {
                 (true, true) => color::inverse_foreground(),
@@ -144,7 +148,8 @@ pub fn GridLabelStrip(props: GridLabelStripProps, cx: Scope<GridLabelStripEvent>
             .focus_visible(|s| s.border(stroke::FOCUS).border_color(color::ring))
             .child(
                 typeset(text(name), text::LABEL)
-                    .number_of_lines(1)
+                    .number_of_lines(2)
+                    .text_center()
                     .text_color(move || match (on(), ink()) {
                         (true, true) => color::inverse(),
                         (true, false) | (false, true) => color::background(),
@@ -173,8 +178,10 @@ pub fn GridLabelStrip(props: GridLabelStripProps, cx: Scope<GridLabelStripEvent>
         .child(
             view()
                 .flex_row()
+                .flex_wrap()
                 .w_full()
                 .overflow_hidden()
+                .on_layout(move |frame: &Bounds<Points>| wide.set(frame.size.width.0))
                 .rounded(radius::KEY)
                 .border(stroke::BORDER)
                 .border_color(color::foreground)

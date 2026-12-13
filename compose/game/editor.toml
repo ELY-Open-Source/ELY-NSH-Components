@@ -203,13 +203,10 @@ props = [
 ]
 variants = ["List # A list.", "Grid # A grid."]
 events = ["Open(u32) prefab # A prefab was opened.", "Enter(u32) folder # A folder was entered.", "Search(String) query # A search was run."]
-body = '''
-let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
-'''
 tree = '''
 stack().variant(StackVariant::Column)
   search_field().label(copy::PB_SEARCH).placeholder(copy::PB_HINT).clear(copy::PB_CLEAR).size(Size::Small).on_submit(move |v: &String| cx.emit(PrefabBrowserEvent::Search(v.clone())))
-  file_browser().label(copy::PB_TITLE).path(props.path).folders(props.folders).rows(props.rows).labels(split(copy::PB_WORDS))
+  file_browser().label(copy::PB_TITLE).path(props.path).folders(props.folders).rows(props.rows).labels(copy::PB_WORDS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
     .variant(Prop::bind(move || match props.variant.get() { PrefabBrowserVariant::List => FileBrowserVariant::List, PrefabBrowserVariant::Grid => FileBrowserVariant::Grid }))
     .on_open(move |i: &u32| cx.emit(PrefabBrowserEvent::Open(*i))).on_enter(move |i: &u32| cx.emit(PrefabBrowserEvent::Enter(*i)))
 '''
@@ -596,7 +593,7 @@ form().title(copy::WU_TITLE)
   text_area().label(copy::WU_ABOUT).placeholder(copy::WU_ABOUT_HINT)
   tag_input().label(copy::WU_TAGS).add(copy::WU_ADD_TAG).placeholder(copy::WU_TAG_HINT).remove(copy::WU_REMOVE_TAG).size(Size::Small)
   radio_group().label(copy::WU_SEEN).items(split(copy::WU_SEEN_BY)).value(Prop::bind(move || seen.get())).size(Size::Small).on_change(move |i: &u32| seen.set(*i))
-  file_upload().label(copy::WU_FILES).files(props.files).sizes(props.sizes).limit(500_000_000.0).labels(split(copy::WU_FILE_WORDS)).on_choose(move || cx.emit(WorkshopUploadEvent::Choose))
+  file_upload().label(copy::WU_FILES).files(props.files).sizes(props.sizes).limit(500_000_000.0).labels(copy::WU_FILE_WORDS.splitn(7, " | ").map(SharedString::from).collect::<Vec<_>>()).on_choose(move || cx.emit(WorkshopUploadEvent::Choose))
   button().label(copy::WU_UPLOAD).variant(ButtonVariant::Primary).disabled(Prop::bind(move || title.with(|t| t.is_empty()) || props.files.with(|f| f.is_empty())))
     .on_press(move || cx.emit(WorkshopUploadEvent::Upload(title.get_untracked(), seen.get_untracked())))
 '''

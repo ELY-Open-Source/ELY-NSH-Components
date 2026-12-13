@@ -1,4 +1,4 @@
-//! 2253 SupplierQuality: suppliers compared: each supplier's quality, delivery, cost and response on a radar, and the defect rate for each in parts per million. (compose f55395d8)
+//! 2253 SupplierQuality: suppliers compared: each supplier's quality, delivery, cost and response on a radar, and the defect rate for each in parts per million. (compose 0b56c0d9)
 
 use ely_base::{RadarChartVariant, StackVariant, kpi_strip, radar_chart, stack};
 use nsh_core::prelude::*;

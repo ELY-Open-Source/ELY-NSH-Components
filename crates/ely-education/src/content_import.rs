@@ -1,4 +1,4 @@
-//! 1006 ContentImport: bringing in course material from elsewhere: where it comes from, a drop area for packages, each file's upload progress, any problems found in it, and a key that imports it. (compose fdbf8d29)
+//! 1006 ContentImport: bringing in course material from elsewhere: where it comes from, a drop area for packages, each file's upload progress, any problems found in it, and a key that imports it. (compose 9e9aacf1)
 
 use ely_base::{ButtonVariant, DropzoneVariant, RadioGroupVariant, Size, StackVariant, UploadProgressVariant, ValidationSummaryVariant, button, dropzone, radio_group, stack, upload_progress, validation_summary};
 use nsh_core::prelude::*;
@@ -66,7 +66,7 @@ pub fn ContentImport(props: ContentImportProps, cx: Scope<ContentImportEvent>) -
                 .on_drop(move |f: &Vec<SharedString>| cx.emit(ContentImportEvent::Drop(f.clone())))
         )
         .child(
-            upload_progress().label(copy::CI_UPLOADS).files(props.files).progress(props.progress).states(props.states).labels(split(copy::CI_UPLOAD_WORDS)).variant(UploadProgressVariant::Stack)
+            upload_progress().label(copy::CI_UPLOADS).files(props.files).progress(props.progress).states(props.states).labels(copy::CI_UPLOAD_WORDS.splitn(10, " | ").map(SharedString::from).collect::<Vec<_>>()).variant(UploadProgressVariant::Stack)
                 .on_retry(move |i: &u32| cx.emit(ContentImportEvent::Retry(*i)))
         )
         .child(

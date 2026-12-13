@@ -1,4 +1,4 @@
-//! 2582 WebSearchResults: what a web search found: the query, then each result with its title as a link, its address and a passage from it. (compose 3403b085)
+//! 2582 WebSearchResults: what a web search found: the query, then each result with its title as a link, its address and a passage from it. (compose 1f3dca38)
 
 use ely_base::{CodeVariant, HeadingVariant, HighlightVariant, LinkVariant, Size, StackVariant, code, heading, highlight, link, search_field, stack};
 use nsh_core::prelude::*;

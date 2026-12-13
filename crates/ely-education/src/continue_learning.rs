@@ -1,4 +1,4 @@
-//! 0937 ContinueLearning: where the learner left off: the lesson's frame with its length, the course it belongs to, how much of it is watched, and a key that picks up from there. (compose fdbf8d29)
+//! 0937 ContinueLearning: where the learner left off: the lesson's frame with its length, the course it belongs to, how much of it is watched, and a key that picks up from there. (compose 9e9aacf1)
 
 use ely_base::{ButtonVariant, PanelVariant, ProgressBarVariant, Size, StackVariant, TextVariant, ThumbnailVariant, button, panel, progress_bar, stack, text, thumbnail};
 use nsh_core::prelude::*;

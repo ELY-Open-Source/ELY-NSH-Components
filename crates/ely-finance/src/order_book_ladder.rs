@@ -1,4 +1,4 @@
-//! 0365 OrderBookLadder: bids and asks on a price ladder around the spread, the book's imbalance on an LED bar; a press picks a price. (compose e4d18ee3)
+//! 0365 OrderBookLadder: bids and asks on a price ladder around the spread, the book's imbalance on an LED bar; a press picks a price. (compose 86876393)
 
 use ely_base::{DataTableVariant, Size, StackVariant, data_table, led_bar, stack};
 use nsh_core::prelude::*;

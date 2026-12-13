@@ -145,6 +145,7 @@ pub fn Scrubber(props: ScrubberProps, cx: Scope<ScrubberEvent>) -> impl IntoElem
                 .child(
                     readout(text(move || SharedString::from(clock(at.get()))))
                         .absolute()
+                        .whitespace_nowrap()
                         .bottom(space::S6)
                         .px(space::S1)
                         .bg(color::accent)

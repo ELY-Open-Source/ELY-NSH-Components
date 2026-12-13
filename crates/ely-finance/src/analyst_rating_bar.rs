@@ -1,4 +1,4 @@
-//! 0422 AnalystRatingBar: analyst ratings as one stacked bar from strong buy to sell, the consensus on a badge and the count beside. (compose e4d18ee3)
+//! 0422 AnalystRatingBar: analyst ratings as one stacked bar from strong buy to sell, the consensus on a badge and the count beside. (compose 86876393)
 
 use ely_base::{BadgeVariant, BarChartVariant, StackVariant, TextVariant, badge, bar_chart, stack, text};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0567 PreApprovalBadge: a pre-approval stamp: how much it covers in a window, a countdown to when it lapses, what it means behind a hint key. (compose c24642b5)
+//! 0567 PreApprovalBadge: a pre-approval stamp: how much it covers in a window, a countdown to when it lapses, what it means behind a hint key. (compose 49b3b462)
 
 use ely_base::{BadgeVariant, CountdownVariant, MonoReadoutVariant, Size, StackVariant, TooltipVariant, badge, countdown, mono_readout, stack, tooltip};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0668 PromoBanner: a promotion across the top: its message and key, the time left counted inline, closed for the visit with a cross. (compose ee6a9a9f)
+//! 0668 PromoBanner: a promotion across the top: its message and key, the time left counted inline, closed for the visit with a cross. (compose 797630f8)
 
 use ely_base::{BannerVariant, CountdownVariant, Size, StackVariant, banner, countdown, stack};
 use nsh_core::prelude::*;

@@ -5,7 +5,7 @@ use nsh_core::{TransformKind, prelude::*};
 use crate::{
     adaptive::touch_height,
     motion::{animate, state_transition},
-    styled::text::typeset,
+    styled::text::{measure, typeset},
     tokens::{color, motion, radius, size, space, stroke, text},
 };
 
@@ -88,7 +88,12 @@ pub fn PivotTable(props: PivotTableProps, cx: Scope<PivotTableEvent>) -> impl In
             }
         })
     };
-    let cell_w = size::CONTROL * 2.5;
+    let least = size::CONTROL.0 * 2.5;
+    let cell_w = computed(move || {
+        let titles = props.columns.with(|t| t.iter().map(|t| measure(&format!("{t} ▼"), text::LABEL)).fold(measure(&format!("{} ▼", props.total.get()), text::LABEL), f32::max));
+        px(least.max(titles + space::S2.0 * 2.0 + stroke::HAIRLINE.0).ceil())
+    });
+    let name_w = computed(move || px(least.max(props.rows.with(|r| r.iter().map(|n| measure(n, text::LABEL)).fold(0.0, f32::max) + space::S2.0 * 2.0)).ceil()));
     let head = dynamic(move || {
         let titles: Vec<SharedString> = props.columns.get().into_iter().chain([props.total.get()]).collect();
         view()
@@ -98,7 +103,7 @@ pub fn PivotTable(props: PivotTableProps, cx: Scope<PivotTableEvent>) -> impl In
             .child(
                 typeset(text(move || format!("{} / {}", props.row_field.get(), props.column_field.get())), text::MICRO)
                     .flex_1()
-                    .min_w(cell_w)
+                    .min_w(move || name_w.get())
                     .p(space::S2)
                     .uppercase()
                     .text_color(color::muted_foreground),
@@ -116,7 +121,7 @@ pub fn PivotTable(props: PivotTableProps, cx: Scope<PivotTableEvent>) -> impl In
                     .accessibility_label(Some(title.clone()))
                     .on_press(move || press(c))
                     .relative()
-                    .w(cell_w)
+                    .w(move || cell_w.get())
                     .min_h(touch_height(size::CONTROL))
                     .justify_center()
                     .items_end()
@@ -144,7 +149,7 @@ pub fn PivotTable(props: PivotTableProps, cx: Scope<PivotTableEvent>) -> impl In
                             cx.emit(PivotTableEvent::Select(r as u32));
                         })
                         .flex_1()
-                        .min_w(cell_w)
+                        .min_w(move || name_w.get())
                         .min_h(touch_height(size::CONTROL))
                         .justify_center()
                         .px(space::S2)
@@ -158,7 +163,7 @@ pub fn PivotTable(props: PivotTableProps, cx: Scope<PivotTableEvent>) -> impl In
                     let share = move || if heat() && !total && peak.get() > 0.0 { (v() / peak.get()) as f32 * 0.4 } else { 0.0 };
                     view()
                         .relative()
-                        .w(cell_w)
+                        .w(move || cell_w.get())
                         .justify_center()
                         .items_end()
                         .px(space::S2)
@@ -174,10 +179,10 @@ pub fn PivotTable(props: PivotTableProps, cx: Scope<PivotTableEvent>) -> impl In
         view()
             .flex_row()
             .bg(color::foreground)
-            .child(typeset(text(props.total), text::LABEL).flex_1().min_w(cell_w).p(space::S2).uppercase().text_color(color::background))
+            .child(typeset(text(props.total), text::LABEL).flex_1().min_w(move || name_w.get()).p(space::S2).uppercase().text_color(color::background))
             .children((0..=width()).map(move |c| {
                 let v = move || if c == width() { (0..width()).map(column_sum).sum() } else { column_sum(c) };
-                typeset(text(move || figure(v())), text::LABEL).w(cell_w).p(space::S2).text_right().text_color(color::background)
+                typeset(text(move || figure(v())), text::LABEL).w(move || cell_w.get()).p(space::S2).text_right().text_color(color::background)
             }))
     });
     scroll()

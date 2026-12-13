@@ -1,4 +1,4 @@
-//! 0789 CustomerContactBar: reaching the recipient from the road: their face and name, when they were last reached, and keys to call, text or ask the depot to. (compose 294fab99)
+//! 0789 CustomerContactBar: reaching the recipient from the road: their face and name, when they were last reached, and keys to call, text or ask the depot to. (compose ad5a89da)
 
 use ely_base::{AvatarVariant, ButtonGroupVariant, RelativeTimeVariant, Size, StackVariant, TextVariant, avatar, button_group, relative_time, stack, text};
 use nsh_core::prelude::*;

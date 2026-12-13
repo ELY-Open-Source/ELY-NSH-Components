@@ -1,4 +1,4 @@
-//! 1434 ColorLabels: a clip's color label: the swatches with their meaning, the label chosen, and a chip to show only clips with it. (compose 0c5b9f1a)
+//! 1434 ColorLabels: a clip's color label: the swatches with their meaning, the label chosen, and a chip to show only clips with it. (compose dd463052)
 
 use ely_base::{ColorSwatchPickerVariant, Size, StackVariant, TextVariant, ToggleChipVariant, color_swatch_picker, stack, text, toggle_chip};
 use nsh_core::prelude::*;

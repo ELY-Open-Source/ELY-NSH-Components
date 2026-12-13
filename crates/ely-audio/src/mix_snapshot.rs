@@ -1,4 +1,4 @@
-//! 1307 MixSnapshot: saved states of the mix: the list of snapshots with when each was saved, keys to recall or save, and an A/B key to compare with the current mix. (compose 96125c1a)
+//! 1307 MixSnapshot: saved states of the mix: the list of snapshots with when each was saved, keys to recall or save, and an A/B key to compare with the current mix. (compose b2360637)
 
 use ely_base::{ButtonVariant, Size, StackVariant, TimelineVariant, ToggleButtonVariant, button, stack, timeline, toggle_button};
 use nsh_core::prelude::*;
@@ -48,7 +48,6 @@ pub enum MixSnapshotEvent {
 /// saved states of the mix: the list of snapshots with when each was saved, keys to recall or save, and an A/B key to compare with the current mix.
 #[component]
 pub fn MixSnapshot(props: MixSnapshotProps, cx: Scope<MixSnapshotEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let at = signal(props.current.get_untracked());
     effect(move || at.set(props.current.get()));
     let details = move || props.names.with(|n| n.iter().map(|_| SharedString::default()).collect::<Vec<_>>());

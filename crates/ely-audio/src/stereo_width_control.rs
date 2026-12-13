@@ -1,4 +1,4 @@
-//! 1303 StereoWidthControl: how wide a sound spreads: a width knob from mono to double, the width as a figure, a key to check in mono, and the side level as LEDs. (compose 96125c1a)
+//! 1303 StereoWidthControl: how wide a sound spreads: a width knob from mono to double, the width as a figure, a key to check in mono, and the side level as LEDs. (compose b2360637)
 
 use ely_base::{KnobVariant, LedBarVariant, Size, StackVariant, ToggleButtonVariant, knob, led_bar, mono_readout, stack, toggle_button};
 use nsh_core::prelude::*;

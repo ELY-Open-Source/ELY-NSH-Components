@@ -1,4 +1,4 @@
-//! 0704 WaybillCard: one waybill: its number as bars, the carrier, where it goes from and to on what service, its status lamp and a key to track it. (compose 294fab99)
+//! 0704 WaybillCard: one waybill: its number as bars, the carrier, where it goes from and to on what service, its status lamp and a key to track it. (compose ad5a89da)
 
 use ely_base::{BadgeVariant, BarcodeVariant, CardVariant, DescriptionListVariant, badge, barcode, card, description_list};
 use nsh_core::prelude::*;

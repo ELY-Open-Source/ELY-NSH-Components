@@ -1,4 +1,4 @@
-//! 1788 FareCalendar: when it is cheapest to fly: a month to pick the day on, the fare each day as bars under it, and the lowest fare named. (compose b5cdeb1d)
+//! 1788 FareCalendar: when it is cheapest to fly: a month to pick the day on, the fare each day as bars under it, and the lowest fare named. (compose f117ead0)
 
 use ely_base::{CalendarVariant, SparklineVariant, StackVariant, TextVariant, calendar, sparkline, stack, text};
 use nsh_core::prelude::*;

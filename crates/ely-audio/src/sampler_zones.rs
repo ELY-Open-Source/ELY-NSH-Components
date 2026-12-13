@@ -1,4 +1,4 @@
-//! 1322 SamplerZones: the samples mapped across a sampler's keys: a table of zones with their sample, key range and root, and a keyboard to audition them. (compose 96125c1a)
+//! 1322 SamplerZones: the samples mapped across a sampler's keys: a table of zones with their sample, key range and root, and a keyboard to audition them. (compose b2360637)
 
 use ely_base::{DataTableVariant, Size, StackVariant, data_table, keyboard, stack};
 use nsh_core::prelude::*;

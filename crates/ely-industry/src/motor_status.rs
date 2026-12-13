@@ -1,4 +1,4 @@
-//! 2190 MotorStatus: a motor's health at a glance: its state, the current drawn against the rating on a dial, and its temperature, speed and vibration. (compose f55395d8)
+//! 2190 MotorStatus: a motor's health at a glance: its state, the current drawn against the rating on a dial, and its temperature, speed and vibration. (compose 0b56c0d9)
 
 use ely_base::{AnalogGaugeVariant, HeadingVariant, Size, StackVariant, StatusDotVariant, analog_gauge, heading, kpi_strip, stack, status_dot};
 use nsh_core::prelude::*;

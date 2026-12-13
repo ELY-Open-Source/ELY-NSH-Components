@@ -1,4 +1,4 @@
-//! 2101 AccessibilityGame: play your way: a colour filter, aim assist strength, game speed, and the helps to turn on, such as holding instead of mashing and less camera shake. (compose 0777eaf8)
+//! 2101 AccessibilityGame: play your way: a colour filter, aim assist strength, game speed, and the helps to turn on, such as holding instead of mashing and less camera shake. (compose d6285785)
 
 use ely_base::{CheckboxGroupVariant, NumberRange, RadioGroupVariant, Size, SliderVariant, checkbox_group, form, radio_group, slider};
 use nsh_core::prelude::*;

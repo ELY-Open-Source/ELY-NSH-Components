@@ -1,4 +1,4 @@
-//! 2156 DailyRewards: a week of daily rewards: each day's reward, the days claimed checked, today's waiting to be claimed, and the streak so far. (compose 0777eaf8)
+//! 2156 DailyRewards: a week of daily rewards: each day's reward, the days claimed checked, today's waiting to be claimed, and the streak so far. (compose d6285785)
 
 use ely_base::{CaptionVariant, HeadingVariant, IconGlyph, KeyCapVariant, StackVariant, caption, heading, key_cap, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0762 TruckLoad3D: the pallets in a trailer seen from above or the side, each a dot at its place, the view turned on a segment, and the floor used on a lamp bar. (compose 294fab99)
+//! 0762 TruckLoad3D: the pallets in a trailer seen from above or the side, each a dot at its place, the view turned on a segment, and the floor used on a lamp bar. (compose ad5a89da)
 
 use ely_base::{PanelVariant, ScatterChartVariant, Size, led_bar, panel, scatter_chart, segmented_control};
 use nsh_core::prelude::*;

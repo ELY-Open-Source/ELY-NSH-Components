@@ -1,4 +1,4 @@
-//! 0488 LowBalanceBanner: a banner once the balance falls under the alert line, a celled bar of how close it sits, a transfer one press away. (compose c24642b5)
+//! 0488 LowBalanceBanner: a banner once the balance falls under the alert line, a celled bar of how close it sits, a transfer one press away. (compose 49b3b462)
 
 use ely_base::{BannerVariant, ProgressBarVariant, Size, StackVariant, banner, progress_bar, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0479 SpendingSummary: what was spent this week, month or year against the budget, a bar of the budget used and a trace of the days. (compose c24642b5)
+//! 0479 SpendingSummary: what was spent this week, month or year against the budget, a bar of the budget used and a trace of the days. (compose 49b3b462)
 
 use ely_base::{PanelVariant, ProgressBarVariant, Size, number_display, panel, progress_bar, segmented_control, sparkline};
 use nsh_core::prelude::*;

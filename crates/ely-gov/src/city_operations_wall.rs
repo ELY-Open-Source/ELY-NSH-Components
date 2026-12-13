@@ -1,4 +1,4 @@
-//! 2432 CityOperationsWall: the city operations wall: the headline readings in a strip, a trend of today's events, and the latest alerts in a log. (compose 79373882)
+//! 2432 CityOperationsWall: the city operations wall: the headline readings in a strip, a trend of today's events, and the latest alerts in a log. (compose 13cd6e1b)
 
 use ely_base::{KpiStripVariant, LineChartVariant, LogViewerVariant, PanelVariant, kpi_strip, line_chart, log_viewer, panel};
 use nsh_core::prelude::*;

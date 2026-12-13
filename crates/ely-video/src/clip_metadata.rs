@@ -1,4 +1,4 @@
-//! 1427 ClipMetadata: a clip's metadata to edit, in groups: shot, camera and rights fields with a filter. (compose 0c5b9f1a)
+//! 1427 ClipMetadata: a clip's metadata to edit, in groups: shot, camera and rights fields with a filter. (compose dd463052)
 
 use ely_base::{PropertyGridVariant, property_grid};
 use nsh_core::prelude::*;

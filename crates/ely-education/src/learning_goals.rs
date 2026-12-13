@@ -1,4 +1,4 @@
-//! 1037 LearningGoals: goals a learner sets: the share met on a ring, the goals to tick as they are met with their target dates, and a field to add a new one. (compose fdbf8d29)
+//! 1037 LearningGoals: goals a learner sets: the share met on a ring, the goals to tick as they are met with their target dates, and a field to add a new one. (compose 9e9aacf1)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, ProgressRingVariant, Size, StackVariant, button, checkbox_group, progress_ring, stack, text_field};
 use nsh_core::prelude::*;

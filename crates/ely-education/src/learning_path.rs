@@ -1,4 +1,4 @@
-//! 0949 LearningPath: a track of courses toward a goal: the goal and how far along it is, then each course in order on a rail with its length, the one being taken marked, and its state when opened. (compose fdbf8d29)
+//! 0949 LearningPath: a track of courses toward a goal: the goal and how far along it is, then each course in order on a rail with its length, the one being taken marked, and its state when opened. (compose 9e9aacf1)
 
 use ely_base::{HeadingVariant, ProgressBarVariant, StackVariant, TimelineVariant, heading, progress_bar, stack, timeline};
 use nsh_core::prelude::*;

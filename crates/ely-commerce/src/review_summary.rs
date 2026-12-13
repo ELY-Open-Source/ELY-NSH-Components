@@ -1,4 +1,4 @@
-//! 0599 ReviewSummary: the average rating as a large figure over a bar for each star count, five down to one; a bar's key filters the reviews to that count. (compose ee6a9a9f)
+//! 0599 ReviewSummary: the average rating as a large figure over a bar for each star count, five down to one; a bar's key filters the reviews to that count. (compose 797630f8)
 
 use ely_base::{ButtonVariant, LedBarVariant, PanelVariant, Size, StackVariant, TextVariant, button, led_bar, number_display, panel, stack, text};
 use nsh_core::prelude::*;

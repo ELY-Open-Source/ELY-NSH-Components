@@ -1,4 +1,4 @@
-//! 1151 IncidentBanner: an outage in progress, across the top: what is affected, a lamp, how long ago it began, a key to the status page and a key to hide it. (compose 05f78f19)
+//! 1151 IncidentBanner: an outage in progress, across the top: what is affected, a lamp, how long ago it began, a key to the status page and a key to hide it. (compose 293114a8)
 
 use ely_base::{BannerVariant, LedIndicatorVariant, RelativeTimeVariant, Size, StackVariant, banner, led_indicator, relative_time, stack};
 use nsh_core::prelude::*;

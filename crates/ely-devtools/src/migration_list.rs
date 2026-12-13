@@ -1,4 +1,4 @@
-//! 1228 MigrationList: the schema's migrations: how many are pending, keys to run them or roll back the last, and every migration with its version, name, when it ran and its state. (compose e3487b24)
+//! 1228 MigrationList: the schema's migrations: how many are pending, keys to run them or roll back the last, and every migration with its version, name, when it ran and its state. (compose e899d93e)
 
 use ely_base::{BadgeVariant, DataTableVariant, Size, StackVariant, badge, button_group, data_table, stack};
 use nsh_core::prelude::*;

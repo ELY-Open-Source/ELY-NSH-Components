@@ -1,4 +1,4 @@
-//! 0501 InternationalWireForm: a wire abroad in three steps: who receives it and their bank code, how much in which currency at what rate and fee, then a confirm. (compose c24642b5)
+//! 0501 InternationalWireForm: a wire abroad in three steps: who receives it and their bank code, how much in which currency at what rate and fee, then a confirm. (compose 49b3b462)
 
 use ely_base::{CalloutVariant, DescriptionListVariant, FormWizardVariant, NumberFieldVariant, NumberRange, SelectItem, StackVariant, callout, checkbox, description_list, form_wizard, number_field, select, stack, text_field};
 use nsh_core::prelude::*;

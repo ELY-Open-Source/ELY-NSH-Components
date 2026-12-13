@@ -1,4 +1,4 @@
-//! 2211 VibrationSpectrum: a machine's vibration spectrum: the overall level against its alarm limit, a lamp past it, and the amplitude by frequency band to freeze. (compose f55395d8)
+//! 2211 VibrationSpectrum: a machine's vibration spectrum: the overall level against its alarm limit, a lamp past it, and the amplitude by frequency band to freeze. (compose 0b56c0d9)
 
 use ely_base::{HeadingVariant, LedIndicatorVariant, Size, SpectrumAnalyzerVariant, StackVariant, heading, led_indicator, mono_readout, spectrum_analyzer, stack};
 use nsh_core::prelude::*;

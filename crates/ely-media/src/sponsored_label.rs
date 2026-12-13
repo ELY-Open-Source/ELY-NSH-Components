@@ -1,4 +1,4 @@
-//! 2042 SponsoredLabel: the mark that a post is paid for: a sponsored tag naming the brand, and a key whose hint says what the mark means. (compose e989acae)
+//! 2042 SponsoredLabel: the mark that a post is paid for: a sponsored tag naming the brand, and a key whose hint says what the mark means. (compose 91068e5b)
 
 use ely_base::{Size, StackVariant, TagVariant, TooltipVariant, stack, tag, tooltip};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1157 TenantSwitcher: moving between the organizations a user belongs to: the current one's mark, name and role, a pane of the others with a search, and a key to create a new one. (compose 05f78f19)
+//! 1157 TenantSwitcher: moving between the organizations a user belongs to: the current one's mark, name and role, a pane of the others with a search, and a key to create a new one. (compose 293114a8)
 
 use ely_base::{AvatarVariant, BadgeVariant, ButtonVariant, ListBoxVariant, PopoverVariant, SelectItem, Size, StackVariant, avatar, badge, button, list_box, popover, search_field, stack};
 use nsh_core::prelude::*;

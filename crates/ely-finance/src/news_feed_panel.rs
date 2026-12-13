@@ -1,4 +1,4 @@
-//! 0426 NewsFeedPanel: headlines streaming in by source and time, unread ones counted on the fresh bar; the scope between all and the watchlist. (compose e4d18ee3)
+//! 0426 NewsFeedPanel: headlines streaming in by source and time, unread ones counted on the fresh bar; the scope between all and the watchlist. (compose 86876393)
 
 use ely_base::{FeedVariant, Size, StackVariant, feed, segmented_control, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1286 RecordArmButton: arming a track to record: the arm key with its state word, a lamp lit while armed, and the input the track records from. (compose 96125c1a)
+//! 1286 RecordArmButton: arming a track to record: the arm key with its state word, a lamp lit while armed, and the input the track records from. (compose b2360637)
 
 use ely_base::{LedIndicatorVariant, Size, StackVariant, TextVariant, led_indicator, power_toggle, stack, text};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0498 TransferReceipt: the receipt once money has left: a stamped card with the amount, the reference as a barcode, its terms, shared or closed. (compose c24642b5)
+//! 0498 TransferReceipt: the receipt once money has left: a stamped card with the amount, the reference as a barcode, its terms, shared or closed. (compose 49b3b462)
 
 use ely_base::{BarcodeVariant, ButtonVariant, CardVariant, DescriptionListVariant, barcode, button, card, description_list};
 use nsh_core::prelude::*;

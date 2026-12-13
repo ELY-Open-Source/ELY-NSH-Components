@@ -1,4 +1,4 @@
-//! 1341 PitchShift: moving a sound up or down in pitch: semitones and cents on a double knob, the shift as a big figure, and keeping the voice's formants. (compose 96125c1a)
+//! 1341 PitchShift: moving a sound up or down in pitch: semitones and cents on a double knob, the shift as a big figure, and keeping the voice's formants. (compose b2360637)
 
 use ely_base::{DualKnobEvent, SegmentDisplayVariant, Size, StackVariant, dual_knob, segment_display, stack, switch};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2282 ChillerPlant: the chiller plant: chilled water supply and return temperatures, plant efficiency in kilowatts per ton on an arc, and each chiller to stage on or off. (compose f55395d8)
+//! 2282 ChillerPlant: the chiller plant: chilled water supply and return temperatures, plant efficiency in kilowatts per ton on an arc, and each chiller to stage on or off. (compose 0b56c0d9)
 
 use ely_base::{GaugeChartVariant, SegmentDisplayVariant, Size, StackVariant, gauge_chart, list, segment_display, stack};
 use nsh_core::prelude::*;

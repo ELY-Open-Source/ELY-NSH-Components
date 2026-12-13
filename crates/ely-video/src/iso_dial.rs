@@ -1,4 +1,4 @@
-//! 1447 IsoDial: the ISO dial clicking through the sensitivities, with a chip for auto ISO. (compose 0c5b9f1a)
+//! 1447 IsoDial: the ISO dial clicking through the sensitivities, with a chip for auto ISO. (compose dd463052)
 
 use ely_base::{Size, StackVariant, SteppedKnobVariant, ToggleChipVariant, stack, stepped_knob, toggle_chip};
 use nsh_core::prelude::*;

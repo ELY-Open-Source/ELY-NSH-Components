@@ -1,4 +1,4 @@
-//! 1026 MasteryHeatmap: how well a class has mastered each skill: students down and skills across shaded by mastery, a switch to turn the grid to skills down, and the class's weakest skill named. (compose fdbf8d29)
+//! 1026 MasteryHeatmap: how well a class has mastered each skill: students down and skills across shaded by mastery, a switch to turn the grid to skills down, and the class's weakest skill named. (compose 9e9aacf1)
 
 use ely_base::{CalloutVariant, HeatmapVariant, Size, StackVariant, callout, heatmap, segmented_control, stack};
 use nsh_core::prelude::*;

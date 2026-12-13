@@ -1,4 +1,4 @@
-//! 0759 StocktakeReport: the result of a full count: counted, variance and value adrift as readings, accuracy on a ring, the biggest variances in a table, and approval held to post. (compose 294fab99)
+//! 0759 StocktakeReport: the result of a full count: counted, variance and value adrift as readings, accuracy on a ring, the biggest variances in a table, and approval held to post. (compose ad5a89da)
 
 use ely_base::{DataTableVariant, HoldButtonVariant, KpiStripVariant, PanelVariant, ProgressRingVariant, Size, StackVariant, data_table, hold_button, kpi_strip, panel, progress_ring, stack};
 use nsh_core::prelude::*;

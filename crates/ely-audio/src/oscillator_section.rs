@@ -1,4 +1,4 @@
-//! 1312 OscillatorSection: one oscillator: its wave shape, coarse and fine tuning on a double knob, its level as a fader, and a lamp while it sounds. (compose 96125c1a)
+//! 1312 OscillatorSection: one oscillator: its wave shape, coarse and fine tuning on a double knob, its level as a fader, and a lamp while it sounds. (compose b2360637)
 
 use ely_base::{DualKnobEvent, ModeSelectorVariant, Size, StackVariant, dual_knob, fader, mode_selector, stack};
 use nsh_core::prelude::*;

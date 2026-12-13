@@ -1,4 +1,4 @@
-//! 1023 ClubDirectory: clubs to join: a switch between club kinds, the clubs of that kind with when they meet, and the one chosen with its members, a line about it and a key to join or leave. (compose fdbf8d29)
+//! 1023 ClubDirectory: clubs to join: a switch between club kinds, the clubs of that kind with when they meet, and the one chosen with its members, a line about it and a key to join or leave. (compose 9e9aacf1)
 
 use ely_base::{AvatarGroupVariant, ListVariant, Size, StackVariant, TextVariant, ToggleButtonVariant, avatar_group, list, segmented_control, stack, text, toggle_button};
 use nsh_core::prelude::*;

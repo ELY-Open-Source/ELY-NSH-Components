@@ -1,4 +1,4 @@
-//! 2036 SuperChat: a paid message in a live chat: the amount band in a colour that grows with the sum, the sender and message, and how long it stays pinned. (compose e989acae)
+//! 2036 SuperChat: a paid message in a live chat: the amount band in a colour that grows with the sum, the sender and message, and how long it stays pinned. (compose 91068e5b)
 
 use ely_base::{BadgeVariant, ButtonVariant, CaptionVariant, MessageBubbleVariant, ProgressBarVariant, Size, StackVariant, badge, button, caption, message_bubble, progress_bar, stack};
 use nsh_core::prelude::*;

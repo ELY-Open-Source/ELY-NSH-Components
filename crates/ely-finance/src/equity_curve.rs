@@ -1,4 +1,4 @@
-//! 0403 EquityCurve: account equity over time against its high-water mark, the period picked on a segmented switch and the return on a readout. (compose e4d18ee3)
+//! 0403 EquityCurve: account equity over time against its high-water mark, the period picked on a segmented switch and the return on a readout. (compose 86876393)
 
 use ely_base::{LineChartVariant, NumberDisplayVariant, PanelVariant, Size, StackVariant, line_chart, number_display, panel, segmented_control, stack};
 use nsh_core::prelude::*;

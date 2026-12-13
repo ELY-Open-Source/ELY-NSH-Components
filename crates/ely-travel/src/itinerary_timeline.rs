@@ -1,4 +1,4 @@
-//! 1824 ItineraryTimeline: the trip day by day: each day's plans under its date plate, today tagged, and a key to add a plan. (compose b5cdeb1d)
+//! 1824 ItineraryTimeline: the trip day by day: each day's plans under its date plate, today tagged, and a key to add a plan. (compose f117ead0)
 
 use ely_base::{AgendaViewVariant, ButtonVariant, StackVariant, agenda_view, button, stack};
 use nsh_core::prelude::*;

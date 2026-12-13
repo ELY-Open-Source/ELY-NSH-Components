@@ -1,4 +1,4 @@
-//! 0663 SubscriptionOrderCard: a repeat order: what comes and when next, how often picked on a segment, and keys to skip the next one or pause the lot. (compose ee6a9a9f)
+//! 0663 SubscriptionOrderCard: a repeat order: what comes and when next, how often picked on a segment, and keys to skip the next one or pause the lot. (compose 797630f8)
 
 use ely_base::{ButtonVariant, CardVariant, Size, StackVariant, button, card, segmented_control, stack};
 use nsh_core::prelude::*;

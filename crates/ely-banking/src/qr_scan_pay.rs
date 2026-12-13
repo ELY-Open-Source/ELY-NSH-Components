@@ -1,4 +1,4 @@
-//! 0506 QrScanPay: paying by scanning: the viewfinder framed for a code; once read, the merchant shows with an amount to pay. (compose c24642b5)
+//! 0506 QrScanPay: paying by scanning: the viewfinder framed for a code; once read, the merchant shows with an amount to pay. (compose 49b3b462)
 
 use ely_base::{CameraCaptureVariant, CardVariant, NumberFieldVariant, NumberRange, StackVariant, TextVariant, camera_capture, card, number_field, stack, text};
 use nsh_core::prelude::*;

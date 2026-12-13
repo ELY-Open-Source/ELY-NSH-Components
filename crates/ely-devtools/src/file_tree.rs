@@ -1,4 +1,4 @@
-//! 1160 FileTree: a repository's files as an outline with a size column, and a find field that narrows it to the names that match. (compose e3487b24)
+//! 1160 FileTree: a repository's files as an outline with a size column, and a find field that narrows it to the names that match. (compose e899d93e)
 
 use ely_base::{Size, StackVariant, TextVariant, TreeTableVariant, search_field, stack, text, tree_table};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0554 IncomeVerificationUpload: proving income: the papers needed listed, files dropped onto a plate, each one's upload tracked with retry and cancel. (compose c24642b5)
+//! 0554 IncomeVerificationUpload: proving income: the papers needed listed, files dropped onto a plate, each one's upload tracked with retry and cancel. (compose 49b3b462)
 
 use ely_base::{DropzoneVariant, ListVariant, Size, StackVariant, UploadProgressVariant, dropzone, list, stack, upload_progress};
 use nsh_core::prelude::*;
@@ -60,7 +60,7 @@ pub fn IncomeVerificationUpload(props: IncomeVerificationUploadProps, cx: Scope<
                 .on_drop(move |f: &Vec<SharedString>| cx.emit(IncomeVerificationUploadEvent::Drop(f.clone())))
         )
         .child(
-            upload_progress().label(copy::IU_QUEUE).files(props.files).progress(props.progress).states(props.states).labels(split(copy::IU_UPLOAD_WORDS)).variant(UploadProgressVariant::Stack)
+            upload_progress().label(copy::IU_QUEUE).files(props.files).progress(props.progress).states(props.states).labels(copy::IU_UPLOAD_WORDS.splitn(10, " | ").map(SharedString::from).collect::<Vec<_>>()).variant(UploadProgressVariant::Stack)
                 .on_retry(move |i: &u32| cx.emit(IncomeVerificationUploadEvent::Retry(*i)))
                 .on_cancel(move |i: &u32| cx.emit(IncomeVerificationUploadEvent::Cancel(*i)))
         )

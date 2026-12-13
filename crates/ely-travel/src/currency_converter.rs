@@ -1,4 +1,4 @@
-//! 1830 CurrencyConverter: changing money: the amount in one currency, the currencies from and to with a swap key, the amount it makes, and the rate used. (compose b5cdeb1d)
+//! 1830 CurrencyConverter: changing money: the amount in one currency, the currencies from and to with a swap key, the amount it makes, and the rate used. (compose f117ead0)
 
 use ely_base::{CaptionVariant, DropdownMenuVariant, IconButtonVariant, IconGlyph, NumberDisplayVariant, Size, StackVariant, caption, dropdown_menu, icon_button, input_affix, number_display, stack};
 use nsh_core::prelude::*;
@@ -43,7 +43,6 @@ pub enum CurrencyConverterEvent {
 /// changing money: the amount in one currency, the currencies from and to with a swap key, the amount it makes, and the rate used.
 #[component]
 pub fn CurrencyConverter(props: CurrencyConverterProps, cx: Scope<CurrencyConverterEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     let from = signal(0u32);
     let to = signal(1u32);
     let sum = signal(props.amount.get_untracked());

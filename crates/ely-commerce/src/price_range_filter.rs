@@ -1,4 +1,4 @@
-//! 0612 PriceRangeFilter: a price range on a two-thumbed slider over the spread of prices, its ends typed in as amounts too, both kept in step. (compose ee6a9a9f)
+//! 0612 PriceRangeFilter: a price range on a two-thumbed slider over the spread of prices, its ends typed in as amounts too, both kept in step. (compose 797630f8)
 
 use ely_base::{BarChartVariant, NumberFieldVariant, NumberRange, PanelVariant, SliderVariant, StackVariant, bar_chart, number_field, panel, slider, stack};
 use nsh_core::prelude::*;

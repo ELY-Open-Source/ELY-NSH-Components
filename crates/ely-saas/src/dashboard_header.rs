@@ -1,4 +1,4 @@
-//! 1064 DashboardHeader: the top of a dashboard: the trail to it, its title, when its data last refreshed, and a share key with more actions behind a chevron. (compose 05f78f19)
+//! 1064 DashboardHeader: the top of a dashboard: the trail to it, its title, when its data last refreshed, and a share key with more actions behind a chevron. (compose 293114a8)
 
 use ely_base::{BreadcrumbVariant, HeadingVariant, Size, SplitButtonVariant, StackVariant, TextVariant, breadcrumb, heading, split_button, stack, text};
 use nsh_core::prelude::*;

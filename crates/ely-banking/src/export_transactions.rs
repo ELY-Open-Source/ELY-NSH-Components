@@ -1,4 +1,4 @@
-//! 0493 ExportTransactions: exporting transactions: a date range, a file format and whether pending ones count, sent as one request. (compose c24642b5)
+//! 0493 ExportTransactions: exporting transactions: a date range, a file format and whether pending ones count, sent as one request. (compose 49b3b462)
 
 use ely_base::{DatePickerVariant, FormVariant, Size, date_picker, form, radio_group, switch};
 use nsh_core::prelude::*;

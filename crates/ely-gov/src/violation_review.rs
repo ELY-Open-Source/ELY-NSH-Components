@@ -1,4 +1,4 @@
-//! 2480 ViolationReview: reviewing a traffic violation: the evidence photos, the plate, offence, place and time, a reason when rejecting, and approve or reject keys. (compose 79373882)
+//! 2480 ViolationReview: reviewing a traffic violation: the evidence photos, the plate, offence, place and time, a reason when rejecting, and approve or reject keys. (compose 13cd6e1b)
 
 use ely_base::{DescriptionListVariant, ImageGalleryVariant, PanelVariant, Size, button_group, description_list, image_gallery, panel, radio_group};
 use nsh_core::prelude::*;

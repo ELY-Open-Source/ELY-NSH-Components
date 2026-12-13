@@ -1,4 +1,4 @@
-//! 1294 PanKnob: where a sound sits left to right: the pan knob, the position as L, C or R with a number, and a key to center it. (compose 96125c1a)
+//! 1294 PanKnob: where a sound sits left to right: the pan knob, the position as L, C or R with a number, and a key to center it. (compose b2360637)
 
 use ely_base::{ButtonVariant, KnobVariant, Size, StackVariant, button, knob, mono_readout, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0790 DeliveryWindowPicker: picking when to receive a parcel: day and time window on wheels, the fee for that window shown, chosen with a key. (compose 294fab99)
+//! 0790 DeliveryWindowPicker: picking when to receive a parcel: day and time window on wheels, the fee for that window shown, chosen with a key. (compose ad5a89da)
 
 use ely_base::{ButtonVariant, PickerWheelEvent, PickerWheelVariant, StackVariant, button, number_display, picker_wheel, stack};
 use nsh_core::prelude::*;

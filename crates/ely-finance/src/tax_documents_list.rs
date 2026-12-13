@@ -1,4 +1,4 @@
-//! 0463 TaxDocumentsList: tax forms for the year picked, how many are ready on a badge and a note while corrected forms may still come. (compose e4d18ee3)
+//! 0463 TaxDocumentsList: tax forms for the year picked, how many are ready on a badge and a note while corrected forms may still come. (compose 86876393)
 
 use ely_base::{BadgeVariant, CalloutVariant, FileListVariant, Size, StackVariant, badge, callout, file_list, segmented_control, stack};
 use nsh_core::prelude::*;
@@ -52,7 +52,6 @@ pub enum TaxDocumentsListEvent {
 /// tax forms for the year picked, how many are ready on a badge and a note while corrected forms may still come.
 #[component]
 pub fn TaxDocumentsList(props: TaxDocumentsListProps, cx: Scope<TaxDocumentsListEvent>) -> impl IntoElement {
-    let split = |s: &'static str| s.split(" | ").map(SharedString::from).collect::<Vec<_>>();
     stack().variant(StackVariant::Column)
         .child(
             stack().variant(StackVariant::Row)
@@ -67,7 +66,7 @@ pub fn TaxDocumentsList(props: TaxDocumentsListProps, cx: Scope<TaxDocumentsList
             callout().title(copy::TD_NOTE_TITLE).body(copy::TD_NOTE).variant(CalloutVariant::Note)
         )
         .child(
-            file_list().label(copy::TD_TITLE).files(props.forms).sizes(props.sizes).modified(props.dates).labels(split(copy::TD_LABELS))
+            file_list().label(copy::TD_TITLE).files(props.forms).sizes(props.sizes).modified(props.dates).labels(copy::TD_LABELS.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>())
                 .variant(Prop::bind(move || match props.variant.get() { TaxDocumentsListVariant::Compact => FileListVariant::Compact, TaxDocumentsListVariant::Table => FileListVariant::Table }))
                 .on_open(move |i: &u32| cx.emit(TaxDocumentsListEvent::Open(*i)))
         )

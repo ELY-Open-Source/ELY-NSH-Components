@@ -1,4 +1,4 @@
-//! 1319 MacroKnobs: eight macro controls that each move several settings: a readout of the macro in focus against its saved value, the knobs in a grid, and a key to go back to the saved values. (compose 96125c1a)
+//! 1319 MacroKnobs: eight macro controls that each move several settings: a readout of the macro in focus against its saved value, the knobs in a grid, and a key to go back to the saved values. (compose b2360637)
 
 use ely_base::{ButtonVariant, ParameterReadoutVariant, Size, StackVariant, button, knob, parameter_readout, stack};
 use nsh_core::prelude::*;

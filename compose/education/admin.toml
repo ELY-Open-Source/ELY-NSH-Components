@@ -708,7 +708,7 @@ form().title(copy::IR_TITLE).submit(copy::IR_FILE).reset(copy::IR_RESET).message
   text_field().label(copy::IR_WHERE).placeholder(copy::IR_WHERE_HINT).size(props.size).on_change(move |v: &String| place.set(v.clone()))
   tag_input().label(copy::IR_PEOPLE).add(copy::IR_ADD).placeholder(copy::IR_PEOPLE_HINT).remove(copy::IR_REMOVE).variant(TagInputVariant::Outline).size(props.size)
   text_area().label(copy::IR_ACCOUNT).placeholder(copy::IR_ACCOUNT_HINT).max(2000).variant(TextAreaVariant::Grow).on_change(move |v: &String| account.set(v.clone()))
-  file_upload().label(copy::IR_PHOTOS).labels(split(copy::IR_PHOTO_WORDS)).limit(10_000_000.0).variant(FileUploadVariant::Compact).size(props.size).on_choose(move || cx.emit(IncidentReportEvent::Photos))
+  file_upload().label(copy::IR_PHOTOS).labels(copy::IR_PHOTO_WORDS.splitn(7, " | ").map(SharedString::from).collect::<Vec<_>>()).limit(10_000_000.0).variant(FileUploadVariant::Compact).size(props.size).on_choose(move || cx.emit(IncidentReportEvent::Photos))
 '''
 probe = 'scroll().h(px(600.0)).child(incident_report())'
 checks = ["press text:@^IR_FILE", "shows text:@IR_MISSING"]

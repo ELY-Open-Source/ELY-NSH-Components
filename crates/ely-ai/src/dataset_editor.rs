@@ -1,4 +1,4 @@
-//! 2597 DatasetEditor: a training dataset to edit: the row count, each example's input, ideal output and split in an editable table, and a key to add a row. (compose 3403b085)
+//! 2597 DatasetEditor: a training dataset to edit: the row count, each example's input, ideal output and split in an editable table, and a key to add a row. (compose 1f3dca38)
 
 use ely_base::{ButtonVariant, EditableTableEvent, EditableTableVariant, HeadingVariant, Size, StackVariant, button, editable_table, heading, stack};
 use nsh_core::prelude::*;

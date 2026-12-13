@@ -1,4 +1,4 @@
-//! 1231 ConnectionManager: saved database connections: each with its lamp, host and a connect key, then fields for a new one with a key that tests and saves it. (compose e3487b24)
+//! 1231 ConnectionManager: saved database connections: each with its lamp, host and a connect key, then fields for a new one with a key that tests and saves it. (compose e899d93e)
 
 use ely_base::{ButtonVariant, DividerVariant, LoadingButtonVariant, PanelVariant, Size, StackVariant, StatusDotVariant, TextVariant, button, divider, loading_button, panel, stack, status_dot, text, text_field};
 use nsh_core::prelude::*;

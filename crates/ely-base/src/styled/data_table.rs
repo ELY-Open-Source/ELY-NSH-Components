@@ -8,6 +8,7 @@ use crate::{
     Size,
     adaptive::touch_height,
     motion::state_transition,
+    styled::text::measure,
     tokens::{color, radius, size, space, stroke, text},
 };
 
@@ -113,6 +114,20 @@ pub fn DataTable(props: DataTableProps, cx: Scope<DataTableEvent>) -> impl IntoE
     let body = text::BODY;
     let ledger = move || props.variant.get() == DataTableVariant::Ledger;
     let gutter = move || if ledger() { gutter_width() } else { space::S0 };
+    let need = computed(move || {
+        props.columns.with(|titles| {
+            props.rows.with(|rows| {
+                (0..titles.len())
+                    .map(|c| {
+                        let cells = rows.iter().take(SAMPLE).filter_map(|row| row.get(c)).map(|v| measure(v, body));
+                        let widest = cells.fold(measure(&format!("{} ▼", titles[c]), label), f32::max);
+                        column_min().max(widest + space::S2.0 * 2.0).ceil()
+                    })
+                    .collect::<Vec<f32>>()
+            })
+        })
+    });
+    let least = move |c: usize| px(need.with(|n| n.get(c).copied().unwrap_or(0.0)));
     let head = view()
         .flex_row()
         .h(move || row_height(props.size.get()))
@@ -136,6 +151,7 @@ pub fn DataTable(props: DataTableProps, cx: Scope<DataTableEvent>) -> impl IntoE
                             nsh_base::button()
                                 .accessibility_label(move || Some(props.sort.with(|s| s.replace("{column}", &named)).into()))
                                 .flex_1()
+                                .min_w(move || least(c))
                                 .flex_row()
                                 .items_center()
                                 .px(space::S2)
@@ -224,6 +240,7 @@ pub fn DataTable(props: DataTableProps, cx: Scope<DataTableEvent>) -> impl IntoE
                                 })
                             })
                             .flex_1()
+                            .min_w(move || least(c))
                             .px(space::S2)
                             .map(|t| {
                                 if c == 0 {
@@ -258,7 +275,7 @@ pub fn DataTable(props: DataTableProps, cx: Scope<DataTableEvent>) -> impl IntoE
     .role(AccessibilityRole::List)
     .label(props.label);
     let viewport = signal(0.0_f32);
-    let width = move || px(viewport.get().max(column_min() * props.columns.with(Vec::len) as f32 + gutter().0));
+    let width = move || px(viewport.get().max(need.with(|n| n.iter().sum::<f32>()) + gutter().0));
     let table = view().w(width).child(head).child(list);
     let pan = scroll()
         .horizontal()
@@ -275,6 +292,9 @@ pub fn DataTable(props: DataTableProps, cx: Scope<DataTableEvent>) -> impl IntoE
         .overflow_hidden()
         .child(pan)
 }
+
+/// The rows a column's width is read from: its widest title or value among them, the table's first.
+const SAMPLE: usize = 256;
 
 /// The narrowest a column gets, about 12 characters of body type; narrower tables scroll sideways.
 fn column_min() -> f32 {

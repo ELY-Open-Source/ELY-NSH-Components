@@ -1,4 +1,4 @@
-//! 1753 VehicleRealtime: a bus or train live: a LIVE tag, how far it is between stops, the next stop, the time to arrive, and how full it is. (compose b5cdeb1d)
+//! 1753 VehicleRealtime: a bus or train live: a LIVE tag, how far it is between stops, the next stop, the time to arrive, and how full it is. (compose f117ead0)
 
 use ely_base::{BadgeVariant, CountdownVariant, LedBarVariant, PanelVariant, ProgressBarVariant, StackVariant, badge, countdown, led_bar, panel, progress_bar, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2615 ScheduleTrigger: running a workflow on a schedule: how often, the time of day, the weekdays, and the next runs it will make. (compose 3403b085)
+//! 2615 ScheduleTrigger: running a workflow on a schedule: how often, the time of day, the weekdays, and the next runs it will make. (compose 1f3dca38)
 
 use ely_base::{ListVariant, Size, StackVariant, TimePickerVariant, chip_select, list, segmented_control, stack, time_picker};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1314 AmpEnvelope: how a note's volume rises and falls: the attack, decay, sustain and release curve, the four as figures, and how much velocity changes the level. (compose 96125c1a)
+//! 1314 AmpEnvelope: how a note's volume rises and falls: the attack, decay, sustain and release curve, the four as figures, and how much velocity changes the level. (compose b2360637)
 
 use ely_base::{EnvelopeEditorEvent, EnvelopeEditorVariant, KpiStripVariant, Size, StackVariant, envelope_editor, knob, kpi_strip, stack};
 use nsh_core::prelude::*;

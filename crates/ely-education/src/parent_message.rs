@@ -1,4 +1,4 @@
-//! 0998 ParentMessage: writing to a student's family: who it goes to and about whom, a template to start from, the message, whether to ask for a reply, and a key that sends it. (compose fdbf8d29)
+//! 0998 ParentMessage: writing to a student's family: who it goes to and about whom, a template to start from, the message, whether to ask for a reply, and a key that sends it. (compose 9e9aacf1)
 
 use ely_base::{ButtonVariant, DescriptionListVariant, SelectItem, SelectVariant, Size, StackVariant, TextAreaVariant, button, checkbox, description_list, select, stack, text_area};
 use nsh_core::prelude::*;

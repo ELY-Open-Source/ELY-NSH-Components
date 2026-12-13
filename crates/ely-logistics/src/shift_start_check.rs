@@ -1,4 +1,4 @@
-//! 0793 ShiftStartCheck: the checks before a shift: the items ticked under one parent box, a switch that says the driver is fit to drive, and the shift started by holding once all is ticked. (compose 294fab99)
+//! 0793 ShiftStartCheck: the checks before a shift: the items ticked under one parent box, a switch that says the driver is fit to drive, and the shift started by holding once all is ticked. (compose ad5a89da)
 
 use ely_base::{HoldButtonVariant, PanelVariant, SwitchVariant, hold_button, panel, switch, tri_state_checkbox};
 use nsh_core::prelude::*;

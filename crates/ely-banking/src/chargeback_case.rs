@@ -1,4 +1,4 @@
-//! 0543 ChargebackCase: a chargeback against a merchant: its status and a countdown to the reply deadline, what happened on a ledger, the evidence filed, a reply sent. (compose c24642b5)
+//! 0543 ChargebackCase: a chargeback against a merchant: its status and a countdown to the reply deadline, what happened on a ledger, the evidence filed, a reply sent. (compose 49b3b462)
 
 use ely_base::{BadgeVariant, ButtonVariant, CountdownVariant, FileListVariant, PanelVariant, Size, StackVariant, TimelineVariant, badge, button, countdown, file_list, panel, stack, timeline};
 use nsh_core::prelude::*;
@@ -67,7 +67,7 @@ pub fn ChargebackCase(props: ChargebackCaseProps, cx: Scope<ChargebackCaseEvent>
                 .variant(Prop::bind(move || match props.variant.get() { ChargebackCaseVariant::Ledger => TimelineVariant::Ledger, ChargebackCaseVariant::Rail => TimelineVariant::Rail }))
         )
         .child(
-            file_list().label(copy::CH_EVIDENCE).files(props.files).labels(split(copy::CH_FILES)).variant(FileListVariant::Compact)
+            file_list().label(copy::CH_EVIDENCE).files(props.files).labels(copy::CH_FILES.splitn(6, " | ").map(SharedString::from).collect::<Vec<_>>()).variant(FileListVariant::Compact)
                 .on_open(move |i: &u32| cx.emit(ChargebackCaseEvent::Open(*i)))
         )
         .child(

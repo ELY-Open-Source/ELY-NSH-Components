@@ -1,4 +1,4 @@
-//! 1295 SendKnobs: a channel's sends to the effect returns: a knob per send with its name, and whether each send taps before or after the fader. (compose 96125c1a)
+//! 1295 SendKnobs: a channel's sends to the effect returns: a knob per send with its name, and whether each send taps before or after the fader. (compose b2360637)
 
 use ely_base::{HeadingVariant, KnobVariant, SilkscreenLabelVariant, Size, StackVariant, heading, knob, segmented_control, silkscreen_label, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2082 CooldownRing: one ability recharging: a ring sweeping back to full, the seconds left in its middle, and its name under it. (compose 0777eaf8)
+//! 2082 CooldownRing: one ability recharging: a ring sweeping back to full, the seconds left in its middle, and its name under it. (compose d6285785)
 
 use ely_base::{ProgressRingVariant, Size, progress_ring};
 use nsh_core::prelude::*;

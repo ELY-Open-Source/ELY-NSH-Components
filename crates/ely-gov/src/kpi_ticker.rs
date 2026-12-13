@@ -1,4 +1,4 @@
-//! 2434 KpiTicker: a scrolling ticker of city readings on a dot matrix: one reading at a time with its change, and lamps for which reading is up. (compose 79373882)
+//! 2434 KpiTicker: a scrolling ticker of city readings on a dot matrix: one reading at a time with its change, and lamps for which reading is up. (compose 13cd6e1b)
 
 use ely_base::{DotMatrixDisplayVariant, Size, StackVariant, dot_matrix_display, page_indicator_leds, stack};
 use nsh_core::prelude::*;

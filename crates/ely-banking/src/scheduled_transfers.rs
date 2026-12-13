@@ -1,4 +1,4 @@
-//! 0499 ScheduledTransfers: scheduled transfers on a calendar: a picked day lists what leaves on it; one is opened by its row. (compose c24642b5)
+//! 0499 ScheduledTransfers: scheduled transfers on a calendar: a picked day lists what leaves on it; one is opened by its row. (compose 49b3b462)
 
 use ely_base::{CalendarVariant, ListVariant, StackVariant, calendar, list, stack};
 use nsh_core::prelude::*;

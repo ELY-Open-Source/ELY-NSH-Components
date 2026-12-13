@@ -1,4 +1,4 @@
-//! 2591 GraderConfig: how answers are graded: the grader kind, the rubric a judge follows, the score to pass, and a key to save it. (compose 3403b085)
+//! 2591 GraderConfig: how answers are graded: the grader kind, the rubric a judge follows, the score to pass, and a key to save it. (compose 1f3dca38)
 
 use ely_base::{ButtonVariant, NumberRange, RadioGroupVariant, StackVariant, button, radio_group, slider, stack, text_area};
 use nsh_core::prelude::*;

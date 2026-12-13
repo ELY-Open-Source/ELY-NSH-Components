@@ -1,4 +1,4 @@
-//! 2154 GachaResults: what a summon brought: each result in a frame tagged with its rarity, the new ones marked, and keys to skip the reveal or summon again. (compose 0777eaf8)
+//! 2154 GachaResults: what a summon brought: each result in a frame tagged with its rarity, the new ones marked, and keys to skip the reveal or summon again. (compose d6285785)
 
 use ely_base::{ButtonVariant, CaptionVariant, FrameVariant, HeadingVariant, ImageVariant, StackVariant, button, caption, frame, heading, image, stack};
 use nsh_core::prelude::*;
