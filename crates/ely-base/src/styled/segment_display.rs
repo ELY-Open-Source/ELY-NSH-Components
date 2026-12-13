@@ -131,7 +131,7 @@ pub fn SegmentDisplay(props: SegmentDisplayProps) -> impl IntoElement {
         let face = canvas(move || {
             let (height, (bits, point)) = (h(), at.get());
             let (w, t) = (height * 0.55, height / 9.0);
-            let (on, off) = if lcd() { (color::foreground(), color::border()) } else { (color::inverse_accent(), color::inverse_line()) };
+            let (on, off) = if lcd() { (color::foreground(), color::led_off()) } else { (color::inverse_accent(), color::inverse_line()) };
             let mut p = Painter::new();
             for (k, shape) in shapes(w, height, t).iter().enumerate() {
                 let lit = bits & (1 << k) != 0;
