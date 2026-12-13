@@ -1,4 +1,4 @@
-//! 0873 CareTeamPanel: the people caring for a patient: their faces with who is in, each with their role, and a key to message the whole team. (compose e24203cc)
+//! 0873 CareTeamPanel: the people caring for a patient: their faces with who is in, each with their role, and a key to message the whole team. (compose 3d84b62d)
 
 use ely_base::{ButtonVariant, PanelVariant, PresenceAvatarsVariant, Size, button, list, panel, presence_avatars};
 use nsh_core::prelude::*;

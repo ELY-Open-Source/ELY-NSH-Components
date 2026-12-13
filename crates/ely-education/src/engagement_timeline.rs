@@ -1,4 +1,4 @@
-//! 1041 EngagementTimeline: how active learners were over a term: daily active learners as a line, the term's milestones on a rail with their dates, and the milestone chosen marked on both. (compose d2fabfdc)
+//! 1041 EngagementTimeline: how active learners were over a term: daily active learners as a line, the term's milestones on a rail with their dates, and the milestone chosen marked on both. (compose fdbf8d29)
 
 use ely_base::{LineChartVariant, StackVariant, TimelineVariant, line_chart, stack, timeline};
 use nsh_core::prelude::*;

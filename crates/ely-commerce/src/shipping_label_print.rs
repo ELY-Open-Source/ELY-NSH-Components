@@ -1,4 +1,4 @@
-//! 0693 ShippingLabelPrint: making a shipping label: the carrier service picked, the parcel's weight in a unit that cycles, the label drawn with its tracking bars, printed with a working key. (compose d111cc11)
+//! 0693 ShippingLabelPrint: making a shipping label: the carrier service picked, the parcel's weight in a unit that cycles, the label drawn with its tracking bars, printed with a working key. (compose ee6a9a9f)
 
 use ely_base::{BarcodeVariant, CardVariant, LoadingButtonVariant, NumberFieldVariant, NumberRange, StackVariant, barcode, card, loading_button, number_field, radio_group, stack};
 use nsh_core::prelude::*;

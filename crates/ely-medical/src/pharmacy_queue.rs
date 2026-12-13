@@ -1,4 +1,4 @@
-//! 0903 PharmacyQueue: prescriptions moving through a pharmacy: received, filling, checking and ready as columns, each moved along, with how many wait and the average wait on a strip. (compose e24203cc)
+//! 0903 PharmacyQueue: prescriptions moving through a pharmacy: received, filling, checking and ready as columns, each moved along, with how many wait and the average wait on a strip. (compose 3d84b62d)
 
 use ely_base::{KanbanEvent, KanbanVariant, KpiStripVariant, StackVariant, kanban, kpi_strip, stack};
 use nsh_core::prelude::*;

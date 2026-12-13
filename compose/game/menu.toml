@@ -615,6 +615,6 @@ stack().variant(StackVariant::Column)
 probe = 'scroll().h(px(1600.0)).child(photo_mode().fov(60.0).on_capture(move || said.set("snap".into())))'
 checks = ["press label:@PH_CAPTURE", "shows text:said:snap"]
 demo = '''
-<PhotoMode frame={sample.frame} fov={60} exposure={0.3} focus={4} />
-<PhotoMode frame={sample.frame} fov={35} exposure={-0.7} focus={12} filter={2} variant="bare" />
+<PhotoMode frame={sample.video} fov={60} exposure={0.3} focus={4} />
+<PhotoMode frame={sample.video} fov={35} exposure={-0.7} focus={12} filter={2} variant="bare" />
 '''

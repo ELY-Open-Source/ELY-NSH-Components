@@ -1,4 +1,4 @@
-//! 2123 Codex: the codex: a search, the categories to filter by, the entries found with the undiscovered ones hidden, and the chosen entry's picture and text. (compose 7a247577)
+//! 2123 Codex: the codex: a search, the categories to filter by, the entries found with the undiscovered ones hidden, and the chosen entry's picture and text. (compose 0777eaf8)
 
 use ely_base::{CardVariant, ImageVariant, ListVariant, SearchFieldVariant, Size, StackVariant, card, chip_select, image, list, search_field, stack};
 use nsh_core::prelude::*;

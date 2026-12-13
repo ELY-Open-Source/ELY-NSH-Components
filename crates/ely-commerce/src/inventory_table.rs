@@ -1,4 +1,4 @@
-//! 0689 InventoryTable: stock by product as a ledger sheet that edits in place, a switch narrowing it to the lines at or under their reorder point. (compose d111cc11)
+//! 0689 InventoryTable: stock by product as a ledger sheet that edits in place, a switch narrowing it to the lines at or under their reorder point. (compose ee6a9a9f)
 
 use ely_base::{SpreadsheetGridEvent, SpreadsheetGridVariant, StackVariant, spreadsheet_grid, stack, switch};
 use nsh_core::prelude::*;

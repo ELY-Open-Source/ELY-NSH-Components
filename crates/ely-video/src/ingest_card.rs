@@ -1,4 +1,4 @@
-//! 1430 IngestCard: a camera card to offload: the card with its fill, what is on it, a box to verify checksums, and a key to offload. (compose 2b0ae58d)
+//! 1430 IngestCard: a camera card to offload: the card with its fill, what is on it, a box to verify checksums, and a key to offload. (compose 0c5b9f1a)
 
 use ely_base::{ButtonVariant, CardVariant, ProgressBarVariant, Size, button, card, checkbox, description_list, progress_bar};
 use nsh_core::prelude::*;

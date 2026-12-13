@@ -1,4 +1,4 @@
-//! 0611 FacetFilterPanel: the facets to narrow a search, each group's options ticked in place, applied with a key that says how many results they leave. (compose d111cc11)
+//! 0611 FacetFilterPanel: the facets to narrow a search, each group's options ticked in place, applied with a key that says how many results they leave. (compose ee6a9a9f)
 
 use ely_base::{FilterPanelVariant, filter_panel};
 use nsh_core::prelude::*;

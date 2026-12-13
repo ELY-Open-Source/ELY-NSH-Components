@@ -1,4 +1,4 @@
-//! 0703 ShipmentCreateForm: a new shipment in sections: who sends it, who gets it, the parcel's weight in a unit that cycles and the service, created with one key. (compose caf47ffe)
+//! 0703 ShipmentCreateForm: a new shipment in sections: who sends it, who gets it, the parcel's weight in a unit that cycles and the service, created with one key. (compose 294fab99)
 
 use ely_base::{AddressFormVariant, FormSectionVariant, FormVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, address_form, form, form_section, number_field, radio_group};
 use nsh_core::prelude::*;

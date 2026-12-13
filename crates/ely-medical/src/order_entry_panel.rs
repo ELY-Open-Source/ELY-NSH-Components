@@ -1,4 +1,4 @@
-//! 0860 OrderEntryPanel: entering orders: an order found by typing, the orders added so far as rows that can be dropped, a priority for the set, and a key to sign them. (compose e24203cc)
+//! 0860 OrderEntryPanel: entering orders: an order found by typing, the orders added so far as rows that can be dropped, a priority for the set, and a key to sign them. (compose 3d84b62d)
 
 use ely_base::{ButtonVariant, PanelVariant, SegmentedControlVariant, SelectItem, StackVariant, TagVariant, button, combobox, panel, segmented_control, stack, tag};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0723 BinLocationGrid: the bins of one aisle as a grid of keys, the aisle chosen on a strip; a bin pressed latches and shows what it holds. (compose caf47ffe)
+//! 0723 BinLocationGrid: the bins of one aisle as a grid of keys, the aisle chosen on a strip; a bin pressed latches and shows what it holds. (compose 294fab99)
 
 use ely_base::{Size, StackVariant, TextVariant, ToggleButtonVariant, segmented_nav, stack, text, toggle_button};
 use nsh_core::prelude::*;

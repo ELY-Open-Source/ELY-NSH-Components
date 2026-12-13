@@ -1,4 +1,4 @@
-//! 0925 DeviceSyncStatus: paired health devices: one picked, its battery, signal, sync lamp and last sync shown, and a key to sync it now. (compose e24203cc)
+//! 0925 DeviceSyncStatus: paired health devices: one picked, its battery, signal, sync lamp and last sync shown, and a key to sync it now. (compose 3d84b62d)
 
 use ely_base::{BatteryGaugeVariant, LoadingButtonVariant, MonoReadoutVariant, StackVariant, StatusDotVariant, battery_gauge, loading_button, mono_readout, segmented_nav, signal_bars, stack, status_dot};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0627 CartDrawer: the cart pulled out from the edge: its lines with quantity and amount, each removable, the subtotal and a checkout key at the foot; a counted key opens it. (compose d111cc11)
+//! 0627 CartDrawer: the cart pulled out from the edge: its lines with quantity and amount, each removable, the subtotal and a checkout key at the foot; a counted key opens it. (compose ee6a9a9f)
 
 use ely_base::{ButtonVariant, DrawerVariant, EmptyStateVariant, IconButtonVariant, IconGlyph, IndicatorVariant, Size, StackVariant, TextVariant, button, drawer, empty_state, icon_button, indicator, number_display, stack, text};
 use nsh_core::prelude::*;

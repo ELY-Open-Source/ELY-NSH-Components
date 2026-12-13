@@ -1,4 +1,4 @@
-//! 0665 FlashSaleCountdown: a flash sale: segments counting down to its end, the deal price over the old one, a bar of how much has been claimed and a buy key. (compose d111cc11)
+//! 0665 FlashSaleCountdown: a flash sale: segments counting down to its end, the deal price over the old one, a bar of how much has been claimed and a buy key. (compose ee6a9a9f)
 
 use ely_base::{ButtonVariant, CountdownVariant, HeadingVariant, PanelVariant, ProgressBarVariant, Size, StackVariant, TextVariant, button, countdown, heading, panel, progress_bar, stack, text};
 use nsh_core::prelude::*;

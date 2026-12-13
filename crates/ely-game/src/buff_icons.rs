@@ -1,4 +1,4 @@
-//! 2083 BuffIcons: the effects on the player as keys, each with what it does on hover and the seconds it lasts, the harmful ones marked. (compose 7a247577)
+//! 2083 BuffIcons: the effects on the player as keys, each with what it does on hover and the seconds it lasts, the harmful ones marked. (compose 0777eaf8)
 
 use ely_base::{CaptionVariant, Size, StackVariant, TooltipVariant, caption, label, stack, tooltip};
 use nsh_core::prelude::*;

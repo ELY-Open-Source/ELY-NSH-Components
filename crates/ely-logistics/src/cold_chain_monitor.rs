@@ -1,4 +1,4 @@
-//! 0778 ColdChainMonitor: every cold compartment's temperature on a gauge of its own, door and power state as lamps, the last hours as a trace, and an alert while any is out of range. (compose caf47ffe)
+//! 0778 ColdChainMonitor: every cold compartment's temperature on a gauge of its own, door and power state as lamps, the last hours as a trace, and an alert while any is out of range. (compose 294fab99)
 
 use ely_base::{AlertVariant, GaugeChartVariant, Size, SparklineVariant, StackVariant, alert, gauge_chart, led_indicator, mono_readout, sparkline, stack};
 use nsh_core::prelude::*;

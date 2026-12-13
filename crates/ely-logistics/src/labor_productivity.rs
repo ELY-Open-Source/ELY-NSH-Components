@@ -1,4 +1,4 @@
-//! 0808 LaborProductivity: units per hour per zone as box plots of every worker's rate, and the top workers in a table. (compose caf47ffe)
+//! 0808 LaborProductivity: units per hour per zone as box plots of every worker's rate, and the top workers in a table. (compose 294fab99)
 
 use ely_base::{BoxPlotVariant, DataTableVariant, Size, StackVariant, box_plot, data_table, stack};
 use nsh_core::prelude::*;

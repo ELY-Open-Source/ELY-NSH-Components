@@ -1,4 +1,4 @@
-//! 0829 CarePlanChecklist: the steps of a care plan to tick off, each with a line of how, and a bar showing how much of the plan is done. (compose e24203cc)
+//! 0829 CarePlanChecklist: the steps of a care plan to tick off, each with a line of how, and a bar showing how much of the plan is done. (compose 3d84b62d)
 
 use ely_base::{CheckboxGroupVariant, ProgressBarVariant, StackVariant, checkbox_group, progress_bar, stack};
 use nsh_core::prelude::*;

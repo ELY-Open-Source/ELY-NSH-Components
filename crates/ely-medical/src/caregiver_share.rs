@@ -1,4 +1,4 @@
-//! 0929 CaregiverShare: sharing health data with caregivers: who has access and their role, one picked and its access revoked after a confirm, what to share ticked, and a new caregiver invited by email. (compose e24203cc)
+//! 0929 CaregiverShare: sharing health data with caregivers: who has access and their role, one picked and its access revoked after a confirm, what to share ticked, and a new caregiver invited by email. (compose 3d84b62d)
 
 use ely_base::{AvatarGroupVariant, ButtonVariant, CheckboxGroupVariant, InlineConfirmVariant, Size, StackVariant, TextFieldVariant, avatar_group, button, checkbox_group, inline_confirm, list, stack, text_field};
 use nsh_core::prelude::*;

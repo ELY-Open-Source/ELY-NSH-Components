@@ -1,4 +1,4 @@
-//! 0614 CategoryNav: the category tree walked down a level at a time: the path so far as breadcrumbs, the level's categories as a list, a leaf opening its aisle. (compose d111cc11)
+//! 0614 CategoryNav: the category tree walked down a level at a time: the path so far as breadcrumbs, the level's categories as a list, a leaf opening its aisle. (compose ee6a9a9f)
 
 use ely_base::{BreadcrumbVariant, StackVariant, breadcrumb, list, stack};
 use nsh_core::prelude::*;

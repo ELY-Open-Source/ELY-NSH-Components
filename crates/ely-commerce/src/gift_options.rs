@@ -1,4 +1,4 @@
-//! 0637 GiftOptions: sending it as a gift: a switch that opens a message box, a wrap choice and a tick to leave prices off the slip. (compose d111cc11)
+//! 0637 GiftOptions: sending it as a gift: a switch that opens a message box, a wrap choice and a tick to leave prices off the slip. (compose ee6a9a9f)
 
 use ely_base::{PanelVariant, StackVariant, SwitchVariant, TextAreaVariant, checkbox, panel, radio_group, stack, switch, text_area};
 use nsh_core::prelude::*;

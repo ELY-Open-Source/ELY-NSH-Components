@@ -1,4 +1,4 @@
-//! 0714 ShipmentDocuments: the papers that travel with a shipment as a file list that opens each, a drop plate to add more and a key to download them all. (compose caf47ffe)
+//! 0714 ShipmentDocuments: the papers that travel with a shipment as a file list that opens each, a drop plate to add more and a key to download them all. (compose 294fab99)
 
 use ely_base::{ButtonVariant, DropzoneVariant, FileListVariant, StackVariant, button, dropzone, file_list, stack};
 use nsh_core::prelude::*;

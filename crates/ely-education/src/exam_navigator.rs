@@ -1,4 +1,4 @@
-//! 0979 ExamNavigator: every question in a test as numbered cells: answered, flagged and open counted on a strip, the current one marked, a flag key for it, and previous and next keys. (compose d2fabfdc)
+//! 0979 ExamNavigator: every question in a test as numbered cells: answered, flagged and open counted on a strip, the current one marked, a flag key for it, and previous and next keys. (compose fdbf8d29)
 
 use ely_base::{KpiStripVariant, PaginationVariant, Size, StackVariant, ToggleChipVariant, kpi_strip, pagination, stack, toggle_chip};
 use nsh_core::prelude::*;

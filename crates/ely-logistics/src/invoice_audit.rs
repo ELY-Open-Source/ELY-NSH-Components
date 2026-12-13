@@ -1,4 +1,4 @@
-//! 0803 InvoiceAudit: an invoice checked against the contract: billed and contracted per charge with the difference, the overcharge totalled and called out, approved or disputed. (compose caf47ffe)
+//! 0803 InvoiceAudit: an invoice checked against the contract: billed and contracted per charge with the difference, the overcharge totalled and called out, approved or disputed. (compose 294fab99)
 
 use ely_base::{ButtonGroupVariant, CalloutVariant, DataTableVariant, PanelVariant, Size, button_group, callout, data_table, panel, stack};
 use nsh_core::prelude::*;

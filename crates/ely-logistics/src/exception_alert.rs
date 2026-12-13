@@ -1,4 +1,4 @@
-//! 0709 ExceptionAlert: a shipment gone wrong as an alert naming the kind of trouble, with the fixes to choose between and a key to apply one; dismissed, it folds away. (compose caf47ffe)
+//! 0709 ExceptionAlert: a shipment gone wrong as an alert naming the kind of trouble, with the fixes to choose between and a key to apply one; dismissed, it folds away. (compose 294fab99)
 
 use ely_base::{AlertVariant, ButtonVariant, StackVariant, alert, button, radio_group, stack};
 use nsh_core::prelude::*;

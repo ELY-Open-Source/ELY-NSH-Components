@@ -1,4 +1,4 @@
-//! 0838 DepartmentGrid: a hospital's departments as a grid of tiles with where each is, a filter field that narrows the tiles, and a tile opening its department. (compose e24203cc)
+//! 0838 DepartmentGrid: a hospital's departments as a grid of tiles with where each is, a filter field that narrows the tiles, and a tile opening its department. (compose 3d84b62d)
 
 use ely_base::{CardGridVariant, HeadingVariant, SearchFieldVariant, StackVariant, card_grid, heading, search_field, stack};
 use nsh_core::prelude::*;

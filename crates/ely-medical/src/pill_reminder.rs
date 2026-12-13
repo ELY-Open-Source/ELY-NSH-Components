@@ -1,4 +1,4 @@
-//! 0896 PillReminder: a dose that is due: the medicine, the dose time on segments, a lamp lit while it is due, a key to mark it taken and keys to snooze. (compose e24203cc)
+//! 0896 PillReminder: a dose that is due: the medicine, the dose time on segments, a lamp lit while it is due, a key to mark it taken and keys to snooze. (compose 3d84b62d)
 
 use ely_base::{ButtonVariant, LedIndicatorVariant, PanelVariant, SegmentDisplayVariant, Size, StackVariant, button, button_group, led_indicator, panel, segment_display, stack};
 use nsh_core::prelude::*;

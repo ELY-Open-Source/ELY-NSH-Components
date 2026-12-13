@@ -1,4 +1,4 @@
-//! 0971 QuestionMultipleChoice: a question with one right answer: where it sits in the test, the question, the choices, a key that checks the pick, and whether it was right with the reason. (compose d2fabfdc)
+//! 0971 QuestionMultipleChoice: a question with one right answer: where it sits in the test, the question, the choices, a key that checks the pick, and whether it was right with the reason. (compose fdbf8d29)
 
 use ely_base::{AlertVariant, ButtonVariant, CaptionVariant, RadioGroupVariant, StackVariant, alert, button, caption, radio_group, stack};
 use nsh_core::prelude::*;

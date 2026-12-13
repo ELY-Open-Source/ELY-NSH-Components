@@ -1,4 +1,4 @@
-//! 0836 DoctorCard: a doctor to book: their photo, name and specialty, figures like rating and years in practice, whether they take patients now, their patient score as lit steps, and a key to book. (compose e24203cc)
+//! 0836 DoctorCard: a doctor to book: their photo, name and specialty, figures like rating and years in practice, whether they take patients now, their patient score as lit steps, and a key to book. (compose 3d84b62d)
 
 use ely_base::{ButtonVariant, Size, StackVariant, UserCardVariant, button, rating, stack, user_card};
 use nsh_core::prelude::*;

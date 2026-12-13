@@ -1,4 +1,4 @@
-//! 0992 QuestionBank: a teacher's stock of questions: a search, chips for question type, the questions with their type and difficulty to tick, and a key that adds the ticked ones to a test. (compose d2fabfdc)
+//! 0992 QuestionBank: a teacher's stock of questions: a search, chips for question type, the questions with their type and difficulty to tick, and a key that adds the ticked ones to a test. (compose fdbf8d29)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, ChipSelectVariant, Size, StackVariant, button, checkbox_group, chip_select, search_field, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1470 ShareLinkDialog: sharing a review link: where to send it and who may do what, a switch to allow downloads, and a password. (compose 2b0ae58d)
+//! 1470 ShareLinkDialog: sharing a review link: where to send it and who may do what, a switch to allow downloads, and a password. (compose 0c5b9f1a)
 
 use ely_base::{PasswordFieldVariant, ShareSheetVariant, Size, StackVariant, password_field, share_sheet, stack, switch};
 use nsh_core::prelude::*;

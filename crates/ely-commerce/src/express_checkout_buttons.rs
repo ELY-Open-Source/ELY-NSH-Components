@@ -1,4 +1,4 @@
-//! 0639 ExpressCheckoutButtons: one-tap wallets lined up as a key group above a rule that offers the card form instead. (compose d111cc11)
+//! 0639 ExpressCheckoutButtons: one-tap wallets lined up as a key group above a rule that offers the card form instead. (compose ee6a9a9f)
 
 use ely_base::{ButtonGroupVariant, DividerVariant, Size, StackVariant, TextVariant, button_group, divider, stack, text};
 use nsh_core::prelude::*;

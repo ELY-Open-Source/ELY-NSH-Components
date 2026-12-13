@@ -1,4 +1,4 @@
-//! 0634 ShippingAddressForm: where to ship: the address in a form, a phone number for the courier, and a tick to keep it in the address book. (compose d111cc11)
+//! 0634 ShippingAddressForm: where to ship: the address in a form, a phone number for the courier, and a tick to keep it in the address book. (compose ee6a9a9f)
 
 use ely_base::{AddressFormVariant, FormVariant, TextFieldVariant, address_form, checkbox, form, text_field};
 use nsh_core::prelude::*;

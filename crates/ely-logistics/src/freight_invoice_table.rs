@@ -1,4 +1,4 @@
-//! 0802 FreightInvoiceTable: carrier invoices a page at a time: invoice, carrier, amount, due and status, the total of the page shown, a row opening the invoice. (compose caf47ffe)
+//! 0802 FreightInvoiceTable: carrier invoices a page at a time: invoice, carrier, amount, due and status, the total of the page shown, a row opening the invoice. (compose 294fab99)
 
 use ely_base::{DataTableVariant, PaginationVariant, Size, StackVariant, data_table, number_display, pagination, stack};
 use nsh_core::prelude::*;

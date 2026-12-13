@@ -1,4 +1,4 @@
-//! 0940 HighlightAnnotator: marking up a passage: the words being studied lit in the passage, a field to change them, a pen colour for the marks, and the notes left on the passage as a thread. (compose d2fabfdc)
+//! 0940 HighlightAnnotator: marking up a passage: the words being studied lit in the passage, a field to change them, a pen colour for the marks, and the notes left on the passage as a thread. (compose fdbf8d29)
 
 use ely_base::{ColorSwatchPickerVariant, CommentThreadVariant, HighlightVariant, Size, StackVariant, color_swatch_picker, comment_thread, highlight, stack, text_field};
 use nsh_core::prelude::*;

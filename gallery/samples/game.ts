@@ -77,7 +77,6 @@ export const sample = {
   game_over_open: "Show game over",
   rewards: ["Beacon Emblem", "400 Alloy", "Rail Rifle Blueprint"],
   quit_open: "Quit to menu",
-  frame: "asset:/gallery/assets/take2.png",
   maps: ["North Beacon", "Canal Yard", "Relay Station"],
   party_roles: ["Leader", "Support", "Scout"],
   friends: ["Vesper", "Bram", "Sable", "Rowan"],

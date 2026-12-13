@@ -1,4 +1,4 @@
-//! 0710 ProofOfDelivery: the proof a parcel arrived: the doorstep photo, who signed and when and where, a code to check it by and a key to download it. (compose caf47ffe)
+//! 0710 ProofOfDelivery: the proof a parcel arrived: the doorstep photo, who signed and when and where, a code to check it by and a key to download it. (compose 294fab99)
 
 use ely_base::{ButtonVariant, DescriptionListVariant, ImageVariant, PanelVariant, QrCodeVariant, StackVariant, button, description_list, image, panel, qr_code, stack};
 use nsh_core::prelude::*;

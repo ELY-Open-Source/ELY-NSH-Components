@@ -37,7 +37,7 @@ export const sample = {
   clip_src: "asset:/gallery/assets/scope.mp4",
   still: "asset:/gallery/assets/street.png",
   angles: ["Cam A · Wide", "Cam B · Medium", "Cam C · Tight", "Cam D · Overhead"],
-  angle_sources: ["asset:/gallery/assets/street.png", "asset:/gallery/assets/street.png", "asset:/gallery/assets/street.png", "asset:/gallery/assets/street.png"],
+  angle_sources: ["asset:/gallery/assets/scope.mp4", "asset:/gallery/assets/scope.mp4", "asset:/gallery/assets/scope.mp4", "asset:/gallery/assets/scope.mp4"],
   sequence_path: ["Harbour_Master_Cut", "Reel_01", "Scene_14_Dock"],
   clip_lengths_shown: ["00:24", "00:32", "00:12", "00:34", "00:42"],
   luts: ["Rec.709 Neutral", "Nordic Film 2383", "Tungsten Night", "Bleach Bypass"],

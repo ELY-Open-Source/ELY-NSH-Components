@@ -1,4 +1,4 @@
-//! 0841 AppointmentCard: a booked appointment: the doctor and place, the time, a countdown to it, and keys to reschedule, cancel or get directions. (compose e24203cc)
+//! 0841 AppointmentCard: a booked appointment: the doctor and place, the time, a countdown to it, and keys to reschedule, cancel or get directions. (compose 3d84b62d)
 
 use ely_base::{CardVariant, CountdownVariant, Size, button_group, card, countdown};
 use nsh_core::prelude::*;

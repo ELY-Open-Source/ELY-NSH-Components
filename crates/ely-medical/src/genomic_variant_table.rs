@@ -1,4 +1,4 @@
-//! 0890 GenomicVariantTable: the variants found in a genetic test: gene, change, zygosity and classification in rows, found by gene, narrowed by class from pathogenic to benign. (compose e24203cc)
+//! 0890 GenomicVariantTable: the variants found in a genetic test: gene, change, zygosity and classification in rows, found by gene, narrowed by class from pathogenic to benign. (compose 3d84b62d)
 
 use ely_base::{ChipSelectVariant, DataTableVariant, Size, StackVariant, chip_select, data_table, search_field, stack};
 use nsh_core::prelude::*;

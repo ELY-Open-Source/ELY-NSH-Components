@@ -1,4 +1,4 @@
-//! 0687 ProductEditor: editing a product in sections: the name and description, the photo uploaded into a frame, the price, and its tags; saved as one. (compose d111cc11)
+//! 0687 ProductEditor: editing a product in sections: the name and description, the photo uploaded into a frame, the price, and its tags; saved as one. (compose ee6a9a9f)
 
 use ely_base::{FormSectionVariant, FormVariant, ImageUploaderVariant, NumberFieldVariant, NumberRange, TextAreaVariant, form, form_section, image_uploader, number_field, tag_input, text_area, text_field};
 use nsh_core::prelude::*;

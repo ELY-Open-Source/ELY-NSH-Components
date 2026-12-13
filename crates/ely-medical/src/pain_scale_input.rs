@@ -1,4 +1,4 @@
-//! 0868 PainScaleInput: a pain score from 0 to 10 on stepped slider, the words for that band under it, where it hurts picked as chips, and a key to record it. (compose e24203cc)
+//! 0868 PainScaleInput: a pain score from 0 to 10 on stepped slider, the words for that band under it, where it hurts picked as chips, and a key to record it. (compose 3d84b62d)
 
 use ely_base::{ButtonVariant, NumberRange, PanelVariant, Size, SliderVariant, TextVariant, button, chip_select, panel, slider, text};
 use nsh_core::prelude::*;

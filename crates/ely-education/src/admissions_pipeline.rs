@@ -1,4 +1,4 @@
-//! 1009 AdmissionsPipeline: applicants on their way in: how many reached each stage as a funnel, a filter by stage, and the applicants at that stage with their programme and date. (compose d2fabfdc)
+//! 1009 AdmissionsPipeline: applicants on their way in: how many reached each stage as a funnel, a filter by stage, and the applicants at that stage with their programme and date. (compose fdbf8d29)
 
 use ely_base::{FunnelChartVariant, Size, StackVariant, funnel_chart, list, segmented_nav, stack};
 use nsh_core::prelude::*;

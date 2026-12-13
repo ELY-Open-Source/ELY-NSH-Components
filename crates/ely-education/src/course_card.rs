@@ -1,4 +1,4 @@
-//! 0931 CourseCard: one course on a shelf: its cover, title and summary, who teaches it and how long it runs, its level on a tag, how far the learner has got, and a key to enrol or continue. (compose d2fabfdc)
+//! 0931 CourseCard: one course on a shelf: its cover, title and summary, who teaches it and how long it runs, its level on a tag, how far the learner has got, and a key to enrol or continue. (compose fdbf8d29)
 
 use ely_base::{CardVariant, ImageVariant, ProgressBarVariant, Size, TagVariant, card, image, progress_bar, tag};
 use nsh_core::prelude::*;

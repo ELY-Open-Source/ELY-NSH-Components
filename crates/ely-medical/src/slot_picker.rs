@@ -1,4 +1,4 @@
-//! 0839 SlotPicker: picking an appointment time: a day on the calendar, that day's open times as rows, the pick read back as day and time, and a key to hold it. (compose e24203cc)
+//! 0839 SlotPicker: picking an appointment time: a day on the calendar, that day's open times as rows, the pick read back as day and time, and a key to hold it. (compose 3d84b62d)
 
 use ely_base::{ButtonVariant, CalendarVariant, ListVariant, MonoReadoutVariant, StackVariant, button, calendar, list, mono_readout, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1500 PictureInPicture: a second picture over the first: the inset, the corner it sits in, its size, and a key to close it. (compose 2b0ae58d)
+//! 1500 PictureInPicture: a second picture over the first: the inset, the corner it sits in, its size, and a key to close it. (compose 0c5b9f1a)
 
 use ely_base::{IconButtonVariant, IconGlyph, NumberRange, Size, SliderVariant, StackVariant, VideoFrameVariant, icon_button, segmented_control, slider, stack, video_frame};
 use nsh_core::prelude::*;

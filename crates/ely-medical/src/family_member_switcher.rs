@@ -1,4 +1,4 @@
-//! 0819 FamilyMemberSwitcher: whose records are open: the family members on the account with how each is related, the one in view marked, and their faces in a row. (compose e24203cc)
+//! 0819 FamilyMemberSwitcher: whose records are open: the family members on the account with how each is related, the one in view marked, and their faces in a row. (compose 3d84b62d)
 
 use ely_base::{AppSwitcherVariant, AvatarGroupVariant, Size, StackVariant, app_switcher, avatar_group, stack};
 use nsh_core::prelude::*;

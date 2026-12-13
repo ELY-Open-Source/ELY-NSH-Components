@@ -1,4 +1,4 @@
-//! 1421 StabilizePanel: the stabilizer: the method, the smoothing, how far the analysis has run, and a key to analyse. (compose 2b0ae58d)
+//! 1421 StabilizePanel: the stabilizer: the method, the smoothing, how far the analysis has run, and a key to analyse. (compose 0c5b9f1a)
 
 use ely_base::{ButtonVariant, NumberRange, ProgressRingVariant, Size, SliderVariant, StackVariant, button, progress_ring, segmented_control, slider, stack};
 use nsh_core::prelude::*;

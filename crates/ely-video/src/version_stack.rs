@@ -1,4 +1,4 @@
-//! 1467 VersionStack: the versions of a cut, oldest first, with when each was uploaded and what changed, and a key to upload the next. (compose 2b0ae58d)
+//! 1467 VersionStack: the versions of a cut, oldest first, with when each was uploaded and what changed, and a key to upload the next. (compose 0c5b9f1a)
 
 use ely_base::{ButtonVariant, Size, StackVariant, TimelineVariant, button, stack, timeline};
 use nsh_core::prelude::*;

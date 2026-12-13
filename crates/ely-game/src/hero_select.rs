@@ -1,4 +1,4 @@
-//! 2134 HeroSelect: choosing a hero: the heroes as cards with their role, the ones teammates took held back, the seconds left, and a key to lock the choice in. (compose 7a247577)
+//! 2134 HeroSelect: choosing a hero: the heroes as cards with their role, the ones teammates took held back, the seconds left, and a key to lock the choice in. (compose 0777eaf8)
 
 use ely_base::{ButtonVariant, CardGridVariant, HeadingVariant, SegmentDisplayVariant, Size, StackVariant, button, card_grid, heading, segment_display, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0736 CrossDockBoard: goods passing straight through: flows from inbound to outbound doors drawn as bands, and the transfers in a table that opens each. (compose caf47ffe)
+//! 0736 CrossDockBoard: goods passing straight through: flows from inbound to outbound doors drawn as bands, and the transfers in a table that opens each. (compose 294fab99)
 
 use ely_base::{DataTableVariant, SankeyChartVariant, Size, StackVariant, data_table, sankey_chart, stack};
 use nsh_core::prelude::*;

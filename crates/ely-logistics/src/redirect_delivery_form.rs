@@ -1,4 +1,4 @@
-//! 0791 RedirectDeliveryForm: sending a parcel elsewhere: a new address, a locker, a neighbour or holding it at the depot, each opening the fields it needs, then redirected. (compose caf47ffe)
+//! 0791 RedirectDeliveryForm: sending a parcel elsewhere: a new address, a locker, a neighbour or holding it at the depot, each opening the fields it needs, then redirected. (compose 294fab99)
 
 use ely_base::{AddressFormVariant, FormVariant, RadioGroupVariant, TextVariant, address_form, dropdown_menu, form, radio_group, text, text_field};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1019 EventCalendar: what is on at school: the month with a day to pick, chips for the kinds of event, and the events from that day on as an agenda. (compose d2fabfdc)
+//! 1019 EventCalendar: what is on at school: the month with a day to pick, chips for the kinds of event, and the events from that day on as an agenda. (compose fdbf8d29)
 
 use ely_base::{AgendaViewVariant, CalendarVariant, ChipSelectVariant, Size, StackVariant, agenda_view, calendar, chip_select, stack};
 use nsh_core::prelude::*;

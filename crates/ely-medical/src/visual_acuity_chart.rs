@@ -1,4 +1,4 @@
-//! 0889 VisualAcuityChart: an eye chart test: the chart's lines on a display, the eye under test, each line marked read or missed to move down, and the acuity of the last line read. (compose e24203cc)
+//! 0889 VisualAcuityChart: an eye chart test: the chart's lines on a display, the eye under test, each line marked read or missed to move down, and the acuity of the last line read. (compose 3d84b62d)
 
 use ely_base::{ButtonGroupVariant, LcdReadoutVariant, MonoReadoutVariant, Size, StackVariant, button_group, lcd_readout, mono_readout, segmented_control, stack};
 use nsh_core::prelude::*;

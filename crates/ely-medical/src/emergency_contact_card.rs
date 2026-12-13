@@ -1,4 +1,4 @@
-//! 0832 EmergencyContactCard: who to call in an emergency: their photo, name and relation, their phone number, and keys to call, message or change them. (compose e24203cc)
+//! 0832 EmergencyContactCard: who to call in an emergency: their photo, name and relation, their phone number, and keys to call, message or change them. (compose 3d84b62d)
 
 use ely_base::{ButtonVariant, PanelVariant, UserCardVariant, button, panel, user_card};
 use nsh_core::prelude::*;

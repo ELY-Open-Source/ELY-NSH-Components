@@ -1,4 +1,4 @@
-//! 1409 LutBrowser: the looks to load: a search, the LUTs with their source, the picture before and after, and the strength. (compose 2b0ae58d)
+//! 1409 LutBrowser: the looks to load: a search, the LUTs with their source, the picture before and after, and the strength. (compose 0c5b9f1a)
 
 use ely_base::{ImageCompareVariant, NumberRange, Size, SliderVariant, StackVariant, image_compare, list, search_field, slider, stack};
 use nsh_core::prelude::*;

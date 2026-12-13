@@ -1,4 +1,4 @@
-//! 1498 ProducerNotes: the producer's running notes for the show, with a lamp while on air. (compose 2b0ae58d)
+//! 1498 ProducerNotes: the producer's running notes for the show, with a lamp while on air. (compose 0c5b9f1a)
 
 use ely_base::{LedIndicatorVariant, RichTextEditorVariant, Size, StackVariant, led_indicator, rich_text_editor, stack};
 use nsh_core::prelude::*;

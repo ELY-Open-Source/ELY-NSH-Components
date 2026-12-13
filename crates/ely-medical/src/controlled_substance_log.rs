@@ -1,4 +1,4 @@
-//! 0907 ControlledSubstanceLog: the register for a controlled medicine: the running balance large, each entry with who, what, kind and when, filtered by kind, and a key to record a count. (compose e24203cc)
+//! 0907 ControlledSubstanceLog: the register for a controlled medicine: the running balance large, each entry with who, what, kind and when, filtered by kind, and a key to record a count. (compose 3d84b62d)
 
 use ely_base::{ActivityLogVariant, ButtonVariant, PanelVariant, Size, StackVariant, activity_log, button, number_display, panel, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0800 CarrierScorecard: carriers scored on on-time, damage, cost, claims and tracking as overlaid webs, and the same scores in a table that opens a carrier. (compose caf47ffe)
+//! 0800 CarrierScorecard: carriers scored on on-time, damage, cost, claims and tracking as overlaid webs, and the same scores in a table that opens a carrier. (compose 294fab99)
 
 use ely_base::{DataTableVariant, RadarChartVariant, Size, StackVariant, data_table, radar_chart, stack};
 use nsh_core::prelude::*;

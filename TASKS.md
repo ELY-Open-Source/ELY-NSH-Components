@@ -266,6 +266,7 @@
     - [x] 规则逐条以浏览器真实渲染复核终版：无嵌套框、无标语与解释文字、90/10 色彩、留白 1.5 倍、按意图显示次要操作、对齐与换行无遮挡。
       - 完成：线上 elynsh.elydora.com（部署 ad4b26a8）1440×900、1024×768、390×844 各浅深两组：嵌套框 0；无句子（只有图纸编号 SHEET NN / 07）；裁切只有视觉隐藏的 `h1.sr`；桌面重叠 0，手机 6 处为图纸号与标题相邻的文本框，截图复核无遮挡；彩色占比桌面 ≤ 1.06%、手机 ≤ 4.97%；次要操作桌面静止时隐藏，手机常显。
     - [ ] iOS 日志暴露的 demo 缺陷修复后，重建 gallery，终版部署并线上复核。
+      - macOS 日志 `video: Cannot Open`：9 个相机 / 视频 demo 把静态 PNG 交给视频画面（CameraCapture、VideoFrame、VideoGrid），六 target 取景全黑。样例改用 `scope.mp4`：commerce、education、logistics、medical 的 `camera`，video 的 `angle_sources`；PhotoMode 改用 game 的 `video`，删去不再使用的 `frame`。重拍 0625、0731、0782、0784、0843、0980、1404、2108；0620 的取景在未打开的全屏层里，快照不变。
     - [ ] 手机宽度越界：浏览器 390 px 逐页审 2640 页，内容越过右缘的页清零；改动布局的页六 target 重拍并发布。
       - 根因：NSH 布局（Taffy）里 `flex_shrink` 默认 0，行容器不被拉伸时按内容最大宽度定宽、不受父宽约束；25 个 demo 写死 `w-96`（384 px）。修法在基础组件：行内文字可收缩，根节点在行里可收缩、在居中列里 `max_w(100%)`；条形组件（SegmentedNav、ButtonGroup、PatchBay）超宽横向滚动；读数、LED、数码管随宽度缩；TransferList、CallControls 按自身宽度折行；五种坐标图（Line、Bar、BoxPlot、Scatter、Candlestick）的数值轴标签按 NSH 约定画在绘图区外，组件按 d3 刻度文本实测宽度留出侧边、按 MICRO 行高留出底边（此前在面板里被边框裁掉，如 0369 KlinePanel 价格轴）。UI 测试加手机左右缘检查。
     - [x] 官网域名 elynsh.elydora.com（用户 12-13 指定）：wrangler 自定义域名部署，`ELY_SITE_ORIGIN` 取该地址，线上复核。

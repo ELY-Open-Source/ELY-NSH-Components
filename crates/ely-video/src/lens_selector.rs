@@ -1,4 +1,4 @@
-//! 1458 LensSelector: the lens in use: keys for each lens, its focal length, and the zoom to drag between them. (compose 2b0ae58d)
+//! 1458 LensSelector: the lens in use: keys for each lens, its focal length, and the zoom to drag between them. (compose 0c5b9f1a)
 
 use ely_base::{MonoReadoutVariant, NumberRange, SegmentedControlVariant, Size, SliderVariant, StackVariant, mono_readout, segmented_control, slider, stack};
 use nsh_core::prelude::*;

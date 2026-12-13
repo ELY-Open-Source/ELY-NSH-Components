@@ -1,4 +1,4 @@
-//! 0963 WordCloud: the words a class answers with: the prompt, each word as a tile sized by how many gave it, and a field to add one's own word. (compose d2fabfdc)
+//! 0963 WordCloud: the words a class answers with: the prompt, each word as a tile sized by how many gave it, and a field to add one's own word. (compose fdbf8d29)
 
 use ely_base::{ButtonVariant, HeadingVariant, Size, StackVariant, TreemapVariant, button, heading, stack, text_field, treemap};
 use nsh_core::prelude::*;

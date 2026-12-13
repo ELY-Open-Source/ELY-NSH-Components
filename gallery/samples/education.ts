@@ -3,7 +3,7 @@
 /** Sample content the demos show. */
 export const sample = {
   photos: ["asset:/gallery/assets/ridge.png", "asset:/gallery/assets/coast.png", "asset:/gallery/assets/street.png", "asset:/gallery/assets/hotel.png", "asset:/gallery/assets/product.png"],
-  camera: "asset:/gallery/assets/street.png",
+  camera: "asset:/gallery/assets/scope.mp4",
   stream: "asset:/gallery/assets/scope.mp4",
   class_list: ["8A", "9B", "10C"],
   periods: ["08:15–09:00", "09:15–10:00", "10:15–11:00", "11:30–12:15", "12:30–13:15"],

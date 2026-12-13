@@ -1,4 +1,4 @@
-//! 1034 AtRiskStudents: students who may fall behind: a filter by risk level, a table of each with their risk score and why, and a key to alert the student's advisor about the one chosen. (compose d2fabfdc)
+//! 1034 AtRiskStudents: students who may fall behind: a filter by risk level, a table of each with their risk score and why, and a key to alert the student's advisor about the one chosen. (compose fdbf8d29)
 
 use ely_base::{ButtonVariant, DataTableVariant, SegmentedNavVariant, Size, StackVariant, button, data_table, segmented_nav, stack};
 use nsh_core::prelude::*;

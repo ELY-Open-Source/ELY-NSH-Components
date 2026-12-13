@@ -1,4 +1,4 @@
-//! 0621 NoResultsSuggest: a search that found nothing: the empty plate saying so, a spelling it may have meant, and popular departments to try. (compose d111cc11)
+//! 0621 NoResultsSuggest: a search that found nothing: the empty plate saying so, a spelling it may have meant, and popular departments to try. (compose ee6a9a9f)
 
 use ely_base::{ButtonVariant, EmptyStateVariant, Size, StackVariant, TextVariant, button, empty_state, link, stack, text};
 use nsh_core::prelude::*;

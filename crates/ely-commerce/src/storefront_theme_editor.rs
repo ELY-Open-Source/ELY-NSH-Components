@@ -1,4 +1,4 @@
-//! 0698 StorefrontThemeEditor: dressing the storefront: the accent colour, the type and the layout picked on one side, a sample card taking them on the other, published with a key. (compose d111cc11)
+//! 0698 StorefrontThemeEditor: dressing the storefront: the accent colour, the type and the layout picked on one side, a sample card taking them on the other, published with a key. (compose ee6a9a9f)
 
 use ely_base::{ButtonVariant, CardVariant, ColorPickerVariant, StackVariant, button, card, color_picker, dropdown_menu, segmented_control, stack};
 use nsh_core::prelude::*;

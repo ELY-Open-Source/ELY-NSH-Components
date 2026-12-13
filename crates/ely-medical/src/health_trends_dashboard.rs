@@ -1,4 +1,4 @@
-//! 0928 HealthTrendsDashboard: health trends at a glance: the period picked, goals met this period against the last on a radar, and each tracked reading as a small trace in a grid. (compose e24203cc)
+//! 0928 HealthTrendsDashboard: health trends at a glance: the period picked, goals met this period against the last on a radar, and each tracked reading as a small trace in a grid. (compose 3d84b62d)
 
 use ely_base::{RadarChartVariant, SparklineVariant, StackVariant, radar_chart, segmented_control, sparkline, stack};
 use nsh_core::prelude::*;

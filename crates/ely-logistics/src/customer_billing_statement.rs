@@ -1,4 +1,4 @@
-//! 0813 CustomerBillingStatement: a customer's statement for the month: account, period and due date, every charge line, the total due big, and a key to download it. (compose caf47ffe)
+//! 0813 CustomerBillingStatement: a customer's statement for the month: account, period and due date, every charge line, the total due big, and a key to download it. (compose 294fab99)
 
 use ely_base::{ButtonVariant, DataTableVariant, DescriptionListVariant, PanelVariant, Size, button, data_table, description_list, number_display, panel};
 use nsh_core::prelude::*;

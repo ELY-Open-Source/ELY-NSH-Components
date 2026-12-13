@@ -1,4 +1,4 @@
-//! 0619 TrendingTags: what shoppers search most right now as ranked tags, the rank on a badge and the rising ones lit; a tag runs its search. (compose d111cc11)
+//! 0619 TrendingTags: what shoppers search most right now as ranked tags, the rank on a badge and the rising ones lit; a tag runs its search. (compose ee6a9a9f)
 
 use ely_base::{BadgeVariant, ButtonVariant, HeadingVariant, LedIndicatorVariant, Size, StackVariant, badge, button, heading, led_indicator, stack};
 use nsh_core::prelude::*;

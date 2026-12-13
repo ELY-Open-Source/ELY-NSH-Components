@@ -1,4 +1,4 @@
-//! 1011 ScholarshipCard: one scholarship to apply for: its name and sponsor, the award in large figures, who can apply, the time left to the deadline, and a key to apply. (compose d2fabfdc)
+//! 1011 ScholarshipCard: one scholarship to apply for: its name and sponsor, the award in large figures, who can apply, the time left to the deadline, and a key to apply. (compose fdbf8d29)
 
 use ely_base::{CardVariant, CountdownVariant, ListVariant, Size, card, countdown, list, number_display};
 use nsh_core::prelude::*;

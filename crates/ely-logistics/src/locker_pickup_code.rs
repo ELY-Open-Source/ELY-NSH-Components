@@ -1,4 +1,4 @@
-//! 0787 LockerPickupCode: the code to open a parcel locker: big digits, the same as a QR code for the locker's reader, the locker named, the time left to collect, and a key to copy it. (compose caf47ffe)
+//! 0787 LockerPickupCode: the code to open a parcel locker: big digits, the same as a QR code for the locker's reader, the locker named, the time left to collect, and a key to copy it. (compose 294fab99)
 
 use ely_base::{CardVariant, CopyButtonVariant, CountdownVariant, QrCodeVariant, SegmentDisplayVariant, Size, card, copy_button, countdown, qr_code, segment_display};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0908 PharmacyLocator: pharmacies nearby plotted by how far east and north they lie, narrowed by services such as open all night or vaccines, and each as a tile with its distance and hours. (compose e24203cc)
+//! 0908 PharmacyLocator: pharmacies nearby plotted by how far east and north they lie, narrowed by services such as open all night or vaccines, and each as a tile with its distance and hours. (compose 3d84b62d)
 
 use ely_base::{ScatterChartVariant, StackVariant, card_grid, chip_select, scatter_chart, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0914 SleepStagesChart: sleep by stage: each night's minutes awake, in REM, light and deep sleep as bars, and last night's split as a donut with the total. (compose e24203cc)
+//! 0914 SleepStagesChart: sleep by stage: each night's minutes awake, in REM, light and deep sleep as bars, and last night's split as a donut with the total. (compose 3d84b62d)
 
 use ely_base::{BarChartVariant, PanelVariant, PieChartVariant, bar_chart, panel, pie_chart};
 use nsh_core::prelude::*;

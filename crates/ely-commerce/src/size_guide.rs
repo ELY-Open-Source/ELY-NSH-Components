@@ -1,4 +1,4 @@
-//! 0594 SizeGuide: a size chart behind a key: a sheet with each size's measurements in a table, switched between centimetres and inches in place. (compose d111cc11)
+//! 0594 SizeGuide: a size chart behind a key: a sheet with each size's measurements in a table, switched between centimetres and inches in place. (compose ee6a9a9f)
 
 use ely_base::{ButtonVariant, DataTableVariant, Size, StackVariant, TextVariant, button, data_table, dialog, segmented_control, stack, text};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1035 ClassAverageChart: how classes compare over the term: each class's average across the assessments as lines, a legend that hides or shows a class, and the target average marked. (compose d2fabfdc)
+//! 1035 ClassAverageChart: how classes compare over the term: each class's average across the assessments as lines, a legend that hides or shows a class, and the target average marked. (compose fdbf8d29)
 
 use ely_base::{ChartLegendEvent, ChartLegendVariant, LineChartVariant, StackVariant, chart_legend, line_chart, stack};
 use nsh_core::prelude::*;

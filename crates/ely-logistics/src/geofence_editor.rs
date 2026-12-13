@@ -1,4 +1,4 @@
-//! 0777 GeofenceEditor: drawing a geofence: its centre placed on a pad, its radius on a slider, a name, and which crossings raise an alert, saved with a key. (compose caf47ffe)
+//! 0777 GeofenceEditor: drawing a geofence: its centre placed on a pad, its radius on a slider, a name, and which crossings raise an alert, saved with a key. (compose 294fab99)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, NumberRange, PanelVariant, XYPadEvent, XYPadVariant, button, checkbox_group, panel, slider, text_field, xy_pad};
 use nsh_core::prelude::*;

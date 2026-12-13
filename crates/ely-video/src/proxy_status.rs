@@ -1,4 +1,4 @@
-//! 1428 ProxyStatus: the proxies being made: each clip with its share done, speed and time left, and a switch to edit on proxies. (compose 2b0ae58d)
+//! 1428 ProxyStatus: the proxies being made: each clip with its share done, speed and time left, and a switch to edit on proxies. (compose 0c5b9f1a)
 
 use ely_base::{Size, StackVariant, UploadProgressVariant, stack, switch, upload_progress};
 use nsh_core::prelude::*;

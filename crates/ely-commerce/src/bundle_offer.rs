@@ -1,4 +1,4 @@
-//! 0602 BundleOffer: a product sold with its add-ons: each ticked in or out, the bundle price and the saving worked out as the ticks change, added in one go. (compose d111cc11)
+//! 0602 BundleOffer: a product sold with its add-ons: each ticked in or out, the bundle price and the saving worked out as the ticks change, added in one go. (compose ee6a9a9f)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, PanelVariant, Size, TextVariant, button, checkbox_group, number_display, panel, text};
 use nsh_core::prelude::*;

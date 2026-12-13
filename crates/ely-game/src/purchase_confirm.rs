@@ -1,4 +1,4 @@
-//! 2151 PurchaseConfirm: confirming a purchase: the item with its picture, the price, the coin left after, a warning when there is not enough, and keys to buy or go back. (compose 7a247577)
+//! 2151 PurchaseConfirm: confirming a purchase: the item with its picture, the price, the coin left after, a warning when there is not enough, and keys to buy or go back. (compose 0777eaf8)
 
 use ely_base::{ButtonVariant, CalloutVariant, DescriptionListVariant, DialogVariant, Size, StackVariant, button, callout, description_list, dialog, stack, thumbnail};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1036 ScoreDistribution: how a test's scores spread: how many fell in each band as a histogram, the spread by class as box plots, and the mean, median and standard deviation. (compose d2fabfdc)
+//! 1036 ScoreDistribution: how a test's scores spread: how many fell in each band as a histogram, the spread by class as box plots, and the mean, median and standard deviation. (compose fdbf8d29)
 
 use ely_base::{BarChartVariant, BoxPlotVariant, KpiStripVariant, StackVariant, bar_chart, box_plot, kpi_strip, stack};
 use nsh_core::prelude::*;

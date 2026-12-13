@@ -6,8 +6,8 @@ import { sample } from "../samples/game";
 export function Demo() {
   return (
     <View class="gap-6">
-      <PhotoMode frame={sample.frame} fov={60} exposure={0.3} focus={4} />
-      <PhotoMode frame={sample.frame} fov={35} exposure={-0.7} focus={12} filter={2} variant="bare" />
+      <PhotoMode frame={sample.video} fov={60} exposure={0.3} focus={4} />
+      <PhotoMode frame={sample.video} fov={35} exposure={-0.7} focus={12} filter={2} variant="bare" />
     </View>
   );
 }

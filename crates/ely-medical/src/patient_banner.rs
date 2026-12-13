@@ -1,4 +1,4 @@
-//! 0855 PatientBanner: the strip that names the patient on every clinical screen: photo, name, age, sex, birth date and record number, each allergy as a lamp-red tag, and flags like code status. (compose e24203cc)
+//! 0855 PatientBanner: the strip that names the patient on every clinical screen: photo, name, age, sex, birth date and record number, each allergy as a lamp-red tag, and flags like code status. (compose 3d84b62d)
 
 use ely_base::{AvatarVariant, BadgeVariant, HeadingVariant, KpiStripVariant, Size, StackVariant, avatar, badge, heading, kpi_strip, stack};
 use nsh_core::prelude::*;

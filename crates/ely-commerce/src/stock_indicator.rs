@@ -1,4 +1,4 @@
-//! 0595 StockIndicator: how much is left as a lit bar out of a full shelf, with a note that turns to low stock under a threshold and sold out at none. (compose d111cc11)
+//! 0595 StockIndicator: how much is left as a lit bar out of a full shelf, with a note that turns to low stock under a threshold and sold out at none. (compose ee6a9a9f)
 
 use ely_base::{CalloutVariant, LedBarVariant, Size, StackVariant, callout, led_bar, stack};
 use nsh_core::prelude::*;

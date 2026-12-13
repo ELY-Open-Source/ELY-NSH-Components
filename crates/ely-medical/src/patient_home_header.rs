@@ -1,4 +1,4 @@
-//! 0817 PatientHomeHeader: the top of a patient's home screen: a greeting by name, the next visit under it, their photo, unread messages on a lamp, and keys for messages and settings. (compose e24203cc)
+//! 0817 PatientHomeHeader: the top of a patient's home screen: a greeting by name, the next visit under it, their photo, unread messages on a lamp, and keys for messages and settings. (compose 3d84b62d)
 
 use ely_base::{BadgeVariant, LargeTitleHeaderVariant, Size, StackVariant, avatar, badge, large_title_header, stack};
 use nsh_core::prelude::*;

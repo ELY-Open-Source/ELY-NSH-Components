@@ -1,4 +1,4 @@
-//! 1006 ContentImport: bringing in course material from elsewhere: where it comes from, a drop area for packages, each file's upload progress, any problems found in it, and a key that imports it. (compose d2fabfdc)
+//! 1006 ContentImport: bringing in course material from elsewhere: where it comes from, a drop area for packages, each file's upload progress, any problems found in it, and a key that imports it. (compose fdbf8d29)
 
 use ely_base::{ButtonVariant, DropzoneVariant, RadioGroupVariant, Size, StackVariant, UploadProgressVariant, ValidationSummaryVariant, button, dropzone, radio_group, stack, upload_progress, validation_summary};
 use nsh_core::prelude::*;

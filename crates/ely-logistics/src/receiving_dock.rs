@@ -1,4 +1,4 @@
-//! 0724 ReceivingDock: the receiving dock: a lamp per door lit while a truck is at it, and the trucks due as a table; one picked is sent to a free door. (compose caf47ffe)
+//! 0724 ReceivingDock: the receiving dock: a lamp per door lit while a truck is at it, and the trucks due as a table; one picked is sent to a free door. (compose 294fab99)
 
 use ely_base::{ButtonVariant, DataTableVariant, LedIndicatorVariant, PanelVariant, Size, StackVariant, button, data_table, led_indicator, panel, stack};
 use nsh_core::prelude::*;

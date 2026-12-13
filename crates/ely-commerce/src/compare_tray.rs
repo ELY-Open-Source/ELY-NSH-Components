@@ -1,4 +1,4 @@
-//! 0626 CompareTray: the products picked to compare, docked as removable tags with a compare key that wakes at two and opens them side by side. (compose d111cc11)
+//! 0626 CompareTray: the products picked to compare, docked as removable tags with a compare key that wakes at two and opens them side by side. (compose ee6a9a9f)
 
 use ely_base::{ButtonVariant, ComparisonVariant, PanelVariant, StackVariant, TagVariant, button, comparison, fullscreen_modal, panel, stack, tag};
 use nsh_core::prelude::*;

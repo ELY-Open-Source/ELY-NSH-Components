@@ -1,4 +1,4 @@
-//! 1431 FaceTagging: people found in a clip: the frame, chips for the people to tag in it, and a field to add a new name. (compose 2b0ae58d)
+//! 1431 FaceTagging: people found in a clip: the frame, chips for the people to tag in it, and a field to add a new name. (compose 0c5b9f1a)
 
 use ely_base::{ChipSelectVariant, ImageVariant, Size, StackVariant, chip_select, image, stack, text_field};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0865 NursingTaskList: a nurse's tasks on a board of due, doing and done, each moved along as it goes, with the overdue count on a lamp. (compose e24203cc)
+//! 0865 NursingTaskList: a nurse's tasks on a board of due, doing and done, each moved along as it goes, with the overdue count on a lamp. (compose 3d84b62d)
 
 use ely_base::{BadgeVariant, KanbanEvent, KanbanVariant, StackVariant, badge, kanban, stack};
 use nsh_core::prelude::*;

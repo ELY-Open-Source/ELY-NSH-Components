@@ -1,4 +1,4 @@
-//! 2183 ModBrowser: mods made by players: a search, the sort, the mods as cards with author and downloads, and a key to subscribe to the chosen one. (compose 7a247577)
+//! 2183 ModBrowser: mods made by players: a search, the sort, the mods as cards with author and downloads, and a key to subscribe to the chosen one. (compose 0777eaf8)
 
 use ely_base::{ButtonVariant, CardGridVariant, DropdownMenuVariant, Size, StackVariant, button, card_grid, dropdown_menu, search_field, stack};
 use nsh_core::prelude::*;

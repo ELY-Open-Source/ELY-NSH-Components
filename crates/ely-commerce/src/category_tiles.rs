@@ -1,4 +1,4 @@
-//! 0615 CategoryTiles: the departments as a grid of captioned photo tiles under a heading; a tile opens its department. (compose d111cc11)
+//! 0615 CategoryTiles: the departments as a grid of captioned photo tiles under a heading; a tile opens its department. (compose ee6a9a9f)
 
 use ely_base::{HeadingVariant, ImageGalleryVariant, StackVariant, heading, image_gallery, stack};
 use nsh_core::prelude::*;
