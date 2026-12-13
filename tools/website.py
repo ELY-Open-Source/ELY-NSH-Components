@@ -2,7 +2,7 @@
 """Builds the website into `.nsh/www`: the landing page from `site/` with its copy, the data it draws (catalog,
 themes, frame times, snapshot hashes), the fonts, the icons and the WASM gallery under `/gallery/`.
 
-    python tools/website.py build                     # landing page, data, icons, gallery copy into `.nsh/www`
+    python tools/website.py build                     # into `.nsh/www`; ELY_SITE_ORIGIN makes og:image absolute
     python tools/website.py serve --port N --out DIR  # build into DIR, serve it with the gallery and local snapshots
     python tools/website.py icon                      # writes `assets/icon.png` (1024 px) for nsh.json
 """
@@ -10,6 +10,7 @@ import argparse
 import html
 import http.server
 import json
+import os
 import re
 import shutil
 import statistics
@@ -178,6 +179,7 @@ def build(out, gallery):
     for name, size in (("favicon.png", 32), ("apple-touch-icon.png", 180), ("icon-512.png", 512)):
         mark(size).save(out / name)
     raw = {"themes": dump(palette), "copy": dump(copy).replace("</", "<\\/"), "domains": dump(library["domains"]),
+           "og.image": os.environ.get("ELY_SITE_ORIGIN", "").rstrip("/") + "/og.png",
            "count.components": str(len(library["names"])), "count.domains": str(len(library["domains"])),
            "count.targets": str(len(TARGETS)), "count.themes": str(len(palette))}
     write(out / "index.html", render((SITE / "index.html").read_text(encoding="utf-8"), copy, raw))

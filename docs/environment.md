@@ -12,7 +12,7 @@
 | Mac | macOS 27.2.1，Apple M4，Xcode 27.2 | 3008×1269 @ 60Hz | macos、ios（模拟器） | `~/Documents/Github/ELY-NSH-Components`（`gh repo clone`） |
 | Omarchy | Omarchy（Arch），glibc 2.44，GTK 4.24.1，QEMU 虚机 | Virtual-1，测试时 1920×1080 @ 60Hz | linux | `~/Github/ELY-NSH-Components`（无 gh 登录，用 `git bundle` 经 `scripts/remote.py put` 同步） |
 
-Mac、Omarchy 经密码网关访问：`python scripts/remote.py <mac|omarchy> exec|put|get`，网关主机、用户、端口与密码取自环境变量 `ELY_REMOTE_HOST`、`ELY_REMOTE_USER`、`ELY_REMOTE_PORT_MAC`、`ELY_REMOTE_PORT_OMARCHY`、`ELY_REMOTE_PASS`。`put`/`get` 的远端路径写相对 home 的路径（Git Bash 会改写以 `/` 开头的参数）。
+Mac、Omarchy 经密码网关访问：`python scripts/remote.py <mac|omarchy> exec|put|get`，网关主机、用户、端口与密码取自环境变量 `ELY_REMOTE_HOST`、`ELY_REMOTE_USER`、`ELY_REMOTE_PORT_MAC`、`ELY_REMOTE_PORT_OMARCHY`、`ELY_REMOTE_PASS`。网站的部署地址（含 Cloudflare 账户子域）取自 `ELY_SITE_ORIGIN`，只在部署构建时用（`docs/site.md`），不入库。`put`/`get` 的远端路径写相对 home 的路径（Git Bash 会改写以 `/` 开头的参数）。
 
 ## NSH 依赖来源
 

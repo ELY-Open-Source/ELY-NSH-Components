@@ -81,7 +81,7 @@ INDEX 是三级菜单：领域 → 子类 → 组件，桌面端带开启延时�
 ## 构建与验收
 
 ```
-python tools/website.py build                                  # 部署用：.nsh/www，含 gallery
+python tools/website.py build                                  # 部署用：.nsh/www，含 gallery；ELY_SITE_ORIGIN 给出站点地址时 og:image 为绝对地址
 python tools/website.py serve --port 8791 --out .nsh/www-name  # 预览：gallery 与截图直接读本地；site/ 改动后自动重建
 node tools/site-qa/sheets.mjs http://localhost:8791/ .tmp/shots 1440x900 dark [--reduced] [--ids top,budget]
 node tools/site-qa/heights.mjs http://localhost:8791/ 390x844   # 图纸高度在加载后是否还在变
