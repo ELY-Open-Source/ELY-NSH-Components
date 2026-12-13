@@ -109,6 +109,7 @@ pub fn Toast(props: ToastProps, cx: Scope<ToastEvent>) -> impl IntoElement {
             .duration(duration(motion::BASE))
             .ease_bezier(x1, y1, x2, y2)
             .w(move || if snack() { space::S9 * 7.0 } else { space::S9 * 5.0 })
+            .max_w(relative(1.0))
             .rounded(radius::MICRO)
             .border(stroke::BORDER)
             .border_color(color::foreground)

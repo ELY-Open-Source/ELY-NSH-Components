@@ -1,6 +1,6 @@
-//! 0064 CodeBlock: one numbered row per line; the copy key copies and reports.
+//! 0064 CodeBlock: one numbered row per line; the copy key copies and reports; in a row on a phone it narrows.
 
-use ely_base::code_block;
+use ely_base::{CodeBlockVariant, StackVariant, code_block, slider, stack};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -23,4 +23,15 @@ fn lines_are_numbered_and_copied() {
     app.press("label:copy config").unwrap();
     assert!(app.settle());
     assert!(app.shows("copied:true"), "{:?}", app.screen().texts());
+}
+
+#[component]
+fn Beside() -> impl IntoElement {
+    stack().variant(StackVariant::Row).child(code_block().variant(CodeBlockVariant::Bare).code("use std::time::Duration; use crate::config::Config; use crate::session::Store;")).child(slider().label("view"))
+}
+
+#[test]
+fn it_narrows_in_a_row() {
+    let (app, _) = start::<Beside>();
+    assert!(app.shows("1"), "{:?}", app.screen().texts());
 }

@@ -39,7 +39,7 @@ fn corner<E: Styled>(e: E, top: bool, left: bool, dx: Points, dy: Points) -> E {
     if left { e.left(dx) } else { e.right(dx) }
 }
 
-/// A box at `ratio` across the full width; its children are clipped to it.
+/// A box at `ratio` across the width, a frame's crop marks in the padding around it; its children are clipped to it.
 #[component]
 pub fn AspectRatio(props: AspectRatioProps) -> impl IntoElement {
     let framed = move || props.variant.get() == AspectRatioVariant::Frame;
@@ -54,15 +54,20 @@ pub fn AspectRatio(props: AspectRatioProps) -> impl IntoElement {
     view()
         .relative()
         .w_full()
-        .aspect_ratio(props.ratio)
-        .border(move || if framed() { stroke::HAIRLINE } else { space::S0 })
-        .border_color(color::foreground)
-        .child(view().size_full().overflow_hidden().child(props.children))
+        .p(move || if framed() { -out } else { space::S0 })
+        .child(
+            view()
+                .w_full()
+                .aspect_ratio(props.ratio)
+                .border(move || if framed() { stroke::HAIRLINE } else { space::S0 })
+                .border_color(color::foreground)
+                .child(view().size_full().overflow_hidden().child(props.children)),
+        )
         .child(dynamic(move || {
             framed().then(|| {
                 view()
                     .absolute()
-                    .inset(space::S0)
+                    .inset(-out)
                     .child(crop(true, true))
                     .child(crop(true, false))
                     .child(crop(false, true))

@@ -47,7 +47,7 @@ pub enum CodeBlockEvent {
     Copy,
 }
 
-/// A code panel; lines fade in `FAST / 2` apart when it mounts, and the copy key copies the whole code.
+/// A code panel that narrows to the space left in a row, its lines wrapping; lines fade in `FAST / 2` apart when it mounts, and the copy key copies the whole code.
 #[component]
 pub fn CodeBlock(props: CodeBlockProps, cx: Scope<CodeBlockEvent>) -> impl IntoElement {
     let panel = move || props.variant.get() == CodeBlockVariant::Panel;
@@ -75,6 +75,8 @@ pub fn CodeBlock(props: CodeBlockProps, cx: Scope<CodeBlockEvent>) -> impl IntoE
             .on_copy(move || cx.emit(CodeBlockEvent::Copy))
     };
     view()
+        .flex_shrink(1.0)
+        .min_h(auto())
         .rounded(radius::MICRO)
         .border(stroke::BORDER)
         .border_color(move || if panel() { color::foreground() } else { color::border() })

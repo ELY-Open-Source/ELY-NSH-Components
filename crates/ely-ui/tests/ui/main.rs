@@ -238,7 +238,7 @@ mod attachment_bar;
 
 use std::sync::{Arc, Mutex};
 
-use nsh_core::{EdgeInsets, MountBatch, MountItem, NodeId, Size, ViewKind, element::{Component, Root}, platform::{ColorScheme, Idiom, Os}, prelude::*, time::Clock};
+use nsh_core::{EdgeInsets, MountBatch, MountItem, NodeId, Size, ViewKind, animation::AnimationProp, element::{Component, Root}, platform::{ColorScheme, Idiom, Os}, prelude::*, time::Clock};
 use nsh_engine::EngineConfig;
 use nsh_testing::Headless;
 
@@ -271,7 +271,7 @@ where
     assert!(app.settle(), "the app never settled");
     let short = short_targets(&seen.lock().unwrap());
     assert!(short.is_empty(), "touch targets under {:?} on a phone: {short:?}", ely_base::tokens::size::TOUCH_MIN);
-    let past = past_edges(&app);
+    let past = past_edges(&app, &seen.lock().unwrap());
     assert!(past.is_empty(), "views past a phone's edges: {past:?}");
     let rebuilt = restyle_rebuilds(&mut app, &seen);
     assert!(rebuilt.is_empty(), "a theme or appearance switch created or removed views: {rebuilt:?}");
@@ -340,13 +340,22 @@ fn short_targets(items: &[MountItem]) -> Vec<(String, Size<Points>)> {
         .collect()
 }
 
-/// Views reaching over `S2` past the screen's left or right edge, a scroller or clipper standing for its content, a canvas only with its view.
-fn past_edges(app: &Headless) -> Vec<String> {
+/// Views reaching over `S2` past the screen's left or right edge, a scroller or clipper standing for its content, a canvas only with its view, one a bound transform places (layout leaves transforms aside) left out with its content.
+fn past_edges(app: &Headless, items: &[MountItem]) -> Vec<String> {
     let slack = ely_base::tokens::space::S2.0;
-    let (mut held, mut over) = (std::collections::HashSet::new(), std::collections::HashSet::new());
+    let (mut held, mut over, mut moved) = (std::collections::HashSet::new(), std::collections::HashSet::new(), std::collections::HashSet::new());
+    for item in items {
+        if let MountItem::AnimationBindings { id, bindings } = item {
+            if bindings.iter().any(|(prop, _)| matches!(prop, AnimationProp::Transform(_))) {
+                moved.insert(*id);
+            } else {
+                moved.remove(id);
+            }
+        }
+    }
     let mut past = vec![];
     for node in app.screen().layout_nodes() {
-        if held.contains(&node.parent) {
+        if held.contains(&node.parent) || moved.contains(&node.id) {
             held.insert(node.id);
             continue;
         }

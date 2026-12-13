@@ -1,11 +1,11 @@
-//! 0082 Toast: it shows when opened and reports its close after the fade when dismissed.
+//! 0082 Toast: it shows when opened and reports its close after the fade when dismissed; a snack bar fits a phone.
 
 use std::time::{Duration, SystemTime};
 
-use ely_base::{toast, tokens::motion};
+use ely_base::{ToastVariant, toast, tokens::motion};
 use nsh_core::{prelude::*, time::Clock};
 
-use crate::start_on;
+use crate::{SCREEN, start_on};
 
 #[component]
 fn Probe() -> impl IntoElement {
@@ -30,4 +30,23 @@ fn dismiss_closes_after_the_fade() {
     app.run_for(Duration::from_millis(motion::BASE as u64 + 20)).unwrap();
     assert!(app.shows("closed:1"), "{:?}", app.screen().texts());
     assert!(!app.shows("STORED"), "{:?}", app.screen().texts());
+}
+
+#[component]
+fn Snack() -> impl IntoElement {
+    let open = signal(false);
+    view()
+        .child(toast().open(open).variant(ToastVariant::Snack).title("stored in slot 04").action("undo"))
+        .child(ely_base::button().label("raise").on_press(move || open.set(true)))
+}
+
+#[test]
+fn a_snack_bar_fits_a_phone() {
+    let (mut app, _) = start_on::<Snack>(Clock::manual(SystemTime::UNIX_EPOCH));
+    app.pause_clock().unwrap();
+    app.press("RAISE").unwrap();
+    app.run_for(Duration::from_millis(motion::FAST as u64 + 20)).unwrap();
+    assert!(app.shows("STORED IN SLOT 04"), "{:?}", app.screen().texts());
+    let reach = app.screen().layout_nodes().into_iter().map(|n| n.bounds.origin.x.0 + n.bounds.size.width.0).fold(0.0, f32::max);
+    assert!(reach <= SCREEN.width.0, "the snack bar reaches {reach} on a {} phone", SCREEN.width.0);
 }

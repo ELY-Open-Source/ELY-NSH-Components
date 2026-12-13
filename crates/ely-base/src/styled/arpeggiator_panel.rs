@@ -210,6 +210,7 @@ pub fn ArpeggiatorPanel(props: ArpeggiatorPanelProps, cx: Scope<ArpeggiatorPanel
         .child(
             view()
                 .flex_row()
+                .flex_wrap()
                 .items_end()
                 .gap(space::S4)
                 .child(

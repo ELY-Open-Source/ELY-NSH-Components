@@ -27,11 +27,13 @@ pub struct CodeProps {
     pub variant: Prop<CodeVariant>,
 }
 
-/// Inline code that keeps its spaces and never wraps.
+/// Inline code that keeps its spaces and never wraps; in a row it narrows to the space left, its end cut.
 #[component]
 pub fn Code(props: CodeProps) -> impl IntoElement {
     let ink = move || props.variant.get() == CodeVariant::Ink;
     typeset(text(props.text).number_of_lines(1), text::BODY)
+        .flex_shrink(1.0)
+        .min_h(auto())
         .px(space::S1)
         .rounded(radius::KEY)
         .border(stroke::HAIRLINE)
