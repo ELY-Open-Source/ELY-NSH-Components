@@ -1,13 +1,13 @@
 // Usage (from video/, needs Chrome, Playwright, ffmpeg): node score/render.mjs [--keep] [--reuse] [--scope] — renders score.js through the site's voices, plus the bundled whoosh (Pixabay licence) on the four sheet feeds, into assets/audio/score.wav (−14 LUFS, ≤ −1 dBTP) and writes assets/lib/scope.js (--scope: only scope.js, from the existing score.wav).
 import { createRequire } from "node:module";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.LOCALAPPDATA + "/npm-cache/_npx/e41f203b7505f1fb/node_modules/playwright");
-const RATE = 48000, TARGET = -14, CEILING = -2.4, TMP = ".tmp-score", RAW = `${TMP}/raw.f32`, WAV = "assets/audio/score.wav";
+const RATE = 48000, TARGET = -14, CEILING = -3, TMP = ".tmp-score", RAW = `${TMP}/raw.f32`, WAV = "assets/audio/score.wav";
 const SCOPE = { start: 96, end: 136, fps: 60, points: 200, window: 960, fill: 0.9 }, SCOPE_ONLY = process.argv.includes("--scope");
 // Sheet feeds (film s, 24 frames each): the whoosh peaks one frame after a feed's fastest frame (its 12th), OVER dB over the bed, which dips (at most DIP dB, 20 ms ramps) where a whoosh that loud would hit the limiter.
 const FEEDS = [96.0, 144.0, 200.0, 247.6], SFX = "assets/sfx/whoosh.mp3", SFX_PEAK = 0.162, OVER = 4.5, DIP = 12, MIX = `${TMP}/mix.f32`;
@@ -36,16 +36,44 @@ function loudness(args) {
 }
 
 if (!SCOPE_ONLY) {
-// 2. Master the bed: gain to −14 LUFS, then a 4× oversampled sample-peak limiter under the true-peak ceiling, measured again until both hold.
-const chain = (db) => `volume=${db.toFixed(3)}dB,aresample=192000,alimiter=limit=${Math.pow(10, CEILING / 20).toFixed(4)}:level=false:latency=true:attack=4:release=80,aresample=${RATE}`;
-const BED = `${TMP}/bed.wav`, rawIn = ["-f", "f32le", "-ar", String(RATE), "-ac", "2", "-i", RAW];
+// 2. Master the bed: cut it at 20 kHz (the render's noise reaches 24 kHz, where peak meters disagree), then gain to −14 LUFS through a true-peak limiter, measured again until both hold.
+const UP = 4, LOOK = RATE * 0.004, PAD = 16, REL = 1 - Math.exp(-1 / (RATE * 0.08)), SAFE = Math.pow(10, (CEILING - 0.1) / 20);
+const f32 = (path) => ["-f", "f32le", "-ar", String(RATE), "-ac", "2", "-i", path], BED = `${TMP}/bed.wav`, CUT = `${TMP}/cut.f32`;
 const decode = (path) => { const b = ff(["-i", path, "-f", "f32le", "-ar", String(RATE), "-ac", "2", "-"]); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
-let gain = TARGET - loudness(rawIn).i, mastered;
-for (let pass = 0; pass < 8; pass++) {
-  ff(["-y", ...rawIn, "-af", chain(gain), "-ar", String(RATE), "-ac", "2", "-c:a", "pcm_s16le", BED]);
+/** Per sample of `input` (n frames), the highest |x| of either channel over the UP oversampled points from it to the next. */
+function peaks(input, n) {
+  const b = ff([...input, "-af", `aresample=${RATE * UP}:resampler=soxr`, "-f", "f32le", "-"]), up = new Float32Array(b.buffer, b.byteOffset, b.length / 4), env = new Float32Array(n);
+  for (let j = 0; j < up.length; j++) { const k = Math.min(n - 1, Math.floor(j / (2 * UP))), v = Math.abs(up[j]); if (v > env[k]) env[k] = v; }
+  return env;
+}
+/** `x` with `db` of gain, its oversampled peaks `env` held under SAFE: each peak's gain holds PAD frames either side, is reached by a LOOK-frame ramp and released at REL. */
+function limit(x, env, db) {
+  const n = env.length, g = Math.pow(10, db / 20), need = (i) => Math.min(1, SAFE / (env[i] * g)), queue = new Int32Array(n), sum = new Float64Array(n + 1), y = new Float32Array(2 * n);
+  let head = 0, tail = 0, held = 1;
+  for (let i = 0; i < n; i++) {
+    while (tail > head && need(queue[tail - 1]) >= need(i)) tail--;
+    queue[tail++] = i;
+    if (queue[head] <= i - LOOK - 2 * PAD) head++;
+    held = Math.min(need(queue[head]), held + (1 - held) * REL);
+    sum[i + 1] = sum[i] + held;
+  }
+  for (let i = 0; i < n; i++) {
+    const a = Math.min(n - 1, i + PAD), b = Math.min(n, i + PAD + LOOK), k = g * (sum[b] - sum[a]) / (b - a);
+    y[2 * i] = x[2 * i] * k;
+    y[2 * i + 1] = x[2 * i + 1] * k;
+  }
+  return y;
+}
+ff(["-y", ...f32(RAW), "-af", `aresample=44100:resampler=soxr,aresample=${RATE}:resampler=soxr`, "-f", "f32le", CUT]);
+const cutFile = readFileSync(CUT), cut = new Float32Array(cutFile.buffer, cutFile.byteOffset, cutFile.length / 4), cutEnv = peaks(f32(CUT), cut.length / 2);
+let gain = TARGET - loudness(f32(CUT)).i, mastered;
+for (let pass = 0; ; pass++) {
+  writeFileSync(MIX, Buffer.from(limit(cut, cutEnv, gain).buffer));
+  ff(["-y", ...f32(MIX), "-c:a", "pcm_s16le", BED]);
   mastered = loudness(["-i", BED]);
   console.log(`pass ${pass}: gain ${gain.toFixed(2)} dB -> ${mastered.i} LUFS, ${mastered.tp} dBTP`);
-  if (Math.abs(mastered.i - TARGET) <= 0.2 && mastered.tp <= -1) break;
+  if (Math.abs(mastered.i - TARGET) <= 0.2 && mastered.tp <= CEILING) break;
+  if (pass === 7) throw new Error(`bed ${mastered.i} LUFS, ${mastered.tp} dBTP after 8 passes, want ${TARGET} ± 0.2 LUFS under ${CEILING} dBTP`);
   gain += 1.4 * (TARGET - mastered.i);
 }
 
@@ -82,8 +110,7 @@ for (const f of feeds) {
   for (let i = f.start - RAMP; i < f.start + LEN + RAMP; i++) for (let c = 0; c < 2; c++) mix[2 * i + c] = mix[2 * i + c] * f.dip(i, f.d) + (whoosh[2 * (i - f.start) + c] || 0) * Math.pow(10, f.g / 20);
 }
 writeFileSync(MIX, Buffer.from(mix.buffer));
-ff(["-y", "-f", "f32le", "-ar", String(RATE), "-ac", "2", "-i", MIX, "-af", chain(0), "-ar", String(RATE), "-ac", "2", "-c:a", "pcm_s16le", WAV]);
-out = decode(WAV);
+out = limit(mix, peaks(f32(MIX), mix.length / 2), 0);
 for (const f of feeds) {
   // The limiter's gain, as 5 ms RMS of its output over its input, applied to whoosh and bed apart: the whoosh's level over the bed as heard.
   const lim = (i) => { let a = 0, b = 0; for (let j = i - 120; j < i + 120; j++) for (let c = 0; c < 2; c++) { a += out[2 * j + c] ** 2; b += mix[2 * j + c] ** 2; } return b > 0 ? Math.min(1, Math.sqrt(a / b)) : 1; };
@@ -109,6 +136,7 @@ for (const f of feeds) {
   console.log(`sheet feed ${f.feed}s: whoosh ${(f.start / RATE).toFixed(3)}–${((f.start + LEN) / RATE).toFixed(3)}s, peak ${(f.feed + 13 / 60).toFixed(3)}s, gain ${f.g.toFixed(1)} dB, bed dip ${f.d.toFixed(1)} dB, limiter up to ${f.most.toFixed(1)} dB, ${f.heard.toFixed(1)} dB over the bed`);
 }
 console.log(`bed ${mastered.i} LUFS ${mastered.tp} dBTP; final ${final.i} LUFS ${final.tp} dBTP LRA ${final.lra}`);
+if (Math.abs(final.i - TARGET) > 0.2 || final.tp > CEILING) throw new Error(`${WAV}: ${final.i} LUFS, ${final.tp} dBTP, want ${TARGET} ± 0.2 LUFS under ${CEILING} dBTP`);
 }
 
 

@@ -62,7 +62,7 @@ The score is played by the library's own groovebox (`site/js/instruments.js`: ki
 | 124–137 | targets | double-time hats, a six-step motif |
 | 138–149 | finale | riser 138–141, impact on 142's downbeat, outro; last hit on 148, ring-out |
 
-Effects: only the bundled HyperFrames SFX, only on a visible cause (a sheet feed), 3–6 dB over the bed. Mix −14 LUFS, true peak ≤ −1 dBTP.
+Effects: only the bundled HyperFrames SFX, only on a visible cause (a sheet feed), 3–6 dB over the bed. Mix −14 LUFS, true peak ≤ −3 dBTP (the renderer's delivery ceiling).
 
 ## SHOTS — ten chapters, each enters from the last one's final frame
 
