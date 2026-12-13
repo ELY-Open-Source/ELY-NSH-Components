@@ -1,4 +1,4 @@
-//! 0282 UserCard: figures read with their names; the keys report.
+//! 0282 UserCard: figures read with their names and show whole on a phone; the keys report.
 
 use ely_base::user_card;
 use nsh_core::prelude::*;
@@ -14,8 +14,8 @@ fn Probe() -> impl IntoElement {
             user_card()
                 .name("ada lin")
                 .bio("leads the bench")
-                .stats(vec!["channels".into(), "reviews".into()])
-                .values(vec!["64".into(), "128".into()])
+                .stats(vec!["channels".into(), "reviews".into(), "spent".into()])
+                .values(vec!["64".into(), "128".into(), "$12,480.50".into()])
                 .labels(vec!["lead".into(), "online".into(), "bench 2".into(), "message".into(), "call".into()])
                 .on_message(move || said.set("message".into()))
                 .on_call(move || said.set("call".into())),

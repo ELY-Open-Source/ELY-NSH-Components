@@ -36,11 +36,12 @@ pub fn Caption(props: CaptionProps) -> impl IntoElement {
     let note = move || props.variant.get() == CaptionVariant::Note;
     let line = view()
         .flex_row()
+        .flex_wrap()
         .flex_shrink(1.0)
         .items_start()
         .gap(space::S2)
         .child(dynamic(move || (!props.index.with(|i| i.is_empty())).then(|| typeset(text(props.index), text::LABEL).text_color(color::foreground))))
-        .child(typeset(text(props.text), text::BODY).flex_shrink(1.0).text_color(color::muted_foreground));
+        .child(typeset(text(props.text), text::BODY).flex_1().min_w(auto()).max_w(relative(1.0)).text_color(color::muted_foreground));
     view()
         .gap(space::S2)
         .flex_row()

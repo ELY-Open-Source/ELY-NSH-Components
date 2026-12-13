@@ -8,7 +8,7 @@ use crate::{
         avatar::{AvatarVariant, avatar},
         dialog::hatched,
         status_dot::status_dot,
-        text::typeset,
+        text::{measure, typeset},
     },
     tokens::{color, motion, space, stroke, text},
 };
@@ -98,6 +98,11 @@ pub fn UserCard(props: UserCardProps, cx: Scope<UserCardEvent>) -> impl IntoElem
             .child(view().flex_1().child(button().label(Prop::bind(move || word(3))).variant(ButtonVariant::Primary).on_press(move || cx.emit(UserCardEvent::Message))))
             .child(view().flex_1().child(button().label(Prop::bind(move || word(4))).variant(ButtonVariant::Outline).on_press(move || cx.emit(UserCardEvent::Call))))
     };
+    let room = signal(f32::INFINITY);
+    let fit = computed(move || {
+        let need = props.values.with(|v| v.iter().map(|w| measure(w, text::READOUT)).fold(0.0, f32::max));
+        if room.get() + 0.5 >= need { 1.0 } else { room.get() / need }
+    });
     let figures = move || {
         view().flex_row().border_t(stroke::HAIRLINE).border_b(stroke::HAIRLINE).border_color(color::border).children((0..props.stats.with(Vec::len)).map(|i| {
             let rise = animated_value(if reduce_motion() { 1.0 } else { 0.0 });
@@ -114,7 +119,14 @@ pub fn UserCard(props: UserCardProps, cx: Scope<UserCardEvent>) -> impl IntoElem
                 .label(move || format!("{}: {}", props.stats.with(|s| s.get(i).cloned().unwrap_or_default()), props.values.with(|v| v.get(i).cloned().unwrap_or_default())))
                 .bind_opacity(&rise)
                 .bind_transform(TransformKind::TranslateY, &rise.interpolate(&[0.0, 1.0], &[space::S2.0, 0.0]))
-                .child(typeset(text(move || props.values.with(|v| v.get(i).cloned().unwrap_or_default())), text::READOUT).text_color(color::foreground))
+                .on_layout(move |frame: &Bounds<Points>| room.set(frame.size.width.0 - space::S2.0 * 2.0))
+                .child(
+                    typeset(text(move || props.values.with(|v| v.get(i).cloned().unwrap_or_default())), text::READOUT)
+                        .text_size(move || text::READOUT.size * fit.get())
+                        .line_height(move || text::READOUT.line_height * fit.get())
+                        .whitespace_nowrap()
+                        .text_color(color::foreground),
+                )
                 .child(typeset(text(move || props.stats.with(|s| s.get(i).cloned().unwrap_or_default())), text::MICRO).uppercase().text_color(color::muted_foreground))
         }).collect::<Vec<_>>())
     };

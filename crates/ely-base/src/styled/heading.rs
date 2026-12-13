@@ -4,7 +4,7 @@ use nsh_core::{TransformKind, prelude::*};
 
 use crate::{
     motion::animate,
-    styled::text::typeset,
+    styled::text::{measure, typeset},
     tokens::{color, motion, radius, space, stroke, text},
 };
 
@@ -70,13 +70,30 @@ pub fn Heading(props: HeadingProps) -> impl IntoElement {
             )
             .child(view().w_full().h(stroke::BORDER).bg(color::foreground).origin_left().bind_transform(TransformKind::ScaleX, &draw))
             .into_element(),
-        HeadingVariant::Display => view()
-            .flex_row()
-            .items_start()
-            .gap(space::S1)
-            .child(typeset(text(props.text), text::DISPLAY).flex_shrink(1.0).text_color(color::foreground))
-            .child(numbered().then(|| typeset(text(props.index), text::LABEL).text_color(color::accent).bind_opacity(&draw)))
-            .into_element(),
+        HeadingVariant::Display => {
+            let room = signal(f32::INFINITY);
+            let fit = computed(move || {
+                let need = props.text.with(|t| t.split_whitespace().map(|w| measure(w, text::DISPLAY)).fold(0.0, f32::max));
+                if room.get() + 0.5 >= need { 1.0 } else { room.get() / need }
+            });
+            view()
+                .flex_row()
+                .flex_wrap()
+                .items_start()
+                .gap(space::S1)
+                .on_layout(move |frame: &Bounds<Points>| room.set(frame.size.width.0))
+                .child(
+                    typeset(text(props.text), text::DISPLAY)
+                        .text_size(move || text::DISPLAY.size * fit.get())
+                        .line_height(move || text::DISPLAY.line_height * fit.get())
+                        .flex_shrink(1.0)
+                        .min_w(auto())
+                        .max_w(relative(1.0))
+                        .text_color(color::foreground),
+                )
+                .child(numbered().then(|| typeset(text(props.index), text::LABEL).text_color(color::accent).bind_opacity(&draw)))
+                .into_element()
+        }
     });
     view().accessible(true).role(AccessibilityRole::Header).label(props.text).max_w(relative(1.0)).flex_shrink(1.0).min_h(auto()).child(body)
 }
