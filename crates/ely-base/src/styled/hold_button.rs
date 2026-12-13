@@ -146,7 +146,7 @@ pub fn HoldButton(props: HoldButtonProps, cx: Scope<HoldButtonEvent>) -> impl In
                 .items_center()
                 .justify_center()
                 .gap(space::S2)
-                .child(text(props.label).number_of_lines(2).flex_grow(move || if emergency() { 0.0_f32 } else { 1.0 }))
+                .child(text(props.label).number_of_lines(2).flex_shrink(1.0).min_w(space::S0).text_center().flex_grow(move || if emergency() { 0.0_f32 } else { 1.0 }))
                 .child(dynamic(move || glyph().map(|g| icon().glyph(g).size(Size::Small)))),
         )
         .child(

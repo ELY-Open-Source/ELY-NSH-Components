@@ -1,6 +1,6 @@
 //! 0319 LcdReadout: a press turns the page; the lamp key switches the backlight.
 
-use ely_base::lcd_readout;
+use ely_base::{LcdReadoutVariant, lcd_readout};
 use nsh_core::prelude::*;
 
 use crate::start;
@@ -31,4 +31,20 @@ fn pages_and_backlight() {
     app.press("label:light").unwrap();
     assert!(app.settle());
     assert!(app.shows("said:light false"), "{:?}", app.screen().texts());
+}
+
+#[component]
+fn Reflective() -> impl IntoElement {
+    view().child(lcd_readout().label("lcd").lines(vec!["A".into()]).variant(LcdReadoutVariant::Reflective))
+}
+
+#[test]
+fn reflective_cells_are_unlit() {
+    let (mut app, _) = start::<Reflective>();
+    assert!(app.settle());
+    let screen = app.screen();
+    let ink = screen.span_style("text:A").unwrap().color.0;
+    let cell = screen.layout_nodes().into_iter().find(|n| n.text.as_ref().is_some_and(|t| t.text.text == "A")).unwrap().parent;
+    let bg = screen.view_style(&format!("view:{cell}")).unwrap().unwrap().background_color;
+    assert_ne!(bg, Some(ink), "the character is drawn in its cell's colour");
 }

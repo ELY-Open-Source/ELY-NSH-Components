@@ -133,7 +133,7 @@ pub fn DotMatrixDisplay(props: DotMatrixDisplayProps, cx: Scope<DotMatrixDisplay
         on_key_with("right", keys.clone(), move |_| step(1));
         on_key_with("left", keys.clone(), move |_| step(-1));
     });
-    let (on, off) = (move || if paper() { color::foreground() } else { color::inverse_accent() }, move || if paper() { color::border() } else { color::inverse_line() });
+    let (on, off) = (move || if paper() { color::foreground() } else { color::inverse_accent() }, move || if paper() { color::led_off() } else { color::inverse_line() });
     let window = move || COLUMNS as f32 * pitch();
     let ghost = canvas(move || {
         let (d, mut p) = (pitch(), Painter::new().fill_color(nsh_core::prelude::color(off())));

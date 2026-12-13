@@ -17,7 +17,7 @@ pub enum MonoReadoutVariant {
     /// Ink window, lit digits over ghost segments (image 4 LCD).
     #[default]
     Lcd,
-    /// Hairline frame on the page, ghost segments in the border ink.
+    /// Hairline frame on the page, ghost segments in the LED-off ink.
     Frame,
 }
 
@@ -84,7 +84,7 @@ pub fn MonoReadout(props: MonoReadoutProps) -> impl IntoElement {
                 (Some(true), true) => color::inverse_accent(),
                 (Some(true), false) => color::foreground(),
                 (_, true) => color::inverse_line(),
-                (_, false) => color::border(),
+                (_, false) => color::led_off(),
             })
     };
     let layer = move |content: Box<dyn Fn() -> SharedString>, lit: bool| view().absolute().left(space::S0).right(space::S0).bottom(space::S0).child(digits(content, Some(lit)));

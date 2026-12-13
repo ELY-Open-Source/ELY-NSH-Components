@@ -2,7 +2,7 @@
 
 use std::time::{Duration, SystemTime};
 
-use ely_base::{hold_button, tokens::motion};
+use ely_base::{HoldButtonVariant, hold_button, tokens::motion};
 use nsh_core::{platform::Os, prelude::*, time::Clock};
 use nsh_testing::DragOptions;
 
@@ -42,4 +42,20 @@ fn enter_confirms_while_focused() {
     app.press_key("enter").unwrap();
     assert!(app.settle());
     assert!(app.shows("confirmed:1"), "{:?}", app.screen().texts());
+}
+
+#[component]
+fn Emergency() -> impl IntoElement {
+    view().p(px(40.0)).items_start().child(hold_button().label("Hold to halt every trading desk").variant(HoldButtonVariant::Emergency))
+}
+
+#[test]
+fn the_emergency_label_stays_on_its_disc() {
+    let (mut app, _) = start::<Emergency>();
+    assert!(app.settle());
+    let nodes = app.screen().layout_nodes();
+    let line = nodes.iter().find(|n| n.text.as_ref().is_some_and(|t| t.text.text.eq_ignore_ascii_case("Hold to halt every trading desk"))).unwrap();
+    let disc = nodes.iter().find(|n| n.id == app.screen().id("label:Hold to halt every trading desk").unwrap()).unwrap();
+    let (l, d) = (line.bounds, disc.bounds);
+    assert!(l.origin.x >= d.origin.x && l.origin.x + l.size.width <= d.origin.x + d.size.width, "label {l:?} spills off the disc {d:?}");
 }

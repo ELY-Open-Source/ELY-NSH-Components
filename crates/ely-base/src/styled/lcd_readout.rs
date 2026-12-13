@@ -90,7 +90,7 @@ pub fn LcdReadout(props: LcdReadoutProps, cx: Scope<LcdReadoutEvent>) -> impl In
         cx.emit(LcdReadoutEvent::Backlight(on));
     };
     let ink = move || if lit() { color::inverse_accent() } else { color::foreground() };
-    let ghost = move || if lit() { color::inverse_line() } else { color::border() };
+    let ghost = move || if lit() { color::inverse_line() } else { color::led_off() };
     let window = move || if lit() { color::inverse() } else { color::card() };
     let row = move |r: usize| {
         let sweep = animated_value(1.0);

@@ -52,7 +52,8 @@ pub enum OverlayEvent {
 #[component]
 pub fn Overlay(props: OverlayProps, cx: Scope<OverlayEvent>) -> impl IntoElement {
     let hatch = move || props.variant.get() == OverlayVariant::Hatch;
-    view().relative().child(props.children).child(when(
+    let card = signal(px(0.0));
+    view().relative().min_h(move || if props.open.get() { card.get() + space::S4 * 2.0 } else { space::S0 }).child(props.children).child(when(
         move || props.open.get(),
         move || {
             view()
@@ -66,6 +67,7 @@ pub fn Overlay(props: OverlayProps, cx: Scope<OverlayEvent>) -> impl IntoElement
                 .child(hatched().style_when(move || !hatch(), |s| s.hidden()))
                 .child(
                     view()
+                        .on_layout(move |frame: &Bounds<Points>| card.set(frame.size.height))
                         .accessible(true)
                         .role(AccessibilityRole::Alert)
                         .label(props.message)
