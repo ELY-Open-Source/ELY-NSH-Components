@@ -1,4 +1,4 @@
-//! 1338 ChopGrid: a loop cut into slices: the slicer with its cut markers and snap mode, and a pad per slice to play it. (compose d98b8628)
+//! 1338 ChopGrid: a loop cut into slices: the slicer with its cut markers and snap mode, and a pad per slice to play it. (compose 0a26a725)
 
 use ely_base::{DrumPadEvent, DrumPadVariant, SampleSlicerEvent, SampleSlicerVariant, Size, StackVariant, drum_pad, sample_slicer, stack};
 use nsh_core::prelude::*;

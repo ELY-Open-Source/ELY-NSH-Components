@@ -1,4 +1,4 @@
-//! 1686 ChildLock: the child locks: a rocker for each rear door, and a switch that locks the rear windows. (compose 767835e7)
+//! 1686 ChildLock: the child locks: a rocker for each rear door, and a switch that locks the rear windows. (compose 4ee7e6ac)
 
 use ely_base::{PanelVariant, RockerSwitchVariant, StackVariant, panel, rocker_switch, stack, switch};
 use nsh_core::prelude::*;

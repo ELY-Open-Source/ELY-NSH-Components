@@ -1,4 +1,4 @@
-//! 0490 RecentPayeesRow: the people paid lately as overlapping avatars over a row of keys by name; a new payee one key further. (compose 7cfacdd4)
+//! 0490 RecentPayeesRow: the people paid lately as overlapping avatars over a row of keys by name; a new payee one key further. (compose c24642b5)
 
 use ely_base::{AvatarGroupVariant, ButtonGroupVariant, IconButtonVariant, IconGlyph, Size, StackVariant, avatar_group, button_group, icon_button, stack};
 use nsh_core::prelude::*;

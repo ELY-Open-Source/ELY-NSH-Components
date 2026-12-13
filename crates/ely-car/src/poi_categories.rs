@@ -1,4 +1,4 @@
-//! 1644 PoiCategories: what is nearby by kind, a card for each with how many there are. (compose 767835e7)
+//! 1644 PoiCategories: what is nearby by kind, a card for each with how many there are. (compose 4ee7e6ac)
 
 use ely_base::{CardGridVariant, card_grid};
 use nsh_core::prelude::*;

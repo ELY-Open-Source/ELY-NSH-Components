@@ -1,4 +1,4 @@
-//! 2357 DayAheadBids: day-ahead bids: the time left to gate closure, the volume and price bid for each hour in a table to edit, and a key to submit. (compose 15433e98)
+//! 2357 DayAheadBids: day-ahead bids: the time left to gate closure, the volume and price bid for each hour in a table to edit, and a key to submit. (compose df1b3680)
 
 use ely_base::{ButtonVariant, CountdownVariant, EditableTableEvent, EditableTableVariant, Size, StackVariant, button, countdown, editable_table, stack};
 use nsh_core::prelude::*;

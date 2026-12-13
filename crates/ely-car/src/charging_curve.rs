@@ -1,4 +1,4 @@
-//! 1694 ChargingCurve: the charging power against the charge so far, with the peak, average and energy added beside it. (compose 767835e7)
+//! 1694 ChargingCurve: the charging power against the charge so far, with the peak, average and energy added beside it. (compose 4ee7e6ac)
 
 use ely_base::{DescriptionListVariant, FrameVariant, LineChartVariant, StackVariant, description_list, frame, line_chart, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0661 OrderCancelDialog: cancelling an order in a dialog: the reason picked, what happens to the payment, and a cancel that asks again in place before it goes. (compose 18d28225)
+//! 0661 OrderCancelDialog: cancelling an order in a dialog: the reason picked, what happens to the payment, and a cancel that asks again in place before it goes. (compose d111cc11)
 
 use ely_base::{DialogVariant, InlineConfirmVariant, Size, TextVariant, dialog, inline_confirm, radio_group, text};
 use nsh_core::prelude::*;

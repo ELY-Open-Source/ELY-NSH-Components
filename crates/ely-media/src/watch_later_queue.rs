@@ -1,4 +1,4 @@
-//! 1988 WatchLaterQueue: videos saved for later: the count and a play-all key, then rows that slide aside to pin, share or remove, with an undo. (compose 1c0d1e66)
+//! 1988 WatchLaterQueue: videos saved for later: the count and a play-all key, then rows that slide aside to pin, share or remove, with an undo. (compose e989acae)
 
 use ely_base::{ButtonVariant, HeadingVariant, Size, StackVariant, SwipeActionsVariant, button, heading, stack, swipe_actions};
 use nsh_core::prelude::*;

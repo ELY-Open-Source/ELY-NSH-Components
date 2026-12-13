@@ -1,4 +1,4 @@
-//! 1673 SeatHeatVent: seat heating and cooling for the front seats, a lever each that clicks through off and three levels. (compose 767835e7)
+//! 1673 SeatHeatVent: seat heating and cooling for the front seats, a lever each that clicks through off and three levels. (compose 4ee7e6ac)
 
 use ely_base::{ToggleLeverEvent, ToggleLeverVariant, toggle_lever};
 use nsh_core::prelude::*;

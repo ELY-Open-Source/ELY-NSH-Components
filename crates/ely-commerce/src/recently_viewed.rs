@@ -1,4 +1,4 @@
-//! 0603 RecentlyViewed: the products looked at lately as a strip of thumbnails, newest first, cleared in one press to an empty note. (compose 18d28225)
+//! 0603 RecentlyViewed: the products looked at lately as a strip of thumbnails, newest first, cleared in one press to an empty note. (compose d111cc11)
 
 use ely_base::{ButtonVariant, EmptyStateVariant, HeadingVariant, StackVariant, ThumbnailVariant, button, empty_state, heading, scroll_area, stack, thumbnail};
 use nsh_core::prelude::*;

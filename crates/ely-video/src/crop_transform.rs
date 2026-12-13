@@ -1,4 +1,4 @@
-//! 1424 CropTransform: the crop and scale of a clip: a frame to drag over the picture with aspect choices, and the scale to drag. (compose 87db3d2a)
+//! 1424 CropTransform: the crop and scale of a clip: a frame to drag over the picture with aspect choices, and the scale to drag. (compose 8c685fb3)
 
 use ely_base::{ImageCropperVariant, NumberRange, Size, StackVariant, image_cropper, scrubbable_number, stack};
 use nsh_core::prelude::*;

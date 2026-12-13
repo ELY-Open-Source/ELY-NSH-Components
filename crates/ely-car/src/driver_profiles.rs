@@ -1,4 +1,4 @@
-//! 1720 DriverProfiles: who is driving: the profile in use with its seat, mirrors and drives, and a menu to switch to another. (compose 767835e7)
+//! 1720 DriverProfiles: who is driving: the profile in use with its seat, mirrors and drives, and a menu to switch to another. (compose 4ee7e6ac)
 
 use ely_base::{StackVariant, UserCardVariant, dropdown_menu, stack, user_card};
 use nsh_core::prelude::*;

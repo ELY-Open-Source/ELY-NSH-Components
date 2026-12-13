@@ -1,4 +1,4 @@
-//! 1678 SunroofControl: the sunroof: closed, tilted, vented or open, and how far the shade is drawn. (compose 767835e7)
+//! 1678 SunroofControl: the sunroof: closed, tilted, vented or open, and how far the shade is drawn. (compose 4ee7e6ac)
 
 use ely_base::{NumberRange, PanelVariant, SegmentedControlVariant, SliderVariant, panel, segmented_control, slider};
 use nsh_core::prelude::*;

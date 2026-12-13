@@ -1,4 +1,4 @@
-//! 2375 SmartMeterCard: a smart meter: its number, the register reading, the signal strength, and a lamp while it reports. (compose 15433e98)
+//! 2375 SmartMeterCard: a smart meter: its number, the register reading, the signal strength, and a lamp while it reports. (compose df1b3680)
 
 use ely_base::{CardVariant, LedIndicatorVariant, SegmentDisplayVariant, SignalBarsVariant, StackVariant, card, led_indicator, segment_display, signal_bars, stack};
 use nsh_core::prelude::*;

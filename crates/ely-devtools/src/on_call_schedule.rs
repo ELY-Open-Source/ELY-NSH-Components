@@ -1,4 +1,4 @@
-//! 1208 OnCallSchedule: who is on call: the person on call now with their rotation, shifts this week and keys to message or page them, over the week's shifts. (compose 0c817e23)
+//! 1208 OnCallSchedule: who is on call: the person on call now with their rotation, shifts this week and keys to message or page them, over the week's shifts. (compose e3487b24)
 
 use ely_base::{StackVariant, UserCardVariant, WeekViewVariant, stack, user_card, week_view};
 use nsh_core::prelude::*;

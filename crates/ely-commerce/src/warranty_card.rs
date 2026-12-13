@@ -1,4 +1,4 @@
-//! 0660 WarrantyCard: a product's warranty: its serial in a window, a ring of how much of the cover has run, when it ends, and a key to make a claim. (compose 18d28225)
+//! 0660 WarrantyCard: a product's warranty: its serial in a window, a ring of how much of the cover has run, when it ends, and a key to make a claim. (compose d111cc11)
 
 use ely_base::{CardVariant, MonoReadoutVariant, ProgressRingVariant, Size, StackVariant, card, mono_readout, progress_ring, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1275 TrackLane: one track's lane: its name, the audio drawn as a waveform with a playhead, and the clip's time readout. (compose d98b8628)
+//! 1275 TrackLane: one track's lane: its name, the audio drawn as a waveform with a playhead, and the clip's time readout. (compose 0a26a725)
 
 use ely_base::{SilkscreenLabelVariant, Size, StackVariant, WaveformEvent, WaveformVariant, silkscreen_label, stack, waveform};
 use nsh_core::prelude::*;

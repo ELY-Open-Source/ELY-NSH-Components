@@ -1,4 +1,4 @@
-//! 1618 RangeDisplay: how far the car goes on what is left, in big digits over a bar of the charge. (compose 767835e7)
+//! 1618 RangeDisplay: how far the car goes on what is left, in big digits over a bar of the charge. (compose 4ee7e6ac)
 
 use ely_base::{MonoReadoutVariant, ProgressBarVariant, Size, StackVariant, mono_readout, progress_bar, stack};
 use nsh_core::prelude::*;

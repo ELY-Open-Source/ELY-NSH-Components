@@ -1,4 +1,4 @@
-//! 0569 LoanDocumentChecklist: the papers a loan needs: a ring of how many are in, each one listed with its state, the picked one uploaded with a key. (compose 7cfacdd4)
+//! 0569 LoanDocumentChecklist: the papers a loan needs: a ring of how many are in, each one listed with its state, the picked one uploaded with a key. (compose c24642b5)
 
 use ely_base::{ButtonVariant, ListVariant, PanelVariant, ProgressRingVariant, Size, button, list, panel, progress_ring};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0573 AddressVerification: proving an address: the address typed in its fields, a recent bill or statement attached as proof. (compose 7cfacdd4)
+//! 0573 AddressVerification: proving an address: the address typed in its fields, a recent bill or statement attached as proof. (compose c24642b5)
 
 use ely_base::{AddressFormVariant, CalloutVariant, FileUploadVariant, StackVariant, address_form, callout, file_upload, stack};
 use nsh_core::prelude::*;

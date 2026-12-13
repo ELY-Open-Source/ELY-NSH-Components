@@ -1,4 +1,4 @@
-//! 1316 LfoSection: a low-frequency oscillator: its shape on a small screen with rate, depth and sync, the setting it moves, and retrigger on each note. (compose d98b8628)
+//! 1316 LfoSection: a low-frequency oscillator: its shape on a small screen with rate, depth and sync, the setting it moves, and retrigger on each note. (compose 0a26a725)
 
 use ely_base::{LfoShapeVariant, Size, StackVariant, ToggleButtonVariant, endless_encoder, lfo_shape, stack, toggle_button};
 use nsh_core::prelude::*;

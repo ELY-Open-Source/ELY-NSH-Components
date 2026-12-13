@@ -1,4 +1,4 @@
-//! 1679 MirrorAdjust: the door mirrors: which mirror, a pad to aim it, and a switch to fold them in. (compose 767835e7)
+//! 1679 MirrorAdjust: the door mirrors: which mirror, a pad to aim it, and a switch to fold them in. (compose 4ee7e6ac)
 
 use ely_base::{Size, StackVariant, XYPadEvent, XYPadVariant, segmented_control, stack, switch, xy_pad};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0995 GradingQueue: the work waiting to be marked: tabs for to mark, marked and late with their counts, the submissions in the tab with who and when, the share marked, and a key to start on the next one. (compose 617e80e9)
+//! 0995 GradingQueue: the work waiting to be marked: tabs for to mark, marked and late with their counts, the submissions in the tab with who and when, the share marked, and a key to start on the next one. (compose d2fabfdc)
 
 use ely_base::{ButtonVariant, ProgressBarVariant, SegmentedNavVariant, Size, StackVariant, button, list, progress_bar, segmented_nav, stack};
 use nsh_core::prelude::*;

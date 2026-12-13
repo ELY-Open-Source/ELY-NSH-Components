@@ -1,4 +1,4 @@
-//! 2309 DispatchInstruction: an instruction from dispatch to a plant: the target output, the time it takes effect, a note, and keys to acknowledge or reject it. (compose 15433e98)
+//! 2309 DispatchInstruction: an instruction from dispatch to a plant: the target output, the time it takes effect, a note, and keys to acknowledge or reject it. (compose df1b3680)
 
 use ely_base::{ButtonVariant, CardVariant, CountdownVariant, MonoReadoutVariant, Size, StackVariant, button, card, countdown, mono_readout, stack};
 use nsh_core::prelude::*;

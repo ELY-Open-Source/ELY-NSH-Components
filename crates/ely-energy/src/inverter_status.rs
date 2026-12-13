@@ -1,4 +1,4 @@
-//! 2319 InverterStatus: one inverter: its state lamp, AC output, DC and AC readings, and a power key to run or stop it. (compose 15433e98)
+//! 2319 InverterStatus: one inverter: its state lamp, AC output, DC and AC readings, and a power key to run or stop it. (compose df1b3680)
 
 use ely_base::{DescriptionListVariant, NumberDisplayVariant, PanelVariant, StackVariant, StatusDotVariant, description_list, number_display, panel, power_toggle, stack, status_dot};
 use nsh_core::prelude::*;

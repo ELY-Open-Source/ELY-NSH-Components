@@ -1,4 +1,4 @@
-//! 0653 ExchangeSelector: swapping an item for another colour or size: the new pick on swatches and segments, what it costs or saves against the old one, confirmed with a key. (compose 18d28225)
+//! 0653 ExchangeSelector: swapping an item for another colour or size: the new pick on swatches and segments, what it costs or saves against the old one, confirmed with a key. (compose d111cc11)
 
 use ely_base::{ButtonVariant, ColorSwatchPickerVariant, NumberDisplayVariant, PanelVariant, SegmentedControlVariant, button, color_swatch_picker, number_display, panel, segmented_control};
 use nsh_core::prelude::*;

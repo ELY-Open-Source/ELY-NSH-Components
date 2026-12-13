@@ -1,4 +1,4 @@
-//! 0476 AccountCardStack: the accounts as a deck of cards, the chosen one inked on top; the others open with their key or by the dots. (compose 7cfacdd4)
+//! 0476 AccountCardStack: the accounts as a deck of cards, the chosen one inked on top; the others open with their key or by the dots. (compose c24642b5)
 
 use ely_base::{CardVariant, StackVariant, card, page_dots, stack};
 use nsh_core::prelude::*;

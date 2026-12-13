@@ -1,4 +1,4 @@
-//! 1697 ChargePortControl: the charge port door: a rocker to open or close it, the port light, and what the port is doing. (compose 767835e7)
+//! 1697 ChargePortControl: the charge port door: a rocker to open or close it, the port light, and what the port is doing. (compose 4ee7e6ac)
 
 use ely_base::{LedIndicatorVariant, RockerSwitchVariant, StackVariant, TextVariant, led_indicator, rocker_switch, stack, text};
 use nsh_core::prelude::*;

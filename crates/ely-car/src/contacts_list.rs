@@ -1,4 +1,4 @@
-//! 1666 ContactsList: contacts from the phone, filtered as a name is typed, a press calls. (compose 767835e7)
+//! 1666 ContactsList: contacts from the phone, filtered as a name is typed, a press calls. (compose 4ee7e6ac)
 
 use ely_base::{ListVariant, StackVariant, list, search_field, stack};
 use nsh_core::prelude::*;

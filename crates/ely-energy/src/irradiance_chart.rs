@@ -1,4 +1,4 @@
-//! 2321 IrradianceChart: sunlight on the site: the irradiance now on a dial, and global and plane-of-array irradiance through the day. (compose 15433e98)
+//! 2321 IrradianceChart: sunlight on the site: the irradiance now on a dial, and global and plane-of-array irradiance through the day. (compose df1b3680)
 
 use ely_base::{GaugeChartVariant, LineChartVariant, StackVariant, gauge_chart, line_chart, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1645 ParkingFinder: car parks near the destination in a table of distance, free spaces and price, filtered by kind. (compose 767835e7)
+//! 1645 ParkingFinder: car parks near the destination in a table of distance, free spaces and price, filtered by kind. (compose 4ee7e6ac)
 
 use ely_base::{DataTableVariant, PanelVariant, Size, data_table, panel, segmented_nav};
 use nsh_core::prelude::*;

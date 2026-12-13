@@ -1,4 +1,4 @@
-//! 2590 ScoreMatrix: scores of models across evals: a heading, then a model by eval table shaded by score with totals. (compose 8db43213)
+//! 2590 ScoreMatrix: scores of models across evals: a heading, then a model by eval table shaded by score with totals. (compose 3403b085)
 
 use ely_base::{PanelVariant, PivotTableVariant, panel, pivot_table};
 use nsh_core::prelude::*;

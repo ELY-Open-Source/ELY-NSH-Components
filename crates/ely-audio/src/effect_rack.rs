@@ -1,4 +1,4 @@
-//! 1349 EffectRack: a rack of effects in order: the rack with each effect's width and the space left, and a key to add an effect. (compose d98b8628)
+//! 1349 EffectRack: a rack of effects in order: the rack with each effect's width and the space left, and a key to add an effect. (compose 0a26a725)
 
 use ely_base::{ButtonVariant, HeadingVariant, ModuleRackEvent, ModuleRackVariant, Size, StackVariant, button, heading, module_rack, stack};
 use nsh_core::prelude::*;

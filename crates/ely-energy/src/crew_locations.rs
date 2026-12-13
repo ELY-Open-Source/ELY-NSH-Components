@@ -1,4 +1,4 @@
-//! 2315 CrewLocations: field crews: who is out and their status, and where each is, the job and the time to arrive, a crew to send. (compose 15433e98)
+//! 2315 CrewLocations: field crews: who is out and their status, and where each is, the job and the time to arrive, a crew to send. (compose df1b3680)
 
 use ely_base::{PresenceAvatarsVariant, Size, StackVariant, data_table, presence_avatars, stack};
 use nsh_core::prelude::*;

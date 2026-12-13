@@ -1,4 +1,4 @@
-//! 1950 LinkedAccounts: other accounts tied to this one: each service with the account linked or a connect key, and a disconnect key that asks first. (compose 7b6b4add)
+//! 1950 LinkedAccounts: other accounts tied to this one: each service with the account linked or a connect key, and a disconnect key that asks first. (compose 0e8ac7c3)
 
 use ely_base::{ButtonVariant, InlineConfirmVariant, LogoVariant, PanelVariant, Size, StackVariant, button, inline_confirm, label, logo, panel, stack};
 use nsh_core::prelude::*;

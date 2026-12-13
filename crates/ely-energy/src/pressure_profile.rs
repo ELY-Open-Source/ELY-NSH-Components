@@ -1,4 +1,4 @@
-//! 2400 PressureProfile: pressure along the line: operating pressure against the maximum allowed by distance, and a lamp once it runs over anywhere. (compose 15433e98)
+//! 2400 PressureProfile: pressure along the line: operating pressure against the maximum allowed by distance, and a lamp once it runs over anywhere. (compose df1b3680)
 
 use ely_base::{LedIndicatorVariant, LineChartVariant, StackVariant, led_indicator, line_chart, stack};
 use nsh_core::prelude::*;

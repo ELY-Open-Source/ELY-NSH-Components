@@ -1,4 +1,4 @@
-//! 1344 TagFilter: narrowing a sound library by tags: chips per tag, your own tags to add, how many sounds match, and a key to clear the filter. (compose d98b8628)
+//! 1344 TagFilter: narrowing a sound library by tags: chips per tag, your own tags to add, how many sounds match, and a key to clear the filter. (compose 0a26a725)
 
 use ely_base::{ButtonVariant, ChipSelectVariant, Size, StackVariant, TextVariant, button, chip_select, stack, tag_input, text};
 use nsh_core::prelude::*;

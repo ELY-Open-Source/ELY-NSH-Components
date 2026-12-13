@@ -1,4 +1,4 @@
-//! 1484 BitrateGraph: the bitrate over the last minutes as a trace, with the rate now against the target. (compose 87db3d2a)
+//! 1484 BitrateGraph: the bitrate over the last minutes as a trace, with the rate now against the target. (compose 8c685fb3)
 
 use ely_base::{LineChartVariant, NumberDisplayVariant, Size, StackVariant, line_chart, number_display, stack};
 use nsh_core::prelude::*;

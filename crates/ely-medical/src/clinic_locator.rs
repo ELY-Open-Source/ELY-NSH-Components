@@ -1,4 +1,4 @@
-//! 0851 ClinicLocator: clinics near the patient: each plotted by how far east and north it lies, open now or all of them, and the list with distance and hours. (compose e7ad16d3)
+//! 0851 ClinicLocator: clinics near the patient: each plotted by how far east and north it lies, open now or all of them, and the list with distance and hours. (compose e24203cc)
 
 use ely_base::{ScatterChartVariant, StackVariant, list, scatter_chart, segmented_control, stack};
 use nsh_core::prelude::*;

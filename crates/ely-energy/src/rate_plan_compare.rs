@@ -1,4 +1,4 @@
-//! 2378 RatePlanCompare: rate plans side by side: each plan's rates and fees, the one that would cost least marked, and a plan to switch to. (compose 15433e98)
+//! 2378 RatePlanCompare: rate plans side by side: each plan's rates and fees, the one that would cost least marked, and a plan to switch to. (compose df1b3680)
 
 use ely_base::{ComparisonVariant, HeadingVariant, StackVariant, comparison, heading, stack};
 use nsh_core::prelude::*;

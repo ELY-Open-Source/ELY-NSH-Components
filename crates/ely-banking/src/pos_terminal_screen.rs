@@ -1,4 +1,4 @@
-//! 0546 PosTerminalScreen: a card terminal face: an LCD of the amount and the prompt, four contactless lamps lit in turn, a keypad to key the sale. (compose 7cfacdd4)
+//! 0546 PosTerminalScreen: a card terminal face: an LCD of the amount and the prompt, four contactless lamps lit in turn, a keypad to key the sale. (compose c24642b5)
 
 use ely_base::{DevicePanelVariant, KeyCapVariant, LcdReadoutVariant, LedIndicatorVariant, Size, StackVariant, device_panel, key_cap, lcd_readout, led_indicator, stack};
 use nsh_core::prelude::*;

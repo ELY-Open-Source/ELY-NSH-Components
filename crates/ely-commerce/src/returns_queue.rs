@@ -1,4 +1,4 @@
-//! 0701 ReturnsQueue: returns waiting on the shop as a table; a row opens its reason and photos below, with keys to approve the refund or reject it. (compose 18d28225)
+//! 0701 ReturnsQueue: returns waiting on the shop as a table; a row opens its reason and photos below, with keys to approve the refund or reject it. (compose d111cc11)
 
 use ely_base::{ButtonVariant, DataTableVariant, ImageGalleryVariant, StackVariant, TextVariant, button, data_table, image_gallery, stack, text};
 use nsh_core::prelude::*;

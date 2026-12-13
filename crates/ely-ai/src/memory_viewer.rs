@@ -1,4 +1,4 @@
-//! 2574 MemoryViewer: what the agent remembers: a search, a switch between all, your and project memories, and each memory with when it was saved. (compose 8db43213)
+//! 2574 MemoryViewer: what the agent remembers: a search, a switch between all, your and project memories, and each memory with when it was saved. (compose 3403b085)
 
 use ely_base::{ListVariant, Size, StackVariant, list, search_field, segmented_control, stack};
 use nsh_core::prelude::*;

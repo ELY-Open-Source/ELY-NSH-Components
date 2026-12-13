@@ -1,4 +1,4 @@
-//! 1956 ActiveSessions: where you are signed in: each device with its place and last use, this one stamped, a sign-out key for each and a held key that signs out all the others. (compose 7b6b4add)
+//! 1956 ActiveSessions: where you are signed in: each device with its place and last use, this one stamped, a sign-out key for each and a held key that signs out all the others. (compose 0e8ac7c3)
 
 use ely_base::{BadgeVariant, ButtonVariant, CaptionVariant, DataTableVariant, HoldButtonVariant, Size, StackVariant, badge, button, caption, data_table, hold_button, stack};
 use nsh_core::prelude::*;

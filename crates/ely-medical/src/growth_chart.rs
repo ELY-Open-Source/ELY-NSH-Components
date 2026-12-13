@@ -1,4 +1,4 @@
-//! 0869 GrowthChart: a child's growth against the reference curves: the 3rd, 50th and 97th percentile lines by age, the child's own measures over them, and where the latest falls. (compose e7ad16d3)
+//! 0869 GrowthChart: a child's growth against the reference curves: the 3rd, 50th and 97th percentile lines by age, the child's own measures over them, and where the latest falls. (compose e24203cc)
 
 use ely_base::{LineChartVariant, StackVariant, line_chart, number_display, stack};
 use nsh_core::prelude::*;

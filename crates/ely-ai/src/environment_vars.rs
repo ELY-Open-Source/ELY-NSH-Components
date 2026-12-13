@@ -1,4 +1,4 @@
-//! 2618 EnvironmentVars: a workflow's environment variables: the environment to edit, its variables as key and value rows, and a key to save them. (compose 8db43213)
+//! 2618 EnvironmentVars: a workflow's environment variables: the environment to edit, its variables as key and value rows, and a key to save them. (compose 3403b085)
 
 use ely_base::{ButtonVariant, KeyValueEditorVariant, Size, StackVariant, button, key_value_editor, segmented_control, stack};
 use nsh_core::prelude::*;

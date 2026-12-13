@@ -1,4 +1,4 @@
-//! 1659 SeatAudioZone: which seats hear the music, a latching key for each seat, and the level for the zone. (compose 767835e7)
+//! 1659 SeatAudioZone: which seats hear the music, a latching key for each seat, and the level for the zone. (compose 4ee7e6ac)
 
 use ely_base::{Size, StackVariant, VolumeControlVariant, stack, toggle_button, volume_control};
 use nsh_core::prelude::*;

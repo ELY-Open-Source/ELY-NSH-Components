@@ -1,4 +1,4 @@
-//! 2564 HandoffToHuman: handing a conversation to a person: why the agent is handing off, who is on hand and their status, your place in the queue, and keys to hand off or stay. (compose 8db43213)
+//! 2564 HandoffToHuman: handing a conversation to a person: why the agent is handing off, who is on hand and their status, your place in the queue, and keys to hand off or stay. (compose 3403b085)
 
 use ely_base::{ButtonVariant, CalloutVariant, CounterVariant, PresenceAvatarsVariant, Size, StackVariant, button, callout, counter, presence_avatars, stack};
 use nsh_core::prelude::*;

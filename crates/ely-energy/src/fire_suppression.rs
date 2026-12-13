@@ -1,4 +1,4 @@
-//! 2353 FireSuppression: fire suppression: a lamp for each detector, a rocker to arm the system, and a held key to discharge the agent. (compose 15433e98)
+//! 2353 FireSuppression: fire suppression: a lamp for each detector, a rocker to arm the system, and a held key to discharge the agent. (compose df1b3680)
 
 use ely_base::{HeadingVariant, HoldButtonVariant, LedIndicatorVariant, RockerSwitchVariant, StackVariant, heading, hold_button, led_indicator, rocker_switch, stack};
 use nsh_core::prelude::*;

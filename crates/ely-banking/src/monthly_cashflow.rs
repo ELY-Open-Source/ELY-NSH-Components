@@ -1,4 +1,4 @@
-//! 0481 MonthlyCashflow: money in against money out by month as bars, the period's totals and net in a strip above. (compose 7cfacdd4)
+//! 0481 MonthlyCashflow: money in against money out by month as bars, the period's totals and net in a strip above. (compose c24642b5)
 
 use ely_base::{BarChartVariant, KpiStripVariant, StackVariant, bar_chart, kpi_strip, stack};
 use nsh_core::prelude::*;

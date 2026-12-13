@@ -1,4 +1,4 @@
-//! 1945 MuteOptions: quieting a chat: for how long, what to quiet among messages, calls and mentions, and the mute key. (compose 7b6b4add)
+//! 1945 MuteOptions: quieting a chat: for how long, what to quiet among messages, calls and mentions, and the mute key. (compose 0e8ac7c3)
 
 use ely_base::{ButtonVariant, CheckboxGroupVariant, HeadingVariant, RadioGroupVariant, Size, StackVariant, button, checkbox_group, heading, radio_group, stack};
 use nsh_core::prelude::*;

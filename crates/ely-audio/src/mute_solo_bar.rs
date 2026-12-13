@@ -1,4 +1,4 @@
-//! 1297 MuteSoloBar: mute and solo for every channel in two rows of keys, with a count of what is muted and soloed and a key to clear both. (compose d98b8628)
+//! 1297 MuteSoloBar: mute and solo for every channel in two rows of keys, with a count of what is muted and soloed and a key to clear both. (compose 0a26a725)
 
 use ely_base::{ButtonVariant, SilkscreenLabelVariant, Size, StackVariant, TextVariant, ToggleButtonVariant, button, silkscreen_label, stack, text, toggle_button};
 use nsh_core::prelude::*;

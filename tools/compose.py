@@ -271,6 +271,12 @@ def samples(domain, table):
     return "\n".join(lines + ["};", ""])
 
 
+def fingerprint(folder):
+    """The first 8 hex digits of the SHA-256 of a domain's TOML text, the same under CRLF and LF checkouts."""
+    text = "".join(p.read_text(encoding="utf-8") for p in sorted(folder.glob("*.toml")))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:8]
+
+
 def outputs():
     """Every generated path and its text."""
     catalog = {c["number"]: c["name"] for c in json.loads(CATALOG.read_text(encoding="utf-8"))}
@@ -283,7 +289,7 @@ def outputs():
     for folder in folders:
         domain, crate = folder.name, f"ely_{folder.name}"
         hand, copy, sample, found = described[folder]
-        digest = hashlib.sha256(b"".join(p.read_bytes() for p in sorted(folder.glob("*.toml")))).hexdigest()[:8]
+        digest = fingerprint(folder)
         mains = [c for c in found if "alias_of" not in c]
         aliases = {}
         for a in (c for c in found if "alias_of" in c):

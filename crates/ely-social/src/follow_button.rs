@@ -1,4 +1,4 @@
-//! 1883 FollowButton: a follow key: follow, or requested for a private account; once following it asks before it unfollows. (compose 7b6b4add)
+//! 1883 FollowButton: a follow key: follow, or requested for a private account; once following it asks before it unfollows. (compose 0e8ac7c3)
 
 use ely_base::{ButtonVariant, InlineConfirmVariant, Size, StackVariant, button, inline_confirm, stack};
 use nsh_core::prelude::*;

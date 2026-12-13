@@ -1,4 +1,4 @@
-//! 0835 SurveyPrompt: a short satisfaction survey after a visit: a star score, a comment asked for when the score is low, and keys to send or not now. (compose e7ad16d3)
+//! 0835 SurveyPrompt: a short satisfaction survey after a visit: a star score, a comment asked for when the score is low, and keys to send or not now. (compose e24203cc)
 
 use ely_base::{PanelVariant, RatingVariant, Size, TextAreaVariant, button_group, panel, rating, stack, text_area};
 use nsh_core::prelude::*;

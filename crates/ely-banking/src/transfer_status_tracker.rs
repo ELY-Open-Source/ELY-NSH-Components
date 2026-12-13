@@ -1,4 +1,4 @@
-//! 0509 TransferStatusTracker: a transfer on its way: its stop on a rail, a countdown to when it lands, a lamp while it moves and the reference to copy. (compose 7cfacdd4)
+//! 0509 TransferStatusTracker: a transfer on its way: its stop on a rail, a countdown to when it lands, a lamp while it moves and the reference to copy. (compose c24642b5)
 
 use ely_base::{CopyButtonVariant, CountdownVariant, LedIndicatorVariant, PanelVariant, Size, StackVariant, StepIndicatorVariant, TextVariant, copy_button, countdown, led_indicator, panel, stack, step_indicator, text};
 use nsh_core::prelude::*;

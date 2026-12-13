@@ -1,4 +1,4 @@
-//! 1633 EnergyConsumption: the energy used per 100 km over the last stretch: its average, best and worst in a strip over the trace. (compose 767835e7)
+//! 1633 EnergyConsumption: the energy used per 100 km over the last stretch: its average, best and worst in a strip over the trace. (compose 4ee7e6ac)
 
 use ely_base::{KpiStripVariant, LineChartVariant, PanelVariant, StackVariant, kpi_strip, line_chart, panel, stack};
 use nsh_core::prelude::*;

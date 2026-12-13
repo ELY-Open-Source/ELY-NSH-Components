@@ -1,4 +1,4 @@
-//! 1925 VideoToggle: the camera key beside your own picture: the camera crossed out when off and the preview stood down to a paused tag. (compose 7b6b4add)
+//! 1925 VideoToggle: the camera key beside your own picture: the camera crossed out when off and the preview stood down to a paused tag. (compose 0e8ac7c3)
 
 use ely_base::{IconButtonVariant, IconGlyph, StackVariant, VideoFrameVariant, icon_button, stack, video_frame};
 use nsh_core::prelude::*;

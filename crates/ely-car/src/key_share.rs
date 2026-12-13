@@ -1,4 +1,4 @@
-//! 1715 KeyShare: lending the car: addresses to send a key to, the access it gives, and a send key that counts them. (compose 767835e7)
+//! 1715 KeyShare: lending the car: addresses to send a key to, the access it gives, and a send key that counts them. (compose 4ee7e6ac)
 
 use ely_base::{InviteDialogEvent, InviteDialogVariant, invite_dialog};
 use nsh_core::prelude::*;

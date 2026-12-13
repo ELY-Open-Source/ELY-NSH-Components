@@ -1,4 +1,4 @@
-//! 2396 ReservoirMap: the reservoir in plan: the property to show, its value across the grid, and a cell to open. (compose 15433e98)
+//! 2396 ReservoirMap: the reservoir in plan: the property to show, its value across the grid, and a cell to open. (compose df1b3680)
 
 use ely_base::{HeatmapVariant, Size, StackVariant, heatmap, segmented_control, stack};
 use nsh_core::prelude::*;

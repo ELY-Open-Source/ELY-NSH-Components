@@ -1,4 +1,4 @@
-//! 2383 HeatPumpControl: the heat pump: a knob for the temperature, its mode, and the efficiency, outdoor and flow temperatures now. (compose 15433e98)
+//! 2383 HeatPumpControl: the heat pump: a knob for the temperature, its mode, and the efficiency, outdoor and flow temperatures now. (compose df1b3680)
 
 use ely_base::{KnobVariant, KpiStripVariant, Size, StackVariant, knob, kpi_strip, segmented_control, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2599 PreferencePair: picking the better of two answers: both side by side, the choice of A, a tie or B, a reason, and a key to submit. (compose 8db43213)
+//! 2599 PreferencePair: picking the better of two answers: both side by side, the choice of A, a tie or B, a reason, and a key to submit. (compose 3403b085)
 
 use ely_base::{ButtonVariant, SplitPaneVariant, StackVariant, TextVariant, button, segmented_control, split_pane, stack, text, text_area};
 use nsh_core::prelude::*;

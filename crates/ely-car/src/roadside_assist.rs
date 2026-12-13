@@ -1,4 +1,4 @@
-//! 1724 RoadsideAssist: help at the roadside: what went wrong, where the car is, and a key held to call for help. (compose 767835e7)
+//! 1724 RoadsideAssist: help at the roadside: what went wrong, where the car is, and a key held to call for help. (compose 4ee7e6ac)
 
 use ely_base::{HoldButtonVariant, RadioGroupVariant, StackVariant, TextVariant, hold_button, radio_group, stack, text};
 use nsh_core::prelude::*;

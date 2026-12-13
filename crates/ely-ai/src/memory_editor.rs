@@ -1,4 +1,4 @@
-//! 2575 MemoryEditor: editing one memory: its title, whether it is about you or the project, the memory itself, its tags, and keys to save or forget it. (compose 8db43213)
+//! 2575 MemoryEditor: editing one memory: its title, whether it is about you or the project, the memory itself, its tags, and keys to save or forget it. (compose 3403b085)
 
 use ely_base::{FormVariant, InlineConfirmVariant, Size, StackVariant, form, inline_confirm, segmented_control, stack, tag_input, text_area, text_field};
 use nsh_core::prelude::*;

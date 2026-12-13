@@ -1,4 +1,4 @@
-//! 1309 HeadroomIndicator: how much room is left before clipping: the peak as a bar of LEDs, the headroom left as a big figure, and a lamp lit once the peak passes the ceiling. (compose d98b8628)
+//! 1309 HeadroomIndicator: how much room is left before clipping: the peak as a bar of LEDs, the headroom left as a big figure, and a lamp lit once the peak passes the ceiling. (compose 0a26a725)
 
 use ely_base::{LedBarVariant, LedIndicatorVariant, SegmentDisplayVariant, Size, StackVariant, led_bar, led_indicator, segment_display, stack};
 use nsh_core::prelude::*;

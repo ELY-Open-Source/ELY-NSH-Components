@@ -1,4 +1,4 @@
-//! 1478 CaptionEditor: captions to edit: the track and its cues by time, the cue under the playhead to rewrite, and keys to split or merge cues. (compose 87db3d2a)
+//! 1478 CaptionEditor: captions to edit: the track and its cues by time, the cue under the playhead to rewrite, and keys to split or merge cues. (compose 8c685fb3)
 
 use ely_base::{Size, StackVariant, SubtitleTrackVariant, TextAreaVariant, button_group, stack, subtitle_track, text_area};
 use nsh_core::prelude::*;

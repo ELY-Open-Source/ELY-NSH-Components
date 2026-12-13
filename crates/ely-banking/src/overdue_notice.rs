@@ -1,4 +1,4 @@
-//! 0564 OverdueNotice: a payment overdue: the days late in a segment window beside the amount, the late fee in a red alert, paid now or moved to a plan. (compose 7cfacdd4)
+//! 0564 OverdueNotice: a payment overdue: the days late in a segment window beside the amount, the late fee in a red alert, paid now or moved to a plan. (compose c24642b5)
 
 use ely_base::{AlertVariant, ButtonVariant, LinkVariant, PanelVariant, SegmentDisplayVariant, StackVariant, alert, button, link, number_display, panel, segment_display, stack};
 use nsh_core::prelude::*;

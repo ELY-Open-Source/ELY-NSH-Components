@@ -1,4 +1,4 @@
-//! 2374 CapacityAuction: a capacity auction: the round, the clearing price so far, the time left in the round, and an offer to submit. (compose 15433e98)
+//! 2374 CapacityAuction: a capacity auction: the round, the clearing price so far, the time left in the round, and an offer to submit. (compose df1b3680)
 
 use ely_base::{ButtonVariant, CountdownVariant, NumberFieldVariant, NumberRange, SegmentDisplayVariant, Size, StackVariant, StepIndicatorVariant, button, countdown, number_field, segment_display, stack, step_indicator};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0690 PriceRuleEditor: a price rule: which products it hits as a built query, the cut in percent, the dates it runs and a switch to turn it on; saved with a key. (compose 18d28225)
+//! 0690 PriceRuleEditor: a price rule: which products it hits as a built query, the cut in percent, the dates it runs and a switch to turn it on; saved with a key. (compose d111cc11)
 
 use ely_base::{ButtonVariant, DatePickerVariant, NumberFieldVariant, NumberRange, PanelVariant, button, date_picker, number_field, panel, query_builder, switch};
 use nsh_core::prelude::*;

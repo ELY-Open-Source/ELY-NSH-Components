@@ -1,4 +1,4 @@
-//! 1954 OnlineStatusToggle: whether others see you online: a switch, who may see it, and a preview of the lamp and last-seen line they get. (compose 7b6b4add)
+//! 1954 OnlineStatusToggle: whether others see you online: a switch, who may see it, and a preview of the lamp and last-seen line they get. (compose 0e8ac7c3)
 
 use ely_base::{CaptionVariant, SegmentedControlVariant, Size, StackVariant, StatusDotVariant, caption, power_toggle, segmented_control, stack, status_dot};
 use nsh_core::prelude::*;

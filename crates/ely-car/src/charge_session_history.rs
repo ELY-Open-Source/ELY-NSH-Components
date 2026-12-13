@@ -1,4 +1,4 @@
-//! 1699 ChargeSessionHistory: past charging sessions in a table of date, place, energy and cost, a page at a time. (compose 767835e7)
+//! 1699 ChargeSessionHistory: past charging sessions in a table of date, place, energy and cost, a page at a time. (compose 4ee7e6ac)
 
 use ely_base::{DataTableVariant, StackVariant, data_table, pagination, stack};
 use nsh_core::prelude::*;

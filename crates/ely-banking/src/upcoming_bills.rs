@@ -1,4 +1,4 @@
-//! 0482 UpcomingBills: bills on a rail in due order, the picked one opened with its amount and paid with one key. (compose 7cfacdd4)
+//! 0482 UpcomingBills: bills on a rail in due order, the picked one opened with its amount and paid with one key. (compose c24642b5)
 
 use ely_base::{ButtonVariant, PanelVariant, TimelineVariant, button, panel, timeline};
 use nsh_core::prelude::*;

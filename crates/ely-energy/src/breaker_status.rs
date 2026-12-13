@@ -1,4 +1,4 @@
-//! 2301 BreakerStatus: one breaker: a lamp while it is closed, when it last operated, its ratings, and a held key to trip or close it. (compose 15433e98)
+//! 2301 BreakerStatus: one breaker: a lamp while it is closed, when it last operated, its ratings, and a held key to trip or close it. (compose df1b3680)
 
 use ely_base::{DescriptionListVariant, HoldButtonVariant, LedIndicatorVariant, RelativeTimeVariant, StackVariant, description_list, hold_button, led_indicator, relative_time, stack};
 use nsh_core::prelude::*;

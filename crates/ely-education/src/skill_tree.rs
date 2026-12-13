@@ -1,4 +1,4 @@
-//! 1027 SkillTree: skills that unlock one another: the tree of skills with locked ones dimmed, the skill chosen with what it needs first and its progress, and a key to start it. (compose 617e80e9)
+//! 1027 SkillTree: skills that unlock one another: the tree of skills with locked ones dimmed, the skill chosen with what it needs first and its progress, and a key to start it. (compose d2fabfdc)
 
 use ely_base::{ButtonVariant, DescriptionListVariant, ProgressBarVariant, StackVariant, TreeItem, button, description_list, progress_bar, stack, tree_select};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1700 ChargeCostSummary: what charging cost this period: the total against last period, and the share at home, public and fast chargers. (compose 767835e7)
+//! 1700 ChargeCostSummary: what charging cost this period: the total against last period, and the share at home, public and fast chargers. (compose 4ee7e6ac)
 
 use ely_base::{PieChartVariant, StackVariant, StatCardVariant, pie_chart, stack, stat_card};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1485 SceneSwitcher: the scenes to put on air, eight to a bank, and keys to cut or fade to the chosen scene. (compose 87db3d2a)
+//! 1485 SceneSwitcher: the scenes to put on air, eight to a bank, and keys to cut or fade to the chosen scene. (compose 8c685fb3)
 
 use ely_base::{ButtonGroupVariant, GridLabelStripVariant, Size, StackVariant, button_group, grid_label_strip, stack};
 use nsh_core::prelude::*;

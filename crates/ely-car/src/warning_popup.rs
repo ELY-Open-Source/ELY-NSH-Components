@@ -1,4 +1,4 @@
-//! 1631 WarningPopup: a vehicle warning that must be answered: what is wrong, what to do, and keys to acknowledge or be reminded later. (compose 767835e7)
+//! 1631 WarningPopup: a vehicle warning that must be answered: what is wrong, what to do, and keys to acknowledge or be reminded later. (compose 4ee7e6ac)
 
 use ely_base::{AlertDialogVariant, alert_dialog};
 use nsh_core::prelude::*;

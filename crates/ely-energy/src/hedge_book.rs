@@ -1,4 +1,4 @@
-//! 2366 HedgeBook: the hedge book: the share of exposure hedged in a ring, and each hedge with its instrument, tenor, volume and price, to open. (compose 15433e98)
+//! 2366 HedgeBook: the hedge book: the share of exposure hedged in a ring, and each hedge with its instrument, tenor, volume and price, to open. (compose df1b3680)
 
 use ely_base::{DataTableVariant, ProgressRingVariant, Size, StackVariant, data_table, progress_ring, stack};
 use nsh_core::prelude::*;

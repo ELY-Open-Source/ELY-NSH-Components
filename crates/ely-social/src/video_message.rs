@@ -1,4 +1,4 @@
-//! 1849 VideoMessage: a video sent in a chat: its poster frame with the length stamped on it, the caption, and a play key that opens the player. (compose 7b6b4add)
+//! 1849 VideoMessage: a video sent in a chat: its poster frame with the length stamped on it, the caption, and a play key that opens the player. (compose 0e8ac7c3)
 
 use ely_base::{StackVariant, TextVariant, ThumbnailVariant, VideoPlayerVariant, dialog, stack, text, thumbnail, video_player};
 use nsh_core::prelude::*;

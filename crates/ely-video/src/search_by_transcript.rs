@@ -1,4 +1,4 @@
-//! 1436 SearchByTranscript: finding a moment by its words: a search, and each transcript line that matches with the words marked and its time to jump to. (compose 87db3d2a)
+//! 1436 SearchByTranscript: finding a moment by its words: a search, and each transcript line that matches with the words marked and its time to jump to. (compose 8c685fb3)
 
 use ely_base::{ButtonVariant, HighlightVariant, Size, StackVariant, TextVariant, button, highlight, search_field, stack, text};
 use nsh_core::prelude::*;

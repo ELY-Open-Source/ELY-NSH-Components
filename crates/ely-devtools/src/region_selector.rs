@@ -1,4 +1,4 @@
-//! 1248 RegionSelector: choosing where to deploy: a switch between continents, that continent's regions with their measured latency, and a line naming the chosen region. (compose 0c817e23)
+//! 1248 RegionSelector: choosing where to deploy: a switch between continents, that continent's regions with their measured latency, and a line naming the chosen region. (compose e3487b24)
 
 use ely_base::{ListBoxVariant, SelectItem, Size, StackVariant, TextVariant, list_box, segmented_control, stack, text};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2401 FlowMeterPanel: a flow meter on its panel: the flow rate, the totalizer in a backlit window, a lamp while it is in calibration, and a power key. (compose 15433e98)
+//! 2401 FlowMeterPanel: a flow meter on its panel: the flow rate, the totalizer in a backlit window, a lamp while it is in calibration, and a power key. (compose df1b3680)
 
 use ely_base::{DevicePanelVariant, LcdReadoutVariant, LedIndicatorVariant, SegmentDisplayVariant, device_panel, lcd_readout, led_indicator, segment_display};
 use nsh_core::prelude::*;

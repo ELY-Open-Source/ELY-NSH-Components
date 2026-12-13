@@ -1,4 +1,4 @@
-//! 1342 NormalizeDialog: a dialog to bring a clip to a set level: peak or loudness, the target level, the gain it will apply, and apply and cancel keys. (compose d98b8628)
+//! 1342 NormalizeDialog: a dialog to bring a clip to a set level: peak or loudness, the target level, the gain it will apply, and apply and cancel keys. (compose 0a26a725)
 
 use ely_base::{ButtonVariant, NumberRange, RadioGroupVariant, Size, SliderVariant, StackVariant, TextVariant, button, dialog, radio_group, slider, stack, text};
 use nsh_core::prelude::*;

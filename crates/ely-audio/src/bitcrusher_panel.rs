@@ -1,4 +1,4 @@
-//! 1360 BitcrusherPanel: a bitcrusher: the bit depth and the sample rate it drops to on step sliders, both as a figure, and the mix. (compose d98b8628)
+//! 1360 BitcrusherPanel: a bitcrusher: the bit depth and the sample rate it drops to on step sliders, both as a figure, and the mix. (compose 0a26a725)
 
 use ely_base::{NumberRange, SegmentDisplayVariant, Size, SliderVariant, StackVariant, knob, segment_display, slider, stack};
 use nsh_core::prelude::*;

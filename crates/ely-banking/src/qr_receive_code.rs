@@ -1,4 +1,4 @@
-//! 0505 QrReceiveCode: a code to be paid by: the account in a QR code that takes the typed amount along, its link copyable and shareable. (compose 7cfacdd4)
+//! 0505 QrReceiveCode: a code to be paid by: the account in a QR code that takes the typed amount along, its link copyable and shareable. (compose c24642b5)
 
 use ely_base::{ButtonVariant, CopyButtonVariant, NumberFieldVariant, NumberRange, PanelVariant, QrCodeVariant, Size, StackVariant, button, copy_button, number_field, panel, qr_code, stack};
 use nsh_core::prelude::*;

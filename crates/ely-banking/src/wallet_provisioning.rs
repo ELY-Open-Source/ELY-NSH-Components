@@ -1,4 +1,4 @@
-//! 0528 WalletProvisioning: a card added to a phone or watch wallet: the device picked as cards, the issuer's terms ticked, then added with a busy key. (compose 7cfacdd4)
+//! 0528 WalletProvisioning: a card added to a phone or watch wallet: the device picked as cards, the issuer's terms ticked, then added with a busy key. (compose c24642b5)
 
 use ely_base::{CardVariant, LoadingButtonVariant, RadioGroupVariant, card, checkbox, loading_button, radio_group};
 use nsh_core::prelude::*;

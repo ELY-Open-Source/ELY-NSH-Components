@@ -1,4 +1,4 @@
-//! 1304 GainStaging: the level at each stage of a channel: a table of stages with their in and out levels, a meter per stage, and a warning on any stage over the ceiling. (compose d98b8628)
+//! 1304 GainStaging: the level at each stage of a channel: a table of stages with their in and out levels, a meter per stage, and a warning on any stage over the ceiling. (compose 0a26a725)
 
 use ely_base::{CalloutVariant, PeakMeterVariant, Size, StackVariant, TextVariant, callout, data_table, peak_meter, stack, text};
 use nsh_core::prelude::*;

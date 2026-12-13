@@ -1,4 +1,4 @@
-//! 1479 TranscriptPanel: the transcript of an interview by speaker and time, and a key to export it. (compose 87db3d2a)
+//! 1479 TranscriptPanel: the transcript of an interview by speaker and time, and a key to export it. (compose 8c685fb3)
 
 use ely_base::{ButtonVariant, ChatThreadVariant, Size, StackVariant, button, chat_thread, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1227 ErDiagram: a database's shape: each table as a card listing its columns and types, and the foreign keys between them. (compose 0c817e23)
+//! 1227 ErDiagram: a database's shape: each table as a card listing its columns and types, and the foreign keys between them. (compose e3487b24)
 
 use ely_base::{CardVariant, DescriptionListVariant, ListVariant, Size, StackVariant, card, description_list, list, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1630 TurnByTurnCluster: the next turn in the cluster: the arrow, the distance in big type, the street, and a bar that empties as the turn nears. (compose 767835e7)
+//! 1630 TurnByTurnCluster: the next turn in the cluster: the arrow, the distance in big type, the street, and a bar that empties as the turn nears. (compose 4ee7e6ac)
 
 use ely_base::{HeadingVariant, IconGlyph, ProgressBarVariant, Size, StackVariant, heading, icon, progress_bar, stack, text};
 use nsh_core::prelude::*;

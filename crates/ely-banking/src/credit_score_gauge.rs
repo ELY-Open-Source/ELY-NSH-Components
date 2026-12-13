@@ -1,4 +1,4 @@
-//! 0555 CreditScoreGauge: a credit score on a gauge from 300 to 850, its band stamped under it and the score's recent months traced. (compose 7cfacdd4)
+//! 0555 CreditScoreGauge: a credit score on a gauge from 300 to 850, its band stamped under it and the score's recent months traced. (compose c24642b5)
 
 use ely_base::{BadgeVariant, GaugeChartVariant, MonoReadoutVariant, Size, SparklineVariant, StackVariant, badge, gauge_chart, mono_readout, sparkline, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1903 ChannelList: a server's channels in folding categories down the side, the open one marked, the unread count at the foot and a key to make a channel. (compose 7b6b4add)
+//! 1903 ChannelList: a server's channels in folding categories down the side, the open one marked, the unread count at the foot and a key to make a channel. (compose 0e8ac7c3)
 
 use ely_base::{ButtonVariant, SideBarVariant, Size, StackVariant, button, side_bar, stack};
 use nsh_core::prelude::*;

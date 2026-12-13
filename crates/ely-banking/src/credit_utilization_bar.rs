@@ -1,4 +1,4 @@
-//! 0527 CreditUtilizationBar: how much of the credit limit is in use as a scanned bar, a lamp past the advised line, used, limit and left in a strip. (compose 7cfacdd4)
+//! 0527 CreditUtilizationBar: how much of the credit limit is in use as a scanned bar, a lamp past the advised line, used, limit and left in a strip. (compose c24642b5)
 
 use ely_base::{LedIndicatorVariant, ProgressBarVariant, StackVariant, kpi_strip, led_indicator, progress_bar, stack};
 use nsh_core::prelude::*;

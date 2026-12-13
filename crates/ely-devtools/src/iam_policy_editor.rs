@@ -1,4 +1,4 @@
-//! 1249 IamPolicyEditor: writing an access policy: allow or deny, the resource it covers, the actions moved between two lists, the policy as JSON as it is built, and a save key. (compose 0c817e23)
+//! 1249 IamPolicyEditor: writing an access policy: allow or deny, the resource it covers, the actions moved between two lists, the policy as JSON as it is built, and a save key. (compose e3487b24)
 
 use ely_base::{ButtonVariant, CodeBlockVariant, Size, StackVariant, TransferListWords, button, code_block, segmented_control, stack, text_field, transfer_list};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 2365 CarbonCredits: carbon allowances: allowances held and their change, held, surrendered and short each year, and a key to buy the shortfall. (compose 15433e98)
+//! 2365 CarbonCredits: carbon allowances: allowances held and their change, held, surrendered and short each year, and a key to buy the shortfall. (compose df1b3680)
 
 use ely_base::{BarChartVariant, ButtonVariant, StackVariant, StatCardVariant, bar_chart, button, stack, stat_card};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0524 CreditCardStatement: a credit card statement: balance, minimum due, due date and limit in a strip, the period's charges in a table, paid with one key. (compose 7cfacdd4)
+//! 0524 CreditCardStatement: a credit card statement: balance, minimum due, due date and limit in a strip, the period's charges in a table, paid with one key. (compose c24642b5)
 
 use ely_base::{ButtonVariant, DataTableVariant, KpiStripVariant, PanelVariant, Size, button, data_table, kpi_strip, panel};
 use nsh_core::prelude::*;

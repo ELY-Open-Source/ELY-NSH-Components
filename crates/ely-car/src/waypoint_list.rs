@@ -1,4 +1,4 @@
-//! 1643 WaypointList: the stops on the way, in order with the arrival at each, and a key to add one. (compose 767835e7)
+//! 1643 WaypointList: the stops on the way, in order with the arrival at each, and a key to add one. (compose 4ee7e6ac)
 
 use ely_base::{ListVariant, Size, StackVariant, button, list, stack};
 use nsh_core::prelude::*;

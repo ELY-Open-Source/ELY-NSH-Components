@@ -1,4 +1,4 @@
-//! 1280 TempoTrack: the song's tempo over time: the tempo now with a tap key, and a line of the tempo bar by bar. (compose d98b8628)
+//! 1280 TempoTrack: the song's tempo over time: the tempo now with a tap key, and a line of the tempo bar by bar. (compose 0a26a725)
 
 use ely_base::{BpmDisplayVariant, LineChartVariant, Size, StackVariant, bpm_display, line_chart, stack};
 use nsh_core::prelude::*;

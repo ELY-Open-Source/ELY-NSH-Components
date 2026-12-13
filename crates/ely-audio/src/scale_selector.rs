@@ -1,4 +1,4 @@
-//! 1327 ScaleSelector: the scale notes snap to: the root, the list of scales, and the notes of the scale chosen. (compose d98b8628)
+//! 1327 ScaleSelector: the scale notes snap to: the root, the list of scales, and the notes of the scale chosen. (compose 0a26a725)
 
 use ely_base::{ListBoxVariant, SelectItem, Size, StackVariant, dropdown_menu, list_box, mono_readout, stack};
 use nsh_core::prelude::*;

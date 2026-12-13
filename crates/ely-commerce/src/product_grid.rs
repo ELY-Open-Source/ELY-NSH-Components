@@ -1,4 +1,4 @@
-//! 0590 ProductGrid: products as photo tiles with name and price that fold to as many columns as the width holds; a tile opens its product. (compose 18d28225)
+//! 0590 ProductGrid: products as photo tiles with name and price that fold to as many columns as the width holds; a tile opens its product. (compose d111cc11)
 
 use ely_base::{HeadingVariant, StackVariant, TextVariant, ThumbnailVariant, heading, stack, text, thumbnail};
 use nsh_core::prelude::*;

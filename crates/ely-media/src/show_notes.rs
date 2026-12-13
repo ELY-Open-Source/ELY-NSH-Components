@@ -1,4 +1,4 @@
-//! 1997 ShowNotes: an episode's notes: the text folded open, the timestamps that jump the player, and the links mentioned. (compose 1c0d1e66)
+//! 1997 ShowNotes: an episode's notes: the text folded open, the timestamps that jump the player, and the links mentioned. (compose e989acae)
 
 use ely_base::{DividerVariant, HeadingVariant, LinkVariant, ListVariant, Size, StackVariant, divider, heading, link, list, stack, truncate};
 use nsh_core::prelude::*;

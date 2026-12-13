@@ -1,4 +1,4 @@
-//! 2558 FileDiffApproval: a file change to approve: the file, its lines before and after split or unified with the lines added and removed, and keys to reject or approve. (compose 8db43213)
+//! 2558 FileDiffApproval: a file change to approve: the file, its lines before and after split or unified with the lines added and removed, and keys to reject or approve. (compose 3403b085)
 
 use ely_base::{ButtonVariant, DiffViewerVariant, HeadingVariant, StackVariant, button, diff_viewer, heading, stack};
 use nsh_core::prelude::*;

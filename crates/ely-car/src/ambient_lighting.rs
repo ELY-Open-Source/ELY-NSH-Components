@@ -1,4 +1,4 @@
-//! 1669 AmbientLighting: the cabin light: the color from the theme's swatches, the brightness, and a switch to pulse with the music. (compose 767835e7)
+//! 1669 AmbientLighting: the cabin light: the color from the theme's swatches, the brightness, and a switch to pulse with the music. (compose 4ee7e6ac)
 
 use ely_base::{ColorSwatchPickerVariant, NumberRange, Size, StackVariant, color_swatch_picker, slider, stack, switch};
 use nsh_core::prelude::*;

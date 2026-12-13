@@ -1,4 +1,4 @@
-//! 2299 GridSingleLine: the single-line diagram: the buses patched on a board, a link drawn between two of them, and each bus with its voltage. (compose 15433e98)
+//! 2299 GridSingleLine: the single-line diagram: the buses patched on a board, a link drawn between two of them, and each bus with its voltage. (compose df1b3680)
 
 use ely_base::{DescriptionListVariant, NodeEditorEvent, NodeEditorVariant, StackVariant, description_list, node_editor, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1616 Tachometer: the engine speed on a needle gauge in thousands, with shift lamps that fill toward the redline. (compose 767835e7)
+//! 1616 Tachometer: the engine speed on a needle gauge in thousands, with shift lamps that fill toward the redline. (compose 4ee7e6ac)
 
 use ely_base::{AnalogGaugeVariant, LedBarVariant, Size, StackVariant, analog_gauge, led_bar, stack};
 use nsh_core::prelude::*;

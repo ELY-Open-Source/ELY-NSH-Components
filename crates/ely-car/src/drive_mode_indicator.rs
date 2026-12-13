@@ -1,4 +1,4 @@
-//! 1628 DriveModeIndicator: the drive mode in use, its name scrolling across a dot matrix. (compose 767835e7)
+//! 1628 DriveModeIndicator: the drive mode in use, its name scrolling across a dot matrix. (compose 4ee7e6ac)
 
 use ely_base::{DotMatrixDisplayVariant, SilkscreenLabelVariant, StackVariant, dot_matrix_display, silkscreen_label, stack};
 use nsh_core::prelude::*;

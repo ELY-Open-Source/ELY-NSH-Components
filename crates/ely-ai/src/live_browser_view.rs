@@ -1,4 +1,4 @@
-//! 2556 LiveBrowserView: the agent's browser live: the address it is on, the page as it streams with what the agent is doing, and keys to take over or stop. (compose 8db43213)
+//! 2556 LiveBrowserView: the agent's browser live: the address it is on, the page as it streams with what the agent is doing, and keys to take over or stop. (compose 3403b085)
 
 use ely_base::{ButtonVariant, CodeVariant, IconGlyph, IconVariant, Size, StackVariant, VideoFrameVariant, button, code, icon, stack, video_frame};
 use nsh_core::prelude::*;

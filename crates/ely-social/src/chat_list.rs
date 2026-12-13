@@ -1,4 +1,4 @@
-//! 1843 ChatList: the chats under a title with a new-chat key: each name, last line and time, unread counts and pinned and muted marks. (compose 7b6b4add)
+//! 1843 ChatList: the chats under a title with a new-chat key: each name, last line and time, unread counts and pinned and muted marks. (compose 0e8ac7c3)
 
 use ely_base::{ConversationListVariant, HeadingVariant, IconButtonVariant, IconGlyph, StackVariant, conversation_list, heading, icon_button, stack};
 use nsh_core::prelude::*;

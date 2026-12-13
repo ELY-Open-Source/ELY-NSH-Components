@@ -1,4 +1,4 @@
-//! 1284 ZoomControl: the timeline's zoom: out and in keys around a slider, the zoom as a percentage, and a key to fit the whole song. (compose d98b8628)
+//! 1284 ZoomControl: the timeline's zoom: out and in keys around a slider, the zoom as a percentage, and a key to fit the whole song. (compose 0a26a725)
 
 use ely_base::{ButtonVariant, IconButtonVariant, IconGlyph, NumberRange, Size, SliderVariant, StackVariant, button, icon_button, slider, stack};
 use nsh_core::prelude::*;

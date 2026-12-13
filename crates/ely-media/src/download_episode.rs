@@ -1,4 +1,4 @@
-//! 2002 DownloadEpisode: keeping an episode offline: a download key with the file size, then the transfer with its speed and time left, then a saved stamp and a remove key. (compose 1c0d1e66)
+//! 2002 DownloadEpisode: keeping an episode offline: a download key with the file size, then the transfer with its speed and time left, then a saved stamp and a remove key. (compose e989acae)
 
 use ely_base::{BadgeVariant, ButtonVariant, Size, StackVariant, UploadProgressVariant, badge, button, stack, upload_progress};
 use nsh_core::prelude::*;

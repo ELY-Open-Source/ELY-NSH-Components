@@ -1,4 +1,4 @@
-//! 0542 RefundStatusCard: a refund on its way back: the amount, its stop from asked to returned, and when it lands tagged on the card. (compose 7cfacdd4)
+//! 0542 RefundStatusCard: a refund on its way back: the amount, its stop from asked to returned, and when it lands tagged on the card. (compose c24642b5)
 
 use ely_base::{BadgeVariant, CardVariant, Size, StepIndicatorVariant, badge, card, number_display, step_indicator};
 use nsh_core::prelude::*;

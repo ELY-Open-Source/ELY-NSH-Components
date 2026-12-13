@@ -1,4 +1,4 @@
-//! 1706 PlugAndCharge: plug and charge: a switch to let the car pay when plugged in, the contract it uses, and a key to manage it. (compose 767835e7)
+//! 1706 PlugAndCharge: plug and charge: a switch to let the car pay when plugged in, the contract it uses, and a key to manage it. (compose 4ee7e6ac)
 
 use ely_base::{ButtonVariant, DescriptionListVariant, StackVariant, button, description_list, stack, switch};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1477 RenderProgress: one render running: how far it is, the frame, speed, time spent and time left, and a key to cancel. (compose 87db3d2a)
+//! 1477 RenderProgress: one render running: how far it is, the frame, speed, time spent and time left, and a key to cancel. (compose 8c685fb3)
 
 use ely_base::{ButtonVariant, KpiStripVariant, ProgressRingVariant, Size, StackVariant, button, kpi_strip, progress_ring, stack};
 use nsh_core::prelude::*;

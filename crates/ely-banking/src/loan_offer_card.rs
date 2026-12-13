@@ -1,4 +1,4 @@
-//! 0552 LoanOfferCard: a loan offer: the rate in a segment window, a pre-approved stamp, amount, term and monthly payment listed, taken with the card's key. (compose 7cfacdd4)
+//! 0552 LoanOfferCard: a loan offer: the rate in a segment window, a pre-approved stamp, amount, term and monthly payment listed, taken with the card's key. (compose c24642b5)
 
 use ely_base::{BadgeVariant, CardVariant, DescriptionListVariant, LinkVariant, SegmentDisplayVariant, StackVariant, badge, card, description_list, link, segment_display, stack};
 use nsh_core::prelude::*;

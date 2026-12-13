@@ -1,4 +1,4 @@
-//! 0840 AppointmentConfirm: the last look before booking: doctor, time, place and reason set out, a reason line to add, a switch for a reminder, and keys to confirm or go back. (compose e7ad16d3)
+//! 0840 AppointmentConfirm: the last look before booking: doctor, time, place and reason set out, a reason line to add, a switch for a reminder, and keys to confirm or go back. (compose e24203cc)
 
 use ely_base::{ButtonGroupVariant, DescriptionListVariant, PanelVariant, button_group, description_list, panel, switch, text_field};
 use nsh_core::prelude::*;

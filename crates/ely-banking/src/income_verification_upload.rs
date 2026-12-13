@@ -1,4 +1,4 @@
-//! 0554 IncomeVerificationUpload: proving income: the papers needed listed, files dropped onto a plate, each one's upload tracked with retry and cancel. (compose 7cfacdd4)
+//! 0554 IncomeVerificationUpload: proving income: the papers needed listed, files dropped onto a plate, each one's upload tracked with retry and cancel. (compose c24642b5)
 
 use ely_base::{DropzoneVariant, ListVariant, Size, StackVariant, UploadProgressVariant, dropzone, list, stack, upload_progress};
 use nsh_core::prelude::*;

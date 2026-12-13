@@ -1,4 +1,4 @@
-//! 1288 SessionGrid: a session of clips: totals for tracks, clips and tempo, then the grid of clip slots with a stop key under each track. (compose d98b8628)
+//! 1288 SessionGrid: a session of clips: totals for tracks, clips and tempo, then the grid of clip slots with a stop key under each track. (compose 0a26a725)
 
 use ely_base::{ClipLauncherEvent, ClipLauncherVariant, KpiStripVariant, Size, StackVariant, clip_launcher, kpi_strip, stack};
 use nsh_core::prelude::*;

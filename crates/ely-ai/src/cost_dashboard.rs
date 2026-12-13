@@ -1,4 +1,4 @@
-//! 2622 CostDashboard: what AI costs: spend this month with its change and trend, and the spend split by model in tiles. (compose 8db43213)
+//! 2622 CostDashboard: what AI costs: spend this month with its change and trend, and the spend split by model in tiles. (compose 3403b085)
 
 use ely_base::{StackVariant, StatCardVariant, TreemapVariant, stack, stat_card, treemap};
 use nsh_core::prelude::*;

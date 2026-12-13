@@ -1,4 +1,4 @@
-//! 2349 DispatchSignal: the regulation signal: its shape on a scope, the power asked for now, and a lamp while the battery follows it. (compose 15433e98)
+//! 2349 DispatchSignal: the regulation signal: its shape on a scope, the power asked for now, and a lamp while the battery follows it. (compose df1b3680)
 
 use ely_base::{LedIndicatorVariant, OscilloscopeVariant, SegmentDisplayVariant, StackVariant, led_indicator, oscilloscope, segment_display, stack};
 use nsh_core::prelude::*;

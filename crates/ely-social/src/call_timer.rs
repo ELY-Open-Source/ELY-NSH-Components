@@ -1,4 +1,4 @@
-//! 1922 CallTimer: how long a call has run, in segment digits beside a lamp that lights once the call connects. (compose 7b6b4add)
+//! 1922 CallTimer: how long a call has run, in segment digits beside a lamp that lights once the call connects. (compose 0e8ac7c3)
 
 use ely_base::{LedIndicatorVariant, SegmentDisplayVariant, Size, StackVariant, led_indicator, segment_display, stack};
 use nsh_core::prelude::*;

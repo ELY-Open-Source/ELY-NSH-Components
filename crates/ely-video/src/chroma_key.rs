@@ -1,4 +1,4 @@
-//! 1416 ChromaKey: the green screen key: the key color, knobs for tolerance, softness and spill, and the picture against its matte. (compose 87db3d2a)
+//! 1416 ChromaKey: the green screen key: the key color, knobs for tolerance, softness and spill, and the picture against its matte. (compose 8c685fb3)
 
 use ely_base::{ColorPickerVariant, ImageCompareVariant, KnobVariant, Size, StackVariant, color_picker, image_compare, knob, stack};
 use nsh_core::prelude::*;

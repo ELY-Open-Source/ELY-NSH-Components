@@ -1,4 +1,4 @@
-//! 2346 HvacContainer: container climate: a switch for the HVAC, the temperature to hold, and the temperatures and humidity inside and out. (compose 15433e98)
+//! 2346 HvacContainer: container climate: a switch for the HVAC, the temperature to hold, and the temperatures and humidity inside and out. (compose df1b3680)
 
 use ely_base::{KpiStripVariant, NumberFieldVariant, NumberRange, StackVariant, SwitchVariant, kpi_strip, number_field, stack, switch};
 use nsh_core::prelude::*;

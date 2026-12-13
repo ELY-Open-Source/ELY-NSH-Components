@@ -1,4 +1,4 @@
-//! 2311 ContingencyList: the N-1 study: each outage with the element it loads most and how far, all of them or only violations, each to open. (compose 15433e98)
+//! 2311 ContingencyList: the N-1 study: each outage with the element it loads most and how far, all of them or only violations, each to open. (compose df1b3680)
 
 use ely_base::{DataTableVariant, PanelVariant, Size, data_table, panel, segmented_control};
 use nsh_core::prelude::*;

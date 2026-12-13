@@ -1,4 +1,4 @@
-//! 1876 TrendingTopics: what is talked about now: a ranked list of topics, each with its category and post count, and a key for more. (compose 7b6b4add)
+//! 1876 TrendingTopics: what is talked about now: a ranked list of topics, each with its category and post count, and a key for more. (compose 0e8ac7c3)
 
 use ely_base::{ButtonVariant, ListVariant, PanelVariant, StackVariant, button, list, panel, stack};
 use nsh_core::prelude::*;

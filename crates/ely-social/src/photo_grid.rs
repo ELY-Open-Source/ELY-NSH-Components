@@ -1,4 +1,4 @@
-//! 1886 PhotoGrid: a profile's photos as numbered plates under their count; a press opens one full screen, and a key loads the rest. (compose 7b6b4add)
+//! 1886 PhotoGrid: a profile's photos as numbered plates under their count; a press opens one full screen, and a key loads the rest. (compose 0e8ac7c3)
 
 use ely_base::{ButtonVariant, ImageGalleryVariant, PanelVariant, StackVariant, button, image_gallery, panel, stack};
 use nsh_core::prelude::*;

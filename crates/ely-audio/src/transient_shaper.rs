@@ -1,4 +1,4 @@
-//! 1364 TransientShaper: a transient shaper: the hit's wave, knobs to push or soften its attack and its tail, and the change in words. (compose d98b8628)
+//! 1364 TransientShaper: a transient shaper: the hit's wave, knobs to push or soften its attack and its tail, and the change in words. (compose 0a26a725)
 
 use ely_base::{Size, StackVariant, TextVariant, WaveformVariant, knob, stack, text, waveform};
 use nsh_core::prelude::*;

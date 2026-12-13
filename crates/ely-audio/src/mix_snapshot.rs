@@ -1,4 +1,4 @@
-//! 1307 MixSnapshot: saved states of the mix: the list of snapshots with when each was saved, keys to recall or save, and an A/B key to compare with the current mix. (compose d98b8628)
+//! 1307 MixSnapshot: saved states of the mix: the list of snapshots with when each was saved, keys to recall or save, and an A/B key to compare with the current mix. (compose 0a26a725)
 
 use ely_base::{ButtonVariant, Size, StackVariant, TimelineVariant, ToggleButtonVariant, button, stack, timeline, toggle_button};
 use nsh_core::prelude::*;

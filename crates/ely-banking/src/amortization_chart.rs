@@ -1,4 +1,4 @@
-//! 0559 AmortizationChart: how a loan pays down: the balance falling year by year as a line, each year's principal stacked on its interest as bars. (compose 7cfacdd4)
+//! 0559 AmortizationChart: how a loan pays down: the balance falling year by year as a line, each year's principal stacked on its interest as bars. (compose c24642b5)
 
 use ely_base::{BarChartVariant, LineChartVariant, StackVariant, bar_chart, line_chart, stack};
 use nsh_core::prelude::*;

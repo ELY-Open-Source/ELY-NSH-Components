@@ -1,4 +1,4 @@
-//! 1247 CostExplorer: where cloud spend goes: a switch between periods, the total against the period before, spend per day stacked by service, and each service's share. (compose 0c817e23)
+//! 1247 CostExplorer: where cloud spend goes: a switch between periods, the total against the period before, spend per day stacked by service, and each service's share. (compose e3487b24)
 
 use ely_base::{BarChartVariant, PieChartVariant, Size, StackVariant, StatCardVariant, bar_chart, pie_chart, segmented_control, stack, stat_card};
 use nsh_core::prelude::*;

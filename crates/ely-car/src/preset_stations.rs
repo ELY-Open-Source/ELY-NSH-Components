@@ -1,4 +1,4 @@
-//! 1655 PresetStations: saved stations on sixteen pads under bank keys, a press tunes to it. (compose 767835e7)
+//! 1655 PresetStations: saved stations on sixteen pads under bank keys, a press tunes to it. (compose 4ee7e6ac)
 
 use ely_base::{PadGridEvent, PadGridVariant, pad_grid};
 use nsh_core::prelude::*;

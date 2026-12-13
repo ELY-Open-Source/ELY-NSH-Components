@@ -1,4 +1,4 @@
-//! 2304 VoltageProfile: bus voltages in per unit: a bar for each bus, and a table of the buses outside the band. (compose 15433e98)
+//! 2304 VoltageProfile: bus voltages in per unit: a bar for each bus, and a table of the buses outside the band. (compose df1b3680)
 
 use ely_base::{BarChartVariant, DataTableVariant, Size, StackVariant, bar_chart, data_table, stack};
 use nsh_core::prelude::*;

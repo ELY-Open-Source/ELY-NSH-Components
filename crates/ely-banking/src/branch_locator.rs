@@ -1,4 +1,4 @@
-//! 0585 BranchLocator: finding a branch: searched by name or area, filtered by service, listed with distance, the picked one's address and hours shown with directions. (compose 7cfacdd4)
+//! 0585 BranchLocator: finding a branch: searched by name or area, filtered by service, listed with distance, the picked one's address and hours shown with directions. (compose c24642b5)
 
 use ely_base::{ButtonVariant, ChipSelectVariant, DescriptionListVariant, ListVariant, Size, StackVariant, button, chip_select, description_list, list, search_field, stack};
 use nsh_core::prelude::*;

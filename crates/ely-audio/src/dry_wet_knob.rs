@@ -1,4 +1,4 @@
-//! 1365 DryWetKnob: the balance between the untouched and the processed sound: a fader from dry to wet with a smooth or sharp curve, and the two shares as figures. (compose d98b8628)
+//! 1365 DryWetKnob: the balance between the untouched and the processed sound: a fader from dry to wet with a smooth or sharp curve, and the two shares as figures. (compose 0a26a725)
 
 use ely_base::{CrossfaderVariant, MonoReadoutVariant, Size, StackVariant, crossfader, mono_readout, stack};
 use nsh_core::prelude::*;

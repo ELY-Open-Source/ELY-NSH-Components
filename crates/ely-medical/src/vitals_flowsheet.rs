@@ -1,4 +1,4 @@
-//! 0858 VitalsFlowsheet: a vitals flowsheet: each vital in a row against the charting times in columns, and the row picked drawn as a trend under the sheet. (compose e7ad16d3)
+//! 0858 VitalsFlowsheet: a vitals flowsheet: each vital in a row against the charting times in columns, and the row picked drawn as a trend under the sheet. (compose e24203cc)
 
 use ely_base::{DataTableVariant, StackVariant, data_table, line_chart, stack};
 use nsh_core::prelude::*;

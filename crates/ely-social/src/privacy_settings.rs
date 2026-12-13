@@ -1,4 +1,4 @@
-//! 1938 PrivacySettings: privacy by category: a rail of account, messages and profile beside switch and audience rows, with a reset. (compose 7b6b4add)
+//! 1938 PrivacySettings: privacy by category: a rail of account, messages and profile beside switch and audience rows, with a reset. (compose 0e8ac7c3)
 
 use ely_base::{PreferencesWindowEvent, PreferencesWindowVariant, preferences_window};
 use nsh_core::prelude::*;

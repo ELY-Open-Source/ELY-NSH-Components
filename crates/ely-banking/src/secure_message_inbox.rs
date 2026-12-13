@@ -1,4 +1,4 @@
-//! 0584 SecureMessageInbox: messages with the bank: threads with their last line, time and unread count, pinned ones first, a new message one key away. (compose 7cfacdd4)
+//! 0584 SecureMessageInbox: messages with the bank: threads with their last line, time and unread count, pinned ones first, a new message one key away. (compose c24642b5)
 
 use ely_base::{ButtonVariant, ConversationListVariant, StackVariant, button, conversation_list, stack};
 use nsh_core::prelude::*;

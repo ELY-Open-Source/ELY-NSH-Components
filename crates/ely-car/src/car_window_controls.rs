@@ -1,4 +1,4 @@
-//! 1677 CarWindowControls: the four windows, a tall slider each for how far it is open, and keys to close or vent all. (compose 767835e7)
+//! 1677 CarWindowControls: the four windows, a tall slider each for how far it is open, and keys to close or vent all. (compose 4ee7e6ac)
 
 use ely_base::{ButtonGroupVariant, NumberRange, SliderVariant, StackVariant, button_group, slider, stack};
 use nsh_core::prelude::*;

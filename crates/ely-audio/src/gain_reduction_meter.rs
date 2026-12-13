@@ -1,4 +1,4 @@
-//! 1367 GainReductionMeter: how much gain a dynamics effect takes off: a needle from 0 to -20 dB, the most it took as a figure, and a key to clear that hold. (compose d98b8628)
+//! 1367 GainReductionMeter: how much gain a dynamics effect takes off: a needle from 0 to -20 dB, the most it took as a figure, and a key to clear that hold. (compose 0a26a725)
 
 use ely_base::{AnalogGaugeVariant, ButtonVariant, MonoReadoutVariant, Size, StackVariant, analog_gauge, button, mono_readout, stack};
 use nsh_core::prelude::*;

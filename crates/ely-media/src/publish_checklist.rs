@@ -1,4 +1,4 @@
-//! 2070 PublishChecklist: the checks before a story goes out: each with a tick, how many are done, the ones still open called out, and a publish key that waits for the required ones. (compose 1c0d1e66)
+//! 2070 PublishChecklist: the checks before a story goes out: each with a tick, how many are done, the ones still open called out, and a publish key that waits for the required ones. (compose e989acae)
 
 use ely_base::{ButtonVariant, ProgressBarVariant, Size, StackVariant, button, checkbox, progress_bar, stack};
 use nsh_core::prelude::*;

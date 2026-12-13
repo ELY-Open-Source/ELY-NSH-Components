@@ -1,4 +1,4 @@
-//! 1708 EnergyGraph: where the energy went, driving, climate and the rest stacked per day, over a day, week or month. (compose 767835e7)
+//! 1708 EnergyGraph: where the energy went, driving, climate and the rest stacked per day, over a day, week or month. (compose 4ee7e6ac)
 
 use ely_base::{BarChartVariant, Size, StackVariant, bar_chart, segmented_nav, stack};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1681 LightingSettings: the lights: the headlamp switch on a click knob, and the extras to turn on. (compose 767835e7)
+//! 1681 LightingSettings: the lights: the headlamp switch on a click knob, and the extras to turn on. (compose 4ee7e6ac)
 
 use ely_base::{CheckboxGroupVariant, StackVariant, checkbox_group, stack, stepped_knob};
 use nsh_core::prelude::*;

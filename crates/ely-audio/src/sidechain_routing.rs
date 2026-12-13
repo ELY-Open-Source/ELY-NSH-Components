@@ -1,4 +1,4 @@
-//! 1305 SidechainRouting: what keys a compressor from another track: the source track, a filter on the key signal, the key's level, and a key to listen to it. (compose d98b8628)
+//! 1305 SidechainRouting: what keys a compressor from another track: the source track, a filter on the key signal, the key's level, and a key to listen to it. (compose 0a26a725)
 
 use ely_base::{LedBarVariant, NumberRange, PanelVariant, Size, SliderVariant, ToggleButtonVariant, dropdown_menu, led_bar, panel, slider, toggle_button};
 use nsh_core::prelude::*;

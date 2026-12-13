@@ -1,4 +1,4 @@
-//! 1497 LiveCountdown: the count down to going live: the show's title, the time left, and a key to start now. (compose 87db3d2a)
+//! 1497 LiveCountdown: the count down to going live: the show's title, the time left, and a key to start now. (compose 8c685fb3)
 
 use ely_base::{ButtonVariant, CountdownVariant, HeadingVariant, Size, StackVariant, button, countdown, heading, stack};
 use nsh_core::prelude::*;

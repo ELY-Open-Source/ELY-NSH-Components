@@ -1,4 +1,4 @@
-//! 1875 HashtagHeader: the top of a hashtag's page: the tag set large, its post figures, a follow key, and related tags to jump to. (compose 7b6b4add)
+//! 1875 HashtagHeader: the top of a hashtag's page: the tag set large, its post figures, a follow key, and related tags to jump to. (compose 0e8ac7c3)
 
 use ely_base::{ButtonVariant, CaptionVariant, HeadingVariant, KpiStripVariant, Size, StackVariant, ToggleButtonVariant, button, caption, heading, kpi_strip, stack, toggle_button};
 use nsh_core::prelude::*;

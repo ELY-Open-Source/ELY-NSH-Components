@@ -1,4 +1,4 @@
-//! 0525 MinimumPaymentCard: paying a card bill: the minimum, the full statement or another amount as cards, a countdown to the due date, then pay. (compose 7cfacdd4)
+//! 0525 MinimumPaymentCard: paying a card bill: the minimum, the full statement or another amount as cards, a countdown to the due date, then pay. (compose c24642b5)
 
 use ely_base::{ButtonVariant, CountdownVariant, NumberFieldVariant, NumberRange, RadioGroupVariant, StackVariant, button, countdown, number_field, radio_group, stack};
 use nsh_core::prelude::*;

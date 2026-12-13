@@ -1,4 +1,4 @@
-//! 1657 PodcastPlayer: an episode on a deck with its waveform and transport, and the speed to play it at. (compose 767835e7)
+//! 1657 PodcastPlayer: an episode on a deck with its waveform and transport, and the speed to play it at. (compose 4ee7e6ac)
 
 use ely_base::{AudioPlayerVariant, Size, StackVariant, audio_player, playback_speed, stack};
 use nsh_core::prelude::*;

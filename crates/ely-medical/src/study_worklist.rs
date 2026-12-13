@@ -1,4 +1,4 @@
-//! 0885 StudyWorklist: a radiologist's worklist: studies by time, patient, modality, study and status, narrowed by modality chips, with how many are still unread. (compose e7ad16d3)
+//! 0885 StudyWorklist: a radiologist's worklist: studies by time, patient, modality, study and status, narrowed by modality chips, with how many are still unread. (compose e24203cc)
 
 use ely_base::{BadgeVariant, DataTableVariant, Size, StackVariant, badge, chip_select, data_table, stack};
 use nsh_core::prelude::*;

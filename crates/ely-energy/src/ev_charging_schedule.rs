@@ -1,4 +1,4 @@
-//! 2382 EvChargingSchedule: charging the car: the time it must be ready, the charge to reach, a switch for charging when power is cheap, and the power planned each hour. (compose 15433e98)
+//! 2382 EvChargingSchedule: charging the car: the time it must be ready, the charge to reach, a switch for charging when power is cheap, and the power planned each hour. (compose df1b3680)
 
 use ely_base::{BarChartVariant, NumberRange, SliderVariant, StackVariant, TimePickerVariant, bar_chart, slider, stack, switch, time_picker};
 use nsh_core::prelude::*;

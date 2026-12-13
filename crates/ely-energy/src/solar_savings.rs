@@ -1,4 +1,4 @@
-//! 2379 SolarSavings: what the panels save: savings this month, over their life and in carbon, the solar used at home against exported, and savings month by month. (compose 15433e98)
+//! 2379 SolarSavings: what the panels save: savings this month, over their life and in carbon, the solar used at home against exported, and savings month by month. (compose df1b3680)
 
 use ely_base::{BarChartVariant, KpiStripVariant, PieChartVariant, StackVariant, bar_chart, kpi_strip, pie_chart, stack};
 use nsh_core::prelude::*;

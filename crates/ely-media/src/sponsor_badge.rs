@@ -1,4 +1,4 @@
-//! 2040 SponsorBadge: a sponsor's mark by a name: a badge for how long they have backed the creator, its card on hover with the tier and months. (compose 1c0d1e66)
+//! 2040 SponsorBadge: a sponsor's mark by a name: a badge for how long they have backed the creator, its card on hover with the tier and months. (compose e989acae)
 
 use ely_base::{BadgeVariant, HoverCardVariant, Size, StackVariant, badge, hover_card, stack};
 use nsh_core::prelude::*;

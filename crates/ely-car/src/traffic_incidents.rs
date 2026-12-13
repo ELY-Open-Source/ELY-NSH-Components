@@ -1,4 +1,4 @@
-//! 1641 TrafficIncidents: the incidents on the route: each road with what happened and the delay it adds. (compose 767835e7)
+//! 1641 TrafficIncidents: the incidents on the route: each road with what happened and the delay it adds. (compose 4ee7e6ac)
 
 use ely_base::{ListVariant, list};
 use nsh_core::prelude::*;

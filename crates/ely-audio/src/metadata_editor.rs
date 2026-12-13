@@ -1,4 +1,4 @@
-//! 1383 MetadataEditor: a track's tags as a form: title, artist, album, ISRC code, the genre, and a key to save them. (compose d98b8628)
+//! 1383 MetadataEditor: a track's tags as a form: title, artist, album, ISRC code, the genre, and a key to save them. (compose 0a26a725)
 
 use ely_base::{FormVariant, Size, form, segmented_control, text_field};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 0633 CheckoutStepper: where the shopper is in checkout as stops along a line, stepped back and on with keys at either end. (compose 18d28225)
+//! 0633 CheckoutStepper: where the shopper is in checkout as stops along a line, stepped back and on with keys at either end. (compose d111cc11)
 
 use ely_base::{ButtonVariant, Size, StackVariant, StepIndicatorVariant, button, stack, step_indicator};
 use nsh_core::prelude::*;

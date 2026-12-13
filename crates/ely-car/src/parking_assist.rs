@@ -1,4 +1,4 @@
-//! 1690 ParkingAssist: parking sensors: lamps that fill as the front and rear close in, the nearest gap in centimetres, and what to do. (compose 767835e7)
+//! 1690 ParkingAssist: parking sensors: lamps that fill as the front and rear close in, the nearest gap in centimetres, and what to do. (compose 4ee7e6ac)
 
 use ely_base::{FrameVariant, LedBarVariant, MonoReadoutVariant, StackVariant, TextVariant, frame, led_bar, mono_readout, stack, text};
 use nsh_core::prelude::*;

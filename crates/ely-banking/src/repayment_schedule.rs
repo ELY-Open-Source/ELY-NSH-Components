@@ -1,4 +1,4 @@
-//! 0557 RepaymentSchedule: every payment of a loan as an outline: each year's totals, opened to its months with principal, interest and the balance left. (compose 7cfacdd4)
+//! 0557 RepaymentSchedule: every payment of a loan as an outline: each year's totals, opened to its months with principal, interest and the balance left. (compose c24642b5)
 
 use ely_base::{PanelVariant, TreeTableVariant, number_display, panel, tree_table};
 use nsh_core::prelude::*;

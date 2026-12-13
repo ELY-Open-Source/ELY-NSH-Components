@@ -1,4 +1,4 @@
-//! 2061 SocialScheduler: posts queued for the social accounts: a calendar of the month, the posts on the chosen day with their network and time, and a key to add one. (compose 1c0d1e66)
+//! 2061 SocialScheduler: posts queued for the social accounts: a calendar of the month, the posts on the chosen day with their network and time, and a key to add one. (compose e989acae)
 
 use ely_base::{ButtonVariant, CalendarVariant, ListVariant, Size, StackVariant, button, calendar, list, stack};
 use nsh_core::prelude::*;

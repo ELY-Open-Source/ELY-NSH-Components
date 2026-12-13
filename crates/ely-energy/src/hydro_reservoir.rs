@@ -1,4 +1,4 @@
-//! 2334 HydroReservoir: a reservoir: the level between its floor and crest on a bar of lamps, inflow, outflow and head, and the level over the coming days. (compose 15433e98)
+//! 2334 HydroReservoir: a reservoir: the level between its floor and crest on a bar of lamps, inflow, outflow and head, and the level over the coming days. (compose df1b3680)
 
 use ely_base::{HeadingVariant, KpiStripVariant, LedBarVariant, LineChartVariant, StackVariant, heading, kpi_strip, led_bar, line_chart, stack};
 use nsh_core::prelude::*;

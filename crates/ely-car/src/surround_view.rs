@@ -1,4 +1,4 @@
-//! 1689 SurroundView: the cameras round the car: the view chosen from above, front, rear or the sides, and lamps for each side where something is close. (compose 767835e7)
+//! 1689 SurroundView: the cameras round the car: the view chosen from above, front, rear or the sides, and lamps for each side where something is close. (compose 4ee7e6ac)
 
 use ely_base::{LedIndicatorVariant, Size, StackVariant, VideoFrameVariant, led_indicator, segmented_control, stack, video_frame};
 use nsh_core::prelude::*;

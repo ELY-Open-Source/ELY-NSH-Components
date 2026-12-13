@@ -1,4 +1,4 @@
-//! 1634 MapView: the map around the car as a grid of tiles shaded by traffic, keys to zoom out and in, and north up or heading up. (compose 767835e7)
+//! 1634 MapView: the map around the car as a grid of tiles shaded by traffic, keys to zoom out and in, and north up or heading up. (compose 4ee7e6ac)
 
 use ely_base::{FrameVariant, HeatmapVariant, Size, StackVariant, button_group, frame, heatmap, segmented_control, stack};
 use nsh_core::prelude::*;

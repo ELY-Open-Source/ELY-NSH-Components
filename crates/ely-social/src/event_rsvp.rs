@@ -1,4 +1,4 @@
-//! 1910 EventRsvp: the reply to an event: going, maybe or not going, how many guests you bring, a note to the host, and the send key. (compose 7b6b4add)
+//! 1910 EventRsvp: the reply to an event: going, maybe or not going, how many guests you bring, a note to the host, and the send key. (compose 0e8ac7c3)
 
 use ely_base::{CaptionVariant, FormVariant, NumberFieldVariant, NumberRange, SegmentedControlVariant, TextAreaVariant, caption, form, number_field, segmented_control, text_area};
 use nsh_core::prelude::*;

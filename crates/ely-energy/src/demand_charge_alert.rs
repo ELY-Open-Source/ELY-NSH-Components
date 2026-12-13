@@ -1,4 +1,4 @@
-//! 2384 DemandChargeAlert: a demand charge warning: a notice with keys to shed load or dismiss, and demand now on a dial against the peak that sets the charge. (compose 15433e98)
+//! 2384 DemandChargeAlert: a demand charge warning: a notice with keys to shed load or dismiss, and demand now on a dial against the peak that sets the charge. (compose df1b3680)
 
 use ely_base::{GaugeChartVariant, NotificationVariant, StackVariant, gauge_chart, notification, stack};
 use nsh_core::prelude::*;

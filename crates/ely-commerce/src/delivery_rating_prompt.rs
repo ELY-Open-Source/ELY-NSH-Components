@@ -1,4 +1,4 @@
-//! 0664 DeliveryRatingPrompt: rating a delivery: stars for the courier, quick tags for what went well or wrong, sent with a key and thanked in place. (compose 18d28225)
+//! 0664 DeliveryRatingPrompt: rating a delivery: stars for the courier, quick tags for what went well or wrong, sent with a key and thanked in place. (compose d111cc11)
 
 use ely_base::{ButtonVariant, CalloutVariant, PanelVariant, RatingVariant, Size, StackVariant, button, callout, chip_select, panel, rating, stack};
 use nsh_core::prelude::*;

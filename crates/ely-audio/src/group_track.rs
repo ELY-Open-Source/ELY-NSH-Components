@@ -1,4 +1,4 @@
-//! 1289 GroupTrack: a group of tracks under one head: the group name with mute and fold keys, then a fader per member track while unfolded. (compose d98b8628)
+//! 1289 GroupTrack: a group of tracks under one head: the group name with mute and fold keys, then a fader per member track while unfolded. (compose 0a26a725)
 
 use ely_base::{FaderBankEvent, FaderBankVariant, HeadingVariant, Size, StackVariant, TextVariant, ToggleButtonVariant, fader_bank, heading, stack, text, toggle_button};
 use nsh_core::prelude::*;

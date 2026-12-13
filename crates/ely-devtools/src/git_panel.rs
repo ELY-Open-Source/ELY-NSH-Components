@@ -1,4 +1,4 @@
-//! 1261 GitPanel: source control in an editor: the branch, the changed files with their status to tick for staging, a commit message, and a split key to commit or commit and push. (compose 0c817e23)
+//! 1261 GitPanel: source control in an editor: the branch, the changed files with their status to tick for staging, a commit message, and a split key to commit or commit and push. (compose e3487b24)
 
 use ely_base::{BadgeVariant, CheckboxGroupVariant, Size, SplitButtonVariant, StackVariant, TextVariant, badge, checkbox_group, split_button, stack, text, text_area};
 use nsh_core::prelude::*;

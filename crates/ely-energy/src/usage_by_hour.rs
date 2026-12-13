@@ -1,4 +1,4 @@
-//! 2376 UsageByHour: electricity by the hour: the range to show, and use each hour split into peak, shoulder and off-peak. (compose 15433e98)
+//! 2376 UsageByHour: electricity by the hour: the range to show, and use each hour split into peak, shoulder and off-peak. (compose df1b3680)
 
 use ely_base::{BarChartVariant, Size, StackVariant, bar_chart, segmented_control, stack};
 use nsh_core::prelude::*;

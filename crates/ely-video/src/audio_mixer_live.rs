@@ -1,4 +1,4 @@
-//! 1487 AudioMixerLive: the live sound: a meter per input over a fader per input and the program fader. (compose 87db3d2a)
+//! 1487 AudioMixerLive: the live sound: a meter per input over a fader per input and the program fader. (compose 8c685fb3)
 
 use ely_base::{FaderBankEvent, FaderBankVariant, PeakMeterVariant, Size, StackVariant, fader_bank, peak_meter, stack};
 use nsh_core::prelude::*;

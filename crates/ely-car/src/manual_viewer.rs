@@ -1,4 +1,4 @@
-//! 1725 ManualViewer: the owner's manual: its chapters down a ruled column, the one open marked, and the pages to read through. (compose 767835e7)
+//! 1725 ManualViewer: the owner's manual: its chapters down a ruled column, the one open marked, and the pages to read through. (compose 4ee7e6ac)
 
 use ely_base::{PdfViewerVariant, StackVariant, TableOfContentsVariant, pdf_viewer, stack, table_of_contents};
 use nsh_core::prelude::*;

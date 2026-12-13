@@ -1,4 +1,4 @@
-//! 1164 CommitGraph: how branches split and meet: each commit plotted by order and branch lane, colored by branch, over the list of messages tagged with their branch. (compose 0c817e23)
+//! 1164 CommitGraph: how branches split and meet: each commit plotted by order and branch lane, colored by branch, over the list of messages tagged with their branch. (compose e3487b24)
 
 use ely_base::{ListVariant, ScatterChartVariant, Size, StackVariant, list, scatter_chart, stack};
 use nsh_core::prelude::*;

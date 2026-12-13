@@ -1,4 +1,4 @@
-//! 1198 TimeSeriesPanel: a dashboard panel: a title with the latest reading, a legend that hides and shows series, a menu to edit, copy or remove the panel, and the traces. (compose 0c817e23)
+//! 1198 TimeSeriesPanel: a dashboard panel: a title with the latest reading, a legend that hides and shows series, a menu to edit, copy or remove the panel, and the traces. (compose e3487b24)
 
 use ely_base::{ChartLegendEvent, ChartLegendVariant, LineChartVariant, MenuEvent, MenuVariant, PanelVariant, StackVariant, chart_legend, line_chart, menu, panel, stack};
 use nsh_core::prelude::*;

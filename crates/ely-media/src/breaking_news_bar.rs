@@ -1,4 +1,4 @@
-//! 1965 BreakingNewsBar: a band across the top for breaking news: a live badge, the headline, when it broke, a read key and a dismiss key. (compose 1c0d1e66)
+//! 1965 BreakingNewsBar: a band across the top for breaking news: a live badge, the headline, when it broke, a read key and a dismiss key. (compose e989acae)
 
 use ely_base::{BadgeVariant, BannerVariant, CaptionVariant, Size, StackVariant, badge, banner, caption, stack};
 use nsh_core::prelude::*;

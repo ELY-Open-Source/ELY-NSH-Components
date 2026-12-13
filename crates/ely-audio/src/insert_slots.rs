@@ -1,4 +1,4 @@
-//! 1296 InsertSlots: the effects inserted on a channel, in order: per slot a bypass key, the effect name or an empty slot to fill, and a key to remove it. (compose d98b8628)
+//! 1296 InsertSlots: the effects inserted on a channel, in order: per slot a bypass key, the effect name or an empty slot to fill, and a key to remove it. (compose 0a26a725)
 
 use ely_base::{ButtonVariant, HeadingVariant, IconButtonVariant, IconGlyph, Size, StackVariant, button, heading, icon_button, power_toggle, stack};
 use nsh_core::prelude::*;

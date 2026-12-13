@@ -1,4 +1,4 @@
-//! 1308 ReferenceTrack: a finished song to compare the mix against: the reference picker, A/B keys for the mix and the reference, the reference's waveform, and the loudness gap with a key to match it. (compose d98b8628)
+//! 1308 ReferenceTrack: a finished song to compare the mix against: the reference picker, A/B keys for the mix and the reference, the reference's waveform, and the loudness gap with a key to match it. (compose 0a26a725)
 
 use ely_base::{ButtonVariant, Size, StackVariant, TextVariant, WaveformVariant, button, dropdown_menu, segmented_control, stack, text, waveform};
 use nsh_core::prelude::*;

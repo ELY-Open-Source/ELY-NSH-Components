@@ -1,4 +1,4 @@
-//! 0927 AlertThresholdEditor: alert limits for monitored readings: a reading picked, its low and high limits dragged on a range slider, whether to notify the care team, and a key to save. (compose e7ad16d3)
+//! 0927 AlertThresholdEditor: alert limits for monitored readings: a reading picked, its low and high limits dragged on a range slider, whether to notify the care team, and a key to save. (compose e24203cc)
 
 use ely_base::{ButtonVariant, NumberRange, PanelVariant, SegmentedControlVariant, SliderVariant, button, panel, segmented_control, slider, switch};
 use nsh_core::prelude::*;

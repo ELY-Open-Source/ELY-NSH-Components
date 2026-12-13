@@ -1,4 +1,4 @@
-//! 1224 SqlEditor: writing SQL: the connection in use, a menu of recent queries, a run key, the query in an editor, and a status strip with the connection and line count. (compose 0c817e23)
+//! 1224 SqlEditor: writing SQL: the connection in use, a menu of recent queries, a run key, the query in an editor, and a status strip with the connection and line count. (compose e3487b24)
 
 use ely_base::{ButtonVariant, CodeEditorVariant, DropdownMenuVariant, Size, StackVariant, button, code_editor, dropdown_menu, stack, status_bar};
 use nsh_core::prelude::*;

@@ -1,4 +1,4 @@
-//! 1696 ChargerDetail: one charging site: its name and address, how drivers rate it, its connectors with power and state, and a key to go there. (compose 767835e7)
+//! 1696 ChargerDetail: one charging site: its name and address, how drivers rate it, its connectors with power and state, and a key to go there. (compose 4ee7e6ac)
 
 use ely_base::{CardVariant, Size, card, data_table, rating};
 use nsh_core::prelude::*;

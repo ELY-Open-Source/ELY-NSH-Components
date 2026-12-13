@@ -1,4 +1,4 @@
-//! 2367 ImbalanceCost: imbalance charges: the cost this month and its change, the long and short volumes each day, and the imbalance prices. (compose 15433e98)
+//! 2367 ImbalanceCost: imbalance charges: the cost this month and its change, the long and short volumes each day, and the imbalance prices. (compose df1b3680)
 
 use ely_base::{BarChartVariant, DescriptionListVariant, StackVariant, StatCardVariant, bar_chart, description_list, stack, stat_card};
 use nsh_core::prelude::*;

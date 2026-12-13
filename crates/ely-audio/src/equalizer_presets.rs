@@ -1,4 +1,4 @@
-//! 1377 EqualizerPresets: listening presets for the equalizer: the presets to pick from, the chosen preset's curve as bars, and a key to save your own. (compose d98b8628)
+//! 1377 EqualizerPresets: listening presets for the equalizer: the presets to pick from, the chosen preset's curve as bars, and a key to save your own. (compose 0a26a725)
 
 use ely_base::{ButtonVariant, RadioGroupVariant, Size, SparklineVariant, StackVariant, button, radio_group, sparkline, stack};
 use nsh_core::prelude::*;

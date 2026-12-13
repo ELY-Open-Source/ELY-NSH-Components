@@ -1,4 +1,4 @@
-//! 1181 StepDurationBar: where a job's time went: the total as a stat, and each step as a bar laid end to end on a seconds scale. (compose 0c817e23)
+//! 1181 StepDurationBar: where a job's time went: the total as a stat, and each step as a bar laid end to end on a seconds scale. (compose e3487b24)
 
 use ely_base::{GanttChartVariant, StackVariant, gantt_chart, stack, stat_card};
 use nsh_core::prelude::*;

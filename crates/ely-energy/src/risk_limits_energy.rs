@@ -1,4 +1,4 @@
-//! 2372 RiskLimitsEnergy: energy risk limits: each limit's use on a dial, and a lamp once any limit is breached. (compose 15433e98)
+//! 2372 RiskLimitsEnergy: energy risk limits: each limit's use on a dial, and a lamp once any limit is breached. (compose df1b3680)
 
 use ely_base::{GaugeChartVariant, LedIndicatorVariant, Size, StackVariant, gauge_chart, led_indicator, stack};
 use nsh_core::prelude::*;

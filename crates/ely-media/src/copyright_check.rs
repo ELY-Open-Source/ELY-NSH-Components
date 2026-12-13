@@ -1,4 +1,4 @@
-//! 2030 CopyrightCheck: checking an upload for claims: a ring filling while it scans, then a clear stamp or each claim with its owner, the span it covers and a dispute key. (compose 1c0d1e66)
+//! 2030 CopyrightCheck: checking an upload for claims: a ring filling while it scans, then a clear stamp or each claim with its owner, the span it covers and a dispute key. (compose e989acae)
 
 use ely_base::{AlertVariant, NotificationVariant, ProgressRingVariant, StackVariant, alert, notification, progress_ring, stack};
 use nsh_core::prelude::*;
