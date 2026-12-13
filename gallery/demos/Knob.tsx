@@ -40,7 +40,9 @@ export function Demo() {
         </HStack>
       </Section>
       <Section title={copy.sections.states}>
-        <Labeled label={copy.knob.gain} disabled />
+        <HStack>
+          <Labeled label={copy.knob.gain} disabled />
+        </HStack>
       </Section>
     </View>
   );

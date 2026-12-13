@@ -47,7 +47,9 @@ export function Demo() {
         </HStack>
       </Section>
       <Section title={copy.sections.states}>
-        <Channel n="01" disabled />
+        <HStack>
+          <Channel n="01" disabled />
+        </HStack>
       </Section>
     </View>
   );
