@@ -1,0 +1,109 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Plays assets/lib/score.js offline through the site's groovebox voices (site/js/instruments.js); render.mjs drives it. -->
+<script src="../assets/lib/film.js"></script>
+<script src="../assets/lib/score.js"></script>
+<script>
+const RATE = 48000, LENGTH = 300, FRAME = 1 / 60;
+const OSC = { sine: "sine", square: "square", saw: "sawtooth" };
+const gainOf = (db) => Math.pow(10, db / 20);
+
+/** Renders the whole film's score; resolves to interleaved stereo Float32 samples. */
+async function render() {
+  const ctx = new OfflineAudioContext(2, RATE * LENGTH, RATE);
+  const random = FILM.rng(48000);
+  // The site's chain: voices -> compressor -> master gain.
+  const out = ctx.createGain();
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -10;
+  comp.knee.value = 6;
+  comp.ratio.value = 4;
+  comp.attack.value = 0.003;
+  comp.release.value = 0.15;
+  const drums = ctx.createGain();
+  drums.gain.value = 0.8;
+  const hats = new StereoPannerNode(ctx, { pan: 0.35 });
+  const filter = ctx.createBiquadFilter();
+  filter.type = "lowpass";
+  const synthPan = new StereoPannerNode(ctx, { pan: -0.25 });
+  drums.connect(comp);
+  hats.connect(comp);
+  filter.connect(synthPan).connect(comp);
+  comp.connect(out).connect(ctx.destination);
+  const noise = ctx.createBuffer(1, RATE, RATE);
+  const samples = noise.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) samples[i] = random() * 2 - 1;
+
+  // Knob, resonance and fader follow the score frame by frame, as the scenes draw them.
+  for (let t = 0; t <= LENGTH; t += FRAME) {
+    filter.frequency.linearRampToValueAtTime(SCORE.cutoff(t), t);
+    filter.Q.linearRampToValueAtTime(SCORE.reso(t), t);
+    out.gain.linearRampToValueAtTime(gainOf(SCORE.gain(t)), t);
+  }
+
+  function envelope(t, peak, length, attack = 0.002) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    return g;
+  }
+  function noiseFrom(t, length) {
+    const src = ctx.createBufferSource();
+    src.buffer = noise;
+    src.start(t, random() * 0.5, length);
+    return src;
+  }
+  function kick(t, v) {
+    const osc = ctx.createOscillator();
+    osc.frequency.setValueAtTime(160, t);
+    osc.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+    osc.connect(envelope(t, v, 0.42)).connect(drums);
+    osc.start(t);
+    osc.stop(t + 0.45);
+  }
+  function snare(t, v) {
+    const src = noiseFrom(t, 0.2), band = ctx.createBiquadFilter();
+    band.type = "highpass";
+    band.frequency.value = 1200;
+    src.connect(band).connect(envelope(t, 0.55 * v, 0.18)).connect(drums);
+    const tone = ctx.createOscillator();
+    tone.type = "triangle";
+    tone.frequency.setValueAtTime(190, t);
+    tone.frequency.exponentialRampToValueAtTime(150, t + 0.1);
+    tone.connect(envelope(t, 0.4 * v, 0.1)).connect(drums);
+    tone.start(t);
+    tone.stop(t + 0.12);
+  }
+  function hat(t, v) {
+    const src = noiseFrom(t, 0.06), high = ctx.createBiquadFilter();
+    high.type = "highpass";
+    high.frequency.value = 8000;
+    src.connect(high).connect(envelope(t, 0.32 * v, 0.05, 0.001)).connect(hats);
+  }
+  function synth(t, v, e) {
+    const osc = ctx.createOscillator();
+    osc.type = OSC[e.wave];
+    osc.frequency.value = e.freq;
+    const level = e.wave === "sine" ? 0.5 : 0.3;
+    osc.connect(envelope(t, level * v, e.len * 1.6, 0.005)).connect(filter);
+    osc.start(t);
+    osc.stop(t + e.len * 1.7);
+  }
+  const voices = { kick, snare, hat, synth };
+  for (const e of SCORE.events()) voices[e.row](e.t, e.vel * e.level, e);
+
+  const buffer = await ctx.startRendering();
+  const l = buffer.getChannelData(0), r = buffer.getChannelData(1), mix = new Float32Array(l.length * 2);
+  for (let i = 0; i < l.length; i++) { mix[2 * i] = l[i]; mix[2 * i + 1] = r[i]; }
+  window.rendered = new Uint8Array(mix.buffer);
+  return mix.length;
+}
+/** A base64 slice of the rendered bytes, for the driver to fetch in parts. */
+function slice(from, to) {
+  let s = "";
+  const bytes = window.rendered.subarray(from, to);
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+</script>

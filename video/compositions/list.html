@@ -1,0 +1,135 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: var(--paper); }
+    #list-canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  </style>
+  <div id="root" data-composition-id="list" data-width="1920" data-height="1080">
+    <canvas id="list-canvas" class="clip" data-start="0" data-duration="24" width="1920" height="1080" data-layout-ignore></canvas>
+  </div>
+  <script>
+    (function () {
+      // Bars 8-19: the field's dots unfold into the list of all 2,640 (fixed row slots, recycled), which runs faster and faster, brakes and stops on 0301 KNOB.
+      const CH = FILM.chapter("list"), F = 1 / FILM.FPS, N = 2640, KNOB = 300;
+      const INK = "#111111", ACCENT = "#F74200", PAPER = "#EAE9E4";
+      const COLS = 66, ROWS = 40, PITCH = 24, R = 6, X0 = 168, Y0 = 60, FLIP = 4 * F;
+      const SLOT = 48, NUMBER_X = FILM.GRID.margin, NAME_X = NUMBER_X + FILM.GRID.column + FILM.GRID.gutter, CENTRE = 540;
+      // The run: still until bar 8's third beat, then faster and faster (from one row a second) to bar 16, braking to a stop on bar 18.
+      const RUN = FILM.at(8, 2) - CH.start, BRAKE = FILM.at(16) - CH.start, STOP = FILM.at(18) - CH.start;
+      const V0 = 1, END = N + KNOB + 0.5 - (CENTRE - Y0) / SLOT;
+      // Bar 18's third beat clears the other rows; bar 19 wipes 0301 KNOB out with a 1 px rule in 12 frames, then the pen plots the 2 px rule.
+      const ALONE = FILM.at(18, 2) - CH.start, WIPE = FILM.at(19) - CH.start, PEN = FILM.at(19, 1) - CH.start, PEN_SPEED = 2000;
+      const RULE = { x: FILM.GRID.margin, w: 1824 - FILM.GRID.margin };
+      const canvas = document.getElementById("list-canvas"), g = canvas.getContext("2d");
+
+      // The rate k of the run's growth so that it brakes (cubic, its speed continuous) onto END exactly.
+      const run = (k) => (V0 / k) * (Math.exp(k * (BRAKE - RUN)) - 1);
+      const peak = (k) => V0 * Math.exp(k * (BRAKE - RUN));
+      const brake = (k) => peak(k) * (STOP - BRAKE) / 3;
+      let lo = 0.01, hi = 2;
+      for (let n = 0; n < 60; n++) { const k = (lo + hi) / 2; if (run(k) + brake(k) > END) hi = k; else lo = k; }
+      const K = (lo + hi) / 2;
+      function scroll(t) {
+        if (t <= RUN) return 0;
+        if (t < BRAKE) return (V0 / K) * (Math.exp(K * (t - RUN)) - 1);
+        if (t < STOP) { const u = (t - BRAKE) / (STOP - BRAKE); return run(K) + brake(K) * (1 - Math.pow(1 - u, 3)); }
+        return END;
+      }
+
+      let names = null, ready = false, last = 0, rise = 11;
+      function data() {
+        if (window.LIST_NAMES) return Promise.resolve(window.LIST_NAMES);
+        return new Promise((resolve, reject) => {
+          const s = document.createElement("script");
+          s.src = "assets/lib/list-data.js";
+          s.onload = () => resolve(window.LIST_NAMES);
+          s.onerror = () => reject(new Error("list: no names"));
+          document.head.appendChild(s);
+        });
+      }
+      const build = Promise.all([data(), document.fonts.load('500 32px "ELY Mono"')]).then(([list]) => {
+        names = list.map((n) => n.toUpperCase());
+        font();
+        rise = Math.round(g.measureText("0").actualBoundingBoxAscent / 2);
+        ready = true;
+        draw(last);
+      });
+      window.__hf = window.__hf || {};
+      (window.__hf.buildReady = window.__hf.buildReady || {})["list"] = build;
+
+      function font() {
+        g.font = '500 32px "ELY Mono"';
+        g.letterSpacing = "1.28px";
+        g.textBaseline = "alphabetic";
+      }
+
+      // The field as the open chapter hands it over; a sweep turns each column's dots away, one column a frame.
+      function field(t) {
+        for (let i = 0; i < COLS * ROWS; i++) {
+          const col = i % COLS, k = FILM.clamp((t - col * F) / FLIP);
+          if (k >= 0.5) continue;
+          g.fillStyle = i === KNOB ? ACCENT : INK;
+          g.beginPath();
+          g.ellipse(X0 + col * PITCH + PITCH / 2, Y0 + Math.floor(i / COLS) * PITCH + PITCH / 2, R, Math.max(0.5, R * Math.abs(Math.cos(k * Math.PI))), 0, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+
+      function row(i, y) {
+        const n = i % N;
+        g.fillStyle = n === KNOB ? ACCENT : INK;
+        g.fillText(String(n + 1).padStart(4, "0"), NUMBER_X, y + SLOT / 2 + rise);
+        g.fillText(names[n], NAME_X, y + SLOT / 2 + rise);
+      }
+
+      function list(t) {
+        const s = scroll(t);
+        font();
+        // The rows follow the sweep: behind its front, which crosses from the margin at the sweep's pace.
+        const front = NUMBER_X + PITCH * t / F;
+        g.save();
+        g.beginPath();
+        g.rect(0, 0, Math.min(1920, front), 1080);
+        g.clip();
+        if (t < ALONE) {
+          for (let i = Math.max(0, Math.floor(s) - 2); i < s + 23; i++) {
+            const y = Y0 + SLOT * (i - s);
+            if (y < 1080 && y + SLOT > 0) row(i, y);
+          }
+        } else if (t < WIPE + 12 * F) {
+          const y = CENTRE - SLOT / 2, x = NUMBER_X + (NAME_X + g.measureText(names[KNOB]).width - NUMBER_X) * FILM.clamp((t - WIPE) / (12 * F));
+          g.beginPath();
+          g.rect(x, 0, 1920 - x, 1080);
+          g.clip();
+          row(N + KNOB, y);
+          if (t >= WIPE) { g.fillStyle = INK; g.fillRect(Math.floor(x), y, 1, SLOT); }
+        }
+        g.restore();
+      }
+
+      function draw(t) {
+        t = FILM.clamp(t, 0, CH.duration - F / 2);
+        g.fillStyle = PAPER;
+        g.fillRect(0, 0, 1920, 1080);
+        if (t < 70 * F) field(t);
+        if (ready) list(t);
+        if (t >= PEN) {
+          g.fillStyle = INK;
+          g.fillRect(RULE.x, CENTRE - 1, Math.min(RULE.w, PEN_SPEED * (t - PEN)), 2);
+        }
+      }
+
+      window.addEventListener("hf-seek", (e) => {
+        const t = e.detail.time - CH.start;
+        if (t < -1 || t > CH.duration + 1) return;
+        if (ready) draw(t);
+        else { last = t; e.detail.waitUntil(build.then(() => draw(t))); }
+      });
+      draw(0);
+
+      const tl = gsap.timeline({ paused: true });
+      tl.to({}, { duration: CH.duration }, 0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["list"] = tl;
+    })();
+  </script>
+</template>

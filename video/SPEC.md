@@ -88,3 +88,17 @@ A dark void with small things floating; glow, bloom, particles; gradients, glass
 ## QA
 
 Every handoff frame and the frame after it; one frame per bar; the payoff (bar 142); the end card (299 s). Each must read as a finished drawing: aligned to the grid, one accent focus, nothing clipped or overlapping, no banned item.
+
+## BUILD
+
+The generated images, fonts, audio and `assets/lib/scope.js` are not in git. From the repo root, once `.nsh/snapshots` holds every target:
+
+    python video/tools/assets.py palettes
+    python video/tools/assets.py data
+    python video/tools/assets.py fonts
+    python video/tools/assets.py atlas
+    python video/tools/assets.py domains
+    python video/tools/assets.py full ios 1313
+    python video/tools/targets.py
+
+Then from `video/`: `node score/render.mjs` (the score and `assets/lib/scope.js`), `python score/measure.py`, `npm run check`, and `npm run render`. `render.mjs` reads `assets/sfx/whoosh.mp3`, Pixabay's whoosh (Pixabay Content License) from the media-use skill's `audio/assets/sfx/`; it is not in git.

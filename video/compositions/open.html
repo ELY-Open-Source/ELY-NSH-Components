@@ -1,0 +1,88 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: var(--paper); }
+    #open-canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  </style>
+  <div id="root" data-composition-id="open" data-width="1920" data-height="1080">
+    <canvas id="open-canvas" class="clip" data-start="0" data-duration="16" width="1920" height="1080" data-layout-ignore></canvas>
+  </div>
+  <script>
+    (function () {
+      // Bars 0-7: the 66 x 40 field, one dot per component, powers on writing 2640, sweeps in the counts, fills in component order; dot 0301 turns accent.
+      const CH = FILM.chapter("open"), F = 1 / FILM.FPS;
+      const COLS = 66, ROWS = 40, PITCH = 24, R = 6, X0 = 168, Y0 = 60, FLIP = 4 * F, KNOB = 300;
+      const NONE = -1, FACE = ["#D2D1CC", "#111111", "#F74200"];
+      const canvas = document.getElementById("open-canvas"), g = canvas.getContext("2d");
+
+      // A board: the number, as large as fits, standing on row 28 from column 2; its word on rows 31-37.
+      function cells(number, scale, word) {
+        const out = new Uint8Array(COLS * ROWS);
+        const put = (text, row, s) => [...text].forEach((c, k) => DOTS.GLYPHS[c].forEach((bits, gy) => {
+          for (let gx = 0; gx < DOTS.W; gx++) if (bits[gx] === "1")
+            for (let sy = 0; sy < s; sy++) for (let sx = 0; sx < s; sx++)
+              out[(row + gy * s + sy) * COLS + 2 + (k * (DOTS.W + 1) + gx) * s + sx] = 1;
+        }));
+        put(number, 29 - DOTS.H * scale, scale);
+        if (word) put(word, 31, 1);
+        return out;
+      }
+      const boards = [
+        [FILM.at(0), cells("2640", 2)],
+        [FILM.at(1), cells("2640", 2, "COMPONENTS")],
+        [FILM.at(2), cells("22", 4, "DOMAINS")],
+        [FILM.at(3), cells("10", 4, "THEMES")],
+        [FILM.at(4), cells("6", 4, "TARGETS")],
+      ];
+      // Each sweep crosses a column a frame and lands on its bar's downbeat; the first lands on frame 0 with 2640 whole.
+      const sweeps = boards.map(([at, to], k) => {
+        let last = 0;
+        for (let i = 0; i < to.length; i++) if (k ? to[i] !== boards[k - 1][1][i] : to[i]) last = Math.max(last, i % COLS);
+        return { start: at - CH.start - last * F - FLIP, to };
+      });
+      // Then the field fills in component order, a row every sixteenth from bar 4's third beat; 0301 lands in accent on bar 7's last beat.
+      const FILL = FILM.at(4, 2) - CH.start, ROW = FILM.BEAT / 4, ACCENT = FILM.at(7, 3) - CH.start - FLIP;
+
+      // The faces a dot turns between at t and how far through that flip it is (1 = still).
+      function dot(i, t) {
+        const col = i % COLS, row = Math.floor(i / COLS);
+        const turns = sweeps.map((s) => [s.start + col * F, s.to[i]]);
+        turns.push([FILL + row * ROW + col * F, 1]);
+        if (i === KNOB) turns.push([ACCENT, 2]);
+        let face = NONE;
+        for (const [at, to] of turns) {
+          if (to === face) continue;
+          if (t < at) break;
+          if (t < at + FLIP) return [face, to, (t - at) / FLIP];
+          face = to;
+        }
+        return [face, face, 1];
+      }
+
+      function draw(t) {
+        t = FILM.clamp(t, 0, CH.duration - F / 2);
+        g.fillStyle = "#EAE9E4";
+        g.fillRect(0, 0, 1920, 1080);
+        for (let i = 0; i < COLS * ROWS; i++) {
+          const [from, to, k] = dot(i, t);
+          const face = k < 0.5 ? from : to;
+          if (face === NONE) continue;
+          g.fillStyle = FACE[face];
+          g.beginPath();
+          g.ellipse(X0 + (i % COLS) * PITCH + PITCH / 2, Y0 + Math.floor(i / COLS) * PITCH + PITCH / 2, R, Math.max(0.5, R * Math.abs(Math.cos(k * Math.PI))), 0, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+
+      window.addEventListener("hf-seek", (e) => {
+        const t = e.detail.time - CH.start;
+        if (t >= -1 && t <= CH.duration + 1) draw(t);
+      });
+      draw(0);
+
+      const tl = gsap.timeline({ paused: true });
+      tl.to({}, { duration: CH.duration }, 0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["open"] = tl;
+    })();
+  </script>
+</template>

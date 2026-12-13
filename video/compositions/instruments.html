@@ -1,0 +1,419 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: var(--night); }
+    #instruments-panel { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+  </style>
+  <div id="root" data-composition-id="instruments" data-width="1920" data-height="1080">
+    <canvas id="instruments-panel" width="1920" height="1080" role="img" aria-label="OSCILLOSCOPE"></canvas>
+  </div>
+  <script>
+    (() => {
+      // Bars 48–67: the circle becomes the groovebox's CUTOFF knob; every lit step, angle, needle and trace comes from score.js and scope.js.
+      const F = 1 / 60, BEAT = 0.5, START = 96;
+      const C = { paper: "#EAE9E4", paperInk: "#111111", night: "#111111", ink: "#F7F6F2", card: "#2D2C2A", dim: "#B6B5B0", line: "#9A9890", accent: "#FF4400" };
+      const MONO = '500 32px "ELY Mono"', MONO_BIG = '500 40px "ELY Mono"', DOTO = '900 144px "Doto"', DOTO_BIG = '900 240px "Doto"';
+      const WORD = { cutoff: "CUTOFF", gain: "GAIN", left: "L", right: "R", bpm: " BPM", hz: " HZ", db: " DB", rows: { kick: "KICK", snare: "SNARE", hat: "HAT", synth: "SYNTH" } };
+      const at = (bar, beat = 0) => (bar - 48) * 2 + beat * BEAT;
+      const clamp = (x) => Math.min(1, Math.max(0, x));
+      const span = (s, a, d) => clamp((s - a) / d);
+      const lerp = (a, b, p) => a + (b - a) * p;
+      const E = FILM.ease;
+
+      // ---------- the panel on the 12-column grid (px)
+      const KNOB = { x: 296, y: 296, r: 176, from: { x: 960, y: 540, r: 240 } };
+      // Bars 60–61, the breakdown: the knob alone at the left, its frequency as a dot numeral on column 6.
+      const SOLO = { x: 384, y: 540, r: 264, label: 416, value: 640, text: 826 };
+      const FADER = { x: 566, top: 96, bottom: 496, cap: 48, w: 64 };
+      const VU = [{ x: 680, label: WORD.left, ch: 0 }, { x: 972, label: WORD.right, ch: 1 }].map((m) => ({ ...m, y: 96, w: 268, h: 160 }));
+      const SCOPE_BOX = { x: 1264, y: 96, w: 560, h: 448 };
+      const GRID = { x: 388, y: 680, pad: 65, gap: 16, group: 68, pitch: 80, ruler: 656 };
+      const ROWS = ["kick", "snare", "hat", "synth"];
+      const ROW_BAR = { synth: 50, hat: 51, snare: 52, kick: 53 };
+      const LABEL = { name: 536, value: 576 };
+      const padX = (j) => GRID.x + j * (GRID.pad + GRID.gap) + Math.floor(j / 4) * (GRID.group - GRID.gap);
+      const padY = (r) => GRID.y + ROWS.indexOf(r) * GRID.pitch;
+
+      // One accent focus per frame: the knob, the lit steps or the scope trace.
+      function focus(s) {
+        if (s < at(50)) return "knob";
+        if (s < at(56, 2)) return "grid";
+        if (s < at(60)) return "scope";
+        if (s < at(64)) return "knob";
+        return "grid";
+      }
+
+      const canvas = document.getElementById("instruments-panel");
+      const g = canvas.getContext("2d");
+      const width = (w) => (g.lineWidth = w);
+      function line(x1, y1, x2, y2, p = 1) {
+        if (p <= 0) return;
+        g.beginPath();
+        g.moveTo(x1, y1);
+        g.lineTo(lerp(x1, x2, p), lerp(y1, y2, p));
+        g.stroke();
+      }
+      function arc(x, y, r, a0, a1, p = 1) {
+        if (p <= 0) return;
+        g.beginPath();
+        g.arc(x, y, r, a0, lerp(a0, a1, p));
+        g.stroke();
+      }
+      /** A rectangle outline plotted clockwise from its top-left corner; p is the share of its perimeter drawn. */
+      function outline(x, y, w, h, p = 1) {
+        if (p <= 0) return;
+        const pts = [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]];
+        let left = p * 2 * (w + h);
+        g.beginPath();
+        g.moveTo(x, y);
+        for (let i = 1; i < pts.length && left > 0; i++) {
+          const [ax, ay] = pts[i - 1], [bx, by] = pts[i], d = Math.hypot(bx - ax, by - ay), q = Math.min(1, left / d);
+          g.lineTo(lerp(ax, bx, q), lerp(ay, by, q));
+          left -= d;
+        }
+        g.stroke();
+      }
+      /** A pen stroke of `length` px at `speed` px/s from local time a: its drawn share at s. */
+      const pen = (s, a, length, speed) => span(s, a, length / speed);
+      const typeset = (font) => { g.font = font; g.letterSpacing = font.includes("Mono") ? (font === MONO_BIG ? "1.6px" : "1.28px") : "0px"; };
+      /** Words wiped in by a 1 px vertical rule crossing them in 12 frames from time a. */
+      function words(text, x, y, a, s, color = C.ink, font = MONO) {
+        const p = span(s, a, 12 * F);
+        if (p <= 0) return;
+        typeset(font);
+        const w = g.measureText(text).width;
+        g.save();
+        g.beginPath();
+        g.rect(x - 2, y - 200, w * p + 2, 240);
+        g.clip();
+        g.fillStyle = color;
+        g.fillText(text, x, y);
+        g.restore();
+        if (p < 1) {
+          g.strokeStyle = C.ink;
+          width(1);
+          line(x + w * p + 0.5, y - 26, x + w * p + 0.5, y + 6);
+        }
+        return w;
+      }
+      const ANGLE0 = 0.75 * Math.PI, SWEEP = 1.5 * Math.PI;
+
+      // ---------- knob 0301 (CUTOFF), rebuilt at film scale from crates/ely-base/src/styled/knob.rs
+      function knob(s, t, hot, solo) {
+        const m = E.move(span(s, at(49), 36 * F));
+        const { x, y, r } = solo || { x: lerp(KNOB.from.x, KNOB.x, m), y: lerp(KNOB.from.y, KNOB.y, m), r: lerp(KNOB.from.r, KNOB.r, m) };
+        const v = SCORE.knob(t), a = ANGLE0 + SWEEP * v;
+        if (s >= at(48, 1)) {
+          g.fillStyle = C.card;
+          g.beginPath();
+          g.arc(x, y, r, 0, 2 * Math.PI);
+          g.fill();
+        }
+        g.strokeStyle = C.ink;
+        width(2);
+        arc(x, y, r, 0, 2 * Math.PI);
+        width(1);
+        for (let i = 0; i <= 27; i++) {
+          const p = span(s, at(48, 1) + i * F, 3 * F), ai = ANGLE0 + i * Math.PI / 18, major = i % 3 === 0;
+          if (p <= 0) break;
+          g.strokeStyle = major ? C.ink : C.dim;
+          const r0 = r + 8, r1 = r + (major ? 24 : 16);
+          line(x + r0 * Math.cos(ai), y + r0 * Math.sin(ai), x + r1 * Math.cos(ai), y + r1 * Math.sin(ai), p);
+        }
+        const color = hot ? C.accent : C.ink;
+        const band = pen(s, at(48, 2) + 10 * F, (r - 10) * SWEEP * v, 2000);
+        g.strokeStyle = color;
+        width(4);
+        arc(x, y, r - 10, ANGLE0, a, band);
+        if (s >= at(48, 2)) {
+          g.strokeStyle = C.dim;
+          width(1);
+          line(x - 8, y + 0.5, x + 8, y + 0.5);
+          line(x + 0.5, y - 8, x + 0.5, y + 8);
+        }
+        if (s >= at(48, 3)) {
+          g.save();
+          g.translate(x, y);
+          g.rotate(a);
+          g.fillStyle = color;
+          g.fillRect(r * 0.35, -6, r * 0.5, 12);
+          g.strokeStyle = C.ink;
+          width(1);
+          g.strokeRect(r * 0.35, -6, r * 0.5, 12);
+          g.restore();
+        }
+        const hz = SCORE.cutoff(Math.floor(t / SCORE.STEP) * SCORE.STEP);
+        if (solo) {
+          // Five dot digits like the display they come from: leading digits stay as unlit dots, so nothing moves while it rolls.
+          typeset(MONO_BIG);
+          g.fillStyle = C.ink;
+          g.fillText(WORD.cutoff, SOLO.text, SOLO.label);
+          typeset(DOTO_BIG);
+          const digits = String(hz).padStart(5, "0"), lit = 5 - String(hz).length, unlit = digits.slice(0, lit);
+          const right = SOLO.text + g.measureText(digits).width;
+          g.fillStyle = C.card;
+          g.fillText(unlit, SOLO.text, SOLO.value);
+          g.fillStyle = C.accent;
+          g.fillText(digits.slice(lit), SOLO.text + g.measureText(unlit).width, SOLO.value);
+          typeset(MONO_BIG);
+          g.fillStyle = C.accent;
+          g.fillText(WORD.hz.trim(), right + 24, SOLO.value);
+          return;
+        }
+        words(WORD.cutoff, 96, LABEL.name, at(49, 2), s);
+        words(hz + WORD.hz, 96, LABEL.value, at(49, 3), s, hot ? C.accent : C.ink);
+      }
+
+      // ---------- fader 0305 (GAIN): slot, marks, flat cap with its centre line
+      function fader(s, t) {
+        const a = at(54);
+        if (s < a) return;
+        const { x, top, bottom, cap, w } = FADER, y0 = top + cap / 2, y1 = bottom - cap / 2;
+        g.fillStyle = C.ink;
+        const grow = pen(s, a, y1 - y0, 2000);
+        g.fillRect(x - 2, y1 - (y1 - y0) * grow, 4, (y1 - y0) * grow);
+        width(1);
+        for (let i = 0; i <= 12; i++) {
+          const p = span(s, a + 4 * F + i * F, 2 * F), y = y0 + (y1 - y0) * i / 12 + 0.5, reach = i % 3 === 0 ? 24 : 16;
+          g.strokeStyle = i % 3 === 0 ? C.ink : C.dim;
+          line(x - 8, y, x - 8 - reach, y, p);
+          line(x + 8, y, x + 8 + reach, y, p);
+        }
+        if (s >= a + BEAT) {
+          const db = SCORE.gain(t), cy = y1 - (y1 - y0) * (db + 30) / 36;
+          g.fillStyle = C.ink;
+          g.fillRect(x - w / 2, cy - cap / 2, w, cap);
+          g.fillStyle = C.night;
+          g.fillRect(x - w / 2 + 8, cy - 1, w - 16, 2);
+        }
+        words(WORD.gain, 534, LABEL.name, a + 2 * BEAT, s);
+        const db = Math.round(SCORE.gain(t));
+        words((db < 0 ? "−" + -db : String(db)) + WORD.db, 534, LABEL.value, a + 3 * BEAT, s);
+      }
+
+      // ---------- VU meters 0320 (L, R): the needle reads the rendered mix's level over the last 300 ms
+      const SWING = 48, VU_MARKS = [-20, -10, -7, -5, -3, -2, -1, 0, 1, 2, 3];
+      const vuAngle = (db) => { const lin = (d) => Math.pow(10, d / 20); return -SWING + 2 * SWING * (lin(Math.min(3, Math.max(-20, db))) - lin(-20)) / (lin(3) - lin(-20)); };
+      const rad = (deg) => (deg - 90) * Math.PI / 180;
+      const vuLevel = (t, ch) => SCOPE.level(t, ch) + VU_TRIM;
+      function meters(s, t) {
+        VU.forEach((m, n) => {
+          const a = at(55) + n * 6 * F;
+          if (s < a) return;
+          const { x, y, w, h } = m, cx = x + w / 2, cy = y + w * 0.75, r = w * 0.62;
+          g.strokeStyle = C.ink;
+          width(2);
+          outline(x + 1, y + 1, w - 2, h - 2, pen(s, a, 2 * (w + h), 2000));
+          g.save();
+          g.beginPath();
+          g.rect(x + 2, y + 2, w - 4, h - 4);
+          g.clip();
+          const sp = span(s, a + 12 * F, 12 * F);
+          width(1);
+          arc(cx, cy, r, rad(-SWING), rad(vuAngle(0)), sp);
+          VU_MARKS.forEach((mark, i) => {
+            const p = span(s, a + 12 * F + i * F, 2 * F), an = rad(vuAngle(mark)), long = mark === 0 || mark === -20 ? 16 : 8;
+            g.strokeStyle = mark > 0 ? C.dim : C.ink;
+            line(cx + r * Math.cos(an), cy + r * Math.sin(an), cx + (r + long) * Math.cos(an), cy + (r + long) * Math.sin(an), p);
+          });
+          g.strokeStyle = C.dim;
+          width(4);
+          arc(cx, cy, r, rad(vuAngle(0)), rad(SWING), span(s, a + 24 * F, 4 * F));
+          if (s >= at(55, 2)) {
+            const an = rad(vuAngle(vuLevel(t, m.ch))), arm = w * 0.68;
+            g.strokeStyle = C.ink;
+            width(2);
+            line(cx, cy, cx + arm * Math.cos(an), cy + arm * Math.sin(an));
+          }
+          g.restore();
+          words(m.label, x, 296, at(55, 2) + n * 6 * F, s);
+        });
+      }
+
+      // ---------- oscilloscope 0344: 10 x 8 graticule, centre axes with fifths, the rendered mix as its trace
+      function scope(s, t, hot) {
+        const a = at(56);
+        if (s < a) return;
+        const { x, y, w, h } = SCOPE_BOX, cw = w / 10, ch = h / 8;
+        width(1);
+        g.strokeStyle = C.card;
+        for (let i = 1; i < 10; i++) line(x + i * cw + 0.5, y, x + i * cw + 0.5, y + h, pen(s, a + BEAT + i * 2 * F, h, 3000));
+        for (let i = 1; i < 8; i++) line(x, y + i * ch + 0.5, x + w, y + i * ch + 0.5, pen(s, a + BEAT + 4 * F + i * 2 * F, w, 3000));
+        g.strokeStyle = C.dim;
+        const axes = span(s, a + 1.5 * BEAT, 12 * F);
+        line(x, y + h / 2 + 0.5, x + w, y + h / 2 + 0.5, axes);
+        line(x + w / 2 + 0.5, y, x + w / 2 + 0.5, y + h, axes);
+        for (let i = 1; i < 50; i++) if (i / 50 <= axes) line(x + i * w / 50 + 0.5, y + h / 2 - 4, x + i * w / 50 + 0.5, y + h / 2 + 5);
+        for (let i = 1; i < 40; i++) if (i / 40 <= axes) line(x + w / 2 - 4, y + i * h / 40 + 0.5, x + w / 2 + 5, y + i * h / 40 + 0.5);
+        g.strokeStyle = C.ink;
+        width(2);
+        outline(x + 1, y + 1, w - 2, h - 2, pen(s, a, 2 * (w + h), 2000));
+        if (s >= at(56, 2)) {
+          const trace = SCOPE.trace(t);
+          g.save();
+          g.beginPath();
+          g.rect(x + 2, y + 2, w - 4, h - 4);
+          g.clip();
+          g.strokeStyle = hot ? C.accent : C.ink;
+          width(hot ? 4 : 2);
+          g.lineJoin = "round";
+          g.beginPath();
+          trace.forEach((v, i) => {
+            const px = x + w * i / (trace.length - 1), py = y + h / 2 - v * h / 2;
+            if (i) g.lineTo(px, py); else g.moveTo(px, py);
+          });
+          g.stroke();
+          g.restore();
+        }
+      }
+
+      // ---------- tempo: the Doto numeral and its word
+      function tempo(s) {
+        const a = at(57);
+        if (s < a) return;
+        typeset(DOTO);
+        g.fillStyle = C.ink;
+        g.fillText("120", 680, LABEL.value);
+        const w = g.measureText("120").width;
+        if (s >= a + BEAT) {
+          typeset(MONO);
+          g.fillText(WORD.bpm.trim(), 680 + w + 16, LABEL.value);
+        }
+      }
+
+      // ---------- step sequencer 0331: rows assemble bottom up as each voice enters; the playhead is the audio clock
+      function grid(s, t, hot) {
+        const pos = SCORE.at(t), bar = SCORE.bar(pos.bar);
+        const first = Math.min(...Object.values(ROW_BAR)), a = at(first);
+        if (s < a) return;
+        width(1);
+        for (let j = 0; j < 16; j++) {
+          const p = span(s, a + j * F, 3 * F), cx = padX(j) + GRID.pad / 2 + 0.5, major = j % 4 === 0;
+          g.strokeStyle = major ? C.ink : C.dim;
+          line(cx, GRID.ruler - 4, cx, GRID.ruler - (major ? 20 : 12), p);
+        }
+        if (s >= a + 2 * BEAT) {
+          g.fillStyle = hot ? C.accent : C.ink;
+          g.fillRect(padX(pos.step), GRID.ruler, GRID.pad, 4);
+        }
+        for (const row of ROWS) {
+          const b = at(ROW_BAR[row]);
+          if (s < b) continue;
+          words(WORD.rows[row], 96, padY(row) + GRID.pad / 2 + 11, b, s);
+          for (let j = 0; j < 16; j++) {
+            const x = padX(j), y = padY(row), d = GRID.pad, p = pen(s, b + j * F, 4 * d, 3000);
+            if (p < 1) {
+              g.strokeStyle = C.line;
+              width(1);
+              outline(x + 0.5, y + 0.5, d - 1, d - 1, p);
+              continue;
+            }
+            const on = bar[row][j] > 0, now = j === pos.step && on;
+            g.fillStyle = C.card;
+            g.fillRect(x, y, d, d);
+            g.strokeStyle = C.line;
+            width(1);
+            g.strokeRect(x + 0.5, y + 0.5, d - 1, d - 1);
+            if (on) {
+              const level = row === "synth" ? 16 + (d - 16) * bar.pitch[j] / 7 : d;
+              g.fillStyle = now && hot ? C.accent : C.ink;
+              g.fillRect(x, y + d - level, d, level);
+            }
+          }
+        }
+      }
+
+      // ---------- the frame
+      let VU_TRIM = 0;
+      function draw(s, t) {
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.letterSpacing = "0px";
+        g.lineCap = "butt";
+        // Bar 48, beat 0: the night sheet feeds up under the projection's circle (Ø 480, 2 px).
+        const feed = E.camera(span(s, 0, 24 * F)), edge = 1080 * (1 - feed);
+        g.fillStyle = C.paper;
+        g.fillRect(0, 0, 1920, edge);
+        g.fillStyle = C.night;
+        g.fillRect(0, edge, 1920, 1080 - edge);
+        if (s < at(66, 0)) {
+          const f = focus(s);
+          if (s < 24 * F) {
+            g.save();
+            g.beginPath();
+            g.rect(0, 0, 1920, edge);
+            g.clip();
+            g.strokeStyle = C.paperInk;
+            width(2);
+            arc(960, 540, 240, 0, 2 * Math.PI);
+            g.restore();
+            g.save();
+            g.beginPath();
+            g.rect(0, edge, 1920, 1080 - edge);
+            g.clip();
+            knob(s, t, f === "knob");
+            g.restore();
+            return;
+          }
+          // Bars 60–61: kick and snare drop out and the panel strips to the knob, cut on the bar line both ways.
+          if (s >= at(60) && s < at(62)) {
+            knob(s, t, true, SOLO);
+            return;
+          }
+          knob(s, t, f === "knob");
+          fader(s, t);
+          meters(s, t);
+          tempo(s);
+          scope(s, t, f === "scope");
+          grid(s, t, f === "grid");
+          return;
+        }
+        // Bar 66: a 1 px rule sweeps the panel away left to right while the playhead runs; bar 67 keeps one lit step.
+        if (s < at(67)) {
+          const sweep = lerp(96, 1825, span(s, at(66), 2));
+          g.save();
+          g.beginPath();
+          g.rect(sweep, 0, 1920 - sweep, 1080);
+          g.clip();
+          knob(s, t, false);
+          fader(s, t);
+          meters(s, t);
+          tempo(s);
+          scope(s, t, false);
+          grid(s, t, true);
+          g.restore();
+          g.strokeStyle = C.ink;
+          width(1);
+          line(Math.floor(sweep) + 0.5, 0, Math.floor(sweep) + 0.5, 1080);
+          return;
+        }
+        const m = E.move(span(s, at(67, 2), 36 * F)), d = lerp(GRID.pad, 24, m);
+        const cx = lerp(padX(0) + GRID.pad / 2, 960, m), cy = lerp(padY("kick") + GRID.pad / 2, 540, m);
+        g.fillStyle = C.accent;
+        g.fillRect(cx - d / 2, cy - d / 2, d, d);
+      }
+
+      const fonts = Promise.all([document.fonts.load(MONO), document.fonts.load(DOTO)]);
+      const script = (name, src) => window[name] ? Promise.resolve() : new Promise((ok, no) => {
+        const el = document.createElement("script");
+        el.src = src;
+        el.onload = ok;
+        el.onerror = () => no(new Error("cannot load " + src));
+        document.head.append(el);
+      });
+      let ready = false, last = START;
+      const render = (local, global) => { last = global; if (ready) draw(global - START, global); };
+      const build = Promise.all([fonts, script("SCORE", "assets/lib/score.js"), script("SCOPE", "assets/lib/scope.js")]).then(() => {
+        VU_TRIM = window.SCOPE.TRIM || 0;
+        ready = true;
+        draw(last - START, last);
+      });
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady.instruments = build;
+      FILM.onSeek("instruments", render);
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.to({}, { duration: 40 }, 0);
+      window.__timelines["instruments"] = tl;
+    })();
+  </script>
+</template>

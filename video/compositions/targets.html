@@ -1,0 +1,193 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: var(--paper); }
+    #targets-canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  </style>
+  <div id="root" data-composition-id="targets" data-width="1920" data-height="1080">
+    <canvas id="targets-canvas" class="clip" data-start="0" data-duration="28" width="1920" height="1080" data-layout-ignore></canvas>
+  </div>
+  <script>
+    (function () {
+      // Bars 124-137: the rule splits into six targets; each beat the next component appears on all six (real snapshots, one baseline).
+      const CH = FILM.chapter("targets"), BEAT = FILM.BEAT, F = 1 / FILM.FPS;
+      const TARGETS = ["ios", "android", "macos", "windows", "linux", "web"];
+      const COPY = { ios: "IOS", android: "ANDROID", macos: "MACOS", windows: "WINDOWS", linux: "LINUX", web: "WEB" };
+      const INK = "#111111", PAPER = "#EAE9E4";
+      const LEFT = 96, RIGHT = 1824, COL = 268, PITCH = 292, GAP = 8;
+      const Y = { demo: 540, page: 928 };
+      const MOVE = 24 * F, SCAN_DELAY = 8 * F, STEP = 2 * F, STEPS = 6, STAGGER = 2 * F;
+      const END = 53 * BEAT, CONVERGE = 54 * BEAT, CONVERGE_LEN = 36 * F, TILE = 48;
+      const TYPE = 120, GRID = FILM.GRID.column + FILM.GRID.gutter;
+      const nameX = LEFT + 2 * GRID;
+      let numberSize = TYPE;
+      const canvas = document.getElementById("targets-canvas"), g = canvas.getContext("2d");
+      const colX = (k) => LEFT + k * PITCH;
+
+      let shots = [], layouts = [], images = new Map(), atlas = null, ready = false, last = 0;
+
+      function load(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error("targets: cannot load " + src));
+          img.src = src;
+        });
+      }
+      function data() {
+        if (window.TARGET_SHOTS) return Promise.resolve(window.TARGET_SHOTS);
+        return new Promise((resolve, reject) => {
+          const s = document.createElement("script");
+          s.src = "assets/lib/targets-data.js";
+          s.onload = () => resolve(window.TARGET_SHOTS);
+          s.onerror = () => reject(new Error("targets: no shot list"));
+          document.head.appendChild(s);
+        });
+      }
+      const build = data().then((list) => {
+        shots = list;
+        for (const s of shots) layouts[s.layout] ??= { mode: s.mode, start: s.layout * 8 * BEAT, first: s };
+        const srcs = [...new Set(shots.flatMap((s) => TARGETS.flatMap((t) => [s.shots[t].src, s.squares && s.squares[t].src].filter(Boolean))))];
+        return Promise.all([
+          ...srcs.map((src) => load(src).then((img) => images.set(src, img))),
+          load("assets/atlas/orthographic-light.webp").then((img) => (atlas = img)),
+          document.fonts.load('700 120px "Inter"'), document.fonts.load('500 28px "ELY Mono"'), document.fonts.load('900 120px "Doto"'),
+        ]);
+      }).then(() => {
+        g.font = `900 ${TYPE}px "Doto"`;
+        g.letterSpacing = "0px";
+        numberSize = Math.min(TYPE, Math.floor(TYPE * (nameX - LEFT - FILM.GRID.gutter) / g.measureText("0000").width));
+        ready = true;
+        draw(last);
+      });
+      window.__hf = window.__hf || {};
+      (window.__hf.buildReady = window.__hf.buildReady || {})["targets"] = build;
+
+      // The baseline's height at t: each layout's sheet feed moves it in 24 frames from its bar line.
+      function baseline(t) {
+        const L = Math.min(layouts.length - 1, Math.floor(t / (8 * BEAT)));
+        const to = Y[layouts[L].mode], from = L ? Y[layouts[L - 1].mode] : to;
+        return from + (to - from) * FILM.ease.camera(FILM.clamp((t - layouts[L].start) / MOVE));
+      }
+      // When shot s starts its scan, on its beat or after the feed begins when it opens a layout; its number and name land on the beat or once the feed lands.
+      const opens = (s) => s.layout > 0 && layouts[s.layout].first === s;
+      const scanAt = (s) => s.beat * BEAT + (opens(s) ? SCAN_DELAY : 0);
+      const landAt = (s) => s.beat * BEAT + (opens(s) ? MOVE : 0);
+      const shotAt = (t) => { let cur = null; for (const s of shots) if (s.beat * BEAT <= t) cur = s; return cur; };
+
+      function rule(t, y) {
+        g.fillStyle = INK;
+        if (t < BEAT) {
+          const half = 12 * FILM.ease.enter(FILM.clamp(t / (12 * F)));
+          let x = LEFT;
+          for (let k = 1; k <= 6; k++) {
+            const end = k < 6 ? colX(k) - 12 - half : RIGHT;
+            g.fillRect(x, y - 1, end - x, 2);
+            x = k < 6 ? colX(k) - 12 + half : RIGHT;
+          }
+          return;
+        }
+        const shrink = FILM.ease.exit(FILM.clamp((t - END) / (12 * F)));
+        if (shrink >= 1) return;
+        for (let k = 0; k < 6; k++) {
+          const w = COL * (1 - shrink);
+          g.fillRect(colX(k) + (COL - w) / 2, y - 1, w, 2);
+        }
+      }
+
+      function names(y) {
+        g.font = '500 28px "ELY Mono"';
+        g.letterSpacing = "1.12px";
+        g.textBaseline = "alphabetic";
+        g.fillStyle = INK;
+        TARGETS.forEach((t, k) => g.fillText(COPY[t], colX(k), y + 48));
+      }
+
+      // The component's number (Doto) and name (Inter): under the renders on a demo sheet, over the screens on a page sheet.
+      function readout(t, s) {
+        if (t < landAt(s)) return;
+        const base = layouts[s.layout].mode === "page" ? 96 + 88 : 980;
+        g.fillStyle = INK;
+        g.textBaseline = "alphabetic";
+        g.font = `900 ${numberSize}px "Doto"`;
+        g.letterSpacing = "0px";
+        g.fillText(s.number, LEFT, base);
+        let size = TYPE;
+        g.font = `700 ${size}px "Inter"`;
+        g.letterSpacing = `${-0.045 * size}px`;
+        const w = g.measureText(s.name).width, room = RIGHT - nameX;
+        if (w > room) { size = Math.floor(size * room / w); g.font = `700 ${size}px "Inter"`; g.letterSpacing = `${-0.045 * size}px`; }
+        g.fillText(s.name, nameX, base);
+      }
+
+      // One column: the previous render below the scan rule, the new one above it, bottoms GAP over the baseline.
+      function column(t, k, s, y) {
+        const target = TARGETS[k], cur = s.shots[target], img = images.get(cur.src);
+        const prev = shots[shots.indexOf(s) - 1], old = prev && prev.layout === s.layout ? prev.shots[target] : null;
+        const bottom = y - 1 - GAP, x = colX(k);
+        const step = FILM.clamp(Math.floor((t - scanAt(s) - k * STAGGER) / STEP), 0, STEPS), p = step / STEPS;
+        const top = Math.min(bottom - cur.h, old ? bottom - old.h : bottom), scan = top + p * (bottom - top);
+        if (old && p < 1) {
+          g.save(); g.beginPath(); g.rect(x, scan, COL, bottom - scan + 1); g.clip();
+          g.drawImage(images.get(old.src), x, bottom - old.h);
+          g.restore();
+        }
+        if (p > 0) {
+          g.save(); g.beginPath(); g.rect(x, top, COL, scan - top); g.clip();
+          g.drawImage(img, x, bottom - cur.h);
+          g.restore();
+        }
+        if (p > 0 && p < 1) { g.fillStyle = INK; g.fillRect(x, Math.round(scan), COL, 1); }
+      }
+
+      // The six 0301 renders close on the centre and become its 48 px atlas tile; at the move's fastest frame each render cuts to its page's atlas square.
+      function converge(t, s, y) {
+        const bottom = y - 1 - GAP, landed = CONVERGE + CONVERGE_LEN + 5 * STAGGER;
+        if (t >= landed) {
+          g.drawImage(atlas, 36 * TILE, 4 * TILE, TILE, TILE, 960 - TILE / 2, 540 - TILE / 2, TILE, TILE);
+          return;
+        }
+        TARGETS.forEach((target, k) => {
+          const cur = s.shots[target], p = FILM.clamp((t - CONVERGE - k * STAGGER) / CONVERGE_LEN), e = FILM.ease.move(p);
+          const from = Math.max(cur.w, cur.h), side = from + (TILE - from) * e;
+          const cx = colX(k) + cur.w / 2 + (960 - colX(k) - cur.w / 2) * e, cy = bottom - cur.h / 2 + (540 - bottom + cur.h / 2) * e;
+          if (p < 0.5) {
+            const k2 = side / from, w = cur.w * k2, h = cur.h * k2;
+            g.drawImage(images.get(cur.src), Math.round(cx - w / 2), Math.round(cy - h / 2), Math.round(w), Math.round(h));
+          } else {
+            g.drawImage(images.get(s.squares[target].src), Math.round(cx - side / 2), Math.round(cy - side / 2), Math.round(side), Math.round(side));
+          }
+        });
+      }
+
+      function draw(t) {
+        t = FILM.clamp(t, 0, CH.duration - F / 2);
+        last = t;
+        g.fillStyle = PAPER;
+        g.fillRect(0, 0, 1920, 1080);
+        if (!ready) { g.fillStyle = INK; g.fillRect(LEFT, 539, RIGHT - LEFT, 2); return; }
+        const y = Math.round(baseline(t)), s = shotAt(t);
+        rule(t, y);
+        if (!s) return;
+        if (t < END) {
+          names(y);
+          readout(t, s);
+        }
+        if (t >= CONVERGE) return converge(t, s, y);
+        for (let k = 0; k < 6; k++) column(t, k, s, y);
+      }
+
+      window.addEventListener("hf-seek", (e) => {
+        const t = e.detail.time - CH.start;
+        if (t < -1 || t > CH.duration + 1) return;
+        if (ready) draw(t);
+        else { last = t; e.detail.waitUntil(build.then(() => draw(t))); }
+      });
+      draw(0);
+
+      const tl = gsap.timeline({ paused: true });
+      tl.to({}, { duration: CH.duration }, 0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["targets"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,275 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: var(--paper); }
+    #themes-canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  </style>
+  <div id="root" data-composition-id="themes" data-width="1920" data-height="1080">
+    <canvas id="themes-canvas" width="1920" height="1080"></canvas>
+  </div>
+  <script>
+    (function () {
+      // Bars 88–107: 0301's render through all 20 palettes on the hue dial, the sheet of 20, then Omarchy recolouring the knob.
+      const CH = FILM.chapter("themes"), F = 1 / FILM.FPS, ease = FILM.ease, span = FILM.span;
+      const cv = document.getElementById("themes-canvas"), g = cv.getContext("2d");
+      const off = document.createElement("canvas");
+      off.width = 1920; off.height = 1080;
+      const go = off.getContext("2d");
+
+      const role = (p) => ({ bg: p.background, fg: p.foreground, card: p.card, muted: p.muted, mfg: p["muted-foreground"], accent: p.accent, border: p.border });
+      const THEMES = window.PALETTES;
+      const PAL = [];
+      THEMES.forEach((t, k) => ["light", "dark"].forEach((m) => {
+        const img = new Image();
+        img.src = `assets/themes/${t.id}-${m}.png`;
+        PAL.push({ ...role(t[m]), img, k });
+      }));
+      const PAPER = role(FILM.palette("orthographic", "light")), NIGHT = role(FILM.palette("orthographic", "dark"));
+
+      // perf/results/omarchy-themes.json switches; colours from omarchy::map of crates/ely-base/tests/omarchy/<theme>.toml and assets/omarchy/ortho.toml.
+      const SWITCHES = [
+        ["catppuccin", 21, { bg: "#1E1E2E", fg: "#CDD6F4", card: "#313244", muted: "#45475A", mfg: "#B3B6C2", accent: "#89B4FA", border: "#787B94" }],
+        ["catppuccin-latte", 40, { bg: "#EFF1F5", fg: "#4C4F69", card: "#E3E4E8", muted: "#CCD0DA", mfg: "#55586A", accent: "#1E66F5", border: "#4C4F69" }],
+        ["gruvbox", 38, { bg: "#282828", fg: "#D4BE98", card: "#3C3836", muted: "#504945", mfg: "#C0B8B1", accent: "#7DAEA3", border: "#8D8074" }],
+        ["flexoki-light", 53, { bg: "#FFFCF0", fg: "#100F0F", card: "#F2EFE4", muted: "#CECDC3", mfg: "#595755", accent: "#205EA6", border: "#100F0F" }],
+        ["nord", 49, { bg: "#2E3440", fg: "#D8DEE9", card: "#3B4252", muted: "#434C5E", mfg: "#B6BCC5", accent: "#81A1C1", border: "#808DA4" }],
+        ["rose-pine", 47, { bg: "#FAF4ED", fg: "#575279", card: "#EDE7E1", muted: "#DFDAD9", mfg: "#635E71", accent: "#538E99", border: "#575279" }],
+        ["ortho", 31, { bg: "#0D0E10", fg: "#D9DCE1", card: "#16181B", muted: "#272930", mfg: "#8A9098", accent: "#FF6B1A", border: "#5F656E" }],
+      ];
+
+      // Local seconds of every beat used below.
+      const at = (bar, beat = 0) => FILM.at(bar, beat) - CH.start;
+      const O0 = at(100), END = CH.duration;
+      const bar0 = (i) => O0 + i * FILM.BAR, enter = (i) => bar0(i) + 2 * FILM.BEAT;
+      const recolour = (i) => enter(i) + Math.ceil(SWITCHES[i][1] / 1000 / F) * F;
+
+      // Palette events: the theme palettes dissolve every two beats, the sheet dissolves in on bar 99, Omarchy recolours at once.
+      const EVENTS = [{ t: -1, kind: "dial", pal: PAL[0], dissolve: false }];
+      for (let p = 1; p < 20; p++) EVENTS.push({ t: at(89) + p * 2 * FILM.BEAT, kind: "dial", pal: PAL[p], dissolve: true });
+      EVENTS.push({ t: at(99), kind: "sheet", pal: PAPER, dissolve: true });
+      EVENTS.push({ t: O0, kind: "omarchy", pal: PAPER, dissolve: false });
+      SWITCHES.forEach(([, , pal], i) => EVENTS.push({ t: recolour(i), kind: "omarchy", pal, dissolve: false }));
+      EVENTS.push({ t: at(107, 1), kind: "omarchy", pal: NIGHT, dissolve: false });
+      const DISSOLVE = 18 * F;
+
+      // The hue dial, the site's (site/js/themes.js) at 300 / 160 of its size.
+      const DX = 640, DY = 540, R = 300, K = R / 160, NAMES = 334, HUB = 92 * K;
+      const RX = 1824 - 390, RY = 118, RW = 390, RH = 844;
+      const CAM = {
+        wide: { s: 1, x: 960, y: 540 },
+        render: { s: 1080 / 844, x: RX + RW / 2, y: RY + RH / 2 },
+        dial: { s: 1.3, x: DX, y: DY },
+      };
+      const CUTS = [[at(88), "render"], [at(90, 3), "render"], [at(92, 3), "dial"], [at(94, 3), "wide"], [at(96, 3), "render"]];
+      const PULL = [at(88, 1), at(88, 1) + 48 * F];
+
+      function camera(L) {
+        if (L < PULL[1] && L >= 0) {
+          const k = ease.camera(span(L, PULL[0], PULL[1])), a = CAM.render, b = CAM.wide;
+          return { s: a.s + (b.s - a.s) * k, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, name: k > 0 ? "move" : "render" };
+        }
+        let name = "wide";
+        for (const [t, n] of CUTS) if (L >= t && t > 0) name = n;
+        return { ...CAM[name], name };
+      }
+      const view = (ctx, c) => ctx.setTransform(c.s, 0, 0, c.s, 960 - c.x * c.s, 540 - c.y * c.s);
+      const polar = (r, deg) => [DX + r * Math.sin(deg * Math.PI / 180), DY - r * Math.cos(deg * Math.PI / 180)];
+      const line = (ctx, x1, y1, x2, y2) => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+      const pad3 = (n) => String(Math.round(n)).padStart(3, "0");
+
+      // Theme k holds bars 89 + k; its needle turns 6 frames after the downbeat.
+      const T_RING = at(88, 3), T_NAMES = at(89), T_NEEDLE = at(89, 1);
+      function needle(L) {
+        const k = Math.max(0, Math.min(9, Math.floor((L - at(89)) / FILM.BAR)));
+        if (k === 0) return { k, deg: THEMES[0].hue };
+        const t0 = at(89 + k) + 6 * F, m = ease.move(span(L, t0, t0 + 24 * F));
+        return { k, deg: THEMES[k - 1].hue + (THEMES[k].hue - THEMES[k - 1].hue) * m };
+      }
+
+      function dial(ctx, L, pal, s) {
+        const ring = Math.min(1, Math.max(0, (L - T_RING) * 3000 / (2 * Math.PI * R)));
+        if (ring <= 0) return;
+        ctx.strokeStyle = pal.fg; ctx.lineWidth = 1 / s;
+        ctx.beginPath(); ctx.arc(DX, DY, R, -Math.PI / 2, -Math.PI / 2 + ring * 2 * Math.PI); ctx.stroke();
+        ctx.strokeStyle = pal.mfg;
+        for (let deg = 0; deg < 360 * ring && deg < 360; deg += 10) line(ctx, ...polar(R - 8 * K, deg), ...polar(R, deg));
+        const nd = L >= T_NEEDLE ? needle(L) : null;
+        THEMES.forEach((t, k) => {
+          if (t.hue > 360 * ring) return;
+          const on = nd && nd.k === k;
+          ctx.strokeStyle = on ? pal.accent : pal.fg; ctx.lineWidth = (on ? 4 : 2) / s;
+          line(ctx, ...polar(R - 20 * K, t.hue), ...polar(R + 6 * K, t.hue));
+        });
+        if (L >= T_NAMES) {
+          ctx.font = '500 28px "ELY Mono"'; ctx.letterSpacing = "1.68px"; ctx.textBaseline = "middle";
+          THEMES.forEach((t, k) => {
+            const [x, y] = polar(NAMES, t.hue), sn = Math.sin(t.hue * Math.PI / 180);
+            ctx.textAlign = Math.abs(sn) < 0.25 ? "center" : sn > 0 ? "left" : "right";
+            ctx.fillStyle = nd && nd.k === k ? pal.fg : pal.mfg;
+            ctx.fillText(t.name, x, y);
+          });
+        }
+        if (!nd) return;
+        ctx.strokeStyle = pal.fg; ctx.lineWidth = 2 / s;
+        line(ctx, ...polar(HUB, nd.deg), ...polar(R - 14 * K, nd.deg));
+        ctx.font = '900 96px "Doto"'; ctx.letterSpacing = "0px"; ctx.textAlign = "center"; ctx.fillStyle = pal.fg;
+        ctx.fillText(`${pad3(nd.deg)}°`, DX, DY + 4);
+      }
+
+      function drawDial(ctx, L, pal) {
+        const c = camera(L);
+        view(ctx, c);
+        if (c.name !== "dial" && pal.img) ctx.drawImage(pal.img, RX, RY, RW, RH);
+        if (c.name !== "render") dial(ctx, L, pal, c.s);
+      }
+
+      // The sheet: every palette's render, themes left to right, light over dark; it starts with carmine dark where the render was.
+      const PITCH_X = 452, PITCH_Y = 906, SHEET_S = 1728 / (10 * RW + 9 * (PITCH_X - RW));
+      const SHEET_X = RX - 9 * PITCH_X, SHEET_Y = RY - PITCH_Y, SHEET_TOP = 200;
+      const PULL_SHEET = [at(99, 1), at(99, 1) + 48 * F];
+      function sheet(ctx, L, dy = 0) {
+        const a = CAM.render, k = ease.camera(span(L, PULL_SHEET[0], PULL_SHEET[1]));
+        const x0 = (SHEET_X - a.x) * a.s + 960, y0 = (SHEET_Y - a.y) * a.s + 540;
+        const s = a.s + (SHEET_S - a.s) * k, x = x0 + (96 - x0) * k, y = y0 + (SHEET_TOP - y0) * k;
+        ctx.setTransform(s, 0, 0, s, x, y + dy);
+        PAL.forEach((p, i) => ctx.drawImage(p.img, (i >> 1) * PITCH_X, (i & 1) * PITCH_Y, RW, RH));
+      }
+
+      // Omarchy: the knob 0301 rebuilt from crates/ely-base/src/styled/knob.rs at 2x its large size, the time on dots, the command.
+      const KX = 1704, KY = 446, S = 2, BX = 96, BY = 320, PITCH = 36, COLS = 29, ROWS = 7, TX = 96, TY = 720;
+      function knob(ctx, pal) {
+        const r = 48 * S, start = Math.PI * 3 / 4, angle = start + 0.5 * 1.5 * Math.PI;
+        ctx.lineWidth = S;
+        for (let i = 0; i <= 27; i++) {
+          const a = start + i * Math.PI / 18, major = i % 3 === 0, r2 = r + 4 * S + (major ? 8 : 4) * S;
+          ctx.strokeStyle = major ? pal.fg : pal.mfg;
+          line(ctx, KX + (r + 4 * S) * Math.cos(a), KY + (r + 4 * S) * Math.sin(a), KX + r2 * Math.cos(a), KY + r2 * Math.sin(a));
+        }
+        ctx.fillStyle = pal.card; ctx.beginPath(); ctx.arc(KX, KY, r, 0, 2 * Math.PI); ctx.fill();
+        ctx.strokeStyle = pal.border; ctx.lineWidth = 2 * S; ctx.stroke();
+        const band = r - 2 * S - 2 * S;
+        ctx.lineWidth = 4 * S; ctx.strokeStyle = pal.muted;
+        ctx.beginPath(); ctx.arc(KX, KY, band, start, start + 1.5 * Math.PI); ctx.stroke();
+        ctx.strokeStyle = pal.accent; ctx.beginPath(); ctx.arc(KX, KY, band, start, angle); ctx.stroke();
+        ctx.strokeStyle = pal.mfg; ctx.lineWidth = S;
+        line(ctx, KX - 4 * S, KY, KX + 4 * S, KY); line(ctx, KX, KY - 4 * S, KX, KY + 4 * S);
+        const bar = 6 * S;
+        ctx.save(); ctx.translate(KX, KY); ctx.rotate(angle);
+        ctx.fillStyle = pal.accent; ctx.fillRect(r * 0.35, -bar / 2, r * 0.5, bar);
+        ctx.strokeStyle = pal.fg; ctx.lineWidth = S; ctx.strokeRect(r * 0.35, -bar / 2, r * 0.5, bar);
+        ctx.restore();
+      }
+
+      function cells(text) {
+        const out = new Uint8Array(COLS * ROWS);
+        if (!text) return out;
+        [...text].forEach((ch, n) => DOTS.GLYPHS[ch].forEach((bits, y) => {
+          for (let x = 0; x < 5; x++) if (bits[x] === "1") out[y * COLS + n * 6 + x] = 1;
+        }));
+        return out;
+      }
+      const msText = (i) => `${SWITCHES[i][1]} MS`;
+      const LAND = (i) => bar0(i) + FILM.BAR, SWEEP = (COLS + 4) * F, CLEAR = at(107, 1), RULE = at(107, 2);
+      function board(ctx, L, pal) {
+        let from = cells(""), to = cells(""), t0 = -10;
+        for (let i = 0; i < SWITCHES.length; i++) {
+          const s0 = LAND(i) - SWEEP;
+          if (L >= s0) { from = cells(i ? msText(i - 1) : ""); to = cells(msText(i)); t0 = s0; }
+        }
+        if (L >= CLEAR) return vanish(ctx, L, cells(msText(SWITCHES.length - 1)), pal);
+        DOTS.board(ctx, { cols: COLS, rows: ROWS, x: BX, y: BY, pitch: PITCH, radius: 12, from, to, t: L, t0, sweep: F, flip: 4 * F, on: pal.fg, off: pal.muted });
+      }
+
+      // The board leaves column by column, each disc turning edge-on and gone.
+      function vanish(ctx, L, from, pal) {
+        for (let c = 0; c < COLS; c++) {
+          const fr = Math.round((L - CLEAR) / F) - c;
+          if (fr >= 2) continue;
+          const squash = Math.abs(Math.cos(Math.max(0, fr) / 4 * Math.PI));
+          for (let r = 0; r < ROWS; r++) {
+            ctx.fillStyle = from[r * COLS + c] ? pal.fg : pal.muted;
+            ctx.beginPath(); ctx.ellipse(BX + c * PITCH + PITCH / 2, BY + r * PITCH + PITCH / 2, 12, Math.max(0.5, 12 * squash), 0, 0, 2 * Math.PI); ctx.fill();
+          }
+        }
+      }
+
+      function terminal(ctx, L, pal) {
+        let i = -1;
+        for (let j = 0; j < SWITCHES.length; j++) if (L >= bar0(j)) i = j;
+        if (i < 0) return;
+        const line0 = `omarchy theme set ${SWITCHES[i][0]}`, t0 = i ? bar0(i) : bar0(0) + 0.5;
+        const n = Math.max(0, Math.min(line0.length, Math.floor((L - t0) / F) + 1));
+        if (L < t0) return;
+        ctx.font = '500 40px "ELY Mono"'; ctx.letterSpacing = "1.6px"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+        const text = line0.slice(0, n), w = ctx.measureText(text).width;
+        ctx.save();
+        if (L >= CLEAR) {
+          const x = TX + (w + 48) * span(L, CLEAR, CLEAR + 12 * F);
+          ctx.beginPath(); ctx.rect(x, 0, 1920, 1080); ctx.clip();
+          if (L < CLEAR + 12 * F) { ctx.fillStyle = pal.fg; ctx.fillRect(Math.round(x), TY - 40, 1, 52); }
+        }
+        ctx.fillStyle = pal.fg; ctx.fillText(text, TX, TY);
+        if (L < enter(i)) ctx.fillRect(TX + w + 4, TY - 30, 22, 36);
+        ctx.restore();
+      }
+
+      function drawOmarchy(ctx, L, pal) {
+        const feed = ease.camera(span(L, O0, O0 + 24 * F)), dy = 1080 * (1 - feed);
+        if (dy > 0) sheet(ctx, L, dy - 1080);
+        ctx.setTransform(1, 0, 0, 1, 0, dy);
+        if (L < CLEAR) knob(ctx, pal);
+        board(ctx, L, pal);
+        terminal(ctx, L, pal);
+        if (L >= RULE) {
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.fillStyle = pal.accent; ctx.fillRect(96, 539, Math.min(1728, (L - RULE) * 2000), 2);
+        }
+      }
+
+      function scene(ctx, L, ev) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.fillStyle = ev.pal.bg; ctx.fillRect(0, 0, 1920, 1080);
+        if (ev.kind === "dial") drawDial(ctx, L, ev.pal);
+        else if (ev.kind === "sheet") sheet(ctx, L);
+        else drawOmarchy(ctx, L, ev.pal);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+      }
+
+      // The site's halftone dissolve: the new frame shows through dots on a 12 px screen that grow to 9 px in six steps.
+      function halftone(ctx, src, f) {
+        const r = 9 * Math.min(6, Math.floor(f / 3) + 1) / 6;
+        ctx.save(); ctx.beginPath();
+        for (let y = 6; y <= 1080 + 12; y += 12) for (let x = 6; x <= 1920 + 12; x += 12) { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 2 * Math.PI); }
+        ctx.clip(); ctx.drawImage(src, 0, 0); ctx.restore();
+      }
+
+      function draw(L) {
+        L = Math.min(L, END - F / 2);
+        let n = 0;
+        while (n + 1 < EVENTS.length && EVENTS[n + 1].t <= L + 1e-6) n++;
+        const ev = EVENTS[n], f = Math.round((L - ev.t) / F);
+        if (ev.dissolve && f < DISSOLVE / F) {
+          scene(g, L, EVENTS[n - 1]);
+          scene(go, L, ev);
+          halftone(g, off, f);
+        } else scene(g, L, ev);
+      }
+
+      const ready = Promise.all([
+        ...PAL.map((p) => p.img.decode()),
+        document.fonts.load('500 28px "ELY Mono"'), document.fonts.load('500 40px "ELY Mono"'), document.fonts.load('900 96px "Doto"'),
+      ]);
+      let last = 0;
+      window.addEventListener("hf-seek", (e) => {
+        last = e.detail.time - CH.start;
+        if (e.detail.waitUntil) e.detail.waitUntil(ready.then(() => draw(last)));
+        else draw(last);
+      });
+      ready.then(() => draw(last));
+
+      const tl = gsap.timeline({ paused: true });
+      tl.to("#themes-canvas", { opacity: 1, duration: CH.duration }, 0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["themes"] = tl;
+    })();
+  </script>
+</template>

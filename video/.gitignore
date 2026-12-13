@@ -6,3 +6,6 @@ renders/
 .hyperframes/
 node_modules/
 .tmp-*/
+assets/themes/
+assets/sfx/
+assets/lib/scope.js
