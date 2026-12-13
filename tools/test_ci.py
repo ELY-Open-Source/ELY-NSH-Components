@@ -235,6 +235,15 @@ pub fn Rogue(props: RogueProps) -> impl IntoElement {
         self.assertEqual(scan(ci.check_lints, ["requestAnimationFrame(() => setDone(true));"], ".tsx"), [])
         self.assertEqual(scan(ci.check_lints, once * 2, ".rs"), ["1", "2"])
 
+    def test_report_lists_every_item_and_the_failures(self):
+        results = [ci.Result(n, ["0001 Button 缺 ios 快照"] if n == 4 else []) for n in range(1, 11)]
+        text = ci.markdown(results, [], "abc1234")
+        self.assertIn("`abc1234`", text)
+        self.assertIn("| 4 | 每个组件有 demo、单测与六 target 快照 | FAIL | 1 |", text)
+        self.assertIn("| §9 | lint：布局动画、每帧写 signal、写死帧率 | PASS | 0 |", text)
+        self.assertEqual(text.count("| PASS |"), 10)
+        self.assertIn("## 4 每个组件有 demo、单测与六 target 快照\n\n- 0001 Button 缺 ios 快照\n", text)
+
 
 if __name__ == "__main__":
     unittest.main()

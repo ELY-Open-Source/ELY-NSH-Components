@@ -1,5 +1,5 @@
 """The ten acceptance checks of PRD §14 and the §9 lints, run on the sources.
-usage: python tools/ci.py
+usage: python tools/ci.py [--report docs/ci-report.md]
 """
 import json
 import re
@@ -309,8 +309,24 @@ def report(title, failures):
         print(f"        …另 {len(failures) - SHOWN} 条")
 
 
+def markdown(results, lints, commit):
+    """The run as Markdown: a table of every item's result and failure count, then each failed item's first failures."""
+    rows = [(str(r.number), TITLES[r.number], r.failures) for r in results] + [("§9", "lint：布局动画、每帧写 signal、写死帧率", lints)]
+    lines = ["# CI 报告", "", f"`python tools/ci.py` 在提交 `{commit}` 上的结果。", "", "| 项 | 内容 | 结果 | 失败数 |", "|---|---|---|---|"]
+    lines += [f"| {n} | {title} | {'FAIL' if failures else 'PASS'} | {len(failures)} |" for n, title, failures in rows]
+    for n, title, failures in rows:
+        if failures:
+            lines += ["", f"## {n} {title}", ""] + [f"- {failure}" for failure in failures[:SHOWN]]
+            lines += [f"- …另 {len(failures) - SHOWN} 条"] if len(failures) > SHOWN else []
+    return "\n".join(lines) + "\n"
+
+
 def main():
     results, lints = run()
+    if "--report" in sys.argv:
+        commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True)
+        out = ROOT / sys.argv[sys.argv.index("--report") + 1]
+        out.write_text(markdown(results, lints, commit.stdout.strip()), encoding="utf-8", newline="\n")
     for r in results:
         report(f"{r.number:>2} {TITLES[r.number]}", r.failures)
     report("§9 lint：布局动画、每帧写 signal、写死帧率", lints)
