@@ -126,6 +126,6 @@
 
 - `theme` 组（圆角、字体）沿用 `orthographic`。
 - 对比度修正：对比度对与阈值同内置主题（`style/tokens.json`，正文 4.5、图形 3）。不达标时保持色相与饱和度、只调 HSL 明度：先把前景背离背景；若这样会破坏前景已满足的另一对、且背景不是表面色（background、card、popover、secondary、muted），改为加深或提亮背景。64 步内仍不达标即视为映射失败。本机 23 套有配色的官方主题全部映射通过（`cargo test -p ely-base --test omarchy`）。
-- 回退：读取或映射失败时记 `ely::theme` error 日志，应用色相最接近 Omarchy `accent` 的内置主题（按 `themes/index.json` 的 `hue`）；读不到 `accent` 时用 `orthographic`。osaka-jade 无配色，走此路径。
+- 回退：读取或映射失败时记 `ely::theme` error 日志，应用色相最接近 Omarchy `accent` 的内置主题（按 `themes/index.json` 的 `hue`）；缺其他必需色时也按 `accent` 取色相（`omarchy::accent`）。无 `colors.toml`、无 `accent` 或其值不是 #rrggbb 时用 `orthographic`。osaka-jade 无配色，走此路径。
 - 实时更新：inotify 监听 `current/` 的 `theme.name`，重读后 `set_tokens`，不重建组件树；hook 仅在用户开启后以 `theme-set.d/90-ely-nsh-ui` 追加接入。关闭跟随：主题栏选任一内置主题（A24）。
 - 实机：T65 七次交替切换 21–53 ms、明暗一致、对比度 6.66–18.62、状态保持；帧耗时未通过（L6、L23、L24），见 `docs/omarchy.md` 与 `docs/perf-report.md`。

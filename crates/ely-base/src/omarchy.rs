@@ -98,18 +98,25 @@ fn dark(raw: &HashMap<String, String>, light_file: bool, background: u32) -> boo
     }
 }
 
+/// The palette's `accent` when it is #rrggbb, whatever else the palette lacks: the fallback's hue.
+pub fn accent(raw: &HashMap<String, String>) -> Option<u32> {
+    hex("accent", raw.get("accent")?).ok()
+}
+
+/// `value` of palette key `name` as `0xRRGGBB`.
+fn hex(name: &str, value: &str) -> Result<u32, String> {
+    value
+        .strip_prefix('#')
+        .filter(|digits| digits.len() == 6)
+        .and_then(|digits| u32::from_str_radix(digits, 16).ok())
+        .ok_or_else(|| format!("`{name}` is `{value}`, not #rrggbb"))
+}
+
 /// The palette keys the roles read, with `omarchy-theme-color`'s fallbacks.
-pub(crate) fn resolve(raw: &HashMap<String, String>) -> Result<HashMap<&'static str, u32>, String> {
+fn resolve(raw: &HashMap<String, String>) -> Result<HashMap<&'static str, u32>, String> {
     let get = |keys: &[&str]| {
         keys.iter()
             .find_map(|key| raw.get(*key).filter(|v| !v.is_empty()))
-    };
-    let hex = |name: &str, value: &String| {
-        value
-            .strip_prefix('#')
-            .filter(|digits| digits.len() == 6)
-            .and_then(|digits| u32::from_str_radix(digits, 16).ok())
-            .ok_or_else(|| format!("`{name}` is `{value}`, not #rrggbb"))
     };
     let mut colors = HashMap::new();
     for (name, keys) in [

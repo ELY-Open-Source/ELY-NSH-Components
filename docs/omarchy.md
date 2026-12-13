@@ -98,7 +98,7 @@ light（5）：catppuccin-latte、flexoki-light、lupine、rose-pine、white。
 
 ### 回退
 
-读取或映射失败时记 `ely::theme` error 日志，应用色相最接近 `accent` 的内置主题；读不到 `accent` 时用 orthographic。osaka-jade 无配色，走此路径。
+读取或映射失败时记 `ely::theme` error 日志，应用色相最接近 `accent` 的内置主题；缺其他必需色时也按 `accent` 取色相。无 `colors.toml`、无 `accent` 或其值不是 #rrggbb 时用 orthographic。osaka-jade 无配色，走此路径。
 
 ### 实时更新
 

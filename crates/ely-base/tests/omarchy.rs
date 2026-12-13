@@ -2,7 +2,7 @@
 
 use std::{collections::HashMap, path::Path};
 
-use ely_base::omarchy::{contrast, map, nearest, parse};
+use ely_base::omarchy::{accent, contrast, map, nearest, parse};
 
 #[test]
 fn every_official_palette_maps_with_every_contrast_pair_holding() {
@@ -75,6 +75,16 @@ fn a_palette_missing_its_accent_errs() {
         "background = \"#202020\"\nforeground = \"#d0d0d0\"\nred = \"#e06060\"\ngreen = \"#60c060\"\n",
     );
     assert_eq!(map(&raw, false).unwrap_err(), "colors.toml has no `accent`");
+}
+
+#[test]
+fn a_palette_missing_a_color_falls_back_by_its_accent() {
+    let raw = parse(
+        "background = \"#202020\"\nforeground = \"#d0d0d0\"\naccent = \"#7aa2f7\"\ngreen = \"#60c060\"\n",
+    );
+    assert_eq!(map(&raw, false).unwrap_err(), "colors.toml has no `red`");
+    assert_eq!(accent(&raw).map(nearest), Some("cobalt"));
+    assert_eq!(accent(&parse("accent = \"blue\"\n")), None);
 }
 
 #[test]

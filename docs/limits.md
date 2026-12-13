@@ -96,7 +96,7 @@
 
 | # | 限制 | 影响 | workaround | 依据 |
 |---|---|---|---|---|
-| L1 | crates.io `nsh-platform-ios 0.4.0` 引用包外文件 `../../nsh-platform-macos/src/speech.rs` | iOS 构建失败 | nsh crate 全部用 `git = "https://github.com/longbridge/nsh", tag = "v0.4.0"` | `crates/nsh-platform-ios/src/lib.rs:45`；`docs/environment.md` |
+| L1 | crates.io `nsh-platform-ios 0.4.0` 引用包外文件 `../../nsh-platform-macos/src/speech.rs` | iOS 构建失败 | nsh crate 全部用 `git = "https://github.com/longbridge/nsh"` 加 tag，现为 `tag = "v0.9.0"`（`Cargo.toml:11–14`；A25 前为 v0.4.0） | `crates/nsh-platform-ios/src/lib.rs:45`；`docs/environment.md` |
 | L2 | `nsh` 取 `adb devices` 第一台，无设备参数 | 本机连 10 台真机时会装到真机 | 独立 adb server：`ANDROID_ADB_SERVER_PORT=5039`、`adb --one-device none-usb start-server` | v0.4.0 `crates/nsh-cli/src/android.rs:447`；v0.9.0 已有 `--device` 与 `ANDROID_SERIAL`（`crates/nsh-cli/src/android.rs:1654–1658`，`nsh test` 经 `test_android.rs:42`） |
 | L3 | `--fps` 只给每秒聚合值，无逐帧数据与 p99；android、web 无读数 | CI ⑧ 的 p95/p99/掉帧率不能直接取 | T11 另做逐帧采集（Android `dumpsys gfxinfo framestats`，web CDP Tracing） | `website/docs/cli.md:154`；`crates/nsh-engine/src/perf.rs:100`（120 帧窗口）、`:480`（fps 由首末帧间隔算出） |
 | L4 | NSH 无独立合成线程 API；原生动画图在各平台主线程 / UI 线程的帧时钟上求值，与引擎线程（JS、布局）分离；web 二者同在页面主线程 | §9「动画在 compositor/render 线程」按「原生动画图，不经引擎线程」实现 | 动画只绑可绑定属性，不逐帧写 signal | `docs/dev/animation.md:229`；`docs/dev/architecture.md` |

@@ -67,10 +67,7 @@ fn apply_current(dir: &Path) -> Result<(), String> {
             Ok(())
         }
         Err(e) => {
-            let accent = read
-                .ok()
-                .and_then(|raw| omarchy::resolve(&raw).ok())
-                .map(|colors| colors["accent"]);
+            let accent = read.ok().and_then(|raw| omarchy::accent(&raw));
             let id = accent.map_or(THEMES[0].id, omarchy::nearest);
             log::error!(target: "ely::theme", "omarchy {}: {e}; falls back to {id}", slug.trim());
             crate::theme::apply(id)
