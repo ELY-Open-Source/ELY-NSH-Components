@@ -9,7 +9,7 @@ const SAMPLES = GROUPS.map((_, g) => Array.from({ length: 20 }, (_, i) => Math.r
 /** 0223 BoxPlot: whiskers and boxes grow in; the cross line or a finger reads a group's median and quartiles. Points shows every sample. */
 export function Demo() {
   return (
-    <View class="gap-6 w-96">
+    <View class="gap-6 w-full max-w-96">
       <Section title={copy.sections.variants}>
         <View class="gap-6">
           <BoxPlot label={copy.boxplot.label} groups={GROUPS} values={SAMPLES} unit={copy.boxplot.unit} />

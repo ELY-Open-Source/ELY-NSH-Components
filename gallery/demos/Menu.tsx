@@ -17,7 +17,7 @@ export function Demo() {
       <Section title={copy.sections.variants}>
         <View class="gap-6">
           <Menu label={copy.menu_list.label} trigger={copy.menu_list.trigger} groups={GROUPS} items={grouped(ROWS.map((row) => row[1]))} shortcuts={grouped(KEYS)} disabled={[copy.menu_list.disabled]} danger={[copy.menu_list.danger]} />
-          <View class="w-96">
+          <View class="w-full max-w-96">
             <Menu label={copy.context.label} trigger={copy.context.target} groups={[""]} items={[CONTEXT]} shortcuts={[CONTEXT_KEYS]} danger={[copy.context.danger]} variant="context" />
           </View>
         </View>

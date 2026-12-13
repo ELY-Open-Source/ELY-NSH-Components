@@ -50,7 +50,7 @@ pub enum SegmentedControlEvent {
     Change(u32),
 }
 
-/// Segments the arrow keys move through and choose; the block slides and stretches to the chosen one over `BASE`.
+/// Segments the arrow keys move through and choose, narrowing to the width given; the block slides and stretches to the chosen one over `BASE`.
 #[component]
 pub fn SegmentedControl(props: SegmentedControlProps, cx: Scope<SegmentedControlEvent>) -> impl IntoElement {
     let (variant, size, disabled) = (props.variant, props.size, props.disabled);
@@ -91,6 +91,8 @@ pub fn SegmentedControl(props: SegmentedControlProps, cx: Scope<SegmentedControl
                     cx.emit(SegmentedControlEvent::Change(at));
                 })
                 .flex_grow(1.0)
+                .flex_shrink(1.0)
+                .min_w(space::S0)
                 .h(inner)
                 .on_layout(move |frame: &Bounds<Points>| {
                     let at = index.get_untracked();
@@ -140,7 +142,7 @@ pub fn SegmentedControl(props: SegmentedControlProps, cx: Scope<SegmentedControl
         .rounded(move || if solid() { radius::KEY } else { radius::NONE })
         .bind_transform(TransformKind::TranslateX, &shift)
         .bind_transform(TransformKind::ScaleX, &stretch);
-    view().gap(space::S2).child(caption(text(props.label).number_of_lines(1))).child(
+    view().gap(space::S2).flex_shrink(1.0).min_h(auto()).child(caption(text(props.label).number_of_lines(1))).child(
         view()
             .rounded(radius::MICRO)
             .border(stroke::BORDER)

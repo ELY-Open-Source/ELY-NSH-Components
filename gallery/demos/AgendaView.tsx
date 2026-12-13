@@ -18,7 +18,7 @@ export function Demo() {
     <AgendaView label={copy.agenda.label} events={events} weekdays={WEEKDAYS} months={MONTHS} today={copy.agenda.today} empty={copy.agenda.empty} variant={variant} onSelect={({ index }) => opened.set(events[index][3])} />
   );
   return (
-    <View class="gap-6 w-96">
+    <View class="gap-6 w-full max-w-96">
       <Section title={copy.sections.variants}>
         <View class="gap-4">
           {agenda(EVENTS)}

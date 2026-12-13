@@ -20,7 +20,7 @@ export function Demo() {
           <View class="w-64">{toc("numbered")}</View>
         </View>
       </Section>
-      <Text class="w-96 text-sm text-muted-foreground">{BODIES[at()]}</Text>
+      <Text class="w-full max-w-96 text-sm text-muted-foreground">{BODIES[at()]}</Text>
     </View>
   );
 }

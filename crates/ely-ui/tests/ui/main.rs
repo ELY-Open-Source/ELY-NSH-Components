@@ -238,7 +238,7 @@ mod attachment_bar;
 
 use std::sync::{Arc, Mutex};
 
-use nsh_core::{EdgeInsets, MountBatch, MountItem, NodeId, Size, element::{Component, Root}, platform::{ColorScheme, Idiom, Os}, prelude::*, time::Clock};
+use nsh_core::{EdgeInsets, MountBatch, MountItem, NodeId, Size, ViewKind, element::{Component, Root}, platform::{ColorScheme, Idiom, Os}, prelude::*, time::Clock};
 use nsh_engine::EngineConfig;
 use nsh_testing::Headless;
 
@@ -271,6 +271,8 @@ where
     assert!(app.settle(), "the app never settled");
     let short = short_targets(&seen.lock().unwrap());
     assert!(short.is_empty(), "touch targets under {:?} on a phone: {short:?}", ely_base::tokens::size::TOUCH_MIN);
+    let past = past_edges(&app);
+    assert!(past.is_empty(), "views past a phone's edges: {past:?}");
     let rebuilt = restyle_rebuilds(&mut app, &seen);
     assert!(rebuilt.is_empty(), "a theme or appearance switch created or removed views: {rebuilt:?}");
     (app, seen)
@@ -336,6 +338,28 @@ fn short_targets(items: &[MountItem]) -> Vec<(String, Size<Points>)> {
             (a11y.map(|a| format!("{:?} {:?}", a.role, a.label)).unwrap_or_default(), size)
         })
         .collect()
+}
+
+/// Views reaching over `S2` past the screen's left or right edge, a scroller or clipper standing for its content, a canvas only with its view.
+fn past_edges(app: &Headless) -> Vec<String> {
+    let slack = ely_base::tokens::space::S2.0;
+    let (mut held, mut over) = (std::collections::HashSet::new(), std::collections::HashSet::new());
+    let mut past = vec![];
+    for node in app.screen().layout_nodes() {
+        if held.contains(&node.parent) {
+            held.insert(node.id);
+            continue;
+        }
+        if node.scroll.is_some() || node.clips {
+            held.insert(node.id);
+        }
+        let beyond = !node.hidden && (node.bounds.origin.x.0 < -slack || node.bounds.origin.x.0 + node.bounds.size.width.0 > SCREEN.width.0 + slack);
+        if beyond && (node.kind != ViewKind::Canvas || over.contains(&node.parent)) {
+            over.insert(node.id);
+            past.push(format!("{:?} {:?} {:?}", node.kind, node.text.map(|t| t.text.text.clone()), node.bounds));
+        }
+    }
+    past
 }
 
 /// The views inside view `id`, a touch on which goes to it.

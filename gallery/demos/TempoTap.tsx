@@ -12,7 +12,7 @@ export function Demo() {
     <View class="gap-6">
       <Section title={copy.sections.variants}>
         <View class="gap-4">
-          <View class="flex-row gap-4">
+          <View class="flex-row flex-wrap gap-4">
             <TempoTap label={t.label} labels={LABELS} />
             <TempoTap label={t.label} value={124} labels={LABELS} variant="ink" />
           </View>
@@ -20,7 +20,7 @@ export function Demo() {
       </Section>
       <Section title={copy.sections.sizes}>
         <View class="gap-4">
-          <View class="flex-row gap-4">
+          <View class="flex-row flex-wrap gap-4">
             <TempoTap label={t.label} value={90} labels={LABELS} size="small" />
             <TempoTap label={t.label} labels={LABELS} size="large" />
           </View>

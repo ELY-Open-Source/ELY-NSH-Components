@@ -50,7 +50,7 @@ pub enum SegmentedNavEvent {
     Change(u32),
 }
 
-/// Segment links: the vermilion bar slides to the chosen view, its counter flips up.
+/// Segment links, scrolling sideways when they outrun the width: the vermilion bar slides to the chosen view, its counter flips up.
 #[component]
 pub fn SegmentedNav(props: SegmentedNavProps, cx: Scope<SegmentedNavEvent>) -> impl IntoElement {
     let open = move || props.variant.get() == SegmentedNavVariant::Open;
@@ -112,14 +112,20 @@ pub fn SegmentedNav(props: SegmentedNavProps, cx: Scope<SegmentedNavEvent>) -> i
         .accessible(true)
         .role(AccessibilityRole::Navigation)
         .label(props.label)
-        .relative()
-        .flex_row()
         .self_start()
+        .max_w(relative(1.0))
+        .flex_shrink(1.0)
+        .min_h(auto())
         .rounded(radius::MICRO)
         .border(move || if open() { space::S0 } else { stroke::BORDER })
         .border_color(color::foreground)
         .bg(move || if open() { AdaptiveColor::TRANSPARENT } else { color::card() })
         .overflow_hidden()
-        .child(view().absolute().top(space::S0).left(space::S0).w(stroke::BORDER).h(stroke::FOCUS).bg(color::accent).origin_left().bind_transform(TransformKind::TranslateX, &shift).bind_transform(TransformKind::ScaleX, &stretch))
-        .child(dynamic(move || view().flex_row().children((0..props.items.with(Vec::len)).map(segment))))
+        .child(
+            scroll().horizontal().child(
+                view()
+                    .child(view().absolute().top(space::S0).left(space::S0).w(stroke::BORDER).h(stroke::FOCUS).bg(color::accent).origin_left().bind_transform(TransformKind::TranslateX, &shift).bind_transform(TransformKind::ScaleX, &stretch))
+                    .child(dynamic(move || view().flex_row().children((0..props.items.with(Vec::len)).map(segment)))),
+            ),
+        )
 }

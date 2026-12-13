@@ -85,9 +85,10 @@ pub fn Sparkline(props: SparklineProps) -> impl IntoElement {
     });
     view()
         .flex_row()
+        .flex_wrap()
         .items_center()
         .gap(space::S2)
-        .child(typeset(text(props.label), text::MICRO).uppercase().text_color(color::muted_foreground))
+        .child(typeset(text(props.label), text::MICRO).flex_shrink(1.0).uppercase().text_color(color::muted_foreground))
         .child(trace)
         .child(typeset(text(move || reading(last(), &props.unit.get())), text::LABEL).text_color(color::foreground))
         .child(typeset(text(move || format!("{}{:.1}", if change() >= 0.0 { "▲" } else { "▼" }, change().abs())), text::MICRO).text_color(move || if change() >= 0.0 { color::foreground() } else { color::accent() }))

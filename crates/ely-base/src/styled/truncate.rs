@@ -39,7 +39,7 @@ pub enum TruncateEvent {
 /// The dots of the fold row.
 const DOTS: usize = 24;
 
-/// A press, Enter or Space on the key opens or closes it; the chevron turns and the fold dots fade over `BASE`.
+/// Text that narrows to the width given; a press, Enter or Space on the key opens or closes it; the chevron turns and the fold dots fade over `BASE`.
 #[component]
 pub fn Truncate(props: TruncateProps, cx: Scope<TruncateEvent>) -> impl IntoElement {
     let open = signal(false);
@@ -48,6 +48,8 @@ pub fn Truncate(props: TruncateProps, cx: Scope<TruncateEvent>) -> impl IntoElem
     view()
         .gap(space::S2)
         .items_start()
+        .flex_shrink(1.0)
+        .min_h(auto())
         .child(typeset(text(props.text), text::BODY).number_of_lines(move || if open.get() { 0 } else { props.lines.get() }).text_color(color::foreground))
         .child(
             view()

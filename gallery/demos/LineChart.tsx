@@ -14,7 +14,7 @@ export function Demo() {
   const timer = setInterval(() => values.set(values().map((s) => [...s.slice(1), Math.round((s[s.length - 1] + (Math.random() - 0.5) * 6) * 10) / 10])), 1200);
   cleanup(() => clearInterval(timer));
   return (
-    <View class="gap-6 w-96">
+    <View class="gap-6 w-full max-w-96">
       <Section title={copy.sections.variants}>
         <View class="gap-6">
           <LineChart label={copy.linechart.label} series={SERIES} values={values()} ticks={TICKS} unit={copy.linechart.unit} onHover={({ index }) => row.set(index ?? -1)} />

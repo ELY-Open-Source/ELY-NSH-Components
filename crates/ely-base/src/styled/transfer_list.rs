@@ -69,7 +69,10 @@ pub enum TransferListEvent {
 /// Rows shown before a list scrolls.
 const ROWS: f32 = 5.0;
 
-/// Two checkable lists, the left one filterable: the keys move the checked rows or all rows across; on touch screens the lists stack.
+/// The narrowest a transfer list sets its two panels side by side, the keys between them.
+const FOLD: f32 = size::PANEL_HEADER.0 * 8.0 + size::CONTROL.0 + space::S3.0 * 2.0;
+
+/// Two checkable lists, the left one filterable: the keys move the checked rows or all rows across; on narrow screens the lists stack.
 #[component]
 pub fn TransferList(props: TransferListProps, cx: Scope<TransferListEvent>) -> impl IntoElement {
     let (size, disabled) = (props.size, props.disabled);
@@ -152,6 +155,8 @@ pub fn TransferList(props: TransferListProps, cx: Scope<TransferListEvent>) -> i
                 .text_color(move || if disabled.get() { color::disabled() } else { color::card_foreground() }),
         )
     };
+    let wide = signal(0.0_f32);
+    let beside = move || wide.get() >= FOLD;
     let panel = move |target: bool| {
         let rows = computed(move || side_rows(target));
         let count = move || {
@@ -162,6 +167,7 @@ pub fn TransferList(props: TransferListProps, cx: Scope<TransferListEvent>) -> i
         let title = move || props.words.with(|w| if target { w.target.clone() } else { w.source.clone() });
         view()
             .flex_grow(1.0)
+            .style_when(beside, |s| s.flex_1())
             .min_w(size::PANEL_HEADER * 4.0)
             .rounded(radius::MICRO)
             .border(stroke::BORDER)
@@ -213,7 +219,7 @@ pub fn TransferList(props: TransferListProps, cx: Scope<TransferListEvent>) -> i
             )
     };
     let glyph = side(Size::Default);
-    let turn = if is_desktop() { 0.0 } else { FRAC_PI_2 };
+    let turn = move || if beside() { 0.0 } else { FRAC_PI_2 };
     let key = move |word: fn(&TransferListWords) -> SharedString, target: bool, all: bool| {
         state_transition(
             nsh_base::button()
@@ -233,20 +239,21 @@ pub fn TransferList(props: TransferListProps, cx: Scope<TransferListEvent>) -> i
                 .hover(|s| s.bg(color::accent).text_color(color::accent_foreground))
                 .focus(|s| s.border_color(color::ring)),
         )
-        .child(view().rotate(Radians(if target { turn } else { turn + PI })).child(icon().glyph(IconGlyph::ArrowRight).size(Size::Small)))
+        .child(view().rotate(move || Radians(if target { turn() } else { turn() + PI })).child(icon().glyph(IconGlyph::ArrowRight).size(Size::Small)))
     };
     let keys = view()
         .gap(space::S2)
         .justify_center()
-        .when(!is_desktop(), |v| v.flex_row())
+        .style_when(move || !beside(), |s| s.flex_row())
         .child(key(|w| w.add.clone(), true, false))
         .child(key(|w| w.add_all.clone(), true, true))
         .child(key(|w| w.remove.clone(), false, false))
         .child(key(|w| w.remove_all.clone(), false, true));
     view()
         .gap(space::S3)
-        .items_center()
-        .when(is_desktop(), |v| v.flex_row().items_stretch())
+        .items_stretch()
+        .on_layout(move |b: &Bounds<Points>| wide.set(b.size.width.0))
+        .style_when(beside, |s| s.flex_row().items_stretch())
         .child(panel(false))
         .child(keys)
         .child(panel(true))

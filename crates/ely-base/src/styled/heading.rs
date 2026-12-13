@@ -45,7 +45,7 @@ pub fn Heading(props: HeadingProps) -> impl IntoElement {
             .items_center()
             .gap(space::S3)
             .child(numbered().then(|| typeset(text(props.index), text::LABEL).px(space::S2).rounded(radius::KEY).bg(color::foreground).text_color(color::background)))
-            .child(typeset(text(props.text).number_of_lines(1), text::TITLE).text_color(color::foreground))
+            .child(typeset(text(props.text).number_of_lines(1), text::TITLE).flex_shrink(1.0).text_color(color::foreground))
             .child(
                 view()
                     .flex_grow(1.0)
@@ -65,7 +65,7 @@ pub fn Heading(props: HeadingProps) -> impl IntoElement {
                     .items_end()
                     .justify_between()
                     .gap(space::S3)
-                    .child(typeset(text(props.text), text::H1).text_color(color::foreground))
+                    .child(typeset(text(props.text), text::H1).flex_shrink(1.0).text_color(color::foreground))
                     .child(numbered().then(|| typeset(text(props.index), text::LABEL).text_color(color::muted_foreground))),
             )
             .child(view().w_full().h(stroke::BORDER).bg(color::foreground).origin_left().bind_transform(TransformKind::ScaleX, &draw))
@@ -74,9 +74,9 @@ pub fn Heading(props: HeadingProps) -> impl IntoElement {
             .flex_row()
             .items_start()
             .gap(space::S1)
-            .child(typeset(text(props.text), text::DISPLAY).text_color(color::foreground))
+            .child(typeset(text(props.text), text::DISPLAY).flex_shrink(1.0).text_color(color::foreground))
             .child(numbered().then(|| typeset(text(props.index), text::LABEL).text_color(color::accent).bind_opacity(&draw)))
             .into_element(),
     });
-    view().accessible(true).role(AccessibilityRole::Header).label(props.text).child(body)
+    view().accessible(true).role(AccessibilityRole::Header).label(props.text).max_w(relative(1.0)).flex_shrink(1.0).min_h(auto()).child(body)
 }

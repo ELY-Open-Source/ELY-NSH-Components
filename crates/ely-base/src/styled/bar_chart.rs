@@ -6,7 +6,7 @@ use nsh_core::{element::RowAccessor, prelude::*};
 use crate::{
     adaptive::touch_height,
     styled::{
-        line_chart::{HEIGHT, even, ink, key, plot_motion, reading, rows, scrub, tick_style},
+        line_chart::{HEIGHT, axis_room, chart_header, even, ink, key, plot_motion, reading, rows, scrub, tick_style},
         text::typeset,
     },
     tokens::{color, radius, space, stroke, text},
@@ -117,8 +117,12 @@ pub fn BarChart(props: BarChartProps, cx: Scope<BarChartEvent>) -> impl IntoElem
             hovered.set(row);
             cx.emit(BarChartEvent::Hover(row));
         };
+        let stacked = variant == BarChartVariant::Stacked;
+        let totals = move |v: &Vec<Vec<f64>>, up: bool| (0..width.get()).map(move |c| v.iter().filter_map(|s| s.get(c).copied()).filter(|x| (*x > 0.0) == up).sum::<f64>()).filter(move |_| stacked).collect::<Vec<_>>();
         view()
             .relative()
+            .ml(move || shown.with(|v| axis_room(v.iter().flatten().copied().chain(totals(v, true)).chain(totals(v, false)), 4)))
+            .mb(text::MICRO.line_height)
             .child(
                 nsh_base::plot::plot()
                     .data(move || shown.with(|v| rows(v)))
@@ -142,6 +146,9 @@ pub fn BarChart(props: BarChartProps, cx: Scope<BarChartEvent>) -> impl IntoElem
     });
     view()
         .gap(space::S2)
-        .child(view().flex_row().justify_between().items_end().gap(space::S3).child(typeset(text(props.label), text::LABEL).uppercase().text_color(color::muted_foreground)).child(readout))
+        .flex_shrink(1.0)
+        .min_h(auto())
+        .max_w(relative(1.0))
+        .child(chart_header(props.label, readout))
         .child(chart)
 }

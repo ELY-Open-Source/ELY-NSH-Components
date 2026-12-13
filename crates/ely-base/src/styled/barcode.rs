@@ -45,7 +45,10 @@ fn height(size: Size) -> Points {
     }
 }
 
-/// A barcode one point per module; the bars print in over `EMPHASIS`.
+/// A module's width when there is room for it.
+const MODULE: f32 = stroke::HAIRLINE.0 * 1.5;
+
+/// A barcode one and a half points per module, narrower modules where the space is narrower; the bars print in over `EMPHASIS`.
 #[component]
 pub fn Barcode(props: BarcodeProps) -> impl IntoElement {
     let (variant, size) = (props.variant, props.size);
@@ -58,11 +61,13 @@ pub fn Barcode(props: BarcodeProps) -> impl IntoElement {
     });
     let print = animated_value(if reduce_motion() { 0.0 } else { 1.0 });
     animate(&print, 0.0, motion::EMPHASIS, motion::OUT);
-    let module = stroke::HAIRLINE.0 * 1.5;
+    let drawn = signal(0.0_f32);
     let paint = |c: AdaptiveColor| nsh_core::prelude::color(c);
     let symbol = canvas(move || {
         let h = height(size.get()).0;
+        let room = drawn.get();
         bars.with(|bars| {
+            let module = if room > 0.0 && !bars.is_empty() { (room / bars.len() as f32).min(MODULE) } else { MODULE };
             let mut p = Painter::new().fill_color(paint(color::foreground()));
             let mut x = 0;
             while x < bars.len() {
@@ -79,14 +84,18 @@ pub fn Barcode(props: BarcodeProps) -> impl IntoElement {
             p
         })
     })
-    .w(move || px(bars.with(|b| b.len()) as f32 * module))
-    .h(move || height(size.get()));
+    .w_full()
+    .h(move || height(size.get()))
+    .on_layout(move |b: &Bounds<Points>| drawn.set(b.size.width.0));
     let plate = move || variant.get() == BarcodeVariant::Plate;
+    let natural = move || bars.with(|b| b.len()) as f32 * MODULE + space::S3.0 * 2.0 + if plate() { (space::S3.0 + stroke::HAIRLINE.0) * 2.0 } else { 0.0 };
     view()
         .accessible(true)
         .role(AccessibilityRole::Image)
         .label(props.label)
         .self_start()
+        .w_full()
+        .max_w(move || px(natural()))
         .items_center()
         .gap(space::S1)
         .p(move || if plate() { space::S3 } else { space::S0 })
@@ -95,6 +104,6 @@ pub fn Barcode(props: BarcodeProps) -> impl IntoElement {
         .border_color(color::foreground)
         .bg(move || if plate() { color::card() } else { AdaptiveColor::TRANSPARENT })
         .child(dynamic(move || plate().then(|| view().self_start().w(space::S3).h(stroke::BORDER).bg(color::accent))))
-        .child(view().relative().px(space::S3).child(symbol).child(view().absolute().inset(space::S0).bg(move || if plate() { color::card() } else { color::background() }).origin_right().bind_transform(TransformKind::ScaleX, &print)))
+        .child(view().self_stretch().relative().px(space::S3).child(symbol).child(view().absolute().inset(space::S0).bg(move || if plate() { color::card() } else { color::background() }).origin_right().bind_transform(TransformKind::ScaleX, &print)))
         .child(typeset(text(props.value), text::BODY).text_color(color::foreground))
 }

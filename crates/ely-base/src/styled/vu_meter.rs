@@ -57,7 +57,7 @@ fn angle(vu: f32) -> f32 {
     (t * 2.0 - 1.0) * SWING
 }
 
-/// A VU meter; screen readers hear the label and the loudest level.
+/// A VU meter, its dials wrapping onto rows where they do not fit side by side; screen readers hear the label and the loudest level.
 #[component]
 pub fn VuMeter(props: VuMeterProps) -> impl IntoElement {
     let wide = move || match props.size.get() {
@@ -136,6 +136,6 @@ pub fn VuMeter(props: VuMeterProps) -> impl IntoElement {
         .label(move || SharedString::from(format!("{} {}", props.label.get(), props.readout.get().replace("{value}", &format!("{:+.1}", loudest())))))
         .gap(space::S2)
         .self_start()
-        .child(dynamic(move || view().flex_row().gap(space::S3).children((0..props.values.with(Vec::len).max(props.channels.with(Vec::len))).map(meter)).into_element()))
+        .child(dynamic(move || view().flex_row().flex_wrap().gap(space::S3).children((0..props.values.with(Vec::len).max(props.channels.with(Vec::len))).map(meter)).into_element()))
         .child(typeset(text(move || props.readout.get().replace("{value}", &format!("{:+.1}", loudest()))), text::LABEL).text_color(color::foreground))
 }

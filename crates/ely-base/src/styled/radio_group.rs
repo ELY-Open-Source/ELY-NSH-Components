@@ -71,7 +71,7 @@ pub(crate) fn hint<E: Styled>(element: E) -> E {
     element.font_family(body.font).text_size(body.size).line_height(body.line_height).text_color(color::muted_foreground)
 }
 
-/// A set the arrow keys move through and check; the chosen dot or card bar animates in over `FAST`.
+/// A set the arrow keys move through and check, narrowing to the width given; the chosen dot or card bar animates in over `FAST`.
 #[component]
 pub fn RadioGroup(props: RadioGroupProps, cx: Scope<RadioGroupEvent>) -> impl IntoElement {
     let (variant, size, disabled) = (props.variant, props.size, props.disabled);
@@ -118,7 +118,7 @@ pub fn RadioGroup(props: RadioGroupProps, cx: Scope<RadioGroupEvent>) -> impl In
                 view()
                     .gap(space::S2)
                     .p(space::S3)
-                    .child(view().flex_row().items_center().gap(space::S2).child(mark()).child(view().flex_grow(1.0).child(title())).child(dynamic(
+                    .child(view().flex_row().items_center().gap(space::S2).child(mark()).child(view().flex_auto().child(title())).child(dynamic(
                         move || {
                             let tag = meta_text();
                             (!tag.is_empty()).then(|| {
@@ -143,7 +143,7 @@ pub fn RadioGroup(props: RadioGroupProps, cx: Scope<RadioGroupEvent>) -> impl In
                     .gap(space::S2)
                     .min_h(move || touch_height(size::CONTROL))
                     .child(mark())
-                    .child(view().gap(space::S0).child(title()).child(dynamic(move || {
+                    .child(view().flex_shrink(1.0).gap(space::S0).child(title()).child(dynamic(move || {
                         let line = hint_text();
                         (!line.is_empty()).then(|| hint(text(line)))
                     })))
@@ -165,6 +165,7 @@ pub fn RadioGroup(props: RadioGroupProps, cx: Scope<RadioGroupEvent>) -> impl In
             .bg(move || if card() { color::card() } else { color::background() })
             .overflow_hidden()
             .flex_grow(move || if card() { 1.0_f32 } else { 0.0 })
+            .flex_shrink(1.0)
             .min_w(move || if card() { size::PANEL_HEADER * 4.0 } else { space::S0 })
             .w(move || if card() { Length::Auto } else { Length::from(relative(1.0)) })
             .hover(|s| s.border_color(color::foreground))
@@ -173,7 +174,7 @@ pub fn RadioGroup(props: RadioGroupProps, cx: Scope<RadioGroupEvent>) -> impl In
             .child(body);
         state_transition(frame)
     };
-    view().gap(space::S2).child(caption(text(props.label).number_of_lines(1))).child(
+    view().gap(space::S2).flex_shrink(1.0).min_h(auto()).child(caption(text(props.label).number_of_lines(1))).child(
         nsh_base::radio_group()
             .accessibility_label(move || Some(props.label.get()))
             .flex_row()

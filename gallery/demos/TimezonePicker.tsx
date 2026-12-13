@@ -14,7 +14,7 @@ export function Demo() {
     <TimezonePicker label={copy.timezone.label} zones={ZONES} value={zone()} placeholder={copy.timezone.placeholder} clear={copy.timezone.clear_a11y} variant={variant} size={size} disabled={disabled} onChange={({ value }) => zone.set(value)} />
   );
   return (
-    <View class="gap-6 w-96">
+    <View class="gap-6 w-full max-w-96">
       <Section title={copy.sections.variants}>
         <View class="gap-4">
           {picker()}

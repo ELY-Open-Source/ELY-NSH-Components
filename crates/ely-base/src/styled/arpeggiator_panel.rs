@@ -86,7 +86,7 @@ fn pattern(mode: u32, octaves: u32) -> Vec<u32> {
     }
 }
 
-/// An arpeggiator: the selectors and knobs set the pattern; the latch key holds it.
+/// An arpeggiator, narrowing to the width given: the selectors and knobs set the pattern; the latch key holds it.
 #[component]
 pub fn ArpeggiatorPanel(props: ArpeggiatorPanelProps, cx: Scope<ArpeggiatorPanelEvent>) -> impl IntoElement {
     let wide = move || match props.size.get() {
@@ -174,6 +174,9 @@ pub fn ArpeggiatorPanel(props: ArpeggiatorPanelProps, cx: Scope<ArpeggiatorPanel
         .role(AccessibilityRole::Group)
         .label(props.label)
         .self_start()
+        .max_w(relative(1.0))
+        .flex_shrink(1.0)
+        .min_h(auto())
         .gap(space::S3)
         .p(space::S3)
         .rounded(radius::MICRO)

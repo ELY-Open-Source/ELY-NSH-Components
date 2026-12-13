@@ -14,7 +14,7 @@ const POINTS = Array.from({ length: 36 }, (_, i) => {
 /** 0217 ScatterChart: points pop in one after another; the one under the pointer or the finger reads out. BubbleChart (0218) sizes each by its third value. */
 export function Demo() {
   return (
-    <View class="gap-6 w-96">
+    <View class="gap-6 w-full max-w-96">
       <Section title={copy.sections.variants}>
         <View class="gap-6">
           <ScatterChart label={copy.scatterchart.label} series={SERIES} points={POINTS} units={UNITS} />

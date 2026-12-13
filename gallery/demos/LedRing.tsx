@@ -15,7 +15,7 @@ export function Demo() {
     <View class="gap-6">
       <Section title={copy.sections.variants}>
         <View class="gap-4">
-          <View class="flex-row gap-4">
+          <View class="flex-row flex-wrap gap-4">
             <LedRing label={r.label} modes={MODES} value={level()} readout={r.readout} />
             <LedRing label={r.label} modes={MODES} value={level()} mode={1} readout={r.readout} variant="ink" />
             <LedRing label={r.label} modes={MODES} value={level()} mode={2} readout={r.readout} />
@@ -24,7 +24,7 @@ export function Demo() {
       </Section>
       <Section title={copy.sections.sizes}>
         <View class="gap-4">
-          <View class="flex-row gap-4">
+          <View class="flex-row flex-wrap gap-4">
             <LedRing label={r.label} modes={MODES} value={level()} mode={1} readout={r.readout} size="small" />
             <LedRing label={r.label} modes={MODES} value={level()} mode={1} readout={r.readout} size="large" />
           </View>

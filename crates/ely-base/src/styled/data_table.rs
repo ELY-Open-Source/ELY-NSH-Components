@@ -267,6 +267,7 @@ pub fn DataTable(props: DataTableProps, cx: Scope<DataTableEvent>) -> impl IntoE
         .child(table);
     view()
         .h(move || px(row_height(props.size.get()).0 * (VISIBLE + 1.0)))
+        .max_w(relative(1.0))
         .rounded(radius::MICRO)
         .border(stroke::BORDER)
         .border_color(color::border)

@@ -185,6 +185,9 @@ pub fn PdfViewer(props: PdfViewerProps, cx: Scope<PdfViewerEvent>) -> impl IntoE
         .accessible(true)
         .label(props.label)
         .gap(space::S2)
+        .max_w(relative(1.0))
+        .flex_shrink(1.0)
+        .min_h(auto())
         .on_key_down(move |e: &KeyEvent| match e.key.as_ref() {
             "PageDown" => go(page.get_untracked() + 1),
             "PageUp" => go(page.get_untracked().saturating_sub(1)),

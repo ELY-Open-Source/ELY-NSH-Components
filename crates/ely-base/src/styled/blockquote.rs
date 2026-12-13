@@ -48,7 +48,7 @@ pub fn Blockquote(props: BlockquoteProps) -> impl IntoElement {
                     .items_center()
                     .gap(space::S2)
                     .child(view().w(space::S4).h(stroke::HAIRLINE).bg(color::muted_foreground))
-                    .child(typeset(text(props.cite), text::LABEL).text_color(color::muted_foreground))
+                    .child(typeset(text(props.cite), text::LABEL).flex_shrink(1.0).text_color(color::muted_foreground))
             })
         }));
     view().flex_row().gap(space::S4).child(dynamic(move || {

@@ -13,7 +13,7 @@ export function Demo() {
     <View class="gap-6">
       <Section title={copy.sections.variants}>
         <View class="gap-4">
-          <View class="flex-row gap-4">
+          <View class="flex-row flex-wrap gap-4">
             <View class="flex-1"><FileCard name={f.name} kind={f.kind} bytes={41_200_000} modified={f.modified} labels={LABELS} /></View>
             <View class="flex-1"><FileCard name={copy.attachmentbar.files.split(" | ")[2]} kind={copy.filepreview.kinds.split(" | ")[0]} bytes={1_420_000} modified={f.modified} src={panel} labels={LABELS} /></View>
           </View>

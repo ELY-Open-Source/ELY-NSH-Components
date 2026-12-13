@@ -64,7 +64,7 @@ pub enum ClockDisplayEvent {
 /// Seconds in a day.
 const DAY: u32 = 86_400;
 
-/// A wall clock; screen readers hear the time and the mode.
+/// A wall clock, its lamps dropping under the digits and the digits shrinking where the row is too narrow; screen readers hear the time and the mode.
 #[component]
 pub fn ClockDisplay(props: ClockDisplayProps, cx: Scope<ClockDisplayEvent>) -> impl IntoElement {
     let word = move |i: usize| props.labels.with(|l| l.get(i).cloned().unwrap_or_default());
@@ -134,8 +134,10 @@ pub fn ClockDisplay(props: ClockDisplayProps, cx: Scope<ClockDisplayEvent>) -> i
         .on_blur(move || focused.set(false))
         .on_press(flip)
         .flex_row()
+        .flex_wrap()
         .items_center()
         .self_start()
+        .max_w(relative(1.0))
         .gap(space::S2)
         .min_h(touch_height(px(0.0)))
         .p(space::S1)
@@ -143,11 +145,7 @@ pub fn ClockDisplay(props: ClockDisplayProps, cx: Scope<ClockDisplayEvent>) -> i
         .border(stroke::HAIRLINE)
         .border_color(AdaptiveColor::TRANSPARENT)
         .focus_visible(|s| s.border(stroke::FOCUS).border_color(color::ring))
-        .child(digits(0))
-        .child(dots())
-        .child(digits(1))
-        .child(dots())
-        .child(digits(2))
+        .child(view().flex_row().flex_shrink(1.0).min_w(space::S0).items_center().gap(space::S2).child(digits(0)).child(dots()).child(digits(1)).child(dots()).child(digits(2)))
         .child(
             view()
                 .gap(space::S1)

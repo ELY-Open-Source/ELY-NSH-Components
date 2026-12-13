@@ -57,19 +57,22 @@ const STACK_CELL: f32 = space::S9.0 * 4.0;
 /// The widest a container gets.
 const CONTAINER: f32 = space::S9.0 * 15.0;
 
-/// A layout box; switching the look lays the same children out again.
+/// A layout box; switching the look lays the same children out again; in a row it narrows to the space left, never below its content's height.
 #[component]
 pub fn Stack(props: StackProps) -> impl IntoElement {
     let (variant, size, children) = (props.variant, props.size, props.children);
     let g = move || gap(size.get());
-    dynamic(move || match variant.get() {
-        StackVariant::Plain => view().gap(g).p(g).child(children).into_element(),
-        StackVariant::Fold => view().grid().grid_template_columns(SharedString::from(format!("repeat(auto-fit, minmax({STACK_CELL}px, 1fr))"))).gap(g).child(children).into_element(),
-        StackVariant::Row => view().flex_row().flex_wrap().items_center().gap(g).child(children).into_element(),
-        StackVariant::Column => view().items_stretch().gap(g).child(children).into_element(),
-        StackVariant::Grid => view().grid().grid_cols(props.columns).gap(g).child(children).into_element(),
-        StackVariant::Container => view().w_full().max_w(px(CONTAINER)).self_center().px(move || g() * 2.0).gap(g).child(children).into_element(),
-        StackVariant::Center => view().flex_grow(1.0).items_center().justify_center().gap(g).child(children).into_element(),
-        StackVariant::Safe => view().p_safe_area().gap(g).child(children).into_element(),
+    dynamic(move || {
+        let layout = match variant.get() {
+            StackVariant::Plain => view().gap(g).p(g),
+            StackVariant::Fold => view().grid().grid_template_columns(SharedString::from(format!("repeat(auto-fit, minmax({STACK_CELL}px, 1fr))"))).gap(g),
+            StackVariant::Row => view().flex_row().flex_wrap().items_center().gap(g),
+            StackVariant::Column => view().items_stretch().gap(g),
+            StackVariant::Grid => view().grid().grid_cols(props.columns).gap(g),
+            StackVariant::Container => view().w_full().max_w(px(CONTAINER)).self_center().px(move || g() * 2.0).gap(g),
+            StackVariant::Center => view().flex_grow(1.0).items_center().justify_center().gap(g),
+            StackVariant::Safe => view().p_safe_area().gap(g),
+        };
+        layout.flex_shrink(1.0).min_h(auto()).child(children).into_element()
     })
 }

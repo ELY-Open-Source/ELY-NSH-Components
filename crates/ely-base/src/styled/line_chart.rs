@@ -94,6 +94,58 @@ pub(crate) fn tick_style() -> Style {
     Style::from(StyleRefinement::default().font_family(t.font).font_weight(FontWeight(t.weight)).text_size(t.size).text_color(color::muted_foreground))
 }
 
+/// The room beside the plot an outside value axis's labels take: the widest text d3's default format writes for about `ticks` ticks over the values' extent, with zero or without, and a gap.
+pub(crate) fn axis_room(values: impl Iterator<Item = f64>, ticks: u32) -> Points {
+    let (lo, hi) = values.filter(|v| v.is_finite()).fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), v| (a.min(v), b.max(v)));
+    if lo > hi {
+        return space::S0;
+    }
+    let font = format!("{} {}px {}", text::MICRO.weight, text::MICRO.size.0, text::MICRO.font);
+    let widest = |lo: f64, hi: f64| {
+        let places = decimals(lo, hi, f64::from(ticks));
+        measure_text(&font, &tick_text(lo, places)).0.max(measure_text(&font, &tick_text(hi, places)).0)
+    };
+    px(widest(lo, hi).max(widest(lo.min(0.0), hi.max(0.0))) + space::S1.0)
+}
+
+/// The decimals d3's default tick format writes for about `count` ticks over `lo` to `hi`: as many as the tick step needs, or the value needs when the two are one.
+fn decimals(lo: f64, hi: f64, count: f64) -> usize {
+    if hi <= lo {
+        return (0..6).find(|&p| ((lo * 10f64.powi(p)).round() / 10f64.powi(p) - lo).abs() < 1e-9).unwrap_or(6) as usize;
+    }
+    let raw = (hi - lo) / count;
+    let power = 10f64.powf(raw.log10().floor());
+    let error = raw / power;
+    let step = power * if error >= 50f64.sqrt() { 10.0 } else if error >= 10f64.sqrt() { 5.0 } else if error >= 2f64.sqrt() { 2.0 } else { 1.0 };
+    (-step.log10().floor()).max(0.0) as usize
+}
+
+/// A tick's text as d3's default format writes it: `places` decimals, thousands grouped by commas, a minus sign below zero.
+fn tick_text(value: f64, places: usize) -> String {
+    let fixed = format!("{:.*}", places, value.abs());
+    let (whole, rest) = fixed.split_at(fixed.find('.').unwrap_or(fixed.len()));
+    let mut out = String::from(if value < 0.0 { "\u{2212}" } else { "" });
+    for (i, c) in whole.chars().enumerate() {
+        if i > 0 && (whole.len() - i) % 3 == 0 {
+            out.push(',');
+        }
+        out.push(c);
+    }
+    out + rest
+}
+
+/// A chart's title and readout: side by side while both fit, the readout wrapping under the title on narrow screens.
+pub(crate) fn chart_header(label: Prop<SharedString>, readout: impl IntoElement) -> View {
+    view()
+        .flex_row()
+        .flex_wrap()
+        .justify_between()
+        .items_end()
+        .gap(space::S3)
+        .child(typeset(text(label), text::LABEL).flex_shrink(1.0).uppercase().text_color(color::muted_foreground))
+        .child(view().flex_shrink(1.0).child(readout))
+}
+
 /// A value with one decimal and its unit, if any; a dash when there is none.
 pub(crate) fn reading(value: f64, unit: &str) -> String {
     if !value.is_finite() { "–".into() } else if unit.is_empty() { format!("{value:.1}") } else { format!("{value:.1} {unit}") }
@@ -174,7 +226,7 @@ pub fn LineChart(props: LineChartProps, cx: Scope<LineChartEvent>) -> impl IntoE
             hovered.set(row);
             cx.emit(LineChartEvent::Hover(row));
         };
-        view().relative().child(nsh_base::plot::plot()
+        view().relative().ml(move || props.values.with(|v| axis_room(v.iter().flatten().copied(), 4))).mb(text::MICRO.line_height).child(nsh_base::plot::plot()
             .data(move || props.values.with(|v| rows(v)))
             .accessibility_label(move || Some(props.label.get()))
             .motion(plot_motion())
@@ -199,14 +251,9 @@ pub fn LineChart(props: LineChartProps, cx: Scope<LineChartEvent>) -> impl IntoE
     });
     view()
         .gap(space::S2)
-        .child(
-            view()
-                .flex_row()
-                .justify_between()
-                .items_end()
-                .gap(space::S3)
-                .child(typeset(text(props.label), text::LABEL).uppercase().text_color(color::muted_foreground))
-                .child(readout),
-        )
+        .flex_shrink(1.0)
+        .min_h(auto())
+        .max_w(relative(1.0))
+        .child(chart_header(props.label, readout))
         .child(chart)
 }

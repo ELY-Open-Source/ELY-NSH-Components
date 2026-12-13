@@ -20,7 +20,7 @@ pub enum DropzoneVariant {
     /// A tall field, the words centred.
     #[default]
     Plate,
-    /// One band, the key at its end.
+    /// One band, the key at its end; the formats and the key wrap under the words on narrow screens.
     Strip,
 }
 
@@ -91,7 +91,7 @@ pub fn Dropzone(props: DropzoneProps, cx: Scope<DropzoneEvent>) -> impl IntoElem
     let words = view()
         .gap(space::S1)
         .items_center()
-        .style_when(move || strip(), |s| s.items_start().flex_1())
+        .style_when(move || strip(), |s| s.items_start().flex_1().min_w(size::PANEL_HEADER * 4.0))
         .child(typeset(text(move || if over.get() { name(2) } else { name(0) }), text::TITLE).text_color(move || if over.get() { color::accent() } else { color::foreground() }))
         .child(typeset(text(move || name(1)), text::BODY).text_color(color::muted_foreground).text_center().style_when(move || strip(), |s| s.text_left()))
         .child(typeset(text(move || name(5)), text::MICRO).text_color(color::muted_foreground))
@@ -124,7 +124,7 @@ pub fn Dropzone(props: DropzoneProps, cx: Scope<DropzoneEvent>) -> impl IntoElem
         .items_center()
         .justify_center()
         .min_h(size::CONTROL_LARGE * 4.0)
-        .style_when(move || strip(), |s| s.flex_row().min_h(size::CONTROL_LARGE * 2.0).p(space::S4).gap(space::S4))
+        .style_when(move || strip(), |s| s.flex_row().flex_wrap().min_h(size::CONTROL_LARGE * 2.0).p(space::S4).gap(space::S4))
         .border(stroke::HAIRLINE)
         .border_color(color::border)
         .bg(color::card)

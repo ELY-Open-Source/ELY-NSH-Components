@@ -16,7 +16,7 @@ export function Demo() {
       <Section title={copy.sections.variants}>
         <View class="gap-6">
           {center()}
-          <View class="w-96">{center("inline")}</View>
+          <View class="w-full max-w-96">{center("inline")}</View>
         </View>
       </Section>
     </View>

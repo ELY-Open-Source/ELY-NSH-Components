@@ -17,7 +17,7 @@ export function Demo() {
     <View class="gap-6">
       <Section title={copy.sections.variants}>
         <View class="gap-4">
-          <View class="flex-row gap-6">
+          <View class="flex-row flex-wrap gap-6">
             <PeakMeter label={p.label} channels={CHANNELS} values={level()} labels={LABELS} />
             <PeakMeter label={p.label} channels={CHANNELS} values={level()} labels={LABELS} variant="mono" />
           </View>
@@ -25,7 +25,7 @@ export function Demo() {
       </Section>
       <Section title={copy.sections.sizes}>
         <View class="gap-4">
-          <View class="flex-row gap-6">
+          <View class="flex-row flex-wrap gap-6">
             <PeakMeter label={p.label} channels={CHANNELS} values={level()} labels={LABELS} size="small" />
             <PeakMeter label={p.label} channels={CHANNELS} values={level()} labels={LABELS} size="large" />
           </View>

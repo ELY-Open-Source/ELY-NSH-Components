@@ -12,7 +12,7 @@ function Face() {
   return (
     <View class="gap-3">
       <SilkscreenLabel text={LEGENDS[1]} variant="bracket" />
-      <View class="flex-row gap-4">
+      <View class="flex-row flex-wrap gap-4">
         <Knob label={copy.knob.cutoff} value={0.6} size="small" />
         <Knob label={copy.knob.reso} value={0.3} size="small" />
         <Knob label={copy.knob.gain} value={0.5} size="small" />

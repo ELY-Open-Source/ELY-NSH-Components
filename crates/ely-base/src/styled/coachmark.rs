@@ -68,6 +68,7 @@ pub fn Coachmark(props: CoachmarkProps, cx: Scope<CoachmarkEvent>) -> impl IntoE
             rise.keyframes([Keyframe::new(space::S2.0), Keyframe::new(0.0)], KeyframeTiming::new(motion::BASE).easing(motion::OUT));
         }
     });
+    let hidden = move || !shown.get() || done.get();
     let control = state_transition(nsh_base::button())
         .accessibility_label(move || Some(props.target.get()))
         .on_press(move || {
@@ -101,36 +102,33 @@ pub fn Coachmark(props: CoachmarkProps, cx: Scope<CoachmarkEvent>) -> impl IntoE
                 .child(view().size(space::S2).rounded(radius::PILL).bg(color::accent)),
         );
     view()
-        .relative()
         .self_start()
+        .max_w(relative(1.0))
+        .flex_shrink(1.0)
+        .min_h(auto())
         .child(control)
+        .child(view().ml(space::S4).w(stroke::HAIRLINE).h(space::S3).bg(color::accent).style_when(hidden, |s| s.hidden()))
         .child(
             view()
                 .accessible(true)
                 .role(AccessibilityRole::Dialog)
                 .label(props.title)
-                .absolute()
-                .top(touch_height(size::CONTROL))
-                .left(space::S0)
                 .w(space::S9 * 5.0)
-                .style_when(move || !shown.get() || done.get(), |s| s.hidden())
-                .child(view().ml(space::S4).w(stroke::HAIRLINE).h(space::S3).bg(color::accent))
-                .child(
-                    view()
-                        .gap(space::S2)
-                        .p(space::S3)
-                        .rounded(radius::MICRO)
-                        .border(stroke::BORDER)
-                        .border_color(color::foreground)
-                        .bg(move || if ink() { color::foreground() } else { color::card() })
-                        .bind_opacity(&rise.interpolate(&[0.0, 1.0], &[1.0, 0.0]))
-                        .bind_transform(TransformKind::TranslateY, &rise)
-                        .child(typeset(text(props.title), text::LABEL).uppercase().role(AccessibilityRole::Header).text_color(move || if ink() { color::background() } else { color::foreground() }))
-                        .child(typeset(text(props.body), text::BODY).text_color(move || if ink() { color::background() } else { color::muted_foreground() }))
-                        .child(view().self_end().child(button().label(props.dismiss).variant(ButtonVariant::Accent).size(Size::Small).on_press(move || {
-                            done.set(true);
-                            cx.emit(CoachmarkEvent::Dismiss);
-                        }))),
-                ),
+                .max_w(relative(1.0))
+                .gap(space::S2)
+                .p(space::S3)
+                .rounded(radius::MICRO)
+                .border(stroke::BORDER)
+                .border_color(color::foreground)
+                .bg(move || if ink() { color::foreground() } else { color::card() })
+                .style_when(hidden, |s| s.hidden())
+                .bind_opacity(&rise.interpolate(&[0.0, 1.0], &[1.0, 0.0]))
+                .bind_transform(TransformKind::TranslateY, &rise)
+                .child(typeset(text(props.title), text::LABEL).uppercase().role(AccessibilityRole::Header).text_color(move || if ink() { color::background() } else { color::foreground() }))
+                .child(typeset(text(props.body), text::BODY).text_color(move || if ink() { color::background() } else { color::muted_foreground() }))
+                .child(view().self_end().child(button().label(props.dismiss).variant(ButtonVariant::Accent).size(Size::Small).on_press(move || {
+                    done.set(true);
+                    cx.emit(CoachmarkEvent::Dismiss);
+                }))),
         )
 }

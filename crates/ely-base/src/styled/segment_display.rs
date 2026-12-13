@@ -107,11 +107,13 @@ fn shapes(w: f32, h: f32, t: f32) -> [[(f32, f32); 6]; 7] {
     [across(k), down(w - k, k, m), down(w - k, m, h - k), across(h - k), down(k, m, h - k), down(k, k, m), across(m)]
 }
 
-/// A seven-segment display; screen readers hear the label, reading and unit.
+/// A seven-segment display, its digits shrinking to the width given; screen readers hear the label, reading and unit.
 #[component]
 pub fn SegmentDisplay(props: SegmentDisplayProps) -> impl IntoElement {
     let lcd = move || props.variant.get() == SegmentDisplayVariant::Lcd;
-    let h = move || tall(props.size.get());
+    let full = move || tall(props.size.get());
+    let fit = signal(None::<f32>);
+    let h = move || fit.get().map_or_else(full, |w| ((w - space::S2.0) / 0.55).min(full()));
     let places = move || props.places.get().clamp(1, 16) as usize;
     let cell = move |i: usize| {
         let at = computed(move || props.value.with(|v| cells(v, places()).get(i).copied().unwrap_or_default()));
@@ -141,10 +143,14 @@ pub fn SegmentDisplay(props: SegmentDisplayProps) -> impl IntoElement {
             }
             p.fill_color(nsh_core::prelude::color(if point { on } else { off })).fill_rect(w + t / 2.0, height - t, t, t)
         })
-        .w(move || px(h() * 0.55 + space::S2.0))
+        .w_full()
         .h(move || px(h()));
         view()
             .relative()
+            .w(move || px(full() * 0.55 + space::S2.0))
+            .flex_shrink(1.0)
+            .min_w(space::S0)
+            .on_layout(move |b: &Bounds<Points>| if i == 0 { fit.set(Some(b.size.width.0)) })
             .child(face)
             .child(view().absolute().inset(space::S0).border_b(stroke::BORDER).border_color(color::accent).bind_opacity(&flash))
     };
@@ -154,6 +160,9 @@ pub fn SegmentDisplay(props: SegmentDisplayProps) -> impl IntoElement {
         .flex_row()
         .items_end()
         .self_start()
+        .max_w(relative(1.0))
+        .flex_shrink(1.0)
+        .min_h(auto())
         .gap(space::S2)
         .px(space::S3)
         .py(space::S2)
@@ -161,7 +170,7 @@ pub fn SegmentDisplay(props: SegmentDisplayProps) -> impl IntoElement {
         .border(stroke::BORDER)
         .border_color(move || if lcd() { color::foreground() } else { color::inverse() })
         .bg(move || if lcd() { color::card() } else { color::inverse() })
-        .child(dynamic(move || view().flex_row().gap(space::S1).children((0..places()).map(cell)).into_element()))
+        .child(dynamic(move || view().flex_row().flex_shrink(1.0).min_w(space::S0).gap(space::S1).children((0..places()).map(cell)).into_element()))
         .child(dynamic(move || {
             (!props.unit.with(|u| u.is_empty())).then(|| typeset(text(props.unit), text::LABEL).text_color(move || if lcd() { color::muted_foreground() } else { color::inverse_foreground() }))
         }))

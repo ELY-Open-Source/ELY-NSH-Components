@@ -9,7 +9,7 @@ use crate::{
     adaptive::touch_slop,
     motion::state_transition,
     styled::{
-        line_chart::{ink, key, plot_motion, reading, rows},
+        line_chart::{chart_header, ink, key, plot_motion, reading, rows},
         text::typeset,
     },
     tokens::{color, radius, space, stroke, text},
@@ -141,6 +141,9 @@ pub fn RadarChart(props: RadarChartProps, cx: Scope<RadarChartEvent>) -> impl In
     });
     view()
         .gap(space::S2)
-        .child(view().flex_row().justify_between().items_end().gap(space::S3).child(typeset(text(props.label), text::LABEL).uppercase().text_color(color::muted_foreground)).child(readout))
+        .flex_shrink(1.0)
+        .min_h(auto())
+        .max_w(relative(1.0))
+        .child(chart_header(props.label, readout))
         .child(view().items_center().child(chart))
 }

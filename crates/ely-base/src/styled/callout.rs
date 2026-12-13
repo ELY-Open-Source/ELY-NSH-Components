@@ -43,6 +43,7 @@ pub fn Callout(props: CalloutProps) -> impl IntoElement {
         .flex_row()
         .items_start()
         .self_start()
+        .max_w(relative(1.0))
         .child(
             canvas(move || {
                 let (dot, run, line_w) = (space::S2.0, space::S5.0, stroke::HAIRLINE.0);
@@ -60,6 +61,7 @@ pub fn Callout(props: CalloutProps) -> impl IntoElement {
             view()
                 .mt(space::S5)
                 .max_w(space::S9 * 5.0)
+                .flex_shrink(1.0)
                 .flex_row()
                 .rounded(radius::MICRO)
                 .border(stroke::BORDER)
@@ -78,7 +80,7 @@ pub fn Callout(props: CalloutProps) -> impl IntoElement {
                                 .items_center()
                                 .gap(space::S2)
                                 .child(view().text_color(color::accent).style_when(move || !warn(), |s| s.hidden()).child(icon().glyph(IconGlyph::Alert).size(Size::Small)))
-                                .child(typeset(text(props.title), text::LABEL).uppercase().text_color(color::foreground)),
+                                .child(typeset(text(props.title), text::LABEL).flex_shrink(1.0).uppercase().text_color(color::foreground)),
                         )
                         .child(typeset(text(props.body), text::BODY).text_color(color::muted_foreground)),
                 ),

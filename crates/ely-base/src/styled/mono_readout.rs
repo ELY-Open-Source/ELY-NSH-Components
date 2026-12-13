@@ -56,7 +56,7 @@ fn ghost(value: &str, places: usize) -> String {
     format!("{}{}", "8".repeat(pad), lit)
 }
 
-/// A readout; screen readers hear the label, reading and unit.
+/// A readout, its window clipping the digits where the width runs short; screen readers hear the label, reading and unit.
 #[component]
 pub fn MonoReadout(props: MonoReadoutProps) -> impl IntoElement {
     let lcd = move || props.variant.get() == MonoReadoutVariant::Lcd;
@@ -79,6 +79,9 @@ pub fn MonoReadout(props: MonoReadoutProps) -> impl IntoElement {
     view()
         .gap(space::S1)
         .items_start()
+        .max_w(relative(1.0))
+        .flex_shrink(1.0)
+        .min_h(auto())
         .accessible(true)
         .label(move || SharedString::from(format!("{} {} {}", props.label.get(), props.value.get(), props.unit.get()).trim().to_string()))
         .child(caption(text(props.label).number_of_lines(1)))
@@ -86,6 +89,7 @@ pub fn MonoReadout(props: MonoReadoutProps) -> impl IntoElement {
             view()
                 .flex_row()
                 .items_end()
+                .max_w(relative(1.0))
                 .gap(space::S2)
                 .px(space::S3)
                 .py(space::S1)
@@ -97,8 +101,11 @@ pub fn MonoReadout(props: MonoReadoutProps) -> impl IntoElement {
                 .child(
                     view()
                         .relative()
+                        .flex_shrink(1.0)
+                        .min_w(space::S0)
+                        .overflow_hidden()
                         .child(digits(Box::new(move || SharedString::from(props.value.with(|v| ghost(v, props.places.get() as usize)))), false))
-                        .child(view().absolute().right(space::S0).top(space::S0).child(digits(Box::new(move || props.value.get()), true))),
+                        .child(view().absolute().left(space::S0).right(space::S0).top(space::S0).child(digits(Box::new(move || props.value.get()), true))),
                 )
                 .child(dynamic(move || {
                     (!props.unit.with(|u| u.is_empty())).then(|| typeset(text(props.unit), text::LABEL).pb(space::S1).text_color(move || if lcd() { color::inverse_foreground() } else { color::muted_foreground() }))

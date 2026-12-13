@@ -277,10 +277,11 @@ pub fn Image(props: ImageProps) -> impl IntoElement {
                     .child(dynamic(move || {
                         if variant.get() == ImageVariant::Plate {
                             typeset(text(props.caption), text::BODY)
+                                .flex_shrink(1.0)
                                 .text_color(color::inverse_foreground)
                                 .into_element()
                         } else {
-                            caption(text(props.caption)).into_element()
+                            caption(text(props.caption)).flex_shrink(1.0).into_element()
                         }
                     }))
             })

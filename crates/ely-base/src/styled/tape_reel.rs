@@ -84,14 +84,16 @@ fn pack(share: f32) -> f32 {
     (HUB * HUB + (1.0 - HUB * HUB) * share.clamp(0.0, 1.0)).sqrt()
 }
 
-/// A tape deck: the keys run the transport; with the deck focused, space plays or stops and the arrows wind.
+/// A tape deck, its reels narrowing to the width given: the keys run the transport; with the deck focused, space plays or stops and the arrows wind.
 #[component]
 pub fn TapeReel(props: TapeReelProps, cx: Scope<TapeReelEvent>) -> impl IntoElement {
-    let reel = move || match props.size.get() {
+    let full = move || match props.size.get() {
         Size::Small => space::S9.0 + space::S6.0,
         Size::Default => space::S9.0 * 2.0,
         Size::Large => space::S9.0 * 2.0 + space::S6.0,
     };
+    let fit = signal(None::<f32>);
+    let reel = move || fit.get().unwrap_or_else(full);
     let ink = move || props.variant.get() == TapeReelVariant::Ink;
     let word = move |i: usize| props.labels.with(|l| l.get(i).cloned().unwrap_or_default());
     let length = move || props.duration.get().max(1.0);
@@ -171,8 +173,8 @@ pub fn TapeReel(props: TapeReelProps, cx: Scope<TapeReelEvent>) -> impl IntoElem
     });
     let line = move || if ink() { color::inverse_foreground() } else { color::foreground() };
     let wheel = move |turn: AnimatedValue, packed: AnimatedValue| {
-        let d = reel();
         let spokes = canvas(move || {
+            let d = reel();
             let (c, r) = (d / 2.0, d / 2.0);
             let mut p = Painter::new().stroke_color(nsh_core::prelude::color(line())).line_width(stroke::BORDER.0).begin_path().arc(c, c, r - stroke::BORDER.0, 0.0, 2.0 * PI).stroke().line_width(stroke::HAIRLINE.0);
             for k in 0..3 {
@@ -190,7 +192,11 @@ pub fn TapeReel(props: TapeReelProps, cx: Scope<TapeReelEvent>) -> impl IntoElem
         .bind_transform(TransformKind::Rotate, &turn);
         view()
             .relative()
-            .size(px(d))
+            .w(move || px(full()))
+            .h(move || px(reel()))
+            .flex_shrink(1.0)
+            .min_w(space::S0)
+            .on_layout(move |b: &Bounds<Points>| fit.set(Some(b.size.width.0)))
             .child(view().absolute().inset(space::S0).rounded(radius::PILL).bg(color::hatch).origin_center().bind_transform(TransformKind::Scale, &packed))
             .child(spokes)
     };
@@ -241,6 +247,7 @@ pub fn TapeReel(props: TapeReelProps, cx: Scope<TapeReelEvent>) -> impl IntoElem
         .on_focus(move || focused.set(true))
         .on_blur(move || focused.set(false))
         .self_start()
+        .max_w(relative(1.0))
         .items_center()
         .p(space::S3)
         .rounded(radius::MICRO)
@@ -253,6 +260,7 @@ pub fn TapeReel(props: TapeReelProps, cx: Scope<TapeReelEvent>) -> impl IntoElem
         .child(view().absolute().bottom(space::S3).size(space::S2).rounded(radius::PILL).bg(color::destructive).bind_opacity(&head));
     view()
         .self_start()
+        .max_w(relative(1.0))
         .gap(space::S3)
         .child(deck)
         .child(

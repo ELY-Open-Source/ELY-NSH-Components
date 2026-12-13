@@ -20,7 +20,7 @@ pub enum NavItemVariant {
     /// A sidebar row: glyph, name and count, the rail at its left edge.
     #[default]
     Rail,
-    /// A bottom bar cell: the glyph over the name, the rail along its top edge.
+    /// A bottom bar cell: the glyph over the name, the rail along its top edge; the cells share the bar equally.
     Bar,
 }
 
@@ -70,7 +70,7 @@ pub fn NavItem(props: NavItemProps, cx: Scope<NavItemEvent>) -> impl IntoElement
         .gap(space::S3)
         .min_h(move || touch_height(size::CONTROL_LARGE))
         .px(space::S3)
-        .style_when(bar, |s| s.flex_col().justify_center().gap(space::S1).flex_grow(1.0))
+        .style_when(bar, |s| s.flex_col().justify_center().gap(space::S1).px(space::S1).flex_1())
         .bg(move || if current.get() { color::muted() } else { AdaptiveColor::TRANSPARENT })
         .text_color(move || if current.get() { color::foreground() } else { color::muted_foreground() })
         .hover(|s| s.text_color(color::foreground).bg(color::muted))

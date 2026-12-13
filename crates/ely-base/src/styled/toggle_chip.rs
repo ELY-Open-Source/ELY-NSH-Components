@@ -98,6 +98,7 @@ pub fn ToggleChip(props: ToggleChipProps, cx: Scope<ToggleChipEvent>) -> impl In
             .child(
                 text(props.label)
                     .number_of_lines(1)
+                    .flex_shrink(1.0)
                     .font_family(label.font)
                     .font_weight(FontWeight(label.weight))
                     .text_size(label.size)

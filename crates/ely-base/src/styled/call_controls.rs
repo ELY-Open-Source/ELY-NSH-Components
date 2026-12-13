@@ -62,7 +62,7 @@ fn clock(seconds: u64) -> String {
     if h > 0 { format!("{h}:{m:02}:{s:02}") } else { format!("{m}:{s:02}") }
 }
 
-/// Call controls: a toggled key flips to ink with its glyph swapping under a quick turn, the live lamp beats with the seconds, and the end key widens to show its word on hover.
+/// Call controls: a toggled key flips to ink with its glyph swapping under a quick turn, the live lamp beats with the seconds, and the end key widens to show its word on hover; a docked bar too narrow for one line sets the live time above the keys.
 #[component]
 pub fn CallControls(props: CallControlsProps, cx: Scope<CallControlsEvent>) -> impl IntoElement {
     let floating = move || props.variant.get() == CallControlsVariant::Floating;
@@ -140,6 +140,12 @@ pub fn CallControls(props: CallControlsProps, cx: Scope<CallControlsEvent>) -> i
             .child(typeset(text(move || word(8)), text::MICRO).uppercase().text_color(move || if floating() { color::inverse_accent() } else { color::accent() }))
             .child(typeset(text(move || SharedString::from(clock(elapsed.get()))), text::READOUT).text_color(move || if floating() { color::inverse_foreground() } else { color::foreground() }))
     };
+    let (room, parts) = (signal(0.0_f32), signal([0.0_f32; 3]));
+    let fold = move || {
+        let need = parts.with(|p| p.iter().sum::<f32>()) + space::S3.0 * 2.0 + space::S4.0 * 2.0;
+        room.get() > 0.0 && room.get() < need
+    };
+    let measure = move |i: usize| move |b: &Bounds<Points>| if !fold() { parts.update(|p| p[i] = b.size.width.0) };
     let keys = move || {
         view()
             .flex_row()
@@ -181,9 +187,11 @@ pub fn CallControls(props: CallControlsProps, cx: Scope<CallControlsEvent>) -> i
                     .border_t(stroke::BORDER)
                     .border_color(color::foreground)
                     .bg(color::card)
-                    .child(live())
-                    .child(keys())
-                    .child(end())
+                    .on_layout(move |b: &Bounds<Points>| room.set(b.size.width.0))
+                    .style_when(fold, |s| s.flex_wrap())
+                    .child(live().on_layout(measure(0)).style_when(fold, |s| s.w_full()))
+                    .child(keys().on_layout(measure(1)))
+                    .child(end().on_layout(measure(2)))
                     .into_element()
             }
         }))

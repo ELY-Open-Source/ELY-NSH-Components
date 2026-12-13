@@ -16,7 +16,7 @@ export function Demo() {
     <View class="gap-6">
       <Section title={copy.sections.variants}>
         <View class="gap-6">
-          <View class="w-96">{path()}</View>
+          <View class="w-full max-w-96">{path()}</View>
           {path("row")}
         </View>
       </Section>

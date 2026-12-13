@@ -11,7 +11,7 @@ export function Demo() {
   const hidden = signal<number[]>([]);
   const shown = () => ITEMS.map((_, i) => i).filter((i) => !hidden().includes(i));
   return (
-    <View class="gap-6 w-96">
+    <View class="gap-6 w-full max-w-96">
       <Section title={copy.sections.variants}>
         <View class="gap-4">
           <ChartLegend label={copy.legend.label} items={ITEMS} hidden={copy.legend.hidden_a11y} onToggle={({ index, shown: on }) => hidden.set(on ? hidden().filter((i) => i !== index) : [...hidden(), index])} />

@@ -17,7 +17,7 @@ export function Demo() {
       <Section title={copy.sections.variants}>
         <View class="gap-6">
           {search()}
-          <View class="w-96">{search("list")}</View>
+          <View class="w-full max-w-96">{search("list")}</View>
         </View>
       </Section>
     </View>

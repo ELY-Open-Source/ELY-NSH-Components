@@ -45,7 +45,7 @@ pub enum ButtonGroupEvent {
     Press(u32),
 }
 
-/// Segments of Button's look sharing one frame, each its own press target and focus stop.
+/// Segments of Button's look sharing one frame, each its own press target and focus stop, scrolling sideways when they outrun the width.
 #[component]
 pub fn ButtonGroup(props: ButtonGroupProps, cx: Scope<ButtonGroupEvent>) -> impl IntoElement {
     let variant = props.variant;
@@ -70,13 +70,15 @@ pub fn ButtonGroup(props: ButtonGroupProps, cx: Scope<ButtonGroupEvent>) -> impl
             .child(text(label).number_of_lines(1))
     };
     view()
-        .flex_row()
         .self_start()
+        .max_w(relative(1.0))
+        .flex_shrink(1.0)
+        .min_h(auto())
         .rounded(radius::MICRO)
         .border(stroke::BORDER)
         .border_color(move || if props.disabled.get() { color::disabled() } else { colors(look()).1 })
         .overflow_hidden()
         .role(AccessibilityRole::Group)
         .label(props.label)
-        .child(each(props.items, SharedString::clone, segment))
+        .child(scroll().horizontal().child(view().flex_row().child(each(props.items, SharedString::clone, segment))))
 }

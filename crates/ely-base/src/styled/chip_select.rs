@@ -115,6 +115,9 @@ pub fn ChipSelect(props: ChipSelectProps, cx: Scope<ChipSelectEvent>) -> impl In
     };
     view()
         .gap(space::S2)
+        .flex_shrink(1.0)
+        .min_h(auto())
+        .max_w(relative(1.0))
         .role(AccessibilityRole::Group)
         .label(props.label)
         .child(caption(text(props.label).number_of_lines(1)))

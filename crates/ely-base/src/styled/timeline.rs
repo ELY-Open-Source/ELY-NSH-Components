@@ -122,7 +122,7 @@ pub fn Timeline(props: TimelineProps, cx: Scope<TimelineEvent>) -> impl IntoElem
                             .flex_row()
                             .items_center()
                             .gap(space::S2)
-                            .child(typeset(text(title), text::LABEL).uppercase().number_of_lines(1).text_color(move || if state().is_gt() { color::muted_foreground() } else { color::foreground() }))
+                            .child(typeset(text(title), text::LABEL).uppercase().number_of_lines(1).flex_shrink(1.0).min_w(space::S0).text_color(move || if state().is_gt() { color::muted_foreground() } else { color::foreground() }))
                             .child(typeset(text(props.now), text::MICRO).uppercase().px(space::S1).bg(color::accent).text_color(color::accent_foreground).style_when(move || !state().is_eq(), |s| s.hidden())),
                     )
                     .child(

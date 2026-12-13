@@ -25,7 +25,7 @@ export function Demo() {
         </Section>
       ))}
       <Section title={copy.sections.sizes}>
-        <View class="flex-row">
+        <View class="flex-row flex-wrap">
           <Tab label={TABS[0]} size="small" selected />
           <Tab label={TABS[1]} size="large" />
           <Tab label={TABS[2]} disabled />

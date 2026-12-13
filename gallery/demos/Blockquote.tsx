@@ -8,7 +8,7 @@ export function Demo() {
   return (
     <View class="gap-6">
       <Section title={copy.sections.variants}>
-        <View class="gap-6 w-96">
+        <View class="gap-6 w-full max-w-96">
           <Blockquote text={copy.blockquote.text} cite={copy.blockquote.cite} />
           <Blockquote text={copy.blockquote.text} cite={copy.blockquote.cite} variant="mark" />
         </View>

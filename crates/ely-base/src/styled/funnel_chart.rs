@@ -6,7 +6,7 @@ use crate::{
     adaptive::{touch_height, touch_slop},
     motion::state_transition,
     styled::{
-        line_chart::{ink, reading},
+        line_chart::{chart_header, ink, reading},
         text::typeset,
     },
     tokens::{color, motion, radius, size, space, stroke, text},
@@ -110,6 +110,9 @@ pub fn FunnelChart(props: FunnelChartProps, cx: Scope<FunnelChartEvent>) -> impl
     });
     view()
         .gap(space::S2)
-        .child(view().flex_row().justify_between().items_end().gap(space::S3).child(typeset(text(props.label), text::LABEL).uppercase().text_color(color::muted_foreground)).child(readout))
+        .flex_shrink(1.0)
+        .min_h(auto())
+        .max_w(relative(1.0))
+        .child(chart_header(props.label, readout))
         .child(bars)
 }

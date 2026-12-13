@@ -60,7 +60,7 @@ pub enum CheckboxGroupEvent {
     Change(Vec<String>),
 }
 
-/// Options that check on their own; Tab moves between them, Space flips one, the strip counts them.
+/// Options that check on their own, narrowing to the width given; Tab moves between them, Space flips one, the strip counts them.
 #[component]
 pub fn CheckboxGroup(props: CheckboxGroupProps, cx: Scope<CheckboxGroupEvent>) -> impl IntoElement {
     let (variant, size, disabled) = (props.variant, props.size, props.disabled);
@@ -153,6 +153,7 @@ pub fn CheckboxGroup(props: CheckboxGroupProps, cx: Scope<CheckboxGroupEvent>) -
                 .group()
                 .flex_row()
                 .flex_grow(move || if card() { 1.0_f32 } else { 0.0 })
+                .flex_shrink(1.0)
                 .min_w(move || if card() { size::PANEL_HEADER * 5.0 } else { space::S0 })
                 .w(move || if card() { Length::Auto } else { Length::from(relative(1.0)) })
                 .min_h(move || touch_height(size::CONTROL))
@@ -172,6 +173,8 @@ pub fn CheckboxGroup(props: CheckboxGroupProps, cx: Scope<CheckboxGroupEvent>) -
     };
     view()
         .gap(space::S2)
+        .flex_shrink(1.0)
+        .min_h(auto())
         .role(AccessibilityRole::Group)
         .label(props.label)
         .child(caption(text(props.label).number_of_lines(1)))

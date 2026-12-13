@@ -117,6 +117,9 @@ pub fn PieChart(props: PieChartProps, cx: Scope<PieChartEvent>) -> impl IntoElem
     });
     view()
         .gap(space::S2)
+        .flex_shrink(1.0)
+        .min_h(auto())
+        .max_w(relative(1.0))
         .child(typeset(text(props.label), text::LABEL).uppercase().text_color(color::muted_foreground))
         .child(
             view()

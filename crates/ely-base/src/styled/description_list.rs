@@ -66,7 +66,7 @@ pub fn DescriptionList(props: DescriptionListProps) -> impl IntoElement {
             .bind_transform(TransformKind::TranslateY, &shown.interpolate(&[0.0, 1.0], &[space::S2.0, 0.0]))
             .child(typeset(text(term), text::LABEL).uppercase().number_of_lines(1).text_color(color::muted_foreground).style_when(cells, |s| s.text_size(text::MICRO.size)))
             .child(view().flex_1().h(stroke::HAIRLINE).bg(color::border).style_when(cells, |s| s.hidden()))
-            .child(typeset(text(detail), text::INPUT).text_right().text_color(color::foreground))
+            .child(typeset(text(detail), text::INPUT).text_right().flex_shrink(1.0).min_w(space::S0).text_color(color::foreground))
     };
     view()
         .w_full()

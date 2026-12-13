@@ -29,7 +29,7 @@ export function Demo() {
   return (
     <View class="gap-6">
       <Section title={copy.sections.variants}>
-        <View class="flex-row gap-4">
+        <View class="flex-row flex-wrap gap-4">
           <View class="flex-1"><ImageUploader label={i.label} src={src()} progress={progress()} labels={LABELS} onChoose={choose} onRemove={() => src.set("")} /></View>
           <View class="flex-1"><ImageUploader label={i.label} labels={LABELS} variant="wide" onChoose={choose} /></View>
         </View>

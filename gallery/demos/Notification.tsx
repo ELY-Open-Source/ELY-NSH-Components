@@ -12,7 +12,7 @@ export function Demo() {
     <Notification title={copy.notification.title} body={copy.notification.body} time={copy.notification.time} actions={ACTIONS} dismiss={copy.notification.dismiss_a11y} unread={copy.notification.unread_a11y} lit={lit()} variant={variant} onAction={() => lit.set(false)} />
   );
   return (
-    <View class="gap-6 w-96">
+    <View class="gap-6 w-full max-w-96">
       <Section title={copy.sections.variants}>
         <View class="gap-4">
           {note()}

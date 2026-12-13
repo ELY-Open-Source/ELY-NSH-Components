@@ -14,7 +14,7 @@ export function Demo() {
   const timer = setInterval(() => values.set(draw()), 2400);
   cleanup(() => clearInterval(timer));
   return (
-    <View class="gap-6 w-96">
+    <View class="gap-6 w-full max-w-96">
       <Section title={copy.sections.variants}>
         <View class="gap-6">
           <BarChart label={copy.barchart.label} series={SERIES} values={values()} categories={SLOTS} unit={copy.barchart.unit} />

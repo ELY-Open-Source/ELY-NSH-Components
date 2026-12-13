@@ -11,7 +11,7 @@ const LEGEND = [copy.heatmap.low, copy.heatmap.high];
 /** 0219 Heatmap: cells sweep in along the diagonal; a press picks one and reads its value. Dots grows a dot per cell. */
 export function Demo() {
   return (
-    <View class="gap-6 w-96">
+    <View class="gap-6 w-full max-w-96">
       <Section title={copy.sections.variants}>
         <View class="gap-6">
           <Heatmap label={copy.heatmap.label} rows={ROWS} columns={COLUMNS} values={VALUES} legend={LEGEND} />

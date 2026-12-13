@@ -56,7 +56,7 @@ pub fn Highlight(props: HighlightProps) -> impl IntoElement {
     let underline = move || props.variant.get() == HighlightVariant::Underline;
     dynamic(move || {
         let parts = runs(&props.text.get(), &props.query.get());
-        typeset(text(""), text::BODY).text_color(color::foreground).children(
+        typeset(text(""), text::BODY).flex_shrink(1.0).min_h(auto()).text_color(color::foreground).children(
             parts
                 .into_iter()
                 .map(|(run, hit)| {

@@ -14,7 +14,7 @@ const LEGEND = [copy.candlestick.rise, copy.candlestick.fall];
 /** 0224 CandlestickChart: candles grow in one period after another; rises stay hollow, falls fill vermilion. Ohlc ticks the open and close on a wick. */
 export function Demo() {
   return (
-    <View class="gap-6 w-96">
+    <View class="gap-6 w-full max-w-96">
       <Section title={copy.sections.variants}>
         <View class="gap-6">
           <CandlestickChart label={copy.candlestick.label} values={PERIODS} ticks={TICKS} unit={copy.candlestick.unit} legend={LEGEND} />

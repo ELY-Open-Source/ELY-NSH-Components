@@ -46,6 +46,8 @@ pub fn Caption(props: CaptionProps) -> impl IntoElement {
         .flex_row()
         .items_start()
         .flex_wrap()
+        .flex_shrink(1.0)
+        .min_h(auto())
         .child(dynamic(move || {
             if note() {
                 view().w(space::S4).h(space::S2).border_l(stroke::HAIRLINE).border_b(stroke::HAIRLINE).border_color(color::foreground).into_element()

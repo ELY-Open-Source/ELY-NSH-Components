@@ -5,7 +5,7 @@ use nsh_core::{TransformKind, prelude::*};
 use crate::{
     adaptive::{touch_height, touch_slop},
     motion::state_transition,
-    styled::{line_chart::reading, text::typeset},
+    styled::{line_chart::{chart_header, reading}, text::typeset},
     tokens::{color, motion, radius, size, space, stroke, text},
 };
 
@@ -128,7 +128,10 @@ pub fn Heatmap(props: HeatmapProps, cx: Scope<HeatmapEvent>) -> impl IntoElement
         .role(AccessibilityRole::Grid)
         .label(props.label)
         .gap(space::S2)
-        .child(view().flex_row().justify_between().items_end().gap(space::S3).child(typeset(text(props.label), text::LABEL).uppercase().text_color(color::muted_foreground)).child(readout))
+        .flex_shrink(1.0)
+        .min_h(auto())
+        .max_w(relative(1.0))
+        .child(chart_header(props.label, readout))
         .child(grid)
         .child(legend)
         .min_w(size::CONTROL * 6.0)

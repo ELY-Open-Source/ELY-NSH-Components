@@ -90,12 +90,16 @@ pub fn FormField(props: FormFieldProps) -> impl IntoElement {
         .child(
             view()
                 .flex_grow(1.0)
+                .flex_shrink(1.0)
+                .min_w(space::S0)
                 .flex_row()
                 .gap(space::S2)
                 .child(view().w(stroke::BORDER).bg(color::destructive).origin_top().bind_transform(TransformKind::ScaleY, &rail))
                 .child(
                     view()
                         .flex_grow(1.0)
+                        .flex_shrink(1.0)
+                        .min_w(space::S0)
                         .gap(space::S1)
                         .child(props.children)
                         .child(dynamic(move || {

@@ -88,9 +88,9 @@ pub fn EmptyState(props: EmptyStateProps, cx: Scope<EmptyStateEvent>) -> impl In
     };
     dynamic(move || {
         if inline() {
-            view().flex_row().items_center().gap(space::S4).p(space::S4).child(plate()).child(words()).into_element()
+            view().flex_row().items_center().max_w(relative(1.0)).gap(space::S4).p(space::S4).child(plate()).child(words().flex_shrink(1.0)).into_element()
         } else {
-            view().items_center().gap(space::S5).p(space::S6).child(plate()).child(words()).into_element()
+            view().items_center().max_w(relative(1.0)).gap(space::S5).p(space::S6).child(plate()).child(words()).into_element()
         }
     })
 }

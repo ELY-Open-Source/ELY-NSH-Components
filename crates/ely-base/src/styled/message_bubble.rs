@@ -124,7 +124,7 @@ pub fn MessageBubble(props: MessageBubbleProps) -> impl IntoElement {
             .bind_opacity(&grow)
             .child(view().flex_1().h(stroke::HAIRLINE).bg(color::border))
             .child(view().text_color(color::muted_foreground).child(icon().glyph(IconGlyph::Chat).size(Size::Small)))
-            .child(typeset(text(props.text), text::MICRO).uppercase().text_center().text_color(color::muted_foreground))
+            .child(typeset(text(props.text), text::MICRO).flex_shrink(1.0).uppercase().text_center().text_color(color::muted_foreground))
             .child(view().flex_1().h(stroke::HAIRLINE).bg(color::border))
     };
     view()

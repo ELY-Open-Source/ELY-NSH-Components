@@ -13,7 +13,7 @@ export function Demo() {
     <TabBar label={copy.tabbar.label} items={ITEMS} glyphs={[...GLYPHS]} badges={[0, 0, 0, 0, 3]} badge={copy.tabbar.badge_a11y} current={at()} variant={variant} onChange={({ index }) => at.set(index)} />
   );
   return (
-    <View class="gap-6 w-96">
+    <View class="gap-6 w-full max-w-96">
       <Section title={copy.sections.variants}>
         <View class="gap-6">
           {bar()}

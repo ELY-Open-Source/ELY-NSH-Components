@@ -11,7 +11,7 @@ export function Demo() {
   return (
     <View class="gap-6">
       <Section title={copy.sections.variants}>
-        <View class="flex-row gap-3">
+        <View class="flex-row flex-wrap gap-3">
           <Button label={copy.toast.trigger} variant="primary" onPress={() => open.set(true)} />
           <Button label={copy.toast.trigger} variant="outline" onPress={() => outline.set(true)} />
           <Button label={copy.snackbar.trigger} variant="outline" onPress={() => snack.set(true)} />

@@ -60,7 +60,7 @@ fn side_of<E: Styled>(e: E, horizontal: bool, origin_start: bool) -> E {
     }
 }
 
-/// A logo; each frame side plots over `SLOW`, `FAST` after the one before, then the center lands.
+/// A logo, its words wrapping where the width runs short; each frame side plots over `SLOW`, `FAST` after the one before, then the center lands.
 #[component]
 pub fn Logo(props: LogoProps) -> impl IntoElement {
     let (variant, size) = (props.variant, props.size);
@@ -95,6 +95,9 @@ pub fn Logo(props: LogoProps) -> impl IntoElement {
         .role(AccessibilityRole::Image)
         .label(props.label)
         .self_start()
+        .max_w(relative(1.0))
+        .flex_shrink(1.0)
+        .min_h(auto())
         .flex_row()
         .items_center()
         .gap(space::S3)
@@ -105,6 +108,8 @@ pub fn Logo(props: LogoProps) -> impl IntoElement {
         .child(dynamic(move || {
             (variant.get() != LogoVariant::Mark).then(|| {
                 view()
+                    .flex_shrink(1.0)
+                    .min_w(space::S0)
                     .gap(space::S1)
                     .child(typeset(text(props.mark), face(size.get())).text_color(ink))
                     .child(dynamic(move || (variant.get() == LogoVariant::Lockup && !props.tagline.with(|t| t.is_empty())).then(|| typeset(text(props.tagline), text::MICRO).uppercase().text_color(color::muted_foreground))))

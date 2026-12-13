@@ -37,6 +37,8 @@ pub(crate) fn typeset<E: Styled>(element: E, style: TypeStyle) -> E {
 pub fn Text(props: TextProps) -> impl IntoElement {
     let body = tokens::text::BODY;
     nsh_core::prelude::text(props.text)
+        .flex_shrink(1.0)
+        .min_h(auto())
         .font_family(body.font)
         .font_weight(FontWeight(body.weight))
         .text_size(body.size)

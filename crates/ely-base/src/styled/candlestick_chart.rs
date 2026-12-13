@@ -6,7 +6,7 @@ use nsh_core::{element::RowAccessor, prelude::*};
 use crate::{
     adaptive::touch_height,
     styled::{
-        line_chart::{HEIGHT, even, key, plot_motion, rows, scrub, tick_style},
+        line_chart::{HEIGHT, axis_room, chart_header, even, key, plot_motion, rows, scrub, tick_style},
         text::typeset,
     },
     tokens::{color, radius, space, stroke, text},
@@ -124,13 +124,16 @@ pub fn CandlestickChart(props: CandlestickChartProps, cx: Scope<CandlestickChart
         };
         view()
             .relative()
-            .child(
-                marks,
-            )
+            .mr(move || props.values.with(|v| axis_room(v.iter().flatten().copied(), 4)))
+            .mb(text::MICRO.line_height)
+            .child(marks)
             .child(scrub(move |at| even(props.values.with_untracked(Vec::len), true, at), report))
     });
     view()
         .gap(space::S2)
-        .child(view().flex_row().justify_between().items_end().gap(space::S3).child(typeset(text(props.label), text::LABEL).uppercase().text_color(color::muted_foreground)).child(readout))
+        .flex_shrink(1.0)
+        .min_h(auto())
+        .max_w(relative(1.0))
+        .child(chart_header(props.label, readout))
         .child(chart)
 }

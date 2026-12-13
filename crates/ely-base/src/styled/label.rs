@@ -38,12 +38,14 @@ pub fn Label(props: LabelProps) -> impl IntoElement {
         .flex_row()
         .items_center()
         .gap(space::S2)
+        .flex_shrink(1.0)
+        .min_h(auto())
         .accessible(true)
         .label(move || {
             SharedString::from([props.text.get(), props.note.get(), props.required.get()].iter().filter(|s| !s.is_empty()).map(|s| s.as_ref()).collect::<Vec<&str>>().join(" "))
         })
-        .child(typeset(text(props.text).number_of_lines(1), label).text_color(ink))
-        .child(dynamic(move || (!props.note.with(|n| n.is_empty())).then(|| typeset(text(props.note), label).text_color(color::muted_foreground))))
+        .child(typeset(text(props.text).number_of_lines(1), label).flex_shrink(1.0).text_color(ink))
+        .child(dynamic(move || (!props.note.with(|n| n.is_empty())).then(|| typeset(text(props.note), label).flex_shrink(1.0).text_color(color::muted_foreground))))
         .child(
             view()
                 .flex_row()

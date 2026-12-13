@@ -76,7 +76,7 @@ fn tint(i: usize) -> AdaptiveColor {
     }
 }
 
-/// A patch bay: tap an output, then an input; tap a patched input to pull its cable.
+/// A patch bay, its jack field scrolling sideways where it outruns the width: tap an output, then an input; tap a patched input to pull its cable.
 #[component]
 pub fn PatchBay(props: PatchBayProps, cx: Scope<PatchBayEvent>) -> impl IntoElement {
     let pitch = move || match props.size.get() {
@@ -193,6 +193,7 @@ pub fn PatchBay(props: PatchBayProps, cx: Scope<PatchBayEvent>) -> impl IntoElem
         .role(AccessibilityRole::Group)
         .label(props.label)
         .self_start()
+        .max_w(relative(1.0))
         .gap(space::S2)
         .p(space::S3)
         .rounded(radius::MICRO)
@@ -205,7 +206,7 @@ pub fn PatchBay(props: PatchBayProps, cx: Scope<PatchBayEvent>) -> impl IntoElem
             newest.set(None);
             cx.emit(PatchBayEvent::Clear);
         })))
-        .child(field)
+        .child(scroll().horizontal().child(field))
         .child(legend(1))
         .child(typeset(text(move || word(2)), text::BODY).text_color(move || if armed.get().is_some() { color::foreground() } else { color::muted_foreground() }))
 }
