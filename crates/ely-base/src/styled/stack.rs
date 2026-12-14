@@ -19,7 +19,7 @@ pub enum StackVariant {
     Row,
     /// Alias 0100 VStack: a column, stretched across it.
     Column,
-    /// Alias 0101 Grid: equal columns, `columns` of them, fewer and even where a cell would be under 96 pt.
+    /// Alias 0101 Grid: equal columns, `columns` of them, fewer and even where a cell would be under 176 pt.
     Grid,
     /// Alias 0104 Container: a page column at most 960 pt wide, centered, padded at its sides.
     Container,
@@ -58,7 +58,7 @@ fn gap(size: Size) -> Points {
 const STACK_CELL: f32 = space::S9.0 * 4.0;
 
 /// The narrowest a grid cell gets before the grid takes fewer columns.
-const GRID_CELL: f32 = size::CONTROL.0 * 3.0;
+const GRID_CELL: f32 = size::CONTROL.0 * 5.5;
 
 /// The widest a container gets.
 const CONTAINER: f32 = space::S9.0 * 15.0;

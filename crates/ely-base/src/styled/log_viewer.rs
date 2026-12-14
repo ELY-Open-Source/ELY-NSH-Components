@@ -44,9 +44,19 @@ pub struct LogViewerProps {
     pub variant: Prop<LogViewerVariant>,
 }
 
-/// A line's level and message.
+/// A line's level and message: single-word `LEVEL: message` or `[LEVEL] message`.
 fn split(line: &str) -> (&str, &str) {
-    line.split_once(": ").unwrap_or(("", line))
+    if let Some((head, rest)) = line.split_once(": ") {
+        if !head.is_empty() && !head.chars().any(char::is_whitespace) {
+            return (head, rest);
+        }
+    }
+    if let Some((head, rest)) = line.strip_prefix('[').and_then(|s| s.split_once("] ")) {
+        if !head.is_empty() && !head.chars().any(char::is_whitespace) {
+            return (head, rest);
+        }
+    }
+    ("", line)
 }
 
 /// A console: error lines carry a red edge, warnings a vermilion one; following scrolls each new line in.
@@ -95,7 +105,7 @@ pub fn LogViewer(props: LogViewerProps) -> impl IntoElement {
             .border_l(stroke::BORDER)
             .border_color(edge)
             .child(typeset(text(move || format!("{:06}", source() + 1)), text::MICRO).text_color(color::muted_foreground).style_when(bare, |s| s.hidden()))
-            .child(typeset(text(tag), text::MICRO).w(space::S8).text_color(move || if tag() == "DEBUG" { color::muted_foreground() } else { color::foreground() }))
+            .child(typeset(text(tag), text::MICRO).min_w(space::S8).flex_shrink(0.0).number_of_lines(1).text_color(move || if tag() == "DEBUG" { color::muted_foreground() } else { color::foreground() }))
             .child(typeset(text(move || split(&line()).1.to_string()), text::BODY).flex_1().min_w(space::S0).text_color(color::foreground))
     })
     .estimated_item_size(size::CONTROL_SMALL)

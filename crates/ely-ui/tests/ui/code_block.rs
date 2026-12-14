@@ -35,3 +35,14 @@ fn it_narrows_in_a_row() {
     let (app, _) = start::<Beside>();
     assert!(app.shows("1"), "{:?}", app.screen().texts());
 }
+
+#[component]
+fn LongToken() -> impl IntoElement {
+    code_block().title("scim.url").copy("copy").code("https://scim.nordicops.io/v2/Users/provisioning-endpoint")
+}
+
+#[test]
+fn long_token_scrolls_horizontally_without_breaking_words() {
+    let (app, _) = start::<LongToken>();
+    assert!(app.shows("https://scim.nordicops.io/v2/Users/provisioning-endpoint"), "{:?}", app.screen().texts());
+}

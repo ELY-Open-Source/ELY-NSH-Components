@@ -15,3 +15,17 @@ fn terms_meet_details() {
     let (app, _) = start::<Probe>();
     assert!(app.shows("EL-0042") && app.shows("2.4.1") && app.shows("SERIAL"), "{:?}", app.screen().texts());
 }
+
+#[component]
+fn LongPair() -> impl IntoElement {
+    description_list()
+        .title("application")
+        .terms(vec!["Why do you want to join?".into()])
+        .details(vec!["Building open-source Rust CAD tools and modular synths".into()])
+}
+
+#[test]
+fn long_term_and_detail_wrap_without_crushing_words() {
+    let (app, _) = start::<LongPair>();
+    assert!(app.shows("Building open-source Rust CAD tools and modular synths"), "{:?}", app.screen().texts());
+}

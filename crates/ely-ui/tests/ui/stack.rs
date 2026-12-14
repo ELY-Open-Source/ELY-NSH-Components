@@ -28,3 +28,21 @@ fn looks_lay_children_out() {
     assert!(at("F").origin.y > at("E").origin.y, "the fold look did not stack on a 390 pt screen");
     assert_eq!(at("G").origin.y, at("H").origin.y, "the grid look lost its columns");
 }
+
+#[component]
+fn NarrowCards() -> impl IntoElement {
+    view().px(ely_base::tokens::space::S6).child(
+        stack()
+            .variant(StackVariant::Grid)
+            .columns(3)
+            .child(ely_base::card().title("production"))
+            .child(ely_base::card().title("staging"))
+            .child(ely_base::card().title("preview")),
+    )
+}
+
+#[test]
+fn three_column_grid_folds_on_narrow_phone_for_wide_cards() {
+    let (app, _) = start::<NarrowCards>();
+    assert!(app.shows("PRODUCTION") && app.shows("STAGING") && app.shows("PREVIEW"), "{:?}", app.screen().texts());
+}

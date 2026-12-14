@@ -31,3 +31,20 @@ fn filters_narrow_and_follow_pauses() {
     assert!(app.settle());
     assert!(app.shows("PAUSED"), "{:?}", app.screen().texts());
 }
+
+#[component]
+fn BracketedProbe() -> impl IntoElement {
+    log_viewer()
+        .label("grade")
+        .lines(vec!["[ERROR] FAIL test_large_floats: expected 1e308, got inf".into()])
+        .placeholder("filter")
+        .levels(vec!["all".into(), "error".into()])
+        .follow("follow")
+        .paused("paused")
+}
+
+#[test]
+fn bracketed_level_with_colon_in_body_keeps_words_intact() {
+    let (app, _) = start::<BracketedProbe>();
+    assert!(app.shows("ERROR") && app.shows("FAIL test_large_floats: expected 1e308, got inf"), "{:?}", app.screen().texts());
+}

@@ -6,7 +6,7 @@ use crate::{
     Size,
     styled::{
         copy_button::{CopyButtonVariant, copy_button},
-        text::typeset,
+        text::{measure, typeset},
     },
     tokens::{color, icon, motion, radius, size, space, stroke, text},
 };
@@ -47,10 +47,14 @@ pub enum CodeBlockEvent {
     Copy,
 }
 
-/// A code panel that narrows to the space left in a row, its lines wrapping; lines fade in `FAST / 2` apart when it mounts, and the copy key copies the whole code.
+/// A code panel that narrows to the space left in a row, long lines scrolling sideways; lines fade in `FAST / 2` apart when it mounts, and the copy key copies the whole code.
 #[component]
 pub fn CodeBlock(props: CodeBlockProps, cx: Scope<CodeBlockEvent>) -> impl IntoElement {
     let panel = move || props.variant.get() == CodeBlockVariant::Panel;
+    let wide = computed(move || {
+        let longest = props.code.with(|c| c.split('\n').map(|l| measure(l, text::BODY)).fold(0.0_f32, f32::max));
+        (longest + stroke::BORDER.0 + space::S6.0 + space::S2.0 + space::S3.0 + space::S2.0).ceil()
+    });
     let line = move |row: ReadSignal<(usize, String)>, _: ReadSignal<usize>| {
         let n = row.with_untracked(|r| r.0) + 1;
         let lit = animated_value(if reduce_motion() { 1.0 } else { 0.0 });
@@ -62,9 +66,9 @@ pub fn CodeBlock(props: CodeBlockProps, cx: Scope<CodeBlockEvent>) -> impl IntoE
             .flex_row()
             .bind_opacity(&lit)
             .bg(move || if marked() { color::muted() } else { AdaptiveColor::TRANSPARENT })
-            .child(view().w(stroke::BORDER).bg(move || if marked() { color::accent() } else { AdaptiveColor::TRANSPARENT }))
-            .child(typeset(text(n.to_string()), text::BODY).w(space::S6).pr(space::S2).text_right().text_color(color::muted_foreground))
-            .child(typeset(text(move || SharedString::from(row.get().1)), text::BODY).flex_shrink(1.0).pl(space::S2).border_l(stroke::HAIRLINE).border_color(color::border).text_color(color::foreground))
+            .child(view().w(stroke::BORDER).flex_shrink(0.0).bg(move || if marked() { color::accent() } else { AdaptiveColor::TRANSPARENT }))
+            .child(typeset(text(n.to_string()), text::BODY).w(space::S6).flex_shrink(0.0).pr(space::S2).text_right().text_color(color::muted_foreground))
+            .child(typeset(text(move || SharedString::from(row.get().1)), text::BODY).flex_shrink(0.0).pl(space::S2).pr(space::S3).border_l(stroke::HAIRLINE).border_color(color::border).text_color(color::foreground))
     };
     let copier = move |quiet: bool| {
         copy_button()
@@ -76,6 +80,7 @@ pub fn CodeBlock(props: CodeBlockProps, cx: Scope<CodeBlockEvent>) -> impl IntoE
     };
     view()
         .flex_shrink(1.0)
+        .min_w(space::S0)
         .min_h(auto())
         .rounded(radius::MICRO)
         .border(stroke::BORDER)
@@ -106,7 +111,14 @@ pub fn CodeBlock(props: CodeBlockProps, cx: Scope<CodeBlockEvent>) -> impl IntoE
                 .relative()
                 .py(space::S3)
                 .bg(move || if panel() { color::card() } else { color::muted() })
-                .child(each(move || props.code.with(|c| c.split('\n').map(str::to_string).enumerate().collect::<Vec<_>>()), |row: &(usize, String)| row.clone(), line))
+                .child(
+                    scroll().horizontal().w_full().child(
+                        view()
+                            .w_full()
+                            .min_w(move || px(wide.get()))
+                            .child(each(move || props.code.with(|c| c.split('\n').map(str::to_string).enumerate().collect::<Vec<_>>()), |row: &(usize, String)| row.clone(), line)),
+                    ),
+                )
                 .child(dynamic(move || (!panel()).then(|| view().absolute().top(space::S1).right(space::S1).child(copier(true))))),
         )
 }
