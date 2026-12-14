@@ -4,6 +4,7 @@ description = "ELY e-commerce and retail components, composed of ely-base."
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+license.workspace = true
 
 [lints]
 workspace = true

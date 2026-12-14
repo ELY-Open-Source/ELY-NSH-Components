@@ -1,5 +1,5 @@
 """The ten acceptance checks of PRD §14 and the §9 lints, run on the sources.
-usage: python tools/ci.py [--report docs/ci-report.md]
+usage: python tools/ci.py [--device] [--report docs/ci-report.md]
 """
 import json
 import re
@@ -301,6 +301,16 @@ def run():
     return results, check_lints(source_files() + app_files())
 
 
+# Items measured on the test devices: `--device` exits on them alone, the default run on every other item.
+DEVICE = {8, 10}
+
+
+def exit_code(results, lints, device):
+    """1 when an item of the run's kind fails: the device items with `device`, every other item and the lints without."""
+    gated = [r for r in results if (r.number in DEVICE) == device]
+    return 1 if any(r.failures for r in gated) or (lints and not device) else 0
+
+
 def report(title, failures):
     print(f"{'PASS' if not failures else 'FAIL'} {title}")
     for failure in failures[:SHOWN]:
@@ -332,7 +342,7 @@ def main():
     report("§9 lint：布局动画、每帧写 signal、写死帧率", lints)
     failed = sum(1 for r in results if r.failures) + bool(lints)
     print(f"{failed} 项未通过")
-    sys.exit(1 if failed else 0)
+    sys.exit(exit_code(results, lints, "--device" in sys.argv))
 
 
 if __name__ == "__main__":

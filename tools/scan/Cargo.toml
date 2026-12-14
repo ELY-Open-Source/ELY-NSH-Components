@@ -4,6 +4,7 @@ description = "Reads the render trees of ELY components from their Rust sources,
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+license.workspace = true
 
 [lints]
 workspace = true

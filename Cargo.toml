@@ -6,6 +6,7 @@ members = ["crates/ely-ai", "crates/ely-audio", "crates/ely-banking", "crates/el
 version = "0.1.0"
 edition = "2024"
 publish = false
+license = "MIT"
 
 [workspace.dependencies]
 nsh-core = { git = "https://github.com/longbridge/nsh", tag = "v0.9.0" }

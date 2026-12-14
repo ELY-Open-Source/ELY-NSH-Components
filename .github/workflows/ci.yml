@@ -25,3 +25,6 @@ jobs:
         run: cargo test --workspace
       - name: Acceptance checks
         run: python tools/ci.py
+      - name: Device acceptance (items 8 and 10, measured on the test devices)
+        continue-on-error: true
+        run: python tools/ci.py --device

@@ -4,6 +4,7 @@ description = "ELY base components 0001-0360: nsh_base behavior with the Orthogr
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+license.workspace = true
 
 [lints]
 workspace = true

@@ -70,6 +70,16 @@ class CiTest(unittest.TestCase):
             if r.number not in (4, 6, 8, 10):
                 self.assertEqual(r.failures, [], r.number)
 
+    def test_exit_code_splits_device_items(self):
+        device = [ci.Result(8, ["slow"]), ci.Result(1, [])]
+        other = [ci.Result(8, []), ci.Result(1, ["missing"])]
+        self.assertEqual(ci.exit_code(device, [], False), 0)
+        self.assertEqual(ci.exit_code(device, [], True), 1)
+        self.assertEqual(ci.exit_code(other, [], False), 1)
+        self.assertEqual(ci.exit_code(other, [], True), 0)
+        self.assertEqual(ci.exit_code(other[:1], ["lint"], False), 1)
+        self.assertEqual(ci.exit_code(other[:1], ["lint"], True), 0)
+
     def test_coverage(self):
         records = [{"number": "0001", "name": "Button", "demo": "d", "test": "t"},
                    {"number": "0002", "name": "IconButton", "demo": None, "test": "t"}]

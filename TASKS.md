@@ -90,6 +90,8 @@
 - A83 2026-12-12 gallery 示例图：照片类示例（车、酒店、头像、街景、风景、产品、地图、零件、手册、雷达）原用波形缩略图 take1–4 与 panel.png 代替，题不对图；新增 13 张正交线稿 `gallery/assets/*.png`（640×480，panel.png 的纸色、墨色、灰、朱红四色与 40 px 网格，带尺寸线），按示例含义映射；gov 的 `clip.mp4` 不存在，改为 scope.mp4。
 - A84 2026-12-12 帧测前修三处根因：字体 token 只列随包字体（CJK 回退族让 macOS、Windows 输入框换主题时逐族重建字体，L29）；Image 加载后停扫描线动画并移除隐藏的网纹底板（原先无绑定的 infinite 关键帧让有图页面持续出帧，底板画布每次换主题重画）；§9 lint 只拦可能每帧运行的帧回调（具名回调或同文件多处请求），`motion::restyle` 每次换主题一次的帧回调不算。macOS 大页面换主题一帧 8–11 ms 为 NSH 逐节点应用样式批次的成本（L30），剖析无应用层热点，按页列为未通过项。
 - A85 2026-12-13 快照全量重拍：已发布快照来自不同代码时点（web、Linux 拍于 12-12 凌晨，Windows、Android、macOS、iOS 依次在后）。其后的 Knob/Fader 演示（991e0295）、照片示例线稿（36ad660d）、Image、FileCard 等改动没有重拍；7994cf64 后 Sankey/StatusBar 的 23 页重拍了但未入索引；Linux 因 Hyprland 平铺有 941×1031、1896×1031、941×508 等尺寸，且都早于宽屏领域树（f54798da）；f00726fa 前换主题会跑颜色过渡，web 主题快照有的停在过渡中途（1011 深色秒数字为灰）。取 recommended：六 target 用终版代码全量重拍，web 拍全部 20 主题；Linux 单任务单窗口（1896×1031）；`publish` 加同目录尺寸一致检查，`shoot` 拒绝 Linux 多任务；`publish` 每批后写索引时，新图未上传的条目保留旧 sha（此前中断的 publish 丢了约 2500 条）；影片 targets 章节的 Linux 演示裁切按 1896 px 宽屏重量（领域树分隔线在 286–287 px，遮罩取 288）。
+- A86 2026-12-14 定位：用户审查指出 2280 个领域件写死英文文案（领域 crate 14,721 条字符串常量）、按每领域 114 个凑数，不是可复用组件；用户提议并要求"判断完直接开始"。取其方案：库 = 0001–0360 的 320 个基础组件（另 40 个别名）+ `tools/compose.py` 生成器 + token、10 套主题与 Omarchy 跟随；0361–2640 的 2280 个改作示例（examples），只随 gallery 发布，不进安装说明与 release。编号、manifest 与 gallery 不变（manifest 作 gallery 目录）。基础层改动要求示例编译并过 headless UI 测试，快照与帧测只在发版前刷新。
+- A87 2026-12-14 CI：第 8、10 项来自测试设备实测（`perf/results/*.json`），CI 机器测不了。`tools/ci.py` 默认只以其余八项与 lint 定退出码；`--device` 只以第 8、10 项定退出码，CI 单列一步 `continue-on-error`，失败照常显示为红色步骤，不阻断合并。两项未通过的事实见 `docs/perf-report.md`。
 
 ## §0 准备
 
@@ -292,5 +294,13 @@
     - 以下两条是已作废实拍期间查到的环境限制，留作验收报告：
     - 录屏（12-13 17:30–17:50）：Windows 首拍被提前启动的 Android 模拟器窗口挡住，模拟器还登记在系统默认的 adb server（5037）上，停掉后按 Windows→Android 顺序重录；Android 录屏的 `/sdcard` 路径被 Git Bash 改写成 Windows 路径，脚本加 `MSYS_NO_PATHCONV=1`，拉取失败时以非零退出；macOS 首拍的光标停在 DARK 上并触发悬停，改用 `ffmpeg -f avfoundation -capture_cursor 0` 裁窗口录制，光标在窗口外；Omarchy 两段录屏期间用 `hyprctl keyword cursor:invisible` 隐藏指针并在结束后恢复（不移动指针）。
     - 录屏（12-13 19:00–20:35，方向 A）：本机在跑英雄联盟，Windows 改用 Windows Graphics Capture 只录 App 窗口，不置顶、不抢焦点；Omarchy 的 Hyprland 0.56 把 `hyprctl dispatch`、`eval` 当 Lua 读，`hyprctl keyword` 失效，窗口规则与隐藏指针改用 Lua 写法；`omarchy theme set` 会重载 Hyprland，屏幕回到 1280×800 并重新显示指针，所以整段按 1280×800 录，指针每次切换后停到成片裁掉的底部条，成片取上部 1280×720；桌面残留其他项目的崩溃通知，录前清空并开勿扰；`omarchy.py` 按 t0 + i·4 s 发命令，不再逐次累计漂移。
+  - [ ] reviewer 过审。
+- [ ] T70 开源发布（用户 12-14）：中英文 README（正交工业风、放发布片）、MIT LICENSE、安装指南、文档索引、版本发布；测试补全；CI 全绿。
+  - [x] MIT `LICENSE`，全部 crate `license.workspace = true`。
+  - [x] CI 拆分第 8、10 项（A87），`tools/test_ci.py` 覆盖退出规则。
+  - [ ] 补测试：0147 VirtualList 十万行快速滚动帧测场景（`perf/list.test.ts`）。
+  - [ ] 安装验证：空 NSH 应用只接 `crates/ely-ui`，headless 测试通过。
+  - [ ] README 文案（writer）、`README.md` / `README.zh-CN.md`、`CHANGELOG.md`、官网与 gallery 计数改为 320 组件 + 2280 示例。
+  - [ ] v0.1.0 tag 与 GitHub Release（附 MP4），部署官网。
   - [ ] reviewer 过审。
 - [ ] T69 advisor 终审，输出验收核对表与 [!] 清单。

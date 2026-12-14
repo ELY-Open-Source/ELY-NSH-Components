@@ -1,5 +1,7 @@
 # agents.md
 
+定位（2026-12-14，A86）：库 = 0001–0360 的 320 个基础组件（`ely/ui`）+ compose 生成器 + 主题与 Omarchy 跟随；0361–2640 的 2280 个是示例，只随 gallery 发布。MIT 许可。
+
 ## 技术栈
 
 - NSH v0.9.0（钉死；2026-12-09 按用户要求由 v0.4.0 升级，A25），文档与源码以 tag v0.9.0 为准（`.ref/nsh`，不入库）。nsh crate 一律 `git = "https://github.com/longbridge/nsh", tag = "v0.9.0"`，不用 crates.io（0.4.0 时其 nsh-platform-ios 缺文件，见 `docs/environment.md`）。
