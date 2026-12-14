@@ -1,11 +1,6 @@
-assets/atlas/
-assets/snaps/
 assets/fonts/
 assets/audio/
 renders/
 .hyperframes/
 node_modules/
 .tmp-*/
-assets/themes/
-assets/sfx/
-assets/lib/scope.js

@@ -1,0 +1,35 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #EAE9E4; }
+    #film-canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #lockup-hold { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="film" data-width="1920" data-height="1080">
+    <canvas id="film-canvas" class="clip" width="1920" height="1080" data-start="0" data-duration="300" data-track-index="1" data-layout-allow-overflow></canvas>
+    <div id="lockup-hold" class="clip" data-start="290.65" data-duration="9.35" data-track-index="2" data-hold></div>
+  </div>
+  <script src="assets/lib/music-data.js"></script>
+  <script src="assets/lib/palettes.js"></script>
+  <script src="assets/lib/film.js"></script>
+  <script src="assets/lib/dots.js"></script>
+  <script src="assets/lib/mark.js"></script>
+  <script src="assets/lib/parts.js"></script>
+  <script src="assets/lib/act-controls.js"></script>
+  <script src="assets/lib/act-console.js"></script>
+  <script src="assets/lib/act-field.js"></script>
+  <script src="assets/lib/act-screens.js"></script>
+  <script src="assets/lib/act-plays.js"></script>
+  <script src="assets/lib/industries.js"></script>
+  <script src="assets/lib/act-industries.js"></script>
+  <script src="assets/lib/act-mark.js"></script>
+  <script>
+    // The film: one canvas, one dot, one shot; every frame drawn from film time.
+    window.__hf = window.__hf || {};
+    window.__hf.buildReady = window.__hf.buildReady || {};
+    window.__hf.buildReady.film = window.FILM.start(document.getElementById("film-canvas"), ['700 136px "Inter"', '500 44px "ELY Mono"']);
+    const tl = gsap.timeline({ paused: true });
+    tl.to({}, { duration: 300 }, 0);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["film"] = tl;
+  </script>
+</template>

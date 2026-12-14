@@ -4,10 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1920, height=1080" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-    <script src="assets/lib/palettes.js"></script>
-    <script src="assets/lib/film.js"></script>
-    <script src="assets/lib/dots.js"></script>
-    <script src="assets/lib/mark.js"></script>
     <style>
       @font-face { font-family: "Inter"; src: url("assets/fonts/Inter-Medium.woff2") format("woff2"); font-weight: 500; }
       @font-face { font-family: "Inter"; src: url("assets/fonts/Inter-SemiBold.woff2") format("woff2"); font-weight: 600; }
@@ -15,25 +11,14 @@
       @font-face { font-family: "ELY Mono"; src: url("assets/fonts/ELYMono-Regular.woff2") format("woff2"); font-weight: 400; }
       @font-face { font-family: "ELY Mono"; src: url("assets/fonts/ELYMono-Medium.woff2") format("woff2"); font-weight: 500; }
       @font-face { font-family: "ELY Mono"; src: url("assets/fonts/ELYMono-Bold.woff2") format("woff2"); font-weight: 700; }
-      @font-face { font-family: "Doto"; src: url("assets/fonts/Doto-Black.woff2") format("woff2"); font-weight: 900; }
-      :root { --paper: #EAE9E4; --sheet: #F7F6F2; --ink: #111111; --rule: #D2D1CC; --dim: #5C5A54; --accent: #F74200; --night: #111111; }
       * { margin: 0; padding: 0; box-sizing: border-box; }
-      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #EAE9E4; }
     </style>
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="300" data-fps="60" data-width="1920" data-height="1080">
-      <div id="open" data-composition-id="open" data-composition-src="compositions/open.html" data-start="0" data-duration="16" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
-      <div id="list" data-composition-id="list" data-composition-src="compositions/list.html" data-start="16" data-duration="24" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
-      <div id="mark" data-composition-id="mark" data-composition-src="compositions/mark.html" data-start="40" data-duration="16" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
-      <div id="projection" data-composition-id="projection" data-composition-src="compositions/projection.html" data-start="56" data-duration="40" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
-      <div id="instruments" data-composition-id="instruments" data-composition-src="compositions/instruments.html" data-start="96" data-duration="40" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
-      <div id="domains" data-composition-id="domains" data-composition-src="compositions/domains.html" data-start="136" data-duration="40" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
-      <div id="themes" data-composition-id="themes" data-composition-src="compositions/themes.html" data-start="176" data-duration="40" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
-      <div id="budget" data-composition-id="budget" data-composition-src="compositions/budget.html" data-start="216" data-duration="32" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
-      <div id="targets" data-composition-id="targets" data-composition-src="compositions/targets.html" data-start="248" data-duration="28" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
-      <div id="finale" data-composition-id="finale" data-composition-src="compositions/finale.html" data-start="276" data-duration="24" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
-      <audio id="score" src="assets/audio/score.wav" data-start="0" data-duration="300" data-track-index="0"></audio>
+      <div id="film" data-composition-id="film" data-composition-src="compositions/film.html" data-start="0" data-duration="300" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <audio id="music" src="assets/audio/music.wav" data-start="0" data-duration="300" data-track-index="0"></audio>
     </div>
     <script>
       window.__timelines = window.__timelines || {};

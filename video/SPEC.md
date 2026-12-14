@@ -1,104 +1,80 @@
-# ELY NSH UI — launch film
+# ELY NSH UI — launch film: One dot
 
-GOAL: a designer or engineer who watches it opens elynsh.elydora.com to drag a knob, sure that 2,640 components drawn as one system run on six targets inside the frame budget.
+GOAL: a designer or engineer who watches it has seen one vermilion dot bounce to a rock track and become every control, one machine, 2640 components, every screen, twenty palettes and twenty industries, then the ELY NSH UI mark, and opens elynsh.elydora.com.
 
-OUTPUT: HyperFrames 1920 x 1080, 60 fps, MP4 (H.264, yuv420p), stereo 48 kHz.
+OUTPUT: HyperFrames 1920 x 1080, 60 fps, MP4 (H.264, yuv420p), stereo 48 kHz AAC.
 
-TIME: 300 s x 60 = 18,000 frames. 120 BPM: beat 0.5 s = 30 frames, bar 2 s = 120 frames, 150 bars. `assets/lib/film.js` is the clock: `FILM.at(bar, beat)` gives film seconds, `FILM.chapter(id)` the chapter. Every chapter starts on a bar line; every change of layout lands on a beat.
+TIME: 300 s x 60 = 18,000 frames. Music at 128 BPM: first beat T0 = 0.0239 s, beat 0.468753 s (28.125 frames), bar 1.875012 s (112.5 frames), 160 bars. Bar n starts at T0 + n x bar. Every event is timed in seconds on this grid (`window.MUSIC`), never rounded to frames. `assets/lib/film.js` is the clock. The grid is fitted; the attacks sit a median 9.4 ms before it (`tools/music.py` measures it over the 448 beats with a clear attack), so the picture's beat sits at the attack less half a frame and each landing shows on the frame nearest its sound.
 
-## LOOK — an engineering drawing set, plotted live, and a flip-dot board
+## THE RULES OF THIS FILM
 
-- **paper**: `#EAE9E4`, flat. No texture, grain, vignette, gradient, shadow, blur or glow anywhere in the film.
-- **night**: `#111111`, the same palette's dark sheet (`FILM.palette("orthographic", "dark")`: ink `#F7F6F2`, accent `#FF4400`, muted `#2D2C2A`, dim `#B6B5B0`).
-- **ink**: `#111111` carries every word and every structural line. Line weights: 1 px construction and dimension lines, 2 px object outlines, 4 px the one line that matters in a shot. No other weights.
-- **sheet**: `#F7F6F2` only as the face of a drawn object (a knob face, a row, a key), never as a panel behind content.
-- **accent**: `#F74200` (night: `#FF4400`): one focus per frame — the value, the lit step, the live number. Never two groups at once.
-- **dots**: the flip-dot disc. Paper: on `#111111`, off `#D2D1CC`. Night: on `#F7F6F2`, off `#2D2C2A`. `assets/lib/dots.js` holds the site's 5x7 font, `compose()` and the seekable `board()` renderer.
-- **type**: Inter 700 display, uppercase, tracking -0.045em, line-height 0.8: hero 240–320 px, title 120 px. ELY Mono 500 for data, uppercase, tracking +0.04em: 28–40 px. Doto 900 for dot numerals. Nothing under 28 px is meant to be read.
-- **grid**: 12 columns, 96 px margins, 24 px gutter, 122 px column, 8 px baseline (`FILM.GRID`). Everything aligns to it. Left-aligned by default; centred only for the mark and the end card.
-- **camera**: orthographic. Translate and uniform scale only. No rotation of the camera, no perspective, no 3D tilt, no skew. A drawn object may rotate about its own centre (a knob turns).
-- Hierarchy comes from size, weight, alignment and space — never from boxes, cards, dividers or explanatory words.
+- **Pure geometry.** Every shape is a flat fill or a flat stroke drawn on one canvas from film time: dots, rings, squares, pills, bars, lines, arcs, the mark's trapezoid. No footage, recordings, screenshots, atlases, images, icons or product UI captures.
+- **One shot.** One scene, one canvas, one camera, zero cuts. The camera pans and zooms (orthographic, no rotation, perspective or skew). The ground changes colour only when a shape grows past the frame.
+- **The dot.** One vermilion dot is the protagonist from frame 0 to frame 17,999. It is never duplicated, hidden or replaced; everything else is made by its landings.
+- **Bounce and rhythm tell the story.** The dot lands on beats; each landing makes a part spring into place or a control change state. Springs overshoot (回弹). Nothing fades: shapes appear by springing from zero size, by a wipe or by a growing shape.
 
-## OBJECTS — real, from the repo
+## LOOK
 
-Everything that claims to be the product is the product: rebuild only the piece a shot uses, from its source, at 1.6–2x real size, and compare it with its snapshot before you keep it.
+- **ground**: orthographic light paper `#EAE9E4`; ink `#111111`; sheet `#F7F6F2`; muted `#D2D1CC`; dim `#5C5A54`. The dot is the palette's accent: `#F74200` on paper, `#FF4400` on ink. In RECOLOURS each palette's own ground, ink and accent (`assets/lib/palettes.js`, from `themes/*.json`).
+- **strokes**: ink, 4 px at camera scale 1 (the token border 2 at 2x); hairline 2 px. Radii 0, 24 (standard 12 at 2x) and pill. Shadow 0, gradient 0, blur 0, grain 0, vignette 0, opacity 1 everywhere (style rule R5).
+- **scale**: at camera scale 1 the dot is 64 px across; a control is 96–480 px; the 66 x 40 tile field is 29 px a cell on the frame.
+- **type** (the film's only words): `ELY NSH UI` in Inter 700, 136 px, tracking -0.045em; `ELYNSH.ELYDORA.COM` in ELY Mono 500, 44 px, tracking +0.04em; `2640` drawn in lit cells of the 66 x 40 field with the site's 5 x 7 dot font (`assets/lib/dots.js`).
 
-- Knob 0301 (`crates/ely-base/src/styled/knob.rs`, snapshot `.nsh/snapshots/web/orthographic-light/0301.png`): sheet face, 2 px outline, accent value arc from the minimum to the pointer, accent rectangular pointer, radial ticks outside, centre `+`.
-- Fader 0305, StepSequencer 0331, Oscilloscope 0344, DataTable 0141, VirtualList 0147: their `crates/ely-base/src/styled/*.rs` and snapshots.
-- The mark (the site header's logo) in `assets/lib/mark.js`: `MARK.draw(ctx, x, y, size, p, ink, accent)` plots it centred at (x, y) to progress p (outline, ring, hub, accent dot); the mark chapter and the finale use it.
-- The site's own drawings: flip-dot hero (`site/js/hero.js`), third-angle projection (`site/js/projection.js`), groovebox (`site/js/instruments.js`), 2,640-dot domain board (`site/js/domains.js`), hue dial and halftone dissolve (`site/js/themes.js`), frame budget (`site/js/budget.js`), targets (`site/js/targets.js`).
-- Real renders: `.nsh/snapshots/<ios|android|macos|windows|linux|web>/orthographic-light/NNNN.png`, and web in all 20 palettes `.nsh/snapshots/web/<theme>-<light|dark>/NNNN.png`. Atlases of all 2,640 web demos per palette: `video/assets/atlas/<theme>-<mode>.webp` (66 x 40 tiles of 48 px; tile n at column n % 66, row n // 66, cropped from the page at 0,196–390,586). Thumbnails and originals: `python video/tools/assets.py thumbs|full ...`.
-- Real data: `manifest.json` (number, name, domain, dependencies), `ELY-NSH组件清单-2640.txt`, `themes/*.json`, `perf/results/*.json` (e.g. Windows `0141 DataTable scroll 100k`: max 5.08 ms, 0 dropped of 1,313 frames; `omarchy-themes.json`: switch times 21–40 ms).
+## OBJECTS
 
-## WORDS
+The controls are the library's base components as flat geometry: Button 0001, Switch 0043, Checkbox 0041, Slider 0051, Knob 0301 (270° sweep, 10° ticks), SegmentedControl 0033, Fader 0305, VuMeter 0320, ProgressRing 0078, Tabs 0166, Rating 0054, BarChart 0213. The machine adds StepSequencer 0331, Waveform 0343 and VirtualList 0147. The mark is the site header's (`assets/lib/mark.js`): trapezoid, ring, hub, and the dot at its foot.
 
-Only these: strings in `site/copy.json` verbatim (section names, view names, target names, `{value} MS` …), component numbers and names from `manifest.json`, theme names from `themes/index.json`, numbers read from the repo files above, and `ELYNSH.ELYDORA.COM`. No taglines, subtitles, secondary labels, explanatory or descriptive text; a number may carry at most its one word from `site/copy.json`. Need another word: ask the lead, who asks the writer.
+## MOTION
 
-## MOTION — how a plotter and a flip-dot board move
+- **springs** (closed form, a damped cosine from the event time): pop ζ 0.40 at 3.4 Hz (25 % overshoot, settles in a beat); snap ζ 0.50 at 4 Hz (16 %); settle ζ 0.65 at 3 Hz (7 %); squash ζ 0.30 at 5 Hz; slam ζ 0.25 at 2.5 Hz. A size or corner radius that springs to 0 stops at 0.
+- **the dot's flight**: a parabola between two landings under one gravity, 8,738 px/s² at scale 1 (a one-beat hop rises 240 px, an eighth 60 px, a bar 3,840 px); horizontal speed constant through a hop. Landing squash 1.35 x 0.65 (area kept), springing back; in flight it stretches along its velocity, at most 1.15.
+- **camera**: keyed moves, centre linear and zoom in log space, eased expo.inOut over 1–4 beats; it arrives before a landing and holds through it.
+- **music-driven parts**: meters, faders, knobs and charts read the track's own energy per beat in eight bands (`assets/lib/music-data.js`), each new value reached with the snap spring; the waveform reads the track's envelope at 100 Hz.
+- Every frame is drawn from t alone: no state kept between frames, no integrators, no `Math.random`, `Date.now` or timers.
 
-- **pen**: lines are plotted, never faded: the stroke grows at a constant pen speed (2,000 px/s for 2 px outlines, 3,000 px/s for 1 px lines), arcs in one stroke, the pen lifted between strokes.
-- **dots**: a flip lasts 4 frames and shows the disc edge-on at mid-turn; a sweep crosses one column per frame, left to right.
-- **sheet feed**: a new world arrives on a bar line by a hard cut or by the paper feed — the whole sheet moves on one axis in 24 frames, `FILM.EASE.camera`.
-- **type**: words land whole on a beat or are wiped in by a 1 px vertical rule crossing them in 12 frames. Never fade, slide up or scale in. Text never moves while it is read.
-- **numbers** roll by flipping dots and land on a downbeat.
-- **eases**: enter `expo.out`, move `power3.inOut`, exit `power2.in`, camera `expo.inOut`. No springs, no overshoot.
-- **durations**: small moves 12 frames, object moves 24–36, camera 24–48; staggers 1–2 frames.
-- One hero move per shot; secondary moves travel 50–70% as far and start 6–12 frames later; everything else holds still. Something new every 1–2 beats; a new layout at least every 2 bars.
+## ACTS
+
+Bars are the track's; times in seconds. Each act starts on the frame the last one ends.
+
+| act | bars | s | music | picture |
+| --- | --- | --- | --- | --- |
+| BEAT | 0–1 | 0–3.8 | riff from the first beat | Frame 0: the dot squashed on the first beat at the frame's centre; it rebounds and hops in place on every beat. |
+| BECOMES | 2–13 | 3.8–26.3 | riff | Each downbeat it lands in a new control that springs up around it, plays it for the bar, and hops on; the camera pans with it. Button, Switch, Checkbox, Slider, Knob, SegmentedControl, Fader, VuMeter, ProgressRing, Tabs, Rating, BarChart, each left behind at rest in ink. |
+| LINES UP | 14–19 | 26.3–37.5 | riff, then the softer B and its stop on bar 19 | The camera pulls back to the row of twelve; they spring into a 4 x 3 block; on bar 19 the dot leaps out of the top of the frame. |
+| BUILDS | 20–38 | 37.5–73.1 | riff returns; softer C from bar 35 | Bar 20: the dot slams into the block and the twelve burst into a console; knobs, faders, meters, a step sequencer and a waveform spring in by bar 30 and play the track; the dot lands on a part each beat. From bar 35 the camera pulls back until the console is small. |
+| MULTIPLIES | 39–47 | 73.1–90.0 | breakdown, hits on bars 39, 43, 47 | Bar 39: the console snaps into one tile. Bar 43: 360 tiles spring out (24 x 15). Bar 47: 2,280 more fill the 66 x 40 field. |
+| 2640 | 48–49 | 90.0–93.8 | the second riff | The cells of `2640` flip to the accent, column by column. |
+| ADAPTS | 50–63 | 93.8–120.0 | second riff, dip at 62 | The field streams into one desktop window's layout; the dot grabs its corner each two bars and drags it through six screens (macOS, Windows, Linux, web, iOS, Android), the layout reflowing; bars 62–63 the six stand in a row. |
+| RECOLOURS | 64–85 | 120.0–161.3 | two hits, then the guitar section | The six close up; from bar 65 each downbeat landing floods the next palette from the dot, ten light then ten dark, ending on orthographic dark. |
+| PLAYS | 86–105 | 161.3–198.8 | the loudest chorus | On ink the screens fold back into the console, bigger: sequencer on sixteenths, meters, the waveform under its playhead, an XY pad, and a 100,000-row list flung to its end and rubber-banding back. |
+| BREATHES | 106–110 | 198.8–208.2 | breakdown | Every part drops out of the frame; the dot keeps hopping, slow and low, as the camera closes in; it winds up on bar 110. |
+| INDUSTRIES | 111–137 | 208.2–258.8 | the long riff | Bar 111: paper floods back from the dot. Bars 112–131: twenty industries, one a bar, each a machine of the same parts that springs up where the dot lands and does its one task. Bars 132–137: the camera pulls back over all twenty working at once. |
+| RETURNS | 138–140 | 258.8–264.4 | the drop | Every part breaks into the 2,640 tiles, which settle into the field around the dot; each of its five small landings sends a ring of squashes out through the tiles. |
+| DRAWS | 141–148 | 264.4–279.4 | half-time | The tiles stream onto the mark's trapezoid and ring as the dot runs the stroke like a plotter pen; the hub pops; the tiles fuse into solid strokes. |
+| BRAND | 149–159 | 279.4–300 | the last riff, final hit at 298.15 | Bar 149: the dot lands in its place at the mark's foot. ELY NSH UI drops in letter by letter (bar 151), the URL types on (bar 153). The dot's hops shrink each bar; on the final hit it lands and stops. |
 
 ## SOUND
 
-The score is played by the library's own groovebox (`site/js/instruments.js`: kick, snare, hat, synth; 16 steps; scale [0,3,5,7,10,12,15,17] over 110 Hz), rendered offline at 120 BPM into `assets/audio/score.wav` by `video/score/`. `assets/lib/score.js` is the one source of what plays when: any scene that shows a step, a knob value or a waveform reads it, so what is seen is what is heard. The CUTOFF knob's value is `FILM.cutoff(t)` (bars 28–67); its pointer angle is `FILM.knobAngle(value)`; the knob in projection and instruments and the filter in the score all read that one function. Arrangement by bar:
+"Riptide" by Kevin MacLeod: two-guitar rock (guitar, bass, drum kit) at 128 BPM, edited by `tools/music.py`: bars 46–59 of the original (86.24–112.49 s) removed on the beat grid with a 20 ms equal-power crossfade, so the track's own ending lands at 298.15 s; mastered to −14 LUFS under a −2 dBTP ceiling (−1.6 dBTP after AAC). Music only: no effects, no voice. The credit, from the track's incompetech page, goes with every copy of the film, followed by "Edited: shortened and mastered.":
 
-| bars | chapter | score |
-| --- | --- | --- |
-| 0–7 | open | hat 16ths, the flip-dot sweeps |
-| 8–19 | list | + low synth pulse, filter closed, rising |
-| 20–27 | mark | kick enters on bar 20's downbeat |
-| 28–47 | projection | kick, hat, synth arpeggio; snare from bar 36; cutoff follows the knob on screen |
-| 48–67 | instruments | the groovebox on screen plays; breakdown 60–63, drop on 64 |
-| 68–87 | domains | driving; the synth pattern changes with each domain |
-| 88–107 | themes | the synth wave changes with each palette, on the bar |
-| 108–123 | budget | half-time, snare on 3 |
-| 124–137 | targets | double-time hats, a six-step motif |
-| 138–149 | finale | riser 138–141, impact on 142's downbeat, outro; last hit on 148, ring-out |
+```
+"Riptide" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+```
 
-Effects: only the bundled HyperFrames SFX, only on a visible cause (a sheet feed), 3–6 dB over the bed. Mix −14 LUFS, true peak ≤ −3 dBTP (the renderer's delivery ceiling).
+## WORDS
 
-## SHOTS — ten chapters, each enters from the last one's final frame
-
-Each chapter is `compositions/<id>.html`. Its first frame equals the previous chapter's handoff; its last frame is its own handoff, exactly as written here (centre = 960, 540).
-
-| chapter | bars | film s | ground | the hero | handoff at its last frame |
-| --- | --- | --- | --- | --- | --- |
-| open | 0–7 | 0–16 | paper | Frame 0 is the flip-dot board mid-sweep, full bleed: the 66 x 40 field of 2,640 dots (pitch 24 px, radius 6, origin 168, 60) writes 2640, then the counts that matter, each landing on a downbeat. | The whole field on (`#111111`), dot 0301 (row 4, column 36) in accent. |
-| list | 8–19 | 16–40 | paper | The dots unfold into the closed list: 2,640 rows (number + name, ELY Mono 32 px), a recycling list that runs 0001→2640 faster and faster, then brakes and stops with 0301 KNOB on the centre line. | Paper and one 2 px ink rule, x 96–1824, y 540. |
-| mark | 20–27 | 40–56 | paper | The rule becomes a baseline; the mark is plotted stroke by stroke and the wordmark ELY NSH UI wiped in on bar 20's downbeat with the kick. | Paper and one accent disc, Ø 24, at the centre. |
-| projection | 28–47 | 56–96 | paper | Knob 0301 in third-angle projection: the front view is plotted from the disc, construction lines carry it to TOP and SIDE; the knob turns and all three views follow; it comes apart into the base parts it is drawn from, which then build the composed components that use it (`manifest.json` dependencies). | Paper and one 2 px ink circle, Ø 480, at the centre. |
-| instruments | 48–67 | 96–136 | night | The circle becomes the CUTOFF knob of the groovebox; step grid, fader, VU and oscilloscope assemble; the playhead, the lit steps, the knob and the scope trace are the score you hear. | Night and one accent square, 24 x 24, at the centre. |
-| domains | 68–87 | 136–176 | night → paper | The lit step multiplies into the 2,640-dot board of 22 domains; each domain lights with its real count; the camera dives into one domain, dots become real renders, then into 0301's render. | Paper and the web render of 0301 (`orthographic-light/0301.png`) at height 1080, centred (x 710.5–1209.5). |
-| themes | 88–107 | 176–216 | paper | The render pulls back; the same component in all 20 palettes, one per bar, through the halftone dissolve; the hue dial turns; then a terminal line `omarchy theme set <name>` and the UI recolours with its measured time. | Night and one 2 px accent rule, x 96–1824, y 540. |
-| budget | 108–123 | 216–248 | night | The rule is 8.33 MS; real frame times trace under it; DataTable 0141 scrolls 100,000 rows with its row slots recycling in view; Windows' measured 5.08 MS lands. | Paper and one 2 px ink rule, x 96–1824, y 540. |
-| targets | 124–137 | 248–276 | paper | The rule splits into six columns, one per target; on every beat the next component appears on all six at once (real snapshots, one baseline), 56 beats. | Paper and one 48 x 48 atlas tile of 0301 (orthographic-light) at the centre. |
-| finale | 138–149 | 276–300 | paper | The tile multiplies into the mosaic of all 2,640 real renders; on 142's downbeat a sweep carries it through all 20 palettes; the tiles flip like dots into the mark and ELY NSH UI; ELYNSH.ELYDORA.COM types in under it on bar 146 and holds. | The end card, held to 300 s. |
+Only `ELY NSH UI`, `ELYNSH.ELYDORA.COM` and `2640`. No taglines, labels, captions, chapter names, numbers that do not trace to the repo, or frame-time claims.
 
 ## BANNED
 
-A dark void with small things floating; glow, bloom, particles; gradients, glass, blur, shadows, grain, vignettes; perspective, 3D tilt, camera rotation, skew; fades or slide-ups on text; scale-in titles; springs or overshoot; nested boxes or cards, frame borders, extra dividers, corner labels, corner brackets, HUD readouts; taglines, subtitles, secondary labels, explanatory text; three cards in a row; KPI grids; a title over a dimmed screenshot; the logo docked in a corner; everything centred; everything fading in at once; text that moves while it is read; invented UI or numbers; `Math.random` (use `FILM.rng(seed)`), `Date.now`, timers.
+Footage, recordings, screenshots, atlases, images; cuts; shadows, gradients, glass, blur, glow, grain, vignettes, opacity fades; perspective, tilt, camera rotation, skew; frames around frames, nested cards, dividers, corner labels, HUD readouts; a second dot of the accent colour; anything static for more than one bar; the same act twice; text other than WORDS.
 
 ## QA
 
-Every handoff frame and the frame after it; one frame per bar; the payoff (bar 142); the end card (299 s). Each must read as a finished drawing: aligned to the grid, one accent focus, nothing clipped or overlapping, no banned item.
+One frame per bar; every act's first and last frame (continuity: nothing jumps); the dot present in every frame; each landing's frame against its beat; `2640` legible; the six screens; each of the twenty palettes; the mark and lockup at 299 s. Sound: loudness −14 LUFS ± 1, true peak ≤ −1 dBTP after AAC, picture-to-sound offset within one frame at 0.02 s, 208.15 s and 298.15 s.
 
 ## BUILD
 
-The generated images, fonts, audio and `assets/lib/scope.js` are not in git. From the repo root, once `.nsh/snapshots` holds every target:
-
-    python video/tools/assets.py palettes
-    python video/tools/assets.py data
-    python video/tools/assets.py fonts
-    python video/tools/assets.py atlas
-    python video/tools/assets.py domains
-    python video/tools/assets.py full ios 1313
-    python video/tools/targets.py
-
-Then from `video/`: `node score/render.mjs` (the score and `assets/lib/scope.js`), `python score/measure.py`, `npm run check`, and `npm run render`. `render.mjs` reads `assets/sfx/whoosh.mp3`, Pixabay's whoosh (Pixabay Content License) from the media-use skill's `audio/assets/sfx/`; it is not in git.
+From the repo root: `python video/tools/assets.py palettes` and `fonts`; `python video/tools/music.py` (downloads the track into `video/assets/audio/`, not in git). Then from `video/`: `npm run check`, `npm run render -- --quality delivery --output renders/ely-nsh-ui.mp4`.
