@@ -1,9 +1,9 @@
-//! 0199 Calendar: a press picks a day; a range takes two presses.
+//! 0199 Calendar: a press picks a day; a range takes two presses; the picked day keeps its ink under the pointer.
 
 use ely_base::calendar;
 use nsh_core::prelude::*;
 
-use crate::start;
+use crate::{start, start_desktop};
 
 #[component]
 fn Probe() -> impl IntoElement {
@@ -44,4 +44,14 @@ fn a_range_ends_on_the_second_press() {
     app.press("text:12").unwrap();
     assert!(app.settle(), "the app never settled");
     assert!(app.shows("said:2026-12-10/2026-12-12"), "{:?}", app.screen().texts());
+}
+
+#[test]
+fn the_picked_day_keeps_its_ink_under_the_pointer() {
+    let mut app = start_desktop::<Probe>();
+    let day = format!("view:{}", app.screen().press_target("text:9").unwrap().unwrap());
+    let resting = app.screen().view_style(&day).unwrap().unwrap().background_color;
+    app.hover("text:9").unwrap();
+    assert!(app.settle());
+    assert_eq!(app.screen().view_style(&day).unwrap().unwrap().background_color, resting, "the picked day turns gray under the pointer, under its paper number");
 }

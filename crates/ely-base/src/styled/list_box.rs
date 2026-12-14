@@ -59,7 +59,7 @@ pub enum ListBoxEvent {
 /// Rows shown before the list scrolls.
 const ROWS: f32 = 6.0;
 /// Theme colors of a row by state, with its check shown only while chosen.
-const LIST_ROW: &str = "group text-card-foreground focus:bg-muted selected:bg-primary selected:text-primary-foreground disabled:text-muted-foreground";
+const LIST_ROW: &str = "group text-card-foreground focus:bg-muted aria-selected:bg-primary aria-selected:text-primary-foreground disabled:text-muted-foreground";
 /// The check's visibility by its row's state.
 const CHECK: &str = "opacity-0 group-selected:opacity-100";
 /// The id prefix of a group heading row, which no option value starts with.

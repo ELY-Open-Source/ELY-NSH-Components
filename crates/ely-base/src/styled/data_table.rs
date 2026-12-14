@@ -210,7 +210,7 @@ pub fn DataTable(props: DataTableProps, cx: Scope<DataTableEvent>) -> impl IntoE
                 .border_b(stroke::HAIRLINE)
                 .border_color(color::border)
                 .bg(fill)
-                .hover(|s| s.bg(color::muted))
+                .hover(move |s| s.bg(move || if selected.get() == Some(index()) { color::primary() } else { color::muted() }))
                 .on_press(move || {
                     selected.set(Some(index()));
                     cx.emit(DataTableEvent::Select(index()));

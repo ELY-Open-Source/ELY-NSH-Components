@@ -1,10 +1,10 @@
-//! 0036 Cascader: each branch opens the next column; a leaf chooses the path and shows it in the box.
+//! 0036 Cascader: each branch opens the next column; a leaf chooses the path and shows it in the box; the chosen option keeps its ink under the pointer.
 
 use ely_base::cascader;
 use ely_base::TreeItem;
 use nsh_core::prelude::*;
 
-use crate::start;
+use crate::{start, start_desktop};
 
 fn sites() -> Vec<TreeItem> {
     let mut rack = TreeItem::new("n/a1", "a1");
@@ -35,4 +35,20 @@ fn branches_open_columns_and_a_leaf_chooses() {
     assert!(app.settle());
     assert!(app.shows("value:n,n/a1,n/a1/u2"), "{:?}", app.screen().texts());
     assert!(app.shows("north / a1 / u2"));
+}
+
+#[test]
+fn a_chosen_option_keeps_its_ink_under_the_pointer() {
+    let mut app = start_desktop::<Probe>();
+    app.press("label:unit").unwrap();
+    assert!(app.settle());
+    app.press("label:north").unwrap();
+    assert!(app.settle());
+    app.hover("label:a1").unwrap();
+    assert!(app.settle());
+    let option = format!("view:{}", app.screen().press_target("label:north").unwrap().unwrap());
+    let resting = app.screen().view_style(&option).unwrap().unwrap().background_color;
+    app.hover("label:north").unwrap();
+    assert!(app.settle());
+    assert_eq!(app.screen().view_style(&option).unwrap().unwrap().background_color, resting, "the chosen option turns gray under the pointer, under its paper text");
 }

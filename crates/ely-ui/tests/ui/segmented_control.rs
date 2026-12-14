@@ -1,9 +1,9 @@
-//! 0033 SegmentedControl: a press chooses a segment and reports its index; segments too many to fit scroll whole.
+//! 0033 SegmentedControl: a press chooses a segment and reports its index; segments too many to fit scroll whole; the chosen label stays readable under the pointer.
 
 use ely_base::segmented_control;
 use nsh_core::prelude::*;
 
-use crate::start;
+use crate::{start, start_desktop};
 
 #[component]
 fn Probe() -> impl IntoElement {
@@ -20,4 +20,14 @@ fn a_press_chooses_a_segment() {
     app.press("label:4x").unwrap();
     assert!(app.settle(), "the app never settled");
     assert!(app.shows("index:2"), "{:?}", app.screen().texts());
+}
+
+#[test]
+fn the_chosen_label_reads_under_the_pointer() {
+    let mut app = start_desktop::<Probe>();
+    assert!(app.settle());
+    let resting = app.screen().span_style("text:1X").unwrap().color;
+    app.hover("label:1x").unwrap();
+    assert!(app.settle());
+    assert_eq!(app.screen().span_style("text:1X").unwrap().color, resting, "the chosen segment's label turns ink on its ink block under the pointer");
 }

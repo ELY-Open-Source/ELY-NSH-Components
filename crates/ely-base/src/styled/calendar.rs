@@ -57,7 +57,7 @@ pub enum CalendarEvent {
 }
 
 /// Theme colors of a calendar item by state: the pick in ink, a range's middle muted, other months gray.
-pub(crate) const ITEM: &str = "text-foreground hover:bg-muted selected:bg-primary selected:text-primary-foreground data-range-middle:bg-muted data-range-middle:text-foreground data-range-preview-middle:bg-muted data-outside:text-muted-foreground disabled:text-ely-disabled focus-visible:border-ring";
+pub(crate) const ITEM: &str = "text-foreground hover:bg-muted aria-selected:bg-primary aria-selected:text-primary-foreground data-range-middle:bg-muted data-range-middle:text-foreground data-range-preview-middle:bg-muted data-outside:text-muted-foreground disabled:text-ely-disabled focus-visible:border-ring";
 
 /// An ISO date, or none when empty; a malformed one is logged.
 pub(crate) fn day(text: &str) -> Option<NaiveDate> {

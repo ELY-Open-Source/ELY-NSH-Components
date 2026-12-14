@@ -121,7 +121,7 @@ pub fn SegmentedControl(props: SegmentedControlProps, cx: Scope<SegmentedControl
                 .border_l(move || if index.get() > 0 && !solid() { stroke::HAIRLINE } else { space::S0 })
                 .border_color(color::border)
                 .text_color(ink)
-                .hover(|s| s.text_color(color::foreground))
+                .hover(move |s| s.text_color(move || if on() && !solid() { color::primary_foreground() } else { color::foreground() }))
                 .focus_visible(|s| s.text_color(color::ring))
                 .child(
                     text(name)

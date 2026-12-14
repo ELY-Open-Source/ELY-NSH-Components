@@ -204,8 +204,8 @@ pub fn SurveyQuestion(props: SurveyQuestionProps, cx: Scope<SurveyQuestionEvent>
                             .border_l(if i == 0 { space::S0 } else { stroke::HAIRLINE })
                             .border_color(color::foreground)
                             .text_color(move || if has(i) { color::accent_foreground() } else { color::foreground() })
-                            .hover(|s| s.bg(color::muted))
-                            .focus_visible(|s| s.bg(color::muted))
+                            .hover(move |s| s.bg(move || if has(i) { AdaptiveColor::TRANSPARENT } else { color::muted() }))
+                            .focus_visible(move |s| s.bg(move || if has(i) { AdaptiveColor::TRANSPARENT } else { color::muted() }))
                             .child(typeset(text(format!("{}", i + 1)), text::TITLE))
                     })),
             )

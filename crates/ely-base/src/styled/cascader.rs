@@ -124,9 +124,15 @@ pub fn Cascader(props: CascaderProps, cx: Scope<CascaderEvent>) -> impl IntoElem
                             let on = on.clone();
                             move || if on() { color::primary() } else { color::card() }
                         })
-                        .text_color(move || if on() { color::primary_foreground() } else { color::card_foreground() })
-                        .hover(|s| s.bg(color::muted))
-                        .focus(|s| s.bg(color::muted)),
+                        .hover({
+                            let on = on.clone();
+                            move |s| s.bg(move || if on() { color::primary() } else { color::muted() })
+                        })
+                        .focus({
+                            let on = on.clone();
+                            move |s| s.bg(move || if on() { color::primary() } else { color::muted() })
+                        })
+                        .text_color(move || if on() { color::primary_foreground() } else { color::card_foreground() }),
                 )
                 .child(
                     text(name)

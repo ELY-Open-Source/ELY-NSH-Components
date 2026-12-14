@@ -1,9 +1,9 @@
-//! 0141 DataTable: 100 000 rows, created only near the screen; header presses sort, row presses select.
+//! 0141 DataTable: 100 000 rows, created only near the screen; header presses sort, row presses select; the chosen row keeps its ink under the pointer.
 
 use ely_base::{DataTableVariant, data_table};
 use nsh_core::prelude::*;
 
-use crate::{Seen, start};
+use crate::{Seen, start, start_desktop};
 
 const ROWS: usize = 100_000;
 
@@ -67,4 +67,18 @@ fn the_ledger_numbers_rows_and_no_rows_says_so() {
     let (app, _) = start::<Ledger>();
     assert!(app.shows("NO ROWS"), "{:?}", app.screen().texts());
     assert!(app.shows("000001") && app.shows("R1"), "{:?}", app.screen().texts());
+}
+
+#[test]
+fn a_chosen_row_keeps_its_ink_under_the_pointer() {
+    let mut app = start_desktop::<Probe>();
+    app.press("R000003").unwrap();
+    assert!(app.settle());
+    app.hover("R000001").unwrap();
+    assert!(app.settle());
+    let row = format!("view:{}", app.screen().press_target("R000003").unwrap().unwrap());
+    let resting = app.screen().view_style(&row).unwrap().unwrap().background_color;
+    app.hover("R000003").unwrap();
+    assert!(app.settle());
+    assert_eq!(app.screen().view_style(&row).unwrap().unwrap().background_color, resting, "the chosen row turns gray under the pointer, under its paper text");
 }

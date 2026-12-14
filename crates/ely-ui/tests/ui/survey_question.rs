@@ -1,9 +1,9 @@
-//! 0139 SurveyQuestion: a single answer replaces, several answers add up, a scale step reports and steps by arrow; screen readers hear the checks.
+//! 0139 SurveyQuestion: a single answer replaces, several answers add up, a scale step reports and steps by arrow; screen readers hear the checks; the chosen step keeps its accent under the pointer.
 
 use ely_base::{SurveyQuestionVariant, survey_question};
 use nsh_core::{platform::Os, prelude::*};
 
-use crate::start;
+use crate::{start, start_desktop};
 
 #[component]
 fn Probe() -> impl IntoElement {
@@ -49,4 +49,18 @@ fn arrows_step() {
     app.press_key("left").unwrap();
     assert!(app.settle(), "the app never settled");
     assert!(app.shows("step:[4]"), "{:?}", app.screen().texts());
+}
+
+#[test]
+fn a_chosen_step_keeps_its_accent_under_the_pointer() {
+    let mut app = start_desktop::<Scale>();
+    app.press("label:3").unwrap();
+    assert!(app.settle());
+    app.hover("label:1").unwrap();
+    assert!(app.settle());
+    let step = format!("view:{}", app.screen().press_target("label:3").unwrap().unwrap());
+    let resting = app.screen().view_style(&step).unwrap().unwrap().background_color;
+    app.hover("label:3").unwrap();
+    assert!(app.settle());
+    assert_eq!(app.screen().view_style(&step).unwrap().unwrap().background_color, resting, "a gray fill covers the chosen step's accent under the pointer, under its paper text");
 }

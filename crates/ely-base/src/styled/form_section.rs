@@ -93,7 +93,7 @@ pub fn FormSection(props: FormSectionProps, cx: Scope<FormSectionEvent>) -> impl
         .py(space::S2)
         .bg(move || if ink() { color::inverse() } else { AdaptiveColor::TRANSPARENT })
         .text_color(move || if ink() { color::inverse_foreground() } else { color::foreground() })
-        .hover(|s| s.bg(color::muted))
+        .hover(move |s| s.bg(move || if ink() { color::inverse() } else { color::muted() }))
         .focus_visible(|s| s.border(stroke::FOCUS).border_color(color::ring))
         .child(dynamic(move || {
             (!props.index.with(|i| i.is_empty())).then(|| {

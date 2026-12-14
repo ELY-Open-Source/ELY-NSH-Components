@@ -62,7 +62,7 @@ pub enum SelectEvent {
 }
 
 /// Theme colors of a list row by state: the highlight muted, the chosen row ink, disabled rows gray.
-pub(crate) const ROW: &str = "text-card-foreground focus:bg-muted selected:bg-primary selected:text-primary-foreground disabled:text-ely-disabled";
+pub(crate) const ROW: &str = "text-card-foreground focus:bg-muted aria-selected:bg-primary aria-selected:text-primary-foreground disabled:text-ely-disabled";
 
 /// The look of a dropped list: a card in a 2 pt border that fades and drops one step in (R4).
 pub(crate) fn popup(style: StyleRefinement) -> StyleRefinement {

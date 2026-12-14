@@ -1,9 +1,9 @@
-//! 0124 FormSection: the header folds and opens the section and reports it; screen readers hear the state.
+//! 0124 FormSection: the header folds and opens the section and reports it; screen readers hear the state; an open card's ink header keeps its ink under the pointer.
 
-use ely_base::form_section;
+use ely_base::{FormSectionVariant, form_section};
 use nsh_core::prelude::*;
 
-use crate::start;
+use crate::{start, start_desktop};
 
 #[component]
 fn Probe() -> impl IntoElement {
@@ -24,4 +24,21 @@ fn the_header_toggles() {
     app.press("label:close preamp").unwrap();
     assert!(app.settle());
     assert!(app.shows("open:false"));
+}
+
+#[component]
+fn Card() -> impl IntoElement {
+    view().child(form_section().title("preamp").expand("open {name}").collapse("close {name}").expanded(true).variant(FormSectionVariant::Card).child(text("gain"))).child(text("rest"))
+}
+
+#[test]
+fn an_open_cards_header_keeps_its_ink_under_the_pointer() {
+    let mut app = start_desktop::<Card>();
+    app.hover("text:rest").unwrap();
+    assert!(app.settle());
+    let header = format!("view:{}", app.screen().press_target("label:close preamp").unwrap().unwrap());
+    let resting = app.screen().view_style(&header).unwrap().unwrap().background_color;
+    app.hover("label:close preamp").unwrap();
+    assert!(app.settle());
+    assert_eq!(app.screen().view_style(&header).unwrap().unwrap().background_color, resting, "the ink header turns gray under the pointer, under its paper title");
 }
