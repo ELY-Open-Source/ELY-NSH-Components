@@ -1,5 +1,6 @@
 import { type ColorScheme, open, test } from "nsh/test";
 import manifest from "../manifest.json";
+import openedMap from "./opened.json";
 import themes from "../themes/index.json";
 
 // tools/snapshots.py collects this directory after each run.
@@ -10,10 +11,7 @@ const RENDER = 30_000;
 // The gallery's pages: every component with a demo, aliases included.
 const pages = manifest.filter((record) => record.demo !== null);
 // Pages whose component shows only once opened: the button that opens it and the one that closes it.
-const OPENED: Record<string, [string, string]> = {
-  "0181": ["DELETE RECORD", "CANCEL"],
-  "0392": ["CLOSE POSITION", "CANCEL"],
-};
+const OPENED: Record<string, [string, string]> = openedMap as Record<string, [string, string]>;
 
 /** Opens the gallery on `page` in the default theme (its stored choice: the iOS agent cannot press a page button
  * scrolled out of view), opens what shows only once opened, and waits for the first render. */
@@ -37,7 +35,7 @@ for (const page of pages) {
     await app.screenshot(`${OUT}/${themes[0].id}-light/${page.number}.png`);
   }, 120_000);
 }
-// Themes switch in place: a theme switch keeps the component tree (PRD §10), so one launch serves all 20.
+// Themes switch in place on native targets (PRD §10); web modal pages reload per theme in tools/shoot_web.mjs.
 for (const page of pages) {
   test(`snapshots themes ${page.number}`, async () => {
     const app = await openPage(page);

@@ -4,9 +4,9 @@ CI 第 4、6 项读 `snapshots/index.json`：页面编号 → target → `<主�
 
 ## 采集
 
-原生平台（windows、macos、linux、ios、android）由 `.snapshots/shoot.test.ts` 通过 `nsh test` 逐页打开 gallery 并截图；弹出类页面先打开再截（`OPENED` 表）。`nsh test .` 跳过点目录，门禁的无头测试不跑它，构建用 `perf.OPTIMIZED`。
+原生平台（windows、macos、linux、ios、android）由 `.snapshots/shoot.test.ts` 通过 `nsh test` 逐页打开 gallery 并截图；弹出类页面（统一定义在 `.snapshots/opened.json`）先打开再截。`nsh test .` 跳过点目录，门禁的无头测试不跑它，构建用 `perf.OPTIMIZED`。
 
-Web 平台受 crates.io `nsh-testing 0.9.0` 的 `wasm32` 编译缺陷影响（`docs/limits.md` L35），`tools/snapshots.py shoot --target web` 直接通过 `tools/shoot_web.mjs`（Playwright Chrome，390×844）驱动打包后的 WASM gallery（须先执行 `nsh package --target web -o .nsh/site`）。全主题快照每页只打开一次，在同一应用里按主题栏切换 20 次（切换主题不重建组件树）。可用 `--pages 0001,1156` 仅重拍并合入指定页面。
+Web 平台受 crates.io `nsh-testing 0.9.0` 的 `wasm32` 编译缺陷影响（`docs/limits.md` L35），`tools/snapshots.py shoot --target web` 直接通过 `tools/shoot_web.mjs`（Playwright Chrome，390×844）驱动打包后的 WASM gallery（须先执行 `nsh package --target web -o .nsh/site`）。常规页每页只打开一次，在 `[data-testid="themes"]` 主题栏原地切完 20 套主题并等待主题生效后截图；`.snapshots/opened.json` 中的模态页（`0181`、`0392`）打开弹窗后底层页面为 `inert` 且关闭会改写底层演示状态，在 `--themes` 模式下改为按主题重载后再打开截图，保持 20 套主题底层画面干净一致（切主题免重建由无头 UI 测试保证）。可用 `--pages 0001,1156` 仅重拍并合入指定页面。
 
 ```sh
 nsh package --target web -o .nsh/site                                          # Web 采集前置：打包生产 WASM gallery

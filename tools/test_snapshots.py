@@ -79,6 +79,13 @@ class ShootWebTest(unittest.TestCase):
             self.assertTrue((shots / "web" / "orthographic-light" / "0001.png").exists())
             self.assertTrue((shots / "web" / "orthographic-light" / "0002.png").exists())
 
+    def test_opened_modal_table_is_shared_and_valid(self):
+        opened = json.loads((snapshots.source.ROOT / ".snapshots" / "opened.json").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(opened), ["0181", "0392"])
+        for num, pair in opened.items():
+            self.assertEqual(len(pair), 2, num)
+            self.assertTrue(all(isinstance(s, str) and s for s in pair))
+
 
 if __name__ == "__main__":
     unittest.main()

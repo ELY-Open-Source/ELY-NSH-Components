@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "./site-qa/browser.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const OPENED = { "0181": ["DELETE RECORD", "CANCEL"], "0392": ["CLOSE POSITION", "CANCEL"] };
+const OPENED = JSON.parse(fs.readFileSync(path.join(ROOT, ".snapshots", "opened.json"), "utf-8"));
+const STORAGE_PREFIX = "nsh:dev.ely.nsh.gallery:";
 const SCHEMES = ["light", "dark"];
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -30,6 +31,7 @@ function parseArgs(argv) {
     gallery: path.join(ROOT, ".nsh", "site", "ELY NSH UI GALLERY"),
     out: path.join(ROOT, ".nsh", "snapshots", "run"),
     themes: false,
+    trial: false,
     jobs: 1,
     pages: null,
   };
@@ -38,6 +40,7 @@ function parseArgs(argv) {
     if (a === "--gallery") opts.gallery = path.resolve(argv[++i]);
     else if (a === "--out") opts.out = path.resolve(argv[++i]);
     else if (a === "--themes") opts.themes = true;
+    else if (a === "--trial") opts.trial = true;
     else if (a === "--jobs") opts.jobs = Math.max(1, Number(argv[++i]) || 1);
     else if (a === "--pages") opts.pages = new Set(argv[++i].split(",").map((s) => s.trim()).filter(Boolean));
     else throw new Error(`unknown argument: ${a}`);
@@ -62,39 +65,95 @@ function serve(galleryDir) {
   return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve({ server, port: server.address().port })));
 }
 
-async function shootPage(browser, baseUrl, pageRec, themes, opts) {
+async function waitPaint(page, ms) {
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  if (ms > 0) await page.waitForTimeout(ms);
+}
+
+async function openContext(browser, baseUrl, pageRec, themeId, scheme) {
   const ctx = await browser.newContext({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 1,
-    colorScheme: "light",
-    reducedMotion: "reduce",
+    colorScheme: scheme,
   });
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
-  try {
-    await page.addInitScript(({ num, theme }) => {
-      localStorage.setItem("nsh:dev.ely.nsh.gallery:page", num);
-      localStorage.setItem("nsh:dev.ely.nsh.gallery:theme", theme);
-    }, { num: pageRec.number, theme: themes[0].id });
-    await page.goto(`${baseUrl}#${pageRec.number}`, { waitUntil: "domcontentloaded", timeout: 60000 });
-    const title = `${pageRec.number} ${pageRec.name}`.toUpperCase();
-    await page.getByText(title, { exact: true }).nth(1).waitFor({ timeout: 45000 });
-    const opened = OPENED[pageRec.number];
-    if (opened) {
-      await page.getByRole("button", { name: opened[0] }).first().click();
-      await page.getByRole("button", { name: opened[1] }).first().waitFor({ timeout: 10000 });
+  await page.addInitScript(({ prefix, num, theme }) => {
+    localStorage.setItem(prefix + "page", num);
+    localStorage.setItem(prefix + "theme", theme);
+  }, { prefix: STORAGE_PREFIX, num: pageRec.number, theme: themeId });
+  await page.goto(`${baseUrl}#${pageRec.number}`, { waitUntil: "domcontentloaded", timeout: 60000 });
+  const title = `${pageRec.number} ${pageRec.name}`.toUpperCase();
+  await page.getByText(title, { exact: true }).nth(1).waitFor({ timeout: 45000 });
+  return { ctx, page, errors };
+}
+
+async function openModal(page, opened) {
+  await page.getByRole("button", { name: opened[0] }).first().click();
+  await page.getByRole("button", { name: opened[1] }).first().waitFor({ timeout: 10000 });
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  });
+  await page.mouse.move(0, 0);
+}
+
+async function shootModalThemes(browser, baseUrl, pageRec, themes, opts, opened) {
+  // Reload per theme so modal demos keep clean initial background state and avoid inert theme-bar occlusion.
+  for (const scheme of SCHEMES) {
+    for (const t of themes) {
+      const { ctx, page, errors } = await openContext(browser, baseUrl, pageRec, t.id, scheme);
+      try {
+        await openModal(page, opened);
+        await waitPaint(page, 400);
+        if (!opts.trial) {
+          await page.screenshot({ path: path.join(opts.out, `${t.id}-${scheme}`, `${pageRec.number}.png`) });
+        }
+        if (errors.length) throw new Error(`pageerror on ${pageRec.number} (${t.id}-${scheme}): ${errors.join("; ")}`);
+      } finally {
+        await ctx.close();
+      }
     }
+  }
+}
+
+async function shootPage(browser, baseUrl, pageRec, themes, opts) {
+  const opened = OPENED[pageRec.number];
+  if (opened && opts.themes) {
+    await shootModalThemes(browser, baseUrl, pageRec, themes, opts, opened);
+    return;
+  }
+  const { ctx, page, errors } = await openContext(browser, baseUrl, pageRec, themes[0].id, "light");
+  try {
+    if (opened) await openModal(page, opened);
     if (!opts.themes) {
-      await page.waitForTimeout(300);
-      await page.screenshot({ path: path.join(opts.out, `${themes[0].id}-light`, `${pageRec.number}.png`) });
+      if (opts.trial && !opened) {
+        const bar = page.getByTestId("themes");
+        await bar.getByRole("button", { name: themes[0].name, exact: true }).click({ trial: true, timeout: 5000 });
+        await bar.getByRole("button", { name: themes[themes.length - 1].name, exact: true }).click({ trial: true, timeout: 5000 });
+      }
+      await waitPaint(page, opts.trial ? 0 : (opened ? 400 : 300));
+      if (!opts.trial) {
+        await page.screenshot({ path: path.join(opts.out, `${themes[0].id}-light`, `${pageRec.number}.png`) });
+      }
     } else {
+      const bar = page.getByTestId("themes");
+      await bar.getByRole("button", { name: themes[0].name, exact: true }).click({ trial: true, timeout: 5000 });
+      await page.mouse.move(0, 0);
       for (const scheme of SCHEMES) {
         await page.emulateMedia({ colorScheme: scheme });
         for (const t of themes) {
-          await page.getByRole("button", { name: t.name, exact: true }).first().click();
-          await page.waitForTimeout(150);
-          await page.screenshot({ path: path.join(opts.out, `${t.id}-${scheme}`, `${pageRec.number}.png`) });
+          const btn = bar.getByRole("button", { name: t.name, exact: true });
+          await btn.evaluate((el) => el.click());
+          await page.waitForFunction(
+            ({ key, want }) => localStorage.getItem(key) === want,
+            { key: STORAGE_PREFIX + "theme", want: t.id },
+            { timeout: 5000 },
+          );
+          await waitPaint(page, 150);
+          if (!opts.trial) {
+            await page.screenshot({ path: path.join(opts.out, `${t.id}-${scheme}`, `${pageRec.number}.png`) });
+          }
         }
       }
     }
@@ -113,22 +172,29 @@ async function main() {
   const themes = JSON.parse(fs.readFileSync(path.join(ROOT, "themes", "index.json"), "utf-8"));
   const pages = manifest.filter((r) => r.demo !== null && (!opts.pages || opts.pages.has(r.number)));
   if (!pages.length) throw new Error("no matching gallery pages to shoot");
-  const folders = opts.themes ? SCHEMES.flatMap((s) => themes.map((t) => `${t.id}-${s}`)) : [`${themes[0].id}-light`];
-  for (const f of folders) fs.mkdirSync(path.join(opts.out, f), { recursive: true });
+  if (!opts.trial) {
+    const folders = opts.themes ? SCHEMES.flatMap((s) => themes.map((t) => `${t.id}-${s}`)) : [`${themes[0].id}-light`];
+    for (const f of folders) fs.mkdirSync(path.join(opts.out, f), { recursive: true });
+  }
 
   const { server, port } = await serve(opts.gallery);
   const baseUrl = `http://127.0.0.1:${port}/`;
   const browser = await chromium.launch({ channel: "chrome", headless: true });
   let next = 0;
   let done = 0;
+  const failures = [];
   try {
     const worker = async () => {
       while (next < pages.length) {
         const rec = pages[next++];
-        await shootPage(browser, baseUrl, rec, themes, opts);
+        try {
+          await shootPage(browser, baseUrl, rec, themes, opts);
+        } catch (err) {
+          failures.push({ page: rec.number, name: rec.name, error: String(err?.message || err) });
+        }
         done++;
         if (done % 50 === 0 || done === pages.length) {
-          console.log(`web snapshots: ${done}/${pages.length}`);
+          console.log(`web snapshots: ${done}/${pages.length} (failures=${failures.length})`);
         }
       }
     };
@@ -136,6 +202,10 @@ async function main() {
   } finally {
     await browser.close();
     server.close();
+  }
+  if (failures.length) {
+    for (const f of failures) console.error(`FAIL ${f.page} ${f.name}: ${f.error}`);
+    process.exit(1);
   }
 }
 
