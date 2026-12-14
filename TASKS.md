@@ -281,6 +281,7 @@
       - 完成：330af804 部署（custom domain 路由），线上落地页、`/gallery/`、favicon、og 图与 R2 快照均 200。
   - [x] iOS 快照入库（2640）并发布；`python tools/ci.py --report docs/ci-report.md` 报告入库。
       - 完成：iOS 2640 页 ab5dac7d；报告随本条提交重新生成。第 8、10 项 FAIL（设备帧测数据，A87），T67 的"十项全过"不成立。
+  - reviewer 第 1 轮打回三项，已修并重部署（版本 14194e43）：① `site/js/menu.js` `place()` 按框内净宽 `clientWidth - 2 * --band-s + 2` 缩放三列宽度，768–885 px 桌面宽度下三列贴合左右图框无裁切，顺修 `site/css/hero.css` 在 ≤ 1023 px 下统计与 CTA 重叠（Chrome 实测 768/800/883–886/1024/1440/390 px 均通过，0 报错）；② `crates/ely-base/src/styled/data_table.rs` 移除 `SAMPLE = 256`，全量扫描所有行取最长与最宽字符候选测宽；③ `crates/ely-base/src/styled/pivot_table.rs` `cell_w` 纳入全部单元格数值与行/列/总计测宽，`name_w` 纳入角标与合计标签。两组件均补 UI 回归测试，`cargo test --workspace`（2670 项 UI 测试）与 `tools/ci.py`（1–7、9、§9）全过，重打包 web gallery（`DataTable.6df48d0f20.wasm`）并部署至 `elynsh.elydora.com`。
 - [x] T68 发布片（用户 12-13 追加）：5 分钟，正交工业风，沿用网站的视觉系统，可直接导出 MP4。规则：无框中套框、无嵌套卡片与多余分割线；无标语、副标题、次级标签与解释文字；层级只靠排版对齐与间距。最多 15 个 Agent。
   - [x] 分镜与时间轴、共享规范（token、字体、帧时钟）、配乐总谱。
     - 前三版均被否决：截图快闪（12-13 17:13）、"同一个旋钮"（12-13 18:10）、"一天"实拍（12-14 02:31）。

@@ -17,10 +17,14 @@
 #top .stat:hover, #top .stat[aria-current] { color: var(--foreground); }
 #top .stat[aria-current] .lamp::before { background: var(--accent); }
 #top .hero-cta { grid-column: 9 / -1; justify-self: end; display: flex; gap: var(--gutter); }
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   #top .hero-bar { row-gap: 32px; }
-  #top .hero-stats { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 24px; }
+  #top .hero-stats { grid-column: 1 / -1; }
+  #top .hero-cta { grid-column: 1 / -1; justify-self: start; }
+}
+@media (max-width: 767px) {
+  #top .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 24px; }
   #top .stat-value { font-size: 32px; line-height: 32px; }
-  #top .hero-cta { grid-column: 1 / -1; justify-self: stretch; }
+  #top .hero-cta { justify-self: stretch; }
   #top .hero-cta .btn { flex: 1 1 0; min-width: 0; }
 }

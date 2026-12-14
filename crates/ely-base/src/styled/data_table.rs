@@ -117,10 +117,37 @@ pub fn DataTable(props: DataTableProps, cx: Scope<DataTableEvent>) -> impl IntoE
     let need = computed(move || {
         props.columns.with(|titles| {
             props.rows.with(|rows| {
-                (0..titles.len())
-                    .map(|c| {
-                        let cells = rows.iter().take(SAMPLE).filter_map(|row| row.get(c)).map(|v| measure(v, body));
-                        let widest = cells.fold(measure(&format!("{} ▼", titles[c]), label), f32::max);
+                let mut by_chars = vec![((0_usize, 0_usize), ""); titles.len()];
+                let mut by_wide = vec![((0_usize, 0_usize), ""); titles.len()];
+                for row in rows {
+                    for (c, cell) in row.iter().take(titles.len()).enumerate() {
+                        let s = cell.as_ref();
+                        let (chars, wide) = if s.is_ascii() {
+                            (s.len(), s.len())
+                        } else {
+                            s.chars().fold((0_usize, 0_usize), |(n, w), ch| {
+                                (n + 1, w + if wide_char(ch) { 2 } else { 1 })
+                            })
+                        };
+                        if (chars, wide) > by_chars[c].0 {
+                            by_chars[c] = ((chars, wide), s);
+                        }
+                        if (wide, chars) > by_wide[c].0 {
+                            by_wide[c] = ((wide, chars), s);
+                        }
+                    }
+                }
+                titles
+                    .iter()
+                    .enumerate()
+                    .map(|(c, title)| {
+                        let mut widest = measure(&format!("{title} ▼"), label);
+                        if by_chars[c].0.0 > 0 {
+                            widest = widest.max(measure(by_chars[c].1, body));
+                        }
+                        if by_wide[c].0.0 > 0 && by_wide[c].1 != by_chars[c].1 {
+                            widest = widest.max(measure(by_wide[c].1, body));
+                        }
                         column_min().max(widest + space::S2.0 * 2.0).ceil()
                     })
                     .collect::<Vec<f32>>()
@@ -293,8 +320,20 @@ pub fn DataTable(props: DataTableProps, cx: Scope<DataTableEvent>) -> impl IntoE
         .child(pan)
 }
 
-/// The rows a column's width is read from: its widest title or value among them, the table's first.
-const SAMPLE: usize = 256;
+/// Whether `ch` takes two mono cells (East Asian wide, fullwidth, or emoji).
+fn wide_char(ch: char) -> bool {
+    matches!(
+        ch,
+        '\u{1100}'..='\u{115F}'
+            | '\u{2E80}'..='\u{A4CF}'
+            | '\u{AC00}'..='\u{D7A3}'
+            | '\u{F900}'..='\u{FAFF}'
+            | '\u{FE10}'..='\u{FE6F}'
+            | '\u{FF00}'..='\u{FF60}'
+            | '\u{FFE0}'..='\u{FFE6}'
+            | '\u{1F000}'..='\u{3FFFF}'
+    )
+}
 
 /// The narrowest a column gets, about 12 characters of body type; narrower tables scroll sideways.
 fn column_min() -> f32 {

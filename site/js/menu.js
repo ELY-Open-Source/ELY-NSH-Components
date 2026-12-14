@@ -184,16 +184,27 @@ function cascade(button, panel, signal) {
 
   function place() {
     const css = getComputedStyle(panel), size = (name) => parseFloat(css.getPropertyValue(name));
-    const side = size("--band-s"), w1 = size("--w1"), total = w1 + size("--w2") + size("--w3") - 2;
+    const view = document.documentElement.clientWidth, side = size("--band-s");
+    const base = [size("--w1"), size("--w2"), size("--w3")], sum = base[0] + base[1] + base[2];
+    const frame = Math.max(0, Math.floor(view - 2 * side + 2));
+    const fit = sum - 2 > frame;
+    let widths = base;
+    if (fit) {
+      const budget = frame + 2, scale = budget / sum;
+      const w0 = Math.floor(base[0] * scale), w1 = Math.floor(base[1] * scale), w2 = Math.min(base[2], budget - w0 - w1);
+      widths = [w0, w1 + (budget - w0 - w1 - w2), w2];
+    }
+    cols.forEach((col, i) => { col.style.width = fit ? `${widths[i]}px` : ""; });
+    const w1 = widths[0], total = widths[0] + widths[1] + widths[2] - 2;
     const left = Math.round(button.getBoundingClientRect().left);
-    dir = left + total <= innerWidth - side + 1 ? "right" : "left";
+    dir = left + total <= view - side + 1 ? "right" : "left";
     panel.dataset.dir = dir;
     if (dir === "right") {
       panel.style.left = `${left}px`;
       panel.style.right = "auto";
     } else {
-      const edge = Math.min(innerWidth - side + 1, Math.max(left + w1, side - 1 + total));
-      panel.style.right = `${innerWidth - edge}px`;
+      const edge = Math.min(view - side + 1, Math.max(left + w1, side - 1 + total));
+      panel.style.right = `${view - edge}px`;
       panel.style.left = "auto";
     }
   }

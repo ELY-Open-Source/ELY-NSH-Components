@@ -3,7 +3,7 @@
 use ely_base::{DataTableVariant, data_table};
 use nsh_core::prelude::*;
 
-use crate::{Seen, start, start_desktop};
+use crate::{Seen, broken_words, start, start_desktop};
 
 const ROWS: usize = 100_000;
 
@@ -81,4 +81,30 @@ fn a_chosen_row_keeps_its_ink_under_the_pointer() {
     app.hover("R000003").unwrap();
     assert!(app.settle());
     assert_eq!(app.screen().view_style(&row).unwrap().unwrap().background_color, resting, "the chosen row turns gray under the pointer, under its paper text");
+}
+
+#[component]
+fn LateWide() -> impl IntoElement {
+    let rows: Vec<Vec<SharedString>> = (0..300)
+        .map(|i| {
+            if i == 256 {
+                vec!["Z-ORDER-IDENTIFIER-PAST-256-000001".into(), "999999999999999".into()]
+            } else {
+                vec![format!("R{i:03}").into(), format!("{i}").into()]
+            }
+        })
+        .collect();
+    data_table().columns(vec!["id".into(), "qty".into()]).rows(rows).label("late")
+}
+
+#[test]
+fn columns_size_to_rows_past_the_first_256() {
+    let (mut app, _) = start::<LateWide>();
+    app.press("QTY").unwrap();
+    assert!(app.settle());
+    app.press("QTY ▲").unwrap();
+    assert!(app.settle());
+    assert!(app.shows("Z-ORDER-IDENTIFIER-PAST-256-000001") && app.shows("999999999999999"), "{:?}", app.screen().texts());
+    let broken = broken_words(&app);
+    assert!(broken.is_empty(), "row 256 clipped or wrapped: {broken:?}");
 }

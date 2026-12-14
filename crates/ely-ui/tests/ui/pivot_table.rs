@@ -34,3 +34,21 @@ fn totals_sum_and_presses_report() {
     assert!(app.settle());
     assert!(app.shows("picked:Some(1)"), "{:?}", app.screen().texts());
 }
+
+#[component]
+fn WideNumbers() -> impl IntoElement {
+    pivot_table()
+        .label("wide")
+        .row_field("r")
+        .column_field("c")
+        .rows(vec!["a".into(), "b".into()])
+        .columns(vec!["x".into(), "y".into()])
+        .values(vec![vec![999_999_999_999_999.0, 1.0], vec![2.0, 3.0]])
+        .total("t")
+}
+
+#[test]
+fn wide_numbers_and_totals_fit_without_wrapping() {
+    let (app, _) = start::<WideNumbers>();
+    assert!(app.shows("999999999999999") && app.shows("1000000000000005"), "{:?}", app.screen().texts());
+}

@@ -90,10 +90,40 @@ pub fn PivotTable(props: PivotTableProps, cx: Scope<PivotTableEvent>) -> impl In
     };
     let least = size::CONTROL.0 * 2.5;
     let cell_w = computed(move || {
-        let titles = props.columns.with(|t| t.iter().map(|t| measure(&format!("{t} ▼"), text::LABEL)).fold(measure(&format!("{} ▼", props.total.get()), text::LABEL), f32::max));
-        px(least.max(titles + space::S2.0 * 2.0 + stroke::HAIRLINE.0).ceil())
+        let n_rows = props.rows.with(Vec::len);
+        let n_cols = props.columns.with(Vec::len);
+        let mut widest = props.columns.with(|t| {
+            t.iter()
+                .map(|t| measure(&format!("{t} ▼"), text::LABEL))
+                .fold(measure(&format!("{} ▼", props.total.get()), text::LABEL), f32::max)
+        });
+        let mut col_sums = vec![0.0_f64; n_cols];
+        let mut grand = 0.0_f64;
+        props.values.with(|vals| {
+            for r in 0..n_rows {
+                let mut r_sum = 0.0_f64;
+                for c in 0..n_cols {
+                    let v = vals.get(r).and_then(|row| row.get(c)).copied().unwrap_or(0.0);
+                    r_sum += v;
+                    col_sums[c] += v;
+                    widest = widest.max(measure(&figure(v), text::BODY));
+                }
+                grand += r_sum;
+                widest = widest.max(measure(&figure(r_sum), text::LABEL));
+            }
+        });
+        for sum in col_sums {
+            widest = widest.max(measure(&figure(sum), text::LABEL));
+        }
+        widest = widest.max(measure(&figure(grand), text::LABEL));
+        px(least.max(widest + space::S2.0 * 2.0 + stroke::HAIRLINE.0).ceil())
     });
-    let name_w = computed(move || px(least.max(props.rows.with(|r| r.iter().map(|n| measure(n, text::LABEL)).fold(0.0, f32::max) + space::S2.0 * 2.0)).ceil()));
+    let name_w = computed(move || {
+        let rows = props.rows.with(|r| r.iter().map(|n| measure(n, text::LABEL)).fold(0.0_f32, f32::max));
+        let corner = measure(&format!("{} / {}", props.row_field.get(), props.column_field.get()), text::MICRO);
+        let total = measure(&props.total.get(), text::LABEL);
+        px(least.max(rows.max(corner).max(total) + space::S2.0 * 2.0).ceil())
+    });
     let head = dynamic(move || {
         let titles: Vec<SharedString> = props.columns.get().into_iter().chain([props.total.get()]).collect();
         view()
@@ -171,7 +201,7 @@ pub fn PivotTable(props: PivotTableProps, cx: Scope<PivotTableEvent>) -> impl In
                         .border_color(color::border)
                         .bg(move || if total { color::muted() } else { color::card() })
                         .child(view().absolute().inset(space::S0).bg(color::accent).opacity(share))
-                        .child(typeset(text(move || figure(v())), if total { text::LABEL } else { text::BODY }).text_color(color::foreground))
+                        .child(typeset(text(move || figure(v())), if total { text::LABEL } else { text::BODY }).number_of_lines(1).text_color(color::foreground))
                 }))
         }))
     });
@@ -182,7 +212,7 @@ pub fn PivotTable(props: PivotTableProps, cx: Scope<PivotTableEvent>) -> impl In
             .child(typeset(text(props.total), text::LABEL).flex_1().min_w(move || name_w.get()).p(space::S2).uppercase().text_color(color::background))
             .children((0..=width()).map(move |c| {
                 let v = move || if c == width() { (0..width()).map(column_sum).sum() } else { column_sum(c) };
-                typeset(text(move || figure(v())), text::LABEL).w(move || cell_w.get()).p(space::S2).text_right().text_color(color::background)
+                typeset(text(move || figure(v())), text::LABEL).w(move || cell_w.get()).p(space::S2).text_right().number_of_lines(1).text_color(color::background)
             }))
     });
     scroll()
