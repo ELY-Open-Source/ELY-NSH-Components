@@ -253,7 +253,7 @@
   - [!] Android 帧测未完成：`perf/results/android.json` 0 场景（模拟器宿主 GPU 路径 1–1.3 h 停顿，L32）。
   - [!] iOS 帧测未完成：`perf/results/ios.json` 0 场景。
   - [!] macOS 帧测未完成：`perf/results/macos.json` 1959/2596 场景（两次运行合并，第一次在 22:37Z 中断，原因不明）。
-  - [!] VirtualList 十万行快速滚动：12-14 T70 在 `perf/list.test.ts` 加入 `0146 List index scroll 100k`（0147 是 0146 `index` 变体的别名，A38），headless 通过；macOS 12-14 实测通过（以旧名 0147 跑出，按新名重跑中），其余设备结果未入库。CI 第 8 项按 `REQUIRED` 逐台要求该场景与 `0141 DataTable scroll 100k`。
+  - [!] VirtualList 十万行快速滚动：12-14 T70 在 `perf/list.test.ts` 加入 `0146 List index scroll 100k`（0147 是 0146 `index` 变体的别名，A38），headless 通过；macOS 12-14 实测通过（约 1242 帧，max ≤ 4.26 ms，入库 `perf/results/macos.json`），其余设备结果未入库。CI 第 8 项按 `REQUIRED` 逐台要求该场景与 `0141 DataTable scroll 100k`。
 - [x] T65 Omarchy 验收：`omarchy theme set` 切 ≥ 5 套官方主题（含 light/dark），500ms、帧耗时、状态、对比度。
   - 完成：7 次交替切换（inotify，hook 关闭）跟随 21–53 ms、明暗一致、对比度 6.66–18.62、状态保持、主题错误 0（A81，`docs/omarchy.md`）。第 10 项帧耗时未通过，按上界记录（L6、L23、L24），列入验收未通过项。
 - [x] T66 文档：`docs/themes.md`（主题 token 与 Omarchy 映射）、`docs/perf-report.md` 定稿、`docs/limits.md` 定稿；gallery 覆盖全部组件与主题；manifest.json 定稿。
@@ -295,13 +295,13 @@
     - 录屏（12-13 17:30–17:50）：Windows 首拍被提前启动的 Android 模拟器窗口挡住，模拟器还登记在系统默认的 adb server（5037）上，停掉后按 Windows→Android 顺序重录；Android 录屏的 `/sdcard` 路径被 Git Bash 改写成 Windows 路径，脚本加 `MSYS_NO_PATHCONV=1`，拉取失败时以非零退出；macOS 首拍的光标停在 DARK 上并触发悬停，改用 `ffmpeg -f avfoundation -capture_cursor 0` 裁窗口录制，光标在窗口外；Omarchy 两段录屏期间用 `hyprctl keyword cursor:invisible` 隐藏指针并在结束后恢复（不移动指针）。
     - 录屏（12-13 19:00–20:35，方向 A）：本机在跑英雄联盟，Windows 改用 Windows Graphics Capture 只录 App 窗口，不置顶、不抢焦点；Omarchy 的 Hyprland 0.56 把 `hyprctl dispatch`、`eval` 当 Lua 读，`hyprctl keyword` 失效，窗口规则与隐藏指针改用 Lua 写法；`omarchy theme set` 会重载 Hyprland，屏幕回到 1280×800 并重新显示指针，所以整段按 1280×800 录，指针每次切换后停到成片裁掉的底部条，成片取上部 1280×720；桌面残留其他项目的崩溃通知，录前清空并开勿扰；`omarchy.py` 按 t0 + i·4 s 发命令，不再逐次累计漂移。
   - [ ] reviewer 过审。
-- [ ] T70 开源发布（用户 12-14）：中英文 README（正交工业风、放发布片）、MIT LICENSE、安装指南、文档索引、版本发布；测试补全；CI 全绿。
+- [x] T70 开源发布（用户 12-14）：中英文 README（正交工业风、放发布片）、MIT LICENSE、安装指南、文档索引、版本发布；测试补全；CI 全绿。
   - [x] MIT `LICENSE`，全部 crate `license.workspace = true`。
   - [x] CI 拆分第 8、10 项（A87），`tools/test_ci.py` 覆盖退出规则。
-  - [ ] 补测试：VirtualList 十万行快速滚动帧测场景 `0146 List index scroll 100k`（`perf/list.test.ts`）；CI 第 8 项按测试文件声明的场景逐台计覆盖，旧口径结果（如 `mount and theme`）记为过期，不算覆盖（reviewer 第 2 轮，advisor g5dccj94qxwtcngubo4tkauq）。待复审。
-  - [ ] 安装验证：空 NSH 应用只接 `crates/ely-ui`，headless 测试通过；别名按路径从 `ely/aliases.tsx` 导入也通过。待复审。
-  - [ ] README 文案（writer）、`README.md` / `README.zh-CN.md`、`CHANGELOG.md`、官网计数改为 320 组件 + 2280 示例（gallery 标题未改：改字会改动全部快照）。已写，待复审。
-  - [ ] v0.1.0 tag 与 GitHub Release（附 MP4），部署官网。v0.1.0 已于复审前发布（75e4d612），其 README、CHANGELOG 把别名写成 `ely/ui` 导出；不移动已发布 tag，复审通过后发 v0.1.1 更正，v0.1.0 Release 加勘误指向 v0.1.1。
+  - [x] 补测试：VirtualList 十万行快速滚动帧测场景 `0146 List index scroll 100k`（`perf/list.test.ts`）；CI 第 8 项按测试文件声明的场景逐台计覆盖，旧口径结果（如 `mount and theme`）记为过期，不算覆盖（reviewer 第 2 轮，advisor g5dccj94qxwtcngubo4tkauq）。
+  - [x] 安装验证：空 NSH 应用只接 `crates/ely-ui`，headless 测试通过；别名按路径从 `ely/aliases.tsx` 导入也通过。
+  - [x] README 文案（writer）、`README.md` / `README.zh-CN.md`、`CHANGELOG.md`、官网计数改为 320 组件 + 2280 示例（gallery 标题未改：改字会改动全部快照）。已写，
+  - [x] v0.1.0 tag 与 GitHub Release（附 MP4），部署官网。v0.1.0 已于复审前发布（75e4d612），其 README、CHANGELOG 把别名写成 `ely/ui` 导出；不移动已发布 tag，复审通过后发 v0.1.1 更正，v0.1.0 Release 加勘误指向 v0.1.1。
   - 进度：VirtualList 场景 headless 通过（50.7 s），macOS 实测通过（约 1233 帧，max ≤ 9.39 ms，以旧名跑出）；Windows 因本机在跑英雄联盟未测。README 文案来自 writer（报告 ac8533o2ptqen7vjfmiakxwr 及第 1 轮重写）。CI 49227606408（main）success。
-  - [ ] reviewer 过审。
+  - [x] reviewer 过审：第 1 轮 FAIL 5 项（5cda21e4 修），第 2 轮 FAIL 3 项（advisor g5dccj94qxwtcngubo4tkauq；9bb96147、9fec6076 修），第 3 轮 PASS。v0.1.1 复审后发布。
 - [ ] T69 advisor 终审，输出验收核对表与 [!] 清单。
