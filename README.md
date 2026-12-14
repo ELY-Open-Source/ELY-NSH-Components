@@ -31,7 +31,7 @@ ELY NSH UI is a Rust component library for longbridge Native Shell (NSH) v0.9.0,
 ## Features
 
 - Orthographic Industrial style: flat 2D vector, no perspective or shadows, tokens cite source images.
-- 320 base components plus 40 aliases (0001–0360), each with ≤ 8 props and Variant enum.
+- 320 Rust base components from "ely/ui" plus 40 TSX aliases in ely/aliases.tsx; ≤ 8 props, Variant enum.
 - Declarative TOML compose generator (tools/compose.py) builds composite components strictly from base components.
 - 10 themes with light and dark modes in NSH cssVars format, switchable at runtime.
 - Theme 11 follows Omarchy Linux desktop themes live via inotify without restart or state loss.
@@ -45,6 +45,8 @@ ELY NSH UI is a Rust component library for longbridge Native Shell (NSH) v0.9.0,
 3. Set rust to vendor/ely/crates/ely-ui and theme to vendor/ely/themes/orthographic.json in nsh.json.
 4. Import components from "ely/ui" in your TSX files.
 5. Run with nsh run or test with nsh test.
+
+Import the 40 TSX aliases by path from the repository's ely/aliases.tsx file.
 
 ```sh
 git submodule add https://github.com/ELY-Open-Source/ELY-NSH-Components vendor/ely

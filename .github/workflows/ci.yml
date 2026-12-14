@@ -26,5 +26,4 @@ jobs:
       - name: Acceptance checks
         run: python tools/ci.py
       - name: Device acceptance (items 8 and 10, measured on the test devices)
-        continue-on-error: true
-        run: python tools/ci.py --device
+        run: python tools/ci.py --device --report "$GITHUB_STEP_SUMMARY" || echo "::error title=Items 8 and 10 not met::measured on the test devices; see docs/perf-report.md"

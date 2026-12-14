@@ -4,7 +4,7 @@
 
 ## 结论
 
-- PRD §14 第 8 项未通过。原因：Android、iOS 无数据，macOS 缺 637 个场景（用户停测）；已测设备都有未过场景（Omarchy 软件渲染 L6；macOS 大页面换主题 L30；Windows 数据早于 12-12 修复且未重测）；VirtualList 十万行快速滚动没有场景；测量方法有 T64 reviewer 第 3 轮未解决的 FAIL（见下文），桌面设备的通过判定依赖被高估的帧数。
+- PRD §14 第 8 项未通过。原因：Android、iOS 无数据，macOS 缺 637 个场景（用户停测）；已测设备都有未过场景（Omarchy 软件渲染 L6；macOS 大页面换主题 L30；Windows 数据早于 12-12 修复且未重测）；VirtualList 十万行快速滚动的场景 12-14 才加入，尚无设备结果；测量方法有 T64 reviewer 第 3 轮未解决的 FAIL（见下文），桌面设备的通过判定依赖被高估的帧数。
 - PRD §14 第 10 项的帧耗时未通过（T65，L6、L23、L24）；跟随时延、明暗、状态、对比度通过。
 
 ## 最终结果
@@ -48,7 +48,7 @@ Windows 与 Omarchy 的 `mount and theme` 场景包含页面 mount：Windows 表
 | 0181 Dialog open and close | 3.59 ms 通过 | 49.07 ms 未过 | 11.64 ms 未过 |
 | 0141 DataTable scroll 100k | 5.08 ms 通过 | 31.79 ms 未过 | 4.26 ms 通过 |
 
-第 8 项点名的 VirtualList 十万行快速滚动没有场景：0147 VirtualList 是 0146 List `index` 变体的别名（A38），共用 `perf/list.test.ts`，该场景只测换主题（Windows 2.84 ms、macOS 6.42 ms 通过，Omarchy 21.5 ms 未过）。十万行快速滚动只有 0141 DataTable 一个场景。
+第 8 项点名的 VirtualList 十万行快速滚动：0147 VirtualList 是 0146 List `index` 变体的别名（A38），共用 `perf/list.test.ts`。该文件原只测换主题（Windows 2.84 ms、macOS 6.42 ms 通过，Omarchy 21.5 ms 未过）；2026-12-14 加入 `0146 List index scroll 100k`（十万行来回快速滚动，headless 通过），尚无设备结果入库。
 
 ## 未过原因
 

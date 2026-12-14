@@ -91,7 +91,7 @@
 - A84 2026-12-12 帧测前修三处根因：字体 token 只列随包字体（CJK 回退族让 macOS、Windows 输入框换主题时逐族重建字体，L29）；Image 加载后停扫描线动画并移除隐藏的网纹底板（原先无绑定的 infinite 关键帧让有图页面持续出帧，底板画布每次换主题重画）；§9 lint 只拦可能每帧运行的帧回调（具名回调或同文件多处请求），`motion::restyle` 每次换主题一次的帧回调不算。macOS 大页面换主题一帧 8–11 ms 为 NSH 逐节点应用样式批次的成本（L30），剖析无应用层热点，按页列为未通过项。
 - A85 2026-12-13 快照全量重拍：已发布快照来自不同代码时点（web、Linux 拍于 12-12 凌晨，Windows、Android、macOS、iOS 依次在后）。其后的 Knob/Fader 演示（991e0295）、照片示例线稿（36ad660d）、Image、FileCard 等改动没有重拍；7994cf64 后 Sankey/StatusBar 的 23 页重拍了但未入索引；Linux 因 Hyprland 平铺有 941×1031、1896×1031、941×508 等尺寸，且都早于宽屏领域树（f54798da）；f00726fa 前换主题会跑颜色过渡，web 主题快照有的停在过渡中途（1011 深色秒数字为灰）。取 recommended：六 target 用终版代码全量重拍，web 拍全部 20 主题；Linux 单任务单窗口（1896×1031）；`publish` 加同目录尺寸一致检查，`shoot` 拒绝 Linux 多任务；`publish` 每批后写索引时，新图未上传的条目保留旧 sha（此前中断的 publish 丢了约 2500 条）；影片 targets 章节的 Linux 演示裁切按 1896 px 宽屏重量（领域树分隔线在 286–287 px，遮罩取 288）。
 - A86 2026-12-14 定位：用户审查指出 2280 个领域件写死英文文案（领域 crate 14,721 条字符串常量）、按每领域 114 个凑数，不是可复用组件；用户提议并要求"判断完直接开始"。取其方案：库 = 0001–0360 的 320 个基础组件（另 40 个别名）+ `tools/compose.py` 生成器 + token、10 套主题与 Omarchy 跟随；0361–2640 的 2280 个改作示例（examples），只随 gallery 发布，不进安装说明与 release。编号、manifest 与 gallery 不变（manifest 作 gallery 目录）。基础层改动要求示例编译并过 headless UI 测试，快照与帧测只在发版前刷新。
-- A87 2026-12-14 CI：第 8、10 项来自测试设备实测（`perf/results/*.json`），CI 机器测不了。`tools/ci.py` 默认只以其余八项与 lint 定退出码；`--device` 只以第 8、10 项定退出码，CI 单列一步 `continue-on-error`，失败照常显示为红色步骤，不阻断合并。两项未通过的事实见 `docs/perf-report.md`。
+- A87 2026-12-14 CI：第 8、10 项来自测试设备实测（`perf/results/*.json`），CI 机器测不了。`tools/ci.py` 默认只以其余八项与 lint 定退出码；`--device` 只以第 8、10 项定退出码，CI 单列一步，结果表写入该次运行的 job summary，未通过时发 `::error` 注解（运行页顶部显示），步骤本身不失败、不阻断合并。两项未通过的事实见 `docs/perf-report.md`。
 
 ## §0 准备
 
@@ -253,7 +253,7 @@
   - [!] Android 帧测未完成：`perf/results/android.json` 0 场景（模拟器宿主 GPU 路径 1–1.3 h 停顿，L32）。
   - [!] iOS 帧测未完成：`perf/results/ios.json` 0 场景。
   - [!] macOS 帧测未完成：`perf/results/macos.json` 1959/2596 场景（两次运行合并，第一次在 22:37Z 中断，原因不明）。
-  - [!] VirtualList 十万行快速滚动没有帧测场景：0147 VirtualList 是 0146 List 的别名（A38），共用 `perf/list.test.ts`，该场景只测换主题；十万行快速滚动只有 0141 DataTable 有场景。用户停测后未补。
+  - [!] VirtualList 十万行快速滚动原无帧测场景（12-14 T70 补上 `0146 List index scroll 100k`，headless 通过，设备结果未入库）：0147 VirtualList 是 0146 List 的别名（A38），共用 `perf/list.test.ts`，该场景只测换主题；十万行快速滚动只有 0141 DataTable 有场景。用户停测后未补。
 - [x] T65 Omarchy 验收：`omarchy theme set` 切 ≥ 5 套官方主题（含 light/dark），500ms、帧耗时、状态、对比度。
   - 完成：7 次交替切换（inotify，hook 关闭）跟随 21–53 ms、明暗一致、对比度 6.66–18.62、状态保持、主题错误 0（A81，`docs/omarchy.md`）。第 10 项帧耗时未通过，按上界记录（L6、L23、L24），列入验收未通过项。
 - [x] T66 文档：`docs/themes.md`（主题 token 与 Omarchy 映射）、`docs/perf-report.md` 定稿、`docs/limits.md` 定稿；gallery 覆盖全部组件与主题；manifest.json 定稿。

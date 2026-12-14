@@ -31,7 +31,7 @@ ELY NSH UI 是面向 NSH v0.9.0 的 Rust 组件库，在 TSX 中从 "ely/ui" 导
 ## 特性
 
 - 正交工业风格：扁平二维矢量，无透视阴影，token 注明来源图。
-- 320 基础组件与 40 别名，props ≤ 8，Variant 控外观。
+- 320 基础组件由 ely/ui 导出，40 别名在 ely/aliases.tsx，props ≤ 8。
 - TOML 组合生成器（tools/compose.py），仅组合基础组件。
 - 10 套 NSH cssVars 明暗主题，支持运行时切换。
 - 第 11 套主题经 inotify 实时跟随 Omarchy，免重启保状态。
@@ -45,6 +45,8 @@ ELY NSH UI 是面向 NSH v0.9.0 的 Rust 组件库，在 TSX 中从 "ely/ui" 导
 3. 在 nsh.json 配 rust 与主题路径。
 4. 在 TSX 中从 "ely/ui" 导入组件。
 5. 执行 nsh run 运行，nsh test 测试。
+
+40 个 TSX 别名按路径从仓库的 ely/aliases.tsx 导入。
 
 ```sh
 git submodule add https://github.com/ELY-Open-Source/ELY-NSH-Components vendor/ely
