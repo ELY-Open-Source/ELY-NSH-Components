@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="240" viewBox="0 0 1280 240">
+<rect x="0" y="0" width="128" height="120" fill="#EAE9E4"/>
+<circle cx="28" cy="36" r="12" fill="#F74200"/>
+<rect x="16" y="72" width="64" height="4" fill="#111111"/>
+<rect x="16" y="84" width="40" height="4" fill="#5C5A54"/>
+<text x="16" y="108" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" letter-spacing="0.6" fill="#111111">ORTHOGRAPHIC</text>
+<rect x="0" y="120" width="128" height="120" fill="#111111"/>
+<circle cx="28" cy="156" r="12" fill="#FF4400"/>
+<rect x="16" y="192" width="64" height="4" fill="#F7F6F2"/>
+<rect x="16" y="204" width="40" height="4" fill="#B6B5B0"/>
+<rect x="128" y="0" width="128" height="120" fill="#E7EAE4"/>
+<circle cx="156" cy="36" r="12" fill="#9A8500"/>
+<rect x="144" y="72" width="64" height="4" fill="#111111"/>
+<rect x="144" y="84" width="40" height="4" fill="#585B53"/>
+<text x="144" y="108" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" letter-spacing="0.6" fill="#111111">AMBER</text>
+<rect x="128" y="120" width="128" height="120" fill="#111111"/>
+<circle cx="156" cy="156" r="12" fill="#FFDD00"/>
+<rect x="144" y="192" width="64" height="4" fill="#F5F7F2"/>
+<rect x="144" y="204" width="40" height="4" fill="#B3B6B0"/>
+<rect x="256" y="0" width="128" height="120" fill="#E4EAE4"/>
+<circle cx="284" cy="36" r="12" fill="#509600"/>
+<rect x="272" y="72" width="64" height="4" fill="#111111"/>
+<rect x="272" y="84" width="40" height="4" fill="#535C53"/>
+<text x="272" y="108" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" letter-spacing="0.6" fill="#111111">VOLT</text>
+<rect x="256" y="120" width="128" height="120" fill="#111111"/>
+<circle cx="284" cy="156" r="12" fill="#88FF00"/>
+<rect x="272" y="192" width="64" height="4" fill="#F2F7F2"/>
+<rect x="272" y="204" width="40" height="4" fill="#B0B6B0"/>
+<rect x="384" y="0" width="128" height="120" fill="#E4EAE8"/>
+<circle cx="412" cy="36" r="12" fill="#009B0A"/>
+<rect x="400" y="72" width="64" height="4" fill="#111111"/>
+<rect x="400" y="84" width="40" height="4" fill="#535C58"/>
+<text x="400" y="108" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" letter-spacing="0.6" fill="#111111">PHOSPHOR</text>
+<rect x="384" y="120" width="128" height="120" fill="#111111"/>
+<circle cx="412" cy="156" r="12" fill="#00FF11"/>
+<rect x="400" y="192" width="64" height="4" fill="#F2F7F5"/>
+<rect x="400" y="204" width="40" height="4" fill="#B0B6B4"/>
+<rect x="512" y="0" width="128" height="120" fill="#E4E9EA"/>
+<circle cx="540" cy="36" r="12" fill="#009866"/>
+<rect x="528" y="72" width="64" height="4" fill="#111111"/>
+<rect x="528" y="84" width="40" height="4" fill="#545A5C"/>
+<text x="528" y="108" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" letter-spacing="0.6" fill="#111111">VERDIGRIS</text>
+<rect x="512" y="120" width="128" height="120" fill="#111111"/>
+<circle cx="540" cy="156" r="12" fill="#00FFAA"/>
+<rect x="528" y="192" width="64" height="4" fill="#F2F6F7"/>
+<rect x="528" y="204" width="40" height="4" fill="#B0B5B6"/>
+<rect x="640" y="0" width="128" height="120" fill="#E4E5EA"/>
+<circle cx="668" cy="36" r="12" fill="#008CBF"/>
+<rect x="656" y="72" width="64" height="4" fill="#111111"/>
+<rect x="656" y="84" width="40" height="4" fill="#56575E"/>
+<text x="656" y="108" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" letter-spacing="0.6" fill="#111111">CYANOTYPE</text>
+<rect x="640" y="120" width="128" height="120" fill="#111111"/>
+<circle cx="668" cy="156" r="12" fill="#00BBFF"/>
+<rect x="656" y="192" width="64" height="4" fill="#F2F3F7"/>
+<rect x="656" y="204" width="40" height="4" fill="#B0B1B6"/>
+<rect x="768" y="0" width="128" height="120" fill="#E7E4EA"/>
+<circle cx="796" cy="36" r="12" fill="#0022FF"/>
+<rect x="784" y="72" width="64" height="4" fill="#111111"/>
+<rect x="784" y="84" width="40" height="4" fill="#5A565F"/>
+<text x="784" y="108" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" letter-spacing="0.6" fill="#111111">COBALT</text>
+<rect x="768" y="120" width="128" height="120" fill="#111111"/>
+<circle cx="796" cy="156" r="12" fill="#566DFF"/>
+<rect x="784" y="192" width="64" height="4" fill="#F4F2F7"/>
+<rect x="784" y="204" width="40" height="4" fill="#B3B0B6"/>
+<rect x="896" y="0" width="128" height="120" fill="#EAE4EA"/>
+<circle cx="924" cy="36" r="12" fill="#7700FF"/>
+<rect x="912" y="72" width="64" height="4" fill="#111111"/>
+<rect x="912" y="84" width="40" height="4" fill="#5E555E"/>
+<text x="912" y="108" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" letter-spacing="0.6" fill="#111111">ULTRAVIOLET</text>
+<rect x="896" y="120" width="128" height="120" fill="#111111"/>
+<circle cx="924" cy="156" r="12" fill="#A14DFF"/>
+<rect x="912" y="192" width="64" height="4" fill="#F7F2F7"/>
+<rect x="912" y="204" width="40" height="4" fill="#B6B0B6"/>
+<rect x="1024" y="0" width="128" height="120" fill="#EAE4E6"/>
+<circle cx="1052" cy="36" r="12" fill="#EB00DB"/>
+<rect x="1040" y="72" width="64" height="4" fill="#111111"/>
+<rect x="1040" y="84" width="40" height="4" fill="#5E5559"/>
+<text x="1040" y="108" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" letter-spacing="0.6" fill="#111111">MAGENTA</text>
+<rect x="1024" y="120" width="128" height="120" fill="#111111"/>
+<circle cx="1052" cy="156" r="12" fill="#FF00EE"/>
+<rect x="1040" y="192" width="64" height="4" fill="#F7F2F4"/>
+<rect x="1040" y="204" width="40" height="4" fill="#B6B0B2"/>
+<rect x="1152" y="0" width="128" height="120" fill="#EAE5E4"/>
+<circle cx="1180" cy="36" r="12" fill="#FF0055"/>
+<rect x="1168" y="72" width="64" height="4" fill="#111111"/>
+<rect x="1168" y="84" width="40" height="4" fill="#5D5755"/>
+<text x="1168" y="108" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" letter-spacing="0.6" fill="#111111">CARMINE</text>
+<rect x="1152" y="120" width="128" height="120" fill="#111111"/>
+<circle cx="1180" cy="156" r="12" fill="#FF0055"/>
+<rect x="1168" y="192" width="64" height="4" fill="#F7F3F2"/>
+<rect x="1168" y="204" width="40" height="4" fill="#B6B1B0"/>
+</svg>
