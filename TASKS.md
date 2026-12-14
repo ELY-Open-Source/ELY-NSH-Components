@@ -316,4 +316,5 @@
   - [x] T71.4 20 个领域逐个在新建干净 NSH app 上验证（只装 `ely-ui` + `ely-<domain>`），导入、渲染及运行时 `DomainCopy.set` 覆盖全部 20/20 通过（`nsh check .` + `nsh test App.test.tsx`）。
   - [x] T71.5 `writer` 文案、中英 README 与官网改口（「2640 组件 = 360 基础（含 40 别名）+ 2280 领域（含 4 别名）」，删 examples，加 20 领域按需安装与 `DomainCopy` 用法）、`AGENTS.md`/`docs/`/`tools/website.py`/`tools/ci.py`/`CHANGELOG.md`/`Cargo.toml` & `nsh.json`（`0.2.0`）、`docs/ci-report.md`、`docs/perf-report.md` 标注旧数据口径、部署 `elynsh.elydora.com`（版本 `6ccec53e`，线上 `/`、`/gallery/#1156`、`/gallery/#2154` 与六平台快照均 200 且 0 报错）、全套校验（`cargo check --no-default-features`、`cargo test --workspace`、`119` 工具单测、`tokens`/`compose`/`contrast`/`manifest`、`nsh check`、`App.test.tsx` 7/7、`ci.py` 八项阻断全 PASS）并产出 20 行证据表。
   - [x] T71.6 reviewer 审查通过（第 1 轮 FAIL 3 项：`b0955ac8` 修；第 2 轮 FAIL `shoot_web.mjs` 模态页 `inert`：经 advisor `byb1n95mhosl9l8tc4n0r1yi` 审根因后 `1ff493a3`/`63d36a41` 修并全库 2640 页 `--trial` 0 失败；第 3 轮 PASS）→ 推送 `main`、打 `v0.2.0` tag 与 GitHub Release（对外发 crates.io 与回复 Issue #1 留待用户确认）。
-- [ ] T69 advisor 终审，输出验收核对表与 [!] 清单。
+- [x] T69 advisor 终审，输出验收核对表与 [!] 清单。
+  - 完成：advisor 终审（报告 `boe26lni8iqei8j0q6j3j9l5`）确认通过的 8 项无夸大、第 8/10 项如实 FAIL、无新增阻断项，并补齐四处披露：T10 `[!]` 依赖说明、第 8 项按 2,597 声明场景的逐台真实有效覆盖（Windows/Omarchy 各 54/2,597、macOS 1,960/2,597、Android/iOS 0/2,597）、`v0.2.0` GitHub Actions CI 运行状态、以及 `DomainCopy.set` 重置已挂载子树本地瞬时状态与 35 处技术内联字面量。
